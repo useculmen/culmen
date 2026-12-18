@@ -3,6 +3,7 @@ import { dynamic, type JSX } from "@solidjs/web";
 import {
   createA2uiAction,
   resolveA2uiNode,
+  runA2uiLocalAction,
   type A2uiAction,
   type A2uiFunctions,
   type A2uiNode,
@@ -302,6 +303,7 @@ export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   onDataChange?: (path: string, value: A2uiValue) => void;
   onAction?: (action: A2uiAction) => void;
   functions?: A2uiFunctions;
+  actions?: A2uiFunctions;
 }
 
 function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
@@ -338,13 +340,24 @@ function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
           view.host.functions,
         );
         if (action) view.host.onAction?.(action);
+        else
+          runA2uiLocalAction(view.host.surface, view.node, view.host.functions, view.host.actions);
       }}
     />
   );
 }
 
 export function A2uiSurface(props: A2uiSurfaceProps) {
-  const rest = omit(props, "surface", "catalog", "onDataChange", "onAction", "functions", "class");
+  const rest = omit(
+    props,
+    "surface",
+    "catalog",
+    "onDataChange",
+    "onAction",
+    "functions",
+    "actions",
+    "class",
+  );
   const root = createMemo(() => resolveA2uiNode(props.surface, props.functions));
   return (
     <div {...rest} class={["culmen-a2ui-surface", props.class]} data-surface-id={props.surface.id}>
