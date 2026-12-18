@@ -6,6 +6,7 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "build": "turbo run build",
+    "build:storybook": "turbo run build:storybook",
     "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project 'browser (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project 'browser (chromium)'",
@@ -25,7 +26,8 @@
     "turbo": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
   },
   "devEngines": {
     "runtime": {
