@@ -17,6 +17,7 @@ pnpm check
 | Command             | What it does                                           |
 | ------------------- | ------------------------------------------------------ |
 | `pnpm check`        | Runs every check that must pass on `main`              |
+| `pnpm build`        | Builds every package, reusing cached builds            |
 | `pnpm test`         | Runs every test, in Node and in Chromium               |
 | `pnpm test:engines` | Runs the browser tests in Chromium, Firefox and WebKit |
 | `pnpm format`       | Formats every file with Oxfmt                          |
