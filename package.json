@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "check": "oxfmt --check",
+    "check": "oxfmt --check && oxlint --deny-warnings && tsc",
     "format": "oxfmt"
   },
   "devDependencies": {
-    "oxfmt": "0.83.0"
+    "eslint-plugin-solid": "0.20.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2"
   },
   "devEngines": {
     "runtime": {
