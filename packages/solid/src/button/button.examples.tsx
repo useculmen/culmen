@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { Button } from "./button";
+import { Button } from "./button.tsx";
 
 export function Variants() {
   return (

@@ -13,9 +13,11 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["*.ts", "packages"]
+  "include": ["*.ts", "packages"],
+  "exclude": ["packages/*/dist"]
 }

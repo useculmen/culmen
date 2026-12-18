@@ -281,13 +281,13 @@ importers:
 
   packages/solid:
     dependencies:
-      '@culmen/spec':
-        specifier: workspace:*
-        version: link:../spec
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
+      '@culmen/spec':
+        specifier: workspace:*
+        version: link:../spec
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
