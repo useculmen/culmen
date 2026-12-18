@@ -3,6 +3,7 @@ import {
   chartLayout,
   chartSummary,
   describeCategory,
+  isRoundChart,
   nearestCategory,
   type ChartRow,
   type ChartSeries,
@@ -47,6 +48,8 @@ export function Chart(props: ChartProps) {
   });
 
   const kind = () => props.kind ?? "bar";
+  const round = () => isRoundChart(kind());
+  const axes = () => kind() !== "bar" && !round();
   const layout = createMemo(() =>
     chartLayout({
       kind: kind(),
@@ -71,6 +74,7 @@ export function Chart(props: ChartProps) {
     );
 
   const point = (event: PointerEvent) => {
+    if (round()) return;
     const { left } = plot.getBoundingClientRect();
     setActive(nearestCategory(layout(), event.clientX - left));
   };
@@ -142,7 +146,7 @@ export function Chart(props: ChartProps) {
                 )}
               </For>
             </g>
-            <Show when={kind() !== "bar" && current()}>
+            <Show when={axes() && current()}>
               {(category) => (
                 <line
                   class="culmen-chart__cursor"
@@ -171,7 +175,7 @@ export function Chart(props: ChartProps) {
                       />
                     )}
                   </For>
-                  <Show when={kind() !== "bar" && active() !== null}>
+                  <Show when={axes() && active() !== null}>
                     <circle
                       class="culmen-chart__marker"
                       cx={series.points[active()!]?.x}
@@ -182,6 +186,19 @@ export function Chart(props: ChartProps) {
                 </g>
               )}
             </For>
+            <g transform={`translate(${layout().width / 2} ${layout().height / 2})`}>
+              <For each={layout().slices}>
+                {(slice, index) => (
+                  <path
+                    class="culmen-chart__slice"
+                    data-series={slice.slot}
+                    d={slice.path}
+                    data-active={active() === index() ? "" : undefined}
+                    onPointerEnter={() => setActive(index())}
+                  />
+                )}
+              </For>
+            </g>
           </svg>
         </Show>
         <Show when={current()}>
@@ -189,7 +206,12 @@ export function Chart(props: ChartProps) {
             <div
               class="culmen-chart__tooltip"
               data-side={category().x > layout().width / 2 ? "start" : "end"}
-              style={{ "inset-inline-start": `${category().x}px` }}
+              style={{
+                "inset-inline-start": `${category().x}px`,
+                "inset-block-start": round()
+                  ? `${layout().slices[active()!]?.y ?? 0}px`
+                  : undefined,
+              }}
             >
               <div class="culmen-chart__tooltip-label">{category().label}</div>
               <For each={category().values}>
@@ -204,12 +226,12 @@ export function Chart(props: ChartProps) {
           )}
         </Show>
       </div>
-      <Show when={props.series.length > 1}>
+      <Show when={round() || props.series.length > 1}>
         <ul class="culmen-chart__legend">
-          <For each={props.series}>
-            {(series, index) => (
+          <For each={round() ? layout().slices : props.series}>
+            {(entry, index) => (
               <li class="culmen-chart__legend-item" data-series={index() + 1}>
-                {series.label}
+                {entry.label}
               </li>
             )}
           </For>

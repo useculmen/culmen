@@ -52,3 +52,24 @@ export const OneSeries: Story = {
     series: [{ key: "desktop", label: "Desktop" }],
   },
 };
+
+const browsers = [
+  { browser: "Chrome", visitors: 275 },
+  { browser: "Safari", visitors: 200 },
+  { browser: "Firefox", visitors: 187 },
+  { browser: "Edge", visitors: 173 },
+  { browser: "Other", visitors: 90 },
+];
+
+export const Pie: Story = {
+  args: {
+    "aria-label": "Visitors by browser",
+    kind: "pie",
+    data: browsers,
+    x: "browser",
+    xLabel: "Browser",
+    series: [{ key: "visitors", label: "Visitors" }],
+  },
+};
+
+export const Donut: Story = { args: { ...Pie.args, kind: "donut" } };
