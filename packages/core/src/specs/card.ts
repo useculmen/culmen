@@ -1,0 +1,35 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Card",
+  tier: "core",
+  status: "beta",
+  summary: "A bordered surface that groups one subject's title, description, content and actions.",
+  parts: {
+    root: { element: "div" },
+    header: { element: "div" },
+    title: { element: "h3" },
+    description: { element: "p" },
+    content: { element: "div" },
+    footer: { element: "div" },
+  },
+  props: {},
+  markup: {
+    html: '<div class="culmen-card"><div class="culmen-card__header"><h3 class="culmen-card__title">Team plan</h3><p class="culmen-card__description">For groups of up to ten people.</p></div><div class="culmen-card__content">$24 a month for each seat.</div><div class="culmen-card__footer">Billed every year.</div></div>',
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: [],
+  cssVars: ["--culmen-card-bg", "--culmen-card-border", "--culmen-card-padding"],
+  keyboard: {},
+  a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.11"] },
+  useWhen: [
+    "Grouping one subject's summary and actions, such as a plan, a project or a setting",
+    "Laying out a dashboard or a grid of comparable items",
+  ],
+  doNotUseWhen: [
+    "Rows of the same fields: use Table",
+    "Content that floats over the page: use Popover or Dialog",
+    "A whole page section: use a heading and spacing",
+  ],
+});
