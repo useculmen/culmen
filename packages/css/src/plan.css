@@ -1,0 +1,105 @@
+@layer culmen.components {
+  .culmen-plan {
+    --culmen-plan-marker-size: 0.75em;
+    --culmen-plan-active: var(--culmen-color-accent-bg);
+    --culmen-plan-done: var(--culmen-color-success-text);
+
+    display: grid;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-plan__title {
+    margin: 0;
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-plan__steps {
+    display: grid;
+    gap: var(--culmen-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-plan__step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--culmen-space-2);
+
+    &[data-status="active"] {
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+
+    &[data-status="done"],
+    &[data-status="skipped"] {
+      color: var(--culmen-color-fg-muted);
+    }
+
+    &[data-status="skipped"] .culmen-plan__label {
+      text-decoration: line-through;
+    }
+
+    &[data-status="failed"] {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-plan__marker {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--culmen-plan-marker-size);
+    block-size: var(--culmen-plan-marker-size);
+    border: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+    border-radius: 50%;
+    color: var(--culmen-color-fg-muted);
+
+    [data-status="active"] > & {
+      color: var(--culmen-plan-active);
+      background: radial-gradient(currentColor 35%, transparent 40%);
+    }
+
+    [data-status="done"] > & {
+      color: var(--culmen-plan-done);
+      background: currentColor;
+    }
+
+    [data-status="failed"] > & {
+      border-radius: 0;
+      background: currentColor;
+      color: var(--culmen-color-danger-text);
+      rotate: 45deg;
+      scale: 0.8;
+    }
+
+    [data-status="skipped"] > & {
+      block-size: calc(var(--culmen-border-width-hairline) * 2);
+      border: 0;
+      border-radius: 0;
+      background: currentColor;
+      align-self: center;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+
+      [data-status="active"] > & {
+        color: Highlight;
+      }
+    }
+  }
+
+  .culmen-plan__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
