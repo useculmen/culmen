@@ -1,8 +1,17 @@
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
 
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    emulateForcedColors: (active: boolean) => Promise<void>;
+  }
+}
+
+const emulateForcedColors: BrowserCommand<[active: boolean]> = async ({ page }, active) => {
+  await page.emulateMedia({ forcedColors: active ? "active" : "none" });
+};
 
 export default defineConfig({
   test: {
@@ -17,10 +26,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({
-              launchOptions: executablePath ? { executablePath } : {},
-            }),
-            instances: [{ browser: "chromium" }],
+            provider: playwright(),
+            commands: { emulateForcedColors },
+            instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
           },
         },
       },
