@@ -63,3 +63,4 @@ export * from "./scroll-follow.ts";
 export type * from "./message-parts.ts";
 export * from "./plan.ts";
 export * from "./sources.ts";
+export * from "./prompt.ts";
