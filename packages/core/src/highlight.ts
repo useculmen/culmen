@@ -1,0 +1,161 @@
+export type CodeTokenKind =
+  | "comment"
+  | "keyword"
+  | "string"
+  | "number"
+  | "function"
+  | "tag"
+  | "attribute";
+
+export interface CodeToken {
+  text: string;
+  kind: CodeTokenKind | null;
+}
+
+export type CodeHighlighter = (code: string, language: string) => readonly CodeToken[] | null;
+
+interface Grammar {
+  rules: readonly (readonly [CodeTokenKind | "word", string])[];
+  keywords: ReadonlySet<string>;
+  caseless?: boolean;
+}
+
+const words = (list: string) => new Set(list.split(" "));
+
+const number = String.raw`0[xob][\da-f_]+n?|\d[\d_]*(?:\.\d[\d_]*)?(?:e[+-]?\d+)?[a-z%]*`;
+const double = String.raw`"(?:[^"\\\n]|\\.)*"?`;
+const single = String.raw`'(?:[^'\\\n]|\\.)*'?`;
+const identifier = String.raw`[a-z_$][\w$]*`;
+
+const cLike: Grammar = {
+  rules: [
+    ["comment", String.raw`\/\/.*|\/\*[\s\S]*?(?:\*\/|$)`],
+    ["string", String.raw`${double}|${single}|` + "`(?:[^`\\\\]|\\\\.)*`?"],
+    ["number", number],
+    ["word", identifier],
+  ],
+  keywords: words(
+    "abstract as async await break case catch class const continue default defer delete do else enum export extends false final finally fn for from func function go if impl implements import in instanceof interface let match mod mut new nil null override package private protected pub public readonly return self static struct super switch this throw throws trait true try type typeof undefined use var void where while yield",
+  ),
+};
+
+const hash: Grammar = {
+  rules: [
+    ["comment", "#.*"],
+    ["string", `"""[\\s\\S]*?(?:"""|$)|'''[\\s\\S]*?(?:'''|$)|${double}|${single}`],
+    ["number", number],
+    ["word", identifier],
+  ],
+  keywords: words(
+    "and as assert async await begin break case class continue def del do done elif else elsif end except esac export fi finally for from function global if import in is lambda local module nil None nonlocal not or pass raise rescue return self then True False unless until while with yield",
+  ),
+};
+
+const sql: Grammar = {
+  rules: [
+    ["comment", String.raw`--.*|\/\*[\s\S]*?(?:\*\/|$)`],
+    ["string", `${single}|${double}`],
+    ["number", number],
+    ["word", identifier],
+  ],
+  keywords: words(
+    "add all alter and as asc between by case create delete desc distinct drop else end exists false from full group having if in index inner insert into is join key left like limit not null offset on or order outer primary references returning right select set table then true union unique update values view when where with",
+  ),
+  caseless: true,
+};
+
+const json: Grammar = {
+  rules: [
+    ["attribute", `${double}(?=\\s*:)`],
+    ["string", double],
+    ["number", String.raw`-?\d+(?:\.\d+)?(?:e[+-]?\d+)?`],
+    ["word", identifier],
+  ],
+  keywords: words("true false null"),
+};
+
+const css: Grammar = {
+  rules: [
+    ["comment", String.raw`\/\*[\s\S]*?(?:\*\/|$)`],
+    ["string", `${double}|${single}`],
+    ["keyword", String.raw`@[\w-]+|!important`],
+    ["attribute", String.raw`--[\w-]+|[a-z-]+(?=\s*:[^:{};]*[;}])`],
+    ["number", String.raw`#[\da-f]{3,8}\b|-?\d*\.?\d+[a-z%]*`],
+    ["function", String.raw`[\w-]+(?=\()`],
+  ],
+  keywords: new Set(),
+};
+
+const markup: Grammar = {
+  rules: [
+    ["comment", String.raw`<!--[\s\S]*?(?:-->|$)`],
+    ["tag", String.raw`<\/?[a-z][\w:-]*|\/?>`],
+    ["string", `${double}|${single}`],
+    ["attribute", String.raw`[a-z_:][\w:.-]*(?==)`],
+  ],
+  keywords: new Set(),
+};
+
+const languages: readonly (readonly [string, Grammar])[] = [
+  [
+    "js javascript jsx mjs cjs ts typescript tsx java c h cpp c++ cs csharp go golang rust rs swift kotlin kt php scala dart",
+    cLike,
+  ],
+  ["py python rb ruby sh bash shell zsh console yaml yml toml r perl dockerfile makefile", hash],
+  ["sql", sql],
+  ["json jsonc", json],
+  ["css scss less", css],
+  ["html xml svg vue svelte", markup],
+];
+
+const grammars = new Map(
+  languages.flatMap(([names, grammar]) => names.split(" ").map((name) => [name, grammar] as const)),
+);
+
+const call = /\s*\(/y;
+
+const compiled = new Map<Grammar, RegExp>();
+
+const pattern = (grammar: Grammar) => {
+  let regex = compiled.get(grammar);
+  if (!regex) {
+    regex = new RegExp(grammar.rules.map(([, source]) => `(${source})`).join("|"), "giy");
+    compiled.set(grammar, regex);
+  }
+  return regex;
+};
+
+export const highlightCode: CodeHighlighter = (code, language) => {
+  const grammar = grammars.get(language.toLowerCase());
+  if (!grammar) return null;
+  const regex = pattern(grammar);
+  const tokens: CodeToken[] = [];
+  const push = (text: string, kind: CodeTokenKind | null) => {
+    const last = tokens.at(-1);
+    if (last && last.kind === null && kind === null) last.text += text;
+    else tokens.push({ text, kind });
+  };
+  let index = 0;
+  while (index < code.length) {
+    regex.lastIndex = index;
+    const match = regex.exec(code);
+    if (!match || match[0] === "") {
+      push(code[index]!, null);
+      index += 1;
+      continue;
+    }
+    const rule = grammar.rules[match.slice(1).findIndex((group) => group !== undefined)]!;
+    const text = match[0];
+    let kind: CodeTokenKind | null = rule[0] === "word" ? null : rule[0];
+    if (rule[0] === "word") {
+      if (grammar.keywords.has(grammar.caseless ? text.toLowerCase() : text)) kind = "keyword";
+      else {
+        call.lastIndex = index + text.length;
+        if (call.test(code)) kind = "function";
+      }
+    }
+    push(text, kind);
+    index += text.length;
+  }
+  return tokens;
+};

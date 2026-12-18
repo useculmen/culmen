@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/code-block";
-import { propCases, type SpecProps } from "@culmen/core";
+import { highlightCode, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -14,6 +14,23 @@ export interface CodeBlockContract extends SpecProps<typeof spec> {
 }
 
 export type Render = (props: CodeBlockContract, container: HTMLElement) => () => void;
+
+export const renderCodeBlockMarkup: Render = (props, container) => {
+  const dispose = renderMarkup(spec)(props, container);
+  const target = container.querySelector(".culmen-code-block__code")!;
+  const tokens = highlightCode(props.children, props.language);
+  if (tokens)
+    target.replaceChildren(
+      ...tokens.map(({ text, kind }) => {
+        if (!kind) return text;
+        const span = document.createElement("span");
+        span.dataset["token"] = kind;
+        span.textContent = text;
+        return span;
+      }),
+    );
+  return dispose;
+};
 
 const code =
   "const stream = createMarkdownStream();\nfor await (const chunk of response) render(stream(text += chunk));\nrender(stream(text, true));";
@@ -68,7 +85,7 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
         const { root } = mount(props);
         const expected = document.createElement("div");
         disposers.push(
-          renderMarkup(spec)(
+          renderCodeBlockMarkup(
             { language: "ts", copyLabel: "Copy", children: code, ...props },
             expected,
           ),
@@ -86,6 +103,17 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
     test("wraps long lines when wrap is set", () => {
       const { pre } = mount({ wrap: true });
       expect(pre.scrollWidth).toBe(pre.clientWidth);
+    });
+
+    test("colors each kind of token apart from plain code", () => {
+      const { pre } = mount();
+      const color = (selector: string) => getComputedStyle(pre.querySelector(selector)!).color;
+      const colors = new Set(
+        ["keyword", "function"].map((kind) => color(`[data-token="${kind}"]`)),
+      );
+      expect(colors.size).toBe(2);
+      expect(colors.has(getComputedStyle(pre).color)).toBe(false);
+      expect(pre.textContent).toBe(code);
     });
 
     test("defines every documented CSS variable", () => {

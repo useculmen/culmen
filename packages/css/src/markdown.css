@@ -104,6 +104,31 @@
         background: none;
         font-size: inherit;
       }
+
+      & [data-token="comment"] {
+        color: var(--culmen-color-fg-muted);
+        font-style: italic;
+      }
+
+      & [data-token="keyword"] {
+        color: var(--culmen-color-danger-text);
+      }
+
+      & [data-token="string"] {
+        color: var(--culmen-color-success-text);
+      }
+
+      & [data-token="number"] {
+        color: var(--culmen-color-warning-text);
+      }
+
+      & :is([data-token="function"], [data-token="attribute"]) {
+        color: var(--culmen-color-accent-text);
+      }
+
+      & [data-token="tag"] {
+        color: var(--culmen-color-success-text);
+      }
     }
 
     & blockquote {

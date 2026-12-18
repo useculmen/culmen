@@ -36,7 +36,7 @@ export const markdownFixture = {
     '<p>Culmen re-parses <strong>only</strong> the <em>last</em> block, with <code>code</code> and a <a href="https://example.com/docs">link</a>.</p>',
     '<ul><li>First step</li><li><input type="checkbox" disabled checked aria-label="Done">Done step</li></ul>',
     "<ol><li>One</li><li>Two</li></ol>",
-    '<pre><code data-language="ts">const settled = blocks.slice(0, -1);</code></pre>',
+    '<pre><code data-language="ts"><span data-token="keyword">const</span> settled = blocks.<span data-token="function">slice</span>(<span data-token="number">0</span>, -<span data-token="number">1</span>);</code></pre>',
     '<table><thead><tr><th data-align="start">Package</th><th data-align="end">Size</th></tr></thead><tbody><tr><td data-align="start">core</td><td data-align="end">1 kB</td></tr></tbody></table>',
     "<blockquote><p>Quoted <del>old</del> note</p></blockquote>",
     "<hr>",
