@@ -14,7 +14,7 @@ import { Button } from "@culmen/solid/button";
 export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
-Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
+Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
 
 ## License
 

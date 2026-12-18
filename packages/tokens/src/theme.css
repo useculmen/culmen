@@ -2,16 +2,16 @@
 
 @import "../dist/tokens.css" layer(culmen.tokens);
 
-@layer culmen.tokens {
-  :root {
+@layer culmen.reset {
+  .culmen {
     color-scheme: light dark;
   }
 
-  [data-mode="light"] {
+  .culmen[data-mode="light"] {
     color-scheme: light;
   }
 
-  [data-mode="dark"] {
+  .culmen[data-mode="dark"] {
     color-scheme: dark;
   }
 }

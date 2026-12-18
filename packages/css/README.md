@@ -12,7 +12,9 @@ npm install @culmen/css @culmen/tokens
 ```
 
 ```html
-<button class="culmen-button" data-variant="outline" data-size="sm">Save</button>
+<body class="culmen">
+  <button class="culmen-button" data-variant="outline" data-size="sm">Save</button>
+</body>
 ```
 
 Each component is styled through a class and its `data-*` attributes, listed in the component's spec in `@culmen/core`.

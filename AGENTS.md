@@ -14,6 +14,7 @@ These rules apply to every contributor, human or agent.
 - `@culmen/tokens`, `@culmen/css`, `@culmen/core` and `@culmen/conformance` know nothing about any framework.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
+- Token custom properties sit on `:root`. Color scheme and any base styles apply only inside a `.culmen` root, and `data-mode="light"` or `data-mode="dark"` on that root fixes the mode. Tests and Storybook render inside `body.culmen`.
 - Stories set `parameters: { spec }`, and their controls come from the spec. Each framework has its own Storybook, so other targets can be composed beside it later.
 
 ## Code
