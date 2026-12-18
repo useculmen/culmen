@@ -1,0 +1,86 @@
+@layer culmen.components {
+  .culmen-accordion {
+    --culmen-accordion-rule: var(--culmen-color-border-default);
+    --culmen-accordion-trigger-padding: var(--culmen-space-3);
+
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-accordion__item {
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-accordion-rule);
+  }
+
+  .culmen-accordion__header {
+    margin: 0;
+    font: inherit;
+  }
+
+  .culmen-accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    inline-size: 100%;
+    padding-block: var(--culmen-accordion-trigger-padding);
+    padding-inline: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--culmen-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
+      margin-block-start: -0.25rem;
+      margin-inline-end: var(--culmen-space-1);
+      border-block-end: 0.125rem solid currentColor;
+      border-inline-end: 0.125rem solid currentColor;
+      transform: rotate(45deg);
+      transition: transform var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    &[data-open]::after {
+      margin-block-start: 0.25rem;
+      transform: rotate(-135deg);
+    }
+
+    &:hover:not([data-disabled]) {
+      text-decoration: underline;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-accordion__panel {
+    padding-block-end: var(--culmen-accordion-trigger-padding);
+    color: var(--culmen-color-fg-muted);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-accordion__trigger[data-disabled] {
+      color: GrayText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-accordion__trigger::after {
+      transition: none;
+    }
+  }
+}
