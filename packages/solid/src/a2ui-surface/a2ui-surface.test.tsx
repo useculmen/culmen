@@ -143,3 +143,47 @@ test("writes the selected choices as a list", () => {
   expect(boxes.map((box) => box.checked)).toEqual([false, true]);
   dispose();
 });
+
+test("shows a field's failed check once edited and disables a button whose check fails", () => {
+  const filled = { call: "required", args: { value: { path: "/name" } } };
+  const { container, dispose } = mount({
+    booking: {
+      ...a2uiSurfaceFixture,
+      data: { name: "" },
+      components: {
+        root: { id: "root", component: "Column", children: ["name", "submit"] },
+        name: {
+          id: "name",
+          component: "TextField",
+          label: "Name",
+          value: { path: "/name" },
+          checks: [{ condition: filled, message: "Enter a name" }],
+        },
+        submit: {
+          id: "submit",
+          component: "Button",
+          child: "label",
+          checks: [{ condition: filled, message: "Enter a name" }],
+        },
+        label: { id: "label", component: "Text", text: "Book" },
+      },
+    },
+  });
+  const input = container.querySelector("input")!;
+  const button = container.querySelector("button")!;
+  const error = () => container.querySelector(".culmen-field__error")?.textContent;
+  expect([error(), button.disabled]).toEqual([undefined, true]);
+  input.value = "A";
+  input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  flush();
+  expect([error(), button.disabled]).toEqual([undefined, false]);
+  input.value = "";
+  input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  flush();
+  expect([error(), button.disabled, input.getAttribute("aria-invalid")]).toEqual([
+    "Enter a name",
+    true,
+    "true",
+  ]);
+  dispose();
+});
