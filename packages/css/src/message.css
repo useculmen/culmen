@@ -1,0 +1,62 @@
+@layer culmen.components {
+  .culmen-message {
+    --culmen-message-bg: transparent;
+    --culmen-message-fg: var(--culmen-color-fg-default);
+    --culmen-message-border: transparent;
+
+    position: relative;
+    display: flow-root;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-message-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-message-bg);
+    color: var(--culmen-message-fg);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+
+    &[data-from="user"] {
+      --culmen-message-bg: var(--culmen-color-accent-subtle);
+      --culmen-message-border: var(--culmen-color-accent-subtle);
+
+      inline-size: fit-content;
+      max-inline-size: 80%;
+      margin-inline-start: auto;
+      padding: var(--culmen-space-2) var(--culmen-space-4);
+    }
+
+    &[data-streaming] > .culmen-message__content:empty::after {
+      content: "";
+      display: inline-block;
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-radius: 50%;
+      background: currentColor;
+      animation: culmen-message-pulse var(--culmen-duration-loop) var(--culmen-easing-standard)
+        infinite;
+    }
+  }
+
+  .culmen-message__author {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes culmen-message-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-message[data-streaming] > .culmen-message__content:empty::after {
+      animation: none;
+    }
+  }
+}
