@@ -1,0 +1,53 @@
+import { Repeat, merge, omit, type ComponentProps } from "solid-js";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/calendar";
+import {
+  Calendar as CalendarRoot,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+} from "@ui-sdk/solid/calendar";
+
+export type CalendarMode = NonNullable<SpecProps<typeof spec>["mode"]>;
+
+export interface CalendarProps extends Omit<
+  ComponentProps<typeof CalendarRoot>,
+  "class" | "render" | "children"
+> {
+  class?: string;
+}
+
+const step = { class: "culmen-button", "data-variant": "ghost", "data-size": "sm" } as const;
+
+export function Calendar(props: CalendarProps) {
+  const merged = merge({ months: 1 }, props);
+  const rest = omit(merged, "class");
+  return (
+    <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
+      <div class="culmen-calendar__header">
+        <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]} />
+        <CalendarHeading class="culmen-calendar__heading" />
+        <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]} />
+      </div>
+      <div class="culmen-calendar__months">
+        <Repeat count={merged.months}>
+          {(offset) => (
+            <CalendarGrid offset={offset} class="culmen-calendar__grid">
+              <CalendarWeekdays>
+                {(index) => <CalendarWeekday index={index} class="culmen-calendar__weekday" />}
+              </CalendarWeekdays>
+              <CalendarWeeks>
+                {(cell) => <CalendarDay value={cell.date} class="culmen-calendar__day" />}
+              </CalendarWeeks>
+            </CalendarGrid>
+          )}
+        </Repeat>
+      </div>
+    </CalendarRoot>
+  );
+}
