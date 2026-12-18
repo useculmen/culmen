@@ -1,0 +1,113 @@
+@layer culmen.components {
+  .culmen-slider {
+    --culmen-slider-fill: var(--culmen-color-accent-bg);
+    --culmen-slider-track: var(--culmen-color-border-default);
+    --culmen-slider-thumb-size: 1.25rem;
+
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-3);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+
+    &:has([aria-invalid="true"]) {
+      --culmen-slider-fill: var(--culmen-color-danger-border);
+    }
+  }
+
+  .culmen-slider__input {
+    --culmen-slider-percent: 50%;
+    --culmen-slider-bar: linear-gradient(
+        to right,
+        var(--culmen-slider-fill) var(--culmen-slider-percent),
+        var(--culmen-slider-track) var(--culmen-slider-percent)
+      )
+      center / 100% 0.375rem no-repeat;
+
+    flex: 1;
+    min-inline-size: 0;
+    block-size: var(--culmen-space-6);
+    margin: 0;
+    background: var(--culmen-slider-bar);
+    cursor: pointer;
+    appearance: none;
+
+    &:dir(rtl) {
+      --culmen-slider-bar: linear-gradient(
+          to left,
+          var(--culmen-slider-fill) var(--culmen-slider-percent),
+          var(--culmen-slider-track) var(--culmen-slider-percent)
+        )
+        center / 100% 0.375rem no-repeat;
+    }
+
+    &::-webkit-slider-thumb {
+      box-sizing: border-box;
+      inline-size: var(--culmen-slider-thumb-size);
+      block-size: var(--culmen-slider-thumb-size);
+      border: 0.125rem solid var(--culmen-slider-fill);
+      border-radius: 50%;
+      background: var(--culmen-color-bg-surface);
+      appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      inline-size: var(--culmen-slider-thumb-size);
+      block-size: var(--culmen-slider-thumb-size);
+      border: 0.125rem solid var(--culmen-slider-fill);
+      border-radius: 50%;
+      background: var(--culmen-color-bg-surface);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-offset);
+      }
+
+      &::-moz-range-thumb {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-offset);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-slider__value {
+    flex: none;
+    min-inline-size: 3ch;
+    color: var(--culmen-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-slider {
+      --culmen-slider-fill: Highlight;
+      --culmen-slider-track: CanvasText;
+    }
+
+    .culmen-slider__input {
+      forced-color-adjust: none;
+
+      &::-webkit-slider-thumb {
+        background: Canvas;
+      }
+
+      &::-moz-range-thumb {
+        background: Canvas;
+      }
+    }
+  }
+}
