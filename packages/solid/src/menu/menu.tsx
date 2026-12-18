@@ -5,10 +5,13 @@ import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx"
 import type spec from "@culmen/core/specs/menu";
 import {
   Menu as MenuRoot,
+  MenuCheckboxItem as MenuCheckboxItemPart,
   MenuContent as MenuContentPart,
   MenuGroup as MenuGroupPart,
   MenuGroupLabel as MenuGroupLabelPart,
   MenuItem as MenuItemPart,
+  MenuRadioGroup as MenuRadioGroupPart,
+  MenuRadioItem as MenuRadioItemPart,
   MenuSeparator as MenuSeparatorPart,
   MenuTrigger as MenuTriggerPart,
 } from "@ui-sdk/solid/menu";
@@ -31,6 +34,27 @@ export type MenuTriggerProps = ButtonLookProps<ComponentProps<typeof MenuTrigger
 
 export interface MenuItemProps extends Omit<
   ComponentProps<typeof MenuItemPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export interface MenuCheckboxItemProps extends Omit<
+  ComponentProps<typeof MenuCheckboxItemPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export interface MenuRadioGroupProps<T extends string = string> extends Omit<
+  ComponentProps<typeof MenuRadioGroupPart<T>>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export interface MenuRadioItemProps extends Omit<
+  ComponentProps<typeof MenuRadioItemPart>,
   "class" | "render"
 > {
   class?: string;
@@ -70,6 +94,21 @@ function Item(props: MenuItemProps) {
   return <MenuItemPart {...rest} class={["culmen-menu__item", props.class]} />;
 }
 
+function CheckboxItem(props: MenuCheckboxItemProps) {
+  const rest = omit(props, "class");
+  return <MenuCheckboxItemPart {...rest} class={["culmen-menu__item", props.class]} />;
+}
+
+function RadioGroup<T extends string = string>(props: MenuRadioGroupProps<T>) {
+  const rest = omit(props, "class");
+  return <MenuRadioGroupPart<T> {...rest} class={["culmen-menu__group", props.class]} />;
+}
+
+function RadioItem(props: MenuRadioItemProps) {
+  const rest = omit(props, "class");
+  return <MenuRadioItemPart {...rest} class={["culmen-menu__item", props.class]} />;
+}
+
 function Group(props: MenuGroupProps) {
   const rest = omit(props, "class");
   return <MenuGroupPart {...rest} class={["culmen-menu__group", props.class]} />;
@@ -90,6 +129,9 @@ export const Menu = {
   Trigger,
   Content,
   Item,
+  CheckboxItem,
+  RadioGroup,
+  RadioItem,
   Group,
   GroupLabel,
   Separator,
