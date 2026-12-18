@@ -1,0 +1,50 @@
+import "@culmen/css/button.css";
+import spec from "@culmen/spec/button";
+import { For } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "./button.tsx";
+
+const meta = {
+  title: "Core/Button",
+  component: Button,
+  parameters: { spec },
+  args: { children: "Save changes" },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem" }}>
+      <For each={spec.props.variant.type}>
+        {(variant) => (
+          <Button {...args} variant={variant}>
+            {variant}
+          </Button>
+        )}
+      </For>
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+      <For each={spec.props.size.type}>
+        {(size) => (
+          <Button {...args} size={size}>
+            {size}
+          </Button>
+        )}
+      </For>
+    </div>
+  ),
+};
+
+export const Loading: Story = { args: { loading: true } };
+
+export const Disabled: Story = { args: { disabled: true } };

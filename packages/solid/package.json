@@ -22,15 +22,21 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "storybook": "storybook dev --port 6006",
+    "build:storybook": "storybook build --output-dir storybook-static"
   },
   "dependencies": {
     "@culmen/css": "workspace:*"
   },
   "devDependencies": {
     "@culmen/conformance": "workspace:*",
+    "@culmen/spec": "workspace:*",
+    "@culmen/tokens": "workspace:*",
     "@solidjs/web": "catalog:",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:"
   },
   "peerDependencies": {
     "@solidjs/web": "catalog:peers",

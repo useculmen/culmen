@@ -33,3 +33,17 @@ export const propCases = <S extends ComponentSpec>(spec: S) =>
       ? [{ [name]: true } as SpecProps<S>]
       : prop.type.map((value) => ({ [name]: value }) as SpecProps<S>),
   );
+
+export const specArgTypes = (spec: ComponentSpec) =>
+  Object.fromEntries(
+    Object.entries(spec.props).map(([name, prop]) => [
+      name,
+      {
+        name,
+        table: { defaultValue: { summary: String(prop.default) } },
+        ...(prop.type === "boolean"
+          ? { control: { type: "boolean" as const } }
+          : { control: { type: "select" as const }, options: prop.type }),
+      },
+    ]),
+  );
