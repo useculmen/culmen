@@ -195,6 +195,9 @@ catalogs:
     '@solidjs/web':
       specifier: 2.0.5
       version: 2.0.5
+    '@storybook/addon-a11y':
+      specifier: 11.0.7
+      version: 11.0.7
     '@tabler/icons':
       specifier: 3.59.0
       version: 3.59.0
@@ -419,6 +422,9 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
+      '@storybook/addon-a11y':
+        specifier: 'catalog:'
+        version: 11.0.7(storybook@11.0.7(react@19.3.1))
       solid-js:
         specifier: 'catalog:'
         version: 2.0.5
@@ -1625,6 +1631,11 @@ packages:
 
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
+
+  '@storybook/addon-a11y@11.0.7':
+    resolution: {integrity: sha512-jIkuC/nZZA5CvjLA690KO9ynRaUO8nfb5ci8Ph/nPchPTw4grRTrO4tFieB16P/lbwL1WFLwPwxsdZgeFkJx7w==}
+    peerDependencies:
+      storybook: ^11.0.7
 
   '@storybook/builder-vite@11.0.7':
     resolution: {integrity: sha512-rmVtr4oQTgL3M8JQBMPmyMR8ya9QdnHG52nhSHuXFT8lK+FpYwflkdgshoUPXm5JfGomsgX+UeOVaACQ0TzvHg==}
@@ -3626,6 +3637,11 @@ snapshots:
       solid-js: 2.0.5
 
   '@speed-highlight/core@1.2.24': {}
+
+  '@storybook/addon-a11y@11.0.7(storybook@11.0.7(react@19.3.1))':
+    dependencies:
+      axe-core: 4.14.1
+      storybook: 11.0.7(react@19.3.1)
 
   '@storybook/builder-vite@11.0.7(storybook@11.0.7(react@19.3.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:

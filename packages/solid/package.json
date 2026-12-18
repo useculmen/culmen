@@ -43,6 +43,7 @@
     "@culmen/tokens": "workspace:*",
     "@fontsource-variable/mona-sans": "catalog:",
     "@solidjs/web": "catalog:",
+    "@storybook/addon-a11y": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:"
