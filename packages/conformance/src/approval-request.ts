@@ -1,0 +1,172 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/approval-request";
+import { propCases, type SpecProps } from "@culmen/core";
+import axe from "axe-core";
+import { renderMarkup, structure } from "./markup.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { commands, server, userEvent } from "vitest/browser";
+
+export interface ApprovalRequestContract extends SpecProps<typeof spec> {
+  title: string;
+  approveLabel: string;
+  denyLabel: string;
+  alwaysAllowLabel?: string;
+  class?: string;
+  onApprove?: () => void;
+  onDeny?: () => void;
+  onAlwaysAllow?: () => void;
+  children: string;
+}
+
+export type Render = (props: ApprovalRequestContract, container: HTMLElement) => () => void;
+
+const host = () => {
+  const element = document.createElement("main");
+  element.style.cssText =
+    "inline-size: 24rem; padding: 1rem; background: var(--culmen-color-bg-canvas)";
+  document.body.append(element);
+  return element;
+};
+
+const defaults = (given: Partial<ApprovalRequestContract>): ApprovalRequestContract => ({
+  title: "Allow write_file to run?",
+  approveLabel: "Allow",
+  denyLabel: "Deny",
+  children: "Writes src/tabs.tsx, replacing 42 lines.",
+  ...(given.risk === "high" ? {} : { alwaysAllowLabel: "Always allow" }),
+  ...given,
+});
+
+export function describeApprovalRequest(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = (overrides: Partial<ApprovalRequestContract> = {}) => {
+    const element = host();
+    disposers.push(render(defaults(overrides), element));
+    const root = element.querySelector<HTMLElement>(".culmen-approval-request")!;
+    const button = (part: string) =>
+      root.querySelector<HTMLButtonElement>(`.culmen-approval-request__${part}`)!;
+    return { root, approve: button("approve"), deny: button("deny"), always: button("always") };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  const cases = propCases(spec);
+
+  describe.each(["light", "dark"])("ApprovalRequest in %s mode", (mode) => {
+    test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
+      "%s passes axe",
+      async (_, props) => {
+        document.body.dataset.mode = mode;
+        mount(props);
+        const { violations } = await axe.run(document.body);
+        expect(violations.map((violation) => violation.id)).toEqual([]);
+      },
+    );
+  });
+
+  describe("ApprovalRequest spec conformance", () => {
+    test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
+      "renders the markup in the spec with %s",
+      (_, props) => {
+        const { root } = mount(props);
+        const expected = document.createElement("div");
+        disposers.push(renderMarkup(spec)(defaults(props), expected));
+        expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+      },
+    );
+
+    test("is a region named by its title, which announces itself", () => {
+      const { root } = mount();
+      const title = document.getElementById(root.getAttribute("aria-labelledby")!)!;
+      expect(title.textContent).toBe("Allow write_file to run?");
+      expect(title.getAttribute("role")).toBe("status");
+      expect(root.dataset.risk).toBe(spec.props.risk.default);
+    });
+
+    test("defines every documented CSS variable", () => {
+      const style = getComputedStyle(mount().root);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+
+    test("forwards class to the root", () => {
+      const { root } = mount({ class: "app-approval" });
+      expect(root.classList.contains("culmen-approval-request")).toBe(true);
+      expect(root.classList.contains("app-approval")).toBe(true);
+    });
+
+    test("never takes focus when it appears", () => {
+      const field = document.createElement("textarea");
+      field.setAttribute("aria-label", "Prompt");
+      document.body.append(field);
+      field.focus();
+      mount();
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("marks a high-risk request with a shape as well as color", () => {
+      const [low, high] = (["low", "high"] as const).map(
+        (risk) =>
+          getComputedStyle(
+            mount({ risk }).root.querySelector(".culmen-approval-request__title")!,
+            "::before",
+          ).content,
+      );
+      expect(low).toBe("none");
+      expect(high).not.toBe("none");
+    });
+
+    test("meets the 24 by 24 CSS pixel target size on every button", () => {
+      const { approve, deny, always } = mount();
+      for (const button of [approve, deny, always]) {
+        const { width, height } = button.getBoundingClientRect();
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+      }
+    });
+  });
+
+  describe.runIf(scripted)("ApprovalRequest behavior", () => {
+    test("reports allow, deny and always allow from their buttons", async () => {
+      const onApprove = vi.fn();
+      const onDeny = vi.fn();
+      const onAlwaysAllow = vi.fn();
+      const { approve, deny, always } = mount({ onApprove, onDeny, onAlwaysAllow });
+      await userEvent.click(approve);
+      await userEvent.click(deny);
+      await userEvent.click(always);
+      expect(onApprove).toHaveBeenCalledOnce();
+      expect(onDeny).toHaveBeenCalledOnce();
+      expect(onAlwaysAllow).toHaveBeenCalledOnce();
+    });
+
+    test("offers no standing permission for a high-risk request", () => {
+      const { always } = mount({ risk: "high", alwaysAllowLabel: "Always allow" });
+      expect(always).toBeNull();
+    });
+
+    test("reaches allow before deny with Tab", async () => {
+      const { approve, deny } = mount();
+      approve.focus();
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toBe(deny);
+    });
+  });
+
+  describe("ApprovalRequest in forced colors", () => {
+    test.runIf(server.browser === "chromium")("keeps a visible boundary", async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const style = getComputedStyle(mount().root);
+        expect(style.borderTopStyle).toBe("solid");
+        expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+  });
+}
