@@ -1,0 +1,20 @@
+@layer culmen.components {
+  .culmen-tooltip {
+    --culmen-tooltip-bg: var(--culmen-color-fg-default);
+    --culmen-tooltip-fg: var(--culmen-color-bg-surface);
+    --culmen-tooltip-max-width: 20rem;
+
+    box-sizing: border-box;
+    max-inline-size: var(--culmen-tooltip-max-width);
+    margin: 0;
+    padding: var(--culmen-space-1) var(--culmen-space-2);
+    overflow: visible;
+    border: var(--culmen-border-width-hairline) solid transparent;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-tooltip-bg);
+    color: var(--culmen-tooltip-fg);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+}
