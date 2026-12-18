@@ -1,0 +1,35 @@
+@layer culmen.components {
+  .culmen-citation {
+    --culmen-citation-bg: var(--culmen-color-accent-subtle);
+    --culmen-citation-fg: var(--culmen-color-fg-default);
+
+    display: inline-block;
+    min-inline-size: 1.5em;
+    margin-inline: 0.15em;
+    padding-inline: 0.3em;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-citation-bg);
+    color: var(--culmen-citation-fg);
+    font-family: var(--culmen-font-family-text);
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: 0.3em;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (forced-colors: active) {
+      border: var(--culmen-border-width-hairline) solid LinkText;
+    }
+  }
+}
