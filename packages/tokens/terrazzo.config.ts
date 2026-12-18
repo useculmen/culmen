@@ -10,6 +10,7 @@ export default defineConfig({
   plugins: [
     css({
       filename: "tokens.css",
+      baseSelector: ":root, .culmen",
       variableName: (token) => variable(token.id),
       transform(token, options) {
         const { light, dark } = token.mode;
