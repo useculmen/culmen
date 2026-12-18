@@ -23,6 +23,7 @@ export const chartFixture = {
 
 export interface ChartContract extends SpecProps<typeof spec> {
   class?: string;
+  series?: readonly { key: string; label: string }[];
 }
 
 export type Render = (props: ChartContract, container: HTMLElement) => () => void;
@@ -42,7 +43,10 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     const host = document.createElement("main");
     host.style.cssText = "inline-size: 28rem; background: var(--culmen-color-bg-canvas)";
     document.body.append(host);
-    disposers.push(render(overrides, host));
+    const round = overrides.kind === "pie" || overrides.kind === "donut";
+    const props =
+      scripted && round ? { series: chartFixture.series.slice(0, 1), ...overrides } : overrides;
+    disposers.push(render(props, host));
     await settle();
     await settle();
     return host.querySelector<HTMLElement>(".culmen-chart")!;
@@ -126,6 +130,31 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       const area = await mount({ kind: "area" });
       expect(all(area, "area")).toHaveLength(2);
       expect(all(area, "line")).toHaveLength(2);
+    });
+
+    test("draws one slice per category for pie and donut, with the first series", async () => {
+      const pie = await mount({ kind: "pie" });
+      const slices = all(pie, "slice");
+      expect(slices.map((slice) => slice.dataset.series)).toEqual(["1", "2", "3"]);
+      expect(pie.querySelectorAll(".culmen-chart__legend-item")).toHaveLength(3);
+      expect(part(pie, "plot")!.getAttribute("aria-label")).toBe(
+        "Pie chart of Desktop, January to March.",
+      );
+      const pieArea = slices[1]!.getBoundingClientRect();
+      document.body.replaceChildren();
+      const donut = await mount({ kind: "donut" });
+      expect(all(donut, "slice")[1]!.getAttribute("d")).not.toBe(slices[1]!.getAttribute("d"));
+      expect(pieArea.width).toBeGreaterThan(0);
+    });
+
+    test("shows a slice's value under the pointer", async () => {
+      const root = await mount({ kind: "donut" });
+      const slice = all(root, "slice")[1]!;
+      const { width, height } = slice.getBoundingClientRect();
+      await userEvent.hover(slice, { position: { x: width / 2, y: height - 8 } });
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toBe("FebruaryDesktop305");
+      expect(all(root, "slice")[1]!.hasAttribute("data-active")).toBe(true);
     });
 
     test("reads each category with the arrow keys and announces it", async () => {

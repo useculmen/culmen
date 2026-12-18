@@ -84,6 +84,15 @@
     }
   }
 
+  .culmen-chart__slice {
+    fill: var(--culmen-chart-series);
+    transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    .culmen-chart__plot[data-active] &:not([data-active]) {
+      opacity: 0.4;
+    }
+  }
+
   .culmen-chart__line {
     fill: none;
     stroke: var(--culmen-chart-series);
@@ -227,6 +236,12 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-chart__slice {
+      transition: none;
+    }
+  }
+
   @media (forced-colors: active) {
     .culmen-chart [data-series] {
       forced-color-adjust: none;
@@ -241,6 +256,7 @@
     }
 
     .culmen-chart__bar,
+    .culmen-chart__slice,
     .culmen-chart__area {
       stroke: CanvasText;
       stroke-width: 1px;
