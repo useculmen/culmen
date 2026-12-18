@@ -1,0 +1,41 @@
+@layer culmen.components {
+  .culmen-skeleton {
+    --culmen-skeleton-bg: var(--culmen-color-bg-hover);
+    --culmen-skeleton-radius: var(--culmen-radius-control);
+
+    block-size: 4rem;
+    border-radius: var(--culmen-skeleton-radius);
+    background: var(--culmen-skeleton-bg);
+    animation: culmen-skeleton-pulse var(--culmen-duration-loop) var(--culmen-easing-standard)
+      infinite;
+
+    &[data-shape="text"] {
+      block-size: 1em;
+    }
+
+    &[data-shape="circle"] {
+      inline-size: 2.5rem;
+      block-size: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+  }
+
+  @keyframes culmen-skeleton-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-skeleton {
+      background: GrayText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-skeleton {
+      animation: none;
+    }
+  }
+}
