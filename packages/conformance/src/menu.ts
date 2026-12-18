@@ -10,11 +10,22 @@ export interface MenuContract extends SpecProps<typeof spec> {
   class?: string;
   defaultOpen?: boolean;
   onAction?: (value: string) => void;
+  onCheckedChange?: (checked: boolean) => void;
+  onValueChange?: (value: string) => void;
 }
 
 export type Render = (props: MenuContract, container: HTMLElement) => () => void;
 
-export const items = ["Rename", "Duplicate", "Delete"] as const;
+export const items = [
+  "Rename",
+  "Duplicate",
+  "Show hidden files",
+  "Sort by name",
+  "Sort by date",
+  "Delete",
+] as const;
+
+const indicator = (item: Element) => getComputedStyle(item, "::before").visibility;
 
 export const renderMenuMarkup: Render = (props, container) => {
   const { defaultOpen, ...given } = props;
@@ -86,7 +97,19 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       expect(menu()).toHaveAccessibleName("Actions");
       const item = menu()!.querySelectorAll(".culmen-menu__item");
       expect(item[1]!.getAttribute("aria-disabled")).toBe("true");
-      expect(item[2]!.hasAttribute("data-destructive")).toBe(true);
+      expect(item[5]!.hasAttribute("data-destructive")).toBe(true);
+    });
+
+    test("shows an indicator on checked checkbox and radio items only", async () => {
+      const { menu } = await mount({ defaultOpen: true });
+      const item = menu()!.querySelectorAll(".culmen-menu__item");
+      expect(item[2]).toHaveAttribute("role", "menuitemcheckbox");
+      expect([2, 3, 4].map((index) => indicator(item[index]!))).toEqual([
+        "visible",
+        "visible",
+        "hidden",
+      ]);
+      expect(getComputedStyle(item[0]!, "::before").content).toBe("none");
     });
 
     test.runIf(scripted)("exposes every documented data attribute while open", async () => {
@@ -130,6 +153,23 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       expect(onAction).toHaveBeenCalledExactlyOnceWith("delete");
       await expect.poll(() => isOpen(menu())).toBe(false);
       expect(document.activeElement).toBe(trigger);
+    });
+
+    test("toggles a checkbox item and picks a radio item without closing", async () => {
+      const onCheckedChange = vi.fn();
+      const onValueChange = vi.fn();
+      const { trigger, menu } = await mount({ onCheckedChange, onValueChange });
+      await userEvent.click(trigger);
+      await expect.poll(() => isOpen(menu())).toBe(true);
+      const item = () => menu()!.querySelectorAll<HTMLElement>(".culmen-menu__item");
+      await userEvent.click(item()[2]!);
+      await expect.poll(() => item()[2]!.getAttribute("aria-checked")).toBe("false");
+      expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(false);
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+      await expect.poll(() => item()[4]!.getAttribute("aria-checked")).toBe("true");
+      expect(item()[3]!.getAttribute("aria-checked")).toBe("false");
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith("date");
+      expect(isOpen(menu())).toBe(true);
     });
 
     test("does not run a disabled item and closes on Escape", async () => {

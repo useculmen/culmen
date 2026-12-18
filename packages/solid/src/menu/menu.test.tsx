@@ -23,8 +23,23 @@ describeMenu((props, container) => {
             {items[1]}
           </Menu.Item>
           <Menu.Separator />
-          <Menu.Item value="delete" destructive>
+          <Menu.CheckboxItem
+            value="hidden"
+            defaultChecked
+            onCheckedChange={(checked) => props.onCheckedChange?.(checked)}
+          >
             {items[2]}
+          </Menu.CheckboxItem>
+          <Menu.RadioGroup
+            defaultValue="name"
+            onValueChange={(value) => props.onValueChange?.(value)}
+          >
+            <Menu.RadioItem value="name">{items[3]}</Menu.RadioItem>
+            <Menu.RadioItem value="date">{items[4]}</Menu.RadioItem>
+          </Menu.RadioGroup>
+          <Menu.Separator />
+          <Menu.Item value="delete" destructive>
+            {items[5]}
           </Menu.Item>
         </Menu.Content>
       </Menu.Root>

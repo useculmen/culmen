@@ -5,10 +5,13 @@ export default defineSpec({
   tier: "core",
   status: "beta",
   summary:
-    "Offers a short list of actions from a button, chosen with the pointer or with arrow keys, typeahead and Enter.",
+    "Offers a short list of actions and options from a button, chosen with the pointer or with arrow keys, typeahead and Enter. Checkbox items toggle an option and radio items pick one of a group, both keeping the menu open.",
   parts: {
     root: { element: "div" },
     item: { element: "div" },
+    checkboxItem: { element: "div" },
+    radioGroup: { element: "div" },
+    radioItem: { element: "div" },
     group: { element: "div" },
     groupLabel: { element: "div" },
     separator: { element: "div" },
@@ -19,7 +22,7 @@ export default defineSpec({
     align: { type: ["start", "center", "end"], default: "start" },
   },
   markup: {
-    html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
+    html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__group" role="group"><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="false" data-unchecked></div></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
     slots: {},
     attributes: { side: "data-side", align: "data-align" },
   },
@@ -33,8 +36,10 @@ export default defineSpec({
     "--culmen-menu-min-width",
   ],
   keyboard: {
-    Enter: "open the menu from the trigger, or run the highlighted item and close the menu",
-    Space: "open the menu from the trigger, or run the highlighted item and close the menu",
+    Enter:
+      "open the menu from the trigger, run the highlighted item and close the menu, or toggle the highlighted checkbox or radio item",
+    Space:
+      "open the menu from the trigger, run the highlighted item and close the menu, or toggle the highlighted checkbox or radio item",
     ArrowDown: "open the menu from the trigger, or highlight the next item",
     ArrowUp: "open the menu at its last item, or highlight the previous item",
     Home: "highlight the first item",
@@ -45,6 +50,7 @@ export default defineSpec({
   a11y: { role: "menu", wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
   useWhen: [
     "The user picks one of a few actions that apply to a control or a row, such as Rename or Delete",
+    "The user toggles view options, such as showing hidden files or choosing a sort order",
   ],
   doNotUseWhen: [
     "Choosing a value for a form field: use Select",
