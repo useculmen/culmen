@@ -1,0 +1,34 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Progress",
+  tier: "core",
+  status: "beta",
+  summary:
+    "A bar that fills as a task of known length completes, or moves without a value while its length is unknown. Built on UI SDK progress.",
+  parts: {
+    root: { element: "div" },
+    label: { element: "span" },
+    value: { element: "span" },
+    track: { element: "div" },
+    indicator: { element: "div" },
+  },
+  props: {},
+  markup: {
+    html: '<div class="culmen-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40%" aria-labelledby="label" data-progressing><span class="culmen-progress__label" id="label" data-progressing>Uploading report</span><span class="culmen-progress__value" aria-hidden="true" data-progressing>40%</span><div class="culmen-progress__track" data-progressing><div class="culmen-progress__indicator" data-progressing style="inline-size: 40%"></div></div></div>',
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-progressing", "data-complete", "data-indeterminate"],
+  cssVars: ["--culmen-progress-height", "--culmen-progress-track", "--culmen-progress-indicator"],
+  keyboard: {},
+  a11y: { role: "progressbar", wcag: ["1.3.1", "1.4.11", "2.2.2", "2.3.3", "4.1.2"] },
+  useWhen: [
+    "Showing how far an upload, export or setup has come",
+    "A task whose length is unknown at first but that will report progress",
+  ],
+  doNotUseWhen: [
+    "A value within a known range that is not a task, such as disk usage: use Meter",
+    "Work that never reports progress: use Spinner",
+  ],
+});

@@ -1,0 +1,84 @@
+@layer culmen.components {
+  .culmen-progress {
+    --culmen-progress-height: var(--culmen-space-2);
+    --culmen-progress-track: var(--culmen-color-bg-hover);
+    --culmen-progress-indicator: var(--culmen-color-accent-bg);
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--culmen-space-1) var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-progress__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-progress__value {
+    grid-column: 2;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-progress__track {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: var(--culmen-progress-height);
+    overflow: hidden;
+    border-radius: var(--culmen-progress-height);
+    background: var(--culmen-progress-track);
+  }
+
+  .culmen-progress__indicator {
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--culmen-progress-indicator);
+    transition: inline-size var(--culmen-duration-normal) var(--culmen-easing-standard);
+
+    &[data-indeterminate] {
+      inline-size: 40%;
+      animation: culmen-progress-sweep calc(2 * var(--culmen-duration-loop))
+        var(--culmen-easing-standard) infinite;
+    }
+  }
+
+  @keyframes culmen-progress-sweep {
+    from {
+      translate: -100% 0;
+    }
+
+    to {
+      translate: 250% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-progress__track {
+      border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+
+    .culmen-progress__indicator {
+      background: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-progress__indicator {
+      transition: none;
+
+      &[data-indeterminate] {
+        inline-size: 100%;
+        animation: culmen-progress-pulse calc(2 * var(--culmen-duration-loop)) linear infinite;
+      }
+    }
+  }
+
+  @keyframes culmen-progress-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}
