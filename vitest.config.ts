@@ -1,9 +1,6 @@
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
-
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
-
 export default defineConfig({
   test: {
     projects: [
@@ -17,10 +14,8 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({
-              launchOptions: executablePath ? { executablePath } : {},
-            }),
-            instances: [{ browser: "chromium" }],
+            provider: playwright(),
+            instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
           },
         },
       },

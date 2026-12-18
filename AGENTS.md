@@ -19,7 +19,7 @@ These rules apply to every contributor, human or agent.
 
 ## Tests
 
-- Component tests run in real Chromium through Vitest browser mode. Run `pnpm exec playwright install chromium` once, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a Chromium binary.
+- Component tests run in Chromium, Firefox and WebKit through Vitest browser mode. Run `pnpm exec playwright install chromium firefox webkit` once.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
 - Every example passes axe-core in light and dark mode.
 
