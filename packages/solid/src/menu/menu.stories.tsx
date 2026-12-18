@@ -54,3 +54,26 @@ export const Open: Story = {
     </div>
   ),
 };
+
+export const Options: Story = {
+  render: (args) => (
+    <div style={{ "min-block-size": "17rem", "min-inline-size": "12rem" }}>
+      <Menu.Root defaultOpen>
+        <Menu.Trigger variant="outline">View</Menu.Trigger>
+        <Menu.Content {...args}>
+          <Menu.CheckboxItem value="hidden" defaultChecked>
+            Show hidden files
+          </Menu.CheckboxItem>
+          <Menu.CheckboxItem value="extensions">Show extensions</Menu.CheckboxItem>
+          <Menu.Separator />
+          <Menu.RadioGroup defaultValue="name">
+            <Menu.GroupLabel>Sort by</Menu.GroupLabel>
+            <Menu.RadioItem value="name">Name</Menu.RadioItem>
+            <Menu.RadioItem value="date">Date modified</Menu.RadioItem>
+            <Menu.RadioItem value="size">Size</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Root>
+    </div>
+  ),
+};
