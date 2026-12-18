@@ -1,0 +1,51 @@
+import { createSignal, merge, omit, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/code-block";
+import { Button } from "../button/button.tsx";
+
+type CodeBlockSpecProps = SpecProps<typeof spec>;
+
+export interface CodeBlockProps
+  extends
+    CodeBlockSpecProps,
+    Omit<JSX.HTMLAttributes<HTMLElement>, keyof CodeBlockSpecProps | "children"> {
+  code: string;
+  language?: string;
+  copyLabel?: string;
+  copiedLabel?: string;
+}
+
+export function CodeBlock(props: CodeBlockProps) {
+  const merged = merge({ wrap: false, copyLabel: "Copy", copiedLabel: "Copied" } as const, props);
+  const rest = omit(merged, "wrap", "code", "language", "copyLabel", "copiedLabel", "class");
+  const [status, setStatus] = createSignal("");
+  let reset: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(reset));
+  const copy = async () => {
+    await navigator.clipboard.writeText(merged.code);
+    setStatus(merged.copiedLabel);
+    clearTimeout(reset);
+    reset = setTimeout(() => setStatus(""), 2000);
+  };
+  return (
+    <figure
+      {...rest}
+      class={["culmen-code-block", merged.class]}
+      data-wrap={merged.wrap ? "" : undefined}
+    >
+      <figcaption class="culmen-code-block__header">
+        <span class="culmen-code-block__language">{merged.language}</span>
+        <Button class="culmen-code-block__copy" variant="ghost" size="sm" onClick={copy}>
+          {merged.copyLabel}
+        </Button>
+      </figcaption>
+      <pre class="culmen-code-block__pre" tabindex="0">
+        <code class="culmen-code-block__code">{merged.code}</code>
+      </pre>
+      <span class="culmen-code-block__status" role="status">
+        {status()}
+      </span>
+    </figure>
+  );
+}
