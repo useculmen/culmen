@@ -1,0 +1,32 @@
+{
+  "name": "@culmen/solid",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Styled, accessible SolidJS 2 components for Culmen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/solid"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./button": "./src/button/index.ts",
+    "./button.css": "./src/button/button.css"
+  },
+  "dependencies": {
+    "@culmen/spec": "workspace:*",
+    "@culmen/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  }
+}
