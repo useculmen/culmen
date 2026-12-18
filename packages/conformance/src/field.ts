@@ -145,9 +145,15 @@ export function describeField<P extends FieldContract>(
       expect(mount({ label } as P).control.hasAttribute("aria-describedby")).toBe(false);
     });
 
-    test("passes required, disabled and invalid to the control", () => {
-      const { control } = mount({ label, required: true, disabled: true, invalid: true } as P);
-      expect(control.matches(':required, [aria-required="true"]')).toBe(true);
+    test("passes its state props to the control", () => {
+      const required = "required" in spec.props;
+      const { control } = mount({
+        label,
+        ...(required ? { required } : {}),
+        disabled: true,
+        invalid: true,
+      } as P);
+      expect(control.matches(':required, [aria-required="true"]')).toBe(required);
       expect(control.matches(":disabled")).toBe(true);
       expect(control.getAttribute("aria-invalid")).toBe("true");
     });
