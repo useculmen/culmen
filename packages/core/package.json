@@ -27,7 +27,9 @@
         "types": "./dist/specs/*.d.ts",
         "default": "./dist/specs/*.js"
       }
-    }
+    },
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -20,6 +20,10 @@
     "./theme.css": "./src/theme.css",
     "./tokens.css": "./dist/tokens.css"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tz build",
     "prepack": "tz build"
