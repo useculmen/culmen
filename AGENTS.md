@@ -64,4 +64,5 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Pull requests
 
 - Every change reaches `main` through a pull request.
-- Pull requests merge with a merge commit. Do not squash, rebase or force push.
+- Pull requests merge with a merge commit. Do not squash or rebase-merge.
+- Rebase a pull request branch onto `main` before it merges, and push it with `--force-with-lease`. `main` never takes a force push.
