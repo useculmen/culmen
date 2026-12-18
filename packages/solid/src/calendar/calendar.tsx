@@ -24,18 +24,16 @@ export interface CalendarProps extends Omit<
 
 const step = { class: "culmen-button", "data-variant": "ghost", "data-size": "sm" } as const;
 
-export function Calendar(props: CalendarProps) {
-  const merged = merge({ months: 1 }, props);
-  const rest = omit(merged, "class");
+export function CalendarBody(props: { months: number }) {
   return (
-    <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
+    <>
       <div class="culmen-calendar__header">
         <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]} />
         <CalendarHeading class="culmen-calendar__heading" />
         <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]} />
       </div>
       <div class="culmen-calendar__months">
-        <Repeat count={merged.months}>
+        <Repeat count={props.months}>
           {(offset) => (
             <CalendarGrid offset={offset} class="culmen-calendar__grid">
               <CalendarWeekdays>
@@ -48,6 +46,16 @@ export function Calendar(props: CalendarProps) {
           )}
         </Repeat>
       </div>
+    </>
+  );
+}
+
+export function Calendar(props: CalendarProps) {
+  const merged = merge({ months: 1 }, props);
+  const rest = omit(merged, "class");
+  return (
+    <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
+      <CalendarBody months={merged.months} />
     </CalendarRoot>
   );
 }
