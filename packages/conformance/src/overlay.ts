@@ -15,20 +15,24 @@ const own = (element: Element, spec: ComponentSpec) =>
     .filter((name) => name.startsWith(`culmen-${spec.name.toLowerCase()}`))
     .toSorted();
 
-export const shape = (element: Element, spec: ComponentSpec): Shape => ({
+export const shape = (element: Element, spec: ComponentSpec, root = true): Shape => ({
   tag: element.localName,
   classes: own(element, spec),
   role: element.getAttribute("role"),
   attributes: Object.fromEntries(
     Object.values(spec.markup.attributes)
       .flat()
-      .filter((target) => typeof target === "string")
+      .filter((target) => (typeof target === "string" ? root : element.matches(target.on)))
+      .map((target) => (typeof target === "string" ? target : target.name))
       .map((name) => [name, element.getAttribute(name)]),
   ),
-  children: [...element.children]
-    .filter((child) => own(child, spec).length > 0)
-    .map((child) => shape(child, spec)),
+  children: parts(element, spec),
 });
+
+const parts = (element: Element, spec: ComponentSpec): Shape[] =>
+  [...element.children].flatMap((child) =>
+    own(child, spec).length > 0 ? [shape(child, spec, false)] : parts(child, spec),
+  );
 
 export const button = (text: string, attributes: Record<string, string> = {}) => {
   const element = document.createElement("button");
