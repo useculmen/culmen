@@ -6,10 +6,13 @@ export type PropSpec =
   | { type: readonly [string, ...string[]]; default: string }
   | { type: "boolean"; default: boolean };
 
+export type MarkupAttribute = string | { readonly on: string; readonly name: string };
+
 export interface Markup {
   html: string;
-  label: string;
-  attributes: Record<string, string | readonly string[]>;
+  slots: Record<string, string>;
+  attributes: Record<string, MarkupAttribute | readonly MarkupAttribute[]>;
+  forward?: string;
 }
 
 export interface ComponentSpec {
