@@ -1,0 +1,48 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Dialog",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
+  parts: {
+    root: { element: "div" },
+    title: { element: "h2" },
+    description: { element: "p" },
+    actions: { element: "div" },
+    trigger: { element: "button" },
+    close: { element: "button" },
+  },
+  props: {
+    size: { type: ["sm", "md", "lg"], default: "md" },
+  },
+  markup: {
+    html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__actions"></div></div>',
+    slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },
+    attributes: { size: "data-size" },
+  },
+  dataAttributes: ["data-size", "data-open"],
+  cssVars: [
+    "--culmen-dialog-width",
+    "--culmen-dialog-bg",
+    "--culmen-dialog-fg",
+    "--culmen-dialog-border",
+    "--culmen-dialog-backdrop",
+    "--culmen-dialog-shadow",
+  ],
+  keyboard: {
+    Escape: "close and return focus to the trigger",
+    Tab: "move to the next control, wrapping inside the dialog",
+    "Shift+Tab": "move to the previous control, wrapping inside the dialog",
+  },
+  a11y: { role: "dialog", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"] },
+  useWhen: [
+    "The user completes a short task that needs their full attention, such as editing a record or sharing a link",
+  ],
+  doNotUseWhen: [
+    "Asking the user to confirm a destructive action: use AlertDialog",
+    "Showing details next to the control that opened them: use Popover",
+    "Reporting the result of an action: use Toast",
+  ],
+});

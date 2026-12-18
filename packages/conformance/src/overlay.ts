@@ -1,0 +1,48 @@
+import type { ComponentSpec } from "@culmen/core";
+import axe from "axe-core";
+import { expect } from "vitest";
+
+export interface Shape {
+  tag: string;
+  classes: string[];
+  role: string | null;
+  attributes: Record<string, string | null>;
+  children: Shape[];
+}
+
+const own = (element: Element, spec: ComponentSpec) =>
+  [...element.classList]
+    .filter((name) => name.startsWith(`culmen-${spec.name.toLowerCase()}`))
+    .toSorted();
+
+export const shape = (element: Element, spec: ComponentSpec): Shape => ({
+  tag: element.localName,
+  classes: own(element, spec),
+  role: element.getAttribute("role"),
+  attributes: Object.fromEntries(
+    Object.values(spec.markup.attributes)
+      .flat()
+      .filter((target) => typeof target === "string")
+      .map((name) => [name, element.getAttribute(name)]),
+  ),
+  children: [...element.children]
+    .filter((child) => own(child, spec).length > 0)
+    .map((child) => shape(child, spec)),
+});
+
+export const button = (text: string, attributes: Record<string, string> = {}) => {
+  const element = document.createElement("button");
+  element.className = "culmen-button";
+  element.textContent = text;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  return element;
+};
+
+export const isOpen = (element: Element | null) => element?.matches(":popover-open") ?? false;
+
+export const expectNoAxeViolations = async () => {
+  const { violations } = await axe.run(document.body);
+  expect(violations.map((violation) => violation.id)).toEqual([]);
+};
+
+export const settle = () => new Promise((resolve) => requestAnimationFrame(resolve));
