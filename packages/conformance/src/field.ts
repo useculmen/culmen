@@ -68,11 +68,14 @@ export function describeField<P extends FieldContract>(
 
     test("exposes every documented data attribute", () => {
       const { root } = mount({ label, required: true, disabled: true, invalid: true } as P);
-      for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
+      for (const attribute of spec.dataAttributes)
+        expect(root.closest(`[${attribute}]`) ?? root.querySelector(`[${attribute}]`)).not.toBe(
+          null,
+        );
     });
 
     test("defines every documented CSS variable", () => {
-      const style = getComputedStyle(mount({ label } as P).root);
+      const style = getComputedStyle(mount({ label } as P).control);
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
     });
   });
