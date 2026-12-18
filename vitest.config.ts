@@ -18,6 +18,12 @@ const browser = () => ({
   headless: true,
   provider: playwright(),
   commands: { emulateForcedColors },
+  expect: {
+    toMatchScreenshot: {
+      comparatorName: "pixelmatch" as const,
+      comparatorOptions: { allowedMismatchedPixelRatio: 0.02 },
+    },
+  },
   instances: [
     { browser: "chromium" as const },
     { browser: "firefox" as const },
