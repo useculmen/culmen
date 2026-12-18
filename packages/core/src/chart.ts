@@ -1,7 +1,7 @@
 import { scaleBand, scaleLinear, scalePoint } from "d3-scale";
-import { area, curveMonotoneX, line, stack, stackOffsetDiverging } from "d3-shape";
+import { arc, area, curveMonotoneX, line, pie, stack, stackOffsetDiverging } from "d3-shape";
 
-export const chartKinds = ["bar", "line", "area"] as const;
+export const chartKinds = ["bar", "line", "area", "pie", "donut"] as const;
 
 export type ChartKind = (typeof chartKinds)[number];
 
@@ -59,9 +59,18 @@ export interface ChartTick {
   position: number;
 }
 
+export interface ChartSlice {
+  label: string;
+  slot: number;
+  path: string;
+  x: number;
+  y: number;
+}
+
 export interface ChartLayout {
   width: number;
   height: number;
+  slices: ChartSlice[];
   plot: { left: number; top: number; right: number; bottom: number };
   baseline: number;
   xTicks: ChartTick[];
@@ -90,12 +99,69 @@ const barPath = (x: number, top: number, width: number, bottom: number, rounded:
   }V${bottom}Z`;
 };
 
+export const isRoundChart = (kind: ChartKind) => kind === "pie" || kind === "donut";
+
+function roundLayout(options: ChartOptions, format: (value: number) => string): ChartLayout {
+  if (options.series.length !== 1)
+    throw new RangeError("A pie or donut chart shows exactly one series.");
+  if (options.data.length > chartSlots)
+    throw new RangeError(
+      `A pie or donut chart shows at most ${chartSlots} slices. Fold the rest into an Other slice.`,
+    );
+  const [series] = options.series as [ChartSeries];
+  const outer = Math.max(Math.min(options.width, options.height) / 2 - margin.top, 0);
+  const inner = options.kind === "donut" ? outer * 0.6 : 0;
+  const center = { x: options.width / 2, y: options.height / 2 };
+  const shape = arc<{ startAngle: number; endAngle: number; padAngle: number }>()
+    .innerRadius(inner)
+    .outerRadius(outer)
+    .cornerRadius(radius)
+    .padRadius(outer);
+  const arcs = pie<ChartRow>()
+    .value((row) => Math.max(numeric(row, series.key), 0))
+    .sortValues(null)
+    .padAngle(outer > 0 ? gap / outer : 0)(options.data as ChartRow[]);
+  const slices = arcs.map((slice, index) => {
+    const [x, y] = shape.centroid(slice);
+    return {
+      label: String(slice.data[options.x]),
+      slot: index + 1,
+      path: shape(slice) ?? "",
+      x: center.x + x,
+      y: center.y + y,
+    };
+  });
+  return {
+    width: options.width,
+    height: options.height,
+    slices,
+    plot: { left: center.x, top: center.y, right: center.x, bottom: center.y },
+    baseline: center.y,
+    xTicks: [],
+    yTicks: [],
+    series: [],
+    categories: slices.map((slice, row) => {
+      const value = numeric(options.data[row]!, series.key);
+      return {
+        label: slice.label,
+        x: slice.x,
+        start: slice.x,
+        end: slice.x,
+        values: [
+          { key: series.key, label: series.label, slot: slice.slot, value, text: format(value) },
+        ],
+      };
+    }),
+  };
+}
+
 export function chartLayout(options: ChartOptions): ChartLayout {
   if (options.series.length > chartSlots)
     throw new RangeError(
       `A chart shows at most ${chartSlots} series. Fold the rest into an Other series or use small multiples.`,
     );
   const format = options.format ?? defaultChartFormat;
+  if (isRoundChart(options.kind)) return roundLayout(options, format);
   const plot = {
     left: margin.left,
     top: margin.top,
@@ -189,6 +255,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
   return {
     width: options.width,
     height: options.height,
+    slices: [],
     plot,
     baseline,
     xTicks: categories

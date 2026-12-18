@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "core",
   status: "beta",
   summary:
-    "Bar, line and area charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
+    "Bar, line, area, pie and donut charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   parts: {
     root: { element: "figure" },
     plot: { element: "div" },
@@ -16,6 +16,7 @@ export default defineSpec({
     bar: { element: "path" },
     line: { element: "path" },
     area: { element: "path" },
+    slice: { element: "path" },
     cursor: { element: "line" },
     tooltip: { element: "div" },
     legend: { element: "ul" },
@@ -25,7 +26,7 @@ export default defineSpec({
     table: { element: "table" },
   },
   props: {
-    kind: { type: ["bar", "line", "area"], default: "bar" },
+    kind: { type: ["bar", "line", "area", "pie", "donut"], default: "bar" },
     stacked: { type: "boolean", default: false },
   },
   markup: {
@@ -51,6 +52,7 @@ export default defineSpec({
   useWhen: [
     "Showing how one to six measures change across ordered categories, such as months",
     "Comparing amounts across a few categories",
+    "Showing how up to six parts make up a whole, with a pie or donut",
   ],
   doNotUseWhen: [
     "A single headline number: show the number",
