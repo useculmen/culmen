@@ -1,6 +1,7 @@
 import { merge, omit, type ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
-import type buttonSpec from "@culmen/core/specs/button";
+import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/popover";
 import {
   Popover as PopoverRoot,
@@ -12,7 +13,6 @@ import {
 } from "@ui-sdk/solid/popover";
 
 type PopoverSpecProps = SpecProps<typeof spec>;
-type ButtonLook = Pick<SpecProps<typeof buttonSpec>, "variant" | "size">;
 
 export type PopoverSide = NonNullable<PopoverSpecProps["side"]>;
 export type PopoverAlign = NonNullable<PopoverSpecProps["align"]>;
@@ -26,44 +26,18 @@ export interface PopoverContentProps
   class?: string;
 }
 
-export interface PopoverTriggerProps
-  extends ButtonLook, Omit<ComponentProps<typeof PopoverTriggerPart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type PopoverTriggerProps = ButtonLookProps<ComponentProps<typeof PopoverTriggerPart>>;
 
-export interface PopoverCloseProps
-  extends ButtonLook, Omit<ComponentProps<typeof PopoverClosePart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type PopoverCloseProps = ButtonLookProps<ComponentProps<typeof PopoverClosePart>>;
 
 export interface PopoverTextProps {
   class?: string;
   children: ComponentProps<typeof PopoverTitlePart>["children"];
 }
 
-function Trigger(props: PopoverTriggerProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <PopoverTriggerPart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Trigger: (props: PopoverTriggerProps) => JSX.Element = withButtonLook(PopoverTriggerPart);
 
-function Close(props: PopoverCloseProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <PopoverClosePart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Close: (props: PopoverCloseProps) => JSX.Element = withButtonLook(PopoverClosePart);
 
 function Content(props: PopoverContentProps) {
   const merged = merge({ side: "bottom", align: "center", sideOffset: 8 } as const, props);

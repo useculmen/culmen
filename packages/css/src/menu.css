@@ -1,0 +1,83 @@
+@layer culmen.components {
+  .culmen-menu {
+    --culmen-menu-bg: var(--culmen-color-bg-surface);
+    --culmen-menu-fg: var(--culmen-color-fg-default);
+    --culmen-menu-border: var(--culmen-color-border-default);
+    --culmen-menu-shadow: var(--culmen-shadow-overlay);
+    --culmen-menu-item-bg-highlighted: var(--culmen-color-bg-hover);
+    --culmen-menu-min-width: 10rem;
+
+    box-sizing: border-box;
+    min-inline-size: var(--culmen-menu-min-width);
+    max-block-size: var(--available-height, calc(100vb - 2 * var(--culmen-space-4)));
+    padding: var(--culmen-space-1);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-menu-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-menu-bg);
+    color: var(--culmen-menu-fg);
+    box-shadow: var(--culmen-menu-shadow);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-size-control-sm);
+    padding-inline: var(--culmen-space-2);
+    border-radius: var(--culmen-radius-control);
+    cursor: default;
+    outline: none;
+    user-select: none;
+
+    &[data-highlighted] {
+      background: var(--culmen-menu-item-bg-highlighted);
+    }
+
+    &[data-destructive] {
+      color: var(--culmen-color-danger-text);
+    }
+
+    &[data-disabled] {
+      color: var(--culmen-color-fg-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-menu__group-label {
+    padding: var(--culmen-space-1) var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-menu__separator {
+    block-size: var(--culmen-border-width-hairline);
+    margin-block: var(--culmen-space-1);
+    background: var(--culmen-menu-border);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-menu__item[data-highlighted] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .culmen-menu__item[data-disabled] {
+      color: GrayText;
+    }
+
+    .culmen-menu__separator {
+      background: CanvasText;
+    }
+  }
+}

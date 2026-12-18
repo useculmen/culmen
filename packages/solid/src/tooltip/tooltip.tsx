@@ -1,6 +1,7 @@
 import { merge, omit, type ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
-import type buttonSpec from "@culmen/core/specs/button";
+import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/tooltip";
 import {
   Tooltip as TooltipRoot,
@@ -9,7 +10,6 @@ import {
 } from "@ui-sdk/solid/tooltip";
 
 type TooltipSpecProps = SpecProps<typeof spec>;
-type ButtonLook = Pick<SpecProps<typeof buttonSpec>, "variant" | "size">;
 
 export type TooltipSide = NonNullable<TooltipSpecProps["side"]>;
 export type TooltipAlign = NonNullable<TooltipSpecProps["align"]>;
@@ -23,22 +23,9 @@ export interface TooltipContentProps
   class?: string;
 }
 
-export interface TooltipTriggerProps
-  extends ButtonLook, Omit<ComponentProps<typeof TooltipTriggerPart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type TooltipTriggerProps = ButtonLookProps<ComponentProps<typeof TooltipTriggerPart>>;
 
-function Trigger(props: TooltipTriggerProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <TooltipTriggerPart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Trigger: (props: TooltipTriggerProps) => JSX.Element = withButtonLook(TooltipTriggerPart);
 
 function Content(props: TooltipContentProps) {
   const merged = merge({ side: "top", align: "center", sideOffset: 6 } as const, props);

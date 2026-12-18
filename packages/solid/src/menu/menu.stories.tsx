@@ -1,0 +1,56 @@
+import "@culmen/css/button.css";
+import "@culmen/css/menu.css";
+import spec from "@culmen/core/specs/menu";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Menu, type MenuContentProps } from "./menu.tsx";
+
+const Items = () => (
+  <>
+    <Menu.Group>
+      <Menu.GroupLabel>Edit</Menu.GroupLabel>
+      <Menu.Item value="rename">Rename</Menu.Item>
+      <Menu.Item value="duplicate">Duplicate</Menu.Item>
+      <Menu.Item value="archive" disabled>
+        Archive
+      </Menu.Item>
+    </Menu.Group>
+    <Menu.Separator />
+    <Menu.Item value="delete" destructive>
+      Delete
+    </Menu.Item>
+  </>
+);
+
+const meta = {
+  title: "Core/Menu",
+  component: Menu.Content,
+  parameters: { spec },
+  args: { side: "bottom", align: "start" },
+  render: (args: MenuContentProps) => (
+    <Menu.Root>
+      <Menu.Trigger variant="outline">Actions</Menu.Trigger>
+      <Menu.Content {...args}>
+        <Items />
+      </Menu.Content>
+    </Menu.Root>
+  ),
+} satisfies Meta<typeof Menu.Content>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Open: Story = {
+  render: (args) => (
+    <div style={{ "min-block-size": "15rem", "min-inline-size": "12rem" }}>
+      <Menu.Root defaultOpen>
+        <Menu.Trigger variant="outline">Actions</Menu.Trigger>
+        <Menu.Content {...args}>
+          <Items />
+        </Menu.Content>
+      </Menu.Root>
+    </div>
+  ),
+};

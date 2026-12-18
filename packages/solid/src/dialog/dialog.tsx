@@ -1,7 +1,7 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
-import type buttonSpec from "@culmen/core/specs/button";
+import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
 import {
   Dialog as DialogRoot,
@@ -13,7 +13,6 @@ import {
 } from "@ui-sdk/solid/dialog";
 
 type DialogSpecProps = SpecProps<typeof spec>;
-type ButtonLook = Pick<SpecProps<typeof buttonSpec>, "variant" | "size">;
 
 export type DialogSize = NonNullable<DialogSpecProps["size"]>;
 
@@ -24,15 +23,9 @@ export interface DialogContentProps
   class?: string;
 }
 
-export interface DialogTriggerProps
-  extends ButtonLook, Omit<ComponentProps<typeof DialogTriggerPart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type DialogTriggerProps = ButtonLookProps<ComponentProps<typeof DialogTriggerPart>>;
 
-export interface DialogCloseProps
-  extends ButtonLook, Omit<ComponentProps<typeof DialogClosePart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type DialogCloseProps = ButtonLookProps<ComponentProps<typeof DialogClosePart>>;
 
 export interface DialogTextProps {
   class?: string;
@@ -43,29 +36,9 @@ export interface DialogActionsProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
 }
 
-function Trigger(props: DialogTriggerProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <DialogTriggerPart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Trigger: (props: DialogTriggerProps) => JSX.Element = withButtonLook(DialogTriggerPart);
 
-function Close(props: DialogCloseProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <DialogClosePart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Close: (props: DialogCloseProps) => JSX.Element = withButtonLook(DialogClosePart);
 
 function Content(props: DialogContentProps) {
   const merged = merge({ size: "md" } as const, props);
