@@ -19,7 +19,8 @@ afterEach(() => {
   delete document.body.dataset.mode;
 });
 
-describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", (_, module) => {
+describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", (path, module) => {
+  const component = path.split("/")[1];
   describe.each(["light", "dark"])("in %s mode", (mode) => {
     test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
       "%s matches its screenshot",
@@ -31,7 +32,9 @@ describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", 
         document.body.append(host);
         dispose = render(() => Story(), host);
         flush();
-        await expect.element(page.elementLocator(host)).toMatchScreenshot(`${name}-${mode}`);
+        await expect
+          .element(page.elementLocator(host))
+          .toMatchScreenshot(`${component}-${name}-${mode}`);
       },
     );
   });
