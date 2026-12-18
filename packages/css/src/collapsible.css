@@ -1,0 +1,78 @@
+@layer culmen.components {
+  .culmen-collapsible {
+    --culmen-collapsible-gap: var(--culmen-space-2);
+    --culmen-collapsible-trigger-height: var(--culmen-size-control-md);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-collapsible-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-collapsible__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    block-size: var(--culmen-collapsible-trigger-height);
+    padding-inline: var(--culmen-space-3);
+    border: none;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--culmen-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
+      margin-block-start: -0.25rem;
+      border-block-end: 0.125rem solid currentColor;
+      border-inline-end: 0.125rem solid currentColor;
+      transform: rotate(45deg);
+      transition: transform var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    &[data-open]::after {
+      margin-block-start: 0.25rem;
+      transform: rotate(-135deg);
+    }
+
+    &:hover:not([data-disabled]) {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-collapsible__panel {
+    padding-inline: var(--culmen-space-3);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-collapsible__trigger[data-disabled] {
+      color: GrayText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-collapsible__trigger::after {
+      transition: none;
+    }
+  }
+}

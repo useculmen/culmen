@@ -1,0 +1,169 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/collapsible";
+import { propCases, type SpecProps } from "@culmen/core";
+import axe from "axe-core";
+import { renderMarkup, structure, type Structure } from "./markup.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { commands, server, userEvent } from "vitest/browser";
+
+export const collapsibleFixture = {
+  trigger: "Shipping details",
+  panel: "Orders ship within two business days.",
+};
+
+export interface CollapsibleContract extends SpecProps<typeof spec> {
+  class?: string;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export type Render = (props: CollapsibleContract, container: HTMLElement) => () => void;
+
+const kept = new Set(["class", "type", "id", "data-open", "data-closed", "data-disabled"]);
+
+const contract = (node: Structure): Structure => ({
+  ...node,
+  attributes: Object.fromEntries(
+    Object.entries(node.attributes).filter(([name]) => kept.has(name) || name.startsWith("aria-")),
+  ),
+  children: node.children.map(contract),
+});
+
+const trigger = (root: HTMLElement) =>
+  root.querySelector<HTMLButtonElement>(".culmen-collapsible__trigger")!;
+const panel = (root: HTMLElement) => root.querySelector<HTMLElement>(".culmen-collapsible__panel");
+
+export function describeCollapsible(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = (props: CollapsibleContract = {}) => {
+    const host = document.createElement("main");
+    host.style.cssText = "inline-size: 20rem; background: var(--culmen-color-bg-canvas)";
+    document.body.append(host);
+    disposers.push(render(scripted ? { defaultOpen: true, ...props } : props, host));
+    return host.querySelector<HTMLElement>(".culmen-collapsible")!;
+  };
+
+  const cases = [{}, ...propCases(spec)].map((props) => [JSON.stringify(props), props] as const);
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  describe.each(["light", "dark"])("Collapsible in %s mode", (mode) => {
+    test.each(cases)("%s passes axe", async (_, props) => {
+      document.body.dataset.mode = mode;
+      mount(props);
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+    });
+  });
+
+  describe("Collapsible spec conformance", () => {
+    test.each(cases)("renders the markup in the spec with %s", (_, props) => {
+      const rendered = mount(props);
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)(props, expected));
+      expect(contract(structure(rendered))).toEqual(
+        contract(structure(expected.firstElementChild!)),
+      );
+    });
+
+    test("links the trigger to the panel it controls", () => {
+      const root = mount();
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("true");
+      expect(trigger(root).getAttribute("aria-controls")).toBe(panel(root)!.id);
+    });
+
+    test("defines every documented CSS variable", () => {
+      const style = getComputedStyle(mount());
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+  });
+
+  describe.runIf(scripted)("Collapsible behavior", () => {
+    test("starts closed with no panel and marks every part closed", () => {
+      const root = mount({ defaultOpen: false });
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
+      expect(panel(root)).toBeNull();
+      expect(root.hasAttribute("data-closed")).toBe(true);
+      expect(trigger(root).hasAttribute("data-closed")).toBe(true);
+    });
+
+    test("opens and closes on click and reports each change", async () => {
+      const onOpenChange = vi.fn();
+      const root = mount({ defaultOpen: false, onOpenChange });
+      await userEvent.click(trigger(root));
+      expect(panel(root)!.textContent).toBe(collapsibleFixture.panel);
+      expect(root.hasAttribute("data-open")).toBe(true);
+      await userEvent.click(trigger(root));
+      expect(panel(root)).toBeNull();
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+    });
+
+    test("toggles with Enter and Space", async () => {
+      const root = mount({ defaultOpen: false });
+      trigger(root).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("true");
+      await userEvent.keyboard(" ");
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    test("stays put when disabled", async () => {
+      const root = mount({ defaultOpen: false, disabled: true });
+      await userEvent.click(trigger(root), { force: true });
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    test("follows the open prop when controlled", async () => {
+      const onOpenChange = vi.fn();
+      const root = mount({ open: false, onOpenChange });
+      await userEvent.click(trigger(root));
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+      expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
+    });
+  });
+
+  describe("Collapsible layout", () => {
+    test("meets the 24 by 24 CSS pixel target size", () => {
+      const { width, height } = trigger(mount()).getBoundingClientRect();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+    });
+
+    test("turns the trigger's indicator when open", () => {
+      const open = getComputedStyle(trigger(mount()), "::after").transform;
+      const markup = document.createElement("div");
+      document.body.append(markup);
+      disposers.push(renderMarkup(spec)({}, markup));
+      const closed = markup.querySelector<HTMLElement>(".culmen-collapsible__trigger")!;
+      closed.removeAttribute("data-open");
+      expect(getComputedStyle(closed, "::after").transform).not.toBe(open);
+    });
+
+    test("forwards class to the root", () => {
+      const root = mount({ class: "app-shipping" });
+      expect(root.classList.contains("culmen-collapsible")).toBe(true);
+      expect(root.classList.contains("app-shipping")).toBe(true);
+    });
+  });
+
+  describe("Collapsible in forced colors", () => {
+    test.runIf(server.browser === "chromium")("shows a disabled trigger in GrayText", async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const color = getComputedStyle(trigger(mount({ disabled: true }))).color;
+        const probe = document.createElement("span");
+        probe.style.color = "GrayText";
+        document.body.append(probe);
+        expect(color).toBe(getComputedStyle(probe).color);
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+  });
+}
