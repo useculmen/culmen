@@ -143,6 +143,11 @@ describe("applyAgUiEvent", () => {
 
   it("returns the same array for events it does not render", () => {
     const messages = run([{ type: "TEXT_MESSAGE_START", messageId: "a1" }]);
-    expect(applyAgUiEvent(messages, { type: "STATE_DELTA" })).toBe(messages);
+    expect(
+      applyAgUiEvent(messages, {
+        type: "STATE_DELTA",
+        delta: [{ op: "add", path: "/step", value: 2 }],
+      }),
+    ).toBe(messages);
   });
 });

@@ -31,7 +31,7 @@ export interface AgUiEvent {
   readonly messageId?: string;
   readonly role?: string;
   readonly name?: string;
-  readonly delta?: string;
+  readonly delta?: unknown;
   readonly toolCallId?: string;
   readonly toolCallName?: string;
   readonly parentMessageId?: string;
@@ -211,7 +211,8 @@ export const applyAgUiEvent = (
   messages: readonly ChatMessage[],
   event: AgUiEvent,
 ): readonly ChatMessage[] => {
-  const { messageId, toolCallId, delta = "" } = event;
+  const { messageId, toolCallId } = event;
+  const delta = typeof event.delta === "string" ? event.delta : "";
   switch (event.type) {
     case "TEXT_MESSAGE_START":
       return messageId === undefined
