@@ -38,24 +38,35 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+const fill = () => {
+  const queue = createToaster();
+  queue.info("Sync paused", { description: "Reconnect to resume.", duration: Infinity });
+  queue.error("Upload failed", {
+    description: "The file is larger than 25 MB.",
+    duration: Infinity,
+  });
+  queue.success("Message sent", {
+    description: "Delivered to 3 people.",
+    action: { label: "Undo", onAction: () => {} },
+    duration: Infinity,
+  });
+  return queue;
+};
+
 export const Types: Story = {
   args: { side: "top", align: "start" },
-  render: (args) => {
-    const queue = createToaster();
-    queue.info("Sync paused", { description: "Reconnect to resume.", duration: Infinity });
-    queue.error("Upload failed", {
-      description: "The file is larger than 25 MB.",
-      duration: Infinity,
-    });
-    queue.success("Message sent", {
-      description: "Delivered to 3 people.",
-      action: { label: "Undo", onAction: () => {} },
-      duration: Infinity,
-    });
-    return (
-      <div style={{ "inline-size": "24rem", "block-size": "15rem" }}>
-        <Toaster {...args} toaster={queue} expanded />
-      </div>
-    );
-  },
+  render: (args) => (
+    <div style={{ "inline-size": "24rem", "block-size": "15rem" }}>
+      <Toaster {...args} toaster={fill()} expanded />
+    </div>
+  ),
+};
+
+export const Stack: Story = {
+  args: { side: "top", align: "start" },
+  render: (args) => (
+    <div style={{ "inline-size": "24rem", "block-size": "7rem" }}>
+      <Toaster {...args} toaster={fill()} />
+    </div>
+  ),
 };
