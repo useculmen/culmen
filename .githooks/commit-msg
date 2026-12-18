@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+subject=$(sed -n 1p "$1")
+
+case "$subject" in
+  "Merge "* | "Revert "*) exit 0 ;;
+esac
+
+fail() {
+  printf 'commit message rejected: %s\n' "$1" >&2
+  exit 1
+}
+
+printf '%s\n' "$subject" |
+  grep -Eq '^(feat|fix|perf|refactor|test|docs|build|chore)\([a-z0-9-]+\): [a-z]' ||
+  fail 'subject must read type(scope): summary, with a lowercase imperative summary'
+
+[ "${#subject}" -le 72 ] || fail 'subject is longer than 72 characters'
+[ -z "$(sed -n 2p "$1")" ] || fail 'second line must be blank'
+
+for part in Why What How Evidence; do
+  grep -q "^$part: ." "$1" || fail "body is missing the $part: line"
+done
