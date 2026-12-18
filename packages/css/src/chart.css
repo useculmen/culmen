@@ -1,0 +1,253 @@
+@layer culmen.components {
+  .culmen-chart {
+    --culmen-chart-height: 16rem;
+    --culmen-chart-grid: var(--culmen-color-border-default);
+    --culmen-chart-axis: var(--culmen-color-fg-muted);
+    --culmen-chart-cursor: var(--culmen-color-fg-muted);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-3);
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-chart [data-series="1"] {
+    --culmen-chart-series: var(--culmen-color-chart-1);
+  }
+
+  .culmen-chart [data-series="2"] {
+    --culmen-chart-series: var(--culmen-color-chart-2);
+  }
+
+  .culmen-chart [data-series="3"] {
+    --culmen-chart-series: var(--culmen-color-chart-3);
+  }
+
+  .culmen-chart [data-series="4"] {
+    --culmen-chart-series: var(--culmen-color-chart-4);
+  }
+
+  .culmen-chart [data-series="5"] {
+    --culmen-chart-series: var(--culmen-color-chart-5);
+  }
+
+  .culmen-chart [data-series="6"] {
+    --culmen-chart-series: var(--culmen-color-chart-6);
+  }
+
+  .culmen-chart__plot {
+    position: relative;
+    block-size: var(--culmen-chart-height);
+    border-radius: var(--culmen-radius-control);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-chart__svg {
+    display: block;
+    overflow: visible;
+    font-size: var(--culmen-font-size-100);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-chart__grid line {
+    stroke: var(--culmen-chart-grid);
+    stroke-width: 1px;
+    shape-rendering: crispEdges;
+  }
+
+  .culmen-chart__axis text {
+    fill: var(--culmen-chart-axis);
+  }
+
+  .culmen-chart__axis[data-axis="y"] text {
+    text-anchor: end;
+    dominant-baseline: middle;
+  }
+
+  .culmen-chart__axis[data-axis="x"] text {
+    text-anchor: middle;
+  }
+
+  .culmen-chart__bar {
+    fill: var(--culmen-chart-series);
+
+    .culmen-chart__plot[data-active] &:not([data-active]) {
+      opacity: 0.4;
+    }
+  }
+
+  .culmen-chart__line {
+    fill: none;
+    stroke: var(--culmen-chart-series);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .culmen-chart__area {
+    fill: var(--culmen-chart-series);
+    fill-opacity: 0.25;
+  }
+
+  .culmen-chart__marker {
+    fill: var(--culmen-chart-series);
+    stroke: var(--culmen-color-bg-surface);
+    stroke-width: 2px;
+  }
+
+  .culmen-chart__cursor {
+    stroke: var(--culmen-chart-cursor);
+    stroke-width: 1px;
+    stroke-dasharray: 4 4;
+  }
+
+  .culmen-chart__tooltip {
+    position: absolute;
+    inset-block-start: 0;
+    z-index: 1;
+    display: grid;
+    gap: var(--culmen-space-1);
+    min-inline-size: 8rem;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    box-shadow: var(--culmen-shadow-overlay);
+    font-size: var(--culmen-font-size-200);
+    pointer-events: none;
+    translate: var(--culmen-space-3) 0;
+
+    &[data-side="start"] {
+      translate: calc(-100% - var(--culmen-space-3)) 0;
+    }
+  }
+
+  .culmen-chart__tooltip-label {
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-chart__tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+
+    & > :last-child {
+      margin-inline-start: auto;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--culmen-font-weight-medium);
+    }
+  }
+
+  .culmen-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--culmen-space-1) var(--culmen-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-chart__legend-item,
+  .culmen-chart__tooltip-row {
+    &::before {
+      content: "";
+      flex: none;
+      inline-size: 0.75em;
+      block-size: 0.75em;
+      border-radius: 0.1875em;
+      background: var(--culmen-chart-series);
+    }
+  }
+
+  .culmen-chart__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-1-5);
+  }
+
+  .culmen-chart__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-chart__data {
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-chart__data-toggle {
+    inline-size: fit-content;
+    min-block-size: 1.5rem;
+    color: var(--culmen-color-accent-text);
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--culmen-radius-control);
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-chart__table {
+    margin-block-start: var(--culmen-space-2);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    & th,
+    & td {
+      padding: var(--culmen-space-1) var(--culmen-space-3);
+      border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+      text-align: end;
+    }
+
+    & th:first-child {
+      text-align: start;
+    }
+
+    & thead th {
+      color: var(--culmen-color-fg-muted);
+      font-weight: var(--culmen-font-weight-medium);
+    }
+
+    & tbody th {
+      font-weight: var(--culmen-font-weight-regular);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-chart [data-series] {
+      forced-color-adjust: none;
+    }
+
+    .culmen-chart__grid line {
+      stroke: GrayText;
+    }
+
+    .culmen-chart__axis text {
+      fill: CanvasText;
+    }
+
+    .culmen-chart__bar,
+    .culmen-chart__area {
+      stroke: CanvasText;
+      stroke-width: 1px;
+    }
+
+    .culmen-chart__cursor {
+      stroke: Highlight;
+    }
+  }
+}

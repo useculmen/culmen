@@ -1,0 +1,201 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/chart";
+import { propCases, type SpecProps } from "@culmen/core";
+import { renderMarkup } from "./markup.ts";
+import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
+import { afterEach, describe, expect, test } from "vitest";
+import { commands, server, userEvent } from "vitest/browser";
+
+export const chartFixture = {
+  label: "Visitors by month",
+  x: "month",
+  xLabel: "Month",
+  data: [
+    { month: "January", desktop: 186, mobile: 80 },
+    { month: "February", desktop: 305, mobile: 200 },
+    { month: "March", desktop: 237, mobile: 120 },
+  ],
+  series: [
+    { key: "desktop", label: "Desktop" },
+    { key: "mobile", label: "Mobile" },
+  ],
+} as const;
+
+export interface ChartContract extends SpecProps<typeof spec> {
+  class?: string;
+}
+
+export type Render = (props: ChartContract, container: HTMLElement) => () => void;
+
+const part = (root: HTMLElement, name: string) =>
+  root.querySelector<HTMLElement>(`.culmen-chart__${name}`);
+const all = (root: HTMLElement, name: string) => [
+  ...root.querySelectorAll<SVGElement>(`.culmen-chart__${name}`),
+];
+const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
+
+export function describeChart(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = async (overrides: Partial<ChartContract> = {}) => {
+    const host = document.createElement("main");
+    host.style.cssText = "inline-size: 28rem; background: var(--culmen-color-bg-canvas)";
+    document.body.append(host);
+    disposers.push(render(overrides, host));
+    await settle();
+    await settle();
+    return host.querySelector<HTMLElement>(".culmen-chart")!;
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  const cases = propCases(spec).map((props) => [JSON.stringify(props), props] as const);
+
+  describe.each(["light", "dark"])("Chart in %s mode", (mode) => {
+    test.each(cases)("%s passes axe", async (_, props) => {
+      document.body.dataset.mode = mode;
+      await mount(props);
+      await expectNoAxeViolations();
+    });
+  });
+
+  describe("Chart spec conformance", () => {
+    test("renders the bar chart in the spec part for part", async () => {
+      const rendered = await mount();
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)({}, expected));
+      expect(shape(rendered, spec)).toEqual(shape(expected.firstElementChild!, spec));
+    });
+
+    test.each(cases)("renders the spec's top-level parts with %s", async (_, props) => {
+      const rendered = await mount(props);
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)(props, expected));
+      expect(topLevel(rendered)).toEqual(topLevel(expected.firstElementChild!));
+      expect(rendered.dataset.kind).toBe(props.kind ?? spec.props.kind.default);
+    });
+
+    test("names the figure and summarizes the plot", async () => {
+      const root = await mount();
+      expect(root.getAttribute("aria-label")).toBe(chartFixture.label);
+      expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
+        "Bar chart of Desktop and Mobile, January to March.",
+      );
+    });
+
+    test("lists every value in the data table", async () => {
+      const rows = [...part(await mount(), "table")!.querySelectorAll("tbody tr")];
+      expect(rows.map((row) => row.textContent)).toEqual([
+        "January18680",
+        "February305200",
+        "March237120",
+      ]);
+    });
+
+    test("defines every documented CSS variable", async () => {
+      const style = getComputedStyle(await mount());
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+  });
+
+  describe.runIf(scripted)("Chart behavior", () => {
+    test("draws one bar per value, side by side", async () => {
+      const bars = all(await mount(), "bar");
+      expect(bars).toHaveLength(6);
+      const [desktop, , , mobile] = bars.map((bar) => bar.getBoundingClientRect());
+      expect(mobile!.left).toBeGreaterThanOrEqual(desktop!.right);
+      expect(mobile!.top).toBeGreaterThan(desktop!.top);
+    });
+
+    test("stacks the bars of a category", async () => {
+      const [desktop, , , mobile] = all(await mount({ stacked: true }), "bar").map((bar) =>
+        bar.getBoundingClientRect(),
+      );
+      expect(Math.round(mobile!.left)).toBe(Math.round(desktop!.left));
+      expect(mobile!.bottom).toBeLessThanOrEqual(desktop!.top);
+    });
+
+    test("draws a line per series for line and area", async () => {
+      expect(all(await mount({ kind: "line" }), "line")).toHaveLength(2);
+      document.body.replaceChildren();
+      const area = await mount({ kind: "area" });
+      expect(all(area, "area")).toHaveLength(2);
+      expect(all(area, "line")).toHaveLength(2);
+    });
+
+    test("reads each category with the arrow keys and announces it", async () => {
+      const root = await mount();
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toContain("January");
+      expect(part(root, "status")!.textContent).toBe("January: Desktop 186, Mobile 80");
+      await userEvent.keyboard("{End}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("March: Desktop 237, Mobile 120");
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      expect(part(root, "tooltip")).toBeNull();
+    });
+
+    test("shows the nearest category under the pointer", async () => {
+      const root = await mount({ kind: "line" });
+      const plot = part(root, "plot")!;
+      const { width, height } = plot.getBoundingClientRect();
+      await userEvent.hover(plot, { position: { x: width - 60, y: height / 2 } });
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toContain("March");
+      expect(part(root, "cursor")).not.toBeNull();
+    });
+  });
+
+  describe("Chart layout", () => {
+    test("colors each series from its chart token", async () => {
+      const root = await mount();
+      const [first, second] = [1, 2].map(
+        (slot) => getComputedStyle(root.querySelector(`[data-series="${slot}"] path`)!).fill,
+      );
+      const probe = document.createElement("span");
+      probe.style.color = "var(--culmen-color-chart-1)";
+      root.append(probe);
+      expect(first).toBe(getComputedStyle(probe).color);
+      expect(second).not.toBe(first);
+    });
+
+    test("keeps the plot at --culmen-chart-height", async () => {
+      const plot = part(await mount(), "plot")!;
+      expect(plot.getBoundingClientRect().height).toBe(256);
+    });
+
+    test("forwards class to the root", async () => {
+      const root = await mount({ class: "app-traffic" });
+      expect(root.classList.contains("culmen-chart")).toBe(true);
+      expect(root.classList.contains("app-traffic")).toBe(true);
+    });
+  });
+
+  describe("Chart in forced colors", () => {
+    test.runIf(server.browser === "chromium")(
+      "keeps series colors and outlines each bar",
+      async () => {
+        await commands.emulateForcedColors(true);
+        try {
+          const root = await mount();
+          const bar = getComputedStyle(all(root, "bar")[0]!);
+          const probe = document.createElement("span");
+          probe.style.color = "CanvasText";
+          document.body.append(probe);
+          expect(bar.stroke).toBe(getComputedStyle(probe).color);
+          expect(bar.fill).not.toBe(getComputedStyle(probe).color);
+        } finally {
+          await commands.emulateForcedColors(false);
+        }
+      },
+    );
+  });
+}
