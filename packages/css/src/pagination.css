@@ -93,6 +93,8 @@
   }
 
   .culmen-pagination__ellipsis {
+    min-inline-size: 1.5rem;
+    padding-inline: 0;
     color: var(--culmen-color-fg-muted);
   }
 
