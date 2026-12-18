@@ -21,9 +21,14 @@ const withMode: Decorator = (Story, { globals }) => {
   return Story();
 };
 
+const withDirection: Decorator = (Story, { globals }) => {
+  if (globals.direction) document.body.dir = globals.direction;
+  return Story();
+};
+
 export default {
   argTypesEnhancers: [specControls],
-  decorators: [withMode],
+  decorators: [withMode, withDirection],
   globalTypes: {
     mode: {
       description: "Color mode",
@@ -35,6 +40,18 @@ export default {
           { value: "system", icon: "browser", title: "System" },
           { value: "light", icon: "sun", title: "Light" },
           { value: "dark", icon: "moon", title: "Dark" },
+        ],
+      },
+    },
+    direction: {
+      description: "Text direction",
+      toolbar: {
+        title: "Direction",
+        icon: "transfer",
+        dynamicTitle: true,
+        items: [
+          { value: "ltr", icon: "arrowright", title: "Left to right" },
+          { value: "rtl", icon: "arrowleft", title: "Right to left" },
         ],
       },
     },
