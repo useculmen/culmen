@@ -17,13 +17,15 @@ export default defineSpec({
     separator: { element: "div" },
     trigger: { element: "button" },
     contextTrigger: { element: "div" },
+    subTrigger: { element: "div" },
+    subContent: { element: "div" },
   },
   props: {
     side: { type: ["bottom", "top", "left", "right"], default: "bottom" },
     align: { type: ["start", "center", "end"], default: "start" },
   },
   markup: {
-    html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__group" role="group"><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="false" data-unchecked></div></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
+    html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__group" role="group"><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="false" data-unchecked></div></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item culmen-menu__sub-trigger" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
     slots: {},
     attributes: { side: "data-side", align: "data-align" },
   },
@@ -43,6 +45,8 @@ export default defineSpec({
       "open the menu from the trigger, run the highlighted item and close the menu, or toggle the highlighted checkbox or radio item",
     ArrowDown: "open the menu from the trigger, or highlight the next item",
     ArrowUp: "open the menu at its last item, or highlight the previous item",
+    ArrowRight: "open the highlighted submenu and highlight its first item",
+    ArrowLeft: "close the submenu and highlight its trigger",
     Home: "highlight the first item",
     End: "highlight the last item",
     Escape: "close the menu and return focus to the trigger",
@@ -53,6 +57,7 @@ export default defineSpec({
   useWhen: [
     "The user picks one of a few actions that apply to a control or a row, such as Rename or Delete",
     "The user toggles view options, such as showing hidden files or choosing a sort order",
+    "Grouping a few related actions one level deep, such as Move to with a list of folders",
     "An area such as a canvas, a file list or a row offers actions on right-click or long press, as a context menu, with the same actions reachable another way",
   ],
   doNotUseWhen: [
