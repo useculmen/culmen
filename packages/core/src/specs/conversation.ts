@@ -12,15 +12,21 @@ export default defineSpec({
     content: { element: "div" },
     jump: { element: "button" },
   },
-  props: {},
+  props: {
+    virtual: { type: "boolean", default: false },
+  },
   markup: {
     html: '<div class="culmen-conversation"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
     slots: { jumpLabel: ".culmen-conversation__jump" },
-    attributes: {},
+    attributes: { virtual: "data-virtual" },
     forward: ".culmen-conversation__viewport",
   },
-  dataAttributes: ["data-scrolled-away"],
-  cssVars: ["--culmen-conversation-gap", "--culmen-conversation-padding"],
+  dataAttributes: ["data-scrolled-away", "data-virtual"],
+  cssVars: [
+    "--culmen-conversation-gap",
+    "--culmen-conversation-padding",
+    "--culmen-conversation-turn-size",
+  ],
   keyboard: {
     ArrowDown: "scroll the log when it has focus",
     ArrowUp: "scroll the log when it has focus",
@@ -28,7 +34,10 @@ export default defineSpec({
     End: "scroll to the newest message",
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
-  useWhen: ["Showing the turns of a chat between a person and an assistant, newest at the end"],
+  useWhen: [
+    "Showing the turns of a chat between a person and an assistant, newest at the end",
+    "Set virtual for long chats: the browser skips layout and paint of turns out of view, which stay in the page for search and screen readers",
+  ],
   doNotUseWhen: [
     "Showing an audit trail of agent actions: use ActivityLog",
     "Showing a single answer without a thread: use Message or Markdown on their own",
