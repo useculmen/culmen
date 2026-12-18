@@ -1,0 +1,75 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import tokens from "@culmen/tokens/tokens.css?raw";
+
+<Meta title="Foundations/Design tokens" />
+
+export const names = (prefix) => [
+  ...new Set(
+    [...tokens.matchAll(new RegExp(`--culmen-${prefix}[a-z0-9-]*(?=:)`, "g"))].map(
+      ([name]) => name,
+    ),
+  ),
+];
+
+export const Rows = ({ prefix, sample }) => (
+  <table>
+    <tbody>
+      {names(prefix).map((name) => (
+        <tr key={name}>
+          <td>
+            <code>{name}</code>
+          </td>
+          <td>{sample(`var(${name})`)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+# Design tokens
+
+Every value below is read from `@culmen/tokens` and drawn with its custom property, so it follows the Mode menu in the toolbar.
+
+## Color
+
+<Rows
+  prefix="color-"
+  sample={(value) => (
+    <div
+      style={{
+        width: "6rem",
+        height: "1.5rem",
+        background: value,
+        border: "1px solid var(--culmen-color-border-default)",
+        borderRadius: "0.25rem",
+      }}
+    />
+  )}
+/>
+
+## Space
+
+<Rows
+  prefix="space-"
+  sample={(value) => (
+    <div
+      style={{ width: value, height: "0.75rem", background: "var(--culmen-color-fg-default)" }}
+    />
+  )}
+/>
+
+## Type
+
+<Rows
+  prefix="font-size-"
+  sample={(value) => (
+    <span style={{ fontSize: value, fontFamily: "var(--culmen-font-family-text)" }}>Culmen</span>
+  )}
+/>
+
+<Rows
+  prefix="font-weight-"
+  sample={(value) => (
+    <span style={{ fontWeight: value, fontFamily: "var(--culmen-font-family-text)" }}>Culmen</span>
+  )}
+/>
