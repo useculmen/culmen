@@ -58,3 +58,4 @@ export const specArgTypes = (spec: ComponentSpec) =>
     ]),
   );
 export * from "./tool-call.ts";
+export * from "./reasoning.ts";
