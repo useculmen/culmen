@@ -1,0 +1,44 @@
+@layer culmen.components {
+  .culmen-avatar {
+    --culmen-avatar-size: 2.5rem;
+    --culmen-avatar-bg: var(--culmen-color-accent-subtle);
+
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--culmen-avatar-size);
+    block-size: var(--culmen-avatar-size);
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--culmen-avatar-bg);
+    color: var(--culmen-color-accent-text);
+    font-family: var(--culmen-font-family-text);
+    font-size: calc(0.4 * var(--culmen-avatar-size));
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+
+    &[data-size="sm"] {
+      --culmen-avatar-size: 1.5rem;
+    }
+
+    &[data-size="lg"] {
+      --culmen-avatar-size: 4rem;
+    }
+  }
+
+  .culmen-avatar__image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-avatar {
+      border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+  }
+}
