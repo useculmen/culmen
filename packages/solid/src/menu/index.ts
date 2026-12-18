@@ -3,6 +3,7 @@ export type {
   MenuAlign,
   MenuCheckboxItemProps,
   MenuContentProps,
+  MenuContextTriggerProps,
   MenuGroupLabelProps,
   MenuGroupProps,
   MenuItemProps,

@@ -12,6 +12,7 @@ export interface MenuContract extends SpecProps<typeof spec> {
   onAction?: (value: string) => void;
   onCheckedChange?: (checked: boolean) => void;
   onValueChange?: (value: string) => void;
+  context?: boolean;
 }
 
 export type Render = (props: MenuContract, container: HTMLElement) => () => void;
@@ -170,6 +171,28 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       expect(item()[3]!.getAttribute("aria-checked")).toBe("false");
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith("date");
       expect(isOpen(menu())).toBe(true);
+    });
+
+    test("opens at the pointer on a right-click inside its context area", async () => {
+      const { menu } = await mount({ context: true });
+      const area = document.querySelector<HTMLElement>(".culmen-menu__context-trigger")!;
+      const { left, top } = area.getBoundingClientRect();
+      await userEvent.click(area, { button: "right", position: { x: 120, y: 40 } });
+      await expect.poll(() => isOpen(menu())).toBe(true);
+      const rect = menu()!.getBoundingClientRect();
+      expect(Math.abs(rect.left - (left + 120))).toBeLessThanOrEqual(8);
+      expect(Math.abs(rect.top - (top + 40))).toBeLessThanOrEqual(8);
+    });
+
+    test("opens with Shift+F10 inside its context area and returns focus on Escape", async () => {
+      const { menu } = await mount({ context: true });
+      const control = document.querySelector<HTMLElement>(".culmen-menu__context-trigger button")!;
+      control.focus();
+      await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+      await expect.poll(() => isOpen(menu())).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => isOpen(menu())).toBe(false);
+      expect(document.activeElement).toBe(control);
     });
 
     test("does not run a disabled item and closes on Escape", async () => {

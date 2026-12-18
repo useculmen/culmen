@@ -2,7 +2,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/menu.css";
 import { describeMenu, items } from "@culmen/conformance/menu";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { flush, Show } from "solid-js";
 import { Menu } from "./menu.tsx";
 
 describeMenu((props, container) => {
@@ -12,7 +12,14 @@ describeMenu((props, container) => {
         defaultOpen={props.defaultOpen ?? false}
         onAction={(value) => props.onAction?.(value)}
       >
-        <Menu.Trigger variant="outline">Actions</Menu.Trigger>
+        <Show
+          when={props.context}
+          fallback={<Menu.Trigger variant="outline">Actions</Menu.Trigger>}
+        >
+          <Menu.ContextTrigger style={{ "inline-size": "20rem", "block-size": "8rem" }}>
+            <button type="button">Project</button>
+          </Menu.ContextTrigger>
+        </Show>
         <Menu.Content
           side={props.side ?? "bottom"}
           align={props.align ?? "start"}

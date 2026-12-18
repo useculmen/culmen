@@ -77,3 +77,27 @@ export const Options: Story = {
     </div>
   ),
 };
+
+export const ContextMenu: Story = {
+  render: (args) => (
+    <Menu.Root>
+      <Menu.ContextTrigger
+        style={{
+          display: "grid",
+          "place-items": "center",
+          "inline-size": "20rem",
+          "block-size": "8rem",
+          border: "1px dashed var(--culmen-color-border-default)",
+          "border-radius": "var(--culmen-radius-control)",
+          color: "var(--culmen-color-fg-muted)",
+          "font-family": "var(--culmen-font-family-text)",
+        }}
+      >
+        Right-click or long-press here
+      </Menu.ContextTrigger>
+      <Menu.Content {...args}>
+        <Items />
+      </Menu.Content>
+    </Menu.Root>
+  ),
+};
