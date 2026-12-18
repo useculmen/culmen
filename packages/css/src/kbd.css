@@ -1,0 +1,21 @@
+@layer culmen.components {
+  .culmen-kbd {
+    --culmen-kbd-bg: var(--culmen-color-bg-surface);
+    --culmen-kbd-border: var(--culmen-color-border-control);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.5em;
+    padding-inline: var(--culmen-space-1);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-kbd-border);
+    border-block-end-width: 0.125rem;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-kbd-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-code);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+    white-space: nowrap;
+  }
+}
