@@ -1,0 +1,25 @@
+@layer culmen.components {
+  .culmen-suggestions {
+    --culmen-suggestions-gap: var(--culmen-space-2);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-suggestions-gap);
+
+    &[data-layout="scroll"] {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      padding-block: var(--culmen-focus-ring-width);
+      padding-inline: var(--culmen-focus-ring-width);
+    }
+  }
+
+  .culmen-suggestions__item {
+    flex: none;
+    font-weight: var(--culmen-font-weight-regular);
+    scroll-snap-align: start;
+  }
+}
