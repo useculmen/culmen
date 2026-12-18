@@ -1,0 +1,45 @@
+@layer culmen.components {
+  .culmen-spinner {
+    --culmen-spinner-size: 1.5rem;
+    --culmen-spinner-width: var(--culmen-focus-ring-width);
+
+    display: inline-block;
+    flex: none;
+    inline-size: var(--culmen-spinner-size);
+    block-size: var(--culmen-spinner-size);
+    border: var(--culmen-spinner-width) solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    color: var(--culmen-color-accent-bg);
+    animation: culmen-spinner-spin var(--culmen-duration-loop) linear infinite;
+
+    &[data-size="sm"] {
+      --culmen-spinner-size: 1rem;
+    }
+
+    &[data-size="lg"] {
+      --culmen-spinner-size: 2.5rem;
+    }
+  }
+
+  .culmen-spinner__label {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes culmen-spinner-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-spinner {
+      animation-duration: calc(4 * var(--culmen-duration-loop));
+    }
+  }
+}
