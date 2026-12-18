@@ -1,0 +1,104 @@
+@layer culmen.components {
+  .culmen-switch {
+    --culmen-switch-width: 2.25em;
+    --culmen-switch-height: 1.25em;
+    --culmen-switch-on-bg: var(--culmen-color-accent-bg);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-space-6);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    cursor: pointer;
+
+    &[data-disabled] {
+      color: var(--culmen-color-fg-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-switch__input {
+    display: flex;
+    align-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--culmen-switch-width);
+    block-size: var(--culmen-switch-height);
+    margin: 0;
+    padding: 0.125em;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: var(--culmen-switch-height);
+    background: var(--culmen-color-bg-surface);
+    cursor: inherit;
+    appearance: none;
+    transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    &::before {
+      content: "";
+      flex: none;
+      block-size: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--culmen-color-fg-muted);
+      transition: translate var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    &:checked {
+      border-color: var(--culmen-switch-on-bg);
+      background: var(--culmen-switch-on-bg);
+
+      &::before {
+        background: var(--culmen-color-accent-fg);
+        translate: calc(var(--culmen-switch-width) - var(--culmen-switch-height)) 0;
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--culmen-color-danger-border);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-switch__input,
+    .culmen-switch__input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-switch__input {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+
+      &::before {
+        background: CanvasText;
+      }
+
+      &:checked {
+        border-color: Highlight;
+        background: Highlight;
+
+        &::before {
+          background: HighlightText;
+        }
+      }
+
+      &:disabled {
+        border-color: GrayText;
+      }
+    }
+  }
+}
