@@ -1,0 +1,34 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Spinner",
+  tier: "core",
+  status: "beta",
+  summary:
+    "A turning ring that shows work in progress of unknown length, announced by its label as a status.",
+  parts: {
+    root: { element: "span" },
+    label: { element: "span" },
+  },
+  props: {
+    size: { type: ["sm", "md", "lg"], default: "md" },
+  },
+  markup: {
+    html: '<span class="culmen-spinner" role="status"><span class="culmen-spinner__label"></span></span>',
+    slots: { label: ".culmen-spinner__label" },
+    attributes: { size: "data-size" },
+  },
+  dataAttributes: ["data-size"],
+  cssVars: ["--culmen-spinner-size", "--culmen-spinner-width"],
+  keyboard: {},
+  a11y: { role: "status", wcag: ["1.3.1", "1.4.11", "2.3.3", "4.1.3"] },
+  useWhen: [
+    "Waiting on work whose length is unknown, such as a request",
+    "Filling a region whose content shape is unknown while it loads",
+  ],
+  doNotUseWhen: [
+    "Progress can be measured: use Progress",
+    "The shape of the loading content is known: use Skeleton",
+    "A button is busy: use Button with loading",
+  ],
+});
