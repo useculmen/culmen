@@ -14,18 +14,20 @@ describeToast((props, container) => {
         side={props.side ?? "bottom"}
         align={props.align ?? "end"}
         class={props.class ?? ""}
+        expanded={props.expanded ?? false}
       />
     ),
     container,
   );
   flush();
-  queue({
-    title: props.title,
-    description: props.description,
-    type: props.type ?? "default",
-    duration: Infinity,
-    ...(props.action && { action: props.action }),
-  });
+  for (let index = 0; index < (props.count ?? 1); index++)
+    queue({
+      title: index === 0 ? props.title : `${props.title} ${index + 1}`,
+      description: props.description,
+      type: props.type ?? "default",
+      duration: Infinity,
+      ...(props.action && { action: props.action }),
+    });
   return () => {
     queue.dismiss();
     dispose();
