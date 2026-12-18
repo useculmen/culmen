@@ -1,0 +1,50 @@
+@layer culmen.components {
+  .culmen-menubar {
+    --culmen-menubar-bg: var(--culmen-color-bg-surface);
+    --culmen-menubar-border: var(--culmen-color-border-default);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-0-5);
+    padding: var(--culmen-space-1);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-menubar-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-menubar-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-menubar__trigger {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--culmen-size-control-sm);
+    margin: 0;
+    padding-inline: var(--culmen-space-3);
+    border: none;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--culmen-font-weight-medium);
+    cursor: pointer;
+
+    &:hover,
+    &[data-open] {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    &[data-open] {
+      @media (forced-colors: active) {
+        outline: var(--culmen-border-width-hairline) solid Highlight;
+      }
+    }
+  }
+}
