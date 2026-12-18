@@ -34,6 +34,8 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   class?: string;
   people?: readonly Person[];
   onSelectionChange?: (ids: string[]) => void;
+  pageSizes?: readonly number[];
+  onPageSizeChange?: (size: number) => void;
 }
 
 export type Render = (props: DataTableContract, container: HTMLElement) => () => void;
@@ -134,6 +136,20 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await settle();
       expect(names(root)).toEqual(["Katherine Johnson", "Edsger Dijkstra"]);
       expect(part(root, "status")!.textContent).toBe("Page 2 of 2");
+    });
+
+    test("changes the rows per page from the footer and announces it", async () => {
+      const onPageSizeChange = vi.fn();
+      const root = await mount({ pageSizes: [3, 5], onPageSizeChange });
+      const select = part(root, "page-size")!.querySelector("select")!;
+      expect(select.value).toBe("3");
+      await userEvent.selectOptions(select, "5");
+      await settle();
+      expect(names(root)).toHaveLength(5);
+      expect(onPageSizeChange).toHaveBeenCalledWith(5);
+      expect(part(root, "status")!.textContent).toBe("Showing 5 rows per page");
+      expect(root.querySelectorAll(".culmen-pagination__link")).toHaveLength(1);
+      await expectNoAxeViolations();
     });
 
     test("selects rows, counts them and shows a mixed header checkbox", async () => {

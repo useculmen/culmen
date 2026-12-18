@@ -1,6 +1,7 @@
 import "@culmen/css/table.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
+import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
 import spec from "@culmen/core/specs/data-table";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -66,5 +67,7 @@ export const SortedByAmount: Story = {
 export const SelectableRows: Story = { args: { selectable: true } };
 
 export const CompactDensity: Story = { args: { density: "compact" } };
+
+export const RowsPerPage: Story = { args: { selectable: true, pageSizes: [5, 10, 20] } };
 
 export const NoResults: Story = { args: { data: [] } };

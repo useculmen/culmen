@@ -68,6 +68,7 @@ export interface DataTableOptions {
   onSortChange?: (sort: DataTableSort | null) => void;
   onSelectionChange?: (ids: string[]) => void;
   onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
 }
 
 const toSorting = (sort: DataTableSort | undefined) =>
@@ -85,6 +86,8 @@ export const sortAnnouncement = (header: string, sort: DataTableSort | null) =>
   sort ? `Sorted by ${header}, ${sort.direction}` : "Sort removed";
 
 export const pageAnnouncement = (page: number, pages: number) => `Page ${page} of ${pages}`;
+
+export const pageSizeAnnouncement = (size: number) => `Showing ${size} rows per page`;
 
 const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
   columns.map((column): ColumnDef<Features, T, unknown> => ({
@@ -134,6 +137,8 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
       );
     if (next.pagination.pageIndex !== last.pagination.pageIndex)
       options.onPageChange?.(next.pagination.pageIndex + 1);
+    if (next.pagination.pageSize !== last.pagination.pageSize)
+      options.onPageSizeChange?.(next.pagination.pageSize);
     last = next;
   });
   return { table, dispose: () => subscription.unsubscribe() };

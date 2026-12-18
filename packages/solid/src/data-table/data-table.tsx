@@ -5,6 +5,7 @@ import {
   createDataTable,
   currentSort,
   pageAnnouncement,
+  pageSizeAnnouncement,
   sortAnnouncement,
   updateDataTable,
   type DataTableColumn,
@@ -29,6 +30,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   columns: readonly DataTableColumnProps<T>[];
   getRowId: (row: T, index: number) => string;
   defaultPageSize?: number;
+  pageSizes?: readonly number[];
   defaultSort?: DataTableSort;
   manual?: boolean;
   rowCount?: number;
@@ -37,6 +39,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   onSortChange?: (sort: DataTableSort | null) => void;
   onSelectionChange?: (ids: string[]) => void;
   onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
   class?: string;
 }
 
@@ -54,6 +57,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     onPageChange: (page) => {
       setStatus(pageAnnouncement(page, table.getPageCount()));
       props.onPageChange?.(page);
+    },
+    onPageSizeChange: (size) => {
+      setStatus(pageSizeAnnouncement(size));
+      props.onPageSizeChange?.(size);
     },
   });
   const [version, setVersion] = createSignal(0);
@@ -85,6 +92,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       rows: table.getRowModel().rows,
       sort: currentSort(table),
       page: table.atoms.pagination.get().pageIndex + 1,
+      pageSize: table.atoms.pagination.get().pageSize,
       pageCount: Math.max(table.getPageCount(), 1),
       selected: Object.values(table.atoms.rowSelection.get()).filter(Boolean).length,
       allSelected: table.getIsAllPageRowsSelected(),
@@ -202,6 +210,22 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           <span class="culmen-data-table__count">
             {state().selected} of {state().total} rows selected
           </span>
+        </Show>
+        <Show when={props.pageSizes}>
+          {(sizes) => (
+            <label class="culmen-data-table__page-size">
+              Rows per page
+              <span class="culmen-native-select" data-size="sm">
+                <select
+                  class="culmen-native-select__input"
+                  value={String(state().pageSize)}
+                  onChange={(event) => table.setPageSize(Number(event.currentTarget.value))}
+                >
+                  <For each={sizes()}>{(size) => <option value={String(size)}>{size}</option>}</For>
+                </select>
+              </span>
+            </label>
+          )}
         </Show>
         <Pagination.Root
           page={state().page}
