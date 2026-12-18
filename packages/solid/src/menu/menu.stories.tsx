@@ -101,3 +101,28 @@ export const ContextMenu: Story = {
     </Menu.Root>
   ),
 };
+
+export const Submenu: Story = {
+  render: (args) => (
+    <div style={{ "min-block-size": "12rem", "min-inline-size": "22rem" }}>
+      <Menu.Root defaultOpen>
+        <Menu.Trigger variant="outline">Actions</Menu.Trigger>
+        <Menu.Content {...args}>
+          <Menu.Item value="rename">Rename</Menu.Item>
+          <Menu.Sub defaultOpen>
+            <Menu.SubTrigger>Move to</Menu.SubTrigger>
+            <Menu.SubContent>
+              <Menu.Item value="inbox">Inbox</Menu.Item>
+              <Menu.Item value="archive">Archive</Menu.Item>
+              <Menu.Item value="trash">Trash</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+          <Menu.Separator />
+          <Menu.Item value="delete" destructive>
+            Delete
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Root>
+    </div>
+  ),
+};
