@@ -30,7 +30,7 @@ These rules apply to every contributor, human or agent.
 
 - Component tests run in Chromium through Vitest browser mode. `pnpm test` runs every project's Chromium instance. Run `pnpm exec playwright install chromium` once. Firefox and WebKit support is deferred; `pnpm test:engines` runs all three when their browsers are installed.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
-- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in Chromium on Linux, so the screenshot tests run only on Linux. After an intended visual change, run `pnpm test --update` and review the new images.
+- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in Chromium on Linux, so the screenshot tests run only on Linux. After an intended visual change, run `pnpm test --update` and review the new images. Storybook loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
 - Shared conformance tests live in `@culmen/conformance` and run against the rendered DOM. Each framework binding runs them by passing a render function. `@culmen/css` runs them against the markup in the spec, skipping only the behavior that needs JavaScript, and every binding must render exactly that markup. They check axe-core in light and dark mode for every prop value in the spec.
 
 ## Solid 2
