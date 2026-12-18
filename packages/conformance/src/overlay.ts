@@ -10,9 +10,12 @@ export interface Shape {
   children: Shape[];
 }
 
+const block = (spec: ComponentSpec) =>
+  `culmen-${spec.name.replaceAll(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase()}`;
+
 const own = (element: Element, spec: ComponentSpec) =>
   [...element.classList]
-    .filter((name) => name.startsWith(`culmen-${spec.name.toLowerCase()}`))
+    .filter((name) => name === block(spec) || name.startsWith(`${block(spec)}__`))
     .toSorted();
 
 export const shape = (element: Element, spec: ComponentSpec, root = true): Shape => ({
