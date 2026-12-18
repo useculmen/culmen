@@ -4,6 +4,7 @@ import {
   createA2uiAction,
   resolveA2uiNode,
   type A2uiAction,
+  type A2uiFunctions,
   type A2uiNode,
   type A2uiSurface as A2uiSurfaceModel,
   type A2uiValue,
@@ -23,6 +24,7 @@ export interface A2uiRendererProps {
   child: JSX.Element;
   children: JSX.Element;
   slot: (name: string) => JSX.Element;
+  errors: readonly string[];
   setValue: (prop: string, value: A2uiValue) => void;
   dispatch: () => void;
 }
@@ -153,6 +155,8 @@ function ChoicePicker(props: A2uiRendererProps) {
           label={text(props.node.props["label"])}
           items={options()}
           value={selected()[0] ?? null}
+          invalid={props.errors.length > 0}
+          error={props.errors[0]}
           onValueChange={(value) => props.setValue("value", [value])}
         />
       }
@@ -169,6 +173,9 @@ function ChoicePicker(props: A2uiRendererProps) {
             </Checkbox>
           )}
         </For>
+        <Show when={props.errors[0]}>
+          {(error) => <p class="culmen-a2ui-surface__error">{error()}</p>}
+        </Show>
       </fieldset>
     </Show>
   );
@@ -188,6 +195,8 @@ function DateTimeInput(props: A2uiRendererProps) {
       min={option(props.node.props["min"])}
       max={option(props.node.props["max"])}
       value={text(props.node.props["value"])}
+      invalid={props.errors.length > 0}
+      error={props.errors[0]}
       onValueChange={(value) => props.setValue("value", value)}
     />
   );
@@ -205,6 +214,7 @@ export const a2uiBasicCatalog: A2uiCatalog = {
   Button: (props) => (
     <Button
       variant={buttonVariants[text(props.node.props["variant"])] ?? "outline"}
+      disabled={props.node.errors.length > 0}
       onClick={() => props.dispatch()}
     >
       {props.child}
@@ -213,6 +223,7 @@ export const a2uiBasicCatalog: A2uiCatalog = {
   CheckBox: (props) => (
     <Checkbox
       checked={props.node.props["value"] === true}
+      invalid={props.errors.length > 0}
       onCheckedChange={(checked) => props.setValue("value", checked)}
     >
       {text(props.node.props["label"])}
@@ -224,6 +235,8 @@ export const a2uiBasicCatalog: A2uiCatalog = {
       type={props.node.props["variant"] === "obscured" ? "password" : "text"}
       inputmode={props.node.props["variant"] === "number" ? "decimal" : undefined}
       value={text(props.node.props["value"])}
+      invalid={props.errors.length > 0}
+      error={props.errors[0]}
       onValueChange={(value) => props.setValue("value", value)}
     />
   ),
@@ -275,6 +288,8 @@ export const a2uiBasicCatalog: A2uiCatalog = {
       min={number(props.node.props["min"], 0)}
       max={number(props.node.props["max"], 100)}
       value={number(props.node.props["value"], 0)}
+      invalid={props.errors.length > 0}
+      error={props.errors[0]}
       onValueChange={(value) => props.setValue("value", value)}
     />
   ),
@@ -286,6 +301,7 @@ export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   catalog?: A2uiCatalog;
   onDataChange?: (path: string, value: A2uiValue) => void;
   onAction?: (action: A2uiAction) => void;
+  functions?: A2uiFunctions;
 }
 
 function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
@@ -297,6 +313,7 @@ function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
 }
 
 function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
+  const [touched, setTouched] = createSignal(false);
   const Renderer = dynamic(() => (view.host.catalog ?? a2uiBasicCatalog)[view.node.component]);
   return (
     <Renderer
@@ -307,12 +324,19 @@ function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
         const slotted = () => view.node.slots[name];
         return <Nodes each={slotted() ? [slotted()!] : []} host={view.host} />;
       }}
+      errors={touched() ? view.node.errors : []}
       setValue={(prop: string, value: A2uiValue) => {
+        setTouched(true);
         const path = view.node.bindings[prop];
         if (path !== undefined) view.host.onDataChange?.(path, value);
       }}
       dispatch={() => {
-        const action = createA2uiAction(view.host.surface, view.node);
+        const action = createA2uiAction(
+          view.host.surface,
+          view.node,
+          new Date(),
+          view.host.functions,
+        );
         if (action) view.host.onAction?.(action);
       }}
     />
@@ -320,8 +344,8 @@ function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
 }
 
 export function A2uiSurface(props: A2uiSurfaceProps) {
-  const rest = omit(props, "surface", "catalog", "onDataChange", "onAction", "class");
-  const root = createMemo(() => resolveA2uiNode(props.surface));
+  const rest = omit(props, "surface", "catalog", "onDataChange", "onAction", "functions", "class");
+  const root = createMemo(() => resolveA2uiNode(props.surface, props.functions));
   return (
     <div {...rest} class={["culmen-a2ui-surface", props.class]} data-surface-id={props.surface.id}>
       <Nodes each={root() ? [root()!] : []} host={props} />

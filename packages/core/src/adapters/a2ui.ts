@@ -50,7 +50,12 @@ export interface A2uiNode {
   readonly child: A2uiNode | null;
   readonly children: readonly A2uiNode[];
   readonly slots: Readonly<Record<string, A2uiNode>>;
+  readonly errors: readonly string[];
 }
+
+export type A2uiFunction = (args: Readonly<Record<string, unknown>>) => unknown;
+
+export type A2uiFunctions = Readonly<Record<string, A2uiFunction>>;
 
 export interface A2uiAction {
   readonly version: "v0.9";
@@ -169,47 +174,157 @@ const references = (component: A2uiComponent) => {
   return ids;
 };
 
-const resolveValue = (value: unknown, data: A2uiValue, scope: string): unknown => {
-  if (Array.isArray(value)) return value.map((item) => resolveValue(item, data, scope));
+const numeric = (value: unknown) =>
+  typeof value === "number"
+    ? value
+    : typeof value === "string" && value.trim() !== ""
+      ? Number(value)
+      : NaN;
+
+const bounded = (value: number, { min, max }: Readonly<Record<string, unknown>>) =>
+  !Number.isNaN(value) &&
+  (typeof min !== "number" || value >= min) &&
+  (typeof max !== "number" || value <= max);
+
+const unsafePattern = /\\[1-9k]|\)[*+?{]/;
+
+const matches = (value: unknown, pattern: unknown) => {
+  const subject = typeof value === "string" || typeof value === "number" ? String(value) : "";
+  if (typeof pattern !== "string" || unsafePattern.test(pattern) || subject.length > 256)
+    return false;
+  try {
+    return new RegExp(pattern, "u").test(subject);
+  } catch {
+    return false;
+  }
+};
+
+const all = (values: unknown) => (Array.isArray(values) ? values : []);
+
+const format = (value: unknown, options: Intl.NumberFormatOptions) => {
+  const number = numeric(value);
+  if (!Number.isFinite(number)) return "";
+  try {
+    return new Intl.NumberFormat(undefined, options).format(number);
+  } catch {
+    return "";
+  }
+};
+
+const digits = (decimals: unknown) =>
+  typeof decimals === "number" && decimals >= 0 && decimals <= 20
+    ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+    : {};
+
+export const a2uiBasicFunctions: A2uiFunctions = {
+  required: ({ value }) =>
+    value !== null &&
+    value !== undefined &&
+    value !== "" &&
+    !(Array.isArray(value) && value.length === 0),
+  regex: ({ value, pattern }) => matches(value, pattern),
+  length: (args) =>
+    bounded(
+      typeof args["value"] === "string" || Array.isArray(args["value"]) ? args["value"].length : 0,
+      args,
+    ),
+  numeric: (args) => bounded(numeric(args["value"]), args),
+  email: ({ value }) =>
+    typeof value === "string" && /^[\w.%+-]+@[a-z\d.-]+\.[a-z]{2,}$/i.test(value),
+  and: ({ values }) => all(values).length > 0 && all(values).every((value) => value === true),
+  or: ({ values }) => all(values).some((value) => value === true),
+  not: ({ value }) => value !== true,
+  formatNumber: ({ value, decimals, grouping }) =>
+    format(value, { ...digits(decimals), useGrouping: grouping !== false }),
+  formatCurrency: ({ value, currency, decimals, grouping }) =>
+    format(value, {
+      style: "currency",
+      currency: typeof currency === "string" ? currency.toUpperCase() : "",
+      ...digits(decimals ?? 2),
+      useGrouping: grouping !== false,
+    }),
+  pluralize: (forms) => {
+    const count = numeric(forms["value"]);
+    const exact = ["zero", "one", "two"][count];
+    const category =
+      exact !== undefined && forms[exact] !== undefined
+        ? exact
+        : Number.isFinite(count)
+          ? new Intl.PluralRules().select(count)
+          : "other";
+    const text = forms[category] ?? forms["other"];
+    return typeof text === "string" ? text : "";
+  },
+};
+
+const interpolate = (template: string, data: A2uiValue, scope: string) =>
+  template.replace(/\\\$\{|\$\{([^}]*)\}/g, (_, path: string | undefined) => {
+    if (path === undefined) return "${";
+    const value = /^[\w/~.-]+$/.test(path.trim())
+      ? readA2uiData(data, resolveA2uiPath(path.trim(), scope))
+      : undefined;
+    return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+      ? String(value)
+      : "";
+  });
+
+const resolveValue = (
+  value: unknown,
+  data: A2uiValue,
+  scope: string,
+  functions: A2uiFunctions,
+): unknown => {
+  if (Array.isArray(value)) return value.map((item) => resolveValue(item, data, scope, functions));
   if (!isRecord(value)) return value;
   if (typeof value["path"] === "string")
     return readA2uiData(data, resolveA2uiPath(value["path"], scope));
-  if (typeof value["call"] === "string") return undefined;
+  if (typeof value["call"] === "string") {
+    const args = resolveValue(value["args"] ?? {}, data, scope, functions);
+    if (value["call"] === "formatString")
+      return isRecord(args) && typeof args["value"] === "string"
+        ? interpolate(args["value"], data, scope)
+        : undefined;
+    const run = Object.hasOwn(functions, value["call"]) ? functions[value["call"]] : undefined;
+    return run && isRecord(args) ? run(args) : undefined;
+  }
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, resolveValue(item, data, scope)]),
+    Object.entries(value).map(([key, item]) => [key, resolveValue(item, data, scope, functions)]),
   );
 };
 
-export const resolveA2uiNode = (
+const checkErrors = (checks: unknown, data: A2uiValue, scope: string, functions: A2uiFunctions) =>
+  (Array.isArray(checks) ? checks : []).flatMap((check) =>
+    isRecord(check) &&
+    typeof check["message"] === "string" &&
+    resolveValue(check["condition"], data, scope, functions) !== true
+      ? [check["message"]]
+      : [],
+  );
+
+const resolve = (
   surface: A2uiSurface,
-  id = "root",
-  scope = "",
-  ancestors: readonly string[] = [],
+  functions: A2uiFunctions,
+  id: string,
+  scope: string,
+  ancestors: readonly string[],
 ): A2uiNode | null => {
   const component = surface.components[id];
   const key = `${id}@${scope}`;
   if (!component || ancestors.includes(key)) return null;
   const path = [...ancestors, key];
+  const at = (childId: unknown, childScope = scope) =>
+    typeof childId === "string" ? resolve(surface, functions, childId, childScope, path) : null;
   const props: Record<string, unknown> = {};
   const bindings: Record<string, string> = {};
   for (const [name, value] of Object.entries(component)) {
     if (structural.has(name)) continue;
     if (isRecord(value) && typeof value["path"] === "string")
       bindings[name] = resolveA2uiPath(value["path"], scope);
-    props[name] = resolveValue(value, surface.data, scope);
+    props[name] = resolveValue(value, surface.data, scope, functions);
   }
-  const child =
-    typeof component["child"] === "string"
-      ? resolveA2uiNode(surface, component["child"], scope, path)
-      : null;
   const list = component["children"];
   let children: A2uiNode[] = [];
-  if (Array.isArray(list))
-    children = list.flatMap((childId) => {
-      const node =
-        typeof childId === "string" ? resolveA2uiNode(surface, childId, scope, path) : null;
-      return node ? [node] : [];
-    });
+  if (Array.isArray(list)) children = list.flatMap((childId) => at(childId) ?? []);
   else if (
     isRecord(list) &&
     typeof list["componentId"] === "string" &&
@@ -219,23 +334,36 @@ export const resolveA2uiNode = (
     const items = readA2uiData(surface.data, base);
     const template = list["componentId"];
     if (Array.isArray(items))
-      children = items.flatMap((_, index) => {
-        const node = resolveA2uiNode(surface, template, `${base}/${index}`, path);
-        return node ? [node] : [];
-      });
+      children = items.flatMap((_, index) => at(template, `${base}/${index}`) ?? []);
   }
   const slots: Record<string, A2uiNode> = {};
   for (const [name, slotId] of Object.entries(references(component))) {
-    const node = typeof slotId === "string" ? resolveA2uiNode(surface, slotId, scope, path) : null;
+    const node = at(slotId);
     if (node) slots[name] = node;
   }
-  return { id, component: component.component, scope, props, bindings, child, children, slots };
+  return {
+    id,
+    component: component.component,
+    scope,
+    props,
+    bindings,
+    child: at(component["child"]),
+    children,
+    slots,
+    errors: checkErrors(component["checks"], surface.data, scope, functions),
+  };
 };
+
+export const resolveA2uiNode = (
+  surface: A2uiSurface,
+  functions: A2uiFunctions = a2uiBasicFunctions,
+): A2uiNode | null => resolve(surface, functions, "root", "", []);
 
 export const createA2uiAction = (
   surface: A2uiSurface,
   node: A2uiNode,
   now: Date = new Date(),
+  functions: A2uiFunctions = a2uiBasicFunctions,
 ): A2uiAction | null => {
   const action = surface.components[node.id]?.["action"];
   if (
@@ -244,7 +372,12 @@ export const createA2uiAction = (
     typeof action["event"]["name"] !== "string"
   )
     return null;
-  const context = resolveValue(action["event"]["context"] ?? {}, surface.data, node.scope);
+  const context = resolveValue(
+    action["event"]["context"] ?? {},
+    surface.data,
+    node.scope,
+    functions,
+  );
   return {
     version: "v0.9",
     action: {
