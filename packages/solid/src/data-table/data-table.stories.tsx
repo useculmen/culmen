@@ -1,0 +1,70 @@
+import "@culmen/css/table.css";
+import "@culmen/css/checkbox.css";
+import "@culmen/css/pagination.css";
+import "@culmen/css/data-table.css";
+import spec from "@culmen/core/specs/data-table";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { DataTable } from "./data-table.tsx";
+
+interface Payment {
+  id: string;
+  email: string;
+  status: string;
+  amount: number;
+}
+
+const payments: Payment[] = [
+  { id: "m5gr84i9", email: "ken@acme.io", status: "Success", amount: 316 },
+  { id: "3u1reuv4", email: "abe@acme.io", status: "Success", amount: 242 },
+  { id: "derv1ws0", email: "mona@acme.io", status: "Processing", amount: 837 },
+  { id: "5kma53ae", email: "silas@acme.io", status: "Success", amount: 874 },
+  { id: "bhqecj4p", email: "carla@acme.io", status: "Failed", amount: 721 },
+  { id: "p0r8sd2x", email: "lena@acme.io", status: "Pending", amount: 129 },
+  { id: "q8w7e6r5", email: "omar@acme.io", status: "Success", amount: 455 },
+];
+
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+const meta = {
+  title: "Data/DataTable",
+  component: DataTable<Payment>,
+  parameters: { spec },
+  args: {
+    caption: "Recent payments",
+    data: payments,
+    getRowId: (payment: Payment) => payment.id,
+    defaultPageSize: 5,
+    columns: [
+      { key: "email", header: "Email", sortable: true },
+      { key: "status", header: "Status" },
+      {
+        key: "amount",
+        header: "Amount",
+        sortable: true,
+        align: "end",
+        cell: (payment: Payment) => money.format(payment.amount),
+      },
+    ],
+  },
+  render: (args) => (
+    <div style={{ "inline-size": "24rem" }}>
+      <DataTable {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof DataTable<Payment>>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const SortableColumns: Story = {};
+
+export const SortedByAmount: Story = {
+  args: { defaultSort: { key: "amount", direction: "descending" } },
+};
+
+export const SelectableRows: Story = { args: { selectable: true } };
+
+export const CompactDensity: Story = { args: { density: "compact" } };
+
+export const NoResults: Story = { args: { data: [] } };
