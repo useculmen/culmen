@@ -20,7 +20,7 @@ export interface ComponentSpec {
   tier: Tier;
   status: Status;
   summary: string;
-  parts: Record<string, { element: keyof HTMLElementTagNameMap }>;
+  parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;
   props: Record<string, PropSpec>;
   markup: Markup;
   dataAttributes: readonly `data-${string}`[];
