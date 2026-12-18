@@ -1,0 +1,23 @@
+{
+  "name": "@culmen/conformance",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DOM-level conformance tests that every Culmen framework binding must pass",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/conformance"
+  },
+  "type": "module",
+  "exports": {
+    "./button": "./src/button.ts"
+  },
+  "dependencies": {
+    "@culmen/css": "workspace:*",
+    "@culmen/spec": "workspace:*",
+    "@culmen/tokens": "workspace:*",
+    "axe-core": "catalog:",
+    "vitest": "catalog:"
+  }
+}

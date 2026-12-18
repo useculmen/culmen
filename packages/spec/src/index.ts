@@ -22,3 +22,14 @@ export interface ComponentSpec {
 }
 
 export const defineSpec = <const T extends ComponentSpec>(spec: T): T => spec;
+
+export type SpecProps<S extends ComponentSpec> = {
+  [K in keyof S["props"]]?: S["props"][K] extends { type: readonly (infer V)[] } ? V : boolean;
+};
+
+export const propCases = <S extends ComponentSpec>(spec: S) =>
+  Object.entries(spec.props).flatMap(([name, prop]) =>
+    prop.type === "boolean"
+      ? [{ [name]: true } as SpecProps<S>]
+      : prop.type.map((value) => ({ [name]: value }) as SpecProps<S>),
+  );

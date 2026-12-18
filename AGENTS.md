@@ -9,6 +9,11 @@ These rules apply to every contributor, human or agent.
 - Every dependency version lives in the pnpm catalog in `pnpm-workspace.yaml`, and packages refer to it with `catalog:`. Catalog mode is strict, so pnpm refuses any other version. Peer ranges use `catalog:peers`.
 - `main` is always releasable.
 
+## Layout
+
+- `@culmen/tokens`, `@culmen/css`, `@culmen/spec` and `@culmen/conformance` know nothing about any framework.
+- A framework package such as `@culmen/solid` holds only component files, examples and the test file that runs the shared conformance suite.
+
 ## Code
 
 - Source files carry no comments. Say it with names, types and the component spec.
@@ -21,7 +26,7 @@ These rules apply to every contributor, human or agent.
 
 - Component tests run in Chromium through Vitest browser mode. Run `pnpm exec playwright install chromium` once. Firefox and WebKit support is deferred; `pnpm test:engines` runs all three when their browsers are installed.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
-- Every example passes axe-core in light and dark mode.
+- Shared conformance tests live in `@culmen/conformance` and run against the rendered DOM. Each framework binding runs them by passing a render function. They check axe-core in light and dark mode for every prop value in the spec.
 
 ## Solid 2
 

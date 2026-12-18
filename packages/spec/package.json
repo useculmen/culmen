@@ -2,7 +2,7 @@
   "name": "@culmen/spec",
   "version": "0.0.0",
   "private": true,
-  "description": "The framework-neutral component spec format for Culmen",
+  "description": "Framework-neutral component specs for Culmen",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,6 +11,7 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./button": "./src/button.spec.ts"
   }
 }
