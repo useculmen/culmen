@@ -10,15 +10,19 @@ export const renderMarkup = (spec: ComponentSpec) => (props: object, container: 
   const root = template.content.firstElementChild as HTMLElement;
   const part = (selector?: string) =>
     selector === undefined || root.matches(selector) ? root : root.querySelector(selector)!;
+  const parts = (selector: string) =>
+    root.matches(selector) ? [root] : [...root.querySelectorAll(selector)];
   const given: Record<string, unknown> = { ...props };
   for (const [name, prop] of Object.entries(spec.props)) {
     const value = given[name] ?? prop.default;
     const targets: readonly MarkupAttribute[] = [spec.markup.attributes[name] ?? []].flat();
     for (const target of targets) {
-      const element = typeof target === "string" ? root : part(target.on);
       const attribute = typeof target === "string" ? target : target.name;
-      if (prop.type !== "boolean") element.setAttribute(attribute, String(value));
-      else if (value) element.setAttribute(attribute, attribute.startsWith("aria-") ? "true" : "");
+      for (const element of typeof target === "string" ? [root] : parts(target.on)) {
+        if (prop.type !== "boolean") element.setAttribute(attribute, String(value));
+        else if (value)
+          element.setAttribute(attribute, attribute.startsWith("aria-") ? "true" : "");
+      }
     }
   }
   for (const [name, selector] of Object.entries(spec.markup.slots)) {
