@@ -26,9 +26,23 @@ const withDirection: Decorator = (Story, { globals }) => {
   return Story();
 };
 
+const withGlobalArgs: Decorator = (Story, { globals, args, parameters }) => {
+  const overrides = Object.fromEntries(
+    ["density", "locale"]
+      .filter(
+        (name) =>
+          globals[name] &&
+          (name in args || name in ((parameters.spec as ComponentSpec | undefined)?.props ?? {})),
+      )
+      .map((name) => [name, globals[name]]),
+  );
+  if (globals.locale) document.body.lang = globals.locale;
+  return Object.keys(overrides).length ? Story({ args: { ...args, ...overrides } }) : Story();
+};
+
 export default {
   argTypesEnhancers: [specControls],
-  decorators: [withMode, withDirection],
+  decorators: [withMode, withDirection, withGlobalArgs],
   tags: ["autodocs"],
   globalTypes: {
     mode: {
@@ -41,6 +55,34 @@ export default {
           { value: "system", icon: "browser", title: "System" },
           { value: "light", icon: "sun", title: "Light" },
           { value: "dark", icon: "moon", title: "Dark" },
+        ],
+      },
+    },
+    density: {
+      description: "Density, for components with a density prop",
+      toolbar: {
+        title: "Density",
+        icon: "component",
+        dynamicTitle: true,
+        items: [
+          { value: "comfortable", title: "Comfortable" },
+          { value: "compact", title: "Compact" },
+        ],
+      },
+    },
+    locale: {
+      description: "Locale, for components with a locale prop",
+      toolbar: {
+        title: "Locale",
+        icon: "globe",
+        dynamicTitle: true,
+        items: [
+          { value: "en-US", right: "en-US", title: "English" },
+          { value: "de-DE", right: "de-DE", title: "German" },
+          { value: "fr-FR", right: "fr-FR", title: "French" },
+          { value: "ja-JP", right: "ja-JP", title: "Japanese" },
+          { value: "ar-EG", right: "ar-EG", title: "Arabic" },
+          { value: "hi-IN", right: "hi-IN", title: "Hindi" },
         ],
       },
     },
