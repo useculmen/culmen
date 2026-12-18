@@ -7,6 +7,8 @@
     "prepare": "git config core.hooksPath .githooks",
     "build": "turbo run build",
     "build:storybook": "turbo run build:storybook",
+    "deploy:storybook": "turbo run build:storybook && wrangler deploy",
+    "preview:storybook": "turbo run build:storybook && wrangler preview",
     "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project 'browser (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project 'browser (chromium)'",

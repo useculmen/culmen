@@ -14,16 +14,18 @@ pnpm exec playwright install chromium
 pnpm check
 ```
 
-| Command                | What it does                                           |
-| ---------------------- | ------------------------------------------------------ |
-| `pnpm check`           | Runs every check that must pass on `main`              |
-| `pnpm build`           | Builds every package, reusing cached builds            |
-| `pnpm test`            | Runs every test, in Node and in Chromium               |
-| `pnpm build:storybook` | Builds the static Storybook that Cloudflare deploys    |
-| `pnpm storybook`       | Opens Storybook with every component story             |
-| `pnpm test:engines`    | Runs the browser tests in Chromium, Firefox and WebKit |
-| `pnpm format`          | Formats every file with Oxfmt                          |
-| `pnpm changeset`       | Records a change to a package for its next release     |
+| Command                  | What it does                                                  |
+| ------------------------ | ------------------------------------------------------------- |
+| `pnpm check`             | Runs every check that must pass on `main`                     |
+| `pnpm build`             | Builds every package, reusing cached builds                   |
+| `pnpm test`              | Runs every test, in Node and in Chromium                      |
+| `pnpm build:storybook`   | Builds the static Storybook that Cloudflare deploys           |
+| `pnpm deploy:storybook`  | Builds Storybook and deploys it to production                 |
+| `pnpm preview:storybook` | Builds Storybook and deploys a preview for the current branch |
+| `pnpm storybook`         | Opens Storybook with every component story                    |
+| `pnpm test:engines`      | Runs the browser tests in Chromium, Firefox and WebKit        |
+| `pnpm format`            | Formats every file with Oxfmt                                 |
+| `pnpm changeset`         | Records a change to a package for its next release            |
 
 Read [AGENTS.md](AGENTS.md) before you contribute. Its rules apply to people and coding agents equally.
 
