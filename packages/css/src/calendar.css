@@ -1,0 +1,123 @@
+@layer culmen.components {
+  .culmen-calendar {
+    --culmen-calendar-day-size: var(--culmen-size-control-sm);
+    --culmen-calendar-day-bg-hover: var(--culmen-color-bg-hover);
+    --culmen-calendar-selected-bg: var(--culmen-color-accent-bg);
+    --culmen-calendar-selected-fg: var(--culmen-color-accent-fg);
+    --culmen-calendar-range-bg: var(--culmen-color-accent-subtle);
+
+    display: inline-grid;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-calendar__months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-6);
+  }
+
+  .culmen-calendar__heading {
+    margin: 0;
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-calendar__grid {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  .culmen-calendar__weekday {
+    block-size: var(--culmen-calendar-day-size);
+    padding: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-regular);
+  }
+
+  .culmen-calendar__day {
+    box-sizing: border-box;
+    inline-size: var(--culmen-calendar-day-size);
+    block-size: var(--culmen-calendar-day-size);
+    padding: 0;
+    border-radius: var(--culmen-radius-control);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: default;
+    outline: none;
+    user-select: none;
+
+    &:not([data-disabled], [data-selected]):hover {
+      background: var(--culmen-calendar-day-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    &[data-today] {
+      font-weight: var(--culmen-font-weight-bold);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    &[data-outside],
+    &[data-disabled] {
+      color: var(--culmen-color-fg-muted);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
+
+    &[data-unavailable] {
+      text-decoration: line-through;
+    }
+
+    &[data-range-middle] {
+      border-radius: 0;
+      background: var(--culmen-calendar-range-bg);
+    }
+
+    &[data-selected]:not([data-range-middle]) {
+      background: var(--culmen-calendar-selected-bg);
+      color: var(--culmen-calendar-selected-fg);
+    }
+
+    &[data-range-start]:not([data-range-end]) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    &[data-range-end]:not([data-range-start]) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-calendar__day {
+      &[data-selected]:is(*, [data-range-middle]) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      &[data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}
