@@ -1,0 +1,17 @@
+@layer culmen.components {
+  .culmen-separator {
+    --culmen-separator-color: var(--culmen-color-border-default);
+    --culmen-separator-thickness: var(--culmen-border-width-hairline);
+
+    flex: none;
+    align-self: stretch;
+    margin: 0;
+    border: 0 solid var(--culmen-separator-color);
+    border-block-start-width: var(--culmen-separator-thickness);
+
+    &[data-orientation="vertical"] {
+      border-block-start-width: 0;
+      border-inline-start-width: var(--culmen-separator-thickness);
+    }
+  }
+}
