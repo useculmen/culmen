@@ -84,6 +84,8 @@ export function describeField<P extends FieldContract>(
     test("names the control with its label and describes it with help text, then the error", () => {
       const { control } = mount({ label, description, error } as P);
       expect([...control.labels!].map((element) => element.textContent)).toEqual([label]);
+      const labelledBy = control.getAttribute("aria-labelledby")!;
+      expect(document.getElementById(labelledBy)!.textContent).toBe(label);
       const describedBy = control.getAttribute("aria-describedby")!.split(" ");
       expect(describedBy.map((id) => document.getElementById(id)!.textContent)).toEqual([
         description,
