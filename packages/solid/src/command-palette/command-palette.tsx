@@ -1,0 +1,161 @@
+import { createSignal, For, merge, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandPage,
+  CommandSeparator,
+  CommandShortcut,
+} from "@ui-sdk/solid/command";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
+
+export interface CommandPaletteItem {
+  value: string;
+  label: string;
+  keywords?: string[];
+  shortcut?: string;
+  disabled?: boolean;
+  items?: CommandPaletteData;
+}
+
+export interface CommandPaletteGroup {
+  type: "group";
+  label: string;
+  items: CommandPaletteData;
+}
+
+export interface CommandPaletteSeparator {
+  type: "separator";
+}
+
+export type CommandPaletteData = readonly (
+  | string
+  | CommandPaletteItem
+  | CommandPaletteGroup
+  | CommandPaletteSeparator
+)[];
+
+export interface CommandPaletteProps {
+  class?: string;
+  items: CommandPaletteData;
+  onAction?: (value: string) => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  shortcut?: string;
+  inline?: boolean;
+  label?: string;
+  placeholder?: string;
+  emptyMessage?: JSX.Element;
+}
+
+const pages = (items: CommandPaletteData): CommandPaletteItem[] =>
+  items.flatMap((entry) => {
+    if (typeof entry === "string" || "type" in entry) {
+      return typeof entry !== "string" && entry.type === "group" ? pages(entry.items) : [];
+    }
+    return entry.items === undefined ? [] : [entry, ...pages(entry.items)];
+  });
+
+function Entries(props: { items: CommandPaletteData }) {
+  return (
+    <For each={props.items}>
+      {(entry) => {
+        if (typeof entry === "string") entry = { value: entry, label: entry };
+        if ("type" in entry) {
+          if (entry.type === "separator")
+            return <CommandSeparator class="culmen-command-palette__separator" />;
+          return (
+            <CommandGroup class="culmen-command-palette__group">
+              <CommandGroupLabel class="culmen-command-palette__group-label">
+                {entry.label}
+              </CommandGroupLabel>
+              <Entries items={entry.items} />
+            </CommandGroup>
+          );
+        }
+        const item = entry;
+        return (
+          <CommandItem
+            class="culmen-command-palette__item"
+            value={item.value}
+            label={item.label}
+            keywords={item.keywords ?? []}
+            disabled={item.disabled ?? false}
+            {...(item.shortcut === undefined ? {} : { shortcut: item.shortcut })}
+            {...(item.items === undefined ? {} : { page: item.value })}
+            data-page={item.items === undefined ? undefined : ""}
+          >
+            {item.label}
+            <Show when={item.shortcut}>
+              <CommandShortcut class="culmen-command-palette__shortcut" />
+            </Show>
+          </CommandItem>
+        );
+      }}
+    </For>
+  );
+}
+
+export function CommandPalette(props: CommandPaletteProps) {
+  const merged = merge(
+    {
+      label: "Command palette",
+      placeholder: "Search commands",
+      emptyMessage: "No results",
+    } as const,
+    props,
+  );
+  const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
+  const open = () => merged.open ?? shown();
+  const change = (next: boolean) => {
+    setShown(next);
+    merged.onOpenChange?.(next);
+  };
+  useShortcut(
+    () => merged.shortcut,
+    () => change(!open()),
+  );
+  return (
+    <Dialog open={open()} onOpenChange={change} modal={!merged.inline}>
+      <DialogContent
+        class={["culmen-command-palette", merged.class]}
+        aria-label={merged.label}
+        inline={merged.inline ?? false}
+      >
+        <Command
+          class="culmen-command-palette__command"
+          onAction={(value: string) => {
+            merged.onAction?.(value);
+            change(false);
+          }}
+        >
+          <CommandInput
+            class="culmen-command-palette__input"
+            aria-label={merged.label}
+            placeholder={merged.placeholder}
+          />
+          <CommandList class="culmen-command-palette__list">
+            <CommandPage>
+              <Entries items={merged.items} />
+            </CommandPage>
+            <For each={pages(merged.items)}>
+              {(page) => (
+                <CommandPage value={page.value}>
+                  <Entries items={page.items!} />
+                </CommandPage>
+              )}
+            </For>
+          </CommandList>
+          <CommandEmpty class="culmen-command-palette__empty">{merged.emptyMessage}</CommandEmpty>
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+}
