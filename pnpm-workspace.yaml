@@ -2,6 +2,7 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: false
+  workerd: false
 permissions:
   "@solidjs/web":
     skills: true
@@ -30,6 +31,7 @@ catalog:
   "typescript": 7.0.2
   "vite": 8.4.4
   "vitest": 5.1.2
+  "wrangler": 4.175.0
 catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
