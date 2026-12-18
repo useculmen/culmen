@@ -62,6 +62,7 @@
     "marked": "catalog:"
   },
   "devDependencies": {
+    "@culmen/icons": "workspace:*",
     "@types/d3-scale": "catalog:",
     "@types/d3-shape": "catalog:"
   }
