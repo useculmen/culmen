@@ -1,0 +1,137 @@
+@layer culmen.components {
+  .culmen-navigation-menu {
+    --culmen-navigation-menu-height: var(--culmen-size-control-md);
+    --culmen-navigation-menu-panel-width: 30rem;
+
+    position: relative;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-navigation-menu__list {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .culmen-navigation-menu[data-orientation="vertical"] > & {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .culmen-navigation-menu__trigger,
+  .culmen-navigation-menu__list > .culmen-navigation-menu__item > .culmen-navigation-menu__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-1-5);
+    box-sizing: border-box;
+    block-size: var(--culmen-navigation-menu-height);
+    margin: 0;
+    padding-inline: var(--culmen-space-3);
+    border: none;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--culmen-font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    &:hover,
+    &[data-open] {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &[data-current] {
+      color: var(--culmen-color-accent-text);
+
+      @media (forced-colors: active) {
+        text-decoration: underline;
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-navigation-menu__trigger::after {
+    content: "";
+    inline-size: 0.4em;
+    block-size: 0.4em;
+    border-block-end: var(--culmen-border-width-hairline) solid currentColor;
+    border-inline-end: var(--culmen-border-width-hairline) solid currentColor;
+    translate: 0 -25%;
+    rotate: 45deg;
+    transition: rotate var(--culmen-duration-fast) var(--culmen-easing-standard);
+  }
+
+  .culmen-navigation-menu__trigger[data-open]::after {
+    translate: 0 25%;
+    rotate: 225deg;
+  }
+
+  .culmen-navigation-menu__viewport {
+    box-sizing: border-box;
+    padding: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    box-shadow: var(--culmen-shadow-overlay);
+    overflow: hidden;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .culmen-navigation-menu__content {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--culmen-space-1);
+    inline-size: min(var(--culmen-navigation-menu-panel-width), var(--available-width, 100vw));
+
+    & .culmen-navigation-menu__link {
+      display: flex;
+      flex-direction: column;
+      gap: var(--culmen-space-1);
+      padding: var(--culmen-space-2) var(--culmen-space-3);
+      border-radius: var(--culmen-radius-control);
+      color: inherit;
+      font-weight: var(--culmen-font-weight-medium);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
+
+      &:focus-visible {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+      }
+    }
+  }
+
+  .culmen-navigation-menu__description {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-regular);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-navigation-menu__trigger,
+    .culmen-navigation-menu__trigger::after,
+    .culmen-navigation-menu__link {
+      transition: none;
+    }
+  }
+}
