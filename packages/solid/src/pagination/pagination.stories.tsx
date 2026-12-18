@@ -8,7 +8,7 @@ const meta = {
   title: "Core/Pagination",
   component: Pagination.Root,
   parameters: { spec },
-  args: { pageCount: 10 },
+  args: { pageCount: 10, siblings: 0 },
   render: (args) => (
     <Pagination.Root {...args}>
       <Pagination.List />
@@ -25,7 +25,7 @@ export const FirstPage: Story = {};
 export const MiddlePage: Story = { args: { defaultPage: 5 } };
 
 export const FirstAndLastSteps: Story = {
-  args: { defaultPage: 5 },
+  args: { pageCount: 5, defaultPage: 3 },
   render: (args) => (
     <Pagination.Root {...args}>
       <Pagination.List>
@@ -33,9 +33,6 @@ export const FirstAndLastSteps: Story = {
           <>
             <Pagination.Item>
               <Pagination.First />
-            </Pagination.Item>
-            <Pagination.Item>
-              <Pagination.Previous />
             </Pagination.Item>
             <For each={state.items}>
               {(entry) => (
@@ -46,9 +43,6 @@ export const FirstAndLastSteps: Story = {
                 </Pagination.Item>
               )}
             </For>
-            <Pagination.Item>
-              <Pagination.Next />
-            </Pagination.Item>
             <Pagination.Item>
               <Pagination.Last />
             </Pagination.Item>
