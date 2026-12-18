@@ -13,6 +13,17 @@ export default defineSpec({
     loading: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
+  markup: {
+    html: '<button class="culmen-button"><span class="culmen-button__label"></span></button>',
+    label: ".culmen-button__label",
+    attributes: {
+      variant: "data-variant",
+      size: "data-size",
+      type: "type",
+      loading: ["data-loading", "aria-disabled"],
+      disabled: "disabled",
+    },
+  },
   dataAttributes: ["data-variant", "data-size", "data-loading"],
   cssVars: [
     "--culmen-button-bg",

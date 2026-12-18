@@ -6,6 +6,12 @@ export type PropSpec =
   | { type: readonly [string, ...string[]]; default: string }
   | { type: "boolean"; default: boolean };
 
+export interface Markup {
+  html: string;
+  label: string;
+  attributes: Record<string, string | readonly string[]>;
+}
+
 export interface ComponentSpec {
   name: string;
   tier: Tier;
@@ -13,6 +19,7 @@ export interface ComponentSpec {
   summary: string;
   parts: Record<string, { element: keyof HTMLElementTagNameMap }>;
   props: Record<string, PropSpec>;
+  markup: Markup;
   dataAttributes: readonly `data-${string}`[];
   cssVars: readonly `--culmen-${string}`[];
   keyboard: Record<string, string>;
