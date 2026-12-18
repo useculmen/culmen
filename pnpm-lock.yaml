@@ -279,6 +279,24 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/conformance:
+    dependencies:
+      '@culmen/css':
+        specifier: workspace:*
+        version: link:../css
+      '@culmen/spec':
+        specifier: workspace:*
+        version: link:../spec
+      '@culmen/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      axe-core:
+        specifier: 'catalog:'
+        version: 4.14.1
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/css:
     dependencies:
       '@culmen/tokens':
@@ -291,12 +309,9 @@ importers:
         specifier: workspace:*
         version: link:../css
     devDependencies:
-      '@culmen/spec':
+      '@culmen/conformance':
         specifier: workspace:*
-        version: link:../spec
-      '@culmen/tokens':
-        specifier: workspace:*
-        version: link:../tokens
+        version: link:../conformance
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)

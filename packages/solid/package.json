@@ -28,8 +28,7 @@
     "@culmen/css": "workspace:*"
   },
   "devDependencies": {
-    "@culmen/spec": "workspace:*",
-    "@culmen/tokens": "workspace:*",
+    "@culmen/conformance": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
