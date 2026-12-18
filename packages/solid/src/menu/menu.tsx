@@ -1,6 +1,7 @@
 import { merge, omit, type ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
-import type buttonSpec from "@culmen/core/specs/button";
+import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/menu";
 import {
   Menu as MenuRoot,
@@ -13,7 +14,6 @@ import {
 } from "@ui-sdk/solid/menu";
 
 type MenuSpecProps = SpecProps<typeof spec>;
-type ButtonLook = Pick<SpecProps<typeof buttonSpec>, "variant" | "size">;
 
 export type MenuSide = NonNullable<MenuSpecProps["side"]>;
 export type MenuAlign = NonNullable<MenuSpecProps["align"]>;
@@ -27,10 +27,7 @@ export interface MenuContentProps
   class?: string;
 }
 
-export interface MenuTriggerProps
-  extends ButtonLook, Omit<ComponentProps<typeof MenuTriggerPart>, "class" | "render" | "size"> {
-  class?: string;
-}
+export type MenuTriggerProps = ButtonLookProps<ComponentProps<typeof MenuTriggerPart>>;
 
 export interface MenuItemProps extends Omit<
   ComponentProps<typeof MenuItemPart>,
@@ -60,17 +57,7 @@ export interface MenuSeparatorProps extends Omit<
   class?: string;
 }
 
-function Trigger(props: MenuTriggerProps) {
-  const rest = omit(props, "variant", "size", "class");
-  return (
-    <MenuTriggerPart
-      {...rest}
-      class={["culmen-button", props.class]}
-      data-variant={props.variant ?? "solid"}
-      data-size={props.size ?? "md"}
-    />
-  );
-}
+const Trigger: (props: MenuTriggerProps) => JSX.Element = withButtonLook(MenuTriggerPart);
 
 function Content(props: MenuContentProps) {
   const merged = merge({ side: "bottom", align: "start", sideOffset: 4 } as const, props);
