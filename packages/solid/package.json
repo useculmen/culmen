@@ -14,10 +14,11 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./button": {
-      "types": "./dist/source/button/index.d.ts",
-      "solid": "./dist/source/button/index.js",
-      "default": "./dist/web/button.js"
+    "./*": {
+      "types": "./dist/source/*/index.d.ts",
+      "solid": "./dist/source/*/index.js",
+      "import": "./dist/web/*.js",
+      "default": "./dist/web/*.js"
     }
   },
   "scripts": {
