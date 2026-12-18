@@ -1,0 +1,183 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/data-table";
+import { propCases, type SpecProps } from "@culmen/core";
+import { renderMarkup } from "./markup.ts";
+import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+
+export interface Person {
+  id: string;
+  name: string;
+  role: string;
+  age: number;
+}
+
+export const dataTableFixture = {
+  caption: "Team members",
+  defaultPageSize: 3,
+  people: [
+    { id: "ada", name: "Ada Lovelace", role: "Engineer", age: 36 },
+    { id: "grace", name: "Grace Hopper", role: "Admiral", age: 85 },
+    { id: "alan", name: "Alan Turing", role: "Researcher", age: 41 },
+    { id: "katherine", name: "Katherine Johnson", role: "Mathematician", age: 101 },
+    { id: "edsger", name: "Edsger Dijkstra", role: "Professor", age: 72 },
+  ] satisfies Person[],
+  columns: [
+    { key: "name", header: "Name", sortable: true },
+    { key: "role", header: "Role" },
+    { key: "age", header: "Age", sortable: true, align: "end" },
+  ] as const,
+};
+
+export interface DataTableContract extends SpecProps<typeof spec> {
+  class?: string;
+  people?: readonly Person[];
+  onSelectionChange?: (ids: string[]) => void;
+}
+
+export type Render = (props: DataTableContract, container: HTMLElement) => () => void;
+
+const part = (root: HTMLElement, name: string) =>
+  root.querySelector<HTMLElement>(`.culmen-data-table__${name}`);
+const names = (root: HTMLElement) =>
+  [...root.querySelectorAll("tbody tr")].map((row) => row.querySelectorAll("td")[0]!.textContent);
+const header = (root: HTMLElement, text: string) =>
+  [...root.querySelectorAll("th")].find((cell) => cell.textContent === text)!;
+const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
+
+export function describeDataTable(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = async (overrides: Partial<DataTableContract> = {}) => {
+    const host = document.createElement("main");
+    host.style.cssText = "inline-size: 36rem; background: var(--culmen-color-bg-canvas)";
+    document.body.append(host);
+    disposers.push(render(overrides, host));
+    await settle();
+    return host.querySelector<HTMLElement>(".culmen-data-table")!;
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  const cases = propCases(spec).map((props) => [JSON.stringify(props), props] as const);
+
+  describe.each(["light", "dark"])("DataTable in %s mode", (mode) => {
+    test.each(cases)("%s passes axe", async (_, props) => {
+      document.body.dataset.mode = mode;
+      await mount(props);
+      await expectNoAxeViolations();
+    });
+  });
+
+  describe("DataTable spec conformance", () => {
+    test("renders the table in the spec part for part", async () => {
+      const rendered = await mount();
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)({}, expected));
+      expect(shape(rendered, spec)).toEqual(shape(expected.firstElementChild!, spec));
+    });
+
+    test.each(cases)("renders the spec's top-level parts with %s", async (_, props) => {
+      const rendered = await mount(props);
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)(props, expected));
+      expect(topLevel(rendered)).toEqual(topLevel(expected.firstElementChild!));
+      expect(part(rendered, "table")!.dataset.density).toBe(
+        props.density ?? spec.props.density.default,
+      );
+    });
+
+    test("captions the table and marks only sortable columns with aria-sort", async () => {
+      const root = await mount();
+      expect(root.querySelector("caption")!.textContent).toBe(dataTableFixture.caption);
+      expect(header(root, "Name").getAttribute("aria-sort")).toBe("none");
+      expect(header(root, "Role").hasAttribute("aria-sort")).toBe(false);
+      expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    });
+
+    test("defines every documented CSS variable", async () => {
+      const style = getComputedStyle(await mount());
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+  });
+
+  describe.runIf(scripted)("DataTable behavior", () => {
+    test("sorts by a column, reverses it and announces each change", async () => {
+      const root = await mount();
+      await userEvent.click(header(root, "Name").querySelector("button")!);
+      await settle();
+      expect(header(root, "Name").getAttribute("aria-sort")).toBe("ascending");
+      expect(names(root)).toEqual(["Ada Lovelace", "Alan Turing", "Edsger Dijkstra"]);
+      expect(part(root, "status")!.textContent).toBe("Sorted by Name, ascending");
+      await userEvent.click(header(root, "Name").querySelector("button")!);
+      await settle();
+      expect(header(root, "Name").getAttribute("aria-sort")).toBe("descending");
+      expect(names(root)).toEqual(["Katherine Johnson", "Grace Hopper", "Edsger Dijkstra"]);
+    });
+
+    test("sorts numbers by value", async () => {
+      const root = await mount();
+      await userEvent.click(header(root, "Age").querySelector("button")!);
+      await settle();
+      expect(names(root)).toEqual(["Ada Lovelace", "Alan Turing", "Edsger Dijkstra"]);
+    });
+
+    test("pages with Pagination and announces the page", async () => {
+      const root = await mount();
+      await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+      await settle();
+      expect(names(root)).toEqual(["Katherine Johnson", "Edsger Dijkstra"]);
+      expect(part(root, "status")!.textContent).toBe("Page 2 of 2");
+    });
+
+    test("selects rows, counts them and shows a mixed header checkbox", async () => {
+      const onSelectionChange = vi.fn();
+      const root = await mount({ selectable: true, onSelectionChange });
+      const [all, first] = root.querySelectorAll<HTMLInputElement>(".culmen-data-table__select");
+      expect(first!.getAttribute("aria-label")).toBe("Select Ada Lovelace");
+      await userEvent.click(first!);
+      await settle();
+      expect(root.querySelector("tbody tr")!.hasAttribute("data-selected")).toBe(true);
+      expect(part(root, "count")!.textContent).toBe("1 of 5 rows selected");
+      expect(all!.indeterminate).toBe(true);
+      expect(onSelectionChange).toHaveBeenLastCalledWith(["ada"]);
+      await userEvent.click(all!);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
+      expect(all!.checked).toBe(true);
+    });
+
+    test("shows an empty row when there is no data", async () => {
+      const root = await mount({ people: [] });
+      expect(part(root, "empty")!.textContent).toBe("No results.");
+      expect(part(root, "empty")!.getAttribute("colspan")).toBe("3");
+    });
+  });
+
+  describe("DataTable layout", () => {
+    test("meets the 24 by 24 CSS pixel target size", async () => {
+      for (const button of (await mount()).querySelectorAll(".culmen-data-table__sort")) {
+        const { width, height } = button.getBoundingClientRect();
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+      }
+    });
+
+    test("draws the row checkboxes at the checkbox size", async () => {
+      const root = await mount({ selectable: true });
+      for (const box of root.querySelectorAll(".culmen-data-table__select"))
+        expect(box.getBoundingClientRect().width).toBeGreaterThanOrEqual(16);
+    });
+
+    test("forwards class to the root", async () => {
+      const root = await mount({ class: "app-team" });
+      expect(root.classList.contains("culmen-data-table")).toBe(true);
+      expect(root.classList.contains("app-team")).toBe(true);
+    });
+  });
+}
