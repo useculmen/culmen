@@ -12,7 +12,7 @@ import { describeA2uiSurface, a2uiSurfaceFixture } from "@culmen/conformance/a2u
 import { applyA2uiMessage, type A2uiSurfaces } from "@culmen/core/adapters/a2ui";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { A2uiSurface } from "./a2ui-surface.tsx";
 
 describeA2uiSurface((props, container) => {
@@ -185,5 +185,36 @@ test("shows a field's failed check once edited and disables a button whose check
     true,
     "true",
   ]);
+  dispose();
+});
+
+test("runs a button's local function call with the app's actions", () => {
+  const share = vi.fn();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const dispose = render(
+    () => (
+      <A2uiSurface
+        actions={{ share }}
+        surface={{
+          ...a2uiSurfaceFixture,
+          data: { name: "Ada" },
+          components: {
+            root: {
+              id: "root",
+              component: "Button",
+              child: "label",
+              action: { functionCall: { call: "share", args: { who: { path: "/name" } } } },
+            },
+            label: { id: "label", component: "Text", text: "Share" },
+          },
+        }}
+      />
+    ),
+    container,
+  );
+  flush();
+  container.querySelector("button")!.click();
+  expect(share).toHaveBeenCalledWith({ who: "Ada" });
   dispose();
 });

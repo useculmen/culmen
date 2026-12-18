@@ -216,6 +216,57 @@ const digits = (decimals: unknown) =>
     ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
     : {};
 
+const pad = (value: number, length: number) => String(value).padStart(length, "0");
+
+const dateName = (date: Date, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(undefined, options).format(date);
+
+const dateParts: Readonly<Record<string, (date: Date) => string>> = {
+  yyyy: (date) => String(date.getFullYear()),
+  yy: (date) => pad(date.getFullYear() % 100, 2),
+  MMMM: (date) => dateName(date, { month: "long" }),
+  MMM: (date) => dateName(date, { month: "short" }),
+  MM: (date) => pad(date.getMonth() + 1, 2),
+  M: (date) => String(date.getMonth() + 1),
+  dd: (date) => pad(date.getDate(), 2),
+  d: (date) => String(date.getDate()),
+  EEEE: (date) => dateName(date, { weekday: "long" }),
+  E: (date) => dateName(date, { weekday: "short" }),
+  HH: (date) => pad(date.getHours(), 2),
+  H: (date) => String(date.getHours()),
+  hh: (date) => pad(date.getHours() % 12 || 12, 2),
+  h: (date) => String(date.getHours() % 12 || 12),
+  mm: (date) => pad(date.getMinutes(), 2),
+  ss: (date) => pad(date.getSeconds(), 2),
+  a: (date) => (date.getHours() < 12 ? "AM" : "PM"),
+};
+
+const formatDate = (value: unknown, pattern: unknown) => {
+  const date =
+    typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(NaN);
+  if (typeof pattern !== "string" || Number.isNaN(date.getTime())) return "";
+  return pattern.replace(
+    /'([^']*)'|yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|E{1,3}|HH|H|hh|h|mm|ss|a/g,
+    (token, literal: string | undefined) =>
+      literal ?? dateParts[token.startsWith("E") && token !== "EEEE" ? "E" : token]!(date),
+  );
+};
+
+const linkSchemes = new Set(["http:", "https:", "mailto:", "tel:"]);
+
+export const a2uiBasicActions: A2uiFunctions = {
+  openUrl: ({ url }) => {
+    if (typeof url !== "string" || typeof window === "undefined") return;
+    let target: URL;
+    try {
+      target = new URL(url.trim(), window.location.href);
+    } catch {
+      return;
+    }
+    if (linkSchemes.has(target.protocol)) window.open(target.href, "_blank", "noopener,noreferrer");
+  },
+};
+
 export const a2uiBasicFunctions: A2uiFunctions = {
   required: ({ value }) =>
     value !== null &&
@@ -243,6 +294,7 @@ export const a2uiBasicFunctions: A2uiFunctions = {
       ...digits(decimals ?? 2),
       useGrouping: grouping !== false,
     }),
+  formatDate: (args) => formatDate(args["value"], args["format"]),
   pluralize: (forms) => {
     const count = numeric(forms["value"]);
     const exact = ["zero", "one", "two"][count];
@@ -388,4 +440,25 @@ export const createA2uiAction = (
       context: isRecord(context) ? context : {},
     },
   };
+};
+
+export const runA2uiLocalAction = (
+  surface: A2uiSurface,
+  node: A2uiNode,
+  functions: A2uiFunctions = a2uiBasicFunctions,
+  actions: A2uiFunctions = a2uiBasicActions,
+): boolean => {
+  const action = surface.components[node.id]?.["action"];
+  const call = isRecord(action) ? action["functionCall"] : undefined;
+  if (!isRecord(call) || typeof call["call"] !== "string") return false;
+  const called = call["call"];
+  const run = Object.hasOwn(actions, called)
+    ? actions[called]
+    : Object.hasOwn(functions, called)
+      ? functions[called]
+      : undefined;
+  const args = resolveValue(call["args"] ?? {}, surface.data, node.scope, functions);
+  if (!run || !isRecord(args)) return false;
+  run(args);
+  return true;
 };
