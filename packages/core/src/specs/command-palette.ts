@@ -1,0 +1,56 @@
+import { defineSpec } from "../index.ts";
+
+const item = (label: string, extra = "") =>
+  `<div class="culmen-command-palette__item" role="option" aria-selected="false"${extra}>${label}</div>`;
+
+export default defineSpec({
+  name: "CommandPalette",
+  tier: "application",
+  status: "beta",
+  summary:
+    "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one. Built on UI SDK dialog and command.",
+  parts: {
+    root: { element: "div" },
+    command: { element: "div" },
+    input: { element: "input" },
+    list: { element: "div" },
+    group: { element: "div" },
+    groupLabel: { element: "div" },
+    item: { element: "div" },
+    shortcut: { element: "span" },
+    separator: { element: "div" },
+    empty: { element: "div" },
+  },
+  props: {},
+  markup: {
+    html: `<div class="culmen-command-palette" id="palette" role="dialog" popover="manual" aria-modal="true" aria-label="Command palette"><div class="culmen-command-palette__command"><input class="culmen-command-palette__input" role="combobox" type="text" aria-label="Command palette" placeholder="Search commands" aria-expanded="true" aria-autocomplete="list" aria-controls="list"><div class="culmen-command-palette__list" role="listbox" id="list" aria-label="Command palette"><div class="culmen-command-palette__group" role="group" aria-labelledby="navigation"><div class="culmen-command-palette__group-label" id="navigation">Navigation</div><div class="culmen-command-palette__item" role="option" aria-selected="true" aria-keyshortcuts="Control+H" data-highlighted>Go home<span class="culmen-command-palette__shortcut" aria-hidden="true">Ctrl+H</span></div>${item("Open settings")}</div><div class="culmen-command-palette__separator" role="none" aria-hidden="true"></div>${item("Change theme", " data-page")}${item("Delete project", ' aria-disabled="true" data-disabled')}</div><div class="culmen-command-palette__empty" role="status" aria-live="polite" aria-atomic="true"></div></div></div>`,
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-open", "data-highlighted", "data-disabled", "data-page"],
+  cssVars: [
+    "--culmen-command-palette-width",
+    "--culmen-command-palette-bg",
+    "--culmen-command-palette-border",
+    "--culmen-command-palette-backdrop",
+    "--culmen-command-palette-list-height",
+  ],
+  keyboard: {
+    "The shortcut prop": "open or close the palette, such as mod+k",
+    ArrowDown: "highlight the next command",
+    ArrowUp: "highlight the previous command",
+    Enter: "run the highlighted command, or open its page",
+    Backspace: "go back a page when the search is empty",
+    Escape: "go back a page, or close the palette on the first page",
+  },
+  a11y: {
+    role: "dialog",
+    wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"],
+  },
+  useWhen: ["Power users run actions or jump to places from anywhere in the app with the keyboard"],
+  doNotUseWhen: [
+    "Choosing a value for a form field: use Combobox",
+    "A short set of actions on one object: use Menu",
+    "The app's only navigation: keep visible navigation too",
+  ],
+});
