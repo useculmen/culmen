@@ -10,12 +10,14 @@ Culmen needs Node.js 26 and pnpm 12.
 
 ```sh
 pnpm install
+pnpm exec playwright install chromium
 pnpm check
 ```
 
 | Command          | What it does                                       |
 | ---------------- | -------------------------------------------------- |
 | `pnpm check`     | Runs every check that must pass on `main`          |
+| `pnpm test`      | Runs every test, in Node and in Chromium           |
 | `pnpm format`    | Formats every file with Oxfmt                      |
 | `pnpm changeset` | Records a change to a package for its next release |
 

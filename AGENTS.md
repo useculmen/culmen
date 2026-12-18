@@ -16,6 +16,16 @@ These rules apply to every contributor, human or agent.
 - TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the one root `tsconfig.json`.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
 
+## Tests
+
+- Component tests run in real Chromium through Vitest browser mode. Run `pnpm exec playwright install chromium` once, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a Chromium binary.
+- Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
+- Every example passes axe-core in light and dark mode.
+
+## Solid 2
+
+- `pnpm install` links Solid's own agent skills into `.claude/skills`. Read `solid-2.0` before writing Solid code: Solid 2 differs from Solid 1 and from React.
+
 ## Commits
 
 One commit holds one coherent change that a reader can review and understand alone. Do not bundle unrelated changes.

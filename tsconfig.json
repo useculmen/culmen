@@ -15,7 +15,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": []
+    "types": ["node", "vite/client"]
   },
   "include": ["*.ts", "packages"]
 }
