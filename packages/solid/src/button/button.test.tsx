@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 import { Button } from "./button.tsx";
 import * as examples from "./button.examples.tsx";
-import spec from "./button.spec.ts";
+import spec from "@culmen/spec/button";
 
 let dispose: (() => void) | undefined;
 
