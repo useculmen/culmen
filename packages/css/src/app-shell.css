@@ -1,0 +1,63 @@
+@layer culmen.components {
+  .culmen-app-shell {
+    --culmen-app-shell-header-height: var(--culmen-space-12);
+    --culmen-app-shell-header-bg: var(--culmen-color-bg-canvas);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+    background: var(--culmen-color-bg-canvas);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-app-shell__skip {
+    position: absolute;
+    inset-block-start: var(--culmen-space-2);
+    inset-inline-start: var(--culmen-space-2);
+    z-index: 2;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-accent-bg);
+    color: var(--culmen-color-accent-fg);
+    font-weight: var(--culmen-font-weight-medium);
+    text-decoration: none;
+    translate: 0 calc(-100% - var(--culmen-space-4));
+
+    &:focus-visible {
+      translate: none;
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &:not(:focus-visible) {
+      clip-path: inset(50%);
+    }
+  }
+
+  .culmen-app-shell__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    min-block-size: var(--culmen-app-shell-header-height);
+    padding-inline: var(--culmen-space-4);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    background: var(--culmen-app-shell-header-bg);
+  }
+
+  .culmen-app-shell__main {
+    flex: 1;
+    min-inline-size: 0;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
