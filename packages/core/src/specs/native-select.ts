@@ -1,0 +1,65 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "NativeSelect",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Chooses one value with the browser's own select inside a Field, styled to match Select. Works without JavaScript and uses the platform picker on phones.",
+  parts: {
+    root: { element: "div" },
+    label: { element: "label" },
+    control: { element: "div" },
+    select: { element: "select" },
+    option: { element: "option" },
+    description: { element: "p" },
+    error: { element: "p" },
+  },
+  props: {
+    size: { type: ["sm", "md", "lg"], default: "md" },
+    required: { type: "boolean", default: false },
+    disabled: { type: "boolean", default: false },
+    invalid: { type: "boolean", default: false },
+  },
+  markup: {
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="select"></label><div class="culmen-native-select"><select class="culmen-native-select__input" id="select" aria-labelledby="label" aria-describedby="description error"><option class="culmen-native-select__placeholder" value="" hidden></option><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="owner" disabled>Owner</option><option value="admin">Admin</option></select></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    slots: {
+      label: ".culmen-field__label",
+      placeholder: ".culmen-native-select__placeholder",
+      description: ".culmen-field__description",
+      error: ".culmen-field__error",
+    },
+    attributes: {
+      size: { on: ".culmen-native-select", name: "data-size" },
+      required: ["data-required", { on: "select", name: "required" }],
+      disabled: ["data-disabled", { on: "select", name: "disabled" }],
+      invalid: ["data-invalid", { on: "select", name: "aria-invalid" }],
+    },
+    forward: "select",
+  },
+  dataAttributes: ["data-size", "data-required", "data-disabled", "data-invalid"],
+  cssVars: [
+    "--culmen-native-select-bg",
+    "--culmen-native-select-border",
+    "--culmen-native-select-height",
+    "--culmen-field-gap",
+    "--culmen-field-error-fg",
+  ],
+  keyboard: {
+    ArrowDown: "choose the next option, or open the picker on some platforms",
+    ArrowUp: "choose the previous option",
+    Space: "open the picker",
+    "Alt+ArrowDown": "open the picker",
+  },
+  a11y: {
+    role: "combobox",
+    wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
+  },
+  useWhen: [
+    "Choosing one value from a list where the platform picker suits best, such as on phones or in forms that must work without JavaScript",
+  ],
+  doNotUseWhen: [
+    "Options need rich content or custom styling inside the list: use Select",
+    "The list is long and typing should filter it: use Combobox",
+  ],
+});
