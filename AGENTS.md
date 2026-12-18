@@ -57,6 +57,9 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
+- `@culmen/tokens`, `@culmen/css`, `@culmen/core` and `@culmen/solid` form one fixed group and always share a version.
+- A release is a pull request whose only change is the output of `pnpm changeset version`.
+- The Release workflow runs on every push to `main`. It builds, runs the full test suite, then publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the version tags. It never blocks a merge, and the repository holds no npm token.
 
 ## Pull requests
 
