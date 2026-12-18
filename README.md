@@ -1,1 +1,25 @@
-# culmen
+# Culmen
+
+Culmen is an open source component library for SolidJS 2. It covers traditional, AI and agentic applications with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
+
+Culmen is in early development. No package is published yet.
+
+## Development
+
+Culmen needs Node.js 26 and pnpm 12.
+
+```sh
+pnpm install
+pnpm check
+```
+
+| Command       | What it does                              |
+| ------------- | ----------------------------------------- |
+| `pnpm check`  | Runs every check that must pass on `main` |
+| `pnpm format` | Formats every file with Oxfmt             |
+
+Read [AGENTS.md](AGENTS.md) before you contribute. Its rules apply to people and coding agents equally.
+
+## License
+
+[MIT](LICENSE)
