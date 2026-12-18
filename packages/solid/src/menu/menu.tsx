@@ -14,6 +14,9 @@ import {
   MenuRadioGroup as MenuRadioGroupPart,
   MenuRadioItem as MenuRadioItemPart,
   MenuSeparator as MenuSeparatorPart,
+  MenuSub,
+  MenuSubContent as MenuSubContentPart,
+  MenuSubTrigger as MenuSubTriggerPart,
   MenuTrigger as MenuTriggerPart,
 } from "@ui-sdk/solid/menu";
 
@@ -63,6 +66,22 @@ export interface MenuRadioGroupProps<T extends string = string> extends Omit<
 
 export interface MenuRadioItemProps extends Omit<
   ComponentProps<typeof MenuRadioItemPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export type MenuSubProps = ComponentProps<typeof MenuSub>;
+
+export interface MenuSubTriggerProps extends Omit<
+  ComponentProps<typeof MenuSubTriggerPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export interface MenuSubContentProps extends Omit<
+  ComponentProps<typeof MenuSubContentPart>,
   "class" | "render"
 > {
   class?: string;
@@ -122,6 +141,22 @@ function RadioItem(props: MenuRadioItemProps) {
   return <MenuRadioItemPart {...rest} class={["culmen-menu__item", props.class]} />;
 }
 
+function SubTrigger(props: MenuSubTriggerProps) {
+  const rest = omit(props, "class");
+  return (
+    <MenuSubTriggerPart
+      {...rest}
+      class={["culmen-menu__item", "culmen-menu__sub-trigger", props.class]}
+    />
+  );
+}
+
+function SubContent(props: MenuSubContentProps) {
+  const merged = merge({ sideOffset: 2, alignOffset: -5 } as const, props);
+  const rest = omit(merged, "class");
+  return <MenuSubContentPart {...rest} class={["culmen-menu", merged.class]} />;
+}
+
 function Group(props: MenuGroupProps) {
   const rest = omit(props, "class");
   return <MenuGroupPart {...rest} class={["culmen-menu__group", props.class]} />;
@@ -146,6 +181,9 @@ export const Menu = {
   CheckboxItem,
   RadioGroup,
   RadioItem,
+  Sub: MenuSub,
+  SubTrigger,
+  SubContent,
   Group,
   GroupLabel,
   Separator,

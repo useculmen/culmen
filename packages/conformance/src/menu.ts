@@ -23,8 +23,17 @@ export const items = [
   "Show hidden files",
   "Sort by name",
   "Sort by date",
+  "Move to",
   "Delete",
 ] as const;
+
+export const subItems = ["Inbox", "Archive"] as const;
+
+const submenu = () => document.querySelectorAll<HTMLElement>(".culmen-menu")[1];
+
+const highlightedIn = (container: HTMLElement | null | undefined) =>
+  container?.querySelector(":scope > [data-highlighted], :scope > * > [data-highlighted]")
+    ?.textContent;
 
 const indicator = (item: Element) => getComputedStyle(item, "::before").visibility;
 
@@ -57,7 +66,7 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
 
   const mount = async (props: Partial<MenuContract> = {}) => {
     const host = document.createElement("main");
-    host.style.padding = "16rem 24rem";
+    host.style.padding = "20rem 24rem";
     document.body.append(host);
     disposers.push(render(props, host));
     await settle();
@@ -98,7 +107,9 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       expect(menu()).toHaveAccessibleName("Actions");
       const item = menu()!.querySelectorAll(".culmen-menu__item");
       expect(item[1]!.getAttribute("aria-disabled")).toBe("true");
-      expect(item[5]!.hasAttribute("data-destructive")).toBe(true);
+      expect(item[5]!).toHaveAttribute("aria-haspopup", "menu");
+      expect(getComputedStyle(item[5]!, "::after").content).not.toBe("none");
+      expect(item[6]!.hasAttribute("data-destructive")).toBe(true);
     });
 
     test("shows an indicator on checked checkbox and radio items only", async () => {
@@ -193,6 +204,37 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("{Escape}");
       await expect.poll(() => isOpen(menu())).toBe(false);
       expect(document.activeElement).toBe(control);
+    });
+
+    test("opens a submenu with ArrowRight and returns to its trigger with ArrowLeft", async () => {
+      const { trigger, menu } = await mount();
+      trigger.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.poll(() => isOpen(menu())).toBe(true);
+      await userEvent.keyboard("{ArrowUp}{ArrowRight}");
+      await expect.poll(() => highlightedIn(submenu())).toBe(subItems[0]);
+      const sub = submenu()!;
+      expect(isOpen(sub)).toBe(true);
+      expect(sub.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        menu()!.getBoundingClientRect().right - 8,
+      );
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect.poll(() => isOpen(sub)).toBe(false);
+      await expect.poll(() => highlightedIn(menu())).toBe("Move to");
+    });
+
+    test("runs a submenu item and closes every menu", async () => {
+      const onAction = vi.fn();
+      const { trigger, menu } = await mount({ onAction });
+      trigger.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.poll(() => isOpen(menu())).toBe(true);
+      await userEvent.keyboard("{ArrowUp}{ArrowRight}");
+      await expect.poll(() => document.querySelectorAll(".culmen-menu").length).toBe(2);
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      expect(onAction).toHaveBeenCalledExactlyOnceWith("archive");
+      await expect.poll(() => isOpen(menu())).toBe(false);
+      expect(document.activeElement).toBe(trigger);
     });
 
     test("does not run a disabled item and closes on Escape", async () => {
