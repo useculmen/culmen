@@ -48,6 +48,15 @@
             "dark": "{color.neutral.400}"
           }
         }
+      },
+      "danger": {
+        "$value": "{color.red.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.600}",
+            "dark": "{color.red.400}"
+          }
+        }
       }
     },
     "border": {
@@ -57,6 +66,24 @@
           "mode": {
             "light": "{color.neutral.200}",
             "dark": "{color.neutral.800}"
+          }
+        }
+      },
+      "control": {
+        "$value": "{color.neutral.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.500}",
+            "dark": "{color.neutral.500}"
+          }
+        }
+      },
+      "danger": {
+        "$value": "{color.red.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.600}",
+            "dark": "{color.red.400}"
           }
         }
       }
