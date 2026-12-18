@@ -145,6 +145,48 @@
           }
         }
       }
+    },
+    "backdrop": {
+      "$value": "{color.black.40}",
+      "$extensions": {
+        "mode": {
+          "light": "{color.black.40}",
+          "dark": "{color.black.60}"
+        }
+      }
+    },
+    "shadow": {
+      "$value": "{color.black.12}",
+      "$extensions": {
+        "mode": {
+          "light": "{color.black.12}",
+          "dark": "{color.black.50}"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "overlay": {
+      "$value": {
+        "color": "{color.shadow}",
+        "offsetX": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "offsetY": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "blur": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "rem"
+        }
+      }
     }
   }
 }
