@@ -18,12 +18,16 @@ catalog:
   "@terrazzo/cli": 2.11.0
   "@terrazzo/plugin-css": 2.11.0
   "@terrazzo/token-tools": 2.11.0
+  "@types/d3-scale": 4.0.9
+  "@types/d3-shape": 3.2.0
   "@types/node": 26.6.12
   "@ui-sdk/core": 0.1.0-beta.25
   "@ui-sdk/solid": 0.1.0-beta.25
   "@vitest/browser-playwright": 5.1.2
   "axe-core": 4.14.1
   "colorjs.io": 0.7.1
+  "d3-scale": 4.0.3
+  "d3-shape": 3.2.1
   "eslint-plugin-solid": 0.20.1
   "marked": 18.4.2
   "oxfmt": 0.83.0
