@@ -1,7 +1,14 @@
+import { existsSync } from "node:fs";
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
+
+declare module "vitest" {
+  interface ProvidedContext {
+    screenshots: boolean;
+  }
+}
 
 declare module "vitest/browser" {
   interface BrowserCommands {
@@ -42,7 +49,12 @@ export default defineConfig({
       {
         root: "packages/solid",
         plugins: [solid()],
-        test: { name: "solid", include: ["src/**/*.test.tsx"], browser: browser() },
+        test: {
+          name: "solid",
+          include: ["src/**/*.test.tsx"],
+          browser: browser(),
+          provide: { screenshots: existsSync("/ms-playwright") },
+        },
       },
     ],
   },
