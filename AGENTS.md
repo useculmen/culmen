@@ -1,0 +1,38 @@
+# Working in this repository
+
+These rules apply to every contributor, human or agent.
+
+## Principles
+
+- Every file, dependency and test must earn its place. Do not add what the change does not need.
+- One tool does each job. Do not add a second tool for a job that already has one.
+- `main` is always releasable.
+
+## Code
+
+- Source files carry no comments. Say it with names, types and the component spec.
+- Format with `pnpm format`. Oxfmt runs with its defaults and has no configuration file.
+- `pnpm check` must pass before you push. The pre-push hook runs it.
+
+## Commits
+
+One commit holds one coherent change that a reader can review and understand alone. Do not bundle unrelated changes.
+
+```
+feat(button): add loading state
+
+Why: Forms need to show a pending submit without layout shift.
+What: Button accepts a loading prop and exposes data-loading.
+How: The spinner overlays the label, which keeps its width.
+Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
+```
+
+- The subject reads `type(scope): summary`, in the imperative, in at most 72 characters.
+- The type is one of `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build` or `chore`.
+- The body has `Why`, `What`, `How` and `Evidence` lines. Evidence cites tests you ran and measurements you took.
+- The commit-msg hook rejects a message that breaks these rules.
+
+## Pull requests
+
+- Every change reaches `main` through a pull request.
+- Pull requests merge with a merge commit. Do not squash, rebase or force push.
