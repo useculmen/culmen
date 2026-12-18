@@ -1,0 +1,45 @@
+@layer culmen.components {
+  .culmen-button-group {
+    display: inline-flex;
+    isolation: isolate;
+
+    & > * {
+      border-radius: 0;
+
+      &:focus-visible {
+        z-index: 1;
+      }
+    }
+
+    & > * + * {
+      margin-inline-start: calc(-1 * var(--culmen-border-width-hairline));
+    }
+
+    & > :first-child {
+      border-start-start-radius: var(--culmen-radius-control);
+      border-end-start-radius: var(--culmen-radius-control);
+    }
+
+    & > :last-child {
+      border-start-end-radius: var(--culmen-radius-control);
+      border-end-end-radius: var(--culmen-radius-control);
+    }
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+
+      & > * + * {
+        margin-inline-start: 0;
+        margin-block-start: calc(-1 * var(--culmen-border-width-hairline));
+      }
+
+      & > :first-child {
+        border-radius: var(--culmen-radius-control) var(--culmen-radius-control) 0 0;
+      }
+
+      & > :last-child {
+        border-radius: 0 0 var(--culmen-radius-control) var(--culmen-radius-control);
+      }
+    }
+  }
+}
