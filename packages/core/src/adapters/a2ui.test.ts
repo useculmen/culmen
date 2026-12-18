@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  a2uiBasicActions,
   a2uiBasicFunctions,
   applyA2uiMessage,
   createA2uiAction,
   resolveA2uiNode,
+  runA2uiLocalAction,
   type A2uiMessage,
   type A2uiSurfaces,
 } from "./a2ui.ts";
@@ -209,6 +211,50 @@ describe("A2UI", () => {
     expect(node.props["label"]).toBe("Email for Ada ${x}");
     expect(node.errors).toEqual(["Enter a valid email"]);
     expect(resolveA2uiNode(surface, {})!.errors).toEqual(["Enter an email", "Enter a valid email"]);
+  });
+
+  it("formats dates with a Unicode pattern", () => {
+    const { formatDate } = a2uiBasicFunctions;
+    const date = "2026-01-16T14:05:09";
+    expect(formatDate!({ value: date, format: "yyyy-MM-dd HH:mm:ss" })).toBe("2026-01-16 14:05:09");
+    expect(formatDate!({ value: date, format: "h:mm a 'on' d/M/yy" })).toBe("2:05 PM on 16/1/26");
+    expect(formatDate!({ value: date, format: "EEEE, d MMMM" })).toMatch(/^Friday, 16 January$/);
+    expect(formatDate!({ value: "soon", format: "yyyy" })).toBe("");
+  });
+
+  it("runs a local function call action and opens only web, mail and phone links", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s5", catalogId: "basic" } },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s5",
+          components: [
+            {
+              id: "root",
+              component: "Button",
+              action: { functionCall: { call: "openUrl", args: { url: { path: "/link" } } } },
+            },
+          ],
+        },
+      },
+      {
+        version: "v0.9",
+        updateDataModel: { surfaceId: "s5", value: { link: "https://a2ui.org" } },
+      },
+    ])["s5"]!;
+    const open = vi.fn();
+    vi.stubGlobal("window", { open, location: { href: "https://example.com/" } });
+    try {
+      const node = resolveA2uiNode(surface)!;
+      expect(runA2uiLocalAction(surface, node)).toBe(true);
+      a2uiBasicActions["openUrl"]!({ url: "javascript:alert(1)" });
+      expect(open.mock.calls).toEqual([["https://a2ui.org/", "_blank", "noopener,noreferrer"]]);
+      expect(createA2uiAction(surface, node)).toBeNull();
+      expect(runA2uiLocalAction(surface, node, a2uiBasicFunctions, {})).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("deletes a surface", () => {
