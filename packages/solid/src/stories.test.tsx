@@ -13,7 +13,14 @@ const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.s
 
 let dispose: (() => void) | undefined;
 
-afterEach(() => {
+interface ScreenshotParameters {
+  screenshot?: { width: number; height: number };
+}
+
+const frame = { width: 414, height: 896 };
+
+afterEach(async () => {
+  await page.viewport(frame.width, frame.height);
   dispose?.();
   document.body.replaceChildren();
   delete document.body.dataset.mode;
@@ -22,22 +29,26 @@ afterEach(() => {
 describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path, module) => {
   const component = path.split("/")[1];
   describe.each(["light", "dark"])("in %s mode", (mode) => {
-    test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
-      "%s matches its screenshot",
-      async (name, Story) => {
-        document.body.dataset.mode = mode;
-        const host = document.createElement("div");
-        host.style.cssText =
-          "display: inline-block; padding: 1rem; background: var(--culmen-color-bg-canvas)";
-        document.body.append(host);
-        dispose = render(() => Story(), host);
-        flush();
-        await document.fonts.ready;
-        await commands.movePointerAway();
-        await expect
-          .element(page.elementLocator(host))
-          .toMatchScreenshot(`${component}-${name}-${mode}`);
-      },
-    );
+    test.each(
+      Object.entries(composeStories(module)) as [
+        string,
+        (() => JSX.Element) & { parameters?: ScreenshotParameters },
+      ][],
+    )("%s matches its screenshot", async (name, Story) => {
+      const size = Story.parameters?.screenshot ?? frame;
+      await page.viewport(size.width, size.height);
+      document.body.dataset.mode = mode;
+      const host = document.createElement("div");
+      host.style.cssText =
+        "display: inline-block; padding: 1rem; background: var(--culmen-color-bg-canvas)";
+      document.body.append(host);
+      dispose = render(() => Story(), host);
+      flush();
+      await document.fonts.ready;
+      await commands.movePointerAway();
+      await expect
+        .element(page.elementLocator(host))
+        .toMatchScreenshot(`${component}-${name}-${mode}`);
+    });
   });
 });
