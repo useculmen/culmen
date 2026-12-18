@@ -5,15 +5,17 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "check": "oxfmt --check && oxlint --deny-warnings && tsc",
-    "format": "oxfmt"
+    "check": "oxfmt --check && oxlint --deny-warnings && tsc && vitest run --changed origin/main",
+    "format": "oxfmt",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@changesets/cli": "3.2.0",
     "eslint-plugin-solid": "0.20.1",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "devEngines": {
     "runtime": {

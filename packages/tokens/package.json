@@ -1,0 +1,33 @@
+{
+  "name": "@culmen/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens and theme stylesheet for Culmen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/tokens"
+  },
+  "files": [
+    "dist",
+    "src/theme.css"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "tz build",
+    "prepack": "tz build"
+  },
+  "devDependencies": {
+    "@terrazzo/cli": "2.11.0",
+    "@terrazzo/plugin-css": "2.11.0",
+    "@terrazzo/token-tools": "2.11.0",
+    "colorjs.io": "0.7.1"
+  }
+}
