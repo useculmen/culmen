@@ -7,6 +7,7 @@ type FieldSpecProps = SpecProps<typeof spec>;
 
 export interface FieldControlProps {
   readonly id: string;
+  readonly "aria-labelledby": string;
   readonly "aria-describedby": string | undefined;
   readonly "aria-invalid": "true" | undefined;
   readonly required: boolean;
@@ -39,6 +40,7 @@ export function Field(props: FieldProps) {
   const id = createUniqueId();
   const control: FieldControlProps = {
     id: `${id}-control`,
+    "aria-labelledby": `${id}-label`,
     get "aria-describedby"() {
       const ids = [
         merged.description === undefined ? [] : `${id}-description`,
@@ -64,7 +66,7 @@ export function Field(props: FieldProps) {
       data-disabled={merged.disabled ? "" : undefined}
       data-invalid={merged.invalid ? "" : undefined}
     >
-      <label class="culmen-field__label" for={control.id}>
+      <label class="culmen-field__label" id={control["aria-labelledby"]} for={control.id}>
         {merged.label}
       </label>
       {merged.children(control)}

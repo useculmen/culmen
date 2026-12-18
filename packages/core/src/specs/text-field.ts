@@ -19,7 +19,7 @@ export default defineSpec({
     invalid: { type: "boolean", default: false },
   },
   markup: {
-    html: '<div class="culmen-field"><label class="culmen-field__label" for="input"></label><input class="culmen-text-field" id="input" aria-describedby="description error"><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><input class="culmen-text-field" id="input" aria-labelledby="label" aria-describedby="description error"><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
       label: ".culmen-field__label",
       description: ".culmen-field__description",

@@ -1,0 +1,48 @@
+import "@culmen/css/field.css";
+import "@culmen/css/select.css";
+import spec from "@culmen/core/specs/select";
+import { For } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Select } from "./select.tsx";
+
+const meta = {
+  title: "Core/Select",
+  component: Select,
+  parameters: { spec },
+  args: {
+    label: "Role",
+    description: "Editors can change content but not billing.",
+    placeholder: "Choose a role",
+    items: [
+      { value: "viewer", label: "Viewer" },
+      { value: "editor", label: "Editor" },
+      { value: "owner", label: "Owner", disabled: true },
+      { value: "admin", label: "Admin" },
+    ],
+  },
+  decorators: [(Story) => <div style={{ "inline-size": "20rem" }}>{Story()}</div>],
+} satisfies Meta<typeof Select>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <For each={spec.props.size.type}>
+        {(size) => <Select {...args} size={size} label={size} />}
+      </For>
+    </div>
+  ),
+};
+
+export const Selected: Story = { args: { defaultValue: "editor" } };
+
+export const Invalid: Story = {
+  args: { invalid: true, required: true, error: "Choose a role for this person." },
+};
+
+export const Disabled: Story = { args: { disabled: true, defaultValue: "viewer" } };

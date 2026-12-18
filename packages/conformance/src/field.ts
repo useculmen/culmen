@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import fieldSpec from "@culmen/core/specs/field";
 import { propCases, type ComponentSpec, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 
 export interface FieldContract extends SpecProps<typeof fieldSpec> {
@@ -21,6 +21,7 @@ const error = "Enter an email address, like name@example.com.";
 export function describeField<P extends FieldContract>(
   render: Render<P>,
   spec: ComponentSpec = fieldSpec,
+  contract: (node: Structure) => Structure = (node) => node,
 ) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
@@ -31,7 +32,7 @@ export function describeField<P extends FieldContract>(
     document.body.append(host);
     disposers.push(render(props, host));
     const root = host.firstElementChild as HTMLElement;
-    return { root, control: root.querySelector<HTMLInputElement>("input, select, textarea")! };
+    return { root, control: root.querySelector<HTMLInputElement>("[aria-labelledby]")! };
   };
 
   const cases = (base: FieldContract) =>
@@ -63,12 +64,16 @@ export function describeField<P extends FieldContract>(
       const { root } = mount(props);
       const expected = document.createElement("div");
       disposers.push(renderMarkup(spec)(props, expected));
-      expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+      expect(contract(structure(root))).toEqual(contract(structure(expected.firstElementChild!)));
     });
 
-    test("exposes every documented data attribute", () => {
+    test("exposes the data attribute of every prop", () => {
       const { root } = mount({ label, required: true, disabled: true, invalid: true } as P);
-      for (const attribute of spec.dataAttributes)
+      const attributes = Object.values(spec.markup.attributes)
+        .flat()
+        .map((target) => (typeof target === "string" ? target : target.name))
+        .filter((name) => name.startsWith("data-"));
+      for (const attribute of attributes)
         expect(root.closest(`[${attribute}]`) ?? root.querySelector(`[${attribute}]`)).not.toBe(
           null,
         );
@@ -84,6 +89,8 @@ export function describeField<P extends FieldContract>(
     test("names the control with its label and describes it with help text, then the error", () => {
       const { control } = mount({ label, description, error } as P);
       expect([...control.labels!].map((element) => element.textContent)).toEqual([label]);
+      const labelledBy = control.getAttribute("aria-labelledby")!;
+      expect(document.getElementById(labelledBy)!.textContent).toBe(label);
       const describedBy = control.getAttribute("aria-describedby")!.split(" ");
       expect(describedBy.map((id) => document.getElementById(id)!.textContent)).toEqual([
         description,
@@ -97,8 +104,8 @@ export function describeField<P extends FieldContract>(
 
     test("passes required, disabled and invalid to the control", () => {
       const { control } = mount({ label, required: true, disabled: true, invalid: true } as P);
-      expect(control.required).toBe(true);
-      expect(control.disabled).toBe(true);
+      expect(control.matches(':required, [aria-required="true"]')).toBe(true);
+      expect(control.matches(":disabled")).toBe(true);
       expect(control.getAttribute("aria-invalid")).toBe("true");
     });
 
