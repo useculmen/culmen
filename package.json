@@ -9,6 +9,7 @@
     "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project 'browser (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project 'browser (chromium)'",
+    "storybook": "pnpm --filter @culmen/solid storybook",
     "test:engines": "vitest run"
   },
   "devDependencies": {

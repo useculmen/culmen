@@ -12,7 +12,8 @@ These rules apply to every contributor, human or agent.
 ## Layout
 
 - `@culmen/tokens`, `@culmen/css`, `@culmen/spec` and `@culmen/conformance` know nothing about any framework.
-- A framework package such as `@culmen/solid` holds only component files, examples and the test file that runs the shared conformance suite.
+- A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
+- Stories set `parameters: { spec }`, and their controls come from the spec. Each framework has its own Storybook, so other targets can be composed beside it later.
 
 ## Code
 

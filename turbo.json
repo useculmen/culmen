@@ -3,8 +3,19 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!**/*.examples.*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.*",
+        "!**/*.stories.*",
+        "!**/__screenshots__/**",
+        "!.storybook/**"
+      ],
       "outputs": ["dist/**"]
+    },
+    "build:storybook": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!**/__screenshots__/**"],
+      "outputs": ["storybook-static/**"]
     }
   }
 }

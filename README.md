@@ -19,6 +19,7 @@ pnpm check
 | `pnpm check`        | Runs every check that must pass on `main`              |
 | `pnpm build`        | Builds every package, reusing cached builds            |
 | `pnpm test`         | Runs every test, in Node and in Chromium               |
+| `pnpm storybook`    | Opens Storybook with every component story             |
 | `pnpm test:engines` | Runs the browser tests in Chromium, Firefox and WebKit |
 | `pnpm format`       | Formats every file with Oxfmt                          |
 | `pnpm changeset`    | Records a change to a package for its next release     |
