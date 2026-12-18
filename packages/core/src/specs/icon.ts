@@ -1,0 +1,34 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Icon",
+  tier: "foundation",
+  status: "beta",
+  summary:
+    "A single-color glyph drawn from the shared sprite by its semantic name, sized to the text around it.",
+  parts: {
+    root: { element: "svg" },
+    use: { element: "use" },
+  },
+  props: {
+    size: { type: ["sm", "md", "lg"], default: "md" },
+  },
+  markup: {
+    html: '<svg class="culmen-icon" aria-hidden="true"><use></use></svg>',
+    slots: {},
+    attributes: { size: "data-size" },
+    forward: "use",
+  },
+  dataAttributes: ["data-size"],
+  cssVars: ["--culmen-icon-size", "--culmen-icon-stroke"],
+  keyboard: {},
+  a11y: { role: "img", wcag: ["1.1.1", "1.4.11"] },
+  useWhen: [
+    "Marking an action or a status beside its text label",
+    "Standing alone as a control's only content, with a label",
+  ],
+  doNotUseWhen: [
+    "A picture of a person or an organization: use Avatar",
+    "Work in progress: use Spinner",
+  ],
+});
