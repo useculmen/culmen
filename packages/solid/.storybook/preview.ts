@@ -1,5 +1,5 @@
 import "@culmen/tokens/theme.css";
-import { specArgTypes, type ComponentSpec } from "@culmen/spec";
+import { specArgTypes, type ComponentSpec } from "@culmen/core";
 import type { Preview } from "storybook-solidjs-vite";
 
 const specControls: NonNullable<Preview["argTypesEnhancers"]>[number] = ({

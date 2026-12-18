@@ -1,0 +1,36 @@
+{
+  "name": "@culmen/core",
+  "version": "0.0.0",
+  "description": "Framework-free TypeScript core for Culmen: component specs and shared logic",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./specs/*": "./src/specs/*.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./specs/*": {
+        "types": "./dist/specs/*.d.ts",
+        "default": "./dist/specs/*.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  }
+}

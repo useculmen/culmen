@@ -299,12 +299,12 @@ importers:
 
   packages/conformance:
     dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../core
       '@culmen/css':
         specifier: workspace:*
         version: link:../css
-      '@culmen/spec':
-        specifier: workspace:*
-        version: link:../spec
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -314,6 +314,8 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/core: {}
 
   packages/css:
     dependencies:
@@ -330,9 +332,9 @@ importers:
       '@culmen/conformance':
         specifier: workspace:*
         version: link:../conformance
-      '@culmen/spec':
+      '@culmen/core':
         specifier: workspace:*
-        version: link:../spec
+        version: link:../core
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -348,8 +350,6 @@ importers:
       storybook-solidjs-vite:
         specifier: 'catalog:'
         version: 11.0.1(@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(storybook@11.0.7(react@19.3.1))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
-
-  packages/spec: {}
 
   packages/tokens:
     devDependencies:
