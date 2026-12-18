@@ -1,0 +1,12 @@
+@layer culmen.components {
+  .culmen-toggle-group {
+    --culmen-toggle-group-gap: var(--culmen-space-1);
+
+    display: inline-flex;
+    gap: var(--culmen-toggle-group-gap);
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+  }
+}
