@@ -1,6 +1,15 @@
-import { createMemo, For, merge, omit, Show, type Component } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  For,
+  merge,
+  omit,
+  Show,
+  useContext,
+  type Component,
+} from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/core";
 import {
   createMarkdownStream,
   type MarkdownAlign,
@@ -8,13 +17,19 @@ import {
   type MarkdownInline,
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
+import { CodeTokens } from "../code-block/code-tokens.tsx";
 
 type MarkdownSpecProps = SpecProps<typeof spec>;
 
 export interface MarkdownProps
   extends MarkdownSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof MarkdownSpecProps> {
   children: string;
+  highlight?: CodeHighlighter | null;
 }
+
+const Highlighter = createContext<{ highlight: () => CodeHighlighter | null }>({
+  highlight: () => highlightCode,
+});
 
 type View<T> = Component<{ node: T }>;
 type Parent = { children: MarkdownInline[] };
@@ -91,7 +106,13 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
   text: ((props) => <Inlines nodes={props.node.children} />) satisfies View<Parent>,
   code: ((props) => (
     <pre>
-      <code data-language={props.node.language ?? undefined}>{props.node.text}</code>
+      <code data-language={props.node.language ?? undefined}>
+        <CodeTokens
+          code={props.node.text}
+          language={props.node.language}
+          highlight={useContext(Highlighter).highlight()}
+        />
+      </code>
     </pre>
   )) satisfies View<Of<"code">>,
   quote: ((props) => (
@@ -143,8 +164,8 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
 };
 
 export function Markdown(props: MarkdownProps) {
-  const merged = merge({ streaming: false } as const, props);
-  const rest = omit(merged, "streaming", "class", "children");
+  const merged = merge({ streaming: false, highlight: highlightCode } as const, props);
+  const rest = omit(merged, "streaming", "class", "children", "highlight");
   const read = createMarkdownStream();
   const snapshot = createMemo(() => read(merged.children, !merged.streaming));
   return (
@@ -154,8 +175,10 @@ export function Markdown(props: MarkdownProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <Blocks nodes={snapshot().settled} />
-      <Blocks nodes={snapshot().pending} />
+      <Highlighter value={{ highlight: () => merged.highlight }}>
+        <Blocks nodes={snapshot().settled} />
+        <Blocks nodes={snapshot().pending} />
+      </Highlighter>
     </div>
   );
 }

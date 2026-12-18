@@ -1,8 +1,9 @@
 import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/code-block";
 import { Button } from "../button/button.tsx";
+import { CodeTokens } from "./code-tokens.tsx";
 
 type CodeBlockSpecProps = SpecProps<typeof spec>;
 
@@ -14,11 +15,24 @@ export interface CodeBlockProps
   language?: string;
   copyLabel?: string;
   copiedLabel?: string;
+  highlight?: CodeHighlighter | null;
 }
 
 export function CodeBlock(props: CodeBlockProps) {
-  const merged = merge({ wrap: false, copyLabel: "Copy", copiedLabel: "Copied" } as const, props);
-  const rest = omit(merged, "wrap", "code", "language", "copyLabel", "copiedLabel", "class");
+  const merged = merge(
+    { wrap: false, copyLabel: "Copy", copiedLabel: "Copied", highlight: highlightCode } as const,
+    props,
+  );
+  const rest = omit(
+    merged,
+    "wrap",
+    "code",
+    "language",
+    "copyLabel",
+    "copiedLabel",
+    "highlight",
+    "class",
+  );
   const [status, setStatus] = createSignal("");
   let reset: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(reset));
@@ -41,7 +55,9 @@ export function CodeBlock(props: CodeBlockProps) {
         </Button>
       </figcaption>
       <pre class="culmen-code-block__pre" tabindex="0">
-        <code class="culmen-code-block__code">{merged.code}</code>
+        <code class="culmen-code-block__code">
+          <CodeTokens code={merged.code} language={merged.language} highlight={merged.highlight} />
+        </code>
       </pre>
       <span class="culmen-code-block__status" role="status">
         {status()}
