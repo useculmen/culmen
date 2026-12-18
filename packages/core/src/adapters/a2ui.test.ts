@@ -117,6 +117,40 @@ describe("A2UI", () => {
     expect(root.children[1]!.props["text"]).toBeUndefined();
   });
 
+  it("resolves the components that tabs and modals refer to by id", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s3", catalogId: "basic" } },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s3",
+          components: [
+            { id: "root", component: "Column", children: ["tabs", "modal"] },
+            {
+              id: "tabs",
+              component: "Tabs",
+              tabs: [
+                { title: "One", child: "one" },
+                { title: "Two", child: "missing" },
+              ],
+            },
+            { id: "modal", component: "Modal", trigger: "open", content: "one" },
+            { id: "one", component: "Text", text: "First" },
+            { id: "open", component: "Text", text: "Open" },
+          ],
+        },
+      },
+    ])["s3"]!;
+    const [tabs, modal] = resolveA2uiNode(surface)!.children;
+    expect(tabs?.props["tabs"]).toEqual([
+      { title: "One", child: "one" },
+      { title: "Two", child: "missing" },
+    ]);
+    expect(Object.keys(tabs!.slots)).toEqual(["tabs/0"]);
+    expect(modal?.slots["trigger"]?.props).toEqual({ text: "Open" });
+    expect(modal?.slots["content"]?.props).toEqual({ text: "First" });
+  });
+
   it("deletes a surface", () => {
     expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
   });

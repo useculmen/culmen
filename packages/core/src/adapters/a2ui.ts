@@ -49,6 +49,7 @@ export interface A2uiNode {
   readonly bindings: Readonly<Record<string, string>>;
   readonly child: A2uiNode | null;
   readonly children: readonly A2uiNode[];
+  readonly slots: Readonly<Record<string, A2uiNode>>;
 }
 
 export interface A2uiAction {
@@ -155,6 +156,19 @@ export const applyA2uiMessage = (surfaces: A2uiSurfaces, message: A2uiMessage): 
 
 const structural = new Set(["id", "component", "child", "children", "action", "checks"]);
 
+const references = (component: A2uiComponent) => {
+  const ids: Record<string, unknown> = {
+    trigger: component["trigger"],
+    content: component["content"],
+  };
+  const tabs = component["tabs"];
+  if (Array.isArray(tabs))
+    tabs.forEach((tab, index) => {
+      if (isRecord(tab)) ids[`tabs/${index}`] = tab["child"];
+    });
+  return ids;
+};
+
 const resolveValue = (value: unknown, data: A2uiValue, scope: string): unknown => {
   if (Array.isArray(value)) return value.map((item) => resolveValue(item, data, scope));
   if (!isRecord(value)) return value;
@@ -210,7 +224,12 @@ export const resolveA2uiNode = (
         return node ? [node] : [];
       });
   }
-  return { id, component: component.component, scope, props, bindings, child, children };
+  const slots: Record<string, A2uiNode> = {};
+  for (const [name, slotId] of Object.entries(references(component))) {
+    const node = typeof slotId === "string" ? resolveA2uiNode(surface, slotId, scope, path) : null;
+    if (node) slots[name] = node;
+  }
+  return { id, component: component.component, scope, props, bindings, child, children, slots };
 };
 
 export const createA2uiAction = (
