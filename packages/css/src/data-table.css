@@ -105,8 +105,22 @@
     font-size: var(--culmen-font-size-200);
   }
 
+  .culmen-data-table__page-size {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    margin-inline-start: auto;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    white-space: nowrap;
+  }
+
   .culmen-data-table__footer > .culmen-pagination {
     margin-inline-start: auto;
+  }
+
+  .culmen-data-table__page-size + .culmen-pagination {
+    margin-inline-start: 0;
   }
 
   .culmen-data-table__status {

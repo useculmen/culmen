@@ -14,6 +14,7 @@ export default defineSpec({
     empty: { element: "td" },
     footer: { element: "div" },
     count: { element: "span" },
+    pageSize: { element: "label" },
     status: { element: "div" },
   },
   props: {
@@ -37,7 +38,7 @@ export default defineSpec({
   ],
   cssVars: ["--culmen-data-table-sort-indicator"],
   keyboard: {
-    Tab: "move between the sort buttons, the row checkboxes and the pages",
+    Tab: "move between the sort buttons, the row checkboxes, the rows-per-page select and the pages",
     Enter: "sort by the focused column, then reverse it",
     Space: "toggle the focused row, or every row on the page from the header checkbox",
   },
