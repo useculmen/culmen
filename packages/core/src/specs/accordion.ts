@@ -1,0 +1,39 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Accordion",
+  tier: "core",
+  status: "beta",
+  summary:
+    "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once. Built on UI SDK accordion.",
+  parts: {
+    root: { element: "div" },
+    item: { element: "div" },
+    header: { element: "h3" },
+    trigger: { element: "button" },
+    panel: { element: "div" },
+  },
+  props: {},
+  markup: {
+    html: '<div class="culmen-accordion"><div class="culmen-accordion__item" data-open><h3 class="culmen-accordion__header" data-open><button class="culmen-accordion__trigger" id="shipping-trigger" type="button" aria-expanded="true" data-open>When will my order ship?</button></h3><div class="culmen-accordion__panel" role="region" id="shipping-panel" aria-labelledby="shipping-trigger" data-open>Orders ship within two business days.</div></div><div class="culmen-accordion__item" data-closed><h3 class="culmen-accordion__header" data-closed><button class="culmen-accordion__trigger" id="returns-trigger" type="button" aria-expanded="false" data-closed>Can I return an item?</button></h3></div><div class="culmen-accordion__item" data-closed data-disabled><h3 class="culmen-accordion__header" data-closed data-disabled><button class="culmen-accordion__trigger" id="gifts-trigger" type="button" aria-expanded="false" aria-disabled="true" data-closed data-disabled>Do you wrap gifts?</button></h3></div></div>',
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-open", "data-closed", "data-disabled"],
+  cssVars: ["--culmen-accordion-rule", "--culmen-accordion-trigger-padding"],
+  keyboard: {
+    Enter: "toggle the focused section",
+    Space: "toggle the focused section",
+    Tab: "next trigger or panel content",
+  },
+  a11y: { role: "region", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.6", "2.4.7", "4.1.2"] },
+  useWhen: [
+    "Questions and answers or settings groups that the user reads one at a time",
+    "Long content on a small screen, split into labelled sections",
+  ],
+  doNotUseWhen: [
+    "One section on its own: use Collapsible",
+    "Peer views where exactly one shows: use Tabs",
+    "Content the user needs to compare side by side: show it all",
+  ],
+});
