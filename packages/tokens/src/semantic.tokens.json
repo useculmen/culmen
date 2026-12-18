@@ -1,0 +1,123 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{color.neutral.50}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.50}",
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "surface": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.0}",
+            "dark": "{color.neutral.900}"
+          }
+        }
+      },
+      "hover": {
+        "$value": "{color.neutral.100}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.100}",
+            "dark": "{color.neutral.850}"
+          }
+        }
+      }
+    },
+    "fg": {
+      "default": {
+        "$value": "{color.neutral.900}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.900}",
+            "dark": "{color.neutral.100}"
+          }
+        }
+      },
+      "muted": {
+        "$value": "{color.neutral.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.600}",
+            "dark": "{color.neutral.400}"
+          }
+        }
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.neutral.200}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.200}",
+            "dark": "{color.neutral.800}"
+          }
+        }
+      }
+    },
+    "accent": {
+      "bg": {
+        "$value": "{color.blue.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.600}",
+            "dark": "{color.blue.400}"
+          }
+        }
+      },
+      "bg-hover": {
+        "$value": "{color.blue.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.700}",
+            "dark": "{color.blue.300}"
+          }
+        }
+      },
+      "fg": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.0}",
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.blue.100}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.100}",
+            "dark": "{color.blue.900}"
+          }
+        }
+      },
+      "text": {
+        "$value": "{color.blue.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.700}",
+            "dark": "{color.blue.200}"
+          }
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{color.blue.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.600}",
+            "dark": "{color.blue.400}"
+          }
+        }
+      }
+    }
+  }
+}

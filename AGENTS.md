@@ -12,6 +12,8 @@ These rules apply to every contributor, human or agent.
 
 - Source files carry no comments. Say it with names, types and the component spec.
 - Format with `pnpm format`. Oxfmt runs with its defaults and has no configuration file.
+- Oxlint runs Solid's `configs/v2` rules from `eslint-plugin-solid` and fails on any warning. Its configuration is `oxlint.config.ts`.
+- TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the one root `tsconfig.json`.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
 
 ## Commits
@@ -31,6 +33,10 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 - The type is one of `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build` or `chore`.
 - The body has `Why`, `What`, `How` and `Evidence` lines. Evidence cites tests you ran and measurements you took.
 - The commit-msg hook rejects a message that breaks these rules.
+
+## Releases
+
+- A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
 
 ## Pull requests
 

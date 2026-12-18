@@ -1,0 +1,17 @@
+@layer culmen.reset, culmen.tokens, culmen.components, culmen.overrides;
+
+@import "../dist/tokens.css" layer(culmen.tokens);
+
+@layer culmen.tokens {
+  :root {
+    color-scheme: light dark;
+  }
+
+  [data-mode="light"] {
+    color-scheme: light;
+  }
+
+  [data-mode="dark"] {
+    color-scheme: dark;
+  }
+}
