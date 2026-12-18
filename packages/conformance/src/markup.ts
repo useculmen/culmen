@@ -41,6 +41,10 @@ export const renderMarkup = (spec: ComponentSpec) => (props: object, container: 
     ids.add(element.id);
     element.id = prefix + element.id;
   }
+  for (const element of [root, ...root.querySelectorAll("a[href^='#']")]) {
+    const target = element.getAttribute("href")?.slice(1);
+    if (target && ids.has(target)) element.setAttribute("href", `#${prefix}${target}`);
+  }
   for (const element of [root, ...root.querySelectorAll("*")]) {
     for (const attribute of references) {
       const value = element.getAttribute(attribute);
@@ -68,12 +72,14 @@ export const structure = (root: Element): Structure => {
       .map((element, index) => [element.id, `#${index}`]),
   );
   const normalize = (name: string, value: string) =>
-    name === "id" || references.includes(name)
-      ? value
-          .split(" ")
-          .map((id) => ids.get(id) ?? id)
-          .join(" ")
-      : value;
+    name === "href" && ids.has(value.slice(1))
+      ? ids.get(value.slice(1))!
+      : name === "id" || references.includes(name)
+        ? value
+            .split(" ")
+            .map((id) => ids.get(id) ?? id)
+            .join(" ")
+        : value;
   const walk = (element: Element): Structure => ({
     tag: element.localName,
     attributes: Object.fromEntries(
