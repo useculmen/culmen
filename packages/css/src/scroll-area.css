@@ -1,0 +1,58 @@
+@layer culmen.components {
+  .culmen-scroll-area {
+    --culmen-scroll-area-scrollbar-size: var(--culmen-space-2);
+    --culmen-scroll-area-thumb: var(--culmen-color-border-control);
+
+    color: var(--culmen-color-fg-default);
+  }
+
+  .culmen-scroll-area__viewport {
+    block-size: 100%;
+    overflow: auto;
+    scrollbar-color: var(--culmen-scroll-area-thumb) transparent;
+    scrollbar-width: thin;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
+  .culmen-scroll-area__scrollbar {
+    box-sizing: border-box;
+    display: flex;
+    padding: var(--culmen-border-width-hairline);
+    opacity: 0;
+    transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    &[data-orientation="vertical"] {
+      inline-size: var(--culmen-scroll-area-scrollbar-size);
+    }
+
+    &[data-orientation="horizontal"] {
+      flex-direction: column;
+      block-size: var(--culmen-scroll-area-scrollbar-size);
+    }
+
+    &[data-visible] {
+      opacity: 1;
+    }
+  }
+
+  .culmen-scroll-area__thumb {
+    flex: 1;
+    border-radius: var(--culmen-scroll-area-scrollbar-size);
+    background: var(--culmen-scroll-area-thumb);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-scroll-area__scrollbar {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-scroll-area__thumb {
+      background: CanvasText;
+    }
+  }
+}
