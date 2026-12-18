@@ -236,6 +236,12 @@
         "value": 200,
         "unit": "ms"
       }
+    },
+    "loop": {
+      "$value": {
+        "value": 800,
+        "unit": "ms"
+      }
     }
   },
   "easing": {
