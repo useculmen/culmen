@@ -13,6 +13,7 @@ declare module "vitest" {
 declare module "vitest/browser" {
   interface BrowserCommands {
     emulateForcedColors: (active: boolean) => Promise<void>;
+    movePointerAway: () => Promise<void>;
   }
 }
 
@@ -20,11 +21,16 @@ const emulateForcedColors: BrowserCommand<[active: boolean]> = async ({ page }, 
   await page.emulateMedia({ forcedColors: active ? "active" : "none" });
 };
 
+const movePointerAway: BrowserCommand<[]> = async ({ page }) => {
+  const viewport = page.viewportSize();
+  if (viewport) await page.mouse.move(viewport.width - 1, viewport.height - 1);
+};
+
 const browser = () => ({
   enabled: true,
   headless: true,
   provider: playwright(),
-  commands: { emulateForcedColors },
+  commands: { emulateForcedColors, movePointerAway },
   expect: {
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
