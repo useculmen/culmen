@@ -1,0 +1,46 @@
+@layer culmen.components {
+  .culmen-item {
+    --culmen-item-padding: var(--culmen-space-3);
+    --culmen-item-gap: var(--culmen-space-3);
+
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-item-gap);
+    padding: var(--culmen-item-padding);
+    border: var(--culmen-border-width-hairline) solid transparent;
+    border-radius: var(--culmen-radius-control);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-variant="outline"] {
+      border-color: var(--culmen-color-border-default);
+    }
+  }
+
+  .culmen-item__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .culmen-item__title {
+    overflow: hidden;
+    font-weight: var(--culmen-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-item__description {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-item__actions {
+    display: flex;
+    gap: var(--culmen-space-2);
+  }
+}
