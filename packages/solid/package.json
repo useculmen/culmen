@@ -44,6 +44,7 @@
     "@fontsource-variable/mona-sans": "catalog:",
     "@solidjs/web": "catalog:",
     "@storybook/addon-a11y": "catalog:",
+    "@storybook/addon-docs": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:"

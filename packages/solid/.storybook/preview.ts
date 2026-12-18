@@ -29,6 +29,7 @@ const withDirection: Decorator = (Story, { globals }) => {
 export default {
   argTypesEnhancers: [specControls],
   decorators: [withMode, withDirection],
+  tags: ["autodocs"],
   globalTypes: {
     mode: {
       description: "Color mode",
@@ -56,5 +57,5 @@ export default {
       },
     },
   },
-  parameters: { layout: "centered", backgrounds: { disable: true } },
+  parameters: { layout: "centered", backgrounds: { disable: true }, docs: { codePanel: true } },
 } satisfies Preview;
