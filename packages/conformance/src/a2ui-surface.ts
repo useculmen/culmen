@@ -45,6 +45,63 @@ export const a2uiSurfaceFixture: A2uiSurface = {
   ),
 };
 
+export const a2uiControlsFixture: A2uiSurface = {
+  id: "preferences",
+  catalogId: a2uiSurfaceFixture.catalogId,
+  sendDataModel: false,
+  data: { seating: ["window"], party: 4, extras: ["wine"], date: "2026-12-24" },
+  components: Object.fromEntries(
+    [
+      {
+        id: "root",
+        component: "Tabs",
+        accessibility: { label: "Preferences" },
+        tabs: [
+          { title: "Table", child: "table" },
+          { title: "Extras", child: "extras" },
+        ],
+      },
+      { id: "table", component: "Column", children: ["seating", "party", "date"] },
+      {
+        id: "seating",
+        component: "ChoicePicker",
+        label: "Seating",
+        value: { path: "/seating" },
+        options: [
+          { label: "Window", value: "window" },
+          { label: "Bar", value: "bar" },
+        ],
+      },
+      {
+        id: "party",
+        component: "Slider",
+        label: "Guests",
+        min: 1,
+        max: 8,
+        value: { path: "/party" },
+      },
+      {
+        id: "date",
+        component: "DateTimeInput",
+        label: "Date",
+        enableDate: true,
+        value: { path: "/date" },
+      },
+      {
+        id: "extras",
+        component: "ChoicePicker",
+        label: "Extras",
+        variant: "multipleSelection",
+        value: { path: "/extras" },
+        options: [
+          { label: "Wine pairing", value: "wine" },
+          { label: "Dessert", value: "dessert" },
+        ],
+      },
+    ].map((component) => [component.id, component]),
+  ),
+};
+
 export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
@@ -74,6 +131,15 @@ export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
     test("passes axe", async () => {
       document.body.dataset.mode = mode;
       mount();
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+    });
+  });
+
+  describe.runIf(scripted).each(["light", "dark"])("A2uiSurface controls in %s mode", (mode) => {
+    test("pass axe", async () => {
+      document.body.dataset.mode = mode;
+      mount({ surface: a2uiControlsFixture });
       const { violations } = await axe.run(document.body);
       expect(violations.map((violation) => violation.id)).toEqual([]);
     });
