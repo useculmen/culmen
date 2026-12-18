@@ -1,0 +1,4 @@
+body.culmen {
+  background-color: var(--culmen-color-bg-canvas);
+  color: var(--culmen-color-fg-default);
+}
