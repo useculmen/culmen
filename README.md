@@ -27,7 +27,7 @@ pnpm check
 | `pnpm format`            | Formats every file with Oxfmt                                 |
 | `pnpm changeset`         | Records a change to a package for its next release            |
 
-Read [AGENTS.md](AGENTS.md) before you contribute. Its rules apply to people and coding agents equally.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before you contribute.
 
 ## License
 
