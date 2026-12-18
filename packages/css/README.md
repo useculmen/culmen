@@ -1,0 +1,22 @@
+# @culmen/css
+
+Component stylesheets for [Culmen](https://github.com/useculmen/culmen) that work with any framework or with plain HTML.
+
+```sh
+npm install @culmen/css @culmen/tokens
+```
+
+```css
+@import "@culmen/tokens/theme.css";
+@import "@culmen/css/button.css";
+```
+
+```html
+<button class="culmen-button" data-variant="outline" data-size="sm">Save</button>
+```
+
+Each component is styled through a class and its `data-*` attributes, listed in the component's spec in `@culmen/core`.
+
+## License
+
+[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)
