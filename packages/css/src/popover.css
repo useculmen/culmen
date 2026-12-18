@@ -1,0 +1,48 @@
+@layer culmen.components {
+  .culmen-popover {
+    --culmen-popover-width: 20rem;
+    --culmen-popover-bg: var(--culmen-color-bg-surface);
+    --culmen-popover-fg: var(--culmen-color-fg-default);
+    --culmen-popover-border: var(--culmen-color-border-default);
+    --culmen-popover-shadow: var(--culmen-shadow-overlay);
+
+    box-sizing: border-box;
+    inline-size: min(var(--culmen-popover-width), 100vi - 2 * var(--culmen-space-4));
+    max-block-size: var(--available-height, calc(100vb - 2 * var(--culmen-space-4)));
+    padding: var(--culmen-space-4);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-popover-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-popover-bg);
+    color: var(--culmen-popover-fg);
+    box-shadow: var(--culmen-popover-shadow);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &:popover-open,
+    &[data-open] {
+      display: grid;
+      justify-items: start;
+      gap: var(--culmen-space-2);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-popover__title {
+    margin: 0;
+    font-family: var(--culmen-font-family-heading);
+    font-size: var(--culmen-font-size-400);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-popover__description {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+}
