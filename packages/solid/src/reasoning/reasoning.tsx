@@ -1,0 +1,33 @@
+import { merge, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { reasoningLabel, type SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/reasoning";
+
+type ReasoningSpecProps = SpecProps<typeof spec>;
+
+export interface ReasoningProps
+  extends
+    ReasoningSpecProps,
+    Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, keyof ReasoningSpecProps | "children"> {
+  seconds?: number;
+  label?: string;
+  children: JSX.Element;
+}
+
+export function Reasoning(props: ReasoningProps) {
+  const merged = merge({ streaming: false } as const, props);
+  const rest = omit(merged, "streaming", "seconds", "label", "class", "children");
+  return (
+    <details
+      {...rest}
+      class={["culmen-reasoning", merged.class]}
+      data-streaming={merged.streaming ? "" : undefined}
+      aria-busy={merged.streaming ? "true" : undefined}
+    >
+      <summary class="culmen-reasoning__summary">
+        {merged.label ?? reasoningLabel(merged.streaming, merged.seconds)}
+      </summary>
+      <div class="culmen-reasoning__content">{merged.children}</div>
+    </details>
+  );
+}
