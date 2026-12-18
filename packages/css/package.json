@@ -9,7 +9,7 @@
     "directory": "packages/css"
   },
   "files": [
-    "src"
+    "src/*.css"
   ],
   "type": "module",
   "sideEffects": [
@@ -17,6 +17,10 @@
   ],
   "exports": {
     "./*.css": "./src/*.css"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
     "@culmen/tokens": "workspace:*"

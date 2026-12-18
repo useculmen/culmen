@@ -21,6 +21,10 @@
       "default": "./dist/web/*.js"
     }
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",
     "prepack": "pnpm build",
