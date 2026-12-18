@@ -74,6 +74,10 @@
     }
   }
 
+  .culmen-menu__context-trigger {
+    -webkit-touch-callout: none;
+  }
+
   .culmen-menu__group-label {
     padding: var(--culmen-space-1) var(--culmen-space-2);
     color: var(--culmen-color-fg-muted);

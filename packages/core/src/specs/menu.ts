@@ -16,6 +16,7 @@ export default defineSpec({
     groupLabel: { element: "div" },
     separator: { element: "div" },
     trigger: { element: "button" },
+    contextTrigger: { element: "div" },
   },
   props: {
     side: { type: ["bottom", "top", "left", "right"], default: "bottom" },
@@ -46,11 +47,13 @@ export default defineSpec({
     End: "highlight the last item",
     Escape: "close the menu and return focus to the trigger",
     "Printable characters": "highlight the next item whose text starts with them",
+    "Shift+F10": "open the menu from inside a context trigger area",
   },
   a11y: { role: "menu", wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
   useWhen: [
     "The user picks one of a few actions that apply to a control or a row, such as Rename or Delete",
     "The user toggles view options, such as showing hidden files or choosing a sort order",
+    "An area such as a canvas, a file list or a row offers actions on right-click or long press, as a context menu, with the same actions reachable another way",
   ],
   doNotUseWhen: [
     "Choosing a value for a form field: use Select",

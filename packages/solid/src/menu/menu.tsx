@@ -7,6 +7,7 @@ import {
   Menu as MenuRoot,
   MenuCheckboxItem as MenuCheckboxItemPart,
   MenuContent as MenuContentPart,
+  MenuContextTrigger as MenuContextTriggerPart,
   MenuGroup as MenuGroupPart,
   MenuGroupLabel as MenuGroupLabelPart,
   MenuItem as MenuItemPart,
@@ -31,6 +32,13 @@ export interface MenuContentProps
 }
 
 export type MenuTriggerProps = ButtonLookProps<ComponentProps<typeof MenuTriggerPart>>;
+
+export interface MenuContextTriggerProps extends Omit<
+  ComponentProps<typeof MenuContextTriggerPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
 
 export interface MenuItemProps extends Omit<
   ComponentProps<typeof MenuItemPart>,
@@ -83,6 +91,11 @@ export interface MenuSeparatorProps extends Omit<
 
 const Trigger: (props: MenuTriggerProps) => JSX.Element = withButtonLook(MenuTriggerPart);
 
+function ContextTrigger(props: MenuContextTriggerProps) {
+  const rest = omit(props, "class");
+  return <MenuContextTriggerPart {...rest} class={["culmen-menu__context-trigger", props.class]} />;
+}
+
 function Content(props: MenuContentProps) {
   const merged = merge({ side: "bottom", align: "start", sideOffset: 4 } as const, props);
   const rest = omit(merged, "class");
@@ -127,6 +140,7 @@ function Separator(props: MenuSeparatorProps) {
 export const Menu = {
   Root: MenuRoot,
   Trigger,
+  ContextTrigger,
   Content,
   Item,
   CheckboxItem,
