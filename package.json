@@ -1,0 +1,14 @@
+{
+  "name": "culmen",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.15.0",
+      "onFail": "error"
+    }
+  }
+}
