@@ -157,7 +157,7 @@ describe("A2UI", () => {
       a2uiBasicFunctions;
     expect([
       regex!({ value: "AB-12", pattern: "^[A-Z]{2}-\\d+$" }),
-      regex!({ value: "aaaa!", pattern: "^(a+)+$" }),
+      regex!({ value: "abab", pattern: "^(ab)+$" }),
       length!({ value: "Ada", min: 2, max: 3 }),
       length!({ value: [], min: 1 }),
       numeric!({ value: "7", min: 1, max: 8 }),

@@ -112,7 +112,7 @@ const grammars = new Map(
   languages.flatMap(([names, grammar]) => names.split(" ").map((name) => [name, grammar] as const)),
 );
 
-const call = /\s*\(/y;
+const call = /[ \t]{0,8}\(/y;
 
 const compiled = new Map<Grammar, RegExp>();
 
