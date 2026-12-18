@@ -1,7 +1,5 @@
 import "./button.css";
 import "./code-block.css";
-import { describeCodeBlock } from "@culmen/conformance/code-block";
-import { renderMarkup } from "@culmen/conformance/markup";
-import spec from "@culmen/core/specs/code-block";
+import { describeCodeBlock, renderCodeBlockMarkup } from "@culmen/conformance/code-block";
 
-describeCodeBlock(renderMarkup(spec), { scripted: false });
+describeCodeBlock(renderCodeBlockMarkup, { scripted: false });
