@@ -1,0 +1,54 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Menu",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Offers a short list of actions from a button, chosen with the pointer or with arrow keys, typeahead and Enter.",
+  parts: {
+    root: { element: "div" },
+    item: { element: "div" },
+    group: { element: "div" },
+    groupLabel: { element: "div" },
+    separator: { element: "div" },
+    trigger: { element: "button" },
+  },
+  props: {
+    side: { type: ["bottom", "top", "left", "right"], default: "bottom" },
+    align: { type: ["start", "center", "end"], default: "start" },
+  },
+  markup: {
+    html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
+    slots: {},
+    attributes: { side: "data-side", align: "data-align" },
+  },
+  dataAttributes: ["data-side", "data-align", "data-open"],
+  cssVars: [
+    "--culmen-menu-bg",
+    "--culmen-menu-fg",
+    "--culmen-menu-border",
+    "--culmen-menu-shadow",
+    "--culmen-menu-item-bg-highlighted",
+    "--culmen-menu-min-width",
+  ],
+  keyboard: {
+    Enter: "open the menu from the trigger, or run the highlighted item and close the menu",
+    Space: "open the menu from the trigger, or run the highlighted item and close the menu",
+    ArrowDown: "open the menu from the trigger, or highlight the next item",
+    ArrowUp: "open the menu at its last item, or highlight the previous item",
+    Home: "highlight the first item",
+    End: "highlight the last item",
+    Escape: "close the menu and return focus to the trigger",
+    "Printable characters": "highlight the next item whose text starts with them",
+  },
+  a11y: { role: "menu", wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
+  useWhen: [
+    "The user picks one of a few actions that apply to a control or a row, such as Rename or Delete",
+  ],
+  doNotUseWhen: [
+    "Choosing a value for a form field: use Select",
+    "Navigating between pages: use links",
+    "Showing fields or rich content: use Popover",
+  ],
+});
