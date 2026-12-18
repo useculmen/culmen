@@ -1,0 +1,44 @@
+import type { ComponentProps } from "solid-js";
+import { omit } from "solid-js";
+import {
+  Progress as UiProgress,
+  ProgressIndicator as UiProgressIndicator,
+  ProgressLabel as UiProgressLabel,
+  ProgressTrack as UiProgressTrack,
+  ProgressValue as UiProgressValue,
+} from "@ui-sdk/solid/progress";
+
+type Classed<P> = Omit<P, "class"> & { class?: string };
+
+export type ProgressRootProps = Classed<ComponentProps<typeof UiProgress>>;
+export type ProgressLabelProps = Classed<ComponentProps<typeof UiProgressLabel>>;
+export type ProgressValueProps = Classed<ComponentProps<typeof UiProgressValue>>;
+export type ProgressTrackProps = Classed<ComponentProps<typeof UiProgressTrack>>;
+export type ProgressIndicatorProps = Classed<ComponentProps<typeof UiProgressIndicator>>;
+
+function Root(props: ProgressRootProps) {
+  const rest = omit(props, "class");
+  return <UiProgress {...rest} class={["culmen-progress", props.class]} />;
+}
+
+function Label(props: ProgressLabelProps) {
+  const rest = omit(props, "class");
+  return <UiProgressLabel {...rest} class={["culmen-progress__label", props.class]} />;
+}
+
+function Value(props: ProgressValueProps) {
+  const rest = omit(props, "class");
+  return <UiProgressValue {...rest} class={["culmen-progress__value", props.class]} />;
+}
+
+function Track(props: ProgressTrackProps) {
+  const rest = omit(props, "class");
+  return <UiProgressTrack {...rest} class={["culmen-progress__track", props.class]} />;
+}
+
+function Indicator(props: ProgressIndicatorProps) {
+  const rest = omit(props, "class");
+  return <UiProgressIndicator {...rest} class={["culmen-progress__indicator", props.class]} />;
+}
+
+export const Progress = { Root, Label, Value, Track, Indicator };
