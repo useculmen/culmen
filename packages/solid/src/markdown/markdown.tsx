@@ -1,0 +1,161 @@
+import { createMemo, For, merge, omit, Show, type Component } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import {
+  createMarkdownStream,
+  type MarkdownAlign,
+  type MarkdownBlock,
+  type MarkdownInline,
+} from "@culmen/core/markdown";
+import type spec from "@culmen/core/specs/markdown";
+
+type MarkdownSpecProps = SpecProps<typeof spec>;
+
+export interface MarkdownProps
+  extends MarkdownSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof MarkdownSpecProps> {
+  children: string;
+}
+
+type View<T> = Component<{ node: T }>;
+type Parent = { children: MarkdownInline[] };
+
+function Inlines(props: { nodes: readonly MarkdownInline[] }) {
+  return (
+    <For each={props.nodes}>
+      {(node) => <Dynamic component={inlineViews[node.type] as View<MarkdownInline>} node={node} />}
+    </For>
+  );
+}
+
+const inlineViews: Record<MarkdownInline["type"], View<never>> = {
+  text: ((props) => <>{props.node.text}</>) satisfies View<{ text: string }>,
+  strong: ((props) => (
+    <strong>
+      <Inlines nodes={props.node.children} />
+    </strong>
+  )) satisfies View<Parent>,
+  emphasis: ((props) => (
+    <em>
+      <Inlines nodes={props.node.children} />
+    </em>
+  )) satisfies View<Parent>,
+  delete: ((props) => (
+    <del>
+      <Inlines nodes={props.node.children} />
+    </del>
+  )) satisfies View<Parent>,
+  code: ((props) => <code>{props.node.text}</code>) satisfies View<{ text: string }>,
+  link: ((props) => (
+    <Show when={props.node.href} fallback={<Inlines nodes={props.node.children} />}>
+      {(href) => (
+        <a href={href()}>
+          <Inlines nodes={props.node.children} />
+        </a>
+      )}
+    </Show>
+  )) satisfies View<Parent & { href: string | null }>,
+  break: () => <br />,
+};
+
+function Blocks(props: { nodes: readonly MarkdownBlock[] }) {
+  return (
+    <For each={props.nodes}>
+      {(node) => <Dynamic component={blockViews[node.type] as View<MarkdownBlock>} node={node} />}
+    </For>
+  );
+}
+
+const Cells = (props: { tag: "th" | "td"; cells: MarkdownInline[][]; align: MarkdownAlign[] }) => (
+  <For each={props.cells}>
+    {(cell, index) => (
+      <Dynamic component={props.tag} data-align={props.align[index()] ?? undefined}>
+        <Inlines nodes={cell} />
+      </Dynamic>
+    )}
+  </For>
+);
+
+type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
+
+const blockViews: Record<MarkdownBlock["type"], View<never>> = {
+  heading: ((props) => (
+    <Dynamic component={`h${props.node.level}`}>
+      <Inlines nodes={props.node.children} />
+    </Dynamic>
+  )) satisfies View<Of<"heading">>,
+  paragraph: ((props) => (
+    <p>
+      <Inlines nodes={props.node.children} />
+    </p>
+  )) satisfies View<Parent>,
+  text: ((props) => <Inlines nodes={props.node.children} />) satisfies View<Parent>,
+  code: ((props) => (
+    <pre>
+      <code data-language={props.node.language ?? undefined}>{props.node.text}</code>
+    </pre>
+  )) satisfies View<Of<"code">>,
+  quote: ((props) => (
+    <blockquote>
+      <Blocks nodes={props.node.children} />
+    </blockquote>
+  )) satisfies View<Of<"quote">>,
+  list: ((props) => (
+    <Dynamic
+      component={props.node.ordered ? "ol" : "ul"}
+      start={props.node.ordered && props.node.start !== 1 ? props.node.start : undefined}
+    >
+      <For each={props.node.items}>
+        {(item) => (
+          <li>
+            <Show when={item.checked !== null}>
+              <input
+                type="checkbox"
+                disabled
+                defaultChecked={item.checked === true}
+                aria-label={item.checked ? "Done" : "Not done"}
+              />
+            </Show>
+            <Blocks nodes={item.children} />
+          </li>
+        )}
+      </For>
+    </Dynamic>
+  )) satisfies View<Of<"list">>,
+  table: ((props) => (
+    <table>
+      <thead>
+        <tr>
+          <Cells tag="th" cells={props.node.head} align={props.node.align} />
+        </tr>
+      </thead>
+      <tbody>
+        <For each={props.node.rows}>
+          {(row) => (
+            <tr>
+              <Cells tag="td" cells={row} align={props.node.align} />
+            </tr>
+          )}
+        </For>
+      </tbody>
+    </table>
+  )) satisfies View<Of<"table">>,
+  rule: () => <hr />,
+};
+
+export function Markdown(props: MarkdownProps) {
+  const merged = merge({ streaming: false } as const, props);
+  const rest = omit(merged, "streaming", "class", "children");
+  const read = createMarkdownStream();
+  const snapshot = createMemo(() => read(merged.children, !merged.streaming));
+  return (
+    <div
+      {...rest}
+      class={["culmen-markdown", merged.class]}
+      data-streaming={merged.streaming ? "" : undefined}
+      aria-busy={merged.streaming ? "true" : undefined}
+    >
+      <Blocks nodes={snapshot().settled} />
+      <Blocks nodes={snapshot().pending} />
+    </div>
+  );
+}
