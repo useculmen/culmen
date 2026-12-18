@@ -1,0 +1,35 @@
+@layer culmen.components {
+  .culmen-hover-card {
+    --culmen-hover-card-width: 18rem;
+    --culmen-hover-card-bg: var(--culmen-color-bg-surface);
+    --culmen-hover-card-fg: var(--culmen-color-fg-default);
+    --culmen-hover-card-border: var(--culmen-color-border-default);
+    --culmen-hover-card-shadow: var(--culmen-shadow-overlay);
+
+    box-sizing: border-box;
+    inline-size: min(var(--culmen-hover-card-width), 100vi - 2 * var(--culmen-space-4));
+    max-block-size: var(--available-height, calc(100vb - 2 * var(--culmen-space-4)));
+    padding: var(--culmen-space-4);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-hover-card-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-hover-card-bg);
+    color: var(--culmen-hover-card-fg);
+    box-shadow: var(--culmen-hover-card-shadow);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &:popover-open,
+    &[data-open] {
+      display: grid;
+      justify-items: start;
+      gap: var(--culmen-space-2);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+}
