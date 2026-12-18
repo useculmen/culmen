@@ -1,0 +1,198 @@
+import { Lexer, type Token, type Tokens } from "marked";
+
+export type MarkdownInline =
+  | { type: "text"; text: string }
+  | { type: "strong" | "emphasis" | "delete"; children: MarkdownInline[] }
+  | { type: "code"; text: string }
+  | { type: "link"; href: string | null; children: MarkdownInline[] }
+  | { type: "break" };
+
+export type MarkdownAlign = "start" | "center" | "end" | null;
+
+export type MarkdownBlock =
+  | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: MarkdownInline[] }
+  | { type: "paragraph" | "text"; children: MarkdownInline[] }
+  | { type: "code"; language: string | null; text: string }
+  | { type: "quote"; children: MarkdownBlock[] }
+  | {
+      type: "list";
+      ordered: boolean;
+      start: number;
+      items: { checked: boolean | null; children: MarkdownBlock[] }[];
+    }
+  | {
+      type: "table";
+      align: MarkdownAlign[];
+      head: MarkdownInline[][];
+      rows: MarkdownInline[][][];
+    }
+  | { type: "rule" };
+
+const safeHref = (href: string): string | null => {
+  try {
+    const { protocol } = new URL(href);
+    return protocol === "https:" || protocol === "http:" ? href : null;
+  } catch {
+    return null;
+  }
+};
+
+const aligns = { left: "start", center: "center", right: "end" } as const;
+
+const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
+  tokens.flatMap((token): MarkdownInline[] => {
+    switch (token.type) {
+      case "strong":
+        return [{ type: "strong", children: inline((token as Tokens.Strong).tokens) }];
+      case "em":
+        return [{ type: "emphasis", children: inline((token as Tokens.Em).tokens) }];
+      case "del":
+        return [{ type: "delete", children: inline((token as Tokens.Del).tokens) }];
+      case "codespan":
+        return [{ type: "code", text: (token as Tokens.Codespan).text }];
+      case "br":
+        return [{ type: "break" }];
+      case "link": {
+        const link = token as Tokens.Link;
+        return [{ type: "link", href: safeHref(link.href), children: inline(link.tokens) }];
+      }
+      case "image": {
+        const image = token as Tokens.Image;
+        return [
+          {
+            type: "link",
+            href: safeHref(image.href),
+            children: [{ type: "text", text: image.text || image.href }],
+          },
+        ];
+      }
+      case "text": {
+        const text = token as Tokens.Text;
+        return text.tokens ? inline(text.tokens) : [{ type: "text", text: text.text }];
+      }
+      case "checkbox":
+        return [];
+      default:
+        return [{ type: "text", text: "text" in token ? String(token["text"]) : token.raw }];
+    }
+  });
+
+const block = (token: Token): MarkdownBlock[] => {
+  switch (token.type) {
+    case "heading": {
+      const heading = token as Tokens.Heading;
+      return [
+        {
+          type: "heading",
+          level: Math.min(Math.max(heading.depth, 1), 6) as 1 | 2 | 3 | 4 | 5 | 6,
+          children: inline(heading.tokens),
+        },
+      ];
+    }
+    case "paragraph":
+      return [{ type: "paragraph", children: inline((token as Tokens.Paragraph).tokens) }];
+    case "text": {
+      const text = token as Tokens.Text;
+      return [
+        {
+          type: "text",
+          children: text.tokens ? inline(text.tokens) : [{ type: "text", text: text.text }],
+        },
+      ];
+    }
+    case "code": {
+      const code = token as Tokens.Code;
+      return [{ type: "code", language: code.lang?.split(/\s/)[0] || null, text: code.text }];
+    }
+    case "blockquote":
+      return [{ type: "quote", children: blocks((token as Tokens.Blockquote).tokens) }];
+    case "list": {
+      const list = token as Tokens.List;
+      return [
+        {
+          type: "list",
+          ordered: list.ordered,
+          start: list.start === "" ? 1 : list.start,
+          items: list.items.map((item) => ({
+            checked: item.task ? (item.checked ?? false) : null,
+            children: blocks(item.tokens),
+          })),
+        },
+      ];
+    }
+    case "table": {
+      const table = token as Tokens.Table;
+      return [
+        {
+          type: "table",
+          align: table.align.map((align) => (align ? aligns[align] : null)),
+          head: table.header.map((cell) => inline(cell.tokens)),
+          rows: table.rows.map((row) => row.map((cell) => inline(cell.tokens))),
+        },
+      ];
+    }
+    case "hr":
+      return [{ type: "rule" }];
+    case "space":
+    case "def":
+    case "checkbox":
+      return [];
+    default:
+      return [{ type: "paragraph", children: [{ type: "text", text: token.raw.trim() }] }];
+  }
+};
+
+const blocks = (tokens: readonly Token[]): MarkdownBlock[] => tokens.flatMap(block);
+
+export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(Lexer.lex(source));
+
+const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
+
+export const repairMarkdown = (source: string): string => {
+  let repaired = source;
+  if ((repaired.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
+  const outsideCode = repaired.replace(/`[^`]*`/g, "");
+  for (const marker of ["**", "~~", "__"])
+    if (outsideCode.split(marker).length % 2 === 0) repaired += marker;
+  return repaired;
+};
+
+const unclosedFence = (source: string): MarkdownBlock | null => {
+  const fence = openFence.exec(source);
+  if (!fence) return null;
+  const [, marker = "", info = "", body = ""] = fence;
+  if (body.split("\n").some((line) => line.trim().startsWith(marker))) return null;
+  return { type: "code", language: info.trim().split(/\s/)[0] || null, text: body };
+};
+
+export interface MarkdownSnapshot {
+  settled: readonly MarkdownBlock[];
+  pending: readonly MarkdownBlock[];
+}
+
+export const createMarkdownStream = () => {
+  let source = "";
+  let offset = 0;
+  let settled: MarkdownBlock[] = [];
+  return (next: string, done = false): MarkdownSnapshot => {
+    if (!next.startsWith(source)) {
+      offset = 0;
+      settled = [];
+    }
+    source = next;
+    const tail = source.slice(offset);
+    const fence = done ? null : unclosedFence(tail);
+    if (fence) return { settled, pending: [fence] };
+    const tokens = Lexer.lex(tail);
+    const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
+    if (last > 0) {
+      const settling = tokens.slice(0, last);
+      settled = [...settled, ...blocks(settling)];
+      offset += settling.reduce((length, token) => length + token.raw.length, 0);
+    }
+    if (done) return { settled, pending: [] };
+    const rest = source.slice(offset);
+    const open = unclosedFence(rest);
+    return { settled, pending: open ? [open] : parseMarkdown(repairMarkdown(rest)) };
+  };
+};
