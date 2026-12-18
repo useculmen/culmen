@@ -5,4 +5,5 @@
   "assets": { "directory": "packages/solid/storybook-static" },
   "routes": [{ "pattern": "ui.veksh.com", "custom_domain": true }],
   "workers_dev": true,
+  "previews": {},
 }
