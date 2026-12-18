@@ -1,0 +1,62 @@
+import { defineSpec } from "../index.ts";
+
+const weekday = '<th class="culmen-calendar__weekday" scope="col" role="columnheader"></th>';
+const day = '<td class="culmen-calendar__day" role="gridcell"></td>';
+
+export default defineSpec({
+  name: "Calendar",
+  tier: "application",
+  status: "beta",
+  summary:
+    "Shows the days of one or more months in a grid with one tab stop, and picks a date, several dates or a range with the pointer or the arrow keys.",
+  parts: {
+    root: { element: "div" },
+    header: { element: "div" },
+    previous: { element: "button" },
+    heading: { element: "h2" },
+    next: { element: "button" },
+    months: { element: "div" },
+    grid: { element: "table" },
+    weekday: { element: "th" },
+    day: { element: "td" },
+  },
+  props: {
+    mode: { type: ["single", "range", "multiple"], default: "single" },
+  },
+  markup: {
+    html: `<div class="culmen-calendar"><div class="culmen-calendar__header"><button class="culmen-button culmen-calendar__previous" type="button" aria-label="Previous month" data-variant="ghost" data-size="sm">‹</button><h2 class="culmen-calendar__heading" aria-live="polite"></h2><button class="culmen-button culmen-calendar__next" type="button" aria-label="Next month" data-variant="ghost" data-size="sm">›</button></div><div class="culmen-calendar__months"><table class="culmen-calendar__grid" role="grid"><thead><tr role="row">${weekday.repeat(7)}</tr></thead><tbody><tr role="row">${day.repeat(7)}</tr></tbody></table></div></div>`,
+    slots: { heading: ".culmen-calendar__heading" },
+    attributes: { mode: "data-mode" },
+  },
+  dataAttributes: ["data-mode"],
+  cssVars: [
+    "--culmen-calendar-day-size",
+    "--culmen-calendar-day-bg-hover",
+    "--culmen-calendar-selected-bg",
+    "--culmen-calendar-selected-fg",
+    "--culmen-calendar-range-bg",
+  ],
+  keyboard: {
+    ArrowLeft: "move to the previous day",
+    ArrowRight: "move to the next day",
+    ArrowUp: "move to the same day a week earlier",
+    ArrowDown: "move to the same day a week later",
+    Home: "move to the first day of the week",
+    End: "move to the last day of the week",
+    PageUp: "move to the same day a month earlier",
+    PageDown: "move to the same day a month later",
+    Enter: "pick the focused day",
+    Space: "pick the focused day",
+  },
+  a11y: {
+    role: "grid",
+    wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
+  },
+  useWhen: [
+    "The user picks a date or a range where seeing the weekdays helps, such as booking nights or scheduling a meeting",
+  ],
+  doNotUseWhen: [
+    "A well-known date such as a birthday: use a date field the user can type into",
+    "Choosing a date inside a form field: use DatePicker, which opens a Calendar from the field",
+  ],
+});
