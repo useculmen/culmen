@@ -1,0 +1,61 @@
+import "@culmen/css/button.css";
+import "@culmen/css/toast.css";
+import spec from "@culmen/core/specs/toast";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Toaster, createToaster, type ToasterProps } from "./toast.tsx";
+
+const meta = {
+  title: "Core/Toast",
+  component: Toaster,
+  parameters: { spec },
+  args: { side: "bottom", align: "end" },
+  render: (args: ToasterProps) => {
+    const queue = createToaster();
+    return (
+      <>
+        <button
+          class="culmen-button"
+          data-variant="outline"
+          data-size="md"
+          onClick={() =>
+            queue.success("Message sent", {
+              description: "Delivered to 3 people.",
+              action: { label: "Undo", onAction: () => {} },
+            })
+          }
+        >
+          Send message
+        </button>
+        <Toaster {...args} toaster={queue} />
+      </>
+    );
+  },
+} satisfies Meta<typeof Toaster>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Types: Story = {
+  args: { side: "top", align: "start" },
+  render: (args) => {
+    const queue = createToaster();
+    queue.info("Sync paused", { description: "Reconnect to resume.", duration: Infinity });
+    queue.error("Upload failed", {
+      description: "The file is larger than 25 MB.",
+      duration: Infinity,
+    });
+    queue.success("Message sent", {
+      description: "Delivered to 3 people.",
+      action: { label: "Undo", onAction: () => {} },
+      duration: Infinity,
+    });
+    return (
+      <div style={{ "inline-size": "24rem", "block-size": "15rem" }}>
+        <Toaster {...args} toaster={queue} expanded />
+      </div>
+    );
+  },
+};

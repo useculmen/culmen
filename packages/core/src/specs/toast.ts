@@ -1,0 +1,52 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Toast",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
+  parts: {
+    root: { element: "section" },
+    toast: { element: "li" },
+    content: { element: "div" },
+    title: { element: "div" },
+    description: { element: "div" },
+    action: { element: "button" },
+    close: { element: "button" },
+  },
+  props: {
+    side: { type: ["bottom", "top"], default: "bottom" },
+    align: { type: ["end", "start", "center"], default: "end" },
+    type: { type: ["default", "success", "error", "warning", "info"], default: "default" },
+  },
+  markup: {
+    html: '<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>',
+    slots: { title: ".culmen-toast__title", description: ".culmen-toast__description" },
+    attributes: {
+      side: "data-side",
+      align: "data-align",
+      type: { on: ".culmen-toast", name: "data-type" },
+    },
+  },
+  dataAttributes: ["data-side", "data-align"],
+  cssVars: [
+    "--culmen-toast-width",
+    "--culmen-toast-bg",
+    "--culmen-toast-fg",
+    "--culmen-toast-border",
+    "--culmen-toast-accent",
+    "--culmen-toast-shadow",
+  ],
+  keyboard: {
+    F6: "move focus to the newest toast, and back to where it came from",
+    Tab: "move through the toasts and their buttons",
+    Escape: "dismiss the focused toast",
+  },
+  a11y: { role: "region", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.2.1", "2.4.3", "4.1.2", "4.1.3"] },
+  useWhen: ["Confirming that an action finished, such as a sent message, with an optional Undo"],
+  doNotUseWhen: [
+    "The user must respond before continuing: use AlertDialog",
+    "The message belongs to a section of the page, such as a form error: use Alert",
+  ],
+});

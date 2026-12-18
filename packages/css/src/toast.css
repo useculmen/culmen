@@ -1,0 +1,106 @@
+@layer culmen.components {
+  .culmen-toast-region {
+    --culmen-toast-width: 22rem;
+    --culmen-toast-bg: var(--culmen-color-bg-surface);
+    --culmen-toast-fg: var(--culmen-color-fg-default);
+    --culmen-toast-border: var(--culmen-color-border-default);
+    --culmen-toast-accent: var(--culmen-toast-border);
+    --culmen-toast-shadow: var(--culmen-shadow-overlay);
+
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    inline-size: min(var(--culmen-toast-width) + 2 * var(--culmen-space-4), 100vi);
+    margin: 0;
+    padding: var(--culmen-space-4);
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: var(--culmen-toast-fg);
+    pointer-events: none;
+
+    &[data-side="bottom"] {
+      inset-block-end: 0;
+    }
+
+    &[data-side="top"] {
+      inset-block-start: 0;
+    }
+
+    &[data-align="end"] {
+      inset-inline-end: 0;
+    }
+
+    &[data-align="start"] {
+      inset-inline-start: 0;
+    }
+
+    &[data-align="center"] {
+      inset-inline: 0;
+      margin-inline: auto;
+    }
+
+    & > ol {
+      display: flex;
+      flex-direction: column;
+      gap: var(--culmen-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &[data-side="bottom"] > ol {
+      flex-direction: column-reverse;
+    }
+  }
+
+  .culmen-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-3);
+    padding: var(--culmen-space-3) var(--culmen-space-3) var(--culmen-space-3) var(--culmen-space-4);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-toast-border);
+    border-inline-start: var(--culmen-space-1) solid var(--culmen-toast-accent);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-toast-bg);
+    box-shadow: var(--culmen-toast-shadow);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &[data-type="success"] {
+      --culmen-toast-accent: var(--culmen-color-success-border);
+    }
+
+    &[data-type="error"] {
+      --culmen-toast-accent: var(--culmen-color-danger-border);
+    }
+
+    &[data-type="warning"] {
+      --culmen-toast-accent: var(--culmen-color-warning-border);
+    }
+
+    &[data-type="info"] {
+      --culmen-toast-accent: var(--culmen-color-accent-bg);
+    }
+  }
+
+  .culmen-toast__content {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .culmen-toast__title {
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-toast__description {
+    color: var(--culmen-color-fg-muted);
+  }
+}
