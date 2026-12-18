@@ -1,0 +1,83 @@
+import { createUniqueId, merge, omit, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/field";
+
+type FieldSpecProps = SpecProps<typeof spec>;
+
+export interface FieldControlProps {
+  readonly id: string;
+  readonly "aria-describedby": string | undefined;
+  readonly "aria-invalid": "true" | undefined;
+  readonly required: boolean;
+  readonly disabled: boolean;
+}
+
+export interface FieldProps
+  extends
+    FieldSpecProps,
+    Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof FieldSpecProps | "children"> {
+  label: JSX.Element;
+  description?: JSX.Element;
+  error?: JSX.Element;
+  children: (control: FieldControlProps) => JSX.Element;
+}
+
+export function Field(props: FieldProps) {
+  const merged = merge({ required: false, disabled: false, invalid: false } as const, props);
+  const rest = omit(
+    merged,
+    "required",
+    "disabled",
+    "invalid",
+    "label",
+    "description",
+    "error",
+    "children",
+    "class",
+  );
+  const id = createUniqueId();
+  const control: FieldControlProps = {
+    id: `${id}-control`,
+    get "aria-describedby"() {
+      const ids = [
+        merged.description === undefined ? [] : `${id}-description`,
+        merged.error === undefined ? [] : `${id}-error`,
+      ].flat();
+      return ids.length === 0 ? undefined : ids.join(" ");
+    },
+    get "aria-invalid"() {
+      return merged.invalid ? "true" : undefined;
+    },
+    get required() {
+      return merged.required;
+    },
+    get disabled() {
+      return merged.disabled;
+    },
+  };
+  return (
+    <div
+      {...rest}
+      class={["culmen-field", merged.class]}
+      data-required={merged.required ? "" : undefined}
+      data-disabled={merged.disabled ? "" : undefined}
+      data-invalid={merged.invalid ? "" : undefined}
+    >
+      <label class="culmen-field__label" for={control.id}>
+        {merged.label}
+      </label>
+      {merged.children(control)}
+      <Show when={merged.description !== undefined}>
+        <p class="culmen-field__description" id={`${id}-description`}>
+          {merged.description}
+        </p>
+      </Show>
+      <Show when={merged.error !== undefined}>
+        <p class="culmen-field__error" id={`${id}-error`}>
+          {merged.error}
+        </p>
+      </Show>
+    </div>
+  );
+}
