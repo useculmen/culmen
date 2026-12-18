@@ -18,6 +18,49 @@ const label = "Email";
 const description = "We only use it to reply.";
 const error = "Enter an email address, like name@example.com.";
 
+const rootAttributes = new Set(["data-required", "data-disabled", "data-invalid"]);
+
+const ids = (node: Structure): string[] => [
+  ...(node.attributes.id === undefined ? [] : [node.attributes.id]),
+  ...node.children.flatMap(ids),
+];
+
+const renumber = (node: Structure, order: Map<string, string>): Structure => ({
+  ...node,
+  attributes: Object.fromEntries(
+    Object.entries(node.attributes).map(([name, value]) => [
+      name,
+      value
+        .split(" ")
+        .map((token) => order.get(token) ?? token)
+        .join(" "),
+    ]),
+  ),
+  children: node.children.map((child) => renumber(child, order)),
+});
+
+export const uiSdkContract = (
+  partAttributes: ReadonlySet<string>,
+  dropped: (node: Structure) => boolean,
+) => {
+  const kept = (node: Structure, root = true): Structure => ({
+    ...node,
+    attributes: Object.fromEntries(
+      Object.entries(node.attributes).filter(
+        ([name]) =>
+          ["class", "id", "for", "role", "type", "disabled"].includes(name) ||
+          name.startsWith("aria-") ||
+          (root ? rootAttributes : partAttributes).has(name),
+      ),
+    ),
+    children: node.children.filter((child) => !dropped(child)).map((child) => kept(child, false)),
+  });
+  return (node: Structure) => {
+    const filtered = kept(node);
+    return renumber(filtered, new Map(ids(filtered).map((id, index) => [id, `#${index}`])));
+  };
+};
+
 export function describeField<P extends FieldContract>(
   render: Render<P>,
   spec: ComponentSpec = fieldSpec,
