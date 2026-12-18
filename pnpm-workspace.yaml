@@ -7,3 +7,27 @@ permissions:
     skills: true
   solid-js:
     skills: true
+catalogMode: strict
+catalog:
+  "@changesets/cli": 3.2.0
+  "@solidjs/vite-plugin": 3.0.1
+  "@solidjs/web": 2.0.5
+  "@terrazzo/cli": 2.11.0
+  "@terrazzo/plugin-css": 2.11.0
+  "@terrazzo/token-tools": 2.11.0
+  "@types/node": 26.6.12
+  "@vitest/browser-playwright": 5.1.2
+  "axe-core": 4.14.1
+  "colorjs.io": 0.7.1
+  "eslint-plugin-solid": 0.20.1
+  "oxfmt": 0.83.0
+  "oxlint": 1.98.0
+  "playwright": 1.66.0
+  "solid-js": 2.0.5
+  "typescript": 7.0.2
+  "vite": 8.4.4
+  "vitest": 5.1.2
+catalogs:
+  peers:
+    "@solidjs/web": "^2.0.0"
+    "solid-js": "^2.0.0"

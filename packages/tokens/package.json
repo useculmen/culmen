@@ -25,9 +25,9 @@
     "prepack": "tz build"
   },
   "devDependencies": {
-    "@terrazzo/cli": "2.11.0",
-    "@terrazzo/plugin-css": "2.11.0",
-    "@terrazzo/token-tools": "2.11.0",
-    "colorjs.io": "0.7.1"
+    "@terrazzo/cli": "catalog:",
+    "@terrazzo/plugin-css": "catalog:",
+    "@terrazzo/token-tools": "catalog:",
+    "colorjs.io": "catalog:"
   }
 }

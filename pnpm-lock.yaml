@@ -181,45 +181,102 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@changesets/cli':
+      specifier: 3.2.0
+      version: 3.2.0
+    '@solidjs/vite-plugin':
+      specifier: 3.0.1
+      version: 3.0.1
+    '@solidjs/web':
+      specifier: 2.0.5
+      version: 2.0.5
+    '@terrazzo/cli':
+      specifier: 2.11.0
+      version: 2.11.0
+    '@terrazzo/plugin-css':
+      specifier: 2.11.0
+      version: 2.11.0
+    '@terrazzo/token-tools':
+      specifier: 2.11.0
+      version: 2.11.0
+    '@types/node':
+      specifier: 26.6.12
+      version: 26.6.12
+    '@vitest/browser-playwright':
+      specifier: 5.1.2
+      version: 5.1.2
+    axe-core:
+      specifier: 4.14.1
+      version: 4.14.1
+    colorjs.io:
+      specifier: 0.7.1
+      version: 0.7.1
+    eslint-plugin-solid:
+      specifier: 0.20.1
+      version: 0.20.1
+    oxfmt:
+      specifier: 0.83.0
+      version: 0.83.0
+    oxlint:
+      specifier: 1.98.0
+      version: 1.98.0
+    playwright:
+      specifier: 1.66.0
+      version: 1.66.0
+    solid-js:
+      specifier: 2.0.5
+      version: 2.0.5
+    typescript:
+      specifier: 7.0.2
+      version: 7.0.2
+    vite:
+      specifier: 8.4.4
+      version: 8.4.4
+    vitest:
+      specifier: 5.1.2
+      version: 5.1.2
+
 importers:
 
   .:
     devDependencies:
       '@changesets/cli':
-        specifier: 3.2.0
+        specifier: 'catalog:'
         version: 3.2.0
       '@solidjs/vite-plugin':
-        specifier: 3.0.1
+        specifier: 'catalog:'
         version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       '@types/node':
-        specifier: 26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       '@vitest/browser-playwright':
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(playwright@1.66.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       axe-core:
-        specifier: 4.14.1
+        specifier: 'catalog:'
         version: 4.14.1
       eslint-plugin-solid:
-        specifier: 0.20.1
+        specifier: 'catalog:'
         version: 0.20.1
       oxfmt:
-        specifier: 0.83.0
+        specifier: 'catalog:'
         version: 0.83.0
       oxlint:
-        specifier: 1.98.0
+        specifier: 'catalog:'
         version: 1.98.0
       playwright:
-        specifier: 1.66.0
+        specifier: 'catalog:'
         version: 1.66.0
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vite:
-        specifier: 8.4.4
+        specifier: 'catalog:'
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/solid:
@@ -232,10 +289,10 @@ importers:
         version: link:../tokens
     devDependencies:
       '@solidjs/web':
-        specifier: 2.0.5
+        specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
       solid-js:
-        specifier: 2.0.5
+        specifier: 'catalog:'
         version: 2.0.5
 
   packages/spec: {}
@@ -243,16 +300,16 @@ importers:
   packages/tokens:
     devDependencies:
       '@terrazzo/cli':
-        specifier: 2.11.0
+        specifier: 'catalog:'
         version: 2.11.0(@types/node@26.6.12)(esbuild@0.28.2)
       '@terrazzo/plugin-css':
-        specifier: 2.11.0
+        specifier: 'catalog:'
         version: 2.11.0(@terrazzo/cli@2.11.0(@types/node@26.6.12)(esbuild@0.28.2))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))
       '@terrazzo/token-tools':
-        specifier: 2.11.0
+        specifier: 'catalog:'
         version: 2.11.0
       colorjs.io:
-        specifier: 0.7.1
+        specifier: 'catalog:'
         version: 0.7.1
 
 packages:
