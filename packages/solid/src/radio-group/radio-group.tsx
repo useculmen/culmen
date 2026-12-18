@@ -97,6 +97,7 @@ export function RadioGroup(props: RadioGroupProps) {
                   type="radio"
                   name={name()}
                   value={item.value}
+                  required={merged.required}
                   disabled={item.disabled}
                   checked={checked() === item.value}
                   onChange={(event) => {

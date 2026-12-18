@@ -121,6 +121,18 @@ export function describeRadioGroup(render: Render, { scripted = true } = {}) {
       expect(inputs.map((input) => input.name)).toEqual(["plan", "plan", "plan"]);
     });
 
+    test("submits the checked value and blocks submission when required and empty", async () => {
+      const form = document.createElement("form");
+      document.body.append(form);
+      disposers.push(render({ label, name: "plan", required: true }, form));
+      const inputs = [...form.querySelectorAll("input")];
+      expect(form.checkValidity()).toBe(false);
+      expect(inputs[0]!.validity.valueMissing).toBe(true);
+      await userEvent.click(inputs[1]!);
+      expect(form.checkValidity()).toBe(true);
+      expect(new FormData(form).get("plan")).toBe("pro");
+    });
+
     test.runIf(scripted)("reports each change", async () => {
       const onValueChange = vi.fn();
       const { inputs } = mount({ onValueChange });
