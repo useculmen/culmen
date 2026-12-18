@@ -1,0 +1,368 @@
+import {
+  createContext,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  merge,
+  omit,
+  onSettled,
+  Show,
+  useContext,
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import {
+  Tooltip as UiTooltip,
+  TooltipContent as UiTooltipContent,
+  TooltipTrigger as UiTooltipTrigger,
+} from "@ui-sdk/solid/tooltip";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/sidebar";
+import { Drawer } from "../drawer/drawer.tsx";
+
+type SidebarSpecProps = SpecProps<typeof spec>;
+
+export type SidebarSide = NonNullable<SidebarSpecProps["side"]>;
+export type SidebarVariant = NonNullable<SidebarSpecProps["variant"]>;
+export type SidebarCollapsible = NonNullable<SidebarSpecProps["collapsible"]>;
+
+interface ProviderState {
+  open: () => boolean;
+  setOpen: (open: boolean) => void;
+  narrow: () => boolean;
+  openNarrow: () => boolean;
+  setOpenNarrow: (open: boolean) => void;
+  toggle: () => void;
+  panelId: string;
+  shortcut: () => string | null;
+}
+
+interface RootState {
+  collapsible: () => SidebarCollapsible;
+}
+
+const ProviderContext = createContext<ProviderState>();
+const RootContext = createContext<RootState>();
+
+export function useSidebar() {
+  const state = useContext(ProviderContext);
+  if (!state) throw new Error("useSidebar must be used inside Sidebar.Provider.");
+  return {
+    open: state.open,
+    setOpen: state.setOpen,
+    narrow: state.narrow,
+    openNarrow: state.openNarrow,
+    setOpenNarrow: state.setOpenNarrow,
+    toggle: state.toggle,
+  };
+}
+
+const provider = (part: string) => {
+  const state = useContext(ProviderContext);
+  if (!state) throw new Error(`Sidebar.${part} must be used inside Sidebar.Provider.`);
+  return state;
+};
+
+export interface SidebarProviderProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  shortcut?: string | null;
+  children?: JSX.Element;
+}
+
+function Provider(props: SidebarProviderProps) {
+  const [ownOpen, setOwnOpen] = createSignal(props.defaultOpen ?? true);
+  const [narrow, setNarrow] = createSignal(false);
+  const [openNarrow, setOpenNarrow] = createSignal(false);
+  const open = () => props.open ?? ownOpen();
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    props.onOpenChange?.(next);
+  };
+  const state: ProviderState = {
+    open,
+    setOpen,
+    narrow,
+    openNarrow,
+    setOpenNarrow,
+    toggle: () => (narrow() ? setOpenNarrow(!openNarrow()) : setOpen(!open())),
+    panelId: createUniqueId(),
+    shortcut: () => (props.shortcut === undefined ? "mod+b" : props.shortcut),
+  };
+  let element!: HTMLDivElement;
+  onSettled(() => {
+    const style = getComputedStyle(element);
+    const breakpoint =
+      Number.parseFloat(style.getPropertyValue("--culmen-sidebar-breakpoint")) *
+      Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const observer = new ResizeObserver(([entry]) =>
+      setNarrow((entry?.contentRect.width ?? Infinity) < breakpoint),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+  useShortcut(state.shortcut, () => state.toggle());
+  const rest = omit(props, "open", "defaultOpen", "onOpenChange", "shortcut", "class", "children");
+  return (
+    <ProviderContext value={state}>
+      <div
+        {...rest}
+        ref={element}
+        class={["culmen-sidebar-provider", props.class]}
+        data-state={open() ? "expanded" : "collapsed"}
+      >
+        {props.children}
+      </div>
+    </ProviderContext>
+  );
+}
+
+export interface SidebarRootProps
+  extends SidebarSpecProps, Omit<JSX.HTMLAttributes<HTMLElement>, keyof SidebarSpecProps> {
+  children?: JSX.Element;
+}
+
+function Root(props: SidebarRootProps) {
+  const state = provider("Root");
+  const merged = merge(
+    {
+      side: "start",
+      variant: "sidebar",
+      collapsible: "offcanvas",
+      "aria-label": "Main",
+    } as const,
+    props,
+  );
+  const rest = omit(merged, "side", "variant", "collapsible", "class", "children");
+  const drawn = createMemo(() => state.narrow() && merged.collapsible !== "none");
+  return (
+    <RootContext value={{ collapsible: () => merged.collapsible }}>
+      <Show
+        when={drawn()}
+        fallback={
+          <nav
+            {...rest}
+            id={state.panelId}
+            class={["culmen-sidebar", merged.class]}
+            data-side={merged.side}
+            data-variant={merged.variant}
+            data-collapsible={merged.collapsible}
+            data-state={state.open() || merged.collapsible === "none" ? "expanded" : "collapsed"}
+          >
+            <div class="culmen-sidebar__panel">{merged.children}</div>
+          </nav>
+        }
+      >
+        <Drawer.Root
+          side={merged.side === "start" ? "left" : "right"}
+          open={state.openNarrow()}
+          onOpenChange={(open) => state.setOpenNarrow(open)}
+        >
+          <Drawer.Content class="culmen-sidebar__drawer" aria-label={merged["aria-label"]}>
+            <nav
+              {...rest}
+              id={state.panelId}
+              class={["culmen-sidebar", merged.class]}
+              data-side={merged.side}
+              data-variant="sidebar"
+              data-collapsible="none"
+              data-state="expanded"
+              data-narrow=""
+            >
+              <div class="culmen-sidebar__panel">{merged.children}</div>
+            </nav>
+          </Drawer.Content>
+        </Drawer.Root>
+      </Show>
+    </RootContext>
+  );
+}
+
+export interface SidebarTriggerProps extends Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "children"
+> {
+  label?: string;
+}
+
+function Trigger(props: SidebarTriggerProps) {
+  const state = provider("Trigger");
+  const hint = useShortcutHint(() => state.shortcut() ?? "");
+  const rest = omit(props, "label", "class", "onClick");
+  return (
+    <button
+      type="button"
+      {...rest}
+      class={["culmen-sidebar__trigger", props.class]}
+      aria-controls={state.panelId}
+      aria-expanded={String(state.narrow() ? state.openNarrow() : state.open()) as "true" | "false"}
+      aria-keyshortcuts={state.shortcut() ? hint.ariaKeyshortcuts() : undefined}
+      onClick={(event) => {
+        if (typeof props.onClick === "function") props.onClick(event);
+        if (!event.defaultPrevented) state.toggle();
+      }}
+    >
+      <span class="culmen-sidebar__label">{props.label ?? "Sidebar"}</span>
+    </button>
+  );
+}
+
+function Rail(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+  const state = provider("Rail");
+  const rest = omit(props, "class");
+  return (
+    <button
+      type="button"
+      tabindex="-1"
+      aria-hidden="true"
+      {...rest}
+      class={["culmen-sidebar__rail", props.class]}
+      onClick={() => state.setOpen(!state.open())}
+    />
+  );
+}
+
+const section =
+  (name: string) => (props: JSX.HTMLAttributes<HTMLDivElement> & { children?: JSX.Element }) => {
+    const rest = omit(props, "class");
+    return <div {...rest} class={[`culmen-sidebar__${name}`, props.class]} />;
+  };
+
+const Header = section("header");
+const Content = section("content");
+const Footer = section("footer");
+
+export interface SidebarGroupProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  label?: JSX.Element;
+  children?: JSX.Element;
+}
+
+function Group(props: SidebarGroupProps) {
+  const labelId = createUniqueId();
+  const rest = omit(props, "label", "class", "children");
+  return (
+    <div
+      role="group"
+      {...rest}
+      class={["culmen-sidebar__group", props.class]}
+      aria-labelledby={props.label === undefined ? undefined : labelId}
+    >
+      <Show when={props.label !== undefined}>
+        <div class="culmen-sidebar__group-label" id={labelId}>
+          {props.label}
+        </div>
+      </Show>
+      {props.children}
+    </div>
+  );
+}
+
+function Menu(props: JSX.HTMLAttributes<HTMLUListElement> & { children?: JSX.Element }) {
+  const rest = omit(props, "class");
+  return <ul {...rest} class={["culmen-sidebar__menu", props.class]} />;
+}
+
+function MenuItem(props: JSX.LiHTMLAttributes<HTMLLIElement> & { children?: JSX.Element }) {
+  const rest = omit(props, "class");
+  return <li {...rest} class={["culmen-sidebar__item", props.class]} />;
+}
+
+function SubMenu(props: JSX.HTMLAttributes<HTMLUListElement> & { children?: JSX.Element }) {
+  const rest = omit(props, "class");
+  return <ul {...rest} class={["culmen-sidebar__menu", props.class]} data-sub="" />;
+}
+
+interface EntryProps {
+  icon?: JSX.Element;
+  badge?: JSX.Element;
+  tooltip?: string;
+  children?: JSX.Element;
+}
+
+function menuEntry(part: string, tag: "a" | "button") {
+  return (props: EntryProps & Record<string, unknown>) => {
+    const state = provider(part);
+    const root = useContext(RootContext);
+    const iconOnly = () => root?.collapsible() === "icon" && !state.open() && !state.narrow();
+    const tip = () =>
+      props.tooltip ?? (typeof props.children === "string" ? props.children : undefined);
+    const rest = omit(props, "icon", "badge", "tooltip", "children", "class", "current", "onClick");
+    const element = (attributes: Record<string, unknown>) => {
+      const own = {
+        ...attributes,
+        class: ["culmen-sidebar__entry", props.class as string | undefined],
+        "aria-current": props.current ? "page" : undefined,
+        "data-current": props.current ? "" : undefined,
+        onClick: (event: MouseEvent) => {
+          if (typeof props.onClick === "function") props.onClick(event);
+          if (state.narrow() && tag === "a") state.setOpenNarrow(false);
+          if (typeof attributes.onClick === "function") attributes.onClick(event);
+        },
+      };
+      const inner = (
+        <>
+          <Show when={props.icon !== undefined}>
+            <span class="culmen-sidebar__icon" aria-hidden="true">
+              {props.icon}
+            </span>
+          </Show>
+          <span class="culmen-sidebar__label">{props.children}</span>
+          <Show when={props.badge !== undefined}>
+            <span class="culmen-sidebar__badge">{props.badge}</span>
+          </Show>
+        </>
+      );
+      return tag === "a" ? (
+        <a {...(own as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>
+      ) : (
+        <button type="button" {...(own as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}>
+          {inner}
+        </button>
+      );
+    };
+    return (
+      <Show when={iconOnly() && tip() !== undefined} fallback={element(rest)}>
+        <UiTooltip type="label">
+          <UiTooltipTrigger {...rest} render={(attributes) => element(attributes)} />
+          <UiTooltipContent class="culmen-tooltip" side="right" sideOffset={8}>
+            {tip()}
+          </UiTooltipContent>
+        </UiTooltip>
+      </Show>
+    );
+  };
+}
+
+export type SidebarLinkProps = EntryProps &
+  Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "aria-current"> & {
+    current?: boolean;
+  };
+
+export type SidebarButtonProps = EntryProps &
+  Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children">;
+
+const MenuLink = menuEntry("MenuLink", "a") as (props: SidebarLinkProps) => JSX.Element;
+const MenuButton = menuEntry("MenuButton", "button") as (props: SidebarButtonProps) => JSX.Element;
+
+function Inset(props: JSX.HTMLAttributes<HTMLElement> & { children?: JSX.Element }) {
+  const rest = omit(props, "class");
+  return <main {...rest} class={["culmen-sidebar-inset", props.class]} />;
+}
+
+export const Sidebar = {
+  Provider,
+  Root,
+  Trigger,
+  Rail,
+  Header,
+  Content,
+  Footer,
+  Group,
+  Menu,
+  MenuItem,
+  MenuLink,
+  MenuButton,
+  SubMenu,
+  Inset,
+};
