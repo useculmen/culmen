@@ -1,12 +1,15 @@
 {
   "name": "culmen",
   "private": true,
-  "type": "module",
   "license": "MIT",
-  "packageManager": "pnpm@12.29.0",
+  "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "check": "oxfmt --check",
     "format": "oxfmt"
+  },
+  "devDependencies": {
+    "oxfmt": "0.83.0"
   },
   "devEngines": {
     "runtime": {
@@ -15,7 +18,5 @@
       "onFail": "error"
     }
   },
-  "devDependencies": {
-    "oxfmt": "0.83.0"
-  }
+  "packageManager": "pnpm@12.29.0"
 }
