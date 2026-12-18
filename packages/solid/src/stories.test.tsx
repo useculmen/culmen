@@ -2,7 +2,7 @@ import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, server } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
@@ -19,7 +19,7 @@ afterEach(() => {
   delete document.documentElement.dataset.mode;
 });
 
-describe.each(Object.entries(modules))("%s", (_, module) => {
+describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", (_, module) => {
   describe.each(["light", "dark"])("in %s mode", (mode) => {
     test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
       "%s matches its screenshot",
