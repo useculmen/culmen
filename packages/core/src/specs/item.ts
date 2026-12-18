@@ -1,0 +1,37 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Item",
+  tier: "core",
+  status: "beta",
+  summary:
+    "One row that pairs media with a title, a description and trailing actions, such as a file, a member or a setting in a list.",
+  parts: {
+    root: { element: "div" },
+    media: { element: "div" },
+    content: { element: "div" },
+    title: { element: "div" },
+    description: { element: "p" },
+    actions: { element: "div" },
+  },
+  props: {
+    variant: { type: ["plain", "outline"], default: "plain" },
+  },
+  markup: {
+    html: '<div class="culmen-item"><div class="culmen-item__media">AR</div><div class="culmen-item__content"><div class="culmen-item__title">Ada Reyes</div><p class="culmen-item__description">ada@example.com</p></div><div class="culmen-item__actions">Owner</div></div>',
+    slots: {},
+    attributes: { variant: "data-variant" },
+  },
+  dataAttributes: ["data-variant"],
+  cssVars: ["--culmen-item-padding", "--culmen-item-gap"],
+  keyboard: {},
+  a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.11"] },
+  useWhen: [
+    "Rows in a list of people, files or settings, each with a title and optional actions",
+    "A single summary row inside a Card or a Popover",
+  ],
+  doNotUseWhen: [
+    "Rows the user compares field by field: use Table",
+    "Options the user picks from: use Select, Menu or RadioGroup",
+  ],
+});
