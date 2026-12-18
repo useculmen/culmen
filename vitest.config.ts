@@ -9,10 +9,11 @@ export default defineConfig({
     projects: [
       { test: { name: "node", include: ["packages/tokens/src/**/*.test.ts"] } },
       {
+        root: "packages/solid",
         plugins: [solid()],
         test: {
           name: "browser",
-          include: ["packages/solid/src/**/*.test.tsx"],
+          include: ["src/**/*.test.tsx"],
           browser: {
             enabled: true,
             headless: true,

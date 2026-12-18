@@ -4,8 +4,7 @@ export type Status = "draft" | "beta" | "stable";
 
 export type PropSpec =
   | { type: readonly [string, ...string[]]; default: string }
-  | { type: "boolean"; default: boolean }
-  | { type: "string"; required: true };
+  | { type: "boolean"; default: boolean };
 
 export interface ComponentSpec {
   name: string;
