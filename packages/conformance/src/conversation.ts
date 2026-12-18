@@ -1,11 +1,12 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/conversation";
+import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 
-export interface ConversationContract {
+export interface ConversationContract extends SpecProps<typeof spec> {
   "aria-label": string;
   jumpLabel: string;
   class?: string;
@@ -31,7 +32,7 @@ export const renderConversationMarkup: Render = ({ children, ...props }, contain
   return dispose;
 };
 
-const turns = Array.from({ length: 12 }, (_, index) => `Turn ${index + 1}`);
+const turns = Array.from({ length: 40 }, (_, index) => `Turn ${index + 1}`);
 
 const host = () => {
   const element = document.createElement("main");
@@ -59,9 +60,9 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
     return element.querySelector<HTMLElement>(".culmen-conversation")!;
   };
 
-  const live = async (renderer: RenderLive) => {
+  const live = async (renderer: RenderLive, overrides: Partial<ConversationContract> = {}) => {
     const element = host();
-    const handle = renderer(props(), element);
+    const handle = renderer(props(overrides), element);
     disposers.push(handle.dispose);
     await frame();
     const root = element.querySelector<HTMLElement>(".culmen-conversation")!;
@@ -77,21 +78,43 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
     delete document.body.dataset.mode;
   });
 
+  const cases = [{}, ...propCases(spec)];
+
   describe.each(["light", "dark"])("Conversation in %s mode", (mode) => {
-    test("passes axe", async () => {
-      document.body.dataset.mode = mode;
-      mount();
-      const { violations } = await axe.run(document.body);
-      expect(violations.map((violation) => violation.id)).toEqual([]);
-    });
+    test.each(cases.map((given) => [JSON.stringify(given), given] as const))(
+      "%s passes axe",
+      async (_, given) => {
+        document.body.dataset.mode = mode;
+        mount(given);
+        const { violations } = await axe.run(document.body);
+        expect(violations.map((violation) => violation.id)).toEqual([]);
+      },
+    );
   });
 
   describe("Conversation spec conformance", () => {
-    test("renders the markup in the spec", () => {
-      const rendered = mount();
-      const expected = document.createElement("div");
-      disposers.push(renderConversationMarkup(props(), expected));
-      expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
+    test.each(cases.map((given) => [JSON.stringify(given), given] as const))(
+      "renders the markup in the spec with %s",
+      (_, given) => {
+        const rendered = mount(given);
+        const expected = document.createElement("div");
+        disposers.push(renderConversationMarkup(props(given), expected));
+        expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
+      },
+    );
+
+    test("skips rendering turns out of view when virtual and keeps them in the page", async () => {
+      const root = mount({ virtual: true });
+      const viewport = root.querySelector<HTMLElement>('[role="log"]')!;
+      viewport.scrollTop = viewport.scrollHeight;
+      await frame();
+      const middle = root.querySelectorAll<HTMLElement>(".culmen-conversation__content > *")[20]!;
+      const style = getComputedStyle(middle);
+      expect(style.contentVisibility).toBe("auto");
+      expect(middle.getBoundingClientRect().height).toBe(
+        parseFloat(style.containIntrinsicBlockSize.replace("auto", "")),
+      );
+      expect(viewport.textContent).toContain("Turn 21");
     });
 
     test("names the log and makes it reachable by keyboard", () => {
@@ -112,40 +135,43 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
     });
   });
 
-  describe.runIf(renderLive !== undefined)("Conversation scroll following", () => {
-    test("starts at the newest message with the jump button hidden", async () => {
-      const { atEnd, jump, root } = await live(renderLive!);
-      expect(atEnd()).toBe(true);
-      expect(jump.hidden).toBe(true);
-      expect(root.hasAttribute("data-scrolled-away")).toBe(false);
-    });
+  describe.runIf(renderLive !== undefined).each([{}, { virtual: true }])(
+    "Conversation scroll following with %o",
+    (given) => {
+      test("starts at the newest message with the jump button hidden", async () => {
+        const { atEnd, jump, root } = await live(renderLive!, given);
+        expect(atEnd()).toBe(true);
+        expect(jump.hidden).toBe(true);
+        expect(root.hasAttribute("data-scrolled-away")).toBe(false);
+      });
 
-    test("follows new output while the reader is at the end, without moving focus", async () => {
-      const { atEnd, append } = await live(renderLive!);
-      const outside = document.createElement("button");
-      outside.textContent = "Elsewhere";
-      document.body.append(outside);
-      outside.focus();
-      await append("A new reply");
-      await frame();
-      expect(atEnd()).toBe(true);
-      expect(document.activeElement).toBe(outside);
-    });
+      test("follows new output while the reader is at the end, without moving focus", async () => {
+        const { atEnd, append } = await live(renderLive!, given);
+        const outside = document.createElement("button");
+        outside.textContent = "Elsewhere";
+        document.body.append(outside);
+        outside.focus();
+        await append("A new reply");
+        await frame();
+        expect(atEnd()).toBe(true);
+        expect(document.activeElement).toBe(outside);
+      });
 
-    test("stops following once the reader scrolls away and offers a jump back that keeps focus in the log", async () => {
-      const { atEnd, viewport, jump, root, append } = await live(renderLive!);
-      viewport.scrollTop = 0;
-      await frame();
-      await append("A reply while reading");
-      await frame();
-      expect(viewport.scrollTop).toBe(0);
-      expect(jump.hidden).toBe(false);
-      expect(root.hasAttribute("data-scrolled-away")).toBe(true);
-      await userEvent.click(jump);
-      await frame();
-      expect(atEnd()).toBe(true);
-      expect(jump.hidden).toBe(true);
-      expect(document.activeElement).toBe(viewport);
-    });
-  });
+      test("stops following once the reader scrolls away and offers a jump back that keeps focus in the log", async () => {
+        const { atEnd, viewport, jump, root, append } = await live(renderLive!, given);
+        viewport.scrollTop = 0;
+        await frame();
+        await append("A reply while reading");
+        await frame();
+        expect(viewport.scrollTop).toBe(0);
+        expect(jump.hidden).toBe(false);
+        expect(root.hasAttribute("data-scrolled-away")).toBe(true);
+        await userEvent.click(jump);
+        await frame();
+        expect(atEnd()).toBe(true);
+        expect(jump.hidden).toBe(true);
+        expect(document.activeElement).toBe(viewport);
+      });
+    },
+  );
 }
