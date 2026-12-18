@@ -1,0 +1,68 @@
+@layer culmen.components {
+  .culmen-dialog {
+    --culmen-dialog-width: 32rem;
+    --culmen-dialog-bg: var(--culmen-color-bg-surface);
+    --culmen-dialog-fg: var(--culmen-color-fg-default);
+    --culmen-dialog-border: var(--culmen-color-border-default);
+    --culmen-dialog-backdrop: var(--culmen-color-backdrop);
+    --culmen-dialog-shadow: var(--culmen-shadow-overlay);
+
+    box-sizing: border-box;
+    inline-size: min(var(--culmen-dialog-width), 100% - 2 * var(--culmen-space-4));
+    max-block-size: calc(100% - 2 * var(--culmen-space-4));
+    margin: auto;
+    padding: var(--culmen-space-6);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-dialog-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-dialog-bg);
+    color: var(--culmen-dialog-fg);
+    box-shadow: var(--culmen-dialog-shadow);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &:popover-open,
+    &[data-open] {
+      display: grid;
+      gap: var(--culmen-space-4);
+    }
+
+    &::backdrop {
+      background: var(--culmen-dialog-backdrop);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &[data-size="sm"] {
+      --culmen-dialog-width: 24rem;
+    }
+
+    &[data-size="lg"] {
+      --culmen-dialog-width: 44rem;
+    }
+  }
+
+  .culmen-dialog__title {
+    margin: 0;
+    font-family: var(--culmen-font-family-heading);
+    font-size: var(--culmen-font-size-500);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-dialog__description {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--culmen-space-2);
+  }
+}
