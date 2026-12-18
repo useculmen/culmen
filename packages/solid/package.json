@@ -29,7 +29,9 @@
   },
   "dependencies": {
     "@culmen/core": "workspace:*",
-    "@culmen/css": "workspace:*"
+    "@culmen/css": "workspace:*",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:"
   },
   "devDependencies": {
     "@culmen/conformance": "workspace:*",
