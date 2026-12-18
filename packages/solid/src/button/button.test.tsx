@@ -4,7 +4,7 @@ import { flush } from "solid-js";
 import { render } from "@solidjs/web";
 import axe from "axe-core";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, server, userEvent } from "vitest/browser";
 import { Button } from "./button.tsx";
 import * as examples from "./button.examples.tsx";
 import spec from "./button.spec.ts";
@@ -112,4 +112,35 @@ describe("behavior", () => {
     const { width, height } = host.querySelector("button")!.getBoundingClientRect();
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
   });
+});
+
+describe("forced colors", () => {
+  test.runIf(server.browser === "chromium")(
+    "keeps a visible boundary on every variant and shows disabled in GrayText",
+    async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const host = mount(() => (
+          <>
+            <examples.Variants />
+            <examples.Disabled />
+          </>
+        ));
+        const probe = document.createElement("span");
+        probe.style.color = "GrayText";
+        host.append(probe);
+        const grayText = getComputedStyle(probe).color;
+        const buttons = [...host.querySelectorAll("button")];
+        for (const button of buttons) {
+          const style = getComputedStyle(button);
+          expect(style.borderTopStyle).toBe("solid");
+          expect(Number.parseFloat(style.borderTopWidth)).toBeGreaterThanOrEqual(1);
+          expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
+        }
+        expect(getComputedStyle(buttons.at(-1)!).color).toBe(grayText);
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    },
+  );
 });
