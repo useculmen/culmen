@@ -1,0 +1,46 @@
+@layer culmen.components {
+  .culmen-badge {
+    --culmen-badge-bg: var(--culmen-color-bg-hover);
+    --culmen-badge-fg: var(--culmen-color-fg-default);
+    --culmen-badge-border: var(--culmen-color-border-default);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    padding-block: var(--culmen-space-0-5);
+    padding-inline: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-badge-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-badge-bg);
+    color: var(--culmen-badge-fg);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+    line-height: var(--culmen-font-line-height-tight);
+    white-space: nowrap;
+
+    &[data-variant="accent"] {
+      --culmen-badge-bg: var(--culmen-color-accent-subtle);
+      --culmen-badge-fg: var(--culmen-color-accent-text);
+      --culmen-badge-border: var(--culmen-color-accent-subtle);
+    }
+
+    &[data-variant="success"] {
+      --culmen-badge-bg: var(--culmen-color-success-subtle);
+      --culmen-badge-fg: var(--culmen-color-success-text);
+      --culmen-badge-border: var(--culmen-color-success-subtle);
+    }
+
+    &[data-variant="warning"] {
+      --culmen-badge-bg: var(--culmen-color-warning-subtle);
+      --culmen-badge-fg: var(--culmen-color-warning-text);
+      --culmen-badge-border: var(--culmen-color-warning-subtle);
+    }
+
+    &[data-variant="danger"] {
+      --culmen-badge-bg: var(--culmen-color-danger-subtle);
+      --culmen-badge-fg: var(--culmen-color-danger-text);
+      --culmen-badge-border: var(--culmen-color-danger-subtle);
+    }
+  }
+}
