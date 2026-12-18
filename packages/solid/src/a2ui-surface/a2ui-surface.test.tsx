@@ -218,3 +218,23 @@ test("runs a button's local function call with the app's actions", () => {
   expect(share).toHaveBeenCalledWith({ who: "Ada" });
   dispose();
 });
+
+test("draws a named icon from the sprite and a path icon inline", () => {
+  const { container, dispose } = mount({
+    booking: {
+      ...a2uiSurfaceFixture,
+      components: {
+        root: { id: "root", component: "Row", children: ["send", "custom"] },
+        send: { id: "send", component: "Icon", name: "send" },
+        custom: { id: "custom", component: "Icon", name: { svgPath: "M4 4h16" } },
+      },
+    },
+  });
+  const named = container.querySelector(".culmen-icon")!;
+  expect(named.querySelector("use")!.getAttribute("href")).toBe("#send");
+  expect(named.getAttribute("aria-hidden")).toBe("true");
+  expect(container.querySelector(".culmen-a2ui-surface__icon path")!.getAttribute("d")).toBe(
+    "M4 4h16",
+  );
+  dispose();
+});
