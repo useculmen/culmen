@@ -1,0 +1,161 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/message-actions";
+import { propCases, type SpecProps } from "@culmen/core";
+import axe from "axe-core";
+import { renderMarkup, structure } from "./markup.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { commands, server, userEvent } from "vitest/browser";
+
+export interface MessageActionsContract extends SpecProps<typeof spec> {
+  "aria-label": string;
+  copyLabel: string;
+  retryLabel: string;
+  likeLabel: string;
+  dislikeLabel: string;
+  class?: string;
+  copyText?: string;
+  onRetry?: () => void;
+  onFeedback?: (rating: "like" | "dislike" | null) => void;
+}
+
+export type Render = (props: MessageActionsContract, container: HTMLElement) => () => void;
+
+const host = () => {
+  const element = document.createElement("main");
+  element.style.cssText = "padding: 1rem; background: var(--culmen-color-bg-canvas)";
+  document.body.append(element);
+  return element;
+};
+
+const defaults = (given: Partial<MessageActionsContract>): MessageActionsContract => ({
+  "aria-label": "Message actions",
+  copyLabel: "Copy",
+  retryLabel: "Retry",
+  likeLabel: "Helpful",
+  dislikeLabel: "Not helpful",
+  ...given,
+});
+
+export function describeMessageActions(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = (overrides: Partial<MessageActionsContract> = {}) => {
+    const element = host();
+    disposers.push(render(defaults(overrides), element));
+    const root = element.querySelector<HTMLElement>(".culmen-message-actions")!;
+    const part = (name: string) =>
+      root.querySelector<HTMLElement>(`.culmen-message-actions__${name}`)!;
+    return {
+      root,
+      copy: part("copy"),
+      retry: part("retry"),
+      like: part("like"),
+      dislike: part("dislike"),
+      status: part("status"),
+    };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+    vi.restoreAllMocks();
+  });
+
+  const cases = propCases(spec);
+
+  describe.each(["light", "dark"])("MessageActions in %s mode", (mode) => {
+    test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
+      "%s passes axe",
+      async (_, props) => {
+        document.body.dataset.mode = mode;
+        mount(props);
+        const { violations } = await axe.run(document.body);
+        expect(violations.map((violation) => violation.id)).toEqual([]);
+      },
+    );
+  });
+
+  describe("MessageActions spec conformance", () => {
+    test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
+      "renders the markup in the spec with %s",
+      (_, props) => {
+        const { root } = mount(props);
+        const expected = document.createElement("div");
+        disposers.push(renderMarkup(spec)(defaults(props), expected));
+        expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+      },
+    );
+
+    test("is a named group whose rating buttons are toggles", () => {
+      const { root, like, dislike, status } = mount({ liked: true });
+      expect(root.getAttribute("role")).toBe("group");
+      expect(root.getAttribute("aria-label")).toBe("Message actions");
+      expect(like.getAttribute("aria-pressed")).toBe("true");
+      expect(dislike.getAttribute("aria-pressed")).toBe("false");
+      expect(status.getAttribute("role")).toBe("status");
+    });
+
+    test("defines every documented CSS variable", () => {
+      const style = getComputedStyle(mount().root);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+
+    test("forwards class to the root", () => {
+      const { root } = mount({ class: "app-actions" });
+      expect(root.classList.contains("culmen-message-actions")).toBe(true);
+      expect(root.classList.contains("app-actions")).toBe(true);
+    });
+
+    test("meets the 24 by 24 CSS pixel target size on every action", () => {
+      const { copy, retry, like, dislike } = mount();
+      for (const button of [copy, retry, like, dislike]) {
+        const { width, height } = button.getBoundingClientRect();
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+      }
+    });
+  });
+
+  describe.runIf(scripted)("MessageActions behavior", () => {
+    test("copies the message text and announces it", async () => {
+      const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+      const { copy, status } = mount({ copyText: "The answer" });
+      await userEvent.click(copy);
+      await vi.waitFor(() => expect(status.textContent).toBe("Copied"));
+      expect(write).toHaveBeenCalledWith("The answer");
+    });
+
+    test("asks for another answer", async () => {
+      const onRetry = vi.fn();
+      await userEvent.click(mount({ onRetry }).retry);
+      expect(onRetry).toHaveBeenCalledOnce();
+    });
+
+    test("rates the message, and clears the rating when pressed again", async () => {
+      const onFeedback = vi.fn();
+      const { like, dislike } = mount({ onFeedback });
+      await userEvent.click(like);
+      await userEvent.click(dislike);
+      expect(onFeedback.mock.calls).toEqual([["like"], ["dislike"]]);
+      onFeedback.mockClear();
+      const liked = mount({ onFeedback, liked: true });
+      await userEvent.click(liked.like);
+      expect(onFeedback.mock.calls).toEqual([[null]]);
+    });
+  });
+
+  describe("MessageActions in forced colors", () => {
+    test.runIf(server.browser === "chromium")("marks a pressed rating with a border", async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const { like, dislike } = mount({ liked: true });
+        expect(getComputedStyle(like).borderTopColor).not.toBe(
+          getComputedStyle(dislike).borderTopColor,
+        );
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+  });
+}

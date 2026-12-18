@@ -1,0 +1,29 @@
+@layer culmen.components {
+  .culmen-message-actions {
+    --culmen-message-actions-gap: var(--culmen-space-1);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-message-actions-gap);
+  }
+
+  :is(.culmen-message-actions__like, .culmen-message-actions__dislike)[aria-pressed="true"] {
+    --culmen-button-border: var(--culmen-color-accent-bg);
+    --culmen-button-bg: var(--culmen-color-accent-subtle);
+    --culmen-button-fg: var(--culmen-color-accent-text);
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
+
+  .culmen-message-actions__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
