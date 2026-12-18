@@ -1,0 +1,153 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/toast";
+import { propCases, type SpecProps } from "@culmen/core";
+import { renderMarkup } from "./markup.ts";
+import { button, expectNoAxeViolations, settle, shape } from "./overlay.ts";
+import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { commands, page, server, userEvent } from "vitest/browser";
+
+export interface ToastContract extends SpecProps<typeof spec> {
+  class?: string;
+  title: string;
+  description: string;
+  action?: { label: string; onAction: () => void };
+}
+
+export type Render = (props: ToastContract, container: HTMLElement) => () => void;
+
+export const renderToastMarkup: Render = (props, container) => {
+  const { action, ...given } = props;
+  const dispose = renderMarkup(spec)(given, container);
+  const root = container.querySelector<HTMLElement>(".culmen-toast-region")!;
+  const toast = root.querySelector(".culmen-toast")!;
+  if (action) {
+    const actionButton = button(action.label, { "data-variant": "outline", "data-size": "sm" });
+    actionButton.addEventListener("click", action.onAction);
+    toast.append(actionButton);
+  }
+  toast.append(
+    button("✕", { "aria-label": "Dismiss", "data-variant": "ghost", "data-size": "sm" }),
+  );
+  root.showPopover();
+  return () => {
+    dispose();
+    container.replaceChildren();
+  };
+};
+
+export function describeToast(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  beforeAll(() => page.viewport(1280, 800));
+
+  const mount = async (props: Partial<ToastContract> = {}) => {
+    const host = document.createElement("main");
+    document.body.append(host);
+    disposers.push(
+      render({ title: "Message sent", description: "Delivered to 3 people.", ...props }, host),
+    );
+    await settle();
+    return {
+      region: () => document.querySelector<HTMLElement>(".culmen-toast-region"),
+      toast: () => document.querySelector<HTMLElement>(".culmen-toast"),
+    };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  const cases = propCases(spec).map((props) => [JSON.stringify(props), props] as const);
+
+  describe.each(["light", "dark"])("Toast in %s mode", (mode) => {
+    test.each(cases)("%s passes axe while shown", async (_, props) => {
+      document.body.dataset.mode = mode;
+      await mount({ ...props, action: { label: "Undo", onAction: () => {} } });
+      await expect.poll(() => document.querySelector(".culmen-toast")).not.toBeNull();
+      await expectNoAxeViolations();
+    });
+  });
+
+  describe("Toast spec conformance", () => {
+    test.each(cases)("renders the markup in the spec with %s", async (_, props) => {
+      const { region } = await mount(props);
+      await expect.poll(() => document.querySelector(".culmen-toast")).not.toBeNull();
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)({ ...props, title: "", description: "" }, expected));
+      expect(shape(region()!, spec)).toEqual(shape(expected.firstElementChild!, spec));
+    });
+
+    test("shows a named region whose toast is named by its title and described by its description", async () => {
+      const { region, toast } = await mount();
+      await expect.poll(toast).not.toBeNull();
+      expect(region()).toHaveAccessibleName("Notifications");
+      expect(toast()).toHaveAccessibleName("Message sent");
+      expect(toast()).toHaveAccessibleDescription("Delivered to 3 people.");
+    });
+
+    test.each([
+      ["bottom", "end"],
+      ["top", "start"],
+    ] as const)("places the toast at the %s %s corner of the viewport", async (side, align) => {
+      const { toast } = await mount({ side, align });
+      await expect.poll(toast).not.toBeNull();
+      const box = toast()!.getBoundingClientRect();
+      const edge = side === "bottom" ? innerHeight - box.bottom : box.top;
+      const inline = align === "end" ? innerWidth - box.right : box.left;
+      expect(edge).toBeLessThanOrEqual(32);
+      expect(inline).toBeLessThanOrEqual(32);
+    });
+
+    test.runIf(scripted)("exposes every documented data attribute", async () => {
+      const { region } = await mount();
+      for (const attribute of spec.dataAttributes)
+        expect(region()!.hasAttribute(attribute)).toBe(true);
+    });
+
+    test("defines every documented CSS variable", async () => {
+      const { region } = await mount();
+      const style = getComputedStyle(region()!);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+
+    test("forwards class to the region", async () => {
+      const { region } = await mount({ class: "app-notices" });
+      expect(region()!.classList).toContain("app-notices");
+    });
+  });
+
+  describe("Toast behavior", () => {
+    test("runs its action when pressed", async () => {
+      const onAction = vi.fn();
+      const { toast } = await mount({ action: { label: "Undo", onAction } });
+      await expect.poll(toast).not.toBeNull();
+      await userEvent.click(toast()!.querySelector<HTMLElement>("button")!);
+      expect(onAction).toHaveBeenCalledOnce();
+    });
+
+    test.runIf(scripted)("goes away when dismissed", async () => {
+      const { toast } = await mount();
+      await expect.poll(toast).not.toBeNull();
+      await userEvent.click(toast()!.querySelector<HTMLElement>("[aria-label='Dismiss']")!);
+      await expect.poll(toast).toBeNull();
+    });
+  });
+
+  describe("Toast in forced colors", () => {
+    test.runIf(server.browser === "chromium")("keeps a visible boundary", async () => {
+      await commands.emulateForcedColors(true);
+      try {
+        const { toast } = await mount();
+        await expect.poll(toast).not.toBeNull();
+        const style = getComputedStyle(toast()!);
+        expect(style.borderTopStyle).toBe("solid");
+        expect(Number.parseFloat(style.borderTopWidth)).toBeGreaterThanOrEqual(1);
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+  });
+}
