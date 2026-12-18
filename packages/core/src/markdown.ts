@@ -1,4 +1,4 @@
-import { Lexer, type Token, type Tokens } from "marked";
+import { Lexer, type Links, type Token, type Tokens } from "marked";
 
 export type MarkdownInline =
   | { type: "text"; text: string }
@@ -144,7 +144,13 @@ const block = (token: Token): MarkdownBlock[] => {
 
 const blocks = (tokens: readonly Token[]): MarkdownBlock[] => tokens.flatMap(block);
 
-export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(Lexer.lex(source));
+const lex = (source: string, links: Links = {}) => {
+  const lexer = new Lexer();
+  Object.assign(lexer.tokens.links, links);
+  return lexer.lex(source);
+};
+
+export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lex(source));
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
@@ -174,25 +180,39 @@ export const createMarkdownStream = () => {
   let source = "";
   let offset = 0;
   let settled: MarkdownBlock[] = [];
-  return (next: string, done = false): MarkdownSnapshot => {
+  let links: Links = {};
+  const update = (next: string, done: boolean): MarkdownSnapshot => {
     if (!next.startsWith(source)) {
       offset = 0;
       settled = [];
+      links = {};
     }
     source = next;
     const tail = source.slice(offset);
     const fence = done ? null : unclosedFence(tail);
     if (fence) return { settled, pending: [fence] };
-    const tokens = Lexer.lex(tail);
+    const tokens = lex(tail, links);
     const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
     if (last > 0) {
       const settling = tokens.slice(0, last);
+      const found = settling.filter(
+        (token): token is Tokens.Def => token.type === "def" && !(token.tag in links),
+      );
+      if (found.length > 0) {
+        for (const { tag, href, title } of found) links = { ...links, [tag]: { href, title } };
+        if (offset > 0) {
+          offset = 0;
+          settled = [];
+          return update(next, done);
+        }
+      }
       settled = [...settled, ...blocks(settling)];
       offset += settling.reduce((length, token) => length + token.raw.length, 0);
     }
     if (done) return { settled, pending: [] };
     const rest = source.slice(offset);
     const open = unclosedFence(rest);
-    return { settled, pending: open ? [open] : parseMarkdown(repairMarkdown(rest)) };
+    return { settled, pending: open ? [open] : blocks(lex(repairMarkdown(rest), links)) };
   };
+  return (next: string, done = false): MarkdownSnapshot => update(next, done);
 };
