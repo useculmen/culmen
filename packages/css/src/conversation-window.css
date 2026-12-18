@@ -1,0 +1,17 @@
+@layer culmen.components {
+  .culmen-conversation-window {
+    --culmen-conversation-window-before: 0rem;
+    --culmen-conversation-window-after: 0rem;
+
+    & .culmen-conversation__content {
+      padding-block: calc(
+          var(--culmen-conversation-padding) + var(--culmen-conversation-window-before)
+        )
+        calc(var(--culmen-conversation-padding) + var(--culmen-conversation-window-after));
+    }
+  }
+
+  .culmen-conversation-window__item {
+    display: flow-root;
+  }
+}
