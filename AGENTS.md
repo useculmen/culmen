@@ -7,6 +7,7 @@ These rules apply to every contributor, human or agent.
 - Every file, dependency and test must earn its place. Do not add what the change does not need.
 - One tool does each job. Do not add a second tool for a job that already has one.
 - Every dependency version lives in the pnpm catalog in `pnpm-workspace.yaml`, and packages refer to it with `catalog:`. Catalog mode is strict, so pnpm refuses any other version. Peer ranges use `catalog:peers`.
+- pnpm installs no package version younger than one day (`minimumReleaseAge: 1440`). Pick the newest version that is old enough instead of adding an exclusion.
 - `main` is always releasable.
 
 ## Layout
