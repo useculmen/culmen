@@ -1,8 +1,8 @@
 import "@culmen/tokens/theme.css";
-import "@culmen/css/button.css";
 import spec from "@culmen/core/specs/button";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
+import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -15,7 +15,7 @@ export interface ButtonContract extends SpecProps<typeof spec> {
 
 export type Render = (props: ButtonContract, container: HTMLElement) => () => void;
 
-export function describeButton(render: Render) {
+export function describeButton(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
 
   const mount = (props: ButtonContract, parent: HTMLElement = document.body) => {
@@ -45,6 +45,16 @@ export function describeButton(render: Render) {
   });
 
   describe("Button spec conformance", () => {
+    test.each(propCases(spec).map((props) => [JSON.stringify(props), props] as const))(
+      "renders the markup in the spec with %s",
+      (_, props) => {
+        const rendered = mount({ ...props, children: "Save" });
+        const expected = document.createElement("div");
+        disposers.push(renderMarkup(spec)({ ...props, children: "Save" }, expected));
+        expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
+      },
+    );
+
     test("renders the root part with its role and defaults", () => {
       const root = mount({ children: "Save" });
       expect(root.localName).toBe(spec.parts.root.element);
@@ -72,19 +82,22 @@ export function describeButton(render: Render) {
       expect(onClick).toHaveBeenCalledOnce();
     });
 
-    test("ignores activation while loading and keeps focus and its name", async () => {
-      const onClick = vi.fn();
-      const root = mount({ loading: true, onClick, children: "Save" });
-      root.focus();
-      await userEvent.click(root, { force: true });
-      await userEvent.keyboard("{Enter}");
-      expect(onClick).not.toHaveBeenCalled();
-      expect(document.activeElement).toBe(root);
-      expect(root.getAttribute("aria-disabled")).toBe("true");
-      expect(root.textContent).toBe("Save");
-    });
+    test.runIf(scripted)(
+      "ignores activation while loading and keeps focus and its name",
+      async () => {
+        const onClick = vi.fn();
+        const root = mount({ loading: true, onClick, children: "Save" });
+        root.focus();
+        await userEvent.click(root, { force: true });
+        await userEvent.keyboard("{Enter}");
+        expect(onClick).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(root);
+        expect(root.getAttribute("aria-disabled")).toBe("true");
+        expect(root.textContent).toBe("Save");
+      },
+    );
 
-    test("does not submit its form while loading", async () => {
+    test.runIf(scripted)("does not submit its form while loading", async () => {
       const form = document.createElement("form");
       const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
       form.addEventListener("submit", onSubmit);

@@ -11,11 +11,11 @@
   },
   "type": "module",
   "exports": {
-    "./button": "./src/button.ts"
+    "./button": "./src/button.ts",
+    "./markup": "./src/markup.ts"
   },
   "dependencies": {
     "@culmen/core": "workspace:*",
-    "@culmen/css": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
     "vitest": "catalog:"

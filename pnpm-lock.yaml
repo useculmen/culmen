@@ -302,9 +302,6 @@ importers:
       '@culmen/core':
         specifier: workspace:*
         version: link:../core
-      '@culmen/css':
-        specifier: workspace:*
-        version: link:../css
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -322,12 +319,6 @@ importers:
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
-
-  packages/solid:
-    dependencies:
-      '@culmen/css':
-        specifier: workspace:*
-        version: link:../css
     devDependencies:
       '@culmen/conformance':
         specifier: workspace:*
@@ -335,6 +326,19 @@ importers:
       '@culmen/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/solid:
+    dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../core
+      '@culmen/css':
+        specifier: workspace:*
+        version: link:../css
+    devDependencies:
+      '@culmen/conformance':
+        specifier: workspace:*
+        version: link:../conformance
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
