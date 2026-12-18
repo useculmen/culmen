@@ -1,0 +1,85 @@
+@layer culmen.components {
+  .culmen-sources {
+    --culmen-sources-fg: var(--culmen-color-fg-muted);
+    --culmen-sources-host: var(--culmen-color-fg-muted);
+
+    color: var(--culmen-sources-fg);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-sources__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    min-block-size: var(--culmen-size-control-sm);
+    border-radius: var(--culmen-radius-control);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "";
+      inline-size: 0.4em;
+      block-size: 0.4em;
+      margin-inline-start: var(--culmen-space-1);
+      border-block-end: var(--culmen-focus-ring-width) solid currentColor;
+      border-inline-end: var(--culmen-focus-ring-width) solid currentColor;
+      rotate: -45deg;
+    }
+
+    .culmen-sources[open] > &::after {
+      rotate: 45deg;
+    }
+
+    &:hover {
+      color: var(--culmen-color-fg-default);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-sources__list {
+    display: grid;
+    margin: var(--culmen-space-1) 0 0;
+    padding-inline-start: var(--culmen-space-5);
+  }
+
+  .culmen-sources__item::marker {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-sources__link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-size-control-sm);
+    color: var(--culmen-color-accent-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+      border-radius: var(--culmen-radius-control);
+    }
+  }
+
+  .culmen-sources__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .culmen-sources__host {
+    color: var(--culmen-sources-host);
+    font-size: var(--culmen-font-size-100);
+  }
+}
