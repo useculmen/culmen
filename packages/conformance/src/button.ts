@@ -17,6 +17,7 @@ export type Render = (props: ButtonContract, container: HTMLElement) => () => vo
 
 export function describeButton(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
 
   const mount = (props: ButtonContract, parent: HTMLElement = document.body) => {
     const host = document.createElement("div");
@@ -29,14 +30,14 @@ export function describeButton(render: Render, { scripted = true } = {}) {
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
     document.body.replaceChildren();
-    delete document.documentElement.dataset.mode;
+    delete document.body.dataset.mode;
   });
 
   describe.each(["light", "dark"])("Button in %s mode", (mode) => {
     test.each(propCases(spec).map((props) => [JSON.stringify(props), props] as const))(
       "%s passes axe",
       async (_, props) => {
-        document.documentElement.dataset.mode = mode;
+        document.body.dataset.mode = mode;
         mount({ ...props, children: "Save" });
         const { violations } = await axe.run(document.body);
         expect(violations.map((violation) => violation.id)).toEqual([]);

@@ -16,7 +16,7 @@ let dispose: (() => void) | undefined;
 afterEach(() => {
   dispose?.();
   document.body.replaceChildren();
-  delete document.documentElement.dataset.mode;
+  delete document.body.dataset.mode;
 });
 
 describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", (_, module) => {
@@ -24,7 +24,7 @@ describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", 
     test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
       "%s matches its screenshot",
       async (name, Story) => {
-        document.documentElement.dataset.mode = mode;
+        document.body.dataset.mode = mode;
         const host = document.createElement("div");
         host.style.cssText =
           "display: inline-block; padding: 1rem; background: var(--culmen-color-bg-canvas)";
