@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import "@culmen/css/button.css";
-import spec from "@culmen/spec/button";
-import { propCases, type SpecProps } from "@culmen/spec";
+import spec from "@culmen/core/specs/button";
+import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";

@@ -1,4 +1,4 @@
-import { defineSpec } from "./index.ts";
+import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Button",

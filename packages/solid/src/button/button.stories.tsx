@@ -1,5 +1,5 @@
 import "@culmen/css/button.css";
-import spec from "@culmen/spec/button";
+import spec from "@culmen/core/specs/button";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "./button.tsx";
