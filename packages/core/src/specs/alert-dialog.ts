@@ -1,0 +1,53 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "AlertDialog",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Interrupts the user with a consequential question, such as confirming a destructive step, and waits for an answer. It does not close when the page behind it is pressed.",
+  parts: {
+    root: { element: "div" },
+    title: { element: "h2" },
+    description: { element: "p" },
+    actions: { element: "div" },
+    trigger: { element: "button" },
+    close: { element: "button" },
+  },
+  props: {},
+  markup: {
+    html: '<div class="culmen-alert-dialog" id="alert-dialog" role="alertdialog" popover="manual" aria-labelledby="alert-dialog-title" aria-describedby="alert-dialog-description"><h2 class="culmen-alert-dialog__title" id="alert-dialog-title"></h2><p class="culmen-alert-dialog__description" id="alert-dialog-description"></p><div class="culmen-alert-dialog__actions"></div></div>',
+    slots: {
+      title: ".culmen-alert-dialog__title",
+      description: ".culmen-alert-dialog__description",
+    },
+    attributes: {},
+  },
+  dataAttributes: ["data-open"],
+  cssVars: [
+    "--culmen-alert-dialog-width",
+    "--culmen-alert-dialog-bg",
+    "--culmen-alert-dialog-fg",
+    "--culmen-alert-dialog-border",
+    "--culmen-alert-dialog-backdrop",
+    "--culmen-alert-dialog-shadow",
+  ],
+  keyboard: {
+    Escape: "answer with the cancel action and return focus to the trigger",
+    Tab: "move to the next answer, wrapping inside the alert dialog",
+    "Shift+Tab": "move to the previous answer, wrapping inside the alert dialog",
+  },
+  a11y: {
+    role: "alertdialog",
+    wcag: ["1.3.1", "1.4.3", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"],
+  },
+  useWhen: [
+    "The user is about to take a destructive or irreversible step, such as deleting a project",
+    "The page cannot continue until the user answers, such as leaving with unsaved changes",
+  ],
+  doNotUseWhen: [
+    "The step can be undone: do it and offer undo in a Toast",
+    "The user completes a task such as editing a record: use Dialog",
+    "Reporting a problem that needs no answer: use Alert",
+  ],
+});

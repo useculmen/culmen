@@ -1,0 +1,76 @@
+import { omit, type ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
+import {
+  AlertDialog as AlertDialogRoot,
+  AlertDialogClose as AlertDialogClosePart,
+  AlertDialogContent as AlertDialogContentPart,
+  AlertDialogDescription as AlertDialogDescriptionPart,
+  AlertDialogTitle as AlertDialogTitlePart,
+  AlertDialogTrigger as AlertDialogTriggerPart,
+} from "@ui-sdk/solid/alert-dialog";
+
+export type AlertDialogRootProps = ComponentProps<typeof AlertDialogRoot>;
+
+export interface AlertDialogContentProps extends Omit<
+  ComponentProps<typeof AlertDialogContentPart>,
+  "class" | "render"
+> {
+  class?: string;
+}
+
+export type AlertDialogTriggerProps = ButtonLookProps<
+  ComponentProps<typeof AlertDialogTriggerPart>
+>;
+
+export type AlertDialogCloseProps = ButtonLookProps<ComponentProps<typeof AlertDialogClosePart>>;
+
+export interface AlertDialogTextProps {
+  class?: string;
+  children: ComponentProps<typeof AlertDialogTitlePart>["children"];
+}
+
+export interface AlertDialogActionsProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  class?: string;
+}
+
+const Trigger: (props: AlertDialogTriggerProps) => JSX.Element =
+  withButtonLook(AlertDialogTriggerPart);
+
+const Close: (props: AlertDialogCloseProps) => JSX.Element = withButtonLook(AlertDialogClosePart);
+
+function Content(props: AlertDialogContentProps) {
+  const rest = omit(props, "class");
+  return <AlertDialogContentPart {...rest} class={["culmen-alert-dialog", props.class]} />;
+}
+
+function Title(props: AlertDialogTextProps) {
+  return (
+    <AlertDialogTitlePart class={["culmen-alert-dialog__title", props.class]}>
+      {props.children}
+    </AlertDialogTitlePart>
+  );
+}
+
+function Description(props: AlertDialogTextProps) {
+  return (
+    <AlertDialogDescriptionPart class={["culmen-alert-dialog__description", props.class]}>
+      {props.children}
+    </AlertDialogDescriptionPart>
+  );
+}
+
+function Actions(props: AlertDialogActionsProps) {
+  const rest = omit(props, "class");
+  return <div {...rest} class={["culmen-alert-dialog__actions", props.class]} />;
+}
+
+export const AlertDialog = {
+  Root: AlertDialogRoot,
+  Trigger,
+  Content,
+  Title,
+  Description,
+  Actions,
+  Close,
+};
