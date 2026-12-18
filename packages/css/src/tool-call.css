@@ -1,0 +1,139 @@
+@layer culmen.components {
+  .culmen-tool-call {
+    --culmen-tool-call-bg: var(--culmen-color-bg-surface);
+    --culmen-tool-call-border: var(--culmen-color-border-default);
+    --culmen-tool-call-status-fg: var(--culmen-color-fg-muted);
+
+    border: var(--culmen-border-width-hairline) solid var(--culmen-tool-call-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-tool-call-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-state="awaiting-approval"] {
+      --culmen-tool-call-border: var(--culmen-color-accent-bg);
+      --culmen-tool-call-status-fg: var(--culmen-color-accent-text);
+    }
+
+    &[data-state="running"],
+    &[data-state="input-streaming"] {
+      --culmen-tool-call-status-fg: var(--culmen-color-accent-text);
+    }
+
+    &[data-state="succeeded"] {
+      --culmen-tool-call-status-fg: var(--culmen-color-success-text);
+    }
+
+    &[data-state="failed"] {
+      --culmen-tool-call-border: var(--culmen-color-danger-border);
+      --culmen-tool-call-status-fg: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-tool-call__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-3);
+    min-block-size: var(--culmen-size-control-sm);
+    padding-inline: var(--culmen-space-3);
+    border-radius: var(--culmen-radius-control);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "";
+      inline-size: 0.4em;
+      block-size: 0.4em;
+      margin-inline-start: var(--culmen-space-1);
+      border-block-end: var(--culmen-focus-ring-width) solid currentColor;
+      border-inline-end: var(--culmen-focus-ring-width) solid currentColor;
+      rotate: 45deg;
+      transition: rotate var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    .culmen-tool-call[open] > &::after {
+      rotate: 225deg;
+    }
+
+    &:hover {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-tool-call__tool {
+    font-family: var(--culmen-font-family-code);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-tool-call__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-1-5);
+    margin-inline-start: auto;
+    color: var(--culmen-tool-call-status-fg);
+
+    &::before {
+      content: "";
+      box-sizing: border-box;
+      inline-size: 0.75em;
+      block-size: 0.75em;
+      border: var(--culmen-focus-ring-width) solid currentColor;
+      border-radius: 50%;
+    }
+
+    .culmen-tool-call:is([data-state="running"], [data-state="input-streaming"]) &::before {
+      border-inline-end-color: transparent;
+      animation: culmen-tool-call-spin var(--culmen-duration-loop) linear infinite;
+    }
+
+    .culmen-tool-call[data-state="awaiting-approval"] &::before {
+      border-style: dotted;
+    }
+
+    .culmen-tool-call[data-state="succeeded"] &::before {
+      background: currentColor;
+    }
+
+    .culmen-tool-call[data-state="failed"] &::before {
+      border-radius: 0;
+      rotate: 45deg;
+    }
+
+    .culmen-tool-call[data-state="denied"] &::before {
+      border-radius: 0;
+    }
+  }
+
+  .culmen-tool-call__body {
+    display: grid;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-2) var(--culmen-space-3) var(--culmen-space-3);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-tool-call-border);
+    overflow-wrap: anywhere;
+  }
+
+  @keyframes culmen-tool-call-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-tool-call__status::before,
+    .culmen-tool-call__summary::after {
+      animation: none;
+      transition: none;
+    }
+  }
+}
