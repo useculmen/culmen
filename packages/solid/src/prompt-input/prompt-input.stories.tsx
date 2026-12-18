@@ -26,3 +26,15 @@ export const DraftPrompt: Story = {
 };
 
 export const StopReply: Story = { args: { streaming: true } };
+
+export const AttachAndPickModel: Story = {
+  args: {
+    attachable: true,
+    models: [
+      { value: "fast", label: "Fast" },
+      { value: "deep", label: "Deep" },
+    ],
+    model: "fast",
+    commands: [{ value: "summarize", label: "Summarize", description: "Summarize the thread" }],
+  },
+};
