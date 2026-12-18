@@ -10,7 +10,11 @@ npm install @culmen/tokens
 @import "@culmen/tokens/theme.css";
 ```
 
-`theme.css` declares the Culmen cascade layers, loads every token on `:root`, and follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on any element to fix the mode for that subtree. `tokens.css` holds the custom properties alone.
+`theme.css` declares the Culmen cascade layers and loads every token on `:root`. Culmen components render inside an element with the `culmen` class, which follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on that element to fix its mode. The rest of the page keeps its own color scheme. `tokens.css` holds the custom properties alone.
+
+```html
+<body class="culmen" data-mode="dark">
+```
 
 ## License
 
