@@ -195,6 +195,9 @@ catalogs:
     '@solidjs/web':
       specifier: 2.0.5
       version: 2.0.5
+    '@tanstack/table-core':
+      specifier: 9.3.1
+      version: 9.3.1
     '@terrazzo/cli':
       specifier: 2.11.0
       version: 2.11.0
@@ -338,6 +341,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@tanstack/table-core':
+        specifier: 'catalog:'
+        version: 9.3.1
       d3-scale:
         specifier: 'catalog:'
         version: 4.0.3
@@ -1615,6 +1621,13 @@ packages:
     resolution: {integrity: sha512-FpUB/xizIrV1ILhCIYFo+TtQNN9YEoLjfcnAW0JtOXL+BcM2aisSysI0B54JMWDnljriXySBHgN6ps4s9lb75A==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  '@tanstack/store@0.11.3':
+    resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
+
+  '@tanstack/table-core@9.3.1':
+    resolution: {integrity: sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ==}
+    engines: {node: '>=20'}
 
   '@terrazzo/cli@2.11.0':
     resolution: {integrity: sha512-5+nUUqEnrrJhjm01mea/FlvOCS9gGFChb0lHE7Nhz3AceCaIDhwu1XxjiBBixFMlVO3LQTOnSvdx2McNODw49g==}
@@ -3603,6 +3616,12 @@ snapshots:
   '@storybook/icons@2.2.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
+
+  '@tanstack/store@0.11.3': {}
+
+  '@tanstack/table-core@9.3.1':
+    dependencies:
+      '@tanstack/store': 0.11.3
 
   '@terrazzo/cli@2.11.0(@types/node@26.6.12)(esbuild@0.28.2)':
     dependencies:

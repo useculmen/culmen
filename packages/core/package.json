@@ -17,6 +17,7 @@
     ".": "./src/index.ts",
     "./chart": "./src/chart.ts",
     "./markdown": "./src/markdown.ts",
+    "./data-table": "./src/data-table.ts",
     "./adapters/*": "./src/adapters/*.ts",
     "./specs/*": "./src/specs/*.ts"
   },
@@ -33,6 +34,10 @@
       "./markdown": {
         "types": "./dist/markdown.d.ts",
         "default": "./dist/markdown.js"
+      },
+      "./data-table": {
+        "types": "./dist/data-table.d.ts",
+        "default": "./dist/data-table.js"
       },
       "./adapters/*": {
         "types": "./dist/adapters/*.d.ts",
@@ -51,6 +56,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
+    "@tanstack/table-core": "catalog:",
     "d3-scale": "catalog:",
     "d3-shape": "catalog:",
     "marked": "catalog:"
