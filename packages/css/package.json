@@ -16,7 +16,7 @@
     "*.css"
   ],
   "exports": {
-    "./button.css": "./src/button.css"
+    "./*.css": "./src/*.css"
   },
   "dependencies": {
     "@culmen/tokens": "workspace:*"
