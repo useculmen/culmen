@@ -1,0 +1,125 @@
+import { createUniqueId, For, merge, omit, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/radio-group";
+
+type RadioGroupSpecProps = SpecProps<typeof spec>;
+
+export type RadioGroupOrientation = NonNullable<RadioGroupSpecProps["orientation"]>;
+
+export interface RadioGroupItemData {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+export interface RadioGroupProps
+  extends
+    RadioGroupSpecProps,
+    Omit<JSX.FieldsetHTMLAttributes<HTMLFieldSetElement>, keyof RadioGroupSpecProps | "children"> {
+  label: JSX.Element;
+  description?: JSX.Element;
+  error?: JSX.Element;
+  items: readonly (string | RadioGroupItemData)[];
+  name?: string;
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string) => void;
+}
+
+export function RadioGroup(props: RadioGroupProps) {
+  const merged = merge(
+    { orientation: "vertical", required: false, disabled: false, invalid: false } as const,
+    props,
+  );
+  const rest = omit(
+    merged,
+    "orientation",
+    "required",
+    "disabled",
+    "invalid",
+    "label",
+    "description",
+    "error",
+    "items",
+    "name",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "class",
+  );
+  const id = createUniqueId();
+  const name = () => merged.name ?? id;
+  const checked = () => (merged.value === undefined ? merged.defaultValue : merged.value);
+  const describedBy = () => {
+    const ids = [
+      merged.description === undefined ? [] : `${id}-description`,
+      merged.error === undefined ? [] : `${id}-error`,
+    ].flat();
+    return ids.length === 0 ? undefined : ids.join(" ");
+  };
+  return (
+    <fieldset
+      {...rest}
+      class={["culmen-radio-group", merged.class]}
+      role="radiogroup"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy()}
+      aria-orientation={merged.orientation}
+      aria-required={merged.required ? "true" : undefined}
+      aria-invalid={merged.invalid ? "true" : undefined}
+      disabled={merged.disabled}
+      data-orientation={merged.orientation}
+      data-required={merged.required ? "" : undefined}
+      data-disabled={merged.disabled ? "" : undefined}
+      data-invalid={merged.invalid ? "" : undefined}
+    >
+      <legend class="culmen-radio-group__label" id={`${id}-label`}>
+        {merged.label}
+      </legend>
+      <Show when={merged.description !== undefined}>
+        <p class="culmen-radio-group__description" id={`${id}-description`}>
+          {merged.description}
+        </p>
+      </Show>
+      <div class="culmen-radio-group__items">
+        <For each={merged.items}>
+          {(entry) => {
+            const item: RadioGroupItemData =
+              typeof entry === "string" ? { value: entry, label: entry } : entry;
+            return (
+              <label
+                class="culmen-radio-group__item"
+                data-disabled={item.disabled ? "" : undefined}
+              >
+                <input
+                  class="culmen-radio-group__input"
+                  type="radio"
+                  name={name()}
+                  value={item.value}
+                  disabled={item.disabled}
+                  checked={checked() === item.value}
+                  onChange={(event) => {
+                    const input = event.currentTarget;
+                    if (merged.value !== undefined)
+                      for (const radio of input
+                        .closest("fieldset")!
+                        .querySelectorAll<HTMLInputElement>(".culmen-radio-group__input"))
+                        radio.checked = radio.value === merged.value;
+                    merged.onValueChange?.(item.value);
+                  }}
+                />
+                <span class="culmen-radio-group__text">{item.label}</span>
+              </label>
+            );
+          }}
+        </For>
+      </div>
+      <Show when={merged.error !== undefined}>
+        <p class="culmen-radio-group__error" id={`${id}-error`}>
+          {merged.error}
+        </p>
+      </Show>
+    </fieldset>
+  );
+}

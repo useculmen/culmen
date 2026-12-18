@@ -1,0 +1,67 @@
+import { defineSpec } from "../index.ts";
+
+const radio = (value: string, label: string, disabled = false) =>
+  `<label class="culmen-radio-group__item"${disabled ? " data-disabled" : ""}><input class="culmen-radio-group__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""}><span class="culmen-radio-group__text">${label}</span></label>`;
+
+export default defineSpec({
+  name: "RadioGroup",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Picks exactly one option from a short list of native radio buttons, with a group label, help text and an error message.",
+  parts: {
+    root: { element: "fieldset" },
+    label: { element: "legend" },
+    description: { element: "p" },
+    items: { element: "div" },
+    item: { element: "label" },
+    input: { element: "input" },
+    error: { element: "p" },
+  },
+  props: {
+    orientation: { type: ["vertical", "horizontal"], default: "vertical" },
+    required: { type: "boolean", default: false },
+    disabled: { type: "boolean", default: false },
+    invalid: { type: "boolean", default: false },
+  },
+  markup: {
+    html: `<fieldset class="culmen-radio-group" role="radiogroup" aria-labelledby="label" aria-describedby="description error"><legend class="culmen-radio-group__label" id="label"></legend><p class="culmen-radio-group__description" id="description"></p><div class="culmen-radio-group__items">${radio("free", "Free")}${radio("pro", "Pro")}${radio("enterprise", "Enterprise", true)}</div><p class="culmen-radio-group__error" id="error"></p></fieldset>`,
+    slots: {
+      label: ".culmen-radio-group__label",
+      description: ".culmen-radio-group__description",
+      error: ".culmen-radio-group__error",
+    },
+    attributes: {
+      orientation: ["data-orientation", "aria-orientation"],
+      required: ["data-required", "aria-required"],
+      disabled: ["data-disabled", "disabled"],
+      invalid: ["data-invalid", "aria-invalid"],
+    },
+    forward: "input",
+  },
+  dataAttributes: ["data-orientation", "data-required", "data-disabled", "data-invalid"],
+  cssVars: [
+    "--culmen-radio-group-gap",
+    "--culmen-radio-size",
+    "--culmen-radio-border",
+    "--culmen-radio-checked-bg",
+  ],
+  keyboard: {
+    Tab: "move into the group, to the checked radio or the first one",
+    ArrowDown: "check the next radio",
+    ArrowRight: "check the next radio",
+    ArrowUp: "check the previous radio",
+    ArrowLeft: "check the previous radio",
+    Space: "check the focused radio",
+  },
+  a11y: {
+    role: "radiogroup",
+    wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
+  },
+  useWhen: ["The user picks exactly one option from a short list, and seeing every option helps"],
+  doNotUseWhen: [
+    "The list is long or space is tight: use Select",
+    "The user picks any number of options: use Checkbox",
+    "One setting turns on or off at once: use Switch",
+  ],
+});
