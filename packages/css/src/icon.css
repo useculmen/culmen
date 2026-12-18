@@ -1,0 +1,27 @@
+@layer culmen.components {
+  .culmen-icon {
+    --culmen-icon-size: 1.25em;
+    --culmen-icon-stroke: 1.75;
+
+    display: inline-block;
+    flex: none;
+    inline-size: var(--culmen-icon-size);
+    block-size: var(--culmen-icon-size);
+    vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--culmen-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    &[data-size="sm"] {
+      --culmen-icon-size: 1em;
+      --culmen-icon-stroke: 2;
+    }
+
+    &[data-size="lg"] {
+      --culmen-icon-size: 1.5em;
+      --culmen-icon-stroke: 1.5;
+    }
+  }
+}

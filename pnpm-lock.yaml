@@ -195,6 +195,9 @@ catalogs:
     '@solidjs/web':
       specifier: 2.0.5
       version: 2.0.5
+    '@tabler/icons':
+      specifier: 3.59.0
+      version: 3.59.0
     '@tanstack/table-core':
       specifier: 9.3.1
       version: 9.3.1
@@ -329,6 +332,9 @@ importers:
       '@culmen/core':
         specifier: workspace:*
         version: link:../core
+      '@culmen/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -374,6 +380,12 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/icons:
+    devDependencies:
+      '@tabler/icons':
+        specifier: 'catalog:'
+        version: 3.59.0
+
   packages/solid:
     dependencies:
       '@culmen/core':
@@ -382,6 +394,9 @@ importers:
       '@culmen/css':
         specifier: workspace:*
         version: link:../css
+      '@culmen/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@ui-sdk/core':
         specifier: 'catalog:'
         version: 0.1.0-beta.25
@@ -1621,6 +1636,9 @@ packages:
     resolution: {integrity: sha512-FpUB/xizIrV1ILhCIYFo+TtQNN9YEoLjfcnAW0JtOXL+BcM2aisSysI0B54JMWDnljriXySBHgN6ps4s9lb75A==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  '@tabler/icons@3.59.0':
+    resolution: {integrity: sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w==}
 
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
@@ -3616,6 +3634,8 @@ snapshots:
   '@storybook/icons@2.2.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
+
+  '@tabler/icons@3.59.0': {}
 
   '@tanstack/store@0.11.3': {}
 
