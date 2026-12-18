@@ -15,11 +15,26 @@ export function followScroll(
     following = next;
     onFollowingChange(next);
   };
-  const onScroll = () => update(isScrolledToEnd(viewport));
+  let top = viewport.scrollTop;
+  let height = viewport.scrollHeight;
+  const settle = () => {
+    top = viewport.scrollTop;
+    height = viewport.scrollHeight;
+  };
+  const onScroll = () => {
+    const grown = viewport.scrollHeight - height;
+    const reflowed = grown !== 0 && viewport.scrollTop >= top - Math.abs(grown);
+    if (isScrolledToEnd(viewport)) update(true);
+    else if (following && reflowed) scrollToEnd(viewport);
+    else update(false);
+    settle();
+  };
   const observer = new ResizeObserver(() => {
     if (following) scrollToEnd(viewport);
+    settle();
   });
   scrollToEnd(viewport);
+  settle();
   viewport.addEventListener("scroll", onScroll, { passive: true });
   observer.observe(content);
   observer.observe(viewport);
