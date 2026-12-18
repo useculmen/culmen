@@ -21,6 +21,7 @@ export default defineSpec({
     trigger: { element: "span" },
     choices: { element: "fieldset" },
     legend: { element: "legend" },
+    error: { element: "p" },
   },
   props: {},
   markup: {

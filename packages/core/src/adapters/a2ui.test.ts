@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  a2uiBasicFunctions,
   applyA2uiMessage,
   createA2uiAction,
   resolveA2uiNode,
@@ -92,7 +93,7 @@ describe("A2UI", () => {
     });
   });
 
-  it("fails closed on function calls, missing components and cycles", () => {
+  it("fails closed on unknown functions, missing components and cycles", () => {
     const surface = run([
       { version: "v0.9", createSurface: { surfaceId: "s2", catalogId: "basic" } },
       {
@@ -105,7 +106,7 @@ describe("A2UI", () => {
             {
               id: "formatted",
               component: "Text",
-              text: { call: "formatString", args: { value: "x" } },
+              text: { call: "fetchSecrets", args: { value: "x" } },
             },
           ],
         },
@@ -149,6 +150,65 @@ describe("A2UI", () => {
     expect(Object.keys(tabs!.slots)).toEqual(["tabs/0"]);
     expect(modal?.slots["trigger"]?.props).toEqual({ text: "Open" });
     expect(modal?.slots["content"]?.props).toEqual({ text: "First" });
+  });
+
+  it("runs the basic catalog functions", () => {
+    const { regex, length, numeric, email, and, or, not, pluralize, formatCurrency } =
+      a2uiBasicFunctions;
+    expect([
+      regex!({ value: "AB-12", pattern: "^[A-Z]{2}-\\d+$" }),
+      regex!({ value: "aaaa!", pattern: "^(a+)+$" }),
+      length!({ value: "Ada", min: 2, max: 3 }),
+      length!({ value: [], min: 1 }),
+      numeric!({ value: "7", min: 1, max: 8 }),
+      numeric!({ value: "many", min: 1 }),
+      email!({ value: "ada@example.com" }),
+      email!({ value: "ada@" }),
+      and!({ values: [true, true] }),
+      or!({ values: [false, false] }),
+      not!({ value: false }),
+    ]).toEqual([true, false, true, false, true, false, true, false, true, false, true]);
+    expect(pluralize!({ value: 1, one: "1 guest", other: "guests" })).toBe("1 guest");
+    expect(pluralize!({ value: 3, one: "1 guest", other: "guests" })).toBe("guests");
+    expect(formatCurrency!({ value: 12, currency: "eur" })).toMatch(/12\.00/);
+  });
+
+  it("resolves function calls and reports failed checks", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s4", catalogId: "basic" } },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s4",
+          components: [
+            {
+              id: "root",
+              component: "TextField",
+              label: { call: "formatString", args: { value: "Email for ${/guest} \\${x}" } },
+              value: { path: "/email" },
+              checks: [
+                {
+                  condition: { call: "required", args: { value: { path: "/email" } } },
+                  message: "Enter an email",
+                },
+                {
+                  condition: { call: "email", args: { value: { path: "/email" } } },
+                  message: "Enter a valid email",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        version: "v0.9",
+        updateDataModel: { surfaceId: "s4", value: { guest: "Ada", email: "ada@" } },
+      },
+    ])["s4"]!;
+    const node = resolveA2uiNode(surface)!;
+    expect(node.props["label"]).toBe("Email for Ada ${x}");
+    expect(node.errors).toEqual(["Enter a valid email"]);
+    expect(resolveA2uiNode(surface, {})!.errors).toEqual(["Enter an email", "Enter a valid email"]);
   });
 
   it("deletes a surface", () => {
