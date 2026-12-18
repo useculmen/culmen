@@ -1,0 +1,241 @@
+@layer culmen.components {
+  .culmen-carousel {
+    --culmen-carousel-per-view: 1;
+    --culmen-carousel-gap: var(--culmen-space-4);
+    --culmen-carousel-control-size: var(--culmen-size-control-md);
+
+    display: grid;
+    grid-template:
+      "previous viewport next" auto
+      ". indicators ." auto
+      ". play ." auto / auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--culmen-space-2) var(--culmen-space-3);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-orientation="vertical"] {
+      grid-template:
+        "previous" auto
+        "viewport" minmax(0, 1fr)
+        "next" auto
+        "indicators" auto
+        "play" auto / minmax(0, 1fr);
+      justify-items: center;
+    }
+  }
+
+  .culmen-carousel__viewport {
+    grid-area: viewport;
+    justify-self: stretch;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: var(--culmen-radius-control);
+
+    .culmen-carousel[data-orientation="vertical"] > & {
+      align-self: stretch;
+      overflow: hidden auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-carousel__content {
+    display: flex;
+    gap: var(--culmen-carousel-gap);
+
+    .culmen-carousel[data-orientation="vertical"] & {
+      flex-direction: column;
+      block-size: 100%;
+    }
+  }
+
+  .culmen-carousel__item {
+    flex: 0 0
+      calc(
+        (100% - (var(--culmen-carousel-per-view) - 1) * var(--culmen-carousel-gap)) /
+          var(--culmen-carousel-per-view)
+      );
+    min-inline-size: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .culmen-carousel__previous,
+  .culmen-carousel__next {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--culmen-carousel-control-size);
+    block-size: var(--culmen-carousel-control-size);
+    padding: 0;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: 50%;
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    &:empty::before {
+      content: "";
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border: solid currentColor;
+      border-width: 0 0 0.125em 0.125em;
+    }
+
+    &:hover:not([data-disabled]) {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-carousel__previous {
+    grid-area: previous;
+
+    &:empty::before {
+      translate: 0.125em 0;
+      rotate: 45deg;
+    }
+
+    .culmen-carousel[data-orientation="vertical"] > &:empty::before {
+      translate: 0 0.125em;
+      rotate: 135deg;
+    }
+  }
+
+  .culmen-carousel__next {
+    grid-area: next;
+
+    &:empty::before {
+      translate: -0.125em 0;
+      rotate: -135deg;
+    }
+
+    .culmen-carousel[data-orientation="vertical"] > &:empty::before {
+      translate: 0 -0.125em;
+      rotate: -45deg;
+    }
+  }
+
+  .culmen-carousel__indicators {
+    grid-area: indicators;
+    display: flex;
+    justify-content: center;
+    gap: var(--culmen-space-0-5);
+  }
+
+  .culmen-carousel__indicator {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border: var(--culmen-border-width-hairline) solid var(--culmen-color-fg-muted);
+      border-radius: 50%;
+      box-sizing: border-box;
+      transition:
+        background-color var(--culmen-duration-fast) var(--culmen-easing-standard),
+        inline-size var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    &[data-selected]::before {
+      inline-size: 1.25rem;
+      border-color: var(--culmen-color-accent-bg);
+      border-radius: 0.25rem;
+      background: var(--culmen-color-accent-bg);
+    }
+
+    &:hover:not([data-selected])::before {
+      background: var(--culmen-color-fg-muted);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-carousel__play-toggle {
+    grid-area: play;
+    justify-self: center;
+    min-block-size: 1.5rem;
+    padding: var(--culmen-space-0-5) var(--culmen-space-2);
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: var(--culmen-color-fg-muted);
+    font: inherit;
+    font-size: var(--culmen-font-size-200);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--culmen-color-bg-hover);
+      color: var(--culmen-color-fg-default);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-carousel__previous,
+    .culmen-carousel__next {
+      border-color: ButtonText;
+
+      &[data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
+    .culmen-carousel__indicator {
+      &::before {
+        border-color: ButtonText;
+      }
+
+      &[data-selected]::before {
+        border-color: Highlight;
+        background: Highlight;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-carousel__previous,
+    .culmen-carousel__next,
+    .culmen-carousel__indicator::before {
+      transition: none;
+    }
+  }
+}
