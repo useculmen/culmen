@@ -1,0 +1,45 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Tabs",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Peer views that share one space, with one tab selected and only its panel shown. Built on UI SDK tabs.",
+  parts: {
+    root: { element: "div" },
+    list: { element: "div" },
+    tab: { element: "button" },
+    panel: { element: "div" },
+  },
+  props: {
+    orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
+    activation: { type: ["automatic", "manual"], default: "automatic" },
+  },
+  markup: {
+    html: '<div class="culmen-tabs"><div class="culmen-tabs__list" role="tablist" aria-label="Settings"><button class="culmen-tabs__tab" role="tab" type="button" id="account-tab" aria-controls="account-panel" aria-selected="true" tabindex="0" data-selected>Account</button><button class="culmen-tabs__tab" role="tab" type="button" id="password-tab" aria-selected="false" tabindex="-1">Password</button><button class="culmen-tabs__tab" role="tab" type="button" id="billing-tab" aria-selected="false" aria-disabled="true" tabindex="-1" data-disabled>Billing</button></div><div class="culmen-tabs__panel" role="tabpanel" id="account-panel" aria-labelledby="account-tab" tabindex="0" data-selected>Manage your profile.</div></div>',
+    slots: {},
+    attributes: { orientation: "data-orientation" },
+  },
+  dataAttributes: ["data-orientation", "data-selected", "data-disabled"],
+  cssVars: ["--culmen-tabs-indicator", "--culmen-tabs-rule", "--culmen-tabs-height"],
+  keyboard: {
+    ArrowRight: "next tab in a horizontal list",
+    ArrowLeft: "previous tab in a horizontal list",
+    ArrowDown: "next tab in a vertical list",
+    ArrowUp: "previous tab in a vertical list",
+    Home: "first tab",
+    End: "last tab",
+    Enter: "select the focused tab when activation is manual",
+    Space: "select the focused tab when activation is manual",
+  },
+  a11y: { role: "tablist", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  useWhen: [
+    "Switching between peer views of the same subject in one place, such as a preview and its source",
+  ],
+  doNotUseWhen: [
+    "Moving between pages or URLs: use links in navigation",
+    "Steps that must happen in order: use Stepper",
+    "Showing several sections at once: use Accordion",
+  ],
+});
