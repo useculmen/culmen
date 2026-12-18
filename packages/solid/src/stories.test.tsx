@@ -2,7 +2,7 @@ import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, describe, expect, inject, test } from "vitest";
-import { page } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
@@ -33,6 +33,7 @@ describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path,
         dispose = render(() => Story(), host);
         flush();
         await document.fonts.ready;
+        await commands.movePointerAway();
         await expect
           .element(page.elementLocator(host))
           .toMatchScreenshot(`${component}-${name}-${mode}`);
