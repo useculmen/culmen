@@ -1,0 +1,24 @@
+{
+  "name": "@culmen/css",
+  "version": "0.0.0",
+  "description": "Framework-free component stylesheets for Culmen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/css"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./button.css": "./src/button.css"
+  },
+  "dependencies": {
+    "@culmen/tokens": "workspace:*"
+  }
+}

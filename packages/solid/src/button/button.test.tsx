@@ -1,5 +1,5 @@
 import "@culmen/tokens/theme.css";
-import "./button.css";
+import "@culmen/css/button.css";
 import { flush } from "solid-js";
 import { render } from "@solidjs/web";
 import axe from "axe-core";

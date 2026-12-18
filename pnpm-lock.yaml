@@ -279,15 +279,24 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
-  packages/solid:
+  packages/css:
     dependencies:
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
+
+  packages/solid:
+    dependencies:
+      '@culmen/css':
+        specifier: workspace:*
+        version: link:../css
     devDependencies:
       '@culmen/spec':
         specifier: workspace:*
         version: link:../spec
+      '@culmen/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
