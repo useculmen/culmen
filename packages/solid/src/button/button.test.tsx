@@ -5,9 +5,9 @@ import { render } from "@solidjs/web";
 import axe from "axe-core";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { Button } from "./button";
-import * as examples from "./button.examples";
-import spec from "./button.spec";
+import { Button } from "./button.tsx";
+import * as examples from "./button.examples.tsx";
+import spec from "./button.spec.ts";
 
 let dispose: (() => void) | undefined;
 
