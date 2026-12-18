@@ -1,0 +1,244 @@
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import {
+  chartLayout,
+  chartSummary,
+  describeCategory,
+  nearestCategory,
+  type ChartRow,
+  type ChartSeries,
+} from "@culmen/core/chart";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/chart";
+
+type ChartSpecProps = SpecProps<typeof spec>;
+
+export type ChartKind = NonNullable<ChartSpecProps["kind"]>;
+
+export interface ChartProps extends ChartSpecProps {
+  "aria-label": string;
+  data: readonly ChartRow[];
+  x: string;
+  series: readonly ChartSeries[];
+  xLabel?: string;
+  format?: (value: number) => string;
+  dataLabel?: string;
+  class?: string;
+}
+
+const keys: Record<string, (index: number, last: number) => number> = {
+  ArrowRight: (index, last) => Math.min(index + 1, last),
+  ArrowLeft: (index) => Math.max(index - 1, 0),
+  Home: () => 0,
+  End: (_, last) => last,
+};
+
+export function Chart(props: ChartProps) {
+  const [size, setSize] = createSignal({ width: 0, height: 0 });
+  const [active, setActive] = createSignal<number | null>(null);
+  const [status, setStatus] = createSignal("");
+  let plot!: HTMLDivElement;
+
+  onSettled(() => {
+    const measure = () => setSize({ width: plot.clientWidth, height: plot.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(plot);
+    return () => observer.disconnect();
+  });
+
+  const kind = () => props.kind ?? "bar";
+  const layout = createMemo(() =>
+    chartLayout({
+      kind: kind(),
+      data: props.data,
+      x: props.x,
+      series: props.series,
+      stacked: props.stacked ?? false,
+      width: size().width,
+      height: size().height,
+      ...(props.format ? { format: props.format } : {}),
+    }),
+  );
+  const current = () => {
+    const index = active();
+    return index === null ? undefined : layout().categories[index];
+  };
+  const summary = () =>
+    chartSummary(
+      kind(),
+      props.series,
+      layout().categories.map((category) => category.label),
+    );
+
+  const point = (event: PointerEvent) => {
+    const { left } = plot.getBoundingClientRect();
+    setActive(nearestCategory(layout(), event.clientX - left));
+  };
+
+  const key = (event: KeyboardEvent) => {
+    if (event.key === "Escape") return setActive(null);
+    const move = keys[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const next = move(active() ?? -1, layout().categories.length - 1);
+    setActive(next);
+    setStatus(describeCategory(layout().categories[next]!));
+  };
+
+  return (
+    <figure
+      class={["culmen-chart", props.class]}
+      aria-label={props["aria-label"]}
+      data-kind={kind()}
+      data-stacked={props.stacked ? "" : undefined}
+    >
+      <div
+        ref={plot}
+        class="culmen-chart__plot"
+        role="img"
+        tabindex="0"
+        aria-label={summary()}
+        data-active={active() === null ? undefined : ""}
+        onPointerMove={point}
+        onPointerLeave={() => setActive(null)}
+        onKeyDown={key}
+        onBlur={() => setActive(null)}
+      >
+        <Show when={size().width > 0}>
+          <svg
+            class="culmen-chart__svg"
+            width={layout().width}
+            height={layout().height}
+            viewBox={`0 0 ${layout().width} ${layout().height}`}
+            aria-hidden="true"
+          >
+            <g class="culmen-chart__grid">
+              <For each={layout().yTicks}>
+                {(tick) => (
+                  <line
+                    x1={layout().plot.left}
+                    x2={layout().plot.right}
+                    y1={tick.position}
+                    y2={tick.position}
+                  />
+                )}
+              </For>
+            </g>
+            <g class="culmen-chart__axis" data-axis="y">
+              <For each={layout().yTicks}>
+                {(tick) => (
+                  <text x={layout().plot.left - 8} y={tick.position}>
+                    {tick.label}
+                  </text>
+                )}
+              </For>
+            </g>
+            <g class="culmen-chart__axis" data-axis="x">
+              <For each={layout().xTicks}>
+                {(tick) => (
+                  <text x={tick.position} y={layout().height - 8}>
+                    {tick.label}
+                  </text>
+                )}
+              </For>
+            </g>
+            <Show when={kind() !== "bar" && current()}>
+              {(category) => (
+                <line
+                  class="culmen-chart__cursor"
+                  x1={category().x}
+                  x2={category().x}
+                  y1={layout().plot.top}
+                  y2={layout().plot.bottom}
+                />
+              )}
+            </Show>
+            <For each={layout().series}>
+              {(series) => (
+                <g class="culmen-chart__series" data-series={series.slot}>
+                  <Show when={series.area}>
+                    {(path) => <path class="culmen-chart__area" d={path()} />}
+                  </Show>
+                  <Show when={series.line}>
+                    {(path) => <path class="culmen-chart__line" d={path()} />}
+                  </Show>
+                  <For each={series.bars}>
+                    {(bar, index) => (
+                      <path
+                        class="culmen-chart__bar"
+                        d={bar.path}
+                        data-active={active() === index() ? "" : undefined}
+                      />
+                    )}
+                  </For>
+                  <Show when={kind() !== "bar" && active() !== null}>
+                    <circle
+                      class="culmen-chart__marker"
+                      cx={series.points[active()!]?.x}
+                      cy={series.points[active()!]?.y}
+                      r="4"
+                    />
+                  </Show>
+                </g>
+              )}
+            </For>
+          </svg>
+        </Show>
+        <Show when={current()}>
+          {(category) => (
+            <div
+              class="culmen-chart__tooltip"
+              data-side={category().x > layout().width / 2 ? "start" : "end"}
+              style={{ "inset-inline-start": `${category().x}px` }}
+            >
+              <div class="culmen-chart__tooltip-label">{category().label}</div>
+              <For each={category().values}>
+                {(value) => (
+                  <div class="culmen-chart__tooltip-row" data-series={value.slot}>
+                    <span>{value.label}</span>
+                    <span>{value.text}</span>
+                  </div>
+                )}
+              </For>
+            </div>
+          )}
+        </Show>
+      </div>
+      <Show when={props.series.length > 1}>
+        <ul class="culmen-chart__legend">
+          <For each={props.series}>
+            {(series, index) => (
+              <li class="culmen-chart__legend-item" data-series={index() + 1}>
+                {series.label}
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+      <div class="culmen-chart__status" aria-live="polite">
+        {status()}
+      </div>
+      <details class="culmen-chart__data">
+        <summary class="culmen-chart__data-toggle">{props.dataLabel ?? "Show data"}</summary>
+        <table class="culmen-chart__table">
+          <thead>
+            <tr>
+              <th scope="col">{props.xLabel ?? props.x}</th>
+              <For each={props.series}>{(series) => <th scope="col">{series.label}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={layout().categories}>
+              {(category) => (
+                <tr>
+                  <th scope="row">{category.label}</th>
+                  <For each={category.values}>{(value) => <td>{value.text}</td>}</For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </details>
+    </figure>
+  );
+}
