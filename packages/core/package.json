@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./markdown": "./src/markdown.ts",
+    "./adapters/*": "./src/adapters/*.ts",
     "./specs/*": "./src/specs/*.ts"
   },
   "publishConfig": {
@@ -27,6 +28,10 @@
       "./markdown": {
         "types": "./dist/markdown.d.ts",
         "default": "./dist/markdown.js"
+      },
+      "./adapters/*": {
+        "types": "./dist/adapters/*.d.ts",
+        "default": "./dist/adapters/*.js"
       },
       "./specs/*": {
         "types": "./dist/specs/*.d.ts",

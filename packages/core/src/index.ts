@@ -60,3 +60,4 @@ export const specArgTypes = (spec: ComponentSpec) =>
 export * from "./tool-call.ts";
 export * from "./reasoning.ts";
 export * from "./scroll-follow.ts";
+export type * from "./message-parts.ts";

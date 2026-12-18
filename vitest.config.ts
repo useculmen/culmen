@@ -47,7 +47,7 @@ const browser = () => ({
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "node", include: ["packages/tokens/src/**/*.test.ts"] } },
+      { test: { name: "node", include: ["packages/{tokens,core}/src/**/*.test.ts"] } },
       {
         root: "packages/css",
         test: { name: "css", include: ["src/**/*.test.ts"], browser: browser() },
