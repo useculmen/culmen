@@ -3,7 +3,7 @@ import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { commands, server, userEvent } from "vitest/browser";
+import { commands, page, server, userEvent } from "vitest/browser";
 
 export const selectItems = [
   { value: "viewer", label: "Viewer" },
@@ -26,6 +26,7 @@ const contract = uiSdkContract(
 );
 
 const listbox = () => document.querySelector<HTMLElement>('[role="listbox"][data-open]');
+const combobox = () => page.getByRole("combobox", { name: "Role" });
 const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
 
 export function describeSelect(render: Render<SelectContract>, { scripted = true } = {}) {
@@ -132,7 +133,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
 
     test("chooses by pointer", async () => {
       const trigger = mount();
-      await userEvent.click(trigger);
+      await userEvent.click(combobox());
       await userEvent.click(options()[3]!);
       expect(trigger.textContent).toBe("Admin");
     });
@@ -140,7 +141,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
     test("stays as given while controlled", async () => {
       const onValueChange = vi.fn();
       const trigger = mount({ value: "viewer", onValueChange });
-      await userEvent.click(trigger);
+      await userEvent.click(combobox());
       await userEvent.click(options()[1]!);
       expect(onValueChange).toHaveBeenCalledWith("editor");
       expect(trigger.textContent).toBe("Viewer");
@@ -153,7 +154,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
       document.body.append(form);
       disposers.push(render({ label: "Role", name: "role", required: true }, form));
       expect(form.checkValidity()).toBe(false);
-      await userEvent.click(form.querySelector('[role="combobox"]')!);
+      await userEvent.click(combobox());
       await userEvent.click(options()[0]!);
       expect(new FormData(form).get("role")).toBe("viewer");
       expect(form.checkValidity()).toBe(true);
