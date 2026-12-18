@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/prompt-input";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type PromptSuggestion, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -11,9 +11,40 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   submitLabel: string;
   placeholder?: string;
   class?: string;
-  onSubmit?: (prompt: string) => void;
+  attachable?: boolean;
+  commands?: readonly PromptSuggestion[];
+  mentions?: readonly PromptSuggestion[];
+  models?: readonly { value: string; label: string }[];
+  model?: string;
+  onModelChange?: (model: string) => void;
+  onSubmit?: (prompt: string, files: readonly File[]) => void;
   onStop?: () => void;
 }
+
+const extras = {
+  attachable: true,
+  commands: [
+    { value: "summarize", label: "Summarize", description: "Summarize the thread" },
+    { value: "search", label: "Search", description: "Search the docs" },
+  ],
+  mentions: [
+    { value: "ada", label: "Ada Lovelace" },
+    { value: "grace", label: "Grace Hopper" },
+  ],
+  models: [
+    { value: "fast", label: "Fast" },
+    { value: "deep", label: "Deep" },
+  ],
+  model: "fast",
+};
+
+const attachFiles = (root: HTMLElement, names: readonly string[]) => {
+  const transfer = new DataTransfer();
+  for (const name of names) transfer.items.add(new File(["x"], name, { type: "text/plain" }));
+  const picker = root.querySelector<HTMLInputElement>(".culmen-prompt-input__picker")!;
+  picker.files = transfer.files;
+  picker.dispatchEvent(new Event("change", { bubbles: true }));
+};
 
 export type Render = (props: PromptInputContract, container: HTMLElement) => () => void;
 
@@ -71,6 +102,18 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
     );
   });
 
+  describe.runIf(scripted).each(["light", "dark"])("PromptInput with extras in %s mode", (mode) => {
+    test("passes axe with files attached and suggestions open", async () => {
+      document.body.dataset.mode = mode;
+      const { root, field } = mount(extras);
+      attachFiles(root, ["notes.txt"]);
+      await userEvent.type(field, "/s");
+      expect(root.querySelector("[role=listbox]")).not.toBeNull();
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+    });
+  });
+
   describe("PromptInput spec conformance", () => {
     test.each(cases.map((props) => [JSON.stringify(props), props] as const))(
       "renders the markup in the spec with %s",
@@ -121,7 +164,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const onSubmit = vi.fn();
       const { field } = mount({ onSubmit });
       await userEvent.type(field, "Hello{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith("Hello");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith("Hello", []);
       expect(field.value).toBe("");
     });
 
@@ -162,6 +205,58 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       expect(onStop).toHaveBeenCalledOnce();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(submit.textContent).toBe("Stop");
+    });
+  });
+
+  describe.runIf(scripted)("PromptInput extras", () => {
+    test("sends attached files, removes one and clears them after sending", async () => {
+      const onSubmit = vi.fn();
+      const { root, field } = mount({ ...extras, onSubmit });
+      attachFiles(root, ["a.txt", "b.txt"]);
+      await userEvent.click(
+        await vi.waitFor(() => {
+          const remove = root.querySelector<HTMLElement>("[aria-label='Remove a.txt']");
+          if (!remove) throw new Error("no file chip");
+          return remove;
+        }),
+      );
+      await userEvent.type(field, "{Enter}");
+      expect(
+        onSubmit.mock.calls.map(([prompt, files]) => [
+          prompt,
+          files.map((file: File) => file.name),
+        ]),
+      ).toEqual([["", ["b.txt"]]]);
+      expect(root.querySelector(".culmen-prompt-input__file")).toBeNull();
+    });
+
+    test("inserts a command or mention from the keyboard without sending", async () => {
+      const onSubmit = vi.fn();
+      const { root, field } = mount({ ...extras, onSubmit });
+      await userEvent.type(field, "/s");
+      const options = () => [...root.querySelectorAll("[role=option]")];
+      expect(options().map((option) => option.textContent)).toEqual([
+        "/summarizeSummarize the thread",
+        "/searchSearch the docs",
+      ]);
+      await userEvent.keyboard("{ArrowDown}");
+      expect(field.getAttribute("aria-activedescendant")).toBe(options()[1]!.id);
+      await userEvent.keyboard("{Enter}");
+      await userEvent.type(field, "for @gr");
+      await userEvent.keyboard("{Tab}");
+      expect(field.value).toBe("/search for @grace ");
+      expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.type(field, "@{Escape}");
+      expect(root.querySelector("[role=listbox]")).toBeNull();
+    });
+
+    test("reports the chosen model", async () => {
+      const onModelChange = vi.fn();
+      const { root } = mount({ ...extras, onModelChange });
+      const select = root.querySelector("select")!;
+      expect(select.value).toBe("fast");
+      await userEvent.selectOptions(select, "deep");
+      expect(onModelChange).toHaveBeenCalledWith("deep");
     });
   });
 
