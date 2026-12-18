@@ -1,18 +1,20 @@
 import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/button";
 
-export type ButtonVariant = "solid" | "outline" | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+type ButtonSpecProps = SpecProps<typeof spec>;
 
-export interface ButtonProps extends Omit<
-  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
-  "type" | "disabled" | "onClick" | "children"
-> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  type?: "button" | "submit" | "reset";
-  loading?: boolean;
-  disabled?: boolean;
+export type ButtonVariant = NonNullable<ButtonSpecProps["variant"]>;
+export type ButtonSize = NonNullable<ButtonSpecProps["size"]>;
+
+export interface ButtonProps
+  extends
+    ButtonSpecProps,
+    Omit<
+      JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof ButtonSpecProps | "onClick" | "children"
+    > {
   onClick?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
   children: JSX.Element;
 }

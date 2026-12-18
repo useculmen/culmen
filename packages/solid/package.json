@@ -28,11 +28,11 @@
     "build:storybook": "storybook build --output-dir storybook-static"
   },
   "dependencies": {
+    "@culmen/core": "workspace:*",
     "@culmen/css": "workspace:*"
   },
   "devDependencies": {
     "@culmen/conformance": "workspace:*",
-    "@culmen/core": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:",
