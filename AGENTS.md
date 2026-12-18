@@ -34,6 +34,10 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 - The body has `Why`, `What`, `How` and `Evidence` lines. Evidence cites tests you ran and measurements you took.
 - The commit-msg hook rejects a message that breaks these rules.
 
+## Releases
+
+- A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
+
 ## Pull requests
 
 - Every change reaches `main` through a pull request.

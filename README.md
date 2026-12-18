@@ -13,10 +13,11 @@ pnpm install
 pnpm check
 ```
 
-| Command       | What it does                              |
-| ------------- | ----------------------------------------- |
-| `pnpm check`  | Runs every check that must pass on `main` |
-| `pnpm format` | Formats every file with Oxfmt             |
+| Command          | What it does                                       |
+| ---------------- | -------------------------------------------------- |
+| `pnpm check`     | Runs every check that must pass on `main`          |
+| `pnpm format`    | Formats every file with Oxfmt                      |
+| `pnpm changeset` | Records a change to a package for its next release |
 
 Read [AGENTS.md](AGENTS.md) before you contribute. Its rules apply to people and coding agents equally.
 
