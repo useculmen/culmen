@@ -1,6 +1,7 @@
 import { For, Show, createMemo, createSignal, omit } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
 import {
+  a2uiIcon,
   createA2uiAction,
   resolveA2uiNode,
   runA2uiLocalAction,
@@ -14,6 +15,7 @@ import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Separator } from "../separator/separator.tsx";
 import { Slider } from "../slider/slider.tsx";
@@ -255,14 +257,21 @@ export const a2uiBasicCatalog: A2uiCatalog = {
     />
   ),
   Icon: (props) => (
-    <svg
-      class="culmen-a2ui-surface__icon"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      data-icon={option(props.node.props["name"])}
+    <Show
+      when={a2uiIcon(props.node.props["name"])}
+      fallback={
+        <svg
+          class="culmen-a2ui-surface__icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          data-icon={option(props.node.props["name"])}
+        >
+          <path d={option(record(props.node.props["name"])["svgPath"])} />
+        </svg>
+      }
     >
-      <path d={option(record(props.node.props["name"])["svgPath"])} />
-    </svg>
+      {(name) => <Icon name={name()} size="lg" decorative />}
+    </Show>
   ),
   Video: (props) => (
     <video

@@ -1,6 +1,9 @@
+import { iconNames } from "@culmen/icons";
 import { describe, expect, it, vi } from "vitest";
 import {
   a2uiBasicActions,
+  a2uiIcon,
+  a2uiIcons,
   a2uiBasicFunctions,
   applyA2uiMessage,
   createA2uiAction,
@@ -259,5 +262,18 @@ describe("A2UI", () => {
 
   it("deletes a surface", () => {
     expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
+  });
+});
+
+describe("a2uiIcon", () => {
+  it("maps every A2UI icon name onto a Culmen icon", () => {
+    expect(Object.values(a2uiIcons).filter((name) => !iconNames.includes(name))).toEqual([]);
+    expect(a2uiIcon("arrowBack")).toBe("arrow-left");
+  });
+
+  it("names no icon for an unknown name, an inherited key or a path", () => {
+    expect([a2uiIcon("rocketLaunch"), a2uiIcon("toString"), a2uiIcon({ svgPath: "M0 0" })]).toEqual(
+      [undefined, undefined, undefined],
+    );
   });
 });
