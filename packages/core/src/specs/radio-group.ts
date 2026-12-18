@@ -33,7 +33,7 @@ export default defineSpec({
     },
     attributes: {
       orientation: ["data-orientation", "aria-orientation"],
-      required: ["data-required", "aria-required"],
+      required: ["data-required", "aria-required", { on: "input", name: "required" }],
       disabled: ["data-disabled", "disabled"],
       invalid: ["data-invalid", "aria-invalid"],
     },
