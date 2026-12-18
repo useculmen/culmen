@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "ai",
   status: "beta",
   summary:
-    "Shows a block of code with its language and a copy button, scrolling sideways for long lines unless wrapping is on.",
+    "Shows a block of code with its language and a copy button, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",
   parts: {
     root: { element: "figure" },
     header: { element: "figcaption" },
@@ -13,6 +13,7 @@ export default defineSpec({
     copy: { element: "button" },
     pre: { element: "pre" },
     code: { element: "code" },
+    token: { element: "span" },
     status: { element: "span" },
   },
   props: {
@@ -27,7 +28,7 @@ export default defineSpec({
     },
     attributes: { wrap: "data-wrap" },
   },
-  dataAttributes: ["data-wrap"],
+  dataAttributes: ["data-wrap", "data-token"],
   cssVars: ["--culmen-code-block-bg", "--culmen-code-block-border"],
   keyboard: {
     Tab: "reach the copy button, then the code, which scrolls with the arrow keys",
