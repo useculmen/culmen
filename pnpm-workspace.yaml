@@ -15,6 +15,7 @@ catalog:
   "@fontsource-variable/mona-sans": 5.3.1
   "@solidjs/vite-plugin": 3.0.1
   "@solidjs/web": 2.0.5
+  "@tabler/icons": 3.59.0
   "@tanstack/table-core": 9.3.1
   "@terrazzo/cli": 2.11.0
   "@terrazzo/plugin-css": 2.11.0

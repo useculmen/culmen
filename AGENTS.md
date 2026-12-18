@@ -12,7 +12,7 @@ These rules apply to every contributor, human or agent.
 
 ## Layout
 
-- `@culmen/tokens`, `@culmen/css`, `@culmen/core` and `@culmen/conformance` know nothing about any framework.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core` and `@culmen/conformance` know nothing about any framework.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
 - Token custom properties sit on `:root` and on each `.culmen` root, so a build that lowers `light-dark()` still resolves them, and theme overrides target `.culmen` rather than `:root`. Color scheme and any base styles apply only inside a `.culmen` root, and `data-mode="light"` or `data-mode="dark"` on that root fixes the mode. Tests and Storybook render inside `body.culmen`.
@@ -59,7 +59,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
-- `@culmen/tokens`, `@culmen/css`, `@culmen/core` and `@culmen/solid` form one fixed group and always share a version.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core` and `@culmen/solid` form one fixed group and always share a version.
 - A release is a pull request whose only change is the output of `pnpm changeset version`.
 - A release is published by pushing a tag `vX.Y.Z` that matches the fixed group's version on `main`. The Release workflow then builds, runs the full test suite, publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the per-package tags. Pushes to `main` publish nothing, and the repository holds no npm token.
 

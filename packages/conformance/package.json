@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@culmen/core": "workspace:*",
+    "@culmen/icons": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
     "vitest": "catalog:"
