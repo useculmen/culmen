@@ -21,6 +21,7 @@ These rules apply to every contributor, human or agent.
 - Oxlint runs Solid's `configs/v2` rules from `eslint-plugin-solid` and fails on any warning. Its configuration is `oxlint.config.ts`.
 - TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the one root `tsconfig.json`.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
+- Turborepo runs package builds and caches them by their inputs, so an unchanged package is not rebuilt. `pnpm check` runs only the tests affected by changes since `origin/main`.
 
 ## Tests
 

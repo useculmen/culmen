@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "check": "oxfmt --check && oxlint --deny-warnings && tsc && vitest run --project node --project 'browser (chromium)' --changed origin/main",
+    "build": "turbo run build",
+    "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project 'browser (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project 'browser (chromium)'",
     "test:engines": "vitest run"
@@ -20,6 +21,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "playwright": "catalog:",
+    "turbo": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
