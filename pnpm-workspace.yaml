@@ -25,6 +25,7 @@ catalog:
   "axe-core": 4.14.1
   "colorjs.io": 0.7.1
   "eslint-plugin-solid": 0.20.1
+  "marked": 18.4.2
   "oxfmt": 0.83.0
   "oxlint": 1.98.0
   "playwright": 1.66.0
