@@ -73,3 +73,7 @@ export const Pie: Story = {
 };
 
 export const Donut: Story = { args: { ...Pie.args, kind: "donut" } };
+
+export const Radar: Story = { args: { kind: "radar" } };
+
+export const Radial: Story = { args: { ...Pie.args, kind: "radial" } };

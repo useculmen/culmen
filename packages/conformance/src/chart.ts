@@ -43,7 +43,7 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     const host = document.createElement("main");
     host.style.cssText = "inline-size: 28rem; background: var(--culmen-color-bg-canvas)";
     document.body.append(host);
-    const round = overrides.kind === "pie" || overrides.kind === "donut";
+    const round = ["pie", "donut", "radial"].includes(overrides.kind ?? "bar");
     const props =
       scripted && round ? { series: chartFixture.series.slice(0, 1), ...overrides } : overrides;
     disposers.push(render(props, host));
@@ -145,6 +145,45 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       const donut = await mount({ kind: "donut" });
       expect(all(donut, "slice")[1]!.getAttribute("d")).not.toBe(slices[1]!.getAttribute("d"));
       expect(pieArea.width).toBeGreaterThan(0);
+    });
+
+    test("draws a radar polygon per series over rings and labelled spokes", async () => {
+      const root = await mount({ kind: "radar" });
+      expect(all(root, "area")).toHaveLength(2);
+      expect(all(root, "line")[0]!.getAttribute("d")).toMatch(/^M.*Z$/);
+      expect(part(root, "grid")!.querySelectorAll("path").length).toBeGreaterThan(0);
+      expect(part(root, "grid")!.querySelectorAll("line")).toHaveLength(3);
+      expect(
+        [...root.querySelectorAll('[data-axis="angle"] text')].map((text) => text.textContent),
+      ).toEqual(["January", "February", "March"]);
+      expect(part(root, "cursor")).toBeNull();
+    });
+
+    test("shows the radar category nearest the pointer", async () => {
+      const root = await mount({ kind: "radar" });
+      const plot = part(root, "plot")!;
+      const { width, height } = plot.getBoundingClientRect();
+      await userEvent.hover(plot, { position: { x: width / 2, y: 4 } });
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toBe("JanuaryDesktop186Mobile80");
+      expect(all(root, "marker")).toHaveLength(2);
+      await userEvent.hover(plot, { position: { x: width - 40, y: height - 20 } });
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toContain("February");
+    });
+
+    test("draws a radial bar per category on its track, longest for the largest", async () => {
+      const root = await mount({ kind: "radial" });
+      expect(all(root, "track")).toHaveLength(3);
+      const slices = all(root, "slice");
+      expect(slices.map((slice) => slice.dataset.series)).toEqual(["1", "2", "3"]);
+      expect(root.querySelectorAll(".culmen-chart__legend-item")).toHaveLength(3);
+      const [january, february] = slices.map((slice) => (slice as SVGPathElement).getTotalLength());
+      expect(february).toBeGreaterThan(january!);
+      const { width } = slices[1]!.getBoundingClientRect();
+      await userEvent.hover(slices[1]!, { position: { x: width / 2 + 8, y: 6 } });
+      await settle();
+      expect(part(root, "tooltip")!.textContent).toBe("FebruaryDesktop305");
     });
 
     test("shows a slice's value under the pointer", async () => {

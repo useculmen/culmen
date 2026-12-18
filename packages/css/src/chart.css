@@ -63,8 +63,18 @@
     shape-rendering: crispEdges;
   }
 
+  .culmen-chart__grid path {
+    fill: none;
+    stroke: var(--culmen-chart-grid);
+    stroke-width: 1px;
+  }
+
   .culmen-chart__axis text {
     fill: var(--culmen-chart-axis);
+  }
+
+  .culmen-chart__axis[data-axis="angle"] text {
+    dominant-baseline: middle;
   }
 
   .culmen-chart__axis[data-axis="y"] text {
@@ -82,6 +92,10 @@
     .culmen-chart__plot[data-active] &:not([data-active]) {
       opacity: 0.4;
     }
+  }
+
+  .culmen-chart__track {
+    fill: var(--culmen-color-bg-hover);
   }
 
   .culmen-chart__slice {
@@ -247,8 +261,15 @@
       forced-color-adjust: none;
     }
 
-    .culmen-chart__grid line {
+    .culmen-chart__grid line,
+    .culmen-chart__grid path {
       stroke: GrayText;
+    }
+
+    .culmen-chart__track {
+      fill: Canvas;
+      stroke: GrayText;
+      stroke-width: 1px;
     }
 
     .culmen-chart__axis text {

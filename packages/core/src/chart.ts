@@ -1,7 +1,7 @@
 import { scaleBand, scaleLinear, scalePoint } from "d3-scale";
 import { arc, area, curveMonotoneX, line, pie, stack, stackOffsetDiverging } from "d3-shape";
 
-export const chartKinds = ["bar", "line", "area", "pie", "donut"] as const;
+export const chartKinds = ["bar", "line", "area", "pie", "donut", "radar", "radial"] as const;
 
 export type ChartKind = (typeof chartKinds)[number];
 
@@ -49,6 +49,7 @@ export interface ChartSeriesLayout extends ChartSeries {
 export interface ChartCategory {
   label: string;
   x: number;
+  y: number;
   start: number;
   end: number;
   values: { key: string; label: string; slot: number; value: number; text: string }[];
@@ -63,14 +64,27 @@ export interface ChartSlice {
   label: string;
   slot: number;
   path: string;
+  track: string | null;
   x: number;
   y: number;
+}
+
+export interface ChartSpoke {
+  label: string;
+  x: number;
+  y: number;
+  labelX: number;
+  labelY: number;
+  anchor: "start" | "middle" | "end";
 }
 
 export interface ChartLayout {
   width: number;
   height: number;
+  center: ChartPoint;
   slices: ChartSlice[];
+  rings: string[];
+  spokes: ChartSpoke[];
   plot: { left: number; top: number; right: number; bottom: number };
   baseline: number;
   xTicks: ChartTick[];
@@ -99,14 +113,112 @@ const barPath = (x: number, top: number, width: number, bottom: number, rounded:
   }V${bottom}Z`;
 };
 
-export const isRoundChart = (kind: ChartKind) => kind === "pie" || kind === "donut";
+export const isRoundChart = (kind: ChartKind) =>
+  kind === "pie" || kind === "donut" || kind === "radial";
+
+const sweep = 1.5 * Math.PI;
+
+const polygon = (points: readonly ChartPoint[]) =>
+  points.length ? `M${points.map((p) => `${p.x},${p.y}`).join("L")}Z` : "";
+
+function radialSlices(
+  options: ChartOptions,
+  series: ChartSeries,
+  outer: number,
+  center: ChartPoint,
+): ChartSlice[] {
+  const values = options.data.map((row) => Math.max(numeric(row, series.key), 0));
+  const max = Math.max(...values, 0) || 1;
+  const band = (outer * 0.7) / Math.max(options.data.length, 1);
+  return options.data.map((row, index) => {
+    const ring = arc<{ startAngle: number; endAngle: number }>()
+      .innerRadius(Math.max(outer - (index + 1) * band + gap, 0))
+      .outerRadius(outer - index * band)
+      .cornerRadius(Math.max(Math.min(radius, (band - gap) / 2), 0));
+    const value = { startAngle: 0, endAngle: (sweep * values[index]!) / max };
+    const [x, y] = ring.centroid(value);
+    return {
+      label: String(row[options.x]),
+      slot: index + 1,
+      path: ring(value) ?? "",
+      track: ring({ startAngle: 0, endAngle: sweep }) ?? "",
+      x: center.x + x,
+      y: center.y + y,
+    };
+  });
+}
+
+function radarLayout(options: ChartOptions, format: (value: number) => string): ChartLayout {
+  const labels = options.data.map((row) => String(row[options.x]));
+  const center = { x: options.width / 2, y: options.height / 2 };
+  const reach = Math.max(Math.min(options.width / 2 - 64, options.height / 2 - 20), 0);
+  const values = options.data.flatMap((row) =>
+    options.series.map((entry) => Math.max(numeric(row, entry.key), 0)),
+  );
+  const scale = scaleLinear()
+    .domain([0, Math.max(0, ...values)])
+    .nice(4)
+    .range([0, reach]);
+  const angle = (index: number) => (index / Math.max(labels.length, 1)) * 2 * Math.PI - Math.PI / 2;
+  const at = (index: number, distance: number) => ({
+    x: center.x + Math.cos(angle(index)) * distance,
+    y: center.y + Math.sin(angle(index)) * distance,
+  });
+  const spokes = labels.map((label, index): ChartSpoke => {
+    const end = at(index, reach);
+    const text = at(index, reach + 12);
+    const cos = Math.cos(angle(index));
+    return {
+      label,
+      x: end.x,
+      y: end.y,
+      labelX: text.x,
+      labelY: text.y,
+      anchor: Math.abs(cos) < 0.1 ? "middle" : cos > 0 ? "start" : "end",
+    };
+  });
+  const series = options.series.map((entry, index): ChartSeriesLayout => {
+    const points = labels.map((_, row) =>
+      at(row, scale(Math.max(numeric(options.data[row]!, entry.key), 0))),
+    );
+    const path = polygon(points);
+    return { ...entry, slot: index + 1, line: path, area: path, bars: [], points };
+  });
+  return {
+    width: options.width,
+    height: options.height,
+    center,
+    slices: [],
+    rings: scale
+      .ticks(4)
+      .filter((value) => value > 0)
+      .map((value) => polygon(labels.map((_, index) => at(index, scale(value))))),
+    spokes,
+    plot: { left: center.x, top: center.y, right: center.x, bottom: center.y },
+    baseline: center.y,
+    xTicks: [],
+    yTicks: [],
+    series,
+    categories: spokes.map((spoke, row) => ({
+      label: spoke.label,
+      x: spoke.x,
+      y: spoke.y,
+      start: spoke.x,
+      end: spoke.x,
+      values: options.series.map((entry, index) => {
+        const value = numeric(options.data[row]!, entry.key);
+        return { key: entry.key, label: entry.label, slot: index + 1, value, text: format(value) };
+      }),
+    })),
+  };
+}
 
 function roundLayout(options: ChartOptions, format: (value: number) => string): ChartLayout {
   if (options.series.length !== 1)
-    throw new RangeError("A pie or donut chart shows exactly one series.");
+    throw new RangeError("A pie, donut or radial chart shows exactly one series.");
   if (options.data.length > chartSlots)
     throw new RangeError(
-      `A pie or donut chart shows at most ${chartSlots} slices. Fold the rest into an Other slice.`,
+      `A pie, donut or radial chart shows at most ${chartSlots} categories. Fold the rest into an Other category.`,
     );
   const [series] = options.series as [ChartSeries];
   const outer = Math.max(Math.min(options.width, options.height) / 2 - margin.top, 0);
@@ -121,20 +233,27 @@ function roundLayout(options: ChartOptions, format: (value: number) => string): 
     .value((row) => Math.max(numeric(row, series.key), 0))
     .sortValues(null)
     .padAngle(outer > 0 ? gap / outer : 0)(options.data as ChartRow[]);
-  const slices = arcs.map((slice, index) => {
-    const [x, y] = shape.centroid(slice);
-    return {
-      label: String(slice.data[options.x]),
-      slot: index + 1,
-      path: shape(slice) ?? "",
-      x: center.x + x,
-      y: center.y + y,
-    };
-  });
+  const slices =
+    options.kind === "radial"
+      ? radialSlices(options, series, outer, center)
+      : arcs.map((slice, index) => {
+          const [x, y] = shape.centroid(slice);
+          return {
+            label: String(slice.data[options.x]),
+            slot: index + 1,
+            path: shape(slice) ?? "",
+            track: null,
+            x: center.x + x,
+            y: center.y + y,
+          };
+        });
   return {
     width: options.width,
     height: options.height,
+    center,
     slices,
+    rings: [],
+    spokes: [],
     plot: { left: center.x, top: center.y, right: center.x, bottom: center.y },
     baseline: center.y,
     xTicks: [],
@@ -145,6 +264,7 @@ function roundLayout(options: ChartOptions, format: (value: number) => string): 
       return {
         label: slice.label,
         x: slice.x,
+        y: slice.y,
         start: slice.x,
         end: slice.x,
         values: [
@@ -162,6 +282,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     );
   const format = options.format ?? defaultChartFormat;
   if (isRoundChart(options.kind)) return roundLayout(options, format);
+  if (options.kind === "radar") return radarLayout(options, format);
   const plot = {
     left: margin.left,
     top: margin.top,
@@ -240,6 +361,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
   const categories = labels.map((label, row) => ({
     label,
     x: center(label),
+    y: 0,
     start: Math.max(center(label) - half, plot.left),
     end: Math.min(center(label) + half, plot.right),
     values: options.series.map((entry, index) => {
@@ -255,7 +377,10 @@ export function chartLayout(options: ChartOptions): ChartLayout {
   return {
     width: options.width,
     height: options.height,
+    center: { x: (plot.left + plot.right) / 2, y: (plot.top + plot.bottom) / 2 },
     slices: [],
+    rings: [],
+    spokes: [],
     plot,
     baseline,
     xTicks: categories
@@ -267,10 +392,12 @@ export function chartLayout(options: ChartOptions): ChartLayout {
   };
 }
 
-export const nearestCategory = (layout: ChartLayout, x: number) => {
+export const nearestCategory = (layout: ChartLayout, x: number, y = 0) => {
+  const distance = (category: ChartCategory) =>
+    layout.spokes.length ? Math.hypot(category.x - x, category.y - y) : Math.abs(category.x - x);
   let nearest = 0;
   for (const [index, category] of layout.categories.entries())
-    if (Math.abs(category.x - x) < Math.abs(layout.categories[nearest]!.x - x)) nearest = index;
+    if (distance(category) < distance(layout.categories[nearest]!)) nearest = index;
   return nearest;
 };
 

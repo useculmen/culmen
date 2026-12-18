@@ -49,7 +49,7 @@ export function Chart(props: ChartProps) {
 
   const kind = () => props.kind ?? "bar";
   const round = () => isRoundChart(kind());
-  const axes = () => kind() !== "bar" && !round();
+  const traced = () => kind() !== "bar" && !round();
   const layout = createMemo(() =>
     chartLayout({
       kind: kind(),
@@ -75,8 +75,8 @@ export function Chart(props: ChartProps) {
 
   const point = (event: PointerEvent) => {
     if (round()) return;
-    const { left } = plot.getBoundingClientRect();
-    setActive(nearestCategory(layout(), event.clientX - left));
+    const { left, top } = plot.getBoundingClientRect();
+    setActive(nearestCategory(layout(), event.clientX - left, event.clientY - top));
   };
 
   const key = (event: KeyboardEvent) => {
@@ -117,6 +117,12 @@ export function Chart(props: ChartProps) {
             aria-hidden="true"
           >
             <g class="culmen-chart__grid">
+              <For each={layout().rings}>{(ring) => <path d={ring} />}</For>
+              <For each={layout().spokes}>
+                {(spoke) => (
+                  <line x1={layout().center.x} y1={layout().center.y} x2={spoke.x} y2={spoke.y} />
+                )}
+              </For>
               <For each={layout().yTicks}>
                 {(tick) => (
                   <line
@@ -146,7 +152,18 @@ export function Chart(props: ChartProps) {
                 )}
               </For>
             </g>
-            <Show when={axes() && current()}>
+            <Show when={layout().spokes.length > 0}>
+              <g class="culmen-chart__axis" data-axis="angle">
+                <For each={layout().spokes}>
+                  {(spoke) => (
+                    <text x={spoke.labelX} y={spoke.labelY} text-anchor={spoke.anchor}>
+                      {spoke.label}
+                    </text>
+                  )}
+                </For>
+              </g>
+            </Show>
+            <Show when={traced() && kind() !== "radar" && current()}>
               {(category) => (
                 <line
                   class="culmen-chart__cursor"
@@ -175,7 +192,7 @@ export function Chart(props: ChartProps) {
                       />
                     )}
                   </For>
-                  <Show when={axes() && active() !== null}>
+                  <Show when={traced() && active() !== null}>
                     <circle
                       class="culmen-chart__marker"
                       cx={series.points[active()!]?.x}
@@ -187,6 +204,13 @@ export function Chart(props: ChartProps) {
               )}
             </For>
             <g transform={`translate(${layout().width / 2} ${layout().height / 2})`}>
+              <For each={layout().slices}>
+                {(slice) => (
+                  <Show when={slice.track}>
+                    {(track) => <path class="culmen-chart__track" d={track()} />}
+                  </Show>
+                )}
+              </For>
               <For each={layout().slices}>
                 {(slice, index) => (
                   <path
@@ -208,9 +232,7 @@ export function Chart(props: ChartProps) {
               data-side={category().x > layout().width / 2 ? "start" : "end"}
               style={{
                 "inset-inline-start": `${category().x}px`,
-                "inset-block-start": round()
-                  ? `${layout().slices[active()!]?.y ?? 0}px`
-                  : undefined,
+                "inset-block-start": `${category().y}px`,
               }}
             >
               <div class="culmen-chart__tooltip-label">{category().label}</div>
