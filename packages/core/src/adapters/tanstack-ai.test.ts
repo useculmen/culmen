@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { fromTanStackMessages } from "./tanstack-ai.ts";
+
+describe("fromTanStackMessages", () => {
+  it("maps parts, joins tool results to their calls and hides system messages", () => {
+    expect(
+      fromTanStackMessages([
+        { id: "s1", role: "system", parts: [{ type: "text", content: "Be brief" }] },
+        { id: "u1", role: "user", name: "Ada", parts: [{ type: "text", content: "Weather?" }] },
+        {
+          id: "a1",
+          role: "assistant",
+          parts: [
+            { type: "thinking", content: "Check the forecast" },
+            {
+              type: "tool-call",
+              id: "t1",
+              name: "forecast",
+              arguments: '{"city":"Oslo"}',
+              state: "input-complete",
+            },
+            { type: "tool-result", toolCallId: "t1", state: "complete", content: "-3 °C" },
+            { type: "text", content: "It is -3 °C." },
+          ],
+        },
+      ]),
+    ).toEqual([
+      {
+        id: "u1",
+        from: "user",
+        author: "Ada",
+        parts: [{ type: "text", id: "u1:0", text: "Weather?", streaming: false }],
+      },
+      {
+        id: "a1",
+        from: "assistant",
+        parts: [
+          { type: "reasoning", id: "a1:0", text: "Check the forecast", streaming: false },
+          {
+            type: "tool-call",
+            id: "t1",
+            tool: "forecast",
+            state: "succeeded",
+            input: '{"city":"Oslo"}',
+            output: "-3 °C",
+          },
+          { type: "text", id: "a1:3", text: "It is -3 °C.", streaming: false },
+        ],
+      },
+    ]);
+  });
+
+  it("maps approval, denial and failure, and marks the last part of a live reply as streaming", () => {
+    const [message] = fromTanStackMessages(
+      [
+        {
+          id: "a1",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-call",
+              id: "t1",
+              name: "rm",
+              arguments: "{}",
+              state: "approval-requested",
+              approval: { id: "p1", needsApproval: true },
+            },
+            {
+              type: "tool-call",
+              id: "t2",
+              name: "rm",
+              arguments: "{}",
+              state: "approval-responded",
+              approval: { id: "p2", approved: false },
+            },
+            {
+              type: "tool-call",
+              id: "t3",
+              name: "fetch",
+              arguments: "{}",
+              state: "input-complete",
+            },
+            {
+              type: "tool-result",
+              toolCallId: "t3",
+              state: "error",
+              error: "Timed out",
+              content: "",
+            },
+            { type: "text", content: "Work" },
+          ],
+        },
+      ],
+      true,
+    );
+    expect(
+      message?.parts.map((part) =>
+        part.type === "tool-call" ? [part.state, part.approval ?? part.error] : part.streaming,
+      ),
+    ).toEqual([
+      ["awaiting-approval", { id: "p1" }],
+      ["denied", undefined],
+      ["failed", "Timed out"],
+      true,
+    ]);
+  });
+});
