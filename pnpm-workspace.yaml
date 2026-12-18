@@ -9,6 +9,7 @@ permissions:
   solid-js:
     skills: true
 catalogMode: strict
+minimumReleaseAge: 1440
 catalog:
   "@changesets/cli": 3.2.0
   "@fontsource-variable/mona-sans": 5.3.1
