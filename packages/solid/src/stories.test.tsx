@@ -32,6 +32,7 @@ describe.runIf(server.platform === "linux").each(Object.entries(modules))("%s", 
         document.body.append(host);
         dispose = render(() => Story(), host);
         flush();
+        await document.fonts.ready;
         await expect
           .element(page.elementLocator(host))
           .toMatchScreenshot(`${component}-${name}-${mode}`);
