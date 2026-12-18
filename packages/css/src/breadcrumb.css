@@ -1,0 +1,102 @@
+@layer culmen.components {
+  .culmen-breadcrumb {
+    --culmen-breadcrumb-gap: var(--culmen-space-1-5);
+    --culmen-breadcrumb-separator: var(--culmen-color-fg-muted);
+
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-breadcrumb-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-breadcrumb-gap);
+    min-inline-size: 0;
+
+    & + &::before {
+      content: "";
+      flex: none;
+      inline-size: 0.4em;
+      block-size: 0.4em;
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-breadcrumb-separator);
+      border-inline-end: var(--culmen-border-width-hairline) solid
+        var(--culmen-breadcrumb-separator);
+      margin-inline-end: 0.15em;
+      rotate: 45deg;
+    }
+
+    .culmen-breadcrumb[data-separator="slash"] & + &::before {
+      inline-size: 0;
+      block-size: 1em;
+      border-block-start: none;
+      margin-inline-end: 0;
+      rotate: 20deg;
+    }
+  }
+
+  .culmen-breadcrumb__link,
+  .culmen-breadcrumb__page {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: var(--culmen-radius-control);
+  }
+
+  .culmen-breadcrumb__link {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+    &:hover {
+      color: var(--culmen-color-fg-default);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-breadcrumb__page {
+    color: var(--culmen-color-fg-default);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-breadcrumb {
+      --culmen-breadcrumb-separator: CanvasText;
+    }
+
+    .culmen-breadcrumb__link {
+      color: LinkText;
+    }
+
+    .culmen-breadcrumb__page {
+      color: CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-breadcrumb__link {
+      transition: none;
+    }
+  }
+}
