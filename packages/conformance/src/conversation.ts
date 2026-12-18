@@ -157,6 +157,16 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
         expect(document.activeElement).toBe(outside);
       });
 
+      test("keeps following when the turns reflow, such as when a web font loads", async () => {
+        const { atEnd, jump, viewport } = await live(renderLive!, given);
+        for (const size of ["0.75rem", "1.5rem", "1rem"]) {
+          viewport.style.fontSize = size;
+          await frame();
+          expect(atEnd()).toBe(true);
+          expect(jump.hidden).toBe(true);
+        }
+      });
+
       test("stops following once the reader scrolls away and offers a jump back that keeps focus in the log", async () => {
         const { atEnd, viewport, jump, root, append } = await live(renderLive!, given);
         viewport.scrollTop = 0;
