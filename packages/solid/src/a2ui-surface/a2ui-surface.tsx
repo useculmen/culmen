@@ -1,4 +1,4 @@
-import { For, createMemo, omit } from "solid-js";
+import { For, Show, createMemo, createSignal, omit } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
 import {
   createA2uiAction,
@@ -11,13 +11,18 @@ import {
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
+import { Dialog } from "../dialog/dialog.tsx";
+import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Separator } from "../separator/separator.tsx";
+import { Slider } from "../slider/slider.tsx";
+import { Tabs } from "../tabs/tabs.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 
 export interface A2uiRendererProps {
   node: A2uiNode;
   child: JSX.Element;
   children: JSX.Element;
+  slot: (name: string) => JSX.Element;
   setValue: (prop: string, value: A2uiValue) => void;
   dispatch: () => void;
 }
@@ -30,6 +35,18 @@ const text = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 const key = (node: A2uiNode) => `${node.id}@${node.scope}`;
+
+const record = (value: unknown): Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Readonly<Record<string, unknown>>)
+    : {};
+
+const records = (value: unknown) => (Array.isArray(value) ? value.map(record) : []);
+
+const number = (value: unknown, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+const accessibleName = (node: A2uiNode) => text(record(node.props["accessibility"])["label"]);
 
 const option = (value: unknown) => (typeof value === "string" ? value : undefined);
 
@@ -81,6 +98,101 @@ function Text(props: A2uiRendererProps) {
   );
 }
 
+function TabsView(props: A2uiRendererProps) {
+  const tabs = () => records(props.node.props["tabs"]);
+  return (
+    <Tabs.Root class="culmen-a2ui-surface__tabs" defaultValue="0">
+      <Tabs.List aria-label={accessibleName(props.node)}>
+        <For each={tabs()} keyed={false}>
+          {(tab, index) => <Tabs.Tab value={String(index)}>{text(tab()["title"])}</Tabs.Tab>}
+        </For>
+      </Tabs.List>
+      <For each={tabs()} keyed={false}>
+        {(_, index) => <Tabs.Panel value={String(index)}>{props.slot(`tabs/${index}`)}</Tabs.Panel>}
+      </For>
+    </Tabs.Root>
+  );
+}
+
+function Modal(props: A2uiRendererProps) {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <span class="culmen-a2ui-surface__trigger" onClick={() => setOpen(true)}>
+        {props.slot("trigger")}
+      </span>
+      <Dialog.Root open={open()} onOpenChange={(next) => setOpen(next)}>
+        <Dialog.Content aria-label={accessibleName(props.node) || undefined}>
+          {props.slot("content")}
+        </Dialog.Content>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function ChoicePicker(props: A2uiRendererProps) {
+  const options = () =>
+    records(props.node.props["options"]).map((entry) => ({
+      value: text(entry["value"]),
+      label: text(entry["label"]),
+    }));
+  const selected = () => {
+    const value = props.node.props["value"];
+    return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+  };
+  const toggle = (value: string, checked: boolean) =>
+    props.setValue(
+      "value",
+      checked ? [...selected(), value] : selected().filter((item) => item !== value),
+    );
+  return (
+    <Show
+      when={props.node.props["variant"] === "multipleSelection"}
+      fallback={
+        <RadioGroup
+          label={text(props.node.props["label"])}
+          items={options()}
+          value={selected()[0] ?? null}
+          onValueChange={(value) => props.setValue("value", [value])}
+        />
+      }
+    >
+      <fieldset class="culmen-a2ui-surface__choices">
+        <legend class="culmen-a2ui-surface__legend">{text(props.node.props["label"])}</legend>
+        <For each={options()} keyed={(choice) => choice.value}>
+          {(choice) => (
+            <Checkbox
+              checked={selected().includes(choice().value)}
+              onCheckedChange={(checked) => toggle(choice().value, checked)}
+            >
+              {choice().label}
+            </Checkbox>
+          )}
+        </For>
+      </fieldset>
+    </Show>
+  );
+}
+
+function DateTimeInput(props: A2uiRendererProps) {
+  const type = () => {
+    const date = props.node.props["enableDate"] === true;
+    const time = props.node.props["enableTime"] === true;
+    if (date && time) return "datetime-local";
+    return time ? "time" : "date";
+  };
+  return (
+    <TextField
+      label={text(props.node.props["label"])}
+      type={type()}
+      min={option(props.node.props["min"])}
+      max={option(props.node.props["max"])}
+      value={text(props.node.props["value"])}
+      onValueChange={(value) => props.setValue("value", value)}
+    />
+  );
+}
+
 export const a2uiBasicCatalog: A2uiCatalog = {
   Text,
   Row: flex("row"),
@@ -128,6 +240,45 @@ export const a2uiBasicCatalog: A2uiCatalog = {
       }
     />
   ),
+  Icon: (props) => (
+    <svg
+      class="culmen-a2ui-surface__icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      data-icon={option(props.node.props["name"])}
+    >
+      <path d={option(record(props.node.props["name"])["svgPath"])} />
+    </svg>
+  ),
+  Video: (props) => (
+    <video
+      class="culmen-a2ui-surface__video"
+      src={text(props.node.props["url"])}
+      aria-label={accessibleName(props.node) || undefined}
+      controls
+    />
+  ),
+  AudioPlayer: (props) => (
+    <audio
+      class="culmen-a2ui-surface__audio"
+      src={text(props.node.props["url"])}
+      aria-label={text(props.node.props["description"]) || undefined}
+      controls
+    />
+  ),
+  Tabs: TabsView,
+  Modal,
+  ChoicePicker,
+  Slider: (props) => (
+    <Slider
+      label={text(props.node.props["label"])}
+      min={number(props.node.props["min"], 0)}
+      max={number(props.node.props["max"], 100)}
+      value={number(props.node.props["value"], 0)}
+      onValueChange={(value) => props.setValue("value", value)}
+    />
+  ),
+  DateTimeInput,
 };
 
 export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -137,42 +288,43 @@ export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   onAction?: (action: A2uiAction) => void;
 }
 
+function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
+  return (
+    <For each={nodes.each} keyed={key}>
+      {(node) => <View node={node()} host={nodes.host} />}
+    </For>
+  );
+}
+
+function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
+  const Renderer = dynamic(() => (view.host.catalog ?? a2uiBasicCatalog)[view.node.component]);
+  return (
+    <Renderer
+      node={view.node}
+      child={<Nodes each={view.node.child ? [view.node.child] : []} host={view.host} />}
+      children={<Nodes each={view.node.children} host={view.host} />}
+      slot={(name: string) => {
+        const slotted = () => view.node.slots[name];
+        return <Nodes each={slotted() ? [slotted()!] : []} host={view.host} />;
+      }}
+      setValue={(prop: string, value: A2uiValue) => {
+        const path = view.node.bindings[prop];
+        if (path !== undefined) view.host.onDataChange?.(path, value);
+      }}
+      dispatch={() => {
+        const action = createA2uiAction(view.host.surface, view.node);
+        if (action) view.host.onAction?.(action);
+      }}
+    />
+  );
+}
+
 export function A2uiSurface(props: A2uiSurfaceProps) {
   const rest = omit(props, "surface", "catalog", "onDataChange", "onAction", "class");
   const root = createMemo(() => resolveA2uiNode(props.surface));
-
-  function View(view: { node: A2uiNode }) {
-    const Renderer = dynamic(() => (props.catalog ?? a2uiBasicCatalog)[view.node.component]);
-    return (
-      <Renderer
-        node={view.node}
-        child={
-          <For each={view.node.child ? [view.node.child] : []} keyed={key}>
-            {(child) => <View node={child()} />}
-          </For>
-        }
-        children={
-          <For each={view.node.children} keyed={key}>
-            {(child) => <View node={child()} />}
-          </For>
-        }
-        setValue={(prop: string, value: A2uiValue) => {
-          const path = view.node.bindings[prop];
-          if (path !== undefined) props.onDataChange?.(path, value);
-        }}
-        dispatch={() => {
-          const action = createA2uiAction(props.surface, view.node);
-          if (action) props.onAction?.(action);
-        }}
-      />
-    );
-  }
-
   return (
     <div {...rest} class={["culmen-a2ui-surface", props.class]} data-surface-id={props.surface.id}>
-      <For each={root() ? [root()!] : []} keyed={key}>
-        {(node) => <View node={node()} />}
-      </For>
+      <Nodes each={root() ? [root()!] : []} host={props} />
     </div>
   );
 }

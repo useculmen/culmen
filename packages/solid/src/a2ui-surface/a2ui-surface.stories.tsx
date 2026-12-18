@@ -1,10 +1,14 @@
 import "@culmen/css/button.css";
 import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
+import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
+import "@culmen/css/radio-group.css";
+import "@culmen/css/slider.css";
+import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/a2ui-surface.css";
-import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-surface";
+import { a2uiControlsFixture, a2uiSurfaceFixture } from "@culmen/conformance/a2ui-surface";
 import { applyA2uiMessage } from "@culmen/core/adapters/a2ui";
 import spec from "@culmen/core/specs/a2ui-surface";
 import { createSignal } from "solid-js";
@@ -65,3 +69,5 @@ export const TemplateList: Story = {
     },
   },
 };
+
+export const Controls: Story = { args: { surface: a2uiControlsFixture } };
