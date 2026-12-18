@@ -1,29 +1,58 @@
-import type { ComponentSpec } from "@culmen/core";
+import type { ComponentSpec, MarkupAttribute } from "@culmen/core";
 
-export const renderMarkup =
-  (spec: ComponentSpec) => (props: { children: string }, container: HTMLElement) => {
-    const template = document.createElement("template");
-    template.innerHTML = spec.markup.html;
-    const root = template.content.firstElementChild as HTMLElement;
-    const given: Record<string, unknown> = props;
-    for (const [name, prop] of Object.entries(spec.props)) {
-      const value = given[name] ?? prop.default;
-      for (const attribute of [spec.markup.attributes[name] ?? []].flat()) {
-        if (prop.type !== "boolean") root.setAttribute(attribute, String(value));
-        else if (value) root.setAttribute(attribute, attribute.startsWith("aria-") ? "true" : "");
-      }
+const references = ["for", "aria-describedby", "aria-labelledby", "aria-controls"];
+
+let renders = 0;
+
+export const renderMarkup = (spec: ComponentSpec) => (props: object, container: HTMLElement) => {
+  const template = document.createElement("template");
+  template.innerHTML = spec.markup.html;
+  const root = template.content.firstElementChild as HTMLElement;
+  const part = (selector?: string) =>
+    selector === undefined || root.matches(selector) ? root : root.querySelector(selector)!;
+  const given: Record<string, unknown> = { ...props };
+  for (const [name, prop] of Object.entries(spec.props)) {
+    const value = given[name] ?? prop.default;
+    const targets: readonly MarkupAttribute[] = [spec.markup.attributes[name] ?? []].flat();
+    for (const target of targets) {
+      const element = typeof target === "string" ? root : part(target.on);
+      const attribute = typeof target === "string" ? target : target.name;
+      if (prop.type !== "boolean") element.setAttribute(attribute, String(value));
+      else if (value) element.setAttribute(attribute, attribute.startsWith("aria-") ? "true" : "");
     }
-    for (const [name, value] of Object.entries(given)) {
-      if (name === "children" || name in spec.props) continue;
-      if (name === "class") root.classList.add(String(value));
-      else if (typeof value === "function")
-        root.addEventListener(name.slice(2).toLowerCase(), value as EventListener);
-      else root.setAttribute(name, String(value));
+  }
+  for (const [name, selector] of Object.entries(spec.markup.slots)) {
+    const value = given[name];
+    if (value === undefined) part(selector).remove();
+    else part(selector).textContent = String(value);
+  }
+  const forward = part(spec.markup.forward);
+  for (const [name, value] of Object.entries(given)) {
+    if (name in spec.props || name in spec.markup.slots) continue;
+    if (name === "class") root.classList.add(String(value));
+    else if (typeof value === "function")
+      forward.addEventListener(name.slice(2).toLowerCase(), value as EventListener);
+    else forward.setAttribute(name, String(value));
+  }
+  const prefix = `culmen-markup-${++renders}-`;
+  const ids = new Set<string>();
+  for (const element of [root, ...root.querySelectorAll("[id]")]) {
+    if (!element.id) continue;
+    ids.add(element.id);
+    element.id = prefix + element.id;
+  }
+  for (const element of [root, ...root.querySelectorAll("*")]) {
+    for (const attribute of references) {
+      const value = element.getAttribute(attribute);
+      if (value === null) continue;
+      const kept = value.split(" ").filter((id) => ids.has(id));
+      if (kept.length === 0) element.removeAttribute(attribute);
+      else element.setAttribute(attribute, kept.map((id) => prefix + id).join(" "));
     }
-    root.querySelector(spec.markup.label)!.textContent = props.children;
-    container.append(root);
-    return () => root.remove();
-  };
+  }
+  container.append(root);
+  return () => root.remove();
+};
 
 export interface Structure {
   tag: string;
@@ -32,9 +61,26 @@ export interface Structure {
   text: string | null;
 }
 
-export const structure = (element: Element): Structure => ({
-  tag: element.localName,
-  attributes: Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value])),
-  children: [...element.children].map(structure),
-  text: element.children.length === 0 ? element.textContent : null,
-});
+export const structure = (root: Element): Structure => {
+  const ids = new Map(
+    [root, ...root.querySelectorAll("[id]")]
+      .filter((element) => element.id)
+      .map((element, index) => [element.id, `#${index}`]),
+  );
+  const normalize = (name: string, value: string) =>
+    name === "id" || references.includes(name)
+      ? value
+          .split(" ")
+          .map((id) => ids.get(id) ?? id)
+          .join(" ")
+      : value;
+  const walk = (element: Element): Structure => ({
+    tag: element.localName,
+    attributes: Object.fromEntries(
+      [...element.attributes].map(({ name, value }) => [name, normalize(name, value)]),
+    ),
+    children: [...element.children].map(walk),
+    text: element.children.length === 0 ? element.textContent : null,
+  });
+  return walk(root);
+};

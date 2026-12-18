@@ -15,7 +15,7 @@ export default defineSpec({
   },
   markup: {
     html: '<button class="culmen-button"><span class="culmen-button__label"></span></button>',
-    label: ".culmen-button__label",
+    slots: { children: ".culmen-button__label" },
     attributes: {
       variant: "data-variant",
       size: "data-size",

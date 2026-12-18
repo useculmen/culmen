@@ -11,8 +11,7 @@
   },
   "type": "module",
   "exports": {
-    "./button": "./src/button.ts",
-    "./markup": "./src/markup.ts"
+    "./*": "./src/*.ts"
   },
   "dependencies": {
     "@culmen/core": "workspace:*",
