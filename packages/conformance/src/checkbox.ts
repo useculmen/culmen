@@ -1,12 +1,12 @@
 import "@culmen/tokens/theme.css";
-import spec from "@culmen/core/specs/checkbox";
-import { propCases, type SpecProps } from "@culmen/core";
+import checkboxSpec from "@culmen/core/specs/checkbox";
+import { propCases, type ComponentSpec, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
-export interface CheckboxContract extends SpecProps<typeof spec> {
+export interface CheckboxContract extends SpecProps<typeof checkboxSpec> {
   class?: string;
   name?: string;
   value?: string;
@@ -18,7 +18,11 @@ export interface CheckboxContract extends SpecProps<typeof spec> {
 
 export type Render = (props: CheckboxContract, container: HTMLElement) => () => void;
 
-export function describeCheckbox(render: Render, { scripted = true } = {}) {
+export function describeCheckbox(
+  render: Render,
+  { scripted = true, spec = checkboxSpec as ComponentSpec } = {},
+) {
+  const block = `culmen-${spec.name.toLowerCase()}`;
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
@@ -43,7 +47,7 @@ export function describeCheckbox(render: Render, { scripted = true } = {}) {
     delete document.body.dataset.mode;
   });
 
-  describe.each(["light", "dark"])("Checkbox in %s mode", (mode) => {
+  describe.each(["light", "dark"])(`${spec.name} in %s mode`, (mode) => {
     test.each(cases)("%s passes axe, unchecked and checked", async (_, props) => {
       document.body.dataset.mode = mode;
       mount(props);
@@ -53,7 +57,7 @@ export function describeCheckbox(render: Render, { scripted = true } = {}) {
     });
   });
 
-  describe("Checkbox spec conformance", () => {
+  describe(`${spec.name} spec conformance`, () => {
     test.each(cases)("renders the markup in the spec with %s", (_, props) => {
       const { root } = mount(props);
       const expected = document.createElement("div");
@@ -72,11 +76,11 @@ export function describeCheckbox(render: Render, { scripted = true } = {}) {
     });
   });
 
-  describe("Checkbox behavior", () => {
+  describe(`${spec.name} behavior`, () => {
     test("is named by its label and toggles with Space and by clicking the label", async () => {
       const { root, input } = mount({ children: "Agree" });
       expect([...input.labels!].map((label) => label.textContent)).toEqual(["Agree"]);
-      await userEvent.click(root.querySelector(".culmen-checkbox__label")!);
+      await userEvent.click(root.querySelector(`.${block}__label`)!);
       expect(input.checked).toBe(true);
       input.focus();
       await userEvent.keyboard(" ");
@@ -110,7 +114,7 @@ export function describeCheckbox(render: Render, { scripted = true } = {}) {
         value: "accepted",
         children: "Agree",
       });
-      expect(root.classList.contains("culmen-checkbox")).toBe(true);
+      expect(root.classList.contains(block)).toBe(true);
       expect(root.classList.contains("app-terms")).toBe(true);
       expect(input.name).toBe("terms");
       expect(input.value).toBe("accepted");
@@ -122,7 +126,7 @@ export function describeCheckbox(render: Render, { scripted = true } = {}) {
     });
   });
 
-  describe("Checkbox in forced colors", () => {
+  describe(`${spec.name} in forced colors`, () => {
     test.runIf(server.browser === "chromium")(
       "keeps a visible boundary and tells checked from unchecked",
       async () => {
