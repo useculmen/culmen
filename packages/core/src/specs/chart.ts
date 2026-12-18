@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "core",
   status: "beta",
   summary:
-    "Bar, line, area, pie and donut charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
+    "Bar, line, area, pie, donut, radar and radial bar charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   parts: {
     root: { element: "figure" },
     plot: { element: "div" },
@@ -17,6 +17,7 @@ export default defineSpec({
     line: { element: "path" },
     area: { element: "path" },
     slice: { element: "path" },
+    track: { element: "path" },
     cursor: { element: "line" },
     tooltip: { element: "div" },
     legend: { element: "ul" },
@@ -26,7 +27,7 @@ export default defineSpec({
     table: { element: "table" },
   },
   props: {
-    kind: { type: ["bar", "line", "area", "pie", "donut"], default: "bar" },
+    kind: { type: ["bar", "line", "area", "pie", "donut", "radar", "radial"], default: "bar" },
     stacked: { type: "boolean", default: false },
   },
   markup: {
@@ -53,6 +54,8 @@ export default defineSpec({
     "Showing how one to six measures change across ordered categories, such as months",
     "Comparing amounts across a few categories",
     "Showing how up to six parts make up a whole, with a pie or donut",
+    "Comparing a few series across five to eight shared qualities, with a radar",
+    "Comparing up to six amounts as rings, such as progress toward goals, with a radial bar chart",
   ],
   doNotUseWhen: [
     "A single headline number: show the number",
