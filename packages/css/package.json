@@ -20,5 +20,9 @@
   },
   "dependencies": {
     "@culmen/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@culmen/conformance": "workspace:*",
+    "@culmen/core": "workspace:*"
   }
 }

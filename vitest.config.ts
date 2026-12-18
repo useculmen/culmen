@@ -13,24 +13,30 @@ const emulateForcedColors: BrowserCommand<[active: boolean]> = async ({ page }, 
   await page.emulateMedia({ forcedColors: active ? "active" : "none" });
 };
 
+const browser = () => ({
+  enabled: true,
+  headless: true,
+  provider: playwright(),
+  commands: { emulateForcedColors },
+  instances: [
+    { browser: "chromium" as const },
+    { browser: "firefox" as const },
+    { browser: "webkit" as const },
+  ],
+});
+
 export default defineConfig({
   test: {
     projects: [
       { test: { name: "node", include: ["packages/tokens/src/**/*.test.ts"] } },
       {
+        root: "packages/css",
+        test: { name: "css", include: ["src/**/*.test.ts"], browser: browser() },
+      },
+      {
         root: "packages/solid",
         plugins: [solid()],
-        test: {
-          name: "browser",
-          include: ["src/**/*.test.tsx"],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            commands: { emulateForcedColors },
-            instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
-          },
-        },
+        test: { name: "solid", include: ["src/**/*.test.tsx"], browser: browser() },
       },
     ],
   },
