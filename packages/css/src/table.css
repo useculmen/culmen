@@ -1,0 +1,74 @@
+@layer culmen.components {
+  .culmen-table {
+    --culmen-table-cell-padding-block: var(--culmen-space-2);
+    --culmen-table-cell-padding-inline: var(--culmen-space-3);
+    --culmen-table-rule: var(--culmen-color-border-default);
+    --culmen-table-row-hover-bg: var(--culmen-color-bg-hover);
+    --culmen-table-row-selected-bg: var(--culmen-color-accent-subtle);
+
+    inline-size: 100%;
+    border-collapse: collapse;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-density="compact"] {
+      --culmen-table-cell-padding-block: var(--culmen-space-1);
+      --culmen-table-cell-padding-inline: var(--culmen-space-2);
+    }
+  }
+
+  .culmen-table__caption {
+    caption-side: bottom;
+    padding-block-start: var(--culmen-space-3);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-align: start;
+  }
+
+  .culmen-table__row {
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-table-rule);
+
+    .culmen-table__body > &:hover {
+      background: var(--culmen-table-row-hover-bg);
+    }
+
+    &[data-selected] {
+      background: var(--culmen-table-row-selected-bg);
+    }
+
+    .culmen-table__foot > & {
+      border-block-end: none;
+      border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-table-rule);
+    }
+  }
+
+  .culmen-table__header,
+  .culmen-table__cell {
+    padding-block: var(--culmen-table-cell-padding-block);
+    padding-inline: var(--culmen-table-cell-padding-inline);
+    text-align: start;
+    vertical-align: middle;
+
+    &[data-align="end"] {
+      text-align: end;
+    }
+  }
+
+  .culmen-table__header {
+    font-weight: var(--culmen-font-weight-medium);
+
+    .culmen-table__head & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-table__row[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}
