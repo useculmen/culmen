@@ -48,15 +48,6 @@
             "dark": "{color.neutral.400}"
           }
         }
-      },
-      "danger": {
-        "$value": "{color.red.600}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.red.600}",
-            "dark": "{color.red.400}"
-          }
-        }
       }
     },
     "border": {
@@ -75,15 +66,6 @@
           "mode": {
             "light": "{color.neutral.500}",
             "dark": "{color.neutral.500}"
-          }
-        }
-      },
-      "danger": {
-        "$value": "{color.red.600}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.red.600}",
-            "dark": "{color.red.400}"
           }
         }
       }
@@ -131,6 +113,147 @@
           "mode": {
             "light": "{color.blue.700}",
             "dark": "{color.blue.200}"
+          }
+        }
+      }
+    },
+    "danger": {
+      "bg": {
+        "$value": "{color.red.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.600}",
+            "dark": "{color.red.400}"
+          }
+        }
+      },
+      "fg": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.0}",
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.red.100}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.100}",
+            "dark": "{color.red.900}"
+          }
+        }
+      },
+      "text": {
+        "$value": "{color.red.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.700}",
+            "dark": "{color.red.200}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.red.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.600}",
+            "dark": "{color.red.400}"
+          }
+        }
+      }
+    },
+    "success": {
+      "bg": {
+        "$value": "{color.green.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.green.600}",
+            "dark": "{color.green.400}"
+          }
+        }
+      },
+      "fg": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.0}",
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.green.100}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.green.100}",
+            "dark": "{color.green.900}"
+          }
+        }
+      },
+      "text": {
+        "$value": "{color.green.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.green.700}",
+            "dark": "{color.green.200}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.green.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.green.600}",
+            "dark": "{color.green.400}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "bg": {
+        "$value": "{color.amber.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.amber.600}",
+            "dark": "{color.amber.400}"
+          }
+        }
+      },
+      "fg": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.0}",
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.amber.100}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.amber.100}",
+            "dark": "{color.amber.900}"
+          }
+        }
+      },
+      "text": {
+        "$value": "{color.amber.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.amber.700}",
+            "dark": "{color.amber.200}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.amber.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.amber.600}",
+            "dark": "{color.amber.400}"
           }
         }
       }
