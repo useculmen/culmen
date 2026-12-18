@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "check": "oxfmt --check && oxlint --deny-warnings && tsc && vitest run --changed origin/main",
+    "check": "oxfmt --check && oxlint --deny-warnings && tsc && vitest run --project node --project 'browser (chromium)' --changed origin/main",
     "format": "oxfmt",
-    "test": "vitest run"
+    "test": "vitest run --project node --project 'browser (chromium)'",
+    "test:engines": "vitest run"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
