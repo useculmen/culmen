@@ -1,7 +1,11 @@
 import "@culmen/css/button.css";
 import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
+import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
+import "@culmen/css/radio-group.css";
+import "@culmen/css/slider.css";
+import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/a2ui-surface.css";
 import { describeA2uiSurface, a2uiSurfaceFixture } from "@culmen/conformance/a2ui-surface";
@@ -73,5 +77,69 @@ test("renders a template child for each item and skips unknown components", () =
   expect(
     [...container.querySelectorAll(".culmen-a2ui-surface__text")].map((node) => node.textContent),
   ).toEqual(["18:00", "19:30"]);
+  dispose();
+});
+
+test("shows the tab and modal content that components refer to by id", async () => {
+  const { container, dispose } = mount({
+    booking: {
+      ...a2uiSurfaceFixture,
+      components: {
+        root: { id: "root", component: "Column", children: ["tabs", "modal"] },
+        tabs: {
+          id: "tabs",
+          component: "Tabs",
+          accessibility: { label: "Menu" },
+          tabs: [
+            { title: "Lunch", child: "lunch" },
+            { title: "Dinner", child: "dinner" },
+          ],
+        },
+        lunch: { id: "lunch", component: "Text", text: "Soup" },
+        dinner: { id: "dinner", component: "Text", text: "Stew" },
+        modal: { id: "modal", component: "Modal", trigger: "open", content: "dinner" },
+        open: { id: "open", component: "Button", child: "openLabel" },
+        openLabel: { id: "openLabel", component: "Text", text: "Details" },
+      },
+    },
+  });
+  const panel = () => container.querySelector(".culmen-tabs__panel:not([hidden])")?.textContent;
+  expect(panel()).toBe("Soup");
+  container.querySelectorAll<HTMLElement>(".culmen-tabs__tab")[1]!.click();
+  flush();
+  expect(panel()).toBe("Stew");
+  container.querySelector<HTMLButtonElement>(".culmen-button")!.click();
+  flush();
+  await expect.poll(() => document.querySelector(".culmen-dialog")?.textContent).toBe("Stew");
+  dispose();
+});
+
+test("writes the selected choices as a list", () => {
+  const { container, dispose } = mount({
+    booking: {
+      ...a2uiSurfaceFixture,
+      data: { extras: ["wine"] },
+      components: {
+        root: {
+          id: "root",
+          component: "ChoicePicker",
+          label: "Extras",
+          variant: "multipleSelection",
+          value: { path: "/extras" },
+          options: [
+            { label: "Wine", value: "wine" },
+            { label: "Dessert", value: "dessert" },
+          ],
+        },
+      },
+    },
+  });
+  const boxes = [...container.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  expect(boxes.map((box) => box.checked)).toEqual([true, false]);
+  boxes[1]!.click();
+  flush();
+  boxes[0]!.click();
+  flush();
+  expect(boxes.map((box) => box.checked)).toEqual([false, true]);
   dispose();
 });
