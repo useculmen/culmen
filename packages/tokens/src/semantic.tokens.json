@@ -258,6 +258,62 @@
         }
       }
     },
+    "chart": {
+      "1": {
+        "$value": "{color.series.light.1}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.1}",
+            "dark": "{color.series.dark.1}"
+          }
+        }
+      },
+      "2": {
+        "$value": "{color.series.light.2}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.2}",
+            "dark": "{color.series.dark.2}"
+          }
+        }
+      },
+      "3": {
+        "$value": "{color.series.light.3}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.3}",
+            "dark": "{color.series.dark.3}"
+          }
+        }
+      },
+      "4": {
+        "$value": "{color.series.light.4}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.4}",
+            "dark": "{color.series.dark.4}"
+          }
+        }
+      },
+      "5": {
+        "$value": "{color.series.light.5}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.5}",
+            "dark": "{color.series.dark.5}"
+          }
+        }
+      },
+      "6": {
+        "$value": "{color.series.light.6}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.series.light.6}",
+            "dark": "{color.series.dark.6}"
+          }
+        }
+      }
+    },
     "focus": {
       "ring": {
         "$value": "{color.blue.600}",

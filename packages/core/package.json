@@ -15,6 +15,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./chart": "./src/chart.ts",
     "./markdown": "./src/markdown.ts",
     "./adapters/*": "./src/adapters/*.ts",
     "./specs/*": "./src/specs/*.ts"
@@ -24,6 +25,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./chart": {
+        "types": "./dist/chart.d.ts",
+        "default": "./dist/chart.js"
       },
       "./markdown": {
         "types": "./dist/markdown.d.ts",
@@ -46,6 +51,12 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
+    "d3-scale": "catalog:",
+    "d3-shape": "catalog:",
     "marked": "catalog:"
+  },
+  "devDependencies": {
+    "@types/d3-scale": "catalog:",
+    "@types/d3-shape": "catalog:"
   }
 }
