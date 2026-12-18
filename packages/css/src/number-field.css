@@ -1,0 +1,111 @@
+@layer culmen.components {
+  .culmen-number-field {
+    --culmen-number-field-bg: var(--culmen-color-bg-surface);
+    --culmen-number-field-border: var(--culmen-color-border-control);
+    --culmen-number-field-height: var(--culmen-size-control-md);
+
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+
+    &[data-size="sm"] {
+      --culmen-number-field-height: var(--culmen-size-control-sm);
+    }
+
+    &[data-size="lg"] {
+      --culmen-number-field-height: var(--culmen-size-control-lg);
+      font-size: var(--culmen-font-size-400);
+    }
+
+    &:has([aria-invalid="true"]) {
+      --culmen-number-field-border: var(--culmen-color-danger-border);
+    }
+  }
+
+  .culmen-number-field__group {
+    display: flex;
+    box-sizing: border-box;
+    block-size: var(--culmen-number-field-height);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-number-field-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-number-field-bg);
+    overflow: clip;
+
+    &:has(:focus-visible) {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &:has(input:disabled) {
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-number-field__input {
+    flex: 1;
+    inline-size: 0;
+    margin: 0;
+    padding-inline: var(--culmen-space-2);
+    border: 0;
+    background: none;
+    color: var(--culmen-color-fg-default);
+    font: inherit;
+    line-height: var(--culmen-font-line-height-tight);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+
+    &::placeholder {
+      color: var(--culmen-color-fg-muted);
+      opacity: 1;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-number-field__decrement,
+  .culmen-number-field__increment {
+    display: grid;
+    place-content: center;
+    flex: none;
+    inline-size: var(--culmen-number-field-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--culmen-color-fg-default);
+    font: inherit;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      inline-size: 0.75em;
+      block-size: 0.75em;
+      background: linear-gradient(currentColor, currentColor) center / 100% 0.125em no-repeat;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--culmen-color-accent-subtle);
+    }
+
+    &:disabled {
+      color: var(--culmen-color-fg-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-number-field__decrement {
+    border-inline-end: var(--culmen-border-width-hairline) solid var(--culmen-number-field-border);
+  }
+
+  .culmen-number-field__increment {
+    border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-number-field-border);
+
+    &::before {
+      background:
+        linear-gradient(currentColor, currentColor) center / 100% 0.125em no-repeat,
+        linear-gradient(currentColor, currentColor) center / 0.125em 100% no-repeat;
+    }
+  }
+}

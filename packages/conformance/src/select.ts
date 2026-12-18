@@ -1,8 +1,7 @@
 import spec from "@culmen/core/specs/select";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { describeField, type FieldContract, type Render } from "./field.ts";
-import type { Structure } from "./markup.ts";
+import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -21,47 +20,10 @@ export interface SelectContract extends FieldContract, SpecProps<typeof spec> {
   onValueChange?: (value: string | null) => void;
 }
 
-const rootAttributes = new Set(["data-required", "data-disabled", "data-invalid"]);
-const partAttributes = new Set(["data-size", "data-placeholder"]);
-
-const kept = (node: Structure, root = true): Structure => ({
-  ...node,
-  attributes: Object.fromEntries(
-    Object.entries(node.attributes).filter(
-      ([name]) =>
-        ["class", "id", "for", "role", "type", "disabled"].includes(name) ||
-        name.startsWith("aria-") ||
-        (root ? rootAttributes : partAttributes).has(name),
-    ),
-  ),
-  children: node.children
-    .filter((child) => child.tag !== "textarea")
-    .map((child) => kept(child, false)),
-});
-
-const ids = (node: Structure): string[] => [
-  ...(node.attributes.id === undefined ? [] : [node.attributes.id]),
-  ...node.children.flatMap(ids),
-];
-
-const renumber = (node: Structure, order: Map<string, string>): Structure => ({
-  ...node,
-  attributes: Object.fromEntries(
-    Object.entries(node.attributes).map(([name, value]) => [
-      name,
-      value
-        .split(" ")
-        .map((token) => order.get(token) ?? token)
-        .join(" "),
-    ]),
-  ),
-  children: node.children.map((child) => renumber(child, order)),
-});
-
-const contract = (node: Structure) => {
-  const filtered = kept(node);
-  return renumber(filtered, new Map(ids(filtered).map((id, index) => [id, `#${index}`])));
-};
+const contract = uiSdkContract(
+  new Set(["data-size", "data-placeholder"]),
+  (node) => node.tag === "textarea",
+);
 
 const listbox = () => document.querySelector<HTMLElement>('[role="listbox"][data-open]');
 const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
