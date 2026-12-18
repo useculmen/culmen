@@ -30,6 +30,12 @@ const pairs: [foreground: string, background: string, minimum: number][] = [
   ["color.accent.fg", "color.accent.bg-hover", text],
   ["color.accent.text", "color.accent.subtle", text],
   ["color.accent.text", "color.bg.surface", text],
+  ["color.fg.danger", "color.bg.canvas", text],
+  ["color.fg.danger", "color.bg.surface", text],
+  ["color.border.control", "color.bg.canvas", graphic],
+  ["color.border.control", "color.bg.surface", graphic],
+  ["color.border.danger", "color.bg.canvas", graphic],
+  ["color.border.danger", "color.bg.surface", graphic],
   ["color.focus.ring", "color.bg.canvas", graphic],
   ["color.focus.ring", "color.bg.surface", graphic],
 ];

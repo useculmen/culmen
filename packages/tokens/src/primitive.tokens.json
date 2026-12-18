@@ -32,6 +32,12 @@
           "components": [0.72, 0.02, 260]
         }
       },
+      "500": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6, 0.022, 259.6]
+        }
+      },
       "600": {
         "$value": {
           "colorSpace": "oklch",
@@ -104,6 +110,20 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.3, 0.08, 266]
+        }
+      }
+    },
+    "red": {
+      "400": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.704, 0.191, 22.2]
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.55, 0.2, 27]
         }
       }
     }
