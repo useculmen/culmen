@@ -1,0 +1,41 @@
+@layer culmen.components {
+  .culmen-field {
+    --culmen-field-gap: var(--culmen-space-1-5);
+    --culmen-field-error-fg: var(--culmen-color-danger-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-field-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-field__label {
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-medium);
+
+    .culmen-field[data-required] > &::after {
+      content: " *" / "";
+      color: var(--culmen-field-error-fg);
+    }
+
+    .culmen-field[data-disabled] > & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-field__description,
+  .culmen-field__error {
+    margin: 0;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-field__description {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-field__error {
+    color: var(--culmen-field-error-fg);
+  }
+}
