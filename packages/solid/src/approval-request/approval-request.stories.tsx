@@ -1,0 +1,36 @@
+import "@culmen/css/approval-request.css";
+import spec from "@culmen/core/specs/approval-request";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { ApprovalRequest } from "./approval-request.tsx";
+
+const meta = {
+  title: "Agentic/ApprovalRequest",
+  component: ApprovalRequest,
+  parameters: { spec },
+  args: {
+    title: "Allow search_docs to run?",
+    children: "Searches the public docs for “streaming markdown”. Reads only.",
+    onApprove: () => {},
+    onDeny: () => {},
+    onAlwaysAllow: () => {},
+  },
+  render: (args) => (
+    <div style={{ "inline-size": "22rem" }}>
+      <ApprovalRequest {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof ApprovalRequest>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const LowRisk: Story = {};
+
+export const HighRisk: Story = {
+  args: {
+    risk: "high",
+    title: "Allow delete_branch to run?",
+    children: "Deletes the remote branch feat/tabs. This cannot be undone.",
+  },
+};
