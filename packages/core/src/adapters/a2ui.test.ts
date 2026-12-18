@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyA2uiMessage,
+  createA2uiAction,
+  resolveA2uiNode,
+  type A2uiMessage,
+  type A2uiSurfaces,
+} from "./a2ui.ts";
+
+const run = (messages: A2uiMessage[]) => messages.reduce<A2uiSurfaces>(applyA2uiMessage, {});
+
+const booking: A2uiMessage[] = [
+  {
+    version: "v0.9",
+    createSurface: { surfaceId: "s1", catalogId: "https://a2ui.org/catalogs/basic" },
+  },
+  {
+    version: "v0.9",
+    updateComponents: {
+      surfaceId: "s1",
+      components: [
+        { id: "root", component: "Column", children: ["title", "rooms", "name", "book"] },
+        { id: "title", component: "Text", text: { path: "/hotel" }, variant: "h2" },
+        { id: "rooms", component: "List", children: { componentId: "room", path: "/rooms" } },
+        { id: "room", component: "Text", text: { path: "name" } },
+        { id: "name", component: "TextField", label: "Guest name", value: { path: "/guest/name" } },
+        {
+          id: "book",
+          component: "Button",
+          child: "bookLabel",
+          action: { event: { name: "book", context: { guest: { path: "/guest/name" } } } },
+        },
+        { id: "bookLabel", component: "Text", text: "Book" },
+      ],
+    },
+  },
+  {
+    version: "v0.9",
+    updateDataModel: {
+      surfaceId: "s1",
+      value: {
+        hotel: "Fjord Inn",
+        rooms: [{ name: "Single" }, { name: "Double" }],
+        guest: { name: "Ada" },
+      },
+    },
+  },
+];
+
+describe("A2UI", () => {
+  it("resolves bindings, relative paths in templates and single children", () => {
+    const surface = run(booking)["s1"]!;
+    const root = resolveA2uiNode(surface)!;
+    const [title, rooms, name, book] = root.children;
+    expect(title?.props).toEqual({ text: "Fjord Inn", variant: "h2" });
+    expect(rooms?.children.map((room) => [room.scope, room.props["text"]])).toEqual([
+      ["/rooms/0", "Single"],
+      ["/rooms/1", "Double"],
+    ]);
+    expect(name?.bindings).toEqual({ value: "/guest/name" });
+    expect(book?.child?.props).toEqual({ text: "Book" });
+  });
+
+  it("updates and removes data at a path without touching the rest", () => {
+    const surfaces = run([
+      ...booking,
+      {
+        version: "v0.9",
+        updateDataModel: { surfaceId: "s1", path: "/guest/name", value: "Grace" },
+      },
+      { version: "v0.9", updateDataModel: { surfaceId: "s1", path: "/rooms/0" } },
+    ]);
+    expect(surfaces["s1"]!.data).toEqual({
+      hotel: "Fjord Inn",
+      rooms: [{ name: "Double" }],
+      guest: { name: "Grace" },
+    });
+  });
+
+  it("builds the action message with its context resolved", () => {
+    const surface = run(booking)["s1"]!;
+    const book = resolveA2uiNode(surface)!.children[3]!;
+    expect(createA2uiAction(surface, book, new Date("2026-12-18T00:00:00Z"))).toEqual({
+      version: "v0.9",
+      action: {
+        name: "book",
+        surfaceId: "s1",
+        sourceComponentId: "book",
+        timestamp: "2026-12-18T00:00:00.000Z",
+        context: { guest: "Ada" },
+      },
+    });
+  });
+
+  it("fails closed on function calls, missing components and cycles", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s2", catalogId: "basic" } },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s2",
+          components: [
+            { id: "root", component: "Column", children: ["loop", "ghost", "formatted"] },
+            { id: "loop", component: "Card", child: "root" },
+            {
+              id: "formatted",
+              component: "Text",
+              text: { call: "formatString", args: { value: "x" } },
+            },
+          ],
+        },
+      },
+    ])["s2"]!;
+    const root = resolveA2uiNode(surface)!;
+    expect(root.children.map((node) => node.id)).toEqual(["loop", "formatted"]);
+    expect(root.children[0]!.child).toBeNull();
+    expect(root.children[1]!.props["text"]).toBeUndefined();
+  });
+
+  it("deletes a surface", () => {
+    expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
+  });
+});
