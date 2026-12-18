@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "core",
   status: "beta",
   summary:
-    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
+    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own. Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. They mark the newest toast with data-front, the expanded region with data-expanded, and give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height. Without them the toasts show as a list.",
   parts: {
     root: { element: "section" },
     toast: { element: "li" },
@@ -19,6 +19,7 @@ export default defineSpec({
     side: { type: ["bottom", "top"], default: "bottom" },
     align: { type: ["end", "start", "center"], default: "end" },
     type: { type: ["default", "success", "error", "warning", "info"], default: "default" },
+    expanded: { type: "boolean", default: false },
   },
   markup: {
     html: '<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>',
@@ -27,6 +28,7 @@ export default defineSpec({
       side: "data-side",
       align: "data-align",
       type: { on: ".culmen-toast", name: "data-type" },
+      expanded: "data-expanded",
     },
   },
   dataAttributes: ["data-side", "data-align"],

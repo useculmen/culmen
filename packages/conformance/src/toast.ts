@@ -11,12 +11,13 @@ export interface ToastContract extends SpecProps<typeof spec> {
   title: string;
   description: string;
   action?: { label: string; onAction: () => void };
+  count?: number;
 }
 
 export type Render = (props: ToastContract, container: HTMLElement) => () => void;
 
 export const renderToastMarkup: Render = (props, container) => {
-  const { action, ...given } = props;
+  const { action, count: _, ...given } = props;
   const dispose = renderMarkup(spec)(given, container);
   const root = container.querySelector<HTMLElement>(".culmen-toast-region")!;
   const toast = root.querySelector(".culmen-toast")!;
@@ -33,6 +34,15 @@ export const renderToastMarkup: Render = (props, container) => {
     dispose();
     container.replaceChildren();
   };
+};
+
+const toasts = () => [...document.querySelectorAll<HTMLElement>(".culmen-toast")];
+
+const overlapping = () => {
+  const rects = toasts().map((toast) => toast.getBoundingClientRect());
+  return rects.some((a, index) =>
+    rects.slice(index + 1).some((b) => a.top < b.bottom - 1 && b.top < a.bottom - 1),
+  );
 };
 
 export function describeToast(render: Render, { scripted = true } = {}) {
@@ -133,6 +143,27 @@ export function describeToast(render: Render, { scripted = true } = {}) {
       await expect.poll(toast).not.toBeNull();
       await userEvent.click(toast()!.querySelector<HTMLElement>("[aria-label='Dismiss']")!);
       await expect.poll(toast).toBeNull();
+    });
+  });
+
+  describe.runIf(scripted)("Toast stack", () => {
+    test("stacks newer toasts in front of older ones", async () => {
+      await mount({ count: 3 });
+      await expect.poll(() => toasts().length).toBe(3);
+      await expect.poll(overlapping).toBe(true);
+      const front = document.querySelector<HTMLElement>(".culmen-toast[data-front]")!;
+      const { left, top, width, height } = front.getBoundingClientRect();
+      expect(front.contains(document.elementFromPoint(left + width / 2, top + height / 2))).toBe(
+        true,
+      );
+    });
+
+    test("expands into a list while the pointer is on it", async () => {
+      const { region } = await mount({ count: 3 });
+      await expect.poll(() => toasts().length).toBe(3);
+      await userEvent.hover(document.querySelector<HTMLElement>(".culmen-toast[data-front]")!);
+      await expect.poll(() => region()!.hasAttribute("data-expanded")).toBe(true);
+      await expect.poll(overlapping).toBe(false);
     });
   });
 
