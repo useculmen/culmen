@@ -18,5 +18,6 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["*.ts", "packages"]
+  "include": ["*.ts", "packages"],
+  "exclude": ["packages/*/dist"]
 }
