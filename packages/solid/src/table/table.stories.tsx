@@ -1,0 +1,60 @@
+import "@culmen/css/table.css";
+import spec from "@culmen/core/specs/table";
+import { For } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Table } from "./table.tsx";
+
+const invoices = [
+  { id: "INV-001", status: "Paid", method: "Card", amount: "$250.00" },
+  { id: "INV-002", status: "Pending", method: "Transfer", amount: "$150.00" },
+  { id: "INV-003", status: "Unpaid", method: "Card", amount: "$350.00" },
+];
+
+const meta = {
+  title: "Core/Table",
+  component: Table.Root,
+  parameters: { spec },
+  render: (args) => (
+    <div style={{ "inline-size": "23rem" }}>
+      <Table.Root {...args}>
+        <Table.Caption>Recent invoices</Table.Caption>
+        <Table.Head>
+          <Table.Row>
+            <Table.Header>Invoice</Table.Header>
+            <Table.Header>Status</Table.Header>
+            <Table.Header>Method</Table.Header>
+            <Table.Header align="end">Amount</Table.Header>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          <For each={invoices}>
+            {(invoice) => (
+              <Table.Row selected={invoice.id === "INV-002"}>
+                <Table.Cell>{invoice.id}</Table.Cell>
+                <Table.Cell>{invoice.status}</Table.Cell>
+                <Table.Cell>{invoice.method}</Table.Cell>
+                <Table.Cell align="end">{invoice.amount}</Table.Cell>
+              </Table.Row>
+            )}
+          </For>
+        </Table.Body>
+        <Table.Foot>
+          <Table.Row>
+            <Table.Header scope="row" colspan={3}>
+              Total
+            </Table.Header>
+            <Table.Cell align="end">$750.00</Table.Cell>
+          </Table.Row>
+        </Table.Foot>
+      </Table.Root>
+    </div>
+  ),
+} satisfies Meta<typeof Table.Root>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Comfortable: Story = {};
+
+export const Compact: Story = { args: { density: "compact" } };
