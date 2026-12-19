@@ -1,5 +1,214 @@
 # @culmen/solid
 
+## 0.2.0
+
+### Minor Changes
+
+- c49b310: A2UI Icon draws its named icons. `@culmen/core/adapters/a2ui` exports `a2uiIcons`, which maps each of the 54 icon names in the A2UI basic catalog onto a Culmen icon name, and `a2uiIcon(name)`, which returns the Culmen name or `undefined`. A2uiSurface renders a named icon as a decorative `Icon` from the sprite (load `@culmen/css/icon.css` and set the sprite with `IconProvider`), and still draws an `svgPath` icon inline.
+- 9b1255b: Add Calendar: a grid of days that picks a date, several dates or a range, across one or more months. Its spec is `@culmen/core/specs/calendar`, its stylesheet `@culmen/css/calendar.css` (used with `button.css`), and `@culmen/solid/calendar` exports `Calendar`, with keyboard navigation, locales and date rules from UI SDK.
+- f9818af: Add Carousel: slides shown a page at a time with native scrolling, Previous and Next, indicators as a tablist, the arrow keys, looping and rotation that stops on focus. The spec is `@culmen/core/specs/carousel`, the stylesheet `@culmen/css/carousel.css`, and the Solid component `@culmen/solid/carousel`, built on UI SDK carousel.
+- 964dbe8: Add pie and donut charts: `kind="pie"` and `kind="donut"` on Chart draw one series as up to six slices, with a legend of categories, a tooltip on hover or with the arrow keys, and the data table.
+- 6a82d96: Chart adds `kind="radar"`, a polygon per series over rings and labelled spokes, and `kind="radial"`, one ring per category on a track. Chart layouts gain `center`, `rings` and `spokes`, slices gain `track`, categories gain `y`, and `nearestCategory` takes an optional `y`.
+- 5b3819c: Add Chart: bar, line and area charts, grouped or stacked, drawn as SVG with a legend, a tooltip that follows the pointer and the arrow keys, a live announcement and a data table. Geometry is framework-free in `@culmen/core/chart` on d3-scale and d3-shape; colors are the new `--culmen-color-chart-1` to `-6` tokens. The spec is `@culmen/core/specs/chart`, the stylesheet `@culmen/css/chart.css`, and the Solid component `@culmen/solid/chart`.
+- 9341522: Add Combobox: a text input inside a Field that filters a list of options as the user types, built on UI SDK combobox, with a button that shows the whole list and a message when nothing matches. The spec is `@culmen/core/specs/combobox`, the stylesheet `@culmen/css/combobox.css` (used with `field.css`), and the Solid component `@culmen/solid/combobox`, with `items`, `value`, `defaultValue` and `onValueChange`.
+- bd66785: Add CommandPalette: a modal search over the app's commands, built on UI SDK dialog and command. It opens with an optional keyboard `shortcut`, ranks commands as the user types, shows groups, separators, disabled commands and shortcut hints, opens pages of sub-commands, and closes after `onAction` runs. The spec is `@culmen/core/specs/command-palette`, the stylesheet `@culmen/css/command-palette.css`, and the Solid component `@culmen/solid/command-palette`, with `items`, `open`, `defaultOpen`, `onOpenChange` and `inline`.
+- 70fe98a: DataTable takes `pageSizes` and shows a rows-per-page select in its footer, announces the change and reports it through `onPageSizeChange`.
+- 3a0d5d9: Add DataTable: a Table with sortable columns, row selection with a mixed select-all checkbox, pages through Pagination, an empty row and live announcements of sort and page changes. Its state is framework-free in `@culmen/core/data-table` on `@tanstack/table-core`, with a manual mode for server-side sorting and paging. The spec is `@culmen/core/specs/data-table`, the stylesheet `@culmen/css/data-table.css` (with `table.css`, `checkbox.css` and `pagination.css`), and the Solid component `@culmen/solid/data-table`.
+- 49dd051: Add DatePicker: a date input in a Field with a button that opens a Calendar in a popover. It reads a date typed in the page's language and submits it as an ISO date. Its spec is `@culmen/core/specs/date-picker`, its stylesheet `@culmen/css/date-picker.css` (used with `button.css`, `field.css` and `calendar.css`), and `@culmen/solid/date-picker` exports `DatePicker`.
+- 0b6acbb: Add Drawer: a panel that slides in from the right, left, bottom or top edge. Its spec is `@culmen/core/specs/drawer`, its stylesheet `@culmen/css/drawer.css`, and `@culmen/solid/drawer` has `Drawer.Root` (with `side`), `Trigger`, `Content`, `Title`, `Description` and `Close`, with focus handling and swipe to dismiss from UI SDK.
+- c9b8607: Add HoverCard: a preview of what a link points to, shown when the pointer rests on the link or keyboard focus stays on it. Its spec is `@culmen/core/specs/hover-card`, its stylesheet `@culmen/css/hover-card.css`, and `@culmen/solid/hover-card` has `HoverCard.Root`, `Trigger` (a link) and `Content`, with `side` and `align`.
+- 83314c7: Add Icon and the `@culmen/icons` package. `@culmen/icons` exports 246 semantic icon names as `iconNames` and the `IconName` type, and ships `@culmen/icons/sprite.svg`, one sprite of Tabler Icons outline glyphs with a symbol per name (9.6 kB gzip). Icon's spec is `@culmen/core/specs/icon`, its stylesheet `@culmen/css/icon.css` sizes it to the text in three sizes and paints it with the text color, and `@culmen/solid/icon` exports `Icon` and `IconProvider`, which sets the sprite URL once. An Icon needs either a `label`, which makes it an image, or `decorative`, which hides it from assistive technology.
+- 4be2c56: Add InputGroup: a text input inside a Field with `start` and `end` addons, such as a prefix, a unit or a button, joined into one bordered control in three sizes. Addons describe the input, and pressing a text addon focuses it. The spec is `@culmen/core/specs/input-group`, the stylesheet `@culmen/css/input-group.css` (used with `field.css`), and the Solid component `@culmen/solid/input-group`, with `value`, `defaultValue` and `onValueChange`.
+- f8e5835: Add `Menu.ContextTrigger` to `@culmen/solid/menu`: an area that opens its menu at the pointer on right-click or long press, and on Shift+F10 from a control inside it, as a context menu.
+- f5f3c4e: Add submenus to Menu: `Menu.Sub`, `Menu.SubTrigger` and `Menu.SubContent` in `@culmen/solid/menu`. A submenu opens beside its trigger on hover, click or ArrowRight, closes with ArrowLeft, and `menu.css` marks its trigger with a chevron that flips in right-to-left layouts.
+- 245ea63: Add NativeSelect: the browser's own select inside a Field, styled to match Select, in three sizes, with an optional placeholder. It works without JavaScript and uses the platform picker on phones. The spec is `@culmen/core/specs/native-select`, the stylesheet `@culmen/css/native-select.css` (used with `field.css`), and the Solid component `@culmen/solid/native-select`, with `items`, `value`, `defaultValue` and `onValueChange`.
+- 4986e56: Add NumberField: a number input inside a Field, built on UI SDK number input, with step buttons, arrow and Page keys, limits, and `Intl.NumberFormat` formatting that still submits the plain number. The spec is `@culmen/core/specs/number-field`, the stylesheet `@culmen/css/number-field.css` (used with `field.css`), and the Solid component `@culmen/solid/number-field`, with `value`, `defaultValue` and `onValueChange`.
+- 9753955: Add OtpField: a one-time code input inside a Field, built on UI SDK OTP input, drawn as one box per character in groups, that takes typing, paste and the platform's code autofill. The spec is `@culmen/core/specs/otp-field`, the stylesheet `@culmen/css/otp-field.css` (used with `field.css`), and the Solid component `@culmen/solid/otp-field`, with `length`, `groupSize`, `value`, `defaultValue`, `onValueChange` and `onComplete`.
+- 42aa29b: Add RangeSlider: two native range inputs on one track that pick a start and an end that cannot pass each other, inside a fieldset with a legend, help text and an error. Pressing the track moves the nearer thumb. The range is shown beside the track with `Intl.NumberFormat#formatRange`, and each thumb's spoken value is formatted when `format` is set. The spec is `@culmen/core/specs/range-slider`, the stylesheet `@culmen/css/range-slider.css`, and the Solid component `@culmen/solid/range-slider`, with `min`, `max`, `step`, `value`, `defaultValue`, `onValueChange`, `name`, `startLabel` and `endLabel`.
+- 48a46c4: Add Slider: a native range input inside a Field with a filled track and the value shown beside it, formatted with `Intl.NumberFormat` when `format` is set. The spec is `@culmen/core/specs/slider`, the stylesheet `@culmen/css/slider.css` (used with `field.css`), and the Solid component `@culmen/solid/slider`, with `min`, `max`, `step`, `value`, `defaultValue` and `onValueChange`. The Field conformance suite now checks `required` only for components that have it.
+- 0961f3b: Add VisuallyHidden and LiveRegion for content and status messages meant for screen readers.
+- 3ee3346: Complete the A2UI v0.9 basic catalog in `A2uiSurface`: Tabs, Modal, ChoicePicker, Slider, DateTimeInput, Icon, Video and AudioPlayer. Renderers receive a `slot(name)` helper for components referred to by id.
+- a6e23a6: Show A2UI checks in `A2uiSurface`: an input shows its first failed check once the person edits it, and a button whose checks fail is disabled. Renderers receive `errors`, and `functions` replaces the basic catalog functions.
+- 3933421: A2uiSurface runs a button's client-side function call, such as `openUrl`, and takes `actions` to add or replace them.
+- 483ca1b: Add A2uiSurface, which renders an A2UI v0.9 surface with Culmen components and reports edits and actions.
+- f2abd48: Add Accordion as `Accordion.Root`, `Accordion.Item`, `Accordion.Header`, `Accordion.Trigger` and `Accordion.Panel`, built on UI SDK accordion.
+- 843c7cf: Add Alert as `Alert.Root`, `Alert.Title` and `Alert.Description`, with neutral, accent, success, warning and danger variants.
+- 0f3046e: Add AppShell as `AppShell.Root`, `AppShell.Header` and `AppShell.Main`. Root renders the skip link to `mainId`, and Main takes that id.
+- 78fed1b: Add Avatar as `Avatar.Root`, `Avatar.Image` and `Avatar.Fallback`, built on UI SDK avatar, in three sizes.
+- 4392d96: Add Badge with neutral, accent, success, warning and danger variants.
+- 1c9ee69: Add Breadcrumb as `Breadcrumb.Root` and `Breadcrumb.Item`, where `current` marks the page you are on.
+- 6ddd261: Add `ButtonGroup`, which joins related buttons into one labelled group, side by side or stacked.
+- 1d44251: Add Card as `Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content` and `Card.Footer`.
+- 4be14d5: Add CodeBlock, which shows code with its language, copies it and announces the copy, and can wrap long lines.
+- 2cb1059: Add Collapsible as `Collapsible.Root`, `Collapsible.Trigger` and `Collapsible.Panel`, built on UI SDK collapsible.
+- 6cef25c: Conversation takes `virtual` for long chats.
+- a34a1d3: Add ConversationWindow for very long chats: it renders only the turns near the view from `items`, `itemKey` and a render function, and follows new output like Conversation.
+- 2996f01: Add `Empty`, the placeholder for a list, table or page with nothing in it yet.
+- 2a052b1: CodeBlock and Markdown highlight code in known languages. Pass `highlight` to use another highlighter, or `null` to turn highlighting off.
+- 1b1cc58: Add InlineCitation, a numbered link that opens a collapsed Sources list and moves focus to the cited source.
+- e0f8eee: Add `Item`, a row of media, a title with a description, and trailing actions.
+- 2e12741: Add Kbd, a keycap for keyboard shortcuts.
+- 227a1d2: Add the layout primitives Stack, Grid and Container, each with an `as` prop for the element it renders.
+- a9b97c5: Add Link, and IconButton, whose type requires an `aria-label`.
+- 26b9f04: Add `LocaleProvider` and `useLocale` at `@culmen/solid/locale`. Every component now takes its built-in strings from the provider, and Slider, RangeSlider and NumberField take their locale from it. Label props still win.
+- 8d24824: Add Menubar as `Menubar.Root`, `Menubar.Menu` and `Menubar.Trigger`, built on UI SDK menubar, with Menu's content, items, checkbox and radio items, groups, separators and submenus under the same namespace.
+- 8251ddd: Add MessageActions, which copies a message and announces it, asks for another answer, and rates the message with toggle buttons.
+- 214dc0e: Add NavigationMenu as `NavigationMenu.Root`, `List`, `Item`, `Trigger`, `Content`, `Link` and `Description`, built on UI SDK navigation-menu. Root renders the shared viewport, so panels need no extra part.
+- b37cbeb: Add Pagination as `Pagination.Root`, `List`, `Item`, `Link`, `Previous`, `Next`, `First`, `Last` and `Ellipsis`, built on UI SDK pagination. An empty `Pagination.List` renders the whole range with previous and next steps.
+- 1f938b1: Add Plan, which shows an agent's steps with the current one marked and each status said in text.
+- 405a264: Add Progress as `Progress.Root`, `Progress.Label`, `Progress.Value`, `Progress.Track` and `Progress.Indicator`, built on UI SDK progress.
+- 46775e9: PromptInput takes files from a picker, paste or drop when `attachable`, offers `commands` after `/` and `mentions` after `@`, and shows a `models` select. `onSubmit` now receives the attached files as its second argument.
+- db08357: Add Resizable as `Resizable.Root`, `Resizable.Panel` and `Resizable.Handle`, built on UI SDK resizable, with collapsible panels, controlled layouts and saved layouts through `autoSaveId`.
+- cb73f86: Add `ScrollArea` on UI SDK, with themed scrollbars over native scrolling.
+- 1b41540: Add Separator, a horizontal or vertical rule built on UI SDK separator, with `decorative` to leave the accessibility tree.
+- dd798c5: Add Sidebar as `Sidebar.Provider`, `Root`, `Trigger`, `Rail`, `Header`, `Content`, `Footer`, `Group`, `Menu`, `MenuItem`, `MenuLink`, `MenuButton`, `SubMenu` and `Inset`, with `useSidebar`. It toggles with Mod+B, shows labels as tooltips when collapsed to icons, and becomes a Drawer when its provider is narrower than `--culmen-sidebar-breakpoint`.
+- 372c5d5: Add Skeleton, a loading placeholder in a rectangle, circle or text shape.
+- 4ea5eea: Add Sources, which lists the sources behind an answer with each link named by its title and site, and keeps only http and https links.
+- 3c3e6b0: Add Spinner, a status indicator in three sizes with a required label.
+- 0a51b4f: Add Suggestions, a named group of one-click prompts built on Button.
+- 0f292ce: Add Table as `Table.Root`, `Table.Caption`, `Table.Head`, `Table.Body`, `Table.Foot`, `Table.Row`, `Table.Header` and `Table.Cell`, with density, selected rows and end alignment.
+- 4ebdcc6: Add Text and Heading. Heading takes its outline level and its size separately.
+- 58ba8e4: Add `ThemeProvider` and `useTheme` at `@culmen/solid/theme`, which keep the color mode on the document root, store the choice and follow the system setting.
+- f975d0d: Add `ToggleGroup` on UI SDK: toggles that share one value, with one tab stop and arrow keys between them.
+- e3bc2c0: Add Toggle, a pressed or unpressed button in ghost and outline variants and three sizes, built on UI SDK toggle.
+- 09b822a: Add Toolbar as `Toolbar.Root`, `Button`, `Link`, `Group` and `Separator`, built on UI SDK toolbar. Buttons take Button's look and default to small ghost buttons.
+- b1fa727: Stack toasts: newer toasts sit in front of older ones, which peek out behind, and the stack expands into a list while the pointer or keyboard focus is in it. `Toaster` takes `expanded` to keep the list open. Plain HTML toasts still show as a list.
+
+### Patch Changes
+
+- 20d22ef: RadioGroup sets `required` on each of its radios when `required` is true, so a form will not submit until one is checked and the browser reports the missing value.
+- b6395ca: `Icon` warns once in development when it renders outside an `IconProvider`, instead of drawing nothing without a word.
+- d9b964f: Markdown code blocks take keyboard focus, like `CodeBlock`, so a keyboard user can scroll a long line into view.
+- f59d372: Update `@ui-sdk/core` and `@ui-sdk/solid` to 0.1.0-beta.26.
+- Updated dependencies [c49b310]
+- Updated dependencies [9b1255b]
+- Updated dependencies [f9818af]
+- Updated dependencies [964dbe8]
+- Updated dependencies [6a82d96]
+- Updated dependencies [5b3819c]
+- Updated dependencies [00cbb5f]
+- Updated dependencies [9341522]
+- Updated dependencies [bd66785]
+- Updated dependencies [0961f3b]
+- Updated dependencies [d6029eb]
+- Updated dependencies [fc51a35]
+- Updated dependencies [c2383a1]
+- Updated dependencies [3e4554f]
+- Updated dependencies [6667d01]
+- Updated dependencies [522095c]
+- Updated dependencies [9e2be09]
+- Updated dependencies [c23c0d3]
+- Updated dependencies [21acd6a]
+- Updated dependencies [dd386ca]
+- Updated dependencies [1f86c12]
+- Updated dependencies [2e6697e]
+- Updated dependencies [7495b51]
+- Updated dependencies [daba444]
+- Updated dependencies [44cc2de]
+- Updated dependencies [c513d32]
+- Updated dependencies [aa8976a]
+- Updated dependencies [3b91a70]
+- Updated dependencies [10e7e00]
+- Updated dependencies [e61810c]
+- Updated dependencies [b8261fe]
+- Updated dependencies [48bb5c7]
+- Updated dependencies [ad3da40]
+- Updated dependencies [e29e130]
+- Updated dependencies [9a5c1d0]
+- Updated dependencies [227a1d2]
+- Updated dependencies [a9b97c5]
+- Updated dependencies [df2dcef]
+- Updated dependencies [44c573d]
+- Updated dependencies [0eb35df]
+- Updated dependencies [c001abe]
+- Updated dependencies [828e01a]
+- Updated dependencies [03c1be5]
+- Updated dependencies [dbb1e28]
+- Updated dependencies [38702c9]
+- Updated dependencies [53992c4]
+- Updated dependencies [3f332ea]
+- Updated dependencies [02ccf86]
+- Updated dependencies [9f78036]
+- Updated dependencies [d8d96ce]
+- Updated dependencies [27e7d74]
+- Updated dependencies [e4952cf]
+- Updated dependencies [9ffb7e9]
+- Updated dependencies [afcf448]
+- Updated dependencies [a9356ec]
+- Updated dependencies [854d1c5]
+- Updated dependencies [8c4aad9]
+- Updated dependencies [4ebdcc6]
+- Updated dependencies [d9dffac]
+- Updated dependencies [2c0775c]
+- Updated dependencies [52fdfcd]
+- Updated dependencies [3dc3638]
+- Updated dependencies [0961f3b]
+- Updated dependencies [a38bdab]
+- Updated dependencies [29067d2]
+- Updated dependencies [60d2757]
+- Updated dependencies [308a32f]
+- Updated dependencies [c0961fd]
+- Updated dependencies [77f9700]
+- Updated dependencies [821f8cf]
+- Updated dependencies [73de418]
+- Updated dependencies [8edf060]
+- Updated dependencies [82aee2f]
+- Updated dependencies [d50ff20]
+- Updated dependencies [125bbf8]
+- Updated dependencies [6f91039]
+- Updated dependencies [1c1be83]
+- Updated dependencies [7d71897]
+- Updated dependencies [f3e56b2]
+- Updated dependencies [8c19df7]
+- Updated dependencies [f85ce8a]
+- Updated dependencies [554a02b]
+- Updated dependencies [9d432b8]
+- Updated dependencies [d22f8a0]
+- Updated dependencies [c8757b1]
+- Updated dependencies [227a1d2]
+- Updated dependencies [a9b97c5]
+- Updated dependencies [c0e2bcb]
+- Updated dependencies [d7dd3a9]
+- Updated dependencies [be3c904]
+- Updated dependencies [af0e5e7]
+- Updated dependencies [67edde9]
+- Updated dependencies [0ed1082]
+- Updated dependencies [134e962]
+- Updated dependencies [310e004]
+- Updated dependencies [1750e98]
+- Updated dependencies [5a1fa27]
+- Updated dependencies [8ab8a52]
+- Updated dependencies [3e08d67]
+- Updated dependencies [783c163]
+- Updated dependencies [c739e43]
+- Updated dependencies [ed7985a]
+- Updated dependencies [a5b545d]
+- Updated dependencies [a5ba2e8]
+- Updated dependencies [4ebdcc6]
+- Updated dependencies [6416701]
+- Updated dependencies [4ad7adb]
+- Updated dependencies [e3ec309]
+- Updated dependencies [70fe98a]
+- Updated dependencies [3a0d5d9]
+- Updated dependencies [49dd051]
+- Updated dependencies [0b6acbb]
+- Updated dependencies [c9b8607]
+- Updated dependencies [83314c7]
+- Updated dependencies [4be2c56]
+- Updated dependencies [f8e5835]
+- Updated dependencies [f5f3c4e]
+- Updated dependencies [245ea63]
+- Updated dependencies [4986e56]
+- Updated dependencies [9753955]
+- Updated dependencies [4b87424]
+- Updated dependencies [20d22ef]
+- Updated dependencies [42aa29b]
+- Updated dependencies [48a46c4]
+- Updated dependencies [b1fa727]
+  - @culmen/core@0.2.0
+  - @culmen/css@0.2.0
+  - @culmen/icons@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
