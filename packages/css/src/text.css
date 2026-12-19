@@ -1,0 +1,60 @@
+@layer culmen.components {
+  .culmen-text {
+    --culmen-text-size: var(--culmen-font-size-300);
+    --culmen-text-color: var(--culmen-color-fg-default);
+
+    margin: 0;
+    color: var(--culmen-text-color);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-text-size);
+    font-weight: var(--culmen-font-weight-regular);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-size="xs"] {
+      --culmen-text-size: var(--culmen-font-size-100);
+    }
+
+    &[data-size="sm"] {
+      --culmen-text-size: var(--culmen-font-size-200);
+    }
+
+    &[data-size="lg"] {
+      --culmen-text-size: var(--culmen-font-size-500);
+    }
+
+    &[data-tone="muted"] {
+      --culmen-text-color: var(--culmen-color-fg-muted);
+    }
+
+    &[data-tone="accent"] {
+      --culmen-text-color: var(--culmen-color-accent-text);
+    }
+
+    &[data-tone="success"] {
+      --culmen-text-color: var(--culmen-color-success-text);
+    }
+
+    &[data-tone="warning"] {
+      --culmen-text-color: var(--culmen-color-warning-text);
+    }
+
+    &[data-tone="danger"] {
+      --culmen-text-color: var(--culmen-color-danger-text);
+    }
+
+    &[data-weight="medium"] {
+      font-weight: var(--culmen-font-weight-medium);
+    }
+
+    &[data-weight="semibold"] {
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+
+    &[data-truncate] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

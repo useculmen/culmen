@@ -1,0 +1,62 @@
+@layer culmen.components {
+  .culmen-grid {
+    --culmen-grid-gap: var(--culmen-space-4);
+    --culmen-grid-min: 16rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--culmen-grid-min), 100%), 1fr));
+    gap: var(--culmen-grid-gap);
+
+    &[data-gap="0"] {
+      --culmen-grid-gap: 0rem;
+    }
+
+    &[data-gap="1"] {
+      --culmen-grid-gap: var(--culmen-space-1);
+    }
+
+    &[data-gap="2"] {
+      --culmen-grid-gap: var(--culmen-space-2);
+    }
+
+    &[data-gap="3"] {
+      --culmen-grid-gap: var(--culmen-space-3);
+    }
+
+    &[data-gap="4"] {
+      --culmen-grid-gap: var(--culmen-space-4);
+    }
+
+    &[data-gap="6"] {
+      --culmen-grid-gap: var(--culmen-space-6);
+    }
+
+    &[data-gap="8"] {
+      --culmen-grid-gap: var(--culmen-space-8);
+    }
+
+    &[data-columns="1"] {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    &[data-columns="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &[data-columns="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &[data-columns="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    &[data-columns="6"] {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    &[data-columns="12"] {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+}

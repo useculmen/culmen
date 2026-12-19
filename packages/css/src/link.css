@@ -1,0 +1,30 @@
+@layer culmen.components {
+  .culmen-link {
+    --culmen-link-color: var(--culmen-color-accent-text);
+
+    border-radius: var(--culmen-radius-control);
+    color: var(--culmen-link-color);
+    font-family: var(--culmen-font-family-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--culmen-border-width-hairline);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration-thickness: calc(var(--culmen-border-width-hairline) * 2);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &[data-tone="neutral"] {
+      --culmen-link-color: var(--culmen-color-fg-default);
+    }
+
+    &[data-underline="hover"]:not(:hover) {
+      text-decoration-line: none;
+    }
+  }
+}

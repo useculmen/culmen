@@ -1,0 +1,10 @@
+@layer culmen.components {
+  .culmen-visually-hidden:not([data-focusable]:focus, [data-focusable]:focus-within) {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
