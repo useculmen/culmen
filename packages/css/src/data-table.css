@@ -91,7 +91,7 @@
     }
   }
 
-  .culmen-data-table__empty {
+  .culmen-data-table__empty.culmen-table__cell {
     padding-block: var(--culmen-space-8);
     color: var(--culmen-color-fg-muted);
     text-align: center;

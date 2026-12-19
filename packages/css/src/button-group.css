@@ -3,7 +3,7 @@
     display: inline-flex;
     isolation: isolate;
 
-    & > * {
+    & > :not(:only-child) {
       border-radius: 0;
 
       &:focus-visible {

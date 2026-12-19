@@ -10,7 +10,10 @@
     gap: var(--culmen-message-actions-gap);
   }
 
-  :is(.culmen-message-actions__like, .culmen-message-actions__dislike)[aria-pressed="true"] {
+  :is(
+      .culmen-message-actions__like,
+      .culmen-message-actions__dislike
+    ).culmen-button[aria-pressed="true"] {
     --culmen-button-border: var(--culmen-color-accent-bg);
     --culmen-button-bg: var(--culmen-color-accent-subtle);
     --culmen-button-fg: var(--culmen-color-accent-text);
