@@ -1,0 +1,41 @@
+@layer culmen.components {
+  .culmen-shimmer {
+    --culmen-shimmer-color: var(--culmen-color-fg-muted);
+    --culmen-shimmer-highlight: var(--culmen-color-fg-default);
+    --culmen-shimmer-duration: calc(2 * var(--culmen-duration-loop));
+
+    background: linear-gradient(
+        90deg,
+        var(--culmen-shimmer-color) 35%,
+        var(--culmen-shimmer-highlight) 50%,
+        var(--culmen-shimmer-color) 65%
+      )
+      0 0 / 200% 100%;
+    background-clip: text;
+    color: var(--culmen-shimmer-color);
+    -webkit-text-fill-color: transparent;
+    animation: culmen-shimmer-sweep var(--culmen-shimmer-duration) linear infinite;
+  }
+
+  @keyframes culmen-shimmer-sweep {
+    from {
+      background-position: 200% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-shimmer {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-shimmer {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      animation: none;
+    }
+  }
+}

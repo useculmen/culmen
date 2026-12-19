@@ -1,0 +1,28 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Shimmer",
+  tier: "ai",
+  status: "beta",
+  summary:
+    "Sweeps a highlight through a short line of text to show that a model is still working on it.",
+  parts: { root: { element: "span" } },
+  props: {},
+  markup: {
+    html: '<span class="culmen-shimmer"></span>',
+    slots: { children: ".culmen-shimmer" },
+    attributes: {},
+  },
+  dataAttributes: [],
+  cssVars: ["--culmen-shimmer-color", "--culmen-shimmer-highlight", "--culmen-shimmer-duration"],
+  keyboard: {},
+  a11y: { role: "none", wcag: ["1.4.3", "2.2.2", "2.3.3"] },
+  useWhen: [
+    "A short label names work a model is doing right now, such as Thinking or Searching the web",
+  ],
+  doNotUseWhen: [
+    "The content has not loaded and its shape is known: use Skeleton",
+    "Work of unknown length has no words to show: use Spinner",
+    "The label reports what an agent is doing across a whole run: use AgentStatus",
+  ],
+});
