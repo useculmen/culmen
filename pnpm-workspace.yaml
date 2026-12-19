@@ -17,7 +17,7 @@ catalog:
   "@solidjs/web": 2.0.5
   "@storybook/addon-a11y": 11.0.7
   "@storybook/addon-docs": 11.0.7
-  "@tabler/icons": 3.59.0
+  "@tabler/icons": 3.60.0
   "@tanstack/table-core": 9.3.1
   "@terrazzo/cli": 2.11.0
   "@terrazzo/plugin-css": 2.11.0
@@ -25,8 +25,8 @@ catalog:
   "@types/d3-scale": 4.0.9
   "@types/d3-shape": 3.2.0
   "@types/node": 26.6.12
-  "@ui-sdk/core": 0.1.0-beta.25
-  "@ui-sdk/solid": 0.1.0-beta.25
+  "@ui-sdk/core": 0.1.0-beta.26
+  "@ui-sdk/solid": 0.1.0-beta.26
   "@vitest/browser-playwright": 5.1.2
   "axe-core": 4.14.1
   "colorjs.io": 0.7.1
@@ -39,12 +39,12 @@ catalog:
   "playwright": 1.66.0
   "solid-js": 2.0.5
   "storybook": 11.0.7
-  "storybook-solidjs-vite": 11.0.1
-  "turbo": 2.11.16
-  "typescript": 7.0.2
+  "storybook-solidjs-vite": 11.0.2
+  "turbo": 2.11.17
+  "typescript": 7.1.2
   "vite": 8.4.4
   "vitest": 5.1.2
-  "wrangler": 4.175.0
+  "wrangler": 4.176.0
 catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
