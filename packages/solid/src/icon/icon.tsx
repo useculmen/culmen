@@ -1,4 +1,4 @@
-import { createContext, merge, omit, useContext } from "solid-js";
+import { DEV, createContext, merge, omit, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
@@ -26,16 +26,24 @@ export interface IconProviderProps {
   children: JSX.Element;
 }
 
-const Sprite = createContext<{ sprite: () => string }>({ sprite: () => "" });
+const Sprite = createContext<{ sprite: () => string } | null>(null);
 
 export function IconProvider(props: IconProviderProps) {
   return <Sprite value={{ sprite: () => props.sprite }}>{props.children}</Sprite>;
 }
 
+let warnedMissingSprite = false;
+
 export function Icon(props: IconProps) {
   const merged = merge({ size: "md" } as const, props);
   const rest = omit(merged, "size", "name", "label", "decorative", "class");
   const sprite = useContext(Sprite);
+  if (DEV && !warnedMissingSprite && !sprite) {
+    warnedMissingSprite = true;
+    console.warn(
+      "Culmen Icon has no IconProvider, so it draws nothing. Wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
+    );
+  }
   return (
     <svg
       {...rest}
@@ -45,7 +53,7 @@ export function Icon(props: IconProps) {
       aria-label={merged.label}
       aria-hidden={merged.label === undefined ? "true" : undefined}
     >
-      <use href={`${sprite.sprite()}#${merged.name}`} />
+      <use href={`${sprite?.sprite() ?? ""}#${merged.name}`} />
     </svg>
   );
 }
