@@ -1,0 +1,90 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-question {
+    --culmen-question-border: var(--culmen-color-border-default);
+    --culmen-question-selected: var(--culmen-color-accent-bg);
+
+    padding: var(--culmen-space-3) var(--culmen-space-4);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-question-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-question__group {
+    display: grid;
+    gap: var(--culmen-space-3);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .culmen-question__prompt {
+    padding: 0;
+    padding-block-end: var(--culmen-space-3);
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-question__options {
+    display: grid;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-question__option {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--culmen-space-2);
+    align-items: baseline;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-question-border);
+    border-radius: var(--culmen-radius-control);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &:has(:checked) {
+      border-color: var(--culmen-question-selected);
+      box-shadow: inset 0 0 0 var(--culmen-border-width-hairline) var(--culmen-question-selected);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    :disabled > .culmen-question__options > & {
+      cursor: not-allowed;
+      opacity: 0.6;
+      background: none;
+    }
+  }
+
+  .culmen-question__input {
+    margin: 0;
+    accent-color: var(--culmen-question-selected);
+    outline: none;
+  }
+
+  .culmen-question__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-question__detail {
+    grid-column: 2;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-question__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+}

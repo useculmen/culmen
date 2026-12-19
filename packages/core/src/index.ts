@@ -64,6 +64,7 @@ export * from "./reasoning.ts";
 export * from "./scroll-follow.ts";
 export type * from "./message-parts.ts";
 export * from "./plan.ts";
+export * from "./agent-progress.ts";
 export * from "./sources.ts";
 export * from "./prompt.ts";
 export * from "./highlight.ts";

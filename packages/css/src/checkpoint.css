@@ -1,0 +1,49 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-checkpoint {
+    --culmen-checkpoint-rule: var(--culmen-color-border-default);
+    --culmen-checkpoint-marker: var(--culmen-color-accent-bg);
+
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-tight);
+
+    &::before {
+      content: "";
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+      border: calc(var(--culmen-border-width-hairline) * 2) solid var(--culmen-checkpoint-marker);
+      border-radius: 50%;
+    }
+
+    &::after {
+      content: "";
+      flex: 1;
+      order: 1;
+      min-inline-size: var(--culmen-space-4);
+      border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-checkpoint-rule);
+    }
+  }
+
+  .culmen-checkpoint__label {
+    font-weight: var(--culmen-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-checkpoint__time {
+    flex: none;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-checkpoint__restore {
+    flex: none;
+    order: 2;
+  }
+}

@@ -1,0 +1,39 @@
+import { defineSpec } from "../index.ts";
+
+const entry = (tone: string, title: string, detail: string, time: string) =>
+  `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}</span><span class="culmen-activity-log__detail">${detail}</span></li>`;
+
+export default defineSpec({
+  name: "ActivityLog",
+  tier: "agentic",
+  status: "beta",
+  summary:
+    "Lists what an agent has done, oldest first, and announces each new entry as it is added.",
+  parts: {
+    root: { element: "div" },
+    entries: { element: "ol" },
+    entry: { element: "li" },
+    marker: { element: "span" },
+    title: { element: "span" },
+    time: { element: "span" },
+    detail: { element: "span" },
+  },
+  props: {},
+  markup: {
+    html: `<div class="culmen-activity-log" role="log"><ol class="culmen-activity-log__entries">${entry("neutral", "Read the failing test", "upload.test.ts", "10:41")}${entry("success", "Fixed the retry loop", "2 files changed", "10:43")}${entry("danger", "Test run failed", "3 of 128 tests failed", "10:44")}</ol></div>`,
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-tone"],
+  cssVars: ["--culmen-activity-log-marker-size", "--culmen-activity-log-rail"],
+  keyboard: {},
+  a11y: { role: "log", wcag: ["1.3.1", "1.3.2", "1.4.1", "1.4.11", "4.1.3"] },
+  useWhen: [
+    "The person wants a record of what an agent already did, such as files read, commands run and errors met",
+  ],
+  doNotUseWhen: [
+    "Showing steps that are still ahead: use Plan",
+    "Showing the input and output of one tool call: use ToolCall",
+    "Showing a short message that goes away: use Toast",
+  ],
+});

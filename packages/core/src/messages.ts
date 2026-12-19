@@ -3,6 +3,12 @@ export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { oth
 export type Message = string | PluralMessage;
 
 export const messages = {
+  "agentStatus.idle": "Idle",
+  "agentStatus.working": "Working",
+  "agentStatus.waiting": "Waiting for you",
+  "agentStatus.done": "Done",
+  "agentStatus.error": "Stopped on an error",
+  "agentStatus.paused": "Paused",
   "appShell.skip": "Skip to content",
   "approvalRequest.approve": "Allow",
   "approvalRequest.deny": "Deny",
@@ -13,6 +19,7 @@ export const messages = {
   "carousel.play": "Play",
   "carousel.pause": "Pause",
   "chart.showData": "Show data",
+  "checkpoint.restore": "Restore",
   "codeBlock.copy": "Copy",
   "codeBlock.copied": "Copied",
   "combobox.empty": "No matches",
@@ -50,6 +57,8 @@ export const messages = {
   "promptInput.removeFile": "Remove {name}",
   "promptInput.suggestions": "Suggestions",
   "promptInput.model": "Model",
+  "question.submit": "Submit",
+  "question.skip": "Skip",
   "rangeSlider.start": "Minimum",
   "rangeSlider.end": "Maximum",
   "reasoning.active": "Reasoning",

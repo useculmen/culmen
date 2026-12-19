@@ -1,0 +1,89 @@
+@layer culmen.components {
+  .culmen-activity-log {
+    --culmen-activity-log-marker-size: 0.5rem;
+    --culmen-activity-log-rail: var(--culmen-color-border-default);
+
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-activity-log__entries {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-activity-log__entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--culmen-activity-log-marker-size) 1fr auto;
+    column-gap: var(--culmen-space-3);
+    align-items: baseline;
+    padding-block-end: var(--culmen-space-3);
+
+    &:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-block: 1.25em 0;
+      inset-inline-start: calc(
+        var(--culmen-activity-log-marker-size) / 2 - var(--culmen-border-width-hairline) / 2
+      );
+      border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-activity-log-rail);
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
+
+  .culmen-activity-log__marker {
+    box-sizing: border-box;
+    inline-size: var(--culmen-activity-log-marker-size);
+    block-size: var(--culmen-activity-log-marker-size);
+    border: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+    border-radius: 50%;
+    color: var(--culmen-color-fg-muted);
+
+    [data-tone="success"] > & {
+      background: currentColor;
+      color: var(--culmen-color-success-text);
+    }
+
+    [data-tone="danger"] > & {
+      border-radius: 0;
+      background: currentColor;
+      color: var(--culmen-color-danger-text);
+      rotate: 45deg;
+    }
+  }
+
+  .culmen-activity-log__title {
+    overflow-wrap: anywhere;
+
+    [data-tone="danger"] > & {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-activity-log__time {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-100);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-activity-log__detail {
+    grid-column: 2 / -1;
+    color: var(--culmen-color-fg-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-activity-log__marker {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
