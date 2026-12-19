@@ -11,7 +11,7 @@ export default defineSpec({
   tier: "agentic",
   status: "beta",
   summary:
-    "Lets an agent stop and ask the person to choose between a few options before it carries on.",
+    "Lets an agent stop and ask the person to choose between a few options before it carries on. One choice is required, and when several are allowed the person may also submit none.",
   parts: {
     root: { element: "form" },
     group: { element: "fieldset" },

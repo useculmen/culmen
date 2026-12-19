@@ -40,13 +40,14 @@ test("holds the answer back until an option is chosen, then reports it", () => {
   expect(onAnswer).toHaveBeenCalledExactlyOnceWith(["sqlite"]);
 });
 
-test("reports every chosen option when several are allowed", () => {
+test("reports every chosen option when several are allowed, and none as an empty answer", () => {
   const { form, inputs, onAnswer } = mount({ multiple: true });
   expect(inputs.map((input) => input.type)).toEqual(["checkbox", "checkbox", "checkbox"]);
+  form.requestSubmit();
   inputs[0]!.click();
   inputs[2]!.click();
   form.requestSubmit();
-  expect(onAnswer).toHaveBeenCalledExactlyOnceWith(["postgres", "later"]);
+  expect(onAnswer.mock.calls).toEqual([[[]], [["postgres", "later"]]]);
 });
 
 test("offers Skip only when it is handled, and skipping does not answer", () => {
