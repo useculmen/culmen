@@ -1,3 +1,5 @@
+import { messages } from "./messages.ts";
+
 export const toolCallStates = [
   "input-streaming",
   "awaiting-approval",
@@ -21,12 +23,12 @@ export const toolCallTransitions = {
 export type ToolCallNextState<S extends ToolCallState> = (typeof toolCallTransitions)[S][number];
 
 export const toolCallLabels: Record<ToolCallState, string> = {
-  "input-streaming": "Preparing",
-  "awaiting-approval": "Needs approval",
-  running: "Running",
-  succeeded: "Done",
-  failed: "Failed",
-  denied: "Denied",
+  "input-streaming": messages["toolCall.input-streaming"],
+  "awaiting-approval": messages["toolCall.awaiting-approval"],
+  running: messages["toolCall.running"],
+  succeeded: messages["toolCall.succeeded"],
+  failed: messages["toolCall.failed"],
+  denied: messages["toolCall.denied"],
 };
 
 export const isToolCallSettled = (state: ToolCallState): boolean =>
