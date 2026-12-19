@@ -55,7 +55,7 @@ describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path,
 });
 
 const inactive = (target: unknown) =>
-  Boolean(document.querySelector(String(target))?.closest(":has(> :disabled)"));
+  Boolean(document.querySelector(String(target))?.closest(".culmen-input-group:has(> :disabled)"));
 
 describe.each(Object.entries(modules))("%s", (_path, module) => {
   describe.each(["light", "dark"])("in %s mode", (mode) => {
