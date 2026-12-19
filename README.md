@@ -2,7 +2,33 @@
 
 Culmen is an open source component library for SolidJS 2. It covers traditional, AI and agentic applications with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
 
-Culmen is in early development. No package is published yet.
+Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com).
+
+## Packages
+
+| Package                             | What it holds                                          |
+| ----------------------------------- | ------------------------------------------------------ |
+| [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components                |
+| [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML  |
+| [`@culmen/tokens`](packages/tokens) | Design tokens and the theme stylesheet                 |
+| [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic        |
+| [`@culmen/icons`](packages/icons)   | Semantic icon names and the SVG sprite that draws them |
+
+## Quick start
+
+```sh
+npm install @culmen/solid @culmen/css @culmen/tokens solid-js @solidjs/web
+```
+
+```tsx
+import "@culmen/tokens/theme.css";
+import "@culmen/css/button.css";
+import { Button } from "@culmen/solid/button";
+
+export const Save = () => <Button variant="outline">Save</Button>;
+```
+
+Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point and its own stylesheet.
 
 ## Development
 
