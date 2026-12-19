@@ -22,10 +22,31 @@
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-tight);
+    transform-origin: var(--transform-origin, center);
+    transition:
+      opacity var(--culmen-duration-popup) var(--culmen-easing-standard),
+      scale var(--culmen-duration-popup) var(--culmen-easing-standard);
 
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+    }
+
+    &[data-ending-style] {
+      transition-duration: var(--culmen-duration-popup-exit);
+      transition-timing-function: var(--culmen-easing-exit);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-starting-style],
+      &[data-ending-style] {
+        scale: 0.96;
+      }
     }
   }
 
