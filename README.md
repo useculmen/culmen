@@ -13,6 +13,7 @@ Culmen is in early development, so expect breaking changes before 1.0. Browse ev
 | [`@culmen/tokens`](packages/tokens) | Design tokens and the theme stylesheet                 |
 | [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic        |
 | [`@culmen/icons`](packages/icons)   | Semantic icon names and the SVG sprite that draws them |
+| [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents     |
 
 ## Quick start
 
@@ -29,6 +30,8 @@ export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
 Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point and its own stylesheet.
+
+Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
 
 ## Development
 

@@ -1,0 +1,160 @@
+import { readFile } from "node:fs/promises";
+import { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+import { find, type Entry } from "./catalog.ts";
+import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
+import { checkPlan, compare, search, type PlanNode } from "./query.ts";
+import { filterTokens, type Token } from "./tokens.ts";
+
+const instructions = [
+  "Culmen is a SolidJS 2 component library. Work in this order:",
+  "1. search_components with one query for each part of the screen.",
+  "2. compare_components when two or more results could fit.",
+  "3. get_component without sections for the outline, then with only the sections you need.",
+  "4. check_plan on the planned tree before writing code, and fix every error.",
+  "5. get_tokens for the custom properties to style and theme with.",
+  "Read the culmen skill resource once for the setup steps and the rules.",
+].join("\n");
+
+const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
+
+const planNode: z.ZodType<PlanNode> = z.lazy(() =>
+  z.object({
+    component: z.string().describe("Component name, such as Button or DatePicker"),
+    props: z
+      .record(z.string(), z.union([z.string(), z.boolean()]))
+      .optional()
+      .describe("Prop values the plan sets"),
+    children: z.array(planNode).optional(),
+  }),
+);
+
+const missing = (names: readonly string[]) =>
+  text(`Culmen has no component named ${names.join(", ")}. Use search_components to find one.`);
+
+export const createServer = (
+  catalog: readonly Entry[],
+  tokens: readonly Token[],
+  version: string,
+) => {
+  const server = new McpServer({ name: "culmen", version }, { instructions });
+
+  server.registerTool(
+    "search_components",
+    {
+      title: "Search components",
+      description:
+        "Find components for each part of a screen. Send up to 8 queries at once, such as ['date input', 'confirm delete'].",
+      inputSchema: z.object({ queries: z.array(z.string().min(1)).min(1).max(8) }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ queries }) =>
+      text(
+        JSON.stringify(
+          queries.map((query) => ({ query, results: search(catalog, query) })),
+          null,
+          2,
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "get_component",
+    {
+      title: "Read a component",
+      description: `Without sections, returns the outline with each section's size in tokens. With sections, returns those sections as Markdown. Sections: ${sectionNames.join(", ")}.`,
+      inputSchema: z.object({
+        name: z.string(),
+        sections: z.array(z.enum(sectionNames)).optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ name, sections }) => {
+      const entry = find(catalog, name);
+      if (!entry) return missing([name]);
+      return text(
+        sections
+          ? page(catalog, entry, sections)
+          : JSON.stringify(outline(catalog, entry), null, 2),
+      );
+    },
+  );
+
+  server.registerTool(
+    "compare_components",
+    {
+      title: "Compare components",
+      description:
+        "Explain when to use each of 2 to 4 components that could fit the same need, such as Dialog, Drawer and Popover.",
+      inputSchema: z.object({ names: z.array(z.string()).min(2).max(4) }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ names }) => {
+      const entries = names.map((name) => find(catalog, name));
+      const unknown = names.filter((_, index) => !entries[index]);
+      return unknown.length > 0
+        ? missing(unknown)
+        : text(compare(entries.filter((entry) => entry !== undefined)));
+    },
+  );
+
+  server.registerTool(
+    "check_plan",
+    {
+      title: "Check a plan",
+      description:
+        "Check a planned tree of components and prop values against the specs before writing code. Returns errors to fix and notes.",
+      inputSchema: z.object({ plan: z.array(planNode).min(1) }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ plan }) => {
+      const findings = plan.flatMap((node) => checkPlan(catalog, node));
+      return text(
+        findings.length === 0 ? "The plan matches the specs." : JSON.stringify(findings, null, 2),
+      );
+    },
+  );
+
+  server.registerTool(
+    "get_tokens",
+    {
+      title: "List tokens",
+      description:
+        "List design token custom properties whose names contain every word of the query, such as 'color accent' or 'duration'. Override them on the .culmen root.",
+      inputSchema: z.object({ query: z.string() }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ query }) => {
+      const matches = filterTokens(tokens, query);
+      return text(
+        matches.length === 0
+          ? "No token matches. Try one word, such as color, space, radius, font, size or duration."
+          : matches.map((token) => `${token.name}: ${token.value};`).join("\n"),
+      );
+    },
+  );
+
+  server.registerResource(
+    "llms",
+    "culmen://llms.txt",
+    { title: "Culmen docs index", mimeType: "text/markdown" },
+    (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: llmsTxt(catalog) }] }),
+  );
+
+  server.registerResource(
+    "skill",
+    "culmen://skill/SKILL.md",
+    { title: "Culmen skill", mimeType: "text/markdown" },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "text/markdown",
+          text: await readFile(new URL("../skill/culmen/SKILL.md", import.meta.url), "utf8"),
+        },
+      ],
+    }),
+  );
+
+  return server;
+};

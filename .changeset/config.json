@@ -2,5 +2,14 @@
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "baseBranch": "main",
   "access": "public",
-  "fixed": [["@culmen/tokens", "@culmen/css", "@culmen/core", "@culmen/icons", "@culmen/solid"]]
+  "fixed": [
+    [
+      "@culmen/tokens",
+      "@culmen/css",
+      "@culmen/core",
+      "@culmen/icons",
+      "@culmen/solid",
+      "@culmen/mcp"
+    ]
+  ]
 }

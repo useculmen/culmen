@@ -50,7 +50,7 @@ export default defineConfig({
       {
         test: {
           name: "node",
-          include: ["packages/{tokens,core,icons}/src/**/*.test.ts", "packages/css/*.test.ts"],
+          include: ["packages/{tokens,core,icons,mcp}/src/**/*.test.ts", "packages/css/*.test.ts"],
         },
       },
       {

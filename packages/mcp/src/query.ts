@@ -1,0 +1,140 @@
+import type { ComponentSpec } from "@culmen/core";
+import { find, type Entry } from "./catalog.ts";
+
+const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+const score = ({ id, spec }: Entry, query: string) => {
+  const terms = words(query);
+  const name = spec.name.toLowerCase();
+  const joined = terms.join("");
+  if (joined === name || terms.join("-") === id) return 100;
+  const text = new Set(words([spec.summary, ...spec.useWhen].join(" ")));
+  return (
+    (name.includes(joined) ? 40 : 0) +
+    terms.filter((term) => name.includes(term)).length * 10 +
+    terms.filter((term) => text.has(term)).length * 3
+  );
+};
+
+export const search = (catalog: readonly Entry[], query: string, limit = 5) =>
+  catalog
+    .map((entry) => ({ entry, score: score(entry, query) }))
+    .filter((hit) => hit.score > 0)
+    .toSorted((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id))
+    .slice(0, limit)
+    .map(({ entry }) => ({
+      id: entry.id,
+      name: entry.spec.name,
+      tier: entry.spec.tier,
+      status: entry.spec.status,
+      summary: entry.spec.summary,
+    }));
+
+export const compare = (entries: readonly Entry[]) =>
+  entries
+    .map(({ spec }) =>
+      [
+        `## ${spec.name}`,
+        spec.summary,
+        `Use it when:\n${spec.useWhen.map((item) => `- ${item}`).join("\n")}`,
+        `Do not use it when:\n${spec.doNotUseWhen.map((item) => `- ${item}`).join("\n")}`,
+      ].join("\n\n"),
+    )
+    .join("\n\n");
+
+export interface PlanNode {
+  component: string;
+  props?: Record<string, string | boolean> | undefined;
+  children?: PlanNode[] | undefined;
+}
+
+export interface Finding {
+  path: string;
+  severity: "error" | "note";
+  message: string;
+}
+
+const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|id|style|children|ref)$/;
+
+const distance = (a: string, b: string) => {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (const [i, left] of [...a].entries()) {
+    const current = [i + 1];
+    for (const [j, right] of [...b].entries()) {
+      current.push(
+        Math.min(
+          (previous[j + 1] ?? 0) + 1,
+          (current[j] ?? 0) + 1,
+          (previous[j] ?? 0) + (left === right ? 0 : 1),
+        ),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length] ?? 0;
+};
+
+export const closest = (catalog: readonly Entry[], name: string) => {
+  const key = name.toLowerCase();
+  const near = catalog
+    .map((entry) => ({
+      name: entry.spec.name,
+      distance: distance(key, entry.spec.name.toLowerCase()),
+    }))
+    .filter((candidate) => candidate.distance <= 2)
+    .toSorted((a, b) => a.distance - b.distance)
+    .map((candidate) => candidate.name);
+  return near.length > 0 ? near.slice(0, 3) : search(catalog, name, 3).map((hit) => hit.name);
+};
+
+const checkProp = (spec: ComponentSpec, path: string, name: string, value: string | boolean) => {
+  const prop = spec.props[name];
+  if (!prop && passThrough.test(name)) return [];
+  if (!prop) {
+    return {
+      path,
+      severity: "note",
+      message: `${name} is not in ${spec.name}'s spec, so it passes through to the rendered element. Spec props: ${Object.keys(spec.props).join(", ") || "none"}.`,
+    } satisfies Finding;
+  }
+  if (prop.type === "boolean") {
+    return typeof value === "boolean"
+      ? []
+      : ({ path, severity: "error", message: `${name} takes true or false.` } satisfies Finding);
+  }
+  return typeof value === "string" && prop.type.includes(value)
+    ? []
+    : ({
+        path,
+        severity: "error",
+        message: `${name} takes one of ${prop.type.join(", ")}, not ${JSON.stringify(value)}.`,
+      } satisfies Finding);
+};
+
+export const checkPlan = (
+  catalog: readonly Entry[],
+  node: PlanNode,
+  path = node.component,
+): Finding[] => {
+  const entry = find(catalog, node.component);
+  const children = (node.children ?? []).flatMap((child, index) =>
+    checkPlan(catalog, child, `${path} > ${child.component}[${index}]`),
+  );
+  if (!entry) {
+    const suggestions = closest(catalog, node.component);
+    return [
+      {
+        path,
+        severity: "error",
+        message: `Culmen has no ${node.component} component.${suggestions.length > 0 ? ` Closest: ${suggestions.join(", ")}.` : ""}`,
+      },
+      ...children,
+    ];
+  }
+  return [
+    ...Object.entries(node.props ?? {}).flatMap(([name, value]) =>
+      checkProp(entry.spec, path, name, value),
+    ),
+    ...children,
+  ];
+};

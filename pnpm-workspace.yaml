@@ -13,6 +13,7 @@ minimumReleaseAge: 1440
 catalog:
   "@changesets/cli": 3.2.0
   "@fontsource-variable/mona-sans": 5.3.1
+  "@modelcontextprotocol/server": 2.6.0
   "@solidjs/vite-plugin": 3.0.1
   "@solidjs/web": 2.0.5
   "@storybook/addon-a11y": 11.0.7
@@ -45,6 +46,7 @@ catalog:
   "vite": 8.4.4
   "vitest": 5.1.2
   "wrangler": 4.176.0
+  "zod": 4.6.7
 catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
