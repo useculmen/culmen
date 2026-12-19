@@ -1,6 +1,6 @@
 {
   "name": "@culmen/solid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Styled, accessible SolidJS 2 components for Culmen",
   "license": "MIT",
   "repository": {
