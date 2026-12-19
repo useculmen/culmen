@@ -85,6 +85,14 @@
         animation: culmen-button-spin var(--culmen-duration-loop) linear infinite;
       }
     }
+
+    @media (pointer: coarse) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: min(0px, (var(--culmen-button-height) - var(--culmen-size-target)) / 2);
+      }
+    }
   }
 
   @keyframes culmen-button-spin {
