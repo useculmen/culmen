@@ -1,3 +1,6 @@
+@import "./button.css";
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-button.culmen-icon-button:is(button, a) {
     inline-size: var(--culmen-button-height);
