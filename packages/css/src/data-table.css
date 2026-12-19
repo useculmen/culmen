@@ -1,3 +1,8 @@
+@import "./checkbox.css";
+@import "./native-select.css";
+@import "./pagination.css";
+@import "./table.css";
+
 @layer culmen.components {
   .culmen-data-table {
     --culmen-data-table-sort-indicator: var(--culmen-color-fg-muted);

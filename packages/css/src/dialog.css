@@ -1,3 +1,5 @@
+@import "./button.css";
+
 @layer culmen.components {
   .culmen-dialog {
     --culmen-dialog-width: 32rem;

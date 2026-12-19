@@ -1,3 +1,5 @@
+@import "./field.css";
+
 @layer culmen.components {
   .culmen-otp-field {
     --culmen-otp-field-slot-size: var(--culmen-size-control-md);

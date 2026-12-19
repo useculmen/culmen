@@ -1,3 +1,5 @@
+@import "./field.css";
+
 @layer culmen.components {
   .culmen-text-field {
     --culmen-text-field-bg: var(--culmen-color-bg-surface);

@@ -17,7 +17,7 @@ npm install @culmen/css @culmen/tokens
 </body>
 ```
 
-Each component is styled through a class and its `data-*` attributes, listed in the component's spec in `@culmen/core`.
+Each component is styled through a class and its `data-*` attributes, listed in the component's spec in `@culmen/core`. A stylesheet imports the stylesheets of the components it renders, so one import per component is enough.
 
 ## License
 

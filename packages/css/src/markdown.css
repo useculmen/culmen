@@ -1,3 +1,5 @@
+@import "./code-block.css";
+
 @layer culmen.components {
   .culmen-markdown {
     --culmen-markdown-code-bg: var(--culmen-color-bg-surface);
