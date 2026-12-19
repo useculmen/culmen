@@ -48,7 +48,12 @@ export const button = (text: string, attributes: Record<string, string> = {}) =>
 export const isOpen = (element: Element | null) => element?.matches(":popover-open") ?? false;
 
 export const animationsDone = () =>
-  Promise.all(document.getAnimations().map((animation) => animation.finished));
+  Promise.all(
+    document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+      .map((animation) => animation.finished),
+  );
 
 export const expectNoAxeViolations = async () => {
   await animationsDone();
