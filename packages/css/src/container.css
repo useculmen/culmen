@@ -1,0 +1,29 @@
+@layer culmen.components {
+  .culmen-container {
+    --culmen-container-max: 64rem;
+    --culmen-container-padding: var(--culmen-space-4);
+
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--culmen-container-max);
+    margin-inline: auto;
+    padding-inline: var(--culmen-container-padding);
+    container-type: inline-size;
+
+    &[data-size="sm"] {
+      --culmen-container-max: 40rem;
+    }
+
+    &[data-size="md"] {
+      --culmen-container-max: 48rem;
+    }
+
+    &[data-size="xl"] {
+      --culmen-container-max: 80rem;
+    }
+
+    &[data-size="full"] {
+      --culmen-container-max: none;
+    }
+  }
+}

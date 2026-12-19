@@ -1,0 +1,31 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Grid",
+  tier: "foundation",
+  status: "beta",
+  summary:
+    "Lays children out in equal columns, either a fixed count or as many as fit the space it is given.",
+  parts: { root: { element: "div" } },
+  props: {
+    columns: { type: ["auto", "1", "2", "3", "4", "6", "12"], default: "auto" },
+    gap: { type: ["0", "1", "2", "3", "4", "6", "8"], default: "4" },
+  },
+  markup: {
+    html: '<div class="culmen-grid"></div>',
+    slots: { children: ".culmen-grid" },
+    attributes: { columns: "data-columns", gap: "data-gap" },
+  },
+  dataAttributes: ["data-columns", "data-gap"],
+  cssVars: ["--culmen-grid-gap", "--culmen-grid-min"],
+  keyboard: {},
+  a11y: { role: "none", wcag: ["1.3.2", "1.4.10"] },
+  useWhen: [
+    "Laying out cards or fields in equal columns",
+    "Letting the column count follow the width of the container with columns set to auto",
+  ],
+  doNotUseWhen: [
+    "A single row or column: use Stack",
+    "Rows and columns of data with headers: use Table",
+  ],
+});
