@@ -1,0 +1,115 @@
+@layer culmen.components {
+  .culmen-file-changes {
+    --culmen-file-changes-border: var(--culmen-color-border-default);
+    --culmen-file-changes-bg: var(--culmen-color-bg-surface);
+
+    border: var(--culmen-border-width-hairline) solid var(--culmen-file-changes-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-file-changes-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-file-changes__title {
+    margin: 0;
+    padding: var(--culmen-space-2) var(--culmen-space-4);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-file-changes-border);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-file-changes__files {
+    margin: 0;
+    padding: var(--culmen-space-1) 0;
+    list-style: none;
+  }
+
+  .culmen-file-changes__file {
+    display: flex;
+    align-items: baseline;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-1) var(--culmen-space-4);
+
+    &::before {
+      content: "M";
+      flex: none;
+      inline-size: 1em;
+      color: var(--culmen-color-fg-muted);
+      font-family: var(--culmen-font-family-code);
+      font-weight: var(--culmen-font-weight-bold);
+      text-align: center;
+    }
+
+    &[data-status="added"]::before {
+      content: "A";
+      color: var(--culmen-color-success-text);
+    }
+
+    &[data-status="deleted"]::before {
+      content: "D";
+      color: var(--culmen-color-danger-text);
+    }
+
+    &[data-status="renamed"]::before {
+      content: "R";
+      color: var(--culmen-color-accent-text);
+    }
+
+    &[data-status="deleted"] > .culmen-file-changes__path {
+      text-decoration: line-through;
+    }
+  }
+
+  .culmen-file-changes__path {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--culmen-font-family-code);
+    font-size: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &:is(button) {
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-offset);
+        border-radius: var(--culmen-border-width-hairline);
+      }
+    }
+  }
+
+  .culmen-file-changes__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-file-changes__stats {
+    display: flex;
+    flex: none;
+    gap: var(--culmen-space-2);
+    margin-inline-start: auto;
+    font-family: var(--culmen-font-family-code);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-file-changes__added {
+    color: var(--culmen-color-success-text);
+  }
+
+  .culmen-file-changes__removed {
+    color: var(--culmen-color-danger-text);
+  }
+}
