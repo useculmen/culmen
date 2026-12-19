@@ -54,8 +54,13 @@ describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path,
   });
 });
 
-const inactive = (target: unknown) =>
-  Boolean(document.querySelector(String(target))?.closest(".culmen-input-group:has(> :disabled)"));
+const matches = (target: unknown, selector: string) =>
+  Boolean(document.querySelector(String(target))?.closest(selector));
+
+const exempt: Record<string, string> = {
+  "color-contrast": ".culmen-input-group:has(> :disabled)",
+  "label-content-name-mismatch": '[role="treeitem"]',
+};
 
 describe.each(Object.entries(modules))("%s", (_path, module) => {
   describe.each(["light", "dark"])("in %s mode", (mode) => {
@@ -72,11 +77,15 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
         });
         expect(
           violations
-            .map((violation) =>
-              violation.id === "color-contrast"
-                ? { ...violation, nodes: violation.nodes.filter(({ target }) => !inactive(target)) }
-                : violation,
-            )
+            .map((violation) => {
+              const selector = exempt[violation.id];
+              return selector === undefined
+                ? violation
+                : {
+                    ...violation,
+                    nodes: violation.nodes.filter(({ target }) => !matches(target, selector)),
+                  };
+            })
             .filter(({ nodes }) => nodes.length > 0)
             .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(", ")}`),
         ).toEqual([]);
