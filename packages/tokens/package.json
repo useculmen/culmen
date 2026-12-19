@@ -10,13 +10,14 @@
   },
   "files": [
     "dist",
-    "src/theme.css"
+    "src/*.css"
   ],
   "type": "module",
   "sideEffects": [
     "*.css"
   ],
   "exports": {
+    "./tailwind.css": "./src/tailwind.css",
     "./theme.css": "./src/theme.css",
     "./tokens.css": "./dist/tokens.css"
   },
@@ -32,6 +33,7 @@
     "@terrazzo/cli": "catalog:",
     "@terrazzo/plugin-css": "catalog:",
     "@terrazzo/token-tools": "catalog:",
-    "colorjs.io": "catalog:"
+    "colorjs.io": "catalog:",
+    "tailwindcss": "catalog:"
   }
 }

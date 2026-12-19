@@ -16,6 +16,28 @@ npm install @culmen/tokens
 <body class="culmen" data-mode="dark">
 ```
 
+## Tailwind CSS 4
+
+A Tailwind app loads Culmen with one import, placed before Tailwind's own:
+
+```css
+@import "@culmen/tokens/tailwind.css";
+@import "tailwindcss";
+```
+
+`tailwind.css` loads `theme.css` and maps the semantic and scale tokens into Tailwind's theme, so utilities resolve to Culmen tokens and follow the theme and mode of the nearest `.culmen` root. It also places the Culmen layers after Tailwind's `base` layer and before `utilities`, which is why it comes first: Preflight does not restyle Culmen components, and a utility class on a component wins. Culmen does not depend on Tailwind, and nothing here is needed without it.
+
+| Tokens                                                                | Utilities                                                             |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `color.bg.*`, `color.fg.*`, `color.border.*`                          | `bg-surface`, `text-muted`, `border-control`                          |
+| Other semantic colors                                                 | `bg-accent-bg`, `text-danger-text`, `ring-focus-ring`, `fill-chart-1` |
+| `space.*`, `size.control.*`                                           | `p-4`, `gap-0.5`, `h-control-md`                                      |
+| `radius.*`, `border.width.*`, `shadow.*`                              | `rounded-control`, `border-hairline`, `shadow-overlay`                |
+| `font.family.*`, `font.size.*`, `font.weight.*`, `font.line-height.*` | `font-text`, `text-300`, `font-semibold`, `leading-tight`             |
+| `duration.*`, `easing.*`                                              | `duration-fast`, `ease-standard`                                      |
+
+Tailwind's own spacing scale and palette stay available. Primitive colors and the focus ring sizes are not mapped.
+
 ## License
 
 [MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)
