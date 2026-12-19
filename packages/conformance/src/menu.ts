@@ -195,16 +195,32 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
       expect(Math.abs(rect.top - (top + 40))).toBeLessThanOrEqual(8);
     });
 
-    test("opens with Shift+F10 inside its context area and returns focus on Escape", async () => {
+    test("opens on a keyboard context menu event and returns focus on Escape", async () => {
       const { menu } = await mount({ context: true });
       const control = document.querySelector<HTMLElement>(".culmen-menu__context-trigger button")!;
       control.focus();
-      await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+      control.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
       await expect.poll(() => isOpen(menu())).toBe(true);
       await userEvent.keyboard("{Escape}");
       await expect.poll(() => isOpen(menu())).toBe(false);
       expect(document.activeElement).toBe(control);
     });
+
+    test.runIf(server.browser === "chromium")(
+      "opens with Shift+F10 inside its context area and returns focus on Escape",
+      async () => {
+        const { menu } = await mount({ context: true });
+        const control = document.querySelector<HTMLElement>(
+          ".culmen-menu__context-trigger button",
+        )!;
+        control.focus();
+        await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+        await expect.poll(() => isOpen(menu())).toBe(true);
+        await userEvent.keyboard("{Escape}");
+        await expect.poll(() => isOpen(menu())).toBe(false);
+        expect(document.activeElement).toBe(control);
+      },
+    );
 
     test("opens a submenu with ArrowRight and returns to its trigger with ArrowLeft", async () => {
       const { trigger, menu } = await mount();

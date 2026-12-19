@@ -38,7 +38,7 @@ export function describeOtpField(render: Render<OtpFieldContract>, { scripted = 
   describe("OtpField input", () => {
     test("asks the platform to fill a one-time code", () => {
       const { input } = mount();
-      expect(input.autocomplete).toBe("one-time-code");
+      expect(input.getAttribute("autocomplete")).toBe("one-time-code");
       expect(input.inputMode).toBe("numeric");
       expect(input.maxLength).toBe(6);
     });
