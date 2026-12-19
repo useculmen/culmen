@@ -2,7 +2,7 @@ import { merge, omit } from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/container";
-import type { LayoutElement } from "../stack/stack.tsx";
+import type { LayoutElement } from "../layout-element.ts";
 
 type ContainerSpecProps = SpecProps<typeof spec>;
 
