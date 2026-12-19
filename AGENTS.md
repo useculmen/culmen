@@ -57,6 +57,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 - The subject reads `type(scope): summary`, in the imperative, in at most 72 characters.
 - The type is one of `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build` or `chore`.
 - The body has `Why`, `What`, `How` and `Evidence` lines. Evidence cites tests you ran and measurements you took.
+- A message carries no tool attribution: no co-author trailer for a coding agent or bot, no session link and no generated-by line.
 - The commit-msg hook rejects a message that breaks these rules.
 
 ## Releases
