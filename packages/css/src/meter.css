@@ -1,0 +1,77 @@
+@layer culmen.components {
+  .culmen-meter {
+    --culmen-meter-height: var(--culmen-space-2);
+    --culmen-meter-track: var(--culmen-color-bg-hover);
+    --culmen-meter-indicator: var(--culmen-color-accent-bg);
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--culmen-space-1) var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-tone="success"] {
+      --culmen-meter-indicator: var(--culmen-color-success-bg);
+    }
+
+    &[data-tone="warning"] {
+      --culmen-meter-indicator: var(--culmen-color-warning-bg);
+    }
+
+    &[data-tone="danger"] {
+      --culmen-meter-indicator: var(--culmen-color-danger-bg);
+    }
+  }
+
+  .culmen-meter__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-meter__value {
+    grid-column: 2;
+    color: var(--culmen-color-fg-muted);
+
+    [data-tone="warning"] > & {
+      color: var(--culmen-color-warning-text);
+    }
+
+    [data-tone="danger"] > & {
+      color: var(--culmen-color-danger-text);
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+  }
+
+  .culmen-meter__track {
+    grid-column: 1 / -1;
+    block-size: var(--culmen-meter-height);
+    overflow: hidden;
+    border-radius: var(--culmen-meter-height);
+    background: var(--culmen-meter-track);
+  }
+
+  .culmen-meter__indicator {
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--culmen-meter-indicator);
+    transition: inline-size var(--culmen-duration-normal) var(--culmen-easing-standard);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-meter__track {
+      border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+
+    .culmen-meter__indicator {
+      background: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-meter__indicator {
+      transition: none;
+    }
+  }
+}
