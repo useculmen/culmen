@@ -15,7 +15,8 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./sprite.svg": "./dist/sprite.svg"
+    "./sprite.svg": "./dist/sprite.svg",
+    "./files.svg": "./dist/files.svg"
   },
   "publishConfig": {
     "exports": {
@@ -23,16 +24,18 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
-      "./sprite.svg": "./dist/sprite.svg"
+      "./sprite.svg": "./dist/sprite.svg",
+      "./files.svg": "./dist/files.svg"
     },
     "access": "public",
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/sprite.ts",
+    "build": "tsc -p tsconfig.build.json && node scripts/sprite.ts && node scripts/files.ts",
     "prepack": "pnpm build"
   },
   "devDependencies": {
-    "@tabler/icons": "catalog:"
+    "@tabler/icons": "catalog:",
+    "material-icon-theme": "catalog:"
   }
 }

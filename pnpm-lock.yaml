@@ -255,6 +255,9 @@ catalogs:
     marked:
       specifier: 18.4.2
       version: 18.4.2
+    material-icon-theme:
+      specifier: 5.41.0
+      version: 5.41.0
     oxfmt:
       specifier: 0.83.0
       version: 0.83.0
@@ -403,6 +406,9 @@ importers:
       '@tabler/icons':
         specifier: 'catalog:'
         version: 3.60.0
+      material-icon-theme:
+        specifier: 'catalog:'
+        version: 5.41.0
 
   packages/mcp:
     dependencies:
@@ -2083,6 +2089,9 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
+  chroma-js@3.3.0:
+    resolution: {integrity: sha512-afEEP0zHO4dxwrqTllKSFWs83+u+htEsmyvSe8IPjKjrfy3qmNk+vpWAdpbA2fJa14LTgkGyemC74J6v3HSUZA==}
+
   cloudflare@5.2.0:
     resolution: {integrity: sha512-dVzqDpPFYR9ApEC9e+JJshFJZXcw4HzM8W+3DHzO5oy9+8rLC53G7x6fEf9A7/gSuSCxuvndzui5qJKftfIM9A==}
 
@@ -2433,6 +2442,10 @@ packages:
     resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
     engines: {node: '>= 20'}
     hasBin: true
+
+  material-icon-theme@5.41.0:
+    resolution: {integrity: sha512-IRjOqhhqX0ELmXCVMvNcnLmvE/ARlSTfTF7OtiFQWQSMcD9F0uZSZY/5og+CphDZaIbifITHpNIOldiev7/NYw==}
+    engines: {vscode: ^1.55.0}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -4134,6 +4147,8 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
+  chroma-js@3.3.0: {}
+
   cloudflare@5.2.0:
     dependencies:
       '@types/node': 18.19.130
@@ -4454,6 +4469,10 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   marked@18.4.2: {}
+
+  material-icon-theme@5.41.0:
+    dependencies:
+      chroma-js: 3.3.0
 
   math-intrinsics@1.1.0: {}
 

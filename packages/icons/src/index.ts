@@ -248,3 +248,4 @@ export const iconNames = [
 ] as const;
 
 export type IconName = (typeof iconNames)[number];
+export { fileIcon, fileIconNames, type FileIconName } from "./files.ts";
