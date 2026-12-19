@@ -1,0 +1,32 @@
+import { describe, expect, test } from "vitest";
+import { find, loadCatalog } from "./catalog.ts";
+import { llmsTxt, page, related, sectionNames } from "./docs.ts";
+
+const catalog = await loadCatalog();
+
+describe("generated docs", () => {
+  test("load every spec in @culmen/core", () => {
+    expect(catalog.length).toBeGreaterThan(70);
+    expect(catalog.every((entry) => entry.spec.name.length > 0)).toBe(true);
+  });
+
+  test("give every component a page with every section", () => {
+    for (const entry of catalog) {
+      const markdown = page(catalog, entry);
+      expect(markdown.match(/^## /gm)).toHaveLength(sectionNames.length);
+      expect(markdown).toContain(`@culmen/solid/${entry.id}`);
+    }
+  });
+
+  test("list every component once in llms.txt", () => {
+    const index = llmsTxt(catalog);
+    for (const entry of catalog) {
+      expect(index.split(`(components/${entry.id}.md)`)).toHaveLength(2);
+    }
+  });
+
+  test("relate a component to the ones its spec sends the reader to", () => {
+    const names = related(catalog, find(catalog, "Dialog")!).map((entry) => entry.spec.name);
+    expect(names).toEqual(expect.arrayContaining(["AlertDialog", "Popover", "Toast"]));
+  });
+});

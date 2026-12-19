@@ -395,6 +395,12 @@ importers:
         specifier: 'catalog:'
         version: 3.60.0
 
+  packages/mcp:
+    dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/solid:
     dependencies:
       '@culmen/core':

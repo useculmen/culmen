@@ -1,0 +1,36 @@
+{
+  "name": "@culmen/mcp",
+  "version": "0.2.0",
+  "description": "Agent docs for Culmen, generated from the component specs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/useculmen/culmen.git",
+    "directory": "packages/mcp"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/docs.ts",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@culmen/core": "workspace:*"
+  }
+}
