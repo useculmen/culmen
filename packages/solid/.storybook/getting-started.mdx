@@ -68,6 +68,17 @@ import { IconProvider } from "@culmen/solid/icon";
 </IconProvider>;
 ```
 
+`FileIcon` draws a full-color icon for a file's type from a second sprite, which `FileIconProvider` passes down the same way.
+
+```tsx
+import files from "@culmen/icons/files.svg?url";
+import { FileIconProvider } from "@culmen/solid/file-icon";
+
+<FileIconProvider sprite={files}>
+  <App />
+</FileIconProvider>;
+```
+
 ## Find a component
 
 Each page in the sidebar has live samples, a props table built from the component's spec, and the source of every story in the code panel. The spec for any component is importable from `@culmen/core/specs/<name>`. It lists the component's parts, props, keyboard contract and accessibility requirements.
