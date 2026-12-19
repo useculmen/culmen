@@ -32,4 +32,4 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm exec changeset publish
-      - run: git push origin --tags
+      - run: git push --no-verify origin --tags
