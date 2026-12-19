@@ -1,0 +1,87 @@
+@layer culmen.components {
+  .culmen-agent-status {
+    --culmen-agent-status-dot-size: 0.5rem;
+    --culmen-agent-status-dot-color: var(--culmen-color-fg-muted);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-tight);
+
+    &[data-state="working"] {
+      --culmen-agent-status-dot-color: var(--culmen-color-accent-bg);
+    }
+
+    &[data-state="waiting"] {
+      --culmen-agent-status-dot-color: var(--culmen-color-warning-text);
+    }
+
+    &[data-state="done"] {
+      --culmen-agent-status-dot-color: var(--culmen-color-success-text);
+    }
+
+    &[data-state="error"] {
+      --culmen-agent-status-dot-color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-agent-status__dot {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--culmen-agent-status-dot-size);
+    block-size: var(--culmen-agent-status-dot-size);
+    border: calc(var(--culmen-border-width-hairline) * 2) solid var(--culmen-agent-status-dot-color);
+    border-radius: 50%;
+
+    [data-state="working"] > & {
+      background: var(--culmen-agent-status-dot-color);
+      animation: culmen-agent-status-pulse var(--culmen-duration-loop) var(--culmen-easing-standard)
+        infinite;
+    }
+
+    [data-state="waiting"] > & {
+      background: linear-gradient(90deg, var(--culmen-agent-status-dot-color) 50%, transparent 50%);
+    }
+
+    [data-state="done"] > & {
+      background: var(--culmen-agent-status-dot-color);
+    }
+
+    [data-state="error"] > & {
+      border-radius: 0;
+      background: var(--culmen-agent-status-dot-color);
+      rotate: 45deg;
+    }
+
+    [data-state="paused"] > & {
+      border-block: 0;
+      border-radius: 0;
+    }
+  }
+
+  @keyframes culmen-agent-status-pulse {
+    50% {
+      opacity: 0.4;
+      scale: 0.75;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-agent-status {
+      --culmen-agent-status-dot-color: CanvasText;
+    }
+
+    .culmen-agent-status__dot {
+      forced-color-adjust: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-agent-status__dot {
+      animation: none;
+    }
+  }
+}
