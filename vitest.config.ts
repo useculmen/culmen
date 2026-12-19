@@ -7,6 +7,7 @@ import type { BrowserCommand } from "vitest/node";
 declare module "vitest" {
   interface ProvidedContext {
     screenshots: boolean;
+    specMarkup: string;
   }
 }
 
@@ -14,6 +15,7 @@ declare module "vitest/browser" {
   interface BrowserCommands {
     emulateForcedColors: (active: boolean) => Promise<void>;
     movePointerAway: () => Promise<void>;
+    printSpecMarkup: (html: string) => Promise<void>;
   }
 }
 
@@ -26,11 +28,15 @@ const movePointerAway: BrowserCommand<[]> = async ({ page }) => {
   if (viewport) await page.mouse.move(viewport.width - 1, viewport.height - 1);
 };
 
+const printSpecMarkup: BrowserCommand<[html: string]> = (_, html) => {
+  process.stdout.write(`\nspec-markup:${html}\n`);
+};
+
 const browser = () => ({
   enabled: true,
   headless: true,
   provider: playwright(),
-  commands: { emulateForcedColors, movePointerAway },
+  commands: { emulateForcedColors, movePointerAway, printSpecMarkup },
   expect: {
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
@@ -64,7 +70,10 @@ export default defineConfig({
           name: "solid",
           include: ["src/**/*.test.tsx"],
           browser: browser(),
-          provide: { screenshots: existsSync("/ms-playwright") },
+          provide: {
+            screenshots: existsSync("/ms-playwright"),
+            specMarkup: process.env.CULMEN_SPEC_MARKUP ?? "",
+          },
         },
       },
     ],
