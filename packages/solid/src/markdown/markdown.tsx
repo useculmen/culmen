@@ -105,7 +105,7 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
   )) satisfies View<Parent>,
   text: ((props) => <Inlines nodes={props.node.children} />) satisfies View<Parent>,
   code: ((props) => (
-    <pre>
+    <pre tabindex="0">
       <code data-language={props.node.language ?? undefined}>
         <CodeTokens
           code={props.node.text}

@@ -1,3 +1,4 @@
+import axe from "axe-core";
 import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
@@ -50,5 +51,36 @@ describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path,
         .element(page.elementLocator(host))
         .toMatchScreenshot(`${component}-${name}-${mode}`);
     });
+  });
+});
+
+const inactive = (target: unknown) =>
+  Boolean(document.querySelector(String(target))?.closest(".culmen-input-group:has(> :disabled)"));
+
+describe.each(Object.entries(modules))("%s", (_path, module) => {
+  describe.each(["light", "dark"])("in %s mode", (mode) => {
+    test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
+      "%s passes axe",
+      async (_name, Story) => {
+        document.body.dataset.mode = mode;
+        const host = document.createElement("div");
+        document.body.append(host);
+        dispose = render(() => Story(), host);
+        flush();
+        const { violations } = await axe.run(document.body, {
+          rules: { region: { enabled: false } },
+        });
+        expect(
+          violations
+            .map((violation) =>
+              violation.id === "color-contrast"
+                ? { ...violation, nodes: violation.nodes.filter(({ target }) => !inactive(target)) }
+                : violation,
+            )
+            .filter(({ nodes }) => nodes.length > 0)
+            .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(", ")}`),
+        ).toEqual([]);
+      },
+    );
   });
 });
