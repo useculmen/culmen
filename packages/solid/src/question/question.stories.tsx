@@ -43,6 +43,10 @@ export const SeveralAnswers: Story = {
   },
 };
 
+export const OtherAndNote: Story = {
+  args: { allowOther: true, allowNote: true },
+};
+
 export const Answered: Story = {
   args: { disabled: true },
 };

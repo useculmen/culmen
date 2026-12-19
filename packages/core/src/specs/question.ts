@@ -11,7 +11,7 @@ export default defineSpec({
   tier: "agentic",
   status: "beta",
   summary:
-    "Lets an agent stop and ask the person to choose between a few options before it carries on. One choice is required, and when several are allowed the person may also submit none.",
+    "Lets an agent stop and ask the person to choose between a few options before it carries on. It can take one answer or several, an answer the person types themselves, and a note. One choice is required, and when several are allowed the person may also submit none.",
   parts: {
     root: { element: "form" },
     group: { element: "fieldset" },
@@ -21,6 +21,10 @@ export default defineSpec({
     input: { element: "input" },
     label: { element: "span" },
     detail: { element: "span" },
+    other: { element: "input" },
+    note: { element: "label" },
+    noteLabel: { element: "span" },
+    noteInput: { element: "textarea" },
     actions: { element: "div" },
     submit: { element: "button" },
     skip: { element: "button" },
@@ -29,21 +33,22 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
   },
   markup: {
-    html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__prompt"></legend><div class="culmen-question__options">${option("postgres", "Postgres", "Already runs in staging")}${option("sqlite", "SQLite", "No server to manage")}${option("later", "Decide later", "Keep the in-memory store for now")}</div><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
+    html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__prompt"></legend><div class="culmen-question__options">${option("postgres", "Postgres", "Already runs in staging")}${option("sqlite", "SQLite", "No server to manage")}${option("later", "Decide later", "Keep the in-memory store for now")}<label class="culmen-question__option" data-other><input class="culmen-question__input" type="radio" name="answer" value="" required><span class="culmen-question__label">Other</span></label><input class="culmen-text-field culmen-question__other" type="text" name="answer-other" aria-label="Your answer"></div><label class="culmen-question__note"><span class="culmen-question__note-label">Add a note</span><textarea class="culmen-text-area culmen-question__note-input" name="answer-note" rows="2"></textarea></label><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
     slots: { prompt: ".culmen-question__prompt" },
     attributes: { disabled: { on: ".culmen-question__group", name: "disabled" } },
   },
-  dataAttributes: [],
+  dataAttributes: ["data-other"],
   cssVars: ["--culmen-question-border", "--culmen-question-selected"],
   keyboard: {
     Tab: "move to the options, then to the buttons",
     "ArrowDown / ArrowUp": "move between options when only one can be chosen",
-    Space: "choose the focused option",
+    Space: "choose the focused option, and Other shows a field for a typed answer",
     Enter: "submit the answer",
   },
   a11y: { role: "form", wcag: ["1.3.1", "1.4.1", "2.1.1", "3.3.2", "4.1.2"] },
   useWhen: [
     "An agent cannot continue without a choice from the person, and the likely answers are known",
+    "The likely answers may not cover every case, so the person can type their own or add a note",
   ],
   doNotUseWhen: [
     "Asking permission to run one action: use ApprovalRequest",

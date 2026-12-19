@@ -7,7 +7,16 @@ import { Question, type QuestionProps } from "./question.tsx";
 
 describeQuestion((props, container) => {
   const dispose = render(
-    () => <Question options={questionFixture} onAnswer={() => {}} onSkip={() => {}} {...props} />,
+    () => (
+      <Question
+        options={questionFixture}
+        allowOther
+        allowNote
+        onAnswer={() => {}}
+        onSkip={() => {}}
+        {...props}
+      />
+    ),
     container,
   );
   flush();
@@ -37,7 +46,8 @@ test("holds the answer back until an option is chosen, then reports it", () => {
   expect(onAnswer).not.toHaveBeenCalled();
   inputs[1]!.click();
   form.requestSubmit();
-  expect(onAnswer).toHaveBeenCalledExactlyOnceWith(["sqlite"]);
+  expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ values: ["sqlite"] });
+  expect(form.querySelector(".culmen-question__other, .culmen-question__note")).toBeNull();
 });
 
 test("reports every chosen option when several are allowed, and none as an empty answer", () => {
@@ -47,7 +57,25 @@ test("reports every chosen option when several are allowed, and none as an empty
   inputs[0]!.click();
   inputs[2]!.click();
   form.requestSubmit();
-  expect(onAnswer.mock.calls).toEqual([[[]], [["postgres", "later"]]]);
+  expect(onAnswer.mock.calls).toEqual([[{ values: [] }], [{ values: ["postgres", "later"] }]]);
+});
+
+test("asks for the typed answer once Other is chosen, and reports it with the note", () => {
+  const { form, inputs, onAnswer } = mount({ multiple: true, allowOther: true, allowNote: true });
+  const typed = form.querySelector<HTMLInputElement>(".culmen-question__other")!;
+  inputs[0]!.click();
+  form.querySelector<HTMLInputElement>("[data-other] input")!.click();
+  flush();
+  form.requestSubmit();
+  expect(onAnswer).not.toHaveBeenCalled();
+  typed.value = " Turso ";
+  form.querySelector("textarea")!.value = "We already pay for it.";
+  form.requestSubmit();
+  expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+    values: ["postgres"],
+    other: "Turso",
+    note: "We already pay for it.",
+  });
 });
 
 test("offers Skip only when it is handled, and skipping does not answer", () => {
