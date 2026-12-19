@@ -14,6 +14,8 @@ export default defineSpec({
     option: { element: "option" },
     description: { element: "p" },
     error: { element: "p" },
+    input: { element: "select" },
+    placeholder: { element: "option" },
   },
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },

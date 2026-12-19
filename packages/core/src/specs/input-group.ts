@@ -15,6 +15,7 @@ export default defineSpec({
     end: { element: "span" },
     description: { element: "p" },
     error: { element: "p" },
+    addon: { element: "span" },
   },
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },

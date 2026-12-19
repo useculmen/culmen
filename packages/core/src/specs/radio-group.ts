@@ -17,6 +17,7 @@ export default defineSpec({
     item: { element: "label" },
     input: { element: "input" },
     error: { element: "p" },
+    text: { element: "span" },
   },
   props: {
     orientation: { type: ["vertical", "horizontal"], default: "vertical" },

@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "core",
   status: "beta",
   summary: "Triggers an action on the current page. Use Link for navigation.",
-  parts: { root: { element: "button" } },
+  parts: { root: { element: "button" }, label: { element: "span" } },
   props: {
     variant: { type: ["solid", "outline", "ghost"], default: "solid" },
     size: { type: ["sm", "md", "lg"], default: "md" },

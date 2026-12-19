@@ -14,6 +14,7 @@ These rules apply to every contributor, human or agent.
 
 - `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core` and `@culmen/conformance` know nothing about any framework.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
+- `pnpm scaffold <name> [tier]` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
 - Token custom properties sit on `:root` and on each `.culmen` root, so a build that lowers `light-dark()` still resolves them, and theme overrides target `.culmen` rather than `:root`. Color scheme and any base styles apply only inside a `.culmen` root, and `data-mode="light"` or `data-mode="dark"` on that root fixes the mode. Tests and Storybook render inside `body.culmen`.
 - Stories set `parameters: { spec }`, and their controls come from the spec. Each framework has its own Storybook, so other targets can be composed beside it later.
@@ -32,6 +33,8 @@ These rules apply to every contributor, human or agent.
 - Component tests run in Chromium through Vitest browser mode. `pnpm test` runs every project's Chromium instance. Run `pnpm exec playwright install chromium` once. Firefox and WebKit support is deferred; `pnpm test:engines` runs all three when their browsers are installed.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
 - Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in the official Playwright container, and the screenshot tests run only there: in `pnpm screenshots` and in the Release workflow, which runs in the same image. After an intended visual change, run `pnpm screenshots`, which needs Docker, and review the new images. Storybook loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
+- `packages/css/rules.test.ts` checks every stylesheet: all rules sit in the components layer, every `--culmen-*` property it reads is defined by a token or a stylesheet, classes start with `culmen-`, colors come from tokens or system colors, spacing, position and size use logical properties, and no `px` value is over 2.
+- `packages/css/specs.test.ts` checks every spec against the rest of the repository: it has a stylesheet, a conformance suite, a Solid folder and a story, it says when to use the component, its CSS variables are defined, and it names a part for every element class in its markup.
 - Shared conformance tests live in `@culmen/conformance` and run against the rendered DOM. Each framework binding runs them by passing a render function. `@culmen/css` runs them against the markup in the spec, skipping only the behavior that needs JavaScript, and every binding must render exactly that markup. They check axe-core in light and dark mode for every prop value in the spec.
 
 ## Solid 2
