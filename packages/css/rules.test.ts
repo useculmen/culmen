@@ -1,0 +1,60 @@
+import { globSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { describe, expect, test } from "vitest";
+
+const directory = join(import.meta.dirname, "src");
+const read = (file: string) => readFileSync(file, "utf8");
+const all = (text: string, pattern: RegExp) =>
+  [...text.matchAll(pattern)].map((match) => match[1]!);
+const unique = (values: string[]) => [...new Set(values)];
+
+const sheets = globSync("*.css", { cwd: directory })
+  .toSorted()
+  .map((file) => [basename(file, ".css"), read(join(directory, file))] as const);
+
+const declarations = /(--culmen-[a-z0-9-]+)\s*:/g;
+
+const known = new Set([
+  ...all(read(join(import.meta.dirname, "../tokens/dist/tokens.css")), declarations),
+  ...sheets.flatMap(([, css]) => all(css, declarations)),
+]);
+
+const selectorsOnly = (css: string) =>
+  css.replaceAll(/@layer [a-z.]+|url\([^)]*\)|"[^"]*"|\d*\.\d+[a-z%]*/g, "");
+
+const physical =
+  /^\s*((?:margin|padding)-(?:left|right|top|bottom)|left|right|top|bottom|(?:min-|max-)?(?:width|height))\s*:/gm;
+
+const literalColor = /(#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\()/gi;
+
+describe.each(sheets)("%s.css", (_, css) => {
+  test("puts every rule in the components layer", () => {
+    const topLevel = css
+      .replaceAll(/^@import [^;]+;$/gm, "")
+      .split("\n")
+      .filter((line) => /^\S/.test(line));
+    expect(topLevel).toEqual(["@layer culmen.components {", "}"]);
+  });
+
+  test("reads only custom properties that a token or a stylesheet defines", () => {
+    const used = unique(all(css, /var\((--culmen-[a-z0-9-]+)/g));
+    expect(used.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  test("names every class with the culmen- prefix", () => {
+    const classes = unique(all(selectorsOnly(css), /\.(-?[a-zA-Z_][\w-]*)/g));
+    expect(classes.filter((name) => !name.startsWith("culmen-"))).toEqual([]);
+  });
+
+  test("takes colors from tokens and system colors, not literals", () => {
+    expect(all(css, literalColor)).toEqual([]);
+  });
+
+  test("uses logical properties for spacing, position and size", () => {
+    expect(all(css, physical)).toEqual([]);
+  });
+
+  test("keeps px for hairlines, with nothing over 2px", () => {
+    expect(all(css, /(\d*\.?\d+)px\b/g).filter((value) => Number(value) > 2)).toEqual([]);
+  });
+});
