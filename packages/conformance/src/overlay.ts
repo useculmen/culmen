@@ -47,7 +47,11 @@ export const button = (text: string, attributes: Record<string, string> = {}) =>
 
 export const isOpen = (element: Element | null) => element?.matches(":popover-open") ?? false;
 
+export const animationsDone = () =>
+  Promise.all(document.getAnimations().map((animation) => animation.finished));
+
 export const expectNoAxeViolations = async () => {
+  await animationsDone();
   const { violations } = await axe.run(document.body);
   expect(violations.map((violation) => violation.id)).toEqual([]);
 };
