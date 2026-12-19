@@ -1,3 +1,6 @@
+@import "./drawer.css";
+@import "./tooltip.css";
+
 @layer culmen.components {
   .culmen-sidebar-provider {
     --culmen-sidebar-width: 16rem;

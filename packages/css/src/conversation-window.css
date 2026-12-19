@@ -1,3 +1,5 @@
+@import "./conversation.css";
+
 @layer culmen.components {
   .culmen-conversation-window {
     --culmen-conversation-window-before: 0rem;

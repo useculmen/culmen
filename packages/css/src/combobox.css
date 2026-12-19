@@ -1,3 +1,5 @@
+@import "./field.css";
+
 @layer culmen.components {
   .culmen-combobox {
     --culmen-combobox-bg: var(--culmen-color-bg-surface);

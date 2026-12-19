@@ -1,3 +1,5 @@
+@import "./button.css";
+
 @layer culmen.components {
   .culmen-suggestions {
     --culmen-suggestions-gap: var(--culmen-space-2);

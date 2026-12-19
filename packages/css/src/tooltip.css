@@ -1,3 +1,5 @@
+@import "./button.css";
+
 @layer culmen.components {
   .culmen-tooltip {
     --culmen-tooltip-bg: var(--culmen-color-fg-default);
