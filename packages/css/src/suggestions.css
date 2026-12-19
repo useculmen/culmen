@@ -19,7 +19,7 @@
     }
   }
 
-  .culmen-suggestions__item {
+  .culmen-suggestions__item.culmen-button {
     flex: none;
     font-weight: var(--culmen-font-weight-regular);
     scroll-snap-align: start;
