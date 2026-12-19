@@ -22,3 +22,7 @@ printf '%s\n' "$subject" |
 for part in Why What How Evidence; do
   grep -q "^$part: ." "$1" || fail "body is missing the $part: line"
 done
+
+if grep -Eiq '^co-authored-by:.*(noreply@anthropic\.com|copilot|cursor|codex|\[bot\])|^claude-session:|generated (with|by) \[?(claude|copilot|cursor|codex)|https://claude\.ai/' "$1"; then
+  fail 'message carries a tool attribution line: remove co-author, session and generated-by lines'
+fi
