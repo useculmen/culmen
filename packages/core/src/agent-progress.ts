@@ -4,6 +4,12 @@ export interface QuestionOption {
   detail?: string;
 }
 
+export interface QuestionAnswer {
+  values: string[];
+  other?: string;
+  note?: string;
+}
+
 export const activityTones = ["neutral", "success", "danger"] as const;
 
 export type ActivityTone = (typeof activityTones)[number];

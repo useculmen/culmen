@@ -1,4 +1,6 @@
 @import "./button.css";
+@import "./text-area.css";
+@import "./text-field.css";
 
 @layer culmen.components {
   .culmen-question {
@@ -80,6 +82,23 @@
   .culmen-question__detail {
     grid-column: 2;
     color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-question__other {
+    display: none;
+
+    .culmen-question__option[data-other]:has(:checked) + & {
+      display: block;
+    }
+  }
+
+  .culmen-question__note {
+    display: grid;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-question__note-label {
+    font-weight: var(--culmen-font-weight-medium);
   }
 
   .culmen-question__actions {
