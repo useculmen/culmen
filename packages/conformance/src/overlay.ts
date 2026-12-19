@@ -47,13 +47,24 @@ export const button = (text: string, attributes: Record<string, string> = {}) =>
 
 export const isOpen = (element: Element | null) => element?.matches(":popover-open") ?? false;
 
-export const animationsDone = () =>
-  Promise.all(
-    document
-      .getAnimations()
-      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-      .map((animation) => animation.finished),
-  );
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+const finiteAnimations = () =>
+  document
+    .getAnimations()
+    .filter(
+      (animation) =>
+        animation.playState !== "finished" &&
+        animation.effect?.getComputedTiming().endTime !== Infinity,
+    );
+
+export const animationsDone = async () => {
+  await frame();
+  for (let pending = finiteAnimations(); pending.length > 0; pending = finiteAnimations()) {
+    await Promise.allSettled(pending.map((animation) => animation.finished));
+    await frame();
+  }
+};
 
 export const expectNoAxeViolations = async () => {
   await animationsDone();
@@ -61,4 +72,4 @@ export const expectNoAxeViolations = async () => {
   expect(violations.map((violation) => violation.id)).toEqual([]);
 };
 
-export const settle = () => new Promise((resolve) => requestAnimationFrame(resolve));
+export const settle = frame;
