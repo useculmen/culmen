@@ -23,6 +23,9 @@
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
+    transition:
+      opacity var(--culmen-duration-overlay) var(--culmen-easing-standard),
+      scale var(--culmen-duration-overlay) var(--culmen-easing-standard);
 
     &:popover-open,
     &[data-open] {
@@ -32,6 +35,7 @@
 
     &::backdrop {
       background: var(--culmen-dialog-backdrop);
+      transition: opacity var(--culmen-duration-overlay) var(--culmen-easing-standard);
     }
 
     &:focus-visible {
@@ -45,6 +49,26 @@
 
     &[data-size="lg"] {
       --culmen-dialog-width: 44rem;
+    }
+
+    &[data-starting-style],
+    &[data-ending-style],
+    &[data-starting-style]::backdrop,
+    &[data-ending-style]::backdrop {
+      opacity: 0;
+    }
+
+    &[data-ending-style],
+    &[data-ending-style]::backdrop {
+      transition-duration: var(--culmen-duration-overlay-exit);
+      transition-timing-function: var(--culmen-easing-exit);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-starting-style],
+      &[data-ending-style] {
+        scale: 0.96;
+      }
     }
   }
 
