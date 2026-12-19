@@ -1,0 +1,73 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Getting started" />
+
+# Getting started
+
+Culmen is a library of accessible, themeable SolidJS 2 components. Every component has its own entry point and its own stylesheet, so an app loads only what it uses.
+
+## Install
+
+```sh
+npm install @culmen/solid @culmen/css @culmen/tokens solid-js @solidjs/web
+```
+
+Add `@culmen/icons` if you use `Icon`.
+
+## Load the theme and a stylesheet
+
+Import the theme once, then the stylesheet of each component you use. A stylesheet already imports the stylesheets of the components it renders, so `date-picker.css` also styles the Button, Calendar and Field inside it.
+
+```tsx
+import "@culmen/tokens/theme.css";
+import "@culmen/css/button.css";
+import "@culmen/css/date-picker.css";
+```
+
+## Render inside a Culmen root
+
+Components render inside an element with the `culmen` class. The root follows the system color scheme. Set `data-mode` on it to fix the mode.
+
+```html
+<body class="culmen" data-mode="dark"></body>
+```
+
+## Use a component
+
+```tsx
+import { Button } from "@culmen/solid/button";
+
+export const Save = () => <Button variant="outline">Save</Button>;
+```
+
+Bundlers that read the `solid` export condition, such as Vite with `@solidjs/vite-plugin`, compile the JSX source. Other bundlers receive a hydratable build.
+
+## Theme
+
+Override `--culmen-*` custom properties on the `.culmen` root. Declarations on `:root` do not reach inside it. The Design tokens page lists every property.
+
+```css
+.culmen {
+  --culmen-color-accent-bg: oklch(55% 0.2 150);
+  --culmen-radius-control: 0.25rem;
+}
+```
+
+The tokens name Mona Sans for text and Monaspace Neon for code, with system fonts as the fallback. Load those fonts yourself if you want them.
+
+## Icons
+
+`Icon` draws a symbol from one SVG sprite. Serve the sprite from your own origin and pass its URL to `IconProvider` once, near the root of the app.
+
+```tsx
+import sprite from "@culmen/icons/sprite.svg?url";
+import { IconProvider } from "@culmen/solid/icon";
+
+<IconProvider sprite={sprite}>
+  <App />
+</IconProvider>;
+```
+
+## Find a component
+
+Each page in the sidebar has live samples, a props table built from the component's spec, and the source of every story in the code panel. The spec for any component is importable from `@culmen/core/specs/<name>`. It lists the component's parts, props, keyboard contract and accessibility requirements.
