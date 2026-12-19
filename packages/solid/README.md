@@ -16,6 +16,35 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. A stylesheet imports the stylesheets of the components it renders, so `date-picker.css` alone styles the calendar and field inside it. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
 
+## Language
+
+Every built-in string, including accessible names, comes from a typed message catalog in `@culmen/core`. Wrap your app in `LocaleProvider` to set the locale for numbers and plurals and to replace any message. A label prop on a component still wins over the provider.
+
+```tsx
+import { LocaleProvider } from "@culmen/solid/locale";
+
+<LocaleProvider locale="de-DE" messages={{ "codeBlock.copy": "Kopieren" }}>
+  <App />
+</LocaleProvider>;
+```
+
+## Color mode
+
+`ThemeProvider` keeps the color mode on `<html>`, stores the person's choice and follows the system setting. Give `<html>` the `culmen` class, and run `themeScript()` from `@culmen/core` inline in `<head>` so the stored mode applies before first paint.
+
+```tsx
+import { themeScript } from "@culmen/core";
+import { ThemeProvider, useTheme } from "@culmen/solid/theme";
+
+<script nonce={nonce}>{themeScript()}</script>;
+
+<ThemeProvider defaultMode="system">
+  <App />
+</ThemeProvider>;
+
+const { mode, resolvedMode, setMode } = useTheme();
+```
+
 ## License
 
 [MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)

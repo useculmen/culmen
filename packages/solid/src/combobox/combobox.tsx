@@ -12,6 +12,7 @@ import {
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/combobox";
 import { Field } from "../field/field.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type ComboboxSpecProps = SpecProps<typeof spec>;
 
@@ -42,14 +43,13 @@ export interface ComboboxProps
 }
 
 export function Combobox(props: ComboboxProps) {
+  const { t } = useLocale();
   const merged = merge(
     {
       size: "md",
       required: false,
       disabled: false,
       invalid: false,
-      emptyMessage: "No matches",
-      triggerLabel: "Show options",
     } as const,
     props,
   );
@@ -108,7 +108,10 @@ export function Combobox(props: ComboboxProps) {
         >
           <div class="culmen-combobox" data-size={merged.size}>
             <ComboboxInput {...rest} {...control} class="culmen-combobox__input" />
-            <ComboboxTrigger class="culmen-combobox__trigger" aria-label={merged.triggerLabel} />
+            <ComboboxTrigger
+              class="culmen-combobox__trigger"
+              aria-label={merged.triggerLabel ?? t("combobox.trigger")}
+            />
           </div>
           <ComboboxContent class="culmen-combobox__content">
             <ComboboxList>
@@ -126,7 +129,9 @@ export function Combobox(props: ComboboxProps) {
                 )}
               </For>
             </ComboboxList>
-            <ComboboxEmpty class="culmen-combobox__empty">{merged.emptyMessage}</ComboboxEmpty>
+            <ComboboxEmpty class="culmen-combobox__empty">
+              {merged.emptyMessage ?? t("combobox.empty")}
+            </ComboboxEmpty>
           </ComboboxContent>
         </UiCombobox>
       )}

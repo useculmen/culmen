@@ -18,6 +18,7 @@ import {
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type MarkdownSpecProps = SpecProps<typeof spec>;
 
@@ -120,28 +121,31 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
       <Blocks nodes={props.node.children} />
     </blockquote>
   )) satisfies View<Of<"quote">>,
-  list: ((props) => (
-    <Dynamic
-      component={props.node.ordered ? "ol" : "ul"}
-      start={props.node.ordered && props.node.start !== 1 ? props.node.start : undefined}
-    >
-      <For each={props.node.items}>
-        {(item) => (
-          <li>
-            <Show when={item.checked !== null}>
-              <input
-                type="checkbox"
-                disabled
-                defaultChecked={item.checked === true}
-                aria-label={item.checked ? "Done" : "Not done"}
-              />
-            </Show>
-            <Blocks nodes={item.children} />
-          </li>
-        )}
-      </For>
-    </Dynamic>
-  )) satisfies View<Of<"list">>,
+  list: ((props) => {
+    const { t } = useLocale();
+    return (
+      <Dynamic
+        component={props.node.ordered ? "ol" : "ul"}
+        start={props.node.ordered && props.node.start !== 1 ? props.node.start : undefined}
+      >
+        <For each={props.node.items}>
+          {(item) => (
+            <li>
+              <Show when={item.checked !== null}>
+                <input
+                  type="checkbox"
+                  disabled
+                  defaultChecked={item.checked === true}
+                  aria-label={item.checked ? t("markdown.taskDone") : t("markdown.taskNotDone")}
+                />
+              </Show>
+              <Blocks nodes={item.children} />
+            </li>
+          )}
+        </For>
+      </Dynamic>
+    );
+  }) satisfies View<Of<"list">>,
   table: ((props) => (
     <table>
       <thead>

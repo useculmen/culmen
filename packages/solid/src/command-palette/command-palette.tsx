@@ -14,6 +14,7 @@ import {
   CommandShortcut,
 } from "@ui-sdk/solid/command";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
+import { useLocale } from "../locale/locale.tsx";
 
 export interface CommandPaletteItem {
   value: string;
@@ -104,14 +105,8 @@ function Entries(props: { items: CommandPaletteData }) {
 }
 
 export function CommandPalette(props: CommandPaletteProps) {
-  const merged = merge(
-    {
-      label: "Command palette",
-      placeholder: "Search commands",
-      emptyMessage: "No results",
-    } as const,
-    props,
-  );
+  const { t } = useLocale();
+  const merged = merge({} as const, props);
   const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
   const open = () => merged.open ?? shown();
   const change = (next: boolean) => {
@@ -126,7 +121,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     <Dialog open={open()} onOpenChange={change} modal={!merged.inline}>
       <DialogContent
         class={["culmen-command-palette", merged.class]}
-        aria-label={merged.label}
+        aria-label={merged.label ?? t("commandPalette.label")}
         inline={merged.inline ?? false}
       >
         <Command
@@ -138,8 +133,8 @@ export function CommandPalette(props: CommandPaletteProps) {
         >
           <CommandInput
             class="culmen-command-palette__input"
-            aria-label={merged.label}
-            placeholder={merged.placeholder}
+            aria-label={merged.label ?? t("commandPalette.label")}
+            placeholder={merged.placeholder ?? t("commandPalette.placeholder")}
           />
           <CommandList class="culmen-command-palette__list">
             <CommandPage>
@@ -153,7 +148,9 @@ export function CommandPalette(props: CommandPaletteProps) {
               )}
             </For>
           </CommandList>
-          <CommandEmpty class="culmen-command-palette__empty">{merged.emptyMessage}</CommandEmpty>
+          <CommandEmpty class="culmen-command-palette__empty">
+            {merged.emptyMessage ?? t("commandPalette.empty")}
+          </CommandEmpty>
         </Command>
       </DialogContent>
     </Dialog>

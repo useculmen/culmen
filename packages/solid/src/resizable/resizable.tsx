@@ -4,6 +4,7 @@ import {
   ResizableHandle as UiResizableHandle,
   ResizablePanel as UiResizablePanel,
 } from "@ui-sdk/solid/resizable";
+import { useLocale } from "../locale/locale.tsx";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -22,10 +23,11 @@ function Panel(props: ResizablePanelProps) {
 }
 
 function Handle(props: ResizableHandleProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class");
   return (
     <UiResizableHandle
-      aria-label="Resize"
+      aria-label={t("resizable.handle")}
       {...rest}
       class={["culmen-resizable__handle", props.class]}
     />

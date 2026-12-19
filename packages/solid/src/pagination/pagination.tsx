@@ -1,4 +1,4 @@
-import { For, merge, omit, Show, type ComponentProps } from "solid-js";
+import { For, omit, Show, type ComponentProps } from "solid-js";
 import {
   Pagination as UiPagination,
   PaginationEllipsis as UiPaginationEllipsis,
@@ -10,6 +10,7 @@ import {
   PaginationNext as UiPaginationNext,
   PaginationPrevious as UiPaginationPrevious,
 } from "@ui-sdk/solid/pagination";
+import { useLocale } from "../locale/locale.tsx";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -21,9 +22,15 @@ export type PaginationStepProps = Classed<ComponentProps<typeof UiPaginationPrev
 export type PaginationEllipsisProps = Classed<ComponentProps<typeof UiPaginationEllipsis>>;
 
 function Root(props: PaginationRootProps) {
-  const merged = merge({ "aria-label": "Pagination" }, props);
-  const rest = omit(merged, "class");
-  return <UiPagination {...rest} class={["culmen-pagination", props.class]} />;
+  const { t } = useLocale();
+  const rest = omit(props, "class");
+  return (
+    <UiPagination
+      aria-label={t("pagination.label")}
+      {...rest}
+      class={["culmen-pagination", props.class]}
+    />
+  );
 }
 
 function Item(props: PaginationItemProps) {
@@ -32,10 +39,11 @@ function Item(props: PaginationItemProps) {
 }
 
 function Link(props: PaginationLinkProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class");
   return (
     <UiPaginationLink
-      aria-label={`Page ${props.page}`}
+      aria-label={t("pagination.page", { page: props.page })}
       {...rest}
       class={["culmen-pagination__link", props.class]}
     />
@@ -43,6 +51,7 @@ function Link(props: PaginationLinkProps) {
 }
 
 function Previous(props: PaginationStepProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationPrevious
@@ -50,34 +59,37 @@ function Previous(props: PaginationStepProps) {
       class={["culmen-pagination__step", props.class]}
       data-step="previous"
     >
-      {props.children ?? "Previous"}
+      {props.children ?? t("pagination.previous")}
     </UiPaginationPrevious>
   );
 }
 
 function Next(props: PaginationStepProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationNext {...rest} class={["culmen-pagination__step", props.class]} data-step="next">
-      {props.children ?? "Next"}
+      {props.children ?? t("pagination.next")}
     </UiPaginationNext>
   );
 }
 
 function First(props: PaginationStepProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationFirst {...rest} class={["culmen-pagination__step", props.class]} data-step="first">
-      {props.children ?? "First"}
+      {props.children ?? t("pagination.first")}
     </UiPaginationFirst>
   );
 }
 
 function Last(props: PaginationStepProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationLast {...rest} class={["culmen-pagination__step", props.class]} data-step="last">
-      {props.children ?? "Last"}
+      {props.children ?? t("pagination.last")}
     </UiPaginationLast>
   );
 }

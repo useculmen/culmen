@@ -10,6 +10,7 @@ import {
 } from "@culmen/core/chart";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/chart";
+import { useLocale } from "../locale/locale.tsx";
 
 type ChartSpecProps = SpecProps<typeof spec>;
 
@@ -34,6 +35,7 @@ const keys: Record<string, (index: number, last: number) => number> = {
 };
 
 export function Chart(props: ChartProps) {
+  const { t } = useLocale();
   const [size, setSize] = createSignal({ width: 0, height: 0 });
   const [active, setActive] = createSignal<number | null>(null);
   const [status, setStatus] = createSignal("");
@@ -263,7 +265,9 @@ export function Chart(props: ChartProps) {
         {status()}
       </div>
       <details class="culmen-chart__data">
-        <summary class="culmen-chart__data-toggle">{props.dataLabel ?? "Show data"}</summary>
+        <summary class="culmen-chart__data-toggle">
+          {props.dataLabel ?? t("chart.showData")}
+        </summary>
         <table class="culmen-chart__table">
           <thead>
             <tr>

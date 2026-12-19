@@ -1,5 +1,6 @@
 import { createContext, merge, omit, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useLocale } from "../locale/locale.tsx";
 
 const MainId = createContext<{ id: () => string }>({ id: () => "main" });
 
@@ -10,13 +11,14 @@ export interface AppShellRootProps extends JSX.HTMLAttributes<HTMLDivElement> {
 }
 
 function Root(props: AppShellRootProps) {
-  const merged = merge({ mainId: "main", skipLabel: "Skip to content" }, props);
+  const { t } = useLocale();
+  const merged = merge({ mainId: "main" }, props);
   const rest = omit(merged, "mainId", "skipLabel", "class", "children");
   return (
     <MainId value={{ id: () => merged.mainId }}>
       <div {...rest} class={["culmen-app-shell", merged.class]}>
         <a class="culmen-app-shell__skip" href={`#${merged.mainId}`}>
-          {merged.skipLabel}
+          {merged.skipLabel ?? t("appShell.skip")}
         </a>
         {merged.children}
       </div>

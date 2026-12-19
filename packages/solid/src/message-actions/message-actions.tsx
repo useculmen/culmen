@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
 import { Button } from "../button/button.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type MessageActionsSpecProps = SpecProps<typeof spec>;
 
@@ -24,15 +25,11 @@ export interface MessageActionsProps
 }
 
 export function MessageActions(props: MessageActionsProps) {
+  const { t } = useLocale();
   const merged = merge(
     {
       liked: false,
       disliked: false,
-      copyLabel: "Copy",
-      copiedLabel: "Copied",
-      retryLabel: "Retry",
-      likeLabel: "Helpful",
-      dislikeLabel: "Not helpful",
     } as const,
     props,
   );
@@ -55,14 +52,14 @@ export function MessageActions(props: MessageActionsProps) {
   onCleanup(() => clearTimeout(reset));
   const copy = async () => {
     await navigator.clipboard.writeText(merged.copyText);
-    setStatus(merged.copiedLabel);
+    setStatus(merged.copiedLabel ?? t("messageActions.copied"));
     clearTimeout(reset);
     reset = setTimeout(() => setStatus(""), 2000);
   };
   return (
     <div {...rest} class={["culmen-message-actions", merged.class]} role="group">
       <Button class="culmen-message-actions__copy" variant="ghost" size="sm" onClick={copy}>
-        {merged.copyLabel}
+        {merged.copyLabel ?? t("messageActions.copy")}
       </Button>
       <Button
         class="culmen-message-actions__retry"
@@ -70,7 +67,7 @@ export function MessageActions(props: MessageActionsProps) {
         size="sm"
         onClick={() => merged.onRetry()}
       >
-        {merged.retryLabel}
+        {merged.retryLabel ?? t("messageActions.retry")}
       </Button>
       <Button
         class="culmen-message-actions__like"
@@ -79,7 +76,7 @@ export function MessageActions(props: MessageActionsProps) {
         aria-pressed={merged.liked ? "true" : "false"}
         onClick={() => merged.onFeedback(merged.liked ? null : "like")}
       >
-        {merged.likeLabel}
+        {merged.likeLabel ?? t("messageActions.like")}
       </Button>
       <Button
         class="culmen-message-actions__dislike"
@@ -88,7 +85,7 @@ export function MessageActions(props: MessageActionsProps) {
         aria-pressed={merged.disliked ? "true" : "false"}
         onClick={() => merged.onFeedback(merged.disliked ? null : "dislike")}
       >
-        {merged.dislikeLabel}
+        {merged.dislikeLabel ?? t("messageActions.dislike")}
       </Button>
       <span class="culmen-message-actions__status" role="status">
         {status()}

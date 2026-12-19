@@ -13,6 +13,7 @@ import {
 } from "@ui-sdk/solid/carousel";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/carousel";
+import { useLocale } from "../locale/locale.tsx";
 
 type CarouselSpecProps = SpecProps<typeof spec>;
 
@@ -58,22 +59,24 @@ function Item(props: CarouselItemProps) {
 }
 
 function Previous(props: CarouselPreviousProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "aria-label");
   return (
     <UiCarouselPrevious
       {...rest}
-      aria-label={props["aria-label"] ?? "Previous slide"}
+      aria-label={props["aria-label"] ?? t("carousel.previous")}
       class={["culmen-carousel__previous", props.class]}
     />
   );
 }
 
 function Next(props: CarouselNextProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "aria-label");
   return (
     <UiCarouselNext
       {...rest}
-      aria-label={props["aria-label"] ?? "Next slide"}
+      aria-label={props["aria-label"] ?? t("carousel.next")}
       class={["culmen-carousel__next", props.class]}
     />
   );
@@ -92,10 +95,11 @@ function Indicator(props: CarouselIndicatorProps) {
 }
 
 function PlayToggle(props: CarouselPlayToggleProps) {
+  const { t } = useLocale();
   const rest = omit(props, "class", "children");
   return (
     <UiCarouselPlayToggle {...rest} class={["culmen-carousel__play-toggle", props.class]}>
-      {props.children ?? ((state) => (state.playing ? "Pause" : "Play"))}
+      {props.children ?? ((state) => (state.playing ? t("carousel.pause") : t("carousel.play")))}
     </UiCarouselPlayToggle>
   );
 }

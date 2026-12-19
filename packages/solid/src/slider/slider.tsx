@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/slider";
 import { Field } from "../field/field.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type SliderSpecProps = SpecProps<typeof spec>;
 
@@ -34,6 +35,7 @@ export interface SliderProps
 }
 
 export function Slider(props: SliderProps) {
+  const { locale } = useLocale();
   const merged = merge(
     { disabled: false, invalid: false, min: 0, max: 100, step: 1 } as const,
     props,
@@ -60,7 +62,8 @@ export function Slider(props: SliderProps) {
     () => merged.defaultValue ?? (merged.min + merged.max) / 2,
   );
   const current = () => merged.value ?? moved();
-  const text = () => new Intl.NumberFormat(merged.locale, merged.format).format(current());
+  const text = () =>
+    new Intl.NumberFormat(merged.locale ?? locale(), merged.format).format(current());
   const percent = () => `${((current() - merged.min) / (merged.max - merged.min || 1)) * 100}%`;
   return (
     <Field

@@ -15,6 +15,7 @@ import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/data-table";
 import { Pagination } from "../pagination/pagination.tsx";
 import { Table } from "../table/table.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -44,6 +45,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
 }
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
+  const { t } = useLocale();
   const [status, setStatus] = createSignal("");
   const { table, dispose } = createDataTable<T>({
     ...(props.defaultPageSize === undefined ? {} : { defaultPageSize: props.defaultPageSize }),
@@ -128,7 +130,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   ref={selectAll}
                   class="culmen-checkbox__input culmen-data-table__select"
                   type="checkbox"
-                  aria-label="Select all rows on this page"
+                  aria-label={t("dataTable.selectAll")}
                   checked={state().allSelected}
                   onChange={(event) => table.toggleAllPageRowsSelected(event.currentTarget.checked)}
                 />
@@ -175,7 +177,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   class="culmen-data-table__empty"
                   colspan={props.columns.length + (props.selectable ? 1 : 0)}
                 >
-                  {props.empty ?? "No results."}
+                  {props.empty ?? t("dataTable.empty")}
                 </Table.Cell>
               </Table.Row>
             }
@@ -187,7 +189,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                     <input
                       class="culmen-checkbox__input culmen-data-table__select"
                       type="checkbox"
-                      aria-label={`Select ${label(row.original)}`}
+                      aria-label={t("dataTable.selectRow", { label: label(row.original) })}
                       checked={(version(), row.getIsSelected())}
                       onClick={(event) => row.getToggleSelectedHandler()(event)}
                     />
