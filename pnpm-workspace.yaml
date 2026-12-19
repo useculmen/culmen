@@ -41,6 +41,7 @@ catalog:
   "solid-js": 2.0.5
   "storybook": 11.0.7
   "storybook-solidjs-vite": 11.0.2
+  "tailwindcss": 4.3.5
   "turbo": 2.11.17
   "typescript": 7.1.2
   "vite": 8.4.4

@@ -273,6 +273,9 @@ catalogs:
     storybook-solidjs-vite:
       specifier: 11.0.2
       version: 11.0.2
+    tailwindcss:
+      specifier: 4.3.5
+      version: 4.3.5
     turbo:
       specifier: 2.11.17
       version: 2.11.17
@@ -479,6 +482,9 @@ importers:
       colorjs.io:
         specifier: 'catalog:'
         version: 0.7.1
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
 
 packages:
 
@@ -2689,6 +2695,9 @@ packages:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
 
+  tailwindcss@4.3.5:
+    resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
+
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
@@ -4749,6 +4758,8 @@ snapshots:
       inline-style-parser: 0.2.7
 
   supports-color@10.2.2: {}
+
+  tailwindcss@4.3.5: {}
 
   tinybench@6.2.5: {}
 
