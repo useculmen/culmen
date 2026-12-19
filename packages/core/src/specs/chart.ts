@@ -25,6 +25,7 @@ export default defineSpec({
     status: { element: "div" },
     data: { element: "details" },
     table: { element: "table" },
+    dataToggle: { element: "summary" },
   },
   props: {
     kind: { type: ["bar", "line", "area", "pie", "donut", "radar", "radial"], default: "bar" },
