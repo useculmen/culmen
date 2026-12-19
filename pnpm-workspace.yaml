@@ -41,7 +41,7 @@ catalog:
   "storybook": 11.0.7
   "storybook-solidjs-vite": 11.0.1
   "turbo": 2.11.16
-  "typescript": 7.0.2
+  "typescript": 7.1.2
   "vite": 8.4.4
   "vitest": 5.1.2
   "wrangler": 4.175.0
