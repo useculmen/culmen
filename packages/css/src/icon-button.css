@@ -1,0 +1,10 @@
+@layer culmen.components {
+  .culmen-button.culmen-icon-button:is(button, a) {
+    inline-size: var(--culmen-button-height);
+    padding-inline: 0;
+
+    & > .culmen-button__label {
+      display: inline-flex;
+    }
+  }
+}
