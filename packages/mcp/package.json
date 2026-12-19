@@ -1,15 +1,19 @@
 {
   "name": "@culmen/mcp",
   "version": "0.2.0",
-  "description": "Agent docs for Culmen, generated from the component specs",
+  "description": "MCP server and agent docs for Culmen: search, read and compare components, check a plan and read tokens",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/useculmen/culmen.git",
     "directory": "packages/mcp"
   },
+  "bin": {
+    "culmen-mcp": "./dist/bin.js"
+  },
   "files": [
-    "dist"
+    "dist",
+    "skill"
   ],
   "type": "module",
   "sideEffects": false,
@@ -31,6 +35,9 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@culmen/core": "workspace:*"
+    "@culmen/core": "workspace:*",
+    "@culmen/tokens": "workspace:*",
+    "@modelcontextprotocol/server": "catalog:",
+    "zod": "catalog:"
   }
 }

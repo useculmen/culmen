@@ -1,0 +1,23 @@
+# @culmen/mcp
+
+An MCP server that helps coding agents build with [Culmen](https://github.com/useculmen/culmen). It reads the same component specs as the docs, so it can't drift from the components.
+
+```sh
+claude mcp add culmen -- npx -y @culmen/mcp
+```
+
+Any MCP client can run `npx -y @culmen/mcp` as a stdio server.
+
+| Tool                 | What it does                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `search_components`  | Finds components for up to 8 queries at once                                     |
+| `get_component`      | Returns a component's outline with section sizes, or only the sections asked for |
+| `compare_components` | Explains when to use each of 2 to 4 similar components                           |
+| `check_plan`         | Checks a planned tree of components and prop values against the specs            |
+| `get_tokens`         | Lists design token custom properties that match a query                          |
+
+The server also serves `culmen://llms.txt`, the docs index, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skill/culmen`.
+
+## License
+
+[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)
