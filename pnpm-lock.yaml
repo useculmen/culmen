@@ -437,6 +437,9 @@ importers:
       '@culmen/conformance':
         specifier: workspace:*
         version: link:../conformance
+      '@culmen/mcp':
+        specifier: workspace:*
+        version: link:../mcp
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens

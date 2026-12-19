@@ -12,7 +12,8 @@ These rules apply to every contributor, human or agent.
 
 ## Layout
 
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core` and `@culmen/conformance` know nothing about any framework.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
+- `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - `pnpm scaffold <name> [tier]` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
@@ -63,7 +64,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core` and `@culmen/solid` form one fixed group and always share a version.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
 - A release is a pull request whose only change is the output of `pnpm changeset version`.
 - A release is published by pushing a tag `vX.Y.Z` that matches the fixed group's version on `main`. The Release workflow then builds, runs the full test suite, publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the per-package tags. Pushes to `main` publish nothing, and the repository holds no npm token.
 
