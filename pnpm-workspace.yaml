@@ -17,7 +17,7 @@ catalog:
   "@solidjs/web": 2.0.5
   "@storybook/addon-a11y": 11.0.7
   "@storybook/addon-docs": 11.0.7
-  "@tabler/icons": 3.59.0
+  "@tabler/icons": 3.60.0
   "@tanstack/table-core": 9.3.1
   "@terrazzo/cli": 2.11.0
   "@terrazzo/plugin-css": 2.11.0
