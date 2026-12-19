@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/command-palette";
 import { renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import { animationsDone, button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -102,6 +102,7 @@ export function describeCommandPalette(render: Render, { scripted = true } = {})
       expect(document.activeElement?.getAttribute("role")).toBe("combobox");
       await userEvent.keyboard("{ArrowDown}{Enter}");
       await settle();
+      await animationsDone();
       expect(onAction).toHaveBeenCalledWith("settings");
       expect(isOpen(palette())).toBe(false);
       expect(document.activeElement).toBe(before);
@@ -147,6 +148,7 @@ export function describeCommandPalette(render: Render, { scripted = true } = {})
       await mount({ defaultOpen: true });
       await userEvent.keyboard("{Escape}");
       await settle();
+      await animationsDone();
       expect(isOpen(palette())).toBe(false);
     });
   });

@@ -4,6 +4,7 @@
     --culmen-toggle-pressed-bg: var(--culmen-color-accent-subtle);
     --culmen-toggle-pressed-fg: var(--culmen-color-accent-text);
 
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -57,6 +58,14 @@
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (pointer: coarse) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: min(0px, (var(--culmen-toggle-height) - var(--culmen-size-target)) / 2);
+      }
     }
   }
 

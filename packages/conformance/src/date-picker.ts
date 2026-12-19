@@ -2,7 +2,7 @@ import spec from "@culmen/core/specs/date-picker";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
-import { settle } from "./overlay.ts";
+import { animationsDone, settle } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -83,6 +83,7 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
         await userEvent.click(mount({ defaultValue: "2026-10-14" }).trigger);
         await settle();
         expect(dialog()).not.toBe(null);
+        await animationsDone();
         const { violations } = await axe.run(document.body);
         expect(violations.map((violation) => violation.id)).toEqual([]);
       });

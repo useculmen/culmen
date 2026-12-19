@@ -1,6 +1,7 @@
 import spec from "@culmen/core/specs/combobox";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
+import { animationsDone } from "./overlay.ts";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -88,6 +89,7 @@ export function describeCombobox(render: Render<ComboboxContract>, { scripted = 
         await userEvent.keyboard("{ArrowDown}");
         expect(document.querySelector("[data-highlighted]")).not.toBe(null);
         expect(document.querySelector("[data-selected]")).not.toBe(null);
+        await animationsDone();
         const { violations } = await axe.run(document.body);
         expect(violations.map((violation) => violation.id)).toEqual([]);
       });
