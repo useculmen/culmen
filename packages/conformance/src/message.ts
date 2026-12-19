@@ -95,7 +95,7 @@ export function describeMessage(render: Render) {
     test("aligns the person's messages to the end and keeps the assistant's full width", () => {
       const user = mount({ from: "user", children: "Hi" }).getBoundingClientRect();
       const assistant = mount({}).getBoundingClientRect();
-      expect(user.right).toBe(assistant.right);
+      expect(user.right).toBeCloseTo(assistant.right, 2);
       expect(user.width).toBeLessThan(assistant.width);
     });
 

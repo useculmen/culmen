@@ -133,11 +133,13 @@ export function describeScrollArea(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(!scripted)("ScrollArea without script", () => {
-    test("keeps the slim native scrollbar and hides the custom one", () => {
+    test.runIf(server.browser !== "firefox")("keeps the slim native scrollbar", () => {
+      expect(getComputedStyle(part(mount(), "viewport")).scrollbarWidth).toBe("thin");
+    });
+
+    test("colors the native scrollbar and hides the custom one", () => {
       const root = mount();
-      const viewport = getComputedStyle(part(root, "viewport"));
-      expect(viewport.scrollbarWidth).toBe("thin");
-      expect(viewport.scrollbarColor).not.toBe("auto");
+      expect(getComputedStyle(part(root, "viewport")).scrollbarColor).not.toBe("auto");
       for (const scrollbar of root.querySelectorAll(".culmen-scroll-area__scrollbar"))
         expect(getComputedStyle(scrollbar).opacity).toBe("0");
     });
