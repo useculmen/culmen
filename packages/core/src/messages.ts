@@ -1,0 +1,120 @@
+export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
+export type Message = string | PluralMessage;
+
+export const messages = {
+  "appShell.skip": "Skip to content",
+  "approvalRequest.approve": "Allow",
+  "approvalRequest.deny": "Deny",
+  "approvalRequest.alwaysAllow": "Always allow",
+  "breadcrumb.label": "Breadcrumb",
+  "carousel.previous": "Previous slide",
+  "carousel.next": "Next slide",
+  "carousel.play": "Play",
+  "carousel.pause": "Pause",
+  "chart.showData": "Show data",
+  "codeBlock.copy": "Copy",
+  "codeBlock.copied": "Copied",
+  "combobox.empty": "No matches",
+  "combobox.trigger": "Show options",
+  "commandPalette.label": "Command palette",
+  "commandPalette.placeholder": "Search commands",
+  "commandPalette.empty": "No results",
+  "conversation.jump": "Jump to latest",
+  "dataTable.empty": "No results.",
+  "dataTable.selectAll": "Select all rows on this page",
+  "dataTable.selectRow": "Select {label}",
+  "markdown.taskDone": "Done",
+  "markdown.taskNotDone": "Not done",
+  "messageActions.copy": "Copy",
+  "messageActions.copied": "Copied",
+  "messageActions.retry": "Retry",
+  "messageActions.like": "Helpful",
+  "messageActions.dislike": "Not helpful",
+  "numberField.decrement": "Decrease",
+  "numberField.increment": "Increase",
+  "pagination.label": "Pagination",
+  "pagination.page": "Page {page}",
+  "pagination.previous": "Previous",
+  "pagination.next": "Next",
+  "pagination.first": "First",
+  "pagination.last": "Last",
+  "plan.pending": "Not started",
+  "plan.active": "In progress",
+  "plan.done": "Done",
+  "plan.failed": "Failed",
+  "plan.skipped": "Skipped",
+  "promptInput.submit": "Send",
+  "promptInput.stop": "Stop",
+  "promptInput.attach": "Attach files",
+  "promptInput.removeFile": "Remove {name}",
+  "promptInput.suggestions": "Suggestions",
+  "promptInput.model": "Model",
+  "rangeSlider.start": "Minimum",
+  "rangeSlider.end": "Maximum",
+  "reasoning.active": "Reasoning",
+  "reasoning.underOneSecond": "Reasoned for less than a second",
+  "reasoning.seconds": {
+    one: "Reasoned for {count} second",
+    other: "Reasoned for {count} seconds",
+  },
+  "resizable.handle": "Resize",
+  "sidebar.label": "Main",
+  "sidebar.trigger": "Sidebar",
+  "sources.summary": { one: "Used {count} source", other: "Used {count} sources" },
+  "toast.close": "Dismiss",
+  "toolCall.input-streaming": "Preparing",
+  "toolCall.awaiting-approval": "Needs approval",
+  "toolCall.running": "Running",
+  "toolCall.succeeded": "Done",
+  "toolCall.failed": "Failed",
+  "toolCall.denied": "Denied",
+} as const satisfies Record<string, Message>;
+
+export type MessageKey = keyof typeof messages;
+
+export type Messages = {
+  [K in MessageKey]: (typeof messages)[K] extends string ? string : PluralMessage;
+};
+
+type Template<M> = M extends string ? M : M[keyof M] & string;
+
+type Placeholders<T extends string> = T extends `${string}{${infer Name}}${infer Rest}`
+  ? Name | Placeholders<Rest>
+  : never;
+
+export type MessageValues<K extends MessageKey> = Record<
+  Placeholders<Template<(typeof messages)[K]>>,
+  string | number
+>;
+
+export type MessageArguments<K extends MessageKey> = [
+  Placeholders<Template<(typeof messages)[K]>>,
+] extends [never]
+  ? []
+  : [values: MessageValues<K>];
+
+export type Translate = <K extends MessageKey>(key: K, ...values: MessageArguments<K>) => string;
+
+export const formatMessage = (
+  message: Message,
+  values: Record<string, string | number> = {},
+  locale?: string,
+): string => {
+  const template =
+    typeof message === "string"
+      ? message
+      : (message[new Intl.PluralRules(locale).select(Number(values["count"]))] ?? message.other);
+  return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
+    const value = values[name];
+    if (value === undefined) return placeholder;
+    return typeof value === "number" ? new Intl.NumberFormat(locale).format(value) : value;
+  });
+};
+
+export const createTranslator =
+  (locale?: string, overrides: Partial<Messages> = {}): Translate =>
+  (key, ...values) =>
+    formatMessage(overrides[key] ?? messages[key], values[0], locale);
+
+export const translate: Translate = createTranslator();

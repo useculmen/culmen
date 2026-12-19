@@ -2,6 +2,7 @@ import { createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/range-slider";
+import { useLocale } from "../locale/locale.tsx";
 
 type RangeSliderSpecProps = SpecProps<typeof spec>;
 
@@ -37,6 +38,7 @@ const pixels = (length: string) =>
     : 1);
 
 export function RangeSlider(props: RangeSliderProps) {
+  const { locale, t } = useLocale();
   const merged = merge(
     {
       disabled: false,
@@ -44,8 +46,6 @@ export function RangeSlider(props: RangeSliderProps) {
       min: 0,
       max: 100,
       step: 1,
-      startLabel: "Minimum",
-      endLabel: "Maximum",
     } as const,
     props,
   );
@@ -74,7 +74,7 @@ export function RangeSlider(props: RangeSliderProps) {
     () => merged.defaultValue ?? [merged.min, merged.max],
   );
   const current = () => merged.value ?? moved();
-  const formatter = () => new Intl.NumberFormat(merged.locale, merged.format);
+  const formatter = () => new Intl.NumberFormat(merged.locale ?? locale(), merged.format);
   const percent = (value: number) =>
     `${((value - merged.min) / (merged.max - merged.min || 1)) * 100}%`;
   const describedBy = () => {
@@ -127,7 +127,11 @@ export function RangeSlider(props: RangeSliderProps) {
       max={props.max}
       step={props.step}
       value={current()[index]}
-      aria-label={index === 0 ? merged.startLabel : merged.endLabel}
+      aria-label={
+        index === 0
+          ? (merged.startLabel ?? t("rangeSlider.start"))
+          : (merged.endLabel ?? t("rangeSlider.end"))
+      }
       aria-invalid={merged.invalid ? "true" : undefined}
       aria-valuetext={
         merged.format === undefined ? undefined : formatter().format(current()[index])

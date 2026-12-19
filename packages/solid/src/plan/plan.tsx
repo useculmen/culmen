@@ -1,7 +1,8 @@
 import { createUniqueId, For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { planStepLabels, type PlanStep, type PlanStepStatus, type SpecProps } from "@culmen/core";
+import { type PlanStep, type PlanStepStatus, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/plan";
+import { useLocale } from "../locale/locale.tsx";
 
 type PlanSpecProps = SpecProps<typeof spec>;
 
@@ -15,6 +16,7 @@ export interface PlanProps
 }
 
 export function Plan(props: PlanProps) {
+  const { t } = useLocale();
   const merged = merge({ streaming: false } as const, props);
   const rest = omit(merged, "streaming", "title", "steps", "statusLabels", "class");
   const titleId = createUniqueId();
@@ -40,7 +42,7 @@ export function Plan(props: PlanProps) {
               <span class="culmen-plan__marker" aria-hidden="true" />
               <span class="culmen-plan__label">{step.label}</span>
               <span class="culmen-plan__status">
-                {merged.statusLabels?.[step.status] ?? planStepLabels[step.status]}
+                {merged.statusLabels?.[step.status] ?? t(`plan.${step.status}`)}
               </span>
             </li>
           )}

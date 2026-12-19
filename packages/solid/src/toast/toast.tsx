@@ -9,6 +9,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/solid/toast";
+import { useLocale } from "../locale/locale.tsx";
 
 export { createToaster, toast } from "@ui-sdk/solid/toast";
 export type { Toaster as ToastQueue, ToastOptions, ToastType } from "@ui-sdk/solid/toast";
@@ -27,7 +28,8 @@ export interface ToasterProps
 }
 
 export function Toaster(props: ToasterProps) {
-  const merged = merge({ side: "bottom", align: "end", closeLabel: "Dismiss" } as const, props);
+  const { t } = useLocale();
+  const merged = merge({ side: "bottom", align: "end" } as const, props);
   const rest = omit(merged, "class", "closeLabel");
   return (
     <ToastRegion {...rest} class={["culmen-toast-region", merged.class]}>
@@ -42,7 +44,7 @@ export function Toaster(props: ToasterProps) {
             class="culmen-button"
             data-variant="ghost"
             data-size="sm"
-            aria-label={merged.closeLabel}
+            aria-label={merged.closeLabel ?? t("toast.close")}
           >
             ✕
           </ToastClose>

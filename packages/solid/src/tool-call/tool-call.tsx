@@ -1,7 +1,8 @@
 import { merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { toolCallLabels, type SpecProps } from "@culmen/core";
+import { type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
+import { useLocale } from "../locale/locale.tsx";
 
 type ToolCallSpecProps = SpecProps<typeof spec>;
 
@@ -17,6 +18,7 @@ export interface ToolCallProps
 }
 
 export function ToolCall(props: ToolCallProps) {
+  const { t } = useLocale();
   const merged = merge({ state: "running" } as const, props);
   const rest = omit(merged, "state", "tool", "statusLabel", "class", "children");
   return (
@@ -24,7 +26,7 @@ export function ToolCall(props: ToolCallProps) {
       <summary class="culmen-tool-call__summary">
         <span class="culmen-tool-call__tool">{merged.tool}</span>
         <span class="culmen-tool-call__status" role="status">
-          {merged.statusLabel ?? toolCallLabels[merged.state]}
+          {merged.statusLabel ?? t(`toolCall.${merged.state}`)}
         </span>
       </summary>
       <Show when={merged.children !== undefined}>

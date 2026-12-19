@@ -4,6 +4,7 @@ import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/cor
 import type spec from "@culmen/core/specs/code-block";
 import { Button } from "../button/button.tsx";
 import { CodeTokens } from "./code-tokens.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type CodeBlockSpecProps = SpecProps<typeof spec>;
 
@@ -19,10 +20,8 @@ export interface CodeBlockProps
 }
 
 export function CodeBlock(props: CodeBlockProps) {
-  const merged = merge(
-    { wrap: false, copyLabel: "Copy", copiedLabel: "Copied", highlight: highlightCode } as const,
-    props,
-  );
+  const { t } = useLocale();
+  const merged = merge({ wrap: false, highlight: highlightCode } as const, props);
   const rest = omit(
     merged,
     "wrap",
@@ -38,7 +37,7 @@ export function CodeBlock(props: CodeBlockProps) {
   onCleanup(() => clearTimeout(reset));
   const copy = async () => {
     await navigator.clipboard.writeText(merged.code);
-    setStatus(merged.copiedLabel);
+    setStatus(merged.copiedLabel ?? t("codeBlock.copied"));
     clearTimeout(reset);
     reset = setTimeout(() => setStatus(""), 2000);
   };
@@ -51,7 +50,7 @@ export function CodeBlock(props: CodeBlockProps) {
       <figcaption class="culmen-code-block__header">
         <span class="culmen-code-block__language">{merged.language}</span>
         <Button class="culmen-code-block__copy" variant="ghost" size="sm" onClick={copy}>
-          {merged.copyLabel}
+          {merged.copyLabel ?? t("codeBlock.copy")}
         </Button>
       </figcaption>
       <pre class="culmen-code-block__pre" tabindex="0">

@@ -19,6 +19,7 @@ import {
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sidebar";
 import { Drawer } from "../drawer/drawer.tsx";
+import { useLocale } from "../locale/locale.tsx";
 
 type SidebarSpecProps = SpecProps<typeof spec>;
 
@@ -124,17 +125,18 @@ export interface SidebarRootProps
 }
 
 function Root(props: SidebarRootProps) {
+  const { t } = useLocale();
   const state = provider("Root");
   const merged = merge(
     {
       side: "start",
       variant: "sidebar",
       collapsible: "offcanvas",
-      "aria-label": "Main",
     } as const,
     props,
   );
-  const rest = omit(merged, "side", "variant", "collapsible", "class", "children");
+  const rest = omit(merged, "side", "variant", "collapsible", "class", "children", "aria-label");
+  const label = () => merged["aria-label"] ?? t("sidebar.label");
   const drawn = createMemo(() => state.narrow() && merged.collapsible !== "none");
   return (
     <RootContext value={{ collapsible: () => merged.collapsible }}>
@@ -143,6 +145,7 @@ function Root(props: SidebarRootProps) {
         fallback={
           <nav
             {...rest}
+            aria-label={label()}
             id={state.panelId}
             class={["culmen-sidebar", merged.class]}
             data-side={merged.side}
@@ -159,9 +162,10 @@ function Root(props: SidebarRootProps) {
           open={state.openNarrow()}
           onOpenChange={(open) => state.setOpenNarrow(open)}
         >
-          <Drawer.Content class="culmen-sidebar__drawer" aria-label={merged["aria-label"]}>
+          <Drawer.Content class="culmen-sidebar__drawer" aria-label={label()}>
             <nav
               {...rest}
+              aria-label={label()}
               id={state.panelId}
               class={["culmen-sidebar", merged.class]}
               data-side={merged.side}
@@ -187,6 +191,7 @@ export interface SidebarTriggerProps extends Omit<
 }
 
 function Trigger(props: SidebarTriggerProps) {
+  const { t } = useLocale();
   const state = provider("Trigger");
   const hint = useShortcutHint(() => state.shortcut() ?? "");
   const rest = omit(props, "label", "class", "onClick");
@@ -203,7 +208,7 @@ function Trigger(props: SidebarTriggerProps) {
         if (!event.defaultPrevented) state.toggle();
       }}
     >
-      <span class="culmen-sidebar__label">{props.label ?? "Sidebar"}</span>
+      <span class="culmen-sidebar__label">{props.label ?? t("sidebar.trigger")}</span>
     </button>
   );
 }

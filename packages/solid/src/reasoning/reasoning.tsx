@@ -2,6 +2,7 @@ import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { reasoningLabel, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/reasoning";
+import { useLocale } from "../locale/locale.tsx";
 
 type ReasoningSpecProps = SpecProps<typeof spec>;
 
@@ -15,6 +16,7 @@ export interface ReasoningProps
 }
 
 export function Reasoning(props: ReasoningProps) {
+  const { t } = useLocale();
   const merged = merge({ streaming: false } as const, props);
   const rest = omit(merged, "streaming", "seconds", "label", "class", "children");
   return (
@@ -25,7 +27,7 @@ export function Reasoning(props: ReasoningProps) {
       aria-busy={merged.streaming ? "true" : undefined}
     >
       <summary class="culmen-reasoning__summary">
-        {merged.label ?? reasoningLabel(merged.streaming, merged.seconds)}
+        {merged.label ?? reasoningLabel(merged.streaming, merged.seconds, t)}
       </summary>
       <div class="culmen-reasoning__content">{merged.children}</div>
     </details>

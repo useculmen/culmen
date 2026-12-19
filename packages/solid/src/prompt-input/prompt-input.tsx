@@ -9,6 +9,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-input";
+import { useLocale } from "../locale/locale.tsx";
 
 type PromptInputSpecProps = SpecProps<typeof spec>;
 
@@ -45,21 +46,16 @@ export interface PromptInputProps
 }
 
 export function PromptInput(props: PromptInputProps) {
+  const { t } = useLocale();
   const merged = merge(
     {
       streaming: false,
       disabled: false,
       defaultValue: "",
-      submitLabel: "Send",
-      stopLabel: "Stop",
       attachable: false,
-      attachLabel: "Attach files",
-      removeFileLabel: (name: string) => `Remove ${name}`,
       commands: [],
       mentions: [],
-      suggestionsLabel: "Suggestions",
       models: [],
-      modelLabel: "Model",
     } as const,
     props,
   );
@@ -182,7 +178,10 @@ export function PromptInput(props: PromptInputProps) {
                 <button
                   class="culmen-prompt-input__remove"
                   type="button"
-                  aria-label={merged.removeFileLabel(file.name)}
+                  aria-label={
+                    merged.removeFileLabel?.(file.name) ??
+                    t("promptInput.removeFile", { name: file.name })
+                  }
                   onClick={() => setFiles((current) => current.filter((_, at) => at !== index()))}
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -199,7 +198,7 @@ export function PromptInput(props: PromptInputProps) {
           class="culmen-prompt-input__suggestions"
           id={`${id}-suggestions`}
           role="listbox"
-          aria-label={merged.suggestionsLabel}
+          aria-label={merged.suggestionsLabel ?? t("promptInput.suggestions")}
         >
           <For each={suggestions()}>
             {(suggestion, index) => (
@@ -274,7 +273,7 @@ export function PromptInput(props: PromptInputProps) {
           <button
             class="culmen-prompt-input__attach"
             type="button"
-            aria-label={merged.attachLabel}
+            aria-label={merged.attachLabel ?? t("promptInput.attach")}
             disabled={merged.disabled}
             onClick={() => picker.click()}
           >
@@ -286,7 +285,7 @@ export function PromptInput(props: PromptInputProps) {
         <Show when={merged.models.length > 0}>
           <select
             class="culmen-prompt-input__model"
-            aria-label={merged.modelLabel}
+            aria-label={merged.modelLabel ?? t("promptInput.model")}
             disabled={merged.disabled}
             onChange={(event) => merged.onModelChange?.(event.currentTarget.value)}
           >
@@ -300,7 +299,9 @@ export function PromptInput(props: PromptInputProps) {
           </select>
         </Show>
         <button class="culmen-prompt-input__submit" type="submit" disabled={merged.disabled}>
-          {merged.streaming ? merged.stopLabel : merged.submitLabel}
+          {merged.streaming
+            ? (merged.stopLabel ?? t("promptInput.stop"))
+            : (merged.submitLabel ?? t("promptInput.submit"))}
         </button>
       </div>
     </form>

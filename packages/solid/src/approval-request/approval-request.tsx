@@ -2,6 +2,7 @@ import { createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
+import { useLocale } from "../locale/locale.tsx";
 
 type ApprovalRequestSpecProps = SpecProps<typeof spec>;
 
@@ -22,12 +23,10 @@ export interface ApprovalRequestProps
 }
 
 export function ApprovalRequest(props: ApprovalRequestProps) {
+  const { t } = useLocale();
   const merged = merge(
     {
       risk: "low",
-      approveLabel: "Allow",
-      denyLabel: "Deny",
-      alwaysAllowLabel: "Always allow",
     } as const,
     props,
   );
@@ -62,10 +61,10 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           type="button"
           onClick={() => merged.onApprove()}
         >
-          {merged.approveLabel}
+          {merged.approveLabel ?? t("approvalRequest.approve")}
         </button>
         <button class="culmen-approval-request__deny" type="button" onClick={() => merged.onDeny()}>
-          {merged.denyLabel}
+          {merged.denyLabel ?? t("approvalRequest.deny")}
         </button>
         <Show when={merged.risk === "low" && merged.onAlwaysAllow}>
           {(onAlwaysAllow) => (
@@ -74,7 +73,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
               type="button"
               onClick={() => onAlwaysAllow()()}
             >
-              {merged.alwaysAllowLabel}
+              {merged.alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
             </button>
           )}
         </Show>

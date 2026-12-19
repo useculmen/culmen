@@ -2,6 +2,7 @@ import { merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/breadcrumb";
+import { useLocale } from "../locale/locale.tsx";
 
 type BreadcrumbSpecProps = SpecProps<typeof spec>;
 
@@ -21,10 +22,16 @@ export interface BreadcrumbItemProps extends Omit<
 }
 
 function Root(props: BreadcrumbRootProps) {
-  const merged = merge({ separator: "chevron", "aria-label": "Breadcrumb" } as const, props);
+  const { t } = useLocale();
+  const merged = merge({ separator: "chevron" } as const, props);
   const rest = omit(merged, "separator", "class", "children");
   return (
-    <nav {...rest} class={["culmen-breadcrumb", merged.class]} data-separator={merged.separator}>
+    <nav
+      aria-label={t("breadcrumb.label")}
+      {...rest}
+      class={["culmen-breadcrumb", merged.class]}
+      data-separator={merged.separator}
+    >
       <ol class="culmen-breadcrumb__list">{merged.children}</ol>
     </nav>
   );
