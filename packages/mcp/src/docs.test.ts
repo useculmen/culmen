@@ -1,9 +1,18 @@
-import { categories } from "@culmen/core";
+import { basename } from "node:path";
+import { blocks, categories } from "@culmen/core";
 import { describe, expect, test } from "vitest";
 import { find, loadCatalog } from "./catalog.ts";
 import { llmsTxt, page, related, sectionNames } from "./docs.ts";
 
 const catalog = await loadCatalog();
+
+const blockStories = Object.entries(
+  import.meta.glob<string>("../../solid/src/blocks/*.stories.tsx", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  }),
+).map(([file, source]) => [basename(file, ".stories.tsx"), source] as const);
 
 describe("generated docs", () => {
   test("load every spec in @culmen/core", () => {
@@ -35,7 +44,36 @@ describe("generated docs", () => {
 
   test("head llms.txt sections with the categories in order", () => {
     const headings = llmsTxt(catalog).match(/^## .+$/gm);
-    expect(headings).toEqual(Object.values(categories).map(({ label }) => `## ${label}`));
+    expect(headings).toEqual([
+      ...Object.values(categories).map(({ label }) => `## ${label}`),
+      "## Blocks",
+    ]);
+  });
+
+  test("describe every blocks story file and no other block", () => {
+    expect(Object.keys(blocks).toSorted()).toEqual(blockStories.map(([id]) => id).toSorted());
+  });
+
+  test.each(blockStories)("describe the %s block as its stories render it", (id, source) => {
+    const block = blocks[id as keyof typeof blocks];
+    const imported = new Set(
+      Array.from(source.matchAll(/from "\.\.\/([a-z0-9-]+)\//g), ([, folder]) => folder),
+    );
+    expect(source).toContain(`title: "Blocks/${block.name}"`);
+    expect(block.components.toSorted()).toEqual(
+      catalog.map((entry) => entry.id).filter((entry) => imported.has(entry)),
+    );
+  });
+
+  test("list each block in llms.txt with its components and Storybook path", () => {
+    const index = llmsTxt(catalog);
+    for (const block of Object.values(blocks)) {
+      expect(index.split(`\n- ${block.name}: ${block.summary} Composes `)).toHaveLength(2);
+    }
+    expect(index).toContain(
+      "Composes AgentStatus, ApprovalRequest, Conversation, Markdown, Message, MessageActions, PromptEditor, Reasoning, Sources, Suggestions, ToolCall. Storybook: `?path=/docs/blocks-agent-chat--docs`.",
+    );
+    expect(index).toContain("Storybook: `?path=/docs/blocks-ai-workspace--docs`.");
   });
 
   test("name the category on a component's page", () => {
