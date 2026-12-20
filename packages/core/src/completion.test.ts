@@ -144,12 +144,12 @@ describe("inline completion requests", () => {
   });
 });
 
-const showing = async (text: string, suggestion: string) => {
-  const provider = vi.fn(async () => suggestion);
+const showing = async (text: string, completion: string) => {
+  const provider = vi.fn(async () => completion);
   const shown = setup(provider);
   shown.completion.update([text], true);
   await vi.advanceTimersByTimeAsync(250);
-  expect(shown.completion.current()).toBe(suggestion);
+  expect(shown.completion.current()).toBe(completion);
   provider.mockClear();
   return { ...shown, provider };
 };

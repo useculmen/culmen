@@ -370,7 +370,7 @@ export const LongPaste: Story = {
   },
 };
 
-const suggesting = (text: string) => () => Promise.resolve(text);
+const completing = (text: string) => () => Promise.resolve(text);
 
 function FocusAtEnd(props: { children: JSX.Element }) {
   let box!: HTMLDivElement;
@@ -391,7 +391,7 @@ const focused: NonNullable<Story["render"]> = (args) => (
   </FocusAtEnd>
 );
 
-export const Suggestion: Story = {
+export const Completion: Story = {
   args: {
     mentions,
     defaultValue: [
@@ -399,16 +399,16 @@ export const Suggestion: Story = {
       { type: "mention", value: "upload.ts", label: "upload.ts" },
       " stop",
     ],
-    complete: suggesting(" after the first attempt?"),
+    complete: completing(" after the first attempt?"),
     completionDelay: 0,
   },
   render: focused,
 };
 
-export const SuggestionOverLines: Story = {
+export const CompletionOverLines: Story = {
   args: {
     defaultValue: ["Summarize the failing tests"],
-    complete: suggesting(
+    complete: completing(
       " in retry.test.ts, say which change broke them and propose the smallest fix that makes them pass again",
     ),
     completionDelay: 0,
@@ -416,13 +416,13 @@ export const SuggestionOverLines: Story = {
   render: focused,
 };
 
-export const RightToLeftSuggestion: Story = {
+export const RightToLeftCompletion: Story = {
   args: {
     "aria-label": "اكتب رسالة إلى المساعد",
     placeholder: "اسأل عن الكود",
     submitLabel: "إرسال",
     defaultValue: ["لماذا يتوقف"],
-    complete: suggesting(" الرفع بعد المحاولة الأولى؟"),
+    complete: completing(" الرفع بعد المحاولة الأولى؟"),
     completionDelay: 0,
   },
   render: (args) => (
@@ -442,7 +442,7 @@ const questions = [
   "Summarize what changed in the upload flow this week",
 ];
 
-const suggestQuestion = (
+const completeQuestion = (
   { text }: { text: string },
   signal: AbortSignal,
 ): Promise<string | undefined> =>
@@ -455,11 +455,11 @@ const suggestQuestion = (
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-export const LiveSuggestions: Story = {
+export const LiveCompletions: Story = {
   args: {
     mentions,
     commands,
-    complete: suggestQuestion,
+    complete: completeQuestion,
     placeholder: "Start with Why, Explain, Write or Summarize",
   },
 };

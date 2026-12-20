@@ -163,7 +163,7 @@ const ghost = () => document.querySelector<HTMLElement>(".culmen-prompt-editor__
 
 const ghostShows = (text: string) => vi.waitFor(() => expect(ghost()?.textContent).toBe(text));
 
-const suggest = (text: string | undefined) => vi.fn(async () => text);
+const completes = (text: string | undefined) => vi.fn(async () => text);
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -499,7 +499,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("leaves the arrow keys alone while a completion shows", async () => {
       const { field } = live({
         history: sent,
-        complete: suggest(" today?"),
+        complete: completes(" today?"),
         completionDelay: 0,
       });
       await typeInto(field, "{ArrowUp}");
@@ -906,8 +906,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   describe("PromptEditor inline completion", () => {
     const delay = 60;
 
-    test("suggests the next words once typing pauses and describes them to screen readers", async () => {
-      const complete = suggest(" world");
+    test("shows a completion once typing pauses and describes it to screen readers", async () => {
+      const complete = completes(" world");
       const { field, status } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       expect(complete).not.toHaveBeenCalled();
@@ -927,7 +927,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("accepts with Tab as one undo step and reports the change as a completion", async () => {
       const onValueChange = vi.fn();
       const { field, status } = live({
-        complete: suggest(" world"),
+        complete: completes(" world"),
         completionDelay: delay,
         onValueChange,
       });
@@ -947,7 +947,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("accepts one word with Control+ArrowRight and keeps the rest", async () => {
       const onValueChange = vi.fn();
       const { field } = live({
-        complete: suggest(" big, wide world"),
+        complete: completes(" big, wide world"),
         completionDelay: delay,
         onValueChange,
       });
@@ -962,7 +962,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("dismisses with Escape and asks again only after more typing", async () => {
-      const complete = suggest(" world");
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
@@ -999,8 +999,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(ghost()).toBeNull();
     });
 
-    test("keeps the rest of the suggestion while the typing matches it", async () => {
-      const complete = suggest(" world");
+    test("keeps the rest of the completion while the typing matches it", async () => {
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
@@ -1009,8 +1009,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(complete).toHaveBeenCalledOnce();
     });
 
-    test("leaves Tab to move focus when nothing is suggested", async () => {
-      const complete = suggest(undefined);
+    test("leaves Tab to move focus when no completion shows", async () => {
+      const complete = completes(undefined);
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
@@ -1020,7 +1020,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("asks nothing while an input method composes", async () => {
-      const complete = suggest(" world");
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
@@ -1035,7 +1035,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const onValueChange = vi.fn();
       const { field } = live({
         mentions,
-        complete: suggest(" please"),
+        complete: completes(" please"),
         completionDelay: delay,
         onValueChange,
       });
@@ -1057,7 +1057,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("clears on blur and on send, which sends only what was typed", async () => {
       const onSubmit = vi.fn();
       const { field, root } = live({
-        complete: suggest(" world"),
+        complete: completes(" world"),
         completionDelay: delay,
         onSubmit,
       });
@@ -1078,7 +1078,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const completion = " and then a long run of words that has to wrap onto further lines";
       const { field } = live(
         {
-          complete: suggest(completion),
+          complete: completes(completion),
           completionDelay: delay,
           defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }],
         },
@@ -1101,7 +1101,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("starts on the new line after a line break", async () => {
-      const { field } = live({ complete: suggest("Second line"), completionDelay: delay });
+      const { field } = live({ complete: completes("Second line"), completionDelay: delay });
       await typeInto(field, "First{Shift>}{Enter}{/Shift}");
       await ghostShows("Second line");
       const first = textRects(field)[0]!;
@@ -1114,9 +1114,9 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(Math.abs(accepted.y - lines[0]!.y)).toBeLessThan(1);
     });
 
-    test("grows the field for a suggestion of several lines and shrinks it after", async () => {
+    test("grows the field for a completion of several lines and shrinks it after", async () => {
       const { field } = live({
-        complete: suggest(" one\ntwo\nthree"),
+        complete: completes(" one\ntwo\nthree"),
         completionDelay: delay,
       });
       await typeInto(field, "Count");
@@ -1136,7 +1136,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("stays at the caret and inside the field when the field scrolls", async () => {
       const long = "A line of words that fills the field. ".repeat(30);
       const { field } = live({
-        complete: suggest(" and ends here"),
+        complete: completes(" and ends here"),
         completionDelay: delay,
         defaultValue: [long],
       });
@@ -1159,7 +1159,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("starts at the caret in right-to-left text", async () => {
       document.body.dir = "rtl";
       try {
-        const { field } = live({ complete: suggest(" עולם"), completionDelay: delay });
+        const { field } = live({ complete: completes(" עולם"), completionDelay: delay });
         await typeInto(field, "שלום");
         await ghostShows(" עולם");
         expect(getComputedStyle(ghost()!).direction).toBe("rtl");
@@ -1174,7 +1174,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("takes its own description", async () => {
       const { field } = live({
-        complete: suggest(" Welt"),
+        complete: completes(" Welt"),
         completionDelay: delay,
         completionLabel: (text) => `Vorschlag: ${text}`,
         "aria-describedby": "hint",
@@ -1187,11 +1187,11 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test.runIf(server.browser === "chromium")(
-      "shows the suggestion in GrayText in forced colors",
+      "shows the completion in GrayText in forced colors",
       async () => {
         await browserCommands.emulateForcedColors(true);
         try {
-          const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+          const { field } = live({ complete: completes(" world"), completionDelay: delay });
           await typeInto(field, "Hello");
           await ghostShows(" world");
           const gray = document.createElement("span");
@@ -1206,10 +1206,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     );
 
     test.each(["light", "dark"])(
-      "passes axe with a suggestion showing in %s mode",
+      "passes axe with a completion showing in %s mode",
       async (mode) => {
         document.body.dataset.mode = mode;
-        const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+        const { field } = live({ complete: completes(" world"), completionDelay: delay });
         await typeInto(field, "Hello");
         await ghostShows(" world");
         await expectNoViolations();
