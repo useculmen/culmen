@@ -203,7 +203,7 @@ const Layout = (
 
 const meta = {
   title: "Blocks/App shell",
-  parameters: { screenshot, layout: "fullscreen" },
+  parameters: { screenshot, layout: "fullscreen", docs: { story: { height: "48rem" } } },
 } satisfies Meta;
 
 export default meta;

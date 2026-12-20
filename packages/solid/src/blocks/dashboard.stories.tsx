@@ -500,7 +500,11 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
 
 const meta = {
   title: "Blocks/Analytics dashboard",
-  parameters: { screenshot: { width: 1280, height: 760 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1280, height: 760 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;

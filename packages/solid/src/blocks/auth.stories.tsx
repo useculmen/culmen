@@ -67,7 +67,11 @@ const SignupForm = () => (
 
 const meta = {
   title: "Blocks/Sign in and sign up",
-  parameters: { screenshot: { width: 1024, height: 640 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1024, height: 640 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;

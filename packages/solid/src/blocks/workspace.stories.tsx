@@ -140,7 +140,11 @@ const changes = (
 
 const meta = {
   title: "Blocks/Coding agent workspace",
-  parameters: { screenshot: { width: 1280, height: 760 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1280, height: 760 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;

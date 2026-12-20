@@ -69,7 +69,11 @@ const answers = [
 
 const meta = {
   title: "Blocks/Multi-step form",
-  parameters: { screenshot: { width: 800, height: 900 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 800, height: 900 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;

@@ -91,7 +91,11 @@ const question = (
 
 const meta = {
   title: "Blocks/Agent chat",
-  parameters: { screenshot: { width: 768, height: 680 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 768, height: 680 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;

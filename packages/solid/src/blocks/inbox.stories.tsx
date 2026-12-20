@@ -517,7 +517,11 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
 
 const meta = {
   title: "Blocks/Inbox",
-  parameters: { screenshot: { width: 1280, height: 760 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1280, height: 760 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;
@@ -534,7 +538,11 @@ export const InboxSearch: Story = {
   render: () => <Inbox initial={{ query: "review" }} />,
 };
 
-const phone = { screenshot: { width: 392, height: 760 }, layout: "fullscreen" };
+const phone = {
+  screenshot: { width: 392, height: 760 },
+  layout: "fullscreen",
+  docs: { story: { height: "48rem" } },
+};
 
 export const InboxPhoneList: Story = {
   parameters: phone,

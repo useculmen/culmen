@@ -71,7 +71,11 @@ const page = (title: string, description: string, action: JSX.Element, children:
 
 const meta = {
   title: "Blocks/Data and settings",
-  parameters: { screenshot: { width: 1024, height: 700 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1024, height: 700 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;
