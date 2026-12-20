@@ -2,8 +2,10 @@ import { existsSync } from "node:fs";
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import type { CDPSession, Page } from "playwright";
+import { createServer, type ViteDevServer } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
+import type { renderStory } from "./packages/solid/src/story-support/server-render.tsx";
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -19,6 +21,7 @@ declare module "vitest/browser" {
     throttleCPU: (rate: number) => Promise<void>;
     countDOM: () => Promise<{ documents: number; nodes: number; jsEventListeners: number }>;
     printSpecMarkup: (html: string) => Promise<void>;
+    renderStoryOnServer: typeof renderStory;
   }
 }
 
@@ -52,11 +55,41 @@ const printSpecMarkup: BrowserCommand<[html: string]> = (_, html) => {
   process.stdout.write(`\nspec-markup:${html}\n`);
 };
 
+let storyServer: Promise<ViteDevServer> | undefined;
+
+const renderStoryOnServer: BrowserCommand<[path: string, name: string]> = async (
+  { project },
+  path,
+  name,
+) => {
+  storyServer ??= createServer({
+    root: project.config.root,
+    configFile: false,
+    logLevel: "error",
+    appType: "custom",
+    plugins: [solid({ ssr: true })],
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  }).then((server) => {
+    project.vitest.onClose(() => server.close());
+    return server;
+  });
+  const server = await storyServer;
+  const module = await server.ssrLoadModule("/src/story-support/server-render.tsx");
+  return (module as { renderStory: typeof renderStory }).renderStory(path, name);
+};
+
 const browser = () => ({
   enabled: true,
   headless: true,
   provider: playwright(),
-  commands: { emulateForcedColors, movePointerAway, printSpecMarkup, throttleCPU, countDOM },
+  commands: {
+    emulateForcedColors,
+    movePointerAway,
+    printSpecMarkup,
+    throttleCPU,
+    countDOM,
+    renderStoryOnServer,
+  },
   expect: {
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
@@ -106,13 +139,18 @@ export default defineConfig({
         test: {
           name: "solid",
           include: ["src/**/*.test.tsx"],
-          exclude: [...configDefaults.exclude, "src/**/*.perf.test.tsx"],
+          exclude: [...configDefaults.exclude, "src/**/*.perf.test.tsx", "src/hydration.test.tsx"],
           browser: browser(),
           provide: {
             screenshots: existsSync("/ms-playwright"),
             specMarkup: process.env.CULMEN_SPEC_MARKUP ?? "",
           },
         },
+      },
+      {
+        root: "packages/solid",
+        plugins: [solid({ solid: { hydratable: true } })],
+        test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
     ],
   },
