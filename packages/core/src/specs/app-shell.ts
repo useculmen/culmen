@@ -22,7 +22,7 @@ export default defineSpec({
   cssVars: ["--culmen-app-shell-header-height", "--culmen-app-shell-header-bg"],
   keyboard: {
     Tab: "the first Tab from the top of the page shows the skip link",
-    Enter: "on the skip link, move focus to the main content",
+    Enter: "on the skip link, move focus to the main content without changing the URL",
   },
   a11y: { role: "banner", wcag: ["1.3.1", "2.4.1", "2.4.3", "2.4.7", "2.4.11"] },
   useWhen: [

@@ -17,7 +17,7 @@ const skip = (root: HTMLElement) =>
   root.querySelector<HTMLAnchorElement>(".culmen-app-shell__skip")!;
 const main = (root: HTMLElement) => root.querySelector<HTMLElement>("main")!;
 
-export function describeAppShell(render: Render) {
+export function describeAppShell(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
@@ -76,6 +76,17 @@ export function describeAppShell(render: Render) {
       expect(box.top).toBeGreaterThanOrEqual(root.getBoundingClientRect().top);
       await userEvent.keyboard("{Enter}");
       await expect.poll(() => document.activeElement).toBe(main(root));
+    });
+
+    test.runIf(scripted)("leaves the URL alone when the skip link moves focus", async () => {
+      const before = location.href;
+      history.replaceState(history.state, "", "#view=open");
+      const root = mount();
+      await userEvent.keyboard("{Tab}");
+      await userEvent.keyboard("{Enter}");
+      expect(document.activeElement).toBe(main(root));
+      expect(location.hash).toBe("#view=open");
+      history.replaceState(history.state, "", before);
     });
 
     test("keeps the header in view while the page scrolls", () => {
