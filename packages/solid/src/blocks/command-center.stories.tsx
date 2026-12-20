@@ -338,7 +338,7 @@ function CommandCenter(props: {
                   when={shown().length > 0}
                   fallback={
                     <Empty.Root>
-                      <h2 class="culmen-empty__title">No runs here</h2>
+                      <Empty.Title level={2}>No runs here</Empty.Title>
                       <Empty.Description>
                         {fleet().length === 0
                           ? "Start an agent and its run shows up in this list."

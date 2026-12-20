@@ -13,6 +13,7 @@ import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
+import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text.css";
@@ -37,6 +38,7 @@ import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { Text } from "../text/text.tsx";
@@ -46,9 +48,9 @@ import { createUrlState } from "../url-state/url-state.ts";
 import { clearHash, hashUrl } from "./hash-url.ts";
 
 const metrics = [
-  { value: "revenue", label: "Revenue", total: 48250, change: 12.4, unit: "$" },
-  { value: "orders", label: "Orders", total: 1284, change: 4.1, unit: "" },
-  { value: "refunds", label: "Refunds", total: 37, change: -8.6, unit: "" },
+  { value: "revenue", label: "Revenue", total: 48250, change: 12.4, tone: "positive", unit: "$" },
+  { value: "orders", label: "Orders", total: 1284, change: -2.3, tone: "negative", unit: "" },
+  { value: "refunds", label: "Refunds", total: 37, change: -8.6, tone: "positive", unit: "" },
 ] as const;
 
 type Metric = (typeof metrics)[number]["value"];
@@ -218,7 +220,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         </Show>
         <Show when={load() === "ready" && props.empty}>
           <Empty.Root>
-            <h2 class="culmen-empty__title">No sales yet</h2>
+            <Empty.Title level={2}>No sales yet</Empty.Title>
             <Empty.Description>
               Figures show up here after your first order comes in.
             </Empty.Description>
@@ -237,14 +239,15 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                 <For each={metrics}>
                   {(entry) => (
                     <Card.Root>
-                      <Card.Header>
-                        <Card.Description>{entry.label}</Card.Description>
-                        <Card.Title>{amount(entry.total * range().scale, entry.unit)}</Card.Title>
-                      </Card.Header>
                       <Card.Content>
-                        <Badge variant={entry.change > 0 ? "success" : "danger"}>
-                          {entry.change > 0 ? "Up" : "Down"} {Math.abs(entry.change)}%
-                        </Badge>
+                        <Stat.Root tone={entry.tone}>
+                          <Stat.Label>{entry.label}</Stat.Label>
+                          <Stat.Value>{amount(entry.total * range().scale, entry.unit)}</Stat.Value>
+                          <Stat.Change>
+                            {entry.change > 0 ? "Up" : "Down"} {Math.abs(entry.change)}% from the
+                            period before
+                          </Stat.Change>
+                        </Stat.Root>
                       </Card.Content>
                     </Card.Root>
                   )}

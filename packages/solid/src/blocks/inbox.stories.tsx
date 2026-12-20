@@ -392,7 +392,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
               fallback={
                 <div style={{ display: "grid", "place-items": "center", "block-size": "100%" }}>
                   <Empty.Root>
-                    <h2 class="culmen-empty__title">No conversation open</h2>
+                    <Empty.Title level={2}>No conversation open</Empty.Title>
                     <Empty.Description>
                       Pick one from the list, or press <Kbd>J</Kbd> to open the first.
                     </Empty.Description>
