@@ -62,14 +62,15 @@ export const VerifyAndContinue: Story = {
   render: (args) => {
     const [code, setCode] = createSignal("");
     const [verified, setVerified] = createSignal(false);
+    const wrong = () => code().length === 6 && !verified();
     return (
       <Stack gap="4" style={{ "inline-size": "20rem" }}>
         <OtpField
           {...args}
           required
           description="The code is 482913 in this example."
-          invalid={code().length === 6 && !verified()}
-          error="That code has expired. Request a new one."
+          invalid={wrong()}
+          error={wrong() ? "That code is not right. Check it and try again." : undefined}
           onValueChange={(next) => {
             setCode(next);
             setVerified(false);
