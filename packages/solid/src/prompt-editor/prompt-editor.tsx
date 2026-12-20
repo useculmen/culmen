@@ -18,6 +18,7 @@ import {
   type TokenInputValue,
   type TokenInputValueChangeReason,
 } from "@ui-sdk/solid/token-input";
+import { createInputHistory } from "@ui-sdk/core";
 import {
   TriggerMenu,
   TriggerMenuContent,
@@ -33,6 +34,7 @@ import {
   describeRejections,
   isPromptEmpty,
   matchesPromptOption,
+  promptLength,
   promptToText,
   type Attachment,
   type AttachmentRejection,
@@ -53,7 +55,11 @@ export type PromptOptionSource =
   | readonly PromptOption[]
   | ((query: string, signal: AbortSignal) => Promise<readonly PromptOption[]>);
 
-export type PromptEditorChangeReason = TokenInputValueChangeReason | "submit" | "completion";
+export type PromptEditorChangeReason =
+  | TokenInputValueChangeReason
+  | "submit"
+  | "completion"
+  | "history";
 
 export interface PromptEditorProps
   extends
@@ -69,6 +75,7 @@ export interface PromptEditorProps
   onValueChange?: (value: PromptValue, reason: PromptEditorChangeReason) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  history?: readonly PromptValue[];
   mentions?: PromptOptionSource;
   commands?: PromptOptionSource;
   attachments?: readonly Attachment[];
@@ -128,6 +135,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onValueChange",
     "onSubmit",
     "onStop",
+    "history",
     "mentions",
     "commands",
     "attachments",
@@ -168,6 +176,8 @@ export function PromptEditor(props: PromptEditorProps) {
   let latest: PromptValue = [];
   let locked = false;
   let accepting = false;
+  let recalling = false;
+  let recalled: PromptValue | undefined;
   let layer: { sync: () => void } | undefined;
 
   const change = (next: PromptValue, reason: PromptEditorChangeReason) => {
@@ -205,6 +215,24 @@ export function PromptEditor(props: PromptEditorProps) {
     if (checked.rejected.length > 0) merged.onReject?.(checked.rejected);
   };
 
+  const history = createInputHistory<PromptValue>({
+    entries: () => merged.history,
+    read: () => latest,
+    write: (entry) => {
+      recalling = true;
+      controller.setValue(entry as TokenInputValue);
+      recalling = false;
+    },
+    atEdge: (direction) => {
+      const range = controller.editor.selection();
+      if (!range || range.start !== range.end || completion()) return false;
+      const length = promptLength(latest);
+      return (
+        latest === recalled || Math.min(range.end, length) === (direction === "up" ? 0 : length)
+      );
+    },
+  });
+
   const send = () => {
     const current = value();
     const { attachments, streaming, disabled } = merged;
@@ -212,6 +240,7 @@ export function PromptEditor(props: PromptEditorProps) {
       return;
     merged.onSubmit?.(current, promptToText(current));
     setRejected(undefined);
+    history.reset();
     change([], "submit");
   };
 
@@ -283,6 +312,9 @@ export function PromptEditor(props: PromptEditorProps) {
       ref={form}
       class={["culmen-prompt-input culmen-prompt-editor", merged.class]}
       data-streaming={merged.streaming ? "" : undefined}
+      onKeyDown={(event) => {
+        if (event.target === controller.editor.element) history.keydown(event);
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         if (merged.streaming) merged.onStop?.();
@@ -324,8 +356,9 @@ export function PromptEditor(props: PromptEditorProps) {
         getTokenDescription={describe}
         onValueChange={(next, details) => {
           latest = next;
+          if (recalling) recalled = next;
           setRejected(undefined);
-          change(next, accepting ? "completion" : details.reason);
+          change(next, accepting ? "completion" : recalling ? "history" : details.reason);
         }}
         onSubmit={send}
       >

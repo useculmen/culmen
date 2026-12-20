@@ -29,6 +29,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onValueChange?: (value: PromptValue, reason: string) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  history?: readonly PromptValue[];
   mentions?: Source;
   commands?: Source;
   attachments?: readonly Attachment[];
@@ -126,6 +127,8 @@ const parts = (root: HTMLFormElement) => ({
   submit: root.querySelector<HTMLButtonElement>(".culmen-prompt-input__submit")!,
   status: root.querySelector<HTMLElement>(".culmen-prompt-editor__status"),
 });
+
+const shown = (field: HTMLElement) => field.textContent!.replaceAll("\u200b", "");
 
 const listbox = () => document.querySelector<HTMLElement>("[role=listbox]");
 const options = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
@@ -399,6 +402,107 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(pending!.border).toBe("dashed");
       expect(unresolved!.border).toBe("dashed");
       expect(new Set([resolved!.mark, pending!.mark, unresolved!.mark]).size).toBe(3);
+    });
+  });
+
+  describe("PromptEditor history", () => {
+    const sent: PromptValue[] = [
+      ["First question"],
+      ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }, " again"],
+    ];
+
+    test("brings back earlier prompts from an empty field and returns to it", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: sent, onValueChange });
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual(sent[1]);
+      expect(onValueChange.mock.lastCall![1]).toBe("history");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("First question");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("First question");
+      await typeInto(field, "{ArrowDown}{ArrowDown}");
+      expect(shown(field)).toBe("");
+      expect(onValueChange).toHaveBeenLastCalledWith([], "history");
+    });
+
+    test("puts the caret at the end of a recalled prompt, and undo takes it back", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: sent, onValueChange });
+      await typeInto(field, "{ArrowUp}{ArrowUp}?");
+      expect(onValueChange).toHaveBeenLastCalledWith(["First question?"], "input-change");
+      await typeInto(field, "{Control>}z{/Control}{Control>}z{/Control}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+    });
+
+    test("keeps a draft, recalling only with the caret at its start, and restores it", async () => {
+      const { field } = live({ history: sent });
+      await typeInto(field, "Draft");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("Draft");
+      await typeInto(field, "{Control>}{Home}{/Control}{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      await typeInto(field, "{ArrowDown}");
+      expect(shown(field)).toBe("Draft");
+    });
+
+    test("moves the caret in a recalled prompt once it is edited", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: [["One\nTwo"]], onValueChange });
+      await typeInto(field, "{ArrowUp}!{ArrowUp}");
+      expect(shown(field)).toBe("One\nTwo!");
+      await typeInto(field, "?");
+      expect(onValueChange).toHaveBeenLastCalledWith(["One?\nTwo!"], "input-change");
+    });
+
+    test("starts again from the newest prompt after a send", async () => {
+      const onSubmit = vi.fn();
+      const { field, update } = live({ history: sent, onSubmit });
+      await typeInto(field, "{ArrowUp}{ArrowUp}{Enter}");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["First question"], "First question");
+      update({ history: [...sent, ["First question"]] });
+      await typeInto(field, "{ArrowUp}{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+    });
+
+    test("leaves the arrow keys to open options and to an input method", async () => {
+      const { field } = live({ history: sent, mentions });
+      await typeInto(field, "@{ArrowDown}");
+      expect(field.getAttribute("aria-activedescendant")).toBe(options()[1]!.id);
+      await typeInto(field, "{ArrowUp}");
+      expect(field.getAttribute("aria-activedescendant")).toBe(options()[0]!.id);
+      expect(shown(field)).toBe("@");
+      await typeInto(field, "{Escape}{Backspace}");
+      const key = new KeyboardEvent("keydown", {
+        key: "ArrowUp",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      field.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(false);
+      expect(shown(field)).toBe("");
+    });
+
+    test("leaves the arrow keys alone while a completion shows", async () => {
+      const { field } = live({
+        history: sent,
+        complete: suggest(" today?"),
+        completionDelay: 0,
+      });
+      await typeInto(field, "{ArrowUp}");
+      await ghostShows(" today?");
+      await typeInto(field, "{ArrowDown}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      expect(ghost()?.textContent).toBe(" today?");
+    });
+
+    test("does nothing without earlier prompts", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ onValueChange });
+      await typeInto(field, "{ArrowUp}{ArrowDown}");
+      expect(onValueChange).not.toHaveBeenCalled();
     });
   });
 

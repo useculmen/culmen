@@ -308,6 +308,34 @@ export const LiveChat: Story = {
   },
 };
 
+export const History: Story = {
+  render: (args) => {
+    const [sent, setSent] = createSignal<readonly PromptValue[]>([
+      ["Why does the upload stop after one retry?"],
+      [
+        { type: "command", value: "test", label: "test" },
+        " the backoff in ",
+        { type: "mention", value: "retry.ts", label: "retry.ts" },
+      ],
+    ]);
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          mentions={mentions}
+          commands={commands}
+          history={sent()}
+          placeholder="Press Up for your earlier prompts"
+          onSubmit={(value, text) => {
+            setSent((earlier) => [...earlier, value]);
+            args.onSubmit?.(value, text);
+          }}
+        />
+      </Stack>
+    );
+  },
+};
+
 const suggesting = (text: string) => () => Promise.resolve(text);
 
 function FocusAtEnd(props: { children: JSX.Element }) {

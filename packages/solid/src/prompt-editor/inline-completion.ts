@@ -1,5 +1,6 @@
 import {
   createInlineCompletion,
+  promptLength,
   type InlineCompletionProvider,
   type PromptValue,
 } from "@culmen/core";
@@ -37,9 +38,6 @@ const copied = [
   "text-transform",
   "word-break",
 ];
-
-const valueLength = (value: PromptValue) =>
-  value.reduce((total, segment) => total + (typeof segment === "string" ? segment.length : 1), 0);
 
 const wordKey = (event: KeyboardEvent) =>
   event.key === "ArrowRight" &&
@@ -113,7 +111,7 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
     return (
       !!range &&
       range.start === range.end &&
-      range.end === valueLength(host.value()) &&
+      range.end === promptLength(host.value()) &&
       !controller.editor.composing() &&
       !host.menu.getMatch() &&
       !host.disabled()
