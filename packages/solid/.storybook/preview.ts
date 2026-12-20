@@ -5,7 +5,7 @@ import { specArgTypes, type ComponentSpec } from "@culmen/core";
 import { addons } from "storybook/preview-api";
 import type { Decorator, Preview } from "storybook-solidjs-vite";
 
-document.body.classList.add("culmen");
+globalThis.document?.body.classList.add("culmen");
 
 const applyMode = (mode: unknown) => {
   if (mode === "light" || mode === "dark") document.body.dataset.mode = mode;
