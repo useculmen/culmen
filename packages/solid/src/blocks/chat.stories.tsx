@@ -5,12 +5,14 @@ import "@culmen/css/conversation.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
-import "@culmen/css/prompt-input.css";
+import "@culmen/css/prompt-editor.css";
 import "@culmen/css/reasoning.css";
 import "@culmen/css/sources.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
+import type { Attachment } from "@culmen/core";
 import type { JSX } from "@solidjs/web";
+import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { ApprovalRequest } from "../approval-request/approval-request.tsx";
@@ -18,7 +20,7 @@ import { Conversation } from "../conversation/conversation.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { MessageActions } from "../message-actions/message-actions.tsx";
-import { PromptInput } from "../prompt-input/prompt-input.tsx";
+import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
@@ -69,19 +71,43 @@ const chat = (body: JSX.Element, footer: JSX.Element, status?: JSX.Element) => (
   </div>
 );
 
-const prompt = (streaming = false) => (
-  <PromptInput
-    aria-label="Message the docs assistant"
-    placeholder="Ask about the docs"
-    streaming={streaming}
-    attachable
-    models={[
-      { value: "fast", label: "Fast" },
-      { value: "deep", label: "Deep" },
-    ]}
-    model="fast"
-  />
-);
+const pages = [
+  { value: "conversation", label: "Conversation", description: "Components" },
+  { value: "streaming", label: "Streaming replies", description: "Guides" },
+];
+
+const prompt = (streaming = false) => {
+  const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
+  let next = 0;
+  return (
+    <PromptEditor
+      aria-label="Message the docs assistant"
+      placeholder="Ask about the docs, @ to mention a page"
+      streaming={streaming}
+      mentions={pages}
+      attachments={attachments()}
+      onAttach={(files) =>
+        setAttachments((current) => [
+          ...current,
+          ...files.map((file) => ({
+            id: `file-${next++}`,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+          })),
+        ])
+      }
+      onRemoveAttachment={(id) =>
+        setAttachments((current) => current.filter((attachment) => attachment.id !== id))
+      }
+      models={[
+        { value: "fast", label: "Fast" },
+        { value: "deep", label: "Deep" },
+      ]}
+      model="fast"
+    />
+  );
+};
 
 const question = (
   <Message from="user" author="You">

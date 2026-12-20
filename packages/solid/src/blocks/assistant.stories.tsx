@@ -10,12 +10,13 @@ import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
-import "@culmen/css/prompt-input.css";
+import "@culmen/css/prompt-editor.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import type { PromptValue } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -30,13 +31,33 @@ import { Kbd } from "../kbd/kbd.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
-import { PromptInput } from "../prompt-input/prompt-input.tsx";
+import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+
+const files = [
+  { value: "retry.ts", label: "retry.ts", description: "src/retry.ts" },
+  { value: "upload.ts", label: "upload.ts", description: "src/upload.ts" },
+  { value: "sidebar.tsx", label: "sidebar.tsx", description: "src/sidebar.tsx" },
+];
+
+const commands = [
+  { value: "explain", label: "explain", description: "Explain a file" },
+  { value: "test", label: "test", description: "Write tests for a file" },
+  { value: "summarize", label: "summarize", description: "Summarize this chat" },
+];
+
+const display = (value: PromptValue) =>
+  value
+    .map((part) =>
+      typeof part === "string" ? part : `${part.type === "command" ? "/" : "@"}${part.label}`,
+    )
+    .join("")
+    .trim();
 
 interface Turn {
   from: "user" | "assistant";
@@ -145,7 +166,8 @@ function Assistant(props: { initial?: Partial<Place> }) {
   const chatId = createMemo(() => place().chat);
   const chat = createMemo(() => saved().find((entry) => entry.id === chatId()));
   const artifact = () => (place().artifact ? chat()?.artifact : undefined);
-  const focusPrompt = () => composer?.querySelector("textarea")?.focus();
+  const focusPrompt = () =>
+    composer?.querySelector<HTMLElement>(".culmen-prompt-editor__field")?.focus();
 
   const start = () => {
     go({ chat: fresh, artifact: false });
@@ -363,11 +385,13 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     onSelect={send}
                   />
                 </Show>
-                <PromptInput
+                <PromptEditor
                   aria-label="Message the assistant"
                   aria-keyshortcuts="/"
-                  placeholder="Ask anything"
-                  onSubmit={send}
+                  placeholder="Ask anything, @ to mention a file, / for a command"
+                  mentions={files}
+                  commands={commands}
+                  onSubmit={(value) => send(display(value))}
                 />
               </div>
             </div>
