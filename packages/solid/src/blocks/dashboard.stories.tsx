@@ -19,7 +19,8 @@ import "@culmen/css/tabs.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
-import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import "@culmen/css/tooltip.css";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -33,7 +34,6 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { Kbd } from "../kbd/kbd.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LocaleProvider, useLocale } from "../locale/locale.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -46,6 +46,7 @@ import { Text } from "../text/text.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
+import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashUrl } from "./hash-url.ts";
 
 const metrics = [
@@ -194,7 +195,6 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
   const [said, setSaid] = createSignal("");
-  const paletteHint = useShortcutHint("mod+k");
 
   const go = (next: Partial<Place>) => {
     if (next.metric !== undefined) setMetric(next.metric);
@@ -270,12 +270,12 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                 )}
               </For>
             </ToggleGroup>
-            <Button variant="outline" aria-keyshortcuts="R" onClick={refresh}>
-              {copy.refresh} <Kbd>R</Kbd>
-            </Button>
-            <Button variant="outline" onClick={() => setPalette(true)}>
-              {copy.commands} <Kbd>{paletteHint.text()}</Kbd>
-            </Button>
+            <ShortcutButton keys="r" variant="outline" onClick={refresh}>
+              {copy.refresh}
+            </ShortcutButton>
+            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+              {copy.commands}
+            </ShortcutButton>
             <Button
               variant="ghost"
               aria-label={copy.shortcuts}

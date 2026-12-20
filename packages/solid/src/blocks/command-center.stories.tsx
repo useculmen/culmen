@@ -20,7 +20,8 @@ import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import type { ActivityEntry, PlanStep } from "@culmen/core";
-import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import "@culmen/css/tooltip.css";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -46,6 +47,7 @@ import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
+import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 type RunState = "working" | "waiting" | "paused" | "done" | "error";
@@ -161,7 +163,6 @@ function CommandCenter(props: {
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
   const [said, setSaid] = createSignal("");
-  const paletteHint = useShortcutHint("mod+k");
   const toaster = createToaster();
 
   const go = (next: Partial<Place>) => {
@@ -284,9 +285,9 @@ function CommandCenter(props: {
               )}
             </For>
           </ToggleGroup>
-          <Button variant="outline" onClick={() => setPalette(true)}>
-            Commands <Kbd>{paletteHint.text()}</Kbd>
-          </Button>
+          <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+            Commands
+          </ShortcutButton>
           <Button
             variant="ghost"
             aria-label="Keyboard shortcuts"
@@ -407,13 +408,13 @@ function CommandCenter(props: {
                       </Stack>
                       <AgentStatus state={run().state} />
                       <Show when={canPause()}>
-                        <Button variant="outline" aria-keyshortcuts="P" onClick={togglePause}>
-                          {run().state === "paused" ? "Resume" : "Pause"} <Kbd>P</Kbd>
-                        </Button>
+                        <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
+                          {run().state === "paused" ? "Resume" : "Pause"}
+                        </ShortcutButton>
                       </Show>
-                      <Button variant="ghost" aria-keyshortcuts="Escape" onClick={close}>
-                        Close <Kbd>Esc</Kbd>
-                      </Button>
+                      <ShortcutButton keys="escape" variant="ghost" onClick={close}>
+                        Close
+                      </ShortcutButton>
                     </Stack>
                     <Show when={run().approval}>
                       {(approval) => (

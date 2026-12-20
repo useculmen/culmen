@@ -33,6 +33,7 @@ import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
+import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 interface Turn {
@@ -125,9 +126,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
   const [saved, setHistory] = createSignal(chats);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
-  const paletteHint = useShortcutHint("mod+k");
   const freshHint = useShortcutHint("mod+shift+o");
-  const panelHint = useShortcutHint("mod+.");
   let composer: HTMLDivElement | undefined;
 
   const place = (): Place => ({ chat: chatParam() ?? fresh, artifact: panel() === "artifact" });
@@ -251,20 +250,20 @@ function Assistant(props: { initial?: Partial<Place> }) {
             <AgentStatus state="done" />
           </Show>
           <Show when={chat()?.artifact}>
-            <Button
+            <ShortcutButton
+              keys="mod+."
               variant="outline"
               size="sm"
               aria-expanded={place().artifact ? "true" : "false"}
               aria-controls={place().artifact ? "artifact" : undefined}
-              aria-keyshortcuts={panelHint.ariaKeyshortcuts()}
               onClick={() => go({ artifact: !place().artifact })}
             >
-              Artifact <Kbd>{panelHint.text()}</Kbd>
-            </Button>
+              Artifact
+            </ShortcutButton>
           </Show>
-          <Button variant="outline" size="sm" onClick={() => setPalette(true)}>
-            Search chats <Kbd>{paletteHint.text()}</Kbd>
-          </Button>
+          <ShortcutButton keys="mod+k" variant="outline" size="sm" onClick={() => setPalette(true)}>
+            Search chats
+          </ShortcutButton>
           <Button
             variant="ghost"
             size="sm"
