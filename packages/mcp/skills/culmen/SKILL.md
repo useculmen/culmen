@@ -36,4 +36,4 @@ Run `npx @culmen/mcp` as a stdio MCP server. Work in this order:
 
 ## Without the MCP server
 
-Read `llms.txt` beside the docs for the index, and `components/<name>.md` for one component. `llms-full.txt` holds every page.
+Read the docs that ship in `@culmen/solid`, which match the installed version: `node_modules/@culmen/solid/docs/llms.txt` is the index, and `node_modules/@culmen/solid/docs/components/<name>.md` is one component. The docs site serves the same files, and its `llms-full.txt` holds every page.

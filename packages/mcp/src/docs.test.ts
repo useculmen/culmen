@@ -25,6 +25,13 @@ describe("generated docs", () => {
     }
   });
 
+  test("point the index at the skill path it is given", () => {
+    expect(llmsTxt(catalog, "../skills/culmen/SKILL.md")).toContain(
+      "The skill at ../skills/culmen/SKILL.md gives",
+    );
+    expect(llmsTxt(catalog)).toContain("The skill at skill/SKILL.md gives");
+  });
+
   test("relate a component to the ones its spec sends the reader to", () => {
     const names = related(catalog, find(catalog, "Dialog")!).map((entry) => entry.spec.name);
     expect(names).toEqual(expect.arrayContaining(["AlertDialog", "Popover", "Toast"]));

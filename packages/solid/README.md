@@ -16,6 +16,23 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. A stylesheet imports the stylesheets of the components it renders, so `date-picker.css` alone styles the calendar and field inside it. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
 
+## Coding agents
+
+This package ships docs that match the installed version, and a skill.
+
+- `docs/llms.txt` lists every component, and `docs/components/<name>.md` describes one: when to use it, its props, parts, markup and CSS variables.
+- `skills/culmen/SKILL.md` holds the setup steps and the rules. pnpm, `npx skills sync` and TanStack Intent can link it for your agent.
+
+A skill loads only when the agent chooses it, so also add this pointer to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```md
+## Culmen
+
+Culmen and Solid 2 may be newer than your training data. Before you write code that uses `@culmen/*`, read `node_modules/@culmen/solid/docs/llms.txt`, then the page in `node_modules/@culmen/solid/docs/components/` for each component you use.
+```
+
+`npx -y @culmen/mcp` runs an MCP server over the same docs.
+
 ## Language
 
 Every built-in string, including accessible names, comes from a typed message catalog in `@culmen/core`. Wrap your app in `LocaleProvider` to set the locale for numbers and plurals and to replace any message. A label prop on a component still wins over the provider.
