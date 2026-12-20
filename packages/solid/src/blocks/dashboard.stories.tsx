@@ -35,6 +35,7 @@ import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
+import { LocaleProvider, useLocale } from "../locale/locale.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -48,17 +49,17 @@ import { createUrlState } from "../url-state/url-state.ts";
 import { clearHash, hashUrl } from "./hash-url.ts";
 
 const metrics = [
-  { value: "revenue", label: "Revenue", total: 48250, change: 12.4, tone: "positive", unit: "$" },
-  { value: "orders", label: "Orders", total: 1284, change: -2.3, tone: "negative", unit: "" },
-  { value: "refunds", label: "Refunds", total: 37, change: -8.6, tone: "positive", unit: "" },
+  { value: "revenue", total: 48250, change: 12.4, tone: "positive", money: true },
+  { value: "orders", total: 1284, change: -2.3, tone: "negative", money: false },
+  { value: "refunds", total: 37, change: -8.6, tone: "positive", money: false },
 ] as const;
 
 type Metric = (typeof metrics)[number]["value"];
 
 const ranges = [
-  { value: "7d", label: "7 days", points: 7, scale: 0.25 },
-  { value: "30d", label: "30 days", points: 10, scale: 1 },
-  { value: "90d", label: "90 days", points: 12, scale: 3 },
+  { value: "7d", points: 7, scale: 0.25 },
+  { value: "30d", points: 10, scale: 1 },
+  { value: "90d", points: 12, scale: 3 },
 ] as const;
 
 type Range = (typeof ranges)[number]["value"];
@@ -79,13 +80,112 @@ interface Place {
 
 const home: Place = { metric: "revenue", range: "30d" };
 
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const english = {
+  title: "Store overview",
+  subtitle: "Sales across every channel.",
+  timeRange: "Time range",
+  refresh: "Refresh",
+  commands: "Commands",
+  shortcuts: "Keyboard shortcuts",
+  shortcutsNote: "They pause while you type in a field.",
+  done: "Done",
+  failedTitle: "The figures did not load",
+  failedBody: "The server did not answer. Nothing was changed.",
+  retry: "Try again",
+  loading: "Loading the figures",
+  emptyTitle: "No sales yet",
+  emptyBody: "Figures show up here after your first order comes in.",
+  addProduct: "Add a product",
+  last: (range: string) => `Last ${range}`,
+  up: (share: string) => `Up ${share} from the period before`,
+  down: (share: string) => `Down ${share} from the period before`,
+  trend: "Trend",
+  metric: "Metric",
+  chartLabel: (metric: string, range: string) => `${metric} over the last ${range}`,
+  period: "Period",
+  topProducts: "Top products",
+  byRevenue: (range: string) => `By revenue, last ${range}`,
+  product: "Product",
+  rising: "Rising",
+  falling: "Falling",
+  upToDate: (metric: string, range: string) => `${metric} for the last ${range} is up to date`,
+  actions: "Actions",
+  refreshFigures: "Refresh the figures",
+  showShortcuts: "Show keyboard shortcuts",
+  show: { revenue: "Show revenue", orders: "Show orders", refunds: "Show refunds" },
+  metrics: { revenue: "Revenue", orders: "Orders", refunds: "Refunds" },
+  ranges: { "7d": "7 days", "30d": "30 days", "90d": "90 days" },
+};
 
-const amount = (value: number, unit: string) => `${unit}${whole.format(value)}`;
+type Copy = typeof english;
+
+const german: Copy = {
+  title: "Shop-Übersicht",
+  subtitle: "Verkäufe über alle Kanäle.",
+  timeRange: "Zeitraum",
+  refresh: "Aktualisieren",
+  commands: "Befehle",
+  shortcuts: "Tastenkürzel",
+  shortcutsNote: "Sie pausieren, während Sie in ein Feld schreiben.",
+  done: "Fertig",
+  failedTitle: "Die Kennzahlen wurden nicht geladen",
+  failedBody: "Der Server hat nicht geantwortet. Es wurde nichts geändert.",
+  retry: "Erneut versuchen",
+  loading: "Kennzahlen werden geladen",
+  emptyTitle: "Noch keine Verkäufe",
+  emptyBody: "Die Kennzahlen erscheinen hier nach Ihrer ersten Bestellung.",
+  addProduct: "Produkt hinzufügen",
+  last: (range) => `Letzte ${range}`,
+  up: (share) => `${share} mehr als im Zeitraum davor`,
+  down: (share) => `${share} weniger als im Zeitraum davor`,
+  trend: "Verlauf",
+  metric: "Kennzahl",
+  chartLabel: (metric, range) => `${metric} in den letzten ${range}n`,
+  period: "Abschnitt",
+  topProducts: "Meistverkaufte Produkte",
+  byRevenue: (range) => `Nach Umsatz, letzte ${range}`,
+  product: "Produkt",
+  rising: "Steigend",
+  falling: "Fallend",
+  upToDate: (metric, range) => `${metric} für die letzten ${range} ist aktuell`,
+  actions: "Aktionen",
+  refreshFigures: "Kennzahlen aktualisieren",
+  showShortcuts: "Tastenkürzel anzeigen",
+  show: {
+    revenue: "Umsatz anzeigen",
+    orders: "Bestellungen anzeigen",
+    refunds: "Erstattungen anzeigen",
+  },
+  metrics: { revenue: "Umsatz", orders: "Bestellungen", refunds: "Erstattungen" },
+  ranges: { "7d": "7 Tage", "30d": "30 Tage", "90d": "90 Tage" },
+};
+
+const germanParts = {
+  "chart.showData": "Daten anzeigen",
+  "commandPalette.label": "Befehlspalette",
+  "commandPalette.placeholder": "Befehle suchen",
+  "commandPalette.empty": "Keine Ergebnisse",
+};
 
 type Load = "ready" | "loading" | "failed";
 
-function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boolean }) {
+function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boolean; copy?: Copy }) {
+  const copy = untrack(() => props.copy ?? english);
+  const { locale } = useLocale();
+  const numbers = createMemo(() => {
+    const tag = locale() ?? "en-US";
+    return {
+      whole: new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }),
+      money: new Intl.NumberFormat(tag, {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }),
+      share: new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 1 }),
+    };
+  });
+  const amount = (value: number, money: boolean) =>
+    (money ? numbers().money : numbers().whole).format(value);
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
   const [metricParam, setMetric] = createUrlState("metric", urlText(initial.metric), source);
@@ -116,16 +216,16 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
 
   const refresh = () => {
     setLoad("ready");
-    setSaid(`${metric().label} for the last ${range().label} is up to date`);
+    setSaid(copy.upToDate(copy.metrics[metric().value], copy.ranges[range().value]));
   };
 
   const pick = (value: Metric) => () => go({ metric: value });
 
-  useShortcut("1", pick("revenue"), { description: "Show revenue" });
-  useShortcut("2", pick("orders"), { description: "Show orders" });
-  useShortcut("3", pick("refunds"), { description: "Show refunds" });
-  useShortcut("r", refresh, { description: "Refresh the figures" });
-  useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
+  useShortcut("1", pick("revenue"), { description: copy.show.revenue });
+  useShortcut("2", pick("orders"), { description: copy.show.orders });
+  useShortcut("3", pick("refunds"), { description: copy.show.refunds });
+  useShortcut("r", refresh, { description: copy.refreshFigures });
+  useShortcut("?", () => setHelp(true), { description: copy.showShortcuts });
 
   const act = (value: string) => {
     if (value === "refresh") refresh();
@@ -152,12 +252,12 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
           <Stack direction="row" align="center" gap="3">
             <Stack gap="1" style={{ flex: 1 }}>
               <Heading level={1} size="xl">
-                Store overview
+                {copy.title}
               </Heading>
-              <Text tone="muted">Sales across every channel.</Text>
+              <Text tone="muted">{copy.subtitle}</Text>
             </Stack>
             <ToggleGroup
-              aria-label="Time range"
+              aria-label={copy.timeRange}
               value={[range().value]}
               deselectable={false}
               onValueChange={(value: string[]) => go({ range: (value[0] ?? "30d") as Range })}
@@ -165,20 +265,20 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
               <For each={ranges}>
                 {(entry) => (
                   <Toggle variant="outline" value={entry.value}>
-                    {entry.label}
+                    {copy.ranges[entry.value]}
                   </Toggle>
                 )}
               </For>
             </ToggleGroup>
             <Button variant="outline" aria-keyshortcuts="R" onClick={refresh}>
-              Refresh <Kbd>R</Kbd>
+              {copy.refresh} <Kbd>R</Kbd>
             </Button>
             <Button variant="outline" onClick={() => setPalette(true)}>
-              Commands <Kbd>{paletteHint.text()}</Kbd>
+              {copy.commands} <Kbd>{paletteHint.text()}</Kbd>
             </Button>
             <Button
               variant="ghost"
-              aria-label="Keyboard shortcuts"
+              aria-label={copy.shortcuts}
               aria-keyshortcuts="?"
               onClick={() => setHelp(true)}
             >
@@ -188,19 +288,19 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         </header>
         <Show when={load() === "failed"}>
           <Alert.Root variant="danger">
-            <Alert.Title>The figures did not load</Alert.Title>
+            <Alert.Title>{copy.failedTitle}</Alert.Title>
             <Alert.Description>
               <Stack gap="2" align="start">
-                The server did not answer. Nothing was changed.
+                {copy.failedBody}
                 <Button variant="outline" size="sm" onClick={refresh}>
-                  Try again
+                  {copy.retry}
                 </Button>
               </Stack>
             </Alert.Description>
           </Alert.Root>
         </Show>
         <Show when={load() === "loading"}>
-          <Stack gap="6" role="status" aria-busy="true" aria-label="Loading the figures">
+          <Stack gap="6" role="status" aria-busy="true" aria-label={copy.loading}>
             <Grid columns="3">
               <For each={metrics}>
                 {() => (
@@ -220,12 +320,10 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         </Show>
         <Show when={load() === "ready" && props.empty}>
           <Empty.Root>
-            <Empty.Title level={2}>No sales yet</Empty.Title>
-            <Empty.Description>
-              Figures show up here after your first order comes in.
-            </Empty.Description>
+            <Empty.Title level={2}>{copy.emptyTitle}</Empty.Title>
+            <Empty.Description>{copy.emptyBody}</Empty.Description>
             <Empty.Actions>
-              <Button>Add a product</Button>
+              <Button>{copy.addProduct}</Button>
             </Empty.Actions>
           </Empty.Root>
         </Show>
@@ -233,7 +331,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
           <section aria-labelledby="figures-title">
             <Stack gap="3">
               <Heading id="figures-title" level={2} size="md">
-                Last {range().label}
+                {copy.last(copy.ranges[range().value])}
               </Heading>
               <Grid columns="3">
                 <For each={metrics}>
@@ -241,11 +339,14 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                     <Card.Root>
                       <Card.Content>
                         <Stat.Root tone={entry.tone}>
-                          <Stat.Label>{entry.label}</Stat.Label>
-                          <Stat.Value>{amount(entry.total * range().scale, entry.unit)}</Stat.Value>
+                          <Stat.Label>{copy.metrics[entry.value]}</Stat.Label>
+                          <Stat.Value>
+                            {amount(entry.total * range().scale, entry.money)}
+                          </Stat.Value>
                           <Stat.Change>
-                            {entry.change > 0 ? "Up" : "Down"} {Math.abs(entry.change)}% from the
-                            period before
+                            {(entry.change > 0 ? copy.up : copy.down)(
+                              numbers().share.format(Math.abs(entry.change) / 100),
+                            )}
                           </Stat.Change>
                         </Stat.Root>
                       </Card.Content>
@@ -259,17 +360,17 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
             <section aria-labelledby="trend-title">
               <Stack gap="3">
                 <Heading id="trend-title" level={2} size="md">
-                  Trend
+                  {copy.trend}
                 </Heading>
                 <Tabs.Root
                   value={metric().value}
                   onValueChange={(value) => go({ metric: (value ?? "revenue") as Metric })}
                 >
-                  <Tabs.List aria-label="Metric">
+                  <Tabs.List aria-label={copy.metric}>
                     <For each={metrics}>
                       {(entry, index) => (
                         <Tabs.Tab value={entry.value} aria-keyshortcuts={`${index() + 1}`}>
-                          {entry.label}
+                          {copy.metrics[entry.value]}
                         </Tabs.Tab>
                       )}
                     </For>
@@ -279,13 +380,16 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                       <Tabs.Panel value={entry.value}>
                         <Show when={metric().value === entry.value}>
                           <Chart
-                            aria-label={`${entry.label} over the last ${range().label}`}
+                            aria-label={copy.chartLabel(
+                              copy.metrics[entry.value],
+                              copy.ranges[range().value],
+                            )}
                             kind="area"
                             data={series()}
                             x="period"
-                            xLabel="Period"
-                            series={[{ key: "value", label: entry.label }]}
-                            format={(value) => amount(value, entry.unit)}
+                            xLabel={copy.period}
+                            series={[{ key: "value", label: copy.metrics[entry.value] }]}
+                            format={(value) => amount(value, entry.money)}
                           />
                         </Show>
                       </Tabs.Panel>
@@ -297,16 +401,16 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
             <section aria-labelledby="products-title">
               <Stack gap="3">
                 <Heading id="products-title" level={2} size="md">
-                  Top products
+                  {copy.topProducts}
                 </Heading>
                 <Table.Root>
-                  <Table.Caption>By revenue, last {range().label}</Table.Caption>
+                  <Table.Caption>{copy.byRevenue(copy.ranges[range().value])}</Table.Caption>
                   <Table.Head>
                     <Table.Row>
-                      <Table.Header>Product</Table.Header>
-                      <Table.Header>Orders</Table.Header>
-                      <Table.Header>Revenue</Table.Header>
-                      <Table.Header>Trend</Table.Header>
+                      <Table.Header>{copy.product}</Table.Header>
+                      <Table.Header>{copy.metrics.orders}</Table.Header>
+                      <Table.Header>{copy.metrics.revenue}</Table.Header>
+                      <Table.Header>{copy.trend}</Table.Header>
                     </Table.Row>
                   </Table.Head>
                   <Table.Body>
@@ -314,11 +418,11 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                       {(product) => (
                         <Table.Row>
                           <Table.Cell>{product.name}</Table.Cell>
-                          <Table.Cell>{whole.format(product.orders * range().scale)}</Table.Cell>
-                          <Table.Cell>{amount(product.revenue * range().scale, "$")}</Table.Cell>
+                          <Table.Cell>{amount(product.orders * range().scale, false)}</Table.Cell>
+                          <Table.Cell>{amount(product.revenue * range().scale, true)}</Table.Cell>
                           <Table.Cell>
                             <Badge variant={product.trend === "up" ? "success" : "warning"}>
-                              {product.trend === "up" ? "Rising" : "Falling"}
+                              {product.trend === "up" ? copy.rising : copy.falling}
                             </Badge>
                           </Table.Cell>
                         </Table.Row>
@@ -340,40 +444,40 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         items={[
           {
             type: "group",
-            label: "Actions",
+            label: copy.actions,
             items: [
-              { value: "refresh", label: "Refresh the figures", shortcut: "r" },
-              { value: "shortcuts", label: "Show keyboard shortcuts", shortcut: "?" },
+              { value: "refresh", label: copy.refreshFigures, shortcut: "r" },
+              { value: "shortcuts", label: copy.showShortcuts, shortcut: "?" },
             ],
           },
           {
             type: "group",
-            label: "Metric",
+            label: copy.metric,
             items: metrics.map((entry, index) => ({
               value: entry.value,
-              label: `Show ${entry.label.toLowerCase()}`,
+              label: copy.show[entry.value],
               shortcut: `${index + 1}`,
             })),
           },
           {
             type: "group",
-            label: "Time range",
+            label: copy.timeRange,
             items: ranges.map((entry) => ({
               value: `range:${entry.value}`,
-              label: `Last ${entry.label}`,
+              label: copy.last(copy.ranges[entry.value]),
             })),
           },
         ]}
       />
       <Dialog.Root open={help()} onOpenChange={setHelp}>
         <Dialog.Content size="sm">
-          <Dialog.Title>Keyboard shortcuts</Dialog.Title>
-          <Dialog.Description>They pause while you type in a field.</Dialog.Description>
+          <Dialog.Title>{copy.shortcuts}</Dialog.Title>
+          <Dialog.Description>{copy.shortcutsNote}</Dialog.Description>
           <Show when={help()}>
             <ShortcutList />
           </Show>
           <Dialog.Actions>
-            <Dialog.Close>Done</Dialog.Close>
+            <Dialog.Close>{copy.done}</Dialog.Close>
           </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
@@ -401,3 +505,13 @@ export const DashboardLoading: Story = { render: () => <Dashboard load="loading"
 export const DashboardLoadFailed: Story = { render: () => <Dashboard load="failed" /> };
 
 export const DashboardNoSales: Story = { render: () => <Dashboard empty /> };
+
+export const DashboardGerman: Story = {
+  render: () => (
+    <LocaleProvider locale="de-DE" messages={germanParts}>
+      <div lang="de">
+        <Dashboard copy={german} />
+      </div>
+    </LocaleProvider>
+  ),
+};
