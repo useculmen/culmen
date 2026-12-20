@@ -1,0 +1,90 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "FileUpload",
+  tier: "core",
+  status: "beta",
+  summary:
+    "A file control inside a Field: a zone that takes dropped or pasted files, a button that opens the file picker and a list of the chosen files, each with a remove button. It checks type, size and count, and submits the files with a form. Sending them to a server is left to the app. Built on UI SDK file input.",
+  parts: {
+    root: { element: "div" },
+    label: { element: "label" },
+    control: { element: "div" },
+    dropzone: { element: "div" },
+    prompt: { element: "p" },
+    trigger: { element: "button" },
+    list: { element: "div" },
+    item: { element: "div" },
+    name: { element: "span" },
+    size: { element: "span" },
+    remove: { element: "button" },
+    description: { element: "p" },
+    error: { element: "p" },
+  },
+  props: {
+    required: { type: "boolean", default: false },
+    disabled: { type: "boolean", default: false },
+    invalid: { type: "boolean", default: false },
+  },
+  markup: {
+    html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><p class="culmen-file-upload__prompt">Drag and drop files here</p><button class="culmen-button culmen-file-upload__trigger" data-variant="outline" data-size="sm" type="button" id="input" aria-labelledby="label input" aria-describedby="description error">Browse files</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"><div class="culmen-file-upload__item" role="listitem" tabindex="0"><span class="culmen-file-upload__name">lease-2026.pdf</span><span class="culmen-file-upload__size">184 kB</span><button class="culmen-file-upload__remove" type="button" tabindex="-1" aria-label="Remove lease-2026.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div></div></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
+    slots: {
+      label: ".culmen-field__label",
+      description: ".culmen-field__description",
+      error: ".culmen-field__error",
+    },
+    attributes: {
+      required: "data-required",
+      disabled: [
+        "data-disabled",
+        { on: ".culmen-file-upload__trigger", name: "disabled" },
+        { on: ".culmen-file-upload__remove", name: "disabled" },
+      ],
+      invalid: ["data-invalid", { on: ".culmen-file-upload__trigger", name: "aria-invalid" }],
+    },
+  },
+  dataAttributes: [
+    "data-required",
+    "data-disabled",
+    "data-invalid",
+    "data-dragging",
+    "data-drag-accept",
+    "data-drag-reject",
+  ],
+  cssVars: [
+    "--culmen-file-upload-bg",
+    "--culmen-file-upload-border",
+    "--culmen-field-gap",
+    "--culmen-field-error-fg",
+  ],
+  keyboard: {
+    "Enter / Space": "open the file picker from the button",
+    Tab: "move to the button, then to the list of files",
+    "ArrowDown / ArrowUp": "move between files in the list",
+    "Home / End": "move to the first or last file",
+    "Delete / Backspace": "remove the focused file",
+  },
+  a11y: {
+    role: "button",
+    wcag: [
+      "1.3.1",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.4.7",
+      "2.5.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  useWhen: [
+    "A form asks for one or more files, such as a document, a photo or a spreadsheet to import",
+  ],
+  doNotUseWhen: [
+    "Files are attached to a chat message: use PromptInput with attachments",
+    "The user picks from files that are already stored: use Tree or DataTable",
+  ],
+});

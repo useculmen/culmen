@@ -1,0 +1,131 @@
+@import "./button.css";
+@import "./field.css";
+
+@layer culmen.components {
+  .culmen-file-upload {
+    --culmen-file-upload-bg: var(--culmen-color-bg-surface);
+    --culmen-file-upload-border: var(--culmen-color-border-control);
+
+    display: grid;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+
+    &:has([aria-invalid="true"]) {
+      --culmen-file-upload-border: var(--culmen-color-danger-border);
+    }
+
+    & > input[type="file"] {
+      display: none;
+    }
+  }
+
+  .culmen-file-upload__dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--culmen-space-3);
+    padding: var(--culmen-space-6) var(--culmen-space-4);
+    border: var(--culmen-border-width-hairline) dashed var(--culmen-file-upload-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-file-upload-bg);
+    text-align: center;
+
+    &[data-dragging] {
+      border-style: solid;
+      border-color: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-subtle);
+    }
+
+    &[data-drag-reject] {
+      border-color: var(--culmen-color-danger-border);
+      background: var(--culmen-color-danger-subtle);
+    }
+  }
+
+  .culmen-file-upload__prompt {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-file-upload__list {
+    display: grid;
+    gap: var(--culmen-space-1);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .culmen-file-upload__item {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+    padding-block: var(--culmen-space-1);
+    padding-inline: var(--culmen-space-3) var(--culmen-space-1);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-file-upload-bg);
+    font-size: var(--culmen-font-size-200);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-file-upload__name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-file-upload__size {
+    flex: none;
+    color: var(--culmen-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-file-upload__remove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--culmen-space-6);
+    block-size: var(--culmen-space-6);
+    padding: 0;
+    border: var(--culmen-border-width-hairline) solid transparent;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: var(--culmen-color-fg-muted);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--culmen-color-bg-hover);
+      color: var(--culmen-color-fg-default);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    & svg {
+      inline-size: 1em;
+      block-size: 1em;
+      fill: none;
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-width: 1.5;
+    }
+  }
+}
