@@ -59,6 +59,20 @@ test("moves focus to the field, or to the first control inside it, when a link i
   expect(document.activeElement).toBe(hour);
 });
 
+test("finds a field by its name when no element has that id", () => {
+  const email = Object.assign(document.createElement("input"), { name: "email" });
+  const field = document.createElement("div");
+  const start = Object.assign(document.createElement("input"), { type: "hidden", name: "start" });
+  const visible = document.createElement("input");
+  field.append(visible, start);
+  document.body.append(email, field);
+  const [first, second] = mount().querySelectorAll<HTMLAnchorElement>("a");
+  first!.click();
+  expect(document.activeElement).toBe(email);
+  second!.click();
+  expect(document.activeElement).toBe(visible);
+});
+
 test("names itself with the default title", () => {
   expect(mount().querySelector("h2")!.textContent).toBe("There is a problem");
 });

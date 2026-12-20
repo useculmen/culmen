@@ -20,11 +20,16 @@ export interface ErrorSummaryProps
   autoFocus?: boolean;
 }
 
-const focusable = "input, select, textarea, button, [tabindex]";
+const focusable = 'input:not([type="hidden"]), select, textarea, button, [tabindex]';
 
-const focusField = (id: string) => {
-  const field = document.getElementById(id);
-  const control = field?.matches(focusable) ? field : field?.querySelector<HTMLElement>(focusable);
+const focusField = (link: HTMLElement, field: string) => {
+  const target =
+    document.getElementById(field) ??
+    (link.closest("form") ?? document).querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
+  const control = target?.matches(focusable)
+    ? target
+    : (target?.querySelector<HTMLElement>(focusable) ??
+      target?.parentElement?.querySelector<HTMLElement>(focusable));
   control?.focus();
   return control != null;
 };
@@ -60,7 +65,7 @@ export function ErrorSummary(props: ErrorSummaryProps) {
                     class="culmen-error-summary__link"
                     href={`#${field()}`}
                     onClick={(event) => {
-                      if (focusField(field())) event.preventDefault();
+                      if (focusField(event.currentTarget, field())) event.preventDefault();
                     }}
                   >
                     {error.message}
