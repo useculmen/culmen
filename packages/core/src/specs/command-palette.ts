@@ -22,6 +22,11 @@ export default defineSpec({
     empty: { element: "div" },
   },
   props: {},
+  state: {
+    open: { type: "boolean", holds: "Whether the palette is open" },
+    query: { type: "string", holds: "The search text" },
+    pages: { type: "string[]", holds: "The values of the open sub-pages, first opened first" },
+  },
   markup: {
     html: `<div class="culmen-command-palette" id="palette" role="dialog" popover="manual" aria-modal="true" aria-label="Command palette"><div class="culmen-command-palette__command"><input class="culmen-command-palette__input" role="combobox" type="text" aria-label="Command palette" placeholder="Search commands" aria-expanded="true" aria-autocomplete="list" aria-controls="list"><div class="culmen-command-palette__list" role="listbox" id="list" aria-label="Command palette"><div class="culmen-command-palette__group" role="group" aria-labelledby="navigation"><div class="culmen-command-palette__group-label" id="navigation">Navigation</div><div class="culmen-command-palette__item" role="option" aria-selected="true" aria-keyshortcuts="Control+H" data-highlighted>Go home<span class="culmen-command-palette__shortcut" aria-hidden="true">Ctrl+H</span></div>${item("Open settings")}</div><div class="culmen-command-palette__separator" role="none" aria-hidden="true"></div>${item("Change theme", " data-page")}${item("Delete project", ' aria-disabled="true" data-disabled')}</div><div class="culmen-command-palette__empty" role="status" aria-live="polite" aria-atomic="true"></div></div></div>`,
     slots: {},
