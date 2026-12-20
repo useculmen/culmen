@@ -1,12 +1,16 @@
 import { For, Show, createMemo, createSignal, omit } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
+import { sourceLink } from "@culmen/core";
 import {
   a2uiIcon,
+  a2uiMediaUrl,
   createA2uiAction,
   resolveA2uiNode,
   runA2uiLocalAction,
   type A2uiAction,
   type A2uiFunctions,
+  type A2uiMediaKind,
+  type A2uiMediaPolicy,
   type A2uiNode,
   type A2uiSurface as A2uiSurfaceModel,
   type A2uiValue,
@@ -16,8 +20,10 @@ import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Icon } from "../icon/icon.tsx";
+import { Link } from "../link/link.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Separator } from "../separator/separator.tsx";
+import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Slider } from "../slider/slider.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { TextField } from "../text-field/text-field.tsx";
@@ -30,6 +36,7 @@ export interface A2uiRendererProps {
   errors: readonly string[];
   setValue: (prop: string, value: A2uiValue) => void;
   dispatch: () => void;
+  media: (url: unknown, kind: A2uiMediaKind) => string | undefined;
 }
 
 export type A2uiRenderer = (props: A2uiRendererProps) => JSX.Element;
@@ -205,6 +212,32 @@ function DateTimeInput(props: A2uiRendererProps) {
   );
 }
 
+function Media(props: {
+  host: A2uiRendererProps;
+  kind: A2uiMediaKind;
+  label: string;
+  children: (src: string) => JSX.Element;
+}) {
+  const url = () => text(props.host.node.props["url"]);
+  const link = () => sourceLink(url());
+  return (
+    <Show
+      when={props.host.media(url(), props.kind)}
+      fallback={
+        <Show when={link().href} fallback={<span>{props.label}</span>}>
+          {(href) => (
+            <Link href={href()} target="_blank" rel="noopener noreferrer">
+              {props.label || link().host}
+            </Link>
+          )}
+        </Show>
+      }
+    >
+      {(src) => props.children(src())}
+    </Show>
+  );
+}
+
 export const a2uiBasicCatalog: A2uiCatalog = {
   Text,
   Row: flex("row"),
@@ -244,17 +277,21 @@ export const a2uiBasicCatalog: A2uiCatalog = {
     />
   ),
   Image: (props) => (
-    <img
-      class="culmen-a2ui-surface__image"
-      src={text(props.node.props["url"])}
-      alt={text(props.node.props["description"])}
-      data-fit={option(props.node.props["fit"]) ?? "fill"}
-      data-variant={
-        imageVariants.has(text(props.node.props["variant"]))
-          ? text(props.node.props["variant"])
-          : "mediumFeature"
-      }
-    />
+    <Media host={props} kind="image" label={text(props.node.props["description"])}>
+      {(src) => (
+        <img
+          class="culmen-a2ui-surface__image"
+          src={src}
+          alt={text(props.node.props["description"])}
+          data-fit={option(props.node.props["fit"]) ?? "fill"}
+          data-variant={
+            imageVariants.has(text(props.node.props["variant"]))
+              ? text(props.node.props["variant"])
+              : "mediumFeature"
+          }
+        />
+      )}
+    </Media>
   ),
   Icon: (props) => (
     <Show
@@ -274,20 +311,28 @@ export const a2uiBasicCatalog: A2uiCatalog = {
     </Show>
   ),
   Video: (props) => (
-    <video
-      class="culmen-a2ui-surface__video"
-      src={text(props.node.props["url"])}
-      aria-label={accessibleName(props.node) || undefined}
-      controls
-    />
+    <Media host={props} kind="video" label={accessibleName(props.node)}>
+      {(src) => (
+        <video
+          class="culmen-a2ui-surface__video"
+          src={src}
+          aria-label={accessibleName(props.node) || undefined}
+          controls
+        />
+      )}
+    </Media>
   ),
   AudioPlayer: (props) => (
-    <audio
-      class="culmen-a2ui-surface__audio"
-      src={text(props.node.props["url"])}
-      aria-label={text(props.node.props["description"]) || undefined}
-      controls
-    />
+    <Media host={props} kind="audio" label={text(props.node.props["description"])}>
+      {(src) => (
+        <audio
+          class="culmen-a2ui-surface__audio"
+          src={src}
+          aria-label={text(props.node.props["description"]) || undefined}
+          controls
+        />
+      )}
+    </Media>
   ),
   Tabs: TabsView,
   Modal,
@@ -306,6 +351,8 @@ export const a2uiBasicCatalog: A2uiCatalog = {
   DateTimeInput,
 };
 
+const Pending: A2uiRenderer = () => <Skeleton class="culmen-a2ui-surface__pending" shape="text" />;
+
 export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   surface: A2uiSurfaceModel;
   catalog?: A2uiCatalog;
@@ -313,6 +360,8 @@ export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   onAction?: (action: A2uiAction) => void;
   functions?: A2uiFunctions;
   actions?: A2uiFunctions;
+  media?: A2uiMediaPolicy;
+  streaming?: boolean;
 }
 
 function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
@@ -325,7 +374,9 @@ function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
 
 function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
   const [touched, setTouched] = createSignal(false);
-  const Renderer = dynamic(() => (view.host.catalog ?? a2uiBasicCatalog)[view.node.component]);
+  const Renderer = dynamic(() =>
+    view.node.pending ? Pending : (view.host.catalog ?? a2uiBasicCatalog)[view.node.component],
+  );
   return (
     <Renderer
       node={view.node}
@@ -341,6 +392,7 @@ function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
         const path = view.node.bindings[prop];
         if (path !== undefined) view.host.onDataChange?.(path, value);
       }}
+      media={(url: unknown, kind: A2uiMediaKind) => a2uiMediaUrl(url, kind, view.host.media)}
       dispatch={() => {
         const action = createA2uiAction(
           view.host.surface,
@@ -365,11 +417,21 @@ export function A2uiSurface(props: A2uiSurfaceProps) {
     "onAction",
     "functions",
     "actions",
+    "media",
+    "streaming",
     "class",
   );
-  const root = createMemo(() => resolveA2uiNode(props.surface, props.functions));
+  const root = createMemo(() =>
+    resolveA2uiNode(props.surface, props.functions, props.streaming === true),
+  );
   return (
-    <div {...rest} class={["culmen-a2ui-surface", props.class]} data-surface-id={props.surface.id}>
+    <div
+      {...rest}
+      class={["culmen-a2ui-surface", props.class]}
+      data-surface-id={props.surface.id}
+      data-streaming={props.streaming ? "" : undefined}
+      aria-busy={props.streaming ? "true" : undefined}
+    >
       <Nodes each={root() ? [root()!] : []} host={props} />
     </div>
   );

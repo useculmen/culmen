@@ -3,7 +3,9 @@ import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
+import "@culmen/css/link.css";
 import "@culmen/css/radio-group.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/slider.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";
@@ -15,11 +17,27 @@ import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import { A2uiSurface } from "./a2ui-surface.tsx";
 
-describeA2uiSurface((props, container) => {
-  const dispose = render(() => <A2uiSurface {...props} />, container);
-  flush();
-  return dispose;
-});
+describeA2uiSurface(
+  (props, container) => {
+    const dispose = render(() => <A2uiSurface {...props} />, container);
+    flush();
+    return dispose;
+  },
+  {
+    renderLive: (props, container) => {
+      const [surface, setSurface] = createSignal(props.surface);
+      const dispose = render(() => <A2uiSurface {...props} surface={surface()} />, container);
+      flush();
+      return {
+        update: (next) => {
+          setSurface(next);
+          flush();
+        },
+        dispose,
+      };
+    },
+  },
+);
 
 afterEach(() => document.body.replaceChildren());
 
@@ -43,20 +61,6 @@ const mount = (surfaces: A2uiSurfaces) => {
   flush();
   return { container, dispose, setState };
 };
-
-test("keeps the same controls when the data model changes", () => {
-  const { container, dispose, setState } = mount({ booking: a2uiSurfaceFixture });
-  const input = container.querySelector("input")!;
-  setState((current) =>
-    applyA2uiMessage(current, {
-      updateDataModel: { surfaceId: "booking", path: "/name", value: "Grace" },
-    }),
-  );
-  flush();
-  expect(container.querySelector("input")).toBe(input);
-  expect(input.value).toBe("Grace");
-  dispose();
-});
 
 test("renders a template child for each item and skips unknown components", () => {
   const { container, dispose } = mount({
@@ -236,5 +240,51 @@ test("draws a named icon from the sprite and a path icon inline", () => {
   expect(container.querySelector(".culmen-a2ui-surface__icon path")!.getAttribute("d")).toBe(
     "M4 4h16",
   );
+  dispose();
+});
+
+const media = {
+  ...a2uiSurfaceFixture,
+  components: {
+    root: { id: "root", component: "Column", children: ["photo", "clip", "script"] },
+    photo: {
+      id: "photo",
+      component: "Image",
+      url: "https://cdn.example.com/room.png?session=secret",
+      description: "The dining room",
+    },
+    clip: { id: "clip", component: "Video", url: "https://video.example.com/tour.mp4" },
+    script: { id: "script", component: "Image", url: "javascript:alert(1)", description: "Menu" },
+  },
+};
+
+test("shows an agent's media as links and loads none of it by default", () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const dispose = render(() => <A2uiSurface surface={media} />, container);
+  flush();
+  expect(container.querySelector("img, video, audio")).toBeNull();
+  const links = [...container.querySelectorAll("a")];
+  expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.rel])).toEqual([
+    ["The dining room", "https://cdn.example.com/room.png?session=secret", "noopener noreferrer"],
+    ["video.example.com", "https://video.example.com/tour.mp4", "noopener noreferrer"],
+  ]);
+  expect(container.textContent).toContain("Menu");
+  dispose();
+});
+
+test("loads media only from the origins the app allows", () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const dispose = render(
+    () => <A2uiSurface surface={media} media={["https://cdn.example.com"]} />,
+    container,
+  );
+  flush();
+  expect(container.querySelector("img")!.getAttribute("src")).toBe(
+    "https://cdn.example.com/room.png?session=secret",
+  );
+  expect(container.querySelector("video")).toBeNull();
+  expect(container.querySelectorAll("a").length).toBe(1);
   dispose();
 });

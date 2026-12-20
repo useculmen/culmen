@@ -10,6 +10,12 @@ import spec from "@culmen/core/specs/a2ui-surface";
 
 describeA2uiSurface(
   (props, container) =>
-    renderMarkup(spec)(props.class === undefined ? {} : { class: props.class }, container),
+    renderMarkup(spec)(
+      {
+        ...(props.class === undefined ? {} : { class: props.class }),
+        ...(props.streaming === undefined ? {} : { streaming: props.streaming }),
+      },
+      container,
+    ),
   { scripted: false },
 );

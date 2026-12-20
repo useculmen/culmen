@@ -4,6 +4,7 @@ import "@culmen/css/checkbox.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
 import "@culmen/css/radio-group.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/slider.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";
@@ -71,3 +72,15 @@ export const TemplateList: Story = {
 };
 
 export const Controls: Story = { args: { surface: a2uiControlsFixture } };
+
+export const Streaming: Story = {
+  args: {
+    streaming: true,
+    surface: {
+      ...a2uiSurfaceFixture,
+      components: Object.fromEntries(
+        ["root", "body", "title", "name"].map((id) => [id, a2uiSurfaceFixture.components[id]!]),
+      ),
+    },
+  },
+};

@@ -3,8 +3,10 @@
 @import "./checkbox.css";
 @import "./dialog.css";
 @import "./icon.css";
+@import "./link.css";
 @import "./radio-group.css";
 @import "./separator.css";
+@import "./skeleton.css";
 @import "./slider.css";
 @import "./tabs.css";
 @import "./text-field.css";
@@ -181,6 +183,10 @@
   .culmen-a2ui-surface__audio {
     display: block;
     inline-size: 100%;
+  }
+
+  .culmen-a2ui-surface__pending {
+    min-inline-size: calc(2 * var(--culmen-space-12));
   }
 
   .culmen-a2ui-surface__trigger {

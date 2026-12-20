@@ -2,8 +2,10 @@ import { iconNames } from "@culmen/icons";
 import { describe, expect, it, vi } from "vitest";
 import {
   a2uiBasicActions,
+  a2uiDepthLimit,
   a2uiIcon,
   a2uiIcons,
+  a2uiMediaUrl,
   a2uiBasicFunctions,
   applyA2uiMessage,
   createA2uiAction,
@@ -260,8 +262,70 @@ describe("A2UI", () => {
     }
   });
 
+  it("stops at the depth limit instead of overflowing the stack", () => {
+    const components = Array.from({ length: 5000 }, (_, index) => ({
+      id: index === 0 ? "root" : `level${index}`,
+      component: "Column",
+      children: [`level${index + 1}`],
+    }));
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "deep", catalogId: "basic" } },
+      { version: "v0.9", updateComponents: { surfaceId: "deep", components } },
+    ])["deep"]!;
+    let depth = 0;
+    for (let node = resolveA2uiNode(surface); node; node = node.children[0] ?? null) depth += 1;
+    expect(depth).toBe(a2uiDepthLimit);
+  });
+
+  it("gives a child that has not arrived a pending node only when asked", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s6", catalogId: "basic" } },
+    ])["s6"]!;
+    expect(resolveA2uiNode(surface)).toBeNull();
+    expect(resolveA2uiNode(surface, a2uiBasicFunctions, true)).toMatchObject({
+      id: "root",
+      pending: true,
+    });
+    const partial = applyA2uiMessage(
+      { s6: surface },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s6",
+          components: [{ id: "root", component: "Column", children: ["title", "root"] }],
+        },
+      },
+    )["s6"]!;
+    expect(resolveA2uiNode(partial)!.children).toEqual([]);
+    expect(
+      resolveA2uiNode(partial, a2uiBasicFunctions, true)!.children.map((node) => [
+        node.id,
+        node.pending,
+      ]),
+    ).toEqual([["title", true]]);
+  });
+
   it("deletes a surface", () => {
     expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
+  });
+});
+
+const proxy = (source: string, kind: string) =>
+  kind === "image" ? `/media?u=${encodeURIComponent(source)}` : undefined;
+
+describe("a2uiMediaUrl", () => {
+  it("loads nothing unless the app's policy allows the URL", () => {
+    const url = "https://cdn.example.com/a.png?q=1";
+    expect(a2uiMediaUrl(url, "image")).toBeUndefined();
+    expect(a2uiMediaUrl(url, "image", ["https://cdn.example.com"])).toBe(url);
+    expect(a2uiMediaUrl(url, "image", ["https://example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl("/a.png", "image", ["https://cdn.example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl("data:image/png;base64,AA", "image", ["null"])).toBeUndefined();
+    expect(a2uiMediaUrl({ path: "/a" }, "video", ["https://cdn.example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl(url, "image", proxy)).toBe(
+      "/media?u=https%3A%2F%2Fcdn.example.com%2Fa.png%3Fq%3D1",
+    );
+    expect(a2uiMediaUrl(url, "audio", proxy)).toBeUndefined();
   });
 });
 

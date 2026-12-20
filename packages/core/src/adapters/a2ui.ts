@@ -51,6 +51,7 @@ export interface A2uiNode {
   readonly children: readonly A2uiNode[];
   readonly slots: Readonly<Record<string, A2uiNode>>;
   readonly errors: readonly string[];
+  readonly pending: boolean;
 }
 
 export type A2uiFunction = (args: Readonly<Record<string, unknown>>) => unknown;
@@ -254,6 +255,29 @@ const formatDate = (value: unknown, pattern: unknown) => {
 
 const linkSchemes = new Set(["http:", "https:", "mailto:", "tel:"]);
 
+export type A2uiMediaKind = "image" | "video" | "audio";
+
+export type A2uiMediaPolicy =
+  | readonly string[]
+  | ((url: string, kind: A2uiMediaKind) => string | undefined);
+
+export const a2uiMediaUrl = (
+  url: unknown,
+  kind: A2uiMediaKind,
+  policy: A2uiMediaPolicy = [],
+): string | undefined => {
+  if (typeof url !== "string") return undefined;
+  if (typeof policy === "function") return policy(url, kind);
+  try {
+    const { protocol, origin } = new URL(url);
+    return (protocol === "https:" || protocol === "http:") && policy.includes(origin)
+      ? url
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const a2uiBasicActions: A2uiFunctions = {
   openUrl: ({ url }) => {
     if (typeof url !== "string" || typeof window === "undefined") return;
@@ -353,19 +377,39 @@ const checkErrors = (checks: unknown, data: A2uiValue, scope: string, functions:
       : [],
   );
 
+export const a2uiDepthLimit = 64;
+
 const resolve = (
   surface: A2uiSurface,
   functions: A2uiFunctions,
   id: string,
   scope: string,
   ancestors: readonly string[],
+  pending: boolean,
 ): A2uiNode | null => {
   const component = surface.components[id];
   const key = `${id}@${scope}`;
-  if (!component || ancestors.includes(key)) return null;
+  if (ancestors.length >= a2uiDepthLimit || ancestors.includes(key)) return null;
+  if (!component)
+    return pending
+      ? {
+          id,
+          component: "",
+          scope,
+          props: {},
+          bindings: {},
+          child: null,
+          children: [],
+          slots: {},
+          errors: [],
+          pending: true,
+        }
+      : null;
   const path = [...ancestors, key];
   const at = (childId: unknown, childScope = scope) =>
-    typeof childId === "string" ? resolve(surface, functions, childId, childScope, path) : null;
+    typeof childId === "string"
+      ? resolve(surface, functions, childId, childScope, path, pending)
+      : null;
   const props: Record<string, unknown> = {};
   const bindings: Record<string, string> = {};
   for (const [name, value] of Object.entries(component)) {
@@ -403,13 +447,15 @@ const resolve = (
     children,
     slots,
     errors: checkErrors(component["checks"], surface.data, scope, functions),
+    pending: false,
   };
 };
 
 export const resolveA2uiNode = (
   surface: A2uiSurface,
   functions: A2uiFunctions = a2uiBasicFunctions,
-): A2uiNode | null => resolve(surface, functions, "root", "", []);
+  pending = false,
+): A2uiNode | null => resolve(surface, functions, "root", "", [], pending);
 
 export const createA2uiAction = (
   surface: A2uiSurface,
