@@ -2,6 +2,7 @@ import { iconNames } from "@culmen/icons";
 import { describe, expect, it, vi } from "vitest";
 import {
   a2uiBasicActions,
+  a2uiDepthLimit,
   a2uiIcon,
   a2uiIcons,
   a2uiMediaUrl,
@@ -259,6 +260,21 @@ describe("A2UI", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("stops at the depth limit instead of overflowing the stack", () => {
+    const components = Array.from({ length: 5000 }, (_, index) => ({
+      id: index === 0 ? "root" : `level${index}`,
+      component: "Column",
+      children: [`level${index + 1}`],
+    }));
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "deep", catalogId: "basic" } },
+      { version: "v0.9", updateComponents: { surfaceId: "deep", components } },
+    ])["deep"]!;
+    let depth = 0;
+    for (let node = resolveA2uiNode(surface); node; node = node.children[0] ?? null) depth += 1;
+    expect(depth).toBe(a2uiDepthLimit);
   });
 
   it("deletes a surface", () => {

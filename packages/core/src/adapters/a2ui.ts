@@ -376,6 +376,8 @@ const checkErrors = (checks: unknown, data: A2uiValue, scope: string, functions:
       : [],
   );
 
+export const a2uiDepthLimit = 64;
+
 const resolve = (
   surface: A2uiSurface,
   functions: A2uiFunctions,
@@ -385,7 +387,7 @@ const resolve = (
 ): A2uiNode | null => {
   const component = surface.components[id];
   const key = `${id}@${scope}`;
-  if (!component || ancestors.includes(key)) return null;
+  if (!component || ancestors.length >= a2uiDepthLimit || ancestors.includes(key)) return null;
   const path = [...ancestors, key];
   const at = (childId: unknown, childScope = scope) =>
     typeof childId === "string" ? resolve(surface, functions, childId, childScope, path) : null;
