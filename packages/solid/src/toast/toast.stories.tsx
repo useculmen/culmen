@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Toaster, createToaster, type ToasterProps } from "./toast.tsx";
 
 const meta = {
-  title: "Core/Toast",
+  title: "Components/Overlays/Toast",
   component: Toaster,
   parameters: { spec },
   args: { side: "bottom", align: "end" },

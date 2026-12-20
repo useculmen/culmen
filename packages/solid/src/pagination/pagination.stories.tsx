@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Pagination } from "./pagination.tsx";
 
 const meta = {
-  title: "Core/Pagination",
+  title: "Components/Navigation/Pagination",
   component: Pagination.Root,
   parameters: { spec },
   args: { pageCount: 10, siblings: 0 },

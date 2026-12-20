@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { TextArea } from "./text-area.tsx";
 
 const meta = {
-  title: "Core/TextArea",
+  title: "Components/Forms/TextArea",
   component: TextArea,
   parameters: { spec },
   args: { label: "Notes", description: "Shown to everyone on the project." },

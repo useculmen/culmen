@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ScrollArea } from "./scroll-area.tsx";
 
 const meta = {
-  title: "Core/ScrollArea",
+  title: "Components/Layout/ScrollArea",
   component: ScrollArea.Root,
   parameters: { spec },
 } satisfies Meta<typeof ScrollArea.Root>;

@@ -13,7 +13,7 @@ const Body = () => (
 );
 
 const meta = {
-  title: "Application/Drawer",
+  title: "Components/Overlays/Drawer",
   component: Drawer.Root,
   parameters: { spec },
   args: { side: "right" },

@@ -14,7 +14,7 @@ const Example = (props: MeterRootProps & { label: string }) => (
 );
 
 const meta = {
-  title: "Core/Meter",
+  title: "Components/Data display/Meter",
   component: Example,
   parameters: { spec },
   args: { label: "Storage used", value: 40 },

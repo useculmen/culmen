@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Collapsible } from "./collapsible.tsx";
 
 const meta = {
-  title: "Core/Collapsible",
+  title: "Components/Data display/Collapsible",
   component: Collapsible.Root,
   parameters: { spec },
   render: (args) => (

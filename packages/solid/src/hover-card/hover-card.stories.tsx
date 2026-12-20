@@ -18,7 +18,7 @@ const link = {
 };
 
 const meta = {
-  title: "Application/HoverCard",
+  title: "Components/Overlays/HoverCard",
   component: HoverCard.Content,
   parameters: { spec },
   args: { side: "bottom", align: "center" },

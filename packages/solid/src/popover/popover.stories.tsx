@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Popover, type PopoverContentProps } from "./popover.tsx";
 
 const meta = {
-  title: "Core/Popover",
+  title: "Components/Overlays/Popover",
   component: Popover.Content,
   parameters: { spec },
   args: { side: "bottom", align: "center" },

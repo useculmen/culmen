@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Skeleton } from "./skeleton.tsx";
 
 const meta = {
-  title: "Core/Skeleton",
+  title: "Components/Feedback/Skeleton",
   component: Skeleton,
   parameters: { spec },
   render: (args) => (

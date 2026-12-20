@@ -29,6 +29,11 @@ export const categories = {
 
 export type Category = keyof typeof categories;
 
+export const storyTitle = (spec: { name: string; category: Category }) => {
+  const { group, label } = categories[spec.category];
+  return `${group === label ? group : `${group}/${label}`}/${spec.name}`;
+};
+
 export type Status = "draft" | "beta" | "stable";
 
 export type PropSpec =

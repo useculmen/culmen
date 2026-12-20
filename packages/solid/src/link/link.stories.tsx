@@ -6,7 +6,7 @@ import { Text } from "../text/text.tsx";
 import { Link } from "./link.tsx";
 
 const meta = {
-  title: "Core/Link",
+  title: "Components/Actions/Link",
   component: Link,
   parameters: { spec },
   args: { href: "https://example.com/changelog", children: "Read the changelog" },

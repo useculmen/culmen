@@ -10,7 +10,7 @@ import { Button } from "../button/button.tsx";
 import { Item } from "./item.tsx";
 
 const meta = {
-  title: "Core/Item",
+  title: "Components/Data display/Item",
   component: Item.Root,
   parameters: { spec },
 } satisfies Meta<typeof Item.Root>;

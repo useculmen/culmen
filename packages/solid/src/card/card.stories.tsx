@@ -6,7 +6,7 @@ import { Button } from "../button/button.tsx";
 import { Card } from "./card.tsx";
 
 const meta = {
-  title: "Core/Card",
+  title: "Components/Data display/Card",
   component: Card.Root,
   parameters: { spec },
 } satisfies Meta<typeof Card.Root>;

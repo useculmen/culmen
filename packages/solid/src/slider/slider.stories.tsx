@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Slider } from "./slider.tsx";
 
 const meta = {
-  title: "Core/Slider",
+  title: "Components/Forms/Slider",
   component: Slider,
   parameters: { spec },
   args: { label: "Volume", description: "Applies to every speaker.", defaultValue: 60 },

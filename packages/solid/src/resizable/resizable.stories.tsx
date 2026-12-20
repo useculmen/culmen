@@ -6,7 +6,7 @@ import { Resizable } from "./resizable.tsx";
 const pane = { padding: "0.75rem", "font-family": "var(--culmen-font-family-text)" };
 
 const meta = {
-  title: "Application/Resizable",
+  title: "Components/Layout/Resizable",
   component: Resizable.Root,
   parameters: { spec },
   render: (args) => (

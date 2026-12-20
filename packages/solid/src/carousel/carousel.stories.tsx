@@ -25,7 +25,7 @@ const Slide = (props: { name: string }) => (
 );
 
 const meta = {
-  title: "Core/Carousel",
+  title: "Components/Data display/Carousel",
   component: Carousel.Root,
   parameters: { spec },
   args: { "aria-label": "Places" },

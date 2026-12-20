@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Toolbar } from "./toolbar.tsx";
 
 const meta = {
-  title: "Application/Toolbar",
+  title: "Components/Actions/Toolbar",
   component: Toolbar.Root,
   parameters: { spec },
   render: (args) => (

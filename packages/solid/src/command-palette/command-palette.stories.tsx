@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { CommandPalette } from "./command-palette.tsx";
 
 const meta = {
-  title: "Application/CommandPalette",
+  title: "Components/Navigation/CommandPalette",
   component: CommandPalette,
   parameters: { spec },
   args: {

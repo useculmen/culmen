@@ -13,7 +13,7 @@ const visitors = [
 ];
 
 const meta = {
-  title: "Data/Chart",
+  title: "Components/Data display/Chart",
   component: Chart,
   parameters: { spec },
   args: {

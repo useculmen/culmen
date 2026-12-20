@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Breadcrumb } from "./breadcrumb.tsx";
 
 const meta = {
-  title: "Core/Breadcrumb",
+  title: "Components/Navigation/Breadcrumb",
   component: Breadcrumb.Root,
   parameters: { spec },
   render: (args) => (

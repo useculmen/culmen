@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Menubar } from "./menubar.tsx";
 
 const meta = {
-  title: "Application/Menubar",
+  title: "Components/Navigation/Menubar",
   component: Menubar.Root,
   parameters: { spec },
   render: (args) => (

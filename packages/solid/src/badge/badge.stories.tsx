@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "./badge.tsx";
 
 const meta = {
-  title: "Core/Badge",
+  title: "Components/Data display/Badge",
   component: Badge,
   parameters: { spec },
   args: { children: "Beta" },

@@ -6,7 +6,7 @@ import { Button } from "../button/button.tsx";
 import { Empty } from "./empty.tsx";
 
 const meta = {
-  title: "Core/Empty",
+  title: "Components/Feedback/Empty",
   component: Empty.Root,
   parameters: { spec },
 } satisfies Meta<typeof Empty.Root>;

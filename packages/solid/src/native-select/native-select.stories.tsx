@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { NativeSelect } from "./native-select.tsx";
 
 const meta = {
-  title: "Core/NativeSelect",
+  title: "Components/Forms/NativeSelect",
   component: NativeSelect,
   parameters: { spec },
   args: {

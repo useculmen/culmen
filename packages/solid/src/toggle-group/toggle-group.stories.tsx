@@ -6,7 +6,7 @@ import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "./toggle-group.tsx";
 
 const meta = {
-  title: "Core/ToggleGroup",
+  title: "Components/Actions/ToggleGroup",
   component: ToggleGroup,
   parameters: { spec },
 } satisfies Meta<typeof ToggleGroup>;

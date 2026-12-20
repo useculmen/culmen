@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Progress } from "./progress.tsx";
 
 const meta = {
-  title: "Core/Progress",
+  title: "Components/Feedback/Progress",
   component: Progress.Root,
   parameters: { spec },
   args: { value: 40 },

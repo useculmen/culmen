@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "./app-shell.tsx";
 
 const meta = {
-  title: "Application/AppShell",
+  title: "Components/Layout/AppShell",
   component: AppShell.Root,
   parameters: { spec },
   render: (args) => (

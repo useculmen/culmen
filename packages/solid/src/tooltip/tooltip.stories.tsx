@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Tooltip, type TooltipContentProps } from "./tooltip.tsx";
 
 const meta = {
-  title: "Core/Tooltip",
+  title: "Components/Overlays/Tooltip",
   component: Tooltip.Content,
   parameters: { spec },
   args: { side: "top", align: "center", children: "Saves a copy to your drafts" },
