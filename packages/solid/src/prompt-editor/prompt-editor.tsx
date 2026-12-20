@@ -47,6 +47,7 @@ import {
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-editor";
 import { Attachments } from "../attachments/attachments.tsx";
+import { Suggestions } from "../suggestions/suggestions.tsx";
 import { useLocale } from "../locale/locale.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
@@ -61,7 +62,8 @@ export type PromptEditorChangeReason =
   | TokenInputValueChangeReason
   | "submit"
   | "completion"
-  | "history";
+  | "history"
+  | "suggestion";
 
 export interface PromptEditorProps
   extends
@@ -78,6 +80,7 @@ export interface PromptEditorProps
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
   history?: readonly PromptValue[];
+  suggestions?: readonly string[];
   mentions?: PromptOptionSource;
   commands?: PromptOptionSource;
   attachments?: readonly Attachment[];
@@ -139,6 +142,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onSubmit",
     "onStop",
     "history",
+    "suggestions",
     "mentions",
     "commands",
     "attachments",
@@ -174,19 +178,31 @@ export function PromptEditor(props: PromptEditorProps) {
   const [trigger, setTrigger] = createSignal<string | null>(null);
   const value = () => merged.value ?? draft() ?? merged.defaultValue;
   const attachable = () => merged.onAttach !== undefined && !merged.disabled;
+  const suggesting = () =>
+    merged.suggestions !== undefined &&
+    merged.suggestions.length > 0 &&
+    value().every((segment) => segment === "") &&
+    merged.attachments.length === 0 &&
+    !merged.streaming &&
+    !merged.disabled;
   let form!: HTMLFormElement;
   let picker!: HTMLInputElement;
   let refocus = false;
   let latest: PromptValue = [];
   let locked = false;
-  let accepting = false;
-  let recalling = false;
+  let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
   let layer: { sync: () => void } | undefined;
 
   const change = (next: PromptValue, reason: PromptEditorChangeReason) => {
     setDraft(next);
     merged.onValueChange?.(next, reason);
+  };
+
+  const write = (reason: PromptEditorChangeReason, edit: () => void) => {
+    cause = reason;
+    edit();
+    cause = undefined;
   };
 
   const triggers = createMemo(() => [
@@ -231,11 +247,7 @@ export function PromptEditor(props: PromptEditorProps) {
   const history = createInputHistory<PromptValue>({
     entries: () => merged.history,
     read: () => latest,
-    write: (entry) => {
-      recalling = true;
-      controller.setValue(entry as TokenInputValue);
-      recalling = false;
-    },
+    write: (entry) => write("history", () => controller.setValue(entry as TokenInputValue)),
     atEdge: (direction) => {
       const range = controller.editor.selection();
       if (!range || range.start !== range.end || completion()) return false;
@@ -294,9 +306,7 @@ export function PromptEditor(props: PromptEditorProps) {
             setCompletion(text);
           },
           onAccept: (text) => {
-            accepting = true;
-            controller.insert(text, { at: "end" });
-            accepting = false;
+            write("completion", () => controller.insert(text, { at: "end" }));
             setSpoken(t("promptEditor.completionInserted", { text: text.trim() }));
           },
         });
@@ -346,6 +356,17 @@ export function PromptEditor(props: PromptEditorProps) {
         if (attachable() && pasted.length > 0) attach(pasted);
       }}
     >
+      <Show when={suggesting()}>
+        <Suggestions
+          class="culmen-prompt-editor__suggestions"
+          aria-label={t("promptEditor.suggestions")}
+          items={merged.suggestions!}
+          onSelect={(suggestion) => {
+            controller.focus();
+            write("suggestion", () => controller.setValue([suggestion]));
+          }}
+        />
+      </Show>
       <Show when={merged.attachments.length > 0}>
         <Attachments
           class="culmen-prompt-input__attachments"
@@ -376,9 +397,9 @@ export function PromptEditor(props: PromptEditorProps) {
             }
           }
           latest = next;
-          if (recalling) recalled = next;
+          if (cause === "history") recalled = next;
           setRejected(undefined);
-          change(next, accepting ? "completion" : recalling ? "history" : details.reason);
+          change(next, cause ?? details.reason);
         }}
         onSubmit={send}
       >

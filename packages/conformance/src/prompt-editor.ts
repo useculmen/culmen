@@ -30,6 +30,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
   history?: readonly PromptValue[];
+  suggestions?: readonly string[];
   mentions?: Source;
   commands?: Source;
   attachments?: readonly Attachment[];
@@ -139,6 +140,12 @@ const parts = (root: HTMLFormElement) => ({
 });
 
 const shown = (field: HTMLElement) => field.textContent!.replaceAll("\u200b", "");
+
+const group = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".culmen-prompt-editor__suggestions");
+const buttons = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLButtonElement>(".culmen-prompt-editor__suggestions button"),
+];
 
 const listbox = () => document.querySelector<HTMLElement>("[role=listbox]");
 const options = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
@@ -413,6 +420,79 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(pending!.border).toBe("dashed");
       expect(unresolved!.border).toBe("dashed");
       expect(new Set([resolved!.mark, pending!.mark, unresolved!.mark]).size).toBe(3);
+    });
+  });
+
+  describe("PromptEditor suggestions", () => {
+    const suggestions = ["Summarize this thread", "Draft a reply"];
+    test("offers suggestions as a named group of buttons above the field", () => {
+      const { root, field } = live({ suggestions });
+      expect(group(root)!.getAttribute("role")).toBe("group");
+      expect(group(root)!.getAttribute("aria-label")).toBe("Suggested prompts");
+      expect(buttons(root).map((button) => [button.type, button.textContent])).toEqual([
+        ["button", "Summarize this thread"],
+        ["button", "Draft a reply"],
+      ]);
+      expect(
+        group(root)!.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(group(root)!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        field.getBoundingClientRect().top,
+      );
+    });
+
+    test("fills the field with the chosen one, without sending, and moves focus to its end", async () => {
+      const onValueChange = vi.fn();
+      const onSubmit = vi.fn();
+      const { root, field } = live({ suggestions, onValueChange, onSubmit });
+      await userEvent.click(buttons(root)[1]!);
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply"], "suggestion");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(field);
+      expect(group(root)).toBeNull();
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("");
+      expect(buttons(root)).toHaveLength(2);
+      await userEvent.click(buttons(root)[1]!);
+      await typeInto(field, " to Ada");
+      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply to Ada"], "input-change");
+    });
+
+    test("chooses from the keyboard", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({ suggestions, onValueChange });
+      buttons(root)[0]!.focus();
+      await userEvent.keyboard("{Enter}");
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Summarize this thread"], "suggestion");
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("shows them only while nothing is typed or attached and no reply streams", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ suggestions, onSubmit });
+      await typeInto(field, " ");
+      expect(group(root)).toBeNull();
+      await typeInto(field, "x{Enter}");
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(buttons(root)).toHaveLength(2);
+      update({ attachments: [ready("a.txt")] });
+      expect(group(root)).toBeNull();
+      update({ attachments: [], streaming: true });
+      expect(group(root)).toBeNull();
+      update({ streaming: false, disabled: true });
+      expect(group(root)).toBeNull();
+      update({ disabled: false, suggestions: [] });
+      expect(group(root)).toBeNull();
+      update({ suggestions });
+      expect(buttons(root)).toHaveLength(2);
+    });
+
+    test.each(["light", "dark"])("passes axe with suggestions in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      live({ suggestions, mentions, onAttach: () => {} });
+      await expectNoViolations();
     });
   });
 

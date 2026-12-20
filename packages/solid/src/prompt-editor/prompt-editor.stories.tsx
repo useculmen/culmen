@@ -189,6 +189,7 @@ const german = {
   "attachments.uploading": "Wird hochgeladen, {percent}",
   "promptEditor.completion": "Vorschlag, mit Tab übernehmen, mit Escape verwerfen: {text}",
   "promptEditor.completionInserted": "{text} eingefügt",
+  "promptEditor.suggestions": "Vorschläge",
   "promptEditor.pastedFile": "Eingefügter Text.txt",
   "promptEditor.pastedAsFile": "Der eingefügte Text wurde als {name} angehängt",
 };
@@ -307,6 +308,18 @@ export const LiveChat: Story = {
         />
       </Stack>
     );
+  },
+};
+
+export const SuggestionsBeforeTyping: Story = {
+  args: {
+    mentions,
+    commands,
+    suggestions: [
+      "Why does the upload stop after one retry?",
+      "Summarize what changed this week",
+      "Write tests for retry.ts",
+    ],
   },
 };
 
