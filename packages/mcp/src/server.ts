@@ -150,7 +150,7 @@ export const createServer = (
         {
           uri: uri.href,
           mimeType: "text/markdown",
-          text: await readFile(new URL("../skill/culmen/SKILL.md", import.meta.url), "utf8"),
+          text: await readFile(new URL("../skills/culmen/SKILL.md", import.meta.url), "utf8"),
         },
       ],
     }),
