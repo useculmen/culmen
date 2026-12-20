@@ -1,27 +1,13 @@
 import "@culmen/css/markdown.css";
+import "@culmen/css/message.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/markdown";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
+import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
-
-const answer = [
-  "## Keep a chat at the newest reply",
-  "",
-  "Follow new output **only** while the reader is at the bottom. Read the [scroll guide](https://example.com/scroll).",
-  "",
-  "- Track whether the reader is at the end",
-  "- [x] Offer a button to jump back",
-  "",
-  "```ts",
-  "const atEnd = scrollTop + clientHeight >= scrollHeight - 1;",
-  "```",
-  "",
-  "| State | Follows |",
-  "|:------|:-------:|",
-  "| At end | yes |",
-  "| Scrolled up | no |",
-  "",
-  "> Auto-scroll never moves keyboard focus.",
-].join("\n");
 
 const meta = {
   title: "AI/Markdown",
@@ -29,9 +15,9 @@ const meta = {
   parameters: { spec },
   args: { children: answer },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": "22rem" }}>
       <Markdown {...args} />
-    </div>
+    </Stack>
   ),
 } satisfies Meta<typeof Markdown>;
 
@@ -41,6 +27,48 @@ type Story = StoryObj<typeof meta>;
 
 export const CompleteAnswer: Story = {};
 
-export const StreamingAnswer: Story = {
-  args: { streaming: true, children: answer.slice(0, answer.indexOf("```ts") + 30) },
+export const StreamingInsideCode: Story = {
+  args: { streaming: true, children: answer.slice(0, answer.indexOf("    try {")) },
+};
+
+export const StreamingUnclosedEmphasis: Story = {
+  args: {
+    streaming: true,
+    children: "Retry network errors and **5xx answers, but never a",
+  },
+};
+
+export const LiveStream: Story = {
+  render: () => {
+    const replay = createReplay(answer);
+    return (
+      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
+        <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
+      </Stack>
+    );
+  },
+};
+
+export const UnsafeLinksStayText: Story = {
+  args: {
+    children: [
+      "Read [Retry-After on MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After) before you change the wait.",
+      "",
+      "The pasted [reset link](javascript:resetUploads()) is shown as text, and <b>raw HTML</b> is not rendered.",
+    ].join("\n"),
+  },
+};
+
+export const InMessage: Story = {
+  render: () => (
+    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Message from="user" author="You">
+        {question}
+      </Message>
+      <Message author="Assistant">
+        <Markdown>{answer}</Markdown>
+      </Message>
+    </Stack>
+  ),
 };

@@ -1,46 +1,81 @@
 import "@culmen/css/conversation.css";
 import "@culmen/css/conversation-window.css";
+import "@culmen/css/markdown.css";
+import "@culmen/css/message.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/conversation-window";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Markdown } from "../markdown/markdown.tsx";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
+import { answer, question, turns, type Turn } from "../story-support/retry-chat.ts";
 import { ConversationWindow } from "./conversation-window.tsx";
 
-const turns = Array.from({ length: 1000 }, (_, index) => ({
+interface Entry extends Turn {
+  id: string;
+}
+
+const history: Entry[] = Array.from({ length: 1000 }, (_, index) => ({
+  ...turns[index % turns.length]!,
   id: String(index),
-  from: index % 2 === 0 ? "user" : "assistant",
-  text:
-    index % 2 === 0
-      ? `Question ${index / 2 + 1}: which component fits here?`
-      : `Answer ${(index + 1) / 2}: ConversationWindow keeps only the turns near the view in the page.`,
 }));
+
+const latest: Entry[] = [
+  ...history.slice(0, 998),
+  { id: "998", from: "user", text: question },
+  { id: "999", from: "assistant", text: answer },
+];
+
+const Turn = (props: { turn: Entry }) => (
+  <Message from={props.turn.from} author={props.turn.from === "user" ? "You" : "Assistant"}>
+    {props.turn.text}
+  </Message>
+);
 
 const meta = {
   title: "AI/ConversationWindow",
   component: ConversationWindow,
   parameters: { spec },
   args: {
-    "aria-label": "Conversation",
-    items: turns,
-    itemKey: (turn: (typeof turns)[number]) => turn.id,
-    children: (turn: (typeof turns)[number]) => (
-      <p style={{ margin: 0, "text-align": turn.from === "user" ? "end" : "start" }}>{turn.text}</p>
-    ),
+    "aria-label": "Conversation about retrying uploads",
+    items: history,
+    itemKey: (turn: Entry) => turn.id,
+    children: (turn: Entry) => <Turn turn={turn} />,
   },
   render: (args) => (
-    <div
-      style={{
-        "block-size": "14rem",
-        "inline-size": "22rem",
-        "font-family": "var(--culmen-font-family-text)",
-        color: "var(--culmen-color-fg-default)",
-      }}
-    >
+    <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
       <ConversationWindow {...args} />
-    </div>
+    </Stack>
   ),
-} satisfies Meta<typeof ConversationWindow<(typeof turns)[number]>>;
+} satisfies Meta<typeof ConversationWindow<Entry>>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
 export const ThousandTurns: Story = {};
+
+export const StreamingAtTheEnd: Story = {
+  render: (args) => {
+    const replay = createReplay(answer);
+    return (
+      <Stack align="start">
+        <ReplayButton replay={replay}>Stream the reply</ReplayButton>
+        <Stack style={{ "inline-size": "22rem", "block-size": "22rem" }}>
+          <ConversationWindow {...args} items={latest}>
+            {(turn: Entry) =>
+              turn.id === "999" ? (
+                <Message author="Assistant" streaming={replay.streaming()}>
+                  <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
+                </Message>
+              ) : (
+                <Turn turn={turn} />
+              )
+            }
+          </ConversationWindow>
+        </Stack>
+      </Stack>
+    );
+  },
+};

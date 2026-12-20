@@ -1,17 +1,24 @@
+import "@culmen/css/message.css";
 import "@culmen/css/shimmer.css";
+import "@culmen/css/stack.css";
+import "@culmen/css/text.css";
 import spec from "@culmen/core/specs/shimmer";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { question } from "../story-support/retry-chat.ts";
+import { Text } from "../text/text.tsx";
 import { Shimmer } from "./shimmer.tsx";
 
 const meta = {
   title: "AI/Shimmer",
   component: Shimmer,
   parameters: { spec },
-  args: { children: "Searching the web" },
+  args: { children: "Reading upload.ts" },
   render: (args) => (
-    <p style={{ margin: 0, "font-family": "var(--culmen-font-family-text)" }}>
+    <Text as="p">
       <Shimmer {...args} />
-    </p>
+    </Text>
   ),
 } satisfies Meta<typeof Shimmer>;
 
@@ -19,4 +26,35 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
+export const Default: Story = {};
+
+export const TextSizes: Story = {
+  render: (args) => (
+    <Stack gap="2">
+      <Text as="p" size="sm" tone="muted">
+        <Shimmer {...args} />
+      </Text>
+      <Text as="p">
+        <Shimmer {...args} />
+      </Text>
+      <Text as="p" size="lg" weight="medium">
+        <Shimmer {...args} />
+      </Text>
+    </Stack>
+  ),
+};
+
+export const WhileTheAnswerIsPending: Story = {
+  render: (args) => (
+    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Message from="user" author="You">
+        {question}
+      </Message>
+      <Message author="Assistant" streaming>
+        <Text as="p" size="sm" tone="muted">
+          <Shimmer {...args}>Searching the web for retry patterns</Shimmer>
+        </Text>
+      </Message>
+    </Stack>
+  ),
+};

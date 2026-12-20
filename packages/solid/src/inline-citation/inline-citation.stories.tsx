@@ -1,37 +1,38 @@
 import "@culmen/css/inline-citation.css";
+import "@culmen/css/message.css";
+import "@culmen/css/sources.css";
+import "@culmen/css/stack.css";
+import "@culmen/css/text.css";
 import spec from "@culmen/core/specs/inline-citation";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Message } from "../message/message.tsx";
+import { Sources } from "../sources/sources.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { question, sources } from "../story-support/retry-chat.ts";
+import { Text } from "../text/text.tsx";
 import { InlineCitation } from "./inline-citation.tsx";
+
+const cited = sources("citation");
+const inMessage = sources("citation-message");
 
 const meta = {
   title: "AI/InlineCitation",
   component: InlineCitation,
   parameters: { spec },
-  args: { href: "#story-source-2", "aria-label": "Source 2: Disclosure pattern", children: "2" },
+  args: {
+    href: "#citation-source-1",
+    "aria-label": "Source 1: Exponential backoff and jitter",
+    children: "1",
+  },
   render: (args) => (
-    <div
-      style={{
-        "inline-size": "24rem",
-        color: "var(--culmen-color-fg-default)",
-        "font-family": "var(--culmen-font-family-text)",
-        "font-size": "var(--culmen-font-size-300)",
-      }}
-    >
-      <p>
-        A disclosure button toggles with Enter and Space
-        <InlineCitation {...args} />, and its expanded state is exposed with aria-expanded.
-      </p>
-      <ol>
-        <li id="story-source-1">
-          <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details">
-            The Details disclosure element
-          </a>
-        </li>
-        <li id="story-source-2">
-          <a href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/">Disclosure pattern</a>
-        </li>
-      </ol>
-    </div>
+    <Stack gap="2" style={{ "inline-size": "22rem" }}>
+      <Text as="p">
+        Doubling the wait after each failure spreads retries out
+        <InlineCitation {...args} />, and a little random jitter stops many clients from retrying at
+        the same moment.
+      </Text>
+      <Sources sources={cited} />
+    </Stack>
   ),
 } satisfies Meta<typeof InlineCitation>;
 
@@ -40,3 +41,47 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const InAnswer: Story = {};
+
+export const SeveralInOneMessage: Story = {
+  render: () => (
+    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Message from="user" author="You">
+        {question}
+      </Message>
+      <Stack gap="2">
+        <Message author="Assistant">
+          <Stack gap="2">
+            <Text as="p">
+              Wait longer before each attempt, and add jitter so clients spread out
+              <InlineCitation
+                href="#citation-message-source-1"
+                aria-label="Source 1: Exponential backoff and jitter"
+              >
+                1
+              </InlineCitation>
+              .
+            </Text>
+            <Text as="p">
+              Use setTimeout wrapped in a promise for the wait
+              <InlineCitation
+                href="#citation-message-source-2"
+                aria-label="Source 2: setTimeout() global function"
+              >
+                2
+              </InlineCitation>
+              , and when the server sends Retry-After, wait the time it names instead
+              <InlineCitation
+                href="#citation-message-source-3"
+                aria-label="Source 3: Retry-After header"
+              >
+                3
+              </InlineCitation>
+              .
+            </Text>
+          </Stack>
+        </Message>
+        <Sources sources={inMessage} />
+      </Stack>
+    </Stack>
+  ),
+};
