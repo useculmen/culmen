@@ -1,0 +1,88 @@
+import {
+  Controls,
+  Description,
+  DocsPage,
+  Heading,
+  Primary,
+  Stories,
+  Subtitle,
+  Title,
+  useOf,
+} from "@storybook/addon-docs/blocks";
+
+export const Table = ({ title, columns, rows }) =>
+  rows.length ? (
+    <>
+      <Heading>{title}</Heading>
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column}>{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, index) => (
+                <td key={index}>{index === 0 ? <code>{cell}</code> : cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ) : null;
+
+export const List = ({ title, items }) =>
+  items.length ? (
+    <>
+      <Heading>{title}</Heading>
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  ) : null;
+
+export const SpecPage = () => {
+  const { spec } = useOf("meta").preparedMeta.parameters;
+  if (!spec) return <DocsPage />;
+  return (
+    <>
+      <Title />
+      <Subtitle>{spec.summary}</Subtitle>
+      <Description of="meta" />
+      <List title="Use when" items={spec.useWhen} />
+      <List title="Do not use when" items={spec.doNotUseWhen} />
+      <Primary />
+      <Controls />
+      <Stories includePrimary={false} />
+      <Table title="Keyboard" columns={["Key", "Action"]} rows={Object.entries(spec.keyboard)} />
+      <Table
+        title="Parts"
+        columns={["Part", "Element"]}
+        rows={Object.entries(spec.parts).map(([name, { element }]) => [name, element])}
+      />
+      <Table
+        title="Data attributes"
+        columns={["Attribute"]}
+        rows={spec.dataAttributes.map((name) => [name])}
+      />
+      <Table
+        title="CSS variables"
+        columns={["Variable"]}
+        rows={spec.cssVars.map((name) => [name])}
+      />
+      <Table
+        title="Accessibility"
+        columns={["Role", "WCAG criteria"]}
+        rows={spec.a11y.role ? [[spec.a11y.role, spec.a11y.wcag.join(", ")]] : []}
+      />
+    </>
+  );
+};
+
+export const parameters = { docs: { page: SpecPage } };
