@@ -27,3 +27,13 @@ body.culmen {
   color: var(--culmen-color-fg-default);
   border-color: var(--culmen-color-border-default);
 }
+
+.sbdocs :is(td, th),
+.sbdocs .docblock-argstable :is(td, th) {
+  background-color: transparent;
+}
+
+.sbdocs .docblock-argstable.docblock-argstable tbody > tr > * {
+  background: transparent;
+  border-top-color: var(--culmen-color-border-default);
+}

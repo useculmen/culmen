@@ -557,7 +557,11 @@ function Tracker(props: {
 
 const meta = {
   title: "Blocks/Issue tracker",
-  parameters: { screenshot: { width: 1280, height: 760 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1280, height: 760 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;
@@ -599,7 +603,11 @@ export const TrackerNothingFound: Story = {
   render: () => <Tracker initial={{ view: "all", query: "billing" }} />,
 };
 
-const phone = { screenshot: { width: 392, height: 760 }, layout: "fullscreen" };
+const phone = {
+  screenshot: { width: 392, height: 760 },
+  layout: "fullscreen",
+  docs: { story: { height: "48rem" } },
+};
 
 export const TrackerPhoneList: Story = {
   parameters: phone,

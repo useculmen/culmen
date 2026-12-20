@@ -437,7 +437,11 @@ function Assistant(props: { initial?: Partial<Place> }) {
 
 const meta = {
   title: "Blocks/AI workspace",
-  parameters: { screenshot: { width: 1280, height: 760 }, layout: "fullscreen" },
+  parameters: {
+    screenshot: { width: 1280, height: 760 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
 } satisfies Meta;
 
 export default meta;
