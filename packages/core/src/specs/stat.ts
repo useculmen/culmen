@@ -1,0 +1,37 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "Stat",
+  category: "data-display",
+  status: "beta",
+  summary:
+    "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
+  parts: {
+    root: { element: "div" },
+    label: { element: "div" },
+    value: { element: "div" },
+    change: { element: "div" },
+  },
+  props: {
+    tone: { type: ["neutral", "positive", "negative"], default: "neutral" },
+  },
+  markup: {
+    html: '<div class="culmen-stat"><div class="culmen-stat__label">Revenue</div><div class="culmen-stat__value">$48,250</div><div class="culmen-stat__change">Up 12.4% from last month</div></div>',
+    slots: {},
+    attributes: { tone: "data-tone" },
+  },
+  dataAttributes: ["data-tone"],
+  cssVars: ["--culmen-stat-gap", "--culmen-stat-value-size", "--culmen-stat-change-fg"],
+  keyboard: {},
+  a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3"] },
+  useWhen: [
+    "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
+    "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",
+  ],
+  doNotUseWhen: [
+    "A value against a known range: use Meter",
+    "Progress of a task: use Progress",
+    "Many figures the person compares: use Table",
+    "Showing the direction of a change by color alone",
+  ],
+});

@@ -1,0 +1,38 @@
+@layer culmen.components {
+  .culmen-stat {
+    --culmen-stat-gap: var(--culmen-space-1);
+    --culmen-stat-value-size: var(--culmen-font-size-600);
+    --culmen-stat-change-fg: var(--culmen-color-fg-muted);
+
+    display: grid;
+    gap: var(--culmen-stat-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-tone="positive"] {
+      --culmen-stat-change-fg: var(--culmen-color-success-text);
+    }
+
+    &[data-tone="negative"] {
+      --culmen-stat-change-fg: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-stat__label {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-stat__value {
+    font-size: var(--culmen-stat-value-size);
+    font-weight: var(--culmen-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-stat__change {
+    color: var(--culmen-stat-change-fg);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+}
