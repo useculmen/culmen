@@ -41,6 +41,16 @@ export function describeLinkList(render: Render) {
       expect(links(root)[0]!.getBoundingClientRect().height).toBe(natural);
     });
 
+    test("skips rendering rows out of view when virtual and keeps them in the page", () => {
+      const root = mount({ virtual: true });
+      const item = root.querySelector<HTMLElement>("li")!;
+      const style = getComputedStyle(item);
+      expect(style.contentVisibility).toBe("auto");
+      expect(parseFloat(style.containIntrinsicBlockSize.replace("auto", ""))).toBeGreaterThan(0);
+      expect(getComputedStyle(mount().querySelector("li")!).contentVisibility).toBe("visible");
+      expect(links(root)).toHaveLength(linkListFixture.length);
+    });
+
     test("shows a focus ring on the focused link", () => {
       const link = links(mount())[1]!;
       link.focus({ focusVisible: true });

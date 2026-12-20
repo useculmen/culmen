@@ -51,7 +51,7 @@ interface Issue {
   summary: string;
 }
 
-const issues: Issue[] = [
+const firstIssues: Issue[] = [
   {
     id: "CUL-142",
     title: "Uploads retry forever after a 500",
@@ -136,7 +136,8 @@ const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
-function Tracker(props: { initial?: Partial<Place> }) {
+function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
+  const issues = untrack(() => props.issues ?? firstIssues);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
@@ -306,7 +307,7 @@ function Tracker(props: { initial?: Partial<Place> }) {
                     >
                       {group.status} · {group.issues.length}
                     </h2>
-                    <LinkList.Root>
+                    <LinkList.Root virtual>
                       <For each={group.issues}>
                         {(issue) => (
                           <LinkList.Item
@@ -508,6 +509,21 @@ export const TrackerList: Story = { render: () => <Tracker /> };
 
 export const TrackerIssueOpen: Story = {
   render: () => <Tracker initial={{ issue: "CUL-142" }} />,
+};
+
+const thousandIssues: Issue[] = Array.from({ length: 1000 }, (_, index) => {
+  const from = firstIssues[index % firstIssues.length]!;
+  return {
+    ...from,
+    id: `CUL-${2000 - index}`,
+    status: statuses[index % statuses.length]!,
+    priority: priorities[(index >> 2) % priorities.length]!,
+    assignee: people[(index >> 4) % people.length]!,
+  };
+});
+
+export const TrackerThousandIssues: Story = {
+  render: () => <Tracker issues={thousandIssues} initial={{ view: "all" }} />,
 };
 
 export const TrackerFiltered: Story = {

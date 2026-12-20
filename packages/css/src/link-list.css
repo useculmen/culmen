@@ -3,6 +3,7 @@
     --culmen-link-list-gap: var(--culmen-space-3);
     --culmen-link-list-padding: var(--culmen-space-2) var(--culmen-space-3);
     --culmen-link-list-current-bg: var(--culmen-color-bg-hover);
+    --culmen-link-list-row-size: var(--culmen-space-10);
 
     display: grid;
     align-content: start;
@@ -17,6 +18,11 @@
 
   .culmen-link-list__item {
     min-inline-size: 0;
+
+    .culmen-link-list[data-virtual] > & {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--culmen-link-list-row-size);
+    }
   }
 
   .culmen-link-list__link {
