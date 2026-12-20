@@ -128,7 +128,7 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 const clip = { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } as const;
 
-function Inbox(props: { initial?: Partial<Place> }) {
+function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [folderParam] = createUrlState("folder", urlText(initial.folder ?? "inbox"), source);
@@ -240,7 +240,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
       <Sidebar.Provider
         style={{
           "--culmen-sidebar-height": "45.5rem",
-          "inline-size": "78rem",
+          "inline-size": props.inlineSize ?? "78rem",
           "font-family": "var(--culmen-font-family-text)",
           color: "var(--culmen-color-fg-default)",
         }}
@@ -443,7 +443,12 @@ function Inbox(props: { initial?: Partial<Place> }) {
                         </Toolbar.Button>
                       </Toolbar.Root>
                     </header>
-                    <div style={{ padding: "1.25rem 1.5rem", overflow: "auto" }}>
+                    <div
+                      tabindex="0"
+                      role="region"
+                      aria-labelledby="conversation-title"
+                      style={{ padding: "1.25rem 1.5rem", overflow: "auto" }}
+                    >
                       <h2
                         id="conversation-title"
                         style={{ margin: "0 0 1rem", "font-size": "var(--culmen-font-size-500)" }}
@@ -527,4 +532,16 @@ export const InboxNothingOpen: Story = { render: () => <Inbox /> };
 
 export const InboxSearch: Story = {
   render: () => <Inbox initial={{ query: "review" }} />,
+};
+
+const phone = { screenshot: { width: 392, height: 760 }, layout: "fullscreen" };
+
+export const InboxPhoneList: Story = {
+  parameters: phone,
+  render: () => <Inbox inlineSize="22.5rem" />,
+};
+
+export const InboxPhoneReading: Story = {
+  parameters: phone,
+  render: () => <Inbox inlineSize="22.5rem" initial={{ conversation: "launch-date" }} />,
 };
