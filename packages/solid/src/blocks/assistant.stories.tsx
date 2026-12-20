@@ -15,7 +15,8 @@ import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { urlText } from "@culmen/core/url-state";
+import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Button } from "../button/button.tsx";
@@ -31,6 +32,8 @@ import { PromptInput } from "../prompt-input/prompt-input.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
+import { createUrlState } from "../url-state/url-state.ts";
+import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 interface Turn {
   from: "user" | "assistant";
@@ -108,23 +111,17 @@ const fresh = "new";
 
 const home: Place = { chat: fresh, artifact: false };
 
-const encode = (place: Place) => {
-  const params = new URLSearchParams({ chat: place.chat });
-  if (place.artifact) params.set("panel", "artifact");
-  return `#${params}`;
-};
-
-const decode = (hash: string, fallback: Place): Place => {
-  const params = new URLSearchParams(hash.slice(1));
-  const chat = params.get("chat");
-  return chat === null ? fallback : { chat, artifact: params.get("panel") === "artifact" };
-};
-
 const border = "1px solid var(--culmen-color-border-default)";
 
 function Assistant(props: { initial?: Partial<Place> }) {
-  const fallback = () => ({ ...home, ...props.initial });
-  const [place, setPlace] = createSignal(() => decode(location.hash, fallback()));
+  const source = { source: hashUrl };
+  const initial = untrack(() => ({ ...home, ...props.initial }));
+  const [chatParam, setChat] = createUrlState("chat", urlText(initial.chat), source);
+  const [panel, setPanel] = createUrlState(
+    "panel",
+    urlText(initial.artifact ? "artifact" : null),
+    source,
+  );
   const [saved, setHistory] = createSignal(chats);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -133,21 +130,16 @@ function Assistant(props: { initial?: Partial<Place> }) {
   const panelHint = useShortcutHint("mod+.");
   let composer: HTMLDivElement | undefined;
 
+  const place = (): Place => ({ chat: chatParam() ?? fresh, artifact: panel() === "artifact" });
+
   const go = (next: Partial<Place>) => {
-    const target = { ...place(), ...next };
-    history.replaceState(null, "", encode(target));
-    setPlace(target);
+    if (next.chat !== undefined) setChat(next.chat);
+    if (next.artifact !== undefined) setPanel(next.artifact ? "artifact" : null);
   };
 
-  const sync = () => setPlace(decode(location.hash, fallback()));
+  const link = (chat: string) => hashLink({ chat, panel: panel() });
 
-  onSettled(() => {
-    addEventListener("hashchange", sync);
-    return () => {
-      removeEventListener("hashchange", sync);
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-  });
+  onCleanup(clearHash);
 
   const chatId = createMemo(() => place().chat);
   const chat = createMemo(() => saved().find((entry) => entry.id === chatId()));
@@ -202,7 +194,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
             <Sidebar.Menu>
               <Sidebar.MenuItem>
                 <Sidebar.MenuLink
-                  href={encode(home)}
+                  href={link(fresh)}
                   current={chatId() === fresh}
                   aria-keyshortcuts={freshHint.ariaKeyshortcuts()}
                 >
@@ -219,10 +211,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     <For each={saved().filter((entry) => entry.when === group)}>
                       {(entry) => (
                         <Sidebar.MenuItem>
-                          <Sidebar.MenuLink
-                            href={encode({ chat: entry.id, artifact: false })}
-                            current={chatId() === entry.id}
-                          >
+                          <Sidebar.MenuLink href={link(entry.id)} current={chatId() === entry.id}>
                             {entry.title}
                           </Sidebar.MenuLink>
                         </Sidebar.MenuItem>

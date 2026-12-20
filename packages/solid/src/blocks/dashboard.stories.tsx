@@ -19,7 +19,8 @@ import "@culmen/css/text.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { urlText } from "@culmen/core/url-state";
+import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Alert } from "../alert/alert.tsx";
 import { Badge } from "../badge/badge.tsx";
@@ -41,6 +42,8 @@ import { Tabs } from "../tabs/tabs.tsx";
 import { Text } from "../text/text.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
+import { createUrlState } from "../url-state/url-state.ts";
+import { clearHash, hashUrl } from "./hash-url.ts";
 
 const metrics = [
   { value: "revenue", label: "Revenue", total: 48250, change: 12.4, unit: "$" },
@@ -74,17 +77,6 @@ interface Place {
 
 const home: Place = { metric: "revenue", range: "30d" };
 
-const encode = (place: Place) => `#${new URLSearchParams({ ...place })}`;
-
-const decode = (hash: string, fallback: Place): Place => {
-  const params = new URLSearchParams(hash.slice(1));
-  const metric = metrics.find((entry) => entry.value === params.get("metric"));
-  const range = ranges.find((entry) => entry.value === params.get("range"));
-  return metric === undefined && range === undefined
-    ? fallback
-    : { metric: metric?.value ?? fallback.metric, range: range?.value ?? fallback.range };
-};
-
 const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 const amount = (value: number, unit: string) => `${unit}${whole.format(value)}`;
@@ -92,8 +84,10 @@ const amount = (value: number, unit: string) => `${unit}${whole.format(value)}`;
 type Load = "ready" | "loading" | "failed";
 
 function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boolean }) {
-  const fallback = () => ({ ...home, ...props.initial });
-  const [place, setPlace] = createSignal(() => decode(location.hash, fallback()));
+  const source = { source: hashUrl };
+  const initial = untrack(() => ({ ...home, ...props.initial }));
+  const [metricParam, setMetric] = createUrlState("metric", urlText(initial.metric), source);
+  const [rangeParam, setRange] = createUrlState("range", urlText(initial.range), source);
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -101,23 +95,16 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
   const paletteHint = useShortcutHint("mod+k");
 
   const go = (next: Partial<Place>) => {
-    const target = { ...place(), ...next };
-    history.replaceState(null, "", encode(target));
-    setPlace(target);
+    if (next.metric !== undefined) setMetric(next.metric);
+    if (next.range !== undefined) setRange(next.range);
   };
 
-  const sync = () => setPlace(decode(location.hash, fallback()));
+  onCleanup(clearHash);
 
-  onSettled(() => {
-    addEventListener("hashchange", sync);
-    return () => {
-      removeEventListener("hashchange", sync);
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-  });
-
-  const range = createMemo(() => ranges.find((entry) => entry.value === place().range)!);
-  const metric = createMemo(() => metrics.find((entry) => entry.value === place().metric)!);
+  const range = createMemo(() => ranges.find((entry) => entry.value === rangeParam()) ?? ranges[1]);
+  const metric = createMemo(
+    () => metrics.find((entry) => entry.value === metricParam()) ?? metrics[0],
+  );
   const series = createMemo(() =>
     shape.slice(0, range().points).map((weight, index) => ({
       period: `${index + 1}`,
