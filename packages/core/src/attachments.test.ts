@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkAttachments, formatFileSize } from "./attachments.ts";
+import { checkAttachments, describeRejections, formatFileSize } from "./attachments.ts";
+import { createTranslator, translate } from "./messages.ts";
 
 const file = (name: string, type = "", size = 1) => ({ name, type, size });
 
@@ -79,5 +80,35 @@ describe("formatFileSize", () => {
       "12 Byte",
       "1,5 kB",
     ]);
+  });
+});
+
+describe("describeRejections", () => {
+  const limits = { maxSize: 2000, maxFiles: 2 };
+
+  it("says why each file was turned away, once per message", () => {
+    expect(
+      describeRejections(
+        [
+          { file: file("run.exe"), reason: "type" },
+          { file: file("big.png"), reason: "size" },
+          { file: file("c.txt"), reason: "count" },
+          { file: file("d.txt"), reason: "count" },
+        ],
+        limits,
+        translate,
+      ),
+    ).toBe(
+      "run.exe is not a file type that can be attached. big.png is larger than 2 kB. Only 2 files can be attached.",
+    );
+  });
+
+  it("writes the size limit in the locale", () => {
+    const t = createTranslator("de-DE", {
+      "attachments.rejectedSize": "{name} ist größer als {max}.",
+    });
+    expect(
+      describeRejections([{ file: file("a.png"), reason: "size" }], { maxSize: 1500 }, t, "de-DE"),
+    ).toBe("a.png ist größer als 1,5 kB.");
   });
 });

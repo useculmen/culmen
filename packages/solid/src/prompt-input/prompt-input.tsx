@@ -1,9 +1,11 @@
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  canSubmitPrompt,
   checkAttachments,
+  describeRejections,
   filterPromptOptions,
-  formatFileSize,
+  isPromptEmpty,
   type Attachment,
   type AttachmentRejection,
   findPromptTrigger,
@@ -132,24 +134,15 @@ export function PromptInput(props: PromptInputProps) {
     setTrigger(null);
   };
 
-  const rejection = ({ file, reason }: AttachmentRejection<File>) => {
-    const name = file.name;
-    if (reason === "type") return t("attachments.rejectedType", { name });
-    if (reason === "size")
-      return t("attachments.rejectedSize", {
-        name,
-        max: formatFileSize(merged.maxFileSize ?? 0, locale()),
-      });
-    return t("attachments.rejectedCount", { count: merged.maxFiles ?? 0 });
-  };
+  const limits = () => ({
+    accept: merged.accept,
+    maxSize: merged.maxFileSize,
+    maxFiles: merged.maxFiles,
+  });
 
   const attach = (added: Iterable<File>) => {
     if (!merged.attachable || merged.disabled) return;
-    const checked = checkAttachments([...added], files().length, {
-      accept: merged.accept,
-      maxSize: merged.maxFileSize,
-      maxFiles: merged.maxFiles,
-    });
+    const checked = checkAttachments([...added], files().length, limits());
     const entries = checked.accepted.map((file) => ({
       file,
       attachment: {
@@ -172,8 +165,10 @@ export function PromptInput(props: PromptInputProps) {
 
   const send = () => {
     const prompt = draft();
-    if (merged.streaming || merged.disabled) return;
-    if (prompt.trim() === "" && files().length === 0) return;
+    const attachments = files().map((entry) => entry.attachment);
+    const { streaming, disabled } = merged;
+    if (!canSubmitPrompt({ empty: isPromptEmpty([prompt]), attachments, streaming, disabled }))
+      return;
     merged.onSubmit?.(
       prompt,
       files().map((entry) => entry.file),
@@ -336,7 +331,7 @@ export function PromptInput(props: PromptInputProps) {
       <Show when={rejected()} keyed>
         {(list) => (
           <p class="culmen-prompt-input__error" role="alert">
-            {[...new Set(list.map(rejection))].join(" ")}
+            {describeRejections(list, limits(), t, locale())}
           </p>
         )}
       </Show>
