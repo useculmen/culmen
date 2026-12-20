@@ -1,0 +1,130 @@
+@layer culmen.components {
+  .culmen-stepper {
+    --culmen-stepper-marker-size: 1.5rem;
+    --culmen-stepper-current: var(--culmen-color-accent-bg);
+    --culmen-stepper-complete: var(--culmen-color-accent-bg);
+    --culmen-stepper-line: var(--culmen-color-border-default);
+
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-stepper__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: culmen-step;
+
+    [data-orientation="vertical"] > & {
+      flex-direction: column;
+      gap: var(--culmen-space-2);
+    }
+  }
+
+  .culmen-stepper__step {
+    position: relative;
+    display: grid;
+    flex: 1;
+    align-content: start;
+    justify-items: center;
+    gap: var(--culmen-space-1);
+    min-inline-size: 4.5rem;
+    color: var(--culmen-color-fg-muted);
+    text-align: center;
+    counter-increment: culmen-step;
+
+    &[data-state="current"] {
+      color: var(--culmen-color-fg-default);
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+
+    &[data-state="complete"] {
+      color: var(--culmen-color-fg-default);
+    }
+
+    &:not(:last-child)::after {
+      position: absolute;
+      inset-block-start: calc(var(--culmen-stepper-marker-size) / 2);
+      inset-inline-start: calc(50% + var(--culmen-stepper-marker-size) / 2 + var(--culmen-space-1));
+      inline-size: calc(100% - var(--culmen-stepper-marker-size) - var(--culmen-space-2));
+      block-size: calc(var(--culmen-border-width-hairline) * 2);
+      background: var(--culmen-stepper-line);
+      content: "";
+    }
+
+    &[data-state="complete"]::after {
+      background: var(--culmen-stepper-complete);
+    }
+
+    [data-orientation="vertical"] & {
+      flex: none;
+      grid-template-columns: var(--culmen-stepper-marker-size) 1fr;
+      align-items: center;
+      justify-items: start;
+      column-gap: var(--culmen-space-2);
+      text-align: start;
+
+      &:not(:last-child)::after {
+        position: static;
+        justify-self: center;
+        inline-size: calc(var(--culmen-border-width-hairline) * 2);
+        block-size: var(--culmen-space-4);
+      }
+    }
+  }
+
+  .culmen-stepper__marker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--culmen-stepper-marker-size);
+    block-size: var(--culmen-stepper-marker-size);
+    border: calc(var(--culmen-border-width-hairline) * 2) solid var(--culmen-stepper-line);
+    border-radius: 50%;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--culmen-font-weight-semibold);
+
+    &::before {
+      content: counter(culmen-step);
+    }
+
+    [data-state="current"] > & {
+      border-color: var(--culmen-stepper-current);
+    }
+
+    [data-state="complete"] > & {
+      border-color: var(--culmen-stepper-complete);
+      background: var(--culmen-stepper-complete);
+      color: var(--culmen-color-accent-fg);
+
+      &::before {
+        content: "\2713";
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-state="current"] > & {
+        border-color: Highlight;
+      }
+    }
+  }
+
+  .culmen-stepper__label {
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .culmen-stepper__state {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
