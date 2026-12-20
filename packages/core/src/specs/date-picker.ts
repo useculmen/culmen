@@ -79,6 +79,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "The calendar should stay visible on the page: use Calendar",
-    "Picking a range or several dates in a layout with room for them: use Calendar with mode range or multiple",
+    "Picking a start and an end date: use DateRangePicker",
+    "Picking several dates in a layout with room for them: use Calendar with mode multiple",
   ],
 });

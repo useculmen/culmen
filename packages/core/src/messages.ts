@@ -31,6 +31,8 @@ export const messages = {
   "dataTable.empty": "No results.",
   "dataTable.selectAll": "Select all rows on this page",
   "dataTable.selectRow": "Select {label}",
+  "dateRangePicker.start": "Start date",
+  "dateRangePicker.end": "End date",
   "errorSummary.title": "There is a problem",
   "fileChanges.summary": { one: "{count} file changed", other: "{count} files changed" },
   "fileChanges.added": "Added",
