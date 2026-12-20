@@ -15,7 +15,8 @@ import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import { shortcuts, useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { urlText } from "@culmen/core/url-state";
+import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
@@ -29,7 +30,9 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
+import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
 const priorities = ["Urgent", "High", "Medium", "Low"] as const;
@@ -104,28 +107,11 @@ const views = [
 
 type ViewName = (typeof views)[number]["value"];
 
-interface Location {
+interface Place {
   view: ViewName;
   issue: string | null;
   query: string;
 }
-
-const home: Location = { view: "active", issue: null, query: "" };
-
-const encode = (location: Location) => {
-  const params = new URLSearchParams({ view: location.view });
-  if (location.issue !== null) params.set("issue", location.issue);
-  if (location.query !== "") params.set("q", location.query);
-  return `#${params}`;
-};
-
-const decode = (hash: string, fallback: Location): Location => {
-  const params = new URLSearchParams(hash.slice(1));
-  const view = views.find((entry) => entry.value === params.get("view"));
-  return view === undefined
-    ? fallback
-    : { view: view.value, issue: params.get("issue"), query: params.get("q") ?? "" };
-};
 
 const priorityVariant = {
   Urgent: "danger",
@@ -149,41 +135,34 @@ const border = "1px solid var(--culmen-color-border-default)";
 const describedShortcuts = () =>
   shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
-function Tracker(props: { initial?: Partial<Location> }) {
-  const fallback = () => ({ ...home, ...props.initial });
-  const [place, setPlace] = createSignal(() => decode(location.hash, fallback()));
+function Tracker(props: { initial?: Partial<Place> }) {
+  const source = { source: hashUrl };
+  const initial = untrack(() => props.initial ?? {});
+  const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
+  const [issueId, setIssue] = createUrlState("issue", urlText(initial.issue ?? null), source);
+  const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
   const paletteHint = useShortcutHint("mod+k");
   let filter: HTMLDivElement | undefined;
 
-  const go = (next: Partial<Location>) => {
-    const target = { ...place(), ...next };
-    history.replaceState(null, "", encode(target));
-    setPlace(target);
-  };
+  const query = () => queryParam() ?? "";
+  const link = (next: Partial<Place>) =>
+    hashLink({ view: viewName(), issue: issueId(), q: query(), ...next });
 
-  const sync = () => setPlace(decode(location.hash, fallback()));
+  onCleanup(clearHash);
 
-  onSettled(() => {
-    addEventListener("hashchange", sync);
-    return () => {
-      removeEventListener("hashchange", sync);
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-  });
-
-  const viewName = createMemo(() => place().view);
-  const view = () => views.find((entry) => entry.value === viewName()) ?? views[0];
-  const typed = createMemo(() => place().query.trim().toLowerCase());
+  const view = () => views.find((entry) => entry.value === viewParam()) ?? views[0];
+  const viewName = () => view().value;
+  const typed = createMemo(() => query().trim().toLowerCase());
   const shown = createMemo(() => {
-    const query = typed();
+    const text = typed();
     const allowed: readonly string[] = view().statuses;
     return issues.filter(
       (issue) =>
         allowed.includes(issue.status) &&
-        (issue.title.toLowerCase().includes(query) || issue.id.toLowerCase().includes(query)),
+        (issue.title.toLowerCase().includes(text) || issue.id.toLowerCase().includes(text)),
     );
   });
   const groups = createMemo(() =>
@@ -192,14 +171,14 @@ function Tracker(props: { initial?: Partial<Location> }) {
       .filter((group) => group.issues.length > 0),
   );
   const ordered = () => groups().flatMap((group) => group.issues);
-  const open = () => issues.find((issue) => issue.id === place().issue);
+  const open = () => issues.find((issue) => issue.id === issueId());
 
   const move = (step: number) => {
     const list = ordered();
     if (list.length === 0) return;
-    const at = list.findIndex((issue) => issue.id === place().issue);
+    const at = list.findIndex((issue) => issue.id === issueId());
     const next = list[Math.min(Math.max(at + step, 0), list.length - 1)]!;
-    go({ issue: next.id });
+    setIssue(next.id);
     document.getElementById(rowId(next.id))?.focus();
   };
 
@@ -213,18 +192,20 @@ function Tracker(props: { initial?: Partial<Location> }) {
   useShortcut(
     "escape",
     () => {
-      const closed = place().issue;
-      go({ issue: null });
+      const closed = issueId();
+      setIssue(null);
       if (closed !== null) document.getElementById(rowId(closed))?.focus();
     },
-    { when: () => place().issue !== null, description: "Close the open issue" },
+    { when: () => issueId() !== null, description: "Close the open issue" },
   );
 
   const act = (value: string) => {
     if (value === "create") setCreating(true);
     else if (value === "shortcuts") setHelp(true);
-    else if (value.startsWith("view:")) go({ view: value.slice(5) as ViewName, issue: null });
-    else go({ issue: value });
+    else if (value.startsWith("view:")) {
+      setView(value.slice(5));
+      setIssue(null);
+    } else setIssue(value);
   };
 
   return (
@@ -247,8 +228,8 @@ function Tracker(props: { initial?: Partial<Location> }) {
                 {(entry) => (
                   <Sidebar.MenuItem>
                     <Sidebar.MenuLink
-                      href={encode({ ...home, view: entry.value })}
-                      current={place().view === entry.value}
+                      href={hashLink({ view: entry.value })}
+                      current={viewName() === entry.value}
                     >
                       {entry.label}
                     </Sidebar.MenuLink>
@@ -280,8 +261,8 @@ function Tracker(props: { initial?: Partial<Location> }) {
               type="search"
               placeholder="Filter by title or id"
               aria-keyshortcuts="/"
-              value={place().query}
-              onValueChange={(query) => go({ query })}
+              value={query()}
+              onValueChange={setQuery}
             />
           </div>
           <Button variant="outline" onClick={() => setPalette(true)}>
@@ -330,8 +311,8 @@ function Tracker(props: { initial?: Partial<Location> }) {
                           <li>
                             <a
                               id={rowId(issue.id)}
-                              href={encode({ ...place(), issue: issue.id })}
-                              aria-current={place().issue === issue.id ? "true" : undefined}
+                              href={link({ issue: issue.id })}
+                              aria-current={issueId() === issue.id ? "true" : undefined}
                               style={{
                                 display: "grid",
                                 "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
@@ -342,7 +323,7 @@ function Tracker(props: { initial?: Partial<Location> }) {
                                 color: "inherit",
                                 "text-decoration": "none",
                                 background:
-                                  place().issue === issue.id
+                                  issueId() === issue.id
                                     ? "var(--culmen-color-bg-hover)"
                                     : "transparent",
                               }}
@@ -400,7 +381,7 @@ function Tracker(props: { initial?: Partial<Location> }) {
                     variant="ghost"
                     size="sm"
                     aria-keyshortcuts="Escape"
-                    onClick={() => go({ issue: null })}
+                    onClick={() => setIssue(null)}
                   >
                     Close <Kbd>Esc</Kbd>
                   </Button>
