@@ -1,0 +1,94 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "PromptEditor",
+  category: "ai",
+  status: "beta",
+  summary:
+    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Built on UI SDK token input and trigger menu.",
+  parts: {
+    root: { element: "form" },
+    field: { element: "div" },
+    status: { element: "div" },
+    actions: { element: "div" },
+    end: { element: "div" },
+    submit: { element: "button" },
+    attachments: { element: "div" },
+    picker: { element: "input" },
+    attach: { element: "button" },
+    model: { element: "select" },
+    menu: { element: "div" },
+    option: { element: "div" },
+    optionLabel: { element: "span" },
+    optionDetail: { element: "span" },
+    error: { element: "p" },
+  },
+  props: {
+    streaming: { type: "boolean", default: false },
+    disabled: { type: "boolean", default: false },
+  },
+  markup: {
+    html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-prompt-input__submit" type="submit"></button></div></div></form>',
+    slots: { submitLabel: ".culmen-prompt-input__submit" },
+    attributes: {
+      streaming: "data-streaming",
+      disabled: [
+        { on: ".culmen-prompt-editor__field", name: "aria-disabled" },
+        { on: ".culmen-prompt-editor__field", name: "data-disabled" },
+        { on: ".culmen-prompt-input__submit", name: "disabled" },
+      ],
+    },
+    forward: ".culmen-prompt-editor__field",
+  },
+  dataAttributes: [
+    "data-streaming",
+    "data-empty",
+    "data-disabled",
+    "data-token-type",
+    "data-pending",
+    "data-unresolved",
+    "data-highlighted",
+  ],
+  cssVars: [
+    "--culmen-prompt-editor-max-height",
+    "--culmen-prompt-editor-token-bg",
+    "--culmen-prompt-editor-token-fg",
+  ],
+  keyboard: {
+    Enter:
+      "send the prompt; with options open, insert the highlighted one instead; nothing while a reply streams or an input method composes",
+    "Shift+Enter": "add a line",
+    "@": "open mention options when they are given",
+    "/": "open command options at the start of a line when they are given",
+    "ArrowDown / ArrowUp": "move through open options",
+    Tab: "insert the highlighted option",
+    Escape: "close the options",
+    "Control+Space": "open the options closed with Escape again",
+    "Backspace / Delete": "remove the token next to the caret",
+    "ArrowLeft / ArrowRight": "move the caret past a token in one step",
+    "Mod+Z / Shift+Mod+Z": "undo or redo an edit",
+  },
+  a11y: {
+    role: "form",
+    wcag: [
+      "1.3.1",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.1.2",
+      "2.4.7",
+      "2.5.8",
+      "3.2.2",
+      "3.3.1",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  useWhen: [
+    "Taking the person's next prompt in a chat with an assistant, when the prompt can mention people, files or other items, or start with a command",
+  ],
+  doNotUseWhen: [
+    "A plain prompt with no tokens, or one where @ and / should stay text: use PromptInput, a native textarea with less code",
+    "Collecting long text in a form that is not a chat: use TextArea",
+  ],
+});

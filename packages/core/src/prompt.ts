@@ -1,3 +1,5 @@
+import type { Attachment } from "./attachments.ts";
+
 export interface PromptOption {
   value: string;
   label: string;
@@ -19,20 +21,24 @@ export const findPromptTrigger = (text: string, caret: number): PromptTrigger | 
   return { char, start, query: match[3]! };
 };
 
+export const matchesPromptOption = (
+  option: Pick<PromptOption, "value" | "label">,
+  query: string,
+): boolean => {
+  const needle = query.toLowerCase();
+  return (
+    option.value.toLowerCase().startsWith(needle) ||
+    option.label
+      .toLowerCase()
+      .split(/\s+/)
+      .some((word) => word.startsWith(needle))
+  );
+};
+
 export const filterPromptOptions = (
   options: readonly PromptOption[],
   query: string,
-): PromptOption[] => {
-  const needle = query.toLowerCase();
-  return options.filter(
-    (option) =>
-      option.value.toLowerCase().startsWith(needle) ||
-      option.label
-        .toLowerCase()
-        .split(/\s+/)
-        .some((word) => word.startsWith(needle)),
-  );
-};
+): PromptOption[] => options.filter((option) => matchesPromptOption(option, query));
 
 export const insertPromptOption = (
   text: string,
@@ -47,3 +53,63 @@ export const insertPromptOption = (
     caret: trigger.start + inserted.length,
   };
 };
+
+export interface PromptToken {
+  type: string;
+  value: string;
+  label: string;
+  status?: "pending" | "unresolved";
+}
+
+export type PromptValue = readonly (string | PromptToken)[];
+
+const escapeIn = (text: string, special: RegExp) => text.replace(special, (char) => `\\${char}`);
+
+const trailingSlashes = (text: string) => {
+  let start = text.length;
+  while (start > 0 && text[start - 1] === "\\") start -= 1;
+  return text.slice(start);
+};
+
+const formatToken = (token: PromptToken) =>
+  `[@${escapeIn(token.label, /[\\[\]]/g)}](${token.type}:${escapeIn(token.value, /[\\()]/g)})`;
+
+const escapeText = (text: string, beforeToken: boolean) => {
+  const parts = text.split("[@");
+  const last = parts.pop()!;
+  return (
+    parts.map((part) => `${part}${trailingSlashes(part)}\\[@`).join("") +
+    last +
+    (beforeToken ? trailingSlashes(last) : "")
+  );
+};
+
+export const promptToText = (value: PromptValue): string =>
+  value
+    .map((segment, index) =>
+      typeof segment === "string"
+        ? escapeText(segment, typeof value[index + 1] === "object")
+        : formatToken(segment),
+    )
+    .join("");
+
+export const isPromptEmpty = (value: PromptValue): boolean =>
+  value.every((segment) => typeof segment === "string" && segment.trim() === "");
+
+export interface PromptSubmitState {
+  empty: boolean;
+  attachments: readonly Pick<Attachment, "status">[];
+  streaming: boolean;
+  disabled: boolean;
+}
+
+export const canSubmitPrompt = ({
+  empty,
+  attachments,
+  streaming,
+  disabled,
+}: PromptSubmitState): boolean =>
+  !streaming &&
+  !disabled &&
+  (!empty || attachments.length > 0) &&
+  attachments.every((attachment) => (attachment.status ?? "ready") === "ready");

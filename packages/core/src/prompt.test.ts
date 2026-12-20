@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { filterPromptOptions, findPromptTrigger, insertPromptOption } from "./prompt.ts";
+import {
+  canSubmitPrompt,
+  filterPromptOptions,
+  findPromptTrigger,
+  insertPromptOption,
+  isPromptEmpty,
+  matchesPromptOption,
+  promptToText,
+} from "./prompt.ts";
 
 describe("prompt options", () => {
   it("finds a command at the start and a mention after a space", () => {
@@ -16,6 +24,8 @@ describe("prompt options", () => {
     ];
     expect(filterPromptOptions(people, "Hop").map((person) => person.value)).toEqual(["grace"]);
     expect(filterPromptOptions(people, "")).toHaveLength(2);
+    expect(matchesPromptOption(people[0]!, "LOVE")).toBe(true);
+    expect(matchesPromptOption(people[0]!, "ace")).toBe(false);
   });
 
   it("replaces the typed word with the option and a space", () => {
@@ -24,5 +34,50 @@ describe("prompt options", () => {
       text: "ask @ada there",
       caret: 9,
     });
+  });
+});
+
+const ada = { type: "mention", value: "ada", label: "Ada Lovelace" };
+
+describe("prompt values", () => {
+  it("writes tokens as links and leaves plain text as it is", () => {
+    expect(promptToText(["Ask ", ada, " about /fix"])).toBe(
+      "Ask [@Ada Lovelace](mention:ada) about /fix",
+    );
+    expect(promptToText([])).toBe("");
+  });
+
+  it("escapes what would read back as a token", () => {
+    expect(
+      promptToText([
+        "see [@x](y:z) and C:\\",
+        { type: "file", value: "a(1).ts", label: "[draft] a\\b" },
+      ]),
+    ).toBe("see \\[@x](y:z) and C:\\\\[@\\[draft\\] a\\\\b](file:a\\(1\\).ts)");
+  });
+
+  it("is empty with only whitespace and no tokens", () => {
+    expect(isPromptEmpty([])).toBe(true);
+    expect(isPromptEmpty([" \n\t"])).toBe(true);
+    expect(isPromptEmpty(["  ", ada])).toBe(false);
+    expect(isPromptEmpty(["hi"])).toBe(false);
+  });
+});
+
+describe("canSubmitPrompt", () => {
+  const ready = { empty: false, attachments: [], streaming: false, disabled: false };
+
+  it("sends text, or files alone, once every file is ready", () => {
+    expect(canSubmitPrompt(ready)).toBe(true);
+    expect(canSubmitPrompt({ ...ready, empty: true })).toBe(false);
+    expect(canSubmitPrompt({ ...ready, empty: true, attachments: [{}] })).toBe(true);
+    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "ready" }, {}] })).toBe(true);
+    expect(canSubmitPrompt({ ...ready, attachments: [{}, { status: "uploading" }] })).toBe(false);
+    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "error" }] })).toBe(false);
+  });
+
+  it("never sends while a reply streams or the prompt is disabled", () => {
+    expect(canSubmitPrompt({ ...ready, streaming: true })).toBe(false);
+    expect(canSubmitPrompt({ ...ready, disabled: true })).toBe(false);
   });
 });

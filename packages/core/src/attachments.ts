@@ -1,3 +1,5 @@
+import type { Translate } from "./messages.ts";
+
 export type AttachmentStatus = "uploading" | "ready" | "error";
 
 export interface Attachment {
@@ -77,4 +79,20 @@ export const formatFileSize = (bytes: number, locale?: string): string => {
     unitDisplay: unit === 0 ? "long" : "short",
     maximumFractionDigits: unit > 0 && value < 10 ? 1 : 0,
   }).format(value);
+};
+
+export const describeRejections = (
+  rejected: readonly AttachmentRejection<Pick<Attachment, "name">>[],
+  limits: AttachmentLimits,
+  t: Translate,
+  locale?: string,
+): string => {
+  const reasons = rejected.map(({ file: { name }, reason }) =>
+    reason === "type"
+      ? t("attachments.rejectedType", { name })
+      : reason === "size"
+        ? t("attachments.rejectedSize", { name, max: formatFileSize(limits.maxSize ?? 0, locale) })
+        : t("attachments.rejectedCount", { count: limits.maxFiles ?? 0 }),
+  );
+  return [...new Set(reasons)].join(" ");
 };
