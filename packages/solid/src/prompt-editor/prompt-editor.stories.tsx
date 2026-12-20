@@ -189,6 +189,8 @@ const german = {
   "attachments.uploading": "Wird hochgeladen, {percent}",
   "promptEditor.completion": "Vorschlag, mit Tab übernehmen, mit Escape verwerfen: {text}",
   "promptEditor.completionInserted": "{text} eingefügt",
+  "promptEditor.pastedFile": "Eingefügter Text.txt",
+  "promptEditor.pastedAsFile": "Der eingefügte Text wurde als {name} angehängt",
 };
 
 export const German: Story = {
@@ -330,6 +332,38 @@ export const History: Story = {
             setSent((earlier) => [...earlier, value]);
             args.onSubmit?.(value, text);
           }}
+        />
+      </Stack>
+    );
+  },
+};
+
+export const LongPaste: Story = {
+  render: (args) => {
+    const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
+    let next = 0;
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          placeholder="Paste a log longer than 2,000 characters"
+          maxPasteLength={2000}
+          maxFileSize={1_000_000}
+          attachments={attachments()}
+          onAttach={(files) =>
+            setAttachments((current) => [
+              ...current,
+              ...files.map((file) => ({
+                id: `pasted-${next++}`,
+                name: file.name,
+                size: file.size,
+                type: file.type,
+              })),
+            ])
+          }
+          onRemoveAttachment={(id) =>
+            setAttachments((current) => current.filter((attachment) => attachment.id !== id))
+          }
         />
       </Stack>
     );

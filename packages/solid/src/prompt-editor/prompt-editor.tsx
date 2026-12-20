@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  flush,
   For,
   merge,
   omit,
@@ -34,6 +35,7 @@ import {
   describeRejections,
   isPromptEmpty,
   matchesPromptOption,
+  pastePolicy,
   promptLength,
   promptToText,
   type Attachment,
@@ -82,6 +84,7 @@ export interface PromptEditorProps
   accept?: string;
   maxFiles?: number;
   maxFileSize?: number;
+  maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onRemoveAttachment?: (id: string) => void;
@@ -142,6 +145,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "accept",
     "maxFiles",
     "maxFileSize",
+    "maxPasteLength",
     "onAttach",
     "onReject",
     "onRemoveAttachment",
@@ -213,6 +217,15 @@ export function PromptEditor(props: PromptEditorProps) {
     if (checked.accepted.length > 0) merged.onAttach?.(checked.accepted);
     setRejected(checked.rejected.length > 0 ? checked.rejected : undefined);
     if (checked.rejected.length > 0) merged.onReject?.(checked.rejected);
+    return checked.accepted.length > 0;
+  };
+
+  const attachPaste = (text: string) => {
+    const name = t("promptEditor.pastedFile");
+    if (!attach([new File([text], name, { type: "text/plain" })])) return;
+    setSpoken("");
+    flush();
+    setSpoken(t("promptEditor.pastedAsFile", { name }));
   };
 
   const history = createInputHistory<PromptValue>({
@@ -355,6 +368,13 @@ export function PromptEditor(props: PromptEditorProps) {
         submitShortcut="enter"
         getTokenDescription={describe}
         onValueChange={(next, details) => {
+          if (details.reason === "paste" && attachable()) {
+            const text = details.event?.clipboardData?.getData("text/plain") ?? "";
+            if (pastePolicy(text, { maxPasteLength: merged.maxPasteLength }) === "attachment") {
+              details.cancel();
+              return attachPaste(text);
+            }
+          }
           latest = next;
           if (recalling) recalled = next;
           setRejected(undefined);

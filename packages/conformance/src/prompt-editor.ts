@@ -36,6 +36,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   accept?: string;
   maxFiles?: number;
   maxFileSize?: number;
+  maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onRemoveAttachment?: (id: string) => void;
@@ -87,6 +88,15 @@ const transfer = (files: readonly (string | File)[]) => {
   for (const file of files)
     data.items.add(typeof file === "string" ? new File(["x"], file, { type: "text/plain" }) : file);
   return data;
+};
+
+const paste = (field: HTMLElement, data: DataTransfer | Record<string, string>) => {
+  let clipboardData = data;
+  if (!(data instanceof DataTransfer)) {
+    clipboardData = new DataTransfer();
+    for (const [type, text] of Object.entries(data)) clipboardData.setData(type, text);
+  }
+  field.dispatchEvent(clipboardEvent("paste", clipboardData as DataTransfer));
 };
 
 const names = (files: readonly File[]) => files.map((file) => file.name);
@@ -181,9 +191,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   };
 
   const live = (overrides: Partial<PromptEditorContract> = {}, width?: string) => {
-    const handle = renderLive!(defaults(overrides), host(width));
+    const container = host(width);
+    const handle = renderLive!(defaults(overrides), container);
     disposers.push(handle.dispose);
-    const found = parts(document.querySelector<HTMLFormElement>("form.culmen-prompt-editor")!);
+    const found = parts(container.querySelector<HTMLFormElement>("form.culmen-prompt-editor")!);
     return { ...found, update: handle.update };
   };
 
@@ -718,6 +729,117 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await frame();
       expect(handle.root.querySelector(".culmen-attachments")).toBeNull();
       expect(document.activeElement).toBe(handle.field);
+    });
+  });
+
+  describe("PromptEditor pasting", () => {
+    const long = "A line of a long log.\n".repeat(200);
+
+    test("pastes plain text and never markup", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ onValueChange });
+      await userEvent.click(field);
+      paste(field, {
+        "text/plain": "Bold and linked",
+        "text/html": '<b>Bold</b> and <a href="https://example.com">linked</a><img src="x">',
+      });
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Bold and linked"], "paste");
+      expect(field.querySelector("b, a, img")).toBeNull();
+      expect(shown(field)).toBe("Bold and linked");
+    });
+
+    test("turns pasted token text, and a copy from another prompt editor, into tokens", async () => {
+      const onValueChange = vi.fn();
+      const source = live({ defaultValue: tokens.slice(0, 2) });
+      const { field } = live({ onValueChange });
+      await userEvent.click(field);
+      paste(field, { "text/plain": "Ask [@Grace Hopper](mention:grace) " });
+      await frame();
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Ask ",
+        { type: "mention", value: "grace", label: "Grace Hopper" },
+        " ",
+      ]);
+      await userEvent.click(source.field);
+      await userEvent.keyboard("{Control>}a{/Control}");
+      const copied = new DataTransfer();
+      source.field.dispatchEvent(clipboardEvent("copy", copied));
+      await userEvent.click(field);
+      await userEvent.keyboard("{Control>}{End}{/Control}");
+      paste(field, copied);
+      await frame();
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Ask ",
+        { type: "mention", value: "grace", label: "Grace Hopper" },
+        " Ask ",
+        { type: "mention", value: "ada", label: "Ada Lovelace" },
+      ]);
+      expect(onValueChange.mock.lastCall![1]).toBe("paste");
+    });
+
+    test("attaches text longer than maxPasteLength as a text file and says so", async () => {
+      const onAttach = vi.fn();
+      const onValueChange = vi.fn();
+      const { field, status } = live({ maxPasteLength: 2000, onAttach, onValueChange });
+      await userEvent.click(field);
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(shown(field)).toBe("");
+      const [file] = onAttach.mock.lastCall![0] as File[];
+      expect([file!.name, file!.type, file!.size]).toEqual([
+        "Pasted text.txt",
+        "text/plain",
+        long.length,
+      ]);
+      expect(await file!.text()).toBe(long);
+      const said = "The pasted text was attached as Pasted text.txt";
+      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onAttach).toHaveBeenCalledTimes(2);
+      expect(status!.textContent).toBe("");
+      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+    });
+
+    test("checks a pasted text file against the limits like a dropped file", async () => {
+      const onAttach = vi.fn();
+      const onReject = vi.fn();
+      const { root, field, status } = live({
+        maxPasteLength: 2000,
+        maxFileSize: 3000,
+        onAttach,
+        onReject,
+      });
+      await userEvent.click(field);
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onAttach).not.toHaveBeenCalled();
+      expect(onReject.mock.lastCall![0][0].reason).toBe("size");
+      await vi.waitFor(() =>
+        expect(root.querySelector(".culmen-prompt-input__error")?.textContent).toBe(
+          "Pasted text.txt is larger than 3 kB.",
+        ),
+      );
+      expect(shown(field)).toBe("");
+      await pause(500);
+      expect(status!.textContent).toBe("");
+    });
+
+    test("keeps short pastes, and every paste without onAttach, as text", async () => {
+      const onAttach = vi.fn();
+      const { field } = live({ maxPasteLength: 2000, onAttach });
+      await userEvent.click(field);
+      paste(field, { "text/plain": "short" });
+      await frame();
+      expect(shown(field)).toBe("short");
+      expect(onAttach).not.toHaveBeenCalled();
+      const other = live({ maxPasteLength: 2000 });
+      await userEvent.click(other.field);
+      paste(other.field, { "text/plain": long });
+      await frame();
+      expect(other.field.textContent).toBe(long);
     });
   });
 

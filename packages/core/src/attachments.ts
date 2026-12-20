@@ -64,6 +64,16 @@ export const checkAttachments = <T extends FileLike>(
   return { accepted, rejected };
 };
 
+export interface PastePolicyOptions {
+  maxPasteLength?: number | undefined;
+}
+
+export const pastePolicy = (
+  text: string,
+  { maxPasteLength }: PastePolicyOptions = {},
+): "text" | "attachment" =>
+  maxPasteLength !== undefined && text.length > maxPasteLength ? "attachment" : "text";
+
 const sizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 
 export const formatFileSize = (bytes: number, locale?: string): string => {

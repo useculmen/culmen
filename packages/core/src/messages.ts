@@ -100,6 +100,8 @@ export const messages = {
   },
   "promptEditor.completion": "Suggestion, Tab to accept, Escape to dismiss: {text}",
   "promptEditor.completionInserted": "Inserted {text}",
+  "promptEditor.pastedFile": "Pasted text.txt",
+  "promptEditor.pastedAsFile": "The pasted text was attached as {name}",
   "question.submit": "Submit",
   "question.skip": "Skip",
   "question.other": "Other",

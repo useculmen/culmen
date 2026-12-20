@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkAttachments, describeRejections, formatFileSize } from "./attachments.ts";
+import {
+  checkAttachments,
+  describeRejections,
+  formatFileSize,
+  pastePolicy,
+} from "./attachments.ts";
 import { createTranslator, translate } from "./messages.ts";
 
 const file = (name: string, type = "", size = 1) => ({ name, type, size });
@@ -8,6 +13,20 @@ const reasons = (result: ReturnType<typeof checkAttachments>) => [
   result.accepted.map((accepted) => accepted.name),
   result.rejected.map((rejected) => [rejected.file.name, rejected.reason]),
 ];
+
+describe("pastePolicy", () => {
+  it("keeps every paste as text without a limit", () => {
+    expect(pastePolicy("x".repeat(1_000_000))).toBe("text");
+    expect(pastePolicy("x".repeat(1_000_000), {})).toBe("text");
+  });
+
+  it("turns text longer than the limit into an attachment", () => {
+    expect(pastePolicy("x".repeat(10), { maxPasteLength: 10 })).toBe("text");
+    expect(pastePolicy("x".repeat(11), { maxPasteLength: 10 })).toBe("attachment");
+    expect(pastePolicy("", { maxPasteLength: 0 })).toBe("text");
+    expect(pastePolicy("x", { maxPasteLength: 0 })).toBe("attachment");
+  });
+});
 
 describe("checkAttachments", () => {
   it("matches accept by extension, exact type and wildcard, ignoring case", () => {
