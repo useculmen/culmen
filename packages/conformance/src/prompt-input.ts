@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/prompt-input";
-import { propCases, type PromptSuggestion, type SpecProps } from "@culmen/core";
+import { propCases, type PromptOption, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -12,8 +12,8 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   placeholder?: string;
   class?: string;
   attachable?: boolean;
-  commands?: readonly PromptSuggestion[];
-  mentions?: readonly PromptSuggestion[];
+  commands?: readonly PromptOption[];
+  mentions?: readonly PromptOption[];
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
@@ -103,7 +103,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(scripted).each(["light", "dark"])("PromptInput with extras in %s mode", (mode) => {
-    test("passes axe with files attached and suggestions open", async () => {
+    test("passes axe with files attached and options open", async () => {
       document.body.dataset.mode = mode;
       const { root, field } = mount(extras);
       attachFiles(root, ["notes.txt"]);

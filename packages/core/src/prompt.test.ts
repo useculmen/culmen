@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { filterPromptSuggestions, findPromptTrigger, insertPromptSuggestion } from "./prompt.ts";
+import { filterPromptOptions, findPromptTrigger, insertPromptOption } from "./prompt.ts";
 
-describe("prompt suggestions", () => {
+describe("prompt options", () => {
   it("finds a command at the start and a mention after a space", () => {
     expect(findPromptTrigger("  /sum", 6)).toEqual({ char: "/", start: 2, query: "sum" });
     expect(findPromptTrigger("ask @ad and", 7)).toEqual({ char: "@", start: 4, query: "ad" });
@@ -14,13 +14,13 @@ describe("prompt suggestions", () => {
       { value: "ada", label: "Ada Lovelace" },
       { value: "grace", label: "Grace Hopper" },
     ];
-    expect(filterPromptSuggestions(people, "Hop").map((person) => person.value)).toEqual(["grace"]);
-    expect(filterPromptSuggestions(people, "")).toHaveLength(2);
+    expect(filterPromptOptions(people, "Hop").map((person) => person.value)).toEqual(["grace"]);
+    expect(filterPromptOptions(people, "")).toHaveLength(2);
   });
 
-  it("replaces the typed word with the suggestion and a space", () => {
+  it("replaces the typed word with the option and a space", () => {
     const trigger = findPromptTrigger("ask @ad there", 7)!;
-    expect(insertPromptSuggestion("ask @ad there", 6, trigger, "ada")).toEqual({
+    expect(insertPromptOption("ask @ad there", 6, trigger, "ada")).toEqual({
       text: "ask @ada there",
       caret: 9,
     });

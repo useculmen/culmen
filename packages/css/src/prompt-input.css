@@ -154,7 +154,7 @@
     }
   }
 
-  .culmen-prompt-input__suggestions {
+  .culmen-prompt-input__options {
     position: absolute;
     inset-inline: 0;
     inset-block-end: calc(100% + var(--culmen-space-1));
@@ -170,7 +170,7 @@
     list-style: none;
   }
 
-  .culmen-prompt-input__suggestion {
+  .culmen-prompt-input__option {
     display: flex;
     align-items: baseline;
     gap: var(--culmen-space-2);
@@ -184,11 +184,11 @@
     }
   }
 
-  .culmen-prompt-input__suggestion-label {
+  .culmen-prompt-input__option-label {
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-prompt-input__suggestion-detail {
+  .culmen-prompt-input__option-detail {
     overflow: hidden;
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
@@ -251,7 +251,7 @@
       outline-color: Highlight;
     }
 
-    .culmen-prompt-input__suggestion[aria-selected="true"] {
+    .culmen-prompt-input__option[aria-selected="true"] {
       outline: var(--culmen-border-width-hairline) solid Highlight;
     }
   }
