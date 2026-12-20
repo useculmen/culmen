@@ -5,3 +5,4 @@ dist
 storybook-static
 .wrangler
 packages/solid/skills
+packages/solid/docs

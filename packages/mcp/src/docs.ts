@@ -127,19 +127,20 @@ export const outline = (catalog: readonly Entry[], entry: Entry) => {
   };
 };
 
-const intro = [
-  "# Culmen",
-  "",
-  "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional, AI and agentic apps.",
-  "",
-  "Install `@culmen/solid`, `@culmen/css` and `@culmen/tokens`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, render inside an element with the `culmen` class, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. Each component's spec is importable from `@culmen/core/specs/<name>`.",
-  "",
-  "For agents: `npx @culmen/mcp` runs an MCP server that searches, reads and compares components, checks a planned component tree and lists tokens. The skill at skill/SKILL.md gives the rules for building with Culmen.",
-].join("\n");
-
-export const llmsTxt = (catalog: readonly Entry[]) =>
+const intro = (skill: string) =>
   [
-    intro,
+    "# Culmen",
+    "",
+    "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional, AI and agentic apps.",
+    "",
+    "Install `@culmen/solid`, `@culmen/css` and `@culmen/tokens`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, render inside an element with the `culmen` class, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. Each component's spec is importable from `@culmen/core/specs/<name>`.",
+    "",
+    `For agents: \`npx @culmen/mcp\` runs an MCP server that searches, reads and compares components, checks a planned component tree and lists tokens. The skill at ${skill} gives the rules for building with Culmen.`,
+  ].join("\n");
+
+export const llmsTxt = (catalog: readonly Entry[], skill = "skill/SKILL.md") =>
+  [
+    intro(skill),
     ...Object.entries(tiers).flatMap(([tier, label]) => {
       const entries = catalog.filter((entry) => entry.spec.tier === tier);
       return entries.length === 0
@@ -156,4 +157,4 @@ export const llmsTxt = (catalog: readonly Entry[]) =>
   ].join("\n\n") + "\n";
 
 export const llmsFullTxt = (catalog: readonly Entry[]) =>
-  [intro, ...catalog.map((entry) => page(catalog, entry))].join("\n\n") + "\n";
+  [intro("skill/SKILL.md"), ...catalog.map((entry) => page(catalog, entry))].join("\n\n") + "\n";

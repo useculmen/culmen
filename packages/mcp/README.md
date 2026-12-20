@@ -16,7 +16,7 @@ Any MCP client can run `npx -y @culmen/mcp` as a stdio server.
 | `check_plan`         | Checks a planned tree of components and prop values against the specs            |
 | `get_tokens`         | Lists design token custom properties that match a query                          |
 
-The server also serves `culmen://llms.txt`, the docs index, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skills/culmen`, and in `@culmen/solid`, where pnpm and skill installers find it.
+The server also serves `culmen://llms.txt`, the docs index, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skills/culmen`, and in `@culmen/solid`, where pnpm and skill installers find it beside a copy of the docs.
 
 ## License
 
