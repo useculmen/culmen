@@ -1,0 +1,33 @@
+@import "./kbd.css";
+
+@layer culmen.components {
+  .culmen-shortcut-list {
+    --culmen-shortcut-list-gap: var(--culmen-space-2);
+    --culmen-shortcut-list-border: var(--culmen-color-border-default);
+
+    display: grid;
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-shortcut-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-4);
+    padding-block: var(--culmen-shortcut-list-gap);
+
+    & + & {
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-shortcut-list-border);
+    }
+  }
+
+  .culmen-shortcut-list__keys {
+    flex: none;
+    margin: 0;
+  }
+}
