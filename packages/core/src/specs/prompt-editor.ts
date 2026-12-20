@@ -5,11 +5,13 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Built on UI SDK token input and trigger menu.",
+    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Given a completion provider, it shows the words the provider suggests after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the suggestion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
   parts: {
     root: { element: "form" },
     field: { element: "div" },
     status: { element: "div" },
+    completion: { element: "div" },
+    completionText: { element: "div" },
     actions: { element: "div" },
     end: { element: "div" },
     submit: { element: "button" },
@@ -61,8 +63,10 @@ export default defineSpec({
     "@": "open mention options when they are given",
     "/": "open command options at the start of a line when they are given",
     "ArrowDown / ArrowUp": "move through open options",
-    Tab: "insert the highlighted option",
-    Escape: "close the options",
+    Tab: "insert the highlighted option; with no options open, accept the whole suggestion, and with none showing, move focus on",
+    "Control+ArrowRight (Meta+ArrowRight on macOS)":
+      "accept the next word of the suggestion, with the space and punctuation before it",
+    Escape: "close the options, or dismiss the suggestion until the text changes",
     "Control+Space": "open the options closed with Escape again",
     "Backspace / Delete": "remove the token next to the caret",
     "ArrowLeft / ArrowRight": "move the caret past a token in one step",

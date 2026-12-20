@@ -6,7 +6,8 @@ import spec from "@culmen/core/specs/prompt-editor";
 import type { Attachment, PromptValue } from "@culmen/core";
 import fileIconSprite from "@culmen/icons/files.svg?url";
 import iconSprite from "@culmen/icons/sprite.svg?url";
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Conversation } from "../conversation/conversation.tsx";
@@ -180,12 +181,14 @@ const german = {
   "promptEditor.unresolvedToken": "{type}, nicht zugeordnet",
   "promptEditor.loading": "Wird geladen",
   "promptEditor.options": {
-    one: "{count} Vorschlag. Mit Eingabe einfügen.",
-    other: "{count} Vorschläge. Mit Pfeiltasten wählen, mit Eingabe einfügen.",
+    one: "{count} Option. Mit Eingabe einfügen.",
+    other: "{count} Optionen. Mit Pfeiltasten wählen, mit Eingabe einfügen.",
   },
   "attachments.label": "Anhänge",
   "attachments.remove": "{name} entfernen",
   "attachments.uploading": "Wird hochgeladen, {percent}",
+  "promptEditor.completion": "Vorschlag, mit Tab übernehmen, mit Escape verwerfen: {text}",
+  "promptEditor.completionInserted": "{text} eingefügt",
 };
 
 export const German: Story = {
@@ -302,5 +305,99 @@ export const LiveChat: Story = {
         />
       </Stack>
     );
+  },
+};
+
+const suggesting = (text: string) => () => Promise.resolve(text);
+
+function FocusAtEnd(props: { children: JSX.Element }) {
+  let box!: HTMLDivElement;
+  onSettled(() => {
+    const field = box.querySelector<HTMLElement>(".culmen-prompt-editor__field")!;
+    field.focus();
+    getSelection()!.selectAllChildren(field);
+    getSelection()!.collapseToEnd();
+  });
+  return <div ref={box}>{props.children}</div>;
+}
+
+const focused: NonNullable<Story["render"]> = (args) => (
+  <FocusAtEnd>
+    <Stack style={{ "inline-size": "22rem" }}>
+      <PromptEditor {...args} />
+    </Stack>
+  </FocusAtEnd>
+);
+
+export const Suggestion: Story = {
+  args: {
+    mentions,
+    defaultValue: [
+      "Why does the retry in ",
+      { type: "mention", value: "upload.ts", label: "upload.ts" },
+      " stop",
+    ],
+    complete: suggesting(" after the first attempt?"),
+    completionDelay: 0,
+  },
+  render: focused,
+};
+
+export const SuggestionOverLines: Story = {
+  args: {
+    defaultValue: ["Summarize the failing tests"],
+    complete: suggesting(
+      " in retry.test.ts, say which change broke them and propose the smallest fix that makes them pass again",
+    ),
+    completionDelay: 0,
+  },
+  render: focused,
+};
+
+export const RightToLeftSuggestion: Story = {
+  args: {
+    "aria-label": "اكتب رسالة إلى المساعد",
+    placeholder: "اسأل عن الكود",
+    submitLabel: "إرسال",
+    defaultValue: ["لماذا يتوقف"],
+    complete: suggesting(" الرفع بعد المحاولة الأولى؟"),
+    completionDelay: 0,
+  },
+  render: (args) => (
+    <FocusAtEnd>
+      <Stack dir="rtl" lang="ar" style={{ "inline-size": "22rem" }}>
+        <PromptEditor {...args} />
+      </Stack>
+    </FocusAtEnd>
+  ),
+};
+
+const questions = [
+  "Why does the upload stop after one retry?",
+  "Why does the retry wait the same time between attempts?",
+  "Explain how the retry backs off and when it gives up",
+  "Write tests for the retry backoff in retry.ts",
+  "Summarize what changed in the upload flow this week",
+];
+
+const suggestQuestion = (
+  { text }: { text: string },
+  signal: AbortSignal,
+): Promise<string | undefined> =>
+  new Promise((resolve) => {
+    const typed = text.toLowerCase();
+    const match = questions.find(
+      (question) => question.length > text.length && question.toLowerCase().startsWith(typed),
+    );
+    const timer = setTimeout(resolve, 300, match?.slice(text.length));
+    signal.addEventListener("abort", () => clearTimeout(timer));
+  });
+
+export const LiveSuggestions: Story = {
+  args: {
+    mentions,
+    commands,
+    complete: suggestQuestion,
+    placeholder: "Start with Why, Explain, Write or Summarize",
   },
 };

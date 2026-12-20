@@ -115,6 +115,7 @@ export * from "./diff.ts";
 export * from "./file-changes.ts";
 export * from "./sources.ts";
 export * from "./prompt.ts";
+export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./highlight.ts";
 export * from "./conversation-window.ts";

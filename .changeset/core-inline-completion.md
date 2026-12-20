@@ -1,0 +1,5 @@
+---
+"@culmen/core": minor
+---
+
+Add `createInlineCompletion(provider, { delay })`, a framework-free controller for ghost text that continues a prompt. Call `update(value, allowed)` on every edit with whether a completion may show now. It clears the completion, aborts the request in flight and, once edits pause for `delay` (250 ms by default), asks the provider for the text that follows `{ text, value }`, with an `AbortSignal`. It keeps at most one request in flight, never shows a result for text that has changed since the request started, shows nothing for whitespace, and stays empty when the provider throws or rejects. Typing that matches the completion keeps the rest of it. `accept()` returns the whole completion, `acceptWord()` the next word with the whitespace and punctuation before it, split with `Intl.Segmenter` so it works for languages written without spaces. `dismiss()` hides it until the text changes, `current()` and `subscribe(listener)` read it, and `dispose()` stops everything.

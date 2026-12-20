@@ -4,6 +4,7 @@ import {
   propCases,
   type Attachment,
   type AttachmentRejection,
+  type InlineCompletionProvider,
   type PromptOption,
   type PromptValue,
   type SpecProps,
@@ -40,6 +41,9 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
+  complete?: InlineCompletionProvider;
+  completionDelay?: number;
+  completionLabel?: (text: string) => string;
   start?: string;
   end?: string;
 }
@@ -140,6 +144,28 @@ const typeInto = async (field: HTMLElement, text: string) => {
   if (document.activeElement !== field) await userEvent.click(field);
   await userEvent.keyboard(text);
   await frame();
+};
+
+const ghost = () => document.querySelector<HTMLElement>(".culmen-prompt-editor__completion-text");
+
+const ghostShows = (text: string) => vi.waitFor(() => expect(ghost()?.textContent).toBe(text));
+
+const suggest = (text: string | undefined) => vi.fn(async () => text);
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const caretRect = () => getSelection()!.getRangeAt(0).getBoundingClientRect();
+
+const ghostStart = () => {
+  const range = document.createRange();
+  range.setStart(ghost()!.firstChild!, 0);
+  return range.getBoundingClientRect();
+};
+
+const textRects = (element: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return [...range.getClientRects()].filter((rect) => rect.width > 0);
 };
 
 export function describePromptEditor(render: Render, renderLive?: RenderLive) {
@@ -649,5 +675,319 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
     });
+  });
+
+  describe("PromptEditor inline completion", () => {
+    const delay = 60;
+
+    test("suggests the next words once typing pauses and describes them to screen readers", async () => {
+      const complete = suggest(" world");
+      const { field, status } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      expect(complete).not.toHaveBeenCalled();
+      await ghostShows(" world");
+      expect(complete).toHaveBeenCalledExactlyOnceWith(
+        { text: "Hello", value: ["Hello"] },
+        expect.any(AbortSignal),
+      );
+      expect(field.textContent).toBe("Hello");
+      expect(ghost()!.closest("[aria-hidden=true]")).not.toBeNull();
+      expect(field.contains(ghost())).toBe(false);
+      const description = document.getElementById(field.getAttribute("aria-describedby")!)!;
+      expect(description.textContent).toBe("Suggestion, Tab to accept, Escape to dismiss: world");
+      await vi.waitFor(() => expect(status!.textContent).toBe(description.textContent));
+    });
+
+    test("accepts with Tab as one undo step and reports the change as a completion", async () => {
+      const onValueChange = vi.fn();
+      const { field, status } = live({
+        complete: suggest(" world"),
+        completionDelay: delay,
+        onValueChange,
+      });
+      await typeInto(field, "Hello");
+      await ghostShows(" world");
+      await typeInto(field, "{Tab}");
+      expect(field.textContent).toBe("Hello world");
+      expect(onValueChange).toHaveBeenLastCalledWith(["Hello world"], "completion");
+      expect(document.activeElement).toBe(field);
+      expect(ghost()).toBeNull();
+      expect(field.hasAttribute("aria-describedby")).toBe(false);
+      await vi.waitFor(() => expect(status!.textContent).toBe("Inserted world"));
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(field.textContent).toBe("Hello");
+    });
+
+    test("accepts one word with Control+ArrowRight and keeps the rest", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({
+        complete: suggest(" big, wide world"),
+        completionDelay: delay,
+        onValueChange,
+      });
+      await typeInto(field, "Hello");
+      await ghostShows(" big, wide world");
+      await typeInto(field, "{Control>}{ArrowRight}{/Control}");
+      expect(field.textContent).toBe("Hello big");
+      expect(onValueChange).toHaveBeenLastCalledWith(["Hello big"], "completion");
+      await ghostShows(", wide world");
+      await typeInto(field, "{Control>}{ArrowRight}{/Control}{Tab}");
+      expect(field.textContent).toBe("Hello big, wide world");
+    });
+
+    test("dismisses with Escape and asks again only after more typing", async () => {
+      const complete = suggest(" world");
+      const { field } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      await ghostShows(" world");
+      await typeInto(field, "{Escape}");
+      expect(ghost()).toBeNull();
+      await pause(delay * 3);
+      expect(complete).toHaveBeenCalledOnce();
+      await typeInto(field, "!");
+      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
+    });
+
+    test("clears on typing, aborts the request in flight and never shows a stale result", async () => {
+      const replies: ((text: string) => void)[] = [];
+      const signals: AbortSignal[] = [];
+      const complete = vi.fn(
+        (_: unknown, signal: AbortSignal) =>
+          new Promise<string>((resolve) => {
+            signals.push(signal);
+            replies.push(resolve);
+          }),
+      );
+      const { field } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await typeInto(field, " there");
+      expect(signals[0]!.aborted).toBe(true);
+      replies[0]!(" world");
+      await pause(delay * 2);
+      expect(ghost()).toBeNull();
+      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
+      replies[1]!(", friend");
+      await ghostShows(", friend");
+      await typeInto(field, "?");
+      expect(ghost()).toBeNull();
+    });
+
+    test("keeps the rest of the suggestion while the typing matches it", async () => {
+      const complete = suggest(" world");
+      const { field } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      await ghostShows(" world");
+      await typeInto(field, " wo");
+      expect(ghost()!.textContent).toBe("rld");
+      expect(complete).toHaveBeenCalledOnce();
+    });
+
+    test("leaves Tab to move focus when nothing is suggested", async () => {
+      const complete = suggest(undefined);
+      const { field } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).not.toBe(field);
+      expect(field.textContent).toBe("Hello");
+    });
+
+    test("asks nothing while an input method composes", async () => {
+      const complete = suggest(" world");
+      const { field } = live({ complete, completionDelay: delay });
+      await typeInto(field, "Hello");
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      await pause(delay * 3);
+      expect(complete).not.toHaveBeenCalled();
+      expect(ghost()).toBeNull();
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "" }));
+      await ghostShows(" world");
+    });
+
+    test("gives way to open options, which take Tab", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({
+        mentions,
+        complete: suggest(" please"),
+        completionDelay: delay,
+        onValueChange,
+      });
+      await typeInto(field, "Ask");
+      await ghostShows(" please");
+      await typeInto(field, " @");
+      expect(listbox()).not.toBeNull();
+      expect(ghost()).toBeNull();
+      await pause(delay * 3);
+      expect(ghost()).toBeNull();
+      await typeInto(field, "{Tab}");
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Ask ",
+        { type: "mention", value: "ada", label: "Ada Lovelace" },
+        " ",
+      ]);
+    });
+
+    test("clears on blur and on send, which sends only what was typed", async () => {
+      const onSubmit = vi.fn();
+      const { field, root } = live({
+        complete: suggest(" world"),
+        completionDelay: delay,
+        onSubmit,
+      });
+      await typeInto(field, "Hello");
+      await ghostShows(" world");
+      field.blur();
+      await vi.waitFor(() => expect(ghost()).toBeNull());
+      await userEvent.click(field);
+      await typeInto(field, "{Control>}{End}{/Control}");
+      await ghostShows(" world");
+      await typeInto(field, "{Enter}");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello");
+      expect(ghost()).toBeNull();
+      expect(root.querySelector(".culmen-prompt-editor__completion")).toBeNull();
+    });
+
+    test("starts at the caret after a token and wraps like the accepted text", async () => {
+      const completion = " and then a long run of words that has to wrap onto further lines";
+      const { field } = live(
+        {
+          complete: suggest(completion),
+          completionDelay: delay,
+          defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }],
+        },
+        "16rem",
+      );
+      await userEvent.click(field);
+      await typeInto(field, "{Control>}{End}{/Control}");
+      await ghostShows(completion);
+      const caret = caretRect();
+      const start = ghostStart();
+      expect(Math.abs(start.x - caret.x)).toBeLessThan(1);
+      expect(Math.abs(start.y - caret.y)).toBeLessThan(1);
+      const before = textRects(ghost()!).at(-1)!;
+      const grown = field.getBoundingClientRect().height;
+      await typeInto(field, "{Tab}");
+      const after = textRects(field).at(-1)!;
+      expect(Math.abs(after.right - before.right)).toBeLessThan(1);
+      expect(Math.abs(after.bottom - before.bottom)).toBeLessThan(1);
+      expect(Math.abs(field.getBoundingClientRect().height - grown)).toBeLessThan(1);
+    });
+
+    test("starts on the new line after a line break", async () => {
+      const { field } = live({ complete: suggest("Second line"), completionDelay: delay });
+      await typeInto(field, "First{Shift>}{Enter}{/Shift}");
+      await ghostShows("Second line");
+      const first = textRects(field)[0]!;
+      const start = ghostStart();
+      expect(Math.abs(start.x - first.x)).toBeLessThan(1);
+      expect(start.y).toBeGreaterThan(first.bottom);
+      const lines = textRects(ghost()!);
+      await typeInto(field, "{Tab}");
+      const accepted = textRects(field).at(-1)!;
+      expect(Math.abs(accepted.y - lines[0]!.y)).toBeLessThan(1);
+    });
+
+    test("grows the field for a suggestion of several lines and shrinks it after", async () => {
+      const { field } = live({
+        complete: suggest(" one\ntwo\nthree"),
+        completionDelay: delay,
+      });
+      await typeInto(field, "Count");
+      const height = field.getBoundingClientRect().height;
+      await ghostShows(" one\ntwo\nthree");
+      const last = textRects(ghost()!).at(-1)!;
+      expect(last.y - textRects(field)[0]!.y).toBeCloseTo(
+        2 * parseFloat(getComputedStyle(field).lineHeight),
+        0,
+      );
+      expect(field.getBoundingClientRect().bottom).toBeGreaterThan(last.bottom);
+      expect(ghost()!.parentElement!.getBoundingClientRect().bottom).toBeGreaterThan(last.bottom);
+      await typeInto(field, "{Escape}");
+      expect(field.getBoundingClientRect().height).toBeCloseTo(height, 0);
+    });
+
+    test("stays at the caret and inside the field when the field scrolls", async () => {
+      const long = "A line of words that fills the field. ".repeat(30);
+      const { field } = live({
+        complete: suggest(" and ends here"),
+        completionDelay: delay,
+        defaultValue: [long],
+      });
+      await userEvent.click(field);
+      await typeInto(field, "{Control>}{End}{/Control}x");
+      await ghostShows(" and ends here");
+      expect(field.scrollHeight).toBeGreaterThan(field.clientHeight);
+      field.scrollTop -= 30;
+      await frame();
+      const caret = caretRect();
+      const start = ghostStart();
+      expect(Math.abs(start.x - caret.x)).toBeLessThan(1);
+      expect(Math.abs(start.y - caret.y)).toBeLessThan(1);
+      const clip = ghost()!.parentElement!.getBoundingClientRect();
+      const box = field.getBoundingClientRect();
+      expect(clip.top).toBeGreaterThanOrEqual(box.top);
+      expect(clip.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+
+    test("starts at the caret in right-to-left text", async () => {
+      document.body.dir = "rtl";
+      try {
+        const { field } = live({ complete: suggest(" עולם"), completionDelay: delay });
+        await typeInto(field, "שלום");
+        await ghostShows(" עולם");
+        expect(getComputedStyle(ghost()!).direction).toBe("rtl");
+        const caret = caretRect();
+        const start = ghostStart();
+        expect(Math.abs(start.x - caret.x)).toBeLessThan(1);
+        expect(Math.abs(start.y - caret.y)).toBeLessThan(1);
+      } finally {
+        document.body.removeAttribute("dir");
+      }
+    });
+
+    test("takes its own description", async () => {
+      const { field } = live({
+        complete: suggest(" Welt"),
+        completionDelay: delay,
+        completionLabel: (text) => `Vorschlag: ${text}`,
+        "aria-describedby": "hint",
+      } as Partial<PromptEditorContract>);
+      await typeInto(field, "Hallo");
+      await ghostShows(" Welt");
+      const [hint, own] = field.getAttribute("aria-describedby")!.split(" ");
+      expect(hint).toBe("hint");
+      expect(document.getElementById(own!)!.textContent).toBe("Vorschlag: Welt");
+    });
+
+    test.runIf(server.browser === "chromium")(
+      "shows the suggestion in GrayText in forced colors",
+      async () => {
+        await browserCommands.emulateForcedColors(true);
+        try {
+          const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+          await typeInto(field, "Hello");
+          await ghostShows(" world");
+          const gray = document.createElement("span");
+          gray.style.color = "GrayText";
+          document.body.append(gray);
+          expect(getComputedStyle(ghost()!).color).toBe(getComputedStyle(gray).color);
+          expect(getComputedStyle(ghost()!).color).not.toBe(getComputedStyle(field).color);
+        } finally {
+          await browserCommands.emulateForcedColors(false);
+        }
+      },
+    );
+
+    test.each(["light", "dark"])(
+      "passes axe with a suggestion showing in %s mode",
+      async (mode) => {
+        document.body.dataset.mode = mode;
+        const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+        await typeInto(field, "Hello");
+        await ghostShows(" world");
+        await expectNoViolations();
+      },
+    );
   });
 }

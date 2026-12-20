@@ -5,6 +5,7 @@
     --culmen-prompt-editor-max-height: calc(var(--culmen-size-control-lg) * 6);
     --culmen-prompt-editor-token-bg: var(--culmen-color-accent-subtle);
     --culmen-prompt-editor-token-fg: var(--culmen-color-accent-text);
+    --culmen-prompt-editor-completion-extent: 0px;
 
     & .culmen-prompt-input__actions {
       flex: 1 1 100%;
@@ -21,6 +22,7 @@
     max-block-size: var(--culmen-prompt-editor-max-height);
     overflow-y: auto;
     padding: var(--culmen-space-2);
+    padding-block-end: calc(var(--culmen-space-2) + var(--culmen-prompt-editor-completion-extent));
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
     white-space: pre-wrap;
@@ -84,6 +86,21 @@
         content: "?" / "";
       }
     }
+  }
+
+  .culmen-prompt-editor__completion {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .culmen-prompt-editor__completion-text {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .culmen-prompt-editor__end {
@@ -159,6 +176,10 @@
   @media (forced-colors: active) {
     .culmen-prompt-editor__field [data-token-type] {
       border-color: CanvasText;
+    }
+
+    .culmen-prompt-editor__completion-text {
+      color: GrayText;
     }
 
     .culmen-prompt-editor__option[data-highlighted] {
