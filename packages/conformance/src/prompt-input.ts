@@ -10,6 +10,7 @@ import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
 
 export interface PromptInputContract extends SpecProps<typeof spec> {
   "aria-label": string;
@@ -66,13 +67,7 @@ const dropFiles = (root: HTMLElement, files: readonly (string | File)[]) =>
   );
 
 const pasteFiles = (field: HTMLTextAreaElement, files: readonly (string | File)[]) =>
-  field.dispatchEvent(
-    new ClipboardEvent("paste", {
-      clipboardData: transfer(files),
-      bubbles: true,
-      cancelable: true,
-    }),
-  );
+  field.dispatchEvent(clipboardEvent("paste", transfer(files)));
 
 const names = (root: HTMLElement) =>
   [...root.querySelectorAll(".culmen-attachments__name")].map((name) => name.textContent);

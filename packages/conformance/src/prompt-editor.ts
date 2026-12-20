@@ -12,6 +12,7 @@ import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
 
 type Source =
   | readonly PromptOption[]
@@ -540,13 +541,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(names(onAttach.mock.lastCall![0])).toEqual(["b.txt"]);
       await vi.waitFor(() => expect(error()?.textContent).toBe("big.png is larger than 2 kB."));
       update({ attachments: [ready("a.txt"), ready("b.txt")] });
-      field.dispatchEvent(
-        new ClipboardEvent("paste", {
-          clipboardData: transfer(["c.txt", "d.txt"]),
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      field.dispatchEvent(clipboardEvent("paste", transfer(["c.txt", "d.txt"])));
       expect(names(onAttach.mock.lastCall![0])).toEqual(["c.txt"]);
       await vi.waitFor(() => expect(error()?.textContent).toBe("Only 3 files can be attached."));
       expect(field.textContent).toBe("");
@@ -573,13 +568,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
           cancelable: true,
         }),
       );
-      field.dispatchEvent(
-        new ClipboardEvent("paste", {
-          clipboardData: transfer(["b.txt"]),
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      field.dispatchEvent(clipboardEvent("paste", transfer(["b.txt"])));
       expect(onAttach).not.toHaveBeenCalled();
     });
 
