@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Breadcrumb",
-  tier: "core",
+  category: "navigation",
   status: "beta",
   summary:
     "The path from the top of a site to the current page, as an ordered list of links inside a labelled navigation landmark.",

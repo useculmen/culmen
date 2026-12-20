@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Skeleton",
-  tier: "core",
+  category: "feedback",
   status: "beta",
   summary:
     "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology.",

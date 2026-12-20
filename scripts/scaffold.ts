@@ -1,24 +1,17 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { categories, type Category } from "../packages/core/src/index.ts";
 
-const tiers = ["foundation", "core", "application", "ai", "agentic"] as const;
-const groups = {
-  foundation: "Foundations",
-  core: "Core",
-  application: "Application",
-  ai: "AI",
-  agentic: "Agentic",
-} satisfies Record<(typeof tiers)[number], string>;
+const [name, category = ""] = process.argv.slice(2);
 
-const [name, tier = "core"] = process.argv.slice(2);
-
-if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || !tiers.includes(tier as never)) {
+if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || !Object.hasOwn(categories, category)) {
   console.error(
-    `Usage: pnpm scaffold <name> [tier]\n  name: kebab-case, such as date-range-picker\n  tier: ${tiers.join(", ")} (default core)`,
+    `Usage: pnpm scaffold <name> <category>\n  name: kebab-case, such as date-range-picker\n  category: ${Object.keys(categories).join(", ")}`,
   );
   process.exit(1);
 }
 
+const { group, label } = categories[category as Category];
 const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
 const root = join(import.meta.dirname, "..");
 
@@ -27,7 +20,7 @@ const files: Record<string, string> = {
 
 export default defineSpec({
   name: "${pascal}",
-  tier: "${tier}",
+  category: "${category}",
   status: "draft",
   summary: "",
   parts: { root: { element: "div" } },
@@ -127,7 +120,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ${pascal} } from "./${name}.tsx";
 
 const meta = {
-  title: "${groups[tier as keyof typeof groups]}/${pascal}",
+  title: "${group === label ? group : `${group}/${label}`}/${pascal}",
   component: ${pascal},
   parameters: { spec },
   args: { children: "${pascal}" },

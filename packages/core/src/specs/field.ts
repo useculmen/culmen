@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Field",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "Gives one form control a visible label, help text and an error message, tied to the control by id.",

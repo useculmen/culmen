@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Menubar",
-  tier: "application",
+  category: "navigation",
   status: "beta",
   summary:
     "A row of menus like a desktop app's, with one tab stop and arrow keys between the menus. Each menu uses Menu's content and items. Built on UI SDK menubar.",

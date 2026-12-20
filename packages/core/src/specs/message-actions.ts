@@ -5,7 +5,7 @@ const action = (part: string, pressable = false) =>
 
 export default defineSpec({
   name: "MessageActions",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "The row of actions under an assistant message: copy it, ask for another answer, and rate it as helpful or not.",

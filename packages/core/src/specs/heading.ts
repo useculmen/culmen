@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Heading",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "A section title whose level sets the document outline and whose size is chosen separately.",

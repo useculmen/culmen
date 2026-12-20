@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Chart",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "Bar, line, area, pie, donut, radar and radial bar charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",

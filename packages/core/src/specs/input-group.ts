@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "InputGroup",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "A text input inside a Field with content joined to its start or end, such as a unit, a prefix, an icon or a button.",

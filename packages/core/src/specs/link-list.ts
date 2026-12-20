@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "LinkList",
-  tier: "application",
+  category: "navigation",
   status: "beta",
   summary:
     "A list of rows that are links, one of which can be marked as the one now open, such as the issues, conversations or runs beside a detail pane.",

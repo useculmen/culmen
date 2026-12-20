@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "ScrollArea",
-  tier: "core",
+  category: "layout",
   status: "beta",
   summary:
     "A region with its own native scrolling and slim scrollbars that match the theme. Built on UI SDK scroll area.",

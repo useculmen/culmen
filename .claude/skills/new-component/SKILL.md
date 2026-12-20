@@ -1,7 +1,7 @@
 ---
 name: new-component
 description: Add a new component to Culmen across every package, from scaffold to passing checks. Use when asked to create, add or scaffold a component.
-argument-hint: <name> [tier]
+argument-hint: <name> <category>
 metadata:
   internal: true
 ---
@@ -10,7 +10,7 @@ metadata:
 
 A component is one spec and the files that follow from it. Write the spec first, and let every other file follow it. `AGENTS.md` holds the rules. This is the order of work.
 
-1. **Scaffold.** Run `pnpm scaffold <name> [tier]`. The name is kebab-case, such as `date-range-picker`. The tier is `foundation`, `core`, `application`, `ai` or `agentic`, and defaults to `core`. It writes eleven files and overwrites nothing:
+1. **Scaffold.** Run `pnpm scaffold <name> <category>`. The name is kebab-case, such as `date-range-picker`. The category is a key of `categories` in `packages/core/src/index.ts`; pick the one whose `test` describes the component. The story title follows the category, such as `Components/Forms/TextField` or `AI/Message`. It writes eleven files and overwrites nothing:
    - `packages/core/src/specs/<name>.ts`
    - `packages/css/src/<name>.css` and `<name>.test.ts`
    - `packages/conformance/src/<name>.ts`

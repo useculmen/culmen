@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "AlertDialog",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Interrupts the user with a consequential question, such as confirming a destructive step, and waits for an answer. It does not close when the page behind it is pressed.",

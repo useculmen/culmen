@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Empty",
-  tier: "core",
+  category: "feedback",
   status: "beta",
   summary:
     "The placeholder a list, table or page shows when it has nothing yet: an icon, a title, a short explanation and the action that fills it.",

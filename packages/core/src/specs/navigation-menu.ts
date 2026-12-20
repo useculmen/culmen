@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "NavigationMenu",
-  tier: "application",
+  category: "navigation",
   status: "beta",
   summary:
     "A site's top-level links, where some items open a panel of links on press or hover, shown in one shared viewport. Built on UI SDK navigation-menu.",

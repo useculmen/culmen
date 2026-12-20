@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "AppShell",
-  tier: "application",
+  category: "layout",
   status: "beta",
   summary:
     "The frame of an app page: a skip link to the main content, a sticky banner header and the main landmark. Holds a Sidebar layout or a single column.",

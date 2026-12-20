@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Text",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary: "Body text in the type scale, with a tone, a weight and optional truncation.",
   parts: { root: { element: "span" } },

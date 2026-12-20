@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Carousel",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "A row of slides shown a page at a time, paged with buttons, indicators, swipes, scrolling or the arrow keys. Built on UI SDK carousel.",

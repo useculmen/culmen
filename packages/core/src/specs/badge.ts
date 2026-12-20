@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Badge",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary: "A short label for a status, count or category, in a neutral, accent or status color.",
   parts: {

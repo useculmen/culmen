@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Dialog",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",

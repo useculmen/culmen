@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Avatar",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "A round picture of a person or team that shows initials until the image loads, or if it fails. Built on UI SDK avatar.",

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "PromptInput",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose send button becomes a stop button while a reply streams. It can take file attachments, a model choice, slash commands and mentions.",

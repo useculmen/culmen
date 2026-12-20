@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Sidebar",
-  tier: "application",
+  category: "navigation",
   status: "beta",
   summary:
     "The app's main navigation in a panel beside the page, which collapses off canvas or to icons, toggles with a shortcut and becomes a drawer when its provider is narrower than its breakpoint.",

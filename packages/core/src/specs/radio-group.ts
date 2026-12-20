@@ -5,7 +5,7 @@ const radio = (value: string, label: string, disabled = false) =>
 
 export default defineSpec({
   name: "RadioGroup",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "Picks exactly one option from a short list of native radio buttons, with a group label, help text and an error message.",

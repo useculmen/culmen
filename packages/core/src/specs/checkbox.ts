@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Checkbox",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary: "Turns one option on or off, with its label beside the box.",
   parts: {

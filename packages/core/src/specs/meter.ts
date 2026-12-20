@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Meter",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used. Built on UI SDK meter.",

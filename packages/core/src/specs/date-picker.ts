@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "DatePicker",
-  tier: "application",
+  category: "forms",
   status: "beta",
   summary:
     "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date. Built on UI SDK date picker.",

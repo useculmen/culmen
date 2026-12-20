@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Item",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "One row that pairs media with a title, a description and trailing actions, such as a file, a member or a setting in a list.",

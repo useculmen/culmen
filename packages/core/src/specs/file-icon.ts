@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "FileIcon",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "A full-color glyph for a file's type, picked from the file's name and drawn from the file icon sprite, sized to the text around it.",

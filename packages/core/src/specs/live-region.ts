@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "LiveRegion",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "Announces a status message to screen readers when its text changes, without moving focus.",

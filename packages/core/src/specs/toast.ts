@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Toast",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own. Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. They mark the newest toast with data-front, the expanded region with data-expanded, and give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height. Without them the toasts show as a list.",

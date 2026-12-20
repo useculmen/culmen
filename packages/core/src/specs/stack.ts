@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Stack",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary: "Lays children out in one column or one row with an even gap from the space scale.",
   parts: { root: { element: "div" } },

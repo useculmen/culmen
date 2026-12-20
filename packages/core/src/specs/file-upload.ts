@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "FileUpload",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "A file control inside a Field: a zone that takes dropped or pasted files, a button that opens the file picker and a list of the chosen files, each with a remove button. It checks type, size and count, and submits the files with a form. Sending them to a server is left to the app. Built on UI SDK file input.",

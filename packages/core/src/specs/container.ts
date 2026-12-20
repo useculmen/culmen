@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Container",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "Centers page content at a readable maximum width with side padding, and is a size container for what is inside.",

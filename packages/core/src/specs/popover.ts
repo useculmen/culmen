@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Popover",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Shows a small task or details beside the control that opened it, and closes when focus or a press leaves it.",

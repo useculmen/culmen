@@ -5,7 +5,7 @@ const item = (description: string, keys: string) =>
 
 export default defineSpec({
   name: "ShortcutList",
-  tier: "application",
+  category: "data-display",
   status: "beta",
   summary:
     "Lists keyboard shortcuts as what each one does beside its keys, for a help dialog or a settings page.",

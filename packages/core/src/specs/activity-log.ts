@@ -5,7 +5,7 @@ const entry = (tone: string, title: string, detail: string, time: string) =>
 
 export default defineSpec({
   name: "ActivityLog",
-  tier: "agentic",
+  category: "agentic",
   status: "beta",
   summary:
     "Lists what an agent has done, oldest first, and announces each new entry as it is added.",

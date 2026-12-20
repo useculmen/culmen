@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Tooltip",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Names or describes a control in a few words of plain text, shown on hover and on keyboard focus.",

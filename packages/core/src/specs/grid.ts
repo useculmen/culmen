@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Grid",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "Lays children out in equal columns, either a fixed count or as many as fit the space it is given.",

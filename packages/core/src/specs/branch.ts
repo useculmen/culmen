@@ -5,7 +5,7 @@ const step = (part: string, label: string, icon: string) =>
 
 export default defineSpec({
   name: "Branch",
-  tier: "agentic",
+  category: "agentic",
   status: "beta",
   summary:
     "Steps between the versions of a message: the answers an agent gave to the same prompt, or the edits of a prompt. Shows which version is on screen and how many there are.",

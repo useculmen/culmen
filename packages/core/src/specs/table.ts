@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Table",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "Rows of data in columns with headers, styled on native table elements, with a compact density and selected rows.",

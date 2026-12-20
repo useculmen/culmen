@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Combobox",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "A text input inside a Field that filters a list of options as the user types and picks one. Built on UI SDK combobox.",

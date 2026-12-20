@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Spinner",
-  tier: "core",
+  category: "feedback",
   status: "beta",
   summary:
     "A turning ring that shows work in progress of unknown length, announced by its label as a status.",

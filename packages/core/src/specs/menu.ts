@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Menu",
-  tier: "core",
+  category: "overlays",
   status: "beta",
   summary:
     "Offers a short list of actions and options from a button, chosen with the pointer or with arrow keys, typeahead and Enter. Checkbox items toggle an option and radio items pick one of a group, both keeping the menu open.",

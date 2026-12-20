@@ -1,5 +1,5 @@
-import { stateProps, type ComponentSpec } from "@culmen/core";
-import { tiers, type Entry } from "./catalog.ts";
+import { categories, stateProps, type ComponentSpec } from "@culmen/core";
+import type { Entry } from "./catalog.ts";
 
 export const sectionNames = [
   "overview",
@@ -45,7 +45,7 @@ export const related = (catalog: readonly Entry[], entry: Entry) => {
 const body = (catalog: readonly Entry[], { id, spec }: Entry): Record<SectionName, string> => ({
   overview: [
     spec.summary,
-    `${tiers[spec.tier]} tier, ${spec.status}.`,
+    `${categories[spec.category].label} category, ${spec.status}.`,
     `### Use it when\n\n${list(spec.useWhen)}`,
     `### Do not use it when\n\n${list(spec.doNotUseWhen)}`,
   ].join("\n\n"),
@@ -156,8 +156,8 @@ const intro = (skill: string) =>
 export const llmsTxt = (catalog: readonly Entry[], skill = "skill/SKILL.md") =>
   [
     intro(skill),
-    ...Object.entries(tiers).flatMap(([tier, label]) => {
-      const entries = catalog.filter((entry) => entry.spec.tier === tier);
+    ...Object.entries(categories).flatMap(([category, { label }]) => {
+      const entries = catalog.filter((entry) => entry.spec.category === category);
       return entries.length === 0
         ? []
         : [

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Alert",
-  tier: "core",
+  category: "feedback",
   status: "beta",
   summary:
     "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",

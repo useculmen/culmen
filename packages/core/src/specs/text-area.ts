@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "TextArea",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary: "A multi-line text input inside a Field, with its label, help text and error.",
   parts: {
