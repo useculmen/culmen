@@ -9,6 +9,7 @@ import "@culmen/css/empty.css";
 import "@culmen/css/grid.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
@@ -17,7 +18,7 @@ import "@culmen/css/tabs.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
-import { shortcuts, useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Alert } from "../alert/alert.tsx";
@@ -31,6 +32,7 @@ import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -86,9 +88,6 @@ const decode = (hash: string, fallback: Place): Place => {
 const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 const amount = (value: number, unit: string) => `${unit}${whole.format(value)}`;
-
-const describedShortcuts = () =>
-  shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 type Load = "ready" | "loading" | "failed";
 
@@ -380,27 +379,9 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
         <Dialog.Content size="sm">
           <Dialog.Title>Keyboard shortcuts</Dialog.Title>
           <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <dl
-            style={{
-              display: "grid",
-              "grid-template-columns": "1fr auto",
-              gap: "0.5rem 1rem",
-              margin: 0,
-            }}
-          >
-            <Show when={help()}>
-              <For each={describedShortcuts()}>
-                {(shortcut) => (
-                  <>
-                    <dt>{shortcut.description}</dt>
-                    <dd style={{ margin: 0 }}>
-                      <Kbd>{shortcut.hint}</Kbd>
-                    </dd>
-                  </>
-                )}
-              </For>
-            </Show>
-          </dl>
+          <Show when={help()}>
+            <ShortcutList />
+          </Show>
           <Dialog.Actions>
             <Dialog.Close>Done</Dialog.Close>
           </Dialog.Actions>

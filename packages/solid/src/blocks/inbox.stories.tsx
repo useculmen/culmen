@@ -5,6 +5,8 @@ import "@culmen/css/drawer.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/link-list.css";
+import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/text-area.css";
@@ -13,7 +15,7 @@ import "@culmen/css/toast.css";
 import "@culmen/css/toolbar.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import { shortcuts, useShortcut } from "@ui-sdk/solid/shortcuts";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -22,6 +24,8 @@ import { Button } from "../button/button.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { LinkList } from "../link-list/link-list.tsx";
+import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
@@ -119,9 +123,6 @@ const muted = { color: "var(--culmen-color-fg-muted)" };
 const border = "1px solid var(--culmen-color-border-default)";
 
 const clip = { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } as const;
-
-const describedShortcuts = () =>
-  shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 function Inbox(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
@@ -328,75 +329,63 @@ function Inbox(props: { initial?: Partial<Place> }) {
               when={shown().length > 0}
               fallback={<p style={{ ...muted, padding: "0 1rem" }}>No conversations here.</p>}
             >
-              <ul
-                style={{ margin: 0, padding: "0 0.5rem", "list-style": "none", overflow: "auto" }}
-              >
+              <LinkList.Root style={{ padding: "0 0.5rem", overflow: "auto" }}>
                 <For each={shown()} keyed={(entry) => entry.id}>
                   {(entry) => (
-                    <li>
-                      <a
-                        id={rowId(entry().id)}
-                        href={link({ conversation: entry().id })}
-                        aria-current={openId() === entry().id ? "true" : undefined}
-                        onClick={() => patch(entry().id, { unread: false })}
+                    <LinkList.Item
+                      id={rowId(entry().id)}
+                      href={link({ conversation: entry().id })}
+                      current={openId() === entry().id}
+                      onClick={() => patch(entry().id, { unread: false })}
+                      style={{
+                        display: "grid",
+                        "grid-template-columns": "0.5rem minmax(0, 1fr) auto",
+                        "align-items": "center",
+                        gap: "0.125rem 0.5rem",
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
                         style={{
-                          display: "grid",
-                          "grid-template-columns": "0.5rem minmax(0, 1fr) auto",
-                          "align-items": "center",
-                          gap: "0.125rem 0.5rem",
-                          padding: "0.625rem 0.5rem",
-                          "border-radius": "var(--culmen-radius-control)",
-                          color: "inherit",
-                          "text-decoration": "none",
-                          background:
-                            openId() === entry().id
-                              ? "var(--culmen-color-bg-hover)"
-                              : "transparent",
+                          "inline-size": "0.5rem",
+                          "block-size": "0.5rem",
+                          "border-radius": "50%",
+                          background: entry().unread
+                            ? "var(--culmen-color-accent-bg)"
+                            : "transparent",
+                        }}
+                      />
+                      <span
+                        style={{
+                          ...clip,
+                          "font-weight": entry().unread
+                            ? "var(--culmen-font-weight-semibold)"
+                            : "var(--culmen-font-weight-regular)",
                         }}
                       >
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            "inline-size": "0.5rem",
-                            "block-size": "0.5rem",
-                            "border-radius": "50%",
-                            background: entry().unread
-                              ? "var(--culmen-color-accent-bg)"
-                              : "transparent",
-                          }}
-                        />
-                        <span
-                          style={{
-                            ...clip,
-                            "font-weight": entry().unread
-                              ? "var(--culmen-font-weight-semibold)"
-                              : "var(--culmen-font-weight-regular)",
-                          }}
-                        >
-                          <Show when={entry().unread}>
-                            <VisuallyHidden>Unread. </VisuallyHidden>
-                          </Show>
-                          {entry().from}
-                        </span>
-                        <span style={{ ...muted, "font-size": "var(--culmen-font-size-200)" }}>
-                          {entry().time}
-                        </span>
-                        <span style={{ ...clip, "grid-column": "2 / 4" }}>{entry().subject}</span>
-                        <span
-                          style={{
-                            ...clip,
-                            ...muted,
-                            "grid-column": "2 / 4",
-                            "font-size": "var(--culmen-font-size-200)",
-                          }}
-                        >
-                          {entry().body[0]}
-                        </span>
-                      </a>
-                    </li>
+                        <Show when={entry().unread}>
+                          <VisuallyHidden>Unread. </VisuallyHidden>
+                        </Show>
+                        {entry().from}
+                      </span>
+                      <span style={{ ...muted, "font-size": "var(--culmen-font-size-200)" }}>
+                        {entry().time}
+                      </span>
+                      <span style={{ ...clip, "grid-column": "2 / 4" }}>{entry().subject}</span>
+                      <span
+                        style={{
+                          ...clip,
+                          ...muted,
+                          "grid-column": "2 / 4",
+                          "font-size": "var(--culmen-font-size-200)",
+                        }}
+                      >
+                        {entry().body[0]}
+                      </span>
+                    </LinkList.Item>
                   )}
                 </For>
-              </ul>
+              </LinkList.Root>
             </Show>
           </section>
           <Show
@@ -505,27 +494,9 @@ function Inbox(props: { initial?: Partial<Place> }) {
         <Dialog.Content size="sm">
           <Dialog.Title>Keyboard shortcuts</Dialog.Title>
           <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <dl
-            style={{
-              display: "grid",
-              "grid-template-columns": "1fr auto",
-              gap: "0.5rem 1rem",
-              margin: 0,
-            }}
-          >
-            <Show when={help()}>
-              <For each={describedShortcuts()}>
-                {(shortcut) => (
-                  <>
-                    <dt>{shortcut.description}</dt>
-                    <dd style={{ margin: 0 }}>
-                      <Kbd>{shortcut.hint}</Kbd>
-                    </dd>
-                  </>
-                )}
-              </For>
-            </Show>
-          </dl>
+          <Show when={help()}>
+            <ShortcutList />
+          </Show>
           <Dialog.Actions>
             <Dialog.Close>Done</Dialog.Close>
           </Dialog.Actions>

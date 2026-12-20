@@ -8,6 +8,8 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/link-list.css";
+import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/skeleton.css";
@@ -17,7 +19,7 @@ import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import type { ActivityEntry, PlanStep } from "@culmen/core";
-import { shortcuts, useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
@@ -30,6 +32,8 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { LinkList } from "../link-list/link-list.tsx";
+import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
@@ -146,9 +150,6 @@ const decode = (hash: string, fallback: Place): Place => {
 const rowId = (id: string) => `run-row-${id}`;
 
 const border = "1px solid var(--culmen-color-border-default)";
-
-const describedShortcuts = () =>
-  shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 type Load = "ready" | "loading" | "failed";
 
@@ -363,38 +364,30 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                 </Empty.Root>
               }
             >
-              <ul style={{ margin: 0, padding: 0, "list-style": "none" }}>
+              <LinkList.Root>
                 <For each={shown()} keyed={(run) => run.id}>
                   {(run) => (
-                    <li>
-                      <a
-                        id={rowId(run().id)}
-                        href={encode({ ...place(), run: run().id })}
-                        aria-current={runId() === run().id ? "true" : undefined}
-                        style={{
-                          display: "block",
-                          padding: "0.625rem 0.75rem",
-                          "border-radius": "var(--culmen-radius-control)",
-                          color: "inherit",
-                          "text-decoration": "none",
-                          background:
-                            runId() === run().id ? "var(--culmen-color-bg-hover)" : "transparent",
-                        }}
-                      >
-                        <Stack direction="row" align="center" justify="between" gap="2">
-                          <Text weight="medium" truncate>
-                            {run().task}
-                          </Text>
-                          <AgentStatus state={run().state} />
-                        </Stack>
-                        <Text size="sm" tone="muted">
-                          {run().repository} · started {run().started}
+                    <LinkList.Item
+                      id={rowId(run().id)}
+                      href={encode({ ...place(), run: run().id })}
+                      current={runId() === run().id}
+                      style={{
+                        display: "block",
+                      }}
+                    >
+                      <Stack direction="row" align="center" justify="between" gap="2">
+                        <Text weight="medium" truncate>
+                          {run().task}
                         </Text>
-                      </a>
-                    </li>
+                        <AgentStatus state={run().state} />
+                      </Stack>
+                      <Text size="sm" tone="muted">
+                        {run().repository} · started {run().started}
+                      </Text>
+                    </LinkList.Item>
                   )}
                 </For>
-              </ul>
+              </LinkList.Root>
             </Show>
           </Show>
         </section>
@@ -486,27 +479,9 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
         <Dialog.Content size="sm">
           <Dialog.Title>Keyboard shortcuts</Dialog.Title>
           <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <dl
-            style={{
-              display: "grid",
-              "grid-template-columns": "1fr auto",
-              gap: "0.5rem 1rem",
-              margin: 0,
-            }}
-          >
-            <Show when={help()}>
-              <For each={describedShortcuts()}>
-                {(shortcut) => (
-                  <>
-                    <dt>{shortcut.description}</dt>
-                    <dd style={{ margin: 0 }}>
-                      <Kbd>{shortcut.hint}</Kbd>
-                    </dd>
-                  </>
-                )}
-              </For>
-            </Show>
-          </dl>
+          <Show when={help()}>
+            <ShortcutList />
+          </Show>
           <Dialog.Actions>
             <Dialog.Close>Done</Dialog.Close>
           </Dialog.Actions>
