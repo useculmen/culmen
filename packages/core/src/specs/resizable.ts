@@ -14,6 +14,9 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  state: {
+    layout: { type: "number[]", holds: "The size of each panel as a percentage" },
+  },
   markup: {
     html: '<div class="culmen-resizable"><div class="culmen-resizable__panel" id="files" style="flex-basis: 30%">Files</div><div class="culmen-resizable__handle" role="separator" aria-label="Resize" tabindex="0" aria-controls="files" aria-valuenow="30" aria-valuemin="20" aria-valuemax="100"></div><div class="culmen-resizable__panel" id="code" style="flex-basis: 70%">Code</div></div>',
     slots: {},

@@ -21,6 +21,9 @@ export default defineSpec({
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
     loop: { type: "boolean", default: false },
   },
+  state: {
+    page: { type: "number", holds: "The current page, counting from 1" },
+  },
   markup: {
     html: '<div class="culmen-carousel" role="region" aria-roledescription="carousel" aria-label="Featured"><div class="culmen-carousel__viewport" tabindex="0"><div class="culmen-carousel__content" id="slides" aria-live="polite"><div class="culmen-carousel__item" role="group" aria-roledescription="slide" aria-label="1 of 3">Mountains</div><div class="culmen-carousel__item" role="group" aria-roledescription="slide" aria-label="2 of 3">Coast</div><div class="culmen-carousel__item" role="group" aria-roledescription="slide" aria-label="3 of 3">Forest</div></div></div><button class="culmen-carousel__previous" type="button" aria-label="Previous slide" aria-controls="slides" aria-disabled="true" data-disabled></button><button class="culmen-carousel__next" type="button" aria-label="Next slide" aria-controls="slides"></button><div class="culmen-carousel__indicators" role="tablist" aria-label="Choose a slide"><button class="culmen-carousel__indicator" role="tab" type="button" aria-label="Mountains" aria-selected="true" tabindex="0" data-selected></button><button class="culmen-carousel__indicator" role="tab" type="button" aria-label="Coast" aria-selected="false" tabindex="-1"></button><button class="culmen-carousel__indicator" role="tab" type="button" aria-label="Forest" aria-selected="false" tabindex="-1"></button></div></div>',
     slots: {},

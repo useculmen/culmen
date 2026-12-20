@@ -22,6 +22,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "string | null", holds: "The value of the selected item" },
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="trigger"></label><button class="culmen-select" type="button" role="combobox" id="trigger" aria-labelledby="label" aria-describedby="description error" aria-haspopup="listbox" aria-expanded="false" data-placeholder><span class="culmen-select__value" id="value" data-placeholder></span></button><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

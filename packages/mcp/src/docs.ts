@@ -1,10 +1,11 @@
-import type { ComponentSpec } from "@culmen/core";
+import { stateProps, type ComponentSpec } from "@culmen/core";
 import { tiers, type Entry } from "./catalog.ts";
 
 export const sectionNames = [
   "overview",
   "usage",
   "props",
+  "state",
   "parts",
   "keyboard",
   "accessibility",
@@ -69,6 +70,19 @@ const body = (catalog: readonly Entry[], { id, spec }: Entry): Record<SectionNam
       code(String(prop.default)),
     ]),
   ),
+  state: table(
+    ["Prop", "Initial value", "Change callback", "Type", "Holds"],
+    Object.entries(spec.state ?? {}).map(([name, state]) => {
+      const props = stateProps(name);
+      return [
+        code(props.value),
+        code(props.initial),
+        code(props.change),
+        code(state.type.replaceAll("|", "\\|")),
+        state.holds,
+      ];
+    }),
+  ),
   parts: table(
     ["Part", "Element"],
     Object.entries(spec.parts).map(([name, part]) => [code(name), code(`<${part.element}>`)]),
@@ -96,6 +110,7 @@ const headings: Record<SectionName, string> = {
   overview: "Overview",
   usage: "Usage",
   props: "Props",
+  state: "State",
   parts: "Parts",
   keyboard: "Keyboard",
   accessibility: "Accessibility",

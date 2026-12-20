@@ -27,6 +27,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "string | null", holds: 'The time as 24-hour text such as "14:30", or null' },
+  },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-time-field" role="group" id="input" aria-labelledby="label" aria-describedby="description error">${segment("hour", "hour", 1, 12)}${literal(":")}${segment("minute", "minute", 0, 59)}${literal(" ")}${segment("dayPeriod", "AM/PM", 0, 1)}</div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
     slots: {

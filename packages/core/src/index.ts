@@ -15,6 +15,11 @@ export interface Markup {
   forward?: string;
 }
 
+export interface StateSpec {
+  type: string;
+  holds: string;
+}
+
 export interface ComponentSpec {
   name: string;
   tier: Tier;
@@ -22,6 +27,7 @@ export interface ComponentSpec {
   summary: string;
   parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;
   props: Record<string, PropSpec>;
+  state?: Record<string, StateSpec>;
   markup: Markup;
   dataAttributes: readonly `data-${string}`[];
   cssVars: readonly `--culmen-${string}`[];
@@ -35,6 +41,11 @@ export const defineSpec = <const T extends ComponentSpec>(spec: T): T => spec;
 
 export type SpecProps<S extends ComponentSpec> = {
   [K in keyof S["props"]]?: S["props"][K] extends { type: readonly (infer V)[] } ? V : boolean;
+};
+
+export const stateProps = (name: string) => {
+  const suffix = name[0]!.toUpperCase() + name.slice(1);
+  return { value: name, initial: `default${suffix}`, change: `on${suffix}Change` };
 };
 
 export const propCases = <S extends ComponentSpec>(spec: S) =>

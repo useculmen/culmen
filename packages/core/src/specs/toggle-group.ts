@@ -12,6 +12,9 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  state: {
+    value: { type: "string[]", holds: "The values of the pressed toggles" },
+  },
   markup: {
     html: '<div class="culmen-toggle-group" role="group" aria-label="Text alignment"><button class="culmen-toggle" type="button" tabindex="0" aria-pressed="true" data-pressed data-variant="outline" data-size="md">Start</button><button class="culmen-toggle" type="button" tabindex="-1" aria-pressed="false" data-variant="outline" data-size="md">Center</button><button class="culmen-toggle" type="button" tabindex="-1" aria-pressed="false" aria-disabled="true" data-disabled data-variant="outline" data-size="md">End</button></div>',
     slots: {},

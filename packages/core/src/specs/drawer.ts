@@ -16,6 +16,9 @@ export default defineSpec({
   props: {
     side: { type: ["right", "left", "bottom", "top"], default: "right" },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the drawer is open" },
+  },
   markup: {
     html: '<div class="culmen-drawer" id="drawer" role="dialog" popover="manual" aria-labelledby="drawer-title" aria-describedby="drawer-description"><h2 class="culmen-drawer__title" id="drawer-title"></h2><p class="culmen-drawer__description" id="drawer-description"></p></div>',
     slots: { title: ".culmen-drawer__title", description: ".culmen-drawer__description" },

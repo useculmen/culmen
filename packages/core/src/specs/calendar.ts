@@ -23,6 +23,13 @@ export default defineSpec({
   props: {
     mode: { type: ["single", "range", "multiple"], default: "single" },
   },
+  state: {
+    value: {
+      type: "string | string[] | null",
+      holds: "The selected ISO date, dates or range, by mode",
+    },
+    month: { type: "string", holds: 'The first month shown, such as "2026-10"' },
+  },
   markup: {
     html: `<div class="culmen-calendar"><div class="culmen-calendar__header"><button class="culmen-button culmen-calendar__previous" type="button" aria-label="Previous month" data-variant="ghost" data-size="sm">‹</button><h2 class="culmen-calendar__heading" aria-live="polite"></h2><button class="culmen-button culmen-calendar__next" type="button" aria-label="Next month" data-variant="ghost" data-size="sm">›</button></div><div class="culmen-calendar__months"><table class="culmen-calendar__grid" role="grid"><thead><tr role="row">${weekday.repeat(7)}</tr></thead><tbody><tr role="row">${day.repeat(7)}</tr></tbody></table></div></div>`,
     slots: { heading: ".culmen-calendar__heading" },

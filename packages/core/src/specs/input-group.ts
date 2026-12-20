@@ -23,6 +23,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "string", holds: "The text in the field" },
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-input-group"><span class="culmen-input-group__addon" id="start" data-position="start"></span><input class="culmen-input-group__input" id="input" aria-labelledby="label" aria-describedby="start end description error"><span class="culmen-input-group__addon" id="end" data-position="end"></span></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

@@ -25,6 +25,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "string | null", holds: "The value of the selected radio" },
+  },
   markup: {
     html: `<fieldset class="culmen-radio-group" role="radiogroup" aria-labelledby="label" aria-describedby="description error"><legend class="culmen-radio-group__label" id="label"></legend><p class="culmen-radio-group__description" id="description"></p><div class="culmen-radio-group__items">${radio("free", "Free")}${radio("pro", "Pro")}${radio("enterprise", "Enterprise", true)}</div><p class="culmen-radio-group__error" id="error"></p></fieldset>`,
     slots: {

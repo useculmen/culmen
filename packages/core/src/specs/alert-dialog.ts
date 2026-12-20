@@ -15,6 +15,9 @@ export default defineSpec({
     close: { element: "button" },
   },
   props: {},
+  state: {
+    open: { type: "boolean", holds: "Whether the dialog is open" },
+  },
   markup: {
     html: '<div class="culmen-alert-dialog" id="alert-dialog" role="alertdialog" popover="manual" aria-labelledby="alert-dialog-title" aria-describedby="alert-dialog-description"><h2 class="culmen-alert-dialog__title" id="alert-dialog-title"></h2><p class="culmen-alert-dialog__description" id="alert-dialog-description"></p><div class="culmen-alert-dialog__actions"></div></div>',
     slots: {

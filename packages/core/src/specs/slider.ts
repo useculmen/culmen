@@ -19,6 +19,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "number", holds: "The slider value" },
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-slider"><input class="culmen-slider__input" type="range" id="input" aria-labelledby="label" aria-describedby="description error"><output class="culmen-slider__value" for="input"></output></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

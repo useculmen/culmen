@@ -15,6 +15,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    checked: { type: "boolean", holds: "Whether the switch is on" },
+  },
   markup: {
     html: '<label class="culmen-switch"><input class="culmen-switch__input" type="checkbox" role="switch"><span class="culmen-switch__label"></span></label>',
     slots: { children: ".culmen-switch__label" },

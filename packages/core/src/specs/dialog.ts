@@ -17,6 +17,9 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the dialog is open" },
+  },
   markup: {
     html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__actions"></div></div>',
     slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },

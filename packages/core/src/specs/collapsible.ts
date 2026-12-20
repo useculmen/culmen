@@ -14,6 +14,9 @@ export default defineSpec({
   props: {
     disabled: { type: "boolean", default: false },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the panel is open" },
+  },
   markup: {
     html: '<div class="culmen-collapsible" data-open><button class="culmen-collapsible__trigger" type="button" id="trigger" aria-expanded="true" aria-controls="panel" data-open>Shipping details</button><div class="culmen-collapsible__panel" id="panel" data-open>Orders ship within two business days.</div></div>',
     slots: {},
