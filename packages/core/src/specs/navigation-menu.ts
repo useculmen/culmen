@@ -19,6 +19,9 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  state: {
+    value: { type: "string | null", holds: "The value of the open menu item" },
+  },
   markup: {
     html: '<nav class="culmen-navigation-menu" aria-label="Site"><ul class="culmen-navigation-menu__list"><li class="culmen-navigation-menu__item"><button class="culmen-navigation-menu__trigger" type="button" aria-expanded="false">Products</button></li><li class="culmen-navigation-menu__item"><a class="culmen-navigation-menu__link" href="/docs" aria-current="page" data-current>Docs</a></li><li class="culmen-navigation-menu__item"><a class="culmen-navigation-menu__link" href="/pricing">Pricing</a></li></ul><div class="culmen-navigation-menu__viewport" tabindex="-1" hidden></div></nav>',
     slots: {},

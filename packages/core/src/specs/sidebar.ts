@@ -30,6 +30,9 @@ export default defineSpec({
     variant: { type: ["sidebar", "floating", "inset"], default: "sidebar" },
     collapsible: { type: ["offcanvas", "icon", "none"], default: "offcanvas" },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the sidebar is expanded" },
+  },
   markup: {
     html: '<div class="culmen-sidebar-provider" data-state="expanded"><nav class="culmen-sidebar" id="sidebar" aria-label="Main" data-state="expanded"><div class="culmen-sidebar__panel"><div class="culmen-sidebar__header"></div><div class="culmen-sidebar__content"><div class="culmen-sidebar__group" role="group" aria-labelledby="sidebar-group"><div class="culmen-sidebar__group-label" id="sidebar-group">Workspace</div><ul class="culmen-sidebar__menu"><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/inbox" aria-current="page" data-current><span class="culmen-sidebar__icon" aria-hidden="true"></span><span class="culmen-sidebar__label">Inbox</span><span class="culmen-sidebar__badge">3</span></a></li><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/projects"><span class="culmen-sidebar__icon" aria-hidden="true"></span><span class="culmen-sidebar__label">Projects</span></a><ul class="culmen-sidebar__menu" data-sub><li class="culmen-sidebar__item"><a class="culmen-sidebar__entry" href="/projects/culmen"><span class="culmen-sidebar__label">Culmen</span></a></li></ul></li></ul></div></div><div class="culmen-sidebar__footer"></div></div></nav><main class="culmen-sidebar-inset"><button class="culmen-sidebar__trigger" type="button" aria-controls="sidebar" aria-expanded="true"><span class="culmen-sidebar__label">Sidebar</span></button></main></div>',
     slots: {},

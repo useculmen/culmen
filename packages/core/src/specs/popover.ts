@@ -17,6 +17,9 @@ export default defineSpec({
     side: { type: ["bottom", "top", "left", "right"], default: "bottom" },
     align: { type: ["center", "start", "end"], default: "center" },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the popover is open" },
+  },
   markup: {
     html: '<div class="culmen-popover" id="popover" role="dialog" popover="auto" aria-labelledby="popover-title" aria-describedby="popover-description"><h2 class="culmen-popover__title" id="popover-title"></h2><p class="culmen-popover__description" id="popover-description"></p></div>',
     slots: { title: ".culmen-popover__title", description: ".culmen-popover__description" },

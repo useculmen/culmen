@@ -23,6 +23,9 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  state: {
+    value: { type: "string", holds: "The value of the selected option" },
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="select"></label><div class="culmen-native-select"><select class="culmen-native-select__input" id="select" aria-labelledby="label" aria-describedby="description error"><option class="culmen-native-select__placeholder" value="" hidden></option><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="owner" disabled>Owner</option><option value="admin">Admin</option></select></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
