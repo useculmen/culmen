@@ -1,6 +1,11 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/prompt-input";
-import { propCases, type PromptOption, type SpecProps } from "@culmen/core";
+import {
+  propCases,
+  type AttachmentRejection,
+  type PromptOption,
+  type SpecProps,
+} from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -12,12 +17,16 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   placeholder?: string;
   class?: string;
   attachable?: boolean;
+  accept?: string;
+  maxFiles?: number;
+  maxFileSize?: number;
   commands?: readonly PromptOption[];
   mentions?: readonly PromptOption[];
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
   onSubmit?: (prompt: string, files: readonly File[]) => void;
+  onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onStop?: () => void;
 }
 
@@ -38,13 +47,35 @@ const extras = {
   model: "fast",
 };
 
-const attachFiles = (root: HTMLElement, names: readonly string[]) => {
-  const transfer = new DataTransfer();
-  for (const name of names) transfer.items.add(new File(["x"], name, { type: "text/plain" }));
+const transfer = (files: readonly (string | File)[]) => {
+  const data = new DataTransfer();
+  for (const file of files)
+    data.items.add(typeof file === "string" ? new File(["x"], file, { type: "text/plain" }) : file);
+  return data;
+};
+
+const attachFiles = (root: HTMLElement, files: readonly (string | File)[]) => {
   const picker = root.querySelector<HTMLInputElement>(".culmen-prompt-input__picker")!;
-  picker.files = transfer.files;
+  picker.files = transfer(files).files;
   picker.dispatchEvent(new Event("change", { bubbles: true }));
 };
+
+const dropFiles = (root: HTMLElement, files: readonly (string | File)[]) =>
+  root.dispatchEvent(
+    new DragEvent("drop", { dataTransfer: transfer(files), bubbles: true, cancelable: true }),
+  );
+
+const pasteFiles = (field: HTMLTextAreaElement, files: readonly (string | File)[]) =>
+  field.dispatchEvent(
+    new ClipboardEvent("paste", {
+      clipboardData: transfer(files),
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+
+const names = (root: HTMLElement) =>
+  [...root.querySelectorAll(".culmen-attachments__name")].map((name) => name.textContent);
 
 export type Render = (props: PromptInputContract, container: HTMLElement) => () => void;
 
@@ -227,7 +258,62 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
           files.map((file: File) => file.name),
         ]),
       ).toEqual([["", ["b.txt"]]]);
-      expect(root.querySelector(".culmen-prompt-input__file")).toBeNull();
+      expect(root.querySelector(".culmen-attachments")).toBeNull();
+    });
+
+    test("checks picked, dropped and pasted files, says why it turned some away and clears that on an edit or a send", async () => {
+      const onReject = vi.fn();
+      const { root, field } = mount({
+        ...extras,
+        accept: ".txt,image/*",
+        maxFiles: 3,
+        maxFileSize: 2000,
+        onReject,
+      });
+      const error = () => root.querySelector(".culmen-prompt-input__error");
+      attachFiles(root, ["a.txt", "run.exe"]);
+      await vi.waitFor(() => expect(names(root)).toEqual(["a.txt"]));
+      expect(error()!.getAttribute("role")).toBe("alert");
+      expect(error()!.textContent).toBe("run.exe is not a file type that can be attached.");
+      expect(
+        onReject.mock.calls[0]![0].map(({ file, reason }: AttachmentRejection<File>) => [
+          file.name,
+          reason,
+        ]),
+      ).toEqual([["run.exe", "type"]]);
+      dropFiles(root, [new File(["x".repeat(2001)], "big.png", { type: "image/png" }), "b.txt"]);
+      await vi.waitFor(() => expect(names(root)).toEqual(["a.txt", "b.txt"]));
+      expect(error()!.textContent).toBe("big.png is larger than 2 kB.");
+      pasteFiles(field, ["c.txt", "d.txt", "e.txt"]);
+      await vi.waitFor(() => expect(names(root)).toEqual(["a.txt", "b.txt", "c.txt"]));
+      expect(error()!.textContent).toBe("Only 3 files can be attached.");
+      await userEvent.type(field, "x");
+      expect(error()).toBeNull();
+      attachFiles(root, ["f.exe"]);
+      await vi.waitFor(() => expect(error()).not.toBeNull());
+      await userEvent.keyboard("{Enter}");
+      expect(error()).toBeNull();
+    });
+
+    test("takes no dropped or pasted files while disabled", async () => {
+      const { root, field } = mount({ ...extras, disabled: true });
+      dropFiles(root, ["a.txt"]);
+      pasteFiles(field, ["b.txt"]);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(root.querySelector(".culmen-attachments")).toBeNull();
+    });
+
+    test("returns focus to the field when the last file is removed", async () => {
+      const { root, field } = mount(extras);
+      attachFiles(root, ["a.txt"]);
+      const remove = await vi.waitFor(() => {
+        const button = root.querySelector<HTMLElement>("[aria-label='Remove a.txt']");
+        if (!button) throw new Error("no file chip");
+        return button;
+      });
+      await userEvent.click(remove);
+      expect(root.querySelector(".culmen-attachments")).toBeNull();
+      expect(document.activeElement).toBe(field);
     });
 
     test("inserts a command or mention from the keyboard without sending", async () => {

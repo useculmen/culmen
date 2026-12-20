@@ -1,12 +1,18 @@
+import "@culmen/css/button.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/message.css";
 import "@culmen/css/prompt-input.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-input";
+import fileIconSprite from "@culmen/icons/files.svg?url";
+import iconSprite from "@culmen/icons/sprite.svg?url";
 import { createSignal, For, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
+import { FileIconProvider } from "../file-icon/file-icon.tsx";
+import { IconProvider } from "../icon/icon.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay } from "../story-support/replay.tsx";
@@ -43,7 +49,15 @@ const meta = {
     onStop: fn(),
     onValueChange: fn(),
     onModelChange: fn(),
+    onReject: fn(),
   },
+  decorators: [
+    (Story) => (
+      <IconProvider sprite={iconSprite}>
+        <FileIconProvider sprite={fileIconSprite}>{Story()}</FileIconProvider>
+      </IconProvider>
+    ),
+  ],
   render: (args) => (
     <Stack style={{ "inline-size": "22rem" }}>
       <PromptInput {...args} />
@@ -71,8 +85,39 @@ export const SlashCommands: Story = {
   args: { commands, placeholder: "Type / for commands" },
 };
 
+const sampleFiles = () => [
+  new File(["export const retry = () => {};"], "retry.ts", { type: "text/x-typescript" }),
+  new File(["upload failed: 503"], "server.log", { type: "text/plain" }),
+  new File(["MZ"], "setup.exe", { type: "application/x-msdownload" }),
+  new File([new Uint8Array(6_000_000)], "screen-capture.png", { type: "image/png" }),
+];
+
 export const AttachFiles: Story = {
-  args: { attachable: true, accept: ".ts,.log,.txt,image/*" },
+  args: { attachable: true, accept: ".ts,.log,.txt,image/*", maxFiles: 4, maxFileSize: 5_000_000 },
+  render: (args) => {
+    let host!: HTMLDivElement;
+    const drop = () => {
+      const data = new DataTransfer();
+      for (const file of sampleFiles()) data.items.add(file);
+      host
+        .querySelector("form")!
+        .dispatchEvent(
+          new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }),
+        );
+    };
+    return (
+      <Stack gap="3" style={{ "inline-size": "22rem" }}>
+        <Stack direction="row">
+          <Button variant="outline" size="sm" onClick={drop}>
+            Drop four files
+          </Button>
+        </Stack>
+        <div ref={host}>
+          <PromptInput {...args} />
+        </div>
+      </Stack>
+    );
+  },
 };
 
 export const PickModel: Story = {

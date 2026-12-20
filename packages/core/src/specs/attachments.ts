@@ -1,0 +1,58 @@
+import { defineSpec } from "../index.ts";
+
+const item = (
+  id: string,
+  status: string,
+  icon: string,
+  name: string,
+  meta: string,
+  progress = "",
+) =>
+  `<li class="culmen-attachments__item" data-status="${status}"><svg class="culmen-file-icon" data-size="lg" aria-hidden="true"><use href="#${icon}"></use></svg><span class="culmen-attachments__name" id="${id}">${name}</span><span class="culmen-attachments__meta">${meta}</span>${progress && `<progress class="culmen-attachments__progress" aria-labelledby="${id}" value="${progress}"></progress>`}<button class="culmen-button culmen-icon-button culmen-attachments__remove" type="button" aria-label="Remove ${name}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></li>`;
+
+export default defineSpec({
+  name: "Attachments",
+  category: "ai",
+  status: "beta",
+  summary:
+    "A list of files attached to a prompt, each with its kind, name, size and upload state and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
+  parts: {
+    root: { element: "div" },
+    list: { element: "ul" },
+    item: { element: "li" },
+    name: { element: "span" },
+    meta: { element: "span" },
+    progress: { element: "progress" },
+    remove: { element: "button" },
+  },
+  props: {
+    disabled: { type: "boolean", default: false },
+  },
+  markup: {
+    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "error", "log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    slots: {},
+    attributes: {
+      disabled: { on: ".culmen-attachments__remove", name: "disabled" },
+    },
+  },
+  dataAttributes: ["data-status"],
+  cssVars: [
+    "--culmen-attachments-bg",
+    "--culmen-attachments-border",
+    "--culmen-attachments-item-max-width",
+  ],
+  keyboard: {
+    Tab: "move between the remove buttons",
+    "Enter / Space":
+      "remove the file; focus moves to the next file's remove button, or else the previous one",
+  },
+  a11y: {
+    role: "list",
+    wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
+  },
+  useWhen: ["Showing the files a person adds to a message or prompt before sending it"],
+  doNotUseWhen: [
+    "A form field that collects files: use FileUpload",
+    "Files an agent changed: use FileChanges",
+  ],
+});

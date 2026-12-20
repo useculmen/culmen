@@ -1,3 +1,5 @@
+@import "./attachments.css";
+
 @layer culmen.components {
   .culmen-prompt-input {
     --culmen-prompt-input-bg: var(--culmen-color-bg-surface);
@@ -57,48 +59,28 @@
     gap: var(--culmen-space-1);
   }
 
-  .culmen-prompt-input__files {
-    display: flex;
+  .culmen-prompt-input__attachments {
     flex-basis: 100%;
-    flex-wrap: wrap;
-    gap: var(--culmen-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .culmen-prompt-input__file {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--culmen-space-1);
-    max-inline-size: 100%;
-    padding-inline-start: var(--culmen-space-2);
-    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
-    border-radius: var(--culmen-radius-control);
-    font-size: var(--culmen-font-size-200);
-  }
-
-  .culmen-prompt-input__file-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-inline-size: 0;
   }
 
   .culmen-prompt-input__picker {
     display: none;
   }
 
-  .culmen-prompt-input__attach,
-  .culmen-prompt-input__remove {
+  .culmen-prompt-input__attach {
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
+    inline-size: var(--culmen-size-control-md);
+    block-size: var(--culmen-size-control-md);
     padding: 0;
     border: var(--culmen-border-width-hairline) solid transparent;
     border-radius: var(--culmen-radius-control);
     background: transparent;
     color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-400);
     cursor: pointer;
 
     &:hover:not(:disabled) {
@@ -126,15 +108,12 @@
     }
   }
 
-  .culmen-prompt-input__attach {
-    inline-size: var(--culmen-size-control-md);
-    block-size: var(--culmen-size-control-md);
-    font-size: var(--culmen-font-size-400);
-  }
-
-  .culmen-prompt-input__remove {
-    inline-size: var(--culmen-space-6);
-    block-size: var(--culmen-space-6);
+  .culmen-prompt-input__error {
+    flex-basis: 100%;
+    margin: 0;
+    padding-inline: var(--culmen-space-2);
+    color: var(--culmen-color-danger-text);
+    font-size: var(--culmen-font-size-200);
   }
 
   .culmen-prompt-input__model {

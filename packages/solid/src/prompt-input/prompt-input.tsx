@@ -1,7 +1,11 @@
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  checkAttachments,
   filterPromptOptions,
+  formatFileSize,
+  type Attachment,
+  type AttachmentRejection,
   findPromptTrigger,
   insertPromptOption,
   type PromptOption,
@@ -9,6 +13,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-input";
+import { Attachments } from "../attachments/attachments.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type PromptInputSpecProps = SpecProps<typeof spec>;
@@ -31,6 +36,8 @@ export interface PromptInputProps
   stopLabel?: string;
   attachable?: boolean;
   accept?: string;
+  maxFiles?: number;
+  maxFileSize?: number;
   attachLabel?: string;
   removeFileLabel?: (name: string) => string;
   commands?: readonly PromptOption[];
@@ -42,11 +49,12 @@ export interface PromptInputProps
   onModelChange?: (model: string) => void;
   onValueChange?: (value: string) => void;
   onSubmit?: (prompt: string, files: readonly File[]) => void;
+  onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onStop?: () => void;
 }
 
 export function PromptInput(props: PromptInputProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const merged = merge(
     {
       streaming: false,
@@ -68,6 +76,8 @@ export function PromptInput(props: PromptInputProps) {
     "stopLabel",
     "attachable",
     "accept",
+    "maxFiles",
+    "maxFileSize",
     "attachLabel",
     "removeFileLabel",
     "commands",
@@ -79,16 +89,19 @@ export function PromptInput(props: PromptInputProps) {
     "onModelChange",
     "onValueChange",
     "onSubmit",
+    "onReject",
     "onStop",
     "class",
   );
   const id = createUniqueId();
   const [draft, setDraft] = createSignal(merged.defaultValue);
-  const [files, setFiles] = createSignal<readonly File[]>([]);
+  const [files, setFiles] = createSignal<readonly { file: File; attachment: Attachment }[]>([]);
+  const [rejected, setRejected] = createSignal<readonly AttachmentRejection<File>[]>();
   const [trigger, setTrigger] = createSignal<PromptTrigger | null>(null);
   const [active, setActive] = createSignal(0);
   let field!: HTMLTextAreaElement;
   let picker!: HTMLInputElement;
+  let attached = 0;
 
   const options = createMemo(() => {
     const current = trigger();
@@ -119,17 +132,54 @@ export function PromptInput(props: PromptInputProps) {
     setTrigger(null);
   };
 
+  const rejection = ({ file, reason }: AttachmentRejection<File>) => {
+    const name = file.name;
+    if (reason === "type") return t("attachments.rejectedType", { name });
+    if (reason === "size")
+      return t("attachments.rejectedSize", {
+        name,
+        max: formatFileSize(merged.maxFileSize ?? 0, locale()),
+      });
+    return t("attachments.rejectedCount", { count: merged.maxFiles ?? 0 });
+  };
+
   const attach = (added: Iterable<File>) => {
-    const list = [...added];
-    if (merged.attachable) setFiles((current) => [...current, ...list]);
+    if (!merged.attachable || merged.disabled) return;
+    const checked = checkAttachments([...added], files().length, {
+      accept: merged.accept,
+      maxSize: merged.maxFileSize,
+      maxFiles: merged.maxFiles,
+    });
+    const entries = checked.accepted.map((file) => ({
+      file,
+      attachment: {
+        id: `${id}-file-${attached++}`,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+      },
+    }));
+    setFiles((current) => [...current, ...entries]);
+    setRejected(checked.rejected.length > 0 ? checked.rejected : undefined);
+    if (checked.rejected.length > 0) merged.onReject?.(checked.rejected);
+  };
+
+  const remove = (key: string) => {
+    const remaining = files().filter((entry) => entry.attachment.id !== key);
+    setFiles(remaining);
+    if (remaining.length === 0) field.focus();
   };
 
   const send = () => {
     const prompt = draft();
     if (merged.streaming || merged.disabled) return;
     if (prompt.trim() === "" && files().length === 0) return;
-    merged.onSubmit?.(prompt, files());
+    merged.onSubmit?.(
+      prompt,
+      files().map((entry) => entry.file),
+    );
     setFiles([]);
+    setRejected(undefined);
     setTrigger(null);
     write("");
   };
@@ -155,38 +205,23 @@ export function PromptInput(props: PromptInputProps) {
         else send();
       }}
       onDragOver={(event) => {
-        if (merged.attachable && event.dataTransfer?.types.includes("Files"))
+        if (merged.attachable && !merged.disabled && event.dataTransfer?.types.includes("Files"))
           event.preventDefault();
       }}
       onDrop={(event) => {
-        if (!merged.attachable) return;
+        if (!merged.attachable || merged.disabled) return;
         event.preventDefault();
         attach(event.dataTransfer?.files ?? []);
       }}
     >
       <Show when={files().length > 0}>
-        <ul class="culmen-prompt-input__files">
-          <For each={files()}>
-            {(file, index) => (
-              <li class="culmen-prompt-input__file">
-                <span class="culmen-prompt-input__file-name">{file.name}</span>
-                <button
-                  class="culmen-prompt-input__remove"
-                  type="button"
-                  aria-label={
-                    merged.removeFileLabel?.(file.name) ??
-                    t("promptInput.removeFile", { name: file.name })
-                  }
-                  onClick={() => setFiles((current) => current.filter((_, at) => at !== index()))}
-                >
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4 4l8 8M12 4l-8 8" />
-                  </svg>
-                </button>
-              </li>
-            )}
-          </For>
-        </ul>
+        <Attachments
+          class="culmen-prompt-input__attachments"
+          attachments={files().map((entry) => entry.attachment)}
+          disabled={merged.disabled}
+          removeLabel={merged.removeFileLabel}
+          onRemove={remove}
+        />
       </Show>
       <Show when={open()}>
         <ul
@@ -229,6 +264,7 @@ export function PromptInput(props: PromptInputProps) {
         aria-controls={open() ? `${id}-options` : undefined}
         aria-activedescendant={open() ? optionId(active()) : undefined}
         onInput={(event) => {
+          setRejected(undefined);
           setDraft(event.currentTarget.value);
           merged.onValueChange?.(event.currentTarget.value);
           track();
@@ -297,6 +333,13 @@ export function PromptInput(props: PromptInputProps) {
             : (merged.submitLabel ?? t("promptInput.submit"))}
         </button>
       </div>
+      <Show when={rejected()} keyed>
+        {(list) => (
+          <p class="culmen-prompt-input__error" role="alert">
+            {[...new Set(list.map(rejection))].join(" ")}
+          </p>
+        )}
+      </Show>
     </form>
   );
 }
