@@ -2,6 +2,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   For,
   merge,
   omit,
@@ -23,6 +24,7 @@ import {
   TriggerMenuItem,
   TriggerMenuList,
   TriggerMenuStatus,
+  createTriggerMenuController,
   type TriggerDefinition,
 } from "@ui-sdk/solid/trigger-menu";
 import {
@@ -34,6 +36,7 @@ import {
   promptToText,
   type Attachment,
   type AttachmentRejection,
+  type InlineCompletionProvider,
   type PromptOption,
   type PromptValue,
   type SpecProps,
@@ -42,6 +45,7 @@ import type spec from "@culmen/core/specs/prompt-editor";
 import { Attachments } from "../attachments/attachments.tsx";
 import { useLocale } from "../locale/locale.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
+import type { attachInlineCompletion } from "./inline-completion.ts";
 
 type PromptEditorSpecProps = SpecProps<typeof spec>;
 
@@ -49,7 +53,7 @@ export type PromptOptionSource =
   | readonly PromptOption[]
   | ((query: string, signal: AbortSignal) => Promise<readonly PromptOption[]>);
 
-export type PromptEditorChangeReason = TokenInputValueChangeReason | "submit";
+export type PromptEditorChangeReason = TokenInputValueChangeReason | "submit" | "completion";
 
 export interface PromptEditorProps
   extends
@@ -82,6 +86,9 @@ export interface PromptEditorProps
   attachLabel?: string;
   modelLabel?: string;
   removeFileLabel?: (name: string) => string;
+  complete?: InlineCompletionProvider;
+  completionDelay?: number;
+  completionLabel?: (text: string) => string;
   start?: JSX.Element;
   end?: JSX.Element;
 }
@@ -138,18 +145,30 @@ export function PromptEditor(props: PromptEditorProps) {
     "attachLabel",
     "modelLabel",
     "removeFileLabel",
+    "complete",
+    "completionDelay",
+    "completionLabel",
     "start",
     "end",
     "class",
   );
   const controller = createTokenInputController();
+  const menu = createTriggerMenuController();
+  const description = createUniqueId();
   const [draft, setDraft] = createSignal<PromptValue>();
+  const [completion, setCompletion] = createSignal("");
+  const [spoken, setSpoken] = createSignal("");
   const [rejected, setRejected] = createSignal<readonly AttachmentRejection<File>[]>();
   const [trigger, setTrigger] = createSignal<string | null>(null);
   const value = () => merged.value ?? draft() ?? merged.defaultValue;
   const attachable = () => merged.onAttach !== undefined && !merged.disabled;
+  let form!: HTMLFormElement;
   let picker!: HTMLInputElement;
   let refocus = false;
+  let latest: PromptValue = [];
+  let locked = false;
+  let accepting = false;
+  let layer: { sync: () => void } | undefined;
 
   const change = (next: PromptValue, reason: PromptEditorChangeReason) => {
     setDraft(next);
@@ -196,6 +215,60 @@ export function PromptEditor(props: PromptEditorProps) {
     change([], "submit");
   };
 
+  const label = (text: string) =>
+    merged.completionLabel?.(text.trim()) ?? t("promptEditor.completion", { text: text.trim() });
+
+  createEffect(
+    () => [value(), merged.disabled] as const,
+    ([next, disabled]) => {
+      latest = next;
+      locked = disabled;
+      layer?.sync();
+    },
+  );
+
+  createEffect(
+    () => merged.complete !== undefined && ([merged.completionDelay] as const),
+    (options) => {
+      const editor = form.querySelector<HTMLElement>(".culmen-prompt-editor__field");
+      if (!options || !editor) return;
+      let attached: ReturnType<typeof attachInlineCompletion> | undefined;
+      let showing = "";
+      let active = true;
+      void import("./inline-completion.ts").then(({ attachInlineCompletion }) => {
+        if (!active) return;
+        layer = attached = attachInlineCompletion({
+          form,
+          editor,
+          controller,
+          menu,
+          complete: (request, signal) => merged.complete!(request, signal),
+          delay: options[0],
+          value: () => latest,
+          disabled: () => locked,
+          onChange: (text) => {
+            if (!text || !showing) setSpoken(text ? label(text) : "");
+            showing = text;
+            setCompletion(text);
+          },
+          onAccept: (text) => {
+            accepting = true;
+            controller.insert(text, { at: "end" });
+            accepting = false;
+            setSpoken(t("promptEditor.completionInserted", { text: text.trim() }));
+          },
+        });
+      });
+      return () => {
+        active = false;
+        attached?.dispose();
+        layer = undefined;
+        setCompletion("");
+        setSpoken("");
+      };
+    },
+  );
+
   createEffect(
     () => merged.attachments.length,
     (count) => {
@@ -207,6 +280,7 @@ export function PromptEditor(props: PromptEditorProps) {
 
   return (
     <form
+      ref={form}
       class={["culmen-prompt-input culmen-prompt-editor", merged.class]}
       data-streaming={merged.streaming ? "" : undefined}
       onSubmit={(event) => {
@@ -249,13 +323,29 @@ export function PromptEditor(props: PromptEditorProps) {
         submitShortcut="enter"
         getTokenDescription={describe}
         onValueChange={(next, details) => {
+          latest = next;
           setRejected(undefined);
-          change(next, details.reason);
+          change(next, accepting ? "completion" : details.reason);
         }}
         onSubmit={send}
       >
-        <TokenInputEditor {...rest} class="culmen-prompt-editor__field" />
+        <TokenInputEditor
+          {...rest}
+          class="culmen-prompt-editor__field"
+          aria-describedby={
+            [rest["aria-describedby"], completion() && description].filter(Boolean).join(" ") ||
+            undefined
+          }
+        />
+        <Show when={completion()}>
+          {(text) => (
+            <span id={description} hidden>
+              {label(text())}
+            </span>
+          )}
+        </Show>
         <TriggerMenu
+          controller={menu}
           triggers={triggers()}
           pendingAnnouncement={t("promptEditor.loading")}
           onOpenChange={(open, details) => open && setTrigger(details.trigger)}
@@ -292,7 +382,7 @@ export function PromptEditor(props: PromptEditorProps) {
                     ? t("promptEditor.loading")
                     : state.open
                       ? t("promptEditor.options", { count: state.count })
-                      : ""
+                      : spoken()
                 }
               />
             )}

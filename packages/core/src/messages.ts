@@ -98,6 +98,8 @@ export const messages = {
     one: "{count} option. Enter to insert it.",
     other: "{count} options. Up and Down to choose, Enter to insert.",
   },
+  "promptEditor.completion": "Suggestion, Tab to accept, Escape to dismiss: {text}",
+  "promptEditor.completionInserted": "Inserted {text}",
   "question.submit": "Submit",
   "question.skip": "Skip",
   "question.other": "Other",
