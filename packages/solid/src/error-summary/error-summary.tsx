@@ -1,0 +1,76 @@
+import { createUniqueId, For, merge, omit, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/error-summary";
+import { useLocale } from "../locale/locale.tsx";
+
+type ErrorSummarySpecProps = SpecProps<typeof spec>;
+
+export interface ErrorSummaryError {
+  message: string;
+  field?: string;
+}
+
+export interface ErrorSummaryProps
+  extends
+    ErrorSummarySpecProps,
+    Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof ErrorSummarySpecProps | "children" | "title"> {
+  title?: string;
+  errors: readonly ErrorSummaryError[];
+  autoFocus?: boolean;
+}
+
+const focusable = "input, select, textarea, button, [tabindex]";
+
+const focusField = (id: string) => {
+  const field = document.getElementById(id);
+  const control = field?.matches(focusable) ? field : field?.querySelector<HTMLElement>(focusable);
+  control?.focus();
+  return control != null;
+};
+
+export function ErrorSummary(props: ErrorSummaryProps) {
+  const { t } = useLocale();
+  const merged = merge({ autoFocus: true } as const, props);
+  const rest = omit(merged, "title", "errors", "autoFocus", "class");
+  const titleId = createUniqueId();
+  let root: HTMLDivElement | undefined;
+  onSettled(() => {
+    if (merged.autoFocus) root?.focus();
+  });
+  return (
+    <div
+      {...rest}
+      ref={root}
+      class={["culmen-error-summary", merged.class]}
+      role="alert"
+      tabindex="-1"
+      aria-labelledby={titleId}
+    >
+      <h2 class="culmen-error-summary__title" id={titleId}>
+        {merged.title ?? t("errorSummary.title")}
+      </h2>
+      <ul class="culmen-error-summary__list">
+        <For each={merged.errors}>
+          {(error) => (
+            <li class="culmen-error-summary__item">
+              <Show when={error.field} fallback={error.message}>
+                {(field) => (
+                  <a
+                    class="culmen-error-summary__link"
+                    href={`#${field()}`}
+                    onClick={(event) => {
+                      if (focusField(field())) event.preventDefault();
+                    }}
+                  >
+                    {error.message}
+                  </a>
+                )}
+              </Show>
+            </li>
+          )}
+        </For>
+      </ul>
+    </div>
+  );
+}

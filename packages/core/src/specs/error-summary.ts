@@ -1,0 +1,57 @@
+import { defineSpec } from "../index.ts";
+
+const item = (field: string, message: string) =>
+  `<li class="culmen-error-summary__item"><a class="culmen-error-summary__link" href="#${field}">${message}</a></li>`;
+
+export default defineSpec({
+  name: "ErrorSummary",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Lists every error in a form at the top of it after a failed submit. Each error links to its field, and the summary takes focus when it appears so the errors are read out.",
+  parts: {
+    root: { element: "div" },
+    title: { element: "h2" },
+    list: { element: "ul" },
+    item: { element: "li" },
+    link: { element: "a" },
+  },
+  props: {},
+  markup: {
+    html: `<div class="culmen-error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title"><h2 class="culmen-error-summary__title" id="error-summary-title"></h2><ul class="culmen-error-summary__list">${item("email", "Enter an email address, like name@example.com")}${item("start", "Enter a start time")}<li class="culmen-error-summary__item">Your session ran out, so sign in again</li></ul></div>`,
+    slots: { title: ".culmen-error-summary__title" },
+    attributes: {},
+  },
+  dataAttributes: [],
+  cssVars: [
+    "--culmen-error-summary-bg",
+    "--culmen-error-summary-border",
+    "--culmen-error-summary-title",
+  ],
+  keyboard: {
+    Tab: "move through the links",
+    Enter: "move focus to the field with the error",
+  },
+  a11y: {
+    role: "alert",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "2.1.1",
+      "2.4.3",
+      "2.4.4",
+      "2.4.7",
+      "3.3.1",
+      "3.3.3",
+      "4.1.3",
+    ],
+  },
+  useWhen: [
+    "A submitted form has errors: show the summary above the form and keep each error beside its field as well",
+  ],
+  doNotUseWhen: [
+    "One field is checked as the user types: show the error in its Field",
+    "A message that is not about form errors: use Alert",
+  ],
+});
