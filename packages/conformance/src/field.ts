@@ -65,6 +65,7 @@ export function describeField<P extends FieldContract>(
   render: Render<P>,
   spec: ComponentSpec = fieldSpec,
   contract: (node: Structure) => Structure = (node) => node,
+  { grouped = false } = {},
 ) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
@@ -75,7 +76,8 @@ export function describeField<P extends FieldContract>(
     document.body.append(host);
     disposers.push(render(props, host));
     const root = host.firstElementChild as HTMLElement;
-    return { root, control: root.querySelector<HTMLInputElement>("[aria-labelledby]")! };
+    const named = root.querySelector<HTMLInputElement>("[aria-labelledby]")!;
+    return { root, named, control: grouped ? named.querySelector("input")! : named };
   };
 
   const cases = (base: FieldContract) =>
@@ -130,9 +132,9 @@ export function describeField<P extends FieldContract>(
 
   describe(`${spec.name} behavior`, () => {
     test("names the control with its label and describes it with help text, then the error", () => {
-      const { control } = mount({ label, description, error } as P);
+      const { control, named } = mount({ label, description, error } as P);
       expect([...control.labels!].map((element) => element.textContent)).toEqual([label]);
-      const labelledBy = control.getAttribute("aria-labelledby")!;
+      const labelledBy = named.getAttribute("aria-labelledby")!;
       expect(document.getElementById(labelledBy)!.textContent).toBe(label);
       const describedBy = control.getAttribute("aria-describedby")!.split(" ");
       expect(describedBy.map((id) => document.getElementById(id)!.textContent)).toEqual([

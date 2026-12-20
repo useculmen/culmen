@@ -1,0 +1,9 @@
+@import "./date-picker.css";
+
+@layer culmen.components {
+  .culmen-date-range-picker__separator {
+    flex: none;
+    align-self: center;
+    color: var(--culmen-color-fg-muted);
+  }
+}
