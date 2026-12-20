@@ -1,4 +1,4 @@
-import { merge, omit, Show } from "solid-js";
+import { children, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
@@ -27,6 +27,7 @@ export function ToolCall(props: ToolCallProps) {
   const merged = merge({ state: "running" } as const, props);
   const rest = omit(merged, "state", "tool", "statusLabel", "class", "children", ...disclosureKeys);
   const disclosure = createDisclosure(merged);
+  const body = children(() => merged.children);
   return (
     <details
       {...rest}
@@ -41,8 +42,8 @@ export function ToolCall(props: ToolCallProps) {
           {merged.statusLabel ?? t(`toolCall.${merged.state}`)}
         </span>
       </summary>
-      <Show when={merged.children !== undefined}>
-        <div class="culmen-tool-call__body">{merged.children}</div>
+      <Show when={body() !== undefined}>
+        <div class="culmen-tool-call__body">{body()}</div>
       </Show>
     </details>
   );

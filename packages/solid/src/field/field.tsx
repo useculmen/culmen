@@ -1,4 +1,4 @@
-import { createUniqueId, merge, omit, Show } from "solid-js";
+import { children, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/field";
@@ -38,13 +38,15 @@ export function Field(props: FieldProps) {
     "class",
   );
   const id = createUniqueId();
+  const description = children(() => merged.description);
+  const error = children(() => merged.error);
   const control: FieldControlProps = {
     id: `${id}-control`,
     "aria-labelledby": `${id}-label`,
     get "aria-describedby"() {
       const ids = [
-        merged.description === undefined ? [] : `${id}-description`,
-        merged.error === undefined ? [] : `${id}-error`,
+        description() === undefined ? [] : `${id}-description`,
+        error() === undefined ? [] : `${id}-error`,
       ].flat();
       return ids.length === 0 ? undefined : ids.join(" ");
     },
@@ -70,14 +72,14 @@ export function Field(props: FieldProps) {
         {merged.label}
       </label>
       {merged.children(control)}
-      <Show when={merged.description !== undefined}>
+      <Show when={description() !== undefined}>
         <p class="culmen-field__description" id={`${id}-description`}>
-          {merged.description}
+          {description()}
         </p>
       </Show>
-      <Show when={merged.error !== undefined}>
+      <Show when={error() !== undefined}>
         <p class="culmen-field__error" id={`${id}-error`}>
-          {merged.error}
+          {error()}
         </p>
       </Show>
     </div>
