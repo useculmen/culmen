@@ -1,7 +1,12 @@
 import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/link-list";
 
-export type LinkListRootProps = JSX.HTMLAttributes<HTMLUListElement>;
+type LinkListSpecProps = SpecProps<typeof spec>;
+
+export interface LinkListRootProps
+  extends LinkListSpecProps, Omit<JSX.HTMLAttributes<HTMLUListElement>, keyof LinkListSpecProps> {}
 
 export interface LinkListItemProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string;
@@ -9,8 +14,14 @@ export interface LinkListItemProps extends JSX.AnchorHTMLAttributes<HTMLAnchorEl
 }
 
 function Root(props: LinkListRootProps) {
-  const rest = omit(props, "class");
-  return <ul {...rest} class={["culmen-link-list", props.class]} />;
+  const rest = omit(props, "virtual", "class");
+  return (
+    <ul
+      {...rest}
+      class={["culmen-link-list", props.class]}
+      data-virtual={props.virtual ? "" : undefined}
+    />
+  );
 }
 
 function Item(props: LinkListItemProps) {

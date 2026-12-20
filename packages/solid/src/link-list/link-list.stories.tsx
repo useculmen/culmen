@@ -63,3 +63,29 @@ function Issues() {
 }
 
 export const RowsWithDetails: Story = { render: () => <Issues /> };
+
+const manyIssues = Array.from({ length: 500 }, (_, index) => ({
+  id: `CUL-${900 - index}`,
+  title: issues[index % issues.length]!.title,
+}));
+
+export const VirtualLongList: Story = {
+  render: () => (
+    <div style={{ "inline-size": "22rem", "block-size": "14rem", "overflow-y": "auto" }}>
+      <LinkList.Root virtual aria-label="Issues">
+        <For each={manyIssues}>
+          {(issue, index) => (
+            <LinkList.Item href={`#issue=${issue.id}`} current={index() === 0}>
+              <Text size="sm" tone="muted">
+                {issue.id}
+              </Text>
+              <Text truncate style={{ flex: 1 }}>
+                {issue.title}
+              </Text>
+            </LinkList.Item>
+          )}
+        </For>
+      </LinkList.Root>
+    </div>
+  ),
+};
