@@ -1,0 +1,168 @@
+@import "./prompt-input.css";
+
+@layer culmen.components {
+  .culmen-prompt-editor {
+    --culmen-prompt-editor-max-height: calc(var(--culmen-size-control-lg) * 6);
+    --culmen-prompt-editor-token-bg: var(--culmen-color-accent-subtle);
+    --culmen-prompt-editor-token-fg: var(--culmen-color-accent-text);
+
+    & .culmen-prompt-input__actions {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+    }
+  }
+
+  .culmen-prompt-editor__field {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--culmen-size-control-md);
+    max-block-size: var(--culmen-prompt-editor-max-height);
+    overflow-y: auto;
+    padding: var(--culmen-space-2);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &:focus {
+      outline: none;
+    }
+
+    &[data-empty]::before {
+      content: attr(aria-placeholder);
+      color: var(--culmen-color-fg-muted);
+      pointer-events: none;
+    }
+
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    & [data-token-type] {
+      position: relative;
+      display: inline-block;
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      overflow: hidden;
+      padding-inline: var(--culmen-space-1);
+      border: var(--culmen-border-width-hairline) solid transparent;
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-prompt-editor-token-bg);
+      color: var(--culmen-prompt-editor-token-fg);
+      font-weight: var(--culmen-font-weight-medium);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+
+    & [data-token-type="mention"] > :first-child::before {
+      content: "@" / "";
+    }
+
+    & [data-token-type="command"] > :first-child::before {
+      content: "/" / "";
+    }
+
+    & [data-pending] {
+      border-color: currentcolor;
+      border-style: dashed;
+
+      & > :first-child::after {
+        content: "…" / "";
+      }
+    }
+
+    & [data-unresolved] {
+      border-color: var(--culmen-color-warning-border);
+      border-style: dashed;
+      background: var(--culmen-color-warning-subtle);
+      color: var(--culmen-color-warning-text);
+
+      & > :first-child::after {
+        content: "?" / "";
+      }
+    }
+  }
+
+  .culmen-prompt-editor__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    margin-inline-start: auto;
+  }
+
+  .culmen-prompt-editor__menu {
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: min(14rem, var(--available-width));
+    max-inline-size: min(24rem, var(--available-width));
+    max-block-size: var(--available-height);
+    margin: 0;
+    padding: var(--culmen-space-1);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    box-shadow: var(--culmen-shadow-overlay);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    transition: opacity var(--culmen-duration-popup) var(--culmen-easing-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 0;
+    }
+  }
+
+  .culmen-prompt-editor__option {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-space-6);
+    padding: var(--culmen-space-1) var(--culmen-space-2);
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    cursor: pointer;
+
+    &[data-highlighted] {
+      background: var(--culmen-color-bg-hover);
+    }
+  }
+
+  .culmen-prompt-editor__option-label {
+    flex: none;
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-prompt-editor__option-detail {
+    overflow: hidden;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-prompt-editor__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-prompt-editor__field [data-token-type] {
+      border-color: CanvasText;
+    }
+
+    .culmen-prompt-editor__option[data-highlighted] {
+      outline: var(--culmen-border-width-hairline) solid Highlight;
+    }
+  }
+}

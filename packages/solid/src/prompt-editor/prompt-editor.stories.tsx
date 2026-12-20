@@ -1,0 +1,306 @@
+import "@culmen/css/conversation.css";
+import "@culmen/css/message.css";
+import "@culmen/css/prompt-editor.css";
+import "@culmen/css/stack.css";
+import spec from "@culmen/core/specs/prompt-editor";
+import type { Attachment, PromptValue } from "@culmen/core";
+import fileIconSprite from "@culmen/icons/files.svg?url";
+import iconSprite from "@culmen/icons/sprite.svg?url";
+import { createSignal, For, onCleanup, Show } from "solid-js";
+import { fn } from "storybook/test";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Conversation } from "../conversation/conversation.tsx";
+import { FileIconProvider } from "../file-icon/file-icon.tsx";
+import { IconProvider } from "../icon/icon.tsx";
+import { LocaleProvider } from "../locale/locale.tsx";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay } from "../story-support/replay.tsx";
+import { turns, type Turn } from "../story-support/retry-chat.ts";
+import { PromptEditor } from "./prompt-editor.tsx";
+
+const mentions = [
+  { value: "upload.ts", label: "upload.ts", description: "src/upload.ts" },
+  { value: "retry.ts", label: "retry.ts", description: "src/retry.ts" },
+  { value: "retry.test.ts", label: "retry.test.ts", description: "src/retry.test.ts" },
+  { value: "maya", label: "Maya Chen", description: "Reviewer" },
+];
+
+const commands = [
+  { value: "explain", label: "explain", description: "Explain the selected code" },
+  { value: "fix", label: "fix", description: "Propose a fix for a failing test" },
+  { value: "test", label: "test", description: "Write tests for a file" },
+  { value: "summarize", label: "summarize", description: "Summarize this thread" },
+];
+
+const models = [
+  { value: "fast", label: "Fast" },
+  { value: "deep", label: "Deep" },
+];
+
+const draft: PromptValue = [
+  { type: "command", value: "fix", label: "fix" },
+  " the retry in ",
+  { type: "mention", value: "upload.ts", label: "upload.ts" },
+  " and ask ",
+  { type: "mention", value: "maya", label: "Maya Chen" },
+  " to review it. Compare with ",
+  { type: "mention", value: "pr-412", label: "PR 412", status: "pending" },
+  " from ",
+  { type: "mention", value: "alex", label: "Alex", status: "unresolved" },
+  ".",
+];
+
+const meta = {
+  title: "AI/PromptEditor",
+  component: PromptEditor,
+  parameters: { spec },
+  args: {
+    "aria-label": "Message the assistant",
+    placeholder: "Ask about your code",
+    onSubmit: fn(),
+    onStop: fn(),
+    onValueChange: fn(),
+    onModelChange: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <IconProvider sprite={iconSprite}>
+        <FileIconProvider sprite={fileIconSprite}>{Story()}</FileIconProvider>
+      </IconProvider>
+    ),
+  ],
+  render: (args) => (
+    <Stack style={{ "inline-size": "22rem" }}>
+      <PromptEditor {...args} />
+    </Stack>
+  ),
+} satisfies Meta<typeof PromptEditor>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const MentionsAndCommands: Story = {
+  args: {
+    mentions,
+    commands,
+    models,
+    model: "fast",
+    placeholder: "Type @ to mention a file or a person, / for a command",
+  },
+};
+
+export const DraftWithTokens: Story = {
+  args: { mentions, commands, defaultValue: draft },
+};
+
+const uploads: Attachment[] = [
+  { id: "trace", name: "upload-trace.log", size: 48_200, type: "text/plain" },
+  {
+    id: "chart",
+    name: "retry-chart.png",
+    size: 1_240_000,
+    type: "image/png",
+    status: "uploading",
+    progress: 0.4,
+  },
+  {
+    id: "recording",
+    name: "screen-recording.mov",
+    size: 84_000_000,
+    type: "video/quicktime",
+    status: "error",
+    error: "Larger than the 50 MB limit",
+  },
+];
+
+export const UploadingAndFailedFiles: Story = {
+  args: {
+    defaultValue: ["Why does the upload in this trace stop after one try?"],
+    accept: ".log,.ts,image/*,video/*",
+    maxFiles: 4,
+    maxFileSize: 50_000_000,
+  },
+  render: (args) => {
+    const [attachments, setAttachments] = createSignal<readonly Attachment[]>(uploads);
+    let next = 0;
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          attachments={attachments()}
+          onAttach={(files) =>
+            setAttachments((current) => [
+              ...current,
+              ...files.map((file) => ({
+                id: `picked-${next++}`,
+                name: file.name,
+                size: file.size,
+                type: file.type,
+              })),
+            ])
+          }
+          onRemoveAttachment={(id) =>
+            setAttachments((current) => current.filter((attachment) => attachment.id !== id))
+          }
+        />
+      </Stack>
+    );
+  },
+};
+
+export const StopReply: Story = {
+  args: { streaming: true, models, model: "deep" },
+};
+
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+    mentions,
+    models,
+    model: "fast",
+    onAttach: fn(),
+    placeholder: "Sign in to ask the assistant",
+  },
+};
+
+const german = {
+  "promptInput.submit": "Senden",
+  "promptInput.stop": "Stoppen",
+  "promptInput.attach": "Dateien anhängen",
+  "promptInput.model": "Modell",
+  "promptEditor.mentions": "Erwähnungen",
+  "promptEditor.commands": "Befehle",
+  "promptEditor.mention": "Erwähnung",
+  "promptEditor.command": "Befehl",
+  "promptEditor.pendingToken": "{type}, wird geladen",
+  "promptEditor.unresolvedToken": "{type}, nicht zugeordnet",
+  "promptEditor.loading": "Wird geladen",
+  "promptEditor.options": {
+    one: "{count} Vorschlag. Mit Eingabe einfügen.",
+    other: "{count} Vorschläge. Mit Pfeiltasten wählen, mit Eingabe einfügen.",
+  },
+  "attachments.label": "Anhänge",
+  "attachments.remove": "{name} entfernen",
+  "attachments.uploading": "Wird hochgeladen, {percent}",
+};
+
+export const German: Story = {
+  args: {
+    "aria-label": "Nachricht an den Assistenten",
+    placeholder: "Frag etwas zu deinem Code",
+    mentions,
+    commands,
+    models: [
+      { value: "fast", label: "Schnell" },
+      { value: "deep", label: "Gründlich" },
+    ],
+    model: "fast",
+    defaultValue: [
+      "Erkläre ",
+      { type: "mention", value: "retry.ts", label: "retry.ts" },
+      " für ",
+      { type: "mention", value: "maya", label: "Maya Chen" },
+    ],
+    attachments: [{ ...uploads[1]!, progress: 0.75 }],
+    onAttach: fn(),
+  },
+  render: (args) => (
+    <LocaleProvider locale="de-DE" messages={german}>
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor {...args} />
+      </Stack>
+    </LocaleProvider>
+  ),
+};
+
+export const LiveChat: Story = {
+  render: (args) => {
+    const replies = [turns[3]!.text, turns[5]!.text].map((text) => createReplay(text, 90));
+    const [history, setHistory] = createSignal<Turn[]>(turns.slice(0, 2));
+    const [current, setCurrent] = createSignal(-1);
+    const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
+    const live = () => replies[current()];
+    const timers = new Set<ReturnType<typeof setInterval>>();
+    onCleanup(() => timers.forEach(clearInterval));
+    let next = 0;
+    const upload = (file: File) => {
+      const id = `file-${next++}`;
+      setAttachments((list) => [
+        ...list,
+        { id, name: file.name, size: file.size, type: file.type, status: "uploading", progress: 0 },
+      ]);
+      const timer = setInterval(() => {
+        setAttachments((list) =>
+          list.map((attachment) => {
+            if (attachment.id !== id) return attachment;
+            const progress = Math.min(1, (attachment.progress ?? 0) + 0.25);
+            if (progress < 1) return { ...attachment, progress };
+            clearInterval(timer);
+            timers.delete(timer);
+            return { id, name: file.name, size: file.size, type: file.type };
+          }),
+        );
+      }, 300);
+      timers.add(timer);
+    };
+    return (
+      <Stack gap="2" style={{ "inline-size": "22rem", "block-size": "28rem" }}>
+        <Conversation aria-label="Conversation about retrying uploads">
+          <For each={history()}>
+            {(turn) => (
+              <Message from={turn.from} author={turn.from === "user" ? "You" : "Assistant"}>
+                {turn.text}
+              </Message>
+            )}
+          </For>
+          <Show when={live()}>
+            {(reply) => (
+              <Message author="Assistant" streaming={reply().streaming()}>
+                {reply().text()}
+              </Message>
+            )}
+          </Show>
+        </Conversation>
+        <PromptEditor
+          {...args}
+          mentions={mentions}
+          commands={commands}
+          models={models}
+          model="fast"
+          placeholder="Ask a follow-up, @ to mention, / for a command"
+          attachments={attachments()}
+          onAttach={(files) => files.forEach(upload)}
+          onRemoveAttachment={(id) =>
+            setAttachments((list) => list.filter((attachment) => attachment.id !== id))
+          }
+          streaming={live()?.streaming() ?? false}
+          onSubmit={(value, text) => {
+            const previous = live();
+            const reply = (current() + 1) % replies.length;
+            const label = value
+              .map((segment) => (typeof segment === "string" ? segment : segment.label))
+              .join("");
+            const files = attachments().map((attachment) => attachment.name);
+            setHistory((earlier) => [
+              ...earlier,
+              ...(previous ? [{ from: "assistant" as const, text: previous.text() }] : []),
+              { from: "user", text: label.trim() || files.join(", ") },
+            ]);
+            setAttachments([]);
+            setCurrent(reply);
+            replies[reply]!.start();
+            args.onSubmit?.(value, text);
+          }}
+          onStop={() => {
+            live()?.stop();
+            args.onStop?.();
+          }}
+        />
+      </Stack>
+    );
+  },
+};
