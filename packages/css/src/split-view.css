@@ -1,0 +1,47 @@
+@layer culmen.components {
+  .culmen-split-view {
+    --culmen-split-view-list-size: 24rem;
+    --culmen-split-view-border: var(--culmen-color-border-default);
+
+    display: flex;
+    min-block-size: 0;
+    block-size: 100%;
+    container-type: inline-size;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+  }
+
+  .culmen-split-view__list,
+  .culmen-split-view__detail {
+    min-inline-size: 0;
+    overflow: auto;
+  }
+
+  .culmen-split-view__list {
+    flex: 0 0 var(--culmen-split-view-list-size);
+
+    &:only-child {
+      flex: 1;
+    }
+  }
+
+  .culmen-split-view__detail {
+    flex: 1;
+    border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-split-view-border);
+  }
+
+  @container (max-inline-size: 40rem) {
+    .culmen-split-view__list {
+      flex: 1;
+    }
+
+    .culmen-split-view__detail {
+      border-inline-start: 0;
+    }
+
+    .culmen-split-view[data-open] > .culmen-split-view__list:not(:only-child),
+    .culmen-split-view:not([data-open]) > .culmen-split-view__detail {
+      display: none;
+    }
+  }
+}
