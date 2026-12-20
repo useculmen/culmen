@@ -17,6 +17,7 @@ import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
+import "@culmen/css/split-view.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
@@ -45,6 +46,7 @@ import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
+import { SplitView } from "../split-view/split-view.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
@@ -154,7 +156,12 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 type Load = "ready" | "loading" | "failed";
 
-function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
+function Tracker(props: {
+  initial?: Partial<Place>;
+  issues?: Issue[];
+  load?: Load;
+  inlineSize?: string;
+}) {
   const issues = untrack(() => props.issues ?? firstIssues);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
@@ -233,7 +240,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       <Sidebar.Provider
         style={{
           "--culmen-sidebar-height": "45.5rem",
-          "inline-size": "78rem",
+          "inline-size": props.inlineSize ?? "78rem",
           "font-family": "var(--culmen-font-family-text)",
           color: "var(--culmen-color-fg-default)",
         }}
@@ -262,19 +269,28 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
           </Sidebar.Content>
           <Sidebar.Rail />
         </Sidebar.Root>
-        <Sidebar.Inset id="main" tabindex="-1">
+        <Sidebar.Inset
+          id="main"
+          tabindex="-1"
+          style={{
+            display: "grid",
+            "grid-template-rows": "auto minmax(0, 1fr)",
+            "block-size": "45.5rem",
+          }}
+        >
           <Stack
             as="header"
             direction="row"
             align="center"
             gap="3"
+            wrap
             style={{ padding: "0.5rem 1rem", "border-block-end": border }}
           >
             <Sidebar.Trigger />
-            <Heading level={1} size="md" style={{ flex: 1 }}>
+            <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
               {view().label}
             </Heading>
-            <div ref={filter} style={{ "inline-size": "16rem" }}>
+            <div ref={filter} style={{ flex: "0 1 16rem" }}>
               <TextField
                 label={<VisuallyHidden>Filter issues</VisuallyHidden>}
                 type="search"
@@ -299,16 +315,13 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
               ?
             </Button>
           </Stack>
-          <div
-            style={{
-              display: "grid",
-              "grid-template-columns": open() ? "minmax(0, 1fr) 28rem" : "minmax(0, 1fr)",
-              "block-size": "calc(45.5rem - 3.5rem)",
-            }}
+          <SplitView.Root
+            open={open() !== undefined}
+            style={{ "--culmen-split-view-list-size": "calc(100% - 30rem)" }}
           >
-            <div
+            <SplitView.List
               aria-busy={load() === "loading" ? "true" : undefined}
-              style={{ padding: "0.5rem 1rem", overflow: "auto" }}
+              style={{ padding: "0.5rem 1rem" }}
             >
               <Show when={load() === "loading"}>
                 <Stack
@@ -395,77 +408,77 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                   )}
                 </For>
               </Show>
-            </div>
+            </SplitView.List>
             <Show when={open()}>
               {(issue) => (
-                <section
-                  aria-labelledby="issue-title"
-                  style={{
-                    display: "grid",
-                    "align-content": "start",
-                    gap: "1rem",
-                    padding: "1rem",
-                    overflow: "auto",
-                    "border-inline-start": border,
-                  }}
-                >
-                  <Stack as="header" direction="row" align="start" gap="2">
-                    <Stack gap="1" style={{ flex: 1 }}>
-                      <Text tone="muted">{issue().id}</Text>
-                      <Heading id="issue-title" level={2} size="lg">
-                        {issue().title}
-                      </Heading>
-                    </Stack>
-                    <ShortcutButton
-                      keys="escape"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setIssue(null)}
-                    >
-                      Close
-                    </ShortcutButton>
-                  </Stack>
-                  <Text as="p">{issue().summary}</Text>
-                  <Grid columns="2">
-                    <NativeSelect
-                      label="Status"
-                      defaultValue={issue().status}
-                      items={[...statuses]}
-                    />
-                    <NativeSelect
-                      label="Priority"
-                      defaultValue={issue().priority}
-                      items={[...priorities]}
-                    />
-                  </Grid>
-                  <NativeSelect
-                    label="Assignee"
-                    defaultValue={issue().assignee}
-                    items={[...people]}
-                  />
-                  <ActivityLog
-                    aria-label="Issue activity"
-                    entries={[
-                      { title: `${issue().assignee} was assigned`, time: "Mon" },
-                      { title: `Priority set to ${issue().priority}`, time: "Mon" },
-                      { title: `Moved to ${issue().status}`, time: "Tue" },
-                    ]}
-                  />
-                  <form
-                    style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
-                    onSubmit={(event) => event.preventDefault()}
+                <SplitView.Detail>
+                  <section
+                    aria-labelledby="issue-title"
+                    style={{
+                      display: "grid",
+                      "align-content": "start",
+                      gap: "1rem",
+                      padding: "1rem",
+                    }}
                   >
-                    <div style={{ "inline-size": "100%" }}>
-                      <TextArea label="Comment" name="comment" rows={3} />
-                    </div>
-                    <Button type="submit" size="sm">
-                      Comment
-                    </Button>
-                  </form>
-                </section>
+                    <Stack as="header" direction="row" align="start" gap="2">
+                      <Stack gap="1" style={{ flex: 1 }}>
+                        <Text tone="muted">{issue().id}</Text>
+                        <Heading id="issue-title" level={2} size="lg">
+                          {issue().title}
+                        </Heading>
+                      </Stack>
+                      <ShortcutButton
+                        keys="escape"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIssue(null)}
+                      >
+                        Close
+                      </ShortcutButton>
+                    </Stack>
+                    <Text as="p">{issue().summary}</Text>
+                    <Grid columns="2">
+                      <NativeSelect
+                        label="Status"
+                        defaultValue={issue().status}
+                        items={[...statuses]}
+                      />
+                      <NativeSelect
+                        label="Priority"
+                        defaultValue={issue().priority}
+                        items={[...priorities]}
+                      />
+                    </Grid>
+                    <NativeSelect
+                      label="Assignee"
+                      defaultValue={issue().assignee}
+                      items={[...people]}
+                    />
+                    <ActivityLog
+                      aria-label="Issue activity"
+                      entries={[
+                        { title: `${issue().assignee} was assigned`, time: "Mon" },
+                        { title: `Priority set to ${issue().priority}`, time: "Mon" },
+                        { title: `Moved to ${issue().status}`, time: "Tue" },
+                      ]}
+                    />
+                    <form
+                      style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
+                      onSubmit={(event) => event.preventDefault()}
+                    >
+                      <div style={{ "inline-size": "100%" }}>
+                        <TextArea label="Comment" name="comment" rows={3} />
+                      </div>
+                      <Button type="submit" size="sm">
+                        Comment
+                      </Button>
+                    </form>
+                  </section>
+                </SplitView.Detail>
               )}
             </Show>
-          </div>
+          </SplitView.Root>
           <LiveRegion>
             {shown().length === 1 ? "1 issue shown" : `${shown().length} issues shown`}
           </LiveRegion>
@@ -584,4 +597,16 @@ export const TrackerNoIssues: Story = { render: () => <Tracker issues={[]} /> };
 
 export const TrackerNothingFound: Story = {
   render: () => <Tracker initial={{ view: "all", query: "billing" }} />,
+};
+
+const phone = { screenshot: { width: 392, height: 760 }, layout: "fullscreen" };
+
+export const TrackerPhoneList: Story = {
+  parameters: phone,
+  render: () => <Tracker inlineSize="22.5rem" />,
+};
+
+export const TrackerPhoneIssueOpen: Story = {
+  parameters: phone,
+  render: () => <Tracker inlineSize="22.5rem" initial={{ issue: "CUL-142" }} />,
 };
