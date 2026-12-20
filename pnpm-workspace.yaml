@@ -53,4 +53,5 @@ catalog:
 catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
+    "@tanstack/form-core": "^1.33.6"
     "solid-js": "^2.0.0"

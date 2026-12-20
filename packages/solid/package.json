@@ -56,12 +56,19 @@
     "@solidjs/web": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
+    "@tanstack/form-core": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:"
   },
   "peerDependencies": {
     "@solidjs/web": "catalog:peers",
+    "@tanstack/form-core": "catalog:peers",
     "solid-js": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/form-core": {
+      "optional": true
+    }
   }
 }
