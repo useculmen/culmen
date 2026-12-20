@@ -1,3 +1,4 @@
+import "@culmen/css/app-shell.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/button.css";
 import "@culmen/css/code-block.css";
@@ -18,6 +19,7 @@ import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AppShell } from "../app-shell/app-shell.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Button } from "../button/button.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
@@ -176,253 +178,260 @@ function Assistant(props: { initial?: Partial<Place> }) {
   useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
 
   return (
-    <Sidebar.Provider
-      style={{
-        "--culmen-sidebar-height": "45.5rem",
-        "inline-size": "78rem",
-        "font-family": "var(--culmen-font-family-text)",
-        color: "var(--culmen-color-fg-default)",
-      }}
-    >
-      <Sidebar.Root collapsible="icon">
-        <Sidebar.Header>
-          <strong style={{ padding: "0.25rem 0.5rem" }}>Assistant</strong>
-        </Sidebar.Header>
-        <Sidebar.Content>
-          <Sidebar.Group>
-            <Sidebar.Menu>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuLink
-                  href={link(fresh)}
-                  current={chatId() === fresh}
-                  aria-keyshortcuts={freshHint.ariaKeyshortcuts()}
-                >
-                  New chat
-                </Sidebar.MenuLink>
-              </Sidebar.MenuItem>
-            </Sidebar.Menu>
-          </Sidebar.Group>
-          <For each={groups}>
-            {(group) => (
-              <Show when={saved().some((entry) => entry.when === group)}>
-                <Sidebar.Group label={group}>
-                  <Sidebar.Menu>
-                    <For each={saved().filter((entry) => entry.when === group)}>
-                      {(entry) => (
-                        <Sidebar.MenuItem>
-                          <Sidebar.MenuLink href={link(entry.id)} current={chatId() === entry.id}>
-                            {entry.title}
-                          </Sidebar.MenuLink>
-                        </Sidebar.MenuItem>
-                      )}
-                    </For>
-                  </Sidebar.Menu>
-                </Sidebar.Group>
-              </Show>
-            )}
-          </For>
-        </Sidebar.Content>
-        <Sidebar.Rail />
-      </Sidebar.Root>
-      <Sidebar.Inset
-        id="main"
-        tabindex="-1"
+    <AppShell.Root>
+      <Sidebar.Provider
         style={{
-          display: "grid",
-          "grid-template-rows": "auto minmax(0, 1fr)",
-          "block-size": "45.5rem",
+          "--culmen-sidebar-height": "45.5rem",
+          "inline-size": "78rem",
+          "font-family": "var(--culmen-font-family-text)",
+          color: "var(--culmen-color-fg-default)",
         }}
       >
-        <header
-          style={{
-            display: "flex",
-            "align-items": "center",
-            gap: "0.75rem",
-            padding: "0.5rem 1rem",
-            "border-block-end": border,
-          }}
-        >
-          <Sidebar.Trigger />
-          <h1 style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}>
-            {chat()?.title ?? "New chat"}
-          </h1>
-          <Show when={chat()}>
-            <AgentStatus state="done" />
-          </Show>
-          <Show when={chat()?.artifact}>
-            <ShortcutButton
-              keys="mod+."
-              variant="outline"
-              size="sm"
-              aria-expanded={place().artifact ? "true" : "false"}
-              aria-controls={place().artifact ? "artifact" : undefined}
-              onClick={() => go({ artifact: !place().artifact })}
-            >
-              Artifact
-            </ShortcutButton>
-          </Show>
-          <ShortcutButton keys="mod+k" variant="outline" size="sm" onClick={() => setPalette(true)}>
-            Search chats
-          </ShortcutButton>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts="?"
-            onClick={() => setHelp(true)}
-          >
-            ?
-          </Button>
-        </header>
-        <div
+        <Sidebar.Root collapsible="icon">
+          <Sidebar.Header>
+            <strong style={{ padding: "0.25rem 0.5rem" }}>Assistant</strong>
+          </Sidebar.Header>
+          <Sidebar.Content>
+            <Sidebar.Group>
+              <Sidebar.Menu>
+                <Sidebar.MenuItem>
+                  <Sidebar.MenuLink
+                    href={link(fresh)}
+                    current={chatId() === fresh}
+                    aria-keyshortcuts={freshHint.ariaKeyshortcuts()}
+                  >
+                    New chat
+                  </Sidebar.MenuLink>
+                </Sidebar.MenuItem>
+              </Sidebar.Menu>
+            </Sidebar.Group>
+            <For each={groups}>
+              {(group) => (
+                <Show when={saved().some((entry) => entry.when === group)}>
+                  <Sidebar.Group label={group}>
+                    <Sidebar.Menu>
+                      <For each={saved().filter((entry) => entry.when === group)}>
+                        {(entry) => (
+                          <Sidebar.MenuItem>
+                            <Sidebar.MenuLink href={link(entry.id)} current={chatId() === entry.id}>
+                              {entry.title}
+                            </Sidebar.MenuLink>
+                          </Sidebar.MenuItem>
+                        )}
+                      </For>
+                    </Sidebar.Menu>
+                  </Sidebar.Group>
+                </Show>
+              )}
+            </For>
+          </Sidebar.Content>
+          <Sidebar.Rail />
+        </Sidebar.Root>
+        <Sidebar.Inset
+          id="main"
+          tabindex="-1"
           style={{
             display: "grid",
-            "grid-template-columns": artifact() ? "minmax(0, 1fr) 30rem" : "minmax(0, 1fr)",
-            "min-block-size": 0,
+            "grid-template-rows": "auto minmax(0, 1fr)",
+            "block-size": "45.5rem",
           }}
         >
+          <header
+            style={{
+              display: "flex",
+              "align-items": "center",
+              gap: "0.75rem",
+              padding: "0.5rem 1rem",
+              "border-block-end": border,
+            }}
+          >
+            <Sidebar.Trigger />
+            <h1 style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}>
+              {chat()?.title ?? "New chat"}
+            </h1>
+            <Show when={chat()}>
+              <AgentStatus state="done" />
+            </Show>
+            <Show when={chat()?.artifact}>
+              <ShortcutButton
+                keys="mod+."
+                variant="outline"
+                size="sm"
+                aria-expanded={place().artifact ? "true" : "false"}
+                aria-controls={place().artifact ? "artifact" : undefined}
+                onClick={() => go({ artifact: !place().artifact })}
+              >
+                Artifact
+              </ShortcutButton>
+            </Show>
+            <ShortcutButton
+              keys="mod+k"
+              variant="outline"
+              size="sm"
+              onClick={() => setPalette(true)}
+            >
+              Search chats
+            </ShortcutButton>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Keyboard shortcuts"
+              aria-keyshortcuts="?"
+              onClick={() => setHelp(true)}
+            >
+              ?
+            </Button>
+          </header>
           <div
             style={{
               display: "grid",
-              "grid-template-rows": "minmax(0, 1fr) auto",
+              "grid-template-columns": artifact() ? "minmax(0, 1fr) 30rem" : "minmax(0, 1fr)",
               "min-block-size": 0,
-              "max-inline-size": "48rem",
-              "inline-size": "100%",
-              "justify-self": "center",
             }}
           >
-            <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>
-              <Show
-                when={chat()}
-                fallback={
-                  <div
-                    style={{
-                      display: "grid",
-                      "place-content": "center",
-                      "text-align": "center",
-                      "block-size": "100%",
-                      gap: "0.5rem",
-                    }}
-                  >
-                    <h2 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
-                      What are you working on?
-                    </h2>
-                    <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>
-                      Press <Kbd>/</Kbd> to start writing.
-                    </p>
-                  </div>
-                }
-              >
-                {(current) => (
-                  <Conversation aria-label={current().title}>
-                    <For each={current().turns}>
-                      {(turn) => (
-                        <div style={{ display: "grid", gap: "0.5rem" }}>
-                          <Show when={turn.tool}>
-                            {(tool) => (
-                              <ToolCall tool={tool()} state="succeeded">
-                                path: src/retry.ts
-                              </ToolCall>
-                            )}
-                          </Show>
-                          <Show
-                            when={turn.from === "assistant"}
-                            fallback={
-                              <Message from="user" author="You">
-                                {turn.text}
-                              </Message>
-                            }
-                          >
-                            <Message author="Assistant">
-                              <Markdown>{turn.text}</Markdown>
-                            </Message>
-                          </Show>
-                        </div>
-                      )}
-                    </For>
-                  </Conversation>
-                )}
-              </Show>
-            </div>
             <div
-              ref={composer}
-              style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}
+              style={{
+                display: "grid",
+                "grid-template-rows": "minmax(0, 1fr) auto",
+                "min-block-size": 0,
+                "max-inline-size": "48rem",
+                "inline-size": "100%",
+                "justify-self": "center",
+              }}
             >
-              <Show when={chat() === undefined}>
-                <Suggestions
-                  aria-label="Suggested prompts"
-                  items={["Draft a release note", "Explain this error", "Plan a migration"]}
-                  onSelect={send}
-                />
-              </Show>
-              <PromptInput
-                aria-label="Message the assistant"
-                aria-keyshortcuts="/"
-                placeholder="Ask anything"
-                onSubmit={send}
-              />
-            </div>
-          </div>
-          <Show when={artifact()}>
-            {(shown) => (
-              <aside
-                id="artifact"
-                aria-labelledby="artifact-title"
-                style={{
-                  display: "grid",
-                  "align-content": "start",
-                  "grid-template-columns": "minmax(0, 1fr)",
-                  gap: "0.75rem",
-                  padding: "1rem",
-                  overflow: "auto",
-                  "border-inline-start": border,
-                }}
+              <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>
+                <Show
+                  when={chat()}
+                  fallback={
+                    <div
+                      style={{
+                        display: "grid",
+                        "place-content": "center",
+                        "text-align": "center",
+                        "block-size": "100%",
+                        gap: "0.5rem",
+                      }}
+                    >
+                      <h2 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
+                        What are you working on?
+                      </h2>
+                      <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>
+                        Press <Kbd>/</Kbd> to start writing.
+                      </p>
+                    </div>
+                  }
+                >
+                  {(current) => (
+                    <Conversation aria-label={current().title}>
+                      <For each={current().turns}>
+                        {(turn) => (
+                          <div style={{ display: "grid", gap: "0.5rem" }}>
+                            <Show when={turn.tool}>
+                              {(tool) => (
+                                <ToolCall tool={tool()} state="succeeded">
+                                  path: src/retry.ts
+                                </ToolCall>
+                              )}
+                            </Show>
+                            <Show
+                              when={turn.from === "assistant"}
+                              fallback={
+                                <Message from="user" author="You">
+                                  {turn.text}
+                                </Message>
+                              }
+                            >
+                              <Message author="Assistant">
+                                <Markdown>{turn.text}</Markdown>
+                              </Message>
+                            </Show>
+                          </div>
+                        )}
+                      </For>
+                    </Conversation>
+                  )}
+                </Show>
+              </div>
+              <div
+                ref={composer}
+                style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}
               >
-                <header style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
-                  <h2
-                    id="artifact-title"
-                    style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}
-                  >
-                    {shown().title}
-                  </h2>
-                  <Button variant="ghost" size="sm" onClick={() => go({ artifact: false })}>
-                    Close
-                  </Button>
-                </header>
-                <CodeBlock code={shown().code} language={shown().language} />
-              </aside>
-            )}
-          </Show>
-        </div>
-      </Sidebar.Inset>
-      <CommandPalette
-        shortcut="mod+k"
-        open={palette()}
-        onOpenChange={setPalette}
-        label="Search chats"
-        onAction={(value) => (value === fresh ? start() : go({ chat: value, artifact: false }))}
-        items={[
-          { value: fresh, label: "Start a new chat", shortcut: "mod+shift+o" },
-          {
-            type: "group",
-            label: "Chats",
-            items: saved().map((entry) => ({ value: entry.id, label: entry.title })),
-          },
-        ]}
-      />
-      <Dialog.Root open={help()} onOpenChange={setHelp}>
-        <Dialog.Content size="sm">
-          <Dialog.Title>Keyboard shortcuts</Dialog.Title>
-          <Dialog.Description>Single keys pause while you type a message.</Dialog.Description>
-          <Show when={help()}>
-            <ShortcutList />
-          </Show>
-          <Dialog.Actions>
-            <Dialog.Close>Done</Dialog.Close>
-          </Dialog.Actions>
-        </Dialog.Content>
-      </Dialog.Root>
-    </Sidebar.Provider>
+                <Show when={chat() === undefined}>
+                  <Suggestions
+                    aria-label="Suggested prompts"
+                    items={["Draft a release note", "Explain this error", "Plan a migration"]}
+                    onSelect={send}
+                  />
+                </Show>
+                <PromptInput
+                  aria-label="Message the assistant"
+                  aria-keyshortcuts="/"
+                  placeholder="Ask anything"
+                  onSubmit={send}
+                />
+              </div>
+            </div>
+            <Show when={artifact()}>
+              {(shown) => (
+                <aside
+                  id="artifact"
+                  aria-labelledby="artifact-title"
+                  style={{
+                    display: "grid",
+                    "align-content": "start",
+                    "grid-template-columns": "minmax(0, 1fr)",
+                    gap: "0.75rem",
+                    padding: "1rem",
+                    overflow: "auto",
+                    "border-inline-start": border,
+                  }}
+                >
+                  <header style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
+                    <h2
+                      id="artifact-title"
+                      style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}
+                    >
+                      {shown().title}
+                    </h2>
+                    <Button variant="ghost" size="sm" onClick={() => go({ artifact: false })}>
+                      Close
+                    </Button>
+                  </header>
+                  <CodeBlock code={shown().code} language={shown().language} />
+                </aside>
+              )}
+            </Show>
+          </div>
+        </Sidebar.Inset>
+        <CommandPalette
+          shortcut="mod+k"
+          open={palette()}
+          onOpenChange={setPalette}
+          label="Search chats"
+          onAction={(value) => (value === fresh ? start() : go({ chat: value, artifact: false }))}
+          items={[
+            { value: fresh, label: "Start a new chat", shortcut: "mod+shift+o" },
+            {
+              type: "group",
+              label: "Chats",
+              items: saved().map((entry) => ({ value: entry.id, label: entry.title })),
+            },
+          ]}
+        />
+        <Dialog.Root open={help()} onOpenChange={setHelp}>
+          <Dialog.Content size="sm">
+            <Dialog.Title>Keyboard shortcuts</Dialog.Title>
+            <Dialog.Description>Single keys pause while you type a message.</Dialog.Description>
+            <Show when={help()}>
+              <ShortcutList />
+            </Show>
+            <Dialog.Actions>
+              <Dialog.Close>Done</Dialog.Close>
+            </Dialog.Actions>
+          </Dialog.Content>
+        </Dialog.Root>
+      </Sidebar.Provider>
+    </AppShell.Root>
   );
 }
 

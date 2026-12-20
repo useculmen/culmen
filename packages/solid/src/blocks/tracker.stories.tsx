@@ -1,3 +1,4 @@
+import "@culmen/css/app-shell.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
@@ -27,6 +28,7 @@ import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
@@ -227,314 +229,316 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
   };
 
   return (
-    <Sidebar.Provider
-      style={{
-        "--culmen-sidebar-height": "45.5rem",
-        "inline-size": "78rem",
-        "font-family": "var(--culmen-font-family-text)",
-        color: "var(--culmen-color-fg-default)",
-      }}
-    >
-      <Sidebar.Root collapsible="icon">
-        <Sidebar.Header>
-          <strong style={{ padding: "0.25rem 0.5rem" }}>Culmen</strong>
-        </Sidebar.Header>
-        <Sidebar.Content>
-          <Sidebar.Group label="Issues">
-            <Sidebar.Menu>
-              <For each={views}>
-                {(entry) => (
-                  <Sidebar.MenuItem>
-                    <Sidebar.MenuLink
-                      href={hashLink({ view: entry.value })}
-                      current={viewName() === entry.value}
-                    >
-                      {entry.label}
-                    </Sidebar.MenuLink>
-                  </Sidebar.MenuItem>
-                )}
-              </For>
-            </Sidebar.Menu>
-          </Sidebar.Group>
-        </Sidebar.Content>
-        <Sidebar.Rail />
-      </Sidebar.Root>
-      <Sidebar.Inset id="main" tabindex="-1">
-        <Stack
-          as="header"
-          direction="row"
-          align="center"
-          gap="3"
-          style={{ padding: "0.5rem 1rem", "border-block-end": border }}
-        >
-          <Sidebar.Trigger />
-          <Heading level={1} size="md" style={{ flex: 1 }}>
-            {view().label}
-          </Heading>
-          <div ref={filter} style={{ "inline-size": "16rem" }}>
-            <TextField
-              label={<VisuallyHidden>Filter issues</VisuallyHidden>}
-              type="search"
-              placeholder="Filter by title or id"
-              aria-keyshortcuts="/"
-              value={query()}
-              onValueChange={setQuery}
-            />
-          </div>
-          <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
-            Search
-          </ShortcutButton>
-          <ShortcutButton keys="c" onClick={() => setCreating(true)}>
-            New issue
-          </ShortcutButton>
-          <Button
-            variant="ghost"
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts="?"
-            onClick={() => setHelp(true)}
+    <AppShell.Root>
+      <Sidebar.Provider
+        style={{
+          "--culmen-sidebar-height": "45.5rem",
+          "inline-size": "78rem",
+          "font-family": "var(--culmen-font-family-text)",
+          color: "var(--culmen-color-fg-default)",
+        }}
+      >
+        <Sidebar.Root collapsible="icon">
+          <Sidebar.Header>
+            <strong style={{ padding: "0.25rem 0.5rem" }}>Culmen</strong>
+          </Sidebar.Header>
+          <Sidebar.Content>
+            <Sidebar.Group label="Issues">
+              <Sidebar.Menu>
+                <For each={views}>
+                  {(entry) => (
+                    <Sidebar.MenuItem>
+                      <Sidebar.MenuLink
+                        href={hashLink({ view: entry.value })}
+                        current={viewName() === entry.value}
+                      >
+                        {entry.label}
+                      </Sidebar.MenuLink>
+                    </Sidebar.MenuItem>
+                  )}
+                </For>
+              </Sidebar.Menu>
+            </Sidebar.Group>
+          </Sidebar.Content>
+          <Sidebar.Rail />
+        </Sidebar.Root>
+        <Sidebar.Inset id="main" tabindex="-1">
+          <Stack
+            as="header"
+            direction="row"
+            align="center"
+            gap="3"
+            style={{ padding: "0.5rem 1rem", "border-block-end": border }}
           >
-            ?
-          </Button>
-        </Stack>
-        <div
-          style={{
-            display: "grid",
-            "grid-template-columns": open() ? "minmax(0, 1fr) 28rem" : "minmax(0, 1fr)",
-            "block-size": "calc(45.5rem - 3.5rem)",
-          }}
-        >
+            <Sidebar.Trigger />
+            <Heading level={1} size="md" style={{ flex: 1 }}>
+              {view().label}
+            </Heading>
+            <div ref={filter} style={{ "inline-size": "16rem" }}>
+              <TextField
+                label={<VisuallyHidden>Filter issues</VisuallyHidden>}
+                type="search"
+                placeholder="Filter by title or id"
+                aria-keyshortcuts="/"
+                value={query()}
+                onValueChange={setQuery}
+              />
+            </div>
+            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+              Search
+            </ShortcutButton>
+            <ShortcutButton keys="c" onClick={() => setCreating(true)}>
+              New issue
+            </ShortcutButton>
+            <Button
+              variant="ghost"
+              aria-label="Keyboard shortcuts"
+              aria-keyshortcuts="?"
+              onClick={() => setHelp(true)}
+            >
+              ?
+            </Button>
+          </Stack>
           <div
-            aria-busy={load() === "loading" ? "true" : undefined}
-            style={{ padding: "0.5rem 1rem", overflow: "auto" }}
-          >
-            <Show when={load() === "loading"}>
-              <Stack
-                gap="4"
-                role="status"
-                aria-label="Loading the issues"
-                style={{ padding: "1rem 0" }}
-              >
-                <For each={[1, 2, 3, 4, 5, 6]}>{() => <Skeleton shape="text" />}</For>
-              </Stack>
-            </Show>
-            <Show when={load() === "failed"}>
-              <Alert.Root variant="danger" style={{ "margin-block-start": "0.5rem" }}>
-                <Alert.Title>The issues did not load</Alert.Title>
-                <Alert.Description>
-                  <Stack gap="2" align="start">
-                    The server did not answer. Nothing was changed.
-                    <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
-                      Try again
-                    </Button>
-                  </Stack>
-                </Alert.Description>
-              </Alert.Root>
-            </Show>
-            <Show when={load() === "ready" && groups().length === 0}>
-              <Empty.Root>
-                <Empty.Title level={2}>No issues here</Empty.Title>
-                <Empty.Description>
-                  {issues.length === 0
-                    ? "Create the first issue and it shows up in this list."
-                    : "No issue matches this view and filter."}
-                </Empty.Description>
-                <Empty.Actions>
-                  <Show
-                    when={issues.length > 0}
-                    fallback={<Button onClick={() => setCreating(true)}>New issue</Button>}
-                  >
-                    <Button variant="outline" onClick={() => setQuery("")}>
-                      Clear the filter
-                    </Button>
-                  </Show>
-                </Empty.Actions>
-              </Empty.Root>
-            </Show>
-            <Show when={load() === "ready"}>
-              <For each={groups()}>
-                {(group) => (
-                  <section aria-labelledby={`group-${group.status}`}>
-                    <Heading
-                      id={`group-${group.status}`}
-                      level={2}
-                      size="sm"
-                      style={{ ...muted, margin: "0.75rem 0 0.25rem" }}
-                    >
-                      {group.status} · {group.issues.length}
-                    </Heading>
-                    <LinkList.Root virtual>
-                      <For each={group.issues}>
-                        {(issue) => (
-                          <LinkList.Item
-                            id={rowId(issue.id)}
-                            href={link({ issue: issue.id })}
-                            current={issueId() === issue.id}
-                            style={{
-                              display: "grid",
-                              "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
-                              "align-items": "center",
-                              gap: "0.75rem",
-                            }}
-                          >
-                            <Text tone="muted">{issue.id}</Text>
-                            <Text truncate>{issue.title}</Text>
-                            <Badge variant={priorityVariant[issue.priority]}>
-                              {issue.priority}
-                            </Badge>
-                            <Avatar.Root size="sm" aria-label={issue.assignee}>
-                              <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
-                            </Avatar.Root>
-                          </LinkList.Item>
-                        )}
-                      </For>
-                    </LinkList.Root>
-                  </section>
-                )}
-              </For>
-            </Show>
-          </div>
-          <Show when={open()}>
-            {(issue) => (
-              <section
-                aria-labelledby="issue-title"
-                style={{
-                  display: "grid",
-                  "align-content": "start",
-                  gap: "1rem",
-                  padding: "1rem",
-                  overflow: "auto",
-                  "border-inline-start": border,
-                }}
-              >
-                <Stack as="header" direction="row" align="start" gap="2">
-                  <Stack gap="1" style={{ flex: 1 }}>
-                    <Text tone="muted">{issue().id}</Text>
-                    <Heading id="issue-title" level={2} size="lg">
-                      {issue().title}
-                    </Heading>
-                  </Stack>
-                  <ShortcutButton
-                    keys="escape"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIssue(null)}
-                  >
-                    Close
-                  </ShortcutButton>
-                </Stack>
-                <Text as="p">{issue().summary}</Text>
-                <Grid columns="2">
-                  <NativeSelect
-                    label="Status"
-                    defaultValue={issue().status}
-                    items={[...statuses]}
-                  />
-                  <NativeSelect
-                    label="Priority"
-                    defaultValue={issue().priority}
-                    items={[...priorities]}
-                  />
-                </Grid>
-                <NativeSelect
-                  label="Assignee"
-                  defaultValue={issue().assignee}
-                  items={[...people]}
-                />
-                <ActivityLog
-                  aria-label="Issue activity"
-                  entries={[
-                    { title: `${issue().assignee} was assigned`, time: "Mon" },
-                    { title: `Priority set to ${issue().priority}`, time: "Mon" },
-                    { title: `Moved to ${issue().status}`, time: "Tue" },
-                  ]}
-                />
-                <form
-                  style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
-                  onSubmit={(event) => event.preventDefault()}
-                >
-                  <div style={{ "inline-size": "100%" }}>
-                    <TextArea label="Comment" name="comment" rows={3} />
-                  </div>
-                  <Button type="submit" size="sm">
-                    Comment
-                  </Button>
-                </form>
-              </section>
-            )}
-          </Show>
-        </div>
-        <LiveRegion>
-          {shown().length === 1 ? "1 issue shown" : `${shown().length} issues shown`}
-        </LiveRegion>
-      </Sidebar.Inset>
-      <CommandPalette
-        shortcut="mod+k"
-        open={palette()}
-        onOpenChange={setPalette}
-        onAction={act}
-        items={[
-          {
-            type: "group",
-            label: "Actions",
-            items: [
-              { value: "create", label: "Create an issue", shortcut: "c" },
-              { value: "shortcuts", label: "Show keyboard shortcuts", shortcut: "?" },
-            ],
-          },
-          {
-            type: "group",
-            label: "Views",
-            items: views.map((entry) => ({ value: `view:${entry.value}`, label: entry.label })),
-          },
-          {
-            type: "group",
-            label: "Issues",
-            items: issues.map((issue) => ({
-              value: issue.id,
-              label: issue.title,
-              keywords: [issue.id],
-            })),
-          },
-        ]}
-      />
-      <Dialog.Root open={creating()} onOpenChange={setCreating}>
-        <Dialog.Content>
-          <Dialog.Title>New issue</Dialog.Title>
-          <Dialog.Description>It is added to the top of Todo.</Dialog.Description>
-          <form
-            style={{ display: "grid", gap: "1rem" }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              setCreating(false);
+            style={{
+              display: "grid",
+              "grid-template-columns": open() ? "minmax(0, 1fr) 28rem" : "minmax(0, 1fr)",
+              "block-size": "calc(45.5rem - 3.5rem)",
             }}
           >
-            <TextField label="Title" name="title" required />
-            <NativeSelect
-              label="Priority"
-              name="priority"
-              defaultValue="Medium"
-              items={[...priorities]}
-            />
+            <div
+              aria-busy={load() === "loading" ? "true" : undefined}
+              style={{ padding: "0.5rem 1rem", overflow: "auto" }}
+            >
+              <Show when={load() === "loading"}>
+                <Stack
+                  gap="4"
+                  role="status"
+                  aria-label="Loading the issues"
+                  style={{ padding: "1rem 0" }}
+                >
+                  <For each={[1, 2, 3, 4, 5, 6]}>{() => <Skeleton shape="text" />}</For>
+                </Stack>
+              </Show>
+              <Show when={load() === "failed"}>
+                <Alert.Root variant="danger" style={{ "margin-block-start": "0.5rem" }}>
+                  <Alert.Title>The issues did not load</Alert.Title>
+                  <Alert.Description>
+                    <Stack gap="2" align="start">
+                      The server did not answer. Nothing was changed.
+                      <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                        Try again
+                      </Button>
+                    </Stack>
+                  </Alert.Description>
+                </Alert.Root>
+              </Show>
+              <Show when={load() === "ready" && groups().length === 0}>
+                <Empty.Root>
+                  <Empty.Title level={2}>No issues here</Empty.Title>
+                  <Empty.Description>
+                    {issues.length === 0
+                      ? "Create the first issue and it shows up in this list."
+                      : "No issue matches this view and filter."}
+                  </Empty.Description>
+                  <Empty.Actions>
+                    <Show
+                      when={issues.length > 0}
+                      fallback={<Button onClick={() => setCreating(true)}>New issue</Button>}
+                    >
+                      <Button variant="outline" onClick={() => setQuery("")}>
+                        Clear the filter
+                      </Button>
+                    </Show>
+                  </Empty.Actions>
+                </Empty.Root>
+              </Show>
+              <Show when={load() === "ready"}>
+                <For each={groups()}>
+                  {(group) => (
+                    <section aria-labelledby={`group-${group.status}`}>
+                      <Heading
+                        id={`group-${group.status}`}
+                        level={2}
+                        size="sm"
+                        style={{ ...muted, margin: "0.75rem 0 0.25rem" }}
+                      >
+                        {group.status} · {group.issues.length}
+                      </Heading>
+                      <LinkList.Root virtual>
+                        <For each={group.issues}>
+                          {(issue) => (
+                            <LinkList.Item
+                              id={rowId(issue.id)}
+                              href={link({ issue: issue.id })}
+                              current={issueId() === issue.id}
+                              style={{
+                                display: "grid",
+                                "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
+                                "align-items": "center",
+                                gap: "0.75rem",
+                              }}
+                            >
+                              <Text tone="muted">{issue.id}</Text>
+                              <Text truncate>{issue.title}</Text>
+                              <Badge variant={priorityVariant[issue.priority]}>
+                                {issue.priority}
+                              </Badge>
+                              <Avatar.Root size="sm" aria-label={issue.assignee}>
+                                <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
+                              </Avatar.Root>
+                            </LinkList.Item>
+                          )}
+                        </For>
+                      </LinkList.Root>
+                    </section>
+                  )}
+                </For>
+              </Show>
+            </div>
+            <Show when={open()}>
+              {(issue) => (
+                <section
+                  aria-labelledby="issue-title"
+                  style={{
+                    display: "grid",
+                    "align-content": "start",
+                    gap: "1rem",
+                    padding: "1rem",
+                    overflow: "auto",
+                    "border-inline-start": border,
+                  }}
+                >
+                  <Stack as="header" direction="row" align="start" gap="2">
+                    <Stack gap="1" style={{ flex: 1 }}>
+                      <Text tone="muted">{issue().id}</Text>
+                      <Heading id="issue-title" level={2} size="lg">
+                        {issue().title}
+                      </Heading>
+                    </Stack>
+                    <ShortcutButton
+                      keys="escape"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIssue(null)}
+                    >
+                      Close
+                    </ShortcutButton>
+                  </Stack>
+                  <Text as="p">{issue().summary}</Text>
+                  <Grid columns="2">
+                    <NativeSelect
+                      label="Status"
+                      defaultValue={issue().status}
+                      items={[...statuses]}
+                    />
+                    <NativeSelect
+                      label="Priority"
+                      defaultValue={issue().priority}
+                      items={[...priorities]}
+                    />
+                  </Grid>
+                  <NativeSelect
+                    label="Assignee"
+                    defaultValue={issue().assignee}
+                    items={[...people]}
+                  />
+                  <ActivityLog
+                    aria-label="Issue activity"
+                    entries={[
+                      { title: `${issue().assignee} was assigned`, time: "Mon" },
+                      { title: `Priority set to ${issue().priority}`, time: "Mon" },
+                      { title: `Moved to ${issue().status}`, time: "Tue" },
+                    ]}
+                  />
+                  <form
+                    style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
+                    onSubmit={(event) => event.preventDefault()}
+                  >
+                    <div style={{ "inline-size": "100%" }}>
+                      <TextArea label="Comment" name="comment" rows={3} />
+                    </div>
+                    <Button type="submit" size="sm">
+                      Comment
+                    </Button>
+                  </form>
+                </section>
+              )}
+            </Show>
+          </div>
+          <LiveRegion>
+            {shown().length === 1 ? "1 issue shown" : `${shown().length} issues shown`}
+          </LiveRegion>
+        </Sidebar.Inset>
+        <CommandPalette
+          shortcut="mod+k"
+          open={palette()}
+          onOpenChange={setPalette}
+          onAction={act}
+          items={[
+            {
+              type: "group",
+              label: "Actions",
+              items: [
+                { value: "create", label: "Create an issue", shortcut: "c" },
+                { value: "shortcuts", label: "Show keyboard shortcuts", shortcut: "?" },
+              ],
+            },
+            {
+              type: "group",
+              label: "Views",
+              items: views.map((entry) => ({ value: `view:${entry.value}`, label: entry.label })),
+            },
+            {
+              type: "group",
+              label: "Issues",
+              items: issues.map((issue) => ({
+                value: issue.id,
+                label: issue.title,
+                keywords: [issue.id],
+              })),
+            },
+          ]}
+        />
+        <Dialog.Root open={creating()} onOpenChange={setCreating}>
+          <Dialog.Content>
+            <Dialog.Title>New issue</Dialog.Title>
+            <Dialog.Description>It is added to the top of Todo.</Dialog.Description>
+            <form
+              style={{ display: "grid", gap: "1rem" }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                setCreating(false);
+              }}
+            >
+              <TextField label="Title" name="title" required />
+              <NativeSelect
+                label="Priority"
+                name="priority"
+                defaultValue="Medium"
+                items={[...priorities]}
+              />
+              <Dialog.Actions>
+                <Dialog.Close variant="outline">Cancel</Dialog.Close>
+                <Button type="submit">Create issue</Button>
+              </Dialog.Actions>
+            </form>
+          </Dialog.Content>
+        </Dialog.Root>
+        <Dialog.Root open={help()} onOpenChange={setHelp}>
+          <Dialog.Content size="sm">
+            <Dialog.Title>Keyboard shortcuts</Dialog.Title>
+            <Dialog.Description>They pause while you type in a field.</Dialog.Description>
+            <Show when={help()}>
+              <ShortcutList />
+            </Show>
             <Dialog.Actions>
-              <Dialog.Close variant="outline">Cancel</Dialog.Close>
-              <Button type="submit">Create issue</Button>
+              <Dialog.Close>Done</Dialog.Close>
             </Dialog.Actions>
-          </form>
-        </Dialog.Content>
-      </Dialog.Root>
-      <Dialog.Root open={help()} onOpenChange={setHelp}>
-        <Dialog.Content size="sm">
-          <Dialog.Title>Keyboard shortcuts</Dialog.Title>
-          <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <Show when={help()}>
-            <ShortcutList />
-          </Show>
-          <Dialog.Actions>
-            <Dialog.Close>Done</Dialog.Close>
-          </Dialog.Actions>
-        </Dialog.Content>
-      </Dialog.Root>
-    </Sidebar.Provider>
+          </Dialog.Content>
+        </Dialog.Root>
+      </Sidebar.Provider>
+    </AppShell.Root>
   );
 }
 

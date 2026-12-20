@@ -1,3 +1,4 @@
+import "@culmen/css/app-shell.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
@@ -25,6 +26,7 @@ import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AppShell } from "../app-shell/app-shell.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/alert.tsx";
@@ -254,235 +256,237 @@ function CommandCenter(props: {
   };
 
   return (
-    <div
-      style={{
-        display: "grid",
-        "grid-template-columns": "minmax(0, 1fr)",
-        "grid-template-rows": "auto minmax(0, 1fr)",
-        "inline-size": props.inlineSize ?? "78rem",
-        "block-size": "45.5rem",
-        background: "var(--culmen-color-bg-canvas)",
-        color: "var(--culmen-color-fg-default)",
-        "font-family": "var(--culmen-font-family-text)",
-      }}
-    >
-      <header style={{ padding: "0.75rem 1.5rem", "border-block-end": border }}>
-        <Stack direction="row" align="center" gap="3" wrap>
-          <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-            Agent runs
-          </Heading>
-          <ToggleGroup
-            aria-label="Filter runs"
-            value={[filter()]}
-            deselectable={false}
-            onValueChange={(value: string[]) => go({ filter: (value[0] ?? "all") as Filter })}
-          >
-            <For each={filters}>
-              {(entry) => (
-                <Toggle variant="outline" value={entry.value}>
-                  {entry.label}
-                </Toggle>
-              )}
-            </For>
-          </ToggleGroup>
-          <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
-            Commands
-          </ShortcutButton>
-          <Button
-            variant="ghost"
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts="?"
-            onClick={() => setHelp(true)}
-          >
-            ?
-          </Button>
-        </Stack>
-      </header>
-      <main style={{ "min-block-size": 0 }}>
-        <SplitView.Root
-          open={open() !== undefined}
-          style={{ "--culmen-split-view-list-size": "26rem" }}
-        >
-          <SplitView.List>
-            <section
-              aria-label="Runs"
-              aria-busy={load() === "loading" ? "true" : undefined}
-              style={{ padding: "0.75rem" }}
+    <AppShell.Root>
+      <div
+        style={{
+          display: "grid",
+          "grid-template-columns": "minmax(0, 1fr)",
+          "grid-template-rows": "auto minmax(0, 1fr)",
+          "inline-size": props.inlineSize ?? "78rem",
+          "block-size": "45.5rem",
+          background: "var(--culmen-color-bg-canvas)",
+          color: "var(--culmen-color-fg-default)",
+          "font-family": "var(--culmen-font-family-text)",
+        }}
+      >
+        <header style={{ padding: "0.75rem 1.5rem", "border-block-end": border }}>
+          <Stack direction="row" align="center" gap="3" wrap>
+            <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
+              Agent runs
+            </Heading>
+            <ToggleGroup
+              aria-label="Filter runs"
+              value={[filter()]}
+              deselectable={false}
+              onValueChange={(value: string[]) => go({ filter: (value[0] ?? "all") as Filter })}
             >
-              <Show when={load() === "loading"}>
-                <Stack gap="4" style={{ padding: "0.5rem" }}>
-                  <For each={[1, 2, 3, 4]}>
-                    {() => (
-                      <Stack gap="2">
-                        <Skeleton shape="text" />
-                        <Skeleton shape="text" style={{ "inline-size": "60%" }} />
-                      </Stack>
-                    )}
-                  </For>
-                </Stack>
-              </Show>
-              <Show when={load() === "failed"}>
-                <Alert.Root variant="danger">
-                  <Alert.Title>The runs did not load</Alert.Title>
-                  <Alert.Description>
-                    <Stack gap="2" align="start">
-                      The server did not answer. Your runs keep going.
-                      <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
-                        Try again
-                      </Button>
-                    </Stack>
-                  </Alert.Description>
-                </Alert.Root>
-              </Show>
-              <Show when={load() === "ready"}>
-                <Show
-                  when={shown().length > 0}
-                  fallback={
-                    <Empty.Root>
-                      <Empty.Title level={2}>No runs here</Empty.Title>
-                      <Empty.Description>
-                        {fleet().length === 0
-                          ? "Start an agent and its run shows up in this list."
-                          : "No run matches this filter."}
-                      </Empty.Description>
-                      <Show when={fleet().length > 0}>
-                        <Empty.Actions>
-                          <Button variant="outline" onClick={() => go({ filter: "all" })}>
-                            Show all runs
-                          </Button>
-                        </Empty.Actions>
-                      </Show>
-                    </Empty.Root>
-                  }
-                >
-                  <LinkList.Root>
-                    <For each={shown()} keyed={(run) => run.id}>
-                      {(run) => (
-                        <LinkList.Item
-                          id={rowId(run().id)}
-                          href={hashLink({ filter: filter(), run: run().id })}
-                          current={runId() === run().id}
-                          style={{
-                            display: "block",
-                          }}
-                        >
-                          <Stack direction="row" align="center" justify="between" gap="2">
-                            <Text weight="medium" truncate>
-                              {run().task}
-                            </Text>
-                            <AgentStatus state={run().state} />
-                          </Stack>
-                          <Text size="sm" tone="muted">
-                            {run().repository} · started {run().started}
-                          </Text>
-                        </LinkList.Item>
+              <For each={filters}>
+                {(entry) => (
+                  <Toggle variant="outline" value={entry.value}>
+                    {entry.label}
+                  </Toggle>
+                )}
+              </For>
+            </ToggleGroup>
+            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+              Commands
+            </ShortcutButton>
+            <Button
+              variant="ghost"
+              aria-label="Keyboard shortcuts"
+              aria-keyshortcuts="?"
+              onClick={() => setHelp(true)}
+            >
+              ?
+            </Button>
+          </Stack>
+        </header>
+        <AppShell.Main style={{ "min-block-size": 0 }}>
+          <SplitView.Root
+            open={open() !== undefined}
+            style={{ "--culmen-split-view-list-size": "26rem" }}
+          >
+            <SplitView.List>
+              <section
+                aria-label="Runs"
+                aria-busy={load() === "loading" ? "true" : undefined}
+                style={{ padding: "0.75rem" }}
+              >
+                <Show when={load() === "loading"}>
+                  <Stack gap="4" style={{ padding: "0.5rem" }}>
+                    <For each={[1, 2, 3, 4]}>
+                      {() => (
+                        <Stack gap="2">
+                          <Skeleton shape="text" />
+                          <Skeleton shape="text" style={{ "inline-size": "60%" }} />
+                        </Stack>
                       )}
                     </For>
-                  </LinkList.Root>
-                </Show>
-              </Show>
-            </section>
-          </SplitView.List>
-          <SplitView.Detail>
-            <Show
-              when={open()}
-              fallback={
-                <div style={{ display: "grid", "place-items": "center", "block-size": "100%" }}>
-                  <Text tone="muted">
-                    Pick a run, or press <Kbd>J</Kbd> to open the first.
-                  </Text>
-                </div>
-              }
-            >
-              {(run) => (
-                <section aria-labelledby="run-title" style={{ padding: "1.25rem 1.5rem" }}>
-                  <Stack gap="4">
-                    <Stack direction="row" align="center" gap="3" wrap>
-                      <Stack gap="1" style={{ flex: "1 1 16rem" }}>
-                        <Heading id="run-title" level={2} size="lg">
-                          {run().task}
-                        </Heading>
-                        <Text size="sm" tone="muted">
-                          {run().id} · {run().repository}
-                        </Text>
-                      </Stack>
-                      <AgentStatus state={run().state} />
-                      <Show when={canPause()}>
-                        <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
-                          {run().state === "paused" ? "Resume" : "Pause"}
-                        </ShortcutButton>
-                      </Show>
-                      <ShortcutButton keys="escape" variant="ghost" onClick={close}>
-                        Close
-                      </ShortcutButton>
-                    </Stack>
-                    <Show when={run().approval}>
-                      {(approval) => (
-                        <ApprovalRequest
-                          title={approval().title}
-                          approveLabel="Approve"
-                          aria-keyshortcuts="A"
-                          onApprove={() => answer(true)}
-                          onDeny={() => answer(false)}
-                        >
-                          {approval().detail}
-                        </ApprovalRequest>
-                      )}
-                    </Show>
-                    <Plan title="Plan" steps={run().steps} />
-                    <ActivityLog aria-label="Run activity" entries={run().log} />
                   </Stack>
-                </section>
-              )}
+                </Show>
+                <Show when={load() === "failed"}>
+                  <Alert.Root variant="danger">
+                    <Alert.Title>The runs did not load</Alert.Title>
+                    <Alert.Description>
+                      <Stack gap="2" align="start">
+                        The server did not answer. Your runs keep going.
+                        <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                          Try again
+                        </Button>
+                      </Stack>
+                    </Alert.Description>
+                  </Alert.Root>
+                </Show>
+                <Show when={load() === "ready"}>
+                  <Show
+                    when={shown().length > 0}
+                    fallback={
+                      <Empty.Root>
+                        <Empty.Title level={2}>No runs here</Empty.Title>
+                        <Empty.Description>
+                          {fleet().length === 0
+                            ? "Start an agent and its run shows up in this list."
+                            : "No run matches this filter."}
+                        </Empty.Description>
+                        <Show when={fleet().length > 0}>
+                          <Empty.Actions>
+                            <Button variant="outline" onClick={() => go({ filter: "all" })}>
+                              Show all runs
+                            </Button>
+                          </Empty.Actions>
+                        </Show>
+                      </Empty.Root>
+                    }
+                  >
+                    <LinkList.Root>
+                      <For each={shown()} keyed={(run) => run.id}>
+                        {(run) => (
+                          <LinkList.Item
+                            id={rowId(run().id)}
+                            href={hashLink({ filter: filter(), run: run().id })}
+                            current={runId() === run().id}
+                            style={{
+                              display: "block",
+                            }}
+                          >
+                            <Stack direction="row" align="center" justify="between" gap="2">
+                              <Text weight="medium" truncate>
+                                {run().task}
+                              </Text>
+                              <AgentStatus state={run().state} />
+                            </Stack>
+                            <Text size="sm" tone="muted">
+                              {run().repository} · started {run().started}
+                            </Text>
+                          </LinkList.Item>
+                        )}
+                      </For>
+                    </LinkList.Root>
+                  </Show>
+                </Show>
+              </section>
+            </SplitView.List>
+            <SplitView.Detail>
+              <Show
+                when={open()}
+                fallback={
+                  <div style={{ display: "grid", "place-items": "center", "block-size": "100%" }}>
+                    <Text tone="muted">
+                      Pick a run, or press <Kbd>J</Kbd> to open the first.
+                    </Text>
+                  </div>
+                }
+              >
+                {(run) => (
+                  <section aria-labelledby="run-title" style={{ padding: "1.25rem 1.5rem" }}>
+                    <Stack gap="4">
+                      <Stack direction="row" align="center" gap="3" wrap>
+                        <Stack gap="1" style={{ flex: "1 1 16rem" }}>
+                          <Heading id="run-title" level={2} size="lg">
+                            {run().task}
+                          </Heading>
+                          <Text size="sm" tone="muted">
+                            {run().id} · {run().repository}
+                          </Text>
+                        </Stack>
+                        <AgentStatus state={run().state} />
+                        <Show when={canPause()}>
+                          <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
+                            {run().state === "paused" ? "Resume" : "Pause"}
+                          </ShortcutButton>
+                        </Show>
+                        <ShortcutButton keys="escape" variant="ghost" onClick={close}>
+                          Close
+                        </ShortcutButton>
+                      </Stack>
+                      <Show when={run().approval}>
+                        {(approval) => (
+                          <ApprovalRequest
+                            title={approval().title}
+                            approveLabel="Approve"
+                            aria-keyshortcuts="A"
+                            onApprove={() => answer(true)}
+                            onDeny={() => answer(false)}
+                          >
+                            {approval().detail}
+                          </ApprovalRequest>
+                        )}
+                      </Show>
+                      <Plan title="Plan" steps={run().steps} />
+                      <ActivityLog aria-label="Run activity" entries={run().log} />
+                    </Stack>
+                  </section>
+                )}
+              </Show>
+            </SplitView.Detail>
+          </SplitView.Root>
+        </AppShell.Main>
+        <LiveRegion>{said()}</LiveRegion>
+        <Toaster toaster={toaster} />
+        <CommandPalette
+          shortcut="mod+k"
+          open={palette()}
+          onOpenChange={setPalette}
+          onAction={act}
+          items={[
+            {
+              type: "group",
+              label: "Actions",
+              items: [
+                { value: "pause", label: "Pause or resume the run", shortcut: "p" },
+                { value: "approve", label: "Approve the pending request", shortcut: "a" },
+                { value: "shortcuts", label: "Show keyboard shortcuts", shortcut: "?" },
+              ],
+            },
+            {
+              type: "group",
+              label: "Filters",
+              items: filters.map((entry) => ({
+                value: `filter:${entry.value}`,
+                label: `Show ${entry.label.toLowerCase()}`,
+              })),
+            },
+            {
+              type: "group",
+              label: "Runs",
+              items: fleet().map((run) => ({ value: run.id, label: run.task, keywords: [run.id] })),
+            },
+          ]}
+        />
+        <Dialog.Root open={help()} onOpenChange={setHelp}>
+          <Dialog.Content size="sm">
+            <Dialog.Title>Keyboard shortcuts</Dialog.Title>
+            <Dialog.Description>They pause while you type in a field.</Dialog.Description>
+            <Show when={help()}>
+              <ShortcutList />
             </Show>
-          </SplitView.Detail>
-        </SplitView.Root>
-      </main>
-      <LiveRegion>{said()}</LiveRegion>
-      <Toaster toaster={toaster} />
-      <CommandPalette
-        shortcut="mod+k"
-        open={palette()}
-        onOpenChange={setPalette}
-        onAction={act}
-        items={[
-          {
-            type: "group",
-            label: "Actions",
-            items: [
-              { value: "pause", label: "Pause or resume the run", shortcut: "p" },
-              { value: "approve", label: "Approve the pending request", shortcut: "a" },
-              { value: "shortcuts", label: "Show keyboard shortcuts", shortcut: "?" },
-            ],
-          },
-          {
-            type: "group",
-            label: "Filters",
-            items: filters.map((entry) => ({
-              value: `filter:${entry.value}`,
-              label: `Show ${entry.label.toLowerCase()}`,
-            })),
-          },
-          {
-            type: "group",
-            label: "Runs",
-            items: fleet().map((run) => ({ value: run.id, label: run.task, keywords: [run.id] })),
-          },
-        ]}
-      />
-      <Dialog.Root open={help()} onOpenChange={setHelp}>
-        <Dialog.Content size="sm">
-          <Dialog.Title>Keyboard shortcuts</Dialog.Title>
-          <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <Show when={help()}>
-            <ShortcutList />
-          </Show>
-          <Dialog.Actions>
-            <Dialog.Close>Done</Dialog.Close>
-          </Dialog.Actions>
-        </Dialog.Content>
-      </Dialog.Root>
-    </div>
+            <Dialog.Actions>
+              <Dialog.Close>Done</Dialog.Close>
+            </Dialog.Actions>
+          </Dialog.Content>
+        </Dialog.Root>
+      </div>
+    </AppShell.Root>
   );
 }
 
