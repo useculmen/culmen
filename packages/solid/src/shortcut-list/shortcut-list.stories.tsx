@@ -8,7 +8,7 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { ShortcutList } from "./shortcut-list.tsx";
 
 const meta = {
-  title: "Application/ShortcutList",
+  title: "Components/Data display/ShortcutList",
   component: ShortcutList,
   parameters: { spec },
   args: {

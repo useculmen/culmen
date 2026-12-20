@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Avatar } from "./avatar.tsx";
 
 const meta = {
-  title: "Core/Avatar",
+  title: "Components/Data display/Avatar",
   component: Avatar.Root,
   parameters: { spec },
 } satisfies Meta<typeof Avatar.Root>;

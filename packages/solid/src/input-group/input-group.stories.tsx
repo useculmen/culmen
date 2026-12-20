@@ -8,7 +8,7 @@ import { Button } from "../button/button.tsx";
 import { InputGroup } from "./input-group.tsx";
 
 const meta = {
-  title: "Core/InputGroup",
+  title: "Components/Forms/InputGroup",
   component: InputGroup,
   parameters: { spec },
   args: {

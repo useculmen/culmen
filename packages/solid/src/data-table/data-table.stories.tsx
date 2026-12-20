@@ -27,7 +27,7 @@ const payments: Payment[] = [
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 const meta = {
-  title: "Data/DataTable",
+  title: "Components/Data display/DataTable",
   component: DataTable<Payment>,
   parameters: { spec },
   args: {

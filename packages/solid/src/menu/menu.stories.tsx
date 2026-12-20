@@ -22,7 +22,7 @@ const Items = () => (
 );
 
 const meta = {
-  title: "Core/Menu",
+  title: "Components/Overlays/Menu",
   component: Menu.Content,
   parameters: { spec },
   args: { side: "bottom", align: "start" },

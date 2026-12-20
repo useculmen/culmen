@@ -20,6 +20,7 @@ These rules apply to every contributor, human or agent.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
 - Token custom properties sit on `:root` and on each `.culmen` root, so a build that lowers `light-dark()` still resolves them, and theme overrides target `.culmen` rather than `:root`. Color scheme and any base styles apply only inside a `.culmen` root, and `data-mode="light"` or `data-mode="dark"` on that root fixes the mode. Tests and Storybook render inside `body.culmen`.
 - Stories set `parameters: { spec }`, and their controls come from the spec. Each framework has its own Storybook, so other targets can be composed beside it later.
+- A story's title is `storyTitle(spec)` from `@culmen/core`, so it follows the spec's category. The sidebar order in `packages/solid/.storybook/main.ts` comes from `categories`.
 
 ## Code
 

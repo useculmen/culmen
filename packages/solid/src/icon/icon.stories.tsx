@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Icon, IconProvider } from "./icon.tsx";
 
 const meta: Meta<typeof Icon> = {
-  title: "Foundation/Icon",
+  title: "Foundations/Icon",
   component: Icon,
   parameters: { spec },
   args: { name: "search", label: "Search" },

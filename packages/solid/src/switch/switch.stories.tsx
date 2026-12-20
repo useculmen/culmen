@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Switch } from "./switch.tsx";
 
 const meta = {
-  title: "Core/Switch",
+  title: "Components/Forms/Switch",
   component: Switch,
   parameters: { spec },
   args: { children: "Show notifications" },

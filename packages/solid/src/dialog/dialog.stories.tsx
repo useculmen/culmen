@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Dialog, type DialogContentProps } from "./dialog.tsx";
 
 const meta = {
-  title: "Core/Dialog",
+  title: "Components/Overlays/Dialog",
   component: Dialog.Content,
   parameters: { spec },
   args: { size: "md" },

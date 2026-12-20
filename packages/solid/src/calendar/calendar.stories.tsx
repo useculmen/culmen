@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Calendar, type CalendarProps } from "./calendar.tsx";
 
 const meta = {
-  title: "Application/Calendar",
+  title: "Components/Forms/Calendar",
   component: Calendar,
   parameters: { spec },
   args: {

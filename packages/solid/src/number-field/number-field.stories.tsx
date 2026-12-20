@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { NumberField } from "./number-field.tsx";
 
 const meta = {
-  title: "Core/NumberField",
+  title: "Components/Forms/NumberField",
   component: NumberField,
   parameters: { spec },
   args: {

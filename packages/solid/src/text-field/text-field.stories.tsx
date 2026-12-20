@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { TextField } from "./text-field.tsx";
 
 const meta = {
-  title: "Core/TextField",
+  title: "Components/Forms/TextField",
   component: TextField,
   parameters: { spec },
   args: { label: "Email", description: "We only use it to reply.", type: "email" },

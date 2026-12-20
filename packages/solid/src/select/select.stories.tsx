@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Select } from "./select.tsx";
 
 const meta = {
-  title: "Core/Select",
+  title: "Components/Forms/Select",
   component: Select,
   parameters: { spec },
   args: {

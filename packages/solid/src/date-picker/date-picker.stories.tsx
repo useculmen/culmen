@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { DatePicker } from "./date-picker.tsx";
 
 const meta = {
-  title: "Application/DatePicker",
+  title: "Components/Forms/DatePicker",
   component: DatePicker,
   parameters: { spec },
   args: {

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Separator } from "./separator.tsx";
 
 const meta = {
-  title: "Core/Separator",
+  title: "Components/Layout/Separator",
   component: Separator,
   parameters: { spec },
 } satisfies Meta<typeof Separator>;

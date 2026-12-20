@@ -1,6 +1,6 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { ComponentSpec } from "@culmen/core";
+import { storyTitle, type ComponentSpec } from "@culmen/core";
 import { describe, expect, test } from "vitest";
 
 const packages = join(import.meta.dirname, "..");
@@ -38,6 +38,11 @@ describe.each(specs)("%s spec", (name, spec) => {
     expect(existsSync(join(packages, "conformance/src", `${name}.ts`))).toBe(true);
     expect(existsSync(join(packages, "solid/src", name, "index.ts"))).toBe(true);
     expect(existsSync(join(packages, "solid/src", name, `${name}.stories.tsx`))).toBe(true);
+  });
+
+  test("titles its story after its category", () => {
+    const story = readFileSync(join(packages, "solid/src", name, `${name}.stories.tsx`), "utf8");
+    expect(story.match(/^  title: "(.*)",$/m)?.[1]).toBe(storyTitle(spec));
   });
 
   test("says what the component is for and when to use it", () => {

@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Spinner } from "./spinner.tsx";
 
 const meta = {
-  title: "Core/Spinner",
+  title: "Components/Feedback/Spinner",
   component: Spinner,
   parameters: { spec },
   args: { label: "Loading results" },

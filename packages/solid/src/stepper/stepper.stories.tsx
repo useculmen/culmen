@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Stepper } from "./stepper.tsx";
 
 const meta = {
-  title: "Core/Stepper",
+  title: "Components/Navigation/Stepper",
   component: Stepper,
   parameters: { spec },
   decorators: [(Story) => <div style={{ "inline-size": "24rem" }}>{Story()}</div>],

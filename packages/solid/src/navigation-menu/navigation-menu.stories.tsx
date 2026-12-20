@@ -12,7 +12,7 @@ const products = [
 ];
 
 const meta = {
-  title: "Application/NavigationMenu",
+  title: "Components/Navigation/NavigationMenu",
   component: NavigationMenu.Root,
   parameters: { spec },
   render: (args) => (

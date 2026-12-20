@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Tabs } from "./tabs.tsx";
 
 const meta = {
-  title: "Core/Tabs",
+  title: "Components/Navigation/Tabs",
   component: Tabs.Root,
   parameters: { spec },
   render: (args) => (

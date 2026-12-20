@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "./button.tsx";
 
 const meta = {
-  title: "Core/Button",
+  title: "Components/Actions/Button",
   component: Button,
   parameters: { spec },
   args: { children: "Save changes" },

@@ -13,7 +13,7 @@ const copy = {
 } as const;
 
 const meta = {
-  title: "Core/Alert",
+  title: "Components/Feedback/Alert",
   component: Alert.Root,
   parameters: { spec },
 } satisfies Meta<typeof Alert.Root>;

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Kbd } from "./kbd.tsx";
 
 const meta = {
-  title: "Core/Kbd",
+  title: "Components/Data display/Kbd",
   component: Kbd,
   parameters: { spec },
 } satisfies Meta<typeof Kbd>;

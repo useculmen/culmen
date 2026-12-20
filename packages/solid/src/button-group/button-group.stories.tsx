@@ -6,7 +6,7 @@ import { Button } from "../button/button.tsx";
 import { ButtonGroup } from "./button-group.tsx";
 
 const meta = {
-  title: "Core/ButtonGroup",
+  title: "Components/Actions/ButtonGroup",
   component: ButtonGroup,
   parameters: { spec },
 } satisfies Meta<typeof ButtonGroup>;

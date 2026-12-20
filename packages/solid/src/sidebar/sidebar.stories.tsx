@@ -110,7 +110,7 @@ const Shell = (props: SidebarRootProps & { defaultOpen?: boolean }) => (
 );
 
 const meta = {
-  title: "Application/Sidebar",
+  title: "Components/Navigation/Sidebar",
   component: Sidebar.Root,
   parameters: { spec },
   render: (args) => <Shell {...args} />,

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ErrorSummary } from "./error-summary.tsx";
 
 const meta = {
-  title: "Core/ErrorSummary",
+  title: "Components/Forms/ErrorSummary",
   component: ErrorSummary,
   parameters: { spec },
   args: {

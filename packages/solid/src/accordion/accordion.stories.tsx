@@ -11,7 +11,7 @@ const faq = [
 ] as const;
 
 const meta = {
-  title: "Core/Accordion",
+  title: "Components/Data display/Accordion",
   component: Accordion.Root,
   parameters: { spec },
   render: (args) => (

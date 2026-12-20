@@ -37,7 +37,7 @@ const changed: Record<string, string> = {
 };
 
 const meta = {
-  title: "Application/Tree",
+  title: "Components/Data display/Tree",
   component: Tree.Root,
   parameters: { spec },
   args: {

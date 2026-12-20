@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { OtpField } from "./otp-field.tsx";
 
 const meta = {
-  title: "Core/OtpField",
+  title: "Components/Forms/OtpField",
   component: OtpField,
   parameters: { spec },
   args: { label: "Verification code", description: "We sent a 6-digit code to your phone." },

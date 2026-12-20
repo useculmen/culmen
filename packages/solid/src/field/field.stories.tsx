@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Field } from "./field.tsx";
 
 const meta = {
-  title: "Core/Field",
+  title: "Components/Forms/Field",
   component: Field,
   parameters: { spec },
   args: {

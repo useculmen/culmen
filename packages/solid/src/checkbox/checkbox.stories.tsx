@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Checkbox } from "./checkbox.tsx";
 
 const meta = {
-  title: "Core/Checkbox",
+  title: "Components/Forms/Checkbox",
   component: Checkbox,
   parameters: { spec },
   args: { children: "Email me product updates" },

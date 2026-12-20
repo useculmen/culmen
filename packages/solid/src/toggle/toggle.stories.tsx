@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Toggle } from "./toggle.tsx";
 
 const meta = {
-  title: "Core/Toggle",
+  title: "Components/Actions/Toggle",
   component: Toggle,
   parameters: { spec },
   args: { children: "Bold" },

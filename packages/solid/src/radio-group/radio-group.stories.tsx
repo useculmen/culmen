@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { RadioGroup } from "./radio-group.tsx";
 
 const meta = {
-  title: "Core/RadioGroup",
+  title: "Components/Forms/RadioGroup",
   component: RadioGroup,
   parameters: { spec },
   args: {

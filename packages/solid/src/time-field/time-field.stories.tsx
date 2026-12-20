@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { TimeField } from "./time-field.tsx";
 
 const meta = {
-  title: "Core/TimeField",
+  title: "Components/Forms/TimeField",
   component: TimeField,
   parameters: { spec },
   args: { label: "Meeting time", locale: "en-US", defaultValue: "14:30" },

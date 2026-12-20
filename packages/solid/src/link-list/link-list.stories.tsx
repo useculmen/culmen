@@ -15,7 +15,7 @@ const issues = [
 ];
 
 const meta = {
-  title: "Application/LinkList",
+  title: "Components/Navigation/LinkList",
   component: LinkList.Root,
   parameters: { spec },
   render: () => (

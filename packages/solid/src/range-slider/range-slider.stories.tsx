@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { RangeSlider } from "./range-slider.tsx";
 
 const meta = {
-  title: "Core/RangeSlider",
+  title: "Components/Forms/RangeSlider",
   component: RangeSlider,
   parameters: { spec },
   args: { label: "Price", description: "Per night, before taxes.", defaultValue: [25, 75] },

@@ -9,7 +9,7 @@ import { IconProvider } from "../icon/icon.tsx";
 import { IconButton } from "./icon-button.tsx";
 
 const meta = {
-  title: "Core/IconButton",
+  title: "Components/Actions/IconButton",
   component: IconButton,
   parameters: { spec },
   args: { icon: "close", "aria-label": "Close" },

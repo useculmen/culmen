@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Combobox } from "./combobox.tsx";
 
 const meta = {
-  title: "Core/Combobox",
+  title: "Components/Forms/Combobox",
   component: Combobox,
   parameters: { spec },
   args: {

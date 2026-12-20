@@ -11,7 +11,7 @@ const invoices = [
 ];
 
 const meta = {
-  title: "Core/Table",
+  title: "Components/Data display/Table",
   component: Table.Root,
   parameters: { spec },
   render: (args) => (

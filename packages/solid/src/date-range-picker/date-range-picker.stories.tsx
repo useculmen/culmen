@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { DateRangePicker } from "./date-range-picker.tsx";
 
 const meta = {
-  title: "Application/DateRangePicker",
+  title: "Components/Forms/DateRangePicker",
   component: DateRangePicker,
   parameters: { spec },
   args: {

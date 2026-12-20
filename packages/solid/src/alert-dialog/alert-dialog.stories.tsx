@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AlertDialog } from "./alert-dialog.tsx";
 
 const meta = {
-  title: "Core/AlertDialog",
+  title: "Components/Overlays/AlertDialog",
   component: AlertDialog.Content,
   parameters: { spec },
   render: () => (

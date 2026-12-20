@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { categories, type Category } from "../packages/core/src/index.ts";
+import { categories, storyTitle, type Category } from "../packages/core/src/index.ts";
 
 const [name, category = ""] = process.argv.slice(2);
 
@@ -11,7 +11,6 @@ if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || !Object.hasOwn(categ
   process.exit(1);
 }
 
-const { group, label } = categories[category as Category];
 const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
 const root = join(import.meta.dirname, "..");
 
@@ -120,7 +119,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ${pascal} } from "./${name}.tsx";
 
 const meta = {
-  title: "${group === label ? group : `${group}/${label}`}/${pascal}",
+  title: "${storyTitle({ name: pascal, category: category as Category })}",
   component: ${pascal},
   parameters: { spec },
   args: { children: "${pascal}" },
