@@ -1,8 +1,10 @@
-import { omit } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { merge, omit } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
 
 export type CardPartProps = JSX.HTMLAttributes<HTMLDivElement>;
-export type CardTitleProps = JSX.HTMLAttributes<HTMLHeadingElement>;
+export interface CardTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement> {
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+}
 export type CardDescriptionProps = JSX.HTMLAttributes<HTMLParagraphElement>;
 
 const part = (name: string) => (props: CardPartProps) => {
@@ -11,8 +13,15 @@ const part = (name: string) => (props: CardPartProps) => {
 };
 
 function Title(props: CardTitleProps) {
-  const rest = omit(props, "class");
-  return <h3 {...rest} class={["culmen-card__title", props.class]} />;
+  const merged = merge({ level: 3 } as const, props);
+  const rest = omit(merged, "level", "class");
+  return (
+    <Dynamic
+      {...rest}
+      component={`h${merged.level}`}
+      class={["culmen-card__title", merged.class]}
+    />
+  );
 }
 
 function Description(props: CardDescriptionProps) {

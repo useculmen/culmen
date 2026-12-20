@@ -1,8 +1,10 @@
-import { omit } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { merge, omit } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
 
 export type EmptyPartProps = JSX.HTMLAttributes<HTMLDivElement>;
-export type EmptyTitleProps = JSX.HTMLAttributes<HTMLHeadingElement>;
+export interface EmptyTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement> {
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+}
 export type EmptyDescriptionProps = JSX.HTMLAttributes<HTMLParagraphElement>;
 
 const part = (name: string) => (props: EmptyPartProps) => {
@@ -11,8 +13,15 @@ const part = (name: string) => (props: EmptyPartProps) => {
 };
 
 function Title(props: EmptyTitleProps) {
-  const rest = omit(props, "class");
-  return <h3 {...rest} class={["culmen-empty__title", props.class]} />;
+  const merged = merge({ level: 3 } as const, props);
+  const rest = omit(merged, "level", "class");
+  return (
+    <Dynamic
+      {...rest}
+      component={`h${merged.level}`}
+      class={["culmen-empty__title", merged.class]}
+    />
+  );
 }
 
 function Description(props: EmptyDescriptionProps) {

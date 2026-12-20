@@ -2,6 +2,7 @@ import "@culmen/css/empty.css";
 import { describeEmpty, emptyFixture } from "@culmen/conformance/empty";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
+import { expect, test } from "vitest";
 import { Empty } from "./empty.tsx";
 
 describeEmpty((props, container) => {
@@ -28,4 +29,14 @@ describeEmpty((props, container) => {
   );
   flush();
   return dispose;
+});
+
+test("renders the title at the level the outline needs", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const dispose = render(() => <Empty.Title level={2}>Title</Empty.Title>, host);
+  flush();
+  expect(host.querySelector(".culmen-empty__title")?.tagName).toBe("H2");
+  dispose();
+  host.remove();
 });
