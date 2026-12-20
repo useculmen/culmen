@@ -1,17 +1,24 @@
 import "@culmen/css/activity-log.css";
+import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
+import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
+import "@culmen/css/grid.css";
+import "@culmen/css/heading.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
+import "@culmen/css/skeleton.css";
+import "@culmen/css/stack.css";
+import "@culmen/css/text.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
@@ -20,18 +27,25 @@ import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Alert } from "../alert/alert.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
+import { Empty } from "../empty/empty.tsx";
+import { Grid } from "../grid/grid.tsx";
+import { Heading } from "../heading/heading.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
+import { Skeleton } from "../skeleton/skeleton.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { Text } from "../text/text.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
@@ -136,13 +150,16 @@ const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
-function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
+type Load = "ready" | "loading" | "failed";
+
+function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
   const issues = untrack(() => props.issues ?? firstIssues);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
   const [issueId, setIssue] = createUrlState("issue", urlText(initial.issue ?? null), source);
   const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
+  const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -244,19 +261,17 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
         <Sidebar.Rail />
       </Sidebar.Root>
       <Sidebar.Inset id="main" tabindex="-1">
-        <header
-          style={{
-            display: "flex",
-            "align-items": "center",
-            gap: "0.75rem",
-            padding: "0.5rem 1rem",
-            "border-block-end": border,
-          }}
+        <Stack
+          as="header"
+          direction="row"
+          align="center"
+          gap="3"
+          style={{ padding: "0.5rem 1rem", "border-block-end": border }}
         >
           <Sidebar.Trigger />
-          <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-400)", flex: 1 }}>
+          <Heading level={1} size="md" style={{ flex: 1 }}>
             {view().label}
-          </h1>
+          </Heading>
           <div ref={filter} style={{ "inline-size": "16rem" }}>
             <TextField
               label={<VisuallyHidden>Filter issues</VisuallyHidden>}
@@ -281,7 +296,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
           >
             ?
           </Button>
-        </header>
+        </Stack>
         <div
           style={{
             display: "grid",
@@ -289,24 +304,65 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
             "block-size": "calc(45.5rem - 3.5rem)",
           }}
         >
-          <div style={{ padding: "0.5rem 1rem", overflow: "auto" }}>
-            <Show
-              when={groups().length > 0}
-              fallback={<p style={muted}>No issues match this filter.</p>}
-            >
+          <div
+            aria-busy={load() === "loading" ? "true" : undefined}
+            style={{ padding: "0.5rem 1rem", overflow: "auto" }}
+          >
+            <Show when={load() === "loading"}>
+              <Stack
+                gap="4"
+                role="status"
+                aria-label="Loading the issues"
+                style={{ padding: "1rem 0" }}
+              >
+                <For each={[1, 2, 3, 4, 5, 6]}>{() => <Skeleton shape="text" />}</For>
+              </Stack>
+            </Show>
+            <Show when={load() === "failed"}>
+              <Alert.Root variant="danger" style={{ "margin-block-start": "0.5rem" }}>
+                <Alert.Title>The issues did not load</Alert.Title>
+                <Alert.Description>
+                  <Stack gap="2" align="start">
+                    The server did not answer. Nothing was changed.
+                    <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                      Try again
+                    </Button>
+                  </Stack>
+                </Alert.Description>
+              </Alert.Root>
+            </Show>
+            <Show when={load() === "ready" && groups().length === 0}>
+              <Empty.Root>
+                <Empty.Title level={2}>No issues here</Empty.Title>
+                <Empty.Description>
+                  {issues.length === 0
+                    ? "Create the first issue and it shows up in this list."
+                    : "No issue matches this view and filter."}
+                </Empty.Description>
+                <Empty.Actions>
+                  <Show
+                    when={issues.length > 0}
+                    fallback={<Button onClick={() => setCreating(true)}>New issue</Button>}
+                  >
+                    <Button variant="outline" onClick={() => setQuery("")}>
+                      Clear the filter
+                    </Button>
+                  </Show>
+                </Empty.Actions>
+              </Empty.Root>
+            </Show>
+            <Show when={load() === "ready"}>
               <For each={groups()}>
                 {(group) => (
                   <section aria-labelledby={`group-${group.status}`}>
-                    <h2
+                    <Heading
                       id={`group-${group.status}`}
-                      style={{
-                        ...muted,
-                        margin: "0.75rem 0 0.25rem",
-                        "font-size": "var(--culmen-font-size-200)",
-                      }}
+                      level={2}
+                      size="sm"
+                      style={{ ...muted, margin: "0.75rem 0 0.25rem" }}
                     >
                       {group.status} · {group.issues.length}
-                    </h2>
+                    </Heading>
                     <LinkList.Root virtual>
                       <For each={group.issues}>
                         {(issue) => (
@@ -321,16 +377,8 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
                               gap: "0.75rem",
                             }}
                           >
-                            <span style={muted}>{issue.id}</span>
-                            <span
-                              style={{
-                                overflow: "hidden",
-                                "text-overflow": "ellipsis",
-                                "white-space": "nowrap",
-                              }}
-                            >
-                              {issue.title}
-                            </span>
+                            <Text tone="muted">{issue.id}</Text>
+                            <Text truncate>{issue.title}</Text>
                             <Badge variant={priorityVariant[issue.priority]}>
                               {issue.priority}
                             </Badge>
@@ -359,16 +407,13 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
                   "border-inline-start": border,
                 }}
               >
-                <header style={{ display: "flex", "align-items": "start", gap: "0.5rem" }}>
-                  <div style={{ flex: 1 }}>
-                    <span style={muted}>{issue().id}</span>
-                    <h2
-                      id="issue-title"
-                      style={{ margin: 0, "font-size": "var(--culmen-font-size-500)" }}
-                    >
+                <Stack as="header" direction="row" align="start" gap="2">
+                  <Stack gap="1" style={{ flex: 1 }}>
+                    <Text tone="muted">{issue().id}</Text>
+                    <Heading id="issue-title" level={2} size="lg">
                       {issue().title}
-                    </h2>
-                  </div>
+                    </Heading>
+                  </Stack>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -377,11 +422,9 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
                   >
                     Close <Kbd>Esc</Kbd>
                   </Button>
-                </header>
-                <p style={{ margin: 0 }}>{issue().summary}</p>
-                <div
-                  style={{ display: "grid", "grid-template-columns": "1fr 1fr", gap: "0.75rem" }}
-                >
+                </Stack>
+                <Text as="p">{issue().summary}</Text>
+                <Grid columns="2">
                   <NativeSelect
                     label="Status"
                     defaultValue={issue().status}
@@ -392,7 +435,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[] }) {
                     defaultValue={issue().priority}
                     items={[...priorities]}
                   />
-                </div>
+                </Grid>
                 <NativeSelect
                   label="Assignee"
                   defaultValue={issue().assignee}
@@ -528,4 +571,14 @@ export const TrackerThousandIssues: Story = {
 
 export const TrackerFiltered: Story = {
   render: () => <Tracker initial={{ view: "all", query: "retry" }} />,
+};
+
+export const TrackerLoading: Story = { render: () => <Tracker load="loading" /> };
+
+export const TrackerLoadFailed: Story = { render: () => <Tracker load="failed" /> };
+
+export const TrackerNoIssues: Story = { render: () => <Tracker issues={[]} /> };
+
+export const TrackerNothingFound: Story = {
+  render: () => <Tracker initial={{ view: "all", query: "billing" }} />,
 };
