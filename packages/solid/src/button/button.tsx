@@ -44,7 +44,7 @@ export function Button(props: ButtonProps) {
       data-size={merged.size}
       data-loading={merged.loading ? "" : undefined}
       disabled={merged.disabled}
-      aria-disabled={merged.loading ? "true" : undefined}
+      aria-disabled={merged.loading ? "true" : merged["aria-disabled"]}
       onClick={(event) => {
         if (merged.loading) {
           event.preventDefault();
