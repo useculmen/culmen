@@ -14,7 +14,8 @@ import "@culmen/css/toolbar.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import { shortcuts, useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { urlText } from "@culmen/core/url-state";
+import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Button } from "../button/button.tsx";
@@ -27,7 +28,9 @@ import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
+import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
+import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const folders = [
   { value: "inbox", label: "Inbox" },
@@ -103,27 +106,6 @@ interface Place {
   query: string;
 }
 
-const home: Place = { folder: "inbox", conversation: null, query: "" };
-
-const encode = (place: Place) => {
-  const params = new URLSearchParams({ folder: place.folder });
-  if (place.conversation !== null) params.set("conversation", place.conversation);
-  if (place.query !== "") params.set("q", place.query);
-  return `#${params}`;
-};
-
-const decode = (hash: string, fallback: Place): Place => {
-  const params = new URLSearchParams(hash.slice(1));
-  const folder = folders.find((entry) => entry.value === params.get("folder"));
-  return folder === undefined
-    ? fallback
-    : {
-        folder: folder.value,
-        conversation: params.get("conversation"),
-        query: params.get("q") ?? "",
-      };
-};
-
 const initials = (name: string) =>
   name
     .split(" ")
@@ -142,8 +124,15 @@ const describedShortcuts = () =>
   shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 function Inbox(props: { initial?: Partial<Place> }) {
-  const fallback = () => ({ ...home, ...props.initial });
-  const [place, setPlace] = createSignal(() => decode(location.hash, fallback()));
+  const source = { source: hashUrl };
+  const initial = untrack(() => props.initial ?? {});
+  const [folderParam] = createUrlState("folder", urlText(initial.folder ?? "inbox"), source);
+  const [openId, setOpenId] = createUrlState(
+    "conversation",
+    urlText(initial.conversation ?? null),
+    source,
+  );
+  const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
   const [mail, setMail] = createSignal(conversations);
   const [help, setHelp] = createSignal(false);
   const [said, setSaid] = createSignal("");
@@ -151,25 +140,15 @@ function Inbox(props: { initial?: Partial<Place> }) {
   let search: HTMLDivElement | undefined;
   let reply: HTMLFormElement | undefined;
 
-  const go = (next: Partial<Place>) => {
-    const target = { ...place(), ...next };
-    history.replaceState(null, "", encode(target));
-    setPlace(target);
-  };
+  const query = () => queryParam() ?? "";
+  const link = (next: Partial<Record<"folder" | "conversation" | "q", string | null>>) =>
+    hashLink({ folder: folder(), conversation: openId(), q: query(), ...next });
 
-  const sync = () => setPlace(decode(location.hash, fallback()));
+  onCleanup(clearHash);
 
-  onSettled(() => {
-    addEventListener("hashchange", sync);
-    return () => {
-      removeEventListener("hashchange", sync);
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-  });
-
-  const folder = createMemo(() => place().folder);
-  const typed = createMemo(() => place().query.trim().toLowerCase());
-  const openId = createMemo(() => place().conversation);
+  const folder = (): Folder =>
+    folders.find((entry) => entry.value === folderParam())?.value ?? "inbox";
+  const typed = createMemo(() => query().trim().toLowerCase());
   const shown = createMemo(() =>
     mail().filter(
       (entry) =>
@@ -185,7 +164,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
     setMail((list) => list.map((entry) => (entry.id === id ? { ...entry, ...change } : entry)));
 
   const show = (id: string | null) => {
-    go({ conversation: id });
+    setOpenId(id);
     if (id === null) return;
     patch(id, { unread: false });
     queueMicrotask(() => document.getElementById(rowId(id))?.focus());
@@ -217,7 +196,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
   const markUnread = () => {
     const current = open();
     if (current === undefined) return;
-    go({ conversation: null });
+    setOpenId(null);
     patch(current.id, { unread: true });
     setSaid(`${current.subject} marked unread`);
     queueMicrotask(() => document.getElementById(rowId(current.id))?.focus());
@@ -245,7 +224,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
     "escape",
     () => {
       const closed = openId();
-      go({ conversation: null });
+      setOpenId(null);
       if (closed !== null) document.getElementById(rowId(closed))?.focus();
     },
     { when: reading, description: "Close the conversation" },
@@ -271,7 +250,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                 {(entry) => (
                   <Sidebar.MenuItem>
                     <Sidebar.MenuLink
-                      href={encode({ ...home, folder: entry.value })}
+                      href={hashLink({ folder: entry.value })}
                       current={folder() === entry.value}
                       {...(entry.value === "inbox" && unread() > 0
                         ? {
@@ -341,8 +320,8 @@ function Inbox(props: { initial?: Partial<Place> }) {
                 type="search"
                 placeholder="Search by sender or subject"
                 aria-keyshortcuts="/"
-                value={place().query}
-                onValueChange={(query) => go({ query })}
+                value={query()}
+                onValueChange={setQuery}
               />
             </div>
             <Show
@@ -357,7 +336,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                     <li>
                       <a
                         id={rowId(entry().id)}
-                        href={encode({ ...place(), conversation: entry().id })}
+                        href={link({ conversation: entry().id })}
                         aria-current={openId() === entry().id ? "true" : undefined}
                         onClick={() => patch(entry().id, { unread: false })}
                         style={{
@@ -467,7 +446,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                     <Toolbar.Button
                       variant="ghost"
                       aria-keyshortcuts="Escape"
-                      onClick={() => go({ conversation: null })}
+                      onClick={() => setOpenId(null)}
                     >
                       Close <Kbd>Esc</Kbd>
                     </Toolbar.Button>
