@@ -144,7 +144,7 @@ export function PromptInput(props: PromptInputProps) {
   };
 
   const attach = (added: Iterable<File>) => {
-    if (!merged.attachable) return;
+    if (!merged.attachable || merged.disabled) return;
     const checked = checkAttachments([...added], files().length, {
       accept: merged.accept,
       maxSize: merged.maxFileSize,
@@ -205,11 +205,11 @@ export function PromptInput(props: PromptInputProps) {
         else send();
       }}
       onDragOver={(event) => {
-        if (merged.attachable && event.dataTransfer?.types.includes("Files"))
+        if (merged.attachable && !merged.disabled && event.dataTransfer?.types.includes("Files"))
           event.preventDefault();
       }}
       onDrop={(event) => {
-        if (!merged.attachable) return;
+        if (!merged.attachable || merged.disabled) return;
         event.preventDefault();
         attach(event.dataTransfer?.files ?? []);
       }}

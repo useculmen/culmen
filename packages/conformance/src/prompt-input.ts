@@ -295,6 +295,14 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       expect(error()).toBeNull();
     });
 
+    test("takes no dropped or pasted files while disabled", async () => {
+      const { root, field } = mount({ ...extras, disabled: true });
+      dropFiles(root, ["a.txt"]);
+      pasteFiles(field, ["b.txt"]);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(root.querySelector(".culmen-attachments")).toBeNull();
+    });
+
     test("returns focus to the field when the last file is removed", async () => {
       const { root, field } = mount(extras);
       attachFiles(root, ["a.txt"]);
