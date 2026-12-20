@@ -1,4 +1,4 @@
-export interface PromptSuggestion {
+export interface PromptOption {
   value: string;
   label: string;
   description?: string;
@@ -19,22 +19,22 @@ export const findPromptTrigger = (text: string, caret: number): PromptTrigger | 
   return { char, start, query: match[3]! };
 };
 
-export const filterPromptSuggestions = (
-  suggestions: readonly PromptSuggestion[],
+export const filterPromptOptions = (
+  options: readonly PromptOption[],
   query: string,
-): PromptSuggestion[] => {
+): PromptOption[] => {
   const needle = query.toLowerCase();
-  return suggestions.filter(
-    (suggestion) =>
-      suggestion.value.toLowerCase().startsWith(needle) ||
-      suggestion.label
+  return options.filter(
+    (option) =>
+      option.value.toLowerCase().startsWith(needle) ||
+      option.label
         .toLowerCase()
         .split(/\s+/)
         .some((word) => word.startsWith(needle)),
   );
 };
 
-export const insertPromptSuggestion = (
+export const insertPromptOption = (
   text: string,
   caret: number,
   trigger: PromptTrigger,

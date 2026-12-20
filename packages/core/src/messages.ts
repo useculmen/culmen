@@ -71,7 +71,7 @@ export const messages = {
   "promptInput.stop": "Stop",
   "promptInput.attach": "Attach files",
   "promptInput.removeFile": "Remove {name}",
-  "promptInput.suggestions": "Suggestions",
+  "promptInput.options": "Options",
   "promptInput.model": "Model",
   "question.submit": "Submit",
   "question.skip": "Skip",

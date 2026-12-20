@@ -1,10 +1,10 @@
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
-  filterPromptSuggestions,
+  filterPromptOptions,
   findPromptTrigger,
-  insertPromptSuggestion,
-  type PromptSuggestion,
+  insertPromptOption,
+  type PromptOption,
   type PromptTrigger,
   type SpecProps,
 } from "@culmen/core";
@@ -33,9 +33,9 @@ export interface PromptInputProps
   accept?: string;
   attachLabel?: string;
   removeFileLabel?: (name: string) => string;
-  commands?: readonly PromptSuggestion[];
-  mentions?: readonly PromptSuggestion[];
-  suggestionsLabel?: string;
+  commands?: readonly PromptOption[];
+  mentions?: readonly PromptOption[];
+  optionsLabel?: string;
   models?: readonly PromptModel[];
   model?: string;
   modelLabel?: string;
@@ -72,7 +72,7 @@ export function PromptInput(props: PromptInputProps) {
     "removeFileLabel",
     "commands",
     "mentions",
-    "suggestionsLabel",
+    "optionsLabel",
     "models",
     "model",
     "modelLabel",
@@ -90,13 +90,13 @@ export function PromptInput(props: PromptInputProps) {
   let field!: HTMLTextAreaElement;
   let picker!: HTMLInputElement;
 
-  const suggestions = createMemo(() => {
+  const options = createMemo(() => {
     const current = trigger();
     if (!current) return [];
     const source = current.char === "/" ? merged.commands : merged.mentions;
-    return filterPromptSuggestions(source, current.query);
+    return filterPromptOptions(source, current.query);
   });
-  const open = () => suggestions().length > 0;
+  const open = () => options().length > 0;
   const optionId = (index: number) => `${id}-option-${index}`;
 
   const write = (value: string) => {
@@ -110,15 +110,10 @@ export function PromptInput(props: PromptInputProps) {
     setActive(0);
   };
 
-  const choose = (suggestion: PromptSuggestion) => {
+  const choose = (option: PromptOption) => {
     const current = trigger();
     if (!current) return;
-    const next = insertPromptSuggestion(
-      field.value,
-      field.selectionStart,
-      current,
-      suggestion.value,
-    );
+    const next = insertPromptOption(field.value, field.selectionStart, current, option.value);
     write(next.text);
     field.setSelectionRange(next.caret, next.caret);
     setTrigger(null);
@@ -140,10 +135,10 @@ export function PromptInput(props: PromptInputProps) {
   };
 
   const navigate = (event: KeyboardEvent) => {
-    const count = suggestions().length;
+    const count = options().length;
     if (event.key === "ArrowDown") setActive((index) => (index + 1) % count);
     else if (event.key === "ArrowUp") setActive((index) => (index - 1 + count) % count);
-    else if (event.key === "Enter" || event.key === "Tab") choose(suggestions()[active()]!);
+    else if (event.key === "Enter" || event.key === "Tab") choose(options()[active()]!);
     else if (event.key === "Escape") setTrigger(null);
     else return false;
     event.preventDefault();
@@ -195,29 +190,27 @@ export function PromptInput(props: PromptInputProps) {
       </Show>
       <Show when={open()}>
         <ul
-          class="culmen-prompt-input__suggestions"
-          id={`${id}-suggestions`}
+          class="culmen-prompt-input__options"
+          id={`${id}-options`}
           role="listbox"
-          aria-label={merged.suggestionsLabel ?? t("promptInput.suggestions")}
+          aria-label={merged.optionsLabel ?? t("promptInput.options")}
         >
-          <For each={suggestions()}>
-            {(suggestion, index) => (
+          <For each={options()}>
+            {(option, index) => (
               <li
-                class="culmen-prompt-input__suggestion"
+                class="culmen-prompt-input__option"
                 id={optionId(index())}
                 role="option"
                 aria-selected={index() === active() ? "true" : "false"}
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => choose(suggestion)}
+                onClick={() => choose(option)}
               >
-                <span class="culmen-prompt-input__suggestion-label">
+                <span class="culmen-prompt-input__option-label">
                   {trigger()?.char}
-                  {suggestion.value}
+                  {option.value}
                 </span>
-                <Show when={suggestion.description ?? suggestion.label}>
-                  {(detail) => (
-                    <span class="culmen-prompt-input__suggestion-detail">{detail()}</span>
-                  )}
+                <Show when={option.description ?? option.label}>
+                  {(detail) => <span class="culmen-prompt-input__option-detail">{detail()}</span>}
                 </Show>
               </li>
             )}
@@ -233,7 +226,7 @@ export function PromptInput(props: PromptInputProps) {
         disabled={merged.disabled}
         value={draft()}
         aria-autocomplete={merged.commands.length + merged.mentions.length > 0 ? "list" : undefined}
-        aria-controls={open() ? `${id}-suggestions` : undefined}
+        aria-controls={open() ? `${id}-options` : undefined}
         aria-activedescendant={open() ? optionId(active()) : undefined}
         onInput={(event) => {
           setDraft(event.currentTarget.value);
