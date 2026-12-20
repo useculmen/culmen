@@ -18,6 +18,13 @@ describe("generated docs", () => {
     }
   });
 
+  test("name the three props of each piece of state a spec lists", () => {
+    const markdown = page(catalog, find(catalog, "Tabs")!, ["state"]);
+    expect(markdown).toContain(
+      "| `value` | `defaultValue` | `onValueChange` | `string \\| null` |",
+    );
+  });
+
   test("list every component once in llms.txt", () => {
     const index = llmsTxt(catalog);
     for (const entry of catalog) {
