@@ -2,3 +2,28 @@ body.culmen {
   background-color: var(--culmen-color-bg-canvas);
   color: var(--culmen-color-fg-default);
 }
+
+.sbdocs.sbdocs-wrapper {
+  background-color: var(--culmen-color-bg-canvas);
+}
+
+.sbdocs.sbdocs-content,
+.sbdocs :is(h1, h2, h3, h4, h5, h6, p, li, td, th, label, span, a),
+.sbdocs table tr {
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
+
+.sbdocs table tr {
+  background-color: transparent;
+}
+
+.sbdocs table tr:nth-of-type(2n) {
+  background-color: var(--culmen-color-bg-surface);
+}
+
+.sbdocs :is(code, pre) {
+  background-color: var(--culmen-color-bg-surface);
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}

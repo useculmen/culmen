@@ -2,9 +2,37 @@ import "@culmen/tokens/theme.css";
 import "./fonts.css";
 import "./preview.css";
 import { specArgTypes, type ComponentSpec } from "@culmen/core";
+import { addons } from "storybook/preview-api";
 import type { Decorator, Preview } from "storybook-solidjs-vite";
 
 document.body.classList.add("culmen");
+
+const applyMode = (mode: unknown) => {
+  if (mode === "light" || mode === "dark") document.body.dataset.mode = mode;
+  else delete document.body.dataset.mode;
+};
+
+const channel = addons.getChannel();
+for (const event of ["globalsUpdated", "setGlobals"])
+  channel.on(event, ({ globals }: { globals: Record<string, unknown> }) => {
+    if ("mode" in globals) applyMode(globals.mode);
+  });
+
+const followDocsPage = () => {
+  if (window.parent === window) return;
+  const parentBody = window.parent.document.body;
+  if (!parentBody.classList.contains("culmen")) return;
+  const copy = () => applyMode(parentBody.dataset.mode);
+  copy();
+  new MutationObserver(copy).observe(parentBody, {
+    attributes: true,
+    attributeFilter: ["data-mode"],
+  });
+};
+
+try {
+  followDocsPage();
+} catch {}
 
 const specControls: NonNullable<Preview["argTypesEnhancers"]>[number] = ({
   argTypes,
@@ -99,5 +127,9 @@ export default {
       },
     },
   },
-  parameters: { layout: "centered", backgrounds: { disable: true }, docs: { codePanel: true } },
+  parameters: {
+    layout: "centered",
+    backgrounds: { disable: true },
+    docs: { codePanel: true, story: { inline: false, height: "18rem" } },
+  },
 } satisfies Preview;
