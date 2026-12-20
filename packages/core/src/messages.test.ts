@@ -6,7 +6,7 @@ test("returns the English message when nothing overrides it", () => {
 });
 
 test("fills named placeholders", () => {
-  expect(translate("promptInput.removeFile", { name: "notes.md" })).toBe("Remove notes.md");
+  expect(translate("attachments.remove", { name: "notes.md" })).toBe("Remove notes.md");
 });
 
 test("picks the plural form for the count", () => {
