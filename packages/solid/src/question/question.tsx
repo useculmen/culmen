@@ -119,6 +119,7 @@ export function Question(props: QuestionProps) {
               class="culmen-text-field culmen-question__other"
               type="text"
               name={`${merged.name}-other`}
+              pattern=".*\S.*"
               aria-label={merged.otherAnswerLabel ?? t("question.otherAnswer")}
               required={otherChosen()}
             />
