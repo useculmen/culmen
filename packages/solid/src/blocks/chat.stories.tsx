@@ -1,0 +1,188 @@
+import "@culmen/css/agent-status.css";
+import "@culmen/css/approval-request.css";
+import "@culmen/css/button.css";
+import "@culmen/css/conversation.css";
+import "@culmen/css/markdown.css";
+import "@culmen/css/message.css";
+import "@culmen/css/message-actions.css";
+import "@culmen/css/prompt-input.css";
+import "@culmen/css/reasoning.css";
+import "@culmen/css/sources.css";
+import "@culmen/css/suggestions.css";
+import "@culmen/css/tool-call.css";
+import type { JSX } from "@solidjs/web";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AgentStatus } from "../agent-status/agent-status.tsx";
+import { ApprovalRequest } from "../approval-request/approval-request.tsx";
+import { Conversation } from "../conversation/conversation.tsx";
+import { Markdown } from "../markdown/markdown.tsx";
+import { Message } from "../message/message.tsx";
+import { MessageActions } from "../message-actions/message-actions.tsx";
+import { PromptInput } from "../prompt-input/prompt-input.tsx";
+import { Reasoning } from "../reasoning/reasoning.tsx";
+import { Sources } from "../sources/sources.tsx";
+import { Suggestions } from "../suggestions/suggestions.tsx";
+import { ToolCall } from "../tool-call/tool-call.tsx";
+
+const answer = `Follow new output only while the reader is at the bottom.
+
+- Keep the scroll position when they scroll up to read.
+- Show a **Jump to latest** button once they are away from the end.`;
+
+const sources = [
+  {
+    title: "Scroll anchoring",
+    url: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-anchor",
+  },
+  { title: "Feed pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/feed/" },
+];
+
+const turn = { display: "grid", gap: "0.5rem" };
+
+const chat = (body: JSX.Element, footer: JSX.Element, status?: JSX.Element) => (
+  <div
+    style={{
+      display: "grid",
+      "grid-template-rows": "auto 1fr auto",
+      "inline-size": "44rem",
+      "block-size": "40rem",
+      background: "var(--culmen-color-bg-canvas)",
+      color: "var(--culmen-color-fg-default)",
+      "font-family": "var(--culmen-font-family-text)",
+    }}
+  >
+    <header
+      style={{
+        display: "flex",
+        "align-items": "center",
+        "justify-content": "space-between",
+        padding: "0.75rem 1.5rem",
+        "border-block-end":
+          "var(--culmen-border-width-hairline) solid var(--culmen-color-border-default)",
+      }}
+    >
+      <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-400)" }}>Docs assistant</h1>
+      {status}
+    </header>
+    <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>{body}</div>
+    <div style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>{footer}</div>
+  </div>
+);
+
+const prompt = (streaming = false) => (
+  <PromptInput
+    aria-label="Message the docs assistant"
+    placeholder="Ask about the docs"
+    streaming={streaming}
+    attachable
+    models={[
+      { value: "fast", label: "Fast" },
+      { value: "deep", label: "Deep" },
+    ]}
+    model="fast"
+  />
+);
+
+const question = (
+  <Message from="user" author="You">
+    How do I keep a chat scrolled to the newest reply?
+  </Message>
+);
+
+const meta = {
+  title: "Blocks/Agent chat",
+  parameters: { screenshot: { width: 768, height: 680 }, layout: "fullscreen" },
+} satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const ChatEmpty: Story = {
+  render: () =>
+    chat(
+      <div
+        style={{
+          display: "grid",
+          "place-content": "center",
+          "text-align": "center",
+          "block-size": "100%",
+          gap: "0.5rem",
+        }}
+      >
+        <h2 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
+          What are you building?
+        </h2>
+        <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>
+          Ask about a component, a pattern or an error.
+        </p>
+      </div>,
+      <>
+        <Suggestions
+          aria-label="Suggested prompts"
+          items={["Show me a sign-in form", "Which component shows a tool call?", "Explain tokens"]}
+          onSelect={() => {}}
+        />
+        {prompt()}
+      </>,
+    ),
+};
+
+export const ChatAnswered: Story = {
+  render: () =>
+    chat(
+      <Conversation aria-label="Conversation with the docs assistant">
+        {question}
+        <div style={turn}>
+          <Reasoning seconds={6}>
+            The person wants the list to follow new output without pulling a reader away from older
+            messages.
+          </Reasoning>
+          <ToolCall tool="search_docs" state="succeeded">
+            query: scroll follow
+          </ToolCall>
+          <Message author="Assistant">
+            <Markdown>{answer}</Markdown>
+          </Message>
+          <Sources sources={sources} />
+          <MessageActions
+            aria-label="Actions for this answer"
+            copyText={answer}
+            onRetry={() => {}}
+            onFeedback={() => {}}
+          />
+        </div>
+      </Conversation>,
+      prompt(),
+      <AgentStatus state="done" />,
+    ),
+};
+
+export const ChatWaitingForApproval: Story = {
+  render: () =>
+    chat(
+      <Conversation aria-label="Conversation with the docs assistant">
+        <Message from="user" author="You">
+          Open a pull request that adds the jump button to our chat page.
+        </Message>
+        <div style={turn}>
+          <ToolCall tool="read_file" state="succeeded">
+            path: src/chat/page.tsx
+          </ToolCall>
+          <Message author="Assistant">
+            I have the change ready on a branch. I need your approval to push it.
+          </Message>
+          <ApprovalRequest
+            title="Allow git_push to run?"
+            onApprove={() => {}}
+            onDeny={() => {}}
+            onAlwaysAllow={() => {}}
+          >
+            Pushes the branch feat/jump-to-latest to origin. It changes no other branch.
+          </ApprovalRequest>
+        </div>
+      </Conversation>,
+      prompt(true),
+      <AgentStatus state="waiting" />,
+    ),
+};
