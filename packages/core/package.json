@@ -18,6 +18,7 @@
     "./chart": "./src/chart.ts",
     "./markdown": "./src/markdown.ts",
     "./data-table": "./src/data-table.ts",
+    "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
     "./specs/*": "./src/specs/*.ts"
   },
@@ -38,6 +39,10 @@
       "./data-table": {
         "types": "./dist/data-table.d.ts",
         "default": "./dist/data-table.js"
+      },
+      "./url-state": {
+        "types": "./dist/url-state.d.ts",
+        "default": "./dist/url-state.js"
       },
       "./adapters/*": {
         "types": "./dist/adapters/*.d.ts",

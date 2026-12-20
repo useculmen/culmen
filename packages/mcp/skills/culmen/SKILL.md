@@ -24,6 +24,25 @@ Culmen is a SolidJS 2 component library. Its tokens, CSS and component specs are
 - Write Solid 2, not Solid 1 or React: read props without destructuring, and call `flush()` before you read the DOM in tests.
 - Every label, name and status must be text. Never use color alone to carry meaning.
 
+## Deep links
+
+Components never read or write the URL. To deep-link a component's state, bind its state props, the prop, its `default…` prop and its `on…Change` callback, to your router's search params.
+
+Without a router, use `createUrlState` from `@culmen/solid/url-state` with a codec from `@culmen/core/url-state`:
+
+```tsx
+import { urlText } from "@culmen/core/url-state";
+import { createUrlState } from "@culmen/solid/url-state";
+
+const [tab, setTab] = createUrlState("tab", urlText("account"), { history: "push" });
+
+<Tabs.Root value={tab()} onValueChange={setTab}>
+  …
+</Tabs.Root>;
+```
+
+Use `history: "push"` for state that Back should undo, such as a tab or a page. Keep the default `"replace"` for text typed into a field.
+
 ## With the MCP server
 
 Run `npx @culmen/mcp` as a stdio MCP server. Work in this order:

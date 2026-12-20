@@ -1,0 +1,104 @@
+import type { DataTableSort } from "./data-table.ts";
+
+export interface UrlCodec<T> {
+  parse: (raw: string | null) => T;
+  serialize: (value: T) => string | null;
+}
+
+export const urlText = (fallback: string | null = null): UrlCodec<string | null> => ({
+  parse: (raw) => raw ?? fallback,
+  serialize: (value) => (value === fallback ? null : value),
+});
+
+export const urlInteger = (fallback: number): UrlCodec<number> => ({
+  parse: (raw) => {
+    const value = raw !== null && /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+    return Number.isSafeInteger(value) ? value : fallback;
+  },
+  serialize: (value) => (value === fallback ? null : String(value)),
+});
+
+export const urlFlag: UrlCodec<boolean> = {
+  parse: (raw) => raw === "1",
+  serialize: (value) => (value ? "1" : null),
+};
+
+const decode = (item: string) => {
+  try {
+    return decodeURIComponent(item);
+  } catch {
+    return item;
+  }
+};
+
+export const urlList: UrlCodec<string[]> = {
+  parse: (raw) => (raw ? raw.split(",").map(decode) : []),
+  serialize: (value) => (value.length === 0 ? null : value.map(encodeURIComponent).join(",")),
+};
+
+export const urlSort: UrlCodec<DataTableSort | null> = {
+  parse: (raw) => {
+    const descending = raw?.startsWith("-") ?? false;
+    const key = descending ? raw!.slice(1) : raw;
+    return key ? { key, direction: descending ? "descending" : "ascending" } : null;
+  },
+  serialize: (value) =>
+    value === null ? null : `${value.direction === "descending" ? "-" : ""}${value.key}`,
+};
+
+export const urlRange: UrlCodec<readonly [string, string] | null> = {
+  parse: (raw) => {
+    const parts = raw?.split("..") ?? [];
+    return parts.length === 2 && parts[0] && parts[1] ? [parts[0], parts[1]] : null;
+  },
+  serialize: (value) => (value === null ? null : `${value[0]}..${value[1]}`),
+};
+
+export type UrlHistory = "push" | "replace";
+
+export interface UrlSource {
+  read: () => string;
+  write: (search: string, history: UrlHistory) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+const listeners = new Set<() => void>();
+
+export const browserUrl: UrlSource = {
+  read: () => globalThis.location?.search ?? "",
+  write: (search, history) => {
+    const { location, history: entries } = globalThis;
+    if (!location || !entries) return;
+    const url = `${location.pathname}${search ? `?${search}` : ""}${location.hash}`;
+    if (history === "push") entries.pushState(entries.state, "", url);
+    else entries.replaceState(entries.state, "", url);
+    for (const listener of listeners) listener();
+  },
+  subscribe: (listener) => {
+    listeners.add(listener);
+    globalThis.addEventListener?.("popstate", listener);
+    return () => {
+      listeners.delete(listener);
+      globalThis.removeEventListener?.("popstate", listener);
+    };
+  },
+};
+
+export const readUrlParam = <T>(source: UrlSource, key: string, codec: UrlCodec<T>): T =>
+  codec.parse(new URLSearchParams(source.read()).get(key));
+
+export const writeUrlParam = <T>(
+  source: UrlSource,
+  key: string,
+  codec: UrlCodec<T>,
+  value: T,
+  history: UrlHistory = "replace",
+): void => {
+  const current = new URLSearchParams(source.read());
+  const params = new URLSearchParams(current);
+  const raw = codec.serialize(value);
+  if (raw === null) params.delete(key);
+  else params.set(key, raw);
+  const next = params.toString();
+  if (next !== current.toString()) source.write(next, history);
+};
