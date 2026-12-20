@@ -5,16 +5,13 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose send button becomes a stop button while a reply streams. It can take file attachments, a model choice, slash commands and mentions.",
+    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose send button becomes a stop button while a reply streams. It can take a model choice, slash commands, mentions and file attachments, which it checks against type, size and count limits and lists with Attachments.",
   parts: {
     root: { element: "form" },
     field: { element: "textarea" },
     actions: { element: "div" },
     submit: { element: "button" },
-    files: { element: "ul" },
-    file: { element: "li" },
-    fileName: { element: "span" },
-    remove: { element: "button" },
+    attachments: { element: "div" },
     picker: { element: "input" },
     attach: { element: "button" },
     model: { element: "select" },
@@ -22,6 +19,7 @@ export default defineSpec({
     option: { element: "li" },
     optionLabel: { element: "span" },
     optionDetail: { element: "span" },
+    error: { element: "p" },
   },
   props: {
     streaming: { type: "boolean", default: false },
@@ -53,7 +51,10 @@ export default defineSpec({
     "Enter or Tab": "insert the highlighted option",
     Escape: "close the options",
   },
-  a11y: { role: "form", wcag: ["1.3.1", "2.1.1", "2.4.7", "2.5.8", "3.3.2", "4.1.2"] },
+  a11y: {
+    role: "form",
+    wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2", "4.1.3"],
+  },
   useWhen: ["Taking the person's next prompt in a chat with an assistant"],
   doNotUseWhen: [
     "Collecting a single-line value such as a name: use TextField",

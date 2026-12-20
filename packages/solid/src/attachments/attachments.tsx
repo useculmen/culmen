@@ -15,8 +15,8 @@ export interface AttachmentsProps
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AttachmentsSpecProps | "children"> {
   attachments: readonly Attachment[];
   onRemove?: ((id: string) => void) | undefined;
-  label?: string;
-  removeLabel?: (name: string) => string;
+  label?: string | undefined;
+  removeLabel?: ((name: string) => string) | undefined;
 }
 
 export function Attachments(props: AttachmentsProps) {
