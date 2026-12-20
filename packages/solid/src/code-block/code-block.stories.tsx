@@ -1,21 +1,25 @@
 import "@culmen/css/button.css";
 import "@culmen/css/code-block.css";
+import "@culmen/css/markdown.css";
+import "@culmen/css/message.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/code-block";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Markdown } from "../markdown/markdown.tsx";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { code, intro, question } from "../story-support/retry-chat.ts";
 import { CodeBlock } from "./code-block.tsx";
 
 const meta = {
   title: "AI/CodeBlock",
   component: CodeBlock,
   parameters: { spec },
-  args: {
-    language: "ts",
-    code: 'import { createMarkdownStream } from "@culmen/core/markdown";\n\nconst stream = createMarkdownStream();\nlet text = "";\nfor await (const chunk of response) render(stream((text += chunk)));\nrender(stream(text, true));',
-  },
+  args: { language: "ts", code },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": "22rem" }}>
       <CodeBlock {...args} />
-    </div>
+    </Stack>
   ),
 } satisfies Meta<typeof CodeBlock>;
 
@@ -26,3 +30,26 @@ type Story = StoryObj<typeof meta>;
 export const Scrolling: Story = {};
 
 export const Wrapped: Story = { args: { wrap: true } };
+
+export const ShellCommand: Story = {
+  args: { language: "sh", code: "# run only the retry tests\npnpm vitest run src/retry.test.ts" },
+};
+
+export const InAnswer: Story = {
+  render: (args) => (
+    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Message from="user" author="You">
+        {question}
+      </Message>
+      <Message author="Assistant">
+        <Stack gap="3">
+          <Markdown>{intro}</Markdown>
+          <CodeBlock {...args} />
+          <Markdown>
+            {"Then call `retry(() => upload(file))` where the upload used to run."}
+          </Markdown>
+        </Stack>
+      </Message>
+    </Stack>
+  ),
+};

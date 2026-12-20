@@ -1,20 +1,30 @@
+import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
+import "@culmen/css/message-actions.css";
+import "@culmen/css/reasoning.css";
+import "@culmen/css/sources.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/message";
+import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Markdown } from "../markdown/markdown.tsx";
+import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
+import { Reasoning } from "../reasoning/reasoning.tsx";
+import { Sources } from "../sources/sources.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
+import { answer, question, reasoning, sources, summary } from "../story-support/retry-chat.ts";
 import { Message } from "./message.tsx";
 
 const meta = {
   title: "AI/Message",
   component: Message,
   parameters: { spec },
-  args: {
-    author: "Assistant",
-    children: "Culmen renders each turn as an article, so its author and content stay together.",
-  },
+  args: { author: "Assistant", children: summary },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": "22rem" }}>
       <Message {...args} />
-    </div>
+    </Stack>
   ),
 } satisfies Meta<typeof Message>;
 
@@ -24,18 +34,69 @@ type Story = StoryObj<typeof meta>;
 
 export const FromAssistant: Story = {};
 
+export const FromUser: Story = { args: { from: "user", author: "You", children: question } };
+
 export const Exchange: Story = {
   render: () => (
-    <div style={{ "inline-size": "22rem", display: "grid", gap: "1rem" }}>
+    <Stack gap="4" style={{ "inline-size": "22rem" }}>
       <Message from="user" author="You">
-        How do I keep a chat scrolled to the newest reply?
+        {question}
       </Message>
-      <Message author="Assistant">
-        Follow new output only while the reader is at the bottom, and offer a button to jump back
-        once they scroll away.
-      </Message>
-    </div>
+      <Message author="Assistant">{summary}</Message>
+    </Stack>
   ),
 };
 
-export const StreamingReply: Story = { args: { streaming: true, children: undefined } };
+export const WaitingForFirstToken: Story = { args: { streaming: true, children: undefined } };
+
+export const StreamingReply: Story = {
+  render: () => {
+    const replay = createReplay(answer);
+    return (
+      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
+        <ReplayButton replay={replay}>Stream the reply</ReplayButton>
+        <Message author="Assistant" streaming={replay.streaming()}>
+          <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
+        </Message>
+      </Stack>
+    );
+  },
+};
+
+export const LongUnbrokenText: Story = {
+  args: {
+    from: "user",
+    author: "You",
+    children:
+      "It fails with UploadError at https://uploads.example.com/v2/files/9f8c2a7e4b1d4c6e8a3f5b7d9e1c3a5b/parts/0001?expires=1766224800",
+  },
+};
+
+export const AnswerWithReasoningAndSources: Story = {
+  render: () => {
+    const replay = createReplay(answer);
+    const [rating, setRating] = createSignal<MessageRating>(null);
+    return (
+      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+        <Message from="user" author="You">
+          {question}
+        </Message>
+        <Stack gap="2">
+          <Reasoning seconds={4}>{reasoning}</Reasoning>
+          <Message author="Assistant" streaming={replay.streaming()}>
+            <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
+          </Message>
+          <Sources sources={sources("message")} />
+          <MessageActions
+            aria-label="Actions for this answer"
+            copyText={answer}
+            liked={rating() === "like"}
+            disliked={rating() === "dislike"}
+            onRetry={() => replay.start()}
+            onFeedback={setRating}
+          />
+        </Stack>
+      </Stack>
+    );
+  },
+};

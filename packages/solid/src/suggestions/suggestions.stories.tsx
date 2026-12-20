@@ -1,8 +1,14 @@
 import "@culmen/css/button.css";
+import "@culmen/css/message.css";
+import "@culmen/css/stack.css";
 import "@culmen/css/suggestions.css";
 import spec from "@culmen/core/specs/suggestions";
+import { createSignal, For } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { followUps, question, summary } from "../story-support/retry-chat.ts";
 import { Suggestions } from "./suggestions.tsx";
 
 const meta = {
@@ -10,14 +16,14 @@ const meta = {
   component: Suggestions,
   parameters: { spec },
   args: {
-    "aria-label": "Suggested prompts",
-    items: ["Explain the error", "Show me a fix", "Write a test for it", "Why did this break?"],
+    "aria-label": "Suggested follow-ups",
+    items: followUps,
     onSelect: fn(),
   },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": "22rem" }}>
       <Suggestions {...args} />
-    </div>
+    </Stack>
   ),
 } satisfies Meta<typeof Suggestions>;
 
@@ -28,3 +34,31 @@ type Story = StoryObj<typeof meta>;
 export const Wrapping: Story = {};
 
 export const ScrollingRow: Story = { args: { layout: "scroll" } };
+
+export const AfterTheAnswer: Story = {
+  render: (args) => {
+    const [asked, setAsked] = createSignal<string[]>([]);
+    return (
+      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+        <Message from="user" author="You">
+          {question}
+        </Message>
+        <Message author="Assistant">{summary}</Message>
+        <For each={asked()}>
+          {(text) => (
+            <Message from="user" author="You">
+              {text}
+            </Message>
+          )}
+        </For>
+        <Suggestions
+          {...args}
+          onSelect={(text) => {
+            setAsked((current) => [...current, text]);
+            args.onSelect(text);
+          }}
+        />
+      </Stack>
+    );
+  },
+};

@@ -1,9 +1,18 @@
 import "@culmen/css/button.css";
+import "@culmen/css/markdown.css";
+import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/message-actions";
+import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { MessageActions } from "./message-actions.tsx";
+import { Markdown } from "../markdown/markdown.tsx";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay } from "../story-support/replay.tsx";
+import { answer, question, summary } from "../story-support/retry-chat.ts";
+import { MessageActions, type MessageRating } from "./message-actions.tsx";
 
 const meta = {
   title: "AI/MessageActions",
@@ -11,7 +20,7 @@ const meta = {
   parameters: { spec },
   args: {
     "aria-label": "Actions for this answer",
-    copyText: "Streaming Markdown settles every block but the last.",
+    copyText: summary,
     onRetry: fn(),
     onFeedback: fn(),
   },
@@ -24,3 +33,55 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Liked: Story = { args: { liked: true } };
+
+export const Disliked: Story = { args: { disliked: true } };
+
+export const RatingToggles: Story = {
+  render: (args) => {
+    const [rating, setRating] = createSignal<MessageRating>(null);
+    return (
+      <MessageActions
+        {...args}
+        liked={rating() === "like"}
+        disliked={rating() === "dislike"}
+        onFeedback={(next) => {
+          setRating(next);
+          args.onFeedback(next);
+        }}
+      />
+    );
+  },
+};
+
+export const UnderTheAnswer: Story = {
+  render: (args) => {
+    const replay = createReplay(answer);
+    const [rating, setRating] = createSignal<MessageRating>(null);
+    return (
+      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+        <Message from="user" author="You">
+          {question}
+        </Message>
+        <Stack gap="2">
+          <Message author="Assistant" streaming={replay.streaming()}>
+            <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
+          </Message>
+          <MessageActions
+            {...args}
+            copyText={answer}
+            liked={rating() === "like"}
+            disliked={rating() === "dislike"}
+            onRetry={() => {
+              replay.start();
+              args.onRetry();
+            }}
+            onFeedback={(next) => {
+              setRating(next);
+              args.onFeedback(next);
+            }}
+          />
+        </Stack>
+      </Stack>
+    );
+  },
+};

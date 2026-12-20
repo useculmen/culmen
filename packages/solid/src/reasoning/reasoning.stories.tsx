@@ -1,21 +1,24 @@
+import "@culmen/css/message.css";
 import "@culmen/css/reasoning.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/reasoning";
+import { Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Message } from "../message/message.tsx";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
+import { question, reasoning, summary } from "../story-support/retry-chat.ts";
 import { Reasoning } from "./reasoning.tsx";
 
 const meta = {
   title: "AI/Reasoning",
   component: Reasoning,
   parameters: { spec },
-  args: {
-    seconds: 8,
-    children:
-      "The person wants tabs that follow the arrow keys. Manual activation keeps focus moves cheap, so I will suggest it for panels that load data.",
-  },
+  args: { seconds: 4, children: reasoning },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": "22rem" }}>
       <Reasoning {...args} />
-    </div>
+    </Stack>
   ),
 } satisfies Meta<typeof Reasoning>;
 
@@ -23,8 +26,56 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const ReasoningCollapsed: Story = {};
+export const Collapsed: Story = {};
 
-export const ReasoningOpen: Story = { args: { open: true } };
+export const Expanded: Story = { args: { defaultOpen: true } };
 
-export const ReasoningStreaming: Story = { args: { streaming: true, open: true } };
+export const UnderOneSecond: Story = { args: { seconds: 0.4 } };
+
+export const CustomLabel: Story = { args: { label: "Read upload.ts and its tests" } };
+
+export const Streaming: Story = {
+  args: {
+    streaming: true,
+    defaultOpen: true,
+    children: reasoning.slice(0, reasoning.indexOf(" A loop")),
+  },
+};
+
+export const LiveStream: Story = {
+  render: (args) => {
+    const replay = createReplay(reasoning, 90);
+    return (
+      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
+        <ReplayButton replay={replay}>Stream the reasoning</ReplayButton>
+        <Reasoning {...args} defaultOpen streaming={replay.streaming()}>
+          {replay.text()}
+        </Reasoning>
+      </Stack>
+    );
+  },
+};
+
+export const BeforeTheAnswer: Story = {
+  render: (args) => {
+    const replay = createReplay(reasoning, 90);
+    return (
+      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+        <Stack align="start">
+          <ReplayButton replay={replay}>Ask again</ReplayButton>
+        </Stack>
+        <Message from="user" author="You">
+          {question}
+        </Message>
+        <Stack gap="2">
+          <Reasoning {...args} streaming={replay.streaming()}>
+            {replay.text()}
+          </Reasoning>
+          <Message author="Assistant" streaming={replay.streaming()}>
+            <Show when={!replay.streaming()}>{summary}</Show>
+          </Message>
+        </Stack>
+      </Stack>
+    );
+  },
+};
