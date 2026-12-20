@@ -2,6 +2,13 @@
   "name": "@culmen/mcp",
   "version": "0.2.0",
   "description": "MCP server and agent docs for Culmen: search, read and compare components, check a plan and read tokens",
+  "keywords": [
+    "components",
+    "culmen",
+    "mcp",
+    "solidjs",
+    "tanstack-intent"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,7 +20,7 @@
   },
   "files": [
     "dist",
-    "skill"
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

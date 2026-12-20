@@ -2,6 +2,14 @@
   "name": "@culmen/solid",
   "version": "0.2.0",
   "description": "Styled, accessible SolidJS 2 components for Culmen",
+  "keywords": [
+    "accessibility",
+    "components",
+    "culmen",
+    "solidjs",
+    "tanstack-intent",
+    "ui"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -9,7 +17,8 @@
     "directory": "packages/solid"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
@@ -27,7 +36,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",
-    "prepack": "pnpm build",
+    "prepack": "pnpm build && node ../mcp/scripts/agent-files.ts",
+    "postpack": "node ../mcp/scripts/agent-files.ts --clean",
     "storybook": "storybook dev --port 6006",
     "build:storybook": "storybook build --output-dir storybook-static"
   },
