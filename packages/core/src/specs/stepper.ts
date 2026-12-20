@@ -1,0 +1,45 @@
+import { defineSpec } from "../index.ts";
+
+const step = (state: string, label: string) =>
+  `<li class="culmen-stepper__step" data-state="${state}"${state === "current" ? ' aria-current="step"' : ""}><span class="culmen-stepper__marker" aria-hidden="true"></span><span class="culmen-stepper__label">${label}</span>${state === "complete" ? '<span class="culmen-stepper__state">Completed</span>' : ""}</li>`;
+
+export default defineSpec({
+  name: "Stepper",
+  tier: "core",
+  status: "beta",
+  summary:
+    "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
+  parts: {
+    root: { element: "nav" },
+    list: { element: "ol" },
+    step: { element: "li" },
+    marker: { element: "span" },
+    label: { element: "span" },
+    state: { element: "span" },
+  },
+  props: {
+    orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
+  },
+  markup: {
+    html: `<nav class="culmen-stepper" aria-label="Progress"><ol class="culmen-stepper__list">${step("complete", "Cart")}${step("current", "Delivery")}${step("upcoming", "Payment")}${step("upcoming", "Review")}</ol></nav>`,
+    slots: {},
+    attributes: { orientation: "data-orientation" },
+  },
+  dataAttributes: ["data-orientation", "data-state"],
+  cssVars: [
+    "--culmen-stepper-marker-size",
+    "--culmen-stepper-current",
+    "--culmen-stepper-complete",
+    "--culmen-stepper-line",
+  ],
+  keyboard: {},
+  a11y: { role: "navigation", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.4.8", "4.1.2"] },
+  useWhen: [
+    "A form or task is split into a few ordered pages and the user should see where they are",
+  ],
+  doNotUseWhen: [
+    "Steps an agent works through by itself: use Plan",
+    "How much of one task is done: use Progress",
+    "Moving between pages of results: use Pagination",
+  ],
+});

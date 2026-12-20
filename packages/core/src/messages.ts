@@ -72,6 +72,8 @@ export const messages = {
   "question.other": "Other",
   "question.otherAnswer": "Your answer",
   "question.note": "Add a note",
+  "stepper.label": "Progress",
+  "stepper.completed": "Completed",
   "rangeSlider.start": "Minimum",
   "rangeSlider.end": "Maximum",
   "reasoning.active": "Reasoning",
