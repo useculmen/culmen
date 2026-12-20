@@ -424,11 +424,11 @@ function Inbox(props: { initial?: Partial<Place> }) {
                           aria-keyshortcuts="E"
                           onClick={() => file("archive")}
                         >
-                          Archive <Kbd>E</Kbd>
+                          Archive
                         </Toolbar.Button>
                       </Show>
                       <Toolbar.Button variant="ghost" aria-keyshortcuts="U" onClick={markUnread}>
-                        Mark unread <Kbd>U</Kbd>
+                        Mark unread
                       </Toolbar.Button>
                       <Toolbar.Separator />
                       <Toolbar.Button
@@ -436,7 +436,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                         aria-keyshortcuts="Escape"
                         onClick={() => setOpenId(null)}
                       >
-                        Close <Kbd>Esc</Kbd>
+                        Close
                       </Toolbar.Button>
                     </Toolbar.Root>
                   </header>

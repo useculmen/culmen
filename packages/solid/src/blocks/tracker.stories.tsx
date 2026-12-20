@@ -23,7 +23,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -37,7 +37,6 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { Kbd } from "../kbd/kbd.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -50,6 +49,7 @@ import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
+import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
@@ -163,7 +163,6 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
-  const paletteHint = useShortcutHint("mod+k");
   let filter: HTMLDivElement | undefined;
 
   const query = () => queryParam() ?? "";
@@ -282,12 +281,12 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
               onValueChange={setQuery}
             />
           </div>
-          <Button variant="outline" onClick={() => setPalette(true)}>
-            Search <Kbd>{paletteHint.text()}</Kbd>
-          </Button>
-          <Button aria-keyshortcuts="C" onClick={() => setCreating(true)}>
-            New issue <Kbd>C</Kbd>
-          </Button>
+          <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+            Search
+          </ShortcutButton>
+          <ShortcutButton keys="c" onClick={() => setCreating(true)}>
+            New issue
+          </ShortcutButton>
           <Button
             variant="ghost"
             aria-label="Keyboard shortcuts"
@@ -414,14 +413,14 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                       {issue().title}
                     </Heading>
                   </Stack>
-                  <Button
+                  <ShortcutButton
+                    keys="escape"
                     variant="ghost"
                     size="sm"
-                    aria-keyshortcuts="Escape"
                     onClick={() => setIssue(null)}
                   >
-                    Close <Kbd>Esc</Kbd>
-                  </Button>
+                    Close
+                  </ShortcutButton>
                 </Stack>
                 <Text as="p">{issue().summary}</Text>
                 <Grid columns="2">
