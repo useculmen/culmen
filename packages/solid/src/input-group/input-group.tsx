@@ -1,4 +1,4 @@
-import { createUniqueId, merge, omit, Show } from "solid-js";
+import { children, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/input-group";
@@ -45,6 +45,8 @@ export function InputGroup(props: InputGroupProps) {
     "onInput",
   );
   const id = createUniqueId();
+  const start = children(() => merged.start);
+  const end = children(() => merged.end);
   let input!: HTMLInputElement;
   return (
     <Field
@@ -67,9 +69,9 @@ export function InputGroup(props: InputGroupProps) {
             input.focus();
           }}
         >
-          <Show when={merged.start !== undefined}>
+          <Show when={start() !== undefined}>
             <span class="culmen-input-group__addon" id={`${id}-start`} data-position="start">
-              {merged.start}
+              {start()}
             </span>
           </Show>
           <input
@@ -79,8 +81,8 @@ export function InputGroup(props: InputGroupProps) {
             class="culmen-input-group__input"
             aria-describedby={
               [
-                merged.start === undefined ? [] : `${id}-start`,
-                merged.end === undefined ? [] : `${id}-end`,
+                start() === undefined ? [] : `${id}-start`,
+                end() === undefined ? [] : `${id}-end`,
                 control["aria-describedby"] ?? [],
               ]
                 .flat()
@@ -92,9 +94,9 @@ export function InputGroup(props: InputGroupProps) {
               if (typeof merged.onInput === "function") merged.onInput(event);
             }}
           />
-          <Show when={merged.end !== undefined}>
+          <Show when={end() !== undefined}>
             <span class="culmen-input-group__addon" id={`${id}-end`} data-position="end">
-              {merged.end}
+              {end()}
             </span>
           </Show>
         </div>

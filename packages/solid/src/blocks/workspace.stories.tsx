@@ -127,7 +127,7 @@ const workspace = (status: JSX.Element, terminal: JSX.Element, agent: JSX.Elemen
   </FileIconProvider>
 );
 
-const changes = (
+const changes = () => (
   <FileChanges
     files={[
       { path: "src/retry.ts", status: "modified", additions: 4, deletions: 1 },
@@ -170,7 +170,7 @@ export const WorkspaceWorking: Story = {
             { label: "Run the full suite", status: "active" },
           ]}
         />
-        {changes}
+        {changes()}
         <Checkpoint label="Before the fix" time="10:42" disabled onRestore={() => {}} />
       </>,
     ),
@@ -199,7 +199,7 @@ export const WorkspaceReadyForReview: Story = {
             { label: "Run the full suite", status: "done" },
           ]}
         />
-        {changes}
+        {changes()}
         <Checkpoint label="Before the fix" time="10:42" onRestore={() => {}} />
       </>,
     ),

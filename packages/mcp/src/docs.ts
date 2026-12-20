@@ -1,5 +1,5 @@
-import { categories, stateProps, type ComponentSpec } from "@culmen/core";
-import type { Entry } from "./catalog.ts";
+import { blocks, categories, stateProps, type BlockSpec, type ComponentSpec } from "@culmen/core";
+import { find, type Entry } from "./catalog.ts";
 
 export const sectionNames = [
   "overview",
@@ -118,6 +118,18 @@ const headings: Record<SectionName, string> = {
   related: "Related",
 };
 
+const storyId = (title: string) =>
+  title
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
+
+const blockLine = (catalog: readonly Entry[], block: BlockSpec) => {
+  const components = block.components.map((id) => find(catalog, id)?.spec.name ?? id);
+  const path = `?path=/docs/${storyId(`Blocks/${block.name}`)}--docs`;
+  return `- ${block.name}: ${block.summary} Composes ${components.join(", ")}. Storybook: ${code(path)}.`;
+};
+
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
 export const page = (
@@ -169,6 +181,13 @@ export const llmsTxt = (catalog: readonly Entry[], skill = "skill/SKILL.md") =>
               .join("\n")}`,
           ];
     }),
+    [
+      "## Blocks",
+      "Pages composed from components, each with live samples in Storybook.",
+      Object.values(blocks)
+        .map((block) => blockLine(catalog, block))
+        .join("\n"),
+    ].join("\n\n"),
   ].join("\n\n") + "\n";
 
 export const llmsFullTxt = (catalog: readonly Entry[]) =>

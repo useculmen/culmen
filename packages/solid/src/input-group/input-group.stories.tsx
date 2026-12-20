@@ -53,14 +53,19 @@ export const WithButton: Story = {
     label: "Invite link",
     description: undefined,
     start: undefined,
-    end: (
-      <Button size="sm" variant="ghost">
-        Copy
-      </Button>
-    ),
     defaultValue: "culmen.dev/join/4f2a",
     readonly: true,
   },
+  render: (args) => (
+    <InputGroup
+      {...args}
+      end={
+        <Button size="sm" variant="ghost">
+          Copy
+        </Button>
+      }
+    />
+  ),
 };
 
 export const Invalid: Story = {

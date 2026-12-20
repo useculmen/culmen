@@ -74,6 +74,16 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       props.onPageSizeChange?.(size);
     },
   });
+  const source = createMemo(() => ({
+    data: props.data,
+    columns: props.columns,
+    getRowId: props.getRowId,
+    selectable: props.selectable ?? false,
+    manual: props.manual ?? false,
+    ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),
+  }));
+  let applied = untrack(source);
+  update(applied);
   const [version, setVersion] = createSignal(0);
   const subscription = table.store.subscribe(() => setVersion((count) => count + 1));
   onCleanup(() => subscription.unsubscribe());
@@ -88,20 +98,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     control,
   );
 
-  createEffect(
-    () => ({
-      data: props.data,
-      columns: props.columns,
-      getRowId: props.getRowId,
-      selectable: props.selectable ?? false,
-      manual: props.manual ?? false,
-      ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),
-    }),
-    (source) => {
-      update(source);
-      setVersion((count) => count + 1);
-    },
-  );
+  createEffect(source, (next) => {
+    if (next === applied) return;
+    applied = next;
+    update(next);
+    setVersion((count) => count + 1);
+  });
 
   const state = createMemo(() => {
     version();

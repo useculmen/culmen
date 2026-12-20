@@ -1,4 +1,5 @@
 import {
+  children,
   createContext,
   createMemo,
   createSignal,
@@ -245,17 +246,18 @@ export interface SidebarGroupProps extends JSX.HTMLAttributes<HTMLDivElement> {
 
 function Group(props: SidebarGroupProps) {
   const labelId = createUniqueId();
+  const label = children(() => props.label);
   const rest = omit(props, "label", "class", "children");
   return (
     <div
       role="group"
       {...rest}
       class={["culmen-sidebar__group", props.class]}
-      aria-labelledby={props.label === undefined ? undefined : labelId}
+      aria-labelledby={label() === undefined ? undefined : labelId}
     >
-      <Show when={props.label !== undefined}>
+      <Show when={label() !== undefined}>
         <div class="culmen-sidebar__group-label" id={labelId}>
-          {props.label}
+          {label()}
         </div>
       </Show>
       {props.children}
@@ -294,27 +296,35 @@ function menuEntry(part: string, tag: "a" | "button") {
       props.tooltip ?? (typeof props.children === "string" ? props.children : undefined);
     const rest = omit(props, "icon", "badge", "tooltip", "children", "class", "current", "onClick");
     const element = (attributes: Record<string, unknown>) => {
-      const own = {
-        ...attributes,
-        class: ["culmen-sidebar__entry", props.class as string | undefined],
-        "aria-current": props.current ? "page" : undefined,
-        "data-current": props.current ? "" : undefined,
+      const icon = children(() => props.icon);
+      const badge = children(() => props.badge);
+      const forwarded = omit(attributes, ...(tag === "a" ? (["type"] as const) : []));
+      const own = merge(forwarded, {
+        get class() {
+          return ["culmen-sidebar__entry", props.class as string | undefined];
+        },
+        get "aria-current"() {
+          return props.current ? "page" : undefined;
+        },
+        get "data-current"() {
+          return props.current ? "" : undefined;
+        },
         onClick: (event: MouseEvent) => {
           if (typeof props.onClick === "function") props.onClick(event);
           if (state.narrow() && tag === "a") state.setOpenNarrow(false);
           if (typeof attributes.onClick === "function") attributes.onClick(event);
         },
-      };
+      });
       const inner = (
         <>
-          <Show when={props.icon !== undefined}>
+          <Show when={icon() !== undefined}>
             <span class="culmen-sidebar__icon" aria-hidden="true">
-              {props.icon}
+              {icon()}
             </span>
           </Show>
           <span class="culmen-sidebar__label">{props.children}</span>
-          <Show when={props.badge !== undefined}>
-            <span class="culmen-sidebar__badge">{props.badge}</span>
+          <Show when={badge() !== undefined}>
+            <span class="culmen-sidebar__badge">{badge()}</span>
           </Show>
         </>
       );

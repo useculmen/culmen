@@ -109,7 +109,7 @@ const prompt = (streaming = false) => {
   );
 };
 
-const question = (
+const question = () => (
   <Message from="user" author="You">
     How do I keep a chat scrolled to the newest reply?
   </Message>
@@ -162,7 +162,7 @@ export const ChatAnswered: Story = {
   render: () =>
     chat(
       <Conversation aria-label="Conversation with the docs assistant">
-        {question}
+        {question()}
         <div style={turn}>
           <Reasoning seconds={6}>
             The person wants the list to follow new output without pulling a reader away from older

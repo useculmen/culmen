@@ -1,0 +1,18 @@
+import { generateHydrationScript, renderToString, type JSX } from "@solidjs/web";
+import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite/next";
+import preview from "../../.storybook/preview.ts";
+
+setProjectAnnotations(preview);
+
+const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("../**/*.stories.tsx", {
+  base: "../",
+});
+
+export async function renderStory(path: string, name: string) {
+  const load = modules[path];
+  if (!load) throw new Error(`no stories at ${path}`);
+  const stories = composeStories(await load()) as Record<string, () => JSX.Element>;
+  const Story = stories[name];
+  if (!Story) throw new Error(`no story ${name} in ${path}`);
+  return { script: generateHydrationScript(), html: renderToString(() => Story()) };
+}

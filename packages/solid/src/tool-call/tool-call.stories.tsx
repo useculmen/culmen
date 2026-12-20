@@ -32,14 +32,13 @@ export const ToolStates: Story = {
 };
 
 export const ToolOutput: Story = {
-  args: {
-    state: "succeeded",
-    open: true,
-    children: (
-      <>
+  args: { state: "succeeded", open: true },
+  render: (args) => (
+    <div style={{ "inline-size": "22rem" }}>
+      <ToolCall {...args}>
         <div>query: streaming markdown</div>
         <div>3 results from the docs</div>
-      </>
-    ),
-  },
+      </ToolCall>
+    </div>
+  ),
 };

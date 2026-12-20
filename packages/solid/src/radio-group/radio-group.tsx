@@ -1,4 +1,4 @@
-import { createUniqueId, For, merge, omit, Show } from "solid-js";
+import { children, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/radio-group";
@@ -49,12 +49,14 @@ export function RadioGroup(props: RadioGroupProps) {
     "class",
   );
   const id = createUniqueId();
+  const description = children(() => merged.description);
+  const error = children(() => merged.error);
   const name = () => merged.name ?? id;
   const checked = () => (merged.value === undefined ? merged.defaultValue : merged.value);
   const describedBy = () => {
     const ids = [
-      merged.description === undefined ? [] : `${id}-description`,
-      merged.error === undefined ? [] : `${id}-error`,
+      description() === undefined ? [] : `${id}-description`,
+      error() === undefined ? [] : `${id}-error`,
     ].flat();
     return ids.length === 0 ? undefined : ids.join(" ");
   };
@@ -77,9 +79,9 @@ export function RadioGroup(props: RadioGroupProps) {
       <legend class="culmen-radio-group__label" id={`${id}-label`}>
         {merged.label}
       </legend>
-      <Show when={merged.description !== undefined}>
+      <Show when={description() !== undefined}>
         <p class="culmen-radio-group__description" id={`${id}-description`}>
-          {merged.description}
+          {description()}
         </p>
       </Show>
       <div class="culmen-radio-group__items">
@@ -116,9 +118,9 @@ export function RadioGroup(props: RadioGroupProps) {
           }}
         </For>
       </div>
-      <Show when={merged.error !== undefined}>
+      <Show when={error() !== undefined}>
         <p class="culmen-radio-group__error" id={`${id}-error`}>
-          {merged.error}
+          {error()}
         </p>
       </Show>
     </fieldset>

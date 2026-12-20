@@ -3,8 +3,10 @@ import type { UrlSource } from "@culmen/core/url-state";
 const listeners = new Set<() => void>();
 
 export const hashUrl: UrlSource = {
-  read: () => location.hash.slice(1),
+  read: () => globalThis.location?.hash.slice(1) ?? "",
   write: (search, mode) => {
+    const { location, history } = globalThis;
+    if (!location || !history) return;
     const url = `${location.pathname}${location.search}${search ? `#${search}` : ""}`;
     if (mode === "push") history.pushState(history.state, "", url);
     else history.replaceState(history.state, "", url);

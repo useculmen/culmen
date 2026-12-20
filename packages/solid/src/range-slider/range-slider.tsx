@@ -1,4 +1,4 @@
-import { createSignal, createUniqueId, merge, omit, Show } from "solid-js";
+import { children, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/range-slider";
@@ -70,6 +70,8 @@ export function RangeSlider(props: RangeSliderProps) {
     "onValueChange",
   );
   const id = createUniqueId();
+  const description = children(() => merged.description);
+  const error = children(() => merged.error);
   const [moved, setMoved] = createSignal<readonly [number, number]>(
     () => merged.defaultValue ?? [merged.min, merged.max],
   );
@@ -79,8 +81,8 @@ export function RangeSlider(props: RangeSliderProps) {
     `${((value - merged.min) / (merged.max - merged.min || 1)) * 100}%`;
   const describedBy = () => {
     const ids = [
-      merged.description === undefined ? [] : `${id}-description`,
-      merged.error === undefined ? [] : `${id}-error`,
+      description() === undefined ? [] : `${id}-description`,
+      error() === undefined ? [] : `${id}-error`,
     ].flat();
     return ids.length === 0 ? undefined : ids.join(" ");
   };
@@ -153,9 +155,9 @@ export function RangeSlider(props: RangeSliderProps) {
       <legend class="culmen-range-slider__label" id={`${id}-label`}>
         {merged.label}
       </legend>
-      <Show when={merged.description !== undefined}>
+      <Show when={description() !== undefined}>
         <p class="culmen-range-slider__description" id={`${id}-description`}>
-          {merged.description}
+          {description()}
         </p>
       </Show>
       <div class="culmen-range-slider__control">
@@ -174,9 +176,9 @@ export function RangeSlider(props: RangeSliderProps) {
           {formatter().formatRange(current()[0], current()[1])}
         </output>
       </div>
-      <Show when={merged.error !== undefined}>
+      <Show when={error() !== undefined}>
         <p class="culmen-range-slider__error" id={`${id}-error`}>
-          {merged.error}
+          {error()}
         </p>
       </Show>
     </fieldset>

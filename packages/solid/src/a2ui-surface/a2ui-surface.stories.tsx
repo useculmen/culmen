@@ -9,7 +9,7 @@ import "@culmen/css/slider.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/a2ui-surface.css";
-import { a2uiControlsFixture, a2uiSurfaceFixture } from "@culmen/conformance/a2ui-surface";
+import { a2uiControlsFixture, a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { applyA2uiMessage } from "@culmen/core/adapters/a2ui";
 import spec from "@culmen/core/specs/a2ui-surface";
 import { createSignal } from "solid-js";
