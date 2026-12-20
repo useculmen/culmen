@@ -2,6 +2,7 @@ import { merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
+import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
 import { useLocale } from "../locale/locale.tsx";
 
 type ToolCallSpecProps = SpecProps<typeof spec>;
@@ -11,7 +12,11 @@ export type ToolCallStateName = NonNullable<ToolCallSpecProps["state"]>;
 export interface ToolCallProps
   extends
     ToolCallSpecProps,
-    Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, keyof ToolCallSpecProps | "children"> {
+    DisclosureProps,
+    Omit<
+      JSX.DetailsHtmlAttributes<HTMLDetailsElement>,
+      keyof ToolCallSpecProps | keyof DisclosureProps | "children"
+    > {
   tool: string;
   statusLabel?: string;
   children?: JSX.Element;
@@ -20,9 +25,16 @@ export interface ToolCallProps
 export function ToolCall(props: ToolCallProps) {
   const { t } = useLocale();
   const merged = merge({ state: "running" } as const, props);
-  const rest = omit(merged, "state", "tool", "statusLabel", "class", "children");
+  const rest = omit(merged, "state", "tool", "statusLabel", "class", "children", ...disclosureKeys);
+  const disclosure = createDisclosure(merged);
   return (
-    <details {...rest} class={["culmen-tool-call", merged.class]} data-state={merged.state}>
+    <details
+      {...rest}
+      class={["culmen-tool-call", merged.class]}
+      data-state={merged.state}
+      open={disclosure.open()}
+      onToggle={disclosure.onToggle}
+    >
       <summary class="culmen-tool-call__summary">
         <span class="culmen-tool-call__tool">{merged.tool}</span>
         <span class="culmen-tool-call__status" role="status">

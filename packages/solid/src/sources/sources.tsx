@@ -2,24 +2,35 @@ import { For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { sourceLink, type Source, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sources";
+import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
 import { useLocale } from "../locale/locale.tsx";
 
 type SourcesSpecProps = SpecProps<typeof spec>;
 
 export interface SourcesProps
   extends
-    SourcesSpecProps,
-    Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, keyof SourcesSpecProps | "children"> {
+    Omit<SourcesSpecProps, "open">,
+    DisclosureProps,
+    Omit<
+      JSX.DetailsHtmlAttributes<HTMLDetailsElement>,
+      keyof SourcesSpecProps | keyof DisclosureProps | "children"
+    > {
   sources: readonly Source[];
   summary?: string;
 }
 
 export function Sources(props: SourcesProps) {
   const { t } = useLocale();
-  const merged = merge({ open: false } as const, props);
-  const rest = omit(merged, "open", "sources", "summary", "class");
+  const merged = merge({} as const, props);
+  const rest = omit(merged, "sources", "summary", "class", ...disclosureKeys);
+  const disclosure = createDisclosure(merged);
   return (
-    <details {...rest} class={["culmen-sources", merged.class]} open={merged.open}>
+    <details
+      {...rest}
+      class={["culmen-sources", merged.class]}
+      open={disclosure.open()}
+      onToggle={disclosure.onToggle}
+    >
       <summary class="culmen-sources__summary">
         {merged.summary ?? t("sources.summary", { count: merged.sources.length })}
       </summary>

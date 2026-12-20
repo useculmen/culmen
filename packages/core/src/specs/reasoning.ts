@@ -14,6 +14,9 @@ export default defineSpec({
   props: {
     streaming: { type: "boolean", default: false },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the reasoning is expanded" },
+  },
   markup: {
     html: '<details class="culmen-reasoning"><summary class="culmen-reasoning__summary"></summary><div class="culmen-reasoning__content"></div></details>',
     slots: {
