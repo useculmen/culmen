@@ -1,5 +1,6 @@
 import "@culmen/css/file-changes.css";
 import spec from "@culmen/core/specs/file-changes";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { FileChanges } from "./file-changes.tsx";
 
@@ -29,5 +30,5 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const FilesThatOpen: Story = {
-  args: { onSelect: () => {} },
+  args: { onSelect: fn() },
 };

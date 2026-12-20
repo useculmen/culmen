@@ -1,5 +1,6 @@
 import "@culmen/css/approval-request.css";
 import spec from "@culmen/core/specs/approval-request";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ApprovalRequest } from "./approval-request.tsx";
 
@@ -10,9 +11,9 @@ const meta = {
   args: {
     title: "Allow search_docs to run?",
     children: "Searches the public docs for “streaming markdown”. Reads only.",
-    onApprove: () => {},
-    onDeny: () => {},
-    onAlwaysAllow: () => {},
+    onApprove: fn(),
+    onDeny: fn(),
+    onAlwaysAllow: fn(),
   },
   render: (args) => (
     <div style={{ "inline-size": "22rem" }}>

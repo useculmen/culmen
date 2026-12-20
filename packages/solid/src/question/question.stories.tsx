@@ -1,5 +1,6 @@
 import "@culmen/css/question.css";
 import spec from "@culmen/core/specs/question";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Question } from "./question.tsx";
 
@@ -14,8 +15,8 @@ const meta = {
       { value: "sqlite", label: "SQLite", detail: "No server to manage" },
       { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
     ],
-    onAnswer: () => {},
-    onSkip: () => {},
+    onAnswer: fn(),
+    onSkip: fn(),
   },
   render: (args) => (
     <div style={{ "inline-size": "24rem" }}>
