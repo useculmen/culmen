@@ -1,15 +1,25 @@
+import "@culmen/css/button.css";
 import "@culmen/css/field.css";
 import "@culmen/css/otp-field.css";
+import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/otp-field";
-import { For } from "solid-js";
+import { createSignal, For } from "solid-js";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
+import { Stack } from "../stack/stack.tsx";
 import { OtpField } from "./otp-field.tsx";
 
 const meta = {
   title: "Components/Forms/OtpField",
   component: OtpField,
   parameters: { spec },
-  args: { label: "Verification code", description: "We sent a 6-digit code to your phone." },
+  args: {
+    label: "Verification code",
+    description: "We sent a 6-digit code to your phone.",
+    onValueChange: fn(),
+    onComplete: fn(),
+  },
 } satisfies Meta<typeof OtpField>;
 
 export default meta;
@@ -34,6 +44,10 @@ export const FourDigits: Story = {
   args: { length: 4, groupSize: 4, description: "Check your email for the code." },
 };
 
+export const Required: Story = { args: { required: true } };
+
+export const PartlyEntered: Story = { args: { defaultValue: "482" } };
+
 export const Invalid: Story = {
   args: {
     invalid: true,
@@ -42,4 +56,32 @@ export const Invalid: Story = {
   },
 };
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled: Story = { args: { disabled: true, defaultValue: "482913" } };
+
+export const VerifyAndContinue: Story = {
+  render: (args) => {
+    const [code, setCode] = createSignal("");
+    const [verified, setVerified] = createSignal(false);
+    return (
+      <Stack gap="4" style={{ "inline-size": "20rem" }}>
+        <OtpField
+          {...args}
+          required
+          description="The code is 482913 in this example."
+          invalid={code().length === 6 && !verified()}
+          error="That code has expired. Request a new one."
+          onValueChange={(next) => {
+            setCode(next);
+            setVerified(false);
+            args.onValueChange?.(next);
+          }}
+          onComplete={(next) => {
+            setVerified(next === "482913");
+            args.onComplete?.(next);
+          }}
+        />
+        <Button disabled={!verified()}>Continue</Button>
+      </Stack>
+    );
+  },
+};
