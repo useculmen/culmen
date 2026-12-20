@@ -2,6 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/a2ui-surface";
 import {
   a2uiDepthLimit,
+  applyA2uiMessage,
   type A2uiAction,
   type A2uiSurface,
   type A2uiValue,
@@ -193,7 +194,15 @@ const long = (length: number): A2uiSurface => ({
   },
 });
 
-export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
+export type RenderLive = (
+  props: A2uiSurfaceContract,
+  container: HTMLElement,
+) => { update: (surface: A2uiSurface) => void; dispose: () => void };
+
+export function describeA2uiSurface(
+  render: Render,
+  { scripted = true, renderLive }: { scripted?: boolean; renderLive?: RenderLive } = {},
+) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
@@ -331,6 +340,69 @@ export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
         a2uiDepthLimit,
       );
       expect(mount({ surface: long(2000) }).root.querySelectorAll("span").length).toBe(2000);
+    });
+  });
+
+  const stream = () => {
+    const element = document.createElement("main");
+    document.body.append(element);
+    let surfaces = { booking: { ...a2uiSurfaceFixture, components: {} } };
+    const live = renderLive!(
+      {
+        surface: surfaces.booking,
+        onDataChange: (path, value) =>
+          send({ updateDataModel: { surfaceId: "booking", path, value } }),
+      },
+      element,
+    );
+    disposers.push(live.dispose);
+    const send = (message: Parameters<typeof applyA2uiMessage>[1]) => {
+      surfaces = applyA2uiMessage(surfaces, message) as typeof surfaces;
+      live.update(surfaces.booking);
+    };
+    const add = (...ids: string[]) =>
+      send({
+        updateComponents: {
+          surfaceId: "booking",
+          components: ids.map((id) => a2uiSurfaceFixture.components[id]!),
+        },
+      });
+    return { root: element.querySelector<HTMLElement>(".culmen-a2ui-surface")!, add, send };
+  };
+
+  describe.runIf(renderLive !== undefined)("A2uiSurface while its components stream in", () => {
+    const order = ["root", "body", "title", "name", "updates", "actions", "submit", "submitLabel"];
+
+    test("shows each component as it arrives and ends on the spec's markup", () => {
+      const { root, add } = stream();
+      const counts = order.map((id) => {
+        add(id);
+        return root.querySelectorAll("*").length;
+      });
+      expect(counts).toEqual(counts.toSorted((a, b) => a - b));
+      expect(counts[0]).toBeGreaterThan(0);
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec)({}, expected));
+      expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+    });
+
+    test("keeps a field's element, typed value and focus while the rest arrives", async () => {
+      const { root, add, send } = stream();
+      add("root", "body", "title", "name");
+      const input = root.querySelector<HTMLInputElement>(".culmen-text-field")!;
+      await userEvent.type(input, "m");
+      add("updates", "actions", "submit", "submitLabel");
+      send({
+        updateComponents: {
+          surfaceId: "booking",
+          components: [{ ...a2uiSurfaceFixture.components["name"]!, label: "Full name" }],
+        },
+      });
+      expect(root.querySelector(".culmen-text-field")).toBe(input);
+      expect(document.activeElement).toBe(input);
+      expect(input.value).toBe("Adam");
+      expect(root.querySelector(".culmen-field__label")!.textContent).toBe("Full name");
+      expect(root.querySelector(".culmen-button")).not.toBeNull();
     });
   });
 }

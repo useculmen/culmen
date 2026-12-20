@@ -16,11 +16,27 @@ import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import { A2uiSurface } from "./a2ui-surface.tsx";
 
-describeA2uiSurface((props, container) => {
-  const dispose = render(() => <A2uiSurface {...props} />, container);
-  flush();
-  return dispose;
-});
+describeA2uiSurface(
+  (props, container) => {
+    const dispose = render(() => <A2uiSurface {...props} />, container);
+    flush();
+    return dispose;
+  },
+  {
+    renderLive: (props, container) => {
+      const [surface, setSurface] = createSignal(props.surface);
+      const dispose = render(() => <A2uiSurface {...props} surface={surface()} />, container);
+      flush();
+      return {
+        update: (next) => {
+          setSurface(next);
+          flush();
+        },
+        dispose,
+      };
+    },
+  },
+);
 
 afterEach(() => document.body.replaceChildren());
 
@@ -44,20 +60,6 @@ const mount = (surfaces: A2uiSurfaces) => {
   flush();
   return { container, dispose, setState };
 };
-
-test("keeps the same controls when the data model changes", () => {
-  const { container, dispose, setState } = mount({ booking: a2uiSurfaceFixture });
-  const input = container.querySelector("input")!;
-  setState((current) =>
-    applyA2uiMessage(current, {
-      updateDataModel: { surfaceId: "booking", path: "/name", value: "Grace" },
-    }),
-  );
-  flush();
-  expect(container.querySelector("input")).toBe(input);
-  expect(input.value).toBe("Grace");
-  dispose();
-});
 
 test("renders a template child for each item and skips unknown components", () => {
   const { container, dispose } = mount({
