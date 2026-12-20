@@ -277,6 +277,34 @@ describe("A2UI", () => {
     expect(depth).toBe(a2uiDepthLimit);
   });
 
+  it("gives a child that has not arrived a pending node only when asked", () => {
+    const surface = run([
+      { version: "v0.9", createSurface: { surfaceId: "s6", catalogId: "basic" } },
+    ])["s6"]!;
+    expect(resolveA2uiNode(surface)).toBeNull();
+    expect(resolveA2uiNode(surface, a2uiBasicFunctions, true)).toMatchObject({
+      id: "root",
+      pending: true,
+    });
+    const partial = applyA2uiMessage(
+      { s6: surface },
+      {
+        version: "v0.9",
+        updateComponents: {
+          surfaceId: "s6",
+          components: [{ id: "root", component: "Column", children: ["title", "root"] }],
+        },
+      },
+    )["s6"]!;
+    expect(resolveA2uiNode(partial)!.children).toEqual([]);
+    expect(
+      resolveA2uiNode(partial, a2uiBasicFunctions, true)!.children.map((node) => [
+        node.id,
+        node.pending,
+      ]),
+    ).toEqual([["title", true]]);
+  });
+
   it("deletes a surface", () => {
     expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
   });

@@ -51,6 +51,7 @@ export interface A2uiNode {
   readonly children: readonly A2uiNode[];
   readonly slots: Readonly<Record<string, A2uiNode>>;
   readonly errors: readonly string[];
+  readonly pending: boolean;
 }
 
 export type A2uiFunction = (args: Readonly<Record<string, unknown>>) => unknown;
@@ -384,13 +385,31 @@ const resolve = (
   id: string,
   scope: string,
   ancestors: readonly string[],
+  pending: boolean,
 ): A2uiNode | null => {
   const component = surface.components[id];
   const key = `${id}@${scope}`;
-  if (!component || ancestors.length >= a2uiDepthLimit || ancestors.includes(key)) return null;
+  if (ancestors.length >= a2uiDepthLimit || ancestors.includes(key)) return null;
+  if (!component)
+    return pending
+      ? {
+          id,
+          component: "",
+          scope,
+          props: {},
+          bindings: {},
+          child: null,
+          children: [],
+          slots: {},
+          errors: [],
+          pending: true,
+        }
+      : null;
   const path = [...ancestors, key];
   const at = (childId: unknown, childScope = scope) =>
-    typeof childId === "string" ? resolve(surface, functions, childId, childScope, path) : null;
+    typeof childId === "string"
+      ? resolve(surface, functions, childId, childScope, path, pending)
+      : null;
   const props: Record<string, unknown> = {};
   const bindings: Record<string, string> = {};
   for (const [name, value] of Object.entries(component)) {
@@ -428,13 +447,15 @@ const resolve = (
     children,
     slots,
     errors: checkErrors(component["checks"], surface.data, scope, functions),
+    pending: false,
   };
 };
 
 export const resolveA2uiNode = (
   surface: A2uiSurface,
   functions: A2uiFunctions = a2uiBasicFunctions,
-): A2uiNode | null => resolve(surface, functions, "root", "", []);
+  pending = false,
+): A2uiNode | null => resolve(surface, functions, "root", "", [], pending);
 
 export const createA2uiAction = (
   surface: A2uiSurface,

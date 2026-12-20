@@ -14,6 +14,7 @@ import { userEvent } from "vitest/browser";
 
 export interface A2uiSurfaceContract {
   surface: A2uiSurface;
+  streaming?: boolean;
   class?: string;
   onDataChange?: (path: string, value: A2uiValue) => void;
   onAction?: (action: A2uiAction) => void;
@@ -258,6 +259,15 @@ export function describeA2uiSurface(
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
     });
 
+    test("marks a streaming surface busy so it is announced once complete", () => {
+      const idle = mount().root;
+      expect(idle.hasAttribute("aria-busy")).toBe(false);
+      expect(idle.hasAttribute("data-streaming")).toBe(false);
+      const { root } = mount({ streaming: true });
+      expect(root.getAttribute("aria-busy")).toBe("true");
+      expect(root.hasAttribute("data-streaming")).toBe(true);
+    });
+
     test("forwards class to the root", () => {
       const { root } = mount({ class: "app-surface" });
       expect(root.classList.contains("culmen-a2ui-surface")).toBe(true);
@@ -343,13 +353,14 @@ export function describeA2uiSurface(
     });
   });
 
-  const stream = () => {
+  const stream = (streaming = false) => {
     const element = document.createElement("main");
     document.body.append(element);
     let surfaces = { booking: { ...a2uiSurfaceFixture, components: {} } };
     const live = renderLive!(
       {
         surface: surfaces.booking,
+        streaming,
         onDataChange: (path, value) =>
           send({ updateDataModel: { surfaceId: "booking", path, value } }),
       },
@@ -384,6 +395,22 @@ export function describeA2uiSurface(
       const expected = document.createElement("div");
       disposers.push(renderMarkup(spec)({}, expected));
       expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+    });
+
+    test("holds a place for each component that has not arrived, only while streaming", () => {
+      const idle = stream();
+      idle.add("root", "body");
+      expect(idle.root.querySelector(".culmen-skeleton")).toBeNull();
+      const { root, add } = stream(true);
+      const pending = () => root.querySelectorAll(".culmen-skeleton[aria-hidden='true']").length;
+      expect(pending()).toBe(1);
+      add("root", "body");
+      expect(pending()).toBe(4);
+      expect(root.querySelector<HTMLElement>(".culmen-skeleton")!.offsetWidth).toBeGreaterThan(0);
+      add("title", "name", "updates", "actions");
+      expect(pending()).toBe(1);
+      add("submit", "submitLabel");
+      expect(pending()).toBe(0);
     });
 
     test("keeps a field's element, typed value and focus while the rest arrives", async () => {

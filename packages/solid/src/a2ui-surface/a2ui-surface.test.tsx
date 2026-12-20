@@ -5,6 +5,7 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
 import "@culmen/css/link.css";
 import "@culmen/css/radio-group.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/slider.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-field.css";

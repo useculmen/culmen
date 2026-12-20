@@ -23,6 +23,7 @@ import { Icon } from "../icon/icon.tsx";
 import { Link } from "../link/link.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Separator } from "../separator/separator.tsx";
+import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Slider } from "../slider/slider.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { TextField } from "../text-field/text-field.tsx";
@@ -350,6 +351,8 @@ export const a2uiBasicCatalog: A2uiCatalog = {
   DateTimeInput,
 };
 
+const Pending: A2uiRenderer = () => <Skeleton class="culmen-a2ui-surface__pending" shape="text" />;
+
 export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   surface: A2uiSurfaceModel;
   catalog?: A2uiCatalog;
@@ -358,6 +361,7 @@ export interface A2uiSurfaceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
   functions?: A2uiFunctions;
   actions?: A2uiFunctions;
   media?: A2uiMediaPolicy;
+  streaming?: boolean;
 }
 
 function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
@@ -370,7 +374,9 @@ function Nodes(nodes: { each: readonly A2uiNode[]; host: A2uiSurfaceProps }) {
 
 function View(view: { node: A2uiNode; host: A2uiSurfaceProps }) {
   const [touched, setTouched] = createSignal(false);
-  const Renderer = dynamic(() => (view.host.catalog ?? a2uiBasicCatalog)[view.node.component]);
+  const Renderer = dynamic(() =>
+    view.node.pending ? Pending : (view.host.catalog ?? a2uiBasicCatalog)[view.node.component],
+  );
   return (
     <Renderer
       node={view.node}
@@ -412,11 +418,20 @@ export function A2uiSurface(props: A2uiSurfaceProps) {
     "functions",
     "actions",
     "media",
+    "streaming",
     "class",
   );
-  const root = createMemo(() => resolveA2uiNode(props.surface, props.functions));
+  const root = createMemo(() =>
+    resolveA2uiNode(props.surface, props.functions, props.streaming === true),
+  );
   return (
-    <div {...rest} class={["culmen-a2ui-surface", props.class]} data-surface-id={props.surface.id}>
+    <div
+      {...rest}
+      class={["culmen-a2ui-surface", props.class]}
+      data-surface-id={props.surface.id}
+      data-streaming={props.streaming ? "" : undefined}
+      aria-busy={props.streaming ? "true" : undefined}
+    >
       <Nodes each={root() ? [root()!] : []} host={props} />
     </div>
   );
