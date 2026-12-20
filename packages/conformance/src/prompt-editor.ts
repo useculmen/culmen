@@ -174,7 +174,22 @@ const completes = (text: string | undefined) => vi.fn(async () => text);
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const caretRect = () => getSelection()!.getRangeAt(0).getBoundingClientRect();
+const caretRect = () => {
+  const caret = getSelection()!.getRangeAt(0);
+  const rect = caret.getBoundingClientRect();
+  if (rect.height > 0) return rect;
+  const { endContainer: node, endOffset: offset } = caret;
+  const before = document.createRange();
+  if (node.nodeType === Node.TEXT_NODE && offset > 0) before.setStart(node, offset - 1);
+  else
+    before.setStartBefore(
+      node.nodeType === Node.TEXT_NODE ? node.previousSibling! : node.childNodes[offset - 1]!,
+    );
+  before.setEnd(node, offset);
+  const last = [...before.getClientRects()].at(-1)!;
+  const rtl = getComputedStyle(caret.commonAncestorContainer.parentElement!).direction === "rtl";
+  return new DOMRect(rtl ? last.left : last.right, last.top, 0, last.height);
+};
 
 const ghostStart = () => {
   const range = document.createRange();
