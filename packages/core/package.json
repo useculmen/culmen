@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "@culmen/icons": "workspace:*",
+    "@tanstack/form-core": "catalog:",
     "@types/d3-scale": "catalog:",
     "@types/d3-shape": "catalog:"
   }
