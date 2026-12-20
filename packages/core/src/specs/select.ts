@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Select",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "Chooses one value from a popup list, inside a Field with its label, help text and error. Built on UI SDK select.",

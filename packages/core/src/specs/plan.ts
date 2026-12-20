@@ -5,7 +5,7 @@ const step = (status: string, label: string, state: string) =>
 
 export default defineSpec({
   name: "Plan",
-  tier: "agentic",
+  category: "agentic",
   status: "beta",
   summary:
     "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",

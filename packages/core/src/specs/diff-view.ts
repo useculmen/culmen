@@ -8,7 +8,7 @@ const line = (kind: keyof typeof tags, oldNumber: string, newNumber: string, tex
 
 export default defineSpec({
   name: "DiffView",
-  tier: "agentic",
+  category: "agentic",
   status: "beta",
   summary:
     "Shows what changed in one file as a unified diff, with line numbers, added and removed lines marked by a sign as well as a color, and the totals in the header.",

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Pagination",
-  tier: "core",
+  category: "navigation",
   status: "beta",
   summary:
     "Moves through a set split into pages, with previous and next steps, the current page marked and gaps shown as an ellipsis. Built on UI SDK pagination.",

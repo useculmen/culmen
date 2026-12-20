@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Resizable",
-  tier: "application",
+  category: "layout",
   status: "beta",
   summary:
     "Panels in a row or column whose sizes the person changes by dragging or moving the handles between them, with collapsible panels and saved layouts. Built on UI SDK resizable.",

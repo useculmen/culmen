@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Link",
-  tier: "core",
+  category: "actions",
   status: "beta",
   summary: "Navigates to another page or place. Use Button for an action on the current page.",
   parts: { root: { element: "a" } },

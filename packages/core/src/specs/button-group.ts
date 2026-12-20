@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "ButtonGroup",
-  tier: "core",
+  category: "actions",
   status: "beta",
   summary: "Related buttons or toggles joined into one labelled control, side by side or stacked.",
   parts: {

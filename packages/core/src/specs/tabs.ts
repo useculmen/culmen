@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Tabs",
-  tier: "core",
+  category: "navigation",
   status: "beta",
   summary:
     "Peer views that share one space, with one tab selected and only its panel shown. Built on UI SDK tabs.",

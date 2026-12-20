@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "CodeBlock",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "Shows a block of code with its language and a copy button, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",

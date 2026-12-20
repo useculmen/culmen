@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "TextField",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary: "A single-line text input inside a Field, with its label, help text and error.",
   parts: {

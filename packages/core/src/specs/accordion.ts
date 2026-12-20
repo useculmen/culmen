@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Accordion",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once. Built on UI SDK accordion.",

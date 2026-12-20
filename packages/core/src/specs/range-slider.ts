@@ -5,7 +5,7 @@ const thumb = (label: string) =>
 
 export default defineSpec({
   name: "RangeSlider",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "Picks a range between limits with two native range inputs on one track, a start and an end that cannot pass each other, with the range shown beside it.",

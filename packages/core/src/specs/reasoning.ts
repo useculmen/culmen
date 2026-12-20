@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Reasoning",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "The assistant's reasoning for a reply, collapsed by default, with how long it took in the summary.",

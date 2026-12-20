@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Toolbar",
-  tier: "application",
+  category: "actions",
   status: "beta",
   summary:
     "A row of related controls with one tab stop and arrow keys between them, in groups split by separators. Built on UI SDK toolbar.",

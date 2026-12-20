@@ -5,7 +5,7 @@ const day = '<td class="culmen-calendar__day" role="gridcell"></td>';
 
 export default defineSpec({
   name: "Calendar",
-  tier: "application",
+  category: "forms",
   status: "beta",
   summary:
     "Shows the days of one or more months in a grid with one tab stop, and picks a date, several dates or a range with the pointer or the arrow keys.",

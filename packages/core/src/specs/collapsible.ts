@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Collapsible",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary:
     "One section whose trigger shows and hides its panel, closed until opened. Built on UI SDK collapsible.",

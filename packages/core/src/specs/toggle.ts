@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Toggle",
-  tier: "core",
+  category: "actions",
   status: "beta",
   summary:
     "A button that stays pressed or unpressed, such as bold in a toolbar. Built on UI SDK toggle.",

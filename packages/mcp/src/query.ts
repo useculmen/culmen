@@ -25,7 +25,7 @@ export const search = (catalog: readonly Entry[], query: string, limit = 5) =>
     .map(({ entry }) => ({
       id: entry.id,
       name: entry.spec.name,
-      tier: entry.spec.tier,
+      category: entry.spec.category,
       status: entry.spec.status,
       summary: entry.spec.summary,
     }));

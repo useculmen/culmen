@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Kbd",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary: "A key or key combination the user presses, set as a small keycap.",
   parts: {

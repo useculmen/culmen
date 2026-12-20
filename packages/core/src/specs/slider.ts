@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Slider",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "A native range input inside a Field that picks a number between limits by dragging or with the keyboard, with the value shown beside it.",

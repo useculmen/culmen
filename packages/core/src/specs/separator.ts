@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Separator",
-  tier: "core",
+  category: "layout",
   status: "beta",
   summary:
     "A thin rule between groups of content, horizontal or vertical. Built on UI SDK separator.",

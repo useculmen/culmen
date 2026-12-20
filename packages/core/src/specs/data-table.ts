@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "DataTable",
-  tier: "application",
+  category: "data-display",
   status: "beta",
   summary:
     "A Table with sortable columns, row selection and pages, driven by TanStack Table's core and announced to screen readers.",

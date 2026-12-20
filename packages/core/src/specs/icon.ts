@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Icon",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary:
     "A single-color glyph drawn from the shared sprite by its semantic name, sized to the text around it.",

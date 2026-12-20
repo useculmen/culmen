@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Tree",
-  tier: "application",
+  category: "data-display",
   status: "beta",
   summary:
     "A hierarchy of items with branches that expand and collapse, with selection, optional checkboxes and full keyboard support. Built on UI SDK tree.",

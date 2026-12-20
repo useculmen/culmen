@@ -5,7 +5,7 @@ const item = (field: string, message: string) =>
 
 export default defineSpec({
   name: "ErrorSummary",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "Lists every error in a form at the top of it after a failed submit. Each error links to its field, and the summary takes focus when it appears so the errors are read out.",

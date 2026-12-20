@@ -5,7 +5,7 @@ const item = (label: string, extra = "") =>
 
 export default defineSpec({
   name: "CommandPalette",
-  tier: "application",
+  category: "navigation",
   status: "beta",
   summary:
     "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one. Built on UI SDK dialog and command.",

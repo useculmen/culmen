@@ -5,7 +5,7 @@ const item = (id: string, href: string, title: string, host: string) =>
 
 export default defineSpec({
   name: "Sources",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "Lists the sources an answer drew on, collapsed behind a short summary, so the person can check where a claim came from.",

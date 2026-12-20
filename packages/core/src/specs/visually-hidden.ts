@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "VisuallyHidden",
-  tier: "foundation",
+  category: "foundations",
   status: "beta",
   summary: "Hides content from sight while keeping it available to screen readers.",
   parts: { root: { element: "span" } },

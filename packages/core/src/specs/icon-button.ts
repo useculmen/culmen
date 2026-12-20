@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "IconButton",
-  tier: "core",
+  category: "actions",
   status: "beta",
   summary: "A square button that shows only an icon and always carries an accessible name.",
   parts: {

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Card",
-  tier: "core",
+  category: "data-display",
   status: "beta",
   summary: "A bordered surface that groups one subject's title, description, content and actions.",
   parts: {

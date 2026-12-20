@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Switch",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary: "Turns one setting on or off at once, with its label beside the track.",
   parts: {

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Drawer",
-  tier: "application",
+  category: "overlays",
   status: "beta",
   summary:
     "Slides a panel in from an edge of the screen for navigation, filters or a secondary task, keeps focus inside it while it is open and returns focus to the trigger when it closes.",

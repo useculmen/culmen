@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Markdown",
-  tier: "ai",
+  category: "ai",
   status: "beta",
   summary:
     "Renders Markdown from a model as it streams, re-parsing only the block still being written, with no raw HTML and only http and https links.",

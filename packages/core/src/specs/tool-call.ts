@@ -3,7 +3,7 @@ import { toolCallStates } from "../tool-call.ts";
 
 export default defineSpec({
   name: "ToolCall",
-  tier: "agentic",
+  category: "agentic",
   status: "beta",
   summary:
     "One tool the assistant runs, with its state in text and its input and output in a disclosure.",

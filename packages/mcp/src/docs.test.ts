@@ -1,3 +1,4 @@
+import { categories } from "@culmen/core";
 import { describe, expect, test } from "vitest";
 import { find, loadCatalog } from "./catalog.ts";
 import { llmsTxt, page, related, sectionNames } from "./docs.ts";
@@ -30,6 +31,15 @@ describe("generated docs", () => {
     for (const entry of catalog) {
       expect(index.split(`(components/${entry.id}.md)`)).toHaveLength(2);
     }
+  });
+
+  test("head llms.txt sections with the categories in order", () => {
+    const headings = llmsTxt(catalog).match(/^## .+$/gm);
+    expect(headings).toEqual(Object.values(categories).map(({ label }) => `## ${label}`));
+  });
+
+  test("name the category on a component's page", () => {
+    expect(page(catalog, find(catalog, "TextField")!, ["overview"])).toContain("Forms category, ");
   });
 
   test("point the index at the skill path it is given", () => {

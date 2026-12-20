@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "NumberField",
-  tier: "core",
+  category: "forms",
   status: "beta",
   summary:
     "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits. Built on UI SDK number input.",

@@ -1,4 +1,33 @@
-export type Tier = "foundation" | "core" | "application" | "ai" | "agentic";
+export const categories = {
+  foundations: {
+    label: "Foundations",
+    group: "Foundations",
+    test: "Has no behavior of its own and other components build on it",
+  },
+  actions: { label: "Actions", group: "Components", test: "Does something when pressed" },
+  forms: { label: "Forms", group: "Components", test: "Collects a value and works inside Field" },
+  navigation: {
+    label: "Navigation",
+    group: "Components",
+    test: "Moves the person between views or places",
+  },
+  overlays: { label: "Overlays", group: "Components", test: "Renders above the page" },
+  "data-display": {
+    label: "Data display",
+    group: "Components",
+    test: "Presents content the person reads or scans",
+  },
+  feedback: { label: "Feedback", group: "Components", test: "Reports status, progress or absence" },
+  layout: { label: "Layout", group: "Components", test: "Arranges regions of a page" },
+  ai: { label: "AI", group: "AI", test: "Renders a conversation with a model" },
+  agentic: {
+    label: "Agentic",
+    group: "Agentic",
+    test: "Renders what an agent does: its actions, approvals, plans and results",
+  },
+} as const satisfies Record<string, { label: string; group: string; test: string }>;
+
+export type Category = keyof typeof categories;
 
 export type Status = "draft" | "beta" | "stable";
 
@@ -22,7 +51,7 @@ export interface StateSpec {
 
 export interface ComponentSpec {
   name: string;
-  tier: Tier;
+  category: Category;
   status: Status;
   summary: string;
   parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;

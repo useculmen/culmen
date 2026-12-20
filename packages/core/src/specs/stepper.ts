@@ -5,7 +5,7 @@ const step = (state: string, label: string) =>
 
 export default defineSpec({
   name: "Stepper",
-  tier: "core",
+  category: "navigation",
   status: "beta",
   summary:
     "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
