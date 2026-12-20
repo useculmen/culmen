@@ -5,6 +5,7 @@ import {
   findPromptTrigger,
   insertPromptOption,
   isPromptEmpty,
+  promptLength,
   matchesPromptOption,
   promptToText,
 } from "./prompt.ts";
@@ -54,6 +55,11 @@ describe("prompt values", () => {
         { type: "file", value: "a(1).ts", label: "[draft] a\\b" },
       ]),
     ).toBe("see \\[@x](y:z) and C:\\\\[@\\[draft\\] a\\\\b](file:a\\(1\\).ts)");
+  });
+
+  it("counts each token as one place in the length", () => {
+    expect(promptLength([])).toBe(0);
+    expect(promptLength(["Ask ", ada, " now"])).toBe(9);
   });
 
   it("is empty with only whitespace and no tokens", () => {

@@ -1,4 +1,5 @@
 @import "./prompt-input.css";
+@import "./suggestions.css";
 
 @layer culmen.components {
   .culmen-prompt-editor {
@@ -12,6 +13,11 @@
       flex-wrap: wrap;
       min-inline-size: 0;
     }
+  }
+
+  .culmen-prompt-editor__suggestions {
+    flex-basis: 100%;
+    min-inline-size: 0;
   }
 
   .culmen-prompt-editor__field {

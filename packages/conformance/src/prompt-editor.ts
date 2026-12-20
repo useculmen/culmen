@@ -29,12 +29,15 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onValueChange?: (value: PromptValue, reason: string) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  history?: readonly PromptValue[];
+  suggestions?: readonly string[];
   mentions?: Source;
   commands?: Source;
   attachments?: readonly Attachment[];
   accept?: string;
   maxFiles?: number;
   maxFileSize?: number;
+  maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onRemoveAttachment?: (id: string) => void;
@@ -88,6 +91,15 @@ const transfer = (files: readonly (string | File)[]) => {
   return data;
 };
 
+const paste = (field: HTMLElement, data: DataTransfer | Record<string, string>) => {
+  let clipboardData = data;
+  if (!(data instanceof DataTransfer)) {
+    clipboardData = new DataTransfer();
+    for (const [type, text] of Object.entries(data)) clipboardData.setData(type, text);
+  }
+  field.dispatchEvent(clipboardEvent("paste", clipboardData as DataTransfer));
+};
+
 const names = (files: readonly File[]) => files.map((file) => file.name);
 
 const plain = (value: PromptValue) =>
@@ -127,6 +139,14 @@ const parts = (root: HTMLFormElement) => ({
   status: root.querySelector<HTMLElement>(".culmen-prompt-editor__status"),
 });
 
+const shown = (field: HTMLElement) => field.textContent!.replaceAll("\u200b", "");
+
+const group = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".culmen-prompt-editor__suggestions");
+const buttons = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLButtonElement>(".culmen-prompt-editor__suggestions button"),
+];
+
 const listbox = () => document.querySelector<HTMLElement>("[role=listbox]");
 const options = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
 const optionLabels = () =>
@@ -150,7 +170,7 @@ const ghost = () => document.querySelector<HTMLElement>(".culmen-prompt-editor__
 
 const ghostShows = (text: string) => vi.waitFor(() => expect(ghost()?.textContent).toBe(text));
 
-const suggest = (text: string | undefined) => vi.fn(async () => text);
+const completes = (text: string | undefined) => vi.fn(async () => text);
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -178,9 +198,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   };
 
   const live = (overrides: Partial<PromptEditorContract> = {}, width?: string) => {
-    const handle = renderLive!(defaults(overrides), host(width));
+    const container = host(width);
+    const handle = renderLive!(defaults(overrides), container);
     disposers.push(handle.dispose);
-    const found = parts(document.querySelector<HTMLFormElement>("form.culmen-prompt-editor")!);
+    const found = parts(container.querySelector<HTMLFormElement>("form.culmen-prompt-editor")!);
     return { ...found, update: handle.update };
   };
 
@@ -402,6 +423,180 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
   });
 
+  describe("PromptEditor suggestions", () => {
+    const suggestions = ["Summarize this thread", "Draft a reply"];
+    test("offers suggestions as a named group of buttons above the field", () => {
+      const { root, field } = live({ suggestions });
+      expect(group(root)!.getAttribute("role")).toBe("group");
+      expect(group(root)!.getAttribute("aria-label")).toBe("Suggested prompts");
+      expect(buttons(root).map((button) => [button.type, button.textContent])).toEqual([
+        ["button", "Summarize this thread"],
+        ["button", "Draft a reply"],
+      ]);
+      expect(
+        group(root)!.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(group(root)!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        field.getBoundingClientRect().top,
+      );
+    });
+
+    test("fills the field with the chosen one, without sending, and moves focus to its end", async () => {
+      const onValueChange = vi.fn();
+      const onSubmit = vi.fn();
+      const { root, field } = live({ suggestions, onValueChange, onSubmit });
+      await userEvent.click(buttons(root)[1]!);
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply"], "suggestion");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(field);
+      expect(group(root)).toBeNull();
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("");
+      expect(buttons(root)).toHaveLength(2);
+      await userEvent.click(buttons(root)[1]!);
+      await typeInto(field, " to Ada");
+      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply to Ada"], "input-change");
+    });
+
+    test("chooses from the keyboard", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({ suggestions, onValueChange });
+      buttons(root)[0]!.focus();
+      await userEvent.keyboard("{Enter}");
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Summarize this thread"], "suggestion");
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("shows them only while nothing is typed or attached and no reply streams", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ suggestions, onSubmit });
+      await typeInto(field, " ");
+      expect(group(root)).toBeNull();
+      await typeInto(field, "x{Enter}");
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(buttons(root)).toHaveLength(2);
+      update({ attachments: [ready("a.txt")] });
+      expect(group(root)).toBeNull();
+      update({ attachments: [], streaming: true });
+      expect(group(root)).toBeNull();
+      update({ streaming: false, disabled: true });
+      expect(group(root)).toBeNull();
+      update({ disabled: false, suggestions: [] });
+      expect(group(root)).toBeNull();
+      update({ suggestions });
+      expect(buttons(root)).toHaveLength(2);
+    });
+
+    test.each(["light", "dark"])("passes axe with suggestions in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      live({ suggestions, mentions, onAttach: () => {} });
+      await expectNoViolations();
+    });
+  });
+
+  describe("PromptEditor history", () => {
+    const sent: PromptValue[] = [
+      ["First question"],
+      ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }, " again"],
+    ];
+
+    test("brings back earlier prompts from an empty field and returns to it", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: sent, onValueChange });
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual(sent[1]);
+      expect(onValueChange.mock.lastCall![1]).toBe("history");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("First question");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("First question");
+      await typeInto(field, "{ArrowDown}{ArrowDown}");
+      expect(shown(field)).toBe("");
+      expect(onValueChange).toHaveBeenLastCalledWith([], "history");
+    });
+
+    test("puts the caret at the end of a recalled prompt, and undo takes it back", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: sent, onValueChange });
+      await typeInto(field, "{ArrowUp}{ArrowUp}?");
+      expect(onValueChange).toHaveBeenLastCalledWith(["First question?"], "input-change");
+      await typeInto(field, "{Control>}z{/Control}{Control>}z{/Control}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+    });
+
+    test("keeps a draft, recalling only with the caret at its start, and restores it", async () => {
+      const { field } = live({ history: sent });
+      await typeInto(field, "Draft");
+      await typeInto(field, "{ArrowUp}");
+      expect(shown(field)).toBe("Draft");
+      await typeInto(field, "{Control>}{Home}{/Control}{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      await typeInto(field, "{ArrowDown}");
+      expect(shown(field)).toBe("Draft");
+    });
+
+    test("moves the caret in a recalled prompt once it is edited", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ history: [["One\nTwo"]], onValueChange });
+      await typeInto(field, "{ArrowUp}!{ArrowUp}");
+      expect(shown(field)).toBe("One\nTwo!");
+      await typeInto(field, "?");
+      expect(onValueChange).toHaveBeenLastCalledWith(["One?\nTwo!"], "input-change");
+    });
+
+    test("starts again from the newest prompt after a send", async () => {
+      const onSubmit = vi.fn();
+      const { field, update } = live({ history: sent, onSubmit });
+      await typeInto(field, "{ArrowUp}{ArrowUp}{Enter}");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["First question"], "First question");
+      update({ history: [...sent, ["First question"]] });
+      await typeInto(field, "{ArrowUp}{ArrowUp}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+    });
+
+    test("leaves the arrow keys to open options and to an input method", async () => {
+      const { field } = live({ history: sent, mentions });
+      await typeInto(field, "@{ArrowDown}");
+      expect(field.getAttribute("aria-activedescendant")).toBe(options()[1]!.id);
+      await typeInto(field, "{ArrowUp}");
+      expect(field.getAttribute("aria-activedescendant")).toBe(options()[0]!.id);
+      expect(shown(field)).toBe("@");
+      await typeInto(field, "{Escape}{Backspace}");
+      const key = new KeyboardEvent("keydown", {
+        key: "ArrowUp",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      field.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(false);
+      expect(shown(field)).toBe("");
+    });
+
+    test("leaves the arrow keys alone while a completion shows", async () => {
+      const { field } = live({
+        history: sent,
+        complete: completes(" today?"),
+        completionDelay: 0,
+      });
+      await typeInto(field, "{ArrowUp}");
+      await ghostShows(" today?");
+      await typeInto(field, "{ArrowDown}");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention again");
+      expect(ghost()?.textContent).toBe(" today?");
+    });
+
+    test("does nothing without earlier prompts", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ onValueChange });
+      await typeInto(field, "{ArrowUp}{ArrowDown}");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("PromptEditor options", () => {
     test("inserts a mention from the keyboard without sending, and names the list", async () => {
       const onValueChange = vi.fn();
@@ -617,6 +812,117 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
   });
 
+  describe("PromptEditor pasting", () => {
+    const long = "A line of a long log.\n".repeat(200);
+
+    test("pastes plain text and never markup", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ onValueChange });
+      await userEvent.click(field);
+      paste(field, {
+        "text/plain": "Bold and linked",
+        "text/html": '<b>Bold</b> and <a href="https://example.com">linked</a><img src="x">',
+      });
+      await frame();
+      expect(onValueChange).toHaveBeenLastCalledWith(["Bold and linked"], "paste");
+      expect(field.querySelector("b, a, img")).toBeNull();
+      expect(shown(field)).toBe("Bold and linked");
+    });
+
+    test("turns pasted token text, and a copy from another prompt editor, into tokens", async () => {
+      const onValueChange = vi.fn();
+      const source = live({ defaultValue: tokens.slice(0, 2) });
+      const { field } = live({ onValueChange });
+      await userEvent.click(field);
+      paste(field, { "text/plain": "Ask [@Grace Hopper](mention:grace) " });
+      await frame();
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Ask ",
+        { type: "mention", value: "grace", label: "Grace Hopper" },
+        " ",
+      ]);
+      await userEvent.click(source.field);
+      await userEvent.keyboard("{Control>}a{/Control}");
+      const copied = new DataTransfer();
+      source.field.dispatchEvent(clipboardEvent("copy", copied));
+      await userEvent.click(field);
+      await userEvent.keyboard("{Control>}{End}{/Control}");
+      paste(field, copied);
+      await frame();
+      expect(plain(onValueChange.mock.lastCall![0])).toEqual([
+        "Ask ",
+        { type: "mention", value: "grace", label: "Grace Hopper" },
+        " Ask ",
+        { type: "mention", value: "ada", label: "Ada Lovelace" },
+      ]);
+      expect(onValueChange.mock.lastCall![1]).toBe("paste");
+    });
+
+    test("attaches text longer than maxPasteLength as a text file and says so", async () => {
+      const onAttach = vi.fn();
+      const onValueChange = vi.fn();
+      const { field, status } = live({ maxPasteLength: 2000, onAttach, onValueChange });
+      await userEvent.click(field);
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(shown(field)).toBe("");
+      const [file] = onAttach.mock.lastCall![0] as File[];
+      expect([file!.name, file!.type, file!.size]).toEqual([
+        "Pasted text.txt",
+        "text/plain",
+        long.length,
+      ]);
+      expect(await file!.text()).toBe(long);
+      const said = "The pasted text was attached as Pasted text.txt";
+      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onAttach).toHaveBeenCalledTimes(2);
+      expect(status!.textContent).toBe("");
+      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+    });
+
+    test("checks a pasted text file against the limits like a dropped file", async () => {
+      const onAttach = vi.fn();
+      const onReject = vi.fn();
+      const { root, field, status } = live({
+        maxPasteLength: 2000,
+        maxFileSize: 3000,
+        onAttach,
+        onReject,
+      });
+      await userEvent.click(field);
+      paste(field, { "text/plain": long });
+      await frame();
+      expect(onAttach).not.toHaveBeenCalled();
+      expect(onReject.mock.lastCall![0][0].reason).toBe("size");
+      await vi.waitFor(() =>
+        expect(root.querySelector(".culmen-prompt-input__error")?.textContent).toBe(
+          "Pasted text.txt is larger than 3 kB.",
+        ),
+      );
+      expect(shown(field)).toBe("");
+      await pause(500);
+      expect(status!.textContent).toBe("");
+    });
+
+    test("keeps short pastes, and every paste without onAttach, as text", async () => {
+      const onAttach = vi.fn();
+      const { field } = live({ maxPasteLength: 2000, onAttach });
+      await userEvent.click(field);
+      paste(field, { "text/plain": "short" });
+      await frame();
+      expect(shown(field)).toBe("short");
+      expect(onAttach).not.toHaveBeenCalled();
+      const other = live({ maxPasteLength: 2000 });
+      await userEvent.click(other.field);
+      paste(other.field, { "text/plain": long });
+      await frame();
+      expect(other.field.textContent).toBe(long);
+    });
+  });
+
   describe("PromptEditor controls", () => {
     test("reports the chosen model and places extra controls around it", async () => {
       const onModelChange = vi.fn();
@@ -680,8 +986,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   describe("PromptEditor inline completion", () => {
     const delay = 60;
 
-    test("suggests the next words once typing pauses and describes them to screen readers", async () => {
-      const complete = suggest(" world");
+    test("shows a completion once typing pauses and describes it to screen readers", async () => {
+      const complete = completes(" world");
       const { field, status } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       expect(complete).not.toHaveBeenCalled();
@@ -701,7 +1007,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("accepts with Tab as one undo step and reports the change as a completion", async () => {
       const onValueChange = vi.fn();
       const { field, status } = live({
-        complete: suggest(" world"),
+        complete: completes(" world"),
         completionDelay: delay,
         onValueChange,
       });
@@ -721,7 +1027,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("accepts one word with Control+ArrowRight and keeps the rest", async () => {
       const onValueChange = vi.fn();
       const { field } = live({
-        complete: suggest(" big, wide world"),
+        complete: completes(" big, wide world"),
         completionDelay: delay,
         onValueChange,
       });
@@ -736,7 +1042,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("dismisses with Escape and asks again only after more typing", async () => {
-      const complete = suggest(" world");
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
@@ -773,8 +1079,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(ghost()).toBeNull();
     });
 
-    test("keeps the rest of the suggestion while the typing matches it", async () => {
-      const complete = suggest(" world");
+    test("keeps the rest of the completion while the typing matches it", async () => {
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
@@ -783,8 +1089,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(complete).toHaveBeenCalledOnce();
     });
 
-    test("leaves Tab to move focus when nothing is suggested", async () => {
-      const complete = suggest(undefined);
+    test("leaves Tab to move focus when no completion shows", async () => {
+      const complete = completes(undefined);
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
@@ -794,7 +1100,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("asks nothing while an input method composes", async () => {
-      const complete = suggest(" world");
+      const complete = completes(" world");
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
@@ -809,7 +1115,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const onValueChange = vi.fn();
       const { field } = live({
         mentions,
-        complete: suggest(" please"),
+        complete: completes(" please"),
         completionDelay: delay,
         onValueChange,
       });
@@ -831,7 +1137,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("clears on blur and on send, which sends only what was typed", async () => {
       const onSubmit = vi.fn();
       const { field, root } = live({
-        complete: suggest(" world"),
+        complete: completes(" world"),
         completionDelay: delay,
         onSubmit,
       });
@@ -852,7 +1158,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const completion = " and then a long run of words that has to wrap onto further lines";
       const { field } = live(
         {
-          complete: suggest(completion),
+          complete: completes(completion),
           completionDelay: delay,
           defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }],
         },
@@ -875,7 +1181,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("starts on the new line after a line break", async () => {
-      const { field } = live({ complete: suggest("Second line"), completionDelay: delay });
+      const { field } = live({ complete: completes("Second line"), completionDelay: delay });
       await typeInto(field, "First{Shift>}{Enter}{/Shift}");
       await ghostShows("Second line");
       const first = textRects(field)[0]!;
@@ -888,9 +1194,9 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(Math.abs(accepted.y - lines[0]!.y)).toBeLessThan(1);
     });
 
-    test("grows the field for a suggestion of several lines and shrinks it after", async () => {
+    test("grows the field for a completion of several lines and shrinks it after", async () => {
       const { field } = live({
-        complete: suggest(" one\ntwo\nthree"),
+        complete: completes(" one\ntwo\nthree"),
         completionDelay: delay,
       });
       await typeInto(field, "Count");
@@ -910,7 +1216,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("stays at the caret and inside the field when the field scrolls", async () => {
       const long = "A line of words that fills the field. ".repeat(30);
       const { field } = live({
-        complete: suggest(" and ends here"),
+        complete: completes(" and ends here"),
         completionDelay: delay,
         defaultValue: [long],
       });
@@ -933,7 +1239,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("starts at the caret in right-to-left text", async () => {
       document.body.dir = "rtl";
       try {
-        const { field } = live({ complete: suggest(" עולם"), completionDelay: delay });
+        const { field } = live({ complete: completes(" עולם"), completionDelay: delay });
         await typeInto(field, "שלום");
         await ghostShows(" עולם");
         expect(getComputedStyle(ghost()!).direction).toBe("rtl");
@@ -948,7 +1254,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("takes its own description", async () => {
       const { field } = live({
-        complete: suggest(" Welt"),
+        complete: completes(" Welt"),
         completionDelay: delay,
         completionLabel: (text) => `Vorschlag: ${text}`,
         "aria-describedby": "hint",
@@ -961,11 +1267,11 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test.runIf(server.browser === "chromium")(
-      "shows the suggestion in GrayText in forced colors",
+      "shows the completion in GrayText in forced colors",
       async () => {
         await browserCommands.emulateForcedColors(true);
         try {
-          const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+          const { field } = live({ complete: completes(" world"), completionDelay: delay });
           await typeInto(field, "Hello");
           await ghostShows(" world");
           const gray = document.createElement("span");
@@ -980,10 +1286,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     );
 
     test.each(["light", "dark"])(
-      "passes axe with a suggestion showing in %s mode",
+      "passes axe with a completion showing in %s mode",
       async (mode) => {
         document.body.dataset.mode = mode;
-        const { field } = live({ complete: suggest(" world"), completionDelay: delay });
+        const { field } = live({ complete: completes(" world"), completionDelay: delay });
         await typeInto(field, "Hello");
         await ghostShows(" world");
         await expectNoViolations();

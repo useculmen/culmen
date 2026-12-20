@@ -93,6 +93,9 @@ export const promptToText = (value: PromptValue): string =>
     )
     .join("");
 
+export const promptLength = (value: PromptValue): number =>
+  value.reduce((total, segment) => total + (typeof segment === "string" ? segment.length : 1), 0);
+
 export const isPromptEmpty = (value: PromptValue): boolean =>
   value.every((segment) => typeof segment === "string" && segment.trim() === "");
 

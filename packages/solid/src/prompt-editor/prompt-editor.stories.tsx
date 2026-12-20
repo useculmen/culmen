@@ -189,6 +189,9 @@ const german = {
   "attachments.uploading": "Wird hochgeladen, {percent}",
   "promptEditor.completion": "Vorschlag, mit Tab übernehmen, mit Escape verwerfen: {text}",
   "promptEditor.completionInserted": "{text} eingefügt",
+  "promptEditor.suggestions": "Vorschläge",
+  "promptEditor.pastedFile": "Eingefügter Text.txt",
+  "promptEditor.pastedAsFile": "Der eingefügte Text wurde als {name} angehängt",
 };
 
 export const German: Story = {
@@ -308,7 +311,79 @@ export const LiveChat: Story = {
   },
 };
 
-const suggesting = (text: string) => () => Promise.resolve(text);
+export const SuggestionsBeforeTyping: Story = {
+  args: {
+    mentions,
+    commands,
+    suggestions: [
+      "Why does the upload stop after one retry?",
+      "Summarize what changed this week",
+      "Write tests for retry.ts",
+    ],
+  },
+};
+
+export const History: Story = {
+  render: (args) => {
+    const [sent, setSent] = createSignal<readonly PromptValue[]>([
+      ["Why does the upload stop after one retry?"],
+      [
+        { type: "command", value: "test", label: "test" },
+        " the backoff in ",
+        { type: "mention", value: "retry.ts", label: "retry.ts" },
+      ],
+    ]);
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          mentions={mentions}
+          commands={commands}
+          history={sent()}
+          placeholder="Press Up for your earlier prompts"
+          onSubmit={(value, text) => {
+            setSent((earlier) => [...earlier, value]);
+            args.onSubmit?.(value, text);
+          }}
+        />
+      </Stack>
+    );
+  },
+};
+
+export const LongPaste: Story = {
+  render: (args) => {
+    const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
+    let next = 0;
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          placeholder="Paste a log longer than 2,000 characters"
+          maxPasteLength={2000}
+          maxFileSize={1_000_000}
+          attachments={attachments()}
+          onAttach={(files) =>
+            setAttachments((current) => [
+              ...current,
+              ...files.map((file) => ({
+                id: `pasted-${next++}`,
+                name: file.name,
+                size: file.size,
+                type: file.type,
+              })),
+            ])
+          }
+          onRemoveAttachment={(id) =>
+            setAttachments((current) => current.filter((attachment) => attachment.id !== id))
+          }
+        />
+      </Stack>
+    );
+  },
+};
+
+const completing = (text: string) => () => Promise.resolve(text);
 
 function FocusAtEnd(props: { children: JSX.Element }) {
   let box!: HTMLDivElement;
@@ -329,7 +404,7 @@ const focused: NonNullable<Story["render"]> = (args) => (
   </FocusAtEnd>
 );
 
-export const Suggestion: Story = {
+export const Completion: Story = {
   args: {
     mentions,
     defaultValue: [
@@ -337,16 +412,16 @@ export const Suggestion: Story = {
       { type: "mention", value: "upload.ts", label: "upload.ts" },
       " stop",
     ],
-    complete: suggesting(" after the first attempt?"),
+    complete: completing(" after the first attempt?"),
     completionDelay: 0,
   },
   render: focused,
 };
 
-export const SuggestionOverLines: Story = {
+export const CompletionOverLines: Story = {
   args: {
     defaultValue: ["Summarize the failing tests"],
-    complete: suggesting(
+    complete: completing(
       " in retry.test.ts, say which change broke them and propose the smallest fix that makes them pass again",
     ),
     completionDelay: 0,
@@ -354,13 +429,13 @@ export const SuggestionOverLines: Story = {
   render: focused,
 };
 
-export const RightToLeftSuggestion: Story = {
+export const RightToLeftCompletion: Story = {
   args: {
     "aria-label": "اكتب رسالة إلى المساعد",
     placeholder: "اسأل عن الكود",
     submitLabel: "إرسال",
     defaultValue: ["لماذا يتوقف"],
-    complete: suggesting(" الرفع بعد المحاولة الأولى؟"),
+    complete: completing(" الرفع بعد المحاولة الأولى؟"),
     completionDelay: 0,
   },
   render: (args) => (
@@ -380,7 +455,7 @@ const questions = [
   "Summarize what changed in the upload flow this week",
 ];
 
-const suggestQuestion = (
+const completeQuestion = (
   { text }: { text: string },
   signal: AbortSignal,
 ): Promise<string | undefined> =>
@@ -393,11 +468,11 @@ const suggestQuestion = (
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-export const LiveSuggestions: Story = {
+export const LiveCompletions: Story = {
   args: {
     mentions,
     commands,
-    complete: suggestQuestion,
+    complete: completeQuestion,
     placeholder: "Start with Why, Explain, Write or Summarize",
   },
 };

@@ -5,11 +5,12 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Given a completion provider, it shows the words the provider suggests after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the suggestion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
+    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. Given suggestions, it lists them as buttons above the field while nothing is typed or attached and no reply streams; choosing one fills the field with it, without sending, and puts the caret at its end. Given the earlier prompts, ArrowUp brings them back one by one, as one undo step each with the caret at the end, and ArrowDown returns through them to the draft. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens; given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once. Given a completion provider, it shows the completion the provider returns after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the completion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
   parts: {
     root: { element: "form" },
     field: { element: "div" },
     status: { element: "div" },
+    suggestions: { element: "div" },
     completion: { element: "div" },
     completionText: { element: "div" },
     actions: { element: "div" },
@@ -62,11 +63,12 @@ export default defineSpec({
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     "/": "open command options at the start of a line when they are given",
-    "ArrowDown / ArrowUp": "move through open options",
-    Tab: "insert the highlighted option; with no options open, accept the whole suggestion, and with none showing, move focus on",
+    "ArrowDown / ArrowUp":
+      "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; nothing while a completion shows or an input method composes",
+    Tab: "insert the highlighted option; with no options open, accept the whole completion, and with none showing, move focus on",
     "Control+ArrowRight (Meta+ArrowRight on macOS)":
-      "accept the next word of the suggestion, with the space and punctuation before it",
-    Escape: "close the options, or dismiss the suggestion until the text changes",
+      "accept the next word of the completion, with the space and punctuation before it",
+    Escape: "close the options, or dismiss the completion until the text changes",
     "Control+Space": "open the options closed with Escape again",
     "Backspace / Delete": "remove the token next to the caret",
     "ArrowLeft / ArrowRight": "move the caret past a token in one step",
