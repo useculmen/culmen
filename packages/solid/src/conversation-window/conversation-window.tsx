@@ -16,13 +16,13 @@ export interface ConversationWindowProps<T> extends Omit<
   jumpLabel?: string;
 }
 
-function Item(props: { key: string; observer: ResizeObserver; children: JSX.Element }) {
+function Item(props: {
+  key: string;
+  observe: (element: HTMLElement) => () => void;
+  children: JSX.Element;
+}) {
   let element!: HTMLDivElement;
-  onSettled(() => {
-    const observer = props.observer;
-    observer.observe(element);
-    return () => observer.unobserve(element);
-  });
+  onSettled(() => props.observe(element));
   return (
     <div ref={element} class="culmen-conversation-window__item" data-key={props.key}>
       {props.children}
@@ -77,14 +77,23 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
     pending.clear();
     setMeasured((current) => new Map([...current, ...updates]));
   };
-  const sizes = new ResizeObserver((entries) => {
-    for (const entry of entries)
-      pending.set((entry.target as HTMLElement).dataset["key"]!, entry.borderBoxSize[0]!.blockSize);
-    scheduled ||= requestAnimationFrame(commit);
-  });
+  let sizes: ResizeObserver | undefined;
+  const observe = (element: HTMLElement) => {
+    sizes ??= new ResizeObserver((entries) => {
+      for (const entry of entries)
+        pending.set(
+          (entry.target as HTMLElement).dataset["key"]!,
+          entry.borderBoxSize[0]!.blockSize,
+        );
+      scheduled ||= requestAnimationFrame(commit);
+    });
+    const observer = sizes;
+    observer.observe(element);
+    return () => observer.unobserve(element);
+  };
   onCleanup(() => {
-    sizes.disconnect();
-    cancelAnimationFrame(scheduled);
+    sizes?.disconnect();
+    if (scheduled) cancelAnimationFrame(scheduled);
   });
 
   onSettled(() => {
@@ -120,7 +129,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
         >
           <For each={visible()} keyed={(item) => merged.itemKey(item)}>
             {(item) => (
-              <Item key={merged.itemKey(item())} observer={sizes}>
+              <Item key={merged.itemKey(item())} observe={observe}>
                 {merged.children(item())}
               </Item>
             )}
