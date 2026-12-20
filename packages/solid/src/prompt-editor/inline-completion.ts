@@ -101,7 +101,11 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
     });
     const probe = document.createRange();
     probe.setStart(ghost.firstChild!, 0);
-    ghost.style.top = `${2 * target - (probe.getBoundingClientRect().y - top)}px`;
+    const first = probe.getBoundingClientRect();
+    ghost.style.top = `${2 * target - (first.y - top)}px`;
+    const drift = newline ? 0 : first.x - caret.x;
+    if (drift)
+      ghost.style.textIndent = `${indent + (style.direction === "rtl" ? drift : -drift)}px`;
     pad((Math.round(ghost.getBoundingClientRect().height / line) - 1) * line);
     clip.style.height = `${editor.clientHeight}px`;
   };
