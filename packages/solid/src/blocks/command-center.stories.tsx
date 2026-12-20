@@ -20,7 +20,8 @@ import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import type { ActivityEntry, PlanStep } from "@culmen/core";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { urlText } from "@culmen/core/url-state";
+import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
@@ -42,6 +43,8 @@ import { Text } from "../text/text.tsx";
 import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
+import { createUrlState } from "../url-state/url-state.ts";
+import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 type RunState = "working" | "waiting" | "paused" | "done" | "error";
 
@@ -135,18 +138,6 @@ interface Place {
 
 const home: Place = { filter: "all", run: null };
 
-const encode = (place: Place) => {
-  const params = new URLSearchParams({ filter: place.filter });
-  if (place.run !== null) params.set("run", place.run);
-  return `#${params}`;
-};
-
-const decode = (hash: string, fallback: Place): Place => {
-  const params = new URLSearchParams(hash.slice(1));
-  const filter = filters.find((entry) => entry.value === params.get("filter"));
-  return filter === undefined ? fallback : { filter: filter.value, run: params.get("run") };
-};
-
 const rowId = (id: string) => `run-row-${id}`;
 
 const border = "1px solid var(--culmen-color-border-default)";
@@ -154,8 +145,10 @@ const border = "1px solid var(--culmen-color-border-default)";
 type Load = "ready" | "loading" | "failed";
 
 function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Run[] }) {
-  const fallback = () => ({ ...home, ...props.initial });
-  const [place, setPlace] = createSignal(() => decode(location.hash, fallback()));
+  const source = { source: hashUrl };
+  const initial = untrack(() => ({ ...home, ...props.initial }));
+  const [filterParam, setFilter] = createUrlState("filter", urlText(initial.filter), source);
+  const [runId, setRun] = createUrlState("run", urlText(initial.run), source);
   const [fleet, setFleet] = createSignal(() => props.data ?? runs);
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [help, setHelp] = createSignal(false);
@@ -165,23 +158,15 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
   const toaster = createToaster();
 
   const go = (next: Partial<Place>) => {
-    const target = { ...place(), ...next };
-    history.replaceState(null, "", encode(target));
-    setPlace(target);
+    if (next.filter !== undefined) setFilter(next.filter);
+    if (next.run !== undefined) setRun(next.run);
   };
 
-  const sync = () => setPlace(decode(location.hash, fallback()));
+  onCleanup(clearHash);
 
-  onSettled(() => {
-    addEventListener("hashchange", sync);
-    return () => {
-      removeEventListener("hashchange", sync);
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-  });
-
-  const filter = createMemo(() => place().filter);
-  const runId = createMemo(() => place().run);
+  const filter = createMemo(
+    () => filters.find((entry) => entry.value === filterParam())?.value ?? home.filter,
+  );
   const shown = createMemo(() => {
     const states: readonly string[] =
       filters.find((entry) => entry.value === filter())?.states ?? [];
@@ -369,7 +354,7 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                   {(run) => (
                     <LinkList.Item
                       id={rowId(run().id)}
-                      href={encode({ ...place(), run: run().id })}
+                      href={hashLink({ filter: filter(), run: run().id })}
                       current={runId() === run().id}
                       style={{
                         display: "block",
