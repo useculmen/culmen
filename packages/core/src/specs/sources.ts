@@ -21,6 +21,9 @@ export default defineSpec({
   props: {
     open: { type: "boolean", default: false },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the source list is expanded" },
+  },
   markup: {
     html: `<details class="culmen-sources"><summary class="culmen-sources__summary"></summary><ol class="culmen-sources__list">${item("source-1", "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details", "The Details disclosure element", "developer.mozilla.org")}${item("source-2", "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/", "Disclosure pattern", "w3.org")}</ol></details>`,
     slots: { summary: ".culmen-sources__summary" },

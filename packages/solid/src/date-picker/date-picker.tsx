@@ -47,6 +47,10 @@ export interface DatePickerProps
   defaultMonth?: string;
   months?: number;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  month?: string;
+  onMonthChange?: (month: string) => void;
 }
 
 export function DatePicker(props: DatePickerProps) {
@@ -76,6 +80,10 @@ export function DatePicker(props: DatePickerProps) {
     "defaultMonth",
     "months",
     "defaultOpen",
+    "open",
+    "onOpenChange",
+    "month",
+    "onMonthChange",
   );
   const options = () => ({
     ...(merged.value === undefined
@@ -89,6 +97,10 @@ export function DatePicker(props: DatePickerProps) {
     ...(merged.today === undefined ? {} : { today: merged.today }),
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),
     ...(merged.defaultOpen === undefined ? {} : { defaultOpen: merged.defaultOpen }),
+    ...(merged.open === undefined ? {} : { open: merged.open }),
+    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: merged.onOpenChange }),
+    ...(merged.month === undefined ? {} : { month: merged.month }),
+    ...(merged.onMonthChange === undefined ? {} : { onMonthChange: merged.onMonthChange }),
     months: merged.months,
   });
   return (

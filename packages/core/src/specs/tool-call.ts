@@ -17,6 +17,9 @@ export default defineSpec({
   props: {
     state: { type: toolCallStates, default: "running" },
   },
+  state: {
+    open: { type: "boolean", holds: "Whether the call's details are expanded" },
+  },
   markup: {
     html: '<details class="culmen-tool-call"><summary class="culmen-tool-call__summary"><span class="culmen-tool-call__tool"></span><span class="culmen-tool-call__status" role="status"></span></summary><div class="culmen-tool-call__body"></div></details>',
     slots: {

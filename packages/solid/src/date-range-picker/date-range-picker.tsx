@@ -50,6 +50,10 @@ export interface DateRangePickerProps
   defaultMonth?: string;
   months?: number;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  month?: string;
+  onMonthChange?: (month: string) => void;
 }
 
 export function DateRangePicker(props: DateRangePickerProps) {
@@ -87,6 +91,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
     "defaultMonth",
     "months",
     "defaultOpen",
+    "open",
+    "onOpenChange",
+    "month",
+    "onMonthChange",
   );
   const options = () => ({
     ...(merged.value === undefined
@@ -103,6 +111,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
     ...(merged.today === undefined ? {} : { today: merged.today }),
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),
     ...(merged.defaultOpen === undefined ? {} : { defaultOpen: merged.defaultOpen }),
+    ...(merged.open === undefined ? {} : { open: merged.open }),
+    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: merged.onOpenChange }),
+    ...(merged.month === undefined ? {} : { month: merged.month }),
+    ...(merged.onMonthChange === undefined ? {} : { onMonthChange: merged.onMonthChange }),
     months: merged.months,
   });
   return (

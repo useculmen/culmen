@@ -49,6 +49,12 @@ export interface CommandPaletteProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  query?: string;
+  defaultQuery?: string;
+  onQueryChange?: (query: string) => void;
+  pages?: string[];
+  defaultPages?: string[];
+  onPagesChange?: (pages: string[]) => void;
   shortcut?: string;
   inline?: boolean;
   label?: string;
@@ -113,6 +119,14 @@ export function CommandPalette(props: CommandPaletteProps) {
     setShown(next);
     merged.onOpenChange?.(next);
   };
+  const commandState = () => ({
+    ...(merged.query === undefined ? {} : { query: merged.query }),
+    ...(merged.defaultQuery === undefined ? {} : { defaultQuery: merged.defaultQuery }),
+    ...(merged.onQueryChange === undefined ? {} : { onQueryChange: merged.onQueryChange }),
+    ...(merged.pages === undefined ? {} : { pages: merged.pages }),
+    ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
+    ...(merged.onPagesChange === undefined ? {} : { onPagesChange: merged.onPagesChange }),
+  });
   useShortcut(
     () => merged.shortcut,
     () => change(!open()),
@@ -125,6 +139,7 @@ export function CommandPalette(props: CommandPaletteProps) {
         inline={merged.inline ?? false}
       >
         <Command
+          {...commandState()}
           class="culmen-command-palette__command"
           onAction={(value: string) => {
             merged.onAction?.(value);
