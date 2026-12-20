@@ -5,6 +5,7 @@ import "@culmen/css/drawer.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
@@ -24,6 +25,7 @@ import { Button } from "../button/button.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -275,218 +277,216 @@ function Inbox(props: { initial?: Partial<Place> }) {
         <Sidebar.Rail />
       </Sidebar.Root>
       <Sidebar.Inset id="main" tabindex="-1">
-        <div
-          style={{
-            display: "grid",
-            "grid-template-columns": "24rem minmax(0, 1fr)",
-            "block-size": "45.5rem",
-          }}
-        >
-          <section
-            aria-labelledby="folder-title"
-            style={{
-              display: "grid",
-              "grid-template-rows": "auto auto minmax(0, 1fr)",
-              "border-inline-end": border,
-            }}
-          >
-            <header
+        <SplitView.Root open={open() !== undefined} style={{ "block-size": "45.5rem" }}>
+          <SplitView.List>
+            <section
+              aria-labelledby="folder-title"
               style={{
-                display: "flex",
-                "align-items": "center",
-                gap: "0.5rem",
-                padding: "0.5rem 1rem",
+                display: "grid",
+                "grid-template-rows": "auto auto minmax(0, 1fr)",
+                "block-size": "100%",
               }}
             >
-              <Sidebar.Trigger />
-              <h1
-                id="folder-title"
-                style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}
-              >
-                {folders.find((entry) => entry.value === folder())?.label}
-              </h1>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Keyboard shortcuts"
-                aria-keyshortcuts="?"
-                onClick={() => setHelp(true)}
-              >
-                ?
-              </Button>
-            </header>
-            <div ref={search} style={{ padding: "0 1rem 0.5rem" }}>
-              <TextField
-                label={<VisuallyHidden>Search mail</VisuallyHidden>}
-                type="search"
-                placeholder="Search by sender or subject"
-                aria-keyshortcuts="/"
-                value={query()}
-                onValueChange={setQuery}
-              />
-            </div>
-            <Show
-              when={shown().length > 0}
-              fallback={<p style={{ ...muted, padding: "0 1rem" }}>No conversations here.</p>}
-            >
-              <LinkList.Root style={{ padding: "0 0.5rem", overflow: "auto" }}>
-                <For each={shown()} keyed={(entry) => entry.id}>
-                  {(entry) => (
-                    <LinkList.Item
-                      id={rowId(entry().id)}
-                      href={link({ conversation: entry().id })}
-                      current={openId() === entry().id}
-                      onClick={() => patch(entry().id, { unread: false })}
-                      style={{
-                        display: "grid",
-                        "grid-template-columns": "0.5rem minmax(0, 1fr) auto",
-                        "align-items": "center",
-                        gap: "0.125rem 0.5rem",
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          "inline-size": "0.5rem",
-                          "block-size": "0.5rem",
-                          "border-radius": "50%",
-                          background: entry().unread
-                            ? "var(--culmen-color-accent-bg)"
-                            : "transparent",
-                        }}
-                      />
-                      <span
-                        style={{
-                          ...clip,
-                          "font-weight": entry().unread
-                            ? "var(--culmen-font-weight-semibold)"
-                            : "var(--culmen-font-weight-regular)",
-                        }}
-                      >
-                        <Show when={entry().unread}>
-                          <VisuallyHidden>Unread. </VisuallyHidden>
-                        </Show>
-                        {entry().from}
-                      </span>
-                      <span style={{ ...muted, "font-size": "var(--culmen-font-size-200)" }}>
-                        {entry().time}
-                      </span>
-                      <span style={{ ...clip, "grid-column": "2 / 4" }}>{entry().subject}</span>
-                      <span
-                        style={{
-                          ...clip,
-                          ...muted,
-                          "grid-column": "2 / 4",
-                          "font-size": "var(--culmen-font-size-200)",
-                        }}
-                      >
-                        {entry().body[0]}
-                      </span>
-                    </LinkList.Item>
-                  )}
-                </For>
-              </LinkList.Root>
-            </Show>
-          </section>
-          <Show
-            when={open()}
-            fallback={
-              <div style={{ display: "grid", "place-items": "center" }}>
-                <Empty.Root>
-                  <h2 class="culmen-empty__title">No conversation open</h2>
-                  <Empty.Description>
-                    Pick one from the list, or press <Kbd>J</Kbd> to open the first.
-                  </Empty.Description>
-                </Empty.Root>
-              </div>
-            }
-          >
-            {(current) => (
-              <article
-                aria-labelledby="conversation-title"
+              <header
                 style={{
-                  display: "grid",
-                  "grid-template-rows": "auto minmax(0, 1fr) auto",
-                  "min-block-size": 0,
+                  display: "flex",
+                  "align-items": "center",
+                  gap: "0.5rem",
+                  padding: "0.5rem 1rem",
                 }}
               >
-                <header style={{ padding: "0.5rem 1rem", "border-block-end": border }}>
-                  <Toolbar.Root aria-label="Conversation actions">
-                    <Show
-                      when={current().folder === "inbox"}
-                      fallback={
-                        <Toolbar.Button variant="ghost" onClick={() => file("inbox")}>
-                          Move to inbox
-                        </Toolbar.Button>
-                      }
-                    >
-                      <Toolbar.Button
-                        variant="ghost"
-                        aria-keyshortcuts="E"
-                        onClick={() => file("archive")}
+                <Sidebar.Trigger />
+                <h1
+                  id="folder-title"
+                  style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}
+                >
+                  {folders.find((entry) => entry.value === folder())?.label}
+                </h1>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Keyboard shortcuts"
+                  aria-keyshortcuts="?"
+                  onClick={() => setHelp(true)}
+                >
+                  ?
+                </Button>
+              </header>
+              <div ref={search} style={{ padding: "0 1rem 0.5rem" }}>
+                <TextField
+                  label={<VisuallyHidden>Search mail</VisuallyHidden>}
+                  type="search"
+                  placeholder="Search by sender or subject"
+                  aria-keyshortcuts="/"
+                  value={query()}
+                  onValueChange={setQuery}
+                />
+              </div>
+              <Show
+                when={shown().length > 0}
+                fallback={<p style={{ ...muted, padding: "0 1rem" }}>No conversations here.</p>}
+              >
+                <LinkList.Root style={{ padding: "0 0.5rem", overflow: "auto" }}>
+                  <For each={shown()} keyed={(entry) => entry.id}>
+                    {(entry) => (
+                      <LinkList.Item
+                        id={rowId(entry().id)}
+                        href={link({ conversation: entry().id })}
+                        current={openId() === entry().id}
+                        onClick={() => patch(entry().id, { unread: false })}
+                        style={{
+                          display: "grid",
+                          "grid-template-columns": "0.5rem minmax(0, 1fr) auto",
+                          "align-items": "center",
+                          gap: "0.125rem 0.5rem",
+                        }}
                       >
-                        Archive <Kbd>E</Kbd>
-                      </Toolbar.Button>
-                    </Show>
-                    <Toolbar.Button variant="ghost" aria-keyshortcuts="U" onClick={markUnread}>
-                      Mark unread <Kbd>U</Kbd>
-                    </Toolbar.Button>
-                    <Toolbar.Separator />
-                    <Toolbar.Button
-                      variant="ghost"
-                      aria-keyshortcuts="Escape"
-                      onClick={() => setOpenId(null)}
-                    >
-                      Close <Kbd>Esc</Kbd>
-                    </Toolbar.Button>
-                  </Toolbar.Root>
-                </header>
-                <div style={{ padding: "1.25rem 1.5rem", overflow: "auto" }}>
-                  <h2
-                    id="conversation-title"
-                    style={{ margin: "0 0 1rem", "font-size": "var(--culmen-font-size-500)" }}
-                  >
-                    {current().subject}
-                  </h2>
-                  <div style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
-                    <Avatar.Root>
-                      <Avatar.Fallback>{initials(current().from)}</Avatar.Fallback>
-                    </Avatar.Root>
-                    <div>
-                      <strong>{current().from}</strong>
-                      <div style={muted}>{current().time}</div>
-                    </div>
-                  </div>
-                  <For each={current().body}>{(paragraph) => <p>{paragraph}</p>}</For>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            "inline-size": "0.5rem",
+                            "block-size": "0.5rem",
+                            "border-radius": "50%",
+                            background: entry().unread
+                              ? "var(--culmen-color-accent-bg)"
+                              : "transparent",
+                          }}
+                        />
+                        <span
+                          style={{
+                            ...clip,
+                            "font-weight": entry().unread
+                              ? "var(--culmen-font-weight-semibold)"
+                              : "var(--culmen-font-weight-regular)",
+                          }}
+                        >
+                          <Show when={entry().unread}>
+                            <VisuallyHidden>Unread. </VisuallyHidden>
+                          </Show>
+                          {entry().from}
+                        </span>
+                        <span style={{ ...muted, "font-size": "var(--culmen-font-size-200)" }}>
+                          {entry().time}
+                        </span>
+                        <span style={{ ...clip, "grid-column": "2 / 4" }}>{entry().subject}</span>
+                        <span
+                          style={{
+                            ...clip,
+                            ...muted,
+                            "grid-column": "2 / 4",
+                            "font-size": "var(--culmen-font-size-200)",
+                          }}
+                        >
+                          {entry().body[0]}
+                        </span>
+                      </LinkList.Item>
+                    )}
+                  </For>
+                </LinkList.Root>
+              </Show>
+            </section>
+          </SplitView.List>
+          <SplitView.Detail>
+            <Show
+              when={open()}
+              fallback={
+                <div style={{ display: "grid", "place-items": "center", "block-size": "100%" }}>
+                  <Empty.Root>
+                    <h2 class="culmen-empty__title">No conversation open</h2>
+                    <Empty.Description>
+                      Pick one from the list, or press <Kbd>J</Kbd> to open the first.
+                    </Empty.Description>
+                  </Empty.Root>
                 </div>
-                <form
-                  ref={reply}
+              }
+            >
+              {(current) => (
+                <article
+                  aria-labelledby="conversation-title"
                   style={{
                     display: "grid",
-                    gap: "0.5rem",
-                    "justify-items": "end",
-                    padding: "1rem 1.5rem",
-                    "border-block-start": border,
-                  }}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    toaster.success("Reply sent", { description: current().subject });
+                    "grid-template-rows": "auto minmax(0, 1fr) auto",
+                    "block-size": "100%",
                   }}
                 >
-                  <div style={{ "inline-size": "100%" }}>
-                    <TextArea
-                      label={`Reply to ${current().from}`}
-                      name="reply"
-                      rows={3}
-                      aria-keyshortcuts="R"
-                    />
+                  <header style={{ padding: "0.5rem 1rem", "border-block-end": border }}>
+                    <Toolbar.Root aria-label="Conversation actions">
+                      <Show
+                        when={current().folder === "inbox"}
+                        fallback={
+                          <Toolbar.Button variant="ghost" onClick={() => file("inbox")}>
+                            Move to inbox
+                          </Toolbar.Button>
+                        }
+                      >
+                        <Toolbar.Button
+                          variant="ghost"
+                          aria-keyshortcuts="E"
+                          onClick={() => file("archive")}
+                        >
+                          Archive <Kbd>E</Kbd>
+                        </Toolbar.Button>
+                      </Show>
+                      <Toolbar.Button variant="ghost" aria-keyshortcuts="U" onClick={markUnread}>
+                        Mark unread <Kbd>U</Kbd>
+                      </Toolbar.Button>
+                      <Toolbar.Separator />
+                      <Toolbar.Button
+                        variant="ghost"
+                        aria-keyshortcuts="Escape"
+                        onClick={() => setOpenId(null)}
+                      >
+                        Close <Kbd>Esc</Kbd>
+                      </Toolbar.Button>
+                    </Toolbar.Root>
+                  </header>
+                  <div style={{ padding: "1.25rem 1.5rem", overflow: "auto" }}>
+                    <h2
+                      id="conversation-title"
+                      style={{ margin: "0 0 1rem", "font-size": "var(--culmen-font-size-500)" }}
+                    >
+                      {current().subject}
+                    </h2>
+                    <div style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+                      <Avatar.Root>
+                        <Avatar.Fallback>{initials(current().from)}</Avatar.Fallback>
+                      </Avatar.Root>
+                      <div>
+                        <strong>{current().from}</strong>
+                        <div style={muted}>{current().time}</div>
+                      </div>
+                    </div>
+                    <For each={current().body}>{(paragraph) => <p>{paragraph}</p>}</For>
                   </div>
-                  <Button type="submit">Send reply</Button>
-                </form>
-              </article>
-            )}
-          </Show>
-        </div>
+                  <form
+                    ref={reply}
+                    style={{
+                      display: "grid",
+                      gap: "0.5rem",
+                      "justify-items": "end",
+                      padding: "1rem 1.5rem",
+                      "border-block-start": border,
+                    }}
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      toaster.success("Reply sent", { description: current().subject });
+                    }}
+                  >
+                    <div style={{ "inline-size": "100%" }}>
+                      <TextArea
+                        label={`Reply to ${current().from}`}
+                        name="reply"
+                        rows={3}
+                        aria-keyshortcuts="R"
+                      />
+                    </div>
+                    <Button type="submit">Send reply</Button>
+                  </form>
+                </article>
+              )}
+            </Show>
+          </SplitView.Detail>
+        </SplitView.Root>
         <LiveRegion>{said()}</LiveRegion>
       </Sidebar.Inset>
       <Toaster toaster={toaster} />

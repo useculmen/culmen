@@ -8,6 +8,7 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
@@ -33,6 +34,7 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -144,7 +146,12 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 type Load = "ready" | "loading" | "failed";
 
-function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Run[] }) {
+function CommandCenter(props: {
+  initial?: Partial<Place>;
+  load?: Load;
+  data?: Run[];
+  inlineSize?: string;
+}) {
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
   const [filterParam, setFilter] = createUrlState("filter", urlText(initial.filter), source);
@@ -229,15 +236,13 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
     description: "Approve the pending request",
   });
   useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
-  useShortcut(
-    "escape",
-    () => {
-      const closed = runId();
-      go({ run: null });
-      if (closed !== null) document.getElementById(rowId(closed))?.focus();
-    },
-    { when: reading, description: "Close the run" },
-  );
+  const close = () => {
+    const closed = runId();
+    go({ run: null });
+    if (closed !== null) queueMicrotask(() => document.getElementById(rowId(closed))?.focus());
+  };
+
+  useShortcut("escape", close, { when: reading, description: "Close the run" });
 
   const act = (value: string) => {
     if (value === "pause") togglePause();
@@ -251,8 +256,9 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
     <div
       style={{
         display: "grid",
+        "grid-template-columns": "minmax(0, 1fr)",
         "grid-template-rows": "auto minmax(0, 1fr)",
-        "inline-size": "78rem",
+        "inline-size": props.inlineSize ?? "78rem",
         "block-size": "45.5rem",
         background: "var(--culmen-color-bg-canvas)",
         color: "var(--culmen-color-fg-default)",
@@ -260,8 +266,8 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
       }}
     >
       <header style={{ padding: "0.75rem 1.5rem", "border-block-end": border }}>
-        <Stack direction="row" align="center" gap="3">
-          <Heading level={1} size="md" style={{ flex: 1 }}>
+        <Stack direction="row" align="center" gap="3" wrap>
+          <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
             Agent runs
           </Heading>
           <ToggleGroup
@@ -291,142 +297,145 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
           </Button>
         </Stack>
       </header>
-      <main
-        style={{
-          display: "grid",
-          "grid-template-columns": "26rem minmax(0, 1fr)",
-          "min-block-size": 0,
-        }}
-      >
-        <section
-          aria-label="Runs"
-          aria-busy={load() === "loading" ? "true" : undefined}
-          style={{ padding: "0.75rem", overflow: "auto", "border-inline-end": border }}
+      <main style={{ "min-block-size": 0 }}>
+        <SplitView.Root
+          open={open() !== undefined}
+          style={{ "--culmen-split-view-list-size": "26rem" }}
         >
-          <Show when={load() === "loading"}>
-            <Stack gap="4" style={{ padding: "0.5rem" }}>
-              <For each={[1, 2, 3, 4]}>
-                {() => (
-                  <Stack gap="2">
-                    <Skeleton shape="text" />
-                    <Skeleton shape="text" style={{ "inline-size": "60%" }} />
-                  </Stack>
-                )}
-              </For>
-            </Stack>
-          </Show>
-          <Show when={load() === "failed"}>
-            <Alert.Root variant="danger">
-              <Alert.Title>The runs did not load</Alert.Title>
-              <Alert.Description>
-                <Stack gap="2" align="start">
-                  The server did not answer. Your runs keep going.
-                  <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
-                    Try again
-                  </Button>
+          <SplitView.List>
+            <section
+              aria-label="Runs"
+              aria-busy={load() === "loading" ? "true" : undefined}
+              style={{ padding: "0.75rem" }}
+            >
+              <Show when={load() === "loading"}>
+                <Stack gap="4" style={{ padding: "0.5rem" }}>
+                  <For each={[1, 2, 3, 4]}>
+                    {() => (
+                      <Stack gap="2">
+                        <Skeleton shape="text" />
+                        <Skeleton shape="text" style={{ "inline-size": "60%" }} />
+                      </Stack>
+                    )}
+                  </For>
                 </Stack>
-              </Alert.Description>
-            </Alert.Root>
-          </Show>
-          <Show when={load() === "ready"}>
-            <Show
-              when={shown().length > 0}
-              fallback={
-                <Empty.Root>
-                  <h2 class="culmen-empty__title">No runs here</h2>
-                  <Empty.Description>
-                    {fleet().length === 0
-                      ? "Start an agent and its run shows up in this list."
-                      : "No run matches this filter."}
-                  </Empty.Description>
-                  <Show when={fleet().length > 0}>
-                    <Empty.Actions>
-                      <Button variant="outline" onClick={() => go({ filter: "all" })}>
-                        Show all runs
+              </Show>
+              <Show when={load() === "failed"}>
+                <Alert.Root variant="danger">
+                  <Alert.Title>The runs did not load</Alert.Title>
+                  <Alert.Description>
+                    <Stack gap="2" align="start">
+                      The server did not answer. Your runs keep going.
+                      <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                        Try again
                       </Button>
-                    </Empty.Actions>
-                  </Show>
-                </Empty.Root>
+                    </Stack>
+                  </Alert.Description>
+                </Alert.Root>
+              </Show>
+              <Show when={load() === "ready"}>
+                <Show
+                  when={shown().length > 0}
+                  fallback={
+                    <Empty.Root>
+                      <h2 class="culmen-empty__title">No runs here</h2>
+                      <Empty.Description>
+                        {fleet().length === 0
+                          ? "Start an agent and its run shows up in this list."
+                          : "No run matches this filter."}
+                      </Empty.Description>
+                      <Show when={fleet().length > 0}>
+                        <Empty.Actions>
+                          <Button variant="outline" onClick={() => go({ filter: "all" })}>
+                            Show all runs
+                          </Button>
+                        </Empty.Actions>
+                      </Show>
+                    </Empty.Root>
+                  }
+                >
+                  <LinkList.Root>
+                    <For each={shown()} keyed={(run) => run.id}>
+                      {(run) => (
+                        <LinkList.Item
+                          id={rowId(run().id)}
+                          href={hashLink({ filter: filter(), run: run().id })}
+                          current={runId() === run().id}
+                          style={{
+                            display: "block",
+                          }}
+                        >
+                          <Stack direction="row" align="center" justify="between" gap="2">
+                            <Text weight="medium" truncate>
+                              {run().task}
+                            </Text>
+                            <AgentStatus state={run().state} />
+                          </Stack>
+                          <Text size="sm" tone="muted">
+                            {run().repository} · started {run().started}
+                          </Text>
+                        </LinkList.Item>
+                      )}
+                    </For>
+                  </LinkList.Root>
+                </Show>
+              </Show>
+            </section>
+          </SplitView.List>
+          <SplitView.Detail>
+            <Show
+              when={open()}
+              fallback={
+                <div style={{ display: "grid", "place-items": "center", "block-size": "100%" }}>
+                  <Text tone="muted">
+                    Pick a run, or press <Kbd>J</Kbd> to open the first.
+                  </Text>
+                </div>
               }
             >
-              <LinkList.Root>
-                <For each={shown()} keyed={(run) => run.id}>
-                  {(run) => (
-                    <LinkList.Item
-                      id={rowId(run().id)}
-                      href={hashLink({ filter: filter(), run: run().id })}
-                      current={runId() === run().id}
-                      style={{
-                        display: "block",
-                      }}
-                    >
-                      <Stack direction="row" align="center" justify="between" gap="2">
-                        <Text weight="medium" truncate>
+              {(run) => (
+                <section aria-labelledby="run-title" style={{ padding: "1.25rem 1.5rem" }}>
+                  <Stack gap="4">
+                    <Stack direction="row" align="center" gap="3" wrap>
+                      <Stack gap="1" style={{ flex: "1 1 16rem" }}>
+                        <Heading id="run-title" level={2} size="lg">
                           {run().task}
+                        </Heading>
+                        <Text size="sm" tone="muted">
+                          {run().id} · {run().repository}
                         </Text>
-                        <AgentStatus state={run().state} />
                       </Stack>
-                      <Text size="sm" tone="muted">
-                        {run().repository} · started {run().started}
-                      </Text>
-                    </LinkList.Item>
-                  )}
-                </For>
-              </LinkList.Root>
-            </Show>
-          </Show>
-        </section>
-        <Show
-          when={open()}
-          fallback={
-            <div style={{ display: "grid", "place-items": "center" }}>
-              <Text tone="muted">
-                Pick a run, or press <Kbd>J</Kbd> to open the first.
-              </Text>
-            </div>
-          }
-        >
-          {(run) => (
-            <section
-              aria-labelledby="run-title"
-              style={{ padding: "1.25rem 1.5rem", overflow: "auto" }}
-            >
-              <Stack gap="4">
-                <Stack direction="row" align="center" gap="3">
-                  <Stack gap="1" style={{ flex: 1 }}>
-                    <Heading id="run-title" level={2} size="lg">
-                      {run().task}
-                    </Heading>
-                    <Text size="sm" tone="muted">
-                      {run().id} · {run().repository}
-                    </Text>
+                      <AgentStatus state={run().state} />
+                      <Show when={canPause()}>
+                        <Button variant="outline" aria-keyshortcuts="P" onClick={togglePause}>
+                          {run().state === "paused" ? "Resume" : "Pause"} <Kbd>P</Kbd>
+                        </Button>
+                      </Show>
+                      <Button variant="ghost" aria-keyshortcuts="Escape" onClick={close}>
+                        Close <Kbd>Esc</Kbd>
+                      </Button>
+                    </Stack>
+                    <Show when={run().approval}>
+                      {(approval) => (
+                        <ApprovalRequest
+                          title={approval().title}
+                          approveLabel="Approve"
+                          aria-keyshortcuts="A"
+                          onApprove={() => answer(true)}
+                          onDeny={() => answer(false)}
+                        >
+                          {approval().detail}
+                        </ApprovalRequest>
+                      )}
+                    </Show>
+                    <Plan title="Plan" steps={run().steps} />
+                    <ActivityLog aria-label="Run activity" entries={run().log} />
                   </Stack>
-                  <AgentStatus state={run().state} />
-                  <Show when={canPause()}>
-                    <Button variant="outline" aria-keyshortcuts="P" onClick={togglePause}>
-                      {run().state === "paused" ? "Resume" : "Pause"} <Kbd>P</Kbd>
-                    </Button>
-                  </Show>
-                </Stack>
-                <Show when={run().approval}>
-                  {(approval) => (
-                    <ApprovalRequest
-                      title={approval().title}
-                      approveLabel="Approve"
-                      aria-keyshortcuts="A"
-                      onApprove={() => answer(true)}
-                      onDeny={() => answer(false)}
-                    >
-                      {approval().detail}
-                    </ApprovalRequest>
-                  )}
-                </Show>
-                <Plan title="Plan" steps={run().steps} />
-                <ActivityLog aria-label="Run activity" entries={run().log} />
-              </Stack>
-            </section>
-          )}
-        </Show>
+                </section>
+              )}
+            </Show>
+          </SplitView.Detail>
+        </SplitView.Root>
       </main>
       <LiveRegion>{said()}</LiveRegion>
       <Toaster toaster={toaster} />
@@ -498,3 +507,15 @@ export const CenterLoading: Story = { render: () => <CommandCenter load="loading
 export const CenterLoadFailed: Story = { render: () => <CommandCenter load="failed" /> };
 
 export const CenterNoRuns: Story = { render: () => <CommandCenter data={[]} /> };
+
+const phone = { screenshot: { width: 392, height: 760 }, layout: "fullscreen" };
+
+export const CenterPhoneRuns: Story = {
+  parameters: phone,
+  render: () => <CommandCenter inlineSize="22.5rem" />,
+};
+
+export const CenterPhoneRunOpen: Story = {
+  parameters: phone,
+  render: () => <CommandCenter inlineSize="22.5rem" initial={{ run: "run-418" }} />,
+};
