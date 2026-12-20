@@ -254,6 +254,29 @@ const formatDate = (value: unknown, pattern: unknown) => {
 
 const linkSchemes = new Set(["http:", "https:", "mailto:", "tel:"]);
 
+export type A2uiMediaKind = "image" | "video" | "audio";
+
+export type A2uiMediaPolicy =
+  | readonly string[]
+  | ((url: string, kind: A2uiMediaKind) => string | undefined);
+
+export const a2uiMediaUrl = (
+  url: unknown,
+  kind: A2uiMediaKind,
+  policy: A2uiMediaPolicy = [],
+): string | undefined => {
+  if (typeof url !== "string") return undefined;
+  if (typeof policy === "function") return policy(url, kind);
+  try {
+    const { protocol, origin } = new URL(url);
+    return (protocol === "https:" || protocol === "http:") && policy.includes(origin)
+      ? url
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const a2uiBasicActions: A2uiFunctions = {
   openUrl: ({ url }) => {
     if (typeof url !== "string" || typeof window === "undefined") return;

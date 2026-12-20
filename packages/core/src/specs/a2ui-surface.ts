@@ -5,7 +5,7 @@ export default defineSpec({
   tier: "ai",
   status: "beta",
   summary:
-    "Renders an interface that an agent describes with A2UI v0.9 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
+    "Renders an interface that an agent describes with A2UI v0.9 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back. An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
   parts: {
     root: { element: "div" },
     card: { element: "div" },

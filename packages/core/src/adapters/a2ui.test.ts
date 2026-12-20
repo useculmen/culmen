@@ -4,6 +4,7 @@ import {
   a2uiBasicActions,
   a2uiIcon,
   a2uiIcons,
+  a2uiMediaUrl,
   a2uiBasicFunctions,
   applyA2uiMessage,
   createA2uiAction,
@@ -262,6 +263,25 @@ describe("A2UI", () => {
 
   it("deletes a surface", () => {
     expect(run([...booking, { version: "v0.9", deleteSurface: { surfaceId: "s1" } }])).toEqual({});
+  });
+});
+
+const proxy = (source: string, kind: string) =>
+  kind === "image" ? `/media?u=${encodeURIComponent(source)}` : undefined;
+
+describe("a2uiMediaUrl", () => {
+  it("loads nothing unless the app's policy allows the URL", () => {
+    const url = "https://cdn.example.com/a.png?q=1";
+    expect(a2uiMediaUrl(url, "image")).toBeUndefined();
+    expect(a2uiMediaUrl(url, "image", ["https://cdn.example.com"])).toBe(url);
+    expect(a2uiMediaUrl(url, "image", ["https://example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl("/a.png", "image", ["https://cdn.example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl("data:image/png;base64,AA", "image", ["null"])).toBeUndefined();
+    expect(a2uiMediaUrl({ path: "/a" }, "video", ["https://cdn.example.com"])).toBeUndefined();
+    expect(a2uiMediaUrl(url, "image", proxy)).toBe(
+      "/media?u=https%3A%2F%2Fcdn.example.com%2Fa.png%3Fq%3D1",
+    );
+    expect(a2uiMediaUrl(url, "audio", proxy)).toBeUndefined();
   });
 });
 
