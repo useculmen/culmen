@@ -10,9 +10,13 @@ import {
   sortFn_datetime,
   sortFn_text,
   tableFeatures,
+  functionalUpdate,
   type ColumnDef,
   type Header,
+  type PaginationState,
   type Row,
+  type RowSelectionState,
+  type SortingState,
   type Table,
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
@@ -62,24 +66,47 @@ export interface DataTableSource<T extends object> {
   rowCount?: number;
 }
 
+export interface DataTableState {
+  sort?: DataTableSort | null | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  selection?: readonly string[] | undefined;
+}
+
 export interface DataTableOptions {
-  defaultPageSize?: number;
-  defaultSort?: DataTableSort;
+  defaultSort?: DataTableSort | null | undefined;
+  defaultPage?: number | undefined;
+  defaultPageSize?: number | undefined;
+  defaultSelection?: readonly string[] | undefined;
   onSortChange?: (sort: DataTableSort | null) => void;
   onSelectionChange?: (ids: string[]) => void;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
 }
 
-const toSorting = (sort: DataTableSort | undefined) =>
+const toSorting = (sort: DataTableSort | null | undefined): SortingState =>
   sort ? [{ id: sort.key, desc: sort.direction === "descending" }] : [];
+
+const toSort = ([first]: SortingState): DataTableSort | null =>
+  first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null;
+
+const sameSort = (a: DataTableSort | null, b: DataTableSort | null) =>
+  a?.key === b?.key && a?.direction === b?.direction;
+
+const toRowSelection = (ids: readonly string[]): RowSelectionState =>
+  Object.fromEntries(ids.map((id) => [id, true]));
+
+const selectedIds = (selection: RowSelectionState) =>
+  Object.keys(selection).filter((id) => selection[id]);
+
+const sameIds = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
 
 export const ariaSort = (sorted: false | "asc" | "desc") =>
   sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none";
 
 export function currentSort<T extends object>(table: DataTable<T>): DataTableSort | null {
-  const [first] = table.atoms.sorting.get();
-  return first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null;
+  return toSort(table.atoms.sorting.get());
 }
 
 export const sortAnnouncement = (header: string, sort: DataTableSort | null) =>
@@ -98,48 +125,97 @@ const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
     sortUndefined: "last",
   }));
 
-export function updateDataTable<T extends object>(table: DataTable<T>, source: DataTableSource<T>) {
-  table.setOptions((options) => {
-    const next = {
-      ...options,
-      data: source.data as T[],
-      columns: columnDefs(source.columns),
-      getRowId: source.getRowId,
-      enableRowSelection: source.selectable ?? false,
-      manualSorting: source.manual ?? false,
-      manualPagination: source.manual ?? false,
-    };
-    if (source.rowCount === undefined) delete next.rowCount;
-    else next.rowCount = source.rowCount;
-    return next;
-  });
-}
-
 export function createDataTable<T extends object>(options: DataTableOptions) {
-  const table = constructTable({
+  let controlled: DataTableState = {};
+  const table: DataTable<T> = constructTable({
     features: dataTableFeatures,
     columns: [] as ColumnDef<Features, T, unknown>[],
     data: [] as T[],
     enableMultiSort: false,
     sortDescFirst: false,
+    autoResetPageIndex: false,
     initialState: {
       sorting: toSorting(options.defaultSort),
-      pagination: { pageIndex: 0, pageSize: options.defaultPageSize ?? 10 },
+      pagination: {
+        pageIndex: (options.defaultPage ?? 1) - 1,
+        pageSize: options.defaultPageSize ?? 10,
+      },
+      rowSelection: toRowSelection(options.defaultSelection ?? []),
     },
+    onSortingChange: (updater) =>
+      requestSorting(functionalUpdate(updater, table.atoms.sorting.get())),
+    onPaginationChange: (updater) =>
+      requestPagination(functionalUpdate(updater, table.atoms.pagination.get())),
+    onRowSelectionChange: (updater) =>
+      requestRowSelection(functionalUpdate(updater, table.atoms.rowSelection.get())),
   });
-  let last = table.store.state;
-  const subscription = table.store.subscribe(() => {
-    const next = table.store.state;
-    if (next.sorting !== last.sorting) options.onSortChange?.(currentSort(table));
-    if (next.rowSelection !== last.rowSelection)
-      options.onSelectionChange?.(
-        Object.keys(next.rowSelection).filter((id) => next.rowSelection[id]),
-      );
-    if (next.pagination.pageIndex !== last.pagination.pageIndex)
-      options.onPageChange?.(next.pagination.pageIndex + 1);
-    if (next.pagination.pageSize !== last.pagination.pageSize)
-      options.onPageSizeChange?.(next.pagination.pageSize);
-    last = next;
-  });
-  return { table, dispose: () => subscription.unsubscribe() };
+
+  function requestSorting(next: SortingState) {
+    const sort = toSort(next);
+    if (sameSort(currentSort(table), sort)) return;
+    if (controlled.sort === undefined) table.baseAtoms.sorting.set(() => next);
+    options.onSortChange?.(sort);
+    if (!table.options.manualPagination)
+      requestPagination({ ...table.atoms.pagination.get(), pageIndex: 0 });
+  }
+
+  function requestPagination(next: PaginationState) {
+    const current = table.atoms.pagination.get();
+    const shown = {
+      pageIndex: controlled.page === undefined ? next.pageIndex : current.pageIndex,
+      pageSize: controlled.pageSize === undefined ? next.pageSize : current.pageSize,
+    };
+    if (shown.pageIndex !== current.pageIndex || shown.pageSize !== current.pageSize)
+      table.baseAtoms.pagination.set(() => shown);
+    if (next.pageIndex !== current.pageIndex) options.onPageChange?.(next.pageIndex + 1);
+    if (next.pageSize !== current.pageSize) options.onPageSizeChange?.(next.pageSize);
+  }
+
+  function requestRowSelection(next: RowSelectionState) {
+    const ids = selectedIds(next);
+    if (sameIds(selectedIds(table.atoms.rowSelection.get()), ids)) return;
+    if (controlled.selection === undefined) table.baseAtoms.rowSelection.set(() => next);
+    options.onSelectionChange?.(ids);
+  }
+
+  function control(state: DataTableState) {
+    controlled = state;
+    const { sort, selection } = state;
+    if (sort !== undefined && !sameSort(currentSort(table), sort))
+      table.baseAtoms.sorting.set(() => toSorting(sort));
+    if (selection !== undefined && !sameIds(selectedIds(table.atoms.rowSelection.get()), selection))
+      table.baseAtoms.rowSelection.set(() => toRowSelection(selection));
+    const current = table.atoms.pagination.get();
+    const pageIndex = state.page === undefined ? current.pageIndex : state.page - 1;
+    const pageSize = state.pageSize ?? current.pageSize;
+    if (pageIndex !== current.pageIndex || pageSize !== current.pageSize)
+      table.baseAtoms.pagination.set(() => ({ pageIndex, pageSize }));
+  }
+
+  function update(source: DataTableSource<T>) {
+    const previous = table.options.data;
+    table.setOptions((current) => {
+      const next = {
+        ...current,
+        data: source.data as T[],
+        columns: columnDefs(source.columns),
+        getRowId: source.getRowId,
+        enableRowSelection: source.selectable ?? false,
+        manualSorting: source.manual ?? false,
+        manualPagination: source.manual ?? false,
+      };
+      if (source.rowCount === undefined) delete next.rowCount;
+      else next.rowCount = source.rowCount;
+      return next;
+    });
+    if (
+      source.data !== previous &&
+      previous.length > 0 &&
+      !table.options.manualPagination &&
+      controlled.page === undefined
+    )
+      requestPagination({ ...table.atoms.pagination.get(), pageIndex: 0 });
+  }
+
+  return { table, control, update };
 }
