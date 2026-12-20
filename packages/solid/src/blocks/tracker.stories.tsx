@@ -7,6 +7,8 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/field.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/link-list.css";
+import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
@@ -14,7 +16,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import { shortcuts, useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -25,6 +27,8 @@ import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { LinkList } from "../link-list/link-list.tsx";
+import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
@@ -131,9 +135,6 @@ const rowId = (id: string) => `issue-${id}`;
 const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
-
-const describedShortcuts = () =>
-  shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 function Tracker(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
@@ -305,50 +306,40 @@ function Tracker(props: { initial?: Partial<Place> }) {
                     >
                       {group.status} · {group.issues.length}
                     </h2>
-                    <ul style={{ margin: 0, padding: 0, "list-style": "none" }}>
+                    <LinkList.Root>
                       <For each={group.issues}>
                         {(issue) => (
-                          <li>
-                            <a
-                              id={rowId(issue.id)}
-                              href={link({ issue: issue.id })}
-                              aria-current={issueId() === issue.id ? "true" : undefined}
+                          <LinkList.Item
+                            id={rowId(issue.id)}
+                            href={link({ issue: issue.id })}
+                            current={issueId() === issue.id}
+                            style={{
+                              display: "grid",
+                              "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
+                              "align-items": "center",
+                              gap: "0.75rem",
+                            }}
+                          >
+                            <span style={muted}>{issue.id}</span>
+                            <span
                               style={{
-                                display: "grid",
-                                "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
-                                "align-items": "center",
-                                gap: "0.75rem",
-                                padding: "0.5rem 0.75rem",
-                                "border-radius": "var(--culmen-radius-control)",
-                                color: "inherit",
-                                "text-decoration": "none",
-                                background:
-                                  issueId() === issue.id
-                                    ? "var(--culmen-color-bg-hover)"
-                                    : "transparent",
+                                overflow: "hidden",
+                                "text-overflow": "ellipsis",
+                                "white-space": "nowrap",
                               }}
                             >
-                              <span style={muted}>{issue.id}</span>
-                              <span
-                                style={{
-                                  overflow: "hidden",
-                                  "text-overflow": "ellipsis",
-                                  "white-space": "nowrap",
-                                }}
-                              >
-                                {issue.title}
-                              </span>
-                              <Badge variant={priorityVariant[issue.priority]}>
-                                {issue.priority}
-                              </Badge>
-                              <Avatar.Root size="sm" aria-label={issue.assignee}>
-                                <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
-                              </Avatar.Root>
-                            </a>
-                          </li>
+                              {issue.title}
+                            </span>
+                            <Badge variant={priorityVariant[issue.priority]}>
+                              {issue.priority}
+                            </Badge>
+                            <Avatar.Root size="sm" aria-label={issue.assignee}>
+                              <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
+                            </Avatar.Root>
+                          </LinkList.Item>
                         )}
                       </For>
-                    </ul>
+                    </LinkList.Root>
                   </section>
                 )}
               </For>
@@ -492,27 +483,9 @@ function Tracker(props: { initial?: Partial<Place> }) {
         <Dialog.Content size="sm">
           <Dialog.Title>Keyboard shortcuts</Dialog.Title>
           <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-          <dl
-            style={{
-              display: "grid",
-              "grid-template-columns": "1fr auto",
-              gap: "0.5rem 1rem",
-              margin: 0,
-            }}
-          >
-            <Show when={help()}>
-              <For each={describedShortcuts()}>
-                {(shortcut) => (
-                  <>
-                    <dt>{shortcut.description}</dt>
-                    <dd style={{ margin: 0 }}>
-                      <Kbd>{shortcut.hint}</Kbd>
-                    </dd>
-                  </>
-                )}
-              </For>
-            </Show>
-          </dl>
+          <Show when={help()}>
+            <ShortcutList />
+          </Show>
           <Dialog.Actions>
             <Dialog.Close>Done</Dialog.Close>
           </Dialog.Actions>

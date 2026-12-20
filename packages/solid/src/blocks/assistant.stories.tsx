@@ -6,6 +6,7 @@ import "@culmen/css/conversation.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/kbd.css";
+import "@culmen/css/shortcut-list.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/prompt-input.css";
@@ -13,7 +14,7 @@ import "@culmen/css/sidebar.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
-import { shortcuts, useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
@@ -23,6 +24,7 @@ import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
+import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { PromptInput } from "../prompt-input/prompt-input.tsx";
@@ -119,9 +121,6 @@ const decode = (hash: string, fallback: Place): Place => {
 };
 
 const border = "1px solid var(--culmen-color-border-default)";
-
-const describedShortcuts = () =>
-  shortcuts.list().filter((shortcut) => shortcut.description !== undefined);
 
 function Assistant(props: { initial?: Partial<Place> }) {
   const fallback = () => ({ ...home, ...props.initial });
@@ -427,27 +426,9 @@ function Assistant(props: { initial?: Partial<Place> }) {
         <Dialog.Content size="sm">
           <Dialog.Title>Keyboard shortcuts</Dialog.Title>
           <Dialog.Description>Single keys pause while you type a message.</Dialog.Description>
-          <dl
-            style={{
-              display: "grid",
-              "grid-template-columns": "1fr auto",
-              gap: "0.5rem 1rem",
-              margin: 0,
-            }}
-          >
-            <Show when={help()}>
-              <For each={describedShortcuts()}>
-                {(shortcut) => (
-                  <>
-                    <dt>{shortcut.description}</dt>
-                    <dd style={{ margin: 0 }}>
-                      <Kbd>{shortcut.hint}</Kbd>
-                    </dd>
-                  </>
-                )}
-              </For>
-            </Show>
-          </dl>
+          <Show when={help()}>
+            <ShortcutList />
+          </Show>
           <Dialog.Actions>
             <Dialog.Close>Done</Dialog.Close>
           </Dialog.Actions>
