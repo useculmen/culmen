@@ -5,6 +5,7 @@
     --culmen-link-list-current-bg: var(--culmen-color-bg-hover);
 
     display: grid;
+    align-content: start;
     margin: 0;
     padding: 0;
     list-style: none;

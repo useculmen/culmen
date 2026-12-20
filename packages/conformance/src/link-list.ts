@@ -34,6 +34,13 @@ export function describeLinkList(render: Render) {
       expect(getComputedStyle(open!).fontWeight).not.toBe(getComputedStyle(other!).fontWeight);
     });
 
+    test("keeps each row at its own height in a taller list", () => {
+      const root = mount();
+      const natural = links(root)[0]!.getBoundingClientRect().height;
+      root.style.blockSize = "40rem";
+      expect(links(root)[0]!.getBoundingClientRect().height).toBe(natural);
+    });
+
     test("shows a focus ring on the focused link", () => {
       const link = links(mount())[1]!;
       link.focus({ focusVisible: true });
