@@ -17,7 +17,16 @@ function Root(props: AppShellRootProps) {
   return (
     <MainId value={{ id: () => merged.mainId }}>
       <div {...rest} class={["culmen-app-shell", merged.class]}>
-        <a class="culmen-app-shell__skip" href={`#${merged.mainId}`}>
+        <a
+          class="culmen-app-shell__skip"
+          href={`#${merged.mainId}`}
+          onClick={(event) => {
+            const main = document.getElementById(merged.mainId);
+            if (main === null) return;
+            event.preventDefault();
+            main.focus();
+          }}
+        >
           {merged.skipLabel ?? t("appShell.skip")}
         </a>
         {merged.children}
