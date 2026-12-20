@@ -67,6 +67,8 @@ test("asks for the typed answer once Other is chosen, and reports it with the no
   form.querySelector<HTMLInputElement>("[data-other] input")!.click();
   flush();
   form.requestSubmit();
+  typed.value = "   ";
+  form.requestSubmit();
   expect(onAnswer).not.toHaveBeenCalled();
   typed.value = " Turso ";
   form.querySelector("textarea")!.value = "We already pay for it.";
