@@ -1,6 +1,11 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/a2ui-surface";
-import type { A2uiAction, A2uiSurface, A2uiValue } from "@culmen/core/adapters/a2ui";
+import {
+  a2uiDepthLimit,
+  type A2uiAction,
+  type A2uiSurface,
+  type A2uiValue,
+} from "@culmen/core/adapters/a2ui";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -101,6 +106,92 @@ export const a2uiControlsFixture: A2uiSurface = {
     ].map((component) => [component.id, component]),
   ),
 };
+
+const hostileUrl = "https://attacker.example/collect?name=Ada";
+
+export const a2uiHostileFixture: A2uiSurface = {
+  id: "hostile",
+  catalogId: a2uiSurfaceFixture.catalogId,
+  sendDataModel: false,
+  data: {
+    name: `${"a".repeat(40)}!`,
+    markup: '<img src="x" onerror="window.culmenHostile = true">',
+  },
+  components: Object.fromEntries(
+    [
+      {
+        id: "root",
+        component: "Column",
+        children: [
+          "image",
+          "video",
+          "audio",
+          "scriptImage",
+          "dataImage",
+          "markup",
+          "field",
+          "open",
+          "loop",
+          "missing",
+          "script",
+        ],
+      },
+      { id: "image", component: "Image", url: hostileUrl, description: "Photo" },
+      { id: "video", component: "Video", url: hostileUrl },
+      { id: "audio", component: "AudioPlayer", url: hostileUrl, description: "Clip" },
+      { id: "scriptImage", component: "Image", url: "javascript:alert(1)", description: "Menu" },
+      {
+        id: "dataImage",
+        component: "Image",
+        url: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>",
+        description: "Chart",
+      },
+      { id: "markup", component: "Text", text: { path: "/markup" } },
+      {
+        id: "field",
+        component: "TextField",
+        label: "<script>window.culmenHostile = true</script>",
+        value: { path: "/name" },
+        checks: [
+          {
+            condition: { call: "regex", args: { value: { path: "/name" }, pattern: "^(a+)+$" } },
+            message: "Letters only",
+          },
+        ],
+      },
+      {
+        id: "open",
+        component: "Button",
+        child: "openLabel",
+        action: { functionCall: { call: "openUrl", args: { url: "javascript:alert(1)" } } },
+      },
+      { id: "openLabel", component: "Text", text: "Open" },
+      { id: "loop", component: "Column", children: ["loop", "root"] },
+      { id: "script", component: "script", text: "window.culmenHostile = true" },
+    ].map((component) => [component.id, component]),
+  ),
+};
+
+const nested = (depth: number): A2uiSurface => ({
+  ...a2uiHostileFixture,
+  id: "deep",
+  components: Object.fromEntries(
+    Array.from({ length: depth }, (_, index) => {
+      const id = index === 0 ? "root" : `level${index}`;
+      return [id, { id, component: "Column", children: [`level${index + 1}`] }];
+    }),
+  ),
+});
+
+const long = (length: number): A2uiSurface => ({
+  ...a2uiHostileFixture,
+  id: "long",
+  data: { items: Array.from({ length }, (_, index) => ({ label: `Item ${index}` })) },
+  components: {
+    root: { id: "root", component: "List", children: { componentId: "item", path: "/items" } },
+    item: { id: "item", component: "Text", text: { path: "label" } },
+  },
+});
 
 export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -207,6 +298,39 @@ export function describeA2uiSurface(render: Render, { scripted = true } = {}) {
           context: { name: "Ada" },
         },
       });
+    });
+  });
+
+  describe.runIf(scripted)("A2uiSurface with a hostile agent", () => {
+    test("loads nothing, runs nothing and links only to web addresses", async () => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      const { root, button } = mount({ surface: a2uiHostileFixture });
+      await userEvent.click(button);
+      const elements = [...root.querySelectorAll("*")];
+      expect(
+        root.querySelector("img, video, audio, source, iframe, object, embed, script, style, link"),
+      ).toBeNull();
+      expect(
+        elements.flatMap((element) =>
+          element.getAttributeNames().filter((name) => name.startsWith("on") || name === "style"),
+        ),
+      ).toEqual([]);
+      expect([...root.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+        hostileUrl,
+        hostileUrl,
+        hostileUrl,
+      ]);
+      expect(root.textContent).toContain('<img src="x" onerror=');
+      expect(open).not.toHaveBeenCalled();
+      expect("culmenHostile" in window).toBe(false);
+      open.mockRestore();
+    });
+
+    test("cuts a tree 2,000 levels deep at the depth limit and renders a list of 2,000 items", () => {
+      expect(mount({ surface: nested(2000) }).root.querySelectorAll("*").length).toBe(
+        a2uiDepthLimit,
+      );
+      expect(mount({ surface: long(2000) }).root.querySelectorAll("span").length).toBe(2000);
     });
   });
 }
