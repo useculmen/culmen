@@ -16,6 +16,7 @@ These rules apply to every contributor, human or agent.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - `pnpm scaffold <name> [tier]` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
+- `pnpm spec:markup <name>` prints the markup that the component's first story renders, without the attributes a spec leaves out. Use it to write or check `markup.html` in the spec of a component built on UI SDK parts.
 - Package exports and the Solid build find components by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`), so adding a component edits no shared list.
 - Token custom properties sit on `:root` and on each `.culmen` root, so a build that lowers `light-dark()` still resolves them, and theme overrides target `.culmen` rather than `:root`. Color scheme and any base styles apply only inside a `.culmen` root, and `data-mode="light"` or `data-mode="dark"` on that root fixes the mode. Tests and Storybook render inside `body.culmen`.
 - Stories set `parameters: { spec }`, and their controls come from the spec. Each framework has its own Storybook, so other targets can be composed beside it later.

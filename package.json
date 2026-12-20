@@ -9,6 +9,7 @@
     "build:storybook": "turbo run build:storybook",
     "deploy:storybook": "turbo run build:storybook && wrangler deploy",
     "scaffold": "node scripts/scaffold.ts",
+    "spec:markup": "node scripts/spec-markup.ts",
     "preview:storybook": "turbo run build:storybook && wrangler preview",
     "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project '* (chromium)' --changed origin/main",
     "format": "oxfmt",

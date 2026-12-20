@@ -1,0 +1,89 @@
+import { For, merge } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { TimeInput, TimeInputSegment } from "@ui-sdk/solid/time-input";
+import type { SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/time-field";
+import { Field } from "../field/field.tsx";
+import { useLocale } from "../locale/locale.tsx";
+
+type TimeFieldSpecProps = SpecProps<typeof spec>;
+
+export type TimeFieldSize = NonNullable<TimeFieldSpecProps["size"]>;
+
+export interface TimeFieldProps extends TimeFieldSpecProps {
+  class?: string;
+  label: JSX.Element;
+  description?: JSX.Element;
+  error?: JSX.Element;
+  name?: string;
+  min?: string;
+  max?: string;
+  granularity?: "hour" | "minute" | "second";
+  hourCycle?: 12 | 24;
+  locale?: string;
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null) => void;
+}
+
+export function TimeField(props: TimeFieldProps) {
+  const { locale } = useLocale();
+  const merged = merge(
+    { size: "md", required: false, disabled: false, invalid: false } as const,
+    props,
+  );
+  const options = () => ({
+    ...Object.fromEntries(
+      Object.entries({
+        name: merged.name,
+        min: merged.min,
+        max: merged.max,
+        granularity: merged.granularity,
+        hourCycle: merged.hourCycle,
+        locale: merged.locale ?? locale(),
+      }).filter(([, value]) => value !== undefined),
+    ),
+    ...(merged.value === undefined
+      ? { defaultValue: merged.defaultValue ?? null }
+      : { value: merged.value }),
+  });
+  return (
+    <Field
+      class={merged.class}
+      label={merged.label}
+      description={merged.description}
+      error={merged.error}
+      required={merged.required}
+      disabled={merged.disabled}
+      invalid={merged.invalid}
+    >
+      {(control) => (
+        <TimeInput
+          {...options()}
+          id={control.id}
+          aria-labelledby={control["aria-labelledby"]}
+          aria-describedby={control["aria-describedby"]}
+          class="culmen-time-field"
+          data-size={merged.size}
+          required={merged.required}
+          disabled={merged.disabled}
+          onValueChange={(value: string | null) => merged.onValueChange?.(value)}
+        >
+          {(state) => (
+            <For each={state.segments} keyed={(segment) => segment.key}>
+              {(segment) => (
+                <TimeInputSegment
+                  segment={segment()}
+                  class={
+                    segment().editable ? "culmen-time-field__segment" : "culmen-time-field__literal"
+                  }
+                  aria-invalid={segment().editable ? control["aria-invalid"] : undefined}
+                />
+              )}
+            </For>
+          )}
+        </TimeInput>
+      )}
+    </Field>
+  );
+}

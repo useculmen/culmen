@@ -1,0 +1,82 @@
+@import "./field.css";
+
+@layer culmen.components {
+  .culmen-time-field {
+    --culmen-time-field-bg: var(--culmen-color-bg-surface);
+    --culmen-time-field-border: var(--culmen-color-border-control);
+    --culmen-time-field-height: var(--culmen-size-control-md);
+
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--culmen-time-field-height);
+    padding-inline: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-time-field-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-time-field-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    font-variant-numeric: tabular-nums;
+    align-self: flex-start;
+    justify-self: start;
+
+    &[data-size="sm"] {
+      --culmen-time-field-height: var(--culmen-size-control-sm);
+    }
+
+    &[data-size="lg"] {
+      --culmen-time-field-height: var(--culmen-size-control-lg);
+      font-size: var(--culmen-font-size-400);
+    }
+
+    &:has([aria-invalid="true"]) {
+      --culmen-time-field-border: var(--culmen-color-danger-border);
+    }
+
+    &:has(:disabled) {
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-time-field__segment {
+    box-sizing: content-box;
+    inline-size: 2ch;
+    min-inline-size: 2ch;
+    block-size: calc(var(--culmen-time-field-height) - var(--culmen-space-2));
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0 var(--culmen-space-1);
+    border: 0;
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    caret-color: transparent;
+
+    &[data-type="dayPeriod"] {
+      inline-size: 3ch;
+    }
+
+    &::placeholder {
+      color: var(--culmen-color-fg-muted);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(var(--culmen-focus-ring-width) * -1);
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-time-field__literal {
+    color: var(--culmen-color-fg-muted);
+    white-space: pre;
+  }
+}
