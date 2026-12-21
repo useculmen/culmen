@@ -9,6 +9,8 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/grid.css";
 import "@culmen/css/heading.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
@@ -36,6 +38,7 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LocaleProvider, useLocale } from "../locale/locale.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -275,20 +278,23 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                   )}
                 </For>
               </ToggleGroup>
-              <ShortcutButton keys="r" variant="outline" onClick={refresh}>
+              <ShortcutButton keys="r" variant="outline" startIcon="refresh" onClick={refresh}>
                 {copy.refresh}
               </ShortcutButton>
-              <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+              <ShortcutButton
+                keys="mod+k"
+                variant="outline"
+                startIcon="command"
+                onClick={() => setPalette(true)}
+              >
                 {copy.commands}
               </ShortcutButton>
-              <Button
-                variant="ghost"
+              <IconButton
+                icon="help"
                 aria-label={copy.shortcuts}
                 aria-keyshortcuts="?"
                 onClick={() => setHelp(true)}
-              >
-                ?
-              </Button>
+              />
             </Stack>
           </header>
           <AppShell.Main>
@@ -299,7 +305,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                   <Alert.Description>
                     <Stack gap="2" align="start">
                       {copy.failedBody}
-                      <Button variant="outline" size="sm" onClick={refresh}>
+                      <Button variant="outline" size="sm" startIcon="refresh" onClick={refresh}>
                         {copy.retry}
                       </Button>
                     </Stack>
@@ -330,7 +336,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                   <Empty.Title level={2}>{copy.emptyTitle}</Empty.Title>
                   <Empty.Description>{copy.emptyBody}</Empty.Description>
                   <Empty.Actions>
-                    <Button>{copy.addProduct}</Button>
+                    <Button startIcon="add">{copy.addProduct}</Button>
                   </Empty.Actions>
                 </Empty.Root>
               </Show>
@@ -415,8 +421,8 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                         <Table.Head>
                           <Table.Row>
                             <Table.Header>{copy.product}</Table.Header>
-                            <Table.Header>{copy.metrics.orders}</Table.Header>
-                            <Table.Header>{copy.metrics.revenue}</Table.Header>
+                            <Table.Header align="end">{copy.metrics.orders}</Table.Header>
+                            <Table.Header align="end">{copy.metrics.revenue}</Table.Header>
                             <Table.Header>{copy.trend}</Table.Header>
                           </Table.Row>
                         </Table.Head>
@@ -425,10 +431,10 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                             {(product) => (
                               <Table.Row>
                                 <Table.Cell>{product.name}</Table.Cell>
-                                <Table.Cell>
+                                <Table.Cell align="end">
                                   {amount(product.orders * range().scale, false)}
                                 </Table.Cell>
-                                <Table.Cell>
+                                <Table.Cell align="end">
                                   {amount(product.revenue * range().scale, true)}
                                 </Table.Cell>
                                 <Table.Cell>

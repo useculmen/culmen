@@ -117,6 +117,7 @@ export const blocks = {
       "empty",
       "grid",
       "heading",
+      "icon-button",
       "live-region",
       "shortcut-list",
       "skeleton",
