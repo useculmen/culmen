@@ -6,8 +6,9 @@
     block-size: 4rem;
     border-radius: var(--culmen-skeleton-radius);
     background: var(--culmen-skeleton-bg);
-    animation: culmen-skeleton-pulse var(--culmen-duration-loop) var(--culmen-easing-standard)
-      infinite;
+    animation:
+      culmen-skeleton-pulse var(--culmen-duration-loop) var(--culmen-easing-standard) infinite,
+      culmen-skeleton-wait 1ms linear var(--culmen-duration-loader-delay) backwards;
 
     &[data-shape="text"] {
       block-size: 1em;
@@ -18,6 +19,12 @@
       block-size: auto;
       aspect-ratio: 1;
       border-radius: 50%;
+    }
+  }
+
+  @keyframes culmen-skeleton-wait {
+    from {
+      opacity: 0;
     }
   }
 
@@ -35,7 +42,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .culmen-skeleton {
-      animation: none;
+      animation: culmen-skeleton-wait 1ms linear var(--culmen-duration-loader-delay) backwards;
     }
   }
 }

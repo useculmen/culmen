@@ -41,6 +41,7 @@ If the `culmen` MCP server is connected, use its tools instead, in this order:
 - Style with tokens. Use `--culmen-*` custom properties instead of raw colors, sizes or durations, and override them on the `.culmen` root, not on `:root`.
 - Keep the anatomy. Put each part inside its root, as the spec's parts and markup show.
 - Write Solid 2, not Solid 1 or React: read props without destructuring, and call `flush()` before you read the DOM in tests.
+- Show a loader with `createLoading(pending)` from `@culmen/solid/loading`. Spinner and Skeleton appear after 300 ms, and it keeps one that has appeared on screen for at least 300 ms.
 - Every label, name and status must be text. Never use color alone to carry meaning.
 
 ## Deep links

@@ -5,7 +5,7 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology.",
+    "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology. It stays invisible for the first 300 ms, so short waits show no flicker.",
   parts: {
     root: { element: "div" },
   },
@@ -27,7 +27,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "The shape of the result is unknown: use Spinner",
-    "Progress can be measured: use Progress",
+    "Progress can be measured, or the wait passes about 10 seconds: use Progress",
     "Announcing that content is loading: set aria-busy on the region that will hold it",
   ],
 });

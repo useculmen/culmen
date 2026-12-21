@@ -104,6 +104,7 @@ export const specArgTypes = (spec: ComponentSpec) =>
   );
 export * from "./messages.ts";
 export * from "./theme.ts";
+export * from "./loading.ts";
 export * from "./tool-call.ts";
 export * from "./reasoning.ts";
 export * from "./scroll-follow.ts";
