@@ -5,7 +5,7 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose send button becomes a stop button while a reply streams. It can take a model choice, slash commands, mentions and file attachments, which it checks against type, size and count limits and lists with Attachments.",
+    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose arrow-up send icon button becomes a stop icon button while a reply streams, named Send and Stop. It can take a model choice, slash commands, mentions and file attachments, which it checks against type, size and count limits and lists with Attachments.",
   parts: {
     root: { element: "form" },
     field: { element: "textarea" },
@@ -26,8 +26,8 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
   },
   markup: {
-    html: '<form class="culmen-prompt-input"><textarea class="culmen-prompt-input__field" name="prompt" rows="1"></textarea><div class="culmen-prompt-input__actions"><button class="culmen-prompt-input__submit" type="submit"></button></div></form>',
-    slots: { submitLabel: ".culmen-prompt-input__submit" },
+    html: '<form class="culmen-prompt-input"><textarea class="culmen-prompt-input__field" name="prompt" rows="1"></textarea><div class="culmen-prompt-input__actions"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></form>',
+    slots: {},
     attributes: {
       streaming: "data-streaming",
       disabled: [
@@ -53,7 +53,18 @@ export default defineSpec({
   },
   a11y: {
     role: "form",
-    wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2", "4.1.3"],
+    wcag: [
+      "1.1.1",
+      "1.3.1",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+      "4.1.3",
+    ],
   },
   useWhen: ["Taking the person's next prompt in a chat with an assistant"],
   doNotUseWhen: [

@@ -74,6 +74,18 @@ const names = (root: HTMLElement) =>
 
 export type Render = (props: PromptInputContract, container: HTMLElement) => () => void;
 
+export const markSubmit = (container: HTMLElement, label: string, streaming = false) => {
+  const submit = container.querySelector(".culmen-prompt-input__submit")!;
+  submit.setAttribute("aria-label", label);
+  if (streaming) submit.querySelector("use")!.setAttribute("href", "#stop");
+};
+
+export const renderPromptInputMarkup: Render = ({ submitLabel, ...props }, container) => {
+  const dispose = renderMarkup(spec)(props, container);
+  markSubmit(container, submitLabel, props.streaming);
+  return dispose;
+};
+
 const host = () => {
   const element = document.createElement("main");
   element.style.cssText =
@@ -147,7 +159,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
         const { root } = mount(props);
         const expected = document.createElement("div");
         disposers.push(
-          renderMarkup(spec)(
+          renderPromptInputMarkup(
             {
               ...props,
               "aria-label": "Prompt",
@@ -177,6 +189,16 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       expect(root.classList.contains("app-composer")).toBe(true);
       expect(field.getAttribute("aria-label")).toBe("Prompt");
       expect(field.placeholder).toBe("Ask anything");
+    });
+
+    test.each([
+      [false, "Send", "arrow-up"],
+      [true, "Stop", "stop"],
+    ])("names the icon button by its label while streaming is %s", (streaming, name, icon) => {
+      const { submit } = mount({ streaming });
+      expect(submit.getAttribute("aria-label")).toBe(name);
+      expect(submit.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe(icon);
+      expect(submit.textContent).toBe("");
     });
 
     test("meets the 24 by 24 CSS pixel target size", () => {
@@ -230,7 +252,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       await userEvent.click(submit);
       expect(onStop).toHaveBeenCalledOnce();
       expect(onSubmit).not.toHaveBeenCalled();
-      expect(submit.textContent).toBe("Stop");
+      expect(submit.getAttribute("aria-label")).toBe("Stop");
     });
   });
 

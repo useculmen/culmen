@@ -5,7 +5,7 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its send button into a stop button while a reply streams. Given suggestions, it lists them as buttons above the field while nothing is typed or attached and no reply streams; choosing one fills the field with it, without sending, and puts the caret at its end. Given the earlier prompts, ArrowUp brings them back one by one, as one undo step each with the caret at the end, and ArrowDown returns through them to the draft. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens; given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once. Given a completion provider, it shows the completion the provider returns after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the completion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
+    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its arrow-up send icon button into a stop icon button while a reply streams, named Send and Stop. Given suggestions, it lists them as buttons above the field while nothing is typed or attached and no reply streams; choosing one fills the field with it, without sending, and puts the caret at its end. Given the earlier prompts, ArrowUp brings them back one by one, as one undo step each with the caret at the end, and ArrowDown returns through them to the draft. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens; given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once. Given a completion provider, it shows the completion the provider returns after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the completion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
   parts: {
     root: { element: "form" },
     field: { element: "div" },
@@ -31,8 +31,8 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
   },
   markup: {
-    html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-prompt-input__submit" type="submit"></button></div></div></form>',
-    slots: { submitLabel: ".culmen-prompt-input__submit" },
+    html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></form>',
+    slots: {},
     attributes: {
       streaming: "data-streaming",
       disabled: [
@@ -77,6 +77,7 @@ export default defineSpec({
   a11y: {
     role: "form",
     wcag: [
+      "1.1.1",
       "1.3.1",
       "1.4.3",
       "1.4.11",
