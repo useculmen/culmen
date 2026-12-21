@@ -24,5 +24,5 @@ A component is one spec and the files that follow from it. Write the spec first,
 7. **Story.** Show each variant worth seeing. Set `parameters: { spec }` so the controls come from the spec.
 8. **Changesets.** Rewrite the three scaffolded changesets to say what the component is.
 9. **Check.** Run `pnpm check` and fix until it passes. Never weaken or remove a test to get there.
-10. **Screenshots.** Run `pnpm screenshots`, which needs Docker, and look at the new images. Commit only the references for the new stories. A changed image of an existing story is a regression to fix, not a reference to update.
+10. **Screenshots.** Run `pnpm screenshots`, which needs Docker, and look at the new images. Without Docker, skip this step and name the new stories in the pull request. Commit only the references for the new stories. A changed image of an existing story is a regression to fix, not a reference to update.
 11. **Commit** each step that stands alone, in the format `AGENTS.md` gives, and include the changesets.
