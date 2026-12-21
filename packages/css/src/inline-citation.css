@@ -1,3 +1,5 @@
+@import "./hover-card.css";
+
 @layer culmen.components {
   .culmen-citation {
     --culmen-citation-bg: var(--culmen-color-accent-subtle);
@@ -31,5 +33,19 @@
     @media (forced-colors: active) {
       border: var(--culmen-border-width-hairline) solid LinkText;
     }
+  }
+
+  .culmen-citation__title {
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-citation__host {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-citation__quote {
+    font-size: var(--culmen-font-size-200);
+    overflow-wrap: anywhere;
   }
 }

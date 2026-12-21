@@ -10,8 +10,8 @@ export interface DisclosureProps {
 
 export const disclosureKeys = ["open", "defaultOpen", "onOpenChange", "onToggle"] as const;
 
-export function createDisclosure(props: DisclosureProps) {
-  const [shown, setShown] = createSignal(untrack(() => props.defaultOpen ?? false));
+export function createDisclosure(props: DisclosureProps, initial = false) {
+  const [shown, setShown] = createSignal(untrack(() => props.defaultOpen ?? initial));
   const open = () => props.open ?? shown();
   const onToggle = (
     event: ToggleEvent & { currentTarget: HTMLDetailsElement; target: Element },

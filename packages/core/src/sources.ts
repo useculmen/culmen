@@ -2,6 +2,7 @@ export interface Source {
   title: string;
   url: string;
   id?: string;
+  quote?: string;
 }
 
 export const sourceLink = (url: string): { href: string | null; host: string } => {
