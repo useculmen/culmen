@@ -15,6 +15,25 @@ Culmen is a SolidJS 2 component library. Its tokens, CSS and component specs are
 4. Render the app inside an element with the `culmen` class. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode; without it, the root follows the system.
 5. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
 
+## Find the right component
+
+Culmen and Solid 2 may be newer than your training data, so look up each component before you write code with it.
+
+The docs that ship in `@culmen/solid` match the installed version:
+
+1. Read the index, `node_modules/@culmen/solid/docs/llms.txt`. It lists every component by category, then the blocks. A block is a whole page, such as a chat or an inbox. For a page like one of them, start from the components that block names.
+2. Read `node_modules/@culmen/solid/docs/components/<name>.md` for each component you plan to use.
+
+If the package has no `docs` folder, the docs site serves the same files.
+
+If the `culmen` MCP server is connected, use its tools instead, in this order:
+
+1. `search_components` with one query for each part of the screen.
+2. `compare_components` when two or more results could fit.
+3. `get_component` with no sections to see the outline, then only the sections you need.
+4. `check_plan` on the planned tree of components and props before you write code, and fix every error.
+5. `get_tokens` for the custom properties to theme or style with.
+
 ## Rules
 
 - Pick components by their spec. Every component's `useWhen` and `doNotUseWhen` say when it fits. Read them before choosing between similar components, such as Dialog, Drawer and Popover.
@@ -43,16 +62,8 @@ const [tab, setTab] = createUrlState("tab", urlText("account"), { history: "push
 
 Use `history: "push"` for state that Back should undo, such as a tab or a page. Keep the default `"replace"` for text typed into a field.
 
-## With the MCP server
+## Before you finish
 
-Run `npx @culmen/mcp` as a stdio MCP server. Work in this order:
-
-1. `search_components` with one query for each part of the screen.
-2. `compare_components` when two or more results could fit.
-3. `get_component` with no sections to see the outline, then only the sections you need.
-4. `check_plan` on the planned tree of components and props before you write code, and fix every error.
-5. `get_tokens` for the custom properties to theme or style with.
-
-## Without the MCP server
-
-Read the docs that ship in `@culmen/solid`, which match the installed version: `node_modules/@culmen/solid/docs/llms.txt` is the index, and `node_modules/@culmen/solid/docs/components/<name>.md` is one component. The docs site serves the same files, and its `llms-full.txt` holds every page.
+- Run the project's type check and build. The types name every part and prop, so most mistakes show up there.
+- Check that the stylesheet of every component you import is imported too. A missing one leaves the component unstyled with no error.
+- Look at the page in light and dark mode when you can run it.
