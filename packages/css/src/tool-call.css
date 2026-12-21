@@ -1,3 +1,5 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-tool-call {
     --culmen-tool-call-bg: var(--culmen-color-bg-surface);
@@ -76,43 +78,20 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-tool-call__status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--culmen-space-1-5);
+  .culmen-tool-call__icon {
     margin-inline-start: auto;
     color: var(--culmen-tool-call-status-fg);
 
-    &::before {
-      content: "";
-      box-sizing: border-box;
-      inline-size: 0.75em;
-      block-size: 0.75em;
-      border: var(--culmen-focus-ring-width) solid currentColor;
-      border-radius: 50%;
+    .culmen-tool-call:is([data-state="running"], [data-state="input-streaming"]) & {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: culmen-tool-call-spin var(--culmen-duration-loop) linear infinite;
+      }
     }
+  }
 
-    .culmen-tool-call:is([data-state="running"], [data-state="input-streaming"]) &::before {
-      border-inline-end-color: transparent;
-      animation: culmen-tool-call-spin var(--culmen-duration-loop) linear infinite;
-    }
-
-    .culmen-tool-call[data-state="awaiting-approval"] &::before {
-      border-style: dotted;
-    }
-
-    .culmen-tool-call[data-state="succeeded"] &::before {
-      background: currentColor;
-    }
-
-    .culmen-tool-call[data-state="failed"] &::before {
-      border-radius: 0;
-      rotate: 45deg;
-    }
-
-    .culmen-tool-call[data-state="denied"] &::before {
-      border-radius: 0;
-    }
+  .culmen-tool-call__status {
+    margin-inline-start: calc(var(--culmen-space-1-5) - var(--culmen-space-3));
+    color: var(--culmen-tool-call-status-fg);
   }
 
   .culmen-tool-call__body {
@@ -130,9 +109,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .culmen-tool-call__status::before,
     .culmen-tool-call__summary::after {
-      animation: none;
       transition: none;
     }
   }

@@ -1,6 +1,12 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/plan";
-import { planStepStatuses, propCases, type PlanStep, type SpecProps } from "@culmen/core";
+import {
+  planStepIcons,
+  planStepStatuses,
+  propCases,
+  type PlanStep,
+  type SpecProps,
+} from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -119,18 +125,35 @@ export function describePlan(render: Render, { stepsFromProps = true } = {}) {
       expect(root.classList.contains("app-plan")).toBe(true);
     });
 
-    test.runIf(stepsFromProps)("gives every status its own marker shape", () => {
-      const shapes = mount({ steps: everyStatus }).steps.map((step) => {
-        const style = getComputedStyle(step.querySelector(".culmen-plan__marker")!);
-        return [
-          style.borderRadius,
-          style.backgroundImage,
-          style.backgroundColor,
-          style.rotate,
-          style.blockSize,
-        ].join();
-      });
-      expect(new Set(shapes).size).toBe(planStepStatuses.length);
+    test.runIf(stepsFromProps)("gives every status its own icon", () => {
+      const icons = mount({ steps: everyStatus }).steps.map(
+        (step) =>
+          step.querySelector(".culmen-plan__marker use")!.getAttribute("href")!.split("#")[1],
+      );
+      expect(icons).toEqual(planStepStatuses.map((status) => planStepIcons[status]));
+      expect(new Set(icons).size).toBe(planStepStatuses.length);
+    });
+
+    test.runIf(server.browser === "chromium")(
+      "keeps its icons still when the user prefers reduced motion",
+      async () => {
+        await commands.emulateReducedMotion(true);
+        try {
+          for (const step of mount().steps)
+            expect(
+              getComputedStyle(step.querySelector(".culmen-plan__marker")!).animationName,
+            ).toBe("none");
+        } finally {
+          await commands.emulateReducedMotion(false);
+        }
+      },
+    );
+
+    test("spins only the marker of the step in progress", () => {
+      const moving = mount().steps.map(
+        (step) => getComputedStyle(step.querySelector(".culmen-plan__marker")!).animationName,
+      );
+      expect(moving.map((name) => name !== "none")).toEqual([false, true, false]);
     });
   });
 
@@ -138,8 +161,11 @@ export function describePlan(render: Render, { stepsFromProps = true } = {}) {
     test.runIf(server.browser === "chromium")("keeps the markers visible", async () => {
       await commands.emulateForcedColors(true);
       try {
-        const marker = mount().steps[0]!.querySelector(".culmen-plan__marker")!;
-        expect(getComputedStyle(marker).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+        for (const step of mount().steps) {
+          const style = getComputedStyle(step.querySelector(".culmen-plan__marker")!);
+          expect(style.stroke).not.toBe("none");
+          expect(style.color).not.toBe("rgba(0, 0, 0, 0)");
+        }
       } finally {
         await commands.emulateForcedColors(false);
       }

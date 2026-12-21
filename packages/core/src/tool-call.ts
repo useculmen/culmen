@@ -31,6 +31,15 @@ export const toolCallLabels: Record<ToolCallState, string> = {
   denied: messages["toolCall.denied"],
 };
 
+export const toolCallIcons = {
+  "input-streaming": "loading",
+  "awaiting-approval": "pending",
+  running: "loading",
+  succeeded: "success",
+  failed: "error",
+  denied: "blocked",
+} as const satisfies Record<ToolCallState, string>;
+
 export const isToolCallSettled = (state: ToolCallState): boolean =>
   toolCallTransitions[state].length === 0;
 

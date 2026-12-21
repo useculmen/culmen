@@ -1,6 +1,8 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-plan {
-    --culmen-plan-marker-size: 0.75em;
+    --culmen-plan-marker-size: 1.125em;
     --culmen-plan-active: var(--culmen-color-accent-bg);
     --culmen-plan-done: var(--culmen-color-success-text);
 
@@ -28,7 +30,7 @@
 
   .culmen-plan__step {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: var(--culmen-space-2);
 
     &[data-status="active"] {
@@ -50,38 +52,24 @@
   }
 
   .culmen-plan__marker {
-    flex: none;
-    box-sizing: border-box;
-    inline-size: var(--culmen-plan-marker-size);
-    block-size: var(--culmen-plan-marker-size);
-    border: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
-    border-radius: 50%;
+    --culmen-icon-size: var(--culmen-plan-marker-size);
+
+    margin-block-start: calc((1lh - var(--culmen-plan-marker-size)) / 2);
     color: var(--culmen-color-fg-muted);
 
     [data-status="active"] > & {
       color: var(--culmen-plan-active);
-      background: radial-gradient(currentColor 35%, transparent 40%);
+      @media (prefers-reduced-motion: no-preference) {
+        animation: culmen-plan-spin var(--culmen-duration-loop) linear infinite;
+      }
     }
 
     [data-status="done"] > & {
       color: var(--culmen-plan-done);
-      background: currentColor;
     }
 
     [data-status="failed"] > & {
-      border-radius: 0;
-      background: currentColor;
       color: var(--culmen-color-danger-text);
-      rotate: 45deg;
-      scale: 0.8;
-    }
-
-    [data-status="skipped"] > & {
-      block-size: calc(var(--culmen-border-width-hairline) * 2);
-      border: 0;
-      border-radius: 0;
-      background: currentColor;
-      align-self: center;
     }
 
     @media (forced-colors: active) {
@@ -101,5 +89,11 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  @keyframes culmen-plan-spin {
+    to {
+      rotate: 1turn;
+    }
   }
 }

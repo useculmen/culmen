@@ -17,7 +17,12 @@ export type StaticRender<S extends ComponentSpec> = (
 export function describeStatic<
   S extends ComponentSpec,
   P extends StaticContract<S> = StaticContract<S>,
->(spec: S, render: (props: P, container: HTMLElement) => () => void, base: NoInfer<P> = {} as P) {
+>(
+  spec: S,
+  render: (props: P, container: HTMLElement) => () => void,
+  base: NoInfer<P> = {} as P,
+  renderExpected: (props: P, container: HTMLElement) => () => void = renderMarkup(spec),
+) {
   const disposers: (() => void)[] = [];
   const selector = `.${new DOMParser().parseFromString(spec.markup.html, "text/html").body.firstElementChild!.classList[0]}`;
   document.body.classList.add("culmen");
@@ -56,7 +61,7 @@ export function describeStatic<
     test.each(cases)("renders the markup in the spec with %s", (_, props) => {
       const rendered = mount(props);
       const expected = document.createElement("div");
-      disposers.push(renderMarkup(spec)(props, expected));
+      disposers.push(renderExpected(props, expected));
       expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
     });
 
