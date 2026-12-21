@@ -5,6 +5,9 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
+import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
@@ -12,7 +15,6 @@ import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/text-area.css";
-import "@culmen/css/text-field.css";
 import "@culmen/css/toast.css";
 import "@culmen/css/toolbar.css";
 import "@culmen/css/tooltip.css";
@@ -26,6 +28,9 @@ import { Avatar } from "../avatar/avatar.tsx";
 import { Button } from "../button/button.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { InputGroup } from "../input-group/input-group.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
@@ -33,7 +38,6 @@ import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
-import { TextField } from "../text-field/text-field.tsx";
 import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
@@ -42,8 +46,8 @@ import { withIcons } from "../story-support/icons.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const folders = [
-  { value: "inbox", label: "Inbox" },
-  { value: "archive", label: "Archive" },
+  { value: "inbox", label: "Inbox", icon: "inbox" },
+  { value: "archive", label: "Archive", icon: "archive" },
 ] as const;
 
 type Folder = (typeof folders)[number]["value"];
@@ -259,6 +263,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                       <Sidebar.MenuLink
                         href={hashLink({ folder: entry.value })}
                         current={folder() === entry.value}
+                        icon={<Icon name={entry.icon} decorative />}
                         {...(entry.value === "inbox" && unread() > 0
                           ? {
                               badge: (
@@ -306,19 +311,24 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                   >
                     {folders.find((entry) => entry.value === folder())?.label}
                   </h1>
-                  <Button
-                    variant="ghost"
+                  <IconButton
+                    icon="help"
                     size="sm"
                     aria-label="Keyboard shortcuts"
                     aria-keyshortcuts="?"
                     onClick={() => setHelp(true)}
-                  >
-                    ?
-                  </Button>
+                  />
                 </header>
-                <div ref={search} style={{ padding: "0 1rem 0.5rem" }}>
-                  <TextField
+                <div
+                  ref={search}
+                  style={{
+                    "margin-block-start": "calc(-1 * var(--culmen-space-1-5))",
+                    padding: "0 1rem 0.5rem",
+                  }}
+                >
+                  <InputGroup
                     label={<VisuallyHidden>Search mail</VisuallyHidden>}
+                    start={<Icon name="search" decorative />}
                     type="search"
                     placeholder="Search by sender or subject"
                     aria-keyshortcuts="/"
@@ -419,7 +429,8 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                           when={current().folder === "inbox"}
                           fallback={
                             <Toolbar.Button variant="ghost" onClick={() => file("inbox")}>
-                              Move to inbox
+                              <Icon name="inbox" class="culmen-button__icon" decorative />
+                              <span class="culmen-button__label">Move to inbox</span>
                             </Toolbar.Button>
                           }
                         >
@@ -428,19 +439,23 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                             aria-keyshortcuts="E"
                             onClick={() => file("archive")}
                           >
-                            Archive
+                            <Icon name="archive" class="culmen-button__icon" decorative />
+                            <span class="culmen-button__label">Archive</span>
                           </Toolbar.Button>
                         </Show>
                         <Toolbar.Button variant="ghost" aria-keyshortcuts="U" onClick={markUnread}>
-                          Mark unread
+                          <Icon name="mail" class="culmen-button__icon" decorative />
+                          <span class="culmen-button__label">Mark unread</span>
                         </Toolbar.Button>
                         <Toolbar.Separator />
                         <Toolbar.Button
                           variant="ghost"
+                          class="culmen-icon-button"
+                          aria-label="Close"
                           aria-keyshortcuts="Escape"
                           onClick={() => setOpenId(null)}
                         >
-                          Close
+                          <Icon name="close" size="sm" decorative />
                         </Toolbar.Button>
                       </Toolbar.Root>
                     </header>
@@ -489,7 +504,9 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                           aria-keyshortcuts="R"
                         />
                       </div>
-                      <Button type="submit">Send reply</Button>
+                      <Button type="submit" startIcon="send">
+                        Send reply
+                      </Button>
                     </form>
                   </article>
                 )}
