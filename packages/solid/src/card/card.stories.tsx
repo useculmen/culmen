@@ -49,17 +49,23 @@ export const ComparePlans: Story = {
         {(plan) => (
           <Card.Root>
             <Card.Header>
-              <Card.Title>{plan.name}</Card.Title>
+              <div style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
+                <Card.Title>{plan.name}</Card.Title>
+                <Show when={plan.popular}>
+                  <Badge variant="accent">Popular</Badge>
+                </Show>
+              </div>
               <Card.Description>{plan.seats}</Card.Description>
             </Card.Header>
             <Card.Content>{plan.price}</Card.Content>
             <Card.Footer>
-              <Button variant={plan.popular ? "solid" : "outline"} onClick={fn()}>
+              <Button
+                variant={plan.popular ? "solid" : "outline"}
+                style={{ "inline-size": "100%" }}
+                onClick={fn()}
+              >
                 Choose
               </Button>
-              <Show when={plan.popular}>
-                <Badge variant="accent">Popular</Badge>
-              </Show>
             </Card.Footer>
           </Card.Root>
         )}

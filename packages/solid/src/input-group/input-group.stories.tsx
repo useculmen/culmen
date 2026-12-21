@@ -1,10 +1,12 @@
 import "@culmen/css/button.css";
 import "@culmen/css/field.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/input-group.css";
 import spec from "@culmen/core/specs/input-group";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Button } from "../button/button.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 import { InputGroup } from "./input-group.tsx";
 
 const meta = {
@@ -49,6 +51,7 @@ export const Currency: Story = {
 };
 
 export const WithButton: Story = {
+  decorators: [withIcons],
   args: {
     label: "Invite link",
     description: undefined,
@@ -59,11 +62,7 @@ export const WithButton: Story = {
   render: (args) => (
     <InputGroup
       {...args}
-      end={
-        <Button size="sm" variant="ghost">
-          Copy
-        </Button>
-      }
+      end={<IconButton size="sm" variant="ghost" icon="copy" aria-label="Copy invite link" />}
     />
   ),
 };
