@@ -1,5 +1,7 @@
 @import "./button.css";
 @import "./field.css";
+@import "./file-icon.css";
+@import "./icon.css";
 
 @layer culmen.components {
   .culmen-file-upload {
@@ -42,6 +44,12 @@
       border-color: var(--culmen-color-danger-border);
       background: var(--culmen-color-danger-subtle);
     }
+  }
+
+  .culmen-file-upload__dropzone > .culmen-file-upload__icon {
+    --culmen-icon-size: var(--culmen-space-6);
+
+    color: var(--culmen-color-fg-muted);
   }
 
   .culmen-file-upload__prompt {

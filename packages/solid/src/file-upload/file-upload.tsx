@@ -12,6 +12,8 @@ import {
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/file-upload";
 import { Field } from "../field/field.tsx";
+import { FileIcon } from "../file-icon/file-icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type FileUploadSpecProps = SpecProps<typeof spec>;
@@ -78,6 +80,7 @@ export function FileUpload(props: FileUploadProps) {
           onReject={(rejected: FileUploadRejection[]) => merged.onReject?.(rejected)}
         >
           <FileInputDropzone class="culmen-file-upload__dropzone">
+            <Icon name="upload" class="culmen-file-upload__icon" decorative />
             <p class="culmen-file-upload__prompt">{merged.prompt ?? t("fileUpload.prompt")}</p>
             <FileInputTrigger
               id={control.id}
@@ -98,6 +101,7 @@ export function FileUpload(props: FileUploadProps) {
             <FileInputItem class="culmen-file-upload__item">
               {({ file }: { file: File }) => (
                 <>
+                  <FileIcon name={file.name} class="culmen-file-upload__file-icon" decorative />
                   <span class="culmen-file-upload__name">{file.name}</span>
                   <span class="culmen-file-upload__size">{formatFileSize(file.size)}</span>
                   <FileInputItemRemove
