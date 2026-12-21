@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/alert";
-import { propCases, type SpecProps } from "@culmen/core";
+import { alertIcons, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -13,9 +13,24 @@ export const alertFixture = {
 
 export interface AlertContract extends SpecProps<typeof spec> {
   class?: string;
+  icon?: "bolt" | false;
 }
 
 export type Render = (props: AlertContract, container: HTMLElement) => () => void;
+
+export const renderAlertMarkup: Render = ({ icon, ...props }, container) => {
+  const dispose = renderMarkup(spec)(props, container);
+  const drawn = container.lastElementChild!.querySelector(".culmen-alert__icon")!;
+  if (icon === false) drawn.remove();
+  else
+    drawn
+      .querySelector("use")!
+      .setAttribute("href", `#${icon ?? alertIcons[props.variant ?? "neutral"]}`);
+  return dispose;
+};
+
+const drawn = (root: HTMLElement) =>
+  root.querySelector(".culmen-alert__icon use")?.getAttribute("href")?.split("#")[1];
 
 export function describeAlert(render: Render) {
   const disposers: (() => void)[] = [];
@@ -50,13 +65,49 @@ export function describeAlert(render: Render) {
     test.each(cases)("renders the markup in the spec with %s", (_, props) => {
       const rendered = mount(props);
       const expected = document.createElement("div");
-      disposers.push(renderMarkup(spec)(props, expected));
+      disposers.push(renderAlertMarkup(props, expected));
       expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
     });
 
     test("defines every documented CSS variable", () => {
       const style = getComputedStyle(mount());
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+  });
+
+  describe("Alert icon", () => {
+    test.each(spec.props.variant.type)("leads the %s variant with its status icon", (variant) => {
+      const root = mount({ variant });
+      expect(drawn(root)).toBe(alertIcons[variant]);
+      expect(root.querySelector(".culmen-alert__icon")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    test("draws the icon an app names", () => {
+      expect(drawn(mount({ icon: "bolt" }))).toBe("bolt");
+    });
+
+    test("draws none when turned off, and keeps its text at the leading edge", () => {
+      const root = mount({ icon: false });
+      expect(root.querySelector("svg")).toBeNull();
+      const title = root.querySelector(".culmen-alert__title")!.getBoundingClientRect();
+      const style = getComputedStyle(root);
+      expect(title.left - root.getBoundingClientRect().left).toBeCloseTo(
+        parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+        0,
+      );
+    });
+
+    test("sets the icon beside the title, with the description under the title", () => {
+      const root = mount();
+      const box = (part: string) =>
+        root.querySelector(`.culmen-alert__${part}`)!.getBoundingClientRect();
+      expect(box("icon").right).toBeLessThan(box("title").left);
+      expect(box("icon").top + box("icon").height / 2).toBeCloseTo(
+        box("title").top + box("title").height / 2,
+        0,
+      );
+      expect(box("description").left).toBeCloseTo(box("title").left, 0);
+      expect(box("description").top).toBeGreaterThanOrEqual(box("title").bottom);
     });
   });
 

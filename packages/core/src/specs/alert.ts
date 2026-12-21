@@ -1,3 +1,4 @@
+import { alertIcons } from "../alert.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -5,9 +6,10 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",
+    "A callout in the flow of the page with a title and a description, in a neutral, accent or status color. A decorative icon leads it: info for neutral and accent, success, warning, and error for danger. An app can name another icon or turn it off.",
   parts: {
     root: { element: "div" },
+    icon: { element: "svg" },
     title: { element: "div" },
     description: { element: "div" },
   },
@@ -18,7 +20,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-alert"><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>',
+    html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,
     slots: {},
     attributes: { variant: "data-variant" },
   },

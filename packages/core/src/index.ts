@@ -111,6 +111,7 @@ export * from "./scroll-follow.ts";
 export type * from "./message-parts.ts";
 export * from "./plan.ts";
 export * from "./agent-progress.ts";
+export * from "./alert.ts";
 export * from "./ansi.ts";
 export * from "./diff.ts";
 export * from "./file-changes.ts";
