@@ -10,10 +10,13 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   title: string;
   approveLabel: string;
   denyLabel: string;
+  undoLabel?: string;
+  reviseLabel?: string;
   alwaysAllowLabel?: string;
   class?: string;
   onApprove?: () => void;
   onDeny?: () => void;
+  onRevise?: () => void;
   onAlwaysAllow?: () => void;
   children: string;
 }
@@ -28,10 +31,18 @@ const host = () => {
   return element;
 };
 
+const box = (element: Element) => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return { x, y, width, height };
+};
+
 const defaults = (given: Partial<ApprovalRequestContract>): ApprovalRequestContract => ({
   title: "Allow write_file to run?",
   approveLabel: "Allow",
   denyLabel: "Deny",
+  reviseLabel: "Request changes",
+  ...(given.undo === "possible" ? { undoLabel: "This can be undone." } : {}),
+  ...(given.undo === "impossible" ? { undoLabel: "This cannot be undone." } : {}),
   children: "Writes src/tabs.tsx, replacing 42 lines.",
   ...(given.risk === "high" ? {} : { alwaysAllowLabel: "Always allow" }),
   ...given,
@@ -47,7 +58,13 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
     const root = element.querySelector<HTMLElement>(".culmen-approval-request")!;
     const button = (part: string) =>
       root.querySelector<HTMLButtonElement>(`.culmen-approval-request__${part}`)!;
-    return { root, approve: button("approve"), deny: button("deny"), always: button("always") };
+    return {
+      root,
+      approve: button("approve"),
+      deny: button("deny"),
+      revise: button("revise"),
+      always: button("always"),
+    };
   };
 
   afterEach(() => {
@@ -77,6 +94,7 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
         const { root } = mount(props);
         const expected = document.createElement("div");
         disposers.push(renderMarkup(spec)(defaults(props), expected));
+        root.querySelector(".culmen-approval-request__reserve")?.remove();
         expect(structure(root)).toEqual(structure(expected.firstElementChild!));
       },
     );
@@ -122,8 +140,8 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
     });
 
     test("meets the 24 by 24 CSS pixel target size on every button", () => {
-      const { approve, deny, always } = mount();
-      for (const button of [approve, deny, always]) {
+      const { approve, deny, revise, always } = mount();
+      for (const button of [approve, deny, revise, always]) {
         const { width, height } = button.getBoundingClientRect();
         expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
       }
@@ -131,17 +149,68 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
   });
 
   describe.runIf(scripted)("ApprovalRequest behavior", () => {
-    test("reports allow, deny and always allow from their buttons", async () => {
+    test("reports allow, deny, request changes and always allow from their buttons", async () => {
       const onApprove = vi.fn();
       const onDeny = vi.fn();
+      const onRevise = vi.fn();
       const onAlwaysAllow = vi.fn();
-      const { approve, deny, always } = mount({ onApprove, onDeny, onAlwaysAllow });
+      const { approve, deny, revise, always } = mount({
+        onApprove,
+        onDeny,
+        onRevise,
+        onAlwaysAllow,
+      });
       await userEvent.click(approve);
       await userEvent.click(deny);
+      await userEvent.click(revise);
       await userEvent.click(always);
       expect(onApprove).toHaveBeenCalledOnce();
       expect(onDeny).toHaveBeenCalledOnce();
+      expect(onRevise).toHaveBeenCalledOnce();
       expect(onAlwaysAllow).toHaveBeenCalledOnce();
+    });
+
+    test("asks for a second press before it allows a high-risk action", async () => {
+      const onApprove = vi.fn();
+      const { root, approve } = mount({ risk: "high", onApprove });
+      await userEvent.click(approve);
+      expect(onApprove).not.toHaveBeenCalled();
+      await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
+      expect(root.hasAttribute("data-confirming")).toBe(true);
+      expect(root.querySelector('[role="status"]')!.textContent).toBe(
+        "Allow write_file to run? Check the details, then confirm.",
+      );
+      await userEvent.click(approve);
+      expect(onApprove).toHaveBeenCalledOnce();
+    });
+
+    test("does not take a double click or a held Enter as the second press", async () => {
+      const onApprove = vi.fn();
+      const { approve } = mount({ risk: "high", onApprove });
+      await userEvent.dblClick(approve);
+      await userEvent.keyboard("{Tab}");
+      await expect.poll(() => approve.textContent).toBe("Allow");
+      approve.focus();
+      await userEvent.keyboard("{Enter>5/}");
+      expect(onApprove).not.toHaveBeenCalled();
+    });
+
+    test("keeps the button in place while it waits for the second press", async () => {
+      const { root, approve } = mount({ risk: "high" });
+      root.parentElement!.style.inlineSize = "16rem";
+      const before = [box(root), box(approve)];
+      await userEvent.click(approve);
+      await expect.poll(() => root.hasAttribute("data-confirming")).toBe(true);
+      expect([box(root), box(approve)]).toEqual(before);
+    });
+
+    test("goes back to the first press when focus leaves the button", async () => {
+      const { root, approve } = mount({ risk: "high" });
+      await userEvent.click(approve);
+      await expect.poll(() => root.hasAttribute("data-confirming")).toBe(true);
+      await userEvent.keyboard("{Tab}");
+      await expect.poll(() => approve.textContent).toBe("Allow");
+      expect(root.hasAttribute("data-confirming")).toBe(false);
     });
 
     test("offers no standing permission for a high-risk request", () => {
