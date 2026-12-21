@@ -38,6 +38,7 @@ import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { withIcons } from "../story-support/icons.tsx";
 
 const files = [
   { value: "retry.ts", label: "retry.ts", description: "src/retry.ts" },
@@ -461,6 +462,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
 
 const meta = {
   title: "Blocks/AI workspace",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

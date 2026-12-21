@@ -15,9 +15,11 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question, reasoning, sources, summary } from "../story-support/retry-chat.ts";
 import { Message } from "./message.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "AI/Message",
+  decorators: [withIcons],
   component: Message,
   parameters: { spec },
   args: { author: "Assistant", children: summary },

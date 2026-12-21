@@ -1,7 +1,8 @@
-import "./button.css";
+import "./icon-button.css";
 import "./message-actions.css";
-import { describeMessageActions } from "@culmen/conformance/message-actions";
-import { renderMarkup } from "@culmen/conformance/markup";
-import spec from "@culmen/core/specs/message-actions";
+import {
+  describeMessageActions,
+  renderMessageActionsMarkup,
+} from "@culmen/conformance/message-actions";
 
-describeMessageActions(renderMarkup(spec), { scripted: false });
+describeMessageActions(renderMessageActionsMarkup, { scripted: false });
