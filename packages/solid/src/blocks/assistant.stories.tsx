@@ -25,7 +25,6 @@ import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-j
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
-import { Button } from "../button/button.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
@@ -304,6 +303,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
             </Show>
             <Show when={chat()?.artifact}>
               <ShortcutButton
+                startIcon="sidebar-right"
                 keys="mod+."
                 variant="outline"
                 size="sm"
@@ -311,28 +311,25 @@ function Assistant(props: { initial?: Partial<Place> }) {
                 aria-controls={place().artifact ? "artifact" : undefined}
                 onClick={() => go({ artifact: !place().artifact })}
               >
-                <Icon name="sidebar-right" class="culmen-button__icon" decorative />
-                <span class="culmen-button__label">Artifact</span>
+                Artifact
               </ShortcutButton>
             </Show>
             <ShortcutButton
+              startIcon="search"
               keys="mod+k"
               variant="outline"
               size="sm"
               onClick={() => setPalette(true)}
             >
-              <Icon name="search" class="culmen-button__icon" decorative />
-              <span class="culmen-button__label">Search chats</span>
+              Search chats
             </ShortcutButton>
-            <Button
-              variant="ghost"
+            <IconButton
+              icon="help"
               size="sm"
               aria-label="Keyboard shortcuts"
               aria-keyshortcuts="?"
               onClick={() => setHelp(true)}
-            >
-              ?
-            </Button>
+            />
           </header>
           <div
             style={{

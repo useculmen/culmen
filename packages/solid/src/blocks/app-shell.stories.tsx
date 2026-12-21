@@ -299,9 +299,15 @@ const rows = [
 ];
 
 const stats = [
-  { label: "Revenue", value: "$45,231", note: "+20.1% from last month", tone: "positive" },
-  { label: "Active users", value: "2,350", note: "+180 this week", tone: "positive" },
-  { label: "Open issues", value: "12", note: "4 need review", tone: "neutral" },
+  {
+    label: "Revenue",
+    value: "$45,231",
+    note: "+20.1% from last month",
+    tone: "positive",
+    trend: "up",
+  },
+  { label: "Active users", value: "2,350", note: "+180 this week", tone: "positive", trend: "up" },
+  { label: "Open issues", value: "12", note: "4 need review", tone: "neutral", trend: undefined },
 ] as const;
 
 const revenue = [
@@ -336,7 +342,7 @@ export const Dashboard: Story = {
                     <Stat.Root tone={stat.tone}>
                       <Stat.Label>{stat.label}</Stat.Label>
                       <Stat.Value>{stat.value}</Stat.Value>
-                      <Stat.Change>{stat.note}</Stat.Change>
+                      <Stat.Change trend={stat.trend}>{stat.note}</Stat.Change>
                     </Stat.Root>
                   </Card.Content>
                 </Card.Root>

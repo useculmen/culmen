@@ -356,7 +356,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                                 <Stat.Value>
                                   {amount(entry.total * range().scale, entry.money)}
                                 </Stat.Value>
-                                <Stat.Change>
+                                <Stat.Change trend={entry.change > 0 ? "up" : "down"}>
                                   {(entry.change > 0 ? copy.up : copy.down)(
                                     numbers().share.format(Math.abs(entry.change) / 100),
                                   )}

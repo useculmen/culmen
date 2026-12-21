@@ -38,7 +38,6 @@ import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
@@ -293,18 +292,20 @@ function CommandCenter(props: {
                 )}
               </For>
             </ToggleGroup>
-            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
-              <Icon name="command" class="culmen-button__icon" decorative />
-              <span class="culmen-button__label">Commands</span>
+            <ShortcutButton
+              startIcon="command"
+              keys="mod+k"
+              variant="outline"
+              onClick={() => setPalette(true)}
+            >
+              Commands
             </ShortcutButton>
-            <Button
-              variant="ghost"
+            <IconButton
+              icon="help"
               aria-label="Keyboard shortcuts"
               aria-keyshortcuts="?"
               onClick={() => setHelp(true)}
-            >
-              ?
-            </Button>
+            />
           </Stack>
         </header>
         <AppShell.Main style={{ "min-block-size": 0 }}>
@@ -422,15 +423,13 @@ function CommandCenter(props: {
                         </Stack>
                         <AgentStatus state={run().state} />
                         <Show when={canPause()}>
-                          <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
-                            <Icon
-                              name={run().state === "paused" ? "play" : "pause"}
-                              class="culmen-button__icon"
-                              decorative
-                            />
-                            <span class="culmen-button__label">
-                              {run().state === "paused" ? "Resume" : "Pause"}
-                            </span>
+                          <ShortcutButton
+                            startIcon={run().state === "paused" ? "play" : "pause"}
+                            keys="p"
+                            variant="outline"
+                            onClick={togglePause}
+                          >
+                            {run().state === "paused" ? "Resume" : "Pause"}
                           </ShortcutButton>
                         </Show>
                         <IconButton

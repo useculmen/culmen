@@ -47,7 +47,6 @@ export const blocks = {
     components: [
       "agent-status",
       "app-shell",
-      "button",
       "code-block",
       "command-palette",
       "conversation",
@@ -103,7 +102,6 @@ export const blocks = {
       "dialog",
       "empty",
       "heading",
-      "icon",
       "icon-button",
       "kbd",
       "link-list",
@@ -157,6 +155,7 @@ export const blocks = {
       "card",
       "date-range-picker",
       "error-summary",
+      "file-icon",
       "file-upload",
       "native-select",
       "stepper",
