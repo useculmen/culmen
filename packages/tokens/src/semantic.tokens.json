@@ -127,6 +127,15 @@
           }
         }
       },
+      "bg-hover": {
+        "$value": "{color.red.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.700}",
+            "dark": "{color.red.200}"
+          }
+        }
+      },
       "fg": {
         "$value": "{color.neutral.0}",
         "$extensions": {

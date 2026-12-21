@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/button";
 import { propCases, type SpecProps } from "@culmen/core";
+import type { IconName } from "@culmen/icons";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -10,6 +11,8 @@ export interface ButtonContract extends SpecProps<typeof spec> {
   class?: string;
   name?: string;
   onClick?: (event: MouseEvent) => void;
+  startIcon?: IconName;
+  endIcon?: IconName;
   children: string;
 }
 
@@ -65,7 +68,7 @@ export function describeButton(render: Render, { scripted = true } = {}) {
     });
 
     test("exposes every documented data attribute", () => {
-      const root = mount({ loading: true, children: "Save" });
+      const root = mount({ loading: true, danger: true, children: "Save" });
       for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
     });
 
@@ -109,6 +112,21 @@ export function describeButton(render: Render, { scripted = true } = {}) {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    test.runIf(scripted)(
+      "draws decorative icons on either side of the label and hides them while loading",
+      () => {
+        const root = mount({ startIcon: "add", endIcon: "chevron-down", children: "New" });
+        const [start, label, end] = root.children;
+        expect(start?.classList.contains("culmen-button__icon")).toBe(true);
+        expect(start?.getAttribute("aria-hidden")).toBe("true");
+        expect(label?.classList.contains("culmen-button__label")).toBe(true);
+        expect(end?.classList.contains("culmen-button__icon")).toBe(true);
+        expect(root.textContent).toBe("New");
+        const loading = mount({ startIcon: "add", loading: true, children: "New" });
+        expect(getComputedStyle(loading.firstElementChild!).opacity).toBe("0");
+      },
+    );
+
     test("forwards class and native attributes to the root", () => {
       const root = mount({ class: "app-save", name: "intent", children: "Save" });
       expect(root.classList.contains("culmen-button")).toBe(true);
@@ -129,7 +147,9 @@ export function describeButton(render: Render, { scripted = true } = {}) {
         await commands.emulateForcedColors(true);
         try {
           const buttons = [
-            ...spec.props.variant.type.map((variant) => mount({ variant, children: "Save" })),
+            ...spec.props.variant.type.flatMap((variant) =>
+              [false, true].map((danger) => mount({ variant, danger, children: "Save" })),
+            ),
             mount({ disabled: true, children: "Unavailable" }),
           ];
           const probe = document.createElement("span");
