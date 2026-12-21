@@ -59,3 +59,30 @@ test("reports typing through onQueryChange and follows a controlled query", asyn
   flush();
   await expect.poll(visible).toEqual(["Open settings"]);
 });
+
+const labelStart = (option: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents([...option.childNodes].findLast((node) => node.textContent !== "")!);
+  return range.getBoundingClientRect().left;
+};
+
+test("draws a search icon and lines up commands with and without an icon", async () => {
+  dispose = render(
+    () => (
+      <CommandPalette
+        items={[
+          { value: "home", label: "Go home", icon: "home" },
+          { value: "settings", label: "Open settings" },
+        ]}
+        defaultOpen
+      />
+    ),
+    document.body,
+  );
+  flush();
+  await expect.poll(() => document.querySelectorAll('[role="option"]').length).toBe(2);
+  const icon = document.querySelector(".culmen-command-palette__search .culmen-icon")!;
+  expect(icon).toHaveAttribute("aria-hidden", "true");
+  const [home, settings] = [...document.querySelectorAll('[role="option"]')];
+  await expect.poll(() => labelStart(settings!) - labelStart(home!)).toBeCloseTo(0, 0);
+});

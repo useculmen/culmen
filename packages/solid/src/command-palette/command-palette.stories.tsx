@@ -1,12 +1,14 @@
 import "@culmen/css/command-palette.css";
 import spec from "@culmen/core/specs/command-palette";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { withIcons } from "../story-support/icons.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 
 const meta = {
   title: "Components/Navigation/CommandPalette",
   component: CommandPalette,
   parameters: { spec },
+  decorators: [withIcons],
   args: {
     shortcut: "mod+k",
     items: [
@@ -14,9 +16,9 @@ const meta = {
         type: "group",
         label: "Navigation",
         items: [
-          { value: "home", label: "Go home", shortcut: "mod+h" },
-          { value: "projects", label: "Open projects", keywords: ["work"] },
-          { value: "settings", label: "Open settings", shortcut: "mod+," },
+          { value: "home", label: "Go home", icon: "home", shortcut: "mod+h" },
+          { value: "projects", label: "Open projects", icon: "folder", keywords: ["work"] },
+          { value: "settings", label: "Open settings", icon: "settings", shortcut: "mod+," },
         ],
       },
       {
@@ -26,13 +28,14 @@ const meta = {
           {
             value: "theme",
             label: "Change theme",
+            icon: "palette",
             items: [
               { value: "light", label: "Light" },
               { value: "dark", label: "Dark" },
               { value: "system", label: "Match the system" },
             ],
           },
-          { value: "delete", label: "Delete project", disabled: true },
+          { value: "delete", label: "Delete project", icon: "delete", disabled: true },
         ],
       },
     ],
