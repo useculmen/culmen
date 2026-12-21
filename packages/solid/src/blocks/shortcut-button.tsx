@@ -36,7 +36,9 @@ export function ShortcutButton(
           {(name) => <Icon name={name()} size={props.size ?? "md"} decorative />}
         </Show>
       </Tooltip.Trigger>
-      <Tooltip.Content>{hint.text()}</Tooltip.Content>
+      <Tooltip.Content>
+        {props.icon ? `${props["aria-label"]} (${hint.text()})` : hint.text()}
+      </Tooltip.Content>
     </Tooltip.Root>
   );
 }

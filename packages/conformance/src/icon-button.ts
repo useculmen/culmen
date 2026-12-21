@@ -6,6 +6,7 @@ import iconSprite from "@culmen/icons/sprite.svg?url";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 export { iconSprite };
 
@@ -26,7 +27,9 @@ export const renderIconButtonMarkup: Render = ({ icon, ...props }, container) =>
   return dispose;
 };
 
-export function describeIconButton(render: Render) {
+const tooltip = () => document.querySelector(".culmen-tooltip:popover-open");
+
+export function describeIconButton(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
@@ -98,6 +101,29 @@ export function describeIconButton(render: Render) {
       const onClick = vi.fn();
       mount({ onClick }).click();
       expect(onClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe.runIf(scripted)("IconButton tooltip", () => {
+    test("shows its label on keyboard focus and hides it on Escape", async () => {
+      const root = mount({ "aria-label": "Search" });
+      expect(document.querySelector(".culmen-tooltip")).toBeNull();
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toBe(root);
+      await expect.poll(() => tooltip()?.textContent).toBe("Search");
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(tooltip).toBeNull();
+      expect(document.activeElement).toBe(root);
+    });
+
+    test("shows its label on hover, hides it on press, and passes axe while open", async () => {
+      const root = mount({ "aria-label": "Search" });
+      await userEvent.hover(root);
+      await expect.poll(() => tooltip()?.textContent).toBe("Search");
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+      await userEvent.click(root);
+      await expect.poll(tooltip).toBeNull();
     });
   });
 }
