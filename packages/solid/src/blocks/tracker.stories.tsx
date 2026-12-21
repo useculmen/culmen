@@ -11,6 +11,9 @@ import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
 import "@culmen/css/grid.css";
 import "@culmen/css/heading.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
+import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
@@ -25,6 +28,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
+import type { IconName } from "@culmen/icons";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
@@ -40,6 +44,9 @@ import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -123,9 +130,9 @@ const firstIssues: Issue[] = [
 ];
 
 const views = [
-  { value: "active", label: "Active", statuses: ["In progress", "Todo"] },
-  { value: "backlog", label: "Backlog", statuses: ["Backlog"] },
-  { value: "all", label: "All issues", statuses: [...statuses] },
+  { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
+  { value: "backlog", label: "Backlog", icon: "circle-dashed", statuses: ["Backlog"] },
+  { value: "all", label: "All issues", icon: "list", statuses: [...statuses] },
 ] as const;
 
 type ViewName = (typeof views)[number]["value"];
@@ -134,6 +141,24 @@ interface Place {
   view: ViewName;
   issue: string | null;
   query: string;
+}
+
+const statusIcon: Record<Issue["status"], { name: IconName; color: string }> = {
+  "In progress": { name: "circle-dot", color: "var(--culmen-color-warning-text)" },
+  Todo: { name: "circle", color: "var(--culmen-color-fg-muted)" },
+  Backlog: { name: "circle-dashed", color: "var(--culmen-color-fg-muted)" },
+  Done: { name: "success", color: "var(--culmen-color-success-text)" },
+};
+
+function StatusIcon(props: { status: Issue["status"] }) {
+  return (
+    <Icon
+      name={statusIcon[props.status].name}
+      size="sm"
+      style={{ color: statusIcon[props.status].color, flex: "none" }}
+      decorative
+    />
+  );
 }
 
 const priorityVariant = {
@@ -259,6 +284,7 @@ function Tracker(props: {
                       <Sidebar.MenuLink
                         href={hashLink({ view: entry.value })}
                         current={viewName() === entry.value}
+                        icon={<Icon name={entry.icon} decorative />}
                       >
                         {entry.label}
                       </Sidebar.MenuLink>
@@ -291,9 +317,16 @@ function Tracker(props: {
             <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
               {view().label}
             </Heading>
-            <div ref={filter} style={{ flex: "0 1 16rem" }}>
-              <TextField
+            <div
+              ref={filter}
+              style={{
+                flex: "0 1 16rem",
+                "margin-block-start": "calc(-1 * var(--culmen-space-1-5))",
+              }}
+            >
+              <InputGroup
                 label={<VisuallyHidden>Filter issues</VisuallyHidden>}
+                start={<Icon name="search" decorative />}
                 type="search"
                 placeholder="Filter by title or id"
                 aria-keyshortcuts="/"
@@ -301,20 +334,22 @@ function Tracker(props: {
                 onValueChange={setQuery}
               />
             </div>
-            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
-              Search
-            </ShortcutButton>
-            <ShortcutButton keys="c" onClick={() => setCreating(true)}>
+            <ShortcutButton
+              keys="mod+k"
+              variant="outline"
+              icon="search"
+              aria-label="Search"
+              onClick={() => setPalette(true)}
+            />
+            <ShortcutButton keys="c" startIcon="add" onClick={() => setCreating(true)}>
               New issue
             </ShortcutButton>
-            <Button
-              variant="ghost"
+            <IconButton
+              icon="help"
               aria-label="Keyboard shortcuts"
               aria-keyshortcuts="?"
               onClick={() => setHelp(true)}
-            >
-              ?
-            </Button>
+            />
           </Stack>
           <SplitView.Root
             open={open() !== undefined}
@@ -340,7 +375,12 @@ function Tracker(props: {
                   <Alert.Description>
                     <Stack gap="2" align="start">
                       The server did not answer. Nothing was changed.
-                      <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        startIcon="refresh"
+                        onClick={() => setLoad("ready")}
+                      >
                         Try again
                       </Button>
                     </Stack>
@@ -358,7 +398,11 @@ function Tracker(props: {
                   <Empty.Actions>
                     <Show
                       when={issues.length > 0}
-                      fallback={<Button onClick={() => setCreating(true)}>New issue</Button>}
+                      fallback={
+                        <Button startIcon="add" onClick={() => setCreating(true)}>
+                          New issue
+                        </Button>
+                      }
                     >
                       <Button variant="outline" onClick={() => setQuery("")}>
                         Clear the filter
@@ -377,7 +421,10 @@ function Tracker(props: {
                         size="sm"
                         style={{ ...muted, margin: "0.75rem 0 0.25rem" }}
                       >
-                        {group.status} · {group.issues.length}
+                        <span style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
+                          <StatusIcon status={group.status} />
+                          {group.status} · {group.issues.length}
+                        </span>
                       </Heading>
                       <LinkList.Root virtual>
                         <For each={group.issues}>
@@ -393,7 +440,16 @@ function Tracker(props: {
                                 gap: "0.75rem",
                               }}
                             >
-                              <Text tone="muted">{issue.id}</Text>
+                              <span
+                                style={{
+                                  display: "flex",
+                                  "align-items": "center",
+                                  gap: "0.375rem",
+                                }}
+                              >
+                                <StatusIcon status={issue.status} />
+                                <Text tone="muted">{issue.id}</Text>
+                              </span>
                               <Text truncate>{issue.title}</Text>
                               <Badge variant={priorityVariant[issue.priority]}>
                                 {issue.priority}
@@ -424,7 +480,10 @@ function Tracker(props: {
                   >
                     <Stack as="header" direction="row" align="start" gap="2">
                       <Stack gap="1" style={{ flex: 1 }}>
-                        <Text tone="muted">{issue().id}</Text>
+                        <Stack direction="row" align="center" gap="2">
+                          <StatusIcon status={issue().status} />
+                          <Text tone="muted">{issue().id}</Text>
+                        </Stack>
                         <Heading id="issue-title" level={2} size="lg">
                           {issue().title}
                         </Heading>
@@ -433,10 +492,10 @@ function Tracker(props: {
                         keys="escape"
                         variant="ghost"
                         size="sm"
+                        icon="close"
+                        aria-label="Close"
                         onClick={() => setIssue(null)}
-                      >
-                        Close
-                      </ShortcutButton>
+                      />
                     </Stack>
                     <Text as="p">{issue().summary}</Text>
                     <Grid columns="2">
