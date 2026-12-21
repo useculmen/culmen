@@ -8,6 +8,8 @@ import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
@@ -36,6 +38,8 @@ import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
@@ -290,7 +294,8 @@ function CommandCenter(props: {
               </For>
             </ToggleGroup>
             <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
-              Commands
+              <Icon name="command" class="culmen-button__icon" decorative />
+              <span class="culmen-button__label">Commands</span>
             </ShortcutButton>
             <Button
               variant="ghost"
@@ -331,7 +336,12 @@ function CommandCenter(props: {
                     <Alert.Description>
                       <Stack gap="2" align="start">
                         The server did not answer. Your runs keep going.
-                        <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          startIcon="refresh"
+                          onClick={() => setLoad("ready")}
+                        >
                           Try again
                         </Button>
                       </Stack>
@@ -413,12 +423,22 @@ function CommandCenter(props: {
                         <AgentStatus state={run().state} />
                         <Show when={canPause()}>
                           <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
-                            {run().state === "paused" ? "Resume" : "Pause"}
+                            <Icon
+                              name={run().state === "paused" ? "play" : "pause"}
+                              class="culmen-button__icon"
+                              decorative
+                            />
+                            <span class="culmen-button__label">
+                              {run().state === "paused" ? "Resume" : "Pause"}
+                            </span>
                           </ShortcutButton>
                         </Show>
-                        <ShortcutButton keys="escape" variant="ghost" onClick={close}>
-                          Close
-                        </ShortcutButton>
+                        <IconButton
+                          icon="close"
+                          aria-label="Close"
+                          aria-keyshortcuts="Escape"
+                          onClick={close}
+                        />
                       </Stack>
                       <Show when={run().approval}>
                         {(approval) => (

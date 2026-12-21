@@ -103,6 +103,8 @@ export const blocks = {
       "dialog",
       "empty",
       "heading",
+      "icon",
+      "icon-button",
       "kbd",
       "link-list",
       "live-region",
