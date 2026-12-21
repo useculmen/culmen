@@ -1,5 +1,5 @@
 import { merge, omit, type ComponentProps } from "solid-js";
-import type { SpecProps } from "@culmen/core";
+import { toastIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/toast";
 import {
   Toast as ToastPart,
@@ -8,13 +8,36 @@ import {
   ToastDescription,
   ToastRegion,
   ToastTitle,
+  createToaster as createQueue,
 } from "@ui-sdk/solid/toast";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
-export { createToaster, toast } from "@ui-sdk/solid/toast";
 export type { Toaster as ToastQueue, ToastOptions, ToastType } from "@ui-sdk/solid/toast";
 
 type ToastSpecProps = SpecProps<typeof spec>;
+
+export const createToaster: typeof createQueue = <Content,>(
+  options?: Parameters<typeof createQueue>[0],
+) => {
+  const timed = options?.duration ?? 5000;
+  const queue = createQueue<Content>({ ...options, duration: Number.NaN });
+  const defaulted = new Set<string>();
+  queue.subscribe(() => {
+    for (const { id, type, action, duration } of queue.toasts()) {
+      const stays = type === "error" || action !== undefined;
+      if (Number.isNaN(duration) || (stays && duration === timed && defaulted.has(id))) {
+        if (stays) defaulted.delete(id);
+        else defaulted.add(id);
+        queue.update(id, { duration: stays ? Infinity : timed });
+      }
+    }
+  });
+  return queue;
+};
+
+export const toast = createToaster();
 
 export type ToasterSide = NonNullable<ToastSpecProps["side"]>;
 export type ToasterAlign = NonNullable<ToastSpecProps["align"]>;
@@ -30,24 +53,28 @@ export interface ToasterProps
 export function Toaster(props: ToasterProps) {
   const { t } = useLocale();
   const merged = merge({ side: "bottom", align: "end" } as const, props);
-  const rest = omit(merged, "class", "closeLabel");
+  const rest = omit(merged, "class", "closeLabel", "toaster");
+  const closeLabel = () => merged.closeLabel ?? t("toast.close");
   return (
-    <ToastRegion {...rest} class={["culmen-toast-region", merged.class]}>
-      {() => (
+    <ToastRegion
+      {...rest}
+      toaster={merged.toaster ?? toast}
+      class={["culmen-toast-region", merged.class]}
+    >
+      {(shown) => (
         <ToastPart class="culmen-toast">
+          <Icon class="culmen-toast__icon" name={toastIcons[shown.type]} decorative />
           <div class="culmen-toast__content">
             <ToastTitle class="culmen-toast__title" />
             <ToastDescription class="culmen-toast__description" />
           </div>
           <ToastAction class="culmen-button" data-variant="outline" data-size="sm" />
           <ToastClose
-            class="culmen-button"
-            data-variant="ghost"
-            data-size="sm"
-            aria-label={merged.closeLabel ?? t("toast.close")}
-          >
-            ✕
-          </ToastClose>
+            aria-label={closeLabel()}
+            render={(attributes) => (
+              <IconButton {...attributes} icon="close" size="sm" aria-label={closeLabel()} />
+            )}
+          />
         </ToastPart>
       )}
     </ToastRegion>

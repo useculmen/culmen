@@ -1,14 +1,16 @@
 import { defineSpec } from "../index.ts";
+import { toastIcons } from "../toast.ts";
 
 export default defineSpec({
   name: "Toast",
   category: "overlays",
   status: "beta",
   summary:
-    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own. Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. They mark the newest toast with data-front, the expanded region with data-expanded, and give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height. Without them the toasts show as a list.",
+    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own. A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading. Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration. Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. They mark the newest toast with data-front, the expanded region with data-expanded, and give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height. Without them the toasts show as a list.",
   parts: {
     root: { element: "section" },
     toast: { element: "li" },
+    icon: { element: "svg" },
     content: { element: "div" },
     title: { element: "div" },
     description: { element: "div" },
@@ -22,7 +24,7 @@ export default defineSpec({
     expanded: { type: "boolean", default: false },
   },
   markup: {
-    html: '<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>',
+    html: `<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><svg class="culmen-icon culmen-toast__icon" data-size="md" aria-hidden="true"><use href="#${toastIcons.default}"></use></svg><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>`,
     slots: { title: ".culmen-toast__title", description: ".culmen-toast__description" },
     attributes: {
       side: "data-side",

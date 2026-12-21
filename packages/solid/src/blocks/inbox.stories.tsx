@@ -38,6 +38,7 @@ import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const folders = [
@@ -517,6 +518,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
 
 const meta = {
   title: "Blocks/Inbox",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

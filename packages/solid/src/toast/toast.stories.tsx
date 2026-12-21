@@ -3,10 +3,12 @@ import "@culmen/css/toast.css";
 import spec from "@culmen/core/specs/toast";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Toaster, createToaster, type ToasterProps } from "./toast.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "Components/Overlays/Toast",
   component: Toaster,
+  decorators: [withIcons],
   parameters: { spec },
   args: { side: "bottom", align: "end" },
   render: (args: ToasterProps) => {
