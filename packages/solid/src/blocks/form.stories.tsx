@@ -21,6 +21,7 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { Stepper } from "../stepper/stepper.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const steps = [{ label: "Your details" }, { label: "Dates" }, { label: "Review" }];
 
@@ -69,6 +70,7 @@ const answers = [
 
 const meta = {
   title: "Blocks/Multi-step form",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 800, height: 900 },
     layout: "fullscreen",
@@ -105,7 +107,9 @@ export const FormFirstStep: Story = {
         {actions(
           <>
             <span />
-            <Button type="submit">Continue</Button>
+            <Button type="submit" endIcon="arrow-right">
+              Continue
+            </Button>
           </>,
         )}
       </>,
@@ -152,10 +156,12 @@ export const FormStepWithErrors: Story = {
         />
         {actions(
           <>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" startIcon="arrow-left">
               Back
             </Button>
-            <Button type="submit">Continue</Button>
+            <Button type="submit" endIcon="arrow-right">
+              Continue
+            </Button>
           </>,
         )}
       </>,
@@ -191,7 +197,7 @@ export const FormReview: Story = {
         </Card.Root>
         {actions(
           <>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" startIcon="arrow-left">
               Back
             </Button>
             <Button type="submit">Send request</Button>
