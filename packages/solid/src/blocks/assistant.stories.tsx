@@ -6,10 +6,13 @@ import "@culmen/css/command-palette.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
+import "@culmen/css/message-actions.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/suggestions.css";
@@ -27,10 +30,13 @@ import { CodeBlock } from "../code-block/code-block.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
+import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
@@ -138,6 +144,25 @@ const home: Place = { chat: fresh, artifact: false };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
+function Answer(props: { text: string }) {
+  const [rating, setRating] = createSignal<MessageRating>(null);
+  return (
+    <>
+      <Message author="Assistant">
+        <Markdown>{props.text}</Markdown>
+      </Message>
+      <MessageActions
+        aria-label="Actions for this answer"
+        copyText={props.text}
+        liked={rating() === "like"}
+        disliked={rating() === "dislike"}
+        onRetry={() => {}}
+        onFeedback={setRating}
+      />
+    </>
+  );
+}
+
 function Assistant(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
@@ -167,6 +192,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
   const chatId = createMemo(() => place().chat);
   const chat = createMemo(() => saved().find((entry) => entry.id === chatId()));
   const artifact = () => (place().artifact ? chat()?.artifact : undefined);
+  const working = () => chat()?.turns.at(-1)?.from === "user";
   const focusPrompt = () =>
     composer?.querySelector<HTMLElement>(".culmen-prompt-editor__field")?.focus();
 
@@ -222,6 +248,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     href={link(fresh)}
                     current={chatId() === fresh}
                     aria-keyshortcuts={freshHint.ariaKeyshortcuts()}
+                    icon={<Icon name="add" decorative />}
                   >
                     New chat
                   </Sidebar.MenuLink>
@@ -272,8 +299,8 @@ function Assistant(props: { initial?: Partial<Place> }) {
             <h1 style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}>
               {chat()?.title ?? "New chat"}
             </h1>
-            <Show when={chat()}>
-              <AgentStatus state="done" />
+            <Show when={working()}>
+              <AgentStatus state="working" />
             </Show>
             <Show when={chat()?.artifact}>
               <ShortcutButton
@@ -284,7 +311,8 @@ function Assistant(props: { initial?: Partial<Place> }) {
                 aria-controls={place().artifact ? "artifact" : undefined}
                 onClick={() => go({ artifact: !place().artifact })}
               >
-                Artifact
+                <Icon name="sidebar-right" class="culmen-button__icon" decorative />
+                <span class="culmen-button__label">Artifact</span>
               </ShortcutButton>
             </Show>
             <ShortcutButton
@@ -293,7 +321,8 @@ function Assistant(props: { initial?: Partial<Place> }) {
               size="sm"
               onClick={() => setPalette(true)}
             >
-              Search chats
+              <Icon name="search" class="culmen-button__icon" decorative />
+              <span class="culmen-button__label">Search chats</span>
             </ShortcutButton>
             <Button
               variant="ghost"
@@ -364,9 +393,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
                                 </Message>
                               }
                             >
-                              <Message author="Assistant">
-                                <Markdown>{turn.text}</Markdown>
-                              </Message>
+                              <Answer text={turn.text} />
                             </Show>
                           </div>
                         )}
@@ -418,9 +445,12 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     >
                       {shown().title}
                     </h2>
-                    <Button variant="ghost" size="sm" onClick={() => go({ artifact: false })}>
-                      Close
-                    </Button>
+                    <IconButton
+                      icon="close"
+                      aria-label="Close"
+                      size="sm"
+                      onClick={() => go({ artifact: false })}
+                    />
                   </header>
                   <CodeBlock code={shown().code} language={shown().language} />
                 </aside>

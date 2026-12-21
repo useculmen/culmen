@@ -19,7 +19,7 @@ import { ApprovalRequest } from "../approval-request/approval-request.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
-import { MessageActions } from "../message-actions/message-actions.tsx";
+import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
@@ -71,6 +71,20 @@ const chat = (body: JSX.Element, footer: JSX.Element, status?: JSX.Element) => (
     <div style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>{footer}</div>
   </div>
 );
+
+function AnswerActions() {
+  const [rating, setRating] = createSignal<MessageRating>(null);
+  return (
+    <MessageActions
+      aria-label="Actions for this answer"
+      copyText={answer}
+      liked={rating() === "like"}
+      disliked={rating() === "dislike"}
+      onRetry={() => {}}
+      onFeedback={setRating}
+    />
+  );
+}
 
 const pages = [
   { value: "conversation", label: "Conversation", description: "Components" },
@@ -177,16 +191,10 @@ export const ChatAnswered: Story = {
             <Markdown>{answer}</Markdown>
           </Message>
           <Sources sources={sources} />
-          <MessageActions
-            aria-label="Actions for this answer"
-            copyText={answer}
-            onRetry={() => {}}
-            onFeedback={() => {}}
-          />
+          <AnswerActions />
         </div>
       </Conversation>,
       prompt(),
-      <AgentStatus state="done" />,
     ),
 };
 
