@@ -35,7 +35,7 @@ These rules apply to every contributor, human or agent.
 
 - Component tests run in Chromium through Vitest browser mode. `pnpm test` runs every project's Chromium instance. Run `pnpm exec playwright install chromium` once. Firefox and WebKit support is deferred; `pnpm test:engines` runs all three when their browsers are installed.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
-- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in the official Playwright container, and the screenshot tests run only there: in `pnpm screenshots` and in the Release workflow, which runs in the same image. After an intended visual change, run `pnpm screenshots`, which needs Docker, and review the new images. Storybook loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
+- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in the official Playwright container, and the screenshot tests run only there: in `pnpm screenshots` and in the Release workflow, which runs in the same image. After an intended visual change, run `pnpm screenshots`, which needs Docker, and review the new images. Without Docker, name each story that changed in the pull request. Storybook loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
 - `packages/css/rules.test.ts` checks every stylesheet: all rules sit in the components layer, every `--culmen-*` property it reads is defined by a token or a stylesheet, classes start with `culmen-`, colors come from tokens or system colors, spacing, position and size use logical properties, and no `px` value is over 2.
 - `packages/css/specs.test.ts` checks every spec against the rest of the repository: it has a stylesheet, a conformance suite, a Solid folder and a story, it says when to use the component, its CSS variables are defined, and it names a part for every element class in its markup.
 - Performance tests are `*.perf.test.tsx` files. They run in their own Chromium project with the frame rate limit and vsync turned off, so a frame paints as soon as its work is done, after every other project has finished, and retry twice. `commands.throttleCPU(rate)` slows the CPU and `commands.countDOM()` counts nodes and listeners after a garbage collection. Assert a budget only where the measured numbers leave room for a shared machine, and report the rest with `annotate`.
@@ -74,5 +74,6 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Pull requests
 
 - Every change reaches `main` through a pull request.
+- A pull request may bundle related changes, with one concern per commit. Split off a change that is risky or likely to wait.
 - Pull requests merge with a merge commit. Do not squash or rebase-merge.
 - Rebase a pull request branch onto `main` before it merges, and push it with `--force-with-lease`. `main` never takes a force push.
