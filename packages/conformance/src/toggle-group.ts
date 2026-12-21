@@ -116,9 +116,9 @@ export function describeToggleGroup(render: Render, { scripted = true } = {}) {
   });
 
   describe("ToggleGroup layout", () => {
-    test("spaces the toggles side by side", () => {
+    test("joins outlined toggles side by side", () => {
       const [first, second] = toggles(mount()).map((toggle) => toggle.getBoundingClientRect());
-      expect(second!.left).toBeGreaterThan(first!.right);
+      expect(first!.right - second!.left).toBeCloseTo(1);
       expect(second!.top).toBe(first!.top);
     });
 
@@ -126,7 +126,7 @@ export function describeToggleGroup(render: Render, { scripted = true } = {}) {
       const [first, second] = toggles(mount({ orientation: "vertical" })).map((toggle) =>
         toggle.getBoundingClientRect(),
       );
-      expect(second!.top).toBeGreaterThan(first!.bottom);
+      expect(first!.bottom - second!.top).toBeCloseTo(1);
       expect(second!.left).toBe(first!.left);
     });
 
