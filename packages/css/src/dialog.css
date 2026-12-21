@@ -33,7 +33,12 @@
       gap: var(--culmen-space-4);
     }
 
-    &:not(:popover-open) {
+    &[popover] {
+      inset: 0;
+      block-size: fit-content;
+    }
+
+    &:not([popover]) {
       position: relative;
     }
 
