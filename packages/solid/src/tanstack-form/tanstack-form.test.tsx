@@ -61,9 +61,12 @@ const mount = () => {
   };
 };
 
-test("shows a field's validation error as it is typed and clears it when fixed", async () => {
-  const { email } = mount();
+test("waits for submit to show an error and clears it as soon as it is fixed", async () => {
+  const { email, submit } = mount();
   await userEvent.type(email, "ada");
+  await userEvent.tab();
+  expect(email.hasAttribute("aria-invalid")).toBe(false);
+  await userEvent.click(submit);
   await vi.waitFor(() => expect(email.getAttribute("aria-invalid")).toBe("true"));
   expect(document.querySelector(".culmen-field__error")!.textContent).toBe(
     "Enter an email address.",
@@ -99,6 +102,7 @@ test("applies an option that changes after mount without an untracked read", asy
   function Email() {
     const form = createForm(() => ({ defaultValues: { email: "" } }));
     const email = createField(() => ({ form, name: "email", validators: validators() }));
+    void form.handleSubmit();
     return <TextField label="Email" {...fieldProps(email())} />;
   }
   dispose = render(() => <Email />, document.body);
