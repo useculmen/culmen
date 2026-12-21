@@ -5,12 +5,13 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
+    "One key figure with its label and how it changed, such as revenue for the month and the change since the month before. The change can lead with a decorative trending-up or trending-down icon that shows its direction, apart from the tone that says whether it is good.",
   parts: {
     root: { element: "div" },
     label: { element: "div" },
     value: { element: "div" },
     change: { element: "div" },
+    icon: { element: "svg" },
   },
   props: {
     tone: { type: ["neutral", "positive", "negative"], default: "neutral" },
@@ -27,6 +28,7 @@ export default defineSpec({
   useWhen: [
     "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
     "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",
+    "A figure that went up or down: pass trend to Change, which is the direction and not the tone, so a rise in refunds is trend up with tone negative",
   ],
   doNotUseWhen: [
     "A value against a known range: use Meter",

@@ -2,6 +2,7 @@ import "@culmen/css/stat.css";
 import { describeStat, statFixture } from "@culmen/conformance/stat";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
+import { expect, test } from "vitest";
 import { Stat } from "./stat.tsx";
 
 describeStat((props, container) => {
@@ -17,4 +18,24 @@ describeStat((props, container) => {
   );
   flush();
   return dispose;
+});
+
+test.each([
+  ["up", "#trending-up"],
+  ["down", "#trending-down"],
+] as const)("leads a change with trend %s by its icon, whatever the tone", (trend, href) => {
+  const dispose = render(
+    () => (
+      <Stat.Root tone="negative">
+        <Stat.Change trend={trend}>{statFixture.change}</Stat.Change>
+      </Stat.Root>
+    ),
+    document.body,
+  );
+  flush();
+  const change = document.querySelector(".culmen-stat__change")!;
+  expect(change.textContent).toBe(statFixture.change);
+  expect(change.querySelector(".culmen-stat__icon")).toHaveAttribute("aria-hidden", "true");
+  expect(change.querySelector("use")!.getAttribute("href")).toBe(href);
+  dispose();
 });
