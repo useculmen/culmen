@@ -123,6 +123,7 @@ export const messages = {
     one: "Reasoned for {count} second",
     other: "Reasoned for {count} seconds",
   },
+  "dialog.close": "Close",
   "resizable.handle": "Resize",
   "sidebar.label": "Main",
   "sidebar.trigger": "Sidebar",

@@ -1,4 +1,4 @@
-@import "./button.css";
+@import "./icon-button.css";
 
 @layer culmen.components {
   .culmen-dialog {
@@ -31,6 +31,10 @@
     &[data-open] {
       display: grid;
       gap: var(--culmen-space-4);
+    }
+
+    &:not(:popover-open) {
+      position: relative;
     }
 
     &::backdrop {
@@ -74,6 +78,7 @@
 
   .culmen-dialog__title {
     margin: 0;
+    padding-inline-end: var(--culmen-size-control-sm);
     font-family: var(--culmen-font-family-heading);
     font-size: var(--culmen-font-size-500);
     font-weight: var(--culmen-font-weight-semibold);
@@ -90,5 +95,11 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--culmen-space-2);
+  }
+
+  .culmen-dialog > .culmen-dialog__dismiss {
+    position: absolute;
+    inset-block-start: var(--culmen-space-4);
+    inset-inline-end: var(--culmen-space-4);
   }
 }

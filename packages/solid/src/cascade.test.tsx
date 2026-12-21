@@ -39,7 +39,14 @@ const dependencies = css(
   ordered.filter((file) => [...sheets.values()].some((source) => imports(source).includes(file))),
 );
 
+const iconButton = css(
+  ordered.filter((file) =>
+    ["button.css", "icon.css", "tooltip.css", "icon-button.css"].includes(file),
+  ),
+);
+
 const properties = [
+  "position",
   "color",
   "background-color",
   "font-weight",
@@ -94,8 +101,9 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
       append(intended);
       const before = styles(host);
       append(dependencies);
-      const after = styles(host);
-      expect(after).toEqual(before);
+      expect(styles(host)).toEqual(before);
+      append(iconButton);
+      expect(styles(host)).toEqual(before);
     },
   );
 });

@@ -5,7 +5,7 @@ export default defineSpec({
   category: "overlays",
   status: "beta",
   summary:
-    "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
+    "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes. A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
   parts: {
     root: { element: "div" },
     title: { element: "h2" },
@@ -13,6 +13,7 @@ export default defineSpec({
     actions: { element: "div" },
     trigger: { element: "button" },
     close: { element: "button" },
+    dismiss: { element: "button" },
   },
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
@@ -21,7 +22,7 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the dialog is open" },
   },
   markup: {
-    html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__actions"></div></div>',
+    html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__actions"></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div>',
     slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },
     attributes: { size: "data-size" },
   },
