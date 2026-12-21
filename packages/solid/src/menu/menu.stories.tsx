@@ -2,20 +2,25 @@ import "@culmen/css/button.css";
 import "@culmen/css/menu.css";
 import spec from "@culmen/core/specs/menu";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { withIcons } from "../story-support/icons.tsx";
 import { Menu, type MenuContentProps } from "./menu.tsx";
 
 const Items = () => (
   <>
     <Menu.Group>
       <Menu.GroupLabel>Edit</Menu.GroupLabel>
-      <Menu.Item value="rename">Rename</Menu.Item>
-      <Menu.Item value="duplicate">Duplicate</Menu.Item>
-      <Menu.Item value="archive" disabled>
+      <Menu.Item value="rename" icon="edit">
+        Rename
+      </Menu.Item>
+      <Menu.Item value="duplicate" icon="copy">
+        Duplicate
+      </Menu.Item>
+      <Menu.Item value="archive" icon="archive" disabled>
         Archive
       </Menu.Item>
     </Menu.Group>
     <Menu.Separator />
-    <Menu.Item value="delete" destructive>
+    <Menu.Item value="delete" icon="delete" destructive>
       Delete
     </Menu.Item>
   </>
@@ -25,6 +30,7 @@ const meta = {
   title: "Components/Overlays/Menu",
   component: Menu.Content,
   parameters: { spec },
+  decorators: [withIcons],
   args: { side: "bottom", align: "start" },
   render: (args: MenuContentProps) => (
     <Menu.Root>
@@ -108,17 +114,25 @@ export const Submenu: Story = {
       <Menu.Root defaultOpen>
         <Menu.Trigger variant="outline">Actions</Menu.Trigger>
         <Menu.Content {...args}>
-          <Menu.Item value="rename">Rename</Menu.Item>
+          <Menu.Item value="rename" icon="edit">
+            Rename
+          </Menu.Item>
           <Menu.Sub defaultOpen>
-            <Menu.SubTrigger>Move to</Menu.SubTrigger>
+            <Menu.SubTrigger icon="folder">Move to</Menu.SubTrigger>
             <Menu.SubContent>
-              <Menu.Item value="inbox">Inbox</Menu.Item>
-              <Menu.Item value="archive">Archive</Menu.Item>
-              <Menu.Item value="trash">Trash</Menu.Item>
+              <Menu.Item value="inbox" icon="inbox">
+                Inbox
+              </Menu.Item>
+              <Menu.Item value="archive" icon="archive">
+                Archive
+              </Menu.Item>
+              <Menu.Item value="trash" icon="delete">
+                Trash
+              </Menu.Item>
             </Menu.SubContent>
           </Menu.Sub>
           <Menu.Separator />
-          <Menu.Item value="delete" destructive>
+          <Menu.Item value="delete" icon="delete" destructive>
             Delete
           </Menu.Item>
         </Menu.Content>

@@ -1,8 +1,10 @@
-import { merge, omit, type ComponentProps } from "solid-js";
+import { Show, merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/menu";
+import type { IconName } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 import {
   Menu as MenuRoot,
   MenuCheckboxItem as MenuCheckboxItemPart,
@@ -48,6 +50,7 @@ export interface MenuItemProps extends Omit<
   "class" | "render"
 > {
   class?: string;
+  icon?: IconName;
 }
 
 export interface MenuCheckboxItemProps extends Omit<
@@ -78,6 +81,7 @@ export interface MenuSubTriggerProps extends Omit<
   "class" | "render"
 > {
   class?: string;
+  icon?: IconName;
 }
 
 export interface MenuSubContentProps extends Omit<
@@ -108,6 +112,23 @@ export interface MenuSeparatorProps extends Omit<
   class?: string;
 }
 
+function LeadingIcon<State>(props: {
+  icon: IconName | undefined;
+  state: State;
+  content: JSX.Element | ((state: State) => JSX.Element);
+}) {
+  return (
+    <>
+      <Show when={props.icon}>
+        {(name) => <Icon name={name()} class="culmen-menu__icon" decorative />}
+      </Show>
+      {typeof props.content === "function" && props.content.length > 0
+        ? (props.content as (state: State) => JSX.Element)(props.state)
+        : (props.content as JSX.Element)}
+    </>
+  );
+}
+
 const Trigger: (props: MenuTriggerProps) => JSX.Element = withButtonLook(MenuTriggerPart);
 
 function ContextTrigger(props: MenuContextTriggerProps) {
@@ -122,8 +143,12 @@ function Content(props: MenuContentProps) {
 }
 
 function Item(props: MenuItemProps) {
-  const rest = omit(props, "class");
-  return <MenuItemPart {...rest} class={["culmen-menu__item", props.class]} />;
+  const rest = omit(props, "class", "icon", "children");
+  return (
+    <MenuItemPart {...rest} class={["culmen-menu__item", props.class]}>
+      {(state) => <LeadingIcon icon={props.icon} state={state} content={props.children} />}
+    </MenuItemPart>
+  );
 }
 
 function CheckboxItem(props: MenuCheckboxItemProps) {
@@ -142,12 +167,14 @@ function RadioItem(props: MenuRadioItemProps) {
 }
 
 function SubTrigger(props: MenuSubTriggerProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "icon", "children");
   return (
     <MenuSubTriggerPart
       {...rest}
       class={["culmen-menu__item", "culmen-menu__sub-trigger", props.class]}
-    />
+    >
+      {(state) => <LeadingIcon icon={props.icon} state={state} content={props.children} />}
+    </MenuSubTriggerPart>
   );
 }
 
