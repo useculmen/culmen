@@ -185,6 +185,14 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Toggle: {
     load: () => Promise.all([import("@culmen/core/specs/toggle"), import("../toggle/toggle.tsx")]),
   },
+  ToggleGroup: {
+    slots: ["children"],
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/toggle-group"),
+        import("../toggle-group/toggle-group.tsx"),
+      ]),
+  },
   AttentionInbox: {
     load: () =>
       Promise.all([

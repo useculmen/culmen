@@ -83,6 +83,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Button: content,
   IconButton: { icon: "close", "@accessibility": { label: "Seat" } },
   Toggle: content,
+  ToggleGroup: { ...group, "@accessibility": { label: "Seats" } },
   Checkbox: content,
   Switch: content,
   Combobox: choices,
@@ -283,6 +284,36 @@ test("gives a child the context that its parent provides", () => {
   flush();
   expect(container.textContent).toBe("y");
   expect(container.querySelector("span")).toBe(member);
+});
+
+test("lets a person pick between the toggles of a group", async () => {
+  const { container, onDataChange, setData } = mount(
+    [
+      {
+        id: "root",
+        component: "ToggleGroup",
+        "@accessibility": { label: "Seat" },
+        children: ["window", "aisle"],
+        value: { "@path": "/seat" },
+      },
+      { id: "window", component: "Toggle", children: "Window", value: "w" },
+      { id: "aisle", component: "Toggle", children: "Aisle", value: "a" },
+    ],
+    { seat: ["w"] },
+  );
+  await expect.poll(() => container.querySelectorAll("button").length).toBe(2);
+  const pressed = () =>
+    [...container.querySelectorAll("button")].map((button) => button.ariaPressed);
+  expect(container.querySelector("[role=group]")!.getAttribute("aria-label")).toBe("Seat");
+  await expect.poll(pressed).toEqual(["true", "false"]);
+  await userEvent.click(container.querySelectorAll("button")[1]!);
+  expect(onDataChange.mock.lastCall!.slice(0, 2)).toEqual(["/seat", ["a"]]);
+  expect(pressed()).toEqual(["false", "true"]);
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(document.activeElement!.textContent).toBe("Window");
+  setData({ seat: ["w"] });
+  flush();
+  expect(pressed()).toEqual(["true", "false"]);
 });
 
 test("leaves out a component that fails, keeps the rest working and draws it once it can", async () => {

@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/native-select";
 import { Field } from "../field/field.tsx";
-import { createSelectChange } from "../change.ts";
+import { createResetEffect, createSelectChange } from "../change.ts";
 
 type NativeSelectSpecProps = SpecProps<typeof spec>;
 
@@ -58,8 +58,13 @@ export function NativeSelect(props: NativeSelectProps) {
     () => merged,
     () => merged.onValueChange,
   );
-  const shown = () =>
-    merged.value ?? merged.defaultValue ?? (merged.placeholder === undefined ? undefined : "");
+  let select!: HTMLSelectElement;
+  createResetEffect(
+    () => select,
+    () => {
+      if (merged.value !== undefined) select.value = merged.value;
+    },
+  );
   const items = () =>
     merged.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item));
   return (
@@ -77,8 +82,9 @@ export function NativeSelect(props: NativeSelectProps) {
           <select
             {...rest}
             {...control}
+            ref={select}
             class="culmen-native-select__input"
-            {...(shown() === undefined ? {} : { value: shown() })}
+            {...(merged.value === undefined ? {} : { value: merged.value })}
             onChange={(event) => {
               change(event);
               if (merged.value !== undefined) event.currentTarget.value = merged.value;
@@ -90,10 +96,16 @@ export function NativeSelect(props: NativeSelectProps) {
                 {merged.placeholder}
               </option>
             </Show>
-            <For each={items()}>
+            <For each={items()} keyed={({ value }) => value}>
               {(item) => (
-                <option value={item.value} disabled={item.disabled}>
-                  {item.label}
+                <option
+                  value={item().value}
+                  disabled={item().disabled}
+                  defaultSelected={
+                    merged.value === undefined && item().value === merged.defaultValue
+                  }
+                >
+                  {item().label}
                 </option>
               )}
             </For>

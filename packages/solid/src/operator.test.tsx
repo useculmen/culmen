@@ -14,6 +14,7 @@ import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import { DatePicker } from "./date-picker/date-picker.tsx";
+import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
@@ -672,4 +673,27 @@ test("an agent cannot change a checkbox that is mixed, and says why", async () =
   expect(ok).toBe(false);
   expect(error?.message).toContain("one by one");
   expect((await set("Billing", "setChecked", true)).ok).toBe(true);
+});
+
+test("an agent picks a range by its first and last date, and undo empties it", async () => {
+  const { agent, undoAll } = mount(() => (
+    <>
+      <DateRangePicker label="Stay" minDays={2} />
+      <TextField label="Note" />
+      <Combobox label="Role" items={items} />
+    </>
+  ));
+  const shown = () => agent.snapshot().find(({ label }) => label === "Stay")!.value;
+  const pick = (ref: string, ...args: string[]) =>
+    agent.act({ steps: [{ ref, action: "setValue", args }] });
+  expect(await pick("Stay", "2026-03-02", "2026-03-06")).toMatchObject({ ok: true });
+  expect(shown()).toEqual(["2026-03-02", "2026-03-06"]);
+  expect(await pick("Stay", "2026-03-02")).toMatchObject({ ok: false });
+  expect(await pick("Note", "one", "two")).toMatchObject({ ok: false });
+  const search = { ref: "Role", action: "setQuery", args: ["Edi", "Adm"] };
+  expect(await agent.act({ steps: [search] })).toMatchObject({ ok: true });
+  expect(page.getByRole("combobox", { name: "Role" }).element()).toHaveProperty("value", "Edi");
+  expect(shown()).toEqual(["2026-03-02", "2026-03-06"]);
+  await undoAll();
+  expect(shown()).toBeNull();
 });

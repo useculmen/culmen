@@ -12,6 +12,11 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  data: {
+    "aria-label": { type: "string", required: true, holds: "The name of the group" },
+    children: { type: "components", required: true, holds: "Toggles, each with its own value" },
+    multiple: { type: "boolean", holds: "Whether several toggles can be pressed at once" },
+  },
   state: {
     value: { type: "string[]", holds: "The values of the pressed toggles" },
   },
