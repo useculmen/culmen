@@ -21,7 +21,9 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "storybook": "storybook dev --port 6007",
+    "build:storybook": "storybook build --output-dir storybook-static"
   },
   "dependencies": {
     "@culmen/core": "workspace:*",

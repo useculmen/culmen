@@ -1,0 +1,213 @@
+import {
+  changeActions,
+  describeChanges,
+  describeTextRefusal,
+  pressTargets,
+  shownState,
+} from "@culmen/conformance/change";
+import { changeAs, type ChangeDetails } from "@culmen/core";
+import { useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { Checkbox } from "./checkbox/checkbox.tsx";
+import { Dialog } from "./dialog/index.ts";
+import { Select } from "./select/select.tsx";
+import { mount } from "./story-support/mount.tsx";
+import { TextField } from "./text-field/text-field.tsx";
+
+type OnChange = (value: unknown, details: ChangeDetails) => void;
+
+const view = (element: (onChange: OnChange) => ReactNode) => ({
+  render: (onChange: OnChange, container: HTMLElement) => mount(element(onChange), container),
+});
+
+function Controlled<T>({
+  start,
+  onChange,
+  children,
+}: {
+  start: T;
+  onChange: OnChange;
+  children: (value: T, change: (value: T, details: ChangeDetails) => void) => ReactNode;
+}) {
+  const [value, setValue] = useState(start);
+  return children(value, (next, details) => {
+    onChange(next, details);
+    if (!details.canceled) setValue(next);
+  });
+}
+
+const { type, toggle, pickNext, pressLastButton } = changeActions;
+const { value, checked } = shownState;
+const items = ["Viewer", "Editor", "Admin"];
+const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
+const pressed = {
+  reason: "press",
+  source: "mouse",
+  act: toggle,
+  shown: checked,
+  press: pressTargets.input,
+} as const;
+const picked = {
+  reason: "item-press",
+  source: "keyboard",
+  act: pickNext,
+  shown: (container: HTMLElement) => container.querySelector('[role="combobox"]')!.textContent,
+} as const;
+
+describeChanges([
+  {
+    name: "TextField",
+    ...typed,
+    ...view((change) => <TextField label="Name" defaultValue="Ada" onValueChange={change} />),
+  },
+  {
+    name: "Controlled TextField",
+    ...typed,
+    ...view((change) => (
+      <Controlled start="Ada" onChange={change}>
+        {(name, setName) => <TextField label="Name" value={name} onValueChange={setName} />}
+      </Controlled>
+    )),
+  },
+  {
+    name: "Checkbox",
+    ...pressed,
+    ...view((change) => <Checkbox onCheckedChange={change}>Agree</Checkbox>),
+  },
+  {
+    name: "Controlled Checkbox",
+    ...pressed,
+    ...view((change) => (
+      <Controlled start={false} onChange={change}>
+        {(agreed, setAgreed) => (
+          <Checkbox checked={agreed} onCheckedChange={setAgreed}>
+            Agree
+          </Checkbox>
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    name: "Select",
+    ...picked,
+    ...view((change) => (
+      <Select label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Dialog",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector(".culmen-dialog") !== null,
+    ...view((change) => (
+      <Dialog.Root onOpenChange={change}>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Title>Share</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>
+    )),
+  },
+]);
+
+describeTextRefusal(
+  "TextField",
+  view((change) => <TextField label="Code" onValueChange={change} defaultValue="1234" />).render,
+);
+
+describeTextRefusal(
+  "Controlled TextField",
+  view((change) => (
+    <Controlled start="1234" onChange={change}>
+      {(code, setCode) => <TextField label="Code" value={code} onValueChange={setCode} />}
+    </Controlled>
+  )).render,
+);
+
+test("a refusal after a form reset keeps what the reset chose", async () => {
+  let refuse = false;
+  const form = document.body.appendChild(document.createElement("form"));
+  const dispose = mount(
+    <TextField
+      label="Name"
+      defaultValue="Ada"
+      onValueChange={(_value, details) => refuse && details.cancel()}
+    />,
+    form,
+  );
+  const input = form.querySelector("input")!;
+  await userEvent.type(input, "m");
+  form.reset();
+  refuse = true;
+  await userEvent.type(input, "x");
+  expect(input.value).toBe("Ada");
+  dispose();
+  form.remove();
+});
+
+test("gives an app its own ref and events on the input", async () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const ref = { current: null as HTMLInputElement | null };
+  const onChange = vi.fn();
+  const onInput = vi.fn();
+  const dispose = mount(
+    <TextField label="Name" ref={ref} onChange={onChange} onInput={onInput} />,
+    container,
+  );
+  const input = container.querySelector("input")!;
+  expect(ref.current).toBe(input);
+  await userEvent.type(input, "A");
+  expect(onChange).toHaveBeenCalledOnce();
+  expect(onInput).toHaveBeenCalledOnce();
+  dispose();
+  expect(ref.current).toBeNull();
+  container.remove();
+});
+
+test.each([
+  ["uncontrolled", { defaultValue: "Ada" }],
+  ["controlled", { value: "Ada" }],
+])("a refused change that a script makes to a %s TextField is undone", async (_name, given) => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const dispose = mount(
+    <TextField label="Name" {...given} onValueChange={(_value, details) => details.cancel()} />,
+    container,
+  );
+  const input = container.querySelector("input")!;
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  set.call(input, "Grace");
+  input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  await expect.poll(() => input.value).toBe("Ada");
+  dispose();
+  container.remove();
+});
+
+test("an agent's choice in a Select says which agent made it", async () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const seen: ChangeDetails[] = [];
+  const dispose = mount(
+    <Select label="Role" items={items} onValueChange={(_value, details) => seen.push(details)} />,
+    container,
+  );
+  await userEvent.click(container.querySelector('[role="combobox"]')!);
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].at(-1)!;
+  changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
+  await expect.poll(() => seen.length).toBe(1);
+  expect(seen[0]).toMatchObject({ source: "agent", agentId: "a1" });
+  dispose();
+  container.remove();
+});
+
+test("calls the app's own onChange on a Checkbox", async () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const onChange = vi.fn();
+  const dispose = mount(<Checkbox onChange={onChange}>Agree</Checkbox>, container);
+  await userEvent.click(container.querySelector("input")!);
+  expect(onChange).toHaveBeenCalledOnce();
+  dispose();
+  container.remove();
+});
