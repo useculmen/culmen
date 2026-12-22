@@ -16,9 +16,13 @@ export const selectItems = [
 export interface SelectContract extends FieldContract, SpecProps<typeof spec> {
   placeholder?: string;
   name?: string;
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  value?: string | string[] | null;
+  defaultValue?: string | string[] | null;
+  onValueChange?: (value: string | string[] | null) => void;
+  multiple?: boolean;
+  searchable?: boolean;
+  clearable?: boolean;
+  items?: readonly { value: string; label: string; group?: string; keywords?: string[] }[];
 }
 
 const contract = uiSdkContract(
@@ -29,6 +33,23 @@ const contract = uiSdkContract(
 const listbox = () => document.querySelector<HTMLElement>('[role="listbox"][data-open]');
 const combobox = () => page.getByRole("combobox", { name: "Role" });
 const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+
+const shown = () =>
+  options()
+    .filter((option) => option.checkVisibility())
+    .map((option) => option.textContent);
+const headings = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="group"]')]
+    .filter((group) => group.checkVisibility())
+    .map((group) => document.getElementById(group.getAttribute("aria-labelledby")!)!.textContent);
+
+const clear = () => document.querySelector<HTMLElement>(".culmen-select__clear");
+
+const regions = [
+  { value: "nl", label: "Netherlands", group: "Europe", keywords: ["Holland"] },
+  { value: "pe", label: "Peru", group: "Americas" },
+  { value: "no", label: "Norway", group: "Europe" },
+];
 
 export function describeSelect(render: Render<SelectContract>, { scripted = true } = {}) {
   describeField(render, spec, contract);
@@ -160,6 +181,87 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
       await userEvent.click(options()[0]!);
       expect(new FormData(form).get("role")).toBe("viewer");
       expect(form.checkValidity()).toBe(true);
+    });
+  });
+
+  describe.runIf(scripted)("Select with several choices", () => {
+    test("keeps the list open and sums up what is chosen", async () => {
+      const onValueChange = vi.fn();
+      const trigger = mount({ multiple: true, onValueChange });
+      await userEvent.click(combobox());
+      await userEvent.click(options()[0]!);
+      expect(listbox()).not.toBe(null);
+      await userEvent.click(options()[1]!);
+      expect(trigger.textContent).toBe("Viewer and Editor");
+      await userEvent.click(options()[3]!);
+      expect(trigger.textContent).toBe("Viewer, Editor, and 1 more");
+      await userEvent.click(options()[0]!);
+      expect(onValueChange).toHaveBeenLastCalledWith(["editor", "admin"], expect.anything());
+    });
+
+    test("submits every value under its name", () => {
+      const form = document.createElement("form");
+      document.body.append(form);
+      disposers.push(
+        render(
+          { label: "Role", name: "role", multiple: true, defaultValue: ["viewer", "admin"] },
+          form,
+        ),
+      );
+      expect(new FormData(form).getAll("role")).toEqual(["viewer", "admin"]);
+    });
+  });
+
+  describe.runIf(scripted)("Select search and groups", () => {
+    test.each(["light", "dark"])(
+      "passes axe with a search field and groups in %s",
+      async (mode) => {
+        document.body.dataset.mode = mode;
+        mount({ searchable: true, clearable: true, items: regions, defaultValue: "pe" });
+        await userEvent.click(combobox());
+        expect(headings()).toEqual(["Europe", "Americas"]);
+        await animationsDone();
+        const { violations } = await axe.run(document.body);
+        expect(violations.map((violation) => violation.id)).toEqual([]);
+      },
+    );
+
+    test("filters by label and keyword, hides empty groups and chooses with Enter", async () => {
+      const trigger = mount({ searchable: true, items: regions });
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await vi.waitFor(() => expect(document.activeElement!.tagName).toBe("INPUT"));
+      expect(shown()).toEqual(["Netherlands", "Norway", "Peru"]);
+      await userEvent.keyboard("per");
+      expect(headings()).toEqual(["Americas"]);
+      await userEvent.keyboard("{Backspace}{Backspace}{Backspace}holl");
+      expect(shown()).toEqual(["Netherlands"]);
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      expect(trigger.textContent).toBe("Netherlands");
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    test("says so when nothing matches", async () => {
+      mount({ searchable: true, items: regions });
+      await userEvent.click(combobox());
+      await userEvent.type(document.querySelector(".culmen-select__search")!, "zz");
+      expect(shown()).toEqual([]);
+      expect(document.querySelector('[role="status"]')!.textContent).toBe("No matches");
+    });
+  });
+
+  describe.runIf(scripted)("Select clear button", () => {
+    test("shows only while something is chosen, clears it and returns focus", async () => {
+      const onValueChange = vi.fn();
+      const trigger = mount({ clearable: true, defaultValue: "editor", size: "sm", onValueChange });
+      const { width, height } = clear()!.getBoundingClientRect();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+      await userEvent.click(clear()!);
+      expect(onValueChange).toHaveBeenLastCalledWith(null, expect.anything());
+      expect(trigger.textContent).toBe("Choose a role");
+      expect(clear()).toBe(null);
+      expect(document.activeElement).toBe(trigger);
+      expect(listbox()).toBe(null);
     });
   });
 }

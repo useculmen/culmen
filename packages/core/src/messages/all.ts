@@ -32,6 +32,7 @@ export * from "./range-slider.ts";
 export * from "./reasoning.ts";
 export * from "./resizable.ts";
 export * from "./segmented-bar.ts";
+export * from "./select.ts";
 export * from "./sidebar.ts";
 export * from "./sources.ts";
 export * from "./stepper.ts";
