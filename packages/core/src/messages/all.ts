@@ -1,3 +1,4 @@
+export * from "./agent-presence.ts";
 export * from "./agent-status.ts";
 export * from "./app-shell.ts";
 export * from "./approval-request.ts";

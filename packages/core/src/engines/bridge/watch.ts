@@ -16,7 +16,7 @@ const isConsequential = (element: Element) =>
     element.form !== null &&
     formActions.has(element.type));
 
-const nameOf = (element: Element) => {
+export const nameOf = (element: Element) => {
   const labels = (element.getAttribute("aria-labelledby") ?? "")
     .split(/\s+/)
     .map((id) => (id ? document.getElementById(id)?.textContent?.trim() : ""));
