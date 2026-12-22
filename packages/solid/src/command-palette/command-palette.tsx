@@ -1,5 +1,5 @@
 import { commandPaletteMessages, createChange, type ChangeDetails } from "@culmen/core";
-import { createSignal, For, merge, Show } from "solid-js";
+import { createMemo, createSignal, For, merge, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
 import {
@@ -10,9 +10,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPage,
   CommandSeparator,
   CommandShortcut,
+  type CommandData,
 } from "@ui-sdk/solid/command";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconName } from "@culmen/icons";
@@ -67,51 +67,154 @@ export interface CommandPaletteProps {
   emptyMessage?: JSX.Element;
 }
 
-const pages = (items: CommandPaletteData): CommandPaletteItem[] =>
-  items.flatMap((entry) => {
-    if (typeof entry === "string" || "type" in entry) {
-      return typeof entry !== "string" && entry.type === "group" ? pages(entry.items) : [];
+const step = 50;
+
+interface Command {
+  value: string;
+  label: string;
+  keywords?: string[];
+  disabled?: boolean;
+  shortcut?: string;
+  items?: Entry[];
+  item: CommandPaletteItem;
+}
+
+interface CommandGroupEntry {
+  type: "group";
+  label: string;
+  items: Command[];
+}
+
+type Entry = Command | CommandGroupEntry | CommandPaletteSeparator;
+
+const toEntries = (items: CommandPaletteData, unique: (value: string) => string): Entry[] =>
+  items.flatMap((entry): Entry[] => {
+    if (typeof entry === "string")
+      return [{ value: unique(entry), label: entry, item: { value: entry, label: entry } }];
+    if (!("type" in entry)) {
+      const { value, items: page, icon: _icon, ...rest } = entry;
+      return [
+        {
+          ...rest,
+          value: unique(value),
+          item: entry,
+          ...(page === undefined ? {} : { items: toEntries(page, unique) }),
+        },
+      ];
     }
-    return entry.items === undefined ? [] : [entry, ...pages(entry.items)];
+    if (entry.type === "separator") return [entry];
+    const runs: Entry[] = [];
+    for (const child of toEntries(entry.items, unique)) {
+      const last = runs.at(-1);
+      if ("type" in child) runs.push(child);
+      else if (last && "type" in last && last.type === "group" && last.label === entry.label)
+        last.items.push(child);
+      else runs.push({ type: "group", label: entry.label, items: [child] });
+    }
+    return runs;
   });
 
-function Entries(props: { items: CommandPaletteData }) {
+const toCommands = (items: CommandPaletteData) => {
+  const values = new Map<string, string>();
+  const entries = toEntries(items, (value) => {
+    let key = value;
+    for (let copy = 2; values.has(key); copy++) key = `${value} (${copy})`;
+    values.set(key, value);
+    return key;
+  });
+  return { entries, valueOf: (key: string) => values.get(key) ?? key };
+};
+
+type Row =
+  | { type: "item"; key: string; command: Command; index: number }
+  | { type: "group"; key: string; label: string; heading: boolean; rows: Row[] }
+  | { type: "separator"; key: string };
+
+const takeRows = (entries: readonly Entry[], limit: number, taken = { count: 0 }): Row[] => {
+  const rows: Row[] = [];
+  let heading: string | undefined;
+  for (const [at, entry] of entries.entries()) {
+    if (taken.count >= limit) break;
+    if (!("type" in entry)) {
+      rows.push({ type: "item", key: `item-${entry.value}`, command: entry, index: taken.count++ });
+      continue;
+    }
+    const key = `${entry.type}-${at}`;
+    if (entry.type === "separator") {
+      rows.push({ type: "separator", key });
+      continue;
+    }
+    rows.push({
+      type: "group",
+      key,
+      label: entry.label,
+      heading: entry.label !== heading,
+      rows: takeRows(entry.items, limit, taken),
+    });
+    heading = entry.label;
+  }
+  return rows;
+};
+
+const countCommands = (entries: readonly Entry[]) =>
+  entries.reduce(
+    (count, entry) =>
+      count + ("type" in entry ? (entry.type === "group" ? entry.items.length : 0) : 1),
+    0,
+  );
+
+function PaletteItem(props: { command: Command; index: number | undefined }) {
   return (
-    <For each={props.items}>
-      {(entry) => {
-        if (typeof entry === "string") entry = { value: entry, label: entry };
-        if ("type" in entry) {
-          if (entry.type === "separator")
-            return <CommandSeparator class="culmen-command-palette__separator" />;
+    <CommandItem
+      class="culmen-command-palette__item"
+      value={props.command.value}
+      label={props.command.item.label}
+      keywords={props.command.item.keywords ?? []}
+      disabled={props.command.item.disabled ?? false}
+      {...(props.index === undefined ? {} : { index: props.index })}
+      {...(props.command.item.shortcut === undefined
+        ? {}
+        : { shortcut: props.command.item.shortcut })}
+      {...(props.command.item.items === undefined ? {} : { page: props.command.value })}
+      data-page={props.command.item.items === undefined ? undefined : ""}
+    >
+      <Show when={props.command.item.icon}>
+        {(name) => <Icon name={name()} class="culmen-command-palette__icon" decorative />}
+      </Show>
+      {props.command.item.label}
+      <Show when={props.command.item.shortcut}>
+        <CommandShortcut class="culmen-command-palette__shortcut" />
+      </Show>
+    </CommandItem>
+  );
+}
+
+function Rows(props: { rows: readonly Row[]; partial: boolean }) {
+  return (
+    <For each={props.rows} keyed={(row) => row.key}>
+      {(current) => {
+        const row = () => current();
+        const item = () => row() as Extract<Row, { type: "item" }>;
+        const group = () => row() as Extract<Row, { type: "group" }>;
+        const { type } = untrack(row);
+        if (type === "separator")
+          return <CommandSeparator class="culmen-command-palette__separator" />;
+        if (type === "group")
           return (
-            <CommandGroup class="culmen-command-palette__group">
-              <CommandGroupLabel class="culmen-command-palette__group-label">
-                {entry.label}
-              </CommandGroupLabel>
-              <Entries items={entry.items} />
+            <CommandGroup
+              class="culmen-command-palette__group"
+              aria-label={group().heading ? undefined : group().label}
+            >
+              <Show when={group().heading}>
+                <CommandGroupLabel class="culmen-command-palette__group-label">
+                  {group().label}
+                </CommandGroupLabel>
+              </Show>
+              <Rows rows={group().rows} partial={props.partial} />
             </CommandGroup>
           );
-        }
-        const item = entry;
         return (
-          <CommandItem
-            class="culmen-command-palette__item"
-            value={item.value}
-            label={item.label}
-            keywords={item.keywords ?? []}
-            disabled={item.disabled ?? false}
-            {...(item.shortcut === undefined ? {} : { shortcut: item.shortcut })}
-            {...(item.items === undefined ? {} : { page: item.value })}
-            data-page={item.items === undefined ? undefined : ""}
-          >
-            <Show when={item.icon}>
-              {(name) => <Icon name={name()} class="culmen-command-palette__icon" decorative />}
-            </Show>
-            {item.label}
-            <Show when={item.shortcut}>
-              <CommandShortcut class="culmen-command-palette__shortcut" />
-            </Show>
-          </CommandItem>
+          <PaletteItem command={item().command} index={props.partial ? item().index : undefined} />
         );
       }}
     </For>
@@ -122,11 +225,18 @@ export function CommandPalette(props: CommandPaletteProps) {
   const { t } = useMessages(commandPaletteMessages);
   const merged = merge({} as const, props);
   const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
+  const [limit, setLimit] = createSignal(step);
   const open = () => merged.open ?? shown();
   const change = (next: boolean, details: ChangeDetails) => {
     merged.onOpenChange?.(next, details);
-    if (!details.canceled) setShown(next);
+    if (details.canceled) return;
+    setShown(next);
+    setLimit(step);
   };
+  const commands = createMemo(() => toCommands(merged.items));
+  const publicValue = (key: string) => commands().valueOf(key);
+  const changePages = (keys: string[], details: ChangeDetails) =>
+    merged.onPagesChange?.(keys.map(publicValue), details);
   const text = createTextRestore();
   let input!: HTMLInputElement;
   const changeQuery = (query: string, details: ChangeDetails) => {
@@ -143,7 +253,9 @@ export function CommandPalette(props: CommandPaletteProps) {
     ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
     ...(merged.onPagesChange === undefined
       ? {}
-      : { onPagesChange: attributed(merged.onPagesChange) }),
+      : {
+          onPagesChange: attributed(changePages),
+        }),
   });
   useShortcut(
     () => merged.shortcut,
@@ -159,8 +271,12 @@ export function CommandPalette(props: CommandPaletteProps) {
         <Command
           {...commandState()}
           class="culmen-command-palette__command"
+          items={commands().entries as CommandData}
+          onValueChange={(_value, { index }) => {
+            if (index > limit() - step / 2) setLimit(index + step);
+          }}
           onAction={(value: string, { source, event }) => {
-            merged.onAction?.(value);
+            merged.onAction?.(publicValue(value));
             change(false, createChange("item-press", { source, event }));
           }}
         >
@@ -176,17 +292,25 @@ export function CommandPalette(props: CommandPaletteProps) {
               placeholder={merged.placeholder ?? t("commandPalette.placeholder")}
             />
           </div>
-          <CommandList class="culmen-command-palette__list">
-            <CommandPage>
-              <Entries items={merged.items} />
-            </CommandPage>
-            <For each={pages(merged.items)}>
-              {(page) => (
-                <CommandPage value={page.value}>
-                  <Entries items={page.items!} />
-                </CommandPage>
-              )}
-            </For>
+          <CommandList
+            class="culmen-command-palette__list"
+            onScroll={(event) => {
+              const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+              const full =
+                event.currentTarget.querySelectorAll('[role="option"]').length >= limit();
+              if (full && scrollHeight - scrollTop < 2 * clientHeight)
+                setLimit((count) => count + step);
+            }}
+          >
+            {(state) => {
+              const items = () => state.items as Entry[];
+              return (
+                <Rows
+                  rows={takeRows(items(), limit())}
+                  partial={countCommands(items()) > limit()}
+                />
+              );
+            }}
           </CommandList>
           <CommandEmpty class="culmen-command-palette__empty">
             {merged.emptyMessage ?? t("commandPalette.empty")}

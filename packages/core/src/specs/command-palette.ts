@@ -12,6 +12,7 @@ export default defineSpec({
   behavior: [
     "A command can lead with a decorative icon, and the other commands line up with it.",
     "It opens and closes with no animation, because people use it many times a day.",
+    "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them.",
   ],
   parts: {
     root: { element: "div" },
