@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
-import type { ChildComponent, ComponentSpec, DataValues } from "@culmen/core";
+import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
+import type { ComponentSpec } from "@culmen/core";
 import type textField from "@culmen/core/specs/text-field";
 import type textArea from "@culmen/core/specs/text-area";
 import type inputGroup from "@culmen/core/specs/input-group";
@@ -37,29 +38,9 @@ import type { DateRangePickerProps } from "./date-range-picker/date-range-picker
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 
-type Rendered<T> = T extends ChildComponent
-  ? JSX.Element
-  : T extends object
-    ? { [K in keyof T]: Rendered<T[K]> }
-    : T;
+type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
-type Data<S extends ComponentSpec> = Rendered<DataValues<NonNullable<S["data"]>>>;
-
-type RequiredKeys<T> = {
-  [K in keyof T]-?: Record<never, never> extends Pick<T, K> ? never : K;
-}[keyof T];
-
-type Matches<S extends ComponentSpec, Props> = [Exclude<keyof Data<S>, keyof Props>] extends [never]
-  ? Data<S> extends Pick<Props, keyof Data<S> & keyof Props>
-    ? [RequiredKeys<Props>] extends [RequiredKeys<Data<S>>]
-      ? true
-      : { missing: Exclude<RequiredKeys<Props>, RequiredKeys<Data<S>>> }
-    : "a value the spec allows does not fit the prop"
-  : { unknown: Exclude<keyof Data<S>, keyof Props> };
-
-type All<T extends Record<string, true>> = T;
-
-export type SpecDataMatchesProps = All<{
+export type SpecDataMatchesProps = AllMatch<{
   TextField: Matches<typeof textField, TextFieldProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
   InputGroup: Matches<typeof inputGroup, InputGroupProps>;
