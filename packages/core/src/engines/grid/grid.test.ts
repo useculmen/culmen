@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { createMemoryRows, type GridQuery } from "./index.ts";
+import { checkAction } from "../../contract.ts";
+import { createMemoryRows, gridActions, type GridQuery } from "./index.ts";
 
 const invoices = [
   { id: "a", customer: "Zed", total: 90, due: "2026-12-01" },
@@ -40,6 +41,27 @@ test("filters, sorts and pages, with empty values last in both directions", asyn
     limit: 1,
   });
   expect(page).toMatchObject({ total: 2, rows: [{ id: "b" }] });
+});
+
+test("groups in the order of the data, and leaves the rows of a closed group out", async () => {
+  const query = {
+    groupBy: "customer",
+    sorts: [{ key: "total", direction: "descending" }],
+  } as const;
+  const groups = [
+    { key: "Zed", value: "Zed", count: 1 },
+    { key: "Ada", value: "Ada", count: 2 },
+  ];
+  expect(await read(source(), query)).toMatchObject({
+    rows: [{ id: "a" }, { id: "b" }, { id: "c" }],
+    total: 3,
+    groups,
+  });
+  expect(await read(source(), { ...query, collapsedGroups: ["Zed"], limit: 1 })).toMatchObject({
+    rows: [{ id: "b" }],
+    total: 2,
+    groups,
+  });
 });
 
 test("saves edits to one row together and tells subscribers once", async () => {
@@ -96,4 +118,16 @@ test("saves nothing when a check throws", async () => {
     ]),
   ).rejects.toThrow("offline");
   expect((await read(rows)).rows[0]!.version).toBe("0");
+});
+
+test("checks what an agent sends before it reaches the grid", () => {
+  const edit = { rowId: "a", key: "total" };
+  expect(checkAction(gridActions, "editCells", { cells: [{ ...edit, value: "95" }] })).toEqual([]);
+  expect(checkAction(gridActions, "editCells", { cells: [edit] })).toMatchObject([
+    { name: "cells[0].value" },
+  ]);
+  const filter = { key: "total", operator: "near", values: ["95"] };
+  expect(checkAction(gridActions, "filter", { filters: [filter] })).toMatchObject([
+    { name: "filters[0].operator" },
+  ]);
 });
