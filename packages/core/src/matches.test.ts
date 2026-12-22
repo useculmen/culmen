@@ -21,9 +21,18 @@ describe("findMatches", () => {
     expect(found("Zoë met Zoe\u0308 and ZOE", "zoe")).toEqual(["Zoë", "Zoe\u0308", "ZOE"]);
     expect(found("🎉 İstanbul café", "istanbul cafe")).toEqual(["İstanbul", "café"]);
     expect(found("Zoe", "ZOË")).toEqual(["Zoe"]);
+    expect(found("Đà Nẵng", "da nang")).toEqual(["Đà", "Nẵng"]);
+    expect(found("سَلام שָׁלוֹם", "سلام שלום")).toEqual(["سَلام", "שָׁלוֹם"]);
   });
 
-  it("joins matches that overlap or touch", () => {
+  it("finds a Greek word in capitals and in small letters", () => {
+    expect(found("ΟΔΟΣ, οδός", "οδος")).toEqual(["ΟΔΟΣ", "οδός"]);
+    expect(found("ΟΔΟΣ, οδός", "ΟΔΟΣ")).toEqual(["ΟΔΟΣ", "οδός"]);
+  });
+
+  it("joins matches that overlap, touch or lie inside one another", () => {
+    expect(found("uploading", "up loading")).toEqual(["uploading"]);
+    expect(found("uploading", "uploading load")).toEqual(["uploading"]);
     expect(found("uploading", "upload loading")).toEqual(["uploading"]);
   });
 

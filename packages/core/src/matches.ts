@@ -5,9 +5,17 @@ export interface MarkedText {
   marked: boolean;
 }
 
-const accents = /[\u0300-\u036f]/g;
+const accents =
+  /[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0610-\u061a\u064b-\u065f\u0670]/g;
 
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replaceAll(accents, "");
+const plainLetters: Readonly<Record<string, string>> = { đ: "d", ħ: "h", ł: "l", ø: "o", ς: "σ" };
+
+const fold = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replaceAll(accents, "")
+    .replaceAll(/[đħłøς]/g, (letter) => plainLetters[letter]!);
 
 const foldWithPlaces = (text: string) => {
   let letters = "";

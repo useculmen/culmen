@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "Text with the parts that match a search marked, so a person sees why a result was found.",
   behavior: [
-    "A query as one string marks each of its words wherever it appears, in any case and with or without accents. A list marks each entry as it is written, which suits a phrase.",
+    "A query as one string marks each of its words wherever it appears, in any case and with or without accents or vowel marks. A list marks each entry as it is written, which suits a phrase.",
     "When a search service already says where the matches are, give `passages` instead. They have the same format as the passages of Annotations.",
     "Most screen readers do not announce the marks, so the text has to make sense without them.",
   ],
