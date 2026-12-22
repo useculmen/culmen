@@ -23,6 +23,7 @@ import {
   type TableFeatures,
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
+import { createChange, type ChangeDetails } from "./change.ts";
 import { matchesFilters, type GridFilter } from "./filter.ts";
 
 type GroupOf = (row: object) => string;
@@ -132,10 +133,12 @@ export interface DataTableOptions {
   defaultPage?: number | undefined;
   defaultPageSize?: number | undefined;
   defaultSelection?: readonly string[] | undefined;
-  onSortChange?: (sort: DataTableSort | null) => void;
-  onSelectionChange?: (ids: string[]) => void;
-  onPageChange?: (page: number) => void;
-  onPageSizeChange?: (size: number) => void;
+  onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onSelectionChange?: (ids: string[], details: ChangeDetails) => void;
+  onPaginationChange?: (
+    asked: { page?: number; pageSize?: number },
+    details: ChangeDetails,
+  ) => void;
 }
 
 const toSorting = (sort: DataTableSort | null | undefined): SortingState =>
@@ -230,25 +233,43 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
       requestRowSelection(functionalUpdate(updater, table.atoms.rowSelection.get())),
   });
 
+  let cause: ChangeDetails | undefined;
+
+  function change(details: ChangeDetails, run: () => void) {
+    const outer = cause;
+    cause = details;
+    try {
+      run();
+    } finally {
+      cause = outer;
+    }
+  }
+
   function requestSorting(next: SortingState) {
     const sort = toSort(next);
     if (sameSort(currentSort(table), sort)) return;
+    const details = cause ?? createChange("data-change");
+    options.onSortChange?.(sort, details);
+    if (details.canceled) return;
     if (controlled.sort === undefined) table.baseAtoms.sorting.set(() => next);
-    options.onSortChange?.(sort);
     if (!table.options.manualPagination)
       requestPagination({ ...table.atoms.pagination.get(), pageIndex: 0 });
   }
 
   function requestPagination(next: PaginationState) {
-    const current = table.atoms.pagination.get();
-    const shown = {
-      pageIndex: controlled.page === undefined ? next.pageIndex : current.pageIndex,
-      pageSize: controlled.pageSize === undefined ? next.pageSize : current.pageSize,
+    const { pageIndex, pageSize } = table.atoms.pagination.get();
+    const asked = {
+      ...(next.pageIndex === pageIndex ? {} : { page: next.pageIndex + 1 }),
+      ...(next.pageSize === pageSize ? {} : { pageSize: next.pageSize }),
     };
-    if (shown.pageIndex !== current.pageIndex || shown.pageSize !== current.pageSize)
-      table.baseAtoms.pagination.set(() => shown);
-    if (next.pageIndex !== current.pageIndex) options.onPageChange?.(next.pageIndex + 1);
-    if (next.pageSize !== current.pageSize) options.onPageSizeChange?.(next.pageSize);
+    if (Object.keys(asked).length === 0) return;
+    const details = cause ?? createChange("data-change");
+    options.onPaginationChange?.(asked, details);
+    if (details.canceled) return;
+    table.baseAtoms.pagination.set((shown) => ({
+      pageIndex: controlled.page === undefined ? next.pageIndex : shown.pageIndex,
+      pageSize: controlled.pageSize === undefined ? next.pageSize : shown.pageSize,
+    }));
   }
 
   function presentIds(ids: string[]) {
@@ -261,9 +282,11 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
   function requestRowSelection(next: RowSelectionState) {
     const ids = presentIds(selectedIds(next));
     if (sameIds(selectedIds(table.atoms.rowSelection.get()), ids)) return;
+    const details = cause ?? createChange("data-change");
+    options.onSelectionChange?.(ids, details);
+    if (details.canceled) return;
     if (controlled.selection === undefined)
       table.baseAtoms.rowSelection.set(() => toRowSelection(ids));
-    options.onSelectionChange?.(ids);
   }
 
   function control(state: DataTableState) {
@@ -330,5 +353,5 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     return { ids, hidden: ids.filter((id) => !shown[id]).length };
   }
 
-  return { table, control, update, selected };
+  return { table, control, update, change, selected };
 }

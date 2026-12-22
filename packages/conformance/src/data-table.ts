@@ -146,7 +146,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await userEvent.selectOptions(select, "5");
       await settle();
       expect(names(root)).toHaveLength(5);
-      expect(onPageSizeChange).toHaveBeenCalledWith(5);
+      expect(onPageSizeChange).toHaveBeenCalledWith(5, expect.anything());
       expect(part(root, "status")!.textContent).toBe("Showing 5 rows per page");
       expect(root.querySelectorAll(".culmen-pagination__link")).toHaveLength(1);
       await expectNoAxeViolations();
@@ -162,7 +162,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       expect(root.querySelector("tbody tr")!.hasAttribute("data-selected")).toBe(true);
       expect(part(root, "count")!.textContent).toBe("1 of 5 rows selected");
       expect(all!.indeterminate).toBe(true);
-      expect(onSelectionChange).toHaveBeenLastCalledWith(["ada"]);
+      expect(onSelectionChange).toHaveBeenLastCalledWith(["ada"], expect.anything());
       await userEvent.click(all!);
       await settle();
       expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
