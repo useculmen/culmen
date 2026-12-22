@@ -200,4 +200,8 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/stepper"), import("../stepper/stepper.tsx")]),
   },
+  DiffView: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/diff-view"), import("../diff-view/diff-view.tsx")]),
+  },
 };

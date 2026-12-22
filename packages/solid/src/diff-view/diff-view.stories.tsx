@@ -32,6 +32,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const wide = {
+  parameters: { screenshot: { width: 1000, height: 700 } },
+  render: (args) => (
+    <div style={{ "inline-size": "min(100vw - 2rem, 60rem)" }}>
+      <DiffView {...args} />
+    </div>
+  ),
+} satisfies Story;
+
 export const Playground: Story = {};
 
 export const TwoHunks: Story = {
@@ -48,4 +57,30 @@ export const TwoHunks: Story = {
      "build": "tsdown"
 `,
   },
+};
+
+export const ChangedWords: Story = {
+  args: {
+    words: true,
+    patch: `@@ -4,9 +4,9 @@ export interface UploadOptions {
+ /**
+- * Waits one second between attempts.
++ * Waits longer after each attempt.
+  */
+-const delay = (attempt: number) => 1000;
++const delay = (attempt: number) => 2 ** attempt * 100;
+ 
+-export const upload = async (file: File, limit = 3) => {
+-  log("Uploading", file.name);
++export const upload = async (file: File, attempts = 3) => {
++  log("Uploading in parts", file.name);
+   return send(file);
+ };
+`,
+  },
+};
+
+export const SideBySide: Story = {
+  ...wide,
+  args: { ...ChangedWords.args, layout: "split" },
 };

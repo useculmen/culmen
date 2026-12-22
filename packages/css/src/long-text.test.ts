@@ -26,6 +26,7 @@ const freeText = {
   checkbox: ".culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",
   "description-list": ".culmen-description-list__term, .culmen-description-list__details",
+  "diff-view": ".culmen-diff-view__file",
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",

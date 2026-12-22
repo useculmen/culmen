@@ -238,7 +238,10 @@ const partsOf = (
       const [start, end] = ranges[next] ?? [Infinity, Infinity];
       const changed = start <= at;
       const length = Math.min(text.length - from, (changed ? end : start) - at);
-      parts.push({ text: text.slice(from, from + length), kind, changed });
+      const last = parts.at(-1);
+      const part = text.slice(from, from + length);
+      if (last && last.kind === kind && last.changed === changed) last.text += part;
+      else parts.push({ text: part, kind, changed });
       from += length;
       at += length;
     }

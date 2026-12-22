@@ -113,6 +113,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
     ],
   },
   UsageBudget: { label: "Seat", used: 2, limit: 5 },
+  DiffView: { patch: "@@ -1 +1 @@\n-Sofa\n+Seat" },
 };
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
