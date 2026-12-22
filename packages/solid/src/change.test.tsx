@@ -517,6 +517,11 @@ describeChanges([
   {
     ...triggered,
     name: "NavigationMenu",
+    source: "keyboard",
+    act: async (container) => {
+      pressTargets.button(container).focus();
+      await userEvent.keyboard("{Enter}");
+    },
     ...view((change) => (
       <NavigationMenu.Root aria-label="Main" onValueChange={change}>
         <NavigationMenu.List>
