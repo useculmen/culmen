@@ -75,6 +75,7 @@ export const LongUnbrokenText: Story = {
 };
 
 export const AnswerWithReasoningAndSources: Story = {
+  parameters: { screenshot: { width: 414, height: 1160 } },
   render: () => {
     const replay = createReplay(answer);
     const [rating, setRating] = createSignal<MessageRating>(null);
