@@ -38,7 +38,7 @@ export const Sizes: Story = {
 
 export const TwoTone: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "1rem", "font-size": "2rem" }}>
       <For each={[false, true]}>
         {(twoTone) => (
           <For each={["approval", "agent", "delete", "chart", "send"] as const}>
