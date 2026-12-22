@@ -55,13 +55,13 @@ const flow: Flow<Step> = {
   ],
 };
 
-const edit = (change: FlowEdit<Step>, from = flow) => {
+const edit = (change: FlowEdit<Step> | FlowEdit<Step>[], from = flow) => {
   const result = editFlow(from, rules, change);
   if ("problem" in result) throw new Error(result.problem);
   return result;
 };
 
-const problemOf = (change: FlowEdit<Step>, from = flow) => {
+const problemOf = (change: FlowEdit<Step> | FlowEdit<Step>[], from = flow) => {
   const result = editFlow(from, rules, change);
   return "problem" in result ? result.problem : undefined;
 };
@@ -124,14 +124,22 @@ describe("editing", () => {
   test("a node and its links are added together or not at all", () => {
     const text = node("text", "send");
     const link = { from: "check", output: "no", to: "text" };
-    const { flow: next, change } = edit({ type: "add", node: text, links: [link] });
+    const { flow: next, change } = edit([
+      { type: "add", node: text },
+      { type: "connect", link },
+    ]);
     expect(ids(next)).toEqual([
       ["start", "check", "email", "text"],
       ["a", "b", "check-text"],
     ]);
     expect([change.nodes.length, change.links.length]).toEqual([1, 1]);
     const full = { ...link, output: "yes" };
-    expect(problemOf({ type: "add", node: text, links: [full] })).toBe("port-full");
+    expect(
+      problemOf([
+        { type: "add", node: text },
+        { type: "connect", link: full },
+      ]),
+    ).toBe("port-full");
   });
 
   test("a removed node takes its links with it", () => {
@@ -182,14 +190,13 @@ describe("reconnecting", () => {
 });
 
 describe("undoing", () => {
-  test.each<[string, FlowEdit<Step>]>([
+  test.each<[string, FlowEdit<Step> | FlowEdit<Step>[]]>([
     [
       "an added node",
-      {
-        type: "add",
-        node: node("text", "send"),
-        links: [{ from: "check", output: "no", to: "text" }],
-      },
+      [
+        { type: "add", node: node("text", "send") },
+        { type: "connect", link: { from: "check", output: "no", to: "text" } },
+      ],
     ],
     ["a removed node", { type: "remove", nodes: ["check"] }],
     ["two removed nodes", { type: "remove", nodes: ["start", "check"] }],
@@ -323,6 +330,46 @@ describe("undoing", () => {
 
 test("a copy of a flow is no change", () => {
   expect(compareFlows(rules, flow, structuredClone(flow))).toEqual({ nodes: [], links: [] });
+});
+
+test("a link put back where it was is no change, even when it did not name its ports", () => {
+  const ends = { from: "start", to: "check" };
+  expect(problemOf({ type: "reconnect", link: "a", ends })).toBe("no-change");
+});
+
+test("a removed link comes back under another name when its own is in use", () => {
+  const { flow: next, change } = edit({ type: "remove", links: ["b"] });
+  const ends = { from: "check", output: "no", to: "email", input: "file" };
+  const reused = edit({ type: "connect", link: { id: "b", ...ends } }, next).flow;
+  expect(undo(reused, change).links).toEqual([
+    flow.links[0],
+    { ...flow.links[1], id: "b-2" },
+    { id: "b", ...ends },
+  ]);
+});
+
+test("a node keeps its new kind while a link that came since needs it", () => {
+  const next = { ...added, nodes: added.nodes.with(3, { ...added.nodes[3]!, kind: "check" }) };
+  const change = compareFlows(rules, added, next);
+  expect(undo(next, change)).toEqual(added);
+  const more = edit({ type: "add", node: node("last", "send") }, next).flow;
+  const link = { from: "text", output: "yes", to: "last" };
+  const linked = edit({ type: "connect", link }, more).flow;
+  expect(undo(linked, change)).toEqual(linked);
+});
+
+test("only the links that still fit come back, and the others change nothing", () => {
+  const names = Array.from({ length: 300 }, (_, at) => String(at));
+  const wide: Flow<Step> = {
+    nodes: names.flatMap((name) => [node(`f${name}`, "send"), node(`t${name}`, "send")]),
+    links: names.map((name) => linkOf(name, `f${name}.out`, `t${name}.in`)),
+  };
+  const { flow: cut, change } = edit({ type: "remove", links: names }, wide);
+  const taken = names
+    .filter((_, at) => at % 2 === 0)
+    .map((name) => linkOf(`new-${name}`, `f${name}.out`, `t${name}.in`));
+  const { links } = undo({ ...cut, links: taken }, change);
+  expect(links).toHaveLength(300);
 });
 
 describe("the canvas contract", () => {

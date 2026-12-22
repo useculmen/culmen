@@ -2,7 +2,7 @@ import { sameValue } from "../../same-value.ts";
 import type { FlowChange, FlowLinkPatch } from "./change.ts";
 import type { Flow, FlowLink, FlowNode, FlowRules } from "./contract.ts";
 import { flowEditResult, type FlowEditResult } from "./edit.ts";
-import { linkProblem } from "./links.ts";
+import { flowLinkEnds, linkProblem, unusedFlowId } from "./links.ts";
 
 type Together<T> = readonly (readonly (keyof T)[])[];
 
@@ -68,26 +68,55 @@ const undoLinks = <N extends FlowNode>(
     if (patch && !sameEnds(link, now)) returning.push({ patch, link, now });
     else settled.push(link);
   }
-  for (const patch of patches)
-    if (patch.type === "removed" && !links.some(({ id }) => id === patch.id)) {
-      order.splice(patch.index, 0, patch.id);
-      returning.push({ patch, link: patch.before });
-    }
+  for (const patch of patches) {
+    if (patch.type !== "removed") continue;
+    const id = unusedFlowId([...links, ...returning.map(({ link }) => link)], patch.id);
+    order.splice(patch.index, 0, id);
+    returning.push({ patch, link: { ...patch.before, id } });
+  }
 
   for (;;) {
     const placed = [...settled];
-    const refused = returning.find(({ patch, link }) => {
+    const fits = ({ patch, link }: Returning) => {
       const problem = linkProblem({ nodes, links: placed }, rules, link);
-      placed.push(link);
-      return problem !== undefined && problem !== patch.problemBefore;
-    });
-    if (!refused) {
+      return problem === undefined || problem === patch.problemBefore;
+    };
+    let stays: Returning | undefined;
+    for (const entry of returning) {
+      if (fits(entry)) {
+        placed.push(entry.link);
+      } else if (entry.now) stays ??= entry;
+    }
+    if (!stays) {
       const placedById = new Map(placed.map((link) => [link.id, link]));
       return order.flatMap((id) => placedById.get(id) ?? []);
     }
-    returning = returning.filter((entry) => entry !== refused);
-    if (refused.now) settled.push(keepEnds(refused.link, refused.now));
+    settled.push(keepEnds(stays.link, stays.now!));
+    returning = returning.filter((entry) => entry !== stays);
   }
+};
+
+const withKindsInUse = <N extends FlowNode>(
+  nodes: readonly N[],
+  flow: Flow<N>,
+  links: readonly FlowLink[],
+  rules: FlowRules,
+): N[] => {
+  const before = new Map(flow.nodes.map((node) => [node.id, node]));
+  const broken = new Set(
+    links
+      .filter((link) => flow.links.includes(link))
+      .filter(
+        (link) => flowLinkEnds(flow, rules, link) && !flowLinkEnds({ nodes, links }, rules, link),
+      )
+      .flatMap(({ from, to }) => [from, to]),
+  );
+  return nodes.map((node) => {
+    const kind = before.get(node.id)?.kind;
+    return kind !== undefined && kind !== node.kind && broken.has(node.id)
+      ? { ...node, kind }
+      : node;
+  });
 };
 
 export const undoFlowChange = <N extends FlowNode>(
@@ -96,14 +125,16 @@ export const undoFlowChange = <N extends FlowNode>(
   change: FlowChange<N>,
 ): FlowEditResult<N> => {
   const patches = new Map(change.nodes.map((patch) => [patch.id, patch]));
-  const nodes = flow.nodes.map((node) => {
+  const restored = flow.nodes.map((node) => {
     const patch = patches.get(node.id);
     return patch?.type === "changed" ? restoreFields(node, patch, nodePlace) : node;
   });
   for (const patch of change.nodes)
     if (patch.type === "removed" && !flow.nodes.some(({ id }) => id === patch.id))
-      nodes.splice(patch.index, 0, patch.before);
+      restored.splice(patch.index, 0, patch.before);
 
+  const untouched = flow.links.filter(({ id }) => !change.links.some((patch) => patch.id === id));
+  const nodes = withKindsInUse(restored, flow, untouched, rules);
   const links = undoLinks({ nodes, links: flow.links }, rules, change.links);
   const linked = new Set(links.flatMap(({ from, to }) => [from, to]));
   const isUntouched = (node: N) => {
