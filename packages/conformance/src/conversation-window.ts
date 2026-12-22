@@ -193,5 +193,44 @@ export function describeConversationWindow(render: Render, { scripted = true } =
         expect(offset(text)! - from).toBeCloseTo(60, 0);
       }
     });
+
+    test("finishes a smooth scroll past turns not measured yet, without a jump", async () => {
+      const { viewport } = await mount();
+      viewport.scrollTop = 40_000;
+      await settle();
+      const offsets = () =>
+        new Map(
+          [...viewport.querySelectorAll<HTMLElement>(".culmen-conversation-window__item")].map(
+            (item) => [item.textContent, item.getBoundingClientRect().top],
+          ),
+        );
+      const scroll = { ended: false };
+      viewport.addEventListener("scrollend", () => (scroll.ended = true), { once: true });
+      let travelled = 0;
+      let last = offsets();
+      viewport.scrollBy({ top: -2000, behavior: "smooth" });
+      for (let index = 0; index < 300 && !scroll.ended; index += 1) {
+        await frame();
+        const next = offsets();
+        const shared = [...next.keys()].find((text) => last.has(text))!;
+        const step = next.get(shared)! - last.get(shared)!;
+        expect(step).toBeGreaterThanOrEqual(-1);
+        travelled += step;
+        last = next;
+      }
+      expect(travelled).toBeCloseTo(2000, -1);
+    });
+
+    test("keeps the reader's place when the window gets narrower", async () => {
+      const { root, viewport, place } = await mount();
+      viewport.scrollTop = 40_000;
+      await settle();
+      const before = place();
+      root.parentElement!.style.inlineSize = "10rem";
+      for (let index = 0; index < 6; index += 1) {
+        await frame();
+        expect(place()).toBe(before);
+      }
+    });
   });
 }
