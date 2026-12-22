@@ -102,6 +102,7 @@ export const specArgTypes = (spec: ComponentSpec) =>
       },
     ]),
   );
+export * from "./change.ts";
 export * from "./messages.ts";
 export * from "./theme.ts";
 export * from "./loading.ts";
