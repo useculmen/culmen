@@ -10,4 +10,6 @@ export * from "./model.ts";
 export { headerRow } from "./move.ts";
 export { cellsIn } from "./range.ts";
 export type { GridRange } from "./range.ts";
+export { suggestionCount, writeToRows } from "./suggestions.ts";
+export type { GridSuggestions } from "./suggestions.ts";
 export * from "./window.ts";

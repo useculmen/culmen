@@ -1,6 +1,8 @@
 import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
 import type { GridFilter } from "../../filter.ts";
+import type { StagedChange, StagedChanges } from "../operate/index.ts";
+import type { Actor } from "../runs/events.ts";
 import {
   createRowLoader,
   indexOfRow,
@@ -52,11 +54,19 @@ import {
 } from "./range.ts";
 import { isSame } from "./same.ts";
 import type { CellEdit, EditResult, GridRow, RowSource } from "./source.ts";
+import {
+  noSuggestions,
+  suggestionCount,
+  updateSuggestions,
+  type GridSuggestions,
+} from "./suggestions.ts";
 import type { GridColumn } from "./view.ts";
 
 const overscan = 4;
 
 const step = 4;
+
+const cellId = ({ rowId, key }: CellRef) => JSON.stringify([rowId, key]);
 
 const keptSteps = 100;
 
@@ -75,7 +85,7 @@ export interface GridEditor<T> extends GridCell {
   problem: string | null;
 }
 
-export type CellStatus = "saving" | "unsaved" | "rejected" | "conflict";
+export type CellStatus = "saving" | "unsaved" | "rejected" | "conflict" | "suggested";
 
 export interface CellProblem extends GridCell {
   status: Exclude<CellStatus, "saving">;
@@ -93,6 +103,7 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
   failure: { cause: unknown } | null;
   span: RowSpan;
   drafts: GridDrafts;
+  suggestions: GridSuggestions;
   active: GridCell;
   range: { anchor: GridCell; end: GridCell } | null;
   editor: GridEditor<T> | null;
@@ -105,6 +116,7 @@ export interface GridSettings<T extends object, C extends GridColumn<T> = GridCo
   columns: readonly C[];
   sorts?: readonly DataTableSort[] | undefined;
   filters?: readonly GridFilter[] | undefined;
+  staged?: StagedChanges | undefined;
 }
 
 export interface GridOptions {
@@ -145,8 +157,10 @@ const replaces = (key: GridKey) =>
 export const cellStatus = (
   row: ReadonlyMap<string, CellDraft> | undefined,
   key: string,
+  suggestion?: StagedChange,
 ): CellStatus | undefined => {
   const status = row?.get(key)?.status;
+  if (status === undefined && suggestion) return suggestion.saving ? "saving" : "suggested";
   return status === "unsaved" && [...row!.values()].some((draft) => draft.status === "saving")
     ? "saving"
     : status;
@@ -163,7 +177,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     rows: RowLoader<T>;
     drafts: GridDrafts;
   }
-  let controlled: Pick<GridSettings<T, C>, "sorts" | "filters"> = settings;
+  let controlled: Pick<GridSettings<T, C>, "sorts" | "filters" | "staged"> = settings;
+  let stopListening: (() => void) | undefined;
   let disconnect: (() => void) | undefined;
   let connected = false;
   let place = { top: 0, size: 0, rowSize: 0 };
@@ -183,6 +198,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     failure: null,
     span: { start: 0, count: 0 },
     drafts: noDrafts,
+    suggestions: noSuggestions,
     active: { row: 0, key: columns[0]?.key ?? "" },
     range: null,
     editor: null,
@@ -254,7 +270,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const shownValue = (column: C, { id, data }: { id: string; data: T }) => {
     const draft = draftAt(state.drafts, { rowId: id, key: column.key });
-    return draft ? draft.value : cellValue(column, data);
+    if (draft) return draft.value;
+    const suggestion = state.suggestions.get(id)?.get(column.key);
+    return suggestion ? suggestion.after : cellValue(column, data);
   };
 
   const isEditable = (column: C, row: T) =>
@@ -311,12 +329,43 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return results;
   };
 
+  const person: Actor = { kind: "person", id: "me" };
+  const agents = new Map<string, Actor>();
+
+  const noteWriter = (cells: readonly CellRef[], { source, agentId }: ChangeDetails) => {
+    for (const cell of cells)
+      if (source === "agent") agents.set(cellId(cell), { kind: "agent", id: agentId ?? "agent" });
+      else agents.delete(cellId(cell));
+  };
+
+  const recordSaved = (from: Book, edits: readonly CellEdit[], results: readonly EditResult[]) => {
+    const staged = from === book ? controlled.staged : undefined;
+    staged?.record(
+      edits.flatMap(({ rowId, key, value }, at) => {
+        const result = results[at];
+        const draft = draftAt(from.drafts, { rowId, key });
+        return result?.status === "saved" && draft
+          ? {
+              target: rowId,
+              key,
+              label: columnOf(key)?.header ?? key,
+              before: draft.before,
+              after: value,
+              by: agents.get(cellId({ rowId, key })) ?? person,
+              version: result.version,
+            }
+          : [];
+      }),
+    );
+  };
+
   const save = (from = book) => {
     const { drafts, edits } = startSaving(from.drafts);
     if (edits.length === 0) return;
     setDrafts(from, drafts);
     update({});
     const finish = (results: readonly EditResult[]) => {
+      recordSaved(from, edits, results);
       setDrafts(from, finishSaving(from.drafts, edits, results));
       update(announceProblems(from, edits));
       if (results.length >= edits.length) save(from);
@@ -350,6 +399,12 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     if (changes.length === 0) return;
     options.onCellsChange?.(changes, details);
     if (details.canceled) return;
+    const refused = changes.flatMap(({ rowId, key, value, before }) => {
+      const suggestion = state.suggestions.get(rowId)?.get(key);
+      return suggestion && !suggestion.applied && isSame(value, before) ? suggestion.id : [];
+    });
+    if (refused.length > 0) void settle("undo", refused);
+    noteWriter(changes, details);
     done = [...done, steps].slice(-keptSteps);
     undone = [];
     setDrafts(book, editCells(state.drafts, changes));
@@ -365,9 +420,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   ): { change: CellChange; step: Step } | undefined => {
     const cell = { rowId: row.id, key: column.key };
     const draft = draftAt(state.drafts, cell);
-    const from = shownValue(column, row);
     const again = draft?.status === "rejected" || draft?.status === "unsaved";
-    if (!again && isSame(value, from)) return undefined;
+    if (!again && isSame(value, shownValue(column, row))) return undefined;
+    const from = draft ? draft.value : cellValue(column, row.data);
     const { version } = row;
     return {
       change: { ...cell, value, before, version },
@@ -416,10 +471,62 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       return;
     }
     const [{ rowId, key }] = changes as [CellChange];
+    noteWriter(changes, details);
     const row = indexOfRow(state.blocks, rowId);
     setDrafts(book, editCells(state.drafts, changes));
     update(row === undefined || !columnOf(key) ? {} : { active: { row, key } });
     save();
+  };
+
+  const settle = async (kind: "keep" | "undo", ids: readonly string[]) => {
+    const { staged } = controlled;
+    const from = book;
+    if (!staged) return;
+    try {
+      const settled = await staged[kind](ids);
+      if (!from.source.subscribe && settled.length > 0)
+        from.rows.refresh([...new Set(settled.map(({ target }) => target))], () => {});
+    } catch {
+      const notice = t("dataGrid.notSettled");
+      update({ notice, announcement: notice });
+    }
+  };
+
+  const suggestionText = (
+    key: string,
+    row: { id: string; data: T },
+    { by, before, applied, problem }: StagedChange,
+  ): string => {
+    const column = columnOf(key);
+    if (problem?.status === "rejected") return problem.message;
+    if (!column) return t("dataGrid.unsaved");
+    if (problem) {
+      const value = textOf(column, problem.current, row.data);
+      return value === "" ? t("dataGrid.conflictEmpty") : t("dataGrid.conflict", { value });
+    }
+    const name = by.name ?? t("dataGrid.agent");
+    const value = textOf(column, applied ? before : cellValue(column, row.data), row.data);
+    return value === ""
+      ? t("dataGrid.suggestedEmpty", { name })
+      : t("dataGrid.suggested", { name, value });
+  };
+
+  const listenToStaged = () => {
+    stopListening?.();
+    const { staged } = controlled;
+    state = { ...state, suggestions: noSuggestions };
+    const show = (cells: readonly { target: string; key: string }[]) => {
+      if (!staged) return;
+      const count = suggestionCount(state.suggestions);
+      const suggestions = updateSuggestions(state.suggestions, staged, cells);
+      const next = suggestionCount(suggestions);
+      update({
+        suggestions,
+        ...(next > count && { announcement: t("dataGrid.suggestions", { count: next }) }),
+      });
+    };
+    stopListening = staged?.subscribe(show);
+    show(staged?.changes() ?? []);
   };
 
   const refuse = (problem: string) => {
@@ -768,16 +875,32 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const problem = (): CellProblem | null => {
     const { active } = state;
     const row = rowOf(active);
-    const status = row && cellStatus(state.drafts.get(row.id), active.key);
+    const suggestion = row && state.suggestions.get(row.id)?.get(active.key);
+    const status = row && cellStatus(state.drafts.get(row.id), active.key, suggestion);
     if (!row || status === undefined || status === "saving") return null;
+    if (status === "suggested")
+      return { ...active, status, message: suggestionText(active.key, row, suggestion!) };
     const draft = draftAt(state.drafts, { rowId: row.id, key: active.key })!;
     return { ...active, status, message: problemOf(active.key, row, draft) };
   };
 
-  const settleActive = (settle: (drafts: GridDrafts, cells: readonly CellRef[]) => GridDrafts) => {
+  const settleSuggestion = (kind: "keep" | "undo") => {
+    const row = rowOf(state.active);
+    const suggestion = row && state.suggestions.get(row.id)?.get(state.active.key);
+    if (suggestion) void settle(kind, [suggestion.id]);
+  };
+
+  const settleSuggestions = (kind: "keep" | "undo") => {
+    const ids = [...state.suggestions.values()].flatMap((row) =>
+      [...row.values()].map(({ id }) => id),
+    );
+    if (ids.length > 0) void settle(kind, ids);
+  };
+
+  const settleActive = (apply: (drafts: GridDrafts, cells: readonly CellRef[]) => GridDrafts) => {
     const row = rowOf(state.active);
     if (!row) return;
-    setDrafts(book, settle(state.drafts, [{ rowId: row.id, key: state.active.key }]));
+    setDrafts(book, apply(state.drafts, [{ rowId: row.id, key: state.active.key }]));
     update({});
     save();
   };
@@ -792,14 +915,18 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     },
     connect: () => {
       connected = true;
+      listenToStaged();
       disconnect = book.rows.connect();
       return () => {
         connected = false;
+        stopListening?.();
         disconnect?.();
       };
     },
     update: (next: GridSettings<T, C>) => {
+      const restaged = next.staged !== controlled.staged;
       controlled = next;
+      if (restaged && connected) listenToStaged();
       const sorts = next.sorts && !sameSorts(next.sorts, state.sorts) ? next.sorts : state.sorts;
       const filters = next.filters ?? state.filters;
       const reordered = sorts !== state.sorts || filters !== state.filters;
@@ -876,6 +1003,10 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     saveEditor,
     toggleSort,
     problem,
+    keepSuggestion: () => settleSuggestion("keep"),
+    undoSuggestion: () => settleSuggestion("undo"),
+    keepSuggestions: () => settleSuggestions("keep"),
+    undoSuggestions: () => settleSuggestions("undo"),
     keepMine: () => settleActive(keepDrafts),
     discard: () => settleActive(dropDrafts),
     tryAgain: () => {

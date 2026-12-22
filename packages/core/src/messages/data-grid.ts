@@ -1,6 +1,7 @@
 import type { MessageGroup } from "../translate.ts";
 
 export const dataGridMessages = {
+  "dataGrid.agent": "An agent",
   "dataGrid.at": "{column}, row {row}: {message}",
   "dataGrid.conflict": "This changed to {value} in the meantime.",
   "dataGrid.conflictEmpty": "This was cleared in the meantime.",
@@ -12,11 +13,14 @@ export const dataGridMessages = {
   "dataGrid.invalid": "This value does not fit here.",
   "dataGrid.invalidDate": "Enter a full date.",
   "dataGrid.invalidNumber": "Enter a number.",
+  "dataGrid.keep": "Keep",
+  "dataGrid.keepAll": "Keep all",
   "dataGrid.keepMine": "Keep mine",
   "dataGrid.leftOut":
     "Cells not changed, because they are read-only, the value does not fit or the grid ends: {count}",
   "dataGrid.loadFailed": "The rows could not be loaded.",
   "dataGrid.more": "More cells with a problem: {count}",
+  "dataGrid.notSettled": "The changes could not be saved. Try again.",
   "dataGrid.nothingToRedo": "There is nothing to redo.",
   "dataGrid.nothingToUndo": "There is nothing to undo.",
   "dataGrid.outOfView": "{column}, in a row out of view: {message}",
@@ -24,8 +28,13 @@ export const dataGridMessages = {
   "dataGrid.sortRemoved": "Sort removed",
   "dataGrid.sortedAscending": "Sorted by {column}, ascending",
   "dataGrid.sortedDescending": "Sorted by {column}, descending",
+  "dataGrid.suggested": "{name} suggested this. It was {value}.",
+  "dataGrid.suggestedEmpty": "{name} suggested this. The cell was empty.",
+  "dataGrid.suggestions": "Suggested changes: {count}",
   "dataGrid.takeTheirs": "Take theirs",
   "dataGrid.tooMany": "Select fewer cells. The most at a time is {count}.",
   "dataGrid.tryAgain": "Try again",
+  "dataGrid.undo": "Undo",
+  "dataGrid.undoAll": "Undo all",
   "dataGrid.unsaved": "This change is not saved yet.",
 } as const satisfies MessageGroup;
