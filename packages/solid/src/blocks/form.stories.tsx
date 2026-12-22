@@ -39,22 +39,18 @@ const page = (current: number, title: string, children: JSX.Element) => (
   <div
     style={{
       display: "grid",
+      "grid-template-columns": "minmax(0, 32rem)",
       "justify-content": "center",
       "align-content": "start",
-      "inline-size": "48rem",
-      "block-size": "54rem",
-      padding: "2rem",
+      "min-block-size": "100dvh",
+      padding: "clamp(1rem, 4vw, 2rem)",
       "box-sizing": "border-box",
       background: "var(--culmen-color-bg-canvas)",
       color: "var(--culmen-color-fg-default)",
       "font-family": "var(--culmen-font-family-text)",
     }}
   >
-    <form
-      novalidate
-      style={{ ...stack, "inline-size": "32rem" }}
-      onSubmit={(event) => event.preventDefault()}
-    >
+    <form novalidate style={stack} onSubmit={(event) => event.preventDefault()}>
       <Stepper steps={steps} current={current} aria-label="Leave request" />
       <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>{title}</h1>
       {children}

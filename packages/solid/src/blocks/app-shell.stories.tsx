@@ -78,8 +78,6 @@ const projects = ["Culmen", "Meridian", "Atlas"];
 
 const screenshot = { width: 1024, height: 640 };
 
-const frame = { "--culmen-sidebar-height": "38rem", "inline-size": "60rem" };
-
 const Workspace = () => (
   <Sidebar.Header>
     <Sidebar.Menu>
@@ -173,7 +171,7 @@ const Placeholder = () => (
       display: "grid",
       gap: "1rem",
       padding: "1rem",
-      "grid-template-columns": "repeat(3, 1fr)",
+      "grid-template-columns": "repeat(auto-fit, minmax(min(12rem, 100%), 1fr))",
     }}
   >
     <For each={[1, 2, 3]}>
@@ -195,16 +193,9 @@ const Layout = (
     defaultOpen?: boolean;
     trail?: boolean;
     content?: JSX.Element;
-    blockSize?: string;
   },
 ) => (
-  <Sidebar.Provider
-    defaultOpen={props.defaultOpen ?? true}
-    style={{
-      ...frame,
-      "--culmen-sidebar-height": props.blockSize ?? frame["--culmen-sidebar-height"],
-    }}
-  >
+  <Sidebar.Provider defaultOpen={props.defaultOpen ?? true}>
     <Sidebar.Root
       {...(props.side ? { side: props.side } : {})}
       {...(props.variant ? { variant: props.variant } : {})}
@@ -239,7 +230,7 @@ export const GroupedNavigation: Story = { render: () => <Layout /> };
 
 export const CollapsibleSections: Story = {
   render: () => (
-    <Sidebar.Provider style={frame}>
+    <Sidebar.Provider>
       <Sidebar.Root>
         <Workspace />
         <Sidebar.Content>
@@ -326,15 +317,27 @@ const dollars = new Intl.NumberFormat("en-US", {
 });
 
 export const Dashboard: Story = {
-  parameters: { screenshot: { width: 1024, height: 820 } },
+  parameters: { screenshot: { width: 1024, height: 820 }, phoneHeight: 1300 },
   render: () => (
     <Layout
-      blockSize="49rem"
       collapsible="icon"
       trail
       content={
-        <div style={{ display: "grid", gap: "1rem", padding: "1rem" }}>
-          <div style={{ display: "grid", gap: "1rem", "grid-template-columns": "repeat(3, 1fr)" }}>
+        <div
+          style={{
+            display: "grid",
+            "grid-template-columns": "minmax(0, 1fr)",
+            gap: "1rem",
+            padding: "1rem",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gap: "1rem",
+              "grid-template-columns": "repeat(auto-fit, minmax(min(12rem, 100%), 1fr))",
+            }}
+          >
             <For each={stats}>
               {(stat) => (
                 <Card.Root>
@@ -357,31 +360,38 @@ export const Dashboard: Story = {
             series={[{ key: "value", label: "Revenue" }]}
             format={(value) => dollars.format(value)}
           />
-          <Table.Root>
-            <Table.Caption>Work in this sprint</Table.Caption>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>Item</Table.Header>
-                <Table.Header>Owner</Table.Header>
-                <Table.Header>Status</Table.Header>
-                <Table.Header align="end">Points</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              <For each={rows}>
-                {(row) => (
-                  <Table.Row>
-                    <Table.Cell>{row.name}</Table.Cell>
-                    <Table.Cell>{row.owner}</Table.Cell>
-                    <Table.Cell>
-                      <Badge>{row.status}</Badge>
-                    </Table.Cell>
-                    <Table.Cell align="end">{row.points}</Table.Cell>
-                  </Table.Row>
-                )}
-              </For>
-            </Table.Body>
-          </Table.Root>
+          <div
+            role="group"
+            aria-label="Work in this sprint"
+            tabindex="0"
+            style={{ "overflow-x": "auto" }}
+          >
+            <Table.Root>
+              <Table.Caption>Work in this sprint</Table.Caption>
+              <Table.Head>
+                <Table.Row>
+                  <Table.Header>Item</Table.Header>
+                  <Table.Header>Owner</Table.Header>
+                  <Table.Header>Status</Table.Header>
+                  <Table.Header align="end">Points</Table.Header>
+                </Table.Row>
+              </Table.Head>
+              <Table.Body>
+                <For each={rows}>
+                  {(row) => (
+                    <Table.Row>
+                      <Table.Cell>{row.name}</Table.Cell>
+                      <Table.Cell>{row.owner}</Table.Cell>
+                      <Table.Cell>
+                        <Badge>{row.status}</Badge>
+                      </Table.Cell>
+                      <Table.Cell align="end">{row.points}</Table.Cell>
+                    </Table.Row>
+                  )}
+                </For>
+              </Table.Body>
+            </Table.Root>
+          </div>
         </div>
       }
     />

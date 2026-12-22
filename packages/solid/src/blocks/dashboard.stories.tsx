@@ -191,6 +191,8 @@ const germanParts = {
 
 type Load = "ready" | "loading" | "failed";
 
+const edge = "clamp(1rem, 4vw, 2rem)";
+
 function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boolean; copy?: Copy }) {
   const copy = untrack(() => props.copy ?? english);
   const { locale } = useLocale();
@@ -262,19 +264,19 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
     <AppShell.Root>
       <div
         style={{
-          "inline-size": "78rem",
-          "block-size": "45.5rem",
+          "block-size": "100dvh",
           "box-sizing": "border-box",
           display: "grid",
           "grid-template-rows": "auto minmax(0, 1fr)",
+          "grid-template-columns": "minmax(0, 1fr)",
           background: "var(--culmen-color-bg-canvas)",
           color: "var(--culmen-color-fg-default)",
           "font-family": "var(--culmen-font-family-text)",
         }}
       >
-        <header style={{ padding: "1.5rem 2rem 0.75rem" }}>
-          <Stack direction="row" align="center" gap="3">
-            <Stack gap="1" style={{ flex: 1 }}>
+        <header style={{ padding: `1.5rem ${edge} 0.75rem` }}>
+          <Stack direction="row" align="center" gap="3" wrap>
+            <Stack gap="1" style={{ flex: "1 1 14rem" }}>
               <Heading level={1} size="xl">
                 {copy.title}
               </Heading>
@@ -313,7 +315,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
             />
           </Stack>
         </header>
-        <AppShell.Main style={{ padding: "0.75rem 2rem 1.5rem", overflow: "auto" }}>
+        <AppShell.Main style={{ padding: `0.75rem ${edge} 1.5rem`, overflow: "auto" }}>
           <Stack gap="6">
             <Show when={load() === "failed"}>
               <Alert.Root variant="danger">
@@ -330,7 +332,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
             </Show>
             <Show when={load() === "loading"}>
               <Stack gap="6" role="status" aria-busy="true" aria-label={copy.loading}>
-                <Grid columns="3">
+                <Grid style={{ "--culmen-grid-min": "14rem" }}>
                   <For each={metrics}>
                     {() => (
                       <Card.Root>
@@ -362,7 +364,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                   <Heading id="figures-title" level={2} size="md">
                     {copy.last(copy.ranges[range().value])}
                   </Heading>
-                  <Grid columns="3">
+                  <Grid style={{ "--culmen-grid-min": "14rem" }}>
                     <For each={metrics}>
                       {(entry) => (
                         <Card.Root>
@@ -386,7 +388,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                   </Grid>
                 </Stack>
               </section>
-              <Grid columns="2">
+              <Grid style={{ "--culmen-grid-min": "24rem" }}>
                 <section aria-labelledby="trend-title">
                   <Stack gap="3">
                     <Heading id="trend-title" level={2} size="md">
@@ -433,37 +435,44 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                     <Heading id="products-title" level={2} size="md">
                       {copy.topProducts}
                     </Heading>
-                    <Table.Root>
-                      <Table.Caption>{copy.byRevenue(copy.ranges[range().value])}</Table.Caption>
-                      <Table.Head>
-                        <Table.Row>
-                          <Table.Header>{copy.product}</Table.Header>
-                          <Table.Header align="end">{copy.metrics.orders}</Table.Header>
-                          <Table.Header align="end">{copy.metrics.revenue}</Table.Header>
-                          <Table.Header>{copy.trend}</Table.Header>
-                        </Table.Row>
-                      </Table.Head>
-                      <Table.Body>
-                        <For each={products}>
-                          {(product) => (
-                            <Table.Row>
-                              <Table.Cell>{product.name}</Table.Cell>
-                              <Table.Cell align="end">
-                                {amount(product.orders * range().scale, false)}
-                              </Table.Cell>
-                              <Table.Cell align="end">
-                                {amount(product.revenue * range().scale, true)}
-                              </Table.Cell>
-                              <Table.Cell>
-                                <Badge variant={product.trend === "up" ? "success" : "warning"}>
-                                  {product.trend === "up" ? copy.rising : copy.falling}
-                                </Badge>
-                              </Table.Cell>
-                            </Table.Row>
-                          )}
-                        </For>
-                      </Table.Body>
-                    </Table.Root>
+                    <div
+                      role="group"
+                      aria-label={copy.topProducts}
+                      tabindex="0"
+                      style={{ "overflow-x": "auto" }}
+                    >
+                      <Table.Root>
+                        <Table.Caption>{copy.byRevenue(copy.ranges[range().value])}</Table.Caption>
+                        <Table.Head>
+                          <Table.Row>
+                            <Table.Header>{copy.product}</Table.Header>
+                            <Table.Header align="end">{copy.metrics.orders}</Table.Header>
+                            <Table.Header align="end">{copy.metrics.revenue}</Table.Header>
+                            <Table.Header>{copy.trend}</Table.Header>
+                          </Table.Row>
+                        </Table.Head>
+                        <Table.Body>
+                          <For each={products}>
+                            {(product) => (
+                              <Table.Row>
+                                <Table.Cell>{product.name}</Table.Cell>
+                                <Table.Cell align="end">
+                                  {amount(product.orders * range().scale, false)}
+                                </Table.Cell>
+                                <Table.Cell align="end">
+                                  {amount(product.revenue * range().scale, true)}
+                                </Table.Cell>
+                                <Table.Cell>
+                                  <Badge variant={product.trend === "up" ? "success" : "warning"}>
+                                    {product.trend === "up" ? copy.rising : copy.falling}
+                                  </Badge>
+                                </Table.Cell>
+                              </Table.Row>
+                            )}
+                          </For>
+                        </Table.Body>
+                      </Table.Root>
+                    </div>
                     <Text size="sm">{copy.byChannel}</Text>
                     <SegmentedBar
                       aria-label={copy.byChannel}
@@ -544,7 +553,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const DashboardRevenue: Story = { render: () => <Dashboard /> };
+export const DashboardRevenue: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => <Dashboard />,
+};
 
 export const DashboardOrdersQuarter: Story = {
   render: () => <Dashboard initial={{ metric: "orders", range: "90d" }} />,

@@ -176,12 +176,7 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 type Load = "ready" | "loading" | "failed";
 
-function CommandCenter(props: {
-  initial?: Partial<Place>;
-  load?: Load;
-  data?: Run[];
-  inlineSize?: string;
-}) {
+function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Run[] }) {
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
   const [filterParam, setFilter] = createUrlState("filter", urlText(initial.filter), source);
@@ -309,8 +304,7 @@ function CommandCenter(props: {
           display: "grid",
           "grid-template-columns": "minmax(0, 1fr)",
           "grid-template-rows": "auto minmax(0, 1fr)",
-          "inline-size": props.inlineSize ?? "78rem",
-          "block-size": "45.5rem",
+          "block-size": "100dvh",
           background: "var(--culmen-color-bg-canvas)",
           color: "var(--culmen-color-fg-default)",
           "font-family": "var(--culmen-font-family-text)",
@@ -472,6 +466,7 @@ function CommandCenter(props: {
                     style={{
                       display: "grid",
                       "grid-template-rows": "auto minmax(0, 1fr)",
+                      "grid-template-columns": "minmax(0, 1fr)",
                       "block-size": "100%",
                     }}
                   >
@@ -605,7 +600,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const CenterNeedsApproval: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => <CommandCenter initial={{ run: "run-418" }} />,
+};
+
+export const CenterNothingOpen: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => <CommandCenter />,
 };
 
 export const CenterRunWorking: Story = {
@@ -617,19 +618,3 @@ export const CenterLoading: Story = { render: () => <CommandCenter load="loading
 export const CenterLoadFailed: Story = { render: () => <CommandCenter load="failed" /> };
 
 export const CenterNoRuns: Story = { render: () => <CommandCenter data={[]} /> };
-
-const phone = {
-  screenshot: { width: 392, height: 760 },
-  layout: "fullscreen",
-  docs: { story: { height: "48rem" } },
-};
-
-export const CenterPhoneRuns: Story = {
-  parameters: phone,
-  render: () => <CommandCenter inlineSize="22.5rem" />,
-};
-
-export const CenterPhoneRunOpen: Story = {
-  parameters: phone,
-  render: () => <CommandCenter inlineSize="22.5rem" initial={{ run: "run-418" }} />,
-};

@@ -58,17 +58,24 @@ const stack = { display: "grid", gap: "1.25rem" };
 const page = (title: string, description: string, action: JSX.Element, children: JSX.Element) => (
   <div
     style={{
-      "inline-size": "60rem",
-      "block-size": "48rem",
-      padding: "2rem",
+      "min-block-size": "100dvh",
+      padding: "clamp(1rem, 4vw, 2rem)",
       "box-sizing": "border-box",
       background: "var(--culmen-color-bg-canvas)",
       color: "var(--culmen-color-fg-default)",
       "font-family": "var(--culmen-font-family-text)",
     }}
   >
-    <div style={stack}>
-      <header style={{ display: "flex", "justify-content": "space-between", "align-items": "end" }}>
+    <div style={{ ...stack, "grid-template-columns": "minmax(0, 1fr)" }}>
+      <header
+        style={{
+          display: "flex",
+          "flex-wrap": "wrap",
+          gap: "1rem",
+          "justify-content": "space-between",
+          "align-items": "end",
+        }}
+      >
         <div>
           <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>{title}</h1>
           <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>{description}</p>
@@ -133,7 +140,7 @@ function Members(props: {
         <div
           style={{
             display: "grid",
-            "grid-template-columns": "16rem 1fr",
+            "grid-template-columns": "repeat(auto-fit, minmax(min(16rem, 100%), 1fr))",
             gap: "0.75rem",
             "align-items": "start",
           }}
@@ -202,7 +209,10 @@ const membersPage = (children: JSX.Element) =>
     children,
   );
 
-export const MembersTable: Story = { render: () => membersPage(<Members />) };
+export const MembersTable: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => membersPage(<Members />),
+};
 
 export const MembersFiltered: Story = {
   render: () =>

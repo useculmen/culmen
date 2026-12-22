@@ -163,7 +163,7 @@ const createOrders = (isApproved: boolean) => {
   return { log, comment, settle, answer };
 };
 
-function PlanReviewBlock(props: { approved?: boolean; inlineSize?: string }) {
+function PlanReviewBlock(props: { approved?: boolean }) {
   const { log, comment, settle, answer } = createOrders(untrack(() => props.approved ?? false));
   const [state, setState] = createSignal(log.state());
   const [seen, setSeen] = createSignal(1);
@@ -180,15 +180,14 @@ function PlanReviewBlock(props: { approved?: boolean; inlineSize?: string }) {
     <main
       style={{
         "box-sizing": "border-box",
-        "inline-size": props.inlineSize ?? "72rem",
-        "min-block-size": "44rem",
+        "min-block-size": "100dvh",
         padding: "1.25rem 1.5rem",
         background: "var(--culmen-color-bg-canvas)",
         color: "var(--culmen-color-fg-default)",
         "font-family": "var(--culmen-font-family-text)",
       }}
     >
-      <Stack gap="4">
+      <Stack gap="4" style={{ "max-inline-size": "77rem", "margin-inline": "auto" }}>
         <Stack direction="row" align="center" justify="between" gap="3" wrap>
           <Stack gap="1">
             <Heading level={1} size="lg">
@@ -257,13 +256,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PlanWaiting: Story = {
-  parameters: { screenshot: { width: 1280, height: 1400 } },
+  parameters: { screenshot: { width: 1280, height: 1400 }, phoneHeight: 1800 },
   render: () => <PlanReviewBlock />,
 };
 
 export const PlanRunning: Story = { render: () => <PlanReviewBlock approved /> };
-
-export const PlanOnPhone: Story = {
-  parameters: { screenshot: { width: 392, height: 1800 } },
-  render: () => <PlanReviewBlock inlineSize="22.5rem" />,
-};

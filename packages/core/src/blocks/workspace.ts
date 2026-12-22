@@ -13,6 +13,7 @@ export default {
     "icon",
     "plan",
     "resizable",
+    "tabs",
     "terminal-output",
     "tree",
   ],

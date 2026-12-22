@@ -224,12 +224,7 @@ const settings = { source: browserStorage("tracker-example") };
 
 type Load = "ready" | "loading" | "failed";
 
-function Tracker(props: {
-  initial?: Partial<Place>;
-  issues?: Issue[];
-  load?: Load;
-  inlineSize?: string;
-}) {
+function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
   const given = untrack(() => props.issues ?? firstIssues);
   const original = new Map(given.map((issue) => [issue.id, issue]));
   const [issues, setIssues] = createSignal<readonly Issue[]>(given);
@@ -493,8 +488,6 @@ function Tracker(props: {
         open={!collapsed()}
         onOpenChange={(expanded) => setCollapsed(!expanded)}
         style={{
-          "--culmen-sidebar-height": "45.5rem",
-          "inline-size": props.inlineSize ?? "78rem",
           "font-family": "var(--culmen-font-family-text)",
           color: "var(--culmen-color-fg-default)",
         }}
@@ -530,7 +523,8 @@ function Tracker(props: {
           style={{
             display: "grid",
             "grid-template-rows": "auto auto minmax(0, 1fr)",
-            "block-size": "45.5rem",
+            "grid-template-columns": "minmax(0, 1fr)",
+            "block-size": "100dvh",
           }}
         >
           <Stack
@@ -771,6 +765,7 @@ function Tracker(props: {
                     style={{
                       display: "grid",
                       "grid-template-rows": "auto minmax(0, 1fr)",
+                      "grid-template-columns": "minmax(0, 1fr)",
                       "block-size": "100%",
                     }}
                   >
@@ -1007,9 +1002,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const TrackerList: Story = { render: () => <Tracker /> };
+export const TrackerList: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => <Tracker />,
+};
 
 export const TrackerIssueOpen: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => <Tracker initial={{ issue: "CUL-142" }} />,
 };
 
@@ -1029,6 +1028,7 @@ export const TrackerThousandIssues: Story = {
 };
 
 export const TrackerBoard: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => <Tracker initial={{ view: "all", layout: "board" }} />,
 };
 
@@ -1051,25 +1051,4 @@ export const TrackerNoIssues: Story = { render: () => <Tracker issues={[]} /> };
 
 export const TrackerNothingFound: Story = {
   render: () => <Tracker initial={{ view: "all", query: "billing" }} />,
-};
-
-const phone = {
-  screenshot: { width: 392, height: 760 },
-  layout: "fullscreen",
-  docs: { story: { height: "48rem" } },
-};
-
-export const TrackerPhoneList: Story = {
-  parameters: phone,
-  render: () => <Tracker inlineSize="22.5rem" />,
-};
-
-export const TrackerPhoneIssueOpen: Story = {
-  parameters: phone,
-  render: () => <Tracker inlineSize="22.5rem" initial={{ issue: "CUL-142" }} />,
-};
-
-export const TrackerPhoneBoard: Story = {
-  parameters: phone,
-  render: () => <Tracker inlineSize="22.5rem" initial={{ view: "all", layout: "board" }} />,
 };

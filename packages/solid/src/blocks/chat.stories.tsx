@@ -42,13 +42,21 @@ const sources = [
 
 const turn = { display: "grid", gap: "0.5rem" };
 
+const column = {
+  "box-sizing": "border-box",
+  "inline-size": "100%",
+  "max-inline-size": "48rem",
+  "min-block-size": 0,
+  "margin-inline": "auto",
+} as const;
+
 const chat = (body: JSX.Element, footer: JSX.Element, status?: JSX.Element) => (
   <div
     style={{
       display: "grid",
       "grid-template-rows": "auto 1fr auto",
-      "inline-size": "44rem",
-      "block-size": "40rem",
+      "grid-template-columns": "minmax(0, 1fr)",
+      "block-size": "100dvh",
       background: "var(--culmen-color-bg-canvas)",
       color: "var(--culmen-color-fg-default)",
       "font-family": "var(--culmen-font-family-text)",
@@ -67,8 +75,10 @@ const chat = (body: JSX.Element, footer: JSX.Element, status?: JSX.Element) => (
       <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-400)" }}>Docs assistant</h1>
       {status}
     </header>
-    <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>{body}</div>
-    <div style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>{footer}</div>
+    <div style={{ ...column, padding: "1rem 1.5rem" }}>{body}</div>
+    <div style={{ ...column, display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>
+      {footer}
+    </div>
   </div>
 );
 

@@ -47,6 +47,14 @@ const reply = (question: string): Pick<Turn, "answer" | "app"> =>
 const seatsIn = (data: A2uiValue) =>
   typeof data === "object" && data !== null && "seats" in data ? Number(data["seats"]) : undefined;
 
+const column = {
+  "box-sizing": "border-box",
+  "inline-size": "100%",
+  "max-inline-size": "48rem",
+  "min-block-size": 0,
+  "margin-inline": "auto",
+} as const;
+
 function GenerativeAnswers(props: { question?: string; length?: number }) {
   const [data, setData] = createSignal<A2uiValue>({ seats: 3 });
   const [turns, setTurns] = createSignal<readonly Turn[]>(() => {
@@ -100,14 +108,14 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
       style={{
         display: "grid",
         "grid-template-rows": "1fr auto",
-        "inline-size": "44rem",
-        "block-size": "46rem",
+        "grid-template-columns": "minmax(0, 1fr)",
+        "block-size": "100dvh",
         background: "var(--culmen-color-bg-canvas)",
         color: "var(--culmen-color-fg-default)",
         "font-family": "var(--culmen-font-family-text)",
       }}
     >
-      <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>
+      <div style={{ ...column, padding: "1rem 1.5rem" }}>
         <Conversation aria-label="Conversation with the assistant">
           <For each={turns()} keyed={(turn) => turn.id}>
             {(turn) => (
@@ -145,7 +153,7 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
           </For>
         </Conversation>
       </div>
-      <div style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>
+      <div style={{ ...column, display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}>
         <Suggestions aria-label="Suggested questions" items={next()} onSelect={ask} />
         <PromptEditor
           aria-label="Message the assistant"
