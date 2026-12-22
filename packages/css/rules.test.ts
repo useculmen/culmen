@@ -74,4 +74,11 @@ describe.each(sheets)("%s.css", (_, css) => {
     }
     expect(hovers).toEqual([]);
   });
+
+  test.runIf(css.includes("::placeholder"))(
+    "sets field text to at least 1rem on touch screens, so iOS does not zoom in",
+    () => {
+      expect(css).toMatch(/@media \(pointer: coarse\) \{[^@]*?font-size: (1rem|max\(1rem, 1em\));/);
+    },
+  );
 });

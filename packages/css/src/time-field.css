@@ -73,6 +73,10 @@
     &:disabled {
       cursor: not-allowed;
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-time-field__literal {

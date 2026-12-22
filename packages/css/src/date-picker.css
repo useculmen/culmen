@@ -67,6 +67,10 @@
     .culmen-date-picker[data-size="sm"] > & {
       padding-inline: var(--culmen-space-2);
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-date-picker > .culmen-date-picker__trigger.culmen-button {

@@ -71,6 +71,10 @@
     &:has(+ .culmen-input-group__addon) {
       padding-inline-end: var(--culmen-space-1);
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-input-group__addon {

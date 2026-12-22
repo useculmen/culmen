@@ -64,6 +64,10 @@
     &:disabled {
       cursor: not-allowed;
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-number-field__decrement,

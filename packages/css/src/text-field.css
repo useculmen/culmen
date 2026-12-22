@@ -49,5 +49,11 @@
       padding-inline: var(--culmen-space-4);
       font-size: var(--culmen-font-size-400);
     }
+
+    @media (pointer: coarse) {
+      &:is([data-size], :not([data-size])) {
+        font-size: 1rem;
+      }
+    }
   }
 }

@@ -86,6 +86,10 @@
     .culmen-combobox__chip ~ & {
       padding-inline: var(--culmen-space-1);
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-combobox__trigger {

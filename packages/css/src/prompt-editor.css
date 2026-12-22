@@ -92,6 +92,10 @@
         content: "?" / "";
       }
     }
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
   }
 
   .culmen-prompt-editor__completion {
