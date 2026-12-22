@@ -1,4 +1,5 @@
 import { pressAction } from "../action-data.ts";
+import { iconChoice } from "../icon-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -16,6 +17,11 @@ export default defineSpec({
     size: { type: ["sm", "md", "lg"], default: "md" },
     loading: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
+  },
+  data: {
+    icon: { ...iconChoice, required: true, holds: "The icon, with one well-known meaning" },
+    "aria-label": { type: "string", required: true, holds: "The name of the action" },
+    tooltip: { type: "string", holds: "Shown on hover and focus instead of the name" },
   },
   actions: pressAction,
   markup: {

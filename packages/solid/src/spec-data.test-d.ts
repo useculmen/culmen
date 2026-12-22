@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
 import type { ComponentSpec } from "@culmen/core";
 import type button from "@culmen/core/specs/button";
+import type iconButton from "@culmen/core/specs/icon-button";
 import type toggle from "@culmen/core/specs/toggle";
 import type alertSpec from "@culmen/core/specs/alert";
 import type avatarSpec from "@culmen/core/specs/avatar";
@@ -42,6 +43,7 @@ import type fileUpload from "@culmen/core/specs/file-upload";
 import type board from "@culmen/core/specs/board";
 import type timeline from "@culmen/core/specs/timeline";
 import type { ButtonProps } from "./button/button.tsx";
+import type { IconButtonProps } from "./icon-button/icon-button.tsx";
 import type { ToggleProps } from "./toggle/toggle.tsx";
 import type { AlertProps } from "./alert/alert.tsx";
 import type { AvatarProps } from "./avatar/avatar.tsx";
@@ -98,6 +100,7 @@ type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element
 
 export type SpecDataMatchesProps = AllMatch<{
   Button: Matches<typeof button, ButtonProps>;
+  IconButton: Matches<typeof iconButton, IconButtonProps>;
   Toggle: Matches<typeof toggle, ToggleProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;

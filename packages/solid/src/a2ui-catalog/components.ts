@@ -148,6 +148,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Button: {
     load: () => Promise.all([import("@culmen/core/specs/button"), import("../button/button.tsx")]),
   },
+  IconButton: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/icon-button"),
+        import("../icon-button/icon-button.tsx"),
+      ]),
+  },
   Toggle: {
     load: () => Promise.all([import("@culmen/core/specs/toggle"), import("../toggle/toggle.tsx")]),
   },
