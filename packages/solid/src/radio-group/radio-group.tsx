@@ -1,14 +1,9 @@
-import { children, createUniqueId, For, merge, omit, Show } from "solid-js";
+import { createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/radio-group";
-import {
-  changeFrom,
-  createDefaultEffect,
-  createKept,
-  createResetEffect,
-  givenProp,
-} from "../change.ts";
+import { createHelp } from "../help.ts";
+import { createRadioChoice } from "../radio-choice.ts";
 
 type RadioGroupSpecProps = SpecProps<typeof spec>;
 
@@ -56,33 +51,14 @@ export function RadioGroup(props: RadioGroupProps) {
     "class",
   );
   const id = createUniqueId();
-  const description = children(() => merged.description);
-  const error = children(() => merged.error);
+  const help = createHelp(id, merged);
   const name = () => merged.name ?? id;
-  const kept = createKept<string>();
   const items = () =>
     merged.items.map((entry): RadioGroupItemData =>
       typeof entry === "string" ? { value: entry, label: entry } : entry,
     );
   let root!: HTMLFieldSetElement;
-  const show = (value: string | null | undefined) => {
-    for (const radio of root.querySelectorAll<HTMLInputElement>(".culmen-radio-group__input"))
-      radio.checked = radio.value === value;
-  };
-  createDefaultEffect(() => merged, kept, show);
-  createResetEffect(
-    () => root,
-    () => {
-      if (merged.value !== undefined) show(merged.value);
-    },
-  );
-  const describedBy = () => {
-    const ids = [
-      description() === undefined ? [] : `${id}-description`,
-      error() === undefined ? [] : `${id}-error`,
-    ].flat();
-    return ids.length === 0 ? undefined : ids.join(" ");
-  };
+  const choice = createRadioChoice(merged, () => root);
   return (
     <fieldset
       {...rest}
@@ -90,7 +66,7 @@ export function RadioGroup(props: RadioGroupProps) {
       class={["culmen-radio-group", merged.class]}
       role="radiogroup"
       aria-labelledby={`${id}-label`}
-      aria-describedby={describedBy()}
+      aria-describedby={help.describedBy()}
       aria-orientation={merged.orientation}
       aria-required={merged.required ? "true" : undefined}
       aria-invalid={merged.invalid ? "true" : undefined}
@@ -103,9 +79,9 @@ export function RadioGroup(props: RadioGroupProps) {
       <legend class="culmen-radio-group__label" id={`${id}-label`}>
         {merged.label}
       </legend>
-      <Show when={description() !== undefined}>
+      <Show when={help.description() !== undefined}>
         <p class="culmen-radio-group__description" id={`${id}-description`}>
-          {description()}
+          {help.description()}
         </p>
       </Show>
       <div class="culmen-radio-group__items">
@@ -122,28 +98,17 @@ export function RadioGroup(props: RadioGroupProps) {
                 value={item().value}
                 required={merged.required}
                 disabled={item().disabled}
-                {...givenProp(
-                  "checked",
-                  merged.value === undefined ? undefined : merged.value === item().value,
-                  merged.defaultValue === item().value,
-                )}
-                onChange={(event) => {
-                  const details = changeFrom("item-press", event);
-                  merged.onValueChange?.(item().value, details);
-                  if (!details.canceled) kept.keep(item().value, root.form);
-                  const shown =
-                    merged.value === undefined ? (kept.get() ?? merged.defaultValue) : merged.value;
-                  if (details.canceled || merged.value !== undefined) show(shown);
-                }}
+                {...choice.given(item().value)}
+                onChange={(event) => choice.pick(item().value, event)}
               />
               <span class="culmen-radio-group__text">{item().label}</span>
             </label>
           )}
         </For>
       </div>
-      <Show when={error() !== undefined}>
+      <Show when={help.error() !== undefined}>
         <p class="culmen-radio-group__error" id={`${id}-error`}>
-          {error()}
+          {help.error()}
         </p>
       </Show>
     </fieldset>
