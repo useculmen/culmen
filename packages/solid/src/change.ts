@@ -1,6 +1,6 @@
 import { attributeChange, type ChangeDetails } from "@culmen/core";
 import { changeFrom, createKept, createTextRestore, type TextControl } from "@culmen/core/controls";
-import { merge } from "solid-js";
+import { createEffect, merge } from "solid-js";
 
 export { attributed, changeFrom, createKept, createTextRestore } from "@culmen/core/controls";
 
@@ -22,6 +22,16 @@ export const attributeChanges = <P extends object>(
 export const callHandler = (handler: unknown, event: Event) => {
   if (typeof handler === "function") handler(event);
   else if (Array.isArray(handler)) handler[0](handler[1], event);
+};
+
+export const givenProp = <const Name extends "value" | "checked", V>(
+  name: Name,
+  value: V | undefined,
+  initial: V | undefined,
+): { [K in Name | `default${Capitalize<Name>}`]?: V } => {
+  if (value !== undefined) return { [name]: value } as never;
+  if (initial === undefined) return {};
+  return { [name === "value" ? "defaultValue" : "defaultChecked"]: initial } as never;
 };
 
 interface TextChangeProps {
@@ -46,6 +56,7 @@ export function createTextChange(props: TextChangeProps) {
   const text = createTextRestore();
   let last: string | undefined;
   return {
+    given: () => givenProp("value", props.value, props.defaultValue),
     onBeforeInput: (event: TextEvent) => {
       text.remember(event.currentTarget);
       callHandler(props.onBeforeInput, event);
@@ -61,6 +72,18 @@ export function createTextChange(props: TextChangeProps) {
     },
   };
 }
+
+export const createResetEffect = (element: () => HTMLInputElement, follow: () => void) => {
+  const followLater = () => setTimeout(follow);
+  createEffect(
+    () => undefined,
+    () => {
+      const { form } = element();
+      form?.addEventListener("reset", followLater);
+      return () => form?.removeEventListener("reset", followLater);
+    },
+  );
+};
 
 export function createSelectChange(
   given: () => { value?: string | undefined; defaultValue?: string | undefined },

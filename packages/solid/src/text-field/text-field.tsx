@@ -56,9 +56,9 @@ export function TextField(props: TextFieldProps) {
         <input
           {...rest}
           {...control}
+          {...text.given()}
           class="culmen-text-field"
           data-size={merged.size}
-          value={merged.value ?? merged.defaultValue ?? ""}
           onBeforeInput={text.onBeforeInput}
           onInput={text.onInput}
         />

@@ -68,9 +68,9 @@ export function TextArea(props: TextAreaProps) {
         <textarea
           {...rest}
           {...control}
+          {...text.given()}
           class="culmen-text-area"
           data-size={merged.size}
-          value={merged.value ?? merged.defaultValue ?? ""}
           onBeforeInput={text.onBeforeInput}
           onInput={text.onInput}
           onKeyDown={(event) => {

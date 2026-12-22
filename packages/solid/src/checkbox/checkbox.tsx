@@ -2,7 +2,7 @@ import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/checkbox";
-import { changeFrom } from "../change.ts";
+import { changeFrom, givenProp } from "../change.ts";
 
 type CheckboxSpecProps = SpecProps<typeof spec>;
 
@@ -41,12 +41,12 @@ export function Checkbox(props: CheckboxProps) {
     >
       <input
         {...rest}
+        {...givenProp("checked", merged.checked, merged.defaultChecked)}
         type="checkbox"
         class="culmen-checkbox__input"
         required={merged.required}
         disabled={merged.disabled}
         aria-invalid={merged.invalid ? "true" : undefined}
-        checked={merged.checked ?? merged.defaultChecked ?? false}
         onChange={(event) => {
           const next = event.currentTarget.checked;
           if (merged.checked !== undefined) event.currentTarget.checked = merged.checked;

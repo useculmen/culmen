@@ -2,7 +2,7 @@ import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/switch";
-import { changeFrom } from "../change.ts";
+import { changeFrom, givenProp } from "../change.ts";
 
 type SwitchSpecProps = SpecProps<typeof spec>;
 
@@ -41,13 +41,13 @@ export function Switch(props: SwitchProps) {
     >
       <input
         {...rest}
+        {...givenProp("checked", merged.checked, merged.defaultChecked)}
         type="checkbox"
         role="switch"
         class="culmen-switch__input"
         required={merged.required}
         disabled={merged.disabled}
         aria-invalid={merged.invalid ? "true" : undefined}
-        checked={merged.checked ?? merged.defaultChecked ?? false}
         onChange={(event) => {
           const next = event.currentTarget.checked;
           if (merged.checked !== undefined) event.currentTarget.checked = merged.checked;

@@ -4,7 +4,7 @@ import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/slider";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { changeFrom } from "../change.ts";
+import { changeFrom, createResetEffect } from "../change.ts";
 
 type SliderSpecProps = SpecProps<typeof spec>;
 
@@ -63,6 +63,11 @@ export function Slider(props: SliderProps) {
     () => merged.defaultValue ?? (merged.min + merged.max) / 2,
   );
   const current = () => merged.value ?? moved();
+  let input!: HTMLInputElement;
+  createResetEffect(
+    () => input,
+    () => setMoved(input.valueAsNumber),
+  );
   const text = () =>
     new Intl.NumberFormat(merged.locale ?? locale(), merged.format).format(current());
   const percent = () => `${((current() - merged.min) / (merged.max - merged.min || 1)) * 100}%`;
@@ -80,16 +85,17 @@ export function Slider(props: SliderProps) {
           <input
             {...rest}
             {...control}
+            ref={input}
             class="culmen-slider__input"
             type="range"
             min={props.min}
             max={props.max}
             step={props.step}
+            defaultValue={merged.defaultValue}
             value={current()}
             aria-valuetext={merged.format === undefined ? undefined : text()}
             style={{ "--culmen-slider-percent": percent() }}
             onInput={(event) => {
-              const input = event.currentTarget;
               const next = input.valueAsNumber;
               const details = changeFrom("input-change", event);
               merged.onValueChange?.(next, details);
