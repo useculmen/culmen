@@ -1,5 +1,11 @@
 import { For, Show, createMemo } from "solid-js";
-import type { CodeHighlighter } from "@culmen/core";
+import type { CodeHighlighter, CodeToken } from "@culmen/core";
+
+export const codeToken = (token: () => CodeToken) => (
+  <Show when={token().kind} fallback={token().text}>
+    <span data-token={token().kind}>{token().text}</span>
+  </Show>
+);
 
 export function CodeTokens(props: {
   code: string;

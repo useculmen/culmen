@@ -4,6 +4,9 @@
   .culmen-code-block {
     --culmen-code-block-bg: var(--culmen-color-bg-surface);
     --culmen-code-block-border: var(--culmen-color-border-default);
+    --culmen-code-block-mark: var(--culmen-color-accent-bg);
+    --culmen-code-block-mark-bg: var(--culmen-color-accent-subtle);
+    --culmen-code-block-digits: 1;
 
     margin: 0;
     border: var(--culmen-border-width-hairline) solid var(--culmen-code-block-border);
@@ -32,6 +35,18 @@
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-code-block-border);
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-code-block__file {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-code);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-code-block__file + .culmen-code-block__language {
+    flex: 1;
   }
 
   .culmen-code-block__pre {
@@ -81,6 +96,60 @@
     & [data-token="tag"] {
       color: var(--culmen-color-success-text);
     }
+  }
+
+  :has(> .culmen-code-block__line) {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  [data-wrap] :has(> .culmen-code-block__line) {
+    inline-size: auto;
+  }
+
+  .culmen-code-block__line {
+    --culmen-code-block-line-start: var(--culmen-space-4);
+
+    display: block;
+    position: relative;
+    margin-inline: calc(var(--culmen-space-4) * -1);
+    padding-inline: var(--culmen-code-block-line-start) var(--culmen-space-4);
+
+    [data-line-numbers] & {
+      padding-inline-start: calc(
+        var(--culmen-code-block-line-start) + var(--culmen-code-block-digits) * 1ch +
+          var(--culmen-space-3)
+      );
+    }
+
+    [data-line-numbers] &::before {
+      content: attr(data-line) / "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: var(--culmen-code-block-line-start);
+      inline-size: calc(var(--culmen-code-block-digits) * 1ch);
+      text-align: end;
+      color: var(--culmen-color-fg-muted);
+      font-style: normal;
+      user-select: none;
+    }
+  }
+
+  mark.culmen-code-block__line {
+    --culmen-code-block-line-start: calc(var(--culmen-space-4) - 0.1875rem);
+
+    border-inline-start: 0.1875rem solid var(--culmen-code-block-mark);
+    background: var(--culmen-code-block-mark-bg);
+    color: inherit;
+  }
+
+  .culmen-button.culmen-code-block__fold {
+    display: flex;
+    inline-size: 100%;
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-code-block-border);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 
   .culmen-code-block__status {

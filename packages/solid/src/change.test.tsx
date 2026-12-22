@@ -23,6 +23,7 @@ import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { CodeBlock } from "./code-block/code-block.tsx";
 import { Collapsible } from "./collapsible/collapsible.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
@@ -737,6 +738,15 @@ describeChanges([
       );
     }),
   })),
+  {
+    name: "CodeBlock",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => <CodeBlock code={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />),
+  },
 ]);
 
 describeTextRefusal(
