@@ -1,0 +1,10 @@
+@import "./a2ui-surface.css";
+@import "./markdown.css";
+
+@layer culmen.components {
+  .culmen-a2ui-surface.culmen-generative-markdown {
+    --culmen-generative-markdown-gap: var(--culmen-space-4);
+
+    gap: var(--culmen-generative-markdown-gap);
+  }
+}

@@ -1,0 +1,47 @@
+import { defineSpec } from "../index.ts";
+
+export default defineSpec({
+  name: "GenerativeMarkdown",
+  category: "ai",
+  status: "beta",
+  summary:
+    "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",
+  behavior: [
+    "Give the agent `generativeMarkdownGuide(specs)`, from `@culmen/core/adapters/generative-markdown`. It says how to write the tags and lists the components, in a fraction of the tokens of the A2UI catalogue.",
+    "An attribute is text in quotes or a JSON value in braces. The agent's output never runs as code, so an expression such as `{1 + 1}` leaves the tag as text.",
+    "A tag counts only at the start of a line or right after another tag, and only when the catalog has its component. In a sentence, a list or code it stays text, and so does a tag inside 40 others.",
+    "While `streaming`, a tag that is not complete shows a placeholder, and a component that is still open shows what it holds so far. A person can use a field before the rest arrives.",
+    'An input whose value is bound, as in `value={{"@path": "/email"}}`, writes to `data`. Without a `data` prop the component keeps the data itself, from `defaultData` on.',
+    'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
+    "Images, video and audio load only as far as `media` allows, as in A2uiSurface.",
+    "The components load when an answer first uses them. Import the stylesheet of each component that the catalog lists.",
+  ],
+  parts: { root: { element: "div" } },
+  props: {
+    streaming: { type: "boolean", default: false },
+  },
+  markup: {
+    html: '<div class="culmen-a2ui-surface culmen-generative-markdown" data-surface-id="generative-markdown"><div class="culmen-markdown"><p>Two plans fit your team.</p></div></div>',
+    slots: { children: ".culmen-markdown p" },
+    attributes: {
+      streaming: [
+        "data-streaming",
+        "aria-busy",
+        { on: ".culmen-markdown", name: "data-streaming" },
+        { on: ".culmen-markdown", name: "aria-busy" },
+      ],
+    },
+  },
+  dataAttributes: ["data-streaming"],
+  cssVars: ["--culmen-generative-markdown-gap"],
+  keyboard: {},
+  a11y: { role: "generic", wcag: ["1.3.1", "1.3.2", "1.4.3", "1.4.10", "2.4.3", "4.1.2", "4.1.3"] },
+  useWhen: [
+    "Showing an answer that is mostly text and gains from a component here and there, such as a comparison in cards or a short form",
+  ],
+  doNotUseWhen: [
+    "The answer is only text: use Markdown, which is much smaller",
+    "The agent speaks A2UI, or updates one surface with many messages: use A2uiSurface",
+    "Showing HTML from an MCP server: use McpAppFrame",
+  ],
+});
