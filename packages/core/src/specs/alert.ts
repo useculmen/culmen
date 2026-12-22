@@ -6,7 +6,10 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A callout in the flow of the page with a title and a description, in a neutral, accent or status color. A decorative icon leads it: info for neutral and accent, success, warning, and error for danger. An app can name another icon or turn it off.",
+    "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",
+  behavior: [
+    "A decorative icon leads it: info for neutral and accent, success, warning, and error for danger. An app can name another icon or turn it off.",
+  ],
   parts: {
     root: { element: "div" },
     icon: { element: "svg" },

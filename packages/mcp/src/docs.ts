@@ -78,6 +78,7 @@ const body = (
     `${categories[spec.category].label} category, ${spec.status}.`,
     `### Use it when\n\n${list(spec.useWhen)}`,
     `### Do not use it when\n\n${list(spec.doNotUseWhen)}`,
+    ...(spec.behavior ? [`### Behavior\n\n${list(spec.behavior)}`] : []),
   ].join("\n\n"),
   usage: [
     "```tsx",
@@ -86,7 +87,7 @@ const body = (
     `import { ${(spec.exports ?? [spec.name]).join(", ")} } from "@culmen/solid/${id}";`,
     "```",
     "",
-    `Give ${code("<html>")} the ${code("culmen")} class, and wrap the app in ${code("IconProvider")} once so icons show. The types in ${code(`@culmen/solid/${id}`)} name every part and prop, and the docs site shows live samples with their source. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
+    `Give ${code("<html>")} the ${code("culmen")} class, and wrap the app in ${code("IconProvider")} once so icons show. The types in ${code(`@culmen/solid/${id}`)} name every part and prop. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
     "",
     "```html",
     spec.markup.html,

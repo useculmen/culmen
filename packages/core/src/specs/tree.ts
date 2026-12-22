@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A hierarchy of items with branches that expand and collapse, with selection, optional checkboxes and full keyboard support. Built on UI SDK tree.",
+    "A hierarchy of items with branches that expand and collapse, with selection, optional checkboxes and full keyboard support.",
   parts: {
     root: { element: "div" },
     item: { element: "div" },

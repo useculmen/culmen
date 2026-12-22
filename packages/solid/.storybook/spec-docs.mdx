@@ -61,6 +61,7 @@ export const SpecPage = () => {
       <Primary />
       <Controls />
       <Stories includePrimary={false} />
+      <List title="Behavior" items={spec.behavior ?? []} />
       <Table
         title="Data"
         columns={["Prop", "Type", "Required", "Holds"]}

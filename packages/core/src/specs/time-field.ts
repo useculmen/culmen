@@ -12,7 +12,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A time of day inside a Field, entered one part at a time: hour, minute and, on a 12-hour clock, AM or PM. Digits fill a part and arrow keys step it. Built on UI SDK time input.",
+    "A time of day inside a Field, entered one part at a time: hour, minute and, on a 12-hour clock, AM or PM. Digits fill a part and arrow keys step it.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

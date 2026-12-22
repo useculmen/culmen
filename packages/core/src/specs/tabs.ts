@@ -4,8 +4,7 @@ export default defineSpec({
   name: "Tabs",
   category: "navigation",
   status: "beta",
-  summary:
-    "Peer views that share one space, with one tab selected and only its panel shown. Built on UI SDK tabs.",
+  summary: "Peer views that share one space, with one tab selected and only its panel shown.",
   parts: {
     root: { element: "div" },
     list: { element: "div" },

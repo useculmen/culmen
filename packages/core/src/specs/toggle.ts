@@ -4,8 +4,7 @@ export default defineSpec({
   name: "Toggle",
   category: "actions",
   status: "beta",
-  summary:
-    "A button that stays pressed or unpressed, such as bold in a toolbar. Built on UI SDK toggle.",
+  summary: "A button that stays pressed or unpressed, such as bold in a toolbar.",
   parts: {
     root: { element: "button" },
   },

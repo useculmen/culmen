@@ -5,7 +5,8 @@ export default defineSpec({
   category: "overlays",
   status: "beta",
   summary:
-    "Previews what a link points to, such as a person or a page, when the pointer rests on the link or keyboard focus stays on it. Following the link still works, so the card only adds to it.",
+    "Previews what a link points to, such as a person or a page, when the pointer rests on the link or keyboard focus stays on it.",
+  behavior: ["Following the link still works, so the card only adds to it."],
   parts: {
     root: { element: "div" },
     trigger: { element: "a" },

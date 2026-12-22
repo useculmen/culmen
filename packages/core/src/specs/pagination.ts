@@ -5,7 +5,7 @@ export default defineSpec({
   category: "navigation",
   status: "beta",
   summary:
-    "Moves through a set split into pages, with previous and next steps, the current page marked and gaps shown as an ellipsis. Built on UI SDK pagination.",
+    "Moves through a set split into pages, with previous and next steps, the current page marked and gaps shown as an ellipsis.",
   parts: {
     root: { element: "nav" },
     list: { element: "ul" },

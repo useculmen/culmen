@@ -6,7 +6,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date. Built on UI SDK date picker.",
+    "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

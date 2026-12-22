@@ -8,7 +8,10 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "The row of small icon buttons under an assistant message: copy it, ask for another answer, and rate it as helpful or not. Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
+    "The row of small icon buttons under an assistant message: copy it, ask for another answer, and rate it as helpful or not.",
+  behavior: [
+    "Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
+  ],
   parts: {
     root: { element: "div" },
     copy: { element: "button" },

@@ -5,7 +5,8 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology. It stays invisible for the first 300 ms, so short waits show no flicker.",
+    "A pulsing placeholder in the shape of content that is still loading, hidden from assistive technology.",
+  behavior: ["It stays invisible for the first 300 ms, so short waits show no flicker."],
   parts: {
     root: { element: "div" },
   },

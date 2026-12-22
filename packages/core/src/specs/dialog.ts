@@ -5,7 +5,10 @@ export default defineSpec({
   category: "overlays",
   status: "beta",
   summary:
-    "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes. A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
+    "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
+  behavior: [
+    "A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
+  ],
   parts: {
     root: { element: "div" },
     title: { element: "h2" },

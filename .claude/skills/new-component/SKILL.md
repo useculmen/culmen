@@ -17,7 +17,7 @@ A component is one spec and the files that follow from it. Write the spec first,
    - `packages/solid/src/<name>/` with the component, `index.ts`, a test and a story
    - three changesets in `.changeset/`
 2. **Find the nearest sibling.** Open the spec, stylesheet, conformance suite and Solid folder of the existing component most like this one. Reuse its part names, prop names and structure. Do not invent a second way to do something a sibling already does.
-3. **Spec.** Fill in `summary`, `useWhen`, `doNotUseWhen` and `a11y.wcag`, then the real `parts`, `props`, `markup`, `dataAttributes`, `cssVars` and `keyboard`. Every element class in the markup needs a part. `packages/css/specs.test.ts` fails until the spec is complete.
+3. **Spec.** Fill in `summary`, `useWhen`, `doNotUseWhen` and `a11y.wcag`. Keep `summary` to a sentence or two and put finer points in `behavior`. Then fill in the real `parts`, `props`, `markup`, `dataAttributes`, `cssVars` and `keyboard`. Every element class in the markup needs a part. `packages/css/specs.test.ts` fails until the spec is complete.
 4. **Stylesheet.** Style the markup from the spec. `packages/css/rules.test.ts` checks the rules: the components layer, `culmen-` classes, token colors, logical properties, and no undefined `--culmen-*` property. Import the stylesheet of each component this one renders.
 5. **Conformance suite.** Cover every prop value, state and key the spec names. The suite runs against the spec markup in `@culmen/css` and against the rendered component in `@culmen/solid`.
 6. **Solid component.** Read the `solid-2.0` skill before writing. Render exactly the markup in the spec. Call `flush()` before asserting on the DOM in tests.

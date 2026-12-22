@@ -5,7 +5,10 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A small numbered link inside an answer that points to the source a sentence came from in the Sources list. Given the source, scripted bindings preview its title, site and supporting passage in a HoverCard on hover and keyboard focus.",
+    "A small numbered link inside an answer that points to the source a sentence came from in the Sources list.",
+  behavior: [
+    "Given the source, scripted bindings preview its title, site and supporting passage in a HoverCard on hover and keyboard focus.",
+  ],
   parts: {
     root: { element: "a" },
     title: { element: "span" },

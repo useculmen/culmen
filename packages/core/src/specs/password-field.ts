@@ -9,7 +9,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A password input inside a Field, with a button that shows and hides what was typed. It hides the password again when the form is sent. Built on UI SDK password input.",
+    "A password input inside a Field, with a button that shows and hides what was typed. It hides the password again when the form is sent.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

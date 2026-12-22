@@ -8,7 +8,7 @@ const score = ({ id, spec }: Entry, query: string) => {
   const name = spec.name.toLowerCase();
   const joined = terms.join("");
   if (joined === name || terms.join("-") === id) return 100;
-  const text = new Set(words([spec.summary, ...spec.useWhen].join(" ")));
+  const text = new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" ")));
   return (
     (name.includes(joined) ? 40 : 0) +
     terms.filter((term) => name.includes(term)).length * 10 +

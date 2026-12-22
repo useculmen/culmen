@@ -5,7 +5,10 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "One key figure with its label and how it changed, such as revenue for the month and the change since the month before. The change can lead with a decorative trending-up or trending-down icon that shows its direction, apart from the tone that says whether it is good.",
+    "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
+  behavior: [
+    "The change can lead with a decorative trending-up or trending-down icon that shows its direction, apart from the tone that says whether it is good.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "div" },

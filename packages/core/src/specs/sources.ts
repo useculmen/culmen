@@ -8,7 +8,8 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "Lists the sources an answer drew on under a short summary, each with the passage that supports the answer when there is one, so the person can check a claim without leaving the page. The list is open until the person collapses it.",
+    "Lists the sources an answer drew on under a short summary, each with the passage that supports the answer when there is one.",
+  behavior: ["The list is open until the person collapses it."],
   parts: {
     root: { element: "details" },
     summary: { element: "summary" },

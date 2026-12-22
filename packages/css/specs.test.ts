@@ -47,6 +47,7 @@ describe.each(specs)("%s spec", (name, spec) => {
 
   test("says what the component is for and when to use it", () => {
     expect(spec.summary.length).toBeGreaterThan(20);
+    expect(spec.summary.length).toBeLessThanOrEqual(300);
     expect(spec.useWhen.length).toBeGreaterThan(0);
     expect(spec.doNotUseWhen.length).toBeGreaterThan(0);
     expect(spec.a11y.wcag.length).toBeGreaterThan(0);

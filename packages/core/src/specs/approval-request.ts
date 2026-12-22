@@ -5,7 +5,12 @@ export default defineSpec({
   category: "agentic",
   status: "beta",
   summary:
-    "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone. The person can also send the agent back to change its approach. Scripted bindings ask for a second press before they allow a high-risk action, and set data-confirming while they wait for it. The wait ends when focus leaves the button or the request changes. The reserve part holds room for the longer confirm label, so the button stays in place between the two presses.",
+    "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone.",
+  behavior: [
+    "The person can also send the agent back to change its approach.",
+    "Scripted bindings ask for a second press before they allow a high-risk action, and set data-confirming while they wait for it. The wait ends when focus leaves the button or the request changes.",
+    "The reserve part holds room for the longer confirm label, so the button stays in place between the two presses.",
+  ],
   parts: {
     root: { element: "section" },
     title: { element: "p" },

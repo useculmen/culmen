@@ -118,6 +118,13 @@ describe("generated docs", () => {
     expect(page(catalog, find(catalog, "TextField")!, ["overview"])).toContain("Forms category, ");
   });
 
+  test("keep finer behavior on the page and out of the index", () => {
+    const toast = find(catalog, "Toast")!;
+    const [point] = toast.spec.behavior!;
+    expect(page(catalog, toast, ["overview"])).toContain(`### Behavior\n\n- ${point}`);
+    expect(llmsTxt(catalog)).not.toContain(point);
+  });
+
   test("point the index at the skill path it is given", () => {
     expect(llmsTxt(catalog, "../skills/culmen/SKILL.md")).toContain(
       "The skill at ../skills/culmen/SKILL.md gives",

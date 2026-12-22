@@ -13,6 +13,10 @@ describe("search", () => {
   test("finds a component by what it is for", () => {
     expect(search(catalog, "date input")[0]?.name).toBe("DatePicker");
   });
+
+  test("finds a component by a finer point of its behavior", () => {
+    expect(search(catalog, "ghost")[0]?.name).toBe("PromptEditor");
+  });
 });
 
 describe("checkPlan", () => {

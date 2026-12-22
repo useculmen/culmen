@@ -5,7 +5,11 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, whose arrow-up send icon button becomes a stop icon button while a reply streams, named Send and Stop. It can take a model choice, slash commands, mentions and file attachments, which it checks against type, size and count limits and lists with Attachments.",
+    "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, and can take a model choice, slash commands, mentions and file attachments.",
+  behavior: [
+    "The Send icon button becomes a Stop icon button while a reply streams.",
+    "It checks files against type, size and count limits and lists them with Attachments.",
+  ],
   parts: {
     root: { element: "form" },
     field: { element: "textarea" },

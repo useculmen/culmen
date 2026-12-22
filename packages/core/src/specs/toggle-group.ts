@@ -5,7 +5,7 @@ export default defineSpec({
   category: "actions",
   status: "beta",
   summary:
-    "Toggles that share one value, with one tab stop and arrow keys between them, such as text alignment or bold, italic and underline. Built on UI SDK toggle group.",
+    "Toggles that share one value, with one tab stop and arrow keys between them, such as text alignment or bold, italic and underline.",
   parts: {
     root: { element: "div" },
   },

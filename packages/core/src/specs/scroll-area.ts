@@ -4,8 +4,7 @@ export default defineSpec({
   name: "ScrollArea",
   category: "layout",
   status: "beta",
-  summary:
-    "A region with its own native scrolling and slim scrollbars that match the theme. Built on UI SDK scroll area.",
+  summary: "A region with its own native scrolling and slim scrollbars that match the theme.",
   parts: {
     root: { element: "div" },
     viewport: { element: "div" },

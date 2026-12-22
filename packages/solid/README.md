@@ -14,7 +14,7 @@ import { Button } from "@culmen/solid/button";
 export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
-Render components inside an element with the `culmen` class. Put it on `<html>`, so that the page behind the components follows the color mode too. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. A stylesheet imports the stylesheets of the components it renders, so `date-picker.css` alone styles the calendar and field inside it. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
+Render components inside an element with the `culmen` class. Put it on `<html>`, so that the page behind the components follows the color mode too. Each component has its own entry point. Import its stylesheet from `@culmen/css` once in your app. A stylesheet imports those of the components it renders, so `date-picker.css` alone styles the calendar and field inside it. Bundlers that read the `solid` export condition compile the JSX source themselves, and others receive a hydratable build.
 
 ## Icons
 
@@ -60,7 +60,7 @@ import { LocaleProvider } from "@culmen/solid/locale";
 
 ## Color mode
 
-`ThemeProvider` keeps the color mode on `<html>`, stores the person's choice and follows the system setting. Give `<html>` the `culmen` class, and run `themeScript()` from `@culmen/core` inline in `<head>` so the stored mode applies before first paint.
+`ThemeProvider` keeps the color mode on `<html>`, stores the person's choice and follows the system setting. Run `themeScript()` from `@culmen/core` inline in `<head>` so the stored mode applies before first paint.
 
 ```tsx
 import { themeScript } from "@culmen/core";
