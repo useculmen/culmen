@@ -56,6 +56,7 @@ export * from "./rating.ts";
 export * from "./reasoning.ts";
 export * from "./resizable.ts";
 export * from "./run-timeline.ts";
+export * from "./response-compare.ts";
 export * from "./run-tree.ts";
 export * from "./scheduler.ts";
 export * from "./segmented-bar.ts";

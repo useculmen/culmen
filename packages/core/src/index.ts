@@ -152,6 +152,7 @@ export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./models.ts";
 export * from "./reactions.ts";
+export * from "./responses.ts";
 export * from "./typing.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
