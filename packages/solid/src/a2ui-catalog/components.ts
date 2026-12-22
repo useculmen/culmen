@@ -332,4 +332,7 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/heatmap"), import("../heatmap/heatmap.tsx")]),
   },
+  Funnel: {
+    load: () => Promise.all([import("@culmen/core/specs/funnel"), import("../funnel/funnel.tsx")]),
+  },
 };

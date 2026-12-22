@@ -35,6 +35,7 @@ export * from "./filter-bar.ts";
 export * from "./inline-edit.ts";
 export * from "./flow-canvas.ts";
 export * from "./gantt.ts";
+export * from "./funnel.ts";
 export * from "./markdown.ts";
 export * from "./mcp-app-frame.ts";
 export * from "./message-actions.ts";

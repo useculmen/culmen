@@ -126,6 +126,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
     series: [{ key: "seats", label: "Seat" }],
   },
   Table: { caption: "Seats", columns, rows },
+  Funnel: { "@accessibility": { label: "Seats" }, steps: [{ label: "Seat", value: 3 }] },
   Heatmap: {
     caption: "Seats",
     data: [{ row: "Seat", deck: "Upper", taken: 3 }],

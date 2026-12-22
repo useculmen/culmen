@@ -164,6 +164,8 @@ import type { AvatarGroupProps } from "./avatar-group/avatar-group.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
 import type heatmapSpec from "@culmen/core/specs/heatmap";
 import type { HeatmapProps } from "./heatmap/heatmap.tsx";
+import type funnelSpec from "@culmen/core/specs/funnel";
+import type { FunnelProps } from "./funnel/funnel.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -254,4 +256,5 @@ export type SpecDataMatchesProps = AllMatch<{
   PlanReview: Matches<typeof planReview, PlanReviewProps>;
   Question: Matches<typeof question, QuestionProps>;
   Heatmap: Matches<typeof heatmapSpec, HeatmapProps>;
+  Funnel: Matches<typeof funnelSpec, FunnelProps>;
 }>;
