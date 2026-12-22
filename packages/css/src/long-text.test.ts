@@ -36,6 +36,7 @@ const freeText = {
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
   heading: ".culmen-heading",
+  highlight: ".culmen-highlight__mark",
   item: ".culmen-item__title, .culmen-item__description",
   "link-list": ".culmen-link-list__link",
   meter: ".culmen-meter__label",

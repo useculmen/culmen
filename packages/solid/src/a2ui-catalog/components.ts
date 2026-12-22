@@ -268,4 +268,8 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../artifact-panel/artifact-panel.tsx"),
       ]),
   },
+  Highlight: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/highlight"), import("../highlight/highlight.tsx")]),
+  },
 };

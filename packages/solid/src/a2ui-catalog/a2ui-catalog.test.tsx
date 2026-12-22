@@ -100,6 +100,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Card: { title: "Seat", footer: "seat" },
   Alert: { title: "Seat" },
   Avatar: { name: "Seat" },
+  Highlight: { text: "Seat 12A", query: "seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
   Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   DescriptionList: { items: [{ term: "Seat", details: "12A" }] },

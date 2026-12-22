@@ -117,6 +117,8 @@ import type tableSpec from "@culmen/core/specs/table";
 import type { TableProps } from "./table/table.tsx";
 import type { AnnotationsProps } from "./annotations/annotations.tsx";
 import type { PlanReviewProps } from "./plan-review/plan-review.tsx";
+import type highlightSpec from "@culmen/core/specs/highlight";
+import type { HighlightProps } from "./highlight/highlight.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -148,6 +150,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Timeline: Matches<typeof timeline, TimelineProps>;
   Alert: Matches<typeof alertSpec, AlertProps>;
   Avatar: Matches<typeof avatarSpec, AvatarProps>;
+  Highlight: Matches<typeof highlightSpec, HighlightProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;
   Card: Matches<typeof cardSpec, CardProps>;
   Grid: Matches<typeof gridSpec, GridProps>;

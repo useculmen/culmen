@@ -1,0 +1,19 @@
+@layer culmen.components {
+  .culmen-highlight {
+    --culmen-highlight-bg: color-mix(in oklab, var(--culmen-color-warning-border) 28%, transparent);
+  }
+
+  .culmen-highlight__mark {
+    border-radius: var(--culmen-space-0-5);
+    background: var(--culmen-highlight-bg);
+    color: var(--culmen-color-fg-default);
+  }
+
+  @media (forced-colors: active) {
+    .culmen-highlight__mark {
+      forced-color-adjust: none;
+      background: Mark;
+      color: MarkText;
+    }
+  }
+}
