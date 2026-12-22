@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/file-icon";
 import { propCases, type SpecProps } from "@culmen/core";
-import { fileIcon } from "@culmen/icons";
+import { fileTypeIcon } from "@culmen/icons";
 import fileIconSprite from "@culmen/icons/files.svg?url";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
@@ -19,7 +19,7 @@ export type Render = (props: FileIconContract, container: HTMLElement) => () => 
 
 export const renderFileIconMarkup: Render = ({ name, label, ...props }, container) => {
   const dispose = renderMarkup(spec)(
-    { ...props, href: `${fileIconSprite}#${fileIcon(name)}` },
+    { ...props, href: `${fileIconSprite}#${fileTypeIcon(name)}` },
     container,
   );
   const root = container.querySelector(".culmen-file-icon")!;

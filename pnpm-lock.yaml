@@ -204,9 +204,6 @@ catalogs:
     '@storybook/addon-docs':
       specifier: 11.0.7
       version: 11.0.7
-    '@tabler/icons':
-      specifier: 3.60.0
-      version: 3.60.0
     '@tanstack/form-core':
       specifier: 1.33.6
       version: 1.33.6
@@ -255,6 +252,9 @@ catalogs:
     eslint-plugin-solid:
       specifier: 0.20.1
       version: 0.20.1
+    fit-curve:
+      specifier: 0.2.0
+      version: 0.2.0
     marked:
       specifier: 18.4.2
       version: 18.4.2
@@ -267,6 +267,9 @@ catalogs:
     oxlint:
       specifier: 1.98.0
       version: 1.98.0
+    pathkit-wasm:
+      specifier: 1.0.0
+      version: 1.0.0
     playwright:
       specifier: 1.66.0
       version: 1.66.0
@@ -279,6 +282,9 @@ catalogs:
     storybook-solidjs-vite:
       specifier: 11.0.2
       version: 11.0.2
+    svgpath:
+      specifier: 2.7.3
+      version: 2.7.3
     tailwindcss:
       specifier: 4.3.5
       version: 4.3.5
@@ -409,12 +415,18 @@ importers:
 
   packages/icons:
     devDependencies:
-      '@tabler/icons':
+      fit-curve:
         specifier: 'catalog:'
-        version: 3.60.0
+        version: 0.2.0
       material-icon-theme:
         specifier: 'catalog:'
         version: 5.41.0
+      pathkit-wasm:
+        specifier: 'catalog:'
+        version: 1.0.0
+      svgpath:
+        specifier: 'catalog:'
+        version: 2.7.3
 
   packages/mcp:
     dependencies:
@@ -1732,9 +1744,6 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@tabler/icons@3.60.0':
-    resolution: {integrity: sha512-2oeGU2JMCYa8H4jBDmXYRywgKJokKq649wlYFK4M0u0yCYciPKNTujL8O+ENF/wIqviI3nECRvv9s5Yy7nrjhQ==}
-
   '@tanstack/devtools-event-client@0.5.2':
     resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
     engines: {node: '>=18'}
@@ -2284,6 +2293,9 @@ packages:
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
+  fit-curve@0.2.0:
+    resolution: {integrity: sha512-op7ofeL13getbqL5J5ACeNxTlLWzusn4/jjEjSVA1sS7PfXWumdtNITvLuTjSobis+jZzMil2rsJ3Vhw7OxQyQ==}
+
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
@@ -2588,6 +2600,9 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
+  pathkit-wasm@1.0.0:
+    resolution: {integrity: sha512-oREIcGpwnBBto6PfB3C20aIw9jBPLcSNVF1AlL5tGlXsoL2zqWVuD0mi8WMJQHHNemm6aR1hHH2lz+TO551Fgw==}
+
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -2727,6 +2742,9 @@ packages:
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
+
+  svgpath@2.7.3:
+    resolution: {integrity: sha512-xiPoKMFkmE5MRceyDVEeobQMeilbROcJtGHxVZuHoFSAr3kL7N5MlN2Vmjmdh7qHh8oYCNnIIuNL07RmXx9pBw==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -3825,8 +3843,6 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@tabler/icons@3.60.0': {}
-
   '@tanstack/devtools-event-client@0.5.2': {}
 
   '@tanstack/form-core@1.33.6':
@@ -4354,6 +4370,8 @@ snapshots:
 
   fflate@0.8.4: {}
 
+  fit-curve@0.2.0: {}
+
   flatted@3.6.1: {}
 
   form-data-encoder@1.7.2: {}
@@ -4657,6 +4675,8 @@ snapshots:
 
   pathe@2.0.3: {}
 
+  pathkit-wasm@1.0.0: {}
+
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
@@ -4807,6 +4827,8 @@ snapshots:
       inline-style-parser: 0.2.7
 
   supports-color@10.2.2: {}
+
+  svgpath@2.7.3: {}
 
   tailwindcss@4.3.5: {}
 

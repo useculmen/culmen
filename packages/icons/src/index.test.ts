@@ -1,14 +1,27 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { iconNames } from "./index.ts";
+import * as line from "./line.ts";
+import { iconMeanings } from "./meanings.ts";
+import { iconNames } from "./names.ts";
+import * as solid from "./solid.ts";
 
-test("the sprite draws every name with one path and nothing else", () => {
-  const sprite = readFileSync(new URL("../dist/sprite.svg", import.meta.url), "utf8");
-  const symbols = [
-    ...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 24 24"><path d="M[^"]+"\/><\/symbol>/g),
-  ];
-  expect(symbols.map(([, id]) => id)).toEqual(iconNames);
-  expect(symbols.map(([symbol]) => symbol).join("")).toBe(
-    sprite.replace(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg">|<\/svg>\n$/g, ""),
+const distinct = (values: string[]) => new Set(values).size;
+
+test.each([
+  ["sprite.svg", line],
+  ["solid.svg", solid],
+])("%s and the imports draw every name with the same paths", (file, icons) => {
+  const sprite = readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8");
+  const symbols = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>(.*?)<\/symbol>/g)];
+  expect(symbols.map(([, name]) => name)).toEqual(iconNames);
+  expect(
+    symbols.map(([, , markup]) => [...markup!.matchAll(/ d="([^"]+)"/g)].map(([, d]) => d)),
+  ).toEqual(Object.values(icons).map(({ paths }) => paths.map(({ d }) => d)));
+});
+
+test("no two icons mean the same or look the same", () => {
+  expect(distinct(Object.values(iconMeanings).map(({ means }) => means))).toBe(iconNames.length);
+  expect(distinct(Object.values(line).map((icon) => JSON.stringify(icon.paths)))).toBe(
+    iconNames.length,
   );
 });

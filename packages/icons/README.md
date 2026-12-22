@@ -1,28 +1,69 @@
 # @culmen/icons
 
-The closed list of semantic icon names used by [Culmen](https://github.com/useculmen/culmen), and one SVG sprite that draws them. The glyphs come from [Tabler Icons](https://tabler.io/icons), whose MIT license ships as `dist/LICENSE-tabler`.
-
-A second sprite, `files.svg`, draws full-color file type icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), whose MIT license ships as `dist/LICENSE-material-icon-theme`. Logos in it, such as Docker's or Python's, remain trademarks of their owners.
+The icons of [Culmen](https://github.com/useculmen/culmen): 320 of its own drawings, one name for each meaning. Every icon comes as a line and a solid drawing, as a single import and in an SVG sprite.
 
 ```sh
 npm install @culmen/icons
 ```
+
+## Import one icon
+
+```tsx
+import { approvalIcon } from "@culmen/icons";
+import { Button } from "@culmen/solid/button";
+
+<Button startIcon={approvalIcon}>Allow</Button>;
+```
+
+Each import is named after its icon and ends in `Icon`, so `git-branch` is `gitBranchIcon`. An app ships only the icons it imports. `@culmen/icons/solid` exports the solid drawings under the same names.
+
+## Use a name
 
 ```ts
 import { iconNames, type IconName } from "@culmen/icons";
 import sprite from "@culmen/icons/sprite.svg?url";
 ```
 
-```ts
-import { fileIcon } from "@culmen/icons";
-import files from "@culmen/icons/files.svg?url";
+Serve the sprite from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
 
-fileIcon("src/app.test.ts");
+## Color and motion
+
+Each icon has one part that carries its meaning, the peak, on a quieter base. Custom properties reach both, in the sprite too:
+
+| Property             | Sets                                                    |
+| -------------------- | ------------------------------------------------------- |
+| `--culmen-icon-peak` | The color of the peak                                   |
+| `--culmen-icon-body` | The fill of the shape behind the lines                  |
+| `--culmen-icon-play` | How far the icon's motion has gone, from 0 at rest to 1 |
+
+In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, and `data-animated` plays the motion once on hover and on keyboard focus. Nothing moves for people who ask for reduced motion.
+
+## Find an icon by its meaning
+
+`@culmen/icons/meanings` says what each icon means and which other words people use for it, so search for "trash" finds `delete`.
+
+```ts
+import { iconMeanings } from "@culmen/icons/meanings";
+
+iconMeanings.delete.words;
 ```
 
-Serve the sprite from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. The paths carry no paint, so the `culmen-icon` class in `@culmen/css/icon.css` sets the stroke, and the icon takes its color from the text.
+## File types
 
-`fileIcon` returns the id in `files.svg` for a file's name or path: an exact name such as `package.json` first, then the longest extension such as `test.ts`, and `file` when nothing matches.
+A third sprite, `files.svg`, draws full-color file type icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), whose MIT license ships as `dist/LICENSE-material-icon-theme`. Logos in it, such as Docker's or Python's, remain trademarks of their owners.
+
+```ts
+import { fileTypeIcon } from "@culmen/icons";
+import files from "@culmen/icons/files.svg?url";
+
+fileTypeIcon("src/app.test.ts");
+```
+
+`fileTypeIcon` returns the id in `files.svg` for a file's name or path: an exact name such as `package.json` first, then the longest extension such as `test.ts`, and `file` when nothing matches.
+
+## Change a drawing
+
+The drawings are in `drawings`, one file for each area. `pnpm build` turns them into the sprites and the files in `src` that hold the names, meanings and imports. It stops when two parts of an icon come too close to stay clear at small sizes, or when an icon leaves its frame. Commit the generated files with the drawing.
 
 ## License
 
