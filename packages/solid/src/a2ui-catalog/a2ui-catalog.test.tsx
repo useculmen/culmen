@@ -87,6 +87,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Avatar: { name: "Seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
+  AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
 };
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
