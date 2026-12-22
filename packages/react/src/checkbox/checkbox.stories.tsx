@@ -18,6 +18,10 @@ export const Playground: Story = {};
 
 export const Checked: Story = { args: { defaultChecked: true } };
 
+export const Indeterminate: Story = {
+  args: { indeterminate: true, children: "All notifications" },
+};
+
 export const Invalid: Story = { args: { invalid: true, required: true } };
 
 export const Disabled: Story = {

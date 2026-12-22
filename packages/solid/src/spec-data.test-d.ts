@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
 import type { ComponentSpec } from "@culmen/core";
 import type button from "@culmen/core/specs/button";
+import type iconButton from "@culmen/core/specs/icon-button";
 import type toggle from "@culmen/core/specs/toggle";
 import type alertSpec from "@culmen/core/specs/alert";
 import type avatarSpec from "@culmen/core/specs/avatar";
@@ -34,6 +35,7 @@ import type rangeSlider from "@culmen/core/specs/range-slider";
 import type checkbox from "@culmen/core/specs/checkbox";
 import type switchSpec from "@culmen/core/specs/switch";
 import type passwordField from "@culmen/core/specs/password-field";
+import type checkboxGroup from "@culmen/core/specs/checkbox-group";
 import type radioGroup from "@culmen/core/specs/radio-group";
 import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
@@ -42,6 +44,7 @@ import type fileUpload from "@culmen/core/specs/file-upload";
 import type board from "@culmen/core/specs/board";
 import type timeline from "@culmen/core/specs/timeline";
 import type { ButtonProps } from "./button/button.tsx";
+import type { IconButtonProps } from "./icon-button/icon-button.tsx";
 import type { ToggleProps } from "./toggle/toggle.tsx";
 import type { AlertProps } from "./alert/alert.tsx";
 import type { AvatarProps } from "./avatar/avatar.tsx";
@@ -80,6 +83,7 @@ import type { RangeSliderProps } from "./range-slider/range-slider.tsx";
 import type { CheckboxProps } from "./checkbox/checkbox.tsx";
 import type { SwitchProps } from "./switch/switch.tsx";
 import type { PasswordFieldProps } from "./password-field/password-field.tsx";
+import type { CheckboxGroupProps } from "./checkbox-group/checkbox-group.tsx";
 import type { RadioGroupProps } from "./radio-group/radio-group.tsx";
 import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
@@ -98,6 +102,7 @@ type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element
 
 export type SpecDataMatchesProps = AllMatch<{
   Button: Matches<typeof button, ButtonProps>;
+  IconButton: Matches<typeof iconButton, IconButtonProps>;
   Toggle: Matches<typeof toggle, ToggleProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
@@ -112,6 +117,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Checkbox: Matches<typeof checkbox, CheckboxProps>;
   Switch: Matches<typeof switchSpec, SwitchProps>;
   PasswordField: Matches<typeof passwordField, PasswordFieldProps>;
+  CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;

@@ -38,3 +38,20 @@ export const Invalid: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultValue: "Locked by an admin." } };
+
+export const Grow: Story = {
+  args: {
+    grow: true,
+    defaultValue:
+      "Ship the form components.\nThen write the docs.\nThen tell everyone.\nThen rest.",
+  },
+};
+
+export const CharacterLimit: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <TextArea {...args} characterLimit={80} defaultValue="Ship the form components." />
+      <TextArea {...args} characterLimit={20} defaultValue="Ship the form components." />
+    </div>
+  ),
+};

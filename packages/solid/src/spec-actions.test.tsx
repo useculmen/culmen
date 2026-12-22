@@ -5,6 +5,7 @@ import { flush } from "solid-js";
 import { expect, test } from "vitest";
 import { Button } from "./button/button.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DatePicker } from "./date-picker/date-picker.tsx";
 import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
@@ -44,6 +45,7 @@ const views: Record<string, () => JSX.Element> = {
     </ToggleGroup>
   ),
   checkbox: () => <Checkbox>Field</Checkbox>,
+  "checkbox-group": () => <CheckboxGroup label="Fields" items={["Field"]} />,
   switch: () => <Switch>Field</Switch>,
   "radio-group": () => <RadioGroup label="Field" items={items} />,
   "text-field": () => <TextField label="Field" />,

@@ -12,6 +12,7 @@ export interface CheckboxContract extends SpecProps<typeof checkboxSpec> {
   value?: string;
   checked?: boolean;
   defaultChecked?: boolean;
+  indeterminate?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   children: string;
 }
@@ -106,6 +107,18 @@ export function describeCheckbox(
     test.runIf(scripted)("starts checked from defaultChecked", () => {
       expect(mount({ defaultChecked: true, children: "Agree" }).input.checked).toBe(true);
     });
+
+    test.runIf(scripted && spec.name === "Checkbox")(
+      "stays mixed until the app changes it",
+      async () => {
+        const onCheckedChange = vi.fn();
+        const { input } = mount({ indeterminate: true, onCheckedChange, children: "All" });
+        expect(input.matches(":indeterminate")).toBe(true);
+        await userEvent.click(input);
+        expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
+        expect(input.matches(":indeterminate")).toBe(true);
+      },
+    );
 
     test("forwards class to the root and native attributes to the input", () => {
       const { root, input } = mount({

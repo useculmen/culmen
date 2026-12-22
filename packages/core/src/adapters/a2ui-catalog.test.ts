@@ -188,7 +188,7 @@ test("describes Culmen's own specs, leaving errors to checks", () => {
   });
   expect(
     [...Object.keys(components), ...Object.keys(functions), ...properties].filter(
-      (name) => !isA2uiIdentifier(name),
+      (name) => name !== "@accessibility" && !isA2uiIdentifier(name),
     ),
   ).toEqual([]);
   expect($defs["anyComponent"]).toMatchObject({

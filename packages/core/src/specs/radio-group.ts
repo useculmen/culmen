@@ -69,7 +69,7 @@ export default defineSpec({
   useWhen: ["The user picks exactly one option from a short list, and seeing every option helps"],
   doNotUseWhen: [
     "The list is long or space is tight: use Select",
-    "The user picks any number of options: use Checkbox",
+    "The user picks any number of options: use CheckboxGroup",
     "One setting turns on or off at once: use Switch",
   ],
 });

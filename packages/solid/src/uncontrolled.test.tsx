@@ -3,6 +3,7 @@ import { createSignal, flush } from "solid-js";
 import { expect, onTestFinished, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
@@ -38,6 +39,11 @@ test.each<
     (control) => userEvent.type(control, "3"),
   ],
   ["Checkbox", (invalid) => <Checkbox invalid={invalid()}>Terms</Checkbox>, press],
+  [
+    "CheckboxGroup",
+    (invalid) => <CheckboxGroup label="Role" items={items} invalid={invalid()} />,
+    press,
+  ],
   ["Switch", (invalid) => <Switch invalid={invalid()}>Alerts</Switch>, press],
   [
     "Slider",

@@ -149,3 +149,31 @@ test("a stored setting applies once a server render has hydrated", async () => {
   flush();
   await expect.poll(state).toBe("collapsed");
 });
+
+test.each<[string, string, (host: HTMLElement) => void, boolean]>([
+  [
+    "./checkbox-group/checkbox-group.stories.tsx",
+    "Invalid",
+    (host) => host.querySelectorAll("input")[1]!.click(),
+    true,
+  ],
+  [
+    "./text-area/text-area.stories.tsx",
+    "CharacterLimit",
+    (host) => {
+      host.querySelector("textarea")!.value = "a".repeat(90);
+    },
+    false,
+  ],
+])("%s %s counts what the person entered before it hydrated", async (path, name, enter, valid) => {
+  const Story = composeStories(modules[path]!) as Record<string, () => JSX.Element>;
+  const { script, html } = await commands.renderStoryOnServer(path, name);
+  document.body.append(document.createRange().createContextualFragment(script));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  enter(host);
+  dispose = hydrate(() => Story[name]!(), host);
+  flush();
+  const control = host.querySelector<HTMLInputElement>("input, textarea")!;
+  await expect.poll(() => control.checkValidity()).toBe(valid);
+});

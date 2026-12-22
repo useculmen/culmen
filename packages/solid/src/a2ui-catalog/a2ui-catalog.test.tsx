@@ -69,12 +69,14 @@ const content = { children: "Seat" };
 const group = { children: ["seat"] };
 const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Button: content,
+  IconButton: { icon: "close", "@accessibility": { label: "Seat" } },
   Toggle: content,
   Checkbox: content,
   Switch: content,
   Combobox: choices,
   NativeSelect: choices,
   RadioGroup: choices,
+  CheckboxGroup: { ...choices, value: { "@path": "/values" } },
   Select: choices,
   Text: content,
   Badge: content,
@@ -128,6 +130,8 @@ test.each(listed)("draws %s from an agent's description", async (name) => {
   );
   await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
   if (name === "Separator") expect(container.querySelector("[role=separator]")).not.toBeNull();
+  else if (name === "IconButton")
+    expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
   else if (name === "Avatar")
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
   else expect(container.textContent).toContain("Seat");
@@ -163,6 +167,8 @@ test.each(listed)("draws %s when its data arrives late", async (name) => {
   await expect.poll(() => container.textContent).toContain("Arrived");
   if (name === "Avatar")
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
+  else if (name === "IconButton")
+    expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
   else if (name !== "Separator") expect(container.textContent).toContain("Seat");
 });
 

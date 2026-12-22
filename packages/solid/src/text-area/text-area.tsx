@@ -1,9 +1,10 @@
-import { merge, omit } from "solid-js";
+import { createEffect, createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { ChangeDetails, SpecProps } from "@culmen/core";
+import { textAreaMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
-import { callHandler, createTextChange, textChangeKeys } from "../change.ts";
+import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
+import { useMessages } from "../locale/locale.tsx";
 
 type TextAreaSpecProps = SpecProps<typeof spec>;
 
@@ -21,9 +22,12 @@ export interface TextAreaProps
   error?: JSX.Element;
   value?: string;
   defaultValue?: string;
+  characterLimit?: number;
   submitShortcut?: "mod+enter";
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }
+
+const announceDelay = 1000;
 
 const submitForm = (form: HTMLFormElement | null) => {
   const button = [...(form?.elements ?? [])].find(
@@ -36,7 +40,7 @@ const submitForm = (form: HTMLFormElement | null) => {
 
 export function TextArea(props: TextAreaProps) {
   const merged = merge(
-    { size: "md", required: false, disabled: false, invalid: false } as const,
+    { size: "md", required: false, disabled: false, invalid: false, grow: false } as const,
     props,
   );
   const rest = omit(
@@ -45,6 +49,8 @@ export function TextArea(props: TextAreaProps) {
     "required",
     "disabled",
     "invalid",
+    "grow",
+    "characterLimit",
     "label",
     "description",
     "error",
@@ -54,6 +60,46 @@ export function TextArea(props: TextAreaProps) {
     ...textChangeKeys,
   );
   const text = createTextChange(merged);
+  const { t } = useMessages(textAreaMessages);
+  const [typed, setTyped] = createSignal<string>();
+  const [announced, setAnnounced] = createSignal("");
+  let area!: HTMLTextAreaElement;
+  const limit = () => (Number.isFinite(merged.characterLimit) ? merged.characterLimit : undefined);
+  const left = () =>
+    limit() === undefined
+      ? undefined
+      : limit()! -
+        (merged.value ?? typed() ?? merged.defaultValue ?? "").replaceAll(/\r\n?/g, "\n").length;
+  const countOf = (count: number) =>
+    count < 0 ? t("textArea.over", { count: -count }) : t("textArea.left", { count });
+  const given = () => ({ value: merged.value, defaultValue: merged.defaultValue });
+  const follow = ({ value, defaultValue }: ReturnType<typeof given>) => {
+    if (value !== undefined) area.value = value;
+    setTyped((before) =>
+      before === undefined && area.value === (defaultValue ?? "") ? undefined : area.value,
+    );
+  };
+  createEffect(given, (next) => follow(next));
+  createResetEffect(
+    () => area,
+    () => follow(given()),
+  );
+  createEffect(left, (count) => {
+    if (count === undefined) return;
+    area.setCustomValidity(count < 0 ? countOf(count) : "");
+    return () => area.setCustomValidity("");
+  });
+  createEffect(
+    () => {
+      const count = left();
+      const isNear = count !== undefined && count <= limit()! / 5;
+      return typed() !== undefined && isNear ? countOf(count) : "";
+    },
+    (next) => {
+      const timer = setTimeout(() => setAnnounced(next), announceDelay);
+      return () => clearTimeout(timer);
+    },
+  );
   return (
     <Field
       class={merged.class}
@@ -65,23 +111,47 @@ export function TextArea(props: TextAreaProps) {
       invalid={merged.invalid}
     >
       {(control) => (
-        <textarea
-          {...rest}
-          {...control}
-          {...text.given()}
-          class="culmen-text-area"
-          data-size={merged.size}
-          onBeforeInput={text.onBeforeInput}
-          onInput={text.onInput}
-          onKeyDown={(event) => {
-            callHandler(merged.onKeyDown, event);
-            if (merged.submitShortcut === undefined || event.defaultPrevented) return;
-            if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.isComposing)
-              return;
-            event.preventDefault();
-            if (!event.repeat) submitForm(event.currentTarget.form);
-          }}
-        />
+        <>
+          <textarea
+            {...rest}
+            {...control}
+            {...text.given()}
+            ref={area}
+            aria-describedby={
+              [left() === undefined ? [] : `${control.id}-count`, control["aria-describedby"] ?? []]
+                .flat()
+                .join(" ") || undefined
+            }
+            data-grow={merged.grow ? "" : undefined}
+            class="culmen-text-area"
+            data-size={merged.size}
+            onBeforeInput={text.onBeforeInput}
+            onInput={(event) => {
+              text.onInput(event);
+              setTyped(event.currentTarget.value);
+            }}
+            onKeyDown={(event) => {
+              callHandler(merged.onKeyDown, event);
+              if (merged.submitShortcut === undefined || event.defaultPrevented) return;
+              if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.isComposing)
+                return;
+              event.preventDefault();
+              if (!event.repeat) submitForm(event.currentTarget.form);
+            }}
+          />
+          <Show when={left() !== undefined}>
+            <p
+              class="culmen-text-area__count"
+              id={`${control.id}-count`}
+              data-over={left()! < 0 ? "" : undefined}
+            >
+              {countOf(left()!)}
+            </p>
+            <p class="culmen-text-area__status" role="status">
+              {announced()}
+            </p>
+          </Show>
+        </>
       )}
     </Field>
   );
