@@ -125,5 +125,21 @@ export function describeIconButton(render: Render, { scripted = true } = {}) {
       await userEvent.click(root);
       await expect.poll(tooltip).toBeNull();
     });
+
+    test("shows the next label at once and without motion after another one", async () => {
+      const search = mount({ "aria-label": "Search" });
+      const settings = mount({ "aria-label": "Settings" });
+      settings.style.marginBlockStart = "6rem";
+      await userEvent.hover(search);
+      await expect.poll(() => tooltip()?.textContent, { timeout: 3000 }).toBe("Search");
+      await userEvent.hover(settings);
+      await expect
+        .poll(
+          () => document.querySelector(".culmen-tooltip:popover-open[data-instant]")?.textContent,
+        )
+        .toBe("Settings");
+      const next = document.querySelector(".culmen-tooltip:popover-open[data-instant]")!;
+      expect(getComputedStyle(next).transitionProperty).toBe("none");
+    });
   });
 }

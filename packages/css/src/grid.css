@@ -27,12 +27,32 @@
       --culmen-grid-gap: var(--culmen-space-4);
     }
 
+    &[data-gap="5"] {
+      --culmen-grid-gap: var(--culmen-space-5);
+    }
+
     &[data-gap="6"] {
       --culmen-grid-gap: var(--culmen-space-6);
     }
 
     &[data-gap="8"] {
       --culmen-grid-gap: var(--culmen-space-8);
+    }
+
+    &[data-gap="10"] {
+      --culmen-grid-gap: var(--culmen-space-10);
+    }
+
+    &[data-gap="12"] {
+      --culmen-grid-gap: var(--culmen-space-12);
+    }
+
+    &[data-gap="16"] {
+      --culmen-grid-gap: var(--culmen-space-16);
+    }
+
+    &[data-gap="20"] {
+      --culmen-grid-gap: var(--culmen-space-20);
     }
 
     &[data-columns="1"] {

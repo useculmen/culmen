@@ -66,6 +66,18 @@
         "value": 3,
         "unit": "rem"
       }
+    },
+    "16": {
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      }
+    },
+    "20": {
+      "$value": {
+        "value": 5,
+        "unit": "rem"
+      }
     }
   },
   "radius": {

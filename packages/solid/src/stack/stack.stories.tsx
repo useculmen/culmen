@@ -33,7 +33,7 @@ export const SpaceBetween: Story = {
 
 export const Gaps: Story = {
   render: (args) => (
-    <Stack {...args} direction="row" align="start" gap="3">
+    <Stack {...args} direction="row" align="start" gap="3" wrap>
       <For each={spec.props.gap.type}>
         {(gap) => (
           <Stack gap={gap} style={{ "inline-size": "2rem" }}>

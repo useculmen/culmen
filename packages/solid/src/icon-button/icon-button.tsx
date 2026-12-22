@@ -1,4 +1,4 @@
-import { Show, createSignal, merge, omit, onCleanup } from "solid-js";
+import { Show, createSignal, flush, merge, omit, onCleanup } from "solid-js";
 import type { IconSource } from "@culmen/icons";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -38,6 +38,7 @@ export function IconButton(props: IconButtonProps) {
       if (!wanted) return;
       loaded = true;
       setHint({ Tip, anchor });
+      flush();
       setOpen(true);
     });
   };

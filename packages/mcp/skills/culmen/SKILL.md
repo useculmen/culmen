@@ -56,6 +56,32 @@ If the `culmen` MCP server is connected, use its tools instead, in this order:
 - Show a loader with `createLoading(pending)` from `@culmen/solid/loading`. Spinner and Skeleton appear after 300 ms, and it keeps one that has appeared on screen for at least 300 ms.
 - Every label, name and status must be text. Never use color alone to carry meaning.
 
+## Space
+
+Space shows what belongs together. Use Stack and Grid for the space between things, with a step of the scale as `gap`, and give siblings no margins of their own.
+
+| Between                                                | `gap`                                                | Size        |
+| ------------------------------------------------------ | ---------------------------------------------------- | ----------- |
+| Parts of one small thing, such as an icon and its text | `1` or `2`                                           | 4 or 8 px   |
+| Related items, such as the fields of a form            | `3` or `4`                                           | 12 or 16 px |
+| Groups                                                 | `6` or `8`, at least twice the gap inside each group | 24 or 32 px |
+| Sections of a page                                     | `10` to `20`                                         | 40 to 80 px |
+
+- Use one gap for all siblings at the same level.
+- Give more space to what matters more.
+- On a narrow screen, reduce the space between sections first and keep the gaps inside groups.
+
+## Motion
+
+Follow these rules for motion you add:
+
+- The more often people see something, the less it moves. What a keyboard shortcut opens, such as a command palette, appears at once.
+- Take every duration and easing from `--culmen-duration-*` and `--culmen-easing-*`. An exit is faster than its entrance.
+- Animate only `opacity`, `translate`, `scale` and `rotate`, so nothing around the element shifts.
+- Use transitions for states, so a person can reverse one halfway. Keep keyframes for loops such as a spinner.
+- A status never overshoots or bounces. A checkmark, badge or progress bar goes straight to its place.
+- Under `prefers-reduced-motion: reduce`, drop movement. A fade can stay.
+
 ## Deep links
 
 Components never read or write the URL. To deep-link a component's state, bind its state props, the prop, its `default…` prop and its `on…Change` callback, to your router's search params.
