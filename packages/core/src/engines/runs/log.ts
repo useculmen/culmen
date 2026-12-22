@@ -108,6 +108,7 @@ export function createRunLog({
     events: () => events,
     state: () => state,
     stateAt: (seq) => {
+      if (seq >= state.seq) return state;
       const base = snapshots.findLast((snapshot) => snapshot.seq <= seq) ?? noRuns;
       const from = snapshots.indexOf(base) * snapshotEvery;
       let result = base;
