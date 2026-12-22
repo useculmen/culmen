@@ -39,6 +39,7 @@ export * from "./funnel.ts";
 export * from "./markdown.ts";
 export * from "./mcp-app-frame.ts";
 export * from "./message-actions.ts";
+export * from "./model-picker.ts";
 export * from "./number-field.ts";
 export * from "./pagination.ts";
 export * from "./password-field.ts";
