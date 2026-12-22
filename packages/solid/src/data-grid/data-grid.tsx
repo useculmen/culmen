@@ -6,6 +6,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  deep,
   flush,
   onSettled,
   untrack,
@@ -165,9 +166,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const id = createUniqueId();
   const settings = createMemo(() => ({
     source: props.source,
-    columns: props.columns,
+    columns: deep(props.columns),
     sorts: toSorts(props.sort),
-    filters: props.filters,
+    filters: props.filters && deep(props.filters),
     groupBy: props.groupBy,
     collapsedGroups: props.collapsedGroups,
     staged: props.staged,

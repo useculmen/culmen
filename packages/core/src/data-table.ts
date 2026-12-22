@@ -106,6 +106,7 @@ export interface DataTableColumn<T extends object> {
 
 export interface DataTableSource<T extends object> {
   data: readonly T[];
+  origin?: readonly T[];
   columns: readonly DataTableColumn<T>[];
   getRowId: (row: T, index: number) => string;
   selectable?: boolean;
@@ -335,18 +336,18 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
       else next.rowCount = source.rowCount;
       return next;
     });
-    if (
-      previous !== undefined &&
+    if (previous === undefined || table.options.manualPagination) return;
+    const isNew =
       previous.data.length > 0 &&
-      (source.data !== previous.data ||
+      ((source.origin ?? source.data) !== (previous.origin ?? previous.data) ||
         source.filters !== previous.filters ||
-        source.groupBy !== previous.groupBy) &&
-      !table.options.manualPagination
-    ) {
-      const current = table.atoms.pagination.get();
-      const pastEnd = source.data.length > 0 && current.pageIndex >= table.getPageCount();
-      if (controlled.page === undefined || pastEnd) requestPagination({ ...current, pageIndex: 0 });
-    }
+        source.groupBy !== previous.groupBy);
+    const current = table.atoms.pagination.get();
+    const lastPage = Math.max(table.getPageCount() - 1, 0);
+    const pastEnd = source.data.length > 0 && current.pageIndex > lastPage;
+    if (isNew && (controlled.page === undefined || pastEnd))
+      requestPagination({ ...current, pageIndex: 0 });
+    else if (pastEnd) requestPagination({ ...current, pageIndex: lastPage });
   }
 
   function selected(): { ids: string[]; hidden: number } {

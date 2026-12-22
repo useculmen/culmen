@@ -67,6 +67,28 @@ test("takes one string where a list may be single, and any content", () => {
   expect(names({ title: loop, body: loop })).toEqual(["title"]);
 });
 
+test("takes rows with any fields, and names the row and the field of a value it cannot show", () => {
+  const rows = { rows: { type: "list", of: "row", holds: "The rows" } } as const;
+  const found = (value: unknown) => checkData(rows, { rows: value }).map(({ name }) => name);
+  expect(found([{ city: "Oslo", guests: 2, paid: true, note: null }, {}])).toEqual([]);
+  expect(found([{ city: "Oslo" }, { city: ["Oslo"], guests: Number.NaN, note: {} }])).toEqual([
+    "rows[1].city",
+    "rows[1].guests",
+    "rows[1].note",
+  ]);
+  expect(found(["Oslo", null])).toEqual(["rows[0]", "rows[1]"]);
+  expect(found({ city: "Oslo" })).toEqual(["rows"]);
+  expect(dataType(rows.rows)).toBe("a list of rows");
+});
+
+test("refuses a list that is longer than the component can show", () => {
+  const rows = { rows: { type: "list", of: "row", most: 2, holds: "The rows" } } as const;
+  expect(checkData(rows, { rows: [{}, {}] })).toEqual([]);
+  expect(checkData(rows, { rows: [{}, {}, {}] })).toEqual([
+    { name: "rows", message: "rows takes a list of rows, 2 at most, not 3." },
+  ]);
+});
+
 test("tells text apart from places that hold other components", () => {
   const card = {
     children: { type: "components", required: true, holds: "What the card shows" },

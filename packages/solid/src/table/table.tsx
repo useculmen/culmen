@@ -1,6 +1,6 @@
-import { merge, omit } from "solid-js";
+import { For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { DataRow, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/table";
 
 type TableSpecProps = SpecProps<typeof spec>;
@@ -92,4 +92,47 @@ function Cell(props: TableCellProps) {
   );
 }
 
-export const Table = { Root, Caption, Head, Body, Foot, Row, Header, Cell };
+export interface TableColumn {
+  key: string;
+  header: string;
+  align?: TableAlign;
+}
+
+export interface TableProps extends Omit<TableRootProps, "children"> {
+  caption: JSX.Element;
+  columns: readonly TableColumn[];
+  rows: readonly DataRow[];
+}
+
+function WholeTable(props: TableProps) {
+  const rest = omit(props, "caption", "columns", "rows");
+  return (
+    <Root {...rest}>
+      <Caption>{props.caption}</Caption>
+      <Head>
+        <Row>
+          <For each={props.columns}>
+            {(column) => <Header align={column.align ?? "start"}>{column.header}</Header>}
+          </For>
+        </Row>
+      </Head>
+      <Body>
+        <For each={props.rows}>
+          {(row) => (
+            <Row>
+              <For each={props.columns}>
+                {(column) => (
+                  <Cell align={column.align ?? "start"}>{String(row[column.key] ?? "")}</Cell>
+                )}
+              </For>
+            </Row>
+          )}
+        </For>
+      </Body>
+    </Root>
+  );
+}
+
+const parts = { Root, Caption, Head, Body, Foot, Row, Header, Cell };
+
+export const Table = Object.assign(WholeTable, parts);

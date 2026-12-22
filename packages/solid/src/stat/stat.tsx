@@ -1,9 +1,10 @@
-import { Show, merge, omit } from "solid-js";
+import { children, Show, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/stat";
 import { trendingDownIcon, trendingUpIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
+import { isShown } from "../shown.ts";
 
 type StatSpecProps = SpecProps<typeof spec>;
 
@@ -60,9 +61,28 @@ const part = (name: string) => (props: StatPartProps) => {
   return <div {...rest} class={[name, props.class]} />;
 };
 
-export const Stat = {
-  Root,
-  Label,
-  Value: part("culmen-stat__value"),
-  Change,
-};
+const parts = { Root, Label, Value: part("culmen-stat__value"), Change };
+
+export interface StatProps extends Omit<StatRootProps, "children"> {
+  label: JSX.Element;
+  value: JSX.Element;
+  change?: JSX.Element;
+  trend?: "up" | "down" | undefined;
+  href?: string | undefined;
+}
+
+function WholeStat(props: StatProps) {
+  const rest = omit(props, "label", "value", "change", "trend", "href");
+  const change = children(() => props.change);
+  return (
+    <Root {...rest}>
+      <Label href={props.href}>{props.label}</Label>
+      <parts.Value>{props.value}</parts.Value>
+      <Show when={isShown(change())}>
+        <Change trend={props.trend}>{change()}</Change>
+      </Show>
+    </Root>
+  );
+}
+
+export const Stat = Object.assign(WholeStat, parts);

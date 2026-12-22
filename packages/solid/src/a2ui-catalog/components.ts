@@ -152,6 +152,26 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/timeline"), import("../timeline/timeline.tsx")]),
   },
+  Chart: {
+    load: () => Promise.all([import("@culmen/core/specs/chart"), import("../chart/chart.tsx")]),
+  },
+  DataTable: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/data-table"),
+        import("../data-table/data-table.tsx"),
+      ]),
+  },
+  Sparkline: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/sparkline"), import("../sparkline/sparkline.tsx")]),
+  },
+  Stat: {
+    load: () => Promise.all([import("@culmen/core/specs/stat"), import("../stat/stat.tsx")]),
+  },
+  Table: {
+    load: () => Promise.all([import("@culmen/core/specs/table"), import("../table/table.tsx")]),
+  },
   Button: {
     load: () => Promise.all([import("@culmen/core/specs/button"), import("../button/button.tsx")]),
   },

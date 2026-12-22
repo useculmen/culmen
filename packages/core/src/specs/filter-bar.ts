@@ -19,6 +19,32 @@ export default defineSpec({
     options: { element: "div" },
   },
   props: {},
+  data: {
+    fields: {
+      type: "list",
+      required: true,
+      of: {
+        key: { type: "string", required: true, holds: "The field of a row that it filters" },
+        label: { type: "string", required: true, holds: "What the field is called" },
+        type: {
+          type: "option",
+          options: ["choice", "text", "number", "date"],
+          holds: "What its values are. choice when it has options, otherwise text",
+        },
+        options: {
+          type: "list",
+          strings: true,
+          of: {
+            value: { type: "string", required: true, holds: "The value the option stands for" },
+            label: { type: "string", required: true, holds: "What the option says" },
+          },
+          holds: "The values to choose from. A string stands for both value and label",
+        },
+      },
+      holds: "The fields a person can filter by",
+    },
+    resultCount: { type: "number", holds: "How many results are left" },
+  },
   state: {
     filters: {
       type: "readonly GridFilter[]",

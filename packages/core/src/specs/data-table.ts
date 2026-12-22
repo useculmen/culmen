@@ -8,6 +8,7 @@ export default defineSpec({
     "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
   behavior: [
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
+    "Without getRowId, a row is known by its place in the data. Pass getRowId when rows can be added, removed or moved while some are selected or open.",
     "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay, and a line under the header pulses.",
     "A column with total adds a totals row under the table. It counts every row that passes the filters, on every page, selected or not. A manual table has only one page of rows, so it calls no total and shows what totals gives for each column key.",
     "With selectAllRows, selecting the whole page offers to select every row, next to the selected count. On client data that selects the ids of every row that passes the filters, and onSelectionChange gets them.",
@@ -47,6 +48,34 @@ export default defineSpec({
     selectable: { type: "boolean", default: false },
     loading: { type: "boolean", default: false },
     selectAllRows: { type: "boolean", default: false },
+  },
+  data: {
+    caption: { type: "string", required: true, holds: "What the table lists" },
+    columns: {
+      type: "list",
+      required: true,
+      of: {
+        key: { type: "string", required: true, holds: "The field of a row that it shows" },
+        header: { type: "string", required: true, holds: "What its header says" },
+        align: {
+          type: "option",
+          options: ["start", "end"],
+          holds: "The side its text sits on. Put numbers at the end",
+        },
+        sortable: { type: "boolean", holds: "Whether the person can sort by it" },
+        hideable: { type: "boolean", holds: "Whether the person can hide it, with columnChoice" },
+      },
+      holds: "The columns, in order",
+    },
+    data: {
+      type: "list",
+      of: "row",
+      required: true,
+      holds: "The rows, each with a value for each column",
+    },
+    pageSizes: { type: "list", of: "number", holds: "The page sizes the person can choose from" },
+    groupBy: { type: "string", holds: "The key of the column whose values group the rows" },
+    columnChoice: { type: "boolean", holds: "Whether the person can choose the columns" },
   },
   state: {
     sort: { type: "DataTableSort | null", holds: "The sorted column and its direction" },

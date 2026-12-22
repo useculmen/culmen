@@ -169,6 +169,33 @@ test("offers no binding for a list that holds components at any depth", () => {
   );
 });
 
+test("describes a row as an object with any fields, each of them text, a number or a boolean", () => {
+  const rows = { type: "list", of: "row", most: 9, required: true, holds: "The rows" } as const;
+  const { properties } = schemaOf(defineSpec({ ...sample, name: "Rows", data: { rows } }))!;
+  expect(properties).toMatchObject({
+    rows: {
+      anyOf: [
+        {
+          type: "array",
+          maxItems: 9,
+          items: {
+            type: "object",
+            additionalProperties: {
+              anyOf: [
+                common("DynamicString"),
+                common("DynamicNumber"),
+                common("DynamicBoolean"),
+                { type: "null" },
+              ],
+            },
+          },
+        },
+        bound,
+      ],
+    },
+  });
+});
+
 test("matches nothing where a catalog lists nothing", () => {
   const { $defs, instructions } = createA2uiCatalog([], { functions: {} });
   expect([$defs["anyComponent"], $defs["anyFunction"]]).toMatchObject([{ not: {} }, { not: {} }]);

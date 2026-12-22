@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
-import type { ComponentSpec } from "@culmen/core";
+import type { ComponentSpec, DataRow } from "@culmen/core";
 import type button from "@culmen/core/specs/button";
 import type iconButton from "@culmen/core/specs/icon-button";
 import type toggle from "@culmen/core/specs/toggle";
@@ -97,6 +97,18 @@ import type { UsageBudgetProps } from "./usage-budget/usage-budget.tsx";
 import type { DiffViewProps } from "./diff-view/diff-view.tsx";
 import type { CodeBlockProps } from "./code-block/code-block.tsx";
 import type { TerminalOutputProps } from "./terminal-output/terminal-output.tsx";
+import type chartSpec from "@culmen/core/specs/chart";
+import type { ChartProps } from "./chart/chart.tsx";
+import type dataTableSpec from "@culmen/core/specs/data-table";
+import type { DataTableProps } from "./data-table/data-table.tsx";
+import type filterBarSpec from "@culmen/core/specs/filter-bar";
+import type { FilterBarProps } from "./filter-bar/filter-bar.tsx";
+import type sparklineSpec from "@culmen/core/specs/sparkline";
+import type { SparklineProps } from "./sparkline/sparkline.tsx";
+import type statSpec from "@culmen/core/specs/stat";
+import type { StatProps } from "./stat/stat.tsx";
+import type tableSpec from "@culmen/core/specs/table";
+import type { TableProps } from "./table/table.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -149,4 +161,10 @@ export type SpecDataMatchesProps = AllMatch<{
   DiffView: Matches<typeof diffView, DiffViewProps>;
   CodeBlock: Matches<typeof codeBlock, CodeBlockProps>;
   TerminalOutput: Matches<typeof terminalOutput, TerminalOutputProps>;
+  Chart: Matches<typeof chartSpec, ChartProps>;
+  DataTable: Matches<typeof dataTableSpec, DataTableProps<DataRow>>;
+  FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
+  Sparkline: Matches<typeof sparklineSpec, Extract<SparklineProps, { label: string }>>;
+  Stat: Matches<typeof statSpec, StatProps>;
+  Table: Matches<typeof tableSpec, TableProps>;
 }>;

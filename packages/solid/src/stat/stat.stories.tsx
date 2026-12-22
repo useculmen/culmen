@@ -35,17 +35,16 @@ const figures = [
 
 const meta = {
   title: "Components/Data display/Stat",
-  component: Stat.Root,
+  component: Stat,
   parameters: { spec },
   decorators: [withIcons],
-  render: (args) => (
-    <Stat.Root {...args}>
-      <Stat.Label>Revenue</Stat.Label>
-      <Stat.Value>$48,250</Stat.Value>
-      <Stat.Change trend="up">Up 12.4% from last month</Stat.Change>
-    </Stat.Root>
-  ),
-} satisfies Meta<typeof Stat.Root>;
+  args: {
+    label: "Revenue",
+    value: "$48,250",
+    change: "Up 12.4% from last month",
+    trend: "up",
+  },
+} satisfies Meta<typeof Stat>;
 
 export default meta;
 
@@ -54,15 +53,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const Linked: Story = {
-  render: () => (
+  render: (args) => (
     <div style={{ "inline-size": "16rem" }}>
       <Card.Root>
         <Card.Content>
-          <Stat.Root>
-            <Stat.Label href="#revenue">Revenue</Stat.Label>
-            <Stat.Value>$48,250</Stat.Value>
-            <Stat.Change trend="up">Up 12.4% from last month</Stat.Change>
-          </Stat.Root>
+          <Stat {...args} href="#revenue" />
         </Card.Content>
       </Card.Root>
     </div>
@@ -78,13 +73,7 @@ export const Tones: Story = {
           {(figure) => (
             <Card.Root>
               <Card.Content>
-                <Stat.Root tone={figure.tone}>
-                  <Stat.Label>{figure.label}</Stat.Label>
-                  <Stat.Value>{figure.value}</Stat.Value>
-                  <Stat.Change {...(figure.trend ? { trend: figure.trend } : {})}>
-                    {figure.change}
-                  </Stat.Change>
-                </Stat.Root>
+                <Stat {...figure} />
               </Card.Content>
             </Card.Root>
           )}

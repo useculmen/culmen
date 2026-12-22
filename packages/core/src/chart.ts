@@ -44,6 +44,7 @@ export interface ChartSeriesLayout extends ChartSeries {
   area: string | null;
   bars: ChartBar[];
   points: ChartPoint[];
+  dots: ChartPoint[];
 }
 
 export interface ChartCategory {
@@ -105,6 +106,13 @@ const numeric = (row: ChartRow, key: string) => {
   return Number.isFinite(value) ? value : 0;
 };
 
+const isMissing = (row: ChartRow, key: string) => {
+  const value = row[key];
+  return value === null || value === undefined || value === "" || !Number.isFinite(Number(value));
+};
+
+const categoryLabel = (row: ChartRow, x: string) => String(row[x] ?? "");
+
 const barPath = (x: number, top: number, width: number, bottom: number, rounded: boolean) => {
   const height = Math.max(bottom - top, 0);
   const r = rounded ? Math.min(radius, width / 2, height) : 0;
@@ -138,7 +146,7 @@ function radialSlices(
     const value = { startAngle: 0, endAngle: (sweep * values[index]!) / max };
     const [x, y] = ring.centroid(value);
     return {
-      label: String(row[options.x]),
+      label: categoryLabel(row, options.x),
       slot: index + 1,
       path: ring(value) ?? "",
       track: ring({ startAngle: 0, endAngle: sweep }) ?? "",
@@ -149,7 +157,7 @@ function radialSlices(
 }
 
 function radarLayout(options: ChartOptions, format: (value: number) => string): ChartLayout {
-  const labels = options.data.map((row) => String(row[options.x]));
+  const labels = options.data.map((row) => categoryLabel(row, options.x));
   const center = { x: options.width / 2, y: options.height / 2 };
   const reach = Math.max(Math.min(options.width / 2 - 64, options.height / 2 - 20), 0);
   const values = options.data.flatMap((row) =>
@@ -182,7 +190,7 @@ function radarLayout(options: ChartOptions, format: (value: number) => string): 
       at(row, scale(Math.max(numeric(options.data[row]!, entry.key), 0))),
     );
     const path = polygon(points);
-    return { ...entry, slot: index + 1, line: path, area: path, bars: [], points };
+    return { ...entry, slot: index + 1, line: path, area: path, bars: [], points, dots: [] };
   });
   return {
     width: options.width,
@@ -207,7 +215,13 @@ function radarLayout(options: ChartOptions, format: (value: number) => string): 
       end: spoke.x,
       values: options.series.map((entry, index) => {
         const value = numeric(options.data[row]!, entry.key);
-        return { key: entry.key, label: entry.label, slot: index + 1, value, text: format(value) };
+        return {
+          key: entry.key,
+          label: entry.label,
+          slot: index + 1,
+          value,
+          text: isMissing(options.data[row]!, entry.key) ? "" : format(value),
+        };
       }),
     })),
   };
@@ -239,7 +253,7 @@ function roundLayout(options: ChartOptions, format: (value: number) => string): 
       : arcs.map((slice, index) => {
           const [x, y] = shape.centroid(slice);
           return {
-            label: String(slice.data[options.x]),
+            label: categoryLabel(slice.data, options.x),
             slot: index + 1,
             path: shape(slice) ?? "",
             track: null,
@@ -268,7 +282,13 @@ function roundLayout(options: ChartOptions, format: (value: number) => string): 
         start: slice.x,
         end: slice.x,
         values: [
-          { key: series.key, label: series.label, slot: slice.slot, value, text: format(value) },
+          {
+            key: series.key,
+            label: series.label,
+            slot: slice.slot,
+            value,
+            text: isMissing(options.data[row]!, series.key) ? "" : format(value),
+          },
         ],
       };
     }),
@@ -289,7 +309,8 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     right: Math.max(options.width - margin.right, margin.left + 1),
     bottom: Math.max(options.height - margin.bottom, margin.top + 1),
   };
-  const labels = options.data.map((row) => String(row[options.x]));
+  const labels = options.data.map((row) => categoryLabel(row, options.x));
+  const rows = [...options.data.keys()];
   const keys = options.series.map((series) => series.key);
   const stacked = (options.stacked ?? false) && options.kind !== "line";
   const layers = stack<ChartRow>().keys(keys).value(numeric).offset(stackOffsetDiverging)(
@@ -338,11 +359,16 @@ export function chartLayout(options: ChartOptions): ChartLayout {
             };
           })
         : [];
-    const trace = line<ChartPoint>()
-      .x((p) => p.x)
-      .y((p) => p.y)
+    const shown = (row: number) => stacked || !isMissing(options.data[row]!, entry.key);
+    const isAlone = (row: number) =>
+      shown(row) && !(row > 0 && shown(row - 1)) && !(row < rows.length - 1 && shown(row + 1));
+    const trace = line<number>()
+      .defined(shown)
+      .x((row) => points[row]!.x)
+      .y((row) => points[row]!.y)
       .curve(curveMonotoneX);
     const fill = area<number>()
+      .defined(shown)
       .x((row) => points[row]!.x)
       .y0(bottom)
       .y1(top)
@@ -350,10 +376,11 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     return {
       ...entry,
       slot: index + 1,
-      line: options.kind === "bar" ? null : trace(points),
-      area: options.kind === "area" ? fill(labels.map((_, row) => row)) : null,
+      line: options.kind === "bar" ? null : trace(rows),
+      area: options.kind === "area" ? fill(rows) : null,
       bars,
       points,
+      dots: options.kind === "bar" ? [] : points.filter((_, row) => isAlone(row)),
     };
   });
 
@@ -366,7 +393,13 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     end: Math.min(center(label) + half, plot.right),
     values: options.series.map((entry, index) => {
       const value = numeric(options.data[row]!, entry.key);
-      return { key: entry.key, label: entry.label, slot: index + 1, value, text: format(value) };
+      return {
+        key: entry.key,
+        label: entry.label,
+        slot: index + 1,
+        value,
+        text: isMissing(options.data[row]!, entry.key) ? "" : format(value),
+      };
     }),
   }));
 
@@ -401,8 +434,11 @@ export const nearestCategory = (layout: ChartLayout, x: number, y = 0) => {
   return nearest;
 };
 
-export const describeCategory = (category: ChartCategory) =>
-  `${category.label}: ${category.values.map((value) => `${value.label} ${value.text}`).join(", ")}`;
+export const describeCategory = ({ label, values }: ChartCategory) => {
+  const known = values.filter(({ text }) => text !== "");
+  const said = known.map((value) => `${value.label} ${value.text}`).join(", ");
+  return said ? `${label}: ${said}` : label;
+};
 
 export const chartSummary = (kind: ChartKind, series: readonly ChartSeries[], labels: string[]) => {
   const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(

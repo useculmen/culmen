@@ -70,16 +70,28 @@ const withSlots = (
 export const createA2uiRenderer =
   (spec: ComponentSpec, Rendered: Component<Record<string, unknown>>): A2uiRenderer =>
   (host) => {
-    const given = createProjection<Fields>(
-      () =>
-        a2uiProps(spec, {
+    const read = createMemo((): { fields: Fields } | { refused: RangeError } => {
+      try {
+        const fields = a2uiProps(spec, {
           node: host.node,
           errors: host.errors,
           slot: () => undefined,
           media: host.media,
-        }),
-      {},
-    );
+        });
+        return { fields };
+      } catch (error) {
+        if (error instanceof RangeError) return { refused: error };
+        throw error;
+      }
+    });
+    const refused = () => {
+      const result = read();
+      return "refused" in result ? result.refused : undefined;
+    };
+    const given = createProjection<Fields>((shown) => {
+      const result = read();
+      return "fields" in result ? result.fields : shown;
+    }, {});
     const callbacks = {
       ...Object.fromEntries(
         Object.keys(spec.state ?? {}).map((name) => [
@@ -90,9 +102,11 @@ export const createA2uiRenderer =
       ...(spec.actions?.["press"] ? { onClick: (event: Event) => host.dispatch(event) } : {}),
     };
     return (
-      <Errored fallback={(error) => <Failure error={error()} />}>
-        <Rendered {...withSlots(() => given, spec.data ?? {}, "", host)} {...callbacks} />
-      </Errored>
+      <Show when={!refused()} fallback={<Failure error={refused()} />}>
+        <Errored fallback={(error) => <Failure error={error()} />}>
+          <Rendered {...withSlots(() => given, spec.data ?? {}, "", host)} {...callbacks} />
+        </Errored>
+      </Show>
     );
   };
 
