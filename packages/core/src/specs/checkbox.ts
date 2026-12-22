@@ -48,6 +48,7 @@ export default defineSpec({
   },
   useWhen: ["The user turns one independent option on or off, often submitted with a form"],
   doNotUseWhen: [
+    "The user picks any number of options from a short list: use CheckboxGroup",
     "The user picks exactly one option from a list: use RadioGroup",
     "The change takes effect immediately, like a setting: use Switch",
   ],

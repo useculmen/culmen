@@ -73,7 +73,10 @@ export function createTextChange(props: TextChangeProps) {
   };
 }
 
-export const createResetEffect = (element: () => HTMLInputElement, follow: () => void) => {
+export const createResetEffect = (
+  element: () => { readonly form: HTMLFormElement | null },
+  follow: () => void,
+) => {
   const followLater = () => setTimeout(follow);
   createEffect(
     () => undefined,

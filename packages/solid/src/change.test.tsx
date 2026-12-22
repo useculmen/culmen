@@ -25,6 +25,7 @@ import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CodeBlock } from "./code-block/code-block.tsx";
 import { Collapsible } from "./collapsible/collapsible.tsx";
+import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
@@ -273,6 +274,11 @@ describeChanges([
     name: "Checkbox",
     ...pressed,
     ...view((change) => <Checkbox onCheckedChange={change}>Agree</Checkbox>),
+  },
+  {
+    name: "CheckboxGroup",
+    ...pressed,
+    ...view((change) => <CheckboxGroup label="Role" items={["Viewer"]} onValueChange={change} />),
   },
   {
     name: "Switch",

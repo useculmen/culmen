@@ -10,6 +10,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/checkbox"), import("../checkbox/checkbox.tsx")]),
   },
+  CheckboxGroup: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/checkbox-group"),
+        import("../checkbox-group/checkbox-group.tsx"),
+      ]),
+  },
   Combobox: {
     load: () =>
       Promise.all([import("@culmen/core/specs/combobox"), import("../combobox/combobox.tsx")]),
