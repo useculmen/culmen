@@ -45,6 +45,7 @@
   }
 
   .culmen-description-list__term {
+    min-inline-size: 0;
     color: var(--culmen-color-fg-muted);
 
     [data-layout="rows"] > * > & {

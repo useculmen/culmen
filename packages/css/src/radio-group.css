@@ -17,7 +17,12 @@
     line-height: var(--culmen-font-line-height-normal);
   }
 
+  .culmen-radio-group__text {
+    min-inline-size: 0;
+  }
+
   .culmen-radio-group__label {
+    max-inline-size: 100%;
     margin-block-end: var(--culmen-radio-group-gap);
     padding: 0;
     font-size: var(--culmen-font-size-300);
@@ -59,6 +64,7 @@
   }
 
   .culmen-radio-group__item {
+    max-inline-size: 100%;
     display: inline-flex;
     align-items: center;
     gap: var(--culmen-space-2);

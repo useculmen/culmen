@@ -33,6 +33,7 @@
   }
 
   .culmen-empty__title {
+    max-inline-size: 100%;
     margin: 0;
     font-family: var(--culmen-font-family-heading);
     font-size: var(--culmen-font-size-400);
@@ -41,7 +42,7 @@
   }
 
   .culmen-empty__description {
-    max-inline-size: 40ch;
+    max-inline-size: min(40ch, 100%);
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }

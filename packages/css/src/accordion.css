@@ -19,6 +19,7 @@
   }
 
   .culmen-accordion__trigger {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -19,6 +19,7 @@
 
   .culmen-question__group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-3);
     min-inline-size: 0;
     margin: 0;
@@ -27,6 +28,7 @@
   }
 
   .culmen-question__prompt {
+    max-inline-size: 100%;
     padding: 0;
     padding-block-end: var(--culmen-space-3);
     font-size: var(--culmen-font-size-300);
@@ -35,12 +37,13 @@
 
   .culmen-question__options {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-2);
   }
 
   .culmen-question__option {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--culmen-space-2);
     align-items: baseline;
     padding: var(--culmen-space-2) var(--culmen-space-3);
@@ -96,6 +99,7 @@
 
   .culmen-question__note {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-1);
   }
 

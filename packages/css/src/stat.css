@@ -6,7 +6,8 @@
     --culmen-stat-value-size: var(--culmen-font-size-600);
     --culmen-stat-change-fg: var(--culmen-color-fg-muted);
 
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--culmen-stat-gap);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);

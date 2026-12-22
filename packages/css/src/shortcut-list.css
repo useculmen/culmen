@@ -6,6 +6,7 @@
     --culmen-shortcut-list-border: var(--culmen-color-border-default);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0;
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -24,6 +25,10 @@
       border-block-start: var(--culmen-border-width-hairline) solid
         var(--culmen-shortcut-list-border);
     }
+  }
+
+  .culmen-shortcut-list__description {
+    min-inline-size: 0;
   }
 
   .culmen-shortcut-list__keys {

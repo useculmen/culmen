@@ -76,6 +76,7 @@
   }
 
   .culmen-tool-call__tool {
+    min-inline-size: 0;
     font-family: var(--culmen-font-family-code);
     font-weight: var(--culmen-font-weight-medium);
   }

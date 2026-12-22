@@ -5,7 +5,7 @@
     --culmen-meter-indicator: var(--culmen-color-accent-bg);
 
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--culmen-space-1) var(--culmen-space-2);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);

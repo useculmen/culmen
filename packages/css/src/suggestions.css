@@ -22,5 +22,18 @@
     flex: none;
     font-weight: var(--culmen-font-weight-regular);
     scroll-snap-align: start;
+
+    .culmen-suggestions:not([data-layout="scroll"]) > & {
+      max-inline-size: 100%;
+      block-size: auto;
+      min-block-size: var(--culmen-button-height);
+      padding-block: var(--culmen-space-1);
+      text-align: start;
+      white-space: normal;
+    }
+  }
+
+  .culmen-suggestions__item > .culmen-button__label {
+    min-inline-size: 0;
   }
 }
