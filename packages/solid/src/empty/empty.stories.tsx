@@ -23,7 +23,7 @@ export const Default: Story = {
   render: (args) => (
     <Empty.Root {...args} style={{ "inline-size": "22rem" }}>
       <Empty.Media>
-        <Icon name="folder" decorative />
+        <Icon icon="folder" decorative />
       </Empty.Media>
       <Empty.Title>No projects yet</Empty.Title>
       <Empty.Description>Create a project to start tracking work.</Empty.Description>
@@ -39,7 +39,7 @@ export const NoResults: Story = {
   render: (args) => (
     <Empty.Root {...args} style={{ "inline-size": "22rem" }}>
       <Empty.Media>
-        <Icon name="search" decorative />
+        <Icon icon="search" decorative />
       </Empty.Media>
       <Empty.Title>No results</Empty.Title>
       <Empty.Description>Nothing matches “quarterly”. Try a shorter search.</Empty.Description>

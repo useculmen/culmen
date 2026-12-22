@@ -161,7 +161,7 @@ const statusIcon: Record<Issue["status"], { name: IconName; color: string }> = {
 function StatusIcon(props: { status: Issue["status"] }) {
   return (
     <Icon
-      name={statusIcon[props.status].name}
+      icon={statusIcon[props.status].name}
       size="sm"
       style={{ color: statusIcon[props.status].color, flex: "none" }}
       decorative
@@ -334,7 +334,7 @@ function Tracker(props: {
                       <Sidebar.MenuLink
                         href={hashLink({ view: entry.value })}
                         current={viewName() === entry.value}
-                        icon={<Icon name={entry.icon} decorative />}
+                        icon={<Icon icon={entry.icon} decorative />}
                       >
                         {entry.label}
                       </Sidebar.MenuLink>
@@ -376,7 +376,7 @@ function Tracker(props: {
             >
               <InputGroup
                 label={<VisuallyHidden>Filter issues</VisuallyHidden>}
-                start={<Icon name="search" decorative />}
+                start={<Icon icon="search" decorative />}
                 type="search"
                 placeholder="Filter by title or id"
                 aria-keyshortcuts="/"

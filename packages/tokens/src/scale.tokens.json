@@ -267,6 +267,12 @@
         "unit": "ms"
       }
     },
+    "icon": {
+      "$value": {
+        "value": 900,
+        "unit": "ms"
+      }
+    },
     "loader-delay": {
       "$value": {
         "value": 300,

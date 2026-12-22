@@ -264,7 +264,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                       <Sidebar.MenuLink
                         href={hashLink({ folder: entry.value })}
                         current={folder() === entry.value}
-                        icon={<Icon name={entry.icon} decorative />}
+                        icon={<Icon icon={entry.icon} decorative />}
                         {...(entry.value === "inbox" && unread() > 0
                           ? {
                               badge: (
@@ -329,7 +329,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                 >
                   <InputGroup
                     label={<VisuallyHidden>Search mail</VisuallyHidden>}
-                    start={<Icon name="search" decorative />}
+                    start={<Icon icon="search" decorative />}
                     type="search"
                     placeholder="Search by sender or subject"
                     aria-keyshortcuts="/"
@@ -430,7 +430,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                           when={current().folder === "inbox"}
                           fallback={
                             <Toolbar.Button variant="ghost" onClick={() => file("inbox")}>
-                              <Icon name="inbox" class="culmen-button__icon" decorative />
+                              <Icon icon="inbox" class="culmen-button__icon" decorative />
                               <span class="culmen-button__label">Move to inbox</span>
                             </Toolbar.Button>
                           }
@@ -440,12 +440,12 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                             aria-keyshortcuts="E"
                             onClick={() => file("archive")}
                           >
-                            <Icon name="archive" class="culmen-button__icon" decorative />
+                            <Icon icon="archive" class="culmen-button__icon" decorative />
                             <span class="culmen-button__label">Archive</span>
                           </Toolbar.Button>
                         </Show>
                         <Toolbar.Button variant="ghost" aria-keyshortcuts="U" onClick={markUnread}>
-                          <Icon name="mail" class="culmen-button__icon" decorative />
+                          <Icon icon="mail" class="culmen-button__icon" decorative />
                           <span class="culmen-button__label">Mark unread</span>
                         </Toolbar.Button>
                         <Toolbar.Separator />
@@ -456,7 +456,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                           aria-keyshortcuts="Escape"
                           onClick={() => setOpenId(null)}
                         >
-                          <Icon name="close" size="sm" decorative />
+                          <Icon icon="close" size="sm" decorative />
                         </Toolbar.Button>
                       </Toolbar.Root>
                     </header>

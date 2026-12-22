@@ -29,6 +29,15 @@ import { IconProvider } from "@culmen/solid/icon";
 </IconProvider>;
 ```
 
+An icon can also be imported, which needs no provider and ships only that icon. Every component that takes an icon accepts a name or an import.
+
+```tsx
+import { approvalIcon } from "@culmen/icons";
+import { Button } from "@culmen/solid/button";
+
+<Button startIcon={approvalIcon}>Allow</Button>;
+```
+
 ## Coding agents
 
 This package ships docs that match the installed version, and a skill.

@@ -2,7 +2,7 @@ import { DEV, createContext, merge, omit, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/file-icon";
-import { fileIcon } from "@culmen/icons";
+import { fileTypeIcon } from "@culmen/icons";
 
 type FileIconSpecProps = SpecProps<typeof spec>;
 
@@ -53,7 +53,7 @@ export function FileIcon(props: FileIconProps) {
       aria-label={merged.label}
       aria-hidden={merged.label === undefined ? "true" : undefined}
     >
-      <use href={`${sprite?.sprite() ?? ""}#${fileIcon(merged.name)}`} />
+      <use href={`${sprite?.sprite() ?? ""}#${fileTypeIcon(merged.name)}`} />
     </svg>
   );
 }

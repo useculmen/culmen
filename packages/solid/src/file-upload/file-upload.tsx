@@ -87,7 +87,7 @@ export function FileUpload(props: FileUploadProps) {
           onReject={(rejected: FileUploadRejection[]) => merged.onReject?.(rejected)}
         >
           <FileInputDropzone class="culmen-file-upload__dropzone">
-            <Icon name="upload" class="culmen-file-upload__icon" decorative />
+            <Icon icon="upload" class="culmen-file-upload__icon" decorative />
             <p class="culmen-file-upload__prompt">{merged.prompt ?? t("fileUpload.prompt")}</p>
             <FileInputTrigger
               id={control.id}

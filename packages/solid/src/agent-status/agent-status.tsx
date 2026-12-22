@@ -27,7 +27,7 @@ export function AgentStatus(props: AgentStatusProps) {
     >
       <Icon
         class="culmen-agent-status__icon"
-        name={agentStatusIcons[merged.state]}
+        icon={agentStatusIcons[merged.state]}
         size="sm"
         decorative
       />

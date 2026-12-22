@@ -41,7 +41,7 @@ export function ToolCall(props: ToolCallProps) {
         <span class="culmen-tool-call__tool">{merged.tool}</span>
         <Icon
           class="culmen-tool-call__icon"
-          name={toolCallIcons[merged.state]}
+          icon={toolCallIcons[merged.state]}
           size="sm"
           decorative
         />

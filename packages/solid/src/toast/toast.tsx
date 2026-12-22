@@ -63,7 +63,7 @@ export function Toaster(props: ToasterProps) {
     >
       {(shown) => (
         <ToastPart class="culmen-toast">
-          <Icon class="culmen-toast__icon" name={toastIcons[shown.type]} decorative />
+          <Icon class="culmen-toast__icon" icon={toastIcons[shown.type]} decorative />
           <div class="culmen-toast__content">
             <ToastTitle class="culmen-toast__title" />
             <ToastDescription class="culmen-toast__description" />

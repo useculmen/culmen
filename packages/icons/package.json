@@ -1,7 +1,7 @@
 {
   "name": "@culmen/icons",
   "version": "0.3.0",
-  "description": "Culmen's curated icon names and the SVG sprite that draws them",
+  "description": "Culmen's own icons, one name per meaning, as single imports and SVG sprites",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,7 +15,10 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./solid": "./src/solid.ts",
+    "./meanings": "./src/meanings.ts",
     "./sprite.svg": "./dist/sprite.svg",
+    "./solid.svg": "./dist/solid.svg",
     "./files.svg": "./dist/files.svg"
   },
   "publishConfig": {
@@ -24,18 +27,29 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./solid": {
+        "types": "./dist/solid.d.ts",
+        "default": "./dist/solid.js"
+      },
+      "./meanings": {
+        "types": "./dist/meanings.d.ts",
+        "default": "./dist/meanings.js"
+      },
       "./sprite.svg": "./dist/sprite.svg",
+      "./solid.svg": "./dist/solid.svg",
       "./files.svg": "./dist/files.svg"
     },
     "access": "public",
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/sprite.ts && node scripts/files.ts",
+    "build": "node scripts/icons.ts && node scripts/files.ts && oxfmt src && tsc -p tsconfig.build.json",
     "prepack": "pnpm build"
   },
   "devDependencies": {
-    "@tabler/icons": "catalog:",
-    "material-icon-theme": "catalog:"
+    "fit-curve": "catalog:",
+    "material-icon-theme": "catalog:",
+    "pathkit-wasm": "catalog:",
+    "svgpath": "catalog:"
   }
 }

@@ -118,12 +118,12 @@ export function PasswordField(props: PasswordFieldProps) {
             aria-label={merged.toggleLabel ?? t("passwordField.show")}
           >
             <Icon
-              name="visible"
+              icon="visible"
               class="culmen-password-field__icon"
               data-icon="visible"
               decorative
             />
-            <Icon name="hidden" class="culmen-password-field__icon" data-icon="hidden" decorative />
+            <Icon icon="hidden" class="culmen-password-field__icon" data-icon="hidden" decorative />
           </PasswordInputToggle>
         </PasswordInput>
       )}

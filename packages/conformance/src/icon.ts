@@ -6,19 +6,20 @@ import iconSprite from "@culmen/icons/sprite.svg?url";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 
 export { iconSprite };
 
 export interface IconContract extends SpecProps<typeof spec> {
   class?: string;
-  name: IconName;
+  icon: IconName;
   label?: string;
 }
 
 export type Render = (props: IconContract, container: HTMLElement) => () => void;
 
-export const renderIconMarkup: Render = ({ name, label, ...props }, container) => {
-  const dispose = renderMarkup(spec)({ ...props, href: `${iconSprite}#${name}` }, container);
+export const renderIconMarkup: Render = ({ icon, label, ...props }, container) => {
+  const dispose = renderMarkup(spec)({ ...props, href: `${iconSprite}#${icon}` }, container);
   const root = container.querySelector(".culmen-icon")!;
   if (label !== undefined) {
     root.removeAttribute("aria-hidden");
@@ -35,15 +36,15 @@ export function describeIcon(render: Render) {
   const mount = (props: Partial<IconContract> = {}, host = document.createElement("main")) => {
     host.style.background = "var(--culmen-color-bg-canvas)";
     document.body.append(host);
-    disposers.push(render({ name: "close", ...props }, host));
+    disposers.push(render({ icon: "close", ...props }, host));
     return host.lastElementChild as SVGSVGElement;
   };
 
   const cases = [{}, ...propCases(spec)].flatMap((props) => [
-    [JSON.stringify(props), { name: "search" as const, ...props }] as const,
+    [JSON.stringify(props), { icon: "search" as const, ...props }] as const,
     [
       JSON.stringify({ ...props, label: "Search" }),
-      { name: "search" as const, ...props, label: "Search" },
+      { icon: "search" as const, ...props, label: "Search" },
     ] as const,
   ]);
 
@@ -71,7 +72,7 @@ export function describeIcon(render: Render) {
     });
 
     test("draws its name from the sprite", () => {
-      expect(mount({ name: "send" }).querySelector("use")!.getAttribute("href")).toBe(
+      expect(mount({ icon: "send" }).querySelector("use")!.getAttribute("href")).toBe(
         `${iconSprite}#send`,
       );
     });
@@ -113,6 +114,29 @@ export function describeIcon(render: Render) {
       const host = document.createElement("main");
       host.style.color = "rgb(0, 128, 0)";
       expect(getComputedStyle(mount({}, host)).stroke).toBe("rgb(0, 128, 0)");
+    });
+
+    test("fills its body only in two tones", () => {
+      const plain = getComputedStyle(mount());
+      const toned = getComputedStyle(mount({ twoTone: true }));
+      expect(plain.getPropertyValue("--culmen-icon-body")).toBe("none");
+      expect(toned.getPropertyValue("--culmen-icon-body")).not.toBe("none");
+    });
+
+    test.each([
+      ["dialog", 0],
+      ["toolbar", 0],
+      ["button", 1],
+      ["menuitem", 1],
+    ])("hovering the text beside it in a %s", async (role, motions) => {
+      const host = document.createElement("div");
+      host.setAttribute("role", role);
+      const text = document.createElement("p");
+      text.textContent = "Text";
+      host.append(text);
+      const root = mount({ animated: true }, host);
+      await userEvent.hover(text);
+      expect(root.getAnimations()).toHaveLength(motions);
     });
 
     test("forwards class to the root", () => {

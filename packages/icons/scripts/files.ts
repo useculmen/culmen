@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { fileIconNames } from "../src/files.ts";
+import { fileTypeIconNames } from "../src/files.ts";
 
 const theme = new URL(".", import.meta.resolve("material-icon-theme/package.json"));
 const manifest: {
@@ -8,7 +8,7 @@ const manifest: {
   light: { fileNames: Record<string, string>; fileExtensions: Record<string, string> };
 } = JSON.parse(readFileSync(new URL("dist/material-icons.json", theme), "utf8"));
 
-const curated = new Set<string>(fileIconNames);
+const curated = new Set<string>(fileTypeIconNames);
 
 for (const icon of [
   ...Object.values(manifest.light.fileNames),
@@ -34,7 +34,7 @@ writeFileSync(
   )}\n`,
 );
 
-const symbols = fileIconNames.map((name) => {
+const symbols = fileTypeIconNames.map((name) => {
   const svg = readFileSync(new URL(`icons/${name}.svg`, theme), "utf8").trim();
   const [, attributes = "", body = ""] = /^<svg ([^>]*)>(.*)<\/svg>$/s.exec(svg) ?? [];
   const kept = [...attributes.matchAll(/([\w:]+)="([^"]*)"/g)].filter(

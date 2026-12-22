@@ -1,4 +1,4 @@
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 import { useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -8,8 +8,8 @@ import { Tooltip, type TooltipTriggerProps } from "../tooltip/tooltip.tsx";
 export function ShortcutButton(
   props: Omit<TooltipTriggerProps, "class" | "children"> & {
     keys: string;
-    startIcon?: IconName;
-    icon?: IconName;
+    startIcon?: IconSource;
+    icon?: IconSource;
     children?: JSX.Element;
   },
 ) {
@@ -27,13 +27,13 @@ export function ShortcutButton(
           fallback={
             <>
               <Show when={props.startIcon}>
-                {(name) => <Icon name={name()} class="culmen-button__icon" decorative />}
+                {(icon) => <Icon icon={icon()} class="culmen-button__icon" decorative />}
               </Show>
               <span class="culmen-button__label">{props.children}</span>
             </>
           }
         >
-          {(name) => <Icon name={name()} size={props.size ?? "md"} decorative />}
+          {(icon) => <Icon icon={icon()} size={props.size ?? "md"} decorative />}
         </Show>
       </Tooltip.Trigger>
       <Tooltip.Content>

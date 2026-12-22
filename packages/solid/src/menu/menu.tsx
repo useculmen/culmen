@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/menu";
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import {
   Menu as MenuRoot,
@@ -50,7 +50,7 @@ export interface MenuItemProps extends Omit<
   "class" | "render"
 > {
   class?: string;
-  icon?: IconName;
+  icon?: IconSource;
 }
 
 export interface MenuCheckboxItemProps extends Omit<
@@ -81,7 +81,7 @@ export interface MenuSubTriggerProps extends Omit<
   "class" | "render"
 > {
   class?: string;
-  icon?: IconName;
+  icon?: IconSource;
 }
 
 export interface MenuSubContentProps extends Omit<
@@ -113,14 +113,14 @@ export interface MenuSeparatorProps extends Omit<
 }
 
 function LeadingIcon<State>(props: {
-  icon: IconName | undefined;
+  icon: IconSource | undefined;
   state: State;
   content: JSX.Element | ((state: State) => JSX.Element);
 }) {
   return (
     <>
       <Show when={props.icon}>
-        {(name) => <Icon name={name()} class="culmen-menu__icon" decorative />}
+        {(icon) => <Icon icon={icon()} class="culmen-menu__icon" decorative />}
       </Show>
       {typeof props.content === "function" && props.content.length > 0
         ? (props.content as (state: State) => JSX.Element)(props.state)

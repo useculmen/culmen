@@ -48,7 +48,7 @@ export function Plan(props: PlanProps) {
             >
               <Icon
                 class="culmen-plan__marker"
-                name={planStepIcons[step.status]}
+                icon={planStepIcons[step.status]}
                 size="sm"
                 decorative
               />

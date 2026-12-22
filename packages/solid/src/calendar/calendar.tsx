@@ -30,11 +30,11 @@ export function CalendarBody(props: { months: number }) {
     <>
       <div class="culmen-calendar__header">
         <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]}>
-          <Icon name="chevron-left" class="culmen-calendar__icon" decorative />
+          <Icon icon="chevron-left" class="culmen-calendar__icon" decorative />
         </CalendarPrevious>
         <CalendarHeading class="culmen-calendar__heading" />
         <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]}>
-          <Icon name="chevron-right" class="culmen-calendar__icon" decorative />
+          <Icon icon="chevron-right" class="culmen-calendar__icon" decorative />
         </CalendarNext>
       </div>
       <div class="culmen-calendar__months">

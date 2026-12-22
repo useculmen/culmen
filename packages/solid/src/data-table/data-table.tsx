@@ -218,7 +218,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               }
             >
               <Menu.Trigger class="culmen-data-table__columns" variant="outline" size="sm">
-                <Icon name="columns" size="sm" decorative />
+                <Icon icon="columns" size="sm" decorative />
                 {t("dataTable.columns")}
               </Menu.Trigger>
               <Menu.Content align="end">

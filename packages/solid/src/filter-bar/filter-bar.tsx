@@ -101,7 +101,7 @@ function FieldFilter(props: FieldFilterProps) {
           size="sm"
         >
           <Show when={!props.filter}>
-            <Icon name="add" size="sm" decorative />
+            <Icon icon="add" size="sm" decorative />
           </Show>
           <span class="culmen-filter-bar__text">
             {props.filter ? filterText(props.filter, props.field, t, locale()) : props.field.label}

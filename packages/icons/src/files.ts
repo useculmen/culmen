@@ -1,6 +1,6 @@
 import associations from "./file-associations.json" with { type: "json" };
 
-export const fileIconNames = [
+export const fileTypeIconNames = [
   "file",
   "document",
   "typescript",
@@ -81,13 +81,13 @@ export const fileIconNames = [
   "zip",
 ] as const;
 
-export type FileIconName = (typeof fileIconNames)[number];
+export type FileTypeIconName = (typeof fileTypeIconNames)[number];
 
-const names: Record<string, FileIconName | undefined> = associations.names as never;
-const extensions: Record<string, FileIconName | undefined> = associations.extensions as never;
+const names: Record<string, FileTypeIconName | undefined> = associations.names as never;
+const extensions: Record<string, FileTypeIconName | undefined> = associations.extensions as never;
 const longestExtension = Math.max(...Object.keys(extensions).map((key) => key.split(".").length));
 
-export function fileIcon(path: string): FileIconName {
+export function fileTypeIcon(path: string): FileTypeIconName {
   const name = path
     .slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1)
     .toLowerCase();

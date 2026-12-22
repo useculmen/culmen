@@ -145,7 +145,7 @@ function Members(props: {
               name="query"
               size="sm"
               placeholder="Name or email"
-              start={<Icon name="search" decorative />}
+              start={<Icon icon="search" decorative />}
               value={query()}
               onValueChange={setQuery}
             />
@@ -198,7 +198,7 @@ const membersPage = (children: JSX.Element) =>
   page(
     "Members",
     "People who can open this workspace.",
-    <Button startIcon="user-add">Invite people</Button>,
+    <Button startIcon="person-add">Invite people</Button>,
     children,
   );
 

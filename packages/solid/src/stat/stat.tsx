@@ -28,7 +28,7 @@ function Change(props: StatChangeProps) {
   return (
     <div {...rest} class={["culmen-stat__change", props.class]}>
       <Show when={props.trend}>
-        {(trend) => <Icon name={`trending-${trend()}`} class="culmen-stat__icon" decorative />}
+        {(trend) => <Icon icon={`trending-${trend()}`} class="culmen-stat__icon" decorative />}
       </Show>
       {props.children}
     </div>

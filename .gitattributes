@@ -1,2 +1,6 @@
 packages/core/src/messages/all.ts merge=union
 packages/core/src/blocks/all.ts merge=union
+packages/icons/src/line.ts linguist-generated=true
+packages/icons/src/solid.ts linguist-generated=true
+packages/icons/src/names.ts linguist-generated=true
+packages/icons/src/meanings.ts linguist-generated=true
