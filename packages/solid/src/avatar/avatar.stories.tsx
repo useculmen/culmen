@@ -1,5 +1,6 @@
 import "@culmen/css/avatar.css";
 import spec from "@culmen/core/specs/avatar";
+import type { AvatarPresence } from "./avatar.tsx";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Avatar } from "./avatar.tsx";
@@ -25,6 +26,24 @@ export const Sizes: Story = {
           <Avatar.Root size={size} role="img" aria-label="Ada Lovelace">
             <Avatar.Fallback>AL</Avatar.Fallback>
           </Avatar.Root>
+        )}
+      </For>
+    </div>
+  ),
+};
+
+const presences: AvatarPresence[] = ["online", "away", "busy", "offline"];
+
+export const Presence: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <For each={spec.props.size.type}>
+        {(size) => (
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            <For each={presences}>
+              {(presence) => <Avatar name="Ada Lovelace" size={size} presence={presence} />}
+            </For>
+          </div>
         )}
       </For>
     </div>

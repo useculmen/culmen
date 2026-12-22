@@ -49,3 +49,27 @@ test("makes initials and an accessible name from a name", () => {
   dispose();
   container.remove();
 });
+
+test("says the presence in words and gives each its own shape", () => {
+  document.body.classList.add("culmen");
+  const container = document.body.appendChild(document.createElement("div"));
+  const presences = ["online", "away", "busy", "offline"] as const;
+  const dispose = render(
+    () => presences.map((presence) => <Avatar name="Ada" presence={presence} />),
+    container,
+  );
+  flush();
+  expect(
+    [...container.querySelectorAll("[role=img]")].map((avatar) =>
+      avatar.getAttribute("aria-label"),
+    ),
+  ).toEqual(["Ada, online", "Ada, away", "Ada, do not disturb", "Ada, offline"]);
+  const shapes = [...container.querySelectorAll(".culmen-avatar__presence")].map((dot) => {
+    const { backgroundImage, backgroundColor } = getComputedStyle(dot);
+    return `${backgroundImage} ${backgroundColor}`.replaceAll(/oklch\([^)]*\)/g, "color");
+  });
+  expect(shapes).toHaveLength(4);
+  expect(new Set(shapes.slice(1, 3)).size).toBe(2);
+  dispose();
+  container.remove();
+});
