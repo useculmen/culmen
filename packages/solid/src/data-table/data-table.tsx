@@ -29,7 +29,6 @@ import {
   type DataTableSort,
 } from "@culmen/core/data-table";
 import {
-  attributeChange,
   createChange,
   dataTableMessages,
   keepEqual,
@@ -42,7 +41,7 @@ import { columnsIcon } from "@culmen/icons";
 import { attributed, changeFrom } from "../change.ts";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { Menu } from "../menu/menu.tsx";
+import { createLazyMenu } from "../lazy-menu.ts";
 import { Pagination } from "../pagination/pagination.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Table } from "../table/table.tsx";
@@ -220,6 +219,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       return entry ? [{ header, entry }] : [];
     }),
   );
+  let columnsButton!: HTMLButtonElement;
+  const columnMenu = createLazyMenu(() => import("./column-menu.tsx"));
   const showColumn = (key: string, shown: boolean, details: ChangeDetails) => {
     const next = toggleColumn(hidden(), key, shown);
     props.onHiddenColumnsChange?.(next, details);
@@ -358,30 +359,30 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <div class="culmen-data-table__toolbar">
           <div class="culmen-data-table__tools">{toolbar()}</div>
           <Show when={props.columnChoice}>
-            <Menu.Root
-              onCheckedChange={(shown, details) =>
-                showColumn(String(details.value), shown, attributeChange(details))
-              }
+            <button
+              {...columnMenu.trigger}
+              ref={columnsButton}
+              class="culmen-button culmen-data-table__columns"
+              type="button"
+              data-variant="outline"
+              data-size="sm"
             >
-              <Menu.Trigger class="culmen-data-table__columns" variant="outline" size="sm">
-                <Icon icon={columnsIcon} size="sm" decorative />
-                {t("dataTable.columns")}
-              </Menu.Trigger>
-              <Menu.Content align="end">
-                <For each={columns().filter((entry) => entry.hideable !== false)}>
-                  {(entry) => (
-                    <Menu.CheckboxItem
-                      value={entry.key}
-                      checked={!hidden().includes(entry.key)}
-                      disabled={shownColumns().length === 1 && !hidden().includes(entry.key)}
-                      closeOnSelect={false}
-                    >
-                      {entry.header}
-                    </Menu.CheckboxItem>
-                  )}
-                </For>
-              </Menu.Content>
-            </Menu.Root>
+              <Icon icon={columnsIcon} size="sm" decorative />
+              {t("dataTable.columns")}
+            </button>
+            <Show when={columnMenu.loaded()} keyed>
+              {({ ColumnMenu }) => (
+                <ColumnMenu
+                  anchor={columnsButton}
+                  open={columnMenu.open()}
+                  onClose={columnMenu.close}
+                  label={t("dataTable.columns")}
+                  columns={columns().filter((entry) => entry.hideable !== false)}
+                  shown={shownColumns().map((entry) => entry.key)}
+                  onShow={showColumn}
+                />
+              )}
+            </Show>
           </Show>
         </div>
       </Show>
