@@ -1,0 +1,24 @@
+@import "./file-icon.css";
+
+@layer culmen.components {
+  .culmen-file-preview {
+    --culmen-file-preview-size: 2rem;
+    --culmen-file-preview-bg: var(--culmen-color-bg-hover);
+
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--culmen-file-preview-size);
+    block-size: var(--culmen-file-preview-size);
+    vertical-align: middle;
+  }
+
+  .culmen-file-preview__image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-file-preview-bg);
+    object-fit: cover;
+  }
+}

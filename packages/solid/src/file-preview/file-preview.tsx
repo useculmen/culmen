@@ -1,0 +1,62 @@
+import { createEffect, createSignal, omit, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { FileIcon } from "../file-icon/file-icon.tsx";
+
+export interface FilePreviewProps extends Omit<
+  JSX.HTMLAttributes<HTMLSpanElement>,
+  "children" | "aria-hidden"
+> {
+  name: string;
+  src?: string | Blob | undefined;
+}
+
+interface PictureProps {
+  src: string;
+  onFail: () => void;
+}
+
+function Picture(props: PictureProps) {
+  let image!: HTMLImageElement;
+  onSettled(() => {
+    if (image.complete && image.naturalWidth === 0) props.onFail();
+  });
+  return (
+    <img
+      ref={image}
+      class="culmen-file-preview__image"
+      src={props.src}
+      alt=""
+      onError={() => props.onFail()}
+    />
+  );
+}
+
+export function FilePreview(props: FilePreviewProps) {
+  const rest = omit(props, "name", "src", "class");
+  const [read, setRead] = createSignal<string>();
+  const [failed, setFailed] = createSignal<string>();
+  const address = () => (typeof props.src === "string" ? props.src : read());
+  const shown = () => {
+    const src = address();
+    return src === failed() ? undefined : src;
+  };
+  createEffect(
+    () => props.src,
+    (src) => {
+      if (!(src instanceof Blob) || !src.type.startsWith("image/")) return;
+      const url = URL.createObjectURL(src);
+      setRead(url);
+      return () => {
+        URL.revokeObjectURL(url);
+        setRead();
+      };
+    },
+  );
+  return (
+    <span {...rest} class={["culmen-file-preview", props.class]} aria-hidden="true">
+      <Show when={shown()} keyed fallback={<FileIcon name={props.name} size="lg" decorative />}>
+        {(src) => <Picture src={src} onFail={() => setFailed(src)} />}
+      </Show>
+    </span>
+  );
+}
