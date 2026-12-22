@@ -1,0 +1,99 @@
+import { expect, test, vi } from "vitest";
+import { createMemoryRows, type GridQuery } from "./index.ts";
+
+const invoices = [
+  { id: "a", customer: "Zed", total: 90, due: "2026-12-01" },
+  { id: "b", customer: "Ada", total: 1000, due: "" },
+  { id: "c", customer: "Ada", total: 200, due: "2026-11-01" },
+];
+
+const source = () =>
+  createMemoryRows({
+    rows: invoices,
+    getRowId: ({ id }) => id,
+    validate: ({ key, value }) =>
+      key === "total" && Number(value) < 0 ? "A total cannot be negative." : undefined,
+  });
+
+const read = async (rows: ReturnType<typeof source>, query: Partial<GridQuery> = {}) =>
+  rows.query({ filters: [], sorts: [], offset: 0, limit: 10, ...query }, AbortSignal.timeout(1000));
+
+const ids = async (query: Partial<GridQuery>) => {
+  const page = await read(source(), query);
+  return page.rows.map(({ id }) => id);
+};
+
+test("filters, sorts and pages, with empty values last in both directions", async () => {
+  expect(await ids({ sorts: [{ key: "total", direction: "ascending" }] })).toEqual(["a", "c", "b"]);
+  expect(await ids({ sorts: [{ key: "due", direction: "ascending" }] })).toEqual(["c", "a", "b"]);
+  expect(await ids({ sorts: [{ key: "due", direction: "descending" }] })).toEqual(["a", "c", "b"]);
+  expect(
+    await ids({
+      sorts: [
+        { key: "customer", direction: "ascending" },
+        { key: "total", direction: "descending" },
+      ],
+    }),
+  ).toEqual(["b", "c", "a"]);
+  const page = await read(source(), {
+    filters: [{ key: "customer", operator: "is", values: ["Ada"] }],
+    limit: 1,
+  });
+  expect(page).toMatchObject({ total: 2, rows: [{ id: "b" }] });
+});
+
+test("saves edits to one row together and tells subscribers once", async () => {
+  const rows = source();
+  const listener = vi.fn();
+  rows.subscribe(listener);
+  expect(
+    await rows.commit([
+      { rowId: "a", key: "total", value: 95, version: "0" },
+      { rowId: "a", key: "customer", value: "Zoe", version: "0" },
+    ]),
+  ).toEqual([
+    { status: "saved", version: "1" },
+    { status: "saved", version: "1" },
+  ]);
+  expect(listener.mock.calls).toEqual([[["a"]]]);
+  expect((await read(rows)).rows[0]).toEqual({
+    id: "a",
+    version: "1",
+    data: { id: "a", customer: "Zoe", total: 95, due: "2026-12-01" },
+  });
+});
+
+test("reports a conflict instead of overwriting a newer value", async () => {
+  const rows = source();
+  await rows.commit([{ rowId: "a", key: "total", value: 95, version: "0" }]);
+  expect(
+    await rows.commit([
+      { rowId: "a", key: "total", value: 80, version: "0" },
+      { rowId: "b", key: "total", value: -1, version: "0" },
+      { rowId: "gone", key: "total", value: 1, version: "0" },
+    ]),
+  ).toEqual([
+    { status: "conflict", current: 95, version: "1" },
+    { status: "rejected", message: "A total cannot be negative." },
+    { status: "rejected", message: "This row no longer exists." },
+  ]);
+  expect((await read(rows)).rows[0]!.data.total).toBe(95);
+});
+
+test("saves nothing when a check throws", async () => {
+  const rows = createMemoryRows({
+    rows: invoices,
+    getRowId: ({ id }) => id,
+    validate: ({ rowId }) => {
+      if (rowId === "b") throw new Error("offline");
+      return undefined;
+    },
+  });
+  await expect(
+    rows.commit([
+      { rowId: "a", key: "total", value: 95, version: "0" },
+      { rowId: "b", key: "total", value: 95, version: "0" },
+    ]),
+  ).rejects.toThrow("offline");
+  expect((await read(rows)).rows[0]!.version).toBe("0");
+});
