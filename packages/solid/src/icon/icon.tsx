@@ -47,6 +47,7 @@ export function Icon(props: IconProps) {
   }
   return (
     <svg
+      viewBox={drawing() && "0 0 24 24"}
       {...rest}
       class={["culmen-icon", merged.class]}
       data-size={merged.size}
