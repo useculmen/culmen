@@ -3,6 +3,7 @@ import {
   attentionRowId,
   attentionRows,
   createRunLog,
+  planReviewRow,
   runRows,
   usageRow,
   type ReportedEvent,
@@ -112,4 +113,125 @@ test("measures a run and those below it in tokens, money or an agent's own unit"
   });
   expect(row("credits")).toEqual({ used: 7, limit: 50 });
   expect(row("USD").used).toBe(0);
+});
+
+const maya = { kind: "person", id: "u1", name: "Maya" } as const;
+
+const planned = () => {
+  const { log, report, start } = setup();
+  start("db", "Migrate");
+  const plan = (version: number, ...steps: [id: string, label: string][]) =>
+    report("db", {
+      type: "plan",
+      version,
+      steps: steps.map(([id, label]) => ({ id, label, status: "pending" as const })),
+    });
+  const ask = (id: string, version: number, expiresAt?: number) =>
+    report("db", {
+      type: "request",
+      ...(expiresAt === undefined ? {} : { expiresAt }),
+      request: {
+        kind: "approval",
+        id,
+        title: "Run this plan?",
+        effect: "consequential",
+        about: { type: "plan", version },
+        options: [{ id: "yes", label: "Run it", decision: "approve" }],
+      },
+    });
+  return {
+    log,
+    report,
+    plan,
+    ask,
+    row: (now = 2) => planReviewRow(log.state(), "db", now, String),
+  };
+};
+
+test("gives no plan review until a plan waits for approval", () => {
+  const { plan, row, report } = planned();
+  expect(row()).toBeUndefined();
+  plan(1, ["a", "Back up"]);
+  report("db", {
+    type: "request",
+    request: { kind: "approval", id: "other", title: "Run ls", effect: "read" },
+  });
+  expect(row()).toBeUndefined();
+});
+
+test("gives a plan review its versions, comments and options", () => {
+  const { log, plan, ask, row } = planned();
+  plan(1, ["a", "Back up"], ["b", "Migrate"]);
+  const comment = (id: string, stepId: string) =>
+    log.decide(maya, {
+      id,
+      runId: "db",
+      type: "comment",
+      anchor: { type: "plan-step", version: 1, stepId },
+      body: "Why?",
+    });
+  comment("c1", "a");
+  comment("c2", "b");
+  log.decide(
+    { kind: "agent", id: "checker" },
+    { id: "c3", runId: "db", type: "comment", anchor: { type: "plan", version: 2 }, body: "Fine" },
+  );
+  log.decide(maya, { id: "r", runId: "db", type: "comment.resolved", commentId: "c1" });
+  plan(2, ["a", "Back up"], ["b", "Migrate at night"]);
+  ask("r1", 2);
+  expect(row()).toEqual({
+    requestId: "r1",
+    title: "Run this plan?",
+    state: "open",
+    options: [{ id: "yes", label: "Run it", decision: "approve" }],
+    versions: [
+      {
+        version: 1,
+        steps: [
+          { id: "a", label: "Back up" },
+          { id: "b", label: "Migrate" },
+        ],
+      },
+      {
+        version: 2,
+        steps: [
+          { id: "a", label: "Back up" },
+          { id: "b", label: "Migrate at night" },
+        ],
+      },
+    ],
+    comments: [
+      { id: "c1", author: "Maya", body: "Why?", time: "1", stepId: "a", resolved: true },
+      {
+        id: "c2",
+        author: "Maya",
+        body: "Why?",
+        time: "1",
+        stepId: "b",
+        quote: "Migrate",
+        outdated: true,
+      },
+      { id: "c3", author: "checker", body: "Fine", time: "1", agent: true },
+    ],
+  });
+});
+
+test("says how a plan review ended, and follows the latest request", () => {
+  const { log, plan, ask, row } = planned();
+  plan(1, ["a", "Back up"]);
+  ask("r1", 1, 50);
+  expect(row(50)!.state).toBe("expired");
+  plan(2, ["a", "Back up twice"]);
+  expect(row()!.state).toBe("withdrawn");
+  ask("r2", 2);
+  expect(row()).toMatchObject({ requestId: "r2", state: "open" });
+  log.decide(maya, {
+    id: "d1",
+    runId: "db",
+    type: "request.closed",
+    requestId: "r2",
+    how: "answered",
+    answer: { kind: "approval", decision: "deny" },
+  });
+  expect(row()).toMatchObject({ state: "answered", decision: "deny" });
 });

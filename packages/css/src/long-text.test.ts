@@ -38,6 +38,7 @@ const freeText = {
   "link-list": ".culmen-link-list__link",
   meter: ".culmen-meter__label",
   plan: ".culmen-plan__title, .culmen-plan__label",
+  "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",

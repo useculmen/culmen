@@ -71,6 +71,7 @@ import type diffView from "@culmen/core/specs/diff-view";
 import type codeBlock from "@culmen/core/specs/code-block";
 import type terminalOutput from "@culmen/core/specs/terminal-output";
 import type annotations from "@culmen/core/specs/annotations";
+import type planReview from "@culmen/core/specs/plan-review";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
 import type { InputGroupProps } from "./input-group/input-group.tsx";
@@ -111,6 +112,7 @@ import type { StatProps } from "./stat/stat.tsx";
 import type tableSpec from "@culmen/core/specs/table";
 import type { TableProps } from "./table/table.tsx";
 import type { AnnotationsProps } from "./annotations/annotations.tsx";
+import type { PlanReviewProps } from "./plan-review/plan-review.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -170,4 +172,5 @@ export type SpecDataMatchesProps = AllMatch<{
   Stat: Matches<typeof statSpec, StatProps>;
   Table: Matches<typeof tableSpec, TableProps>;
   Annotations: Matches<typeof annotations, AnnotationsProps>;
+  PlanReview: Matches<typeof planReview, PlanReviewProps>;
 }>;

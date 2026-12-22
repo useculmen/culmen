@@ -1,7 +1,16 @@
 import type { AttentionRow } from "../../attention-inbox.ts";
+import type { PlanComment, PlanReviewState, PlanVersion } from "../../plan-review.ts";
 import type { RunRow } from "../../run-tree.ts";
-import { attentionItems, runTree, usageOf, type AttentionItem, type RunNode } from "./selectors.ts";
-import type { RunsState } from "./state.ts";
+import type { ApprovalDecision, ApprovalOption } from "./events.ts";
+import {
+  anchorStatus,
+  attentionItems,
+  runTree,
+  usageOf,
+  type AttentionItem,
+  type RunNode,
+} from "./selectors.ts";
+import { isRequestOpen, type RequestState, type RunsState, type RunState } from "./state.ts";
 
 export interface UsageRow {
   used: number;
@@ -57,4 +66,69 @@ export const usageRow = (
   return currencyCode.test(currency)
     ? { used, limit, format: { style: "currency", currency } }
     : { used, limit };
+};
+
+export interface PlanReviewRow {
+  requestId: string;
+  title: string;
+  versions: PlanVersion[];
+  comments: PlanComment[];
+  state: PlanReviewState;
+  decision?: ApprovalDecision;
+  options?: readonly ApprovalOption[];
+}
+
+const planVersionAsked = ({ request }: RequestState) =>
+  request.kind === "approval" && request.about?.type === "plan" ? request.about.version : undefined;
+
+const planComments = (run: RunState, timeOf?: (at: number) => string): PlanComment[] =>
+  run.comments.flatMap(({ id, at, anchor, body, by, resolved }) => {
+    if (anchor.type !== "plan" && anchor.type !== "plan-step") return [];
+    const isOutdated = anchorStatus(run, anchor) !== "current";
+    const label =
+      anchor.type === "plan-step" && isOutdated
+        ? run.plans
+            .find(({ version }) => version === anchor.version)
+            ?.steps.find((step) => step.id === anchor.stepId)?.label
+        : undefined;
+    return [
+      {
+        id,
+        author: by.name ?? by.id,
+        body,
+        ...(timeOf && { time: timeOf(at) }),
+        ...(by.kind === "agent" && { agent: true }),
+        ...(anchor.type === "plan-step" && { stepId: anchor.stepId }),
+        ...(label !== undefined && { quote: label }),
+        ...(resolved && { resolved: true }),
+        ...(isOutdated && { outdated: true }),
+      },
+    ];
+  });
+
+export const planReviewRow = (
+  state: RunsState,
+  runId: string,
+  now: number,
+  timeOf?: (at: number) => string,
+): PlanReviewRow | undefined => {
+  const run = state.runs.get(runId);
+  const entry = run?.requests.findLast((other) => planVersionAsked(other) !== undefined);
+  if (!run || entry?.request.kind !== "approval") return undefined;
+  const { request, closed } = entry;
+  const answer = closed?.answer;
+  const isCurrent = planVersionAsked(entry) === run.plans.at(-1)?.version;
+  return {
+    requestId: request.id,
+    title: request.title,
+    versions: run.plans.map(({ version, steps }) => ({
+      version,
+      steps: steps.map(({ id, label }) => ({ id, label })),
+    })),
+    comments: planComments(run, timeOf),
+    state:
+      closed?.how ?? (!isRequestOpen(entry, now) ? "expired" : isCurrent ? "open" : "withdrawn"),
+    ...(answer?.kind === "approval" && { decision: answer.decision }),
+    ...(request.options && { options: request.options }),
+  };
 };

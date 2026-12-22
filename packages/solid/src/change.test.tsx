@@ -8,7 +8,7 @@ import {
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
-import { diffHunks, type Annotation, type ChangeDetails } from "@culmen/core";
+import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
@@ -44,6 +44,7 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { Pagination } from "./pagination/pagination.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PlanReview } from "./plan-review/plan-review.tsx";
 import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
@@ -184,6 +185,9 @@ const quoteButton = (container: HTMLElement) =>
 
 const settleButton = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-annotations__settle")!;
+
+const planChoice = (container: HTMLElement, index: number) =>
+  container.querySelectorAll<HTMLElement>(".culmen-plan-review__choice")[index]!;
 
 describeChanges([
   {
@@ -865,6 +869,49 @@ start();`)}
       );
     }),
   })),
+  ...(["approve", "revise", "deny"] as const).map((decision, index) => ({
+    name: `PlanReview ${decision}`,
+    reason: `${decision}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(planChoice(container, index)),
+    press: (container: HTMLElement) => planChoice(container, index),
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-plan-review")!.getAttribute("data-state"),
+    ...view((change) => {
+      const [state, setState] = createSignal<PlanReviewState>("open");
+      return (
+        <PlanReview
+          title="Plan"
+          versions={[{ version: 1, steps: [{ id: "a", label: "Look" }] }]}
+          comments={[comment]}
+          state={state()}
+          onAnswer={(given, details) => {
+            change(given, details);
+            if (!details.canceled) setState("answered");
+          }}
+        />
+      );
+    }),
+  })),
+  {
+    name: "PlanReview version",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector(".culmen-plan-review__version")!.textContent,
+    ...view((change) => (
+      <PlanReview
+        title="Plan"
+        versions={[
+          { version: 1, steps: [] },
+          { version: 2, steps: [] },
+        ]}
+        defaultShown={1}
+        onShownChange={change}
+      />
+    )),
+  },
 ]);
 
 describeTextRefusal(
