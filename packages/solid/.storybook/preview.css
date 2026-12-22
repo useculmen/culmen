@@ -87,3 +87,22 @@ body.culmen {
   border-color: var(--culmen-color-border-default);
   color: var(--culmen-color-fg-default);
 }
+
+.sbdocs .sbdocs table :is(thead, tbody) > tr > *,
+.sbdocs table :is(thead, tbody).sb-argstableBlock-body > tr > *,
+.sbdocs table :is(thead, tbody) > tr > td {
+  background: transparent;
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
+
+.sbdocs .docblock-code-toggle,
+.sbdocs .docblock-code-toggle ~ button {
+  color: var(--culmen-color-fg-default);
+}
+
+.sbdocs select {
+  background-color: var(--culmen-color-bg-surface);
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
