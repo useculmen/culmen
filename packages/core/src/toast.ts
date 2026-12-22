@@ -75,6 +75,30 @@ const isUndoKey = (event: KeyboardEvent) =>
     ? event.metaKey && !event.ctrlKey
     : event.ctrlKey && !event.metaKey);
 
+const runUndo = (
+  { order, action }: { order: number; action?: object | undefined },
+  event: Event | undefined,
+  details: { source: ChangeSource },
+) => {
+  const undo = action as UndoAction | undefined;
+  const state = action && undoActions.get(action);
+  if (!state || state.running) return undo?.onAction?.(event, details);
+  if (state.undone.has(order)) return undefined;
+  const result = undo?.onAction?.(event, details);
+  if (result instanceof Promise) return result.then(() => void state.undone.add(order));
+  state.undone.add(order);
+  return result;
+};
+
+export const pressToastAction =
+  (queue: () => UndoQueue, id: string) =>
+  (event: Event | undefined, details: { source: ChangeSource }) => {
+    const pressed = queue()
+      .toasts()
+      .find((toast) => toast.id === id);
+    return pressed && runUndo(pressed, event, details);
+  };
+
 const queues = new Set<() => UndoQueue>();
 
 const undoLatest = async (event: KeyboardEvent) => {
@@ -94,8 +118,7 @@ const undoLatest = async (event: KeyboardEvent) => {
   event.preventDefault();
   const action = latest.action as UndoAction;
   try {
-    await action.onAction?.(event, { source: "keyboard" });
-    undoActions.get(action)?.undone.add(latest.order);
+    await runUndo(latest, event, { source: "keyboard" });
     if (action.dismiss !== false) latest.queue.dismiss(latest.id);
   } catch (error) {
     reportError(error);

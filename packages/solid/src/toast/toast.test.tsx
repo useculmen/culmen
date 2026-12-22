@@ -181,6 +181,18 @@ describe("Undo from the keyboard", () => {
     expect(onAction).toHaveBeenCalledTimes(2);
   });
 
+  test("does not undo again from the button or the keys once the button did it", async () => {
+    using view = mount();
+    const onAction = vi.fn();
+    view.queue("Archived", { action: undoAction({ label: "Undo", onAction, dismiss: false }) });
+    const button = page.getByRole("button", { name: "Undo" });
+    await userEvent.click(button);
+    await press();
+    await userEvent.click(button);
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(view.queue.toasts()).toHaveLength(1);
+  });
+
   test("finds the latest undo across toasters and on other keyboard layouts", () => {
     using older = mount();
     using newer = mount();
