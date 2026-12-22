@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import type { CDPSession, Page } from "playwright";
-import { createServer, type ViteDevServer } from "vite";
+import { createServer, type PluginOption, type ViteDevServer } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
-import type { renderStory } from "./packages/solid/src/story-support/server-render.tsx";
+
+type RenderStory = (path: string, name: string) => Promise<{ script: string; html: string }>;
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -22,7 +24,7 @@ declare module "vitest/browser" {
     throttleCPU: (rate: number) => Promise<void>;
     countDOM: () => Promise<{ documents: number; nodes: number; jsEventListeners: number }>;
     printSpecMarkup: (html: string) => Promise<void>;
-    renderStoryOnServer: typeof renderStory;
+    renderStoryOnServer: RenderStory;
   }
 }
 
@@ -60,30 +62,31 @@ const printSpecMarkup: BrowserCommand<[html: string]> = (_, html) => {
   process.stdout.write(`\nspec-markup:${html}\n`);
 };
 
-let storyServer: Promise<ViteDevServer> | undefined;
-
-const renderStoryOnServer: BrowserCommand<[path: string, name: string]> = async (
-  { project },
-  path,
-  name,
-) => {
-  storyServer ??= createServer({
-    root: project.config.root,
-    configFile: false,
-    logLevel: "error",
-    appType: "custom",
-    plugins: [solid({ ssr: true })],
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-  }).then((server) => {
-    project.vitest.onClose(() => server.close());
-    return server;
-  });
-  const server = await storyServer;
-  const module = await server.ssrLoadModule("/src/story-support/server-render.tsx");
-  return (module as { renderStory: typeof renderStory }).renderStory(path, name);
+const storyRenderer = (plugins: PluginOption[]): BrowserCommand<Parameters<RenderStory>> => {
+  let storyServer: Promise<ViteDevServer> | undefined;
+  return async ({ project }, path, name) => {
+    storyServer ??= createServer({
+      root: project.config.root,
+      configFile: false,
+      logLevel: "error",
+      appType: "custom",
+      plugins,
+      server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    }).then((server) => {
+      project.vitest.onClose(() => server.close());
+      return server;
+    });
+    const server = await storyServer;
+    const module = await server.ssrLoadModule("/src/story-support/server-render.tsx");
+    return (module as { renderStory: RenderStory }).renderStory(path, name);
+  };
 };
 
-const browser = () => ({
+const renderSolidStory = storyRenderer([solid({ ssr: true })]);
+
+const renderReactStory = storyRenderer([]);
+
+const browser = (renderStoryOnServer = renderSolidStory) => ({
   enabled: true,
   headless: true,
   provider: playwright(),
@@ -121,6 +124,8 @@ const threeModules = [
 const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
 
 const optimizeDeps = { include: storyModules, exclude: ["@ui-sdk/core"] };
+
+const react = browser(renderReactStory);
 
 export default defineConfig({
   test: {
@@ -179,6 +184,38 @@ export default defineConfig({
         optimizeDeps,
         plugins: [solid({ solid: { hydratable: true } })],
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
+      },
+      {
+        root: "packages/react",
+        optimizeDeps: {
+          exclude: ["@ui-sdk/core", "@ui-sdk/react"],
+          include: [
+            "react",
+            "react/jsx-runtime",
+            "react/jsx-dev-runtime",
+            "react-dom",
+            "react-dom/client",
+            "axe-core",
+          ],
+        },
+        test: {
+          name: "react",
+          include: ["src/**/*.test.tsx"],
+          browser: {
+            ...react,
+            expect: {
+              toMatchScreenshot: {
+                ...react.expect.toMatchScreenshot,
+                resolveScreenshotPath: ({ arg, browserName, platform, ext }) =>
+                  resolve(
+                    "packages/solid/src/__screenshots__/stories.test.tsx",
+                    `${arg}-${browserName}-${platform}${ext}`,
+                  ),
+              },
+            },
+          },
+          provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
+        },
       },
     ],
   },
