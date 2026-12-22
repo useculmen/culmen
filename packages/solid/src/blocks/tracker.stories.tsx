@@ -3,6 +3,7 @@ import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
 import "@culmen/css/badge.css";
+import "@culmen/css/board.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
@@ -28,6 +29,8 @@ import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import "@culmen/css/toggle.css";
+import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry } from "@culmen/core";
@@ -44,6 +47,7 @@ import { Alert } from "../alert/alert.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Badge } from "../badge/badge.tsx";
+import { Board, type BoardChangeDetails } from "../board/board.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
@@ -66,6 +70,8 @@ import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { Toggle } from "../toggle/toggle.tsx";
+import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
@@ -152,6 +158,8 @@ type Field = keyof typeof fields;
 
 const fieldNames = Object.keys(fields) as Field[];
 
+const stages = ["Backlog", "Todo", "In progress", "Done"] as const satisfies Issue["status"][];
+
 const views = [
   { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
   { value: "backlog", label: "Backlog", icon: "circle-dashed", statuses: ["Backlog"] },
@@ -160,8 +168,11 @@ const views = [
 
 type ViewName = (typeof views)[number]["value"];
 
+type Layout = "list" | "board";
+
 interface Place {
   view: ViewName;
+  layout: Layout;
   issue: string | null;
   query: string;
   filters: readonly GridFilter[];
@@ -223,6 +234,11 @@ function Tracker(props: {
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
+  const [layoutParam, setLayout] = createUrlState(
+    "layout",
+    urlText(initial.layout ?? "list"),
+    source,
+  );
   const [issueId, setIssue] = createUrlState("issue", urlText(initial.issue ?? null), source);
   const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
   const [filters, setFilters] = createUrlState(
@@ -253,6 +269,7 @@ function Tracker(props: {
   const link = (next: Pick<Place, "issue">) =>
     hashLink({
       view: viewName(),
+      layout: layout(),
       q: query(),
       filter: urlFilters.serialize(filters()),
       ...next,
@@ -262,6 +279,7 @@ function Tracker(props: {
 
   const view = () => views.find((entry) => entry.value === viewParam()) ?? views[0];
   const viewName = () => view().value;
+  const layout = (): Layout => (layoutParam() === "board" ? "board" : "list");
   const typed = createMemo(() => query().trim().toLowerCase());
   const shown = createMemo(() => {
     const text = typed();
@@ -278,7 +296,22 @@ function Tracker(props: {
       .map((status) => ({ status, issues: shown().filter((issue) => issue.status === status) }))
       .filter((group) => group.issues.length > 0),
   );
-  const ordered = () => groups().flatMap((group) => group.issues);
+  const columns = createMemo(() =>
+    stages
+      .filter((status) => (view().statuses as readonly string[]).includes(status))
+      .map((status) => ({ id: status, label: status })),
+  );
+  const cards = createMemo(() =>
+    shown().map((issue) => ({ id: issue.id, label: issue.title, column: issue.status, issue })),
+  );
+  const ordered = () =>
+    layout() === "board"
+      ? columns().flatMap(({ id }) => shown().filter((issue) => issue.status === id))
+      : groups().flatMap((group) => group.issues);
+  const elementOf = (id: string) =>
+    layout() === "board"
+      ? document.querySelector<HTMLElement>(`[data-card="${id}"] > .culmen-board__handle`)
+      : document.getElementById(rowId(id));
   const open = () => issues().find((issue) => issue.id === issueId());
 
   const history = createMemo((): ActivityEntry[] => {
@@ -298,7 +331,7 @@ function Tracker(props: {
     const at = list.findIndex((issue) => issue.id === issueId());
     const next = list[Math.min(Math.max(at + step, 0), list.length - 1)]!;
     setIssue(next.id);
-    document.getElementById(rowId(next.id))?.focus();
+    elementOf(next.id)?.focus();
   };
 
   useShortcut("j", () => move(1), { repeat: true, description: "Open the next issue" });
@@ -318,7 +351,7 @@ function Tracker(props: {
     () => {
       const closed = issueId();
       setIssue(null);
-      if (closed !== null) document.getElementById(rowId(closed))?.focus();
+      if (closed !== null) elementOf(closed)?.focus();
     },
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
@@ -342,11 +375,29 @@ function Tracker(props: {
     const { id, at } = returnTo;
     const list = ordered();
     const next = list.find((issue) => issue.id === id) ?? list[Math.min(at, list.length - 1)];
-    return next ? document.getElementById(rowId(next.id)) : null;
+    return next ? elementOf(next.id) : null;
   };
 
-  const focusedIssue = () =>
-    document.activeElement?.closest("[data-issue]")?.getAttribute("data-issue") ?? issueId();
+  const focusedIssue = () => {
+    const row = document.activeElement?.closest<HTMLElement>("[data-issue], [data-card]");
+    return row?.dataset["issue"] ?? row?.dataset["card"] ?? issueId();
+  };
+
+  const place = ({ card, to, before, after }: BoardChangeDetails["move"]) => {
+    const issue = issues().find((entry) => entry.id === card);
+    if (!issue) return;
+    const status = to as Issue["status"];
+    setIssues((all) => {
+      const others = all.filter((entry) => entry !== issue);
+      const at =
+        before === undefined
+          ? others.findIndex((entry) => entry.id === after) + 1
+          : others.findIndex((entry) => entry.id === before);
+      return others.toSpliced(at, 0, { ...issue, status });
+    });
+    if (status !== issue.status)
+      record(issue.id, { title: `Status changed to ${status}`, time: "Now" });
+  };
 
   const openPalette = (page?: Field) => {
     returnTo = undefined;
@@ -442,7 +493,7 @@ function Tracker(props: {
                   {(entry) => (
                     <Sidebar.MenuItem>
                       <Sidebar.MenuLink
-                        href={hashLink({ view: entry.value })}
+                        href={hashLink({ view: entry.value, layout: layout() })}
                         current={viewName() === entry.value}
                         icon={<Icon icon={entry.icon} decorative />}
                       >
@@ -494,6 +545,19 @@ function Tracker(props: {
                 onValueChange={setQuery}
               />
             </div>
+            <ToggleGroup
+              aria-label="Layout"
+              value={[layout()]}
+              deselectable={false}
+              onValueChange={([next]) => setLayout(next ?? "list")}
+            >
+              <Toggle value="list" aria-label="List">
+                <Icon icon="list" decorative />
+              </Toggle>
+              <Toggle value="board" aria-label="Board">
+                <Icon icon="kanban" decorative />
+              </Toggle>
+            </ToggleGroup>
             <ShortcutButton
               keys="mod+k"
               variant="outline"
@@ -555,7 +619,7 @@ function Tracker(props: {
                   </Alert.Description>
                 </Alert.Root>
               </Show>
-              <Show when={load() === "ready" && groups().length === 0}>
+              <Show when={load() === "ready" && shown().length === 0}>
                 <Empty.Root>
                   <Empty.Title level={2}>No issues here</Empty.Title>
                   <Empty.Description>
@@ -585,7 +649,37 @@ function Tracker(props: {
                   </Empty.Actions>
                 </Empty.Root>
               </Show>
-              <Show when={load() === "ready"}>
+              <Show when={load() === "ready" && layout() === "board" && shown().length > 0}>
+                <Board
+                  aria-label={view().label}
+                  headingLevel={2}
+                  columns={columns()}
+                  cards={cards()}
+                  onCardsChange={(_, details) => place(details.move)}
+                  cardHref={(card) => link({ issue: card.id })}
+                  current={issueId() ?? undefined}
+                  style={{ "block-size": "100%" }}
+                >
+                  {(card) => (
+                    <>
+                      <Text tone="muted" size="sm">
+                        {card.id}
+                      </Text>
+                      <Badge variant={priorityVariant[card.issue.priority]}>
+                        {card.issue.priority}
+                      </Badge>
+                      <Avatar.Root
+                        size="sm"
+                        aria-label={card.issue.assignee}
+                        style={{ "margin-inline-start": "auto" }}
+                      >
+                        <Avatar.Fallback>{initials(card.issue.assignee)}</Avatar.Fallback>
+                      </Avatar.Root>
+                    </>
+                  )}
+                </Board>
+              </Show>
+              <Show when={load() === "ready" && layout() === "list"}>
                 <For each={groups()} keyed={(group) => group.status}>
                   {(group) => (
                     <section aria-labelledby={`group-${group().status}`}>
@@ -779,6 +873,11 @@ function Tracker(props: {
           shortcut="mod+k"
           open={palette()}
           pages={palettePages()}
+          placeholder={
+            palettePages()[0] === undefined
+              ? "Search commands"
+              : `Change ${palettePages()[0]} of ${target()}`
+          }
           onPagesChange={setPalettePages}
           onOpenChange={(next) => {
             if (next) return openPalette();
@@ -908,6 +1007,14 @@ export const TrackerThousandIssues: Story = {
   render: () => <Tracker issues={thousandIssues} initial={{ view: "all" }} />,
 };
 
+export const TrackerBoardThousandIssues: Story = {
+  render: () => <Tracker issues={thousandIssues} initial={{ view: "all", layout: "board" }} />,
+};
+
+export const TrackerBoard: Story = {
+  render: () => <Tracker initial={{ view: "all", layout: "board" }} />,
+};
+
 export const TrackerFiltered: Story = {
   render: () => (
     <Tracker
@@ -943,4 +1050,9 @@ export const TrackerPhoneList: Story = {
 export const TrackerPhoneIssueOpen: Story = {
   parameters: phone,
   render: () => <Tracker inlineSize="22.5rem" initial={{ issue: "CUL-142" }} />,
+};
+
+export const TrackerPhoneBoard: Story = {
+  parameters: phone,
+  render: () => <Tracker inlineSize="22.5rem" initial={{ view: "all", layout: "board" }} />,
 };

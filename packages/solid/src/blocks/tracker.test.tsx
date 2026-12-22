@@ -71,6 +71,7 @@ test("S, P and A open the choices for the focused row, and focus goes on when it
   await show();
   document.getElementById("issue-CUL-139")!.focus();
   await userEvent.keyboard("a");
+  await expect.element(page.getByPlaceholder("Change assignee of CUL-139")).toBeVisible();
   await userEvent.keyboard("Lena{Enter}");
   await expect
     .element(page.getByRole("button", { name: "Assignee of CUL-139: Lena Fischer" }))
@@ -95,4 +96,23 @@ test("the palette changes the focused issue, and the list adds one tab stop for 
     (element) => element.tabIndex >= 0,
   );
   expect(stops).toHaveLength(4);
+});
+
+const column = (status: string) =>
+  [...page.getByRole("list", { name: status, exact: true }).element().children].map((card) =>
+    card.getAttribute("data-card"),
+  );
+
+test("a card moved on the board keeps its place and status in the list", async () => {
+  await show("TrackerBoard");
+  document.querySelector<HTMLElement>('[data-card="CUL-128"] > .culmen-board__handle')!.focus();
+  await userEvent.keyboard(" {ArrowRight}{ArrowDown} ");
+  await expect.poll(() => column("Todo")).toEqual(["CUL-137", "CUL-128", "CUL-131"]);
+  await userEvent.keyboard("p");
+  await userEvent.keyboard("Urgent{Enter}");
+  await expect
+    .poll(() => document.activeElement?.closest("[data-card]")?.textContent)
+    .toContain("Urgent");
+  await userEvent.click(page.getByRole("button", { name: "List" }));
+  await expect.poll(() => rows("Todo")).toEqual(["CUL-137", "CUL-128", "CUL-131"]);
 });
