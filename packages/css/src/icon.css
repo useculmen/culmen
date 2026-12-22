@@ -41,7 +41,24 @@
 
     @media (prefers-reduced-motion: no-preference) {
       &[data-animated]:hover,
-      :is(a, button, label, summary, [role]):is(:hover, :focus-visible) &[data-animated] {
+      :is(
+          a,
+          button,
+          label,
+          summary,
+          [role="button"],
+          [role="link"],
+          [role="tab"],
+          [role="option"],
+          [role="menuitem"],
+          [role="menuitemcheckbox"],
+          [role="menuitemradio"],
+          [role="switch"],
+          [role="checkbox"],
+          [role="radio"],
+          [role="treeitem"]
+        ):is(:hover, :focus-visible)
+        &[data-animated] {
         --culmen-icon-dash: 1 1.2;
 
         animation: culmen-icon-play var(--culmen-duration-icon) linear;

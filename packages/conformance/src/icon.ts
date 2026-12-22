@@ -6,6 +6,7 @@ import iconSprite from "@culmen/icons/sprite.svg?url";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 
 export { iconSprite };
 
@@ -120,6 +121,22 @@ export function describeIcon(render: Render) {
       const toned = getComputedStyle(mount({ twoTone: true }));
       expect(plain.getPropertyValue("--culmen-icon-body")).toBe("none");
       expect(toned.getPropertyValue("--culmen-icon-body")).not.toBe("none");
+    });
+
+    test.each([
+      ["dialog", 0],
+      ["toolbar", 0],
+      ["button", 1],
+      ["menuitem", 1],
+    ])("hovering the text beside it in a %s", async (role, motions) => {
+      const host = document.createElement("div");
+      host.setAttribute("role", role);
+      const text = document.createElement("p");
+      text.textContent = "Text";
+      host.append(text);
+      const root = mount({ animated: true }, host);
+      await userEvent.hover(text);
+      expect(root.getAnimations()).toHaveLength(motions);
     });
 
     test("forwards class to the root", () => {
