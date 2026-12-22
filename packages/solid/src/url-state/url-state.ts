@@ -1,4 +1,5 @@
 import { createSignal, onSettled, type Accessor } from "solid-js";
+import { sharedConfig } from "solid-js/internal";
 import {
   browserUrl,
   writeUrlParam,
@@ -19,8 +20,8 @@ export function createUrlState<T>(
 ): [Accessor<T>, (value: T) => void] {
   const source = options.source ?? browserUrl;
   const history = options.history ?? "replace";
-  const rawParam = () => new URLSearchParams(source.read()).get(key);
-  let raw = rawParam();
+  const rawParam = (read = source.read) => new URLSearchParams(read()).get(key);
+  let raw = rawParam(sharedConfig.hydrating ? source.readOnServer : undefined);
   const [value, setValue] = createSignal<T>(codec.parse(raw) as Exclude<T, Function>);
   const follow = () => {
     const next = rawParam();

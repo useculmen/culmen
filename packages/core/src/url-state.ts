@@ -85,6 +85,7 @@ export type UrlHistory = "push" | "replace";
 
 export interface UrlSource {
   read: () => string;
+  readOnServer?: () => string;
   write: (search: string, history: UrlHistory) => void;
   subscribe: (listener: () => void) => () => void;
 }
@@ -93,6 +94,7 @@ const listeners = new Set<() => void>();
 
 export const browserUrl: UrlSource = {
   read: () => globalThis.location?.search ?? "",
+  readOnServer: () => "",
   write: (search, history) => {
     const { location, history: entries } = globalThis;
     if (!location || !entries) return;
@@ -110,6 +112,41 @@ export const browserUrl: UrlSource = {
     };
   },
 };
+
+const readStorage = (key: string) => {
+  try {
+    return globalThis.localStorage?.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+const storageListeners = new Map<string, Set<() => void>>();
+
+export const browserStorage = (key: string): UrlSource => ({
+  read: () => readStorage(key),
+  readOnServer: () => "",
+  write: (search) => {
+    try {
+      globalThis.localStorage?.setItem(key, search);
+    } catch {
+      return;
+    }
+    for (const listener of storageListeners.get(key) ?? []) listener();
+  },
+  subscribe: (listener) => {
+    const listening = storageListeners.get(key) ?? new Set();
+    storageListeners.set(key, listening.add(listener));
+    const follow = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) listener();
+    };
+    globalThis.addEventListener?.("storage", follow);
+    return () => {
+      listening.delete(listener);
+      globalThis.removeEventListener?.("storage", follow);
+    };
+  },
+});
 
 export const readUrlParam = <T>(source: UrlSource, key: string, codec: UrlCodec<T>): T =>
   codec.parse(new URLSearchParams(source.read()).get(key));
