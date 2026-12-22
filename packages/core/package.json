@@ -21,6 +21,7 @@
     "./filter": "./src/filter.ts",
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
+    "./heatmap": "./src/heatmap.ts",
     "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
     "./engines/*": "./src/engines/*/index.ts",
@@ -55,6 +56,10 @@
       "./sparkline": {
         "types": "./dist/sparkline.d.ts",
         "default": "./dist/sparkline.js"
+      },
+      "./heatmap": {
+        "types": "./dist/heatmap.d.ts",
+        "default": "./dist/heatmap.js"
       },
       "./url-state": {
         "types": "./dist/url-state.d.ts",

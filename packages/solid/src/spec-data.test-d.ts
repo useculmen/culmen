@@ -162,6 +162,8 @@ import type highlightSpec from "@culmen/core/specs/highlight";
 import type avatarGroupSpec from "@culmen/core/specs/avatar-group";
 import type { AvatarGroupProps } from "./avatar-group/avatar-group.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
+import type heatmapSpec from "@culmen/core/specs/heatmap";
+import type { HeatmapProps } from "./heatmap/heatmap.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -251,4 +253,5 @@ export type SpecDataMatchesProps = AllMatch<{
   Handoff: Matches<typeof handoff, HandoffProps>;
   PlanReview: Matches<typeof planReview, PlanReviewProps>;
   Question: Matches<typeof question, QuestionProps>;
+  Heatmap: Matches<typeof heatmapSpec, HeatmapProps>;
 }>;

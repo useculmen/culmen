@@ -126,6 +126,13 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
     series: [{ key: "seats", label: "Seat" }],
   },
   Table: { caption: "Seats", columns, rows },
+  Heatmap: {
+    caption: "Seats",
+    data: [{ row: "Seat", deck: "Upper", taken: 3 }],
+    x: "deck",
+    y: "row",
+    value: "taken",
+  },
   DataTable: { caption: "Seats", columns, data: rows },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   RequestInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },

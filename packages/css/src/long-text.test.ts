@@ -42,6 +42,7 @@ const freeText = {
   heading: ".culmen-heading",
   highlight: ".culmen-highlight__mark",
   "inline-edit": ".culmen-inline-edit__text",
+  heatmap: ".culmen-heatmap__title, .culmen-heatmap__row .culmen-heatmap__label",
   item: ".culmen-item__title, .culmen-item__description",
   "link-list": ".culmen-link-list__link",
   listbox: ".culmen-field__label, .culmen-listbox__item",

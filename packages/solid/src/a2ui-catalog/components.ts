@@ -328,4 +328,8 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../avatar-group/avatar-group.tsx"),
       ]),
   },
+  Heatmap: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/heatmap"), import("../heatmap/heatmap.tsx")]),
+  },
 };
