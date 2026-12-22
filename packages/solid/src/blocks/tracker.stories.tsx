@@ -32,7 +32,7 @@ import type { ActivityEntry } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
-import { urlFilters, urlText } from "@culmen/core/url-state";
+import { browserStorage, urlFilters, urlFlag, urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
@@ -188,6 +188,8 @@ const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
+const settings = { source: browserStorage("tracker-example") };
+
 type Load = "ready" | "loading" | "failed";
 
 function Tracker(props: {
@@ -213,6 +215,7 @@ function Tracker(props: {
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [drafts, setDrafts] = createSignal<Record<string, string>>({});
   const [comments, setComments] = createSignal<Record<string, ActivityEntry[]>>({});
+  const [collapsed, setCollapsed] = createUrlState("collapsed", urlFlag, settings);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -309,6 +312,8 @@ function Tracker(props: {
   return (
     <AppShell.Root>
       <Sidebar.Provider
+        open={!collapsed()}
+        onOpenChange={(expanded) => setCollapsed(!expanded)}
         style={{
           "--culmen-sidebar-height": "45.5rem",
           "inline-size": props.inlineSize ?? "78rem",

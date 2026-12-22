@@ -1,7 +1,7 @@
 import { hydrate, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 
@@ -125,4 +125,21 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       expect(differences(server, hydrated, name)).toEqual([]);
     },
   );
+});
+
+test("a stored setting applies once a server render has hydrated", async () => {
+  const path = "./blocks/tracker.stories.tsx";
+  const Story = composeStories(modules[path]!) as Record<string, () => JSX.Element>;
+  const { script, html } = await commands.renderStoryOnServer(path, "TrackerList");
+  document.body.append(document.createRange().createContextualFragment(script));
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.append(host);
+  localStorage.setItem("tracker-example", "collapsed=1");
+  onTestFinished(() => localStorage.removeItem("tracker-example"));
+  const state = () => host.querySelector(".culmen-sidebar")!.getAttribute("data-state");
+  expect(state()).toBe("expanded");
+  dispose = hydrate(() => Story.TrackerList!(), host);
+  flush();
+  await expect.poll(state).toBe("collapsed");
 });
