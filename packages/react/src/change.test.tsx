@@ -12,6 +12,8 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { AlertDialog } from "./alert-dialog/index.ts";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
+import { Calendar } from "./calendar/calendar.tsx";
+import { Combobox } from "./combobox/combobox.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
@@ -275,6 +277,26 @@ describeChanges([
     ...view((change) => (
       <RangeSlider label="Price" defaultValue={[20, 80]} onValueChange={change} />
     )),
+  },
+  {
+    name: "Combobox",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickNext,
+    shown: value,
+    ...view((change) => (
+      <Combobox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    ...triggered,
+    name: "Calendar month",
+    reason: "next-press",
+    act: (container) =>
+      userEvent.click(container.querySelector<HTMLElement>(".culmen-calendar__next")!),
+    press: (container) => container.querySelector<HTMLElement>(".culmen-calendar__next")!,
+    shown: (container) => container.querySelector(".culmen-calendar__heading")!.textContent,
+    ...view((change) => <Calendar defaultMonth="2026-03" onMonthChange={change} />),
   },
   {
     name: "NumberField",

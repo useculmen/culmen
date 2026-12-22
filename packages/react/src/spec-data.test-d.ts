@@ -24,6 +24,9 @@ import type passwordField from "@culmen/core/specs/password-field";
 import type rangeSlider from "@culmen/core/specs/range-slider";
 import type slider from "@culmen/core/specs/slider";
 import type timeField from "@culmen/core/specs/time-field";
+import type datePicker from "@culmen/core/specs/date-picker";
+import type dateRangePicker from "@culmen/core/specs/date-range-picker";
+import type combobox from "@culmen/core/specs/combobox";
 import type { ReactNode } from "react";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
 import type { ButtonProps } from "./button/types.ts";
@@ -49,6 +52,9 @@ import type { PasswordFieldProps } from "./password-field/types.ts";
 import type { RangeSliderProps } from "./range-slider/types.ts";
 import type { SliderProps } from "./slider/types.ts";
 import type { TimeFieldProps } from "./time-field/types.ts";
+import type { DatePickerProps } from "./date-picker/types.ts";
+import type { DateRangePickerProps } from "./date-range-picker/types.ts";
+import type { ComboboxProps } from "./combobox/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
@@ -71,6 +77,9 @@ export type SpecDataMatchesProps = AllMatch<{
   RangeSlider: Matches<typeof rangeSlider, RangeSliderProps>;
   Slider: Matches<typeof slider, SliderProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
+  DatePicker: Matches<typeof datePicker, DatePickerProps>;
+  DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
+  Combobox: Matches<typeof combobox, ComboboxProps<boolean>>;
   Switch: Matches<typeof switchSpec, SwitchProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
