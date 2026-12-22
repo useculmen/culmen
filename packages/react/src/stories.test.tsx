@@ -17,6 +17,7 @@ let dispose: (() => void) | undefined;
 const show = (Story: ComponentType, mode: string) => {
   document.body.dataset.mode = mode;
   const host = document.body.appendChild(document.createElement("div"));
+  host.id = "storybook-root";
   host.style.cssText =
     "display: inline-block; padding: 1rem; background: var(--culmen-color-bg-canvas)";
   dispose = mount(<Story />, host);
@@ -44,7 +45,7 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
     test.runIf(inject("screenshots")).each(stories)(
       "%s looks the same as in Solid",
       async (name, Story) => {
-        await page.viewport(414, 896);
+        await page.viewport(416, 896);
         const host = show(Story, mode);
         await document.fonts.ready;
         await commands.movePointerAway();

@@ -51,10 +51,10 @@ export const OrderGrid: Story = {
   ),
 };
 
-export const NarrowSpace: Story = {
+export const LongValues: Story = {
   args: { divided: true },
   render: (args) => (
-    <div style={{ "inline-size": "14rem" }}>
+    <div style={{ "inline-size": "22rem" }}>
       <DescriptionList
         {...args}
         items={[

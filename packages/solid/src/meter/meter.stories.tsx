@@ -3,7 +3,11 @@ import spec from "@culmen/core/specs/meter";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Meter, type MeterProps } from "./meter.tsx";
 
-const Example = (props: MeterProps) => <Meter {...props} style={{ "inline-size": "20rem" }} />;
+const Example = (props: MeterProps) => (
+  <div style={{ "inline-size": "20rem", "max-inline-size": "100%" }}>
+    <Meter {...props} />
+  </div>
+);
 
 const meta = {
   title: "Components/Data display/Meter",
@@ -21,7 +25,7 @@ export const Playground: Story = {};
 
 export const ContextWindow: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div style={{ display: "grid", gap: "1rem", "grid-template-columns": "minmax(0, 20rem)" }}>
       <Example label="Context window" value={31} />
       <Example label="Context window" value={78} tone="warning" />
       <Example label="Context window" value={96} tone="danger" />

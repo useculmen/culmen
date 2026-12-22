@@ -80,12 +80,3 @@ export const OverTheLimit: Story = {
     ),
   },
 };
-
-export const Phone: Story = {
-  parameters: { screenshot: { width: 392, height: 480 } },
-  render: (args) => (
-    <div style={{ "inline-size": "20rem" }}>
-      <Board {...args} />
-    </div>
-  ),
-};

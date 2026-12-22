@@ -18,11 +18,11 @@ const threads = [
   { id: "offsite", subject: "Offsite agenda", body: "Add topics by Friday." },
 ];
 
-function Mail(props: { open?: string; inlineSize: string }) {
+function Mail(props: { open?: string }) {
   const [openId, setOpenId] = createSignal(() => props.open ?? null);
   const thread = () => threads.find((entry) => entry.id === openId());
   return (
-    <div style={{ "inline-size": props.inlineSize, "block-size": "14rem" }}>
+    <div style={{ "inline-size": "42rem", "block-size": "14rem" }}>
       <SplitView.Root
         open={thread() !== undefined}
         style={{ "--culmen-split-view-list-size": "16rem" }}
@@ -69,18 +69,13 @@ function Mail(props: { open?: string; inlineSize: string }) {
 const meta = {
   title: "Components/Layout/SplitView",
   component: SplitView.Root,
-  parameters: { spec },
+  parameters: { spec, screenshot: { width: 720, height: 280 }, phoneHeight: 280 },
 } satisfies Meta<typeof SplitView.Root>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const SideBySide: Story = {
-  parameters: { screenshot: { width: 720, height: 280 } },
-  render: () => <Mail open="launch" inlineSize="42rem" />,
-};
+export const RecordOpen: Story = { render: () => <Mail open="launch" /> };
 
-export const NarrowList: Story = { render: () => <Mail inlineSize="20rem" /> };
-
-export const NarrowDetail: Story = { render: () => <Mail open="launch" inlineSize="20rem" /> };
+export const NothingOpen: Story = { render: () => <Mail /> };

@@ -1,7 +1,6 @@
 import "@culmen/css/annotations.css";
 import spec from "@culmen/core/specs/annotations";
 import type { Annotation, NewAnnotation } from "@culmen/core";
-import type { JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Annotations, type AnnotationsProps } from "./annotations.tsx";
@@ -59,7 +58,7 @@ const comments: Annotation[] = [
 
 const wide = { "inline-size": "calc(100vw - 2rem)", "max-inline-size": "56rem" };
 
-const withData = (args: AnnotationsProps, style: JSX.CSSProperties = wide) => {
+const withData = (args: AnnotationsProps) => {
   const [shown, setShown] = createSignal(args.items);
   const settle = (resolved: boolean) => (id: string) =>
     setShown((all) => all.map((item) => (item.id === id ? { ...item, resolved } : item)));
@@ -69,7 +68,7 @@ const withData = (args: AnnotationsProps, style: JSX.CSSProperties = wide) => {
       { id: `own-${all.length}`, author: "You", time: "Now", ...comment },
     ]);
   return (
-    <div style={style}>
+    <div style={wide}>
       <Annotations
         {...args}
         items={shown()}
@@ -96,10 +95,6 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const Current: Story = { args: { defaultCurrent: "fail" } };
-
-export const Narrow: Story = {
-  render: (args) => withData({ ...args, children: article() }, { "inline-size": "18rem" }),
-};
 
 export const Empty: Story = { args: { items: [] } };
 

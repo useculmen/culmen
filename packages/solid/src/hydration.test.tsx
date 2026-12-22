@@ -2,7 +2,7 @@ import { hydrate, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
@@ -10,6 +10,10 @@ setProjectAnnotations(preview);
 const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
   eager: true,
 });
+
+type Story = (() => JSX.Element) & {
+  parameters: { screenshot?: { width: number; height: number } };
+};
 
 const changesAfterMount: Record<string, string> = {
   ".culmen-agent-presence": "frames controls, which it can only measure in the browser",
@@ -114,9 +118,11 @@ afterEach(() => {
 });
 
 describe.each(Object.entries(modules))("%s", (path, module) => {
-  test.each(Object.entries(composeStories(module)) as [string, () => JSX.Element][])(
+  test.each(Object.entries(composeStories(module)) as unknown as [string, Story][])(
     "%s hydrates its server render",
     async (name, Story) => {
+      const { width, height } = Story.parameters.screenshot ?? { width: 416, height: 896 };
+      await page.viewport(width, height);
       const { script, html } = await commands.renderStoryOnServer(path, name);
       document.body.append(document.createRange().createContextualFragment(script));
       const server = document.createElement("div");

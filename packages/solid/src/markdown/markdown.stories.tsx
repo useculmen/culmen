@@ -42,8 +42,10 @@ export const LiveStream: Story = {
   render: () => {
     const replay = createReplay(answer);
     return (
-      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
-        <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+        <div>
+          <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        </div>
         <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
       </Stack>
     );

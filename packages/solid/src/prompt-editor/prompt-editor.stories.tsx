@@ -385,14 +385,16 @@ function FocusAtEnd(props: { children: JSX.Element }) {
     getSelection()!.selectAllChildren(field);
     getSelection()!.collapseToEnd();
   });
-  return <div ref={box}>{props.children}</div>;
+  return (
+    <div ref={box} style={{ "inline-size": "22rem" }}>
+      {props.children}
+    </div>
+  );
 }
 
 const focused: NonNullable<Story["render"]> = (args) => (
   <FocusAtEnd>
-    <Stack style={{ "inline-size": "22rem" }}>
-      <PromptEditor {...args} />
-    </Stack>
+    <PromptEditor {...args} />
   </FocusAtEnd>
 );
 
@@ -432,7 +434,7 @@ export const RightToLeftCompletion: Story = {
   },
   render: (args) => (
     <FocusAtEnd>
-      <Stack dir="rtl" lang="ar" style={{ "inline-size": "22rem" }}>
+      <Stack dir="rtl" lang="ar">
         <PromptEditor {...args} />
       </Stack>
     </FocusAtEnd>
