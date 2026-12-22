@@ -1,6 +1,12 @@
 import "@culmen/css/badge.css";
 import "@culmen/css/data-grid.css";
-import { createMemoryRows, type GridColumn, type RowSource } from "@culmen/core/engines/grid";
+import {
+  createMemoryRows,
+  writeToRows,
+  type GridColumn,
+  type RowSource,
+} from "@culmen/core/engines/grid";
+import { createStagedChanges } from "@culmen/core/engines/operate";
 import spec from "@culmen/core/specs/data-grid";
 import { onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -165,6 +171,30 @@ export const PastedCells: Story = {
     return (
       <div ref={host} style={{ "inline-size": "42rem", "block-size": "22rem" }}>
         <DataGrid {...args} />
+      </div>
+    );
+  },
+};
+
+export const SuggestedEdits: Story = {
+  render: (args) => {
+    const rows = source(200);
+    const staged = createStagedChanges({ write: writeToRows(rows) });
+    const by = { kind: "agent", id: "billing", name: "Billing agent" } as const;
+    staged.stage([
+      { target: "INV-1002", key: "status", label: "Status", before: "Draft", after: "Sent", by },
+      { target: "INV-1003", key: "total", label: "Total", before: 6958, after: 6985, by },
+    ]);
+    let host!: HTMLDivElement;
+    onSettled(() => {
+      const timer = setTimeout(() =>
+        cellAt(host, 4, 3).dispatchEvent(new FocusEvent("focusin", { bubbles: true })),
+      );
+      return () => clearTimeout(timer);
+    });
+    return (
+      <div ref={host} style={{ "inline-size": "42rem", "block-size": "22rem" }}>
+        <DataGrid {...args} source={rows} staged={staged} />
       </div>
     );
   },

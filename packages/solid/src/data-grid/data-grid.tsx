@@ -14,6 +14,7 @@ import type { JSX } from "@solidjs/web";
 import { dataGridMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
+import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
 import {
   cellStatus,
   cellValue,
@@ -24,6 +25,7 @@ import {
   createCellText,
   createGrid,
   headerRow,
+  suggestionCount,
   rowAt,
   type CellChange,
   type CellDraft,
@@ -53,6 +55,7 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps {
   defaultSort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   defaultFilters?: readonly GridFilter[];
+  staged?: StagedChanges;
   empty?: JSX.Element;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
@@ -71,9 +74,12 @@ const shownValue = <T extends object>(
   column: GridColumn<T>,
   row: GridRow<T>,
   drafts: ReadonlyMap<string, CellDraft> | undefined,
+  suggestions: ReadonlyMap<string, StagedChange> | undefined,
 ) => {
   const draft = drafts?.get(column.key);
-  return draft ? draft.value : cellValue(column, row.data);
+  if (draft) return draft.value;
+  const suggestion = suggestions?.get(column.key);
+  return suggestion ? suggestion.after : cellValue(column, row.data);
 };
 
 const changeOf =
@@ -158,6 +164,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     columns: props.columns,
     sorts: toSorts(props.sort),
     filters: props.filters,
+    staged: props.staged,
   }));
   const grid = untrack(() =>
     createGrid<T, DataGridColumnProps<T>>(settings(), {
@@ -176,6 +183,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const layout = createMemo(() => columnLayout(columns()));
   const blocks = createMemo(() => state().blocks);
   const drafts = createMemo(() => state().drafts);
+  const suggestions = createMemo(() => state().suggestions);
+  const suggested = createMemo(() => suggestionCount(suggestions()));
   const span = createMemo(() => state().span);
   const active = createMemo(() => state().active);
   const editor = createMemo(() => state().editor);
@@ -538,6 +547,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                   const found = row();
                   return found && drafts().get(found.id);
                 });
+                const rowSuggestions = createMemo(() => {
+                  const found = row();
+                  return found && suggestions().get(found.id);
+                });
                 const activeKey = createMemo(() =>
                   active().row === index() ? active().key : undefined,
                 );
@@ -565,7 +578,11 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                     column.cell
                       ? null
                       : found
-                        ? text()(column, shownValue(column, found, rowDrafts()), found.data)
+                        ? text()(
+                            column,
+                            shownValue(column, found, rowDrafts(), rowSuggestions()),
+                            found.data,
+                          )
                         : "",
                   );
                   return { columns: all, texts: shown };
@@ -581,12 +598,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                   >
                     <For each={columns()}>
                       {(column, at) => {
-                        const status = () => cellStatus(rowDrafts(), column.key);
+                        const status = () =>
+                          cellStatus(rowDrafts(), column.key, rowSuggestions()?.get(column.key));
                         const content = () => {
                           const found = row();
                           return (
                             found &&
-                            column.cell!(shownValue(column, found, rowDrafts()), found.data)
+                            column.cell!(
+                              shownValue(column, found, rowDrafts(), rowSuggestions()),
+                              found.data,
+                            )
                           );
                         };
                         return (
@@ -666,11 +687,31 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                                 {t("dataGrid.tryAgain")}
                               </Button>
                             </Show>
-                            <Button size="sm" variant="outline" onClick={act(grid.discard)}>
-                              {found().status === "conflict"
-                                ? t("dataGrid.takeTheirs")
-                                : t("dataGrid.discard")}
-                            </Button>
+                            <Show
+                              when={found().status === "suggested"}
+                              fallback={
+                                <Button size="sm" variant="outline" onClick={act(grid.discard)}>
+                                  {found().status === "conflict"
+                                    ? t("dataGrid.takeTheirs")
+                                    : t("dataGrid.discard")}
+                                </Button>
+                              }
+                            >
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={act(grid.keepSuggestion)}
+                              >
+                                {t("dataGrid.keep")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={act(grid.undoSuggestion)}
+                              >
+                                {t("dataGrid.undo")}
+                              </Button>
+                            </Show>
                           </span>
                         </Show>
                       </div>
@@ -684,6 +725,19 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       </div>
       <Show when={total() === 0 && !state().loading}>
         <div class="culmen-data-grid__empty">{props.empty ?? t("dataGrid.empty")}</div>
+      </Show>
+      <Show when={suggested() > 0}>
+        <div class="culmen-data-grid__suggestions">
+          <span>{t("dataGrid.suggestions", { count: suggested() })}</span>
+          <span class="culmen-data-grid__choices">
+            <Button size="sm" variant="outline" onClick={act(grid.keepSuggestions)}>
+              {t("dataGrid.keepAll")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={act(grid.undoSuggestions)}>
+              {t("dataGrid.undoAll")}
+            </Button>
+          </span>
+        </div>
       </Show>
       <Show when={notice()}>
         {(found) => <div class="culmen-data-grid__notice">{found()}</div>}

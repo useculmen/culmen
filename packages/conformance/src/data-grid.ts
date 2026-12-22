@@ -8,7 +8,9 @@ import {
   type GridColumn,
   type GridPage,
   type RowSource,
+  writeToRows,
 } from "@culmen/core/engines/grid";
+import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/operate";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -74,6 +76,7 @@ export interface DataGridContract extends SpecProps<typeof spec> {
   columns?: readonly GridColumn<GridTask>[];
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
+  staged?: StagedChanges;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
 }
@@ -755,6 +758,54 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(document.activeElement).toBe(cell(1, 2));
       await click(cell(4, 2));
       expect(count()).toBe(0);
+    });
+
+    test("shows what an agent suggests until the person keeps or undoes it", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { root, cell, click, press, problem, choice, said } = await mount({ source, staged });
+      const by = { kind: "agent", id: "a1", name: "Triage" } as const;
+      const suggest = (rowId: string, before: string, after: string) => ({
+        target: rowId,
+        key: "title",
+        label: "Title",
+        before,
+        after,
+        by,
+      });
+      staged.stage([
+        suggest("T-1", "Task 1", "First"),
+        suggest("T-2", "Task 2", "Second"),
+        suggest("T-3", "Task 3", "Third"),
+        suggest("T-4", "Task 4", "Fourth"),
+      ]);
+      await settle();
+      expect(said()).toBe("Suggested changes: 4");
+      expect(cell(1, 2).textContent).toBe("First");
+      expect(cell(1, 2).dataset.status).toBe("suggested");
+      await click(cell(1, 3));
+      await press("{ArrowLeft}");
+      expect(problem()!.textContent).toContain("Triage suggested this. It was Task 1.");
+      await expectNoAxeViolations();
+      await press("{Tab}{Enter}");
+      expect(cell(1, 2).textContent).toBe("First");
+      expect(cell(1, 2).dataset.status).toBeUndefined();
+      expect(document.activeElement).toBe(cell(1, 2));
+
+      await press("{ArrowDown}");
+      await click(choice("Undo"));
+      expect(cell(2, 2).textContent).toBe("Task 2");
+
+      await press("{ArrowDown}Mine{Enter}");
+      expect(cell(3, 2).textContent).toBe("Mine");
+      expect(cell(3, 2).dataset.status).toBeUndefined();
+
+      const all = [...root.querySelectorAll(".culmen-data-grid__suggestions button")];
+      await click(all.find(({ textContent }) => textContent === "Keep all")!);
+      expect(cell(4, 2).textContent).toBe("Fourth");
+      expect(root.querySelector(".culmen-data-grid__suggestions")).toBeNull();
+      const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
+      expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
     });
   });
 }
