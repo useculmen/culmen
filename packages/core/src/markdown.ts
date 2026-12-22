@@ -1,7 +1,14 @@
-import { Lexer, type Links, type Token, type Tokens } from "marked";
+import { Lexer, Marked, type Links, type Token, type Tokens } from "marked";
 import { keepEqual } from "./keep-equal.ts";
 
+export interface MarkdownMention {
+  type: "mention";
+  id: string;
+  label: string;
+}
+
 export type MarkdownInline =
+  | MarkdownMention
   | { type: "text"; text: string }
   | { type: "strong" | "emphasis" | "delete"; children: MarkdownInline[] }
   | { type: "code"; text: string }
@@ -53,6 +60,10 @@ const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
         return [{ type: "code", text: (token as Tokens.Codespan).text }];
       case "br":
         return [{ type: "break" }];
+      case "mention": {
+        const { id, label } = token as Tokens.Generic;
+        return [{ type: "mention", id, label }];
+      }
       case "link": {
         const link = token as Tokens.Link;
         return [{ type: "link", href: safeHref(link.href), children: inline(link.tokens) }];
@@ -158,7 +169,30 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
 
 const emphasisLimit = 500;
 
+const mentionPattern = /^\[((?:\\[\s\S]|[^\\[\]])*)\]\(mention:((?:\\[\s\S]|[^\\()])*)\)/;
+
+const unescape = (text: string) => text.replace(/\\([\s\S])/g, "$1");
+
+const { defaults } = new Marked({
+  extensions: [
+    {
+      name: "mention",
+      level: "inline",
+      tokenizer(source) {
+        const match = mentionPattern.exec(source);
+        if (!match) return undefined;
+        const [raw, label = "", id = ""] = match;
+        return { type: "mention", raw, id: unescape(id), label: unescape(label) };
+      },
+    },
+  ],
+});
+
 class BoundedLexer extends Lexer {
+  constructor() {
+    super(defaults);
+  }
+
   override inlineTokens(source: string, tokens: Token[] = []): Token[] {
     if ((source.match(/\*+|_+/g)?.length ?? 0) <= emphasisLimit)
       return super.inlineTokens(source, tokens);

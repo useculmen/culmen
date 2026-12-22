@@ -1,13 +1,27 @@
 import "@culmen/css/markdown.css";
+import "@culmen/css/hover-card.css";
 import "@culmen/css/message.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/markdown";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { HoverCard } from "../hover-card/hover-card.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
+
+const mentioned: Record<string, { name: string; about: string }> = {
+  ada: { name: "Ada Lovelace", about: "Owns the upload client. Reviewing until 17:00." },
+  launch: { name: "#launch", about: "Release notes and go or no-go calls, 12 members." },
+};
+
+const team = [
+  "Ask [@Ada](mention:ada) to review the retry change before it ships.",
+  "",
+  "- Post the result in [#launch](mention:launch).",
+  "- Tell [@Ada](mention:ada) if a **5xx** answer is still retried more than twice.",
+].join("\n");
 
 const meta = {
   title: "Components/Data display/Markdown",
@@ -73,4 +87,35 @@ export const InMessage: Story = {
       </Message>
     </Stack>
   ),
+};
+
+export const Mentions: Story = {
+  parameters: { layout: "padded" },
+  render: () => {
+    const replay = createReplay(team);
+    return (
+      <Stack gap="4" align="start" style={{ "inline-size": "min(40rem, 100vi - 2rem)" }}>
+        <ReplayButton replay={replay}>Stream the response</ReplayButton>
+        <Markdown
+          streaming={replay.streaming()}
+          mention={(mention) => (
+            <HoverCard.Root>
+              <HoverCard.Trigger
+                class="culmen-markdown__mention"
+                href={`#${encodeURIComponent(mention.id)}`}
+              >
+                {mention.label}
+              </HoverCard.Trigger>
+              <HoverCard.Content>
+                <strong>{mentioned[mention.id]?.name ?? mention.label}</strong>
+                <span>{mentioned[mention.id]?.about}</span>
+              </HoverCard.Content>
+            </HoverCard.Root>
+          )}
+        >
+          {replay.text()}
+        </Markdown>
+      </Stack>
+    );
+  },
 };

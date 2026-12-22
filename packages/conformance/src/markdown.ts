@@ -27,6 +27,8 @@ export const markdownFixture = {
     "",
     "> Quoted ~~old~~ note",
     "",
+    "Ask [@Ada](mention:ada) in [#launch](mention:launch).",
+    "",
     "---",
     "",
     "Unsafe [link](javascript:alert(1)) and <b>markup</b>.",
@@ -39,6 +41,7 @@ export const markdownFixture = {
     '<pre tabindex="0"><code data-language="ts"><span data-token="keyword">const</span> settled = blocks.<span data-token="function">slice</span>(<span data-token="number">0</span>, -<span data-token="number">1</span>);</code></pre>',
     '<table><thead><tr><th data-align="start">Package</th><th data-align="end">Size</th></tr></thead><tbody><tr><td data-align="start">core</td><td data-align="end">1 kB</td></tr></tbody></table>',
     "<blockquote><p>Quoted <del>old</del> note</p></blockquote>",
+    '<p>Ask <span class="culmen-markdown__mention">@Ada</span> in <span class="culmen-markdown__mention">#launch</span>.</p>',
     "<hr>",
     "<p>Unsafe link and &lt;b&gt;markup&lt;/b&gt;.</p>",
   ].join(""),
@@ -179,6 +182,18 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       await write(start + more, false);
       expect([...element.querySelectorAll(selector)].slice(0, shown.length)).toEqual(shown);
       expect(shown.every((item) => item.isConnected)).toBe(true);
+    });
+
+    test("keeps a mention in place while the text around it streams", async () => {
+      const { element, write } = stream(renderStream!);
+      await write("Ask [@Ada](mention:a", false);
+      expect(element.querySelector(".culmen-markdown__mention, a")).toBeNull();
+      await write("Ask [@Ada](mention:ada)", false);
+      const mention = element.querySelector(".culmen-markdown__mention")!;
+      expect(mention.textContent).toBe("@Ada");
+      await write("Ask [@Ada](mention:ada) to look.\n\nThen ship", false);
+      await write("Ask [@Ada](mention:ada) to look.\n\nThen ship.", true);
+      expect(element.querySelector(".culmen-markdown__mention")).toBe(mention);
     });
 
     test("closes unfinished inline syntax and code fences in the last block", async () => {

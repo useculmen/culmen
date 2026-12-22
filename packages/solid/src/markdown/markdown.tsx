@@ -5,6 +5,7 @@ import {
   merge,
   omit,
   Show,
+  untrack,
   useContext,
   type Component,
 } from "solid-js";
@@ -20,6 +21,7 @@ import {
   type MarkdownAlign,
   type MarkdownBlock,
   type MarkdownInline,
+  type MarkdownMention,
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
@@ -31,10 +33,15 @@ export interface MarkdownProps
   extends MarkdownSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof MarkdownSpecProps> {
   children: string;
   highlight?: CodeHighlighter | null;
+  mention?: ((mention: MarkdownMention) => JSX.Element) | undefined;
 }
 
-const Highlighter = createContext<{ highlight: () => CodeHighlighter | null }>({
+const Drawing = createContext<{
+  highlight: () => CodeHighlighter | null;
+  mention: () => MarkdownProps["mention"];
+}>({
   highlight: () => highlightCode,
+  mention: () => undefined,
 });
 
 type View<T> = Component<{ node: T }>;
@@ -78,6 +85,18 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
     </Show>
   )) satisfies View<Parent & { href: string | null }>,
   break: () => <br />,
+  mention: ((props) => {
+    const drawing = useContext(Drawing);
+    const id = createMemo(() => props.node.id);
+    const label = createMemo(() => props.node.label);
+    const drawn = createMemo(() => {
+      const draw = drawing.mention();
+      const mention: MarkdownMention = { type: "mention", id: id(), label: label() };
+      if (draw) return untrack(() => draw(mention));
+      return <span class="culmen-markdown__mention">{mention.label}</span>;
+    });
+    return <>{drawn()}</>;
+  }) satisfies View<MarkdownMention>,
 };
 
 function Blocks(props: { nodes: readonly MarkdownBlock[] }) {
@@ -120,7 +139,7 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
         <CodeTokens
           code={props.node.text}
           language={props.node.language}
-          highlight={useContext(Highlighter).highlight()}
+          highlight={useContext(Drawing).highlight()}
         />
       </code>
     </pre>
@@ -178,9 +197,10 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
 
 export function Markdown(props: MarkdownProps) {
   const merged = merge({ streaming: false, highlight: highlightCode } as const, props);
-  const rest = omit(merged, "streaming", "class", "children", "highlight");
+  const rest = omit(merged, "streaming", "class", "children", "highlight", "mention");
   const read = createMarkdownStream();
   const snapshot = createMemo(() => read(merged.children, !merged.streaming));
+  const mention = createMemo(() => merged.mention);
   return (
     <div
       {...rest}
@@ -188,9 +208,9 @@ export function Markdown(props: MarkdownProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <Highlighter value={{ highlight: () => merged.highlight }}>
+      <Drawing value={{ highlight: () => merged.highlight, mention }}>
         <Blocks nodes={[...snapshot().settled, ...snapshot().pending]} />
-      </Highlighter>
+      </Drawing>
     </div>
   );
 }
