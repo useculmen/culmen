@@ -1,0 +1,193 @@
+import "@culmen/css/badge.css";
+import "@culmen/css/data-grid.css";
+import { createMemoryRows, type GridColumn, type RowSource } from "@culmen/core/engines/grid";
+import spec from "@culmen/core/specs/data-grid";
+import { onSettled } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Badge, type BadgeVariant } from "../badge/badge.tsx";
+import { DataGrid, type DataGridColumnProps } from "./data-grid.tsx";
+
+interface Invoice {
+  id: string;
+  customer: string;
+  total: number;
+  due: string;
+  status: string;
+  owner: string;
+  city: string;
+  note: string;
+}
+
+const customers = ["Northwind", "Contoso", "Fabrikam", "Adatum", "Litware", "Proseware"];
+const owners = ["Mona Lee", "Silas Okafor", "Carla Ruiz", "Ken Adams"];
+const cities = ["Lisbon", "Osaka", "Nairobi", "Toronto", "Oslo"];
+const notes = ["", "Call before delivery", "Second reminder sent", ""];
+const statuses: Record<string, BadgeVariant> = {
+  Draft: "neutral",
+  Sent: "accent",
+  Paid: "success",
+  Late: "danger",
+};
+
+const pick = <V,>(values: readonly V[], at: number) => values[at % values.length]!;
+
+const invoices = (count: number): Invoice[] =>
+  Array.from({ length: count }, (_, at) => ({
+    id: `INV-${1001 + at}`,
+    customer: pick(customers, at * 5 + Math.floor(at / 7)),
+    total: 120 + ((at * 7919) % 9000),
+    due: new Date(Date.UTC(2026, 0, 5 + ((at * 13) % 300))).toISOString().slice(0, 10),
+    status: pick(Object.keys(statuses), at * 3 + 1),
+    owner: pick(owners, at),
+    city: pick(cities, at * 2),
+    note: pick(notes, at),
+  }));
+
+const source = (count: number) =>
+  createMemoryRows({
+    rows: invoices(count),
+    getRowId: ({ id }) => id,
+    validate: ({ key, value }) =>
+      key === "total" && Number(value) < 0 ? "A total cannot be negative." : undefined,
+  });
+
+const id: GridColumn<Invoice> = { key: "id", header: "Invoice", width: 7, sortable: true };
+const customer: GridColumn<Invoice> = {
+  key: "customer",
+  header: "Customer",
+  sortable: true,
+  editable: true,
+  minWidth: 9,
+};
+const total: GridColumn<Invoice> = {
+  key: "total",
+  header: "Total",
+  type: "number",
+  width: 7,
+  sortable: true,
+  editable: true,
+};
+const due: GridColumn<Invoice> = {
+  key: "due",
+  header: "Due",
+  type: "date",
+  width: 9,
+  sortable: true,
+  editable: true,
+};
+const status: DataGridColumnProps<Invoice> = {
+  key: "status",
+  header: "Status",
+  width: 7,
+  options: Object.keys(statuses),
+  editable: true,
+  cell: (value) => <Badge variant={statuses[String(value)] ?? "neutral"}>{String(value)}</Badge>,
+};
+const more: GridColumn<Invoice>[] = [
+  { key: "owner", header: "Owner", width: 9, sortable: true, editable: true },
+  { key: "city", header: "City", width: 8, sortable: true, editable: true },
+  { key: "note", header: "Note", width: 14, editable: true },
+];
+
+const meta = {
+  title: "Components/Data display/DataGrid",
+  component: DataGrid<Invoice>,
+  parameters: { spec, screenshot: { width: 720, height: 480 } },
+  args: {
+    "aria-label": "Invoices",
+    source: source(200),
+    columns: [id, customer, total, due, status],
+  },
+  render: (args) => (
+    <div style={{ "inline-size": "42rem", "block-size": "22rem" }}>
+      <DataGrid {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof DataGrid<Invoice>>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const EditableCells: Story = {};
+
+export const CompactDensity: Story = { args: { density: "compact" } };
+
+export const PinnedColumns: Story = {
+  args: {
+    columns: [
+      { ...id, pin: "start" },
+      { ...customer, width: 9 },
+      total,
+      due,
+      ...more,
+      { ...status, pin: "end" },
+    ],
+  },
+};
+
+export const HundredThousandRows: Story = {
+  args: {
+    source: source(100_000),
+    columns: [{ ...id, pin: "start" }, { ...customer, width: 9 }, total, due, status, ...more],
+    defaultSort: { key: "total", direction: "descending" },
+  },
+};
+
+const cellAt = (host: Element, row: number, column: number) =>
+  host.querySelector(`[aria-rowindex="${row}"] > [aria-colindex="${column}"]`)!;
+
+const edit = (cell: Element, text: string) => {
+  const viewport = cell.closest('[role="grid"]')!;
+  cell.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+  cell.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  const input = viewport.querySelector("input")!;
+  input.value = text;
+  input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+};
+
+const changedElsewhere = (): RowSource<Invoice> => {
+  const rows = source(200);
+  return {
+    ...rows,
+    commit: async (edits) => {
+      const [first] = edits;
+      if (first?.key !== "customer" || first.version !== "0") return rows.commit(edits);
+      await rows.commit([{ ...first, value: "Tailspin" }]);
+      return rows.commit(edits);
+    },
+  };
+};
+
+export const ConflictAndRejection: Story = {
+  render: (args) => {
+    const rows = changedElsewhere();
+    let host!: HTMLDivElement;
+    onSettled(() => {
+      const timer = setTimeout(() => {
+        edit(cellAt(host, 5, 3), "-40");
+        edit(cellAt(host, 3, 2), "Wingtip");
+        cellAt(host, 3, 2).dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      });
+      return () => clearTimeout(timer);
+    });
+    return (
+      <div ref={host} style={{ "inline-size": "42rem", "block-size": "22rem" }}>
+        <DataGrid {...args} source={rows} />
+      </div>
+    );
+  },
+};
+
+export const LoadingRows: Story = {
+  args: { source: { query: () => new Promise(() => {}) } },
+};
+
+export const LoadFailed: Story = {
+  args: { source: { query: () => Promise.reject(new Error("offline")) } },
+};
+
+export const NoResults: Story = {
+  args: { filters: [{ key: "customer", operator: "is", values: ["Nobody"] }] },
+};

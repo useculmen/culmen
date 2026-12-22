@@ -1,3 +1,4 @@
+import "@culmen/css/data-grid.css";
 import {
   changeActions,
   describeChanges,
@@ -8,6 +9,7 @@ import {
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import type { ChangeDetails } from "@culmen/core";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
+import { createMemoryRows } from "@culmen/core/engines/grid";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
@@ -20,6 +22,7 @@ import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Collapsible } from "./collapsible/collapsible.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
+import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
@@ -395,6 +398,24 @@ describeChanges([
     source: "keyboard",
     act: pickLast,
     ...view((change) => roster({ pageSizes: [2, 4], onPageSizeChange: change })),
+  },
+  {
+    name: "DataGrid",
+    reason: "cell-edit",
+    source: "keyboard",
+    shown: text,
+    act: async (container) => {
+      container.querySelector<HTMLElement>('[role="gridcell"]')!.focus();
+      await userEvent.keyboard("Lin{Enter}");
+    },
+    ...view((change) => (
+      <DataGrid
+        aria-label="People"
+        columns={[{ key: "name", header: "Name", editable: true }]}
+        source={createMemoryRows({ rows: people, getRowId: ({ name }) => name })}
+        onCellsChange={change}
+      />
+    )),
   },
   {
     name: "Sidebar",

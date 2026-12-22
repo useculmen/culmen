@@ -17,6 +17,7 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-chart": "draws its plot at its measured size",
   ".culmen-conversation-window":
     "shows the turns that fit its measured height, scrolled to the end",
+  ".culmen-data-grid": "loads and shows the rows that fit its measured height",
   ".culmen-navigation-menu": "moves the open panel into its viewport",
   ".culmen-scroll-area": "shows a scrollbar only when its measured content overflows",
   ".culmen-toast-region": "holds the toasts that a story adds after mount",

@@ -1,0 +1,583 @@
+import {
+  For,
+  Repeat,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  flush,
+  onSettled,
+  untrack,
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { dataGridMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
+import type { DataTableSort } from "@culmen/core/data-table";
+import type { GridFilter } from "@culmen/core/filter";
+import {
+  cellStatus,
+  cellValue,
+  columnAlign,
+  columnLayout,
+  columnOptions,
+  columnType,
+  createCellText,
+  createGrid,
+  headerRow,
+  rowAt,
+  type CellChange,
+  type CellDraft,
+  type ChangeMaker,
+  type GridCell,
+  type GridColumn,
+  type GridEditor,
+  type GridRow,
+  type RowSource,
+} from "@culmen/core/engines/grid";
+import type spec from "@culmen/core/specs/data-grid";
+import { Button } from "../button/button.tsx";
+import { changeFrom } from "../change.ts";
+import { useMessages } from "../locale/locale.tsx";
+
+type DataGridSpecProps = SpecProps<typeof spec>;
+
+export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
+  cell?: (value: unknown, row: T) => JSX.Element;
+}
+
+export interface DataGridProps<T extends object> extends DataGridSpecProps {
+  "aria-label": string;
+  source: RowSource<T>;
+  columns: readonly DataGridColumnProps<T>[];
+  sort?: DataTableSort | null;
+  defaultSort?: DataTableSort | null;
+  filters?: readonly GridFilter[];
+  defaultFilters?: readonly GridFilter[];
+  empty?: JSX.Element;
+  onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
+  class?: string;
+}
+
+const toSorts = (sort: DataTableSort | null | undefined) =>
+  sort === undefined ? undefined : sort ? [sort] : [];
+
+const quietKeys = ["Tab", "Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Escape"];
+
+const sameItems = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((item, at) => item === b[at]);
+
+const shownValue = <T extends object>(
+  column: GridColumn<T>,
+  row: GridRow<T>,
+  drafts: ReadonlyMap<string, CellDraft> | undefined,
+) => {
+  const draft = drafts?.get(column.key);
+  return draft ? draft.value : cellValue(column, row.data);
+};
+
+const changeOf =
+  (event: Event): ChangeMaker =>
+  (reason) =>
+    changeFrom(reason, event);
+
+interface RowTexts {
+  columns: readonly object[];
+  texts: readonly (string | null)[];
+}
+
+const writeTexts = (line: Element, { columns, texts }: RowTexts, last: RowTexts | undefined) => {
+  const drawn = last?.columns === columns ? last.texts : [];
+  let cell = line.firstElementChild;
+  for (const [at, text] of texts.entries()) {
+    if (text !== null && text !== drawn[at]) {
+      const node = cell!.firstChild as Text | null;
+      if (node) node.data = text;
+      else cell!.textContent = text;
+    }
+    cell = cell!.nextElementSibling;
+  }
+};
+
+function Editor<T extends object>(props: {
+  column: GridColumn<T>;
+  editor: GridEditor<T>;
+  message: string;
+  onType: (text: string, incomplete: boolean) => void;
+}) {
+  const type = () => columnType(props.column);
+  const text = untrack(() => props.editor.text);
+  const common = () => ({
+    class: "culmen-data-grid__editor",
+    "aria-label": props.column.header,
+    "aria-invalid": props.editor.problem === null ? undefined : ("true" as const),
+    "aria-describedby": props.editor.problem === null ? undefined : props.message,
+  });
+  const read = (event: Event & { currentTarget: HTMLInputElement | HTMLSelectElement }) =>
+    props.onType(event.currentTarget.value, event.currentTarget.validity.badInput);
+  return (
+    <Show
+      when={type() === "choice"}
+      fallback={
+        <input
+          {...common()}
+          type={type() === "date" ? "date" : "text"}
+          inputmode={type() === "number" ? "decimal" : undefined}
+          autocomplete="off"
+          defaultValue={text}
+          onInput={read}
+        />
+      }
+    >
+      <select {...common()} onInput={read}>
+        <Show when={!columnOptions(props.column).some(({ value }) => value === text)}>
+          <option value={text} selected={props.editor.text === text}>
+            {text}
+          </option>
+        </Show>
+        <For each={columnOptions(props.column)}>
+          {(option) => (
+            <option value={option.value} selected={option.value === props.editor.text}>
+              {option.label}
+            </option>
+          )}
+        </For>
+      </select>
+    </Show>
+  );
+}
+
+export function DataGrid<T extends object>(props: DataGridProps<T>) {
+  const { t, locale } = useMessages(dataGridMessages);
+  const id = createUniqueId();
+  const settings = createMemo(() => ({
+    source: props.source,
+    columns: props.columns,
+    sorts: toSorts(props.sort),
+    filters: props.filters,
+  }));
+  const grid = untrack(() =>
+    createGrid<T, DataGridColumnProps<T>>(settings(), {
+      t,
+      locale,
+      defaultSorts: toSorts(props.defaultSort),
+      defaultFilters: props.defaultFilters,
+      onSortChange: ([sort = null], details) => props.onSortChange?.(sort, details),
+      onCellsChange: (changes, details) => props.onCellsChange?.(changes, details),
+    }),
+  );
+  const [state, setState] = createSignal(grid.state());
+  createEffect(settings, (next) => untrack(() => grid.update(next)), { defer: true });
+
+  const columns = createMemo(() => state().columns);
+  const layout = createMemo(() => columnLayout(columns()));
+  const blocks = createMemo(() => state().blocks);
+  const drafts = createMemo(() => state().drafts);
+  const span = createMemo(() => state().span);
+  const active = createMemo(() => state().active);
+  const editor = createMemo(() => state().editor);
+  const total = createMemo(() => state().total);
+  const sort = createMemo(() => state().sorts[0]);
+  const text = createMemo(() => createCellText(locale()));
+  const problem = createMemo(() => {
+    const { editor: open, active: at } = state();
+    if (!open) return grid.problem();
+    return open.problem === null
+      ? null
+      : { ...at, status: "invalid" as const, message: open.problem };
+  });
+  const layer = createMemo(() => {
+    const at = editor() ?? problem();
+    const position = columns().findIndex((entry) => entry.key === at?.key);
+    const column = columns()[position];
+    return at && column ? { row: at.row, position, column } : null;
+  });
+  const isDrawn = ({ row }: GridCell) =>
+    row === headerRow || (row >= span().start && row < span().start + span().count);
+  const messageId = `${id}-message`;
+  const inset = (column: GridColumn<T>) =>
+    column.pin && { [`inset-inline-${column.pin}`]: layout().insets.get(column.key) };
+
+  const [alignEnd, setAlignEnd] = createSignal(false);
+  let viewport!: HTMLDivElement;
+  let head!: HTMLDivElement;
+  let rows!: HTMLDivElement;
+  let over: HTMLDivElement | undefined;
+  let holdsFocus = false;
+  let pressedActive = false;
+  let hidden = false;
+
+  const isRtl = () => getComputedStyle(viewport).direction === "rtl";
+
+  const cellElement = ({ row, key }: GridCell) => {
+    const { columns: all, span: drawn } = grid.state();
+    const line = row === headerRow ? head.firstElementChild : rows.children[row - drawn.start];
+    return line?.children[all.findIndex((entry) => entry.key === key)] as HTMLElement | undefined;
+  };
+
+  const cellOf = (event: Event): GridCell | undefined => {
+    const target = event.target as Element;
+    const cell = target.closest('[role="gridcell"], [role="columnheader"]');
+    if (!cell || cell === over) return undefined;
+    const column = grid.state().columns[Number(cell.ariaColIndex) - 1];
+    return column && { row: Number(cell.parentElement!.ariaRowIndex) - 2, key: column.key };
+  };
+
+  const focusActive = () => {
+    const { active: at, editor: open } = grid.state();
+    const focus = document.activeElement;
+    if (over?.contains(focus) && (open || grid.problem())) return;
+    const field = open ? over?.querySelector<HTMLElement>("input, select") : undefined;
+    const target = field ?? (untrack(() => isDrawn(at)) ? cellElement(at) : undefined) ?? viewport;
+    if (target === focus) return;
+    target.focus({ preventScroll: true });
+    if (field instanceof HTMLInputElement && field.type === "text")
+      field.setSelectionRange(field.value.length, field.value.length);
+  };
+
+  const pinnedWidth = (side: "start" | "end") =>
+    [...head.querySelectorAll<HTMLElement>(`[data-pin="${side}"]`)].reduce(
+      (sum, cell) => sum + cell.offsetWidth,
+      0,
+    );
+
+  const showColumn = (key: string) => {
+    const column = grid.state().columns.find((entry) => entry.key === key);
+    const box = cellElement({ row: headerRow, key })?.getBoundingClientRect();
+    if (!column || !box) return;
+    const rtl = isRtl();
+    const left = viewport.getBoundingClientRect().left + viewport.clientLeft;
+    const low = left + pinnedWidth(rtl ? "end" : "start");
+    const high = left + viewport.clientWidth - pinnedWidth(rtl ? "start" : "end");
+    const middle = (box.left + box.right) / 2 - left;
+    setAlignEnd(middle > viewport.clientWidth / 2 !== rtl);
+    if (column.pin) return;
+    if (box.left < low || box.width > high - low) viewport.scrollLeft += box.left - low;
+    else if (box.right > high) viewport.scrollLeft += box.right - high;
+  };
+
+  const showActive = () => {
+    const { row, key } = grid.state().active;
+    const top = grid.topFor(row);
+    if (Math.abs(top - viewport.scrollTop) >= 1) {
+      viewport.scrollTop = top;
+      grid.measure({ top: viewport.scrollTop });
+    }
+    showColumn(key);
+    flush();
+    focusActive();
+  };
+
+  const act = (run: () => void) => () => {
+    run();
+    showActive();
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const target = event.target as Element;
+    const inProblem = over?.contains(target) && !grid.state().editor;
+    if (inProblem && event.key === "Escape") cellElement(grid.state().active)?.focus();
+    if (inProblem || (target !== viewport && !over?.contains(target) && !target.ariaColIndex))
+      return;
+    const pressed = grid.press(event, changeOf(event), isRtl());
+    if (pressed === "done") event.preventDefault();
+    if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
+  };
+
+  const onFocusIn = (event: FocusEvent) => {
+    holdsFocus = true;
+    const cell = cellOf(event);
+    if (!cell || grid.activate(cell, changeFrom("cell-edit", event))) return;
+    flush();
+    focusActive();
+  };
+
+  const onFocusOut = (event: FocusEvent) => {
+    if (viewport.contains(event.relatedTarget as Node | null)) return;
+    const from = event.target as Node;
+    queueMicrotask(() => {
+      const stays = !from.isConnected || !document.hasFocus();
+      if (stays || viewport.contains(document.activeElement)) return;
+      holdsFocus = false;
+      grid.saveEditor(changeFrom("cell-edit", event));
+    });
+  };
+
+  const openAt = (event: Event) => {
+    const cell = cellOf(event);
+    const { active: at } = grid.state();
+    if (cell?.row === at.row && cell.key === at.key && grid.open()) showActive();
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    const cell = cellOf(event);
+    const { active: at } = grid.state();
+    pressedActive = holdsFocus && cell?.row === at.row && cell.key === at.key;
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const cell = cellOf(event);
+    if (cell?.row === headerRow) grid.toggleSort(cell.key, changeFrom("sort-press", event));
+    else if (pressedActive && (event as PointerEvent).pointerType === "touch") openAt(event);
+  };
+
+  const measure = () => {
+    const { clientHeight } = viewport;
+    hidden = clientHeight === 0;
+    if (hidden) return;
+    const rowSize = parseFloat(getComputedStyle(head).height);
+    grid.measure({ size: Math.max(clientHeight - rowSize, rowSize), rowSize });
+    if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+  };
+
+  onSettled(() => {
+    const unsubscribe = grid.subscribe(() => setState(grid.state()));
+    measure();
+    const disconnect = grid.connect();
+    const box = new ResizeObserver(measure);
+    box.observe(viewport);
+    box.observe(head);
+    const scroll = () => {
+      if (!hidden) grid.measure({ top: viewport.scrollTop });
+    };
+    viewport.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      viewport.removeEventListener("scroll", scroll);
+      box.disconnect();
+      unsubscribe();
+      disconnect();
+    };
+  });
+
+  const order = createMemo(() => state().order);
+  createEffect(order, () => void (viewport.scrollTop = 0), { defer: true });
+  createEffect(
+    () => [span(), active(), layer(), columns()],
+    () => {
+      if (holdsFocus) untrack(focusActive);
+    },
+    { defer: true },
+  );
+
+  return (
+    <div
+      class={["culmen-data-grid", props.class]}
+      data-density={props.density ?? "comfortable"}
+      style={{
+        "--culmen-data-grid-columns": layout().template,
+        "--culmen-data-grid-width": layout().width,
+      }}
+    >
+      <div
+        ref={viewport}
+        class="culmen-data-grid__viewport"
+        role="grid"
+        aria-label={props["aria-label"]}
+        aria-rowcount={total() === null ? -1 : total()! + 1}
+        aria-colcount={columns().length}
+        aria-busy={state().loading ? "true" : undefined}
+        tabindex={isDrawn(active()) ? "-1" : "0"}
+        onKeyDown={onKeyDown}
+        onFocusIn={onFocusIn}
+        onFocusOut={onFocusOut}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+        onDblClick={openAt}
+      >
+        <div ref={head} class="culmen-data-grid__head" role="rowgroup">
+          <div class="culmen-data-grid__row" role="row" aria-rowindex="1">
+            <For each={columns()}>
+              {(column, at) => (
+                <div
+                  class="culmen-data-grid__header"
+                  role="columnheader"
+                  aria-colindex={at() + 1}
+                  aria-sort={
+                    column.sortable
+                      ? sort()?.key === column.key
+                        ? sort()!.direction
+                        : "none"
+                      : undefined
+                  }
+                  tabindex={active().row === headerRow && active().key === column.key ? "0" : "-1"}
+                  data-align={columnAlign(column)}
+                  data-pin={column.pin}
+                  style={inset(column)}
+                >
+                  <span class="culmen-data-grid__label">{column.header}</span>
+                </div>
+              )}
+            </For>
+          </div>
+        </div>
+        <div
+          class="culmen-data-grid__body"
+          role="rowgroup"
+          style={{ "--culmen-data-grid-rows": String(total() ?? 0) }}
+        >
+          <div
+            ref={rows}
+            class="culmen-data-grid__rows"
+            role="presentation"
+            style={{ translate: `0 calc(${span().start} * var(--culmen-data-grid-row-size))` }}
+          >
+            <Repeat count={span().count}>
+              {(slot) => {
+                const index = createMemo(() => span().start + slot);
+                const row = createMemo(() => rowAt(blocks(), index()));
+                const rowDrafts = createMemo(() => {
+                  const found = row();
+                  return found && drafts().get(found.id);
+                });
+                const activeKey = createMemo(() =>
+                  active().row === index() ? active().key : undefined,
+                );
+                const locked = createMemo(
+                  () => {
+                    const found = row();
+                    return columns().filter(
+                      (column) => found && !grid.isEditable(column, found.data),
+                    );
+                  },
+                  { equals: sameItems },
+                );
+                const texts = createMemo(() => {
+                  const found = row();
+                  const all = columns();
+                  const shown = all.map((column) =>
+                    column.cell
+                      ? null
+                      : found
+                        ? text()(column, shownValue(column, found, rowDrafts()), found.data)
+                        : "",
+                  );
+                  return { columns: all, texts: shown };
+                });
+                let line!: HTMLDivElement;
+                createEffect(texts, (next, last) => writeTexts(line, next, last));
+                return (
+                  <div
+                    ref={line}
+                    class="culmen-data-grid__row"
+                    role="row"
+                    aria-rowindex={index() + 2}
+                  >
+                    <For each={columns()}>
+                      {(column, at) => {
+                        const status = () => cellStatus(rowDrafts(), column.key);
+                        const content = () => {
+                          const found = row();
+                          return (
+                            found &&
+                            column.cell!(shownValue(column, found, rowDrafts()), found.data)
+                          );
+                        };
+                        return (
+                          <div
+                            class="culmen-data-grid__cell"
+                            role="gridcell"
+                            aria-colindex={at() + 1}
+                            aria-readonly={locked().includes(column) ? "true" : undefined}
+                            aria-invalid={
+                              status() === "rejected" || status() === "conflict"
+                                ? "true"
+                                : undefined
+                            }
+                            aria-describedby={
+                              activeKey() === column.key && problem() ? messageId : undefined
+                            }
+                            tabindex={activeKey() === column.key ? "0" : "-1"}
+                            data-align={columnAlign(column)}
+                            data-pin={column.pin}
+                            data-status={status()}
+                            style={inset(column)}
+                          >
+                            {column.cell && content()}
+                          </div>
+                        );
+                      }}
+                    </For>
+                  </div>
+                );
+              }}
+            </Repeat>
+          </div>
+          <Show when={layer()}>
+            {(at) => (
+              <div
+                class="culmen-data-grid__layer"
+                role="row"
+                aria-rowindex={at().row + 2}
+                style={{ translate: `0 calc(${at().row} * var(--culmen-data-grid-row-size))` }}
+              >
+                <div
+                  ref={over}
+                  class="culmen-data-grid__over"
+                  role="gridcell"
+                  aria-colindex={at().position + 1}
+                  data-pin={at().column.pin}
+                  data-side={at().row > span().start + span().count / 2 ? "top" : "bottom"}
+                  data-align={alignEnd() ? "end" : "start"}
+                  style={{ "grid-column": at().position + 1, ...inset(at().column) }}
+                >
+                  <Show when={editor()}>
+                    {(open) => (
+                      <Editor
+                        column={at().column}
+                        editor={open()}
+                        message={messageId}
+                        onType={grid.type}
+                      />
+                    )}
+                  </Show>
+                  <Show when={problem()}>
+                    {(found) => (
+                      <div class="culmen-data-grid__problem" data-status={found().status}>
+                        <span id={messageId} class="culmen-data-grid__message">
+                          {found().message}
+                        </span>
+                        <Show when={found().status !== "invalid"}>
+                          <span class="culmen-data-grid__choices">
+                            <Show when={found().status === "conflict"}>
+                              <Button size="sm" variant="outline" onClick={act(grid.keepMine)}>
+                                {t("dataGrid.keepMine")}
+                              </Button>
+                            </Show>
+                            <Show when={found().status === "unsaved"}>
+                              <Button size="sm" variant="outline" onClick={act(grid.tryAgain)}>
+                                {t("dataGrid.tryAgain")}
+                              </Button>
+                            </Show>
+                            <Button size="sm" variant="outline" onClick={act(grid.discard)}>
+                              {found().status === "conflict"
+                                ? t("dataGrid.takeTheirs")
+                                : t("dataGrid.discard")}
+                            </Button>
+                          </span>
+                        </Show>
+                      </div>
+                    )}
+                  </Show>
+                </div>
+              </div>
+            )}
+          </Show>
+        </div>
+      </div>
+      <Show when={total() === 0 && !state().loading}>
+        <div class="culmen-data-grid__empty">{props.empty ?? t("dataGrid.empty")}</div>
+      </Show>
+      <Show when={state().failure}>
+        <div class="culmen-data-grid__failure">
+          <span>{t("dataGrid.loadFailed")}</span>
+          <Button size="sm" variant="outline" onClick={() => grid.reload()}>
+            {t("dataGrid.tryAgain")}
+          </Button>
+        </div>
+      </Show>
+      <div class="culmen-data-grid__status" aria-live="polite">
+        {state().announcement}
+      </div>
+    </div>
+  );
+}
