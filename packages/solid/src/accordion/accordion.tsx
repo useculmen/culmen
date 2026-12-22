@@ -7,6 +7,7 @@ import {
   AccordionPanel as UiAccordionPanel,
   AccordionTrigger as UiAccordionTrigger,
 } from "@ui-sdk/solid/accordion";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -17,7 +18,7 @@ export type AccordionTriggerProps = Classed<ComponentProps<typeof UiAccordionTri
 export type AccordionPanelProps = Classed<ComponentProps<typeof UiAccordionPanel>>;
 
 function Root(props: AccordionRootProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onValueChange"), "class");
   return <UiAccordion {...rest} class={["culmen-accordion", props.class]} />;
 }
 

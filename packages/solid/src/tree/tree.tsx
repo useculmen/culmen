@@ -9,6 +9,7 @@ import {
   TreeItemLabel as UiTreeItemLabel,
   type TreeItemData,
 } from "@ui-sdk/solid/tree";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -88,7 +89,12 @@ function Rows(props: {
 }
 
 function Root<Mode extends TreeMode = "single">(props: TreeRootProps<Mode>) {
-  const rest = omit(props, "class", "children", "renderLabel");
+  const rest = omit(
+    attributeChanges(props, "onValueChange", "onCheckedChange", "onExpandedChange"),
+    "class",
+    "children",
+    "renderLabel",
+  );
   return (
     <UiTree {...(rest as ComponentProps<typeof UiTree<Mode>>)} class={["culmen-tree", props.class]}>
       {props.children ?? (

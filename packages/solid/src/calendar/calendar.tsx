@@ -13,6 +13,7 @@ import {
   CalendarWeeks,
 } from "@ui-sdk/solid/calendar";
 import { Icon } from "../icon/icon.tsx";
+import { attributeChanges } from "../change.ts";
 
 export type CalendarMode = NonNullable<SpecProps<typeof spec>["mode"]>;
 
@@ -57,7 +58,7 @@ export function CalendarBody(props: { months: number }) {
 
 export function Calendar(props: CalendarProps) {
   const merged = merge({ months: 1 }, props);
-  const rest = omit(merged, "class");
+  const rest = omit(attributeChanges(merged, "onValueChange", "onMonthChange"), "class");
   return (
     <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
       <CalendarBody months={merged.months} />

@@ -14,6 +14,7 @@ import {
 import { carouselMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/carousel";
 import { useMessages } from "../locale/locale.tsx";
+import { attributeChanges } from "../change.ts";
 
 type CarouselSpecProps = SpecProps<typeof spec>;
 
@@ -39,7 +40,7 @@ export type CarouselIndicatorProps = Classed<ComponentProps<typeof UiCarouselInd
 export type CarouselPlayToggleProps = Classed<ComponentProps<typeof UiCarouselPlayToggle>>;
 
 function Root(props: CarouselRootProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onPageChange", "onPlayingChange"), "class");
   return <UiCarousel {...rest} class={["culmen-carousel", props.class]} />;
 }
 

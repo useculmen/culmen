@@ -11,6 +11,7 @@ import {
   PopoverTitle as PopoverTitlePart,
   PopoverTrigger as PopoverTriggerPart,
 } from "@ui-sdk/solid/popover";
+import { attributeChanges } from "../change.ts";
 
 type PopoverSpecProps = SpecProps<typeof spec>;
 
@@ -61,8 +62,12 @@ function Description(props: PopoverTextProps) {
   );
 }
 
+function Root(props: PopoverRootProps) {
+  return <PopoverRoot {...attributeChanges(props, "onOpenChange")} />;
+}
+
 export const Popover = {
-  Root: PopoverRoot,
+  Root,
   Trigger,
   Content,
   Title,

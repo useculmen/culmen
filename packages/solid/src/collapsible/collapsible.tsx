@@ -5,6 +5,7 @@ import {
   CollapsiblePanel as UiCollapsiblePanel,
   CollapsibleTrigger as UiCollapsibleTrigger,
 } from "@ui-sdk/solid/collapsible";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -13,7 +14,7 @@ export type CollapsibleTriggerProps = Classed<ComponentProps<typeof UiCollapsibl
 export type CollapsiblePanelProps = Classed<ComponentProps<typeof UiCollapsiblePanel>>;
 
 function Root(props: CollapsibleRootProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onOpenChange"), "class");
   return <UiCollapsible {...rest} class={["culmen-collapsible", props.class]} />;
 }
 

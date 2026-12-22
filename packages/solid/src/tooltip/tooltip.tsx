@@ -8,6 +8,7 @@ import {
   TooltipContent as TooltipContentPart,
   TooltipTrigger as TooltipTriggerPart,
 } from "@ui-sdk/solid/tooltip";
+import { attributeChanges } from "../change.ts";
 
 type TooltipSpecProps = SpecProps<typeof spec>;
 
@@ -33,8 +34,12 @@ function Content(props: TooltipContentProps) {
   return <TooltipContentPart {...rest} class={["culmen-tooltip", merged.class]} />;
 }
 
+function Root(props: TooltipRootProps) {
+  return <TooltipRoot {...attributeChanges(props, "onOpenChange")} />;
+}
+
 export const Tooltip = {
-  Root: TooltipRoot,
+  Root,
   Trigger,
   Content,
 };

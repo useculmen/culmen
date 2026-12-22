@@ -6,6 +6,7 @@ import {
   ResizablePanel as UiResizablePanel,
 } from "@ui-sdk/solid/resizable";
 import { useMessages } from "../locale/locale.tsx";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -14,7 +15,7 @@ export type ResizablePanelProps = Classed<ComponentProps<typeof UiResizablePanel
 export type ResizableHandleProps = Classed<ComponentProps<typeof UiResizableHandle>>;
 
 function Root(props: ResizableRootProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onLayoutChange"), "class");
   return <UiResizable {...rest} class={["culmen-resizable", props.class]} />;
 }
 

@@ -13,16 +13,26 @@ import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
+import { Accordion } from "./accordion/accordion.tsx";
+import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Branch } from "./branch/branch.tsx";
+import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { Collapsible } from "./collapsible/collapsible.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
+import { Dialog } from "./dialog/dialog.tsx";
+import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
+import { Menu } from "./menu/menu.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
+import { NavigationMenu } from "./navigation-menu/navigation-menu.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
+import { Pagination } from "./pagination/pagination.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
@@ -32,8 +42,12 @@ import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { Tabs } from "./tabs/tabs.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
+import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
+import { Toggle } from "./toggle/toggle.tsx";
+import { Tree } from "./tree/tree.tsx";
 
 type OnChange = (value: unknown, details: ChangeDetails) => void;
 
@@ -94,6 +108,27 @@ const pressSort = (container: HTMLElement) => userEvent.click(sortButton(contain
 const clearButton = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!;
 const table = { source: "mouse", shown: text } as const;
+
+const expanded = (container: HTMLElement) =>
+  container.querySelector("[aria-expanded]")!.getAttribute("aria-expanded");
+const triggered = {
+  reason: "trigger-press",
+  source: "mouse",
+  act: pressLastButton,
+  press: pressTargets.button,
+  shown: expanded,
+} as const;
+const popped = {
+  ...triggered,
+  shown: () => document.querySelector('[role="dialog"], [role="alertdialog"]') !== null,
+} as const;
+const picked = { ...triggered, reason: "item-press" } as const;
+const lastTab = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLElement>('[role="tab"]')].at(-1)!;
+const treeItem = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-tree__label")!;
+const lastPressed = (container: HTMLElement) =>
+  pressTargets.button(container).getAttribute("aria-pressed");
 
 describeChanges([
   {
@@ -372,6 +407,174 @@ describeChanges([
       <Sidebar.Provider onOpenChange={change}>
         <Sidebar.Trigger />
       </Sidebar.Provider>
+    )),
+  },
+  {
+    ...popped,
+    name: "Dialog",
+    ...view((change) => (
+      <Dialog.Root onOpenChange={change}>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Title>Issue</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>
+    )),
+  },
+  {
+    ...popped,
+    name: "AlertDialog",
+    ...view((change) => (
+      <AlertDialog.Root onOpenChange={change}>
+        <AlertDialog.Trigger>Open</AlertDialog.Trigger>
+        <AlertDialog.Content>
+          <AlertDialog.Title>Delete?</AlertDialog.Title>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    )),
+  },
+  {
+    ...popped,
+    name: "Drawer",
+    ...view((change) => (
+      <Drawer.Root onOpenChange={change}>
+        <Drawer.Trigger>Open</Drawer.Trigger>
+        <Drawer.Content>
+          <Drawer.Title>Filters</Drawer.Title>
+        </Drawer.Content>
+      </Drawer.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Popover",
+    ...view((change) => (
+      <Popover.Root onOpenChange={change}>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Content>
+          <Popover.Title>Share</Popover.Title>
+        </Popover.Content>
+      </Popover.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Menu",
+    ...view((change) => (
+      <Menu.Root onOpenChange={change}>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item value="edit">Edit</Menu.Item>
+        </Menu.Content>
+      </Menu.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Collapsible",
+    ...view((change) => (
+      <Collapsible.Root onOpenChange={change}>
+        <Collapsible.Trigger>More</Collapsible.Trigger>
+        <Collapsible.Panel>Details</Collapsible.Panel>
+      </Collapsible.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Accordion",
+    ...view((change) => (
+      <Accordion.Root onValueChange={change}>
+        <Accordion.Item value="a">
+          <Accordion.Header>
+            <Accordion.Trigger>Billing</Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Panel>Invoices</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "NavigationMenu",
+    ...view((change) => (
+      <NavigationMenu.Root aria-label="Main" onValueChange={change}>
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="a">
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Content>Icons</NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+    )),
+  },
+  {
+    ...picked,
+    name: "Tabs",
+    act: (container) => userEvent.click(lastTab(container)),
+    press: lastTab,
+    shown: (container) => lastTab(container).ariaSelected,
+    ...view((change) => (
+      <Tabs.Root defaultValue="a" onValueChange={change}>
+        <Tabs.List aria-label="Views">
+          <Tabs.Tab value="a">List</Tabs.Tab>
+          <Tabs.Tab value="b">Board</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="a">List</Tabs.Panel>
+        <Tabs.Panel value="b">Board</Tabs.Panel>
+      </Tabs.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Toggle",
+    reason: "press",
+    shown: lastPressed,
+    ...view((change) => <Toggle onPressedChange={change}>Bold</Toggle>),
+  },
+  {
+    ...picked,
+    name: "ToggleGroup",
+    shown: lastPressed,
+    ...view((change) => (
+      <ToggleGroup aria-label="Format" onValueChange={change}>
+        <Toggle value="bold">Bold</Toggle>
+      </ToggleGroup>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Pagination",
+    reason: "next-press",
+    shown: (container) => container.querySelector("[aria-current]")!.textContent,
+    ...view((change) => (
+      <Pagination.Root pageCount={3} onPageChange={change}>
+        <Pagination.List />
+        <Pagination.Next />
+      </Pagination.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Calendar month",
+    reason: "next-press",
+    act: (container) =>
+      userEvent.click(container.querySelector<HTMLElement>(".culmen-calendar__next")!),
+    press: (container) => container.querySelector<HTMLElement>(".culmen-calendar__next")!,
+    shown: (container) => container.querySelector(".culmen-calendar__heading")!.textContent,
+    ...view((change) => <Calendar defaultMonth="2026-03" onMonthChange={change} />),
+  },
+  {
+    ...picked,
+    name: "Tree",
+    act: (container) => userEvent.click(treeItem(container)),
+    press: treeItem,
+    shown: (container) => container.querySelector('[role="treeitem"]')!.ariaSelected,
+    ...view((change) => (
+      <Tree.Root
+        aria-label="Files"
+        items={[{ value: "a", label: "a.ts" }]}
+        onValueChange={change}
+      />
     )),
   },
 ]);

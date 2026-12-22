@@ -12,6 +12,7 @@ import {
   DrawerTitle as DrawerTitlePart,
   DrawerTrigger as DrawerTriggerPart,
 } from "@ui-sdk/solid/drawer";
+import { attributeChanges } from "../change.ts";
 
 type DrawerSpecProps = SpecProps<typeof spec>;
 
@@ -38,7 +39,7 @@ export interface DrawerTextProps {
 
 function Root(props: DrawerRootProps) {
   const merged = merge({ side: "right" } as const, props);
-  return <DrawerRootPart {...merged} />;
+  return <DrawerRootPart {...attributeChanges(merged, "onOpenChange", "onSnapPointChange")} />;
 }
 
 const Trigger: (props: DrawerTriggerProps) => JSX.Element = withButtonLook(DrawerTriggerPart);

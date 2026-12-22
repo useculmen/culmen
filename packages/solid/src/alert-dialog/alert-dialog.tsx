@@ -9,6 +9,7 @@ import {
   AlertDialogTitle as AlertDialogTitlePart,
   AlertDialogTrigger as AlertDialogTriggerPart,
 } from "@ui-sdk/solid/alert-dialog";
+import { attributeChanges } from "../change.ts";
 
 export type AlertDialogRootProps = ComponentProps<typeof AlertDialogRoot>;
 
@@ -65,8 +66,12 @@ function Actions(props: AlertDialogActionsProps) {
   return <div {...rest} class={["culmen-alert-dialog__actions", props.class]} />;
 }
 
+function Root(props: AlertDialogRootProps) {
+  return <AlertDialogRoot {...attributeChanges(props, "onOpenChange")} />;
+}
+
 export const AlertDialog = {
-  Root: AlertDialogRoot,
+  Root,
   Trigger,
   Content,
   Title,

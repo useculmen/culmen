@@ -12,6 +12,7 @@ import {
   PaginationPrevious as UiPaginationPrevious,
 } from "@ui-sdk/solid/pagination";
 import { useMessages } from "../locale/locale.tsx";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -24,7 +25,7 @@ export type PaginationEllipsisProps = Classed<ComponentProps<typeof UiPagination
 
 function Root(props: PaginationRootProps) {
   const { t } = useMessages(paginationMessages);
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onPageChange"), "class");
   return (
     <UiPagination
       aria-label={t("pagination.label")}

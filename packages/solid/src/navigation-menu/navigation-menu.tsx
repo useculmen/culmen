@@ -9,6 +9,7 @@ import {
   NavigationMenuTrigger as UiTrigger,
   NavigationMenuViewport as UiViewport,
 } from "@ui-sdk/solid/navigation-menu";
+import { attributeChanges } from "../change.ts";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -20,7 +21,7 @@ export type NavigationMenuContentProps = Classed<ComponentProps<typeof UiContent
 export type NavigationMenuLinkProps = Classed<ComponentProps<typeof UiLink>>;
 
 function Root(props: NavigationMenuRootProps) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(attributeChanges(props, "onValueChange"), "class", "children");
   return (
     <UiNavigationMenu {...rest} class={["culmen-navigation-menu", props.class]}>
       {props.children}

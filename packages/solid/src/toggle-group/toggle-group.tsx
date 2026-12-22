@@ -3,6 +3,7 @@ import { merge, omit } from "solid-js";
 import { ToggleGroup as UiToggleGroup } from "@ui-sdk/solid/toggle";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/toggle-group";
+import { attributeChanges } from "../change.ts";
 
 type ToggleGroupSpecProps = SpecProps<typeof spec>;
 
@@ -16,6 +17,6 @@ export type ToggleGroupProps = Omit<
 
 export function ToggleGroup(props: ToggleGroupProps) {
   const merged = merge({ orientation: "horizontal" } as const, props);
-  const rest = omit(merged, "class");
+  const rest = omit(attributeChanges(merged, "onValueChange"), "class");
   return <UiToggleGroup {...rest} class={["culmen-toggle-group", merged.class]} />;
 }
