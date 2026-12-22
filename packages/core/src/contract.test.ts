@@ -27,6 +27,37 @@ test("names each value that is missing, unknown or of the wrong type", () => {
   expect(names({ title: "A", rows: Number.NaN, size: "lg" })).toEqual(["rows", "size"]);
 });
 
+const problems = (link: string) =>
+  checkData({ link: { type: "url", holds: "The page" } }, { link }).length;
+
+test("takes an address that opens a page, a mail or a call, and refuses one that runs code", () => {
+  for (const link of [
+    "https://a.example/x?y#z",
+    "HTTP://a.example",
+    "mailto:ada@a.example",
+    "tel:+441234",
+    "/orders/1",
+    "orders",
+    "?page=2",
+    "#top",
+  ])
+    expect([link, problems(link)]).toEqual([link, 0]);
+  for (const link of [
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    " \u0001javascript:alert(1)",
+    "java\tscript:alert(1)",
+    "java\nscript:alert(1)",
+    "data:text/html,<script>alert(1)</script>",
+    " DATA:text/html,x",
+    "vbscript:x",
+    "file:///etc/passwd",
+    "blob:https://a.example/1",
+    "https://",
+  ])
+    expect([link, problems(link)]).toEqual([link, 1]);
+});
+
 test("takes one string where a list may be single, and any content", () => {
   expect(names({ title: "A", accept: "image/*" })).toEqual([]);
   expect(names({ title: "A", accept: [".png", ".jpg"] })).toEqual([]);

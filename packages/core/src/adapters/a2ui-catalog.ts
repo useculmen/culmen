@@ -88,6 +88,7 @@ const dataSchema = (spec: DataSpec): A2uiSchema => {
   switch (spec.type) {
     case "string":
     case "content":
+    case "url":
       return text;
     case "number":
       return number;
