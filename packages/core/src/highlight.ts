@@ -98,19 +98,28 @@ const markup: Grammar = {
 
 const languages: readonly (readonly [string, Grammar])[] = [
   [
-    "js javascript jsx mjs cjs ts typescript tsx java c h cpp c++ cs csharp go golang rust rs swift kotlin kt php scala dart",
+    "js javascript jsx mjs cjs ts typescript tsx mts cts java c h cpp cc hpp c++ cs csharp go golang rust rs swift kotlin kt php scala dart",
     cLike,
   ],
-  ["py python rb ruby sh bash shell zsh console yaml yml toml r perl dockerfile makefile", hash],
+  [
+    "py python pyi rb ruby sh bash shell zsh console yaml yml toml r perl dockerfile makefile",
+    hash,
+  ],
   ["sql", sql],
   ["json jsonc", json],
   ["css scss less", css],
-  ["html xml svg vue svelte", markup],
+  ["html htm xml svg vue svelte", markup],
 ];
 
 const grammars = new Map(
   languages.flatMap(([names, grammar]) => names.split(" ").map((name) => [name, grammar] as const)),
 );
+
+export const languageOf = (fileName: string) =>
+  fileName
+    .replace(/^.*[/\\]/, "")
+    .replace(/^.*\./, "")
+    .toLowerCase();
 
 const call = /[ \t]{0,8}\(/y;
 
@@ -158,4 +167,22 @@ export const highlightCode: CodeHighlighter = (code, language) => {
     index += text.length;
   }
   return tokens;
+};
+
+export const highlightLines = (
+  lines: readonly string[],
+  language: string,
+  highlight: CodeHighlighter,
+): readonly (readonly CodeToken[])[] | null => {
+  const code = lines.join("\n");
+  const tokens = highlight(code, language);
+  if (!tokens || tokens.map(({ text }) => text).join("") !== code) return null;
+  const found: CodeToken[][] = [[]];
+  for (const { text, kind } of tokens) {
+    for (const [index, part] of text.split("\n").entries()) {
+      if (index > 0) found.push([]);
+      if (part) found.at(-1)!.push({ text: part, kind });
+    }
+  }
+  return found;
 };
