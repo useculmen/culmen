@@ -13,6 +13,7 @@ import { userEvent } from "vitest/browser";
 import { Branch } from "./branch/branch.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
+import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
@@ -54,6 +55,24 @@ const pressed = {
   shown: checked,
   press: pressTargets.input,
 } as const;
+
+const people = ["Ada", "Alan", "Grace", "Edsger"].map((name) => ({ name }));
+const roster = (props: Partial<DataTableProps<{ name: string }>>) => (
+  <DataTable
+    caption="People"
+    data={people}
+    columns={[{ key: "name", header: "Name", sortable: true }]}
+    getRowId={(person) => person.name}
+    defaultPageSize={2}
+    {...props}
+  />
+);
+const sortButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-data-table__sort")!;
+const pressSort = (container: HTMLElement) => userEvent.click(sortButton(container));
+const clearButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!;
+const table = { source: "mouse", shown: text } as const;
 
 describeChanges([
   {
@@ -251,6 +270,65 @@ describeChanges([
         onFiltersChange={change}
       />
     )),
+  },
+  {
+    ...table,
+    name: "DataTable sort",
+    reason: "sort-press",
+    act: pressSort,
+    press: sortButton,
+    shown: (container) => container.querySelector("th")!.ariaSort,
+    ...view((change) => roster({ onSortChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable row",
+    reason: "row-press",
+    act: pickLastRadio,
+    press: pressTargets.input,
+    shown: checked,
+    ...view((change) => roster({ selectable: true, onSelectionChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable select all",
+    reason: "select-all-press",
+    act: toggle,
+    press: (container) => container.querySelector("input")!,
+    shown: checked,
+    ...view((change) => roster({ selectable: true, onSelectionChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable clear selection",
+    reason: "clear-press",
+    act: (container) => userEvent.click(clearButton(container)),
+    press: clearButton,
+    shown: checked,
+    ...view((change) =>
+      roster({
+        selectable: true,
+        defaultSelection: ["Ada"],
+        bulkActions: () => <span>Actions</span>,
+        onSelectionChange: change,
+      }),
+    ),
+  },
+  {
+    ...table,
+    name: "DataTable page",
+    reason: "next-press",
+    act: pressLastButton,
+    press: pressTargets.button,
+    ...view((change) => roster({ onPageChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable page size",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickLast,
+    ...view((change) => roster({ pageSizes: [2, 4], onPageSizeChange: change })),
   },
   {
     name: "Sidebar",

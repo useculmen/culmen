@@ -5,6 +5,7 @@ import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
 import { dataTableFixture, describeDataTable, type Person } from "@culmen/conformance/data-table";
 import { expectNoAxeViolations } from "@culmen/conformance/overlay";
+import type { ChangeDetails } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
 import { render } from "@solidjs/web";
@@ -98,7 +99,10 @@ describe("DataTable state", () => {
     await userEvent.click(sortButton(root, "Name"));
     flush();
     expect(onSortChange).toHaveBeenCalledOnce();
-    expect(onSortChange).toHaveBeenCalledWith({ key: "name", direction: "ascending" });
+    expect(onSortChange).toHaveBeenCalledWith(
+      { key: "name", direction: "ascending" },
+      expect.anything(),
+    );
     expect(names(root)).toEqual(["Katherine Johnson", "Grace Hopper", "Edsger Dijkstra"]);
     expect(status(root)).toBe("Sorted by Name, ascending");
     setSort({ key: "name", direction: "ascending" });
@@ -122,7 +126,7 @@ describe("DataTable state", () => {
     });
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
     flush();
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2, expect.anything());
     expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
     expect(status(root)).toBe("Page 2 of 2");
     setPage(2);
@@ -141,8 +145,11 @@ describe("DataTable state", () => {
     const root = mount({ page: 2, onPageChange, onSortChange });
     await userEvent.click(sortButton(root, "Age"));
     flush();
-    expect(onSortChange).toHaveBeenCalledExactlyOnceWith({ key: "age", direction: "ascending" });
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onSortChange).toHaveBeenCalledExactlyOnceWith(
+      { key: "age", direction: "ascending" },
+      expect.anything(),
+    );
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
     expect(names(root)).toEqual(["Grace Hopper", "Katherine Johnson"]);
   });
 
@@ -158,12 +165,12 @@ describe("DataTable state", () => {
     });
     await userEvent.click(sortButton(root, "Age"));
     flush();
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
     expect(names(root)).toEqual(["Ada Lovelace", "Alan Turing", "Edsger Dijkstra"]);
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
     setPeople([...dataTableFixture.people]);
     flush();
-    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    expect(onPageChange).toHaveBeenLastCalledWith(1, expect.anything());
     expect(onPageChange).toHaveBeenCalledTimes(3);
     expect(names(root)).toEqual(["Ada Lovelace", "Alan Turing", "Edsger Dijkstra"]);
   });
@@ -190,7 +197,7 @@ describe("DataTable state", () => {
     const first = root.querySelectorAll<HTMLInputElement>("tbody .culmen-data-table__select")[0]!;
     await userEvent.click(first);
     flush();
-    expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(["ada"]);
+    expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(["ada"], expect.anything());
     expect(first.checked).toBe(false);
     setSelection(["ada", "grace"]);
     flush();
@@ -228,11 +235,11 @@ describe("DataTable state", () => {
     expect(root.querySelectorAll(".culmen-pagination__link")).toHaveLength(3);
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
     flush();
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(3);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(3, expect.anything());
     const select = root.querySelector("select")!;
     await userEvent.selectOptions(select, "3");
     flush();
-    expect(onPageSizeChange).toHaveBeenCalledExactlyOnceWith(3);
+    expect(onPageSizeChange).toHaveBeenCalledExactlyOnceWith(3, expect.anything());
     expect(select.value).toBe("2");
     setPage(1);
     setPageSize(3);
@@ -256,7 +263,7 @@ describe("DataTable state", () => {
     setFilters([{ key: "age", operator: "at-least", values: ["80"] }]);
     flush();
     expect(names(root)).toEqual(["Grace Hopper", "Katherine Johnson"]);
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
   });
 
   test("keeps groups in data order, counts them whole and sorts inside them", async () => {
@@ -302,8 +309,89 @@ describe("DataTable state", () => {
     await userEvent.click(items()[1]!);
     flush();
     expect(headers()).toEqual(["Name", "Role"]);
-    expect(onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
+    expect(onHiddenColumnsChange).toHaveBeenLastCalledWith([], expect.anything());
     expect(items()[0]!.getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  test("keeps a controlled page and page size that the handler applies at once", async () => {
+    const [page, setPage] = createSignal(1);
+    const [pageSize, setPageSize] = createSignal(3);
+    const root = mount({
+      pageSizes: [2, 3],
+      get page() {
+        return page();
+      },
+      get pageSize() {
+        return pageSize();
+      },
+      onPageChange: (next) => {
+        setPage(next);
+        flush();
+      },
+      onPageSizeChange: (next) => {
+        setPageSize(next);
+        flush();
+      },
+    });
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+    flush();
+    expect(names(root)).toEqual(["Katherine Johnson", "Edsger Dijkstra"]);
+    expect(root.querySelector('[aria-current="page"]')!.textContent).toBe("2");
+    await userEvent.selectOptions(root.querySelector("select")!, "2");
+    flush();
+    expect(names(root)).toEqual(["Alan Turing", "Katherine Johnson"]);
+    expect(root.querySelector("select")!.value).toBe("2");
+  });
+
+  test("leaves the columns, the rows and the announcement alone when a change is refused", async () => {
+    const refuse = vi.fn((_value: unknown, details: ChangeDetails) => details.cancel());
+    const root = mount({
+      columnChoice: true,
+      defaultHiddenColumns: ["role"],
+      defaultPage: 2,
+      pageSizes: [3, 5],
+      onHiddenColumnsChange: refuse,
+      onSortChange: refuse,
+      onPageSizeChange: refuse,
+    });
+    const before = names(root);
+    const headers = () => root.querySelectorAll("thead th").length;
+    const shown = headers();
+    await userEvent.click(sortButton(root, "Name"));
+    await userEvent.selectOptions(root.querySelector("select")!, "5");
+    await userEvent.click(root.querySelector<HTMLElement>(".culmen-data-table__columns")!);
+    await userEvent.click(items().find((item) => item.getAttribute("aria-checked") === "false")!);
+    flush();
+    expect(refuse.mock.calls.map(([, details]) => details.reason)).toEqual([
+      "sort-press",
+      "item-press",
+      "item-press",
+    ]);
+    expect(names(root)).toEqual(before);
+    expect(headers()).toBe(shown);
+    expect(root.querySelector("select")!.value).toBe("3");
+    expect(status(root)).toBe("");
+  });
+
+  test("says that a sort, or new data, is what moved the page", async () => {
+    const [data, setData] = createSignal<readonly Person[]>(dataTableFixture.people);
+    const reasons: string[] = [];
+    const root = mount({
+      defaultPage: 2,
+      get data() {
+        return data();
+      },
+      onPageChange: (page, { reason, source }) => reasons.push(`${page} ${reason} ${source}`),
+    });
+    await userEvent.click(sortButton(root, "Name"));
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+    setData([...dataTableFixture.people]);
+    flush();
+    expect(reasons).toEqual([
+      "1 sort-press mouse",
+      "2 next-press mouse",
+      "1 data-change programmatic",
+    ]);
   });
 
   test("offers actions for the selected rows, says how many a filter hides and clears them", async () => {
@@ -365,7 +453,7 @@ describe("DataTable state", () => {
     expect(onPageChange).not.toHaveBeenCalled();
     setFilters([{ key: "name", operator: "contains", values: ["ada"] }]);
     flush();
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
   });
 
   test("moves focus to the header checkbox and forgets the rows when an action removes them", async () => {
@@ -396,7 +484,7 @@ describe("DataTable state", () => {
     await userEvent.click(boxes(root)[0]!);
     flush();
     expect(status(root)).toBe("1 selected");
-    expect(onSelectionChange).toHaveBeenLastCalledWith(["grace"]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["grace"], expect.anything());
   });
 
   test("keeps the focused row clear of the bar of actions", async () => {

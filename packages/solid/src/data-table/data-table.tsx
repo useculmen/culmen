@@ -23,9 +23,15 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "@culmen/core/data-table";
-import { dataTableMessages, type SpecProps } from "@culmen/core";
+import {
+  attributeChange,
+  dataTableMessages,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type { GridFilter } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
+import { attributed, changeFrom } from "../change.ts";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { Menu } from "../menu/menu.tsx";
@@ -66,40 +72,41 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   bulkActions?: (ids: Accessor<readonly string[]>) => JSX.Element;
   empty?: JSX.Element;
   rowLabel?: (row: T) => string;
-  onSortChange?: (sort: DataTableSort | null) => void;
-  onSelectionChange?: (ids: string[]) => void;
-  onPageChange?: (page: number) => void;
-  onPageSizeChange?: (size: number) => void;
-  onHiddenColumnsChange?: (keys: string[]) => void;
+  onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onSelectionChange?: (ids: string[], details: ChangeDetails) => void;
+  onPageChange?: (page: number, details: ChangeDetails) => void;
+  onPageSizeChange?: (size: number, details: ChangeDetails) => void;
+  onHiddenColumnsChange?: (keys: string[], details: ChangeDetails) => void;
   class?: string;
 }
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
-  const { table, control, update, selected } = createDataTable<T>({
+  const { table, control, update, change, selected } = createDataTable<T>({
     ...untrack(() => ({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
       defaultPage: props.page ?? props.defaultPage,
       defaultPageSize: props.pageSize ?? props.defaultPageSize,
       defaultSelection: props.selection ?? props.defaultSelection,
     })),
-    onSortChange: (sort) => {
+    onSortChange: (sort, details) => {
+      props.onSortChange?.(sort, details);
+      if (details.canceled) return;
       const column = props.columns.find((entry) => entry.key === sort?.key);
       setStatus(sortAnnouncement(column?.header ?? "", sort));
-      props.onSortChange?.(sort);
     },
-    onSelectionChange: (ids) => {
+    onSelectionChange: (ids, details) => {
+      props.onSelectionChange?.(ids, details);
+      if (details.canceled) return;
       if (props.bulkActions) setStatus(t("dataTable.selectedCount", { count: ids.length }));
-      props.onSelectionChange?.(ids);
     },
-    onPageChange: (page) => {
-      setStatus(pageAnnouncement(page, table.getPageCount()));
-      props.onPageChange?.(page);
-    },
-    onPageSizeChange: (size) => {
-      setStatus(pageSizeAnnouncement(size));
-      props.onPageSizeChange?.(size);
+    onPaginationChange: ({ page, pageSize }, details) => {
+      if (page !== undefined) props.onPageChange?.(page, details);
+      if (pageSize !== undefined) props.onPageSizeChange?.(pageSize, details);
+      if (details.canceled) return;
+      if (pageSize !== undefined) setStatus(pageSizeAnnouncement(pageSize));
+      else if (page !== undefined) setStatus(pageAnnouncement(page, table.getPageCount()));
     },
   });
   const source = createMemo(() => ({
@@ -158,10 +165,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const shownColumns = createMemo(() =>
     props.columns.filter((entry) => entry.hideable === false || !hidden().includes(entry.key)),
   );
-  const showColumn = (key: string, shown: boolean) => {
+  const showColumn = (key: string, shown: boolean, details: ChangeDetails) => {
     const next = toggleColumn(hidden(), key, shown);
-    setOwnHidden(next);
-    props.onHiddenColumnsChange?.(next);
+    props.onHiddenColumnsChange?.(next, details);
+    if (!details.canceled) setOwnHidden(next);
   };
   const width = () => shownColumns().length + (props.selectable ? 1 : 0);
   const selectedIds = createMemo(() => state().selection.ids);
@@ -205,7 +212,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <div class="culmen-data-table__toolbar">
           <div class="culmen-data-table__tools">{toolbar()}</div>
           <Show when={props.columnChoice}>
-            <Menu.Root onCheckedChange={(shown, { value }) => showColumn(String(value), shown)}>
+            <Menu.Root
+              onCheckedChange={(shown, details) =>
+                showColumn(String(details.value), shown, attributeChange(details))
+              }
+            >
               <Menu.Trigger class="culmen-data-table__columns" variant="outline" size="sm">
                 <Icon name="columns" size="sm" decorative />
                 {t("dataTable.columns")}
@@ -241,7 +252,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   aria-label={t("dataTable.selectAll")}
                   checked={state().allSelected}
                   onChange={(event) => {
-                    table.toggleAllPageRowsSelected(event.currentTarget.checked);
+                    const { checked } = event.currentTarget;
+                    change(changeFrom("select-all-press", event), () =>
+                      table.toggleAllPageRowsSelected(checked),
+                    );
                     event.currentTarget.checked = table.getIsAllPageRowsSelected();
                     event.currentTarget.indeterminate = table.getIsSomePageRowsSelected();
                   }}
@@ -273,7 +287,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                         data-direction={
                           state().sort?.key === entry.key ? state().sort?.direction : undefined
                         }
-                        onClick={() => header.column.toggleSorting()}
+                        onClick={(event) =>
+                          change(changeFrom("sort-press", event), () =>
+                            header.column.toggleSorting(),
+                          )
+                        }
                       >
                         {entry.header}
                       </button>
@@ -317,7 +335,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                           aria-label={t("dataTable.selectRow", { label: label(row.original) })}
                           checked={(version(), row.getIsSelected())}
                           onClick={(event) => {
-                            row.getToggleSelectedHandler()(event);
+                            change(changeFrom("row-press", event), () =>
+                              row.getToggleSelectedHandler()(event),
+                            );
                             event.currentTarget.checked = row.getIsSelected();
                           }}
                         />
@@ -361,7 +381,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 class="culmen-data-table__bulk-clear"
                 variant="ghost"
                 size="sm"
-                onClick={() => table.resetRowSelection(true)}
+                onClick={(event) =>
+                  change(changeFrom("clear-press", event), () => table.resetRowSelection(true))
+                }
               >
                 {t("dataTable.clearSelection")}
               </Button>
@@ -387,7 +409,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   class="culmen-native-select__input"
                   value={String(state().pageSize)}
                   onChange={(event) => {
-                    table.setPageSize(Number(event.currentTarget.value));
+                    const size = Number(event.currentTarget.value);
+                    change(changeFrom("item-press", event), () => table.setPageSize(size));
                     event.currentTarget.value = String(table.atoms.pagination.get().pageSize);
                   }}
                 >
@@ -400,7 +423,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <Pagination.Root
           page={state().page}
           pageCount={state().pageCount}
-          onPageChange={(page) => table.setPageIndex(page - 1)}
+          onPageChange={attributed((page: number, details) =>
+            change(details, () => table.setPageIndex(page - 1)),
+          )}
         >
           <Pagination.List />
         </Pagination.Root>
