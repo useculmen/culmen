@@ -36,6 +36,37 @@
     flex: none;
   }
 
+  .culmen-data-table__table[aria-busy]:not(:has(.culmen-data-table__skeleton-row))
+    > .culmen-table__head
+    .culmen-table__header {
+    box-shadow: inset 0 calc(-2 * var(--culmen-border-width-hairline)) var(--culmen-color-accent-bg);
+    animation:
+      culmen-data-table-busy calc(2 * var(--culmen-duration-loop)) var(--culmen-easing-standard)
+        infinite,
+      culmen-data-table-wait 1ms linear var(--culmen-duration-loader-delay) backwards;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: culmen-data-table-wait 1ms linear var(--culmen-duration-loader-delay) backwards;
+    }
+
+    @media (forced-colors: active) {
+      border-block-end: calc(2 * var(--culmen-border-width-hairline)) solid Highlight;
+    }
+  }
+
+  @keyframes culmen-data-table-busy {
+    50% {
+      box-shadow: inset 0 calc(-2 * var(--culmen-border-width-hairline))
+        color-mix(in oklab, var(--culmen-color-accent-bg) 40%, transparent);
+    }
+  }
+
+  @keyframes culmen-data-table-wait {
+    from {
+      box-shadow: none;
+    }
+  }
+
   .culmen-data-table__group > .culmen-table__header {
     padding-block-start: var(--culmen-space-4);
     font-weight: var(--culmen-font-weight-semibold);

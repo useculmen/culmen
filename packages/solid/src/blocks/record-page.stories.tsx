@@ -292,7 +292,7 @@ export const RecordOrderCancelled: Story = { render: () => <RecordPage status="C
 
 export const RecordPhone: Story = {
   parameters: {
-    screenshot: { width: 392, height: 1500 },
+    screenshot: { width: 392, height: 1540 },
     docs: { story: { height: "48rem" } },
   },
   render: () => <RecordPage inlineSize="22.5rem" />,

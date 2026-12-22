@@ -383,6 +383,7 @@
   }
 
   .culmen-data-grid__empty {
+    flex: 1 0 auto;
     padding: var(--culmen-space-8) var(--culmen-space-4);
     color: var(--culmen-color-fg-muted);
     text-align: center;

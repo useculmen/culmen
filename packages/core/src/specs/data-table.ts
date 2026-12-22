@@ -8,7 +8,7 @@ export default defineSpec({
     "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
   behavior: [
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
-    "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay.",
+    "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay, and a line under the header pulses.",
     "A column with total adds a totals row under the table. It counts every row that passes the filters, on every page, selected or not. A manual table has only one page of rows, so it calls no total and shows what totals gives for each column key.",
     "With selectAllRows, selecting the whole page offers to select every row, next to the selected count. On client data that selects the ids of every row that passes the filters, and onSelectionChange gets them.",
     "A manual table does not have the ids of other pages, so it sets allRowsSelected and calls onAllRowsSelectedChange. The ids of onSelectionChange and bulkActions are then only those the table has seen: act on the server's query instead. bulkActions gets allRows as its second argument.",
