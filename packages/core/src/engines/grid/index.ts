@@ -1,6 +1,11 @@
 export type * from "./source.ts";
 export type * from "./view.ts";
 export * from "./actions.ts";
+export { rowAt } from "./blocks.ts";
+export type { GridBlocks, GridOrder, RowSpan } from "./blocks.ts";
+export * from "./columns.ts";
 export * from "./drafts.ts";
 export * from "./memory.ts";
+export * from "./model.ts";
+export { headerRow } from "./move.ts";
 export * from "./window.ts";
