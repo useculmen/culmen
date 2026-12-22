@@ -13,3 +13,4 @@ export { default as "record-page" } from "./record-page.ts";
 export { default as "plan-review" } from "./plan-review.ts";
 export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
+export { default as "run-replay" } from "./run-replay.ts";
