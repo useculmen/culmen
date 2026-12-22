@@ -169,6 +169,7 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await settle();
       expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
       expect(all!.checked).toBe(true);
+      expect(all!.indeterminate).toBe(false);
     });
 
     test("shows a row's detail in a full-width row under it and hides it again", async () => {

@@ -160,6 +160,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     setVersion((count) => count + 1);
   });
 
+  const isMixed = () => table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected();
+
   const state = createMemo(() => {
     version();
     return {
@@ -173,7 +175,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       allSelected: table.getIsAllPageRowsSelected(),
       pageRows: table.getRowModel().rows.length,
       unselected: table.getCoreRowModel().rows.some((row) => !row.getIsSelected()),
-      someSelected: table.getIsSomePageRowsSelected(),
+      someSelected: isMixed(),
       total: props.rowCount ?? table.options.data.length,
       rows: table.options.data as readonly T[],
     };
@@ -383,8 +385,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                     else change(details, () => table.toggleAllPageRowsSelected(checked));
                     flush();
                     event.currentTarget.checked = allRows() || table.getIsAllPageRowsSelected();
-                    event.currentTarget.indeterminate =
-                      !allRows() && table.getIsSomePageRowsSelected();
+                    event.currentTarget.indeterminate = !allRows() && isMixed();
                   }}
                 />
               </Table.Header>
