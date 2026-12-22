@@ -42,6 +42,27 @@ test("filters, sorts and pages, with empty values last in both directions", asyn
   expect(page).toMatchObject({ total: 2, rows: [{ id: "b" }] });
 });
 
+test("groups in the order of the data, and leaves the rows of a closed group out", async () => {
+  const query = {
+    groupBy: "customer",
+    sorts: [{ key: "total", direction: "descending" }],
+  } as const;
+  const groups = [
+    { key: "Zed", value: "Zed", count: 1 },
+    { key: "Ada", value: "Ada", count: 2 },
+  ];
+  expect(await read(source(), query)).toMatchObject({
+    rows: [{ id: "a" }, { id: "b" }, { id: "c" }],
+    total: 3,
+    groups,
+  });
+  expect(await read(source(), { ...query, collapsedGroups: ["Zed"], limit: 1 })).toMatchObject({
+    rows: [{ id: "b" }],
+    total: 2,
+    groups,
+  });
+});
+
 test("saves edits to one row together and tells subscribers once", async () => {
   const rows = source();
   const listener = vi.fn();

@@ -47,12 +47,26 @@ export function createMemoryRows<T extends object>(
   };
 
   return {
-    query: ({ filters, sorts, offset, limit }) => {
+    query: ({ filters, sorts, offset, limit, groupBy, collapsedGroups = [] }) => {
       const found = [...rows.values()].filter(({ data }) =>
         matchesFilters((key) => getValue(data, key), filters),
       );
       const sorted = sorts.length === 0 ? found : found.toSorted(bySorts(sorts));
-      return { rows: sorted.slice(offset, offset + limit), total: found.length };
+      if (!groupBy) return { rows: sorted.slice(offset, offset + limit), total: found.length };
+      const collapsed = new Set(collapsedGroups);
+      const groupOf = ({ data }: GridRow<T>) => String(getValue(data, groupBy) ?? "");
+      const members = new Map(found.map((row): [string, GridRow<T>[]] => [groupOf(row), []]));
+      for (const row of sorted) members.get(groupOf(row))!.push(row);
+      const shown = [...members].flatMap(([key, group]) => (collapsed.has(key) ? [] : group));
+      return {
+        rows: shown.slice(offset, offset + limit),
+        total: shown.length,
+        groups: [...members].map(([key, group]) => ({
+          key,
+          value: getValue(group[0]!.data, groupBy),
+          count: group.length,
+        })),
+      };
     },
     subscribe: (listener) => {
       listeners.add(listener);

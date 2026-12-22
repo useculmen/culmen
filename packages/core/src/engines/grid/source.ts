@@ -6,6 +6,14 @@ export interface GridQuery {
   sorts: readonly DataTableSort[];
   offset: number;
   limit: number;
+  groupBy?: string | null;
+  collapsedGroups?: readonly string[];
+}
+
+export interface GridGroup {
+  key: string;
+  value?: unknown;
+  count: number | null;
 }
 
 export interface GridRow<T> {
@@ -17,6 +25,7 @@ export interface GridRow<T> {
 export interface GridPage<T> {
   rows: readonly GridRow<T>[];
   total: number;
+  groups?: readonly GridGroup[];
 }
 
 export interface CellEdit {
