@@ -1,851 +1,3308 @@
+import type { IconDrawing } from "./drawing.ts";
 import type { FileTypeIconName } from "./files.ts";
 
-export interface FileTypeDrawing {
-  viewBox: string;
-  fill?: string;
-  paths: readonly {
-    d: string;
-    fill?: string;
-    stroke?: string;
-    "fill-rule"?: "evenodd";
-    "stroke-width"?: string;
-    transform?: string;
-  }[];
-}
-
-export const fileTypeDrawings: Record<FileTypeIconName, FileTypeDrawing> = {
-  file: {
-    viewBox: "0 0 16 16",
+export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
+  "file-type-other": {
+    name: "file-type-other",
     paths: [
       {
-        d: "m8.668 6h3.6641l-3.6641-3.668v3.668m-4.668-4.668h5.332l4 4v8c0 0.73828-0.59375 1.3359-1.332 1.3359h-8c-0.73828 0-1.332-0.59766-1.332-1.3359v-10.664c0-0.74219 0.59375-1.3359 1.332-1.3359m3.332 1.3359h-3.332v10.664h8v-6h-4.668z",
-        fill: "#90a4ae",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
       },
     ],
   },
-  document: {
-    fill: "none",
-    viewBox: "0 0 24 24",
+  "file-type-document": {
+    name: "file-type-document",
     paths: [
-      { d: "M0 0h24v24H0z" },
       {
-        d: "M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8zm4 18H6V4h7v5h5z",
-        fill: "#42a5f5",
+        d: "M3.86 7.19h16.28M3.86 12h16.28M3.86 16.81h9.25",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
       },
     ],
   },
-  typescript: {
-    viewBox: "0 0 16 16",
+  "file-type-typescript": {
+    name: "file-type-typescript",
     paths: [
       {
-        d: "M2 2v12h12V2zm4 6h3v1H8v4H7V9H6zm5 0h2v1h-2v1h1a1.003 1.003 0 0 1 1 1v1a1.003 1.003 0 0 1-1 1h-2v-1h2v-1h-1a1.003 1.003 0 0 1-1-1V9a1.003 1.003 0 0 1 1-1",
-        fill: "#0288d1",
+        d: "M3.68 6.73h7.21M7.26 6.73v10.54M20.05 8.11c-0.65-0.92-1.67-1.38-2.78-1.38-1.66 0-2.87 0.92-2.87 2.4 0 3.52 5.92 1.94 5.92 5.46 0 1.66-1.38 2.68-3.05 2.68-1.39 0-2.5-0.55-3.14-1.57",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
       },
     ],
   },
-  "typescript-def": {
-    viewBox: "0 0 16 16",
+  "file-type-typescript-types": {
+    name: "file-type-typescript-types",
     paths: [
-      { d: "M2 2v12h12V2zm1 1h10v10H3z", fill: "#0288d1" },
       {
-        d: "M5 7v1h1v4h1V8h1V7zm5 0a1.003 1.003 0 0 0-1 1v1a1.003 1.003 0 0 0 1 1h1v1H9v1h2a1.003 1.003 0 0 0 1-1v-1a1.003 1.003 0 0 0-1-1h-1V8h2V7z",
-        fill: "#0288d1",
+        d: "M6.55 7.91l-3.75 4.09 3.75 4.09M8.68 7.14h6.64M12 7.14v9.72M17.45 7.91l3.75 4.09-3.75 4.09",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
       },
     ],
   },
-  "test-ts": {
-    viewBox: "0 0 32 32",
+  "file-type-typescript-test": {
+    name: "file-type-typescript-test",
     paths: [
       {
-        d: "M20 4v2h-2v4.531l.264.461 7.473 13.078a2 2 0 0 1 .263.992V26a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-.938a2 2 0 0 1 .264-.992l7.473-13.078.263-.46V6h-2V4zm0-2h-8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2v2L4.527 23.078A4 4 0 0 0 4 25.062V26a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-.938a4 4 0 0 0-.527-1.984L20 10V8a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2",
-        fill: "#0288d1",
+        d: "M9.59 5.39v4.62l-4.25 6.29a1.48 1.48 0 0 0 1.2 2.31h10.92a1.48 1.48 0 0 0 1.2-2.31l-4.25-6.29v-4.62M7.93 5.39h8.14",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
       },
-      { d: "M16 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", fill: "#0288d1" },
+    ],
+  },
+  "file-type-typescript-react": {
+    name: "file-type-typescript-react",
+    paths: [
+      {
+        d: "M5.01 6.52A8.88 3.52 38 1 0 18.99 17.48 8.88 3.52 38 1 0 5.01 6.52zM5.01 17.48A3.52 8.88 52 1 0 18.99 6.52 3.52 8.88 52 1 0 5.01 17.48z",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M10.15 12a1.85 1.85 0 1 0 3.7 0 1.85 1.85 0 1 0-3.7 0z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-javascript": {
+    name: "file-type-javascript",
+    paths: [
+      {
+        d: "M10.15 6.73v7.4a3.15 3.15 0 0 1-5.73 1.75M19.31 8.11c-0.65-0.92-1.67-1.38-2.78-1.38-1.66 0-2.86 0.92-2.86 2.4 0 3.52 5.92 1.94 5.92 5.46 0 1.66-1.39 2.68-3.06 2.68-1.38 0-2.49-0.55-3.14-1.57",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-javascript-test": {
+    name: "file-type-javascript-test",
+    paths: [
+      {
+        d: "M9.59 5.39v4.62l-4.25 6.29a1.48 1.48 0 0 0 1.2 2.31h10.92a1.48 1.48 0 0 0 1.2-2.31l-4.25-6.29v-4.62M7.93 5.39h8.14",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-javascript-react": {
+    name: "file-type-javascript-react",
+    paths: [
+      {
+        d: "M5.01 6.52A8.88 3.52 38 1 0 18.99 17.48 8.88 3.52 38 1 0 5.01 6.52zM5.01 17.48A3.52 8.88 52 1 0 18.99 6.52 3.52 8.88 52 1 0 5.01 17.48z",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M10.15 12a1.85 1.85 0 1 0 3.7 0 1.85 1.85 0 1 0-3.7 0z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-react-test": {
+    name: "file-type-react-test",
+    paths: [
+      {
+        d: "M9.59 5.39v4.62l-4.25 6.29a1.48 1.48 0 0 0 1.2 2.31h10.92a1.48 1.48 0 0 0 1.2-2.31l-4.25-6.29v-4.62M7.93 5.39h8.14",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-json": {
+    name: "file-type-json",
+    paths: [
+      {
+        d: "M8.86 5.99c-2.32 0-3.15 1.11-3.15 2.77v1.02c0 1.39-0.65 2.22-1.94 2.22 1.29 0 1.94 0.83 1.94 2.22v1.02c0 1.66 0.83 2.77 3.15 2.77M15.14 5.99c2.32 0 3.15 1.11 3.15 2.77v1.02c0 1.39 0.65 2.22 1.94 2.22-1.29 0-1.94 0.83-1.94 2.22v1.02c0 1.66-0.83 2.77-3.15 2.77",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-yaml": {
+    name: "file-type-yaml",
+    paths: [
+      {
+        d: "M4.92 6.17l3.7 5.37 3.7-5.37M8.62 11.54v5.18",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M15.19 9.59a1.94 1.94 0 1 0 3.89 0 1.94 1.94 0 1 0-3.89 0zM15.19 15.88a1.94 1.94 0 1 0 3.89 0 1.94 1.94 0 1 0-3.89 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-xml": {
+    name: "file-type-xml",
+    paths: [
+      {
+        d: "M6.55 7.53l-3.75 4.09 3.75 4.09M9.53 10.17l4.94 6.3M14.47 10.17l-4.94 6.3M17.45 7.53l3.75 4.09-3.75 4.09",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-markdown": {
+    name: "file-type-markdown",
+    paths: [
+      {
+        d: "M3.12 16.72v-9.25l4.07 4.62 4.07-4.62v9.25M17.92 7.1v9.62M14.96 13.76l2.96 3.14 2.96-3.14",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-readme": {
+    name: "file-type-readme",
+    paths: [
+      {
+        d: "M12 7.85c-2.22-1.66-5-2.22-8.14-2.03v10.36c3.15-0.19 5.92 0.37 8.14 2.03 2.22-1.66 5-2.22 8.14-2.03v-10.36c-3.15-0.19-5.92 0.37-8.14 2.03zM12 7.85v10.36",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-license": {
+    name: "file-type-license",
+    paths: [
+      {
+        d: "M4.6 12a7.4 7.4 0 1 0 14.8 0 7.4 7.4 0 1 0-14.8 0zM14.41 9.96a3.15 3.15 0 1 0 0 4.07",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-changelog": {
+    name: "file-type-changelog",
+    paths: [
+      {
+        d: "M5.15 9.19a7.4 7.4 0 1 1-0.37 4.44M4.6 5.31v4.07h4.07M12 8.27v4.07l2.96 1.85",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-html": {
+    name: "file-type-html",
+    paths: [
+      {
+        d: "M7.19 7.56l-4.07 4.44 4.07 4.44M16.81 7.56l4.07 4.44-4.07 4.44M13.29 6.45l-2.59 11.1",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-css": {
+    name: "file-type-css",
+    paths: [
+      {
+        d: "M9.59 6.27l-1.75 11.47M16.16 6.27l-1.76 11.47M4.97 9.59h14.61M4.41 14.41h14.62",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-sass": {
+    name: "file-type-sass",
+    paths: [
+      {
+        d: "M10.01 8.11c-0.65-0.92-1.66-1.38-2.77-1.38-1.67 0-2.87 0.92-2.87 2.4 0 3.52 5.92 1.94 5.92 5.46 0 1.66-1.39 2.68-3.05 2.68-1.39 0-2.5-0.55-3.15-1.57M13.62 13.85a3.42 3.15 90 1 0 6.29 0 3.42 3.15 90 1 0-6.29 0zM19.89 10.43v6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-tailwind": {
+    name: "file-type-tailwind",
+    paths: [
+      {
+        d: "M5.39 7.19v7.22a2.22 2.22 0 0 0 2.77 2.22M3.72 9.96h4.44M11.4 9.96l2.13 6.85 2.31-5.92 2.31 5.92 2.13-6.85",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-vue": {
+    name: "file-type-vue",
+    paths: [
+      {
+        d: "M3.54 6.73l3.88 10.54 3.89-10.54M14.54 10.43v3.7a3.15 2.96 90 0 0 5.92 0M20.46 10.43v6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-svelte": {
+    name: "file-type-svelte",
+    paths: [
+      {
+        d: "M10.19 8.11c-0.65-0.92-1.67-1.38-2.78-1.38-1.66 0-2.87 0.92-2.87 2.4 0 3.52 5.92 1.94 5.92 5.46 0 1.66-1.38 2.68-3.05 2.68-1.39 0-2.5-0.55-3.14-1.57M13.81 10.43l2.96 6.84 2.96-6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-astro": {
+    name: "file-type-astro",
+    paths: [
+      {
+        d: "M4 17.27l3.88-10.54 3.89 10.54M5.39 13.94h4.99M19.82 11.35c-0.56-0.65-1.3-0.92-2.22-0.92-1.39 0-2.22 0.64-2.22 1.57 0 2.4 4.62 1.2 4.62 3.51 0 1.11-1.02 1.76-2.4 1.76-1.11 0-2.04-0.37-2.59-1.11",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-python": {
+    name: "file-type-python",
+    paths: [
+      {
+        d: "M4.04 16.16v-10.54h2.96a3.24 3.24 0 0 1 0 6.47h-2.96M13.48 8.67l3.24 6.47M19.95 8.67l-3.88 8.14c-0.56 1.11-1.2 1.57-2.31 1.57",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-notebook": {
+    name: "file-type-notebook",
+    paths: [
+      {
+        d: "M7.19 6.82h-2.78v10.36h2.78M16.81 6.82h2.78v10.36h-2.78",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M9.78 12a2.22 2.22 0 1 0 4.44 0 2.22 2.22 0 1 0-4.44 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-go": {
+    name: "file-type-go",
+    paths: [
+      {
+        d: "M10.57 8.95a4.07 4.07 0 0 0-3.15-2.22c-2.4 0-4.07 2.22-4.07 5.27s1.67 5.27 4.07 5.27 3.33-1.85 3.33-4.62h-2.77M13.99 13.85a3.42 3.33 90 1 0 6.66 0 3.42 3.33 90 1 0-6.66 0z",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-rust": {
+    name: "file-type-rust",
+    paths: [
+      {
+        d: "M4.65 17.27v-10.54h2.96a3.05 3.05 0 0 1 0 6.1h-2.96M7.77 12.83l3.33 4.44M19.17 11.35c-0.56-0.65-1.3-0.92-2.22-0.92-1.39 0-2.22 0.64-2.22 1.57 0 2.4 4.62 1.2 4.62 3.51 0 1.11-1.01 1.76-2.4 1.76-1.11 0-2.04-0.37-2.59-1.11",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-java": {
+    name: "file-type-java",
+    paths: [
+      {
+        d: "M4.41 9.32h11.11v5.18a4.81 4.81 0 0 1-4.81 4.81h-1.49a4.81 4.81 0 0 1-4.81-4.81zM15.52 10.61h1.29a2.78 2.78 0 0 1 0 5.55h-1.48M7.75 4.69v0.74M12.18 4.69v0.74",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-swift": {
+    name: "file-type-swift",
+    paths: [
+      {
+        d: "M8.72 8.12c-0.65-0.93-1.67-1.39-2.78-1.39-1.66 0-2.86 0.92-2.86 2.4 0 3.52 5.91 1.95 5.91 5.46 0 1.66-1.38 2.68-3.05 2.68-1.38 0-2.49-0.55-3.14-1.57M12.32 10.43l2.13 6.84 2.31-5.92 2.31 5.92 2.13-6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-c": {
+    name: "file-type-c",
+    paths: [
+      {
+        d: "M15.61 8.95a4.07 4.07 0 0 0-3.15-2.22c-2.4 0-4.07 2.22-4.07 5.27s1.67 5.27 4.07 5.27c1.39 0 2.5-0.83 3.15-2.22",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-cpp": {
+    name: "file-type-cpp",
+    paths: [
+      {
+        d: "M11.21 8.95a4.07 4.07 0 0 0-3.14-2.22c-2.41 0-4.07 2.22-4.07 5.27s1.66 5.27 4.07 5.27c1.39 0 2.5-0.83 3.14-2.22M17.23 9.22v5.55M14.45 12h5.55",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-csharp": {
+    name: "file-type-csharp",
+    paths: [
+      {
+        d: "M10.3 8.95a4.07 4.07 0 0 0-3.15-2.22c-2.4 0-4.07 2.22-4.07 5.27s1.67 5.27 4.07 5.27c1.39 0 2.5-0.83 3.15-2.22M16.03 8.76l-1.11 6.48M19.55 8.76l-1.11 6.48M13.89 10.43h7.03M13.54 13.57h7.03",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-php": {
+    name: "file-type-php",
+    paths: [
+      {
+        d: "M9.64 7.56l-4.07 4.44 4.07 4.44M12.88 8.76c0.37-1.29 1.48-2.03 2.77-2.03 1.67 0 2.78 1.11 2.78 2.59 0 2.22-2.78 2.22-2.78 4.44M15.65 17.18v0.09",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-ruby": {
+    name: "file-type-ruby",
+    paths: [
+      {
+        d: "M7.75 5.8h8.51l3.88 4.63-8.14 7.77-8.14-7.77zM3.86 10.43h16.28",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-lua": {
+    name: "file-type-lua",
+    paths: [
+      {
+        d: "M4.65 6.73v10.54h5.55M13.43 10.43v3.7a3.15 2.96 90 0 0 5.92 0M19.35 10.43v6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-dart": {
+    name: "file-type-dart",
+    paths: [
+      {
+        d: "M3.81 6.73h2.22a5.27 4.63 90 0 1 0 10.54h-2.22zM13.9 13.85a3.42 3.15 90 1 0 6.29 0 3.42 3.15 90 1 0-6.29 0zM20.19 10.43v6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-elixir": {
+    name: "file-type-elixir",
+    paths: [
+      {
+        d: "M12 4.6c3.15 4.07 5.55 6.66 5.55 9.25a5.55 5.55 0 0 1-11.1 0c0-2.59 2.4-5.18 5.55-9.25z",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-haskell": {
+    name: "file-type-haskell",
+    paths: [
+      {
+        d: "M6.82 5.47c2.4-0.37 3.33 0.74 4.07 2.77l3.51 9.07c0.56 1.29 1.48 1.48 2.78 1.11M11.81 10.65l-4.99 7.95",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-scala": {
+    name: "file-type-scala",
+    paths: [
+      {
+        d: "M10.38 8.11c-0.65-0.92-1.66-1.38-2.77-1.38-1.67 0-2.87 0.92-2.87 2.4 0 3.52 5.92 1.94 5.92 5.46 0 1.66-1.39 2.68-3.05 2.68-1.39 0-2.5-0.55-3.15-1.57M19.54 11.72a3.15 3.15 0 0 0-2.41-1.29c-1.85 0-3.14 1.48-3.14 3.42s1.29 3.42 3.14 3.42a3.15 3.15 0 0 0 2.41-1.29",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-r": {
+    name: "file-type-r",
+    paths: [
+      {
+        d: "M8.76 17.27v-10.54h2.96a3.05 3.05 0 0 1 0 6.1h-2.96M11.91 12.83l3.33 4.44",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-julia": {
+    name: "file-type-julia",
+    paths: [
+      {
+        d: "M13.25 6.73v7.4a3.15 3.15 0 0 1-5.74 1.75M16.49 6.73v10.54",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-zig": {
+    name: "file-type-zig",
+    paths: [
+      {
+        d: "M8.67 6.73h6.66l-6.66 10.54h6.66",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-nix": {
+    name: "file-type-nix",
+    paths: [
+      {
+        d: "M12 4.97v14.06M5.89 8.49l12.21 7.03M18.11 8.49l-12.21 7.03",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-shell": {
+    name: "file-type-shell",
+    paths: [
+      {
+        d: "M4.88 6.91l4.99 5-4.99 4.99M13.57 17.09h5.55",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-database": {
+    name: "file-type-database",
+    paths: [
+      {
+        d: "M4.78 7.75c0-1.67 3.24-2.87 7.22-2.87s7.21 1.2 7.21 2.87-3.23 2.86-7.21 2.86-7.22-1.2-7.22-2.86zM4.78 7.75v8.51c0 1.66 3.24 2.86 7.22 2.86s7.21-1.2 7.21-2.86v-8.51",
+        stroke: "var(--culmen-icon-file,light-dark(#a83279,#f59ad0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-graphql": {
+    name: "file-type-graphql",
+    paths: [
+      {
+        d: "M12 6.82l-6.29 10.36h12.58z",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M9.41 6.82a2.59 2.59 0 1 0 5.18 0 2.59 2.59 0 1 0-5.18 0zM3.12 17.18a2.59 2.59 0 1 0 5.18 0 2.59 2.59 0 1 0-5.18 0zM15.7 17.18a2.59 2.59 0 1 0 5.18 0 2.59 2.59 0 1 0-5.18 0z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-prisma": {
+    name: "file-type-prisma",
+    paths: [
+      {
+        d: "M5.43 17.27v-10.54h2.96a3.24 3.24 0 0 1 0 6.47h-2.96M14.87 10.43v6.84M14.87 13.57c0.18-2.03 1.66-3.14 3.7-2.96",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-http": {
+    name: "file-type-http",
+    paths: [
+      {
+        d: "M4.04 8.58h15.54M16.07 4.88l3.7 3.7-3.7 3.7M19.95 15.42h-15.54M7.93 11.72l-3.7 3.7 3.7 3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-settings": {
+    name: "file-type-settings",
+    paths: [
+      {
+        d: "M12 4.43C13.13 4.43 13.31 6.04 14.33 6.49 15.35 6.91 16.59 5.88 17.35 6.65 18.16 7.43 17.14 8.71 17.57 9.76 17.98 10.76 19.57 10.91 19.57 12 19.57 13.13 17.96 13.31 17.51 14.33 17.09 15.35 18.12 16.59 17.35 17.35 16.57 18.16 15.29 17.14 14.24 17.57 13.24 17.98 13.09 19.57 12 19.57 10.87 19.57 10.69 17.96 9.67 17.51 8.65 17.09 7.41 18.12 6.65 17.35 5.84 16.57 6.86 15.29 6.43 14.24 6.02 13.24 4.43 13.09 4.43 12 4.43 10.87 6.04 10.69 6.49 9.67 6.91 8.65 5.88 7.41 6.65 6.65 7.43 5.84 8.71 6.86 9.76 6.43 10.76 6.02 10.91 4.43 12 4.43z",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M9.69 12a2.31 2.31 0 1 0 4.62 0 2.31 2.31 0 1 0-4.62 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-config": {
+    name: "file-type-config",
+    paths: [
+      {
+        d: "M3.86 8.39h2.22M12.74 8.39h7.4M3.86 15.61h7.4M17.92 15.61h2.22",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M6.63 8.39a2.78 2.78 0 1 0 5.55 0 2.78 2.78 0 1 0-5.55 0zM11.81 15.61a2.78 2.78 0 1 0 5.55 0 2.78 2.78 0 1 0-5.55 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-lock": {
+    name: "file-type-lock",
+    paths: [
+      {
+        d: "M8.3 10.43v-1.85a3.7 3.7 0 0 1 7.4 0v1.85",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M8.11 10.43h7.77a2.41 2.41 0 0 1 2.41 2.4v3.89a2.41 2.41 0 0 1-2.41 2.4h-7.77a2.41 2.41 0 0 1-2.4-2.4v-3.89a2.41 2.41 0 0 1 2.4-2.4z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-key": {
+    name: "file-type-key",
+    paths: [
+      {
+        d: "M4.78 15.33a3.7 3.7 0 1 0 7.4 0 3.7 3.7 0 1 0-7.4 0zM11.17 12.65l8.04-7.68M15.88 8.11l3.15 3.15",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-certificate": {
+    name: "file-type-certificate",
+    paths: [
+      {
+        d: "M7.19 9.23a4.81 4.81 0 1 0 9.62 0 4.81 4.81 0 1 0-9.62 0zM9.22 13.85l-1.29 5.74 4.07-2.04 4.07 2.04-1.3-5.74",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-log": {
+    name: "file-type-log",
+    paths: [
+      {
+        d: "M10.29 6.82h10.36M10.29 12h10.36M10.29 17.18h10.36",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M3.35 6.82a1.76 1.76 0 1 0 3.52 0 1.76 1.76 0 1 0-3.52 0zM3.35 12a1.76 1.76 0 1 0 3.52 0 1.76 1.76 0 1 0-3.52 0zM3.35 17.18a1.76 1.76 0 1 0 3.52 0 1.76 1.76 0 1 0-3.52 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-diff": {
+    name: "file-type-diff",
+    paths: [
+      {
+        d: "M12 5.34v8.14M7.93 9.41h8.14M7.93 18.66h8.14",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-git": {
+    name: "file-type-git",
+    paths: [
+      {
+        d: "M6.82 9.13v5.55M17.18 9.13c0 2.96-2.22 3.89-5.18 3.89h-2.22",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M4.32 6.91a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM4.32 17.09a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM14.68 6.91a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-container": {
+    name: "file-type-container",
+    paths: [
+      {
+        d: "M4.6 12.65h2.59a1.11 1.11 0 0 1 1.11 1.11v2.59a1.11 1.11 0 0 1-1.11 1.11h-2.59a1.11 1.11 0 0 1-1.11-1.11v-2.59a1.11 1.11 0 0 1 1.11-1.11zM10.7 12.65h2.59a1.11 1.11 0 0 1 1.11 1.11v2.59a1.11 1.11 0 0 1-1.11 1.11h-2.59a1.11 1.11 0 0 1-1.11-1.11v-2.59a1.11 1.11 0 0 1 1.11-1.11zM16.81 12.65h2.59a1.11 1.11 0 0 1 1.11 1.11v2.59a1.11 1.11 0 0 1-1.11 1.11h-2.59a1.11 1.11 0 0 1-1.11-1.11v-2.59a1.11 1.11 0 0 1 1.11-1.11zM10.7 6.54h2.59a1.11 1.11 0 0 1 1.11 1.11v2.59a1.11 1.11 0 0 1-1.11 1.11h-2.59a1.11 1.11 0 0 1-1.11-1.11v-2.59a1.11 1.11 0 0 1 1.11-1.11z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-kubernetes": {
+    name: "file-type-kubernetes",
+    paths: [
+      {
+        d: "M4.18 6.73v10.54M10.47 6.73l-6.29 6.47M6.59 10.98l4.07 6.29M14.36 9.23a2.5 2.5 0 1 0 4.99 0 2.5 2.5 0 1 0-4.99 0zM13.9 14.5a2.96 2.78 0 1 0 5.92 0 2.96 2.78 0 1 0-5.92 0z",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-terraform": {
+    name: "file-type-terraform",
+    paths: [
+      {
+        d: "M4.56 6.73h7.22M8.15 6.73v10.54M19.44 6.82c-1.85-0.37-3.15 0.55-3.15 2.77v7.68M15.02 10.98h4.07",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-node": {
+    name: "file-type-node",
+    paths: [
+      {
+        d: "M12 4.97l6.29 3.61v6.84l-6.29 3.61-6.29-3.61v-6.84z",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-package": {
+    name: "file-type-package",
+    paths: [
+      {
+        d: "M12 4.97l6.29 3.61v6.84l-6.29 3.61-6.29-3.61v-6.84zM5.71 8.58l6.29 3.61 6.29-3.61M12 12.18v6.85",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-vite": {
+    name: "file-type-vite",
+    paths: [
+      {
+        d: "M13.85 4.79l-7.59 8.32h5.55l-1.66 6.1 7.58-8.32h-5.55z",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-vitest": {
+    name: "file-type-vitest",
+    paths: [
+      {
+        d: "M4.97 12.37l4.62 4.62 9.44-9.99",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-lint": {
+    name: "file-type-lint",
+    paths: [
+      {
+        d: "M5.06 10.43a5.37 5.37 0 1 0 10.73 0 5.37 5.37 0 1 0-10.73 0zM14.5 14.5l4.44 4.44",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-format": {
+    name: "file-type-format",
+    paths: [
+      {
+        d: "M3.86 6.82h8.51M18.29 6.82h1.85M3.86 12h2.96M12.74 12h7.4M3.86 17.18h10.73",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-storybook": {
+    name: "file-type-storybook",
+    paths: [
+      {
+        d: "M6.26 4.6h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.66-1.66v-3.15a1.67 1.67 0 0 1 1.66-1.66zM14.59 4.6h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.67-1.66v-3.15a1.67 1.67 0 0 1 1.67-1.66zM6.26 12.93h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.66-1.66v-3.15a1.67 1.67 0 0 1 1.66-1.66zM14.59 12.93h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.67-1.66v-3.15a1.67 1.67 0 0 1 1.67-1.66z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-design": {
+    name: "file-type-design",
+    paths: [
+      {
+        d: "M4.42 9.6a4.63 4.63 0 1 0 9.25 0 4.63 4.63 0 1 0-9.25 0zM16.25 9.6h1.67a1.67 1.67 0 0 1 1.66 1.66v6.11a1.67 1.67 0 0 1-1.66 1.66h-6.11a1.67 1.67 0 0 1-1.66-1.66v-0.56",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-image": {
+    name: "file-type-image",
+    paths: [
+      {
+        d: "M3.67 18.34l5-6.48 3.88 4.44 2.22-2.4 5.55 4.44",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M14.68 7.79a2.13 2.13 0 1 0 4.26 0 2.13 2.13 0 1 0-4.26 0z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-vector": {
+    name: "file-type-vector",
+    paths: [
+      {
+        d: "M5.34 15.79c0-5.18 2.96-8.51 6.66-8.51s6.66 3.33 6.66 8.51",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M4.04 14.68h2.59a0.74 0.74 0 0 1 0.74 0.74v2.59a0.74 0.74 0 0 1-0.74 0.74h-2.59a0.74 0.74 0 0 1-0.74-0.74v-2.59a0.74 0.74 0 0 1 0.74-0.74zM17.36 14.68h2.59a0.74 0.74 0 0 1 0.74 0.74v2.59a0.74 0.74 0 0 1-0.74 0.74h-2.59a0.74 0.74 0 0 1-0.74-0.74v-2.59a0.74 0.74 0 0 1 0.74-0.74zM10.7 5.25h2.59a0.74 0.74 0 0 1 0.74 0.74v2.59a0.74 0.74 0 0 1-0.74 0.74h-2.59a0.74 0.74 0 0 1-0.74-0.74v-2.59a0.74 0.74 0 0 1 0.74-0.74z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-font": {
+    name: "file-type-font",
+    paths: [
+      {
+        d: "M3.35 17.27l3.89-10.54 3.88 10.54M4.72 13.94h5M14.36 13.85a3.42 3.15 90 1 0 6.29 0 3.42 3.15 90 1 0-6.29 0zM20.65 10.43v6.84",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-audio": {
+    name: "file-type-audio",
+    paths: [
+      {
+        d: "M10.06 16.07v-9.25l8.32-1.66v9.06",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "2.1",
+      },
+      {
+        d: "M5.25 16.26a2.59 2.59 0 1 0 5.18 0 2.59 2.59 0 1 0-5.18 0zM13.57 14.59a2.59 2.59 0 1 0 5.18 0 2.59 2.59 0 1 0-5.18 0z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-video": {
+    name: "file-type-video",
+    paths: [
+      {
+        d: "M6.53 7a1.48 1.48 0 0 1 2.22-1.29l7.96 4.99a1.48 1.48 0 0 1 0 2.59l-7.96 5a1.48 1.48 0 0 1-2.22-1.3z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-pdf": {
+    name: "file-type-pdf",
+    paths: [
+      {
+        d: "M8.9 17.27v-10.54h2.96a3.24 3.24 0 0 1 0 6.47h-2.96",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-word": {
+    name: "file-type-word",
+    paths: [
+      {
+        d: "M5.89 6.73l2.87 10.54 3.24-8.51 3.24 8.51 2.86-10.54",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-presentation": {
+    name: "file-type-presentation",
+    paths: [
+      {
+        d: "M10.71 6.45a6.48 6.48 0 1 0 6.47 6.47h-6.47zM15.33 4.6a5.55 5.55 0 0 1 4.44 4.44h-4.44z",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-spreadsheet": {
+    name: "file-type-spreadsheet",
+    paths: [
+      {
+        d: "M6.08 5.9h11.84a2.22 2.22 0 0 1 2.22 2.22v7.77a2.22 2.22 0 0 1-2.22 2.22h-11.84a2.22 2.22 0 0 1-2.22-2.22v-7.77a2.22 2.22 0 0 1 2.22-2.22zM3.86 12h16.28M12 5.9v12.21",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-archive": {
+    name: "file-type-archive",
+    paths: [
+      {
+        d: "M5.15 5.53h13.69a1.11 1.11 0 0 1 1.11 1.11v2.22a1.11 1.11 0 0 1-1.11 1.11h-13.69a1.11 1.11 0 0 1-1.11-1.11v-2.22a1.11 1.11 0 0 1 1.11-1.11zM5.71 9.97v6.29a2.22 2.22 0 0 0 2.22 2.22h8.14a2.22 2.22 0 0 0 2.22-2.22v-6.29M10.15 14.04h3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        "stroke-width": "2.1",
+      },
+    ],
+  },
+  "file-type-other-line": {
+    name: "file-type-other-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+    ],
+  },
+  "file-type-document-line": {
+    name: "file-type-document-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M7.6 11.4h8.8M7.6 14h8.8M7.6 16.6h5",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-typescript-line": {
+    name: "file-type-typescript-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M7.48 11.15h3.9M9.42 11.15v5.7M16.33 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-typescript-types-line": {
+    name: "file-type-typescript-types-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M8.8 11.6l-2.2 2.4 2.2 2.4M10.05 11.15h3.9M12 11.15v5.7M15.2 11.6l2.2 2.4-2.2 2.4",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-typescript-test-line": {
+    name: "file-type-typescript-test-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-typescript-react-line": {
+    name: "file-type-typescript-react-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-javascript-line": {
+    name: "file-type-javascript-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+      },
+      {
+        d: "M10.98 11.15v4a1.7 1.7 0 0 1-3.1 0.95M15.93 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-javascript-test-line": {
+    name: "file-type-javascript-test-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+      },
+      {
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-javascript-react-line": {
+    name: "file-type-javascript-react-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
+      {
+        d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-react-test-line": {
+    name: "file-type-react-test-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
+      {
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-json-line": {
+    name: "file-type-json-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
+      {
+        d: "M10.3 10.75c-1.25 0-1.7 0.6-1.7 1.5v0.55c0 0.75-0.35 1.2-1.05 1.2 0.7 0 1.05 0.45 1.05 1.2v0.55c0 0.9 0.45 1.5 1.7 1.5M13.7 10.75c1.25 0 1.7 0.6 1.7 1.5v0.55c0 0.75 0.35 1.2 1.05 1.2-0.7 0-1.05 0.45-1.05 1.2v0.55c0 0.9-0.45 1.5-1.7 1.5",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-yaml-line": {
+    name: "file-type-yaml-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M8.4 11.15l2 2.9 2-2.9M10.4 14.05v2.8",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M13.95 13a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0 -2.1 0zM13.95 16.4a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0 -2.1 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-xml-line": {
+    name: "file-type-xml-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M8.8 11.6l-2.2 2.4 2.2 2.4M10.55 13.15l2.9 3.7M13.45 13.15l-2.9 3.7M15.2 11.6l2.2 2.4-2.2 2.4",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-markdown-line": {
+    name: "file-type-markdown-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M7.2 16.6v-5l2.2 2.5 2.2-2.5v5M15.2 11.4v5.2M13.6 15l1.6 1.7 1.6-1.7",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-readme-line": {
+    name: "file-type-readme-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
+      {
+        d: "M12 12.1c-1.2-0.9-2.7-1.2-4.4-1.1v5.6c1.7-0.1 3.2 0.2 4.4 1.1 1.2-0.9 2.7-1.2 4.4-1.1v-5.6c-1.7-0.1-3.2 0.2-4.4 1.1zM12 12.1v5.6",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-license-line": {
+    name: "file-type-license-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+      },
+      {
+        d: "M8 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0zM13.3 12.9a1.7 1.7 0 1 0 0 2.2",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-changelog-line": {
+    name: "file-type-changelog-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+      },
+      {
+        d: "M8.3 12.5a4 4 0 1 1-0.2 2.4M8 10.4v2.2h2.2M12 12v2.2l1.6 1",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-html-line": {
+    name: "file-type-html-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M9.4 11.6l-2.2 2.4 2.2 2.4M14.6 11.6l2.2 2.4-2.2 2.4M12.7 11l-1.4 6",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-css-line": {
+    name: "file-type-css-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+      },
+      {
+        d: "M10.7 10.9l-0.95 6.2M14.25 10.9l-0.95 6.2M8.2 12.7h7.9M7.9 15.3h7.9",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-sass-line": {
+    name: "file-type-sass-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#b0316a,#ff94c0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M10.93 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.88 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.27 13.15v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-tailwind-line": {
+    name: "file-type-tailwind-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
+      {
+        d: "M8.43 11.65v3.9a1.2 1.2 0 0 0 1.5 1.2M7.53 13.15h2.4M11.68 13.15l1.15 3.7 1.25-3.2 1.25 3.2 1.15-3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-vue-line": {
+    name: "file-type-vue-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#1f7a45,#74d69b)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
+      {
+        d: "M7.43 11.15l2.1 5.7 2.1-5.7M13.38 13.15v2a1.6 1.7 0 0 0 3.2 0M16.58 13.15v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-svelte-line": {
+    name: "file-type-svelte-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M11.02 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.98 13.15l1.6 3.7 1.6-3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-astro-line": {
+    name: "file-type-astro-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
+      {
+        d: "M7.63 16.85l2.1-5.7 2.1 5.7M8.38 15.05h2.7M16.18 13.65c-0.3-0.35-0.7-0.5-1.2-0.5-0.75 0-1.2 0.35-1.2 0.85 0 1.3 2.5 0.65 2.5 1.9 0 0.6-0.55 0.95-1.3 0.95-0.6 0-1.1-0.2-1.4-0.6",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-python-line": {
+    name: "file-type-python-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
+      {
+        d: "M7.7 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6M12.8 12.8l1.75 3.5M16.3 12.8l-2.1 4.4c-0.3 0.6-0.65 0.85-1.25 0.85",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-notebook-line": {
+    name: "file-type-notebook-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M9.4 11.2h-1.5v5.6h1.5M14.6 11.2h1.5v5.6h-1.5",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M10.8 14a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0 -2.4 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-go-line": {
+    name: "file-type-go-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
+      {
+        d: "M11.23 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85 1.8-1 1.8-2.5h-1.5M13.08 15a1.8 1.85 0 1 0 3.6 0 1.8 1.85 0 1 0-3.6 0z",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-rust-line": {
+    name: "file-type-rust-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#a2431f,#f5a283)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+      },
+      {
+        d: "M7.98 16.85v-5.7h1.6a1.65 1.65 0 0 1 0 3.3h-1.6M9.67 14.45l1.8 2.4M15.83 13.65c-0.3-0.35-0.7-0.5-1.2-0.5-0.75 0-1.2 0.35-1.2 0.85 0 1.3 2.5 0.65 2.5 1.9 0 0.6-0.55 0.95-1.3 0.95-0.6 0-1.1-0.2-1.4-0.6",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-java-line": {
+    name: "file-type-java-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#a2431f,#f5a283)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+      },
+      {
+        d: "M8 12.4h6v2.8a2.6 2.6 0 0 1-2.6 2.6h-0.8a2.6 2.6 0 0 1-2.6-2.6zM14 13.1h0.7a1.5 1.5 0 0 1 0 3h-0.8M9.8 9.9v0.4M12.2 9.9v0.4",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-swift-line": {
+    name: "file-type-swift-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M10.23 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.18 13.15l1.15 3.7 1.25-3.2 1.25 3.2 1.15-3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-c-line": {
+    name: "file-type-c-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M13.95 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-cpp-line": {
+    name: "file-type-cpp-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M11.58 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2M14.83 12.5v3M13.33 14h3",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-csharp-line": {
+    name: "file-type-csharp-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
+      {
+        d: "M11.08 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2M14.18 12.25l-0.6 3.5M16.08 12.25l-0.6 3.5M13.02 13.15h3.8M12.83 14.85h3.8",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-php-line": {
+    name: "file-type-php-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
+      {
+        d: "M10.73 11.6l-2.2 2.4 2.2 2.4M12.48 12.25c0.2-0.7 0.8-1.1 1.5-1.1 0.9 0 1.5 0.6 1.5 1.4 0 1.2-1.5 1.2-1.5 2.4M13.98 16.8v0.05",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-ruby-line": {
+    name: "file-type-ruby-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M9.7 11h4.6l2.1 2.5-4.4 4.2-4.4-4.2zM7.6 13.5h8.8",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-lua-line": {
+    name: "file-type-lua-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
+      {
+        d: "M8.03 11.15v5.7h3M12.78 13.15v2a1.6 1.7 0 0 0 3.2 0M15.98 13.15v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-dart-line": {
+    name: "file-type-dart-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
+      {
+        d: "M7.58 11.15h1.2a2.5 2.85 0 0 1 0 5.7h-1.2zM13.03 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.43 13.15v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-elixir-line": {
+    name: "file-type-elixir-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
+      {
+        d: "M12 10.2c1.7 2.2 3 3.6 3 5a3 3 0 0 1-6 0c0-1.4 1.3-2.8 3-5z",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-haskell-line": {
+    name: "file-type-haskell-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+      },
+      {
+        d: "M9.2 10.6c1.3-0.2 1.8 0.4 2.2 1.5l1.9 4.9c0.3 0.7 0.8 0.8 1.5 0.6M11.9 13.4l-2.7 4.3",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-scala-line": {
+    name: "file-type-scala-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M11.13 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M16.08 13.85a1.7 1.7 0 0 0-1.3-0.7c-1 0-1.7 0.8-1.7 1.85s0.7 1.85 1.7 1.85a1.7 1.7 0 0 0 1.3-0.7",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-r-line": {
+    name: "file-type-r-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M10.25 16.85v-5.7h1.6a1.65 1.65 0 0 1 0 3.3h-1.6M11.95 14.45l1.8 2.4",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-julia-line": {
+    name: "file-type-julia-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
+      {
+        d: "M12.63 11.15v4a1.7 1.7 0 0 1-3.1 0.95M14.38 11.15v5.7",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-zig-line": {
+    name: "file-type-zig-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
+      {
+        d: "M10.2 11.15h3.6l-3.6 5.7h3.6",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-nix-line": {
+    name: "file-type-nix-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
+      {
+        d: "M12 10.2v7.6M8.7 12.1l6.6 3.8M15.3 12.1l-6.6 3.8",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-shell-line": {
+    name: "file-type-shell-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#1f7a45,#74d69b)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
+      {
+        d: "M8.2 11.3l2.7 2.7-2.7 2.7M12.9 16.8h3",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-database-line": {
+    name: "file-type-database-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#a83279,#f59ad0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#a83279,#f59ad0))",
+      },
+      {
+        d: "M8.1 11.7c0-0.9 1.75-1.55 3.9-1.55s3.9 0.65 3.9 1.55-1.75 1.55-3.9 1.55-3.9-0.65-3.9-1.55zM8.1 11.7v4.6c0 0.9 1.75 1.55 3.9 1.55s3.9-0.65 3.9-1.55v-4.6",
+        stroke: "var(--culmen-icon-file,light-dark(#a83279,#f59ad0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-graphql-line": {
+    name: "file-type-graphql-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#b0316a,#ff94c0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M12 11.2l-3.4 5.6h6.8z",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M10.6 11.2a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM7.199999999999999 16.8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM14 16.8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-prisma-line": {
+    name: "file-type-prisma-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
+      {
+        d: "M8.45 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6M13.55 13.15v3.7M13.55 14.85c0.1-1.1 0.9-1.7 2-1.6",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-http-line": {
+    name: "file-type-http-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#1f7a45,#74d69b)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
+      {
+        d: "M7.7 12.3h8.4M14.2 10.3l2 2-2 2M16.3 16h-8.4M9.8 14l-2 2 2 2",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-settings-line": {
+    name: "file-type-settings-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M12 9.91C12.61 9.91 12.71 10.78 13.26 11.02 13.81 11.25 14.48 10.69 14.89 11.11 15.33 11.53 14.78 12.22 15.01 12.79 15.23 13.33 16.09 13.41 16.09 14 16.09 14.61 15.22 14.71 14.98 15.26 14.75 15.81 15.31 16.48 14.89 16.89 14.47 17.33 13.78 16.78 13.21 17.01 12.67 17.23 12.59 18.09 12 18.09 11.39 18.09 11.29 17.22 10.74 16.98 10.19 16.75 9.52 17.31 9.11 16.89 8.67 16.47 9.22 15.78 8.99 15.21 8.77 14.67 7.91 14.59 7.91 14 7.91 13.39 8.78 13.29 9.02 12.74 9.25 12.19 8.69 11.52 9.11 11.11 9.53 10.67 10.22 11.22 10.79 10.99 11.33 10.77 11.41 9.91 12 9.91z",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M10.75 14a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0 -2.5 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-config-line": {
+    name: "file-type-config-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M7.6 12.1h1.2M12.4 12.1h4M7.6 16h4M15.2 16h1.2",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M9.1 12.1a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 -3 0zM11.9 16a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 -3 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-lock-line": {
+    name: "file-type-lock-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M10 13v-1a2 2 0 0 1 4 0v1",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M9.9 13h4.199999999999999a1.3 1.3 0 0 1 1.3 1.3v2.1a1.3 1.3 0 0 1 -1.3 1.3h-4.199999999999999a1.3 1.3 0 0 1 -1.3 -1.3v-2.1a1.3 1.3 0 0 1 1.3 -1.3z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-key-line": {
+    name: "file-type-key-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
+      {
+        d: "M7.6 15.8a2 2 0 1 0 4 0 2 2 0 1 0 -4 0zM11.05 14.35l4.35-4.15M13.6 11.9l1.7 1.7",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-certificate-line": {
+    name: "file-type-certificate-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#1f7a45,#74d69b)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
+      {
+        d: "M9.4 12.6a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zM10.5 15.1l-0.7 3.1 2.2-1.1 2.2 1.1-0.7-3.1",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-log-line": {
+    name: "file-type-log-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M10.8 11.2h5.6M10.8 14h5.6M10.8 16.8h5.6",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M7.05 11.2a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0zM7.05 14a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0zM7.05 16.8a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-diff-line": {
+    name: "file-type-diff-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
+      {
+        d: "M12 10.2v4.4M9.8 12.4h4.4M9.8 17.4h4.4",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-git-line": {
+    name: "file-type-git-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M9.2 12.6v3M14.8 12.6c0 1.6-1.2 2.1-2.8 2.1h-1.2",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M7.85 11.4a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0zM7.85 16.9a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0zM13.450000000000001 11.4a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-container-line": {
+    name: "file-type-container-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
+      {
+        d: "M8 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM11.299999999999999 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM14.6 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM11.299999999999999 11h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-kubernetes-line": {
+    name: "file-type-kubernetes-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M7.78 11.15v5.7M11.18 11.15l-3.4 3.5M9.08 13.45l2.2 3.4M13.28 12.5a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0-2.7 0zM13.03 15.35a1.6 1.5 0 1 0 3.2 0 1.6 1.5 0 1 0-3.2 0z",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-terraform-line": {
+    name: "file-type-terraform-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+      },
+      {
+        d: "M7.98 11.15h3.9M9.92 11.15v5.7M16.02 11.2c-1-0.2-1.7 0.3-1.7 1.5v4.15M13.63 13.45h2.2",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-node-line": {
+    name: "file-type-node-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+      },
+      {
+        d: "M12 10.2l3.4 1.95v3.7l-3.4 1.95-3.4-1.95v-3.7z",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-package-line": {
+    name: "file-type-package-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M12 10.2l3.4 1.95v3.7l-3.4 1.95-3.4-1.95v-3.7zM8.6 12.15l3.4 1.95 3.4-1.95M12 14.1v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-vite-line": {
+    name: "file-type-vite-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
+      {
+        d: "M13 10.2l-4.1 4.5h3l-0.9 3.3 4.1-4.5h-3z",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-vitest-line": {
+    name: "file-type-vitest-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+      },
+      {
+        d: "M8.2 14.3l2.5 2.5 5.1-5.4",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-lint-line": {
+    name: "file-type-lint-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
+      {
+        d: "M8.4 13.2a2.9 2.9 0 1 0 5.8 0 2.9 2.9 0 1 0 -5.8 0zM13.5 15.4l2.4 2.4",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-format-line": {
+    name: "file-type-format-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#b0316a,#ff94c0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M7.6 11.2h4.6M15.4 11.2h1M7.6 14h1.6M12.4 14h4M7.6 16.8h5.8",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-storybook-line": {
+    name: "file-type-storybook-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#b0316a,#ff94c0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M8.9 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM8.9 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-design-line": {
+    name: "file-type-design-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
+      {
+        d: "M7.800000000000001 12.7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0 -5 0zM14.2 12.7h0.9a0.9 0.9 0 0 1 0.9 0.9v3.3a0.9 0.9 0 0 1-0.9 0.9h-3.3a0.9 0.9 0 0 1-0.9-0.9v-0.3",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-image-line": {
+    name: "file-type-image-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
+      {
+        d: "M7.5 17.1l2.7-3.5 2.1 2.4 1.2-1.3 3 2.4",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M13.45 11.4a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-vector-line": {
+    name: "file-type-vector-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
+      {
+        d: "M8.4 16c0-2.8 1.6-4.6 3.6-4.6s3.6 1.8 3.6 4.6",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M7.7 15.4h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4zM14.9 15.4h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4zM11.3 10.3h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-font-line": {
+    name: "file-type-font-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M7.33 16.85l2.1-5.7 2.1 5.7M8.07 15.05h2.7M13.28 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.68 13.15v3.7",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-audio-line": {
+    name: "file-type-audio-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#b0316a,#ff94c0)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M10.6 16.3v-5l4.5-0.9v4.9",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        "stroke-width": "1.55",
+      },
+      {
+        d: "M8 16.4a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM12.5 15.5a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-video-line": {
+    name: "file-type-video-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
+      {
+        d: "M9.9 11.3a0.8 0.8 0 0 1 1.2-0.7l4.3 2.7a0.8 0.8 0 0 1 0 1.4l-4.3 2.7a0.8 0.8 0 0 1-1.2-0.7z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "none",
+      },
+    ],
+  },
+  "file-type-pdf-line": {
+    name: "file-type-pdf-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c5221f,#ff8f87)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M10.33 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-word-line": {
+    name: "file-type-word-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
+      {
+        d: "M8.7 11.15l1.55 5.7 1.75-4.6 1.75 4.6 1.55-5.7",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-presentation-line": {
+    name: "file-type-presentation-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#c2410c,#ff9a66)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M11.2 11.1a3.5 3.5 0 1 0 3.5 3.5h-3.5zM13.7 10.1a3 3 0 0 1 2.4 2.4h-2.4z",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-spreadsheet-line": {
+    name: "file-type-spreadsheet-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#1f7a45,#74d69b)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
+      {
+        d: "M8.799999999999999 10.9h6.4a1.2 1.2 0 0 1 1.2 1.2v4.199999999999999a1.2 1.2 0 0 1 -1.2 1.2h-6.4a1.2 1.2 0 0 1 -1.2 -1.2v-4.199999999999999a1.2 1.2 0 0 1 1.2 -1.2zM7.6 14.2h8.8M12 10.9v6.6",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-archive-line": {
+    name: "file-type-archive-line",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "color-mix(in oklab,var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c)) 14%,transparent)",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+      },
+      {
+        d: "M8.3 10.6h7.3999999999999995a0.6 0.6 0 0 1 0.6 0.6v1.2a0.6 0.6 0 0 1 -0.6 0.6h-7.3999999999999995a0.6 0.6 0 0 1 -0.6 -0.6v-1.2a0.6 0.6 0 0 1 0.6 -0.6zM8.6 13v3.4a1.2 1.2 0 0 0 1.2 1.2h4.4a1.2 1.2 0 0 0 1.2-1.2v-3.4M11 15.2h2",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        "stroke-width": "1.55",
+      },
+    ],
+  },
+  "file-type-other-solid": {
+    name: "file-type-other-solid",
+    paths: [
       {
-        d: "M19.72 20.715a1 1 0 0 0-1.134-.318 5 5 0 0 1-1.18.262 3.95 3.95 0 0 1-1.862-.292 2.74 2.74 0 0 0-3.371.489 2 2 0 0 0-.237.35L10 24h12Z",
-        fill: "#0288d1",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
       },
     ],
   },
-  react_ts: {
-    viewBox: "0 0 32 32",
+  "file-type-document-solid": {
+    name: "file-type-document-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
       {
-        d: "M16 12c7.444 0 12 2.59 12 4s-4.556 4-12 4-12-2.59-12-4 4.556-4 12-4m0-2c-7.732 0-14 2.686-14 6s6.268 6 14 6 14-2.686 14-6-6.268-6-14-6",
-        fill: "#0288d1",
+        d: "M7.6 11.4h8.8M7.6 14h8.8M7.6 16.6h5",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
-      { d: "M16 14a2 2 0 1 0 2 2 2 2 0 0 0-2-2", fill: "#0288d1" },
+    ],
+  },
+  "file-type-typescript-solid": {
+    name: "file-type-typescript-solid",
+    paths: [
       {
-        d: "M10.458 5.507c2.017 0 5.937 3.177 9.006 8.493 3.722 6.447 3.757 11.687 2.536 12.392a.9.9 0 0 1-.457.1c-2.017 0-5.938-3.176-9.007-8.492C8.814 11.553 8.779 6.313 10 5.608a.9.9 0 0 1 .458-.1m-.001-2A2.87 2.87 0 0 0 9 3.875C6.13 5.532 6.938 12.304 10.804 19c3.284 5.69 7.72 9.493 10.74 9.493A2.87 2.87 0 0 0 23 28.124c2.87-1.656 2.062-8.428-1.804-15.124-3.284-5.69-7.72-9.493-10.74-9.493Z",
-        fill: "#0288d1",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       },
       {
-        d: "M21.543 5.507a.9.9 0 0 1 .457.1c1.221.706 1.186 5.946-2.536 12.393-3.07 5.316-6.99 8.493-9.007 8.493a.9.9 0 0 1-.457-.1C8.779 25.686 8.814 20.446 12.536 14c3.07-5.316 6.99-8.493 9.007-8.493m0-2c-3.02 0-7.455 3.804-10.74 9.493C6.939 19.696 6.13 26.468 9 28.124a2.87 2.87 0 0 0 1.457.369c3.02 0 7.455-3.804 10.74-9.493C25.061 12.304 25.87 5.532 23 3.876a2.87 2.87 0 0 0-1.457-.369",
-        fill: "#0288d1",
+        d: "M7.48 11.15h3.9M9.42 11.15v5.7M16.33 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  javascript: {
-    viewBox: "0 0 16 16",
+  "file-type-typescript-types-solid": {
+    name: "file-type-typescript-types-solid",
     paths: [
       {
-        d: "M2 2v12h12V2zm6 6h1v4a1.003 1.003 0 0 1-1 1H7a1.003 1.003 0 0 1-1-1v-1h1v1h1zm3 0h2v1h-2v1h1a1.003 1.003 0 0 1 1 1v1a1.003 1.003 0 0 1-1 1h-2v-1h2v-1h-1a1.003 1.003 0 0 1-1-1V9a1.003 1.003 0 0 1 1-1",
-        fill: "#ffca28",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       },
+      {
+        d: "M8.8 11.6l-2.2 2.4 2.2 2.4M10.05 11.15h3.9M12 11.15v5.7M15.2 11.6l2.2 2.4-2.2 2.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  "test-js": {
-    viewBox: "0 0 32 32",
+  "file-type-typescript-test-solid": {
+    name: "file-type-typescript-test-solid",
     paths: [
       {
-        d: "M20 4v2h-2v4.531l.264.461 7.473 13.078a2 2 0 0 1 .263.992V26a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-.938a2 2 0 0 1 .264-.992l7.473-13.078.263-.46V6h-2V4zm0-2h-8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2v2L4.527 23.078A4 4 0 0 0 4 25.062V26a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-.938a4 4 0 0 0-.527-1.984L20 10V8a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2",
-        fill: "#ffca28",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       },
-      { d: "M16 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", fill: "#ffca28" },
       {
-        d: "M19.72 20.715a1 1 0 0 0-1.134-.318 5 5 0 0 1-1.18.262 3.95 3.95 0 0 1-1.862-.292 2.74 2.74 0 0 0-3.371.489 2 2 0 0 0-.237.35L10 24h12Z",
-        fill: "#ffca28",
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  react: {
-    viewBox: "0 0 32 32",
+  "file-type-typescript-react-solid": {
+    name: "file-type-typescript-react-solid",
     paths: [
       {
-        d: "M16 12c7.444 0 12 2.59 12 4s-4.556 4-12 4-12-2.59-12-4 4.556-4 12-4m0-2c-7.732 0-14 2.686-14 6s6.268 6 14 6 14-2.686 14-6-6.268-6-14-6",
-        fill: "#00bcd4",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       },
-      { d: "M16 14a2 2 0 1 0 2 2 2 2 0 0 0-2-2", fill: "#00bcd4" },
       {
-        d: "M10.458 5.507c2.017 0 5.937 3.177 9.006 8.493 3.722 6.447 3.757 11.687 2.536 12.392a.9.9 0 0 1-.457.1c-2.017 0-5.938-3.176-9.007-8.492C8.814 11.553 8.779 6.313 10 5.608a.9.9 0 0 1 .458-.1m-.001-2A2.87 2.87 0 0 0 9 3.875C6.13 5.532 6.938 12.304 10.804 19c3.284 5.69 7.72 9.493 10.74 9.493A2.87 2.87 0 0 0 23 28.124c2.87-1.656 2.062-8.428-1.804-15.124-3.284-5.69-7.72-9.493-10.74-9.493Z",
-        fill: "#00bcd4",
+        d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
       {
-        d: "M21.543 5.507a.9.9 0 0 1 .457.1c1.221.706 1.186 5.946-2.536 12.393-3.07 5.316-6.99 8.493-9.007 8.493a.9.9 0 0 1-.457-.1C8.779 25.686 8.814 20.446 12.536 14c3.07-5.316 6.99-8.493 9.007-8.493m0-2c-3.02 0-7.455 3.804-10.74 9.493C6.939 19.696 6.13 26.468 9 28.124a2.87 2.87 0 0 0 1.457.369c3.02 0 7.455-3.804 10.74-9.493C25.061 12.304 25.87 5.532 23 3.876a2.87 2.87 0 0 0-1.457-.369",
-        fill: "#00bcd4",
+        d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  "test-jsx": {
-    viewBox: "0 0 32 32",
+  "file-type-javascript-solid": {
+    name: "file-type-javascript-solid",
     paths: [
       {
-        d: "M20 4v2h-2v4.531l.264.461 7.473 13.078a2 2 0 0 1 .263.992V26a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-.938a2 2 0 0 1 .264-.992l7.473-13.078.263-.46V6h-2V4zm0-2h-8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2v2L4.527 23.078A4 4 0 0 0 4 25.062V26a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-.938a4 4 0 0 0-.527-1.984L20 10V8a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2",
-        fill: "#00bcd4",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
       },
-      { d: "M16 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", fill: "#00bcd4" },
       {
-        d: "M19.72 20.715a1 1 0 0 0-1.134-.318 5 5 0 0 1-1.18.262 3.95 3.95 0 0 1-1.862-.292 2.74 2.74 0 0 0-3.371.489 2 2 0 0 0-.237.35L10 24h12Z",
-        fill: "#00bcd4",
+        d: "M10.98 11.15v4a1.7 1.7 0 0 1-3.1 0.95M15.93 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  json: {
-    viewBox: "0 -960 960 960",
+  "file-type-javascript-test-solid": {
+    name: "file-type-javascript-test-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a6a00,#f2cf4a))",
+      },
       {
-        d: "M560-160v-80h120q17 0 28.5-11.5T720-280v-80q0-38 22-69t58-44v-14q-36-13-58-44t-22-69v-80q0-17-11.5-28.5T680-720H560v-80h120q50 0 85 35t35 85v80q0 17 11.5 28.5T840-560h40v160h-40q-17 0-28.5 11.5T800-360v80q0 50-35 85t-85 35zm-280 0q-50 0-85-35t-35-85v-80q0-17-11.5-28.5T120-400H80v-160h40q17 0 28.5-11.5T160-600v-80q0-50 35-85t85-35h120v80H280q-17 0-28.5 11.5T240-680v80q0 38-22 69t-58 44v14q36 13 58 44t22 69v80q0 17 11.5 28.5T280-240h120v80z",
-        fill: "#f9a825",
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  yaml: {
-    viewBox: "0 0 24 24",
+  "file-type-javascript-react-solid": {
+    name: "file-type-javascript-react-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
+      {
+        d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M13 9h5.5L13 3.5zM6 2h8l6 6v12c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2m12 16v-2H9v2zm-4-4v-2H6v2z",
-        fill: "#ff5252",
+        d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  xml: {
-    viewBox: "0 0 24 24",
+  "file-type-react-test-solid": {
+    name: "file-type-react-test-solid",
     paths: [
       {
-        d: "M13 9h5.5L13 3.5zM6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.11.89-2 2-2m.12 13.5 3.74 3.74 1.42-1.41-2.33-2.33 2.33-2.33-1.42-1.41zm11.16 0-3.74-3.74-1.42 1.41 2.33 2.33-2.33 2.33 1.42 1.41z",
-        fill: "#8bc34a",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
       },
+      {
+        d: "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  markdown: {
-    viewBox: "0 0 32 32",
+  "file-type-json-solid": {
+    name: "file-type-json-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
       {
-        d: "m14 10-4 3.5L6 10H4v12h4v-6l2 2 2-2v6h4V10zm12 6v-6h-4v6h-4l6 8 6-8z",
-        fill: "#42a5f5",
+        d: "M10.3 10.75c-1.25 0-1.7 0.6-1.7 1.5v0.55c0 0.75-0.35 1.2-1.05 1.2 0.7 0 1.05 0.45 1.05 1.2v0.55c0 0.9 0.45 1.5 1.7 1.5M13.7 10.75c1.25 0 1.7 0.6 1.7 1.5v0.55c0 0.75 0.35 1.2 1.05 1.2-0.7 0-1.05 0.45-1.05 1.2v0.55c0 0.9-0.45 1.5-1.7 1.5",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  readme: {
-    fill: "none",
-    viewBox: "0 0 16 16",
+  "file-type-yaml-solid": {
+    name: "file-type-yaml-solid",
     paths: [
-      { d: "M0 0h24v24H0z" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M8.4 11.15l2 2.9 2-2.9M10.4 14.05v2.8",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M8 1C4.136 1 1 4.136 1 8s3.136 7 7 7 7-3.136 7-7-3.136-7-7-7m1 11H7V7.5h2zm0-6H7V4h2z",
-        fill: "#42a5f5",
+        d: "M13.95 13a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0 -2.1 0zM13.95 16.4a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0 -2.1 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  license: {
-    viewBox: "0 0 16 16",
+  "file-type-xml-solid": {
+    name: "file-type-xml-solid",
     paths: [
       {
-        d: "M8 1a5.5 5.5 0 0 0-4 9.26V15l4-1.5 4 1.5v-4.74A5.49 5.49 0 0 0 8 1m0 1.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
-        fill: "#ff5722",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
       },
+      {
+        d: "M8.8 11.6l-2.2 2.4 2.2 2.4M10.55 13.15l2.9 3.7M13.45 13.15l-2.9 3.7M15.2 11.6l2.2 2.4-2.2 2.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  changelog: {
-    fill: "none",
-    viewBox: "0 0 24 24",
+  "file-type-markdown-solid": {
+    name: "file-type-markdown-solid",
     paths: [
-      { d: "M0 0h24v24H0z" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
       {
-        d: "M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.95 8.95 0 0 0 13 21a9 9 0 0 0 0-18m-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8z",
-        fill: "#8bc34a",
+        d: "M7.2 16.6v-5l2.2 2.5 2.2-2.5v5M15.2 11.4v5.2M13.6 15l1.6 1.7 1.6-1.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  html: {
-    viewBox: "0 0 32 32",
+  "file-type-readme-solid": {
+    name: "file-type-readme-solid",
     paths: [
       {
-        d: "m4 4 2 22 10 2 10-2 2-22Zm19.72 7H11.28l.29 3h11.86l-.802 9.335L15.99 25l-6.635-1.646L8.93 19h3.02l.19 2 3.86.77 3.84-.77.29-4H8.84L8 8h16Z",
-        fill: "#e65100",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
       },
+      {
+        d: "M12 12.1c-1.2-0.9-2.7-1.2-4.4-1.1v5.6c1.7-0.1 3.2 0.2 4.4 1.1 1.2-0.9 2.7-1.2 4.4-1.1v-5.6c-1.7-0.1-3.2 0.2-4.4 1.1zM12 12.1v5.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  css: {
-    viewBox: "0 0 32 32",
+  "file-type-license-solid": {
+    name: "file-type-license-solid",
     paths: [
       {
-        d: "M20 18h-2v-2h-2v2c0 .193 0 .703 1.254 1.033A3.345 3.345 0 0 1 20 22h2v2h2v-2c0-.388-.562-.851-1.254-1.034C20.356 20.34 20 18.84 20 18m-3.254 2.966C14.356 20.34 14 18.84 14 18h-2v-2h-2v8h2v-2h4v2h2v-2c0-.388-.562-.851-1.254-1.034",
-        fill: "#7e57c2",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
       },
       {
-        d: "M24 4H4v20a4 4 0 0 0 4 4h16.16A3.84 3.84 0 0 0 28 24.16V8a4 4 0 0 0-4-4m2 14h-2v-2h-2v2c0 .193 0 .703 1.254 1.033A3.345 3.345 0 0 1 26 22v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1 2-2h2a2 2 0 0 1 2 2Z",
-        fill: "#7e57c2",
+        d: "M8 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0zM13.3 12.9a1.7 1.7 0 1 0 0 2.2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  sass: {
-    viewBox: "0 0 32 32",
+  "file-type-changelog-solid": {
+    name: "file-type-changelog-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+      },
       {
-        d: "M27.837 5.673a4.33 4.33 0 0 0-2.293-2.701c-2.362-1.261-6.11-1.298-9.548-.092a26.3 26.3 0 0 0-8.76 4.966c-2.752 2.542-3.438 4.925-3.189 6.194.523 2.668 3.274 4.539 5.485 6.042.418.284.822.559 1.175.816-1.429.76-4.261 2.444-5.088 4.248a3.88 3.88 0 0 0-.118 3.332A2.37 2.37 0 0 0 6.869 29.8a5.6 5.6 0 0 0 1.49.2 6.35 6.35 0 0 0 5.19-2.856 6.74 6.74 0 0 0 .864-5.382 7.3 7.3 0 0 1 2.044-.03 3.92 3.92 0 0 1 2.816 1.311 1.82 1.82 0 0 1 .423 1.262 1.55 1.55 0 0 1-.772 1.05c-.234.14-.586.355-.504.803.036.194.198.633.894.512a2.93 2.93 0 0 0 2.145-2.651 4 4 0 0 0-1.197-2.904 5.94 5.94 0 0 0-4.396-1.626 10.6 10.6 0 0 0-2.672.304 20 20 0 0 0-2.203-1.846c-1.712-1.3-3.33-2.529-3.235-4.26.125-2.263 2.468-4.532 6.964-6.744 4.016-1.976 7.254-2.037 8.944-1.438a2 2 0 0 1 1.204.883 2.77 2.77 0 0 1-.36 2.47 9.71 9.71 0 0 1-7.425 4.304 3.86 3.86 0 0 1-3.238-.757c-.278-.302-.593-.645-1.074-.383q-.565.31-.225 1.189a3.9 3.9 0 0 0 2.407 1.92 11.7 11.7 0 0 0 7.128-.671c3.527-1.35 6.681-5.202 5.756-8.787M11.895 24.475a4 4 0 0 1-.192.468 4.5 4.5 0 0 1-.753 1.081 2.83 2.83 0 0 1-2.533 1.107c-.056-.032-.078-.146-.085-.193a3.28 3.28 0 0 1 1.076-2.284 11.3 11.3 0 0 1 2.644-1.933 3.85 3.85 0 0 1-.157 1.754",
-        fill: "#ec407a",
+        d: "M8.3 12.5a4 4 0 1 1-0.2 2.4M8 10.4v2.2h2.2M12 12v2.2l1.6 1",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  tailwindcss: {
-    viewBox: "0 0 32 32",
+  "file-type-html-solid": {
+    name: "file-type-html-solid",
     paths: [
       {
-        d: "M23.5 12H8c.89-2.3 4.02-4 7.75-4s6.86 1.7 7.75 4M14 12h15.5c-.89 2.3-4.02 4-7.75 4s-6.86-1.7-7.75-4m3.5 8H2c.89-2.3 4.02-4 7.75-4s6.86 1.7 7.75 4M8 20h15.5c-.89 2.3-4.02 4-7.75 4S8.89 22.3 8 20",
-        fill: "#4db6ac",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
       },
+      {
+        d: "M9.4 11.6l-2.2 2.4 2.2 2.4M14.6 11.6l2.2 2.4-2.2 2.4M12.7 11l-1.4 6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  vue: {
-    viewBox: "0 0 24 24",
+  "file-type-css-solid": {
+    name: "file-type-css-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+      },
       {
-        d: "M1.791 3.851 12 21.471 22.209 3.936V3.85H18.24l-6.18 10.616L5.906 3.851z",
-        fill: "#41b883",
+        d: "M10.7 10.9l-0.95 6.2M14.25 10.9l-0.95 6.2M8.2 12.7h7.9M7.9 15.3h7.9",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
-      { d: "m5.907 3.851 6.152 10.617L18.24 3.851h-3.723L12.084 8.03 9.66 3.85z", fill: "#35495e" },
     ],
   },
-  svelte: {
-    viewBox: "0 0 300 300",
+  "file-type-sass-solid": {
+    name: "file-type-sass-solid",
     paths: [
       {
-        d: "M175.94 24.328c-13.037.252-26.009 3.872-37.471 11.174L79.912 72.818a67.13 67.13 0 0 0-30.355 44.906 70.8 70.8 0 0 0 6.959 45.445 67.2 67.2 0 0 0-10.035 25.102 71.54 71.54 0 0 0 12.236 54.156c23.351 33.41 69.468 43.311 102.81 22.07l58.559-37.158a67.36 67.36 0 0 0 30.355-44.906 70.77 70.77 0 0 0-6.982-45.422 67.65 67.65 0 0 0 10.059-25.102 71.63 71.63 0 0 0-12.236-54.156v-.18c-15.324-21.925-40.453-33.727-65.342-33.246zm5.137 28.68a46.5 46.5 0 0 1 36.09 19.969 42.98 42.98 0 0 1 7.365 32.557 45 45 0 0 1-1.393 5.455l-1.123 3.37-2.986-2.247a75.9 75.9 0 0 0-22.902-11.45l-2.244-.651.201-2.246a13.16 13.16 0 0 0-2.379-8.711 13.99 13.99 0 0 0-14.953-5.412 12.8 12.8 0 0 0-3.594 1.572l-58.578 37.25a12.24 12.24 0 0 0-5.502 8.15 13.1 13.1 0 0 0 2.246 9.834 14.03 14.03 0 0 0 14.93 5.569 13.5 13.5 0 0 0 3.594-1.573l22.453-14.234a41.8 41.8 0 0 1 11.898-5.232 46.48 46.48 0 0 1 49.914 18.502 43.02 43.02 0 0 1 7.363 32.557 40.42 40.42 0 0 1-18.254 27.078l-58.58 37.316a43 43 0 0 1-11.898 5.23A46.545 46.545 0 0 1 82.81 227.14a42.98 42.98 0 0 1-7.341-32.557 38 38 0 0 1 1.39-5.41l1.102-3.37 3.008 2.246a75.9 75.9 0 0 0 22.836 11.361l2.244.65-.201 2.247a13.25 13.25 0 0 0 2.447 8.644 14.03 14.03 0 0 0 15.043 5.569 13.1 13.1 0 0 0 3.592-1.573l58.467-37.316a12.17 12.17 0 0 0 5.502-8.173 12.96 12.96 0 0 0-2.246-9.811 14.03 14.03 0 0 0-15.043-5.568 12.8 12.8 0 0 0-3.592 1.57l-22.453 14.258a42.9 42.9 0 0 1-11.877 5.209 46.52 46.52 0 0 1-49.846-18.5 43.02 43.02 0 0 1-7.297-32.557A40.42 40.42 0 0 1 96.798 96.98l58.646-37.316a42.8 42.8 0 0 1 11.811-5.21 46.5 46.5 0 0 1 13.822-1.444z",
-        fill: "#ff5722",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
       },
+      {
+        d: "M10.93 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.88 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.27 13.15v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  astro: {
-    viewBox: "0 0 32 32",
+  "file-type-tailwind-solid": {
+    name: "file-type-tailwind-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+      },
       {
-        d: "M12.106 25.849c-1.262-1.156-1.63-3.586-1.105-5.346a5.18 5.18 0 0 0 3.484 1.66 9.68 9.68 0 0 0 5.882-.734c.215-.106.413-.247.648-.39a3.5 3.5 0 0 1 .16 1.555 4.26 4.26 0 0 1-1.798 3.021c-.404.3-.832.569-1.25.852a2.613 2.613 0 0 0-1.15 3.372l.048.161a3.4 3.4 0 0 1-1.5-1.285 3.6 3.6 0 0 1-.578-1.962 9 9 0 0 0-.05-1.037c-.114-.831-.504-1.204-1.238-1.225a1.45 1.45 0 0 0-1.507 1.18c-.012.056-.028.112-.046.178M4.901 20a17.75 17.75 0 0 1 7.4-2l2.913-8.38a.765.765 0 0 1 1.527 0L19.7 18a14.24 14.24 0 0 1 7.399 2S20.704 2.877 20.692 2.842C20.51 2.33 20.202 2 19.787 2h-7.619c-.415 0-.71.33-.904.842z",
-        fill: "#7c4dff",
+        d: "M8.43 11.65v3.9a1.2 1.2 0 0 0 1.5 1.2M7.53 13.15h2.4M11.68 13.15l1.15 3.7 1.25-3.2 1.25 3.2 1.15-3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  python: {
-    viewBox: "0 0 24 24",
+  "file-type-vue-solid": {
+    name: "file-type-vue-solid",
     paths: [
       {
-        d: "M9.86 2A2.86 2.86 0 0 0 7 4.86v1.68h4.29c.39 0 .71.57.71.96H4.86A2.86 2.86 0 0 0 2 10.36v3.781a2.86 2.86 0 0 0 2.86 2.86h1.18v-2.68a2.85 2.85 0 0 1 2.85-2.86h5.25c1.58 0 2.86-1.271 2.86-2.851V4.86A2.86 2.86 0 0 0 14.14 2zm-.72 1.61c.4 0 .72.12.72.71s-.32.891-.72.891c-.39 0-.71-.3-.71-.89s.32-.711.71-.711",
-        fill: "#0288d1",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
       },
       {
-        d: "M17.959 7v2.68a2.85 2.85 0 0 1-2.85 2.859H9.86A2.85 2.85 0 0 0 7 15.389v3.75a2.86 2.86 0 0 0 2.86 2.86h4.28A2.86 2.86 0 0 0 17 19.14v-1.68h-4.291c-.39 0-.709-.57-.709-.96h7.14A2.86 2.86 0 0 0 22 13.64V9.86A2.86 2.86 0 0 0 19.14 7zM8.32 11.513l-.004.004.038-.004zm6.54 7.276c.39 0 .71.3.71.89a.71.71 0 0 1-.71.71c-.4 0-.72-.12-.72-.71s.32-.89.72-.89",
-        fill: "#fdd835",
+        d: "M7.43 11.15l2.1 5.7 2.1-5.7M13.38 13.15v2a1.6 1.7 0 0 0 3.2 0M16.58 13.15v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  jupyter: {
-    viewBox: "0 0 32 32",
+  "file-type-svelte-solid": {
+    name: "file-type-svelte-solid",
     paths: [
       {
-        d: "M6.2 18a22.7 22.7 0 0 0 9.8 2 22.7 22.7 0 0 0 9.8-2 10.002 10.002 0 0 1-19.6 0m19.6-4a22.7 22.7 0 0 0-9.8-2 22.7 22.7 0 0 0-9.8 2 10.002 10.002 0 0 1 19.6 0",
-        fill: "#f57c00",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
       },
-      { d: "M24 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#757575" },
-      { d: "M2 27a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#9e9e9e" },
-      { d: "M2 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#616161" },
+      {
+        d: "M11.02 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.98 13.15l1.6 3.7 1.6-3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  go: {
-    viewBox: "0 0 32 32",
+  "file-type-astro-solid": {
+    name: "file-type-astro-solid",
     paths: [
       {
-        d: "M2 12h4v2H2zm-2 4h6v2H0zm4 4h2v2H4zm16.954-5H14v3h3.239a4.42 4.42 0 0 1-3.531 2 2.65 2.65 0 0 1-2.053-.858 2.86 2.86 0 0 1-.628-2.28A4.515 4.515 0 0 1 15.292 13a2.73 2.73 0 0 1 1.749.584l2.962-1.185A5.6 5.6 0 0 0 15.292 10a7.526 7.526 0 0 0-7.243 6.5 5.614 5.614 0 0 0 5.659 6.5 7.526 7.526 0 0 0 7.243-6.5 6.4 6.4 0 0 0 .003-1.5",
-        fill: "#00acc1",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
       },
       {
-        d: "M26.292 10a7.526 7.526 0 0 0-7.243 6.5 5.614 5.614 0 0 0 5.659 6.5 7.526 7.526 0 0 0 7.243-6.5 5.614 5.614 0 0 0-5.659-6.5m2.681 6.137A4.515 4.515 0 0 1 24.708 20a2.65 2.65 0 0 1-2.053-.858 2.86 2.86 0 0 1-.628-2.28A4.515 4.515 0 0 1 26.292 13a2.65 2.65 0 0 1 2.053.858 2.86 2.86 0 0 1 .628 2.28Z",
-        fill: "#00acc1",
+        d: "M7.63 16.85l2.1-5.7 2.1 5.7M8.38 15.05h2.7M16.18 13.65c-0.3-0.35-0.7-0.5-1.2-0.5-0.75 0-1.2 0.35-1.2 0.85 0 1.3 2.5 0.65 2.5 1.9 0 0.6-0.55 0.95-1.3 0.95-0.6 0-1.1-0.2-1.4-0.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  rust: {
-    viewBox: "0 0 32 32",
+  "file-type-python-solid": {
+    name: "file-type-python-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
       {
-        d: "m30 12-4-2V6h-4l-2-4-4 2-4-2-2 4H6v4l-4 2 2 4-2 4 4 2v4h4l2 4 4-2 4 2 2-4h4v-4l4-2-2-4ZM6 16a9.9 9.9 0 0 1 .842-4H10v8H6.842A9.9 9.9 0 0 1 6 16m10 10a9.98 9.98 0 0 1-7.978-4H16v-2h-2v-2h4c.819.819.297 2.308 1.179 3.37a1.89 1.89 0 0 0 1.46.63h3.34A9.98 9.98 0 0 1 16 26m-2-12v-2h4a1 1 0 0 1 0 2Zm11.158 6H24a2.006 2.006 0 0 1-2-2 2 2 0 0 0-2-2 3 3 0 0 0 3-3q0-.08-.004-.161A3.115 3.115 0 0 0 19.83 10H8.022a9.986 9.986 0 0 1 17.136 10",
-        fill: "#ff7043",
+        d: "M7.7 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6M12.8 12.8l1.75 3.5M16.3 12.8l-2.1 4.4c-0.3 0.6-0.65 0.85-1.25 0.85",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  java: {
-    viewBox: "0 0 32 32",
+  "file-type-notebook-solid": {
+    name: "file-type-notebook-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M9.4 11.2h-1.5v5.6h1.5M14.6 11.2h1.5v5.6h-1.5",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M4 26h24v2H4zM28 4H7a1 1 0 0 0-1 1v13a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-4h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 8h-4V6h4Z",
-        fill: "#f44336",
+        d: "M10.8 14a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0 -2.4 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  swift: {
-    viewBox: "0 0 24 24",
+  "file-type-go-solid": {
+    name: "file-type-go-solid",
     paths: [
       {
-        d: "M17.087 19.721c-2.36 1.36-5.59 1.5-8.86.1a13.8 13.8 0 0 1-6.23-5.32c.67.55 1.46 1 2.3 1.4 3.37 1.57 6.73 1.46 9.1 0-3.37-2.59-6.24-5.96-8.37-8.71-.45-.45-.78-1.01-1.12-1.51 8.28 6.05 7.92 7.59 2.41-1.01 4.89 4.94 9.43 7.74 9.43 7.74.16.09.25.16.36.22.1-.25.19-.51.26-.78.79-2.85-.11-6.12-2.08-8.81 4.55 2.75 7.25 7.91 6.12 12.24-.03.11-.06.22-.05.39 2.24 2.83 1.64 5.78 1.35 5.22-1.21-2.39-3.48-1.65-4.62-1.17",
-        fill: "#ff6e40",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
+        stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
       },
+      {
+        d: "M11.23 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85 1.8-1 1.8-2.5h-1.5M13.08 15a1.8 1.85 0 1 0 3.6 0 1.8 1.85 0 1 0-3.6 0z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  c: {
-    viewBox: "0 0 32 32",
+  "file-type-rust-solid": {
+    name: "file-type-rust-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+      },
       {
-        d: "M19.563 22A5.57 5.57 0 0 1 14 16.437v-2.873A5.57 5.57 0 0 1 19.563 8H24V2h-4.437A11.563 11.563 0 0 0 8 13.563v2.873A11.564 11.564 0 0 0 19.563 28H24v-6Z",
-        fill: "#0288d1",
+        d: "M7.98 16.85v-5.7h1.6a1.65 1.65 0 0 1 0 3.3h-1.6M9.67 14.45l1.8 2.4M15.83 13.65c-0.3-0.35-0.7-0.5-1.2-0.5-0.75 0-1.2 0.35-1.2 0.85 0 1.3 2.5 0.65 2.5 1.9 0 0.6-0.55 0.95-1.3 0.95-0.6 0-1.1-0.2-1.4-0.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  cpp: {
-    viewBox: "0 0 32 32",
+  "file-type-java-solid": {
+    name: "file-type-java-solid",
     paths: [
-      { d: "M28 14v-4h-2v4h-6v-4h-2v4h-4v2h4v4h2v-4h6v4h2v-4h4v-2z", fill: "#0288d1" },
       {
-        d: "M13.563 22A5.57 5.57 0 0 1 8 16.437v-2.873A5.57 5.57 0 0 1 13.563 8H18V2h-4.437A11.563 11.563 0 0 0 2 13.563v2.873A11.564 11.564 0 0 0 13.563 28H18v-6Z",
-        fill: "#0288d1",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
+        stroke: "var(--culmen-icon-file,light-dark(#a2431f,#f5a283))",
       },
+      {
+        d: "M8 12.4h6v2.8a2.6 2.6 0 0 1-2.6 2.6h-0.8a2.6 2.6 0 0 1-2.6-2.6zM14 13.1h0.7a1.5 1.5 0 0 1 0 3h-0.8M9.8 9.9v0.4M12.2 9.9v0.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  csharp: {
-    viewBox: "0 0 32 32",
+  "file-type-swift-solid": {
+    name: "file-type-swift-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
       {
-        d: "M30 14v-2h-2V8h-2v4h-2V8h-2v4h-2v2h2v2h-2v2h2v4h2v-4h2v4h2v-4h2v-2h-2v-2Zm-4 2h-2v-2h2Zm-12.437 6A5.57 5.57 0 0 1 8 16.437v-2.873A5.57 5.57 0 0 1 13.563 8H18V2h-4.437A11.563 11.563 0 0 0 2 13.563v2.873A11.564 11.564 0 0 0 13.563 28H18v-6Z",
-        fill: "#0288d1",
+        d: "M10.23 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M12.18 13.15l1.15 3.7 1.25-3.2 1.25 3.2 1.15-3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  php: {
-    viewBox: "0 0 24 24",
+  "file-type-c-solid": {
+    name: "file-type-c-solid",
     paths: [
       {
-        d: "M12 18.08c-6.63 0-12-2.72-12-6.08s5.37-6.08 12-6.08S24 8.64 24 12s-5.37 6.08-12 6.08m-5.19-7.95c.54 0 .91.1 1.09.31.18.2.22.56.13 1.03-.1.53-.29.87-.58 1.09q-.42.33-1.29.33h-.87l.53-2.76zm-3.5 5.55h1.44l.34-1.75h1.23c.54 0 .98-.06 1.33-.17.35-.12.67-.31.96-.58.24-.22.43-.46.58-.73.15-.26.26-.56.31-.88.16-.78.05-1.39-.33-1.82-.39-.44-.99-.65-1.82-.65H4.59zm7.25-8.33-1.28 6.58h1.42l.74-3.77h1.14c.36 0 .6.06.71.18s.13.34.07.66l-.57 2.93h1.45l.59-3.07c.13-.62.03-1.07-.27-1.36-.3-.27-.85-.4-1.65-.4h-1.27L12 7.35zM18 10.13c.55 0 .91.1 1.09.31.18.2.22.56.13 1.03-.1.53-.29.87-.57 1.09-.29.22-.72.33-1.3.33h-.85l.5-2.76zm-3.5 5.55h1.44l.34-1.75h1.22c.55 0 1-.06 1.35-.17.35-.12.65-.31.95-.58.24-.22.44-.46.58-.73.15-.26.26-.56.32-.88.15-.78.04-1.39-.34-1.82-.36-.44-.99-.65-1.82-.65h-2.75z",
-        fill: "#1e88e5",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       },
+      {
+        d: "M13.95 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  ruby: {
-    viewBox: "0 0 24 24",
+  "file-type-cpp-solid": {
+    name: "file-type-cpp-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
       {
-        d: "M18.041 3.177c2.24.382 2.879 1.919 2.843 3.527V6.67l-1.013 13.266-13.132.897h.008c-1.093-.044-3.518-.151-3.634-3.545l1.217-2.222 2.462 5.74 2.097-6.77-.045.009.018-.018 6.85 2.186L13.945 9.3l6.53-.409-5.144-4.212 2.71-1.51v.009M3.113 17.252v.017zM6.916 6.874c2.63-2.622 6.033-4.168 7.34-2.844 1.297 1.306-.072 4.523-2.702 7.135-2.666 2.613-6.015 4.248-7.322 2.933-1.306-1.324.036-4.612 2.675-7.224z",
-        fill: "#f44336",
+        d: "M11.58 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2M14.83 12.5v3M13.33 14h3",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  lua: {
-    viewBox: "0 0 32 32",
+  "file-type-csharp-solid": {
+    name: "file-type-csharp-solid",
     paths: [
       {
-        d: "M30 6a3.86 3.86 0 0 1-1.167 2.833 4.024 4.024 0 0 1-5.666 0A3.86 3.86 0 0 1 22 6a3.86 3.86 0 0 1 1.167-2.833 4.024 4.024 0 0 1 5.666 0A3.86 3.86 0 0 1 30 6m-9.208 5.208A10.6 10.6 0 0 0 13 8a10.6 10.6 0 0 0-7.792 3.208A10.6 10.6 0 0 0 2 19a10.6 10.6 0 0 0 3.208 7.792A10.6 10.6 0 0 0 13 30a10.6 10.6 0 0 0 7.792-3.208A10.6 10.6 0 0 0 24 19a10.6 10.6 0 0 0-3.208-7.792m-1.959 7.625a4.024 4.024 0 0 1-5.666 0 4.024 4.024 0 0 1 0-5.666 4.024 4.024 0 0 1 5.666 0 4.024 4.024 0 0 1 0 5.666",
-        fill: "#42a5f5",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
       },
+      {
+        d: "M11.08 12.35a2.2 2.2 0 0 0-1.7-1.2c-1.3 0-2.2 1.2-2.2 2.85s0.9 2.85 2.2 2.85c0.75 0 1.35-0.45 1.7-1.2M14.18 12.25l-0.6 3.5M16.08 12.25l-0.6 3.5M13.02 13.15h3.8M12.83 14.85h3.8",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  dart: {
-    viewBox: "0 0 32 32",
+  "file-type-php-solid": {
+    name: "file-type-php-solid",
     paths: [
       {
-        d: "M16.83 2a1.3 1.3 0 0 0-.916.377l-.013.01L7.323 7.34l8.556 8.55v.005l10.283 10.277 1.96-3.529-7.068-16.96-3.299-3.297A1.3 1.3 0 0 0 16.828 2Z",
-        fill: "#4fc3f7",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
       },
       {
-        d: "m7.343 7.32-4.955 8.565-.01.013a1.297 1.297 0 0 0 .004 1.835l.005.005 4.106 4.107 16.064 6.314 3.632-2.015-.098-.098-.025.002L15.995 15.97h-.012z",
-        fill: "#01579b",
+        d: "M10.73 11.6l-2.2 2.4 2.2 2.4M12.48 12.25c0.2-0.7 0.8-1.1 1.5-1.1 0.9 0 1.5 0.6 1.5 1.4 0 1.2-1.5 1.2-1.5 2.4M13.98 16.8v0.05",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
+    ],
+  },
+  "file-type-ruby-solid": {
+    name: "file-type-ruby-solid",
+    paths: [
       {
-        d: "m7.321 7.324 8.753 8.755h.013L26.16 26.156l3.835-.73L30 14.089l-4.049-3.965a6.5 6.5 0 0 0-3.618-1.612l.002-.043L7.323 7.325Z",
-        fill: "#01579b",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
       },
       {
-        d: "m7.332 7.335 8.758 8.75v.013l10.079 10.071L25.436 30H14.09l-3.967-4.048a6.5 6.5 0 0 1-1.611-3.618l-.045.004Z",
-        fill: "#64b5f6",
+        d: "M9.7 11h4.6l2.1 2.5-4.4 4.2-4.4-4.2zM7.6 13.5h8.8",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  elixir: {
-    viewBox: "0 0 24 24",
+  "file-type-lua-solid": {
+    name: "file-type-lua-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
       {
-        d: "M12.173 22.681c-3.86 0-6.99-3.64-6.99-8.13 0-3.678 2.773-8.172 4.916-10.91 1.014-1.296 2.93-2.322 2.93-2.322s-.982 5.239 1.683 7.319c2.366 1.847 4.106 4.25 4.106 6.363 0 4.232-2.784 7.68-6.645 7.68",
-        fill: "#9575cd",
+        d: "M8.03 11.15v5.7h3M12.78 13.15v2a1.6 1.7 0 0 0 3.2 0M15.98 13.15v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  haskell: {
-    viewBox: "0 0 300 300",
+  "file-type-dart-solid": {
+    name: "file-type-dart-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
       {
-        d: "m23.928 240.5 59.94-89.852-59.94-89.855h44.955l59.94 89.855-59.94 89.852z",
-        "stroke-width": "2.422",
-        fill: "#ef5350",
+        d: "M7.58 11.15h1.2a2.5 2.85 0 0 1 0 5.7h-1.2zM13.03 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.43 13.15v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
+    ],
+  },
+  "file-type-elixir-solid": {
+    name: "file-type-elixir-solid",
+    paths: [
       {
-        d: "m83.869 240.5 59.94-89.852-59.94-89.855h44.955l119.88 179.71h-44.95l-37.46-56.156-37.468 56.156z",
-        "stroke-width": "2.422",
-        fill: "#ffa726",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
       },
       {
-        d: "m228.72 188.08-19.98-29.953h69.93v29.956h-49.95zm-29.97-44.924-19.98-29.953h99.901v29.953z",
-        "stroke-width": "2.422",
-        fill: "#ffee58",
+        d: "M12 10.2c1.7 2.2 3 3.6 3 5a3 3 0 0 1-6 0c0-1.4 1.3-2.8 3-5z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  scala: {
-    viewBox: "0 0 32 32",
+  "file-type-haskell-solid": {
+    name: "file-type-haskell-solid",
     paths: [
       {
-        d: "m6.457 9.894 12.523 5.163-.456 1.211L6 11.105Zm7.02-3.091L26 11.966l-.457 1.21L13.02 8.015ZM6.465 18.885l12.524 5.163-.457 1.21L6.01 20.097Zm7.007-3.086 12.524 5.163-.456 1.21-12.524-5.162Z",
-        fill: "#f44336",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
       },
       {
-        d: "M6 24.07V30l19.997-3.106V20.96zM6 5.11v5.99l20-3.11V2zm0 9.96v5.03l20-3.11v-5.03z",
-        fill: "#f44336",
+        d: "M9.2 10.6c1.3-0.2 1.8 0.4 2.2 1.5l1.9 4.9c0.3 0.7 0.8 0.8 1.5 0.6M11.9 13.4l-2.7 4.3",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  r: {
-    viewBox: "0 0 24 24",
+  "file-type-scala-solid": {
+    name: "file-type-scala-solid",
     paths: [
       {
-        d: "M11.956 4.05c-5.694 0-10.354 3.106-10.354 6.947 0 3.396 3.686 6.212 8.531 6.813v2.205h3.53V17.82c.88-.093 1.699-.259 2.475-.497l1.43 2.692h3.996l-2.402-4.048c1.936-1.263 3.147-3.034 3.147-4.97 0-3.841-4.659-6.947-10.354-6.947m1.584 2.712c4.349 0 7.558 1.45 7.558 4.753 0 1.77-.952 3.013-2.505 3.779a1 1 0 0 1-.228-.156c-.373-.165-.994-.352-.994-.352s3.085-.227 3.085-3.302-3.23-3.127-3.23-3.127h-7.092v7.413c-2.64-.766-4.462-2.392-4.462-4.255 0-2.63 3.52-4.753 7.868-4.753m.156 4.12h2.143s.983-.05.983.974c0 1.004-.983 1.004-.983 1.004h-2.143v-1.977m-.031 4.566h.952c.186 0 .28.052.445.207.135.103.28.3.404.476-.57.073-1.17.104-1.801.104z",
-        fill: "#1976d2",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
       },
+      {
+        d: "M11.13 11.9c-0.35-0.5-0.9-0.75-1.5-0.75-0.9 0-1.55 0.5-1.55 1.3 0 1.9 3.2 1.05 3.2 2.95 0 0.9-0.75 1.45-1.65 1.45-0.75 0-1.35-0.3-1.7-0.85M16.08 13.85a1.7 1.7 0 0 0-1.3-0.7c-1 0-1.7 0.8-1.7 1.85s0.7 1.85 1.7 1.85a1.7 1.7 0 0 0 1.3-0.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  julia: {
-    viewBox: "0 0 50 50",
+  "file-type-r-solid": {
+    name: "file-type-r-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
       {
-        d: "M3.942 281.63a9.555 9.555 0 1 0 19.11 0a9.555 9.555 0 1 0 -19.11 0z",
-        transform: "translate(.21 -247.01)",
-        fill: "#c62828",
+        d: "M10.25 16.85v-5.7h1.6a1.65 1.65 0 0 1 0 3.3h-1.6M11.95 14.45l1.8 2.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
+    ],
+  },
+  "file-type-julia-solid": {
+    name: "file-type-julia-solid",
+    paths: [
       {
-        d: "M26.526000000000003 281.63a9.555 9.555 0 1 0 19.11 0a9.555 9.555 0 1 0 -19.11 0z",
-        transform: "translate(.21 -247.01)",
-        fill: "#7e57c2",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
       },
       {
-        d: "M15.167000000000002 262.39a9.555 9.555 0 1 0 19.11 0a9.555 9.555 0 1 0 -19.11 0z",
-        transform: "translate(.21 -247.01)",
-        fill: "#388e3c",
+        d: "M12.63 11.15v4a1.7 1.7 0 0 1-3.1 0.95M14.38 11.15v5.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  zig: {
-    viewBox: "0 0 32 32",
+  "file-type-zig-solid": {
+    name: "file-type-zig-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
       {
-        d: "M2 8h6v4H2zm8 0h12v4H10zm0 12h12v4H10zm14 0h2v4h-2zM8 20l-3 4H2V12h4v8zm14-8h-6l-6 8h6z",
-        fill: "#f9a825",
+        d: "M10.2 11.15h3.6l-3.6 5.7h3.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
-      { d: "M16 20h-6l-6 8m12-16h6l6-8m2 4v16h-4V12h-2l3-4z", fill: "#f9a825" },
     ],
   },
-  nix: {
-    viewBox: "0 0 500 500",
+  "file-type-nix-solid": {
+    name: "file-type-nix-solid",
     paths: [
       {
-        d: "M133.347 451.499c0-.295-2.752-5.283-6.116-11.084s-6.116-10.776-6.116-11.055 9.514-16.889 21.143-36.912c11.629-20.022 21.323-36.798 21.542-37.279.346-.76-1.608-4.363-14.896-27.466-8.412-14.625-15.294-26.785-15.294-27.023 0-.5 24.46-43.501 25.206-44.31.414-.45.592-.384 1.078.395.32.513 16.876 29.256 36.791 63.87 62.62 108.85 74.852 130.01 75.41 130.46.3.242.544.554.544.694s-11.836.21-26.302.154c-23.023-.09-26.313-.175-26.393-.694-.11-.714-27.662-48.825-28.86-50.392-.746-.978-.906-1.035-1.426-.51-.688.696-28.954 49.323-29.49 50.733l-.364.96h-13.23c-10.895 0-13.228-.095-13.228-.538zm167.58-125.61c-.134-.216 1.189-2.863 2.939-5.882 6.924-11.944 84.29-145.75 96.49-166.88 7.143-12.371 13.143-22.465 13.334-22.433.362.062 25.86 43.105 25.86 43.655 0 .174-6.761 11.952-15.025 26.173-8.46 14.557-14.932 26.104-14.81 26.421.185.483 4.563.564 30.213.564h29.996l.957 1.48c.527.814 3.296 5.547 6.155 10.518s5.45 9.29 5.757 9.597c.705.705.703.724-.16 1.572-.396.388-3.36 5.323-6.588 10.965-3.228 5.643-6.056 10.387-6.285 10.543s-19.695.171-43.256.034l-42.84-.249-.803 1.15c-.442.632-7.505 12.736-15.696 26.897l-14.892 25.747h-15.486c-8.518 0-20.015.116-25.551.259-6.55.168-10.15.121-10.308-.135zm-133.75-157.86c-56.373-.055-102.5-.182-102.5-.282s5.617-10.132 12.481-22.294L89.64 123.34h30.332c27.113 0 30.332-.065 30.332-.611 0-.336-6.659-12.228-14.797-26.427s-14.797-25.917-14.797-26.04 2.682-4.853 5.96-10.51 6.003-10.578 6.056-10.934c.086-.586 1.375-.648 13.572-.648 7.412 0 13.463.143 13.446.317-.018.174.22.707.53 1.184.31.476 9.763 16.937 21.007 36.578 11.244 19.64 20.71 36.022 21.036 36.4.554.647 2.549.691 31.428.691h30.837l12.896 22.145c7.093 12.18 12.8 22.301 12.682 22.492-.117.19-4.776.303-10.352.249-5.575-.054-56.26-.143-112.63-.198z",
-        "stroke-width": ".395",
-        fill: "#1976d2",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
       },
       {
-        d: "M23.046 238.939c-6.098 10.563-6.69 11.711-6.224 12.078.282.224 3.18 5.044 6.44 10.712s6.016 10.355 6.123 10.417c.106.061 13.585.153 29.95.204 16.367.052 29.994.23 30.285.399.473.273-1.08 3.094-14.637 26.574l-15.166 26.269 12.907 21.865c7.1 12.026 12.982 21.906 13.068 21.956s23.257-39.831 51.492-88.624c11.352-19.617 21.214-36.64 30.37-52.442 23.308-40.452 30.68-53.468 30.73-54.132-1.096-.11-6.141-.187-13.006-.216-3.945-.01-7.82-.02-12.75-.002l-25.341.092-15.42 26.706c-14.256 24.693-15.445 26.663-16.278 26.86l-.023.037c-.012.003-1.622-.001-1.826 0-4.29.062-20.453.063-40.226-.01-22.632-.082-41.615-.125-42.183-.096-.567.03-1.147-.03-1.29-.132-.141-.102-3.29 5.066-6.996 11.485zm205.16-190.3c-.123.149 5.62 10.392 12.761 22.763 12.2 21.131 89.393 155.03 96.276 167 1.503 2.613 2.92 4.803 3.443 5.348.9-1.249 3.532-5.63 7.954-13.219a1343 1343 0 0 1 10.05-17.76l6.606-11.443c.691-1.403.753-1.818.652-2.117-.161-.48-6.903-12.332-14.982-26.337-8.078-14.005-14.824-25.849-14.99-26.32a.73.73 0 0 1-.01-.366l-.426-.913 21.636-36.976c3.69-6.307 6.425-11.042 9.471-16.29 9.158-15.948 12.036-21.189 11.895-21.55-.126-.324-2.7-4.83-5.72-10.017-3.021-5.185-5.845-10.148-6.275-11.026-.483-.987-.734-1.364-1.1-1.456-.054.014-.083.018-.144.035-.42.112-5.455.195-11.19.185s-11.22.024-12.187.073l-1.76.089-14.998 25.978c-12.824 22.212-15.084 25.964-15.595 25.883-.024-.004-.15-.189-.235-.301-.109.066-.2.09-.271.05-.256-.148-7.144-11.902-15.306-26.119L279.4 48.817c-.116-.186-.444-.744-.458-.752-.476-.275-50.502.287-50.737.57zm-18.646 283.09c-.047.109-.026.262.043.48.328 1.05 25.338 43.735 25.772 43.985.206.119 14.178.239 31.05.266 26.65.044 30.749.152 31.234.832.307.43 9.987 17.214 21.513 37.296s21.152 36.627 21.394 36.767 5.926.243 12.633.23c6.705-.013 12.4.099 12.657.246.131.076.381-.141.851-.795l6.008-10.406c5.234-9.065 6.62-11.684 6.294-11.888-.575-.36-15.597-26.643-23.859-41.482-3.09-5.45-5.37-9.516-5.44-9.774-.196-.712-.066-.822 1.155-.98 1.956-.252 57.397-.057 58.071.205.237.092.79-.569 2.593-3.497 1.866-3.067 5.03-8.524 11.001-18.866 7.22-12.505 13.043-22.784 12.941-22.843s-.77-.051-1.489.016l-.046.001c-4.451.204-33.918.203-149.74.025-38.96-.06-69.786-.09-71.912-.072-1.12.01-2.095.076-2.66.172a.3.3 0 0 0-.062.083z",
-        "stroke-width": ".395",
-        fill: "#64b5f6",
+        d: "M12 10.2v7.6M8.7 12.1l6.6 3.8M15.3 12.1l-6.6 3.8",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  console: {
-    viewBox: "0 0 16 16",
+  "file-type-shell-solid": {
+    name: "file-type-shell-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
       {
-        d: "M2 2a1 1 0 0 0-1 1v10c0 .554.446 1 1 1h12c.554 0 1-.446 1-1V3a1 1 0 0 0-1-1zm0 3h12v8H2zm1 2 2 2-2 2 1 1 3-3-3-3zm5 3.5V12h5v-1.5z",
-        fill: "#ff7043",
+        d: "M8.2 11.3l2.7 2.7-2.7 2.7M12.9 16.8h3",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  database: {
-    viewBox: "0 0 32 32",
+  "file-type-database-solid": {
+    name: "file-type-database-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#a83279,#f59ad0))",
+        stroke: "var(--culmen-icon-file,light-dark(#a83279,#f59ad0))",
+      },
       {
-        d: "M16 24c-5.525 0-10-.9-10-2v4c0 1.1 4.475 2 10 2s10-.9 10-2v-4c0 1.1-4.475 2-10 2m0-8c-5.525 0-10-.9-10-2v4c0 1.1 4.475 2 10 2s10-.9 10-2v-4c0 1.1-4.475 2-10 2m0-12C10.477 4 6 4.895 6 6v4c0 1.1 4.475 2 10 2s10-.9 10-2V6c0-1.105-4.477-2-10-2",
-        fill: "#ffca28",
+        d: "M8.1 11.7c0-0.9 1.75-1.55 3.9-1.55s3.9 0.65 3.9 1.55-1.75 1.55-3.9 1.55-3.9-0.65-3.9-1.55zM8.1 11.7v4.6c0 0.9 1.75 1.55 3.9 1.55s3.9-0.65 3.9-1.55v-4.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  graphql: {
-    viewBox: "0 0 32 32",
+  "file-type-graphql-solid": {
+    name: "file-type-graphql-solid",
     paths: [
-      { d: "M6 20h20v2H6z", fill: "#ec407a" },
-      { d: "M4 21a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M13 27a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M22 21a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M6 10h20v2H6z", fill: "#ec407a" },
-      { d: "M4 11a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M13 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M22 11a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill: "#ec407a" },
-      { d: "M6 12h2v10H6zm18-2h2v12h-2z", fill: "#ec407a" },
-      { d: "m5.014 19.41 11.674 6.866L15.674 28 4 21.134z", fill: "#ec407a" },
       {
-        d: "M26.688 21.724 15.014 28.59 14 26.866 25.674 20zM5.124 10.382l11.415-7.29 1.077 1.686L6.2 12.068z",
-        fill: "#ec407a",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
       },
       {
-        d: "m25.798 12.067-11.415-7.29 1.077-1.685 11.415 7.29zM6.2 19.932l11.416 7.29-1.077 1.686-11.415-7.29z",
-        fill: "#ec407a",
+        d: "M12 11.2l-3.4 5.6h6.8z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
       {
-        d: "m26.875 21.619-11.415 7.29-1.077-1.687 11.415-7.289zM5.877 22.6 16.04 3.686l1.762.946L7.638 23.546z",
-        fill: "#ec407a",
+        d: "M10.6 11.2a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM7.199999999999999 16.8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM14 16.8a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
-      { d: "M24.361 23.545 14.197 4.633l1.761-.947 10.165 18.913z", fill: "#ec407a" },
     ],
   },
-  prisma: {
-    viewBox: "0 0 32 32",
+  "file-type-prisma-solid": {
+    name: "file-type-prisma-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
       {
-        d: "m27.777 22.617-.459-.946L18.43 3.26a2.25 2.25 0 0 0-1.914-1.256A2 2 0 0 0 16.379 2a2.23 2.23 0 0 0-1.891 1.042L4.348 19.056a2.2 2.2 0 0 0 .025 2.417l4.957 7.488A2.34 2.34 0 0 0 11.29 30a2.4 2.4 0 0 0 .655-.092l14.387-4.149a2.32 2.32 0 0 0 1.458-1.234 2.21 2.21 0 0 0-.013-1.908m-3.538.604-11.268 3.25 4.075-19.033 7.568 15.671-.376.098Z",
-        fill: "#00bfa5",
+        d: "M8.45 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6M13.55 13.15v3.7M13.55 14.85c0.1-1.1 0.9-1.7 2-1.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  http: {
-    viewBox: "0 0 32 32",
+  "file-type-http-solid": {
+    name: "file-type-http-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
       {
-        d: "M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2m11.3 10h-5.64a22.5 22.5 0 0 0-2.705-7.616A12.03 12.03 0 0 1 27.3 12M20 16c0 .693-.037 1.357-.094 2h-7.811A22 22 0 0 1 12 16c0-.693.037-1.357.094-2h7.811c.058.643.095 1.307.095 2m-4 12c-.115 0-.226-.014-.34-.017A20.4 20.4 0 0 1 12.368 20h7.264a20.4 20.4 0 0 1-3.292 7.983c-.114.003-.225.017-.34.017m-3.632-16a20.4 20.4 0 0 1 3.292-7.983c.114-.003.225-.017.34-.017s.226.014.34.017A20.4 20.4 0 0 1 19.632 12Zm.683-7.618A22.4 22.4 0 0 0 10.339 12H4.7a12.03 12.03 0 0 1 8.35-7.618ZM4.18 14h5.91c-.052.647-.091 1.307-.091 2s.039 1.353.091 2H4.18a11.2 11.2 0 0 1 0-4m.52 6h5.638a22.4 22.4 0 0 0 2.712 7.618A12.03 12.03 0 0 1 4.7 20m14.255 7.616A22.5 22.5 0 0 0 21.661 20H27.3a12.03 12.03 0 0 1-8.344 7.616ZM27.819 18h-5.91c.052-.647.091-1.307.091-2s-.039-1.353-.091-2h5.91a11.2 11.2 0 0 1 0 4",
-        fill: "#e53935",
+        d: "M7.7 12.3h8.4M14.2 10.3l2 2-2 2M16.3 16h-8.4M9.8 14l-2 2 2 2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  settings: {
-    fill: "none",
-    viewBox: "0 0 24 24",
+  "file-type-settings-solid": {
+    name: "file-type-settings-solid",
     paths: [
-      { d: "M0 0h24v24H0z" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M12 9.91C12.61 9.91 12.71 10.78 13.26 11.02 13.81 11.25 14.48 10.69 14.89 11.11 15.33 11.53 14.78 12.22 15.01 12.79 15.23 13.33 16.09 13.41 16.09 14 16.09 14.61 15.22 14.71 14.98 15.26 14.75 15.81 15.31 16.48 14.89 16.89 14.47 17.33 13.78 16.78 13.21 17.01 12.67 17.23 12.59 18.09 12 18.09 11.39 18.09 11.29 17.22 10.74 16.98 10.19 16.75 9.52 17.31 9.11 16.89 8.67 16.47 9.22 15.78 8.99 15.21 8.77 14.67 7.91 14.59 7.91 14 7.91 13.39 8.78 13.29 9.02 12.74 9.25 12.19 8.69 11.52 9.11 11.11 9.53 10.67 10.22 11.22 10.79 10.99 11.33 10.77 11.41 9.91 12 9.91z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.6.6 0 0 0-.18-.03c-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1q.09.03.18.03c.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64zm-1.98-1.71c.04.31.05.52.05.73s-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4m0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2",
-        fill: "#42a5f5",
+        d: "M10.75 14a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0 -2.5 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  tune: {
-    viewBox: "0 0 32 32",
+  "file-type-config-solid": {
+    name: "file-type-config-solid",
     paths: [
-      { d: "M12 10h10v2H12z", fill: "#fbc02d" },
-      { d: "M16 4h2v8h-2zm4 18h10v2H20zm4 2h2v4h-2zm0-20h2v14h-2zM2 18h10v2H2z", fill: "#fbc02d" },
-      { d: "M6 18h2v10H6zM6 4h2v10H6zm10 12h2v12h-2z", fill: "#fbc02d" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M7.6 12.1h1.2M12.4 12.1h4M7.6 16h4M15.2 16h1.2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
+      {
+        d: "M9.1 12.1a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 -3 0zM11.9 16a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 -3 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
+      },
     ],
   },
-  lock: {
-    viewBox: "0 0 32 32",
+  "file-type-lock-solid": {
+    name: "file-type-lock-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M10 13v-1a2 2 0 0 1 4 0v1",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M25 12h-3V8a6 6 0 0 0-12 0v4H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V13a1 1 0 0 0-1-1M14 8a2 2 0 0 1 4 0v4h-4Zm2 17a4 4 0 1 1 4-4 4 4 0 0 1-4 4",
-        fill: "#ffd54f",
+        d: "M9.9 13h4.199999999999999a1.3 1.3 0 0 1 1.3 1.3v2.1a1.3 1.3 0 0 1 -1.3 1.3h-4.199999999999999a1.3 1.3 0 0 1 -1.3 -1.3v-2.1a1.3 1.3 0 0 1 1.3 -1.3z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  key: {
-    viewBox: "0 0 32 32",
+  "file-type-key-solid": {
+    name: "file-type-key-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
       {
-        d: "M30 14H17.738a8 8 0 1 0 0 4H24v4h4v-4h2Zm-20 5a3 3 0 1 1 3-3 3.003 3.003 0 0 1-3 3",
-        fill: "#26a69a",
+        d: "M7.6 15.8a2 2 0 1 0 4 0 2 2 0 1 0 -4 0zM11.05 14.35l4.35-4.15M13.6 11.9l1.7 1.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  certificate: {
-    viewBox: "0 0 16 16",
+  "file-type-certificate-solid": {
+    name: "file-type-certificate-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
       {
-        d: "M2 2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h6v3l2-1.25L12 14v-3h2a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Zm0 1h4v1H2Zm6 0 2 1.25L12 3v2.5l2 1-2 1V10l-2-1.25L8 10V7.5l-2-1 2-1zM2 5h3v1H2Zm0 2h3v1H2Zm0 2h4v1H2Z",
-        fill: "#ff5722",
+        d: "M9.4 12.6a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zM10.5 15.1l-0.7 3.1 2.2-1.1 2.2 1.1-0.7-3.1",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  log: {
-    fill: "none",
-    viewBox: "0 0 24 24",
+  "file-type-log-solid": {
+    name: "file-type-log-solid",
     paths: [
-      { d: "M0 0h24v24H0z" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a5a78,#a9b8d4))",
+      },
+      {
+        d: "M10.8 11.2h5.6M10.8 14h5.6M10.8 16.8h5.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M19 5v9h-5v5H5V5zm0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10l6-6V5c0-1.1-.9-2-2-2m-7 11H7v-2h5zm5-4H7V8h10z",
-        fill: "#afb42b",
+        d: "M7.05 11.2a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0zM7.05 14a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0zM7.05 16.8a0.95 0.95 0 1 0 1.9 0 0.95 0.95 0 1 0 -1.9 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  diff: {
-    fill: "none",
-    viewBox: "0 0 24 24",
+  "file-type-diff-solid": {
+    name: "file-type-diff-solid",
     paths: [
-      { d: "M0 0h24v24H0z" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
       {
-        d: "M18 23H4c-1.1 0-2-.9-2-2V7h2v14h14zM14.5 7V5h-2v2h-2v2h2v2h2V9h2V7zm2 6h-6v2h6zM15 1H8c-1.1 0-1.99.9-1.99 2L6 17c0 1.1.89 2 1.99 2H19c1.1 0 2-.9 2-2V7zm4 16H8V3h6.17L19 7.83z",
-        fill: "#42a5f5",
+        d: "M12 10.2v4.4M9.8 12.4h4.4M9.8 17.4h4.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  git: {
-    viewBox: "0 0 32 32",
+  "file-type-git-solid": {
+    name: "file-type-git-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
+      {
+        d: "M9.2 12.6v3M14.8 12.6c0 1.6-1.2 2.1-2.8 2.1h-1.2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M13.172 2.828 11.78 4.22l1.91 1.91 2 2A2.986 2.986 0 0 1 20 10.81a3.25 3.25 0 0 1-.31 1.31l2.06 2a2.68 2.68 0 0 1 3.37.57 2.86 2.86 0 0 1 .88 2.117 3.02 3.02 0 0 1-.856 2.109A2.9 2.9 0 0 1 23 19.81a2.93 2.93 0 0 1-2.13-.87 2.694 2.694 0 0 1-.56-3.38l-2-2.06a3 3 0 0 1-.31.12V20a3 3 0 0 1 1.44 1.09 2.92 2.92 0 0 1 .56 1.72 2.88 2.88 0 0 1-.878 2.128 2.98 2.98 0 0 1-2.048.871 2.981 2.981 0 0 1-2.514-4.719A3 3 0 0 1 16 20v-6.38a2.96 2.96 0 0 1-1.44-1.09 2.9 2.9 0 0 1-.56-1.72 2.9 2.9 0 0 1 .31-1.31l-3.9-3.9-7.579 7.572a4 4 0 0 0-.001 5.658l10.342 10.342a4 4 0 0 0 5.656 0l10.344-10.344a4 4 0 0 0 0-5.656L18.828 2.828a4 4 0 0 0-5.656 0",
-        fill: "#e64a19",
+        d: "M7.85 11.4a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0zM7.85 16.9a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0zM13.450000000000001 11.4a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0 -2.7 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  docker: {
-    viewBox: "0 0 24 24",
+  "file-type-container-solid": {
+    name: "file-type-container-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#0c6bb8,#6fc0ff))",
+      },
       {
-        d: "M21.81 10.25c-.06-.04-.56-.43-1.64-.43-.28 0-.56.03-.84.08-.21-1.4-1.38-2.11-1.43-2.14l-.29-.17-.18.27c-.24.36-.43.77-.51 1.19-.2.8-.08 1.56.33 2.21-.49.28-1.29.35-1.46.35H2.62c-.34 0-.62.28-.62.63 0 1.15.18 2.3.58 3.38.45 1.19 1.13 2.07 2 2.61.98.6 2.59.94 4.42.94.79 0 1.61-.07 2.42-.22 1.12-.2 2.2-.59 3.19-1.16A8.3 8.3 0 0 0 16.78 16c1.05-1.17 1.67-2.5 2.12-3.65h.19c1.14 0 1.85-.46 2.24-.85.26-.24.45-.53.59-.87l.08-.24zm-17.96.99h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H3.85c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.43 0h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H6.28c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.47 0h1.75c.1 0 .17-.07.17-.16V9.5c0-.08-.06-.16-.17-.16H8.75c-.08 0-.15.07-.15.16v1.58c0 .09.06.16.15.16m2.44 0h1.77c.08 0 .15-.07.15-.16V9.5c0-.08-.06-.16-.15-.16h-1.77c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16M6.28 9h1.76c.08 0 .16-.09.16-.18V7.25c0-.09-.07-.16-.16-.16H6.28c-.09 0-.16.06-.16.16v1.57c.01.09.07.18.16.18m2.47 0h1.75c.1 0 .17-.09.17-.18V7.25c0-.09-.06-.16-.17-.16H8.75c-.08 0-.15.06-.15.16v1.57c0 .09.06.18.15.18m2.44 0h1.77c.08 0 .15-.09.15-.18V7.25c0-.09-.07-.16-.15-.16h-1.77c-.08 0-.15.06-.15.16v1.57c0 .09.07.18.15.18m0-2.28h1.77c.08 0 .15-.07.15-.16V5c0-.1-.07-.17-.15-.17h-1.77c-.08 0-.15.06-.15.17v1.56c0 .08.07.16.15.16m2.46 4.52h1.76c.09 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16h-1.76c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16",
-        fill: "#0288d1",
+        d: "M8 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM11.299999999999999 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM14.6 14.3h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6zM11.299999999999999 11h1.4000000000000001a0.6 0.6 0 0 1 0.6 0.6v1.4000000000000001a0.6 0.6 0 0 1 -0.6 0.6h-1.4000000000000001a0.6 0.6 0 0 1 -0.6 -0.6v-1.4000000000000001a0.6 0.6 0 0 1 0.6 -0.6z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  kubernetes: {
-    viewBox: "0 0 24 24",
+  "file-type-kubernetes-solid": {
+    name: "file-type-kubernetes-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
       {
-        d: "M12.074 1.424a.638.638 0 0 0-.686.691v.173c.015.2.044.402.087.588.058.358.085.73.07 1.102a.65.65 0 0 1-.201.33l-.014.258a7 7 0 0 0-1.117.17 7.9 7.9 0 0 0-4.012 2.292l-.213-.157a.56.56 0 0 1-.374-.042 6 6 0 0 1-.829-.747c-.129-.143-.26-.299-.403-.428l-.128-.1a.8.8 0 0 0-.431-.171c-.2 0-.372.07-.501.212-.2.301-.127.675.16.904l.013.014c.03.029.087.072.115.1q.258.172.515.3c.33.186.631.403.918.647a.63.63 0 0 1 .114.358l.2.17a7.82 7.82 0 0 0-1.232 5.546l-.271.07a.84.84 0 0 1-.275.274c-.358.086-.73.17-1.102.17-.186 0-.387 0-.588.057l-.156.03h-.014v.015c-.043 0-.086.014-.115.014a.62.62 0 0 0-.4.789.625.625 0 0 0 .772.386 1 1 0 0 0 .188-.045c.186-.057.37-.127.528-.213a7.4 7.4 0 0 1 1.103-.316c.114 0 .244.057.33.129l.285-.042a8.04 8.04 0 0 0 3.54 4.426l-.1.258a.8.8 0 0 1 .044.358c-.143.344-.33.687-.56.987-.114.172-.215.33-.344.501 0 .043.001.117-.056.16-.014.043-.044.072-.059.114a.615.615 0 0 0 .372.787.62.62 0 0 0 .79-.372c.028-.043.055-.143.083-.143.072-.2.131-.387.174-.574a5.4 5.4 0 0 1 .473-1.102.5.5 0 0 1 .271-.129l.143-.257c1.82.702 3.84.701 5.688.014l.115.23a.53.53 0 0 1 .3.198c.186.33.301.674.43 1.032.043.187.102.373.174.588.028 0 .055.086.084.129.014.043.03.071.044.114a.61.61 0 0 0 .845.216.614.614 0 0 0 .213-.845c-.014-.057-.056-.13-.056-.174-.115-.157-.23-.329-.344-.486-.215-.316-.371-.63-.543-.974a.48.48 0 0 1 .042-.372 1.2 1.2 0 0 1-.1-.244c1.661-1.002 2.951-2.577 3.539-4.454.086.014.17.028.271.042.086-.115.201-.115.33-.115.387.057.73.16 1.103.302q.235.128.514.213c.058.014.116.03.202.03v.015c0 .014.058.013.1.028.344.043.617-.202.689-.532a.617.617 0 0 0-.532-.7c-.057-.014-.127-.03-.17-.072h-.588a7 7 0 0 1-1.102-.202.6.6 0 0 1-.274-.257l-.272-.07a7.8 7.8 0 0 0-1.262-5.531l.23-.2a.44.44 0 0 1 .114-.343c.273-.244.589-.46.918-.647a3.6 3.6 0 0 0 .5-.3 1 1 0 0 0 .13-.1c.043-.028.086-.058.086-.087.258-.243.273-.63 0-.859-.214-.257-.601-.257-.845 0-.043 0-.1.059-.142.087a11 11 0 0 0-.403.428c-.244.272-.53.532-.831.747a.55.55 0 0 1-.372.042l-.23.171a7.98 7.98 0 0 0-5.098-2.462l-.014-.274a.5.5 0 0 1-.201-.314 5.6 5.6 0 0 1 .07-1.102 4 4 0 0 0 .087-.588v-.316a.62.62 0 0 0-.546-.548m-.842 4.773-.174 3.223h-.014a.56.56 0 0 1-.114.302.543.543 0 0 1-.745.13h-.014L7.536 7.973a6.23 6.23 0 0 1 3.035-1.662c.23-.043.446-.086.66-.115zm1.544 0a6.38 6.38 0 0 1 3.682 1.777L13.837 9.85h-.014a.66.66 0 0 1-.3.073.535.535 0 0 1-.56-.518zm-6.2 2.938 2.406 2.19v.015c.086.071.157.16.157.274a.523.523 0 0 1-.372.657v.014l-3.095.89a6.4 6.4 0 0 1 .904-4.04m10.842.042c.73 1.189 1.032 2.595.932 3.984l-3.109-.89-.014-.014a.5.5 0 0 1-.257-.17.53.53 0 0 1 .056-.761l-.014-.042zm-5.915 2.322h.988l.615.758-.215.96-.887.431-.887-.43-.23-.96zm-2.308 2.65h.115c.243 0 .46.17.545.414 0 .1.001.23-.056.302v.042l-1.22 2.966a6.33 6.33 0 0 1-2.563-3.195zm5.274 0h.344l3.193.515a6.34 6.34 0 0 1-2.563 3.223l-1.234-3.022c-.115-.258.002-.558.26-.716m-2.521 1.298a.55.55 0 0 1 .529.277h.014l1.561 2.823a5 5 0 0 1-.615.171 6.4 6.4 0 0 1-3.481-.17l1.561-2.824h.014c.043-.1.115-.144.216-.215a.5.5 0 0 1 .201-.062",
-        fill: "#448aff",
+        d: "M7.78 11.15v5.7M11.18 11.15l-3.4 3.5M9.08 13.45l2.2 3.4M13.28 12.5a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0-2.7 0zM13.03 15.35a1.6 1.5 0 1 0 3.2 0 1.6 1.5 0 1 0-3.2 0z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  terraform: {
-    viewBox: "0 0 32 32",
+  "file-type-terraform-solid": {
+    name: "file-type-terraform-solid",
     paths: [
-      { d: "m2 10 8 4V6L2 2zm10 5 8 4v-8l-8-4zm0 11 8 4v-8l-8-4zm10-14v8l8-4V8z", fill: "#5c6bc0" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+        stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
+      },
+      {
+        d: "M7.98 11.15h3.9M9.92 11.15v5.7M16.02 11.2c-1-0.2-1.7 0.3-1.7 1.5v4.15M13.63 13.45h2.2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  nodejs: {
-    viewBox: "0 0 32 32",
+  "file-type-node-solid": {
+    name: "file-type-node-solid",
     paths: [
       {
-        d: "M16 20.003v2h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-2v-2h4v-2h-4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v2Z",
-        fill: "#8bc34a",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
       },
       {
-        d: "m16 3.003-12 7v14l4 2h6v-13.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v11.5H8l-2-1.034V11.15l10-5.833 10 5.833v11.703l-10 5.833-1.745-1.022L13 29.253l3 1.75 12-7v-14Z",
-        fill: "#8bc34a",
+        d: "M12 10.2l3.4 1.95v3.7l-3.4 1.95-3.4-1.95v-3.7z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  npm: {
-    viewBox: "0 0 32 32",
-    paths: [{ d: "M4 4v24h24V4Zm20 20h-4V12h-4v12H8V8h16Z", fill: "#e53935" }],
+  "file-type-package-solid": {
+    name: "file-type-package-solid",
+    paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M12 10.2l3.4 1.95v3.7l-3.4 1.95-3.4-1.95v-3.7zM8.6 12.15l3.4 1.95 3.4-1.95M12 14.1v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
+    ],
   },
-  vite: {
-    viewBox: "0 0 32 32",
+  "file-type-vite-solid": {
+    name: "file-type-vite-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
       {
-        d: "M29.313 12h-6.664a1.427 1.427 0 0 1-1.1-2.24l4.398-6.676A.703.703 0 0 0 25.397 2H8.428a.62.62 0 0 0-.55.289l-5.77 8.627A.703.703 0 0 0 2.658 12h8.175a1.427 1.427 0 0 1 1.099 2.24l-4.48 6.676A.702.702 0 0 0 8 22l6.695.002A1.34 1.34 0 0 1 16 23.375v5.934a.652.652 0 0 0 1.168.433l12.694-16.586a.725.725 0 0 0-.55-1.156",
-        fill: "#a0f",
+        d: "M13 10.2l-4.1 4.5h3l-0.9 3.3 4.1-4.5h-3z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  vitest: {
-    viewBox: "0 0 32 32",
+  "file-type-vitest-solid": {
+    name: "file-type-vitest-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+        stroke: "var(--culmen-icon-file,light-dark(#4a7a12,#a9d65c))",
+      },
       {
-        d: "M15.438 29.636a.685.685 0 0 1-1.029.213L2.274 20.755A.65.65 0 0 1 2 20.187V9.175a.715.715 0 0 1 1.166-.568l7.404 5.612a1.47 1.47 0 0 0 2.125-.497l6.102-11.367A.72.72 0 0 1 19.414 2h9.872a.76.76 0 0 1 .617 1.137l-14.465 26.57Z",
-        fill: "#00e676",
+        d: "M8.2 14.3l2.5 2.5 5.1-5.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  eslint: {
-    viewBox: "0 0 32 32",
+  "file-type-lint-solid": {
+    name: "file-type-lint-solid",
     paths: [
       {
-        d: "M22.713 4H9.287a.5.5 0 0 0-.432.248l-6.708 11.5a.5.5 0 0 0 0 .504l6.708 11.5a.5.5 0 0 0 .432.248h13.426a.5.5 0 0 0 .432-.248l6.708-11.5a.5.5 0 0 0 0-.504l-6.708-11.5A.5.5 0 0 0 22.713 4m-6.937 20.888-7.5-3.75A.5.5 0 0 1 8 20.691v-9.382a.5.5 0 0 1 .276-.447l7.5-3.75a.5.5 0 0 1 .448 0l7.5 3.75a.5.5 0 0 1 .276.447v9.382a.5.5 0 0 1-.276.447l-7.5 3.75a.5.5 0 0 1-.448 0",
-        fill: "#3f51b5",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
       },
       {
-        d: "M22 19.441v-6.882a.5.5 0 0 0-.276-.447l-5.5-2.75a.5.5 0 0 0-.448 0l-5.5 2.75a.5.5 0 0 0-.276.447v6.882a.5.5 0 0 0 .276.447l5.5 2.75a.5.5 0 0 0 .448 0l5.5-2.75a.5.5 0 0 0 .276-.447",
-        fill: "#7986cb",
+        d: "M8.4 13.2a2.9 2.9 0 1 0 5.8 0 2.9 2.9 0 1 0 -5.8 0zM13.5 15.4l2.4 2.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  prettier: {
-    viewBox: "0 0 16 16",
+  "file-type-format-solid": {
+    name: "file-type-format-solid",
     paths: [
-      { d: "M2 8h4v1H2zm0 6h4v1H2zm9-10h3v1h-3zM2 2h3v1H2z", fill: "#f44336" },
-      { d: "M9 2h3v1H9zm1 4h4v1h-4zm-5 6h1v1H5zm-3-2h6v1H2z", fill: "#f9a825" },
-      { d: "M2 12h3v1H2zm7-4h5v1H9zM2 4h4v1H2zm3-2h4v1H5z", fill: "#26a69a" },
-      { d: "M2 6h3v1H2zm7-2h2v1H9zm-1 6h4v1H8z", fill: "#ba68c8" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M7.6 11.2h4.6M15.4 11.2h1M7.6 14h1.6M12.4 14h4M7.6 16.8h5.8",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  storybook: {
-    viewBox: "0 0 32 32",
+  "file-type-storybook-solid": {
+    name: "file-type-storybook-solid",
     paths: [
       {
-        d: "m24.95 28.948-18-.9a1 1 0 0 1-.95-1V6.906a1 1 0 0 1 .9-.995l18-1.905A1 1 0 0 1 26 5v22.949a1 1 0 0 1-1.05.998Z",
-        fill: "#ff4081",
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
       },
       {
-        d: "m20 8.52.19-4.242 3.649-.275.16 4.37a.28.28 0 0 1-.276.283.3.3 0 0 1-.188-.063L22.123 7.52l-1.668 1.23a.29.29 0 0 1-.398-.055A.27.27 0 0 1 20 8.52m-2.128 6.647c0 .487 3.448.25 3.912-.094 0-3.324-1.87-5.073-5.298-5.073-3.421 0-5.345 1.774-5.345 4.436 0 4.642 6.561 4.735 6.561 7.266a1.022 1.022 0 0 1-1.164 1.13c-1.047 0-1.459-.512-1.413-2.242 0-.375-3.984-.494-4.101 0-.308 4.198 2.426 5.41 5.56 5.41C19.619 26 22 24.45 22 21.658c0-4.973-6.653-4.842-6.653-7.31a1.08 1.08 0 0 1 1.243-1.13c.478 0 1.354.08 1.282 1.949",
-        fill: "#fafafa",
+        d: "M8.9 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM8.9 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  figma: {
-    viewBox: "0 0 32 32",
+  "file-type-design-solid": {
+    name: "file-type-design-solid",
     paths: [
-      { d: "M12 4h4v8h-4a4 4 0 0 1-4-4 4 4 0 0 1 4-4", fill: "#f4511e" },
-      { d: "M20 12h-4V4h4a4 4 0 0 1 4 4 4 4 0 0 1-4 4", fill: "#ff8a65" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a3fb5,#cfa0ff))",
+      },
       {
-        d: "M20 12h0a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h0a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4z",
-        fill: "#29b6f6",
-        transform: "rotate(180 20 16)",
+        d: "M7.800000000000001 12.7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0 -5 0zM14.2 12.7h0.9a0.9 0.9 0 0 1 0.9 0.9v3.3a0.9 0.9 0 0 1-0.9 0.9h-3.3a0.9 0.9 0 0 1-0.9-0.9v-0.3",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
-      { d: "M12 12h4v8h-4a4 4 0 0 1-4-4 4 4 0 0 1 4-4", fill: "#7c4dff" },
-      { d: "M12 20h4v4a4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4", fill: "#00e676" },
     ],
   },
-  image: {
-    viewBox: "0 0 16 16",
+  "file-type-image-solid": {
+    name: "file-type-image-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+        stroke: "var(--culmen-icon-file,light-dark(#0f7a68,#62d6c1))",
+      },
+      {
+        d: "M7.5 17.1l2.7-3.5 2.1 2.4 1.2-1.3 3 2.4",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M8.5 6h4l-4-4zM3.875 1H9.5l4 4v8.6c0 .773-.616 1.4-1.375 1.4h-8.25c-.76 0-1.375-.627-1.375-1.4V2.4c0-.777.612-1.4 1.375-1.4M4 13.6h8V8l-2.625 2.8L8 9.4zm1.25-7.7c-.76 0-1.375.627-1.375 1.4s.616 1.4 1.375 1.4c.76 0 1.375-.627 1.375-1.4S6.009 5.9 5.25 5.9",
-        fill: "#26a69a",
+        d: "M13.45 11.4a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  svg: {
-    viewBox: "0 0 32 32",
+  "file-type-vector-solid": {
+    name: "file-type-vector-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+        stroke: "var(--culmen-icon-file,light-dark(#8a5a00,#f0b75a))",
+      },
+      {
+        d: "M8.4 16c0-2.8 1.6-4.6 3.6-4.6s3.6 1.8 3.6 4.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M29.168 14.03a2.7 2.7 0 0 0-1.968-.83 2.51 2.51 0 0 0-1.929.8h-4.443l3.078-3.078a2.835 2.835 0 0 0 2.857-2.842 2.6 2.6 0 0 0-.831-1.969 2.82 2.82 0 0 0-2.014-.788 2.67 2.67 0 0 0-1.968.788 2.36 2.36 0 0 0-.812 1.922L18 11.17V6.726a2.51 2.51 0 0 0 .8-1.929 2.7 2.7 0 0 0-.832-1.968 2.745 2.745 0 0 0-3.936 0 2.7 2.7 0 0 0-.832 1.968 2.51 2.51 0 0 0 .8 1.93v4.443l-3.138-3.138a2.36 2.36 0 0 0-.812-1.922 2.66 2.66 0 0 0-1.968-.788 2.83 2.83 0 0 0-2.014.788 2.6 2.6 0 0 0-.831 1.969 2.74 2.74 0 0 0 .831 2.013 2.8 2.8 0 0 0 2.026.829l3.078 3.078H6.729a2.51 2.51 0 0 0-1.929-.8 2.7 2.7 0 0 0-1.968.831 2.745 2.745 0 0 0 0 3.937 2.7 2.7 0 0 0 1.968.832 2.51 2.51 0 0 0 1.929-.8h4.443l-3.078 3.077a2.835 2.835 0 0 0-2.857 2.842 2.6 2.6 0 0 0 .831 1.969 2.82 2.82 0 0 0 2.014.788 2.67 2.67 0 0 0 1.968-.788 2.36 2.36 0 0 0 .812-1.922L14 20.827v4.444a2.51 2.51 0 0 0-.8 1.929 2.784 2.784 0 0 0 4.768 1.968A2.7 2.7 0 0 0 18.8 27.2a2.51 2.51 0 0 0-.8-1.929v-4.444l3.138 3.138a2.36 2.36 0 0 0 .812 1.922 2.66 2.66 0 0 0 1.968.788 2.83 2.83 0 0 0 2.014-.788 2.6 2.6 0 0 0 .831-1.969 2.74 2.74 0 0 0-.831-2.013 2.8 2.8 0 0 0-2.026-.829L20.828 18h4.443a2.51 2.51 0 0 0 1.93.8 2.784 2.784 0 0 0 1.967-4.769Z",
-        fill: "#ffb300",
+        d: "M7.7 15.4h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4zM14.9 15.4h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4zM11.3 10.3h1.4000000000000001a0.4 0.4 0 0 1 0.4 0.4v1.4000000000000001a0.4 0.4 0 0 1 -0.4 0.4h-1.4000000000000001a0.4 0.4 0 0 1 -0.4 -0.4v-1.4000000000000001a0.4 0.4 0 0 1 0.4 -0.4z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  font: {
-    viewBox: "0 0 32 32",
+  "file-type-font-solid": {
+    name: "file-type-font-solid",
     paths: [
-      { d: "M24 28h4L18 4h-4L4 28h4l8-19.422", fill: "#f44336" },
-      { d: "M8 20h16v4H8z", fill: "#f44336" },
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
+      {
+        d: "M7.33 16.85l2.1-5.7 2.1 5.7M8.07 15.05h2.7M13.28 15a1.7 1.85 0 1 0 3.4 0 1.7 1.85 0 1 0-3.4 0zM16.68 13.15v3.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
     ],
   },
-  audio: {
-    viewBox: "0 0 32 32",
+  "file-type-audio-solid": {
+    name: "file-type-audio-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+        stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
+      },
+      {
+        d: "M10.6 16.3v-5l4.5-0.9v4.9",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
+      },
       {
-        d: "M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2m6 10h-4v8a4 4 0 1 1-4-4 3.96 3.96 0 0 1 2 .555V8h6Z",
-        fill: "#ef5350",
+        d: "M8 16.4a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0zM12.5 15.5a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0 -2.8 0z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  video: {
-    viewBox: "0 0 32 32",
+  "file-type-video-solid": {
+    name: "file-type-video-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
+      },
       {
-        d: "m24 6 2 6h-4l-2-6h-3l2 6h-4l-2-6h-3l2 6H8L6 6H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V6Z",
-        fill: "#ff9800",
+        d: "M9.9 11.3a0.8 0.8 0 0 1 1.2-0.7l4.3 2.7a0.8 0.8 0 0 1 0 1.4l-4.3 2.7a0.8 0.8 0 0 1-1.2-0.7z",
+        fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        stroke: "none",
       },
     ],
   },
-  pdf: {
-    viewBox: "0 0 24 24",
+  "file-type-pdf-solid": {
+    name: "file-type-pdf-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+        stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
+      },
       {
-        d: "M13 9h5.5L13 3.5zM6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m4.93 10.44c.41.9.93 1.64 1.53 2.15l.41.32c-.87.16-2.07.44-3.34.93l-.11.04.5-1.04c.45-.87.78-1.66 1.01-2.4m6.48 3.81c.18-.18.27-.41.28-.66.03-.2-.02-.39-.12-.55-.29-.47-1.04-.69-2.28-.69l-1.29.07-.87-.58c-.63-.52-1.2-1.43-1.6-2.56l.04-.14c.33-1.33.64-2.94-.02-3.6a.85.85 0 0 0-.61-.24h-.24c-.37 0-.7.39-.79.77-.37 1.33-.15 2.06.22 3.27v.01c-.25.88-.57 1.9-1.08 2.93l-.96 1.8-.89.49c-1.2.75-1.77 1.59-1.88 2.12-.04.19-.02.36.05.54l.03.05.48.31.44.11c.81 0 1.73-.95 2.97-3.07l.18-.07c1.03-.33 2.31-.56 4.03-.75 1.03.51 2.24.74 3 .74.44 0 .74-.11.91-.3m-.41-.71.09.11c-.01.1-.04.11-.09.13h-.04l-.19.02c-.46 0-1.17-.19-1.9-.51.09-.1.13-.1.23-.1 1.4 0 1.8.25 1.9.35M7.83 17c-.65 1.19-1.24 1.85-1.69 2 .05-.38.5-1.04 1.21-1.69zm3.02-6.91c-.23-.9-.24-1.63-.07-2.05l.07-.12.15.05c.17.24.19.56.09 1.1l-.03.16-.16.82z",
-        fill: "#ef5350",
+        d: "M10.33 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  word: {
-    viewBox: "0 0 24 24",
+  "file-type-word-solid": {
+    name: "file-type-word-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+        stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
+      },
       {
-        d: "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m7 1.5V9h5.5zM7 13l1.5 7h2l1.5-3 1.5 3h2l1.5-7h1v-2h-4v2h1l-.9 4.2L13 15h-2l-1.1 2.2L9 13h1v-2H6v2z",
-        fill: "#01579b",
+        d: "M8.7 11.15l1.55 5.7 1.75-4.6 1.75 4.6 1.55-5.7",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  powerpoint: {
-    viewBox: "0 0 24 24",
+  "file-type-presentation-solid": {
+    name: "file-type-presentation-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+        stroke: "var(--culmen-icon-file,light-dark(#c2410c,#ff9a66))",
+      },
       {
-        d: "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m7 1.5V9h5.5zM8 11v2h1v6H8v1h4v-1h-1v-2h2a3 3 0 0 0 3-3 3 3 0 0 0-3-3zm5 2a1 1 0 0 1 1 1 1 1 0 0 1-1 1h-2v-2z",
-        fill: "#e64a19",
+        d: "M11.2 11.1a3.5 3.5 0 1 0 3.5 3.5h-3.5zM13.7 10.1a3 3 0 0 1 2.4 2.4h-2.4z",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  table: {
-    viewBox: "0 0 24 24",
+  "file-type-spreadsheet-solid": {
+    name: "file-type-spreadsheet-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+        stroke: "var(--culmen-icon-file,light-dark(#1f7a45,#74d69b))",
+      },
       {
-        d: "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m7 1.5V9h5.5zm4 7.5h-4v2h1l-2 1.67L10 13h1v-2H7v2h1l3 2.5L8 18H7v2h4v-2h-1l2-1.67L14 18h-1v2h4v-2h-1l-3-2.5 3-2.5h1z",
-        fill: "#8bc34a",
+        d: "M8.799999999999999 10.9h6.4a1.2 1.2 0 0 1 1.2 1.2v4.199999999999999a1.2 1.2 0 0 1 -1.2 1.2h-6.4a1.2 1.2 0 0 1 -1.2 -1.2v-4.199999999999999a1.2 1.2 0 0 1 1.2 -1.2zM7.6 14.2h8.8M12 10.9v6.6",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },
-  zip: {
-    viewBox: "0 0 24 24",
+  "file-type-archive-solid": {
+    name: "file-type-archive-solid",
     paths: [
+      {
+        d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
+        fill: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+        stroke: "var(--culmen-icon-file,light-dark(#7a5b2e,#dcb87c))",
+      },
       {
-        d: "M14 17h-2v-2h-2v-2h2v2h2m0-6h-2v2h2v2h-2v-2h-2V9h2V7h-2V5h2v2h2m5-4H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2",
-        fill: "#afb42b",
+        d: "M8.3 10.6h7.3999999999999995a0.6 0.6 0 0 1 0.6 0.6v1.2a0.6 0.6 0 0 1 -0.6 0.6h-7.3999999999999995a0.6 0.6 0 0 1 -0.6 -0.6v-1.2a0.6 0.6 0 0 1 0.6 -0.6zM8.6 13v3.4a1.2 1.2 0 0 0 1.2 1.2h4.4a1.2 1.2 0 0 0 1.2-1.2v-3.4M11 15.2h2",
+        stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
+        "stroke-width": "1.6",
       },
     ],
   },

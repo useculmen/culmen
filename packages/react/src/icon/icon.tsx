@@ -1,8 +1,9 @@
 "use client";
 
-import { loadedIcon, loadIcons, type IconDrawing } from "@culmen/icons";
+import { loadedIcon, loadIcon, type IconDrawing } from "@culmen/icons";
 import {
   createContext,
+  useCallback,
   useContext,
   useState,
   useSyncExternalStore,
@@ -19,11 +20,6 @@ export function IconProvider({ sprite, children }: IconProviderProps) {
 }
 
 const stay = () => {};
-const wait = () => stay;
-const load = (redraw: () => void) => {
-  loadIcons().then(redraw, stay);
-  return stay;
-};
 
 const camelCase = (name: string) =>
   name.startsWith("--")
@@ -78,14 +74,20 @@ export function Icon({
   ...rest
 }: IconProps) {
   const sprite = useContext(Sprite);
-  const imported = typeof icon === "string" ? undefined : icon;
-  const missing = sprite === null && typeof icon === "string";
+  const name = sprite === null && typeof icon === "string" ? icon : undefined;
+  const load = useCallback(
+    (redraw: () => void) => {
+      if (name) loadIcon(name).then(redraw, stay);
+      return stay;
+    },
+    [name],
+  );
   const named = useSyncExternalStore(
-    missing ? load : wait,
-    () => (missing ? loadedIcon(icon) : undefined),
+    load,
+    () => name && loadedIcon(name),
     () => undefined,
   );
-  const drawing = imported ?? named;
+  const drawing = typeof icon === "string" ? named : icon;
   const [shown, setShown] = useState({ icon, changed: false });
   if (shown.icon !== icon) setShown({ icon, changed: true });
   const entering = shown.changed;

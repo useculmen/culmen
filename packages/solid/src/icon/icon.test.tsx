@@ -1,7 +1,7 @@
 import "@culmen/css/icon.css";
 import { describeIcon, iconSprite } from "@culmen/conformance/icon";
 import { render } from "@solidjs/web";
-import { copiedIcon, copyIcon, deleteIcon, type IconSource } from "@culmen/icons";
+import { copiedIcon, copyIcon, deleteIcon, fileTypeIcon, type IconSource } from "@culmen/icons";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
@@ -39,6 +39,25 @@ test("draws an icon given by name without a provider and keeps its space while i
   expect([...root.querySelectorAll("path")].filter((path) => before.includes(path))).toHaveLength(
     1,
   );
+  dispose();
+  container.remove();
+});
+
+test("draws a file's type in its own color, or in one the app sets", async () => {
+  const [icon, setIcon] = createSignal<IconSource>("close");
+  const container = document.createElement("div");
+  document.body.append(container);
+  const dispose = render(() => <Icon icon={icon()} label="Dockerfile" />, container);
+  flush();
+  await expect.poll(() => container.querySelector("path")).not.toBeNull();
+  setIcon(fileTypeIcon("app/Dockerfile", "solid"));
+  flush();
+  await expect.poll(() => container.querySelectorAll("path").length).toBe(2);
+  const page = () => getComputedStyle(container.querySelector("path")!).fill;
+  const own = page();
+  container.style.setProperty("--culmen-icon-file", "currentColor");
+  expect(page()).not.toBe(own);
+  expect(page()).toBe(getComputedStyle(container).color);
   dispose();
   container.remove();
 });

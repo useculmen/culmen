@@ -10,7 +10,7 @@ export default {
     "diff-view",
     "empty",
     "file-changes",
-    "file-icon",
+    "icon",
     "plan",
     "resizable",
     "terminal-output",

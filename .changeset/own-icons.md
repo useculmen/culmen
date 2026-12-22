@@ -50,4 +50,4 @@ Names now say what an icon means. These changed:
 | `users`           | `people`        |
 | `wand`            | `auto-fix`      |
 
-`fileIcon`, `fileIconNames` and `FileIconName` are now `fileTypeIcon`, `fileTypeIconNames` and `FileTypeIconName`, because `fileIcon` is the icon of a file.
+`fileIcon` and `FileIconName` are now `fileTypeIcon` and `FileTypeIconName`, because `fileIcon` is the icon of a file.

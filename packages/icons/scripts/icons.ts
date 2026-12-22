@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import areas from "../drawings/index.ts";
 import type { IconDrawing } from "../src/drawing.ts";
 import { draw, type Drawing } from "./draw.ts";
+import { fileTypeDrawings } from "./draw-file-type.ts";
 
 const icons: [string, Drawing][] = Object.values(areas).flatMap((area) => Object.entries(area));
 const names = icons.map(([name]) => name);
@@ -40,10 +41,13 @@ for (const [style, sprite] of [
   );
   writeFileSync(
     new URL(sprite, dist),
-    `<svg xmlns="http://www.w3.org/2000/svg">${drawn
+    `<svg xmlns="http://www.w3.org/2000/svg">${[
+      ...drawn.map((icon) => ({ name: icon.name, ...icon[style] })),
+      ...fileTypeDrawings,
+    ]
       .map(
         (icon) =>
-          `<symbol id="${icon.name}" viewBox="0 0 24 24" overflow="visible">${markup(icon[style])}</symbol>`,
+          `<symbol id="${icon.name}" viewBox="0 0 24 24" overflow="visible">${markup(icon)}</symbol>`,
       )
       .join("")}</svg>\n`,
   );

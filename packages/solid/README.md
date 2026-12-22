@@ -18,7 +18,7 @@ Render components inside an element with the `culmen` class. Put it on `<html>`,
 
 ## Icons
 
-Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports. The icons of file types load on demand, the first time one shows.
+Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports.
 
 ```tsx
 import { approvalIcon } from "@culmen/icons";
@@ -36,6 +36,15 @@ import { IconProvider } from "@culmen/solid/icon";
 <IconProvider sprite={sprite}>
   <App />
 </IconProvider>;
+```
+
+For a file's type, ask `fileTypeIcon` for the icon by the file's name or path. It draws a colored mark, and `"line"` or `"solid"` as the second argument puts the mark on a page.
+
+```tsx
+import { fileTypeIcon } from "@culmen/icons";
+import { Icon } from "@culmen/solid/icon";
+
+<Icon icon={fileTypeIcon("src/app.tsx")} decorative />;
 ```
 
 ## Coding agents

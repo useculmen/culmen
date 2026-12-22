@@ -1,3 +1,4 @@
+import type { FileTypeIconName } from "./files.ts";
 import type { IconName } from "./names.ts";
 
 export interface IconPath {
@@ -11,9 +12,9 @@ export interface IconPath {
 }
 
 export interface IconDrawing {
-  name: IconName;
+  name: IconName | FileTypeIconName;
   style?: string;
   paths: readonly IconPath[];
 }
 
-export type IconSource = IconName | IconDrawing;
+export type IconSource = IconName | FileTypeIconName | IconDrawing;

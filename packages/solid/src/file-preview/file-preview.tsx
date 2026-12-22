@@ -1,6 +1,7 @@
 import { createEffect, createSignal, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { FileIcon } from "../file-icon/file-icon.tsx";
+import { fileTypeIcon } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 
 export interface FilePreviewProps extends Omit<
   JSX.HTMLAttributes<HTMLSpanElement>,
@@ -54,7 +55,11 @@ export function FilePreview(props: FilePreviewProps) {
   );
   return (
     <span {...rest} class={["culmen-file-preview", props.class]} aria-hidden="true">
-      <Show when={shown()} keyed fallback={<FileIcon name={props.name} size="lg" decorative />}>
+      <Show
+        when={shown()}
+        keyed
+        fallback={<Icon icon={fileTypeIcon(props.name)} size="lg" decorative />}
+      >
         {(src) => <Picture src={src} onFail={() => setFailed(src)} />}
       </Show>
     </span>

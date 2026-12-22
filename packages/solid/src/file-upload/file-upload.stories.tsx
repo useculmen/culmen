@@ -1,8 +1,6 @@
 import "@culmen/css/file-upload.css";
 import spec from "@culmen/core/specs/file-upload";
-import fileIconSprite from "@culmen/icons/files.svg?url";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { FileIconProvider } from "../file-icon/file-icon.tsx";
 import { withIcons } from "../story-support/icons.tsx";
 import { FileUpload } from "./file-upload.tsx";
 
@@ -12,14 +10,7 @@ const meta = {
   title: "Components/Forms/FileUpload",
   component: FileUpload,
   parameters: { spec },
-  decorators: [
-    (Story) => (
-      <FileIconProvider sprite={fileIconSprite}>
-        <div style={{ "inline-size": "22rem" }}>{Story()}</div>
-      </FileIconProvider>
-    ),
-    withIcons,
-  ],
+  decorators: [(Story) => <div style={{ "inline-size": "22rem" }}>{Story()}</div>, withIcons],
   args: {
     label: "Supporting documents",
     multiple: true,

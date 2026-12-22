@@ -28,7 +28,7 @@ export function describeFilePreview(render: Render, { scripted = true } = {}) {
       const { width, height } = root.getBoundingClientRect();
       expect(width).toBe(height);
       expect(root.getAttribute("aria-hidden")).toBe("true");
-      expect(root.querySelector(".culmen-file-icon")).not.toBeNull();
+      expect(root.querySelector(".culmen-icon")).not.toBeNull();
     });
   });
 
@@ -38,7 +38,7 @@ export function describeFilePreview(render: Render, { scripted = true } = {}) {
       const root = mount({ name: "chart.png", src: picture });
       expect(imageOf(root)!.getAttribute("src")).toBe(picture);
       expect(imageOf(root)!.getAttribute("alt")).toBe("");
-      expect(root.querySelector(".culmen-file-icon")).toBeNull();
+      expect(root.querySelector(".culmen-icon")).toBeNull();
       const box = imageOf(root)!.getBoundingClientRect();
       expect([box.width, box.height]).toEqual([size.width, size.height]);
     });
@@ -57,13 +57,13 @@ export function describeFilePreview(render: Render, { scripted = true } = {}) {
     test("shows the icon for a file that is not an image", () => {
       const root = mount({ name: "notes.txt", src: new File(["a"], "notes.txt") });
       expect(imageOf(root)).toBeNull();
-      expect(root.querySelector(".culmen-file-icon")).not.toBeNull();
+      expect(root.querySelector(".culmen-icon")).not.toBeNull();
     });
 
     test("falls back to the icon when the picture does not load", async () => {
       const root = mount({ name: "chart.png", src: "data:image/png,broken" });
       await expect.poll(() => imageOf(root)).toBeNull();
-      expect(root.querySelector(".culmen-file-icon")).not.toBeNull();
+      expect(root.querySelector(".culmen-icon")).not.toBeNull();
     });
   });
 }

@@ -3,12 +3,12 @@ import "@culmen/css/checkpoint.css";
 import "@culmen/css/diff-view.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/file-changes.css";
-import "@culmen/css/file-icon.css";
+import "@culmen/css/icon.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/resizable.css";
 import "@culmen/css/terminal-output.css";
 import "@culmen/css/tree.css";
-import fileIconSprite from "@culmen/icons/files.svg?url";
+import { fileTypeIcon } from "@culmen/icons";
 import { parseDiff, type FileChange } from "@culmen/core";
 import type { JSX } from "@solidjs/web";
 import { createSignal, Show } from "solid-js";
@@ -18,7 +18,7 @@ import { Checkpoint } from "../checkpoint/checkpoint.tsx";
 import { DiffView } from "../diff-view/diff-view.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { FileChanges } from "../file-changes/file-changes.tsx";
-import { FileIcon, FileIconProvider } from "../file-icon/file-icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { Resizable } from "../resizable/resizable.tsx";
 import { TerminalOutput } from "../terminal-output/terminal-output.tsx";
@@ -32,7 +32,7 @@ const file = (path: string): TreeItemData => ({
 
 const fileLabel = (item: TreeItemData) => (
   <span style={{ display: "flex", gap: "0.5rem", "align-items": "center" }}>
-    {item.children === undefined && <FileIcon name={item.value} decorative />}
+    {item.children === undefined && <Icon icon={fileTypeIcon(item.value)} decorative />}
     {item.label}
   </span>
 );
@@ -114,81 +114,79 @@ function Workspace(props: {
 }) {
   const [chosen, choose] = createSignal("src/retry.ts");
   return (
-    <FileIconProvider sprite={fileIconSprite}>
-      <div
+    <div
+      style={{
+        display: "grid",
+        "grid-template-rows": "auto 1fr",
+        "inline-size": "76rem",
+        "block-size": "44rem",
+        background: "var(--culmen-color-bg-canvas)",
+        color: "var(--culmen-color-fg-default)",
+        "font-family": "var(--culmen-font-family-text)",
+      }}
+    >
+      <header
         style={{
-          display: "grid",
-          "grid-template-rows": "auto 1fr",
-          "inline-size": "76rem",
-          "block-size": "44rem",
-          background: "var(--culmen-color-bg-canvas)",
-          color: "var(--culmen-color-fg-default)",
-          "font-family": "var(--culmen-font-family-text)",
+          display: "flex",
+          "align-items": "center",
+          "justify-content": "space-between",
+          padding: "0.75rem 1rem",
+          "border-block-end": rule,
         }}
       >
-        <header
-          style={{
-            display: "flex",
-            "align-items": "center",
-            "justify-content": "space-between",
-            padding: "0.75rem 1rem",
-            "border-block-end": rule,
-          }}
-        >
-          <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-400)" }}>upload-service</h1>
-          {props.status}
-        </header>
-        <Resizable.Root>
-          <Resizable.Panel defaultSize={20} minSize={14} collapsible>
-            <div style={pane}>
-              {paneTitle("Files")}
-              <Tree.Root
-                aria-label="Project files"
-                items={files}
-                defaultExpanded={["src", "docs"]}
-                value={chosen()}
-                onValueChange={(path) => {
-                  if (path !== null && path.includes(".")) choose(path);
-                }}
-                renderLabel={fileLabel}
-              />
-            </div>
-          </Resizable.Panel>
-          <Resizable.Handle aria-label="Resize files" />
-          <Resizable.Panel>
-            <Resizable.Root orientation="vertical">
-              <Resizable.Panel defaultSize={58}>
-                <div style={pane}>
-                  <Show
-                    when={patches[chosen()]}
-                    fallback={
-                      <Empty.Root>
-                        <Empty.Title>{chosen()}</Empty.Title>
-                        <Empty.Description>The agent did not change this file.</Empty.Description>
-                      </Empty.Root>
-                    }
-                  >
-                    {(changed) => <DiffView fileName={chosen()} patch={changed().patch} words />}
-                  </Show>
-                </div>
-              </Resizable.Panel>
-              <Resizable.Handle aria-label="Resize terminal" />
-              <Resizable.Panel>
-                <div style={pane}>{props.terminal}</div>
-              </Resizable.Panel>
-            </Resizable.Root>
-          </Resizable.Panel>
-          <Resizable.Handle aria-label="Resize agent" />
-          <Resizable.Panel defaultSize={30} minSize={22}>
-            <div style={pane}>
-              {props.plan}
-              <FileChanges files={changedFiles} onSelect={({ path }) => choose(path)} />
-              {props.checkpoint}
-            </div>
-          </Resizable.Panel>
-        </Resizable.Root>
-      </div>
-    </FileIconProvider>
+        <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-400)" }}>upload-service</h1>
+        {props.status}
+      </header>
+      <Resizable.Root>
+        <Resizable.Panel defaultSize={20} minSize={14} collapsible>
+          <div style={pane}>
+            {paneTitle("Files")}
+            <Tree.Root
+              aria-label="Project files"
+              items={files}
+              defaultExpanded={["src", "docs"]}
+              value={chosen()}
+              onValueChange={(path) => {
+                if (path !== null && path.includes(".")) choose(path);
+              }}
+              renderLabel={fileLabel}
+            />
+          </div>
+        </Resizable.Panel>
+        <Resizable.Handle aria-label="Resize files" />
+        <Resizable.Panel>
+          <Resizable.Root orientation="vertical">
+            <Resizable.Panel defaultSize={58}>
+              <div style={pane}>
+                <Show
+                  when={patches[chosen()]}
+                  fallback={
+                    <Empty.Root>
+                      <Empty.Title>{chosen()}</Empty.Title>
+                      <Empty.Description>The agent did not change this file.</Empty.Description>
+                    </Empty.Root>
+                  }
+                >
+                  {(changed) => <DiffView fileName={chosen()} patch={changed().patch} words />}
+                </Show>
+              </div>
+            </Resizable.Panel>
+            <Resizable.Handle aria-label="Resize terminal" />
+            <Resizable.Panel>
+              <div style={pane}>{props.terminal}</div>
+            </Resizable.Panel>
+          </Resizable.Root>
+        </Resizable.Panel>
+        <Resizable.Handle aria-label="Resize agent" />
+        <Resizable.Panel defaultSize={30} minSize={22}>
+          <div style={pane}>
+            {props.plan}
+            <FileChanges files={changedFiles} onSelect={({ path }) => choose(path)} />
+            {props.checkpoint}
+          </div>
+        </Resizable.Panel>
+      </Resizable.Root>
+    </div>
   );
 }
 

@@ -253,7 +253,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       expect(root.querySelector("img")).toBe(image);
       update([{ ...uploading("a", "a.png"), status: "ready" }]);
       expect(root.querySelector("img")).toBeNull();
-      expect(root.querySelector(".culmen-file-icon")).not.toBeNull();
+      expect(root.querySelector(".culmen-attachments__item > .culmen-icon")).not.toBeNull();
     });
 
     test("keeps focus on a remove button while its file's progress changes", async () => {

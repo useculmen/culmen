@@ -12,7 +12,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
-import { loadedIcon, loadIcons, type IconSource } from "@culmen/icons";
+import { loadedIcon, loadIcon, type IconSource } from "@culmen/icons";
 
 type IconSpecProps = SpecProps<typeof spec>;
 
@@ -49,17 +49,17 @@ export function Icon(props: IconProps) {
   const merged = merge({ size: "md", twoTone: false, animated: false } as const, props);
   const rest = omit(merged, "size", "twoTone", "animated", "icon", "label", "decorative", "class");
   const sprite = useContext(Sprite);
-  const [loaded, setLoaded] = createSignal(false);
+  const [loaded, setLoaded] = createSignal<string>();
   const drawing = () => {
     if (typeof merged.icon !== "string") return merged.icon;
-    return !sprite && loaded() ? loadedIcon(merged.icon) : undefined;
+    return !sprite && loaded() !== undefined ? loadedIcon(merged.icon) : undefined;
   };
   createEffect(
-    () => !sprite && !loaded() && typeof merged.icon === "string",
-    (missing) => {
-      if (missing)
-        loadIcons().then(
-          () => setLoaded(true),
+    () => (sprite || typeof merged.icon !== "string" ? undefined : merged.icon),
+    (name) => {
+      if (name)
+        loadIcon(name).then(
+          () => setLoaded(name),
           () => {},
         );
     },
