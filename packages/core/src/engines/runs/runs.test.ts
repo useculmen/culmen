@@ -3,6 +3,7 @@ import type { QuestionAnswer } from "../../agent-progress.ts";
 import {
   createRunLog,
   openRequests,
+  openTakeover,
   type Actor,
   type Anchor,
   type Answer,
@@ -403,4 +404,45 @@ test("withdraws an approval about a message when its text changes", () => {
     change: { type: "delta", messageId: "m", partId: "t", delta: "!" },
   });
   expect(openRequests(log.state(), 50).map(({ request }) => request.id)).toEqual(["q"]);
+});
+
+test("records who took over a run, until they give it back", () => {
+  const log = filled();
+  const bo: Actor = { kind: "person", id: "bo" };
+  const run = () => log.state().runs.get("r")!;
+  const decide = (by: Actor, at: number, change: { type: "control.taken" | "control.returned" }) =>
+    log.decide(by, { id: `control-${at}`, runId: "r", at, ...change });
+
+  expect(decide(ada, 20, { type: "control.returned" })).toBeUndefined();
+  decide(ada, 21, { type: "control.taken" });
+  expect(openTakeover(run())).toEqual({ by: ada, at: 21 });
+  expect(decide(ada, 22, { type: "control.taken" })).toBeUndefined();
+  decide(bo, 23, { type: "control.taken" });
+  expect(openTakeover(run())).toEqual({ by: bo, at: 23 });
+  log.decide(bo, { id: "back", runId: "r", at: 24, type: "control.returned", note: "Signed in" });
+  expect(openTakeover(run())).toBeUndefined();
+  expect(run().takeovers).toEqual([
+    { by: ada, at: 21, returned: { at: 23, by: bo } },
+    { by: bo, at: 23, returned: { at: 24, by: bo, note: "Signed in" } },
+  ]);
+  expect(
+    log
+      .stateAt(log.state().seq - 1)
+      .runs.get("r")!
+      .takeovers.at(-1),
+  ).toEqual({
+    by: bo,
+    at: 23,
+  });
+});
+
+test("ends a takeover with its run, and takes no control of an ended run", () => {
+  const log = filled();
+  log.decide(ada, { id: "20", runId: "r", at: 20, type: "control.taken" });
+  log.report({ id: "21", runId: "r", at: 21, type: "run.state", state: "canceled" });
+  expect(log.state().runs.get("r")!.takeovers).toEqual([{ by: ada, at: 20, returned: { at: 21 } }]);
+  const again = { id: "22", runId: "r", at: 22, type: "control.taken" } as const;
+  expect(log.decide(ada, again)).toBeUndefined();
+  expect(log.decide(ada, { ...again, runId: "unknown" })).toBeUndefined();
+  expect(() => log.report(again as unknown as ReportedEvent)).toThrow("decide()");
 });

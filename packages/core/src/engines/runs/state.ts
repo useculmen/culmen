@@ -35,6 +35,12 @@ export interface RunComment {
   resolved?: { at: number; by: Actor };
 }
 
+export interface Takeover {
+  by: Actor;
+  at: number;
+  returned?: { at: number; by?: Actor; note?: string };
+}
+
 export interface RunUsage {
   tokens: number;
   costs: Readonly<Record<string, number>>;
@@ -65,6 +71,7 @@ export interface RunState {
   artifacts: readonly ArtifactRef[];
   requests: readonly RequestState[];
   comments: readonly RunComment[];
+  takeovers: readonly Takeover[];
   usage: RunUsage;
   statuses: readonly StatusChange[];
   toolCalls: readonly ToolCallTiming[];
@@ -200,6 +207,19 @@ const withdrawOpen = (
       : { ...entry, closed: { how: "withdrawn" as const, at } },
   );
 
+export const openTakeover = ({ takeovers }: Pick<RunState, "takeovers">): Takeover | undefined => {
+  const last = takeovers.at(-1);
+  return last?.returned ? undefined : last;
+};
+
+const endTakeover = (
+  run: Pick<RunState, "takeovers">,
+  returned: NonNullable<Takeover["returned"]>,
+): readonly Takeover[] => {
+  const open = openTakeover(run);
+  return open ? run.takeovers.with(run.takeovers.length - 1, { ...open, returned }) : run.takeovers;
+};
+
 const labelIn = (plan: RunPlan | undefined, id: string) =>
   plan?.steps.find((step) => step.id === id)?.label;
 
@@ -234,6 +254,7 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
         status: event.state,
         ...(event.reason === undefined ? {} : { reason: event.reason }),
         requests: isRunEnded(event.state) ? withdrawOpen(run.requests, event.at) : run.requests,
+        takeovers: isRunEnded(event.state) ? endTakeover(run, { at: event.at }) : run.takeovers,
       };
     }
     case "message": {
@@ -327,6 +348,17 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
           return open;
         }),
       };
+    case "control.taken": {
+      const { by, at } = event;
+      return { ...run, takeovers: [...endTakeover(run, { at, by }), { by, at }] };
+    }
+    case "control.returned": {
+      const { by, at, note } = event;
+      return {
+        ...run,
+        takeovers: endTakeover(run, { at, by, ...(note === undefined ? {} : { note }) }),
+      };
+    }
     case "usage": {
       const { tokens = 0, cost, totalCost, context } = event;
       const costs = cost
@@ -355,6 +387,7 @@ const newRun = (id: string, at: number): RunState => ({
   artifacts: [],
   requests: [],
   comments: [],
+  takeovers: [],
   usage: { tokens: 0, costs: {} },
   statuses: [],
   toolCalls: [],
