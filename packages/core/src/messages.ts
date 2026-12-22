@@ -81,6 +81,7 @@ export const messages = {
   "pagination.next": "Next",
   "pagination.first": "First",
   "pagination.last": "Last",
+  "passwordField.show": "Show password",
   "plan.pending": "Not started",
   "plan.active": "In progress",
   "plan.done": "Done",
