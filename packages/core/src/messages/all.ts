@@ -3,6 +3,7 @@ export * from "./agent-status.ts";
 export * from "./annotations.ts";
 export * from "./app-shell.ts";
 export * from "./approval-request.ts";
+export * from "./artifact-panel.ts";
 export * from "./attachments.ts";
 export * from "./board.ts";
 export * from "./attention-inbox.ts";

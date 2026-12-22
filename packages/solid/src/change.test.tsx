@@ -20,6 +20,7 @@ import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
+import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
@@ -188,6 +189,31 @@ const settleButton = (container: HTMLElement) =>
 
 const planChoice = (container: HTMLElement, index: number) =>
   container.querySelectorAll<HTMLElement>(".culmen-plan-review__choice")[index]!;
+const artifactPanel = (props: Partial<ArtifactPanelProps>) => (
+  <ArtifactPanel
+    items={[
+      {
+        id: "a",
+        title: "Notes",
+        kind: "document",
+        versions: [{ version: 1 }, { version: 2 }, { version: 3 }],
+        views: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" },
+          { value: "changes", label: "Changes" },
+        ],
+      },
+    ]}
+    {...props}
+  >
+    {(now) => `${now.version} ${now.view}`}
+  </ArtifactPanel>
+);
+const panelPart = (selector: string) => (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(selector)!;
+const previousVersion = panelPart(".culmen-artifact-panel__step");
+const lastView = panelPart('[role="tab"]:last-of-type');
+const closePanel = panelPart(".culmen-artifact-panel__close");
 
 describeChanges([
   {
@@ -911,6 +937,33 @@ start();`)}
         onShownChange={change}
       />
     )),
+  },
+  {
+    name: "ArtifactPanel version",
+    reason: "previous-press",
+    source: "mouse",
+    act: (container) => userEvent.click(previousVersion(container)),
+    press: previousVersion,
+    shown: text,
+    ...view((change) => artifactPanel({ onVersionChange: change })),
+  },
+  {
+    name: "ArtifactPanel view",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(lastView(container)),
+    press: lastView,
+    shown: text,
+    ...view((change) => artifactPanel({ onViewChange: change })),
+  },
+  {
+    name: "ArtifactPanel open",
+    reason: "close-press",
+    source: "mouse",
+    act: (container) => userEvent.click(closePanel(container)),
+    press: closePanel,
+    shown: text,
+    ...view((change) => artifactPanel({ onOpenChange: change })),
   },
 ]);
 

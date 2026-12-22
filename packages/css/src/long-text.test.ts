@@ -20,6 +20,8 @@ const freeText = {
   "approval-request": ".culmen-approval-request__title",
   board:
     ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
+  "artifact-panel":
+    ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
   "attention-inbox": ".culmen-attention-inbox__title",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
