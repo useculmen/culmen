@@ -1,0 +1,57 @@
+@layer culmen.components {
+  .culmen-sparkline {
+    --culmen-sparkline-height: 2rem;
+    --culmen-sparkline-color: var(--culmen-color-accent-text);
+
+    display: block;
+    inline-size: 100%;
+    block-size: var(--culmen-sparkline-height);
+    overflow: visible;
+    fill: none;
+    stroke: var(--culmen-sparkline-color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    &[data-tone="neutral"] {
+      --culmen-sparkline-color: var(--culmen-color-fg-muted);
+    }
+
+    &[data-tone="positive"] {
+      --culmen-sparkline-color: var(--culmen-color-success-text);
+    }
+
+    &[data-tone="negative"] {
+      --culmen-sparkline-color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-sparkline__line,
+  .culmen-sparkline__end {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .culmen-sparkline__line {
+    stroke-width: 0.125rem;
+  }
+
+  .culmen-sparkline__end {
+    stroke-width: 0.375rem;
+  }
+
+  .culmen-sparkline__area {
+    display: none;
+    fill: var(--culmen-sparkline-color);
+    fill-opacity: 0.15;
+    stroke: none;
+
+    [data-area] > & {
+      display: inline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-sparkline {
+      --culmen-sparkline-color: CanvasText;
+    }
+  }
+}

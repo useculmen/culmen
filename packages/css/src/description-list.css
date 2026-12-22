@@ -1,0 +1,68 @@
+@layer culmen.components {
+  .culmen-description-list {
+    --culmen-description-list-gap: var(--culmen-space-3);
+    --culmen-description-list-term-size: 8rem;
+    --culmen-description-list-column-size: 12rem;
+
+    display: grid;
+    gap: var(--culmen-description-list-gap);
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-layout="grid"] {
+      --culmen-description-list-gap: var(--culmen-space-4);
+
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--culmen-description-list-column-size)), 1fr)
+      );
+    }
+  }
+
+  .culmen-description-list__item {
+    min-inline-size: 0;
+
+    [data-layout="rows"] > & {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--culmen-space-4);
+    }
+
+    [data-layout="rows"][data-divided] > & + & {
+      padding-block-start: var(--culmen-description-list-gap);
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-color-border-default);
+    }
+
+    [data-layout="grid"][data-divided] > & {
+      padding-block-start: var(--culmen-space-2);
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-color-border-default);
+    }
+  }
+
+  .culmen-description-list__term {
+    color: var(--culmen-color-fg-muted);
+
+    [data-layout="rows"] > * > & {
+      flex: 0 0 var(--culmen-description-list-term-size);
+    }
+
+    [data-layout="grid"] > * > & {
+      font-size: var(--culmen-font-size-200);
+    }
+  }
+
+  .culmen-description-list__details {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    [data-layout="rows"] > * > & {
+      flex: 1 1 var(--culmen-description-list-column-size);
+    }
+  }
+}
