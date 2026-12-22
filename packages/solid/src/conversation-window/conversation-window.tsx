@@ -1,6 +1,22 @@
-import { For, createMemo, createSignal, merge, omit, onCleanup, onSettled } from "solid-js";
+import {
+  For,
+  createEffect,
+  createMemo,
+  createSignal,
+  merge,
+  omit,
+  onCleanup,
+  onSettled,
+  untrack,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { conversationMessages, followScroll, scrollToEnd, windowConversation } from "@culmen/core";
+import {
+  conversationMessages,
+  followScroll,
+  scrollToEnd,
+  turnOffset,
+  windowConversation,
+} from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
 
 export interface ConversationWindowProps<T> extends Omit<
@@ -14,6 +30,11 @@ export interface ConversationWindowProps<T> extends Omit<
   estimateSize?: number;
   overscan?: number;
   jumpLabel?: string;
+}
+
+interface Anchor {
+  key: string;
+  offset: number;
 }
 
 function Item(props: {
@@ -44,30 +65,69 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
     "class",
   );
   const [away, setAway] = createSignal(false);
-  const [view, setView] = createSignal({ top: 0, size: 0, gap: 0 });
+  const [view, setView] = createSignal<{
+    top: number;
+    size: number;
+    gap: number;
+    anchor: Anchor | undefined;
+  }>({ top: 0, size: 0, gap: 0, anchor: undefined });
   const [measured, setMeasured] = createSignal<ReadonlyMap<string, number>>(new Map());
   let viewport!: HTMLDivElement;
   let content!: HTMLDivElement;
 
   const range = createMemo(() => {
-    const sizes = measured();
-    const { top, size, gap } = view();
+    const known = measured();
+    const { top, size, gap, anchor } = view();
+    const keys = merged.items.map(merged.itemKey);
+    const sizes = keys.map((key) => known.get(key) ?? merged.estimateSize);
+    const anchored = anchor ? keys.indexOf(anchor.key) : -1;
     return windowConversation(
-      merged.items.map((item) => sizes.get(merged.itemKey(item)) ?? merged.estimateSize),
+      sizes,
       gap,
-      top,
+      anchored === -1 ? top : turnOffset(sizes, gap, anchored) - anchor!.offset,
       size,
       merged.overscan,
     );
   });
   const visible = createMemo(() => merged.items.slice(range().start, range().end));
 
+  const offsetInView = (element: Element) =>
+    element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+  const firstInView = (): Anchor | undefined => {
+    const edge = viewport.getBoundingClientRect();
+    const element = [...content.children].find((item): item is HTMLElement => {
+      const { top, bottom } = item.getBoundingClientRect();
+      return bottom > edge.top && top < edge.bottom;
+    });
+    return element && { key: element.dataset["key"]!, offset: offsetInView(element) };
+  };
   const read = () =>
     setView({
       top: viewport.scrollTop,
       size: viewport.clientHeight,
       gap: parseFloat(getComputedStyle(content).rowGap) || 0,
+      anchor: firstInView(),
     });
+
+  const holdPlace = (scrolledTo: number) => {
+    const { top, anchor } = untrack(view);
+    if (!untrack(away)) {
+      if (scrolledTo >= top) scrollToEnd(viewport);
+      return;
+    }
+    if (!anchor) {
+      if (firstInView()) read();
+      return;
+    }
+    const element = [...content.children].find(
+      (item) => (item as HTMLElement).dataset["key"] === anchor.key,
+    );
+    if (!element) return;
+    const moved = offsetInView(element) - (anchor.offset - (scrolledTo - top));
+    if (Math.abs(moved) < 1) return;
+    viewport.scrollTop += moved;
+    read();
+  };
 
   const pending = new Map<string, number>();
   let scheduled = 0;
@@ -85,6 +145,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
           (entry.target as HTMLElement).dataset["key"]!,
           entry.borderBoxSize[0]!.blockSize,
         );
+      holdPlace(viewport.scrollTop);
       scheduled ||= requestAnimationFrame(commit);
     });
     const observer = sizes;
@@ -95,6 +156,11 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
     sizes?.disconnect();
     if (scheduled) cancelAnimationFrame(scheduled);
   });
+
+  createEffect(() => {
+    range();
+    return viewport?.scrollTop ?? 0;
+  }, holdPlace);
 
   onSettled(() => {
     const stop = followScroll(viewport, content, (following) => setAway(!following));

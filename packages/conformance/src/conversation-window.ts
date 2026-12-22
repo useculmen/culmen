@@ -14,7 +14,11 @@ export interface ConversationWindowContract {
 export type Render = (
   props: ConversationWindowContract,
   container: HTMLElement,
-) => { append: (text: string) => Promise<void>; dispose: () => void };
+) => {
+  append: (text: string) => Promise<void>;
+  prepend: (texts: readonly string[]) => Promise<void>;
+  dispose: () => void;
+};
 
 const turns = Array.from(
   { length: 2000 },
@@ -28,17 +32,22 @@ const settle = async () => {
   for (let index = 0; index < 4; index += 1) await frame();
 };
 
+const createTurn = (text: string) => {
+  const item = document.createElement("div");
+  item.className = "culmen-conversation-window__item";
+  item.textContent = text;
+  return item;
+};
+
 export const renderConversationWindowMarkup: Render = ({ turns: given, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   const content = container.querySelector(".culmen-conversation__content")!;
-  const add = (text: string) => {
-    const item = document.createElement("div");
-    item.className = "culmen-conversation-window__item";
-    item.textContent = text;
-    content.append(item);
+  content.append(...given.map(createTurn));
+  return {
+    dispose,
+    append: async (text) => content.append(createTurn(text)),
+    prepend: async (texts) => content.prepend(...texts.map(createTurn)),
   };
-  given.forEach(add);
-  return { dispose, append: async (text) => add(text) };
 };
 
 export function describeConversationWindow(render: Render, { scripted = true } = {}) {
@@ -62,7 +71,14 @@ export function describeConversationWindow(render: Render, { scripted = true } =
         (item) => item.textContent,
       );
     const atEnd = () => viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
-    return { root, viewport, items, atEnd, append: handle.append };
+    const place = () => {
+      const { top } = viewport.getBoundingClientRect();
+      const first = [
+        ...root.querySelectorAll<HTMLElement>(".culmen-conversation-window__item"),
+      ].find((item) => item.getBoundingClientRect().bottom > top)!;
+      return `${first.textContent} at ${Math.round(first.getBoundingClientRect().top - top)}`;
+    };
+    return { root, viewport, items, atEnd, place, append: handle.append, prepend: handle.prepend };
   };
 
   afterEach(() => {
@@ -128,6 +144,54 @@ export function describeConversationWindow(render: Render, { scripted = true } =
       await settle();
       expect(atEnd()).toBe(true);
       expect(items().at(-1)).toBe("A new reply");
+    });
+
+    test.each([
+      ["at the top", 0],
+      ["in the middle", 40_000],
+    ])("keeps the reader's place %s when older turns load above", async (_name, top) => {
+      const { viewport, place, prepend } = await mount();
+      viewport.scrollTop = top;
+      await settle();
+      viewport.scrollTop = top;
+      await settle();
+      const before = place();
+      for (const batch of ["Older", "Oldest"]) {
+        await prepend(
+          Array.from({ length: 20 }, (_turn, index) =>
+            `${batch} turn ${index} that wraps `.repeat(1 + (index % 4)),
+          ),
+        );
+        for (let index = 0; index < 6; index += 1) {
+          await frame();
+          expect(place()).toBe(before);
+        }
+      }
+    });
+
+    test("keeps the newest turn in view when older turns load above", async () => {
+      const { items, atEnd, prepend } = await mount();
+      await prepend(["Older turn"]);
+      await settle();
+      expect(atEnd()).toBe(true);
+      expect(items().at(-1)).toBe(turns.at(-1));
+    });
+
+    test("moves only as far as the reader scrolls past turns not measured yet", async () => {
+      const { viewport, place } = await mount();
+      viewport.scrollTop = 40_000;
+      await settle();
+      const offset = (text: string) =>
+        [...viewport.querySelectorAll<HTMLElement>(".culmen-conversation-window__item")]
+          .find((item) => item.textContent === text)
+          ?.getBoundingClientRect().top;
+      for (let step = 0; step < 10; step += 1) {
+        const text = place().split(" at ")[0]!;
+        const from = offset(text)!;
+        viewport.scrollBy(0, -60);
+        await settle();
+        expect(offset(text)! - from).toBeCloseTo(60, 0);
+      }
     });
   });
 }

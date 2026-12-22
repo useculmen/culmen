@@ -5,6 +5,9 @@ export interface ConversationWindow {
   after: number;
 }
 
+export const turnOffset = (sizes: readonly number[], gap: number, index: number): number =>
+  sizes.slice(0, index).reduce((total, size) => total + size + gap, 0);
+
 export function windowConversation(
   sizes: readonly number[],
   gap: number,
