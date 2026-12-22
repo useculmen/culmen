@@ -1,4 +1,13 @@
-import { createMemo, createUniqueId, For, merge, omit, Show, type ComponentProps } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createUniqueId,
+  For,
+  merge,
+  omit,
+  Show,
+  type ComponentProps,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   createListboxController,
@@ -94,12 +103,24 @@ export function Listbox<Multiple extends boolean = false>(props: ListboxProps<Mu
   const help = createHelp(id, merged);
   const controller = createListboxController<string, boolean>();
   const entries = createMemo(() => groupChoices(merged.items));
+  let root: HTMLDivElement | undefined;
+  createEffect(
+    () => {
+      entries();
+      return root?.querySelector<HTMLElement>(":focus");
+    },
+    (focused) => {
+      if (focused?.isConnected && document.activeElement === document.body)
+        focused.focus({ preventScroll: true });
+    },
+  );
   const state = (): { value?: string | string[] | null; defaultValue?: string | string[] | null } =>
     merged.value === undefined
       ? { defaultValue: merged.defaultValue ?? (merged.multiple ? [] : null) }
       : { value: merged.value };
   return (
     <div
+      ref={root}
       class={["culmen-field", merged.class]}
       data-required={merged.required ? "" : undefined}
       data-disabled={merged.disabled ? "" : undefined}
