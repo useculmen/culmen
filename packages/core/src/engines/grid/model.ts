@@ -445,7 +445,16 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       );
       for (const edit of edits) replayed.delete(cellId(edit));
       setDrafts(from, dropDrafts(settled, outdated));
-      update(announceProblems(from, edits));
+      const problems = announceProblems(from, edits);
+      const notice =
+        from === book && outdated.length > 0
+          ? t("dataGrid.leftAlone", { count: outdated.length })
+          : null;
+      update(
+        notice === null
+          ? problems
+          : { notice, announcement: [notice, problems.announcement].filter(Boolean).join(" ") },
+      );
       if (results.length >= edits.length) save(from);
     };
     void commit(from, edits).then(

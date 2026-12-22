@@ -17,6 +17,7 @@ export const dataGridMessages = {
   "dataGrid.keep": "Keep",
   "dataGrid.keepAll": "Keep all",
   "dataGrid.keepMine": "Keep mine",
+  "dataGrid.leftAlone": "Cells left as they are, because they changed in the meantime: {count}",
   "dataGrid.leftOut":
     "Cells not changed, because they are read-only, the value does not fit or the grid ends: {count}",
   "dataGrid.loadFailed": "The rows could not be loaded.",

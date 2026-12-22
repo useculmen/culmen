@@ -19,7 +19,7 @@ export default defineSpec({
     "A cell can be edited when its column has editable and the source has commit. A value the column cannot read stays in the open editor with the reason.",
     "An edit that could not be saved stays marked. The person can try again or discard it, and the next save sends it too.",
     "People can select a range of cells by dragging, by Shift with a click, or with the keyboard, and copy, cut, paste or clear it. Copied cells go to a spreadsheet and back as text with tabs. A pasted cell that is read-only, or whose value does not fit, stays as it was, and the grid says how many were left out.",
-    "A paste or a clear reaches onCellsChange as one list of changes, so the app accepts or cancels all of it. One undo puts all of it back, except cells that someone else changed since.",
+    "A paste or a clear reaches onCellsChange as one list of changes, so the app accepts or cancels all of it. One undo puts all of it back, except cells that changed since, and the grid says how many it left.",
     "Copying reads rows that are not loaded yet from the source. One paste or clear changes at most 50,000 cells.",
     "groupBy puts the rows under a header for each value of that column, with the number of rows, and the person can close a group. The source answers with the groups of the whole result, and with a count for every open one. Sorting applies inside each group.",
     "Pass a set of staged changes as staged, and what an agent suggests for a cell shows in the cell with a mark until the person keeps or undoes it. target is the row id and key is the column. writeToRows makes the write function that saves a kept change through the source.",

@@ -222,6 +222,41 @@ test("undo leaves a cell alone that someone else changed since", async () => {
   expect([shown(0, "title"), shown(1, "title")]).toEqual(["Theirs", "Task 1"]);
 });
 
+const leftAlone = "Cells left as they are, because they changed in the meantime: 1";
+
+test("undo says so when a save it did not hear back from had landed", async () => {
+  const source = memory();
+  let losesAnswer = true;
+  const { grid, shown, paste, press } = open({
+    ...source,
+    commit: async (edits) => {
+      const results = await source.commit(edits);
+      if (!losesAnswer) return results;
+      losesAnswer = false;
+      throw new Error("offline");
+    },
+  });
+  paste("New");
+  await vi.waitFor(() =>
+    expect(draftAt(grid.state().drafts, { rowId: "t0", key: "title" })?.status).toBe("unsaved"),
+  );
+  press("z", ctrl);
+  await vi.waitFor(() => expect(grid.state().notice).toBe(leftAlone));
+  expect(grid.state().announcement).toBe(leftAlone);
+  await vi.waitFor(() => expect(shown(0, "title")).toBe("New"));
+});
+
+test("undo says so when it meets a newer row that the source cannot read by id", async () => {
+  const { get: _, subscribe: __, ...source } = memory();
+  const { grid, paste, press } = open(source);
+  await source.commit([
+    { rowId: "t0", key: "title", value: "", version: rowAt(grid.state().blocks, 0)!.version },
+  ]);
+  paste("Mine");
+  press("z", ctrl);
+  await vi.waitFor(() => expect(grid.state().notice).toBe(leftAlone));
+});
+
 test("undo reaches rows that are no longer loaded", async () => {
   const source = memory(5000);
   const { grid, press, paste } = open(source);
