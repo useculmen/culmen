@@ -128,6 +128,7 @@ export * from "./artifact-panel.ts";
 export * from "./scroll-places.ts";
 export * from "./run-timeline.ts";
 export * from "./live-view.ts";
+export * from "./handoff.ts";
 export * from "./run-tree.ts";
 export * from "./usage-budget.ts";
 export * from "./alert.ts";

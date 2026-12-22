@@ -55,4 +55,5 @@ export * from "./text-area.ts";
 export * from "./toast.ts";
 export * from "./tool-call.ts";
 export * from "./usage-budget.ts";
+export * from "./handoff.ts";
 export * from "./live-view.ts";

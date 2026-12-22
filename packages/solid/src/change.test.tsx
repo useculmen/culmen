@@ -6,6 +6,7 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { Handoff } from "./handoff/handoff.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
@@ -241,6 +242,7 @@ const previousVersion = panelPart(".culmen-artifact-panel__step");
 const lastView = panelPart('[role="tab"]:last-of-type');
 const closePanel = panelPart(".culmen-artifact-panel__close");
 const liveControl = panelPart(".culmen-live-view__control");
+const handoffDecline = panelPart(".culmen-handoff__decline");
 
 describeChanges([
   {
@@ -1090,6 +1092,15 @@ start();`)}
     press: liveControl,
     shown: text,
     ...view((change) => <LiveView title="Browser" onControlChange={change} />),
+  },
+  {
+    name: "Handoff status",
+    reason: "decline-press",
+    source: "mouse",
+    act: (container) => userEvent.click(handoffDecline(container)),
+    press: handoffDecline,
+    shown: text,
+    ...view((change) => <Handoff title="Sign in" from="Order agent" onStatusChange={change} />),
   },
 ]);
 
