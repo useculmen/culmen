@@ -172,17 +172,6 @@
 
     vertical-align: middle;
     cursor: pointer;
-
-    &:indeterminate {
-      border-color: var(--culmen-checkbox-checked-bg);
-      background: var(--culmen-checkbox-checked-bg);
-
-      &::before {
-        block-size: 0.125em;
-        clip-path: none;
-        scale: 1;
-      }
-    }
   }
 
   .culmen-data-table__sort {

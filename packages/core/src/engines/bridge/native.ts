@@ -174,6 +174,8 @@ const setControl = (element: Control, kind: Kind, value: never) => {
 const problemWith = (element: Control, kind: Kind, value: unknown) => {
   if (isTurnedOff(element) || (element as HTMLInputElement).readOnly)
     return "This control cannot be changed now.";
+  if ((element as HTMLInputElement).indeterminate)
+    return "Only some of the options this controls are on. Set them one by one.";
   if (typeof value !== kind.type)
     return `This control takes a ${kind.type}, not ${JSON.stringify(value)}.`;
   if (kind.lacks?.(element, value as never))

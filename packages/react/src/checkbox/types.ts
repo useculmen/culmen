@@ -10,6 +10,7 @@ export interface CheckboxProps
     Omit<ComponentPropsWithRef<"input">, keyof CheckboxSpecProps | "type" | "children"> {
   checked?: boolean;
   defaultChecked?: boolean;
+  indeterminate?: boolean;
   onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
   children: ReactNode;
 }

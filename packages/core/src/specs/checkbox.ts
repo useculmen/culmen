@@ -7,6 +7,10 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary: "Turns one option on or off, with its label beside the box.",
+  behavior: [
+    "Scripted bindings take indeterminate, which shows a dash and reads as mixed. Use it for a checkbox that turns a list on or off while only part of the list is on. It stays until the app changes it.",
+    "Agents cannot change a checkbox while it is mixed, because undoing that would lose which options were on. They set the options one by one.",
+  ],
   parts: {
     root: { element: "label" },
     input: { element: "input" },
@@ -42,10 +46,7 @@ export default defineSpec({
     role: "checkbox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"],
   },
-  useWhen: [
-    "The user turns one independent option on or off, often submitted with a form",
-    "The user picks any number of options from a short list",
-  ],
+  useWhen: ["The user turns one independent option on or off, often submitted with a form"],
   doNotUseWhen: [
     "The user picks exactly one option from a list: use RadioGroup",
     "The change takes effect immediately, like a setting: use Switch",

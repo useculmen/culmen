@@ -660,3 +660,16 @@ test("a change the app did not take is not listed", async () => {
   expect((await set("Role", "setValue", "Admin")).ok).toBe(false);
   expect(operator.changes.changes().filter(isWaiting)).toEqual([]);
 });
+
+test("an agent cannot change a checkbox that is mixed, and says why", async () => {
+  const { set } = mount(() => (
+    <>
+      <Checkbox indeterminate>All</Checkbox>
+      <Checkbox>Billing</Checkbox>
+    </>
+  ));
+  const { ok, error } = await set("All", "setChecked", true);
+  expect(ok).toBe(false);
+  expect(error?.message).toContain("one by one");
+  expect((await set("Billing", "setChecked", true)).ok).toBe(true);
+});

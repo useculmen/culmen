@@ -48,13 +48,18 @@
       scale: 0;
     }
 
-    &:checked {
+    &:is(:checked, :indeterminate) {
       border-color: var(--culmen-checkbox-checked-bg);
       background: var(--culmen-checkbox-checked-bg);
 
       &::before {
         scale: 1;
       }
+    }
+
+    &:indeterminate::before {
+      block-size: 0.125em;
+      clip-path: none;
     }
 
     &:focus-visible {
@@ -77,7 +82,7 @@
       border-color: CanvasText;
       background: Canvas;
 
-      &:checked {
+      &:is(:checked, :indeterminate) {
         border-color: Highlight;
         background: Highlight;
       }
