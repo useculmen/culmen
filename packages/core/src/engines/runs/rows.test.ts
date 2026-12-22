@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  artifactRows,
   attentionRowId,
   attentionRows,
   createRunLog,
@@ -234,4 +235,35 @@ test("says how a plan review ended, and follows the latest request", () => {
     answer: { kind: "approval", decision: "deny" },
   });
   expect(row()).toMatchObject({ state: "answered", decision: "deny" });
+});
+
+const failed = ({ id }: { id: string }) =>
+  id === "plan" ? { state: "failed" as const, note: "10:42" } : undefined;
+
+test("gathers the versions of each artifact of one run under its newest title and kind", () => {
+  const { log, report, start } = setup();
+  start("lead", "Release 2.4");
+  start("db", "Migrate", "lead");
+  const make = (runId: string, id: string, version: number, title: string, kind = "document") =>
+    report(runId, { type: "artifact", artifact: { id, version, kind, title, uri: "file:x" } });
+  make("lead", "notes", 2, "Release notes", "page");
+  make("lead", "plan", 1, "Plan");
+  make("lead", "notes", 1, "Draft");
+  make("db", "sql", 1, "Migration");
+  expect(artifactRows(log.state(), "lead", failed)).toEqual([
+    {
+      id: "notes",
+      title: "Release notes",
+      kind: "page",
+      versions: [{ version: 2 }, { version: 1 }],
+    },
+    {
+      id: "plan",
+      title: "Plan",
+      kind: "document",
+      versions: [{ version: 1, state: "failed", note: "10:42" }],
+    },
+  ]);
+  expect(artifactRows(log.state(), "db")).toMatchObject([{ id: "sql" }]);
+  expect(artifactRows(log.state(), "unknown")).toEqual([]);
 });

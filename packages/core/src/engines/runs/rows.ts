@@ -1,7 +1,8 @@
+import { newestVersion, type ArtifactRow, type ArtifactVersionRow } from "../../artifact-panel.ts";
 import type { AttentionRow } from "../../attention-inbox.ts";
 import type { PlanComment, PlanReviewState, PlanVersion } from "../../plan-review.ts";
 import type { RunRow } from "../../run-tree.ts";
-import type { ApprovalDecision, ApprovalOption } from "./events.ts";
+import type { ApprovalDecision, ApprovalOption, ArtifactRef } from "./events.ts";
 import {
   anchorStatus,
   attentionItems,
@@ -131,4 +132,18 @@ export const planReviewRow = (
     ...(answer?.kind === "approval" && { decision: answer.decision }),
     ...(request.options && { options: request.options }),
   };
+};
+
+export const artifactRows = (
+  state: RunsState,
+  runId: string,
+  detailsOf?: (artifact: ArtifactRef) => Omit<ArtifactVersionRow, "version"> | undefined,
+): ArtifactRow[] => {
+  const versions = Map.groupBy(state.runs.get(runId)?.artifacts ?? [], ({ id }) => id);
+  return [...versions].map(([id, refs]) => {
+    const rows = refs.map((ref) => ({ ...detailsOf?.(ref), version: ref.version }));
+    const newest = newestVersion({ versions: rows })?.version;
+    const { title, kind } = refs.find(({ version }) => version === newest)!;
+    return { id, title, kind, versions: rows };
+  });
 };

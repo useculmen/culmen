@@ -124,6 +124,8 @@ export * from "./plan.ts";
 export * from "./question.ts";
 export * from "./agent-progress.ts";
 export * from "./attention-inbox.ts";
+export * from "./artifact-panel.ts";
+export * from "./scroll-places.ts";
 export * from "./run-tree.ts";
 export * from "./usage-budget.ts";
 export * from "./alert.ts";
