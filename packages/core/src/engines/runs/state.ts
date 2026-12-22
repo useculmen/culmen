@@ -131,10 +131,29 @@ const shownFor = ({ request }: RequestState, messages: readonly ChatMessage[]) =
   );
 };
 
-const withdrawOpen = (requests: readonly RequestState[], at: number) =>
+const withdrawOpen = (
+  requests: readonly RequestState[],
+  at: number,
+  isGone: (entry: RequestState) => boolean = () => true,
+) =>
   requests.map((entry) =>
-    entry.closed ? entry : { ...entry, closed: { how: "withdrawn" as const, at } },
+    entry.closed || !isGone(entry)
+      ? entry
+      : { ...entry, closed: { how: "withdrawn" as const, at } },
   );
+
+const labelIn = (plan: RunPlan | undefined, id: string) =>
+  plan?.steps.find((step) => step.id === id)?.label;
+
+const isAboutOlderPlan = ({ request }: RequestState, plans: readonly RunPlan[]) => {
+  const about = request.kind === "approval" ? request.about : undefined;
+  const latest = plans.at(-1);
+  if (!latest || (about?.type !== "plan" && about?.type !== "plan-step")) return false;
+  if (about.version >= latest.version) return false;
+  if (about.type === "plan") return true;
+  const asked = plans.find(({ version }) => version === about.version);
+  return labelIn(asked, about.stepId) !== labelIn(latest, about.stepId);
+};
 
 const change = (run: RunState, event: RunEvent): RunState => {
   switch (event.type) {
@@ -164,10 +183,10 @@ const change = (run: RunState, event: RunEvent): RunState => {
       return {
         ...run,
         messages,
-        requests: run.requests.map((entry) =>
-          entry.closed || shownFor(entry, run.messages) === shownFor(entry, messages)
-            ? entry
-            : { ...entry, closed: { how: "withdrawn" as const, at: event.at } },
+        requests: withdrawOpen(
+          run.requests,
+          event.at,
+          (entry) => shownFor(entry, run.messages) !== shownFor(entry, messages),
         ),
       };
     }
@@ -176,9 +195,11 @@ const change = (run: RunState, event: RunEvent): RunState => {
       const plan = { version: event.version, at: event.at, steps: event.steps };
       if (latest && event.version < latest.version) return run;
       if (latest?.version === event.version && !hasSameSteps(latest.steps, event.steps)) return run;
+      const plans = put(run.plans, plan, ({ version }) => version === event.version);
       return {
         ...run,
-        plans: put(run.plans, plan, ({ version }) => version === event.version),
+        plans,
+        requests: withdrawOpen(run.requests, event.at, (entry) => isAboutOlderPlan(entry, plans)),
       };
     }
     case "artifact": {
@@ -189,23 +210,22 @@ const change = (run: RunState, event: RunEvent): RunState => {
         ? run
         : { ...run, artifacts: [...run.artifacts, artifact] };
     }
-    case "request":
-      return run.requests.some(({ request }) => request.id === event.request.id)
-        ? run
-        : {
-            ...run,
-            requests: [
-              ...run.requests,
-              {
-                request: event.request,
-                at: event.at,
-                ...(isRunEnded(run.status)
-                  ? { closed: { how: "withdrawn" as const, at: event.at } }
-                  : {}),
-                ...(event.expiresAt === undefined ? {} : { expiresAt: event.expiresAt }),
-              },
-            ],
-          };
+    case "request": {
+      const { request, at, expiresAt } = event;
+      if (run.requests.some((entry) => entry.request.id === request.id)) return run;
+      const asked = { request, at, ...(expiresAt === undefined ? {} : { expiresAt }) };
+      return {
+        ...run,
+        requests: [
+          ...run.requests,
+          ...withdrawOpen(
+            [asked],
+            at,
+            (entry) => isRunEnded(run.status) || isAboutOlderPlan(entry, run.plans),
+          ),
+        ],
+      };
+    }
     case "request.closed":
       return {
         ...run,
@@ -235,6 +255,15 @@ const change = (run: RunState, event: RunEvent): RunState => {
             ? { ...comment, resolved: { at: event.at, by: event.by } }
             : comment,
         ),
+      };
+    case "comment.reopened":
+      return {
+        ...run,
+        comments: run.comments.map((comment) => {
+          if (comment.id !== event.commentId) return comment;
+          const { resolved: _, ...open } = comment;
+          return open;
+        }),
       };
     case "usage": {
       const { tokens = 0, cost, totalCost, context } = event;

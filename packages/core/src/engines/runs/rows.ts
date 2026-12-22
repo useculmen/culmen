@@ -118,7 +118,6 @@ export const planReviewRow = (
   if (!run || entry?.request.kind !== "approval") return undefined;
   const { request, closed } = entry;
   const answer = closed?.answer;
-  const isCurrent = planVersionAsked(entry) === run.plans.at(-1)?.version;
   return {
     requestId: request.id,
     title: request.title,
@@ -127,8 +126,7 @@ export const planReviewRow = (
       steps: steps.map(({ id, label }) => ({ id, label })),
     })),
     comments: planComments(run, timeOf),
-    state:
-      closed?.how ?? (!isRequestOpen(entry, now) ? "expired" : isCurrent ? "open" : "withdrawn"),
+    state: closed?.how ?? (isRequestOpen(entry, now) ? "open" : "expired"),
     ...(answer?.kind === "approval" && { decision: answer.decision }),
     ...(request.options && { options: request.options }),
   };

@@ -4,6 +4,7 @@ import {
   createRunLog,
   openRequests,
   type Actor,
+  type Anchor,
   type Answer,
   type QuestionRequest,
   type ReportedEvent,
@@ -210,6 +211,42 @@ test("records who resolved a comment, once, and refuses it from an agent's strea
   log.decide(ada, { id: "10", at: 10, ...resolved });
   log.decide({ kind: "person", id: "bo" }, { id: "11", at: 11, ...resolved });
   expect(log.state().runs.get("r")!.comments[0]!.resolved).toEqual({ at: 10, by: ada });
+  log.decide(ada, { id: "12", runId: "r", type: "comment.reopened", commentId: "8" });
+  expect(log.state().runs.get("r")!.comments[0]).not.toHaveProperty("resolved");
+  const reopened = { id: "13", runId: "r", type: "comment.reopened", commentId: "8" };
+  expect(() => log.report(reopened as unknown as ReportedEvent)).toThrow("decide()");
+});
+
+test("withdraws an approval once a newer plan replaces what it asks about", () => {
+  const log = createRunLog();
+  const report = (event: object) =>
+    log.report({ id: `${log.state().seq}`, runId: "r", ...event } as ReportedEvent);
+  const plan = (version: number, second: string, status = "pending") =>
+    report({
+      type: "plan",
+      version,
+      steps: [
+        { id: "a", label: "Back up", status },
+        { id: "b", label: second, status: "pending" },
+      ],
+    });
+  const ask = (id: string, about: Anchor) =>
+    report({
+      type: "request",
+      request: { kind: "approval", id, title: "Run it?", effect: "consequential", about },
+    });
+  const open = () => openRequests(log.state(), 1).map(({ request }) => request.id);
+  plan(1, "Migrate");
+  ask("plan", { type: "plan", version: 1 });
+  ask("kept step", { type: "plan-step", version: 1, stepId: "a" });
+  ask("changed step", { type: "plan-step", version: 1, stepId: "b" });
+  plan(1, "Migrate", "done");
+  expect(open()).toEqual(["plan", "kept step", "changed step"]);
+  plan(2, "Migrate at night");
+  expect(open()).toEqual(["kept step"]);
+  ask("late", { type: "plan", version: 1 });
+  ask("next", { type: "plan", version: 2 });
+  expect(open()).toEqual(["kept step", "next"]);
 });
 
 test("keeps the text a person was asked about when the agent sends that version again", () => {

@@ -291,3 +291,28 @@ test("does not show a session as working after a reload", async () => {
   setup(undefined, saved);
   expect(saved.state().runs.get("t")!.status).toBe("idle");
 });
+
+test("sends a comment on a step that has left the plan, with the step's words", async () => {
+  const { log, client, sent } = setup();
+  const plan = (content: string) =>
+    update(client, "t", "plan", {
+      entries: [
+        { content: "Back up", status: "pending" },
+        { content, status: "pending" },
+      ],
+    });
+  plan("Drop the table");
+  const { id: stepId } = log.state().runs.get("t")!.plans[0]!.steps[1]!;
+  log.decide(ada, {
+    id: "comment",
+    runId: "t",
+    type: "comment",
+    anchor: { type: "plan-step", version: 1, stepId },
+    body: "Too risky",
+  });
+  update(client, "t", "plan", { entries: [{ content: "Back up", status: "pending" }] });
+  void client.requestPermission(permission());
+  await answer(log, client, revise);
+  await settled();
+  expect(sent).toEqual(["Smaller\nDrop the table: Too risky"]);
+});

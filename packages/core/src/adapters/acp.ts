@@ -8,7 +8,6 @@ import {
 } from "../engines/runs/changes.ts";
 import {
   ancestorsOf,
-  commentsOn,
   type Answer,
   type ApprovalOption,
   type ApprovalRequest,
@@ -542,29 +541,17 @@ export const createAcpClient = (
     const plan = run?.plans.at(-1);
     if (!run || !plan) return { text: note, comments: [] };
     const queued = new Set(notes.get(runId)?.flatMap(({ comments }) => comments));
-    const about = [
-      ...commentsOn(run, { type: "plan", version: plan.version }).map((comment) => ({
-        comment,
-        label: undefined,
-      })),
-      ...plan.steps.flatMap(({ id, label }) =>
-        commentsOn(run, { type: "plan-step", version: plan.version, stepId: id }).map(
-          (comment) => ({ comment, label }),
-        ),
-      ),
-    ].filter(
-      ({ comment }) =>
-        !comment.resolved && !sentComments.has(comment.id) && !queued.has(comment.id),
-    );
-    const text = [
-      note,
-      ...about.map(({ comment, label }) =>
-        label === undefined ? comment.body : `${label}: ${comment.body}`,
-      ),
-    ]
-      .filter(Boolean)
-      .join("\n");
-    return { text, comments: about.map(({ comment }) => comment.id) };
+    const about = run.comments.flatMap(({ id, anchor, body, resolved }) => {
+      if (resolved || sentComments.has(id) || queued.has(id)) return [];
+      if (anchor.type === "plan") return [{ id, line: body }];
+      if (anchor.type !== "plan-step") return [];
+      const label = [plan, ...run.plans.filter(({ version }) => version === anchor.version)]
+        .flatMap(({ steps }) => steps)
+        .find((step) => step.id === anchor.stepId)?.label;
+      return [{ id, line: label === undefined ? body : `${label}: ${body}` }];
+    });
+    const text = [note, ...about.map(({ line }) => line)].filter(Boolean).join("\n");
+    return { text, comments: about.map(({ id }) => id) };
   };
 
   const elicit = async (asked: AcpElicitationRequest): Promise<AcpElicitationResponse> => {
