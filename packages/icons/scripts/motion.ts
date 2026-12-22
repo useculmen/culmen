@@ -1,30 +1,4 @@
-interface Pose {
-  x?: number;
-  y?: number;
-  turn?: number;
-  scale?: number;
-  scaleX?: number;
-  scaleY?: number;
-}
-
-const poses = {
-  pop: () => ({ scale: 0.2 }),
-  rise: () => ({ y: -1.2 }),
-  dip: () => ({ y: 1.5 }),
-  nod: () => ({ y: 1 }),
-  slide: () => ({ x: 2 }),
-  cross: (index) => ({ x: index % 2 ? 1.1 : -1.1 }),
-  fly: () => ({ x: 1.5, y: -1.5 }),
-  drive: () => ({ x: 1.5 }),
-  lid: () => ({ y: -0.4, turn: -13 }),
-  blink: () => ({ scaleY: -0.85 }),
-  wave: () => ({ scaleX: -0.22 }),
-  grow: () => ({ scaleY: -0.4 }),
-  sweep: () => ({ turn: -14 }),
-  turn: () => ({ turn: 45 }),
-} as const satisfies Record<string, (index: number) => Pose>;
-
-export type Motion = keyof typeof poses | "draw";
+import { poses, type Motion, type Pose } from "../src/motion.ts";
 
 const play = "var(--culmen-icon-play,0)";
 

@@ -3,8 +3,11 @@ import {
   Color,
   Curve,
   DirectionalLight,
+  Euler,
   ExtrudeGeometry,
   Group,
+  MathUtils,
+  Matrix4,
   Mesh,
   MeshPhysicalMaterial,
   type Material,
@@ -23,30 +26,33 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import type { Drawing } from "./draw.ts";
-
-const finish = {
-  base: { color: "#e3eafc", edge: "#2c4290" },
-  detail: { color: "#8f9dbf", edge: "#2c4290" },
-  peak: { color: "#1433e6", edge: "#0a1a8c" },
-};
+import type { Finish, Surface } from "./finishes.ts";
+import type { IconShape } from "./model.ts";
+import { poses, type Pose } from "./motion.ts";
 
 const DEPTH = 5;
 const FRONT = DEPTH / 2;
-const TURN = { down: 0.12, side: -0.24 };
+export const TURN = { down: 0.12, side: -0.24 };
 const SMALLEST_BEVEL = 0.3;
 const EDGE_INSET = 1.9;
 const SHARPEST_BEND = 0.35;
 const CURVE_STEPS = 28;
+const TUBE_SIDES = 20;
+const LIFT = 1.6;
 
 const loader = new SVGLoader();
 const parse = (path: string) =>
   loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${path}"/></svg>`).paths;
 
-function enamel({ color, edge }: { color: string; edge: string }, opacity = 1) {
+function enamel(
+  { color, edge }: Surface,
+  { roughness = 0.32, metalness = 0 }: Finish,
+  opacity = 1,
+) {
   const material = new MeshPhysicalMaterial({
     color,
-    roughness: 0.32,
+    roughness,
+    metalness,
     clearcoat: 1,
     clearcoatRoughness: 0.18,
     transparent: opacity < 1,
@@ -62,6 +68,31 @@ function enamel({ color, edge }: { color: string; edge: string }, opacity = 1) {
     )}`;
   };
   return material;
+}
+
+interface Section {
+  mesh: Mesh;
+  from: number;
+  to: number;
+}
+
+interface Run {
+  line: Polyline;
+  tip: Mesh;
+  sections: Section[];
+}
+
+interface Piece {
+  group: Group;
+  role: "base" | "peak";
+  index: number;
+  runs: Run[];
+}
+
+export interface Built {
+  turned: Group;
+  pieces: Piece[];
+  shape: IconShape;
 }
 
 function solidMesh(geometry: ExtrudeGeometry | TubeGeometry | SphereGeometry, material: Material) {
@@ -139,8 +170,12 @@ class Polyline extends Curve<Vector3> {
       this.reached.push(this.reached[i - 1]! + points[i]!.distanceTo(points[i - 1]!));
   }
 
+  get length() {
+    return this.reached.at(-1)!;
+  }
+
   override getPoint(t: number, target = new Vector3()) {
-    const distance = this.reached.at(-1)! * t;
+    const distance = this.length * t;
     let i = 1;
     while (i < this.reached.length - 1 && this.reached[i]! < distance) i++;
     const from = this.reached[i - 1]!;
@@ -177,11 +212,13 @@ function keepInside(points: Vector3[], edges: Vector2[]) {
 
 function tube(path: string, radius: number, z: number, material: Material, edges?: Vector2[]) {
   const group = new Group();
+  const runs: Run[] = [];
   const ball = new SphereGeometry(radius, 24, 18);
   const addBall = (at: Vector3) => {
     const mesh = solidMesh(ball, material);
     mesh.position.copy(at);
     group.add(mesh);
+    return mesh;
   };
   for (const run of parse(path).flatMap((parsed) => parsed.subPaths)) {
     let points = run
@@ -190,8 +227,9 @@ function tube(path: string, radius: number, z: number, material: Material, edges
       .filter((point, i, all) => i === 0 || point.distanceTo(all[i - 1]!) > 0.001);
     if (points.length < 2) continue;
     if (edges) points = keepInside(points, edges);
-    addBall(points[0]!);
-    addBall(points.at(-1)!);
+    const line = new Polyline(points);
+    const sections: Section[] = [{ mesh: addBall(points[0]!), from: 0, to: 0 }];
+    const tip = addBall(points.at(-1)!);
     let start = 0;
     for (let i = 1; i < points.length; i++) {
       const last = i === points.length - 1;
@@ -201,44 +239,116 @@ function tube(path: string, radius: number, z: number, material: Material, edges
           .sub(points[i - 1]!)
           .angleTo(points[i + 1]!.clone().sub(points[i]!)) > SHARPEST_BEND;
       if (!bends && !last) continue;
-      const line = new Polyline(points.slice(start, i + 1));
-      const steps = Math.max((i - start) * 2, Math.ceil(line.reached.at(-1)! * 3));
-      group.add(solidMesh(new TubeGeometry(line, steps, radius, 20), material));
-      if (bends) addBall(points[i]!);
+      const stretch = new Polyline(points.slice(start, i + 1));
+      const steps = Math.max((i - start) * 2, Math.ceil(stretch.length * 3));
+      const mesh = solidMesh(new TubeGeometry(stretch, steps, radius, TUBE_SIDES), material);
+      group.add(mesh);
+      sections.push({ mesh, from: line.reached[start]!, to: line.reached[i]! });
+      if (bends)
+        sections.push({
+          mesh: addBall(points[i]!),
+          from: line.reached[i]!,
+          to: line.reached[i]!,
+        });
       start = i;
     }
+    runs.push({ line, tip, sections });
   }
-  return group;
+  return { group, runs };
 }
 
-function model({ body = [], ring = [], line, detail, spots = [], peak }: Drawing) {
+export function buildIcon(shape: IconShape, finish: Finish): Built {
+  const { body = [], ring = [], line, detail, spots = [], peak } = shape;
   const plain = !peak && !spots.length;
-  const base = enamel(plain ? finish.peak : finish.base);
-  const pane = enamel(finish.base, 0.38);
-  const accent = enamel(finish.peak);
+  const base = enamel(plain ? finish.peak : finish.base, finish, plain ? 1 : finish.opacity);
+  const accent = enamel(finish.peak, finish);
   const raised = body.length > 0;
-  const parts = new Group();
-  for (const path of body) parts.add(slab(path, DEPTH, 1.3, 0, base));
-  for (const path of ring) parts.add(tube(path, 1.35, 0, base), slab(path, 0.9, 0.3, 0, pane));
-  if (line) parts.add(tube(line, 1.15, 0, base));
-  const edges = body.flatMap((path) =>
-    parse(path).flatMap(({ subPaths }) => subPaths.flatMap((run) => run.getSpacedPoints(200))),
-  );
-  if (detail) parts.add(tube(detail, 0.62, FRONT, enamel(finish.detail), edges));
-  if (peak) parts.add(tube(peak, 1.2, raised ? FRONT + 0.35 : 0, accent));
-  for (const path of spots) parts.add(slab(path, 3.4, 1.05, raised ? FRONT + 0.6 : 0.6, accent));
-  parts.position.set(-12, 12, 0);
-  parts.scale.y = -1;
+  const pieces: Piece[] = [];
+  const add = (role: Piece["role"], group: Group, runs: Run[] = [], index = 0) =>
+    pieces.push({ group, role, index, runs });
+  const addTube = (role: Piece["role"], ...options: Parameters<typeof tube>) => {
+    const { group, runs } = tube(...options);
+    add(role, group, runs);
+  };
+
+  for (const path of body) add("base", slab(path, DEPTH, 1.3, 0, base));
+  for (const path of ring) {
+    addTube("base", path, 1.35, 0, base);
+    add("base", slab(path, 0.9, 0.3, 0, enamel(finish.base, finish, 0.38)));
+  }
+  if (line) addTube("base", line, 1.15, 0, base);
+  if (detail) {
+    const edges = body.flatMap((path) =>
+      parse(path).flatMap(({ subPaths }) => subPaths.flatMap((run) => run.getSpacedPoints(200))),
+    );
+    addTube("base", detail, 0.62, FRONT, enamel(finish.detail, finish), edges);
+  }
+  if (peak) addTube("peak", peak, 1.2, raised ? FRONT + 0.35 : 0, accent);
+  for (const [index, path] of spots.entries())
+    add("peak", slab(path, 3.4, 1.05, raised ? FRONT + 0.6 : 0.6, accent), [], index);
+
+  const upright = new Group();
+  upright.add(...pieces.map(({ group }) => group));
+  upright.position.set(-12, 12, 0);
+  upright.scale.y = -1;
   const turned = new Group();
-  turned.add(parts);
+  turned.add(upright);
   turned.rotation.set(TURN.down, TURN.side, 0);
-  return turned;
+  return { turned, pieces, shape };
 }
 
-export function createStudio(size: number) {
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1);
-  renderer.setSize(size, size, false);
+function drawUpTo({ line, tip, sections }: Run, share: number) {
+  const reached = line.length * share;
+  tip.position.copy(line.getPoint(share));
+  tip.visible = share > 0.02;
+  for (const { mesh, from, to } of sections) {
+    const part = from === to ? 1 : Math.min(1, (reached - from) / (to - from));
+    mesh.visible = tip.visible && reached >= from && part > 0;
+    if (from === to) continue;
+    const turn = TUBE_SIDES * 6;
+    const count = mesh.geometry.index!.count;
+    mesh.geometry.setDrawRange(0, part === 1 ? Infinity : Math.ceil((count * part) / turn) * turn);
+  }
+}
+
+function pose(group: Group, motion: Pose, [x, y]: [number, number], played: number, lift: number) {
+  const { scale = 0, scaleX = scale, scaleY = scale, turn = 0 } = motion;
+  const swing = scaleX && !scale ? Math.acos(1 + scaleX * played) : 0;
+  new Matrix4()
+    .makeTranslation(
+      x + (motion.x ?? 0) * played,
+      y + (motion.y ?? 0) * played,
+      scale ? lift * played : 0,
+    )
+    .multiply(
+      new Matrix4().makeRotationFromEuler(new Euler(0, -swing, MathUtils.degToRad(turn * played))),
+    )
+    .multiply(new Matrix4().makeScale(1 + scale * played, 1 + scaleY * played, 1 + scale * played))
+    .multiply(new Matrix4().makeTranslation(-x, -y, 0))
+    .decompose(group.position, group.quaternion, group.scale);
+}
+
+export function moveIcon({ pieces, shape }: Built, played: number) {
+  const { motion, origin = [12, 12], moves } = shape;
+  for (const { group, role, index, runs } of pieces) {
+    if (motion === "draw") {
+      if (role === "peak") for (const run of runs) drawUpTo(run, 1 - played);
+    } else if (role === "peak" || moves === "all")
+      pose(group, poses[motion](index), origin, played, moves === "all" ? 0 : LIFT);
+  }
+}
+
+export function discardIcon({ turned }: Built) {
+  turned.removeFromParent();
+  turned.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    part.geometry.dispose();
+    part.material.dispose();
+  });
+}
+
+export function createStage(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -262,14 +372,5 @@ export function createStudio(size: number) {
   const camera = new PerspectiveCamera(22, 1, 1, 200);
   camera.position.z = 66;
 
-  return (drawing: Drawing) => {
-    const icon = model(drawing);
-    scene.add(icon);
-    renderer.render(scene, camera);
-    scene.remove(icon);
-    icon.traverse((part) => {
-      if (part instanceof Mesh) part.geometry.dispose();
-    });
-    return renderer.domElement.toDataURL("image/webp", 0.9);
-  };
+  return { renderer, scene, camera };
 }
