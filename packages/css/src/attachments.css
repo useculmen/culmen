@@ -1,4 +1,5 @@
 @import "./file-icon.css";
+@import "./file-preview.css";
 @import "./icon-button.css";
 @import "./live-region.css";
 
@@ -41,7 +42,8 @@
       padding-inline-end: var(--culmen-space-1);
     }
 
-    & > .culmen-file-icon {
+    & > .culmen-file-icon,
+    & > .culmen-file-preview {
       grid-row: span 2;
     }
 

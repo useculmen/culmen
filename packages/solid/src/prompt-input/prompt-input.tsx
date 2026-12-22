@@ -168,6 +168,7 @@ export function PromptInput(props: PromptInputProps) {
         name: file.name,
         size: file.size,
         type: file.type,
+        ...(file.type.startsWith("image/") ? { preview: file } : {}),
       },
     }));
     setFiles((current) => [...current, ...entries]);

@@ -2,6 +2,7 @@ import type { Attachment } from "@culmen/core";
 import spec from "@culmen/core/specs/attachments";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
+import { picture } from "./file-preview.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
 export interface AttachmentsContract extends StaticContract<typeof spec> {
@@ -242,6 +243,17 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       ]);
       expect(root.querySelector("progress")!.matches(":indeterminate")).toBe(true);
       expect(root.querySelector(".culmen-attachments__meta")!.textContent).toBe("Uploading");
+    });
+
+    test("shows a picture for an attachment with a preview, also while it uploads", () => {
+      const { root, update } = live({}, [{ ...uploading("a", "a.png"), preview: picture }]);
+      const image = root.querySelector("img");
+      expect(image!.getAttribute("src")).toBe(picture);
+      update([{ ...uploading("a", "a.png"), status: "ready", preview: picture }]);
+      expect(root.querySelector("img")).toBe(image);
+      update([{ ...uploading("a", "a.png"), status: "ready" }]);
+      expect(root.querySelector("img")).toBeNull();
+      expect(root.querySelector(".culmen-file-icon")).not.toBeNull();
     });
 
     test("keeps focus on a remove button while its file's progress changes", async () => {
