@@ -13,4 +13,6 @@ export { cellsIn } from "./range.ts";
 export type { GridRange } from "./range.ts";
 export { suggestionCount, writeToRows } from "./suggestions.ts";
 export type { GridSuggestions } from "./suggestions.ts";
+export { connectRows, serveRows } from "./remote.ts";
+export type { RowPort, WorkerPort } from "./remote.ts";
 export * from "./window.ts";

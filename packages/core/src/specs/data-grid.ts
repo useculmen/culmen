@@ -11,6 +11,7 @@ export default defineSpec({
     "A table for reading and editing large sets of rows with the keyboard, like a spreadsheet. Rows load as the person scrolls, edits show at once and save on their own, and a change that clashes with someone else's asks which value to keep.",
   behavior: [
     "Rows come from a RowSource. createMemoryRows makes one from an array, and a server can answer the same three questions: query, get and commit.",
+    "Sorting very many rows takes long enough to hold up the page. Give createMemoryRows to serveRows in a worker, and pass connectRows(worker) to the grid as its source.",
     "The grid fills its container and scrolls inside it, so give the container a height. Every row has the same height, set by density.",
     "Only the rows near the view are in the page and only they are loaded. A row that is still loading stays empty.",
     "After an edit a row keeps its place, even when its new value would sort or filter it elsewhere. The next sort or filter puts it right.",
