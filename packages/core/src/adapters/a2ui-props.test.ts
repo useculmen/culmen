@@ -22,6 +22,7 @@ const spec = defineSpec({
     link: { type: "url", holds: "The page" },
     picture: { type: "url", loads: "image", holds: "The picture" },
     children: { type: "content", holds: "The text" },
+    cells: { type: "list", of: "row", holds: "Rows with any fields" },
     end: { type: "component", holds: "The end" },
     rows: {
       type: "list",
@@ -71,6 +72,18 @@ const propsOf = (props: A2uiFields, data: A2uiValue = {}) => {
     media: () => undefined,
   });
 };
+
+test("passes rows on as they are, without values that a cell cannot show", () => {
+  const cells = [
+    { city: "Oslo", guests: 2, paid: false, note: null },
+    { city: { "@path": "/city" }, guests: { deep: 1 }, note: ["a"] },
+    "Oslo",
+  ];
+  expect(propsOf({ cells }, { city: "Rome" })["cells"]).toEqual([cells[0], { city: "Rome" }]);
+  expect(propsOf({ cells: { "@path": "/rows" } }, { rows: [{ a: 1 }] })["cells"]).toEqual([
+    { a: 1 },
+  ]);
+});
 
 test("finds the places for child components at any depth", () => {
   expect(a2uiSlots(spec)).toEqual(["end", "rows/*/cell"]);

@@ -54,6 +54,10 @@ const boolean = common("DynamicBoolean");
 const texts = common("DynamicStringList");
 const numbers: A2uiSchema = { anyOf: [{ type: "array", items: number }, bound] };
 const any = common("DynamicValue");
+const row: A2uiSchema = {
+  type: "object",
+  additionalProperties: { anyOf: [text, number, boolean, { type: "null" }] },
+};
 
 const objectOf = (
   properties: Readonly<Record<string, A2uiSchema>>,
@@ -76,11 +80,27 @@ const holdsComponents = (specs: Readonly<Record<string, DataSpec>>): boolean =>
       (spec.type === "list" && typeof spec.of === "object" && holdsComponents(spec.of)),
   );
 
-const listSchema = ({ of, strings, single }: Extract<DataSpec, { type: "list" }>): A2uiSchema => {
+const listSchema = ({
+  of,
+  strings,
+  single,
+  most,
+}: Extract<DataSpec, { type: "list" }>): A2uiSchema => {
   if (of === "string") return single ? { anyOf: [text, texts] } : texts;
   if (of === "number") return single ? { anyOf: [number, numbers] } : numbers;
+  if (of === "row")
+    return {
+      anyOf: [
+        { type: "array", items: row, ...(most === undefined ? {} : { maxItems: most }) },
+        bound,
+      ],
+    };
   const item = objectOf(dataSchemas(of), requiredNames(of));
-  const array = { type: "array", items: strings ? { anyOf: [text, item] } : item };
+  const array = {
+    type: "array",
+    ...(most === undefined ? {} : { maxItems: most }),
+    items: strings ? { anyOf: [text, item] } : item,
+  };
   return holdsComponents(of) ? array : { anyOf: [array, bound] };
 };
 

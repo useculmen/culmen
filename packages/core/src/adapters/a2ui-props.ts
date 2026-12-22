@@ -1,4 +1,4 @@
-import { isSafeUrl, type DataSpec } from "../contract.ts";
+import { dataType, isOverLimit, isRowValue, isSafeUrl, type DataSpec } from "../contract.ts";
 import { stateProps, type ComponentSpec, type StateSpec } from "../index.ts";
 import type { A2uiMediaKind, A2uiNode } from "./a2ui.ts";
 import { isRecord, own, toA2uiBoolean, toA2uiText, type A2uiFields } from "./a2ui-values.ts";
@@ -35,6 +35,11 @@ const texts = (value: unknown) =>
 const numbers = (value: unknown) =>
   (Array.isArray(value) ? value : [value]).map(finite).filter((item) => item !== undefined);
 
+const rows = (value: unknown) =>
+  (Array.isArray(value) ? value : [])
+    .filter(isRecord)
+    .map((row) => Object.fromEntries(Object.entries(row).filter(([, cell]) => isRowValue(cell))));
+
 const dataValue = (spec: DataSpec, value: unknown, path: string, host: A2uiPropsHost): unknown => {
   if (spec.type === "component" || spec.type === "components")
     return Object.hasOwn(host.node.slots, path) ? host.slot(path) : undefined;
@@ -61,9 +66,12 @@ const dataValue = (spec: DataSpec, value: unknown, path: string, host: A2uiProps
       return spec.options.find((option) => option === value);
     case "list": {
       const { of, single, strings } = spec;
+      if (Array.isArray(value) && isOverLimit(spec, value))
+        throw new RangeError(`${path} takes ${dataType(spec)}, not ${value.length}.`);
       if (of === "string")
         return single && !Array.isArray(value) ? toA2uiText(value) : texts(value);
       if (of === "number") return single && !Array.isArray(value) ? finite(value) : numbers(value);
+      if (of === "row") return rows(value);
       return (Array.isArray(value) ? value : []).flatMap((item: unknown, index): unknown[] => {
         if (strings && typeof item === "string") return [item];
         return isRecord(item) ? [dataValues(of, item, `${path}/${index}/`, host)] : [];

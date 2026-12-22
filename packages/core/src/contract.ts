@@ -3,14 +3,18 @@ interface Described {
   required?: true;
 }
 
-type ItemSpec = "string" | "number" | Record<string, DataSpec>;
+type ItemSpec = "string" | "number" | "row" | Record<string, DataSpec>;
+
+export type RowValue = string | number | boolean | null;
+
+export type DataRow = Readonly<Record<string, RowValue>>;
 
 export type DataSpec = Described &
   (
     | { type: "string" | "number" | "boolean" | "content" | "component" | "components" }
     | { type: "url"; loads?: "image" | "video" | "audio" }
     | { type: "option"; options: readonly (string | number)[] }
-    | { type: "list"; of: ItemSpec; strings?: true; single?: true }
+    | { type: "list"; of: ItemSpec; strings?: true; single?: true; most?: number }
   );
 
 export type ActionEffect = "read" | "change" | "consequential";
@@ -31,12 +35,13 @@ export const dataType = (spec: DataSpec): string => {
   if (spec.type === "url") return "a web, mail or phone address";
   if (spec.type === "content" || spec.type === "components") return spec.type;
   if (spec.type !== "list") return `a ${spec.type}`;
+  const limit = spec.most === undefined ? "" : `, ${spec.most} at most`;
   if (typeof spec.of === "string")
-    return `${spec.single ? `a ${spec.of} or ` : ""}a list of ${spec.of}s`;
+    return `${spec.single ? `a ${spec.of} or ` : ""}a list of ${spec.of}s${limit}`;
   const fields = Object.entries(spec.of).map(([name, field]) =>
     field.required ? name : `${name}?`,
   );
-  return `a list of { ${fields.join(", ")} }${spec.strings ? " or strings" : ""}`;
+  return `a list of { ${fields.join(", ")} }${spec.strings ? " or strings" : ""}${limit}`;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -52,6 +57,15 @@ export const isSafeUrl = (url: string): boolean => {
   }
 };
 
+export const isRowValue = (value: unknown): value is RowValue =>
+  value === null ||
+  typeof value === "string" ||
+  typeof value === "boolean" ||
+  Number.isFinite(value);
+
+export const isOverLimit = ({ most }: { most?: number }, items: readonly unknown[]): boolean =>
+  most !== undefined && items.length > most;
+
 const show = (value: unknown) => {
   try {
     return JSON.stringify(value) ?? String(value);
@@ -59,6 +73,14 @@ const show = (value: unknown) => {
     return String(value);
   }
 };
+
+const checkRow = (row: Record<string, unknown>, at: string): DataProblem[] =>
+  Object.entries(row).flatMap(([field, value]) => {
+    const name = `${at}.${field}`;
+    return isRowValue(value)
+      ? []
+      : [{ name, message: `${name} takes text, a number, a boolean or null, not ${show(value)}.` }];
+  });
 
 const checkValue = (spec: DataSpec, name: string, value: unknown): DataProblem[] => {
   if (spec.type === "content" || spec.type === "component" || spec.type === "components") return [];
@@ -69,8 +91,14 @@ const checkValue = (spec: DataSpec, name: string, value: unknown): DataProblem[]
   if (spec.type !== "list") return typeof value === spec.type ? [] : wrong;
   const { of, strings, single } = spec;
   if (!Array.isArray(value)) return single && typeof value === of ? [] : wrong;
+  if (isOverLimit(spec, value))
+    return [{ name, message: `${name} takes ${dataType(spec)}, not ${value.length}.` }];
   return value.flatMap((item: unknown, index) => {
     const at = `${name}[${index}]`;
+    if (of === "row")
+      return isRecord(item)
+        ? checkRow(item, at)
+        : [{ name: at, message: `${at} is not a row: an object with a value for each field.` }];
     if (typeof of === "string") return checkValue({ type: of, holds: "" }, at, item);
     if (strings && typeof item === "string") return [];
     return isRecord(item)
@@ -124,9 +152,11 @@ type ItemValue<I extends ItemSpec> = I extends "string"
   ? string
   : I extends "number"
     ? number
-    : I extends Record<string, DataSpec>
-      ? DataValues<I>
-      : never;
+    : I extends "row"
+      ? DataRow
+      : I extends Record<string, DataSpec>
+        ? DataValues<I>
+        : never;
 
 type DataValue<D extends DataSpec> = D extends { type: "option"; options: readonly (infer O)[] }
   ? O
