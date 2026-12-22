@@ -27,8 +27,8 @@
     color: var(--culmen-color-fg-muted);
 
     & > svg {
-      inline-size: 50%;
-      block-size: 50%;
+      inline-size: calc(var(--culmen-empty-media-size) / 2);
+      block-size: calc(var(--culmen-empty-media-size) / 2);
     }
 
     &:has(> img) {

@@ -186,9 +186,6 @@ catalogs:
     '@changesets/cli':
       specifier: 3.2.0
       version: 3.2.0
-    '@fontsource-variable/mona-sans':
-      specifier: 5.3.1
-      version: 5.3.1
     '@modelcontextprotocol/server':
       specifier: 2.6.0
       version: 2.6.0
@@ -440,6 +437,8 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/fonts: {}
+
   packages/icons:
     devDependencies:
       '@types/three':
@@ -552,15 +551,15 @@ importers:
       '@culmen/conformance':
         specifier: workspace:*
         version: link:../conformance
+      '@culmen/fonts':
+        specifier: workspace:*
+        version: link:../fonts
       '@culmen/mcp':
         specifier: workspace:*
         version: link:../mcp
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens
-      '@fontsource-variable/mona-sans':
-        specifier: 'catalog:'
-        version: 5.3.1
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.5(solid-js@2.0.5)
@@ -914,9 +913,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/mona-sans@5.3.1':
-    resolution: {integrity: sha512-pPgji4uOmY32JI9zfn8C0mo/l6M0BohPoUkBzE7ZjrkEogAOYzNEBTCBNOnz7Jk2I+qtypDtuYIID+AQ34H87Q==}
 
   '@humanwhocodes/momoa@3.3.16':
     resolution: {integrity: sha512-DCWRt3+bpkqufboz3ITteXTTK/O59SZ9g+j3uuzhgcS7gk5QzWVN38ghNpXfwRJmyG3JIpBwR2sonTlgw7fE+A==}
@@ -3442,8 +3438,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/mona-sans@5.3.1': {}
 
   '@humanwhocodes/momoa@3.3.16': {}
 

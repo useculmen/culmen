@@ -14,6 +14,7 @@
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-400);
+    font-variant-alternates: styleset(distinct);
     font-variant-numeric: tabular-nums;
 
     &:has([aria-invalid="true"]) {

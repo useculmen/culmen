@@ -1,5 +1,5 @@
+import "@culmen/fonts/mona-sans.css";
 import "@culmen/tokens/theme.css";
-import "./fonts.css";
 import "./preview.css";
 import { specArgTypes, type ComponentSpec } from "@culmen/core";
 import { addons } from "storybook/preview-api";

@@ -1,0 +1,51 @@
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("./files/mona-sans.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 99.9%;
+  font-display: swap;
+  src: url("./files/mona-sans-width.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 100.1% 125%;
+  font-display: swap;
+  src: url("./files/mona-sans-width.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: italic;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("./files/mona-sans-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 102%;
+  ascent-override: 106.9%;
+  descent-override: 31.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0-24F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
+}
+
+@font-feature-values "Mona Sans" {
+  @styleset {
+    distinct: 2 3;
+  }
+}
