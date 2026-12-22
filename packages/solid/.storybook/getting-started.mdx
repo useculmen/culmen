@@ -75,7 +75,7 @@ import { IconProvider } from "@culmen/solid/icon";
 </IconProvider>;
 ```
 
-`FileIcon`, which Attachments and FileUpload use, draws a full-color icon for a file's type from a second sprite. `FileIconProvider` passes it down the same way.
+`FileIcon`, which Attachments and FileUpload use, draws a full-color icon for a file's type. It loads the drawings the first time one shows. To have them there from the start, such as in a page rendered on the server, serve the file icon sprite and pass its URL to `FileIconProvider`.
 
 ```tsx
 import files from "@culmen/icons/files.svg?url";

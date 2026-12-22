@@ -18,7 +18,7 @@ Render components inside an element with the `culmen` class. Put it on `<html>`,
 
 ## Icons
 
-Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports. Icons of file types, which Attachments and FileUpload show, still need `FileIconProvider` with the URL of `@culmen/icons/files.svg`.
+Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports. The icons of file types load on demand, the first time one shows.
 
 ```tsx
 import { approvalIcon } from "@culmen/icons";
