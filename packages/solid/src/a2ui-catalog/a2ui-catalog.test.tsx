@@ -86,6 +86,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   ToggleGroup: { ...group, "@accessibility": { label: "Seats" } },
   Checkbox: content,
   Switch: content,
+  Autocomplete: choices,
   Combobox: choices,
   Listbox: choices,
   NativeSelect: choices,

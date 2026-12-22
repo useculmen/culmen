@@ -5,6 +5,7 @@ export * from "./app-shell.ts";
 export * from "./approval-request.ts";
 export * from "./artifact-panel.ts";
 export * from "./attachments.ts";
+export * from "./autocomplete.ts";
 export * from "./board.ts";
 export * from "./attention-inbox.ts";
 export * from "./branch.ts";

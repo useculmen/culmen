@@ -17,6 +17,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../checkbox-group/checkbox-group.tsx"),
       ]),
   },
+  Autocomplete: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/autocomplete"),
+        import("../autocomplete/autocomplete.tsx"),
+      ]),
+  },
   Combobox: {
     load: () =>
       Promise.all([import("@culmen/core/specs/combobox"), import("../combobox/combobox.tsx")]),

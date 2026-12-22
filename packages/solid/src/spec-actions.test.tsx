@@ -3,6 +3,7 @@ import { createOperator } from "@culmen/core/engines/bridge";
 import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { expect, test } from "vitest";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Button } from "./button/button.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
@@ -62,6 +63,7 @@ const views: Record<string, () => JSX.Element> = {
   "range-slider": () => <RangeSlider label="Field" />,
   listbox: () => <Listbox label="Field" items={items} />,
   select: () => <Select label="Field" items={items} />,
+  autocomplete: () => <Autocomplete label="Field" items={items} />,
   combobox: () => <Combobox label="Field" items={items} />,
   "date-picker": () => <DatePicker label="Field" />,
   "date-range-picker": () => <DateRangePicker label="Field" />,

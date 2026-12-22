@@ -11,6 +11,7 @@ import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Button } from "./button/button.tsx";
 import { ChangeReview } from "./change-review/change-review.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import { DatePicker } from "./date-picker/date-picker.tsx";
@@ -121,6 +122,13 @@ const controls = [
     "setValue",
     "Viewer",
     "Admin",
+  ],
+  [
+    "Autocomplete",
+    () => <Autocomplete label="Field" items={items} defaultValue="Viewer" />,
+    "setValue",
+    "Viewer",
+    "Head of tea",
   ],
   ["Select, empty", () => <Select label="Field" items={items} />, "setValue", null, "Admin"],
   ["Combobox, empty", () => <Combobox label="Field" items={items} />, "setValue", null, "Admin"],

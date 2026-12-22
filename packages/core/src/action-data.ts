@@ -28,6 +28,15 @@ export const textAction = {
   }),
 } satisfies Record<string, ActionSpec>;
 
+export const searchableTextActions = {
+  ...textAction,
+  clear,
+  setOpen: read({
+    summary: "Opens or closes the suggestions",
+    inputs: { open: { type: "boolean", required: true, holds: "Whether they are open" } },
+  }),
+} satisfies Record<string, ActionSpec>;
+
 export const numberAction = {
   setValue: change({
     summary: "Sets the number",

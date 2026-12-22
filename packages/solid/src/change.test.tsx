@@ -22,6 +22,7 @@ import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
@@ -443,6 +444,13 @@ start();`)}
     shown: (container) => container.querySelector('[aria-selected="true"]')?.textContent,
     ...view((change) => (
       <Listbox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Autocomplete",
+    ...typed,
+    ...view((change) => (
+      <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
     )),
   },
   {
