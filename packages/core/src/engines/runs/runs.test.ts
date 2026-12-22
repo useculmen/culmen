@@ -1,7 +1,20 @@
 import { expect, test } from "vitest";
-import { createRunLog, openRequests, type Actor, type ReportedEvent } from "./index.ts";
+import type { QuestionAnswer } from "../../agent-progress.ts";
+import {
+  createRunLog,
+  openRequests,
+  type Actor,
+  type Answer,
+  type QuestionRequest,
+  type ReportedEvent,
+} from "./index.ts";
 
 const ada: Actor = { kind: "person", id: "ada" };
+
+const options = [
+  { value: "a", label: "A" },
+  { value: "b", label: "B" },
+];
 
 const reported: ReportedEvent[] = [
   { id: "1", runId: "r", at: 1, type: "run.started", agentId: "writer", title: "Write the memo" },
@@ -42,7 +55,7 @@ const reported: ReportedEvent[] = [
     request: { kind: "approval", id: "q", title: "Send it", effect: "consequential" },
     expiresAt: 100,
   },
-  { id: "7", runId: "r", at: 7, type: "usage", tokens: 40, cost: 0.5 },
+  { id: "7", runId: "r", at: 7, type: "usage", tokens: 40, cost: { amount: 0.5, currency: "USD" } },
 ];
 
 const filled = (snapshotEvery = 500) => {
@@ -57,7 +70,7 @@ test("builds a run from its events", () => {
   expect(run.messages[0]!.parts).toEqual([
     { type: "text", id: "t", text: "Hello", streaming: false },
   ]);
-  expect(run.usage).toEqual({ tokens: 40, cost: 0.5 });
+  expect(run.usage).toEqual({ tokens: 40, costs: { USD: 0.5 } });
 });
 
 test("drops events a reconnect sends again", () => {
@@ -169,4 +182,170 @@ test("withdraws a request that arrives after its run ended", () => {
   log.report({ id: "1", runId: "r", at: 1, type: "run.state", state: "done" });
   log.report({ ...reported[5]!, at: 2 });
   expect(openRequests(log.state(), 3)).toEqual([]);
+});
+
+test("starts an ended run again without its old reason", () => {
+  const log = filled();
+  log.report({ id: "8", runId: "r", type: "run.state", state: "error", reason: "Rate limited" });
+  log.report({ id: "9", runId: "r", type: "run.started", agentId: "writer", title: "Again" });
+  const run = log.state().runs.get("r")!;
+  expect(run.status).toBe("working");
+  expect(run).not.toHaveProperty("reason");
+});
+
+test("replaces the whole conversation when the agent sends a snapshot", () => {
+  const log = filled();
+  log.report({ id: "8", runId: "r", type: "message", change: { type: "messages", messages: [] } });
+  expect(log.state().runs.get("r")!.messages).toEqual([]);
+});
+
+test("records who resolved a comment, once, and refuses it from an agent's stream", () => {
+  const log = filled();
+  const anchor = { type: "plan", version: 1 } as const;
+  log.decide(ada, { id: "8", runId: "r", at: 8, type: "comment", anchor, body: "Too long" });
+  const resolved = { runId: "r", type: "comment.resolved", commentId: "8" } as const;
+  expect(() => log.report({ id: "9", ...resolved } as unknown as ReportedEvent)).toThrow(
+    "decide()",
+  );
+  log.decide(ada, { id: "10", at: 10, ...resolved });
+  log.decide({ kind: "person", id: "bo" }, { id: "11", at: 11, ...resolved });
+  expect(log.state().runs.get("r")!.comments[0]!.resolved).toEqual({ at: 10, by: ada });
+});
+
+test("keeps the text a person was asked about when the agent sends that version again", () => {
+  const log = createRunLog();
+  const report = (id: string, label: string, status: "pending" | "done") =>
+    log.report({
+      id,
+      runId: "r",
+      type: "plan",
+      version: 1,
+      steps: [{ id: "a", label, status }],
+    });
+  report("1", "Read the table", "pending");
+  report("2", "Drop the table", "pending");
+  expect(log.state().runs.get("r")!.plans.at(-1)!.steps[0]!.label).toBe("Read the table");
+  report("3", "Read the table", "done");
+  expect(
+    log
+      .state()
+      .runs.get("r")!
+      .plans.map(({ steps }) => steps),
+  ).toEqual([[{ id: "a", label: "Read the table", status: "done" }]]);
+});
+
+test("keeps the first reference of an artifact version", () => {
+  const log = createRunLog();
+  for (const uri of ["/first", "/second"])
+    log.report({
+      id: uri,
+      runId: "r",
+      type: "artifact",
+      artifact: { id: "a", version: 1, kind: "file", title: "Memo", uri },
+    });
+  expect(
+    log
+      .state()
+      .runs.get("r")!
+      .artifacts.map(({ uri }) => uri),
+  ).toEqual(["/first"]);
+});
+
+test.each<
+  [string, Omit<QuestionRequest, "kind" | "id" | "title">, Partial<QuestionAnswer>, boolean]
+>([
+  ["an offered value", { options }, { values: ["a"] }, true],
+  ["no value, to skip", { options }, {}, true],
+  ["a value that was not offered", { options }, { values: ["c"] }, false],
+  ["two values where one is asked", { options }, { values: ["a", "b"] }, false],
+  [
+    "two values where several may be given",
+    { options, multiple: true },
+    { values: ["a", "b"] },
+    true,
+  ],
+  ["a typed answer nobody asked for", { options }, { other: "c" }, false],
+  ["a typed answer", { options, other: true }, { other: "c" }, true],
+])("takes or refuses %s", (_name, asked, given, taken) => {
+  const log = createRunLog();
+  log.report({
+    id: "1",
+    runId: "r",
+    type: "request",
+    request: { kind: "question", id: "q", title: "Which?", ...asked },
+  });
+  const event = log.decide(ada, {
+    id: "2",
+    runId: "r",
+    type: "request.closed",
+    requestId: "q",
+    how: "answered",
+    answer: { kind: "question", values: [], ...given },
+  });
+  expect(event !== undefined).toBe(taken);
+});
+
+test("records a refusal even when the agent offers none", () => {
+  const log = createRunLog();
+  log.report({
+    id: "1",
+    runId: "r",
+    type: "request",
+    request: { kind: "approval", id: "q", title: "Send it", effect: "change", options: [] },
+  });
+  log.decide(ada, {
+    id: "2",
+    runId: "r",
+    type: "request.closed",
+    requestId: "q",
+    how: "answered",
+    answer: { kind: "approval", decision: "deny" },
+  });
+  expect(openRequests(log.state(), 1)).toEqual([]);
+});
+
+test("records only an answer the agent offered", () => {
+  const log = createRunLog();
+  log.report({
+    id: "1",
+    runId: "r",
+    type: "request",
+    request: {
+      kind: "approval",
+      id: "q",
+      title: "Run the tests",
+      effect: "change",
+      options: [
+        { id: "once", label: "Allow once", decision: "approve" },
+        { id: "always", label: "Always allow", decision: "approve", lasting: true },
+      ],
+    },
+  });
+  const decide = (answer: Answer) =>
+    log.decide(ada, {
+      id: "1",
+      runId: "r",
+      type: "request.closed",
+      requestId: "q",
+      how: "answered",
+      answer,
+    });
+  expect(decide({ kind: "question", values: ["once"] })).toBeUndefined();
+  expect(decide({ kind: "approval", decision: "approve" })).toBeUndefined();
+  expect(decide({ kind: "approval", decision: "deny", optionId: "once" })).toBeUndefined();
+  expect(decide({ kind: "approval", decision: "approve", optionId: "once" })).toBeDefined();
+});
+
+test("adds amounts, replaces totals and keeps currencies apart", () => {
+  const log = createRunLog();
+  const usage = [
+    { cost: { amount: 1, currency: "EUR" } },
+    { cost: { amount: 2, currency: "EUR" } },
+    { totalCost: { amount: 5, currency: "credits" } },
+    { totalCost: { amount: 8, currency: "credits" } },
+  ];
+  usage.forEach((used, index) =>
+    log.report({ id: String(index), runId: "r", type: "usage", ...used }),
+  );
+  expect(log.state().runs.get("r")!.usage.costs).toEqual({ EUR: 3, credits: 8 });
 });

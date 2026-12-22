@@ -12,6 +12,7 @@ export interface Actor {
 }
 
 export type MessageChange =
+  | { type: "messages"; messages: readonly ChatMessage[] }
   | { type: "message"; message: ChatMessage }
   | { type: "part"; messageId: string; part: MessagePart }
   | { type: "delta"; messageId: string; partId: string; delta: string; done?: boolean };
@@ -28,6 +29,21 @@ export interface ArtifactRef {
   uri?: string;
 }
 
+export type Anchor =
+  | { type: "plan"; version: number }
+  | { type: "plan-step"; version: number; stepId: string }
+  | { type: "message"; messageId: string; partId?: string }
+  | { type: "artifact"; artifactId: string; version: number; start?: number; end?: number };
+
+export type ApprovalDecision = "approve" | "deny" | "revise";
+
+export interface ApprovalOption {
+  id: string;
+  label: string;
+  decision: ApprovalDecision;
+  lasting?: boolean;
+}
+
 export interface ApprovalRequest {
   kind: "approval";
   id: string;
@@ -35,6 +51,8 @@ export interface ApprovalRequest {
   detail?: string;
   effect: ActionEffect;
   toolCallId?: string;
+  about?: Anchor;
+  options?: readonly ApprovalOption[];
 }
 
 export interface QuestionRequest {
@@ -43,32 +61,46 @@ export interface QuestionRequest {
   title: string;
   options: readonly QuestionOption[];
   multiple?: boolean;
+  other?: boolean;
 }
 
 export type RunRequest = ApprovalRequest | QuestionRequest;
 
 export type Answer =
-  | { kind: "approval"; decision: "approve" | "deny" | "revise"; note?: string }
+  | { kind: "approval"; decision: ApprovalDecision; optionId?: string; note?: string }
   | ({ kind: "question" } & QuestionAnswer);
 
-export type Anchor =
-  | { type: "plan-step"; version: number; stepId: string }
-  | { type: "message"; messageId: string; partId?: string }
-  | { type: "artifact"; artifactId: string; version: number; start?: number; end?: number };
+export interface Cost {
+  amount: number;
+  currency: string;
+}
+
+export interface ContextWindow {
+  used: number;
+  size: number;
+}
 
 type Change =
   | { type: "run.started"; parentId?: string; agentId: string; title: string }
+  | { type: "run.titled"; title: string }
   | { type: "run.state"; state: RunStatus; reason?: string }
   | { type: "message"; change: MessageChange }
   | { type: "plan"; version: number; steps: readonly RunPlanStep[] }
   | { type: "artifact"; artifact: ArtifactRef }
   | { type: "request"; request: RunRequest; expiresAt?: number }
   | { type: "request.closed"; requestId: string; how: "expired" | "withdrawn" }
-  | { type: "usage"; tokens: number; cost?: number };
+  | {
+      type: "usage";
+      tokens?: number;
+      cost?: Cost;
+      totalCost?: Cost;
+      context?: ContextWindow;
+    };
 
 type Decision =
   | { type: "request.closed"; requestId: string; how: "answered"; answer: Answer }
-  | { type: "comment"; anchor: Anchor; body: string };
+  | { type: "comment"; anchor: Anchor; body: string }
+  | { type: "comment.resolved"; commentId: string };
 
 interface Reported {
   id: string;
