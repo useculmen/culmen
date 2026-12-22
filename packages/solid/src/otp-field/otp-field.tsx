@@ -34,6 +34,9 @@ export interface OtpFieldProps
   onComplete?: (value: string) => void;
 }
 
+const usualCode = 6;
+const longestCode = 32;
+
 export function OtpField(props: OtpFieldProps) {
   const merged = merge(
     {
@@ -41,7 +44,7 @@ export function OtpField(props: OtpFieldProps) {
       required: false,
       disabled: false,
       invalid: false,
-      length: 6,
+      length: usualCode,
       groupSize: 3,
     } as const,
     props,
@@ -63,12 +66,13 @@ export function OtpField(props: OtpFieldProps) {
     "onValueChange",
     "onComplete",
   );
+  const length = () => Math.min(Math.max(1, Math.trunc(merged.length) || usualCode), longestCode);
   const groups = () => {
-    const size = Math.max(1, merged.groupSize);
-    const count = Math.ceil(merged.length / size);
+    const size = Math.max(1, Math.trunc(merged.groupSize) || 3);
+    const count = Math.ceil(length() / size);
     return Array.from({ length: count }, (_group, group) =>
       Array.from(
-        { length: Math.min(size, merged.length - group * size) },
+        { length: Math.min(size, length() - group * size) },
         (_slot, slot) => group * size + slot,
       ),
     );
@@ -94,10 +98,10 @@ export function OtpField(props: OtpFieldProps) {
           {...control}
           class="culmen-otp-field"
           data-size={merged.size}
-          maxLength={merged.length}
+          maxLength={length()}
           onValueChange={(value: string, details: ChangeDetails) => {
             merged.onValueChange?.(value, attributeChange(details));
-            if (!details.canceled && value.length === merged.length) merged.onComplete?.(value);
+            if (!details.canceled && value.length === length()) merged.onComplete?.(value);
           }}
         >
           <For each={groups()}>

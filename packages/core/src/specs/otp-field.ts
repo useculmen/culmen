@@ -31,7 +31,7 @@ export default defineSpec({
   data: {
     ...fieldData,
     ...nameData,
-    length: { type: "number", holds: "How many characters the code has. 6 by default" },
+    length: { type: "number", holds: "How many characters the code has, 32 at most. 6 by default" },
     groupSize: { type: "number", holds: "How many characters each group has. 3 by default" },
   },
   state: {
