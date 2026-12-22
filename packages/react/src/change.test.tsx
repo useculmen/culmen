@@ -15,6 +15,8 @@ import { Dialog } from "./dialog/index.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { TextField } from "./text-field/text-field.tsx";
+import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
+import { Toggle } from "./toggle/toggle.tsx";
 
 type OnChange = (value: unknown, details: ChangeDetails) => void;
 
@@ -55,6 +57,15 @@ const picked = {
   act: pickNext,
   shown: (container: HTMLElement) => container.querySelector('[role="combobox"]')!.textContent,
 } as const;
+
+const triggered = {
+  reason: "trigger-press",
+  source: "mouse",
+  act: pressLastButton,
+  press: pressTargets.button,
+} as const;
+const lastPressed = (container: HTMLElement) =>
+  pressTargets.button(container).getAttribute("aria-pressed");
 
 describeChanges([
   {
@@ -98,10 +109,7 @@ describeChanges([
   },
   {
     name: "Dialog",
-    reason: "trigger-press",
-    source: "mouse",
-    act: pressLastButton,
-    press: pressTargets.button,
+    ...triggered,
     shown: (container) => container.querySelector(".culmen-dialog") !== null,
     ...view((change) => (
       <Dialog.Root onOpenChange={change}>
@@ -110,6 +118,24 @@ describeChanges([
           <Dialog.Title>Share</Dialog.Title>
         </Dialog.Content>
       </Dialog.Root>
+    )),
+  },
+  {
+    ...triggered,
+    name: "Toggle",
+    reason: "press",
+    shown: lastPressed,
+    ...view((change) => <Toggle onPressedChange={change}>Bold</Toggle>),
+  },
+  {
+    ...triggered,
+    name: "ToggleGroup",
+    reason: "item-press",
+    shown: lastPressed,
+    ...view((change) => (
+      <ToggleGroup aria-label="Format" onValueChange={change}>
+        <Toggle value="bold">Bold</Toggle>
+      </ToggleGroup>
     )),
   },
 ]);
