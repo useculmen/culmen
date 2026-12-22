@@ -113,6 +113,18 @@ export function describeUsageBudget(render: Render, { scripted = true } = {}) {
       expect(filled(root)).toBe(1);
     });
 
+    test.each<[Partial<UsageBudgetContract>, string]>([
+      [{ used: Number.NaN }, "Unknown of 50"],
+      [{ limit: Number.NaN }, "42 of Unknown"],
+    ])("says that an amount is unknown, with an empty bar, for %o", (props, reading) => {
+      const root = mount(props);
+      expect(root.getAttribute("aria-valuetext")).toBe(reading);
+      expect(root.dataset.tone).toBe("neutral");
+      expect(root.outerHTML).not.toContain("NaN");
+      expect(root.querySelector(".culmen-usage-budget__rest")).toBeNull();
+      expect(filled(root)).toBe(0);
+    });
+
     test.each([
       [0, "$0.00 of $0.00, $0.00 left"],
       [2, "$2.00 of $0.00, $2.00 over"],

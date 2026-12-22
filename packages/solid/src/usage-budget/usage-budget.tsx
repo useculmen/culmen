@@ -1,4 +1,4 @@
-import { createMemo, omit } from "solid-js";
+import { createMemo, omit, Show } from "solid-js";
 import { budgetState, usageBudgetMessages } from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
 import { Meter, type MeterRootProps } from "../meter/meter.tsx";
@@ -20,13 +20,16 @@ export function UsageBudget(props: UsageBudgetProps) {
   const state = createMemo(() => budgetState(props));
   const text = createMemo(() => {
     const { left } = state();
-    const amount = new Intl.NumberFormat(locale(), props.format);
+    const format = new Intl.NumberFormat(locale(), props.format);
+    const amount = (value: number) =>
+      Number.isNaN(value) ? t("usageBudget.unknown") : format.format(value);
     const amounts = t("usageBudget.used", {
-      used: amount.format(props.used),
-      limit: amount.format(props.limit),
+      used: amount(props.used),
+      limit: amount(props.limit),
     });
+    if (Number.isNaN(left)) return { amounts, reading: amounts };
     const remaining = t(left < 0 ? "usageBudget.over" : "usageBudget.left", {
-      amount: amount.format(Math.abs(left)),
+      amount: amount(Math.abs(left)),
     });
     return {
       amounts,
@@ -40,8 +43,8 @@ export function UsageBudget(props: UsageBudgetProps) {
       class={
         props.class === undefined ? "culmen-usage-budget" : `culmen-usage-budget ${props.class}`
       }
-      value={props.used}
-      max={props.limit}
+      value={Number.isNaN(state().left) ? 0 : props.used}
+      max={Number.isNaN(props.limit) ? Infinity : props.limit}
       tone={state().tone}
       getValueLabel={() => text().reading}
     >
@@ -50,9 +53,11 @@ export function UsageBudget(props: UsageBudgetProps) {
       <Meter.Track>
         <Meter.Indicator />
       </Meter.Track>
-      <span class="culmen-usage-budget__rest" aria-hidden="true">
-        {text().remaining}
-      </span>
+      <Show when={text().remaining}>
+        <span class="culmen-usage-budget__rest" aria-hidden="true">
+          {text().remaining}
+        </span>
+      </Show>
     </Meter.Root>
   );
 }

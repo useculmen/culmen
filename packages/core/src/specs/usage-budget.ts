@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "The tone turns to warning when the used amount reaches `warnAt`, and to danger when it reaches the limit. A limit of 0 is reached from the start.",
     "Amounts follow the current locale. `format` takes Intl.NumberFormat options, such as a currency or a unit.",
+    "An amount that is not known yet, given as NaN, reads as unknown. The bar is then empty, and nothing is said about what is left.",
     "Over the limit the bar stays full, and the text says how far over it is.",
   ],
   parts: {
