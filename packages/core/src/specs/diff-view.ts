@@ -42,6 +42,8 @@ export default defineSpec({
     "The language of the code colors comes from the extension of fileName. Set language when the name does not say it, or highlight to null for plain text. Each side is colored on its own, so a comment or string that spans lines keeps its color.",
     "words underlines the words that changed where one line replaces another. Two lines with little in common, or longer than 2,000 characters, get no marks.",
     "With layout set to split, the two sides wrap long lines and need at least 40rem between them. In less room the lines stand in one column and scroll sideways, with each removed line directly above the one that replaces it. Give it a parent with a width of its own, because a split diff does not widen its parent.",
+    "fold hides runs of unchanged lines, keeping three beside each change, behind a button that says which lines it holds. The button stays in place when it opens them, so focus stays on it and a second press folds them again.",
+    "Lines between two hunks are not in the patch. Pass newText or oldText to offer them in folds too. A text that does not match the patch is ignored.",
     "Code reads left to right on a right-to-left page.",
   ],
   parts: {
@@ -58,10 +60,19 @@ export default defineSpec({
     marker: { element: "span" },
     text: { element: "span" },
     word: { element: "mark" },
+    fold: { element: "button" },
+    foldLabel: { element: "span" },
   },
   props: {
     layout: { type: ["unified", "split"], default: "unified" },
     words: { type: "boolean", default: false },
+    fold: { type: "boolean", default: false },
+  },
+  state: {
+    openFolds: {
+      type: "readonly number[]",
+      holds: "The first line number, in the new file, of each fold that is open",
+    },
   },
   data: {
     patch: {
@@ -73,6 +84,14 @@ export default defineSpec({
     language: {
       type: "string",
       holds: "The language of the code, such as ts, when the file name does not say it",
+    },
+    newText: {
+      type: "string",
+      holds: "The whole file after the change, so the lines the patch leaves out can be opened",
+    },
+    oldText: {
+      type: "string",
+      holds: "The whole file before the change, for when newText is not at hand",
     },
   },
   markup: {
@@ -90,9 +109,13 @@ export default defineSpec({
     "--culmen-diff-view-removed-word",
   ],
   keyboard: {
-    Tab: "reach the diff, which scrolls with the arrow keys",
+    Tab: "reach the diff, which scrolls with the arrow keys, then each fold",
+    "Enter / Space": "open or close the focused fold",
   },
-  a11y: { role: "figure", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1"] },
+  a11y: {
+    role: "figure",
+    wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.4.7", "2.5.8", "4.1.2"],
+  },
   useWhen: [
     "Showing the edit an agent made or proposes to one file, before or after it is applied",
     "Comparing two versions of a file in a wide panel: set layout to split",

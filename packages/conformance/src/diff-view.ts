@@ -1,11 +1,17 @@
 import spec from "@culmen/core/specs/diff-view";
+import type { ChangeDetails } from "@culmen/core";
 import { describe, expect, test } from "vitest";
-import { commands, server } from "vitest/browser";
+import { commands, server, userEvent } from "vitest/browser";
 import { renderMarkup } from "./markup.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 import { scrollPast } from "./overlay.ts";
 
-export type DiffViewContract = StaticContract<typeof spec> & { fileName: string };
+export type DiffViewContract = StaticContract<typeof spec> & {
+  fileName: string;
+  patch?: string;
+  newText?: string;
+  onOpenFoldsChange?: (openFolds: readonly number[], details: ChangeDetails) => void;
+};
 
 export type Render = (props: DiffViewContract, container: HTMLElement) => () => void;
 
@@ -53,7 +59,22 @@ const shown = (elements: readonly HTMLElement[]) =>
 const codeOf = (line: HTMLElement) =>
   line.querySelector<HTMLElement>(".culmen-diff-view__text")!.textContent;
 
-export function describeDiffView(render: Render) {
+const fileLines = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`);
+
+const longDiff = {
+  newText: fileLines.join("\n"),
+  patch: [
+    "@@ -20 +20 @@",
+    "-line twenty",
+    "+line 20",
+    ...fileLines.slice(20, 32).map((line) => ` ${line}`),
+  ].join("\n"),
+};
+
+const foldsIn = (root: HTMLElement) =>
+  all(root, "fold").map((fold) => [fold.textContent, fold.getAttribute("aria-expanded")]);
+
+export function describeDiffView(render: Render, { scripted = true } = {}) {
   const mount = describeStatic(spec, render, { fileName: "src/retry.ts" }, renderDiffViewMarkup);
 
   describe("DiffView", () => {
@@ -204,6 +225,48 @@ export function describeDiffView(render: Render) {
       ]);
       expect(new Set(lines.map((line) => line.getBoundingClientRect().left)).size).toBe(1);
       expect(shown(all(lines.at(-1)!, "number"))).toHaveLength(2);
+    });
+  });
+
+  describe.runIf(scripted)("DiffView folds", () => {
+    test("say how many lines they hide and which", () => {
+      const root = mount({ ...longDiff, fold: true });
+      expect(foldsIn(root)).toEqual([
+        ["19 unchanged lines, 1 to 19", "false"],
+        ["17 unchanged lines, 24 to 40", "false"],
+      ]);
+      expect(all(root, "line").map(codeOf).slice(1)).toEqual([
+        "line twenty",
+        "line 20",
+        "line 21",
+        "line 22",
+        "line 23",
+      ]);
+    });
+
+    test("offer only the lines the patch leaves out unless fold is set", () => {
+      expect(foldsIn(mount({ ...longDiff }))).toEqual([
+        ["19 unchanged lines, 1 to 19", "false"],
+        ["8 unchanged lines, 33 to 40", "false"],
+      ]);
+      expect(foldsIn(mount({ patch: longDiff.patch }))).toEqual([]);
+    });
+
+    test("open and close from the keyboard and keep focus on the button", async () => {
+      const root = mount({ ...longDiff, fold: true });
+      all(root, "pre")[0]!.focus();
+      await userEvent.keyboard("{Tab}");
+      const [first, last] = all(root, "fold");
+      expect(document.activeElement).toBe(first);
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => all(root, "line")).toHaveLength(25);
+      expect(document.activeElement).toBe(first);
+      expect(foldsIn(root)[0]).toEqual(["19 unchanged lines, 1 to 19", "true"]);
+      await userEvent.keyboard("{Tab} ");
+      await expect.poll(() => all(root, "line")).toHaveLength(42);
+      expect(document.activeElement).toBe(last);
+      await userEvent.keyboard(" ");
+      await expect.poll(() => all(root, "line")).toHaveLength(25);
     });
   });
 }

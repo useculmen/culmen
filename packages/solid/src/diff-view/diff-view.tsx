@@ -1,17 +1,21 @@
-import { createMemo, For, merge, omit, Show } from "solid-js";
+import { createMemo, createSignal, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   diffParts,
   diffSections,
+  diffViewMessages,
   highlightCode,
   languageOf,
   pairLines,
+  type ChangeDetails,
   type CodeHighlighter,
   type DiffLine,
   type DiffParts,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/diff-view";
+import { changeFrom } from "../change.ts";
+import { useMessages } from "../locale/locale.tsx";
 
 type DiffViewSpecProps = SpecProps<typeof spec>;
 
@@ -25,6 +29,11 @@ export interface DiffViewProps
   fileName?: string | undefined;
   language?: string | undefined;
   highlight?: CodeHighlighter | null;
+  oldText?: string | undefined;
+  newText?: string | undefined;
+  openFolds?: readonly number[];
+  defaultOpenFolds?: readonly number[];
+  onOpenFoldsChange?: (openFolds: readonly number[], details: ChangeDetails) => void;
 }
 
 interface Cell {
@@ -90,22 +99,49 @@ const lineOf = (cell: Cell, parts: DiffParts) => {
   );
 };
 
+const linesOf = ({ cells, parts }: { cells: readonly Cell[]; parts: DiffParts }) =>
+  cells.map((cell) => lineOf(cell, parts));
+
 export function DiffView(props: DiffViewProps) {
+  const { t } = useMessages(diffViewMessages);
   const merged = merge(
-    { layout: "unified", words: false, highlight: highlightCode } as const,
+    { layout: "unified", words: false, fold: false, highlight: highlightCode } as const,
     props,
   );
   const rest = omit(
     merged,
     "layout",
     "words",
+    "fold",
     "patch",
     "fileName",
     "language",
     "highlight",
+    "oldText",
+    "newText",
+    "openFolds",
+    "defaultOpenFolds",
+    "onOpenFoldsChange",
     "class",
   );
-  const diff = createMemo(() => diffSections(merged.patch));
+  const [uncontrolled, setUncontrolled] = createSignal<readonly number[]>(
+    () => merged.defaultOpenFolds ?? [],
+  );
+  const openFolds = () => merged.openFolds ?? uncontrolled();
+  const toggleFold = (start: number, event: Event) => {
+    const open = openFolds();
+    const next = open.includes(start) ? open.filter((other) => other !== start) : [...open, start];
+    const details = changeFrom("trigger-press", event);
+    merged.onOpenFoldsChange?.(next, details);
+    if (!details.canceled) setUncontrolled(next);
+  };
+  const diff = createMemo(() =>
+    diffSections(merged.patch, {
+      fold: merged.fold,
+      oldText: merged.oldText,
+      newText: merged.newText,
+    }),
+  );
   const sections = createMemo(() => {
     const parts = diffParts(diff(), {
       highlight: merged.highlight,
@@ -114,12 +150,14 @@ export function DiffView(props: DiffViewProps) {
     });
     return diff().sections.map((section) => ({
       ...section,
-      blocks: section.blocks.map(({ lines }) => ({
-        cells: cellsOf(lines, merged.layout),
+      blocks: section.blocks.map((block) => ({
+        fold: block.kind === "fold" ? block : undefined,
+        cells: cellsOf(block.lines, merged.layout),
         parts,
       })),
     }));
   });
+  const isOpen = (start: number) => openFolds().includes(start);
   return (
     <figure {...rest} class={["culmen-diff-view", merged.class]} data-layout={merged.layout}>
       <figcaption class="culmen-diff-view__header">
@@ -146,8 +184,32 @@ export function DiffView(props: DiffViewProps) {
                     </span>
                   )}
                 </Show>
-                <For each={section().blocks}>
-                  {({ cells, parts }) => cells.map((cell) => lineOf(cell, parts))}
+                <For each={section().blocks} keyed={(block) => block.fold?.start ?? block}>
+                  {(block) => (
+                    <>
+                      <Show when={block().fold}>
+                        {(fold) => (
+                          <button
+                            class="culmen-diff-view__fold"
+                            type="button"
+                            aria-expanded={isOpen(fold().start) ? "true" : "false"}
+                            onClick={(event) => toggleFold(fold().start, event)}
+                          >
+                            <span class="culmen-diff-view__fold-label">
+                              {t("diffView.unchanged", {
+                                count: fold().lines.length,
+                                start: fold().start,
+                                end: fold().end,
+                              })}
+                            </span>
+                          </button>
+                        )}
+                      </Show>
+                      <Show when={!block().fold || isOpen(block().fold!.start)}>
+                        {linesOf(block())}
+                      </Show>
+                    </>
+                  )}
                 </For>
               </>
             )}

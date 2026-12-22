@@ -27,6 +27,7 @@ import { Combobox } from "./combobox/combobox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
+import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
@@ -678,6 +679,21 @@ describeChanges([
     },
     shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
     ...view((change) => runTree({ onExpandedChange: change })),
+  },
+  {
+    name: "DiffView fold",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <DiffView
+        patch={"@@ -9 +9 @@\n-one\n+two"}
+        newText={`${"same\n".repeat(8)}two\n`}
+        onOpenFoldsChange={change}
+      />
+    )),
   },
 ]);
 

@@ -80,6 +80,31 @@ export const ChangedWords: Story = {
   },
 };
 
+const steps = Array.from({ length: 48 }, (_, index) =>
+  index % 8 === 0 ? `// Step ${index / 8 + 1}` : `run("task ${index + 1}", options);`,
+);
+
+const stepsBefore = steps.join("\n");
+
+export const FoldedLines: Story = {
+  args: {
+    fileName: "src/steps.ts",
+    oldText: stepsBefore,
+    fold: true,
+    patch: [
+      "@@ -8,20 +8,20 @@",
+      ` ${steps[7]}`,
+      ...steps.slice(8, 10).map((line) => ` ${line}`),
+      `-${steps[10]}`,
+      '+run("task 11", { ...options, attempts: 5 });',
+      ...steps.slice(11, 24).map((line) => ` ${line}`),
+      `-${steps[24]}`,
+      "+// Clean up",
+      ...steps.slice(25, 27).map((line) => ` ${line}`),
+    ].join("\n"),
+  },
+};
+
 export const SideBySide: Story = {
   ...wide,
   args: { ...ChangedWords.args, layout: "split" },
