@@ -35,6 +35,8 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   people?: readonly Person[];
   onSelectionChange?: (ids: string[]) => void;
   pageSizes?: readonly number[];
+  expandable?: boolean;
+  totals?: boolean;
   onPageSizeChange?: (size: number) => void;
 }
 
@@ -167,6 +169,84 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await settle();
       expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
       expect(all!.checked).toBe(true);
+      expect(all!.indeterminate).toBe(false);
+    });
+
+    test("shows a row's detail in a full-width row under it and hides it again", async () => {
+      const root = await mount({ expandable: true, selectable: true });
+      const button = root.querySelector<HTMLButtonElement>(".culmen-data-table__expand")!;
+      expect(button.getAttribute("aria-label")).toBe("Details for Ada Lovelace");
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+      const detail = document.getElementById(button.getAttribute("aria-controls")!)!;
+      expect(detail.checkVisibility()).toBe(false);
+      button.focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+      expect(detail.checkVisibility()).toBe(true);
+      expect(detail.textContent).toBe("Ada Lovelace is 36");
+      expect(detail.previousElementSibling!.contains(button)).toBe(true);
+      expect(detail.querySelector("td")!.colSpan).toBe(5);
+      await expectNoAxeViolations();
+      await userEvent.click(button);
+      await settle();
+      expect(detail.checkVisibility()).toBe(false);
+      const { width, height } = button.getBoundingClientRect();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+    });
+
+    test("shows placeholder rows, not an empty message, while the first rows load", async () => {
+      const root = await mount({ people: [], loading: true, selectable: true });
+      expect(part(root, "empty")).toBe(null);
+      expect(root.querySelectorAll(".culmen-data-table__skeleton-row")).toHaveLength(3);
+      expect(root.querySelector("table")!.getAttribute("aria-busy")).toBe("true");
+      expect(part(root, "status")!.textContent).toBe("Loading rows");
+      await expectNoAxeViolations();
+    });
+
+    test("keeps its rows while more load", async () => {
+      const root = await mount({ loading: true });
+      expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+      expect(root.querySelector("table")!.getAttribute("aria-busy")).toBe("true");
+      expect(part(root, "status")!.textContent).toBe("Loading rows");
+    });
+
+    test("totals every row, not only the page, in a row with its own header", async () => {
+      const root = await mount({ totals: true, selectable: true });
+      const row = root.querySelector("tfoot tr")!;
+      const head = row.querySelector("th")!;
+      expect(head.textContent).toBe("Total");
+      expect(head.scope).toBe("row");
+      expect(head.colSpan).toBe(3);
+      expect([...row.querySelectorAll("td")].map((cell) => cell.textContent)).toEqual(["335"]);
+      await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+      await settle();
+      expect(root.querySelector("tfoot td")!.textContent).toBe("335");
+      await expectNoAxeViolations();
+    });
+
+    test("offers every row once the page is selected, then offers to clear", async () => {
+      const onSelectionChange = vi.fn();
+      const root = await mount({ selectable: true, selectAllRows: true, onSelectionChange });
+      const all = root.querySelector<HTMLInputElement>(".culmen-data-table__select")!;
+      expect(part(root, "select-all-rows")).toBe(null);
+      await userEvent.click(all);
+      await settle();
+      const offer = part(root, "select-all-rows")!;
+      expect(offer.textContent).toBe("Select all 5 rows");
+      await userEvent.click(offer);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("5 of 5 rows selected");
+      expect(part(root, "status")!.textContent).toBe("5 selected");
+      expect(onSelectionChange.mock.lastCall![0]).toHaveLength(5);
+      expect(part(root, "select-all-rows")).toBe(null);
+      expect(document.activeElement).toBe(part(root, "count-clear"));
+      await expectNoAxeViolations();
+      await userEvent.click(part(root, "count-clear")!);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("0 of 5 rows selected");
+      expect(part(root, "count-clear")).toBe(null);
+      expect(document.activeElement).toBe(all);
     });
 
     test("shows an empty row when there is no data", async () => {

@@ -27,3 +27,20 @@ export const moveInGrid = (
   if (key === "PageDown") return to(row + page, column);
   return undefined;
 };
+
+export const reachInGrid = (
+  { row, column }: GridPosition,
+  { key, jump, rtl }: { key: string; jump: boolean; rtl: boolean },
+  size: { rows: number; columns: number; page: number },
+): GridPosition | undefined => {
+  const last = { row: size.rows - 1, column: size.columns - 1 };
+  const edges: Record<string, GridPosition> = {
+    ArrowUp: { row: 0, column },
+    ArrowDown: { row: last.row, column },
+    ArrowLeft: { row, column: rtl ? last.column : 0 },
+    ArrowRight: { row, column: rtl ? 0 : last.column },
+  };
+  const to =
+    (jump ? edges[key] : undefined) ?? moveInGrid({ row, column }, { key, jump, rtl }, size);
+  return to && { ...to, row: Math.max(0, to.row) };
+};

@@ -8,7 +8,9 @@ import {
   type GridColumn,
   type GridPage,
   type RowSource,
+  writeToRows,
 } from "@culmen/core/engines/grid";
+import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/operate";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -74,6 +76,10 @@ export interface DataGridContract extends SpecProps<typeof spec> {
   columns?: readonly GridColumn<GridTask>[];
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
+  staged?: StagedChanges;
+  groupBy?: string | null;
+  collapsedGroups?: readonly string[];
+  onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
 }
@@ -108,6 +114,19 @@ const addButton = () => {
 const focused = () => {
   const { activeElement } = document;
   return `${activeElement?.parentElement?.ariaRowIndex}/${activeElement?.ariaColIndex}`;
+};
+
+const clipboard = (type: "copy" | "cut" | "paste", text = "") => {
+  const clipboardData = new DataTransfer();
+  if (type === "paste") clipboardData.setData("text/plain", text);
+  const event = new ClipboardEvent(type, { bubbles: true, cancelable: true, clipboardData });
+  document.activeElement!.dispatchEvent(event);
+  return clipboardData.getData("text/plain");
+};
+
+const pointAt = (target: Element) => {
+  const box = target.getBoundingClientRect();
+  return { clientX: box.left + 8, clientY: box.top + 8, bubbles: true };
 };
 
 const inView = (cell: Element, grid: Element) => {
@@ -146,6 +165,7 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       grid,
       cell,
       setProps,
+      dispose,
       header: (column: number) => cell(0, column),
       drawn: () => [...root.querySelectorAll<HTMLElement>(".culmen-data-grid__rows > *")],
       field: () => root.querySelector<HTMLInputElement>(".culmen-data-grid__editor"),
@@ -555,6 +575,21 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(document.activeElement).toBe(outside);
     });
 
+    test.for([
+      ["saves typed text", "Left", [["Left"]]],
+      ["saves nothing when nothing was typed", "{F2}", []],
+    ] as const)("%s when the grid is removed", async ([, keys, saved]) => {
+      const onCellsChange = vi.fn();
+      const { cell, click, press, field, dispose } = await mount({ onCellsChange });
+      await click(cell(1, 2));
+      await press(keys);
+      expect(field()).not.toBeNull();
+      dispose();
+      expect(
+        onCellsChange.mock.calls.map(([changes]) => changes.map(({ value }: CellChange) => value)),
+      ).toEqual(saved);
+    });
+
     test("keeps typed text and the focus when the open editor scrolls away", async () => {
       const { cell, click, press, field, scrollTo } = await mount();
       await click(cell(2, 2));
@@ -670,6 +705,162 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       await click(choice("Try again"));
       expect(cell(1, 2).dataset.status).toBeUndefined();
       expect(cell(1, 2).textContent).toBe("Later");
+    });
+
+    test("selects cells with the keyboard, copies them and pastes them elsewhere", async () => {
+      const { root, cell, click, press, said } = await mount();
+      const selected = () =>
+        [...root.querySelectorAll("[aria-selected]")].map((entry) => entry.textContent);
+      await click(cell(1, 2));
+      expect(selected()).toEqual([]);
+      await press("{Shift>}{ArrowDown}{ArrowRight}{/Shift}");
+      expect(selected()).toEqual(["Task 1", "0", "Task 2", "7"]);
+      expect(said()).toBe("Selected Title, row 2, to Points, row 3");
+      expect(document.activeElement).toBe(cell(1, 2));
+      await expectNoAxeViolations();
+      const text = clipboard("copy");
+      expect(text).toBe("Task 1\t0\nTask 2\t7");
+      await press("{ArrowDown}{ArrowDown}{ArrowDown}");
+      expect(selected()).toEqual([]);
+      clipboard("paste", text);
+      await settle();
+      expect([cell(4, 2), cell(5, 3)].map((entry) => entry.textContent)).toEqual(["Task 1", "7"]);
+      expect(selected()).toEqual(["Task 1", "0", "Task 2", "7"]);
+      await press("{Control>}z{/Control}");
+      expect([cell(4, 2), cell(5, 3)].map((entry) => entry.textContent)).toEqual(["Task 4", "2"]);
+    });
+
+    test("scrolls to the end of a growing selection and keeps the active cell", async () => {
+      const { grid, cell, click, press } = await mount();
+      await click(cell(1, 2));
+      await press("{Control>}{Shift>}{ArrowDown}{/Shift}{/Control}");
+      expect(inView(cell(1000, 2), grid)).toBe(true);
+      expect(cell(1000, 2).ariaSelected).toBe("true");
+      await press("{Escape}{ArrowDown}");
+      expect(focused()).toBe("3/2");
+      expect(inView(cell(2, 2), grid)).toBe(true);
+    });
+
+    test("cuts cells and says how many pasted values were left out", async () => {
+      const { root, cell, click } = await mount();
+      await click(cell(1, 2));
+      expect(clipboard("cut")).toBe("Task 1");
+      await settle();
+      expect(cell(1, 2).textContent).toBe("");
+      await click(cell(1, 5));
+      clipboard("paste", "Done\tMine");
+      await settle();
+      expect(cell(1, 5).textContent).toBe("Done");
+      const notice = () => root.querySelector(".culmen-data-grid__notice")?.textContent;
+      expect(notice()).toMatch(/: 1$/);
+      await click(cell(2, 2));
+      expect(notice()).toBeUndefined();
+    });
+
+    test("selects cells by dragging and by Shift with a click", async () => {
+      const { root, cell, click } = await mount();
+      const count = () => root.querySelectorAll("[aria-selected]").length;
+      await click(cell(1, 2));
+      cell(1, 2).dispatchEvent(
+        new PointerEvent("pointerdown", { ...pointAt(cell(1, 2)), pointerType: "mouse" }),
+      );
+      document.dispatchEvent(new PointerEvent("pointermove", pointAt(cell(3, 3))));
+      await settle();
+      document.dispatchEvent(new PointerEvent("pointerup"));
+      expect(count()).toBe(6);
+      document.dispatchEvent(new PointerEvent("pointermove", pointAt(cell(5, 3))));
+      await settle();
+      expect(count()).toBe(6);
+      await userEvent.click(cell(2, 2), { modifiers: ["Shift"] });
+      await settle();
+      expect(count()).toBe(2);
+      expect(document.activeElement).toBe(cell(1, 2));
+      await click(cell(4, 2));
+      expect(count()).toBe(0);
+    });
+
+    test("shows what an agent suggests until the person keeps or undoes it", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { root, cell, click, press, problem, choice, said } = await mount({ source, staged });
+      const by = { kind: "agent", id: "a1", name: "Triage" } as const;
+      const suggest = (rowId: string, before: string, after: string) => ({
+        target: rowId,
+        key: "title",
+        label: "Title",
+        before,
+        after,
+        by,
+      });
+      staged.stage([
+        suggest("T-1", "Task 1", "First"),
+        suggest("T-2", "Task 2", "Second"),
+        suggest("T-3", "Task 3", "Third"),
+        suggest("T-4", "Task 4", "Fourth"),
+      ]);
+      await settle();
+      expect(said()).toBe("Suggested changes: 4");
+      expect(cell(1, 2).textContent).toBe("First");
+      expect(cell(1, 2).dataset.status).toBe("suggested");
+      await click(cell(1, 3));
+      await press("{ArrowLeft}");
+      expect(problem()!.textContent).toContain("Triage suggested this. It was Task 1.");
+      await expectNoAxeViolations();
+      await press("{Tab}{Enter}");
+      expect(cell(1, 2).textContent).toBe("First");
+      expect(cell(1, 2).dataset.status).toBeUndefined();
+      expect(document.activeElement).toBe(cell(1, 2));
+
+      await press("{ArrowDown}");
+      await click(choice("Undo"));
+      expect(cell(2, 2).textContent).toBe("Task 2");
+
+      await press("{ArrowDown}Mine{Enter}");
+      expect(cell(3, 2).textContent).toBe("Mine");
+      expect(cell(3, 2).dataset.status).toBeUndefined();
+
+      const all = [...root.querySelectorAll(".culmen-data-grid__suggestions button")];
+      await click(all.find(({ textContent }) => textContent === "Keep all")!);
+      expect(cell(4, 2).textContent).toBe("Fourth");
+      expect(root.querySelector(".culmen-data-grid__suggestions")).toBeNull();
+      const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
+      expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
+    });
+
+    test("puts rows in groups that open and close where they are", async () => {
+      const onCollapsedGroupsChange = vi.fn();
+      const { root, grid, cell, click, press, setProps } = await mount({
+        groupBy: "status",
+        onCollapsedGroupsChange,
+      });
+      const group = (row: number) =>
+        root.querySelector<HTMLElement>(`[aria-rowindex="${row + 1}"] > [aria-expanded]`)!;
+      expect(grid.ariaRowCount).toBe("1003");
+      expect(group(1).textContent).toBe("To do500");
+      expect(cell(2, 2).textContent).toBe("Task 1");
+      await expectNoAxeViolations();
+      await click(cell(2, 3));
+      await press("{ArrowUp}{ArrowLeft}");
+      expect(document.activeElement).toBe(group(1));
+      expect(group(1).ariaExpanded).toBe("false");
+      expect(group(2).textContent).toBe("Done500");
+      expect(grid.ariaRowCount).toBe("503");
+      await press("{ArrowDown}{ArrowDown}");
+      expect(cell(3, 3).textContent).toBe("7");
+      await press("2{Enter}");
+      expect(cell(3, 3).textContent).toBe("2");
+      await click(group(1));
+      expect(onCollapsedGroupsChange).toHaveBeenLastCalledWith([], expect.anything());
+      expect(cell(2, 2).textContent).toBe("Task 1");
+      await press("{Control>}{End}{/Control}");
+      expect(inView(cell(1002, 6), grid)).toBe(true);
+      setProps({ collapsedGroups: ["done"] });
+      await settle();
+      expect(grid.ariaRowCount).toBe("503");
+      expect(root.querySelectorAll('[aria-expanded="false"]')).toHaveLength(1);
+      setProps({ groupBy: null });
+      await settle();
+      expect(cell(1, 2).textContent).toBe("Task 1");
     });
   });
 }

@@ -14,6 +14,7 @@ import type { JSX } from "@solidjs/web";
 import { dataGridMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
+import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
 import {
   cellStatus,
   cellValue,
@@ -24,6 +25,7 @@ import {
   createCellText,
   createGrid,
   headerRow,
+  suggestionCount,
   rowAt,
   type CellChange,
   type CellDraft,
@@ -53,8 +55,13 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps {
   defaultSort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   defaultFilters?: readonly GridFilter[];
+  groupBy?: string | null;
+  collapsedGroups?: readonly string[];
+  defaultCollapsedGroups?: readonly string[];
+  staged?: StagedChanges;
   empty?: JSX.Element;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
   class?: string;
 }
@@ -71,15 +78,21 @@ const shownValue = <T extends object>(
   column: GridColumn<T>,
   row: GridRow<T>,
   drafts: ReadonlyMap<string, CellDraft> | undefined,
+  suggestions: ReadonlyMap<string, StagedChange> | undefined,
 ) => {
   const draft = drafts?.get(column.key);
-  return draft ? draft.value : cellValue(column, row.data);
+  if (draft) return draft.value;
+  const suggestion = suggestions?.get(column.key);
+  return suggestion ? suggestion.after : cellValue(column, row.data);
 };
 
 const changeOf =
   (event: Event): ChangeMaker =>
   (reason) =>
     changeFrom(reason, event);
+
+const past = (value: number, from: number, to: number) =>
+  value < from ? value - from : Math.max(0, value - to);
 
 interface RowTexts {
   columns: readonly object[];
@@ -155,6 +168,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     columns: props.columns,
     sorts: toSorts(props.sort),
     filters: props.filters,
+    groupBy: props.groupBy,
+    collapsedGroups: props.collapsedGroups,
+    staged: props.staged,
   }));
   const grid = untrack(() =>
     createGrid<T, DataGridColumnProps<T>>(settings(), {
@@ -162,7 +178,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       locale,
       defaultSorts: toSorts(props.defaultSort),
       defaultFilters: props.defaultFilters,
+      defaultCollapsedGroups: props.defaultCollapsedGroups,
       onSortChange: ([sort = null], details) => props.onSortChange?.(sort, details),
+      onCollapsedGroupsChange: (keys, details) => props.onCollapsedGroupsChange?.(keys, details),
       onCellsChange: (changes, details) => props.onCellsChange?.(changes, details),
     }),
   );
@@ -173,10 +191,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const layout = createMemo(() => columnLayout(columns()));
   const blocks = createMemo(() => state().blocks);
   const drafts = createMemo(() => state().drafts);
+  const suggestions = createMemo(() => state().suggestions);
+  const suggested = createMemo(() => suggestionCount(suggestions()));
   const span = createMemo(() => state().span);
   const active = createMemo(() => state().active);
   const editor = createMemo(() => state().editor);
   const total = createMemo(() => state().total);
+  const lines = createMemo(() => state().lines);
+  const collapsed = createMemo(() => new Set(state().collapsedGroups));
+  const range = createMemo(() => (state().range ? grid.range() : null));
+  const notice = createMemo(() => state().notice);
   const sort = createMemo(() => state().sorts[0]);
   const text = createMemo(() => createCellText(locale()));
   const problem = createMemo(() => {
@@ -212,15 +236,20 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const cellElement = ({ row, key }: GridCell) => {
     const { columns: all, span: drawn } = grid.state();
     const line = row === headerRow ? head.firstElementChild : rows.children[row - drawn.start];
-    return line?.children[all.findIndex((entry) => entry.key === key)] as HTMLElement | undefined;
+    return (line?.children[all.findIndex((entry) => entry.key === key)] ??
+      line?.firstElementChild ??
+      undefined) as HTMLElement | undefined;
   };
 
-  const cellOf = (event: Event): GridCell | undefined => {
+  const cellOf = (event: Pick<Event, "target">): GridCell | undefined => {
     const target = event.target as Element;
     const cell = target.closest('[role="gridcell"], [role="columnheader"]');
     if (!cell || cell === over) return undefined;
-    const column = grid.state().columns[Number(cell.ariaColIndex) - 1];
-    return column && { row: Number(cell.parentElement!.ariaRowIndex) - 2, key: column.key };
+    const row = Number(cell.parentElement!.ariaRowIndex) - 2;
+    const { active: at, columns: all } = grid.state();
+    if (cell.ariaColSpan) return { row, key: at.key };
+    const column = all[Number(cell.ariaColIndex) - 1];
+    return column && { row, key: column.key };
   };
 
   const focusActive = () => {
@@ -250,14 +279,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const low = left + pinnedWidth(rtl ? "end" : "start");
     const high = left + viewport.clientWidth - pinnedWidth(rtl ? "start" : "end");
     const middle = (box.left + box.right) / 2 - left;
-    setAlignEnd(middle > viewport.clientWidth / 2 !== rtl);
+    if (key === grid.state().active.key) setAlignEnd(middle > viewport.clientWidth / 2 !== rtl);
     if (column.pin) return;
     if (box.left < low || box.width > high - low) viewport.scrollLeft += box.left - low;
     else if (box.right > high) viewport.scrollLeft += box.right - high;
   };
 
-  const showActive = () => {
-    const { row, key } = grid.state().active;
+  const showCell = ({ row, key }: GridCell) => {
     const top = grid.topFor(row);
     if (Math.abs(top - viewport.scrollTop) >= 1) {
       viewport.scrollTop = top;
@@ -267,6 +295,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     flush();
     focusActive();
   };
+
+  const showActive = () => showCell(grid.state().active);
 
   const act = (run: () => void) => () => {
     run();
@@ -280,8 +310,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     if (inProblem || (target !== viewport && !over?.contains(target) && !target.ariaColIndex))
       return;
     const pressed = grid.press(event, changeOf(event), isRtl());
-    if (pressed === "done") event.preventDefault();
-    if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
+    if (pressed === "done" || pressed === "held") event.preventDefault();
+    if (pressed === "held") return;
+    if (pressed === "done") showCell(grid.state().range?.end ?? grid.state().active);
+    else if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
   };
 
   const onFocusIn = (event: FocusEvent) => {
@@ -309,14 +341,115 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     if (cell?.row === at.row && cell.key === at.key && grid.open()) showActive();
   };
 
+  const cellAtPoint = (x: number, y: number) => {
+    const box = viewport.getBoundingClientRect();
+    const rtl = isRtl();
+    const low = box.left + viewport.clientLeft;
+    const top = head.getBoundingClientRect().bottom;
+    const element = document.elementFromPoint(
+      Math.max(low + 1, Math.min(x, low + viewport.clientWidth - 1)),
+      Math.max(top + 1, Math.min(y, box.top + viewport.clientTop + viewport.clientHeight - 1)),
+    );
+    const cell = element && viewport.contains(element) ? cellOf({ target: element }) : undefined;
+    const left = low + pinnedWidth(rtl ? "end" : "start");
+    const right = low + viewport.clientWidth - pinnedWidth(rtl ? "start" : "end");
+    return {
+      cell,
+      along: past(x, left, right),
+      down: past(y, top, box.top + viewport.clientTop + viewport.clientHeight),
+    };
+  };
+
+  let stopDrag: (() => void) | undefined;
+  const startDrag = () => {
+    let point: { x: number; y: number } | undefined;
+    let frame = 0;
+    let isPainting = false;
+    const paint = () => {
+      frame = 0;
+      if (!point) return;
+      const { cell, along, down } = cellAtPoint(point.x, point.y);
+      const { active: at } = grid.state();
+      isPainting ||= cell !== undefined && (cell.row !== at.row || cell.key !== at.key);
+      if (!isPainting) return;
+      if (cell) grid.extendTo(cell);
+      const before = [viewport.scrollLeft, viewport.scrollTop];
+      viewport.scrollBy(along / 4, down / 4);
+      if (before[0] !== viewport.scrollLeft || before[1] !== viewport.scrollTop)
+        frame = requestAnimationFrame(paint);
+    };
+    const move = (event: PointerEvent) => {
+      point = { x: event.clientX, y: event.clientY };
+      frame ||= requestAnimationFrame(paint);
+    };
+    const events = new AbortController();
+    stopDrag = () => {
+      events.abort();
+      cancelAnimationFrame(frame);
+    };
+    const { signal } = events;
+    document.addEventListener("pointermove", move, { signal });
+    document.addEventListener("pointerup", stopDrag, { signal });
+    document.addEventListener("pointercancel", stopDrag, { signal });
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     const cell = cellOf(event);
     const { active: at } = grid.state();
     pressedActive = holdsFocus && cell?.row === at.row && cell.key === at.key;
+    if (!cell || cell.row === headerRow || event.button !== 0 || event.pointerType === "touch")
+      return;
+    if (!event.shiftKey) grid.collapse();
+    stopDrag?.();
+    startDrag();
+  };
+
+  const onMouseDown = (event: MouseEvent) => {
+    const cell = event.button === 0 && event.shiftKey ? cellOf(event) : undefined;
+    if (!cell || !holdsFocus || !grid.extendTo(cell)) return;
+    event.preventDefault();
+    focusActive();
+  };
+
+  const isOnCell = (event: Event) => !over?.contains(event.target as Node);
+
+  const onCopy = (event: ClipboardEvent) => {
+    if (!isOnCell(event)) return;
+    const isCut = event.type === "cut";
+    const cells = grid.cut();
+    if (!cells) return;
+    const { text: copied } = cells;
+    event.preventDefault();
+    const clear = () => {
+      if (isCut) cells.clear(changeFrom("cell-clear", event));
+    };
+    if (typeof copied === "string") {
+      event.clipboardData?.setData("text/plain", copied);
+      clear();
+      return;
+    }
+    const blob = copied.then((found) => {
+      if (found === undefined) throw new DOMException("The rows were not read.", "AbortError");
+      return new Blob([found], { type: "text/plain" });
+    });
+    navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]).then(clear, () => {
+      grid.copyFailed();
+    });
+  };
+
+  const onPaste = (event: ClipboardEvent) => {
+    if (!isOnCell(event)) return;
+    event.preventDefault();
+    grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
   };
 
   const onClick = (event: MouseEvent) => {
     const cell = cellOf(event);
+    const group = cell && grid.state().lines.groupAt(cell.row);
+    if (group && !event.shiftKey) {
+      grid.toggleGroup(group, changeFrom("group-press", event));
+      return;
+    }
     if (cell?.row === headerRow) grid.toggleSort(cell.key, changeFrom("sort-press", event));
     else if (pressedActive && (event as PointerEvent).pointerType === "touch") openAt(event);
   };
@@ -342,6 +475,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     };
     viewport.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      stopDrag?.();
       viewport.removeEventListener("scroll", scroll);
       box.disconnect();
       unsubscribe();
@@ -350,7 +484,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   });
 
   const order = createMemo(() => state().order);
-  createEffect(order, () => void (viewport.scrollTop = 0), { defer: true });
+  createEffect(order, () => void (viewport.scrollTop = grid.top()), { defer: true });
   createEffect(
     () => [span(), active(), layer(), columns()],
     () => {
@@ -358,6 +492,87 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     },
     { defer: true },
   );
+
+  const formatCount = (count: number) => new Intl.NumberFormat(locale()).format(count);
+
+  const Line = (line: { index: number }) => {
+    const row = createMemo(() => rowAt(blocks(), lines().rowAt(line.index) ?? -1));
+    const rowDrafts = createMemo(() => {
+      const found = row();
+      return found && drafts().get(found.id);
+    });
+    const rowSuggestions = createMemo(() => {
+      const found = row();
+      return found && suggestions().get(found.id);
+    });
+    const activeKey = createMemo(() => (active().row === line.index ? active().key : undefined));
+    const selected = createMemo(() => {
+      const area = range();
+      return area && line.index >= area.top && line.index <= area.bottom ? area : null;
+    });
+    const isSelected = (at: number) => {
+      const area = selected();
+      return area !== null && at >= area.left && at <= area.right;
+    };
+    const locked = createMemo(
+      () => {
+        const found = row();
+        return columns().filter((column) => found && !grid.isEditable(column, found.data));
+      },
+      { equals: sameItems },
+    );
+    const texts = createMemo(() => {
+      const found = row();
+      const all = columns();
+      const shown = all.map((column) =>
+        column.cell
+          ? null
+          : found
+            ? text()(column, shownValue(column, found, rowDrafts(), rowSuggestions()), found.data)
+            : "",
+      );
+      return { columns: all, texts: shown };
+    });
+    let element!: HTMLDivElement;
+    createEffect(texts, (next, last) => writeTexts(element, next, last));
+    return (
+      <div ref={element} class="culmen-data-grid__row" role="row" aria-rowindex={line.index + 2}>
+        <For each={columns()}>
+          {(column, at) => {
+            const status = () =>
+              cellStatus(rowDrafts(), column.key, rowSuggestions()?.get(column.key));
+            const content = () => {
+              const found = row();
+              return (
+                found &&
+                column.cell!(shownValue(column, found, rowDrafts(), rowSuggestions()), found.data)
+              );
+            };
+            return (
+              <div
+                class="culmen-data-grid__cell"
+                role="gridcell"
+                aria-colindex={at() + 1}
+                aria-readonly={locked().includes(column) ? "true" : undefined}
+                aria-invalid={
+                  status() === "rejected" || status() === "conflict" ? "true" : undefined
+                }
+                aria-describedby={activeKey() === column.key && problem() ? messageId : undefined}
+                tabindex={activeKey() === column.key ? "0" : "-1"}
+                data-align={columnAlign(column)}
+                data-pin={column.pin}
+                data-status={status()}
+                aria-selected={isSelected(at()) ? "true" : undefined}
+                style={inset(column)}
+              >
+                {column.cell && content()}
+              </div>
+            );
+          }}
+        </For>
+      </div>
+    );
+  };
 
   return (
     <div
@@ -373,14 +588,19 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         class="culmen-data-grid__viewport"
         role="grid"
         aria-label={props["aria-label"]}
-        aria-rowcount={total() === null ? -1 : total()! + 1}
+        aria-rowcount={total() === null ? -1 : lines().count + 1}
         aria-colcount={columns().length}
+        aria-multiselectable="true"
         aria-busy={state().loading ? "true" : undefined}
         tabindex={isDrawn(active()) ? "-1" : "0"}
         onKeyDown={onKeyDown}
         onFocusIn={onFocusIn}
         onFocusOut={onFocusOut}
         onPointerDown={onPointerDown}
+        onMouseDown={onMouseDown}
+        onCopy={onCopy}
+        onCut={onCopy}
+        onPaste={onPaste}
         onClick={onClick}
         onDblClick={openAt}
       >
@@ -413,7 +633,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         <div
           class="culmen-data-grid__body"
           role="rowgroup"
-          style={{ "--culmen-data-grid-rows": String(total() ?? 0) }}
+          style={{ "--culmen-data-grid-rows": String(lines().count) }}
         >
           <div
             ref={rows}
@@ -424,80 +644,33 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
             <Repeat count={span().count}>
               {(slot) => {
                 const index = createMemo(() => span().start + slot);
-                const row = createMemo(() => rowAt(blocks(), index()));
-                const rowDrafts = createMemo(() => {
-                  const found = row();
-                  return found && drafts().get(found.id);
-                });
-                const activeKey = createMemo(() =>
-                  active().row === index() ? active().key : undefined,
-                );
-                const locked = createMemo(
-                  () => {
-                    const found = row();
-                    return columns().filter(
-                      (column) => found && !grid.isEditable(column, found.data),
-                    );
-                  },
-                  { equals: sameItems },
-                );
-                const texts = createMemo(() => {
-                  const found = row();
-                  const all = columns();
-                  const shown = all.map((column) =>
-                    column.cell
-                      ? null
-                      : found
-                        ? text()(column, shownValue(column, found, rowDrafts()), found.data)
-                        : "",
-                  );
-                  return { columns: all, texts: shown };
-                });
-                let line!: HTMLDivElement;
-                createEffect(texts, (next, last) => writeTexts(line, next, last));
+                const group = createMemo(() => lines().groupAt(index()));
                 return (
-                  <div
-                    ref={line}
-                    class="culmen-data-grid__row"
-                    role="row"
-                    aria-rowindex={index() + 2}
-                  >
-                    <For each={columns()}>
-                      {(column, at) => {
-                        const status = () => cellStatus(rowDrafts(), column.key);
-                        const content = () => {
-                          const found = row();
-                          return (
-                            found &&
-                            column.cell!(shownValue(column, found, rowDrafts()), found.data)
-                          );
-                        };
-                        return (
-                          <div
-                            class="culmen-data-grid__cell"
-                            role="gridcell"
-                            aria-colindex={at() + 1}
-                            aria-readonly={locked().includes(column) ? "true" : undefined}
-                            aria-invalid={
-                              status() === "rejected" || status() === "conflict"
-                                ? "true"
-                                : undefined
-                            }
-                            aria-describedby={
-                              activeKey() === column.key && problem() ? messageId : undefined
-                            }
-                            tabindex={activeKey() === column.key ? "0" : "-1"}
-                            data-align={columnAlign(column)}
-                            data-pin={column.pin}
-                            data-status={status()}
-                            style={inset(column)}
-                          >
-                            {column.cell && content()}
-                          </div>
-                        );
-                      }}
-                    </For>
-                  </div>
+                  <Show when={group()} fallback={<Line index={index()} />}>
+                    {(found) => (
+                      <div
+                        class="culmen-data-grid__row culmen-data-grid__group"
+                        role="row"
+                        aria-rowindex={index() + 2}
+                      >
+                        <div
+                          class="culmen-data-grid__group-label"
+                          role="gridcell"
+                          aria-colindex="1"
+                          aria-colspan={columns().length}
+                          aria-expanded={collapsed().has(found().key) ? "false" : "true"}
+                          tabindex={active().row === index() ? "0" : "-1"}
+                        >
+                          {grid.groupLabel(found())}
+                          <Show when={found().count !== null}>
+                            <span class="culmen-data-grid__group-count">
+                              {formatCount(found().count!)}
+                            </span>
+                          </Show>
+                        </div>
+                      </div>
+                    )}
+                  </Show>
                 );
               }}
             </Repeat>
@@ -548,11 +721,31 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                                 {t("dataGrid.tryAgain")}
                               </Button>
                             </Show>
-                            <Button size="sm" variant="outline" onClick={act(grid.discard)}>
-                              {found().status === "conflict"
-                                ? t("dataGrid.takeTheirs")
-                                : t("dataGrid.discard")}
-                            </Button>
+                            <Show
+                              when={found().status === "suggested"}
+                              fallback={
+                                <Button size="sm" variant="outline" onClick={act(grid.discard)}>
+                                  {found().status === "conflict"
+                                    ? t("dataGrid.takeTheirs")
+                                    : t("dataGrid.discard")}
+                                </Button>
+                              }
+                            >
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={act(grid.keepSuggestion)}
+                              >
+                                {t("dataGrid.keep")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={act(grid.undoSuggestion)}
+                              >
+                                {t("dataGrid.undo")}
+                              </Button>
+                            </Show>
                           </span>
                         </Show>
                       </div>
@@ -564,8 +757,24 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           </Show>
         </div>
       </div>
-      <Show when={total() === 0 && !state().loading}>
+      <Show when={total() === 0 && lines().count === 0 && !state().loading}>
         <div class="culmen-data-grid__empty">{props.empty ?? t("dataGrid.empty")}</div>
+      </Show>
+      <Show when={suggested() > 0}>
+        <div class="culmen-data-grid__suggestions">
+          <span>{t("dataGrid.suggestions", { count: suggested() })}</span>
+          <span class="culmen-data-grid__choices">
+            <Button size="sm" variant="outline" onClick={act(grid.keepSuggestions)}>
+              {t("dataGrid.keepAll")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={act(grid.undoSuggestions)}>
+              {t("dataGrid.undoAll")}
+            </Button>
+          </span>
+        </div>
+      </Show>
+      <Show when={notice()}>
+        {(found) => <div class="culmen-data-grid__notice">{found()}</div>}
       </Show>
       <Show when={state().failure}>
         <div class="culmen-data-grid__failure">

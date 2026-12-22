@@ -1,5 +1,6 @@
 import "@culmen/css/badge.css";
 import "@culmen/css/table.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
@@ -94,19 +95,76 @@ export const RowsPerPage: Story = { args: { selectable: true, pageSizes: [5, 10,
 
 export const NoResults: Story = { args: { data: [] } };
 
+export const ExpandableRows: Story = {
+  args: {
+    selectable: true,
+    defaultExpanded: ["3u1reuv4"],
+    rowDetail: (payment: Payment) => `Payment ${payment.id} from ${payment.email}`,
+    rowExpandable: (payment: Payment) => payment.status !== "Processing",
+  },
+};
+
+export const LoadingFirstRows: Story = { args: { data: [], loading: true, selectable: true } };
+
+export const LoadingMoreRows: Story = { args: { loading: true } };
+
+export const TotalsRow: Story = {
+  args: {
+    selectable: true,
+    columns: [
+      { key: "email", header: "Email", sortable: true },
+      { key: "status", header: "Status" },
+      {
+        key: "amount",
+        header: "Amount",
+        align: "end",
+        cell: (payment: Payment) => money.format(payment.amount),
+        total: (rows: readonly Payment[]) =>
+          money.format(rows.reduce((sum, payment) => sum + payment.amount, 0)),
+      },
+    ],
+  },
+};
+
 export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
 
 export const ColumnChoice: Story = {
   args: { columnChoice: true, defaultHiddenColumns: ["status"] },
 };
 
+const exportRows = (ids: () => readonly string[]) => (
+  <Button variant="outline" size="sm">
+    Export {ids().length}
+  </Button>
+);
+
 export const BulkActions: Story = {
   args: {
     selectable: true,
     defaultSelection: ["m5gr84i9", "derv1ws0"],
-    bulkActions: (ids) => (
+    bulkActions: exportRows,
+  },
+};
+
+export const OffersAllRows: Story = {
+  args: {
+    selectable: true,
+    selectAllRows: true,
+    defaultSelection: ["m5gr84i9", "3u1reuv4", "derv1ws0", "5kma53ae", "bhqecj4p"],
+  },
+};
+
+export const AllRowsSelectedOnServer: Story = {
+  args: {
+    manual: true,
+    rowCount: 240,
+    selectable: true,
+    selectAllRows: true,
+    defaultAllRowsSelected: true,
+    data: payments.slice(0, 5),
+    bulkActions: (_, allRows) => (
       <Button variant="outline" size="sm">
-        Export {ids().length}
+        {allRows() ? "Export everything" : "Export"}
       </Button>
     ),
   },

@@ -1,4 +1,5 @@
 import "@culmen/css/table.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
@@ -14,17 +15,25 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
+const sumOfAges = (people: readonly Person[]) => people.reduce((sum, { age }) => sum + age, 0);
+const totalled = dataTableFixture.columns.map((column) =>
+  column.key === "age" ? { ...column, total: sumOfAges } : column,
+);
+
 describeDataTable((props, container) => {
-  const rest = omit(props, "people");
+  const rest = omit(props, "people", "expandable", "totals");
   const dispose = render(
     () => (
       <DataTable
         {...rest}
         caption={dataTableFixture.caption}
         data={props.people ?? dataTableFixture.people}
-        columns={dataTableFixture.columns}
+        columns={props.totals ? totalled : dataTableFixture.columns}
         getRowId={(person) => person.id}
         defaultPageSize={dataTableFixture.defaultPageSize}
+        {...(props.expandable
+          ? { rowDetail: (person: Person) => `${person.name} is ${person.age}` }
+          : {})}
       />
     ),
     container,
@@ -54,6 +63,22 @@ const boxes = (root: HTMLElement) =>
   root.querySelectorAll<HTMLInputElement>("tbody .culmen-data-table__select");
 
 const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')];
+
+const toggles = (root: HTMLElement) =>
+  root.querySelectorAll<HTMLButtonElement>(".culmen-data-table__expand");
+const openDetails = (root: HTMLElement) =>
+  [...root.querySelectorAll(".culmen-data-table__detail:not([hidden])")].map(
+    (row) => row.textContent,
+  );
+
+const footer = (root: HTMLElement) =>
+  [...root.querySelectorAll("tfoot tr > *")].map((cell) => cell.textContent);
+
+const offer = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".culmen-data-table__select-all-rows");
+const selectedText = (root: HTMLElement) =>
+  root.querySelector(".culmen-data-table__count")!.textContent;
+const headerBox = (root: HTMLElement) => root.querySelector<HTMLInputElement>("thead input")!;
 
 describe("DataTable state", () => {
   const disposers: (() => void)[] = [];
@@ -509,6 +534,300 @@ describe("DataTable state", () => {
         bar.getBoundingClientRect().top,
       );
     }
+  });
+  test("shows a controlled set of open rows and asks for a change that it can be refused", async () => {
+    const [expanded, setExpanded] = createSignal<readonly string[]>(["grace"]);
+    const onExpandedChange = vi.fn();
+    const root = mount({
+      rowDetail: (person) => person.role,
+      rowExpandable: (person) => person.id !== "alan",
+      get expanded() {
+        return expanded();
+      },
+      onExpandedChange,
+    });
+    expect(openDetails(root)).toEqual(["Admiral"]);
+    expect(toggles(root)).toHaveLength(2);
+    await userEvent.click(toggles(root)[0]!);
+    flush();
+    expect(onExpandedChange).toHaveBeenCalledExactlyOnceWith(["grace", "ada"], expect.anything());
+    expect(openDetails(root)).toEqual(["Admiral"]);
+    setExpanded(["ada"]);
+    flush();
+    expect(openDetails(root)).toEqual(["Engineer"]);
+    disposers.push(() => root.remove());
+    const refused = mount({
+      rowDetail: (person) => person.role,
+      onExpandedChange: (_, change) => change.cancel(),
+    });
+    await userEvent.click(toggles(refused)[0]!);
+    flush();
+    expect(openDetails(refused)).toEqual([]);
+    expect(toggles(refused)[0]!.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  test("keeps what is typed in an open row when the rows are filtered", async () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const root = mount({
+      defaultExpanded: ["ada"],
+      rowDetail: (person) => <input aria-label={`Note for ${person.name}`} />,
+      get filters() {
+        return filters();
+      },
+    });
+    const field = root.querySelector<HTMLInputElement>("[aria-label^=Note]")!;
+    await userEvent.type(field, "hello");
+    setFilters([{ key: "name", operator: "contains", values: ["Ada"] }]);
+    flush();
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe("hello");
+  });
+
+  test("keeps a row open through groups, sorting, paging and a hidden column", async () => {
+    const [hidden, setHidden] = createSignal<readonly string[]>([]);
+    const root = mount({
+      groupBy: "role",
+      defaultExpanded: ["ada"],
+      rowDetail: (person) => person.name,
+      get hiddenColumns() {
+        return hidden();
+      },
+    });
+    const span = () => root.querySelector<HTMLTableCellElement>(".culmen-data-table__detail td")!;
+    expect(span().colSpan).toBe(4);
+    setHidden(["age"]);
+    await userEvent.click(sortButton(root, "Name"));
+    flush();
+    expect(span().colSpan).toBe(3);
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+    flush();
+    expect(openDetails(root)).toEqual([]);
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="previous"]')!);
+    flush();
+    expect(openDetails(root)).toEqual(["Ada Lovelace"]);
+  });
+
+  test("swaps placeholders for rows and stops saying that it is loading", () => {
+    const [loading, setLoading] = createSignal(true);
+    const [data, setData] = createSignal<readonly Person[]>([]);
+    const root = mount({
+      get loading() {
+        return loading();
+      },
+      get data() {
+        return data();
+      },
+    });
+    setData(dataTableFixture.people);
+    setLoading(false);
+    flush();
+    expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    expect(root.querySelector("table")!.hasAttribute("aria-busy")).toBe(false);
+    expect(status(root)).toBe("");
+  });
+
+  test("totals the rows that pass the filters, and labels a total in the first column", () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const [hidden, setHidden] = createSignal<readonly string[]>([]);
+    const root = mount({
+      columns: totalled,
+      get filters() {
+        return filters();
+      },
+      get hiddenColumns() {
+        return hidden();
+      },
+    });
+    setFilters([{ key: "age", operator: "at-least", values: ["80"] }]);
+    flush();
+    expect(footer(root)).toEqual(["Total", "186"]);
+    setHidden(["name", "role"]);
+    flush();
+    expect(footer(root)).toEqual(["Total 186"]);
+    setHidden(["age"]);
+    flush();
+    expect(root.querySelector("tfoot")).toBe(null);
+  });
+
+  test("totals a manual table only with what the app gives", () => {
+    const total = vi.fn(sumOfAges);
+    const columns = dataTableFixture.columns.map((column) =>
+      column.key === "age" ? { ...column, total } : column,
+    );
+    const root = mount({ manual: true, rowCount: 40, columns });
+    expect(root.querySelector("tfoot")).toBe(null);
+    disposers.push(() => root.remove());
+    const supplied = mount({ manual: true, rowCount: 40, columns, totals: { age: "2,410" } });
+    expect(footer(supplied)).toEqual(["Total", "2,410"]);
+    expect(total).not.toHaveBeenCalled();
+  });
+
+  test("selects the rows that pass the filters on every page", async () => {
+    const onSelectionChange = vi.fn();
+    const root = mount({
+      selectable: true,
+      selectAllRows: true,
+      defaultPageSize: 2,
+      filters: [{ key: "age", operator: "at-least", values: ["41"] }],
+      defaultSelection: ["ada"],
+      onSelectionChange,
+    });
+    await userEvent.click(headerBox(root));
+    flush();
+    expect(offer(root)!.textContent).toBe("Select all 4 rows");
+    await userEvent.click(offer(root)!);
+    flush();
+    expect(onSelectionChange.mock.lastCall![0].toSorted()).toEqual([
+      "ada",
+      "alan",
+      "edsger",
+      "grace",
+      "katherine",
+    ]);
+    expect(selectedText(root)).toBe("4 of 4 rows selected");
+  });
+
+  const server = (props: Partial<DataTableProps<Person>> = {}) => {
+    const [page, setPage] = createSignal(1);
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const onAllRowsSelectedChange = vi.fn();
+    const onSelectionChange = vi.fn();
+    const remove = vi.fn();
+    const options: Partial<DataTableProps<Person>> = {
+      manual: true,
+      selectable: true,
+      selectAllRows: true,
+      rowCount: 40,
+      defaultPageSize: 2,
+      get data() {
+        return dataTableFixture.people.slice((page() - 1) * 2, page() * 2);
+      },
+      get page() {
+        return page();
+      },
+      get filters() {
+        return filters();
+      },
+      onPageChange: setPage,
+      onAllRowsSelectedChange,
+      onSelectionChange,
+      bulkActions: (ids, allRows) => (
+        <button type="button" class="remove" onClick={() => remove(ids(), allRows())}>
+          Remove
+        </button>
+      ),
+    };
+    const root = mount(Object.defineProperties(options, Object.getOwnPropertyDescriptors(props)));
+    const selectEveryRow = async () => {
+      await userEvent.click(headerBox(root));
+      flush();
+      await userEvent.click(offer(root)!);
+      flush();
+    };
+    const next = async () => {
+      await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+      flush();
+    };
+    const bulk = () => root.querySelector(".culmen-data-table__bulk-count")?.textContent;
+    const checked = () => [...boxes(root)].map((box) => box.checked);
+    return {
+      root,
+      setFilters,
+      selectEveryRow,
+      next,
+      bulk,
+      checked,
+      remove,
+      onAllRowsSelectedChange,
+      onSelectionChange,
+    };
+  };
+
+  test("tells a manual table's app that every row is selected, on every page", async () => {
+    const table = server();
+    await table.selectEveryRow();
+    expect(table.onAllRowsSelectedChange).toHaveBeenCalledExactlyOnceWith(true, expect.anything());
+    expect(table.bulk()).toBe("40 selected");
+    expect(selectedText(table.root)).toBe("40 of 40 rows selected");
+    expect(document.activeElement).toBe(table.root.querySelector(".culmen-data-table__bulk-clear"));
+    await table.next();
+    expect(table.checked()).toEqual([true, true]);
+    await userEvent.click(table.root.querySelector<HTMLElement>(".remove")!);
+    expect(table.remove).toHaveBeenCalledExactlyOnceWith(["ada", "grace"], true);
+    await userEvent.click(table.root.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!);
+    flush();
+    expect(table.onAllRowsSelectedChange).toHaveBeenLastCalledWith(false, expect.anything());
+    expect(table.bulk()).toBe(undefined);
+    expect(table.checked()).toEqual([false, false]);
+  });
+
+  test("stops claiming every row once one is unselected", async () => {
+    const table = server();
+    await table.selectEveryRow();
+    await table.next();
+    await userEvent.click(boxes(table.root)[0]!);
+    flush();
+    expect(table.onAllRowsSelectedChange).toHaveBeenLastCalledWith(false, expect.anything());
+    expect(table.onSelectionChange).toHaveBeenLastCalledWith(
+      ["ada", "grace", "katherine"],
+      expect.anything(),
+    );
+    expect(table.checked()).toEqual([false, true]);
+    expect(table.bulk()).toBe("3 selected");
+  });
+
+  test("stops claiming every row when the page is unselected or the filters change", async () => {
+    const table = server();
+    await table.selectEveryRow();
+    await userEvent.click(headerBox(table.root));
+    flush();
+    expect(table.onAllRowsSelectedChange).toHaveBeenLastCalledWith(false, expect.anything());
+    expect(table.checked()).toEqual([false, false]);
+    await table.selectEveryRow();
+    table.setFilters([{ key: "name", operator: "contains", values: ["a"] }]);
+    flush();
+    expect(table.onAllRowsSelectedChange).toHaveBeenLastCalledWith(false, expect.anything());
+    expect(table.bulk()).toBe("2 selected");
+  });
+
+  test("keeps the claim of every row when a change to it is refused", async () => {
+    const onSelectionChange = vi.fn();
+    const table = server({
+      defaultAllRowsSelected: true,
+      onSelectionChange,
+      onAllRowsSelectedChange: (_, details) => details.cancel(),
+    });
+    await userEvent.click(boxes(table.root)[0]!);
+    await userEvent.click(headerBox(table.root));
+    await userEvent.click(table.root.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!);
+    flush();
+    expect(table.checked()).toEqual([true, true]);
+    expect(headerBox(table.root).checked).toBe(true);
+    expect(table.bulk()).toBe("40 selected");
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  test("leaves the ids alone while an app holds the claim of every row", async () => {
+    const onSelectionChange = vi.fn();
+    const table = server({ allRowsSelected: true, onSelectionChange });
+    await userEvent.click(boxes(table.root)[0]!);
+    flush();
+    expect(table.checked()).toEqual([true, true]);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  test("drops the claim when the app takes ids out of a controlled selection", () => {
+    const [selection, setSelection] = createSignal<readonly string[]>(["ada", "grace"]);
+    const table = server({
+      defaultAllRowsSelected: true,
+      get selection() {
+        return selection();
+      },
+    });
+    setSelection([]);
+    flush();
+    expect(table.onAllRowsSelectedChange).toHaveBeenCalledExactlyOnceWith(false, expect.anything());
+    expect(table.checked()).toEqual([false, false]);
   });
 
   test("creates its toolbar once and fills a column added later", () => {

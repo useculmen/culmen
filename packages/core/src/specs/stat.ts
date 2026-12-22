@@ -8,12 +8,14 @@ export default defineSpec({
     "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
   behavior: [
     "The change can lead with a decorative trending-up or trending-down icon that shows its direction, apart from the tone that says whether it is good.",
+    "With href on Label, the label is a link that stretches over the whole stat. Its name is the label alone.",
   ],
   parts: {
     root: { element: "div" },
     label: { element: "div" },
     value: { element: "div" },
     change: { element: "div" },
+    link: { element: "a" },
     icon: { element: "svg" },
   },
   props: {
@@ -26,11 +28,15 @@ export default defineSpec({
   },
   dataAttributes: ["data-tone"],
   cssVars: ["--culmen-stat-gap", "--culmen-stat-value-size", "--culmen-stat-change-fg"],
-  keyboard: {},
+  keyboard: {
+    Tab: "focus the label of a stat that has href",
+    Enter: "follow the focused label",
+  },
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3"] },
   useWhen: [
     "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
     "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",
+    "A figure that opens the report behind it: pass href to Label, and put no other link or button in that stat",
     "A figure that went up or down: pass trend to Change, which is the direction and not the tone, so a rise in refunds is trend up with tone negative",
   ],
   doNotUseWhen: [

@@ -1,6 +1,6 @@
 import "@culmen/css/data-grid.css";
 import "@culmen/tokens/theme.css";
-import { createMemoryRows, type GridColumn } from "@culmen/core/engines/grid";
+import { connectRows, createMemoryRows, type GridColumn } from "@culmen/core/engines/grid";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
@@ -122,5 +122,44 @@ describe("DataGrid performance with 100,000 rows and 12 columns", () => {
     const summary = report("edit", latencies);
     await annotate(summary);
     expect(percentile(latencies, 0.95), summary).toBeLessThanOrEqual(100);
+  });
+
+  test("keeps the page free while a worker sorts the rows", async ({ annotate }) => {
+    const worker = new Worker(new URL("./data-grid.perf.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    const host = document.createElement("div");
+    host.style.cssText = "inline-size: 40rem; block-size: 40rem";
+    document.body.append(host);
+    dispose = render(
+      () => (
+        <DataGrid
+          aria-label="Records"
+          source={connectRows<Row>(worker)}
+          columns={[{ key: "name", header: "Name", sortable: true }]}
+        />
+      ),
+      host,
+    );
+    const first = () => host.querySelector('[role="gridcell"]')?.textContent;
+    await expect.poll(first, { timeout: 10_000 }).toBe("Value 0");
+    await userEvent.keyboard("{Tab}{ArrowUp}{Enter}");
+    await expect.poll(first).toBe("Value 0");
+    await commands.throttleCPU(4);
+    let longest = 0;
+    let last = performance.now();
+    const started = last;
+    const timer = setInterval(() => {
+      longest = Math.max(longest, performance.now() - last);
+      last = performance.now();
+    });
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(first, { timeout: 10_000 }).toBe("Value 99999");
+    clearInterval(timer);
+    worker.terminate();
+    await annotate(
+      `sorted after ${(performance.now() - started).toFixed(0)} ms, longest block ${longest.toFixed(0)} ms`,
+    );
+    expect(longest).toBeLessThan(200);
   });
 });
