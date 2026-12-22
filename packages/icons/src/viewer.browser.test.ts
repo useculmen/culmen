@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { approvalIcon, deleteIcon, visibleIcon } from "./models.ts";
 import { createIconViewer, type IconViewer } from "./viewer.ts";
@@ -91,4 +91,17 @@ test("does not move for people who ask for less motion", async () => {
   viewer.play();
   await new Promise((resolve) => setTimeout(resolve, 420));
   expect(difference(rest, await picture())).toBe(0);
+});
+
+test("keeps its size on a sharp screen when the page sets none", async () => {
+  vi.stubGlobal("devicePixelRatio", 2);
+  canvas.style.removeProperty("inline-size");
+  canvas.style.removeProperty("block-size");
+  await nextFrame();
+  await nextFrame();
+  const { clientWidth, clientHeight } = canvas;
+  for (let frames = 0; frames < 6; frames++) await nextFrame();
+  expect([canvas.clientWidth, canvas.clientHeight]).toEqual([clientWidth, clientHeight]);
+  expect([canvas.width, canvas.height]).toEqual([2 * clientWidth, 2 * clientHeight]);
+  vi.unstubAllGlobals();
 });

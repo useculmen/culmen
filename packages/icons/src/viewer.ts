@@ -18,6 +18,7 @@ export interface IconViewer {
   dispose: () => void;
 }
 
+const UNSIZED = "16rem";
 const STEP = 0.2;
 const DRAG = 0.01;
 const FURTHEST_DOWN = 1;
@@ -101,6 +102,8 @@ export function createIconViewer(
   canvas.setAttribute("aria-label", options.label);
   canvas.setAttribute("aria-keyshortcuts", Object.keys(arrows).join(" "));
   canvas.style.touchAction = "pan-y";
+  canvas.style.contain = "size";
+  canvas.style.containIntrinsicSize = UNSIZED;
 
   canvas.addEventListener(
     "keydown",

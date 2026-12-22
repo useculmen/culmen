@@ -68,7 +68,7 @@ viewer.update({ finish: "graphite" });
 viewer.dispose();
 ```
 
-The viewer fills the canvas, so set its size in CSS. `play` runs the same motion as the flat icon, and does nothing for people who ask for reduced motion. `finish` is `porcelain`, `graphite`, `glass`, `sunrise` or `meadow`, or your own colors in the same form as `finishes`. Load the viewer with a dynamic import, and show the 3D picture of the icon until it is ready.
+The viewer fills the canvas, so set its size in CSS. Without one, it is 16rem square. `play` runs the same motion as the flat icon, and does nothing for people who ask for reduced motion. `finish` is `porcelain`, `graphite`, `glass`, `sunrise` or `meadow`, or your own colors in the same form as `finishes`. Load the viewer with a dynamic import, and show the 3D picture of the icon until it is ready.
 
 ## Find an icon by its meaning
 
