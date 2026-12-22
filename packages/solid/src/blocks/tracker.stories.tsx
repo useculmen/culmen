@@ -28,10 +28,11 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
+import type { ActivityEntry } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
-import { urlFilters, urlText } from "@culmen/core/url-state";
+import { browserStorage, urlFilters, urlFlag, urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
@@ -187,6 +188,8 @@ const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
+const settings = { source: browserStorage("tracker-example") };
+
 type Load = "ready" | "loading" | "failed";
 
 function Tracker(props: {
@@ -210,6 +213,9 @@ function Tracker(props: {
     source,
   );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
+  const [drafts, setDrafts] = createSignal<Record<string, string>>({});
+  const [comments, setComments] = createSignal<Record<string, ActivityEntry[]>>({});
+  const [collapsed, setCollapsed] = createUrlState("collapsed", urlFlag, settings);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -247,6 +253,17 @@ function Tracker(props: {
   const ordered = () => groups().flatMap((group) => group.issues);
   const open = () => issues.find((issue) => issue.id === issueId());
 
+  const history = createMemo((): ActivityEntry[] => {
+    const issue = open();
+    if (!issue) return [];
+    return [
+      { title: `${issue.assignee} was assigned`, time: "Mon" },
+      { title: `Priority set to ${issue.priority}`, time: "Mon" },
+      { title: `Moved to ${issue.status}`, time: "Tue" },
+    ];
+  });
+  const activity = () => [...history(), ...(comments()[issueId() ?? ""] ?? [])];
+
   const move = (step: number) => {
     const list = ordered();
     if (list.length === 0) return;
@@ -273,6 +290,16 @@ function Tracker(props: {
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
 
+  const comment = (id: string) => {
+    const text = drafts()[id]?.trim();
+    if (!text) return;
+    setComments((all) => ({
+      ...all,
+      [id]: [...(all[id] ?? []), { title: "You commented", detail: text, time: "Now" }],
+    }));
+    setDrafts((all) => ({ ...all, [id]: "" }));
+  };
+
   const act = (value: string) => {
     if (value === "create") setCreating(true);
     else if (value === "shortcuts") setHelp(true);
@@ -285,6 +312,8 @@ function Tracker(props: {
   return (
     <AppShell.Root>
       <Sidebar.Provider
+        open={!collapsed()}
+        onOpenChange={(expanded) => setCollapsed(!expanded)}
         style={{
           "--culmen-sidebar-height": "45.5rem",
           "inline-size": props.inlineSize ?? "78rem",
@@ -447,11 +476,11 @@ function Tracker(props: {
                 </Empty.Root>
               </Show>
               <Show when={load() === "ready"}>
-                <For each={groups()}>
+                <For each={groups()} keyed={(group) => group.status}>
                   {(group) => (
-                    <section aria-labelledby={`group-${group.status}`}>
+                    <section aria-labelledby={`group-${group().status}`}>
                       <Heading
-                        id={`group-${group.status}`}
+                        id={`group-${group().status}`}
                         level={2}
                         size="sm"
                         style={{
@@ -464,12 +493,12 @@ function Tracker(props: {
                         }}
                       >
                         <span style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
-                          <StatusIcon status={group.status} />
-                          {group.status} · {group.issues.length}
+                          <StatusIcon status={group().status} />
+                          {group().status} · {group().issues.length}
                         </span>
                       </Heading>
                       <LinkList.Root virtual>
-                        <For each={group.issues}>
+                        <For each={group().issues}>
                           {(issue) => (
                             <LinkList.Item
                               id={rowId(issue.id)}
@@ -563,20 +592,25 @@ function Tracker(props: {
                         defaultValue={issue().assignee}
                         items={[...people]}
                       />
-                      <ActivityLog
-                        aria-label="Issue activity"
-                        entries={[
-                          { title: `${issue().assignee} was assigned`, time: "Mon" },
-                          { title: `Priority set to ${issue().priority}`, time: "Mon" },
-                          { title: `Moved to ${issue().status}`, time: "Tue" },
-                        ]}
-                      />
+                      <ActivityLog aria-label="Issue activity" entries={activity()} />
                       <form
                         style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
-                        onSubmit={(event) => event.preventDefault()}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          comment(issue().id);
+                        }}
                       >
                         <div style={{ "inline-size": "100%" }}>
-                          <TextArea label="Comment" name="comment" rows={3} />
+                          <TextArea
+                            label="Comment"
+                            name="comment"
+                            rows={3}
+                            submitShortcut="mod+enter"
+                            value={drafts()[issue().id] ?? ""}
+                            onValueChange={(text) =>
+                              setDrafts((all) => ({ ...all, [issue().id]: text }))
+                            }
+                          />
                         </div>
                         <Button type="submit" size="sm">
                           Comment

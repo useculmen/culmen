@@ -2,8 +2,10 @@ import "@culmen/css/button.css";
 import "@culmen/css/dialog.css";
 import { describeDialog } from "@culmen/conformance/dialog";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
-import { Dialog } from "./dialog.tsx";
+import { createSignal, flush } from "solid-js";
+import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { Dialog, type DialogRootProps } from "./dialog.tsx";
 
 describeDialog((props, container) => {
   const dispose = render(
@@ -23,4 +25,98 @@ describeDialog((props, container) => {
   );
   flush();
   return dispose;
+});
+
+let dispose = () => {};
+
+afterEach(() => {
+  dispose();
+  document.body.replaceChildren();
+});
+
+const input = () => document.querySelector<HTMLInputElement>(".culmen-dialog input");
+
+const pressOutside = () => userEvent.click(document.documentElement, { position: { x: 4, y: 4 } });
+
+const showForm = (
+  props: Pick<DialogRootProps, "closeOnOutsidePress" | "modal" | "onDismissAttempt"> = {},
+) => {
+  const [open, setOpen] = createSignal(true);
+  dispose = render(
+    () => (
+      <Dialog.Root {...props} open={open()} onOpenChange={setOpen}>
+        <Dialog.Content>
+          <Dialog.Title>New issue</Dialog.Title>
+          <input aria-label="Title" value="Untitled" />
+        </Dialog.Content>
+      </Dialog.Root>
+    ),
+    document.body,
+  );
+  flush();
+  return { open, setOpen };
+};
+
+test("a press outside closes the dialog until someone changes a field in it", async () => {
+  const onDismissAttempt = vi.fn();
+  const { open, setOpen } = showForm({ onDismissAttempt });
+  await pressOutside();
+  await expect.poll(open).toBe(false);
+  await expect.poll(input).toBeNull();
+  setOpen(true);
+  flush();
+  await userEvent.fill(input()!, "Upload fails");
+  await pressOutside();
+  await expect.poll(() => onDismissAttempt.mock.calls.length).toBe(1);
+  expect(open()).toBe(true);
+  expect(input()!.value).toBe("Upload fails");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(open).toBe(false);
+  await expect.poll(input).toBeNull();
+  setOpen(true);
+  flush();
+  await expect.poll(input).not.toBeNull();
+  await pressOutside();
+  await expect.poll(open).toBe(false);
+});
+
+test("closeOnOutsidePress decides when it is given", async () => {
+  const { open } = showForm({ closeOnOutsidePress: true });
+  await userEvent.type(input()!, "!");
+  await pressOutside();
+  await expect.poll(open).toBe(false);
+});
+
+test("a press outside leaves a dialog that is not modal open", async () => {
+  const { open } = showForm({ modal: false });
+  await pressOutside();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(open()).toBe(true);
+});
+
+const dialogs = () => document.querySelectorAll(".culmen-dialog").length;
+
+test("a change in a dialog inside it does not count", async () => {
+  dispose = render(
+    () => (
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Issue</Dialog.Title>
+          <Dialog.Root defaultOpen>
+            <Dialog.Content>
+              <Dialog.Title>Label</Dialog.Title>
+              <input aria-label="Name" />
+            </Dialog.Content>
+          </Dialog.Root>
+        </Dialog.Content>
+      </Dialog.Root>
+    ),
+    document.body,
+  );
+  flush();
+  await userEvent.fill(input()!, "Bug");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(dialogs).toBe(1);
+  await pressOutside();
+  await expect.poll(dialogs).toBe(0);
 });

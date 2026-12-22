@@ -1,8 +1,17 @@
-import { merge, omit, type ComponentProps } from "solid-js";
+import {
+  createContext,
+  createSignal,
+  merge,
+  omit,
+  onSettled,
+  useContext,
+  type ComponentProps,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { dialogMessages, type SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
+import { callHandler } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import {
@@ -43,13 +52,43 @@ const Trigger: (props: DialogTriggerProps) => JSX.Element = withButtonLook(Dialo
 
 const Close: (props: DialogCloseProps) => JSX.Element = withButtonLook(DialogClosePart);
 
+const Changed = createContext<(changed: boolean) => void>(() => {});
+
+function Root(props: DialogRootProps) {
+  const [changed, setChanged] = createSignal(false);
+  return (
+    <Changed value={setChanged}>
+      <DialogRoot {...(changed() ? { closeOnOutsidePress: false } : {})} {...props} />
+    </Changed>
+  );
+}
+
+function StartUnchanged() {
+  const setChanged = useContext(Changed);
+  onSettled(() => {
+    setChanged(false);
+  });
+  return null;
+}
+
 function Content(props: DialogContentProps) {
+  const setChanged = useContext(Changed);
   const { t } = useMessages(dialogMessages);
   const merged = merge({ size: "md" } as const, props);
-  const rest = omit(merged, "size", "class", "closeLabel", "children");
+  const rest = omit(merged, "size", "class", "closeLabel", "children", "onInput");
   const closeLabel = () => merged.closeLabel ?? t("dialog.close");
   return (
-    <DialogContentPart {...rest} class={["culmen-dialog", merged.class]} data-size={merged.size}>
+    <DialogContentPart
+      {...rest}
+      class={["culmen-dialog", merged.class]}
+      data-size={merged.size}
+      onInput={(event: InputEvent) => {
+        callHandler(merged.onInput, event);
+        if ((event.target as Element).closest(".culmen-dialog") === event.currentTarget)
+          setChanged(true);
+      }}
+    >
+      <StartUnchanged />
       {merged.children}
       <DialogClosePart
         aria-label={closeLabel()}
@@ -89,7 +128,7 @@ function Actions(props: DialogActionsProps) {
 }
 
 export const Dialog = {
-  Root: DialogRoot,
+  Root,
   Trigger,
   Content,
   Title,

@@ -73,6 +73,8 @@ const [tab, setTab] = createUrlState("tab", urlText("account"), { history: "push
 
 Use `history: "push"` for state that Back should undo, such as a tab or a page. Keep the default `"replace"` for text typed into a field.
 
+To remember a setting on this device instead, such as a collapsed sidebar, hidden columns or a page size, pass `source: browserStorage("my-app")` from `@culmen/core/url-state`. Give one app one storage key: each setting is a param in it.
+
 ## Before you finish
 
 - Run the project's type check and build. The types name every part and prop, so most mistakes show up there.

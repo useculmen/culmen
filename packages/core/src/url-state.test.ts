@@ -1,6 +1,7 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { GridFilter } from "./filter.ts";
 import {
+  browserStorage,
   readUrlParam,
   urlFilters,
   urlFlag,
@@ -96,4 +97,39 @@ test("writeUrlParam keeps other params and removes the param on its default", ()
     ["q=shoes&page=3", "push"],
     ["q=shoes", "replace"],
   ]);
+});
+
+test("browserStorage keeps several settings under one key and tells its readers", () => {
+  const items = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
+  });
+  const source = browserStorage("app");
+  const heard = vi.fn();
+  const stop = browserStorage("app").subscribe(heard);
+  writeUrlParam(source, "collapsed", urlFlag, true);
+  writeUrlParam(source, "columns", urlList, ["email"]);
+  expect(readUrlParam(source, "collapsed", urlFlag)).toBe(true);
+  expect(readUrlParam(source, "columns", urlList)).toEqual(["email"]);
+  expect(heard).toHaveBeenCalledTimes(2);
+  stop();
+  writeUrlParam(source, "collapsed", urlFlag, false);
+  expect(heard).toHaveBeenCalledTimes(2);
+  expect(items.get("app")).toBe("columns=email");
+  vi.unstubAllGlobals();
+});
+
+const blocked = () => {
+  throw new Error("blocked");
+};
+
+test("browserStorage falls back when storage is missing or blocked", () => {
+  vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+  const source = browserStorage("app");
+  writeUrlParam(source, "collapsed", urlFlag, true);
+  expect(readUrlParam(source, "collapsed", urlFlag)).toBe(false);
+  vi.stubGlobal("localStorage", undefined);
+  expect(readUrlParam(source, "collapsed", urlFlag)).toBe(false);
+  vi.unstubAllGlobals();
 });
