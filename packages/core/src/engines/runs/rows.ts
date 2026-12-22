@@ -1,5 +1,6 @@
 import type { AttentionRow } from "../../attention-inbox.ts";
-import { attentionItems, type AttentionItem } from "./selectors.ts";
+import type { RunRow } from "../../run-tree.ts";
+import { attentionItems, runTree, type AttentionItem, type RunNode } from "./selectors.ts";
 import type { RunsState } from "./state.ts";
 
 export const attentionRowId = (runId: string, requestId: string) =>
@@ -25,3 +26,14 @@ export const attentionRows = (
       ...(note === undefined ? {} : { note }),
     };
   });
+
+const runRow = ({ run, children, openRequests }: RunNode): RunRow => ({
+  id: run.id,
+  title: run.title ?? run.id,
+  state: run.status,
+  waiting: openRequests,
+  ...(run.agentId === undefined ? {} : { agent: run.agentId }),
+  ...(children.length === 0 ? {} : { children: children.map(runRow) }),
+});
+
+export const runRows = (state: RunsState, now: number): RunRow[] => runTree(state, now).map(runRow);

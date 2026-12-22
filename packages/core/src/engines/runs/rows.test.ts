@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { attentionRowId, attentionRows, createRunLog, type ReportedEvent } from "./index.ts";
+import {
+  attentionRowId,
+  attentionRows,
+  createRunLog,
+  runRows,
+  type ReportedEvent,
+} from "./index.ts";
 
 type Change<E = ReportedEvent> = E extends ReportedEvent ? Omit<E, "id" | "runId"> : never;
 
@@ -60,4 +66,28 @@ test("shows each open request with its agent, its note and how many runs it hold
 test("gives two requests different row ids whatever their ids hold", () => {
   expect(attentionRowId("a:b", "c")).not.toBe(attentionRowId("a", "b:c"));
   expect(attentionRowId('a","b', "c")).not.toBe(attentionRowId("a", 'b","c'));
+});
+
+test("nests runs with their state and what waits in each branch", () => {
+  const { log, report, start } = setup();
+  start("lead", "Release 2.4");
+  start("db", "Migrate", "lead");
+  report("db", {
+    type: "request",
+    at: 2,
+    request: { kind: "question", id: "q", title: "Which day?", options: [] },
+  });
+  report("lead", { type: "run.state", state: "canceled" });
+  report("early", { type: "usage", tokens: 1 });
+  expect(runRows(log.state(), 3)).toEqual([
+    {
+      id: "lead",
+      title: "Release 2.4",
+      state: "canceled",
+      agent: "lead-agent",
+      waiting: 1,
+      children: [{ id: "db", title: "Migrate", state: "working", agent: "db-agent", waiting: 1 }],
+    },
+    { id: "early", title: "early", state: "idle", waiting: 0 },
+  ]);
 });

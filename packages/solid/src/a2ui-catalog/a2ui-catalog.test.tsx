@@ -88,6 +88,23 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
+  RunTree: {
+    items: [
+      {
+        id: "a",
+        title: "Trip",
+        state: "waiting",
+        children: [
+          {
+            id: "b",
+            title: "Flight",
+            state: "working",
+            children: [{ id: "c", title: "Seat", state: "done" }],
+          },
+        ],
+      },
+    ],
+  },
 };
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
