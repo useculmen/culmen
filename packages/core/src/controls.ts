@@ -133,3 +133,37 @@ export function toHexColor(text: string, { alpha = false } = {}): string | undef
   const solid = `#${(exact ?? [red, green, blue]).map(hexByte).join("")}`;
   return alpha && opacity < 255 ? `${solid}${hexByte(opacity)}` : solid;
 }
+
+const focusable = 'input:not([type="hidden"]), select, textarea, button, [tabindex]';
+
+export function focusField(link: HTMLElement, field: string) {
+  const target =
+    document.getElementById(field) ??
+    (link.closest("form") ?? document).querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
+  const control = target?.matches(focusable)
+    ? target
+    : (target?.querySelector<HTMLElement>(focusable) ??
+      target?.parentElement?.querySelector<HTMLElement>(focusable));
+  control?.focus();
+  return control != null;
+}
+
+const pixels = (length: string) =>
+  Number.parseFloat(length) *
+  (length.trim().endsWith("rem")
+    ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    : 1);
+
+export function valueOnTrack(
+  track: HTMLElement,
+  clientX: number,
+  thumbSize: string,
+  { min, max, step }: { min: number; max: number; step: number },
+) {
+  const { left, width } = track.getBoundingClientRect();
+  const style = getComputedStyle(track);
+  const inset = pixels(style.getPropertyValue(thumbSize)) / 2;
+  const fraction = Math.min(Math.max((clientX - left - inset) / (width - inset * 2), 0), 1);
+  const ratio = style.direction === "rtl" ? 1 - fraction : fraction;
+  return Math.min(min + Math.round((ratio * (max - min)) / step) * step, max);
+}
