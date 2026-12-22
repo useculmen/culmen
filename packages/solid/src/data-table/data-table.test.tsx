@@ -10,7 +10,7 @@ import type { ChangeDetails } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
 import { render } from "@solidjs/web";
-import { createSignal, flush, omit } from "solid-js";
+import { createSignal, createStore, flush, omit, snapshot } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
@@ -829,6 +829,148 @@ describe("DataTable state", () => {
     expect(table.onAllRowsSelectedChange).toHaveBeenCalledExactlyOnceWith(false, expect.anything());
     expect(table.checked()).toEqual([false, false]);
   });
+
+  test("follows rows, columns and filters that a store changes in place", () => {
+    const [store, setStore] = createStore({
+      people: [
+        { name: "Ada", role: "Engineer" },
+        { name: "Grace", role: "Admiral" },
+      ],
+      columns: [{ key: "name", header: "Name" }],
+      filters: [{ key: "name", operator: "contains" as const, values: ["a"] }],
+    });
+    const container = document.body.appendChild(document.createElement("div"));
+    const dispose = render(
+      () => (
+        <DataTable
+          caption="People"
+          data={store.people}
+          getRowId={(_, index) => String(index)}
+          columns={store.columns}
+          filters={store.filters}
+        />
+      ),
+      container,
+    );
+    const texts = () => {
+      flush();
+      return [...container.querySelectorAll("tbody tr")].map(({ textContent }) => textContent);
+    };
+    expect(texts()).toEqual(["Ada", "Grace"]);
+    setStore((draft) => {
+      draft.people[0]!.name = "Ada King";
+      draft.people.push({ name: "Alan", role: "Analyst" });
+    });
+    expect(texts()).toEqual(["Ada King", "Grace", "Alan"]);
+    setStore((draft) => {
+      draft.columns.push({ key: "role", header: "Role" });
+      draft.filters[0]!.values = ["ada"];
+    });
+    expect(texts()).toEqual(["Ada KingEngineer"]);
+    dispose();
+    container.remove();
+  });
+
+  test("keeps the page, the row and the focus of a field while a person types into a store", async () => {
+    const [store, setStore] = createStore({
+      people: ["Ada", "Grace", "Alan"].map((name) => ({ name, role: "" })),
+    });
+    const field = (person: { name: string; role: string }, key: "name" | "role") => (
+      <input
+        aria-label={key}
+        value={person[key]}
+        onInput={({ currentTarget: { value } }) =>
+          setStore((draft) => {
+            draft.people.find(({ name }) => name === person.name)![key] = value;
+          })
+        }
+      />
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    const dispose = render(
+      () => (
+        <DataTable
+          caption="People"
+          data={store.people}
+          getRowId={(_, index) => String(index)}
+          columns={[{ key: "name", header: "Name", cell: (person) => field(person, "name") }]}
+          filters={[{ key: "name", operator: "contains", values: ["a"] }]}
+          pageSize={1}
+          defaultPage={2}
+          defaultExpanded={["1"]}
+          rowDetail={(person) => field(person, "role")}
+        />
+      ),
+      container,
+    );
+    flush();
+    for (const key of ["name", "role"] as const) {
+      const input = container.querySelector<HTMLInputElement>(`[aria-label="${key}"]`)!;
+      const before = input.value;
+      await userEvent.type(input, "xy");
+      flush();
+      expect(document.activeElement).toBe(input);
+      expect(input.value).toBe(`${before}xy`);
+      expect(snapshot(store).people[1]![key]).toBe(`${before}xy`);
+    }
+    dispose();
+    container.remove();
+  });
+
+  test.each([false, true])(
+    "goes to the last page left when rows leave a store, with the page controlled: %s",
+    (isControlled) => {
+      const [store, setStore] = createStore({
+        people: ["Ada", "Grace", "Alan", "Edsger", "Barbara"].map((name) => ({ name })),
+      });
+      const [page, setPage] = createSignal(4);
+      const asked: number[] = [];
+      const container = document.body.appendChild(document.createElement("div"));
+      const dispose = render(
+        () => (
+          <DataTable
+            caption="People"
+            data={store.people}
+            getRowId={(_, index) => String(index)}
+            columns={[{ key: "name", header: "Name" }]}
+            filters={[{ key: "name", operator: "contains", values: ["a"] }]}
+            pageSize={1}
+            defaultPage={4}
+            {...(isControlled ? { page: page() } : {})}
+            onPageChange={(next) => {
+              asked.push(next);
+              setPage(next);
+            }}
+          />
+        ),
+        container,
+      );
+      const shown = () => {
+        flush();
+        return [
+          container.querySelector("tbody")!.textContent,
+          container.querySelector("[aria-current=page]")!.textContent,
+        ];
+      };
+      const edit = (change: (people: { name: string }[]) => void) =>
+        setStore((draft) => {
+          change(draft.people);
+        });
+      expect(shown()).toEqual(["Barbara", "4"]);
+      edit((people) => people.pop());
+      expect(shown()).toEqual(["Alan", "3"]);
+      edit((people) => (people[2]!.name = "Cy"));
+      expect(shown()).toEqual(["Grace", "2"]);
+      expect(asked).toEqual([3, 2]);
+      edit((people) => people.splice(0));
+      flush();
+      edit((people) => people.push({ name: "Ada" }));
+      expect(shown()).toEqual(["Ada", "1"]);
+      expect(asked).toEqual([3, 2, 1]);
+      dispose();
+      container.remove();
+    },
+  );
 
   test("creates its toolbar once and fills a column added later", () => {
     const [columns, setColumns] = createSignal<DataTableProps<Person>["columns"]>([

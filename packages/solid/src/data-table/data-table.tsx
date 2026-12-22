@@ -4,6 +4,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  deep,
   flush,
   For,
   onCleanup,
@@ -97,6 +98,15 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   class?: string;
 }
 
+const matchRows = <T extends object>(own: readonly T[], plain: readonly T[]) => {
+  let places: Map<T, number> | undefined;
+  return (row: T) => {
+    if (own === plain) return row;
+    places ??= new Map(plain.map((entry, index) => [entry, index]));
+    return untrack(() => own[places!.get(row)!]!);
+  };
+};
+
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
@@ -128,14 +138,23 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     }),
   );
 
+  const rows = createMemo(() => {
+    const own = props.data;
+    const plain = deep(own);
+    return { own, plain, ownRow: matchRows(own, plain) };
+  });
+  const engineColumns = createMemo(() => deep(props.columns));
+  const filters = createMemo(() => props.filters && deep(props.filters));
   const source = createMemo(() => ({
-    data: props.data,
-    columns: props.columns,
+    data: rows().plain,
+    origin: rows().own,
+    ownRow: rows().ownRow,
+    columns: engineColumns(),
     getRowId: props.getRowId,
     selectable: props.selectable ?? false,
     manual: props.manual ?? false,
     ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),
-    ...(props.filters === undefined ? {} : { filters: props.filters }),
+    ...(filters() === undefined ? {} : { filters: filters()! }),
     groupBy: props.groupBy ?? null,
   }));
   let applied = untrack(source);
@@ -316,7 +335,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     const entry = props.columns.find((candidate) => candidate.key === key);
     const value = columnValue(row, key, entry);
     if (value === null || value === undefined || value === "") return t("dataTable.noGroup");
-    return entry?.cell?.(row) ?? String(value);
+    return entry?.cell?.(applied.ownRow(row)) ?? String(value);
   };
 
   return (
@@ -478,7 +497,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 }
               >
                 {(row) => {
-                  const record = createMemo(() => row().original);
+                  const record = createMemo(() => applied.ownRow(row().original));
                   const detail = createUniqueId();
                   const expandable = () =>
                     props.rowDetail !== undefined && (props.rowExpandable?.(record()) ?? true);
