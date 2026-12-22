@@ -52,8 +52,10 @@
       transform: rotate(-135deg);
     }
 
-    &:hover:not([data-disabled]) {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        text-decoration: underline;
+      }
     }
 
     &[data-disabled] {

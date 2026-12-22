@@ -63,8 +63,10 @@
       rotate: 225deg;
     }
 
-    &:hover {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &:focus-visible {

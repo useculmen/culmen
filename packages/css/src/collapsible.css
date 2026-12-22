@@ -45,8 +45,10 @@
       transform: rotate(-135deg);
     }
 
-    &:hover:not([data-disabled]) {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &[data-disabled] {

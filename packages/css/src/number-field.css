@@ -87,8 +87,10 @@
       background: linear-gradient(currentColor, currentColor) center / 100% 0.125em no-repeat;
     }
 
-    &:hover:not(:disabled) {
-      background: var(--culmen-color-accent-subtle);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--culmen-color-accent-subtle);
+      }
     }
 
     &:disabled {

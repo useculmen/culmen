@@ -37,8 +37,10 @@
       rotate: 45deg;
     }
 
-    &:hover {
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &:focus-visible {

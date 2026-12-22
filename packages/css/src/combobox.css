@@ -182,8 +182,10 @@
       );
     }
 
-    &:hover:not(:disabled) {
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &:disabled {

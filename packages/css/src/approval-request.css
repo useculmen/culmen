@@ -100,8 +100,10 @@
     font-weight: var(--culmen-font-weight-semibold);
     cursor: pointer;
 
-    &:hover {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &:focus-visible {
@@ -121,12 +123,16 @@
       justify-items: center;
     }
 
-    &:hover {
-      background: var(--culmen-approval-request-approve-bg);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-approval-request-approve-bg);
+      }
     }
 
-    .culmen-approval-request[data-risk="low"] &:hover {
-      background: var(--culmen-color-accent-bg-hover);
+    @media (hover: hover) {
+      .culmen-approval-request[data-risk="low"] &:hover {
+        background: var(--culmen-color-accent-bg-hover);
+      }
     }
   }
 }

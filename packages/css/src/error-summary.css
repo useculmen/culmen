@@ -47,8 +47,10 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
 
-    &:hover {
-      text-decoration-thickness: 0.125em;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-thickness: 0.125em;
+      }
     }
 
     &:focus-visible {

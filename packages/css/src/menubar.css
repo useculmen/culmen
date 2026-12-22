@@ -33,9 +33,14 @@
     font-weight: var(--culmen-font-weight-medium);
     cursor: pointer;
 
-    &:hover,
     &[data-open] {
       background: var(--culmen-color-bg-hover);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &:focus-visible {

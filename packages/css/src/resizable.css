@@ -55,10 +55,15 @@
       transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
     }
 
-    &:hover::after,
     &:focus-visible::after,
     &[data-dragging]::after {
       opacity: 1;
+    }
+
+    @media (hover: hover) {
+      &:hover::after {
+        opacity: 1;
+      }
     }
 
     &:focus-visible {
