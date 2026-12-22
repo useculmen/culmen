@@ -28,8 +28,8 @@ export default defineSpec({
     ...fieldData,
     ...nameData,
     ...placeholderData,
-    start: { type: "content", holds: "A unit, icon or button before the input" },
-    end: { type: "content", holds: "A unit, icon or button after the input" },
+    start: { type: "component", holds: "A unit, icon or button before the input" },
+    end: { type: "component", holds: "A unit, icon or button after the input" },
   },
   state: {
     value: { type: "string", holds: "The text in the field" },

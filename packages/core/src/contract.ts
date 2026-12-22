@@ -7,7 +7,7 @@ type ItemSpec = "string" | "number" | Record<string, DataSpec>;
 
 export type DataSpec = Described &
   (
-    | { type: "string" | "number" | "boolean" | "content" }
+    | { type: "string" | "number" | "boolean" | "content" | "component" | "components" }
     | { type: "option"; options: readonly string[] }
     | { type: "list"; of: ItemSpec; strings?: true; single?: true }
   );
@@ -27,7 +27,7 @@ export interface DataProblem {
 
 export const dataType = (spec: DataSpec): string => {
   if (spec.type === "option") return `one of ${spec.options.join(", ")}`;
-  if (spec.type === "content") return "content";
+  if (spec.type === "content" || spec.type === "components") return spec.type;
   if (spec.type !== "list") return `a ${spec.type}`;
   if (typeof spec.of === "string")
     return `${spec.single ? `a ${spec.of} or ` : ""}a list of ${spec.of}s`;
@@ -49,7 +49,7 @@ const show = (value: unknown) => {
 };
 
 const checkValue = (spec: DataSpec, name: string, value: unknown): DataProblem[] => {
-  if (spec.type === "content") return [];
+  if (spec.type === "content" || spec.type === "component" || spec.type === "components") return [];
   const wrong = [{ name, message: `${name} takes ${dataType(spec)}, not ${show(value)}.` }];
   if (spec.type === "option")
     return typeof value === "string" && spec.options.includes(value) ? [] : wrong;
@@ -102,6 +102,12 @@ export const checkAction = (
         },
       ];
 
+declare const child: unique symbol;
+
+export interface ChildComponent {
+  readonly [child]: true;
+}
+
 type ItemValue<I extends ItemSpec> = I extends "string"
   ? string
   : I extends "number"
@@ -120,7 +126,9 @@ type DataValue<D extends DataSpec> = D extends { type: "option"; options: readon
       ? number
       : D extends { type: "boolean" }
         ? boolean
-        : string;
+        : D extends { type: "component" | "components" }
+          ? ChildComponent
+          : string;
 
 type RequiredNames<D extends Record<string, DataSpec>> = {
   [K in keyof D]: D[K] extends { required: true } ? K : never;

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkAction, checkData, type ActionSpec, type DataSpec } from "./contract.ts";
+import { checkAction, checkData, dataType, type ActionSpec, type DataSpec } from "./contract.ts";
 
 const data = {
   title: { type: "string", required: true, holds: "The title" },
@@ -34,6 +34,16 @@ test("takes one string where a list may be single, and any content", () => {
   const loop: Record<string, unknown> = {};
   loop["self"] = loop;
   expect(names({ title: loop, body: loop })).toEqual(["title"]);
+});
+
+test("tells text apart from places that hold other components", () => {
+  const card = {
+    children: { type: "components", required: true, holds: "What the card shows" },
+    footer: { type: "component", holds: "The footer" },
+  } as const satisfies Record<string, DataSpec>;
+  expect(Object.values(card).map(dataType)).toEqual(["components", "a component"]);
+  expect(checkData(card, { children: [{}, "text"], footer: {} })).toEqual([]);
+  expect(checkData(card, {}).map(({ name }) => name)).toEqual(["children"]);
 });
 
 test("does not take inherited names for data or actions", () => {
