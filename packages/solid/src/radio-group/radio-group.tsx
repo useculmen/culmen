@@ -2,7 +2,13 @@ import { children, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/radio-group";
-import { changeFrom, createKept, createResetEffect, givenProp } from "../change.ts";
+import {
+  changeFrom,
+  createDefaultEffect,
+  createKept,
+  createResetEffect,
+  givenProp,
+} from "../change.ts";
 
 type RadioGroupSpecProps = SpecProps<typeof spec>;
 
@@ -53,8 +59,7 @@ export function RadioGroup(props: RadioGroupProps) {
   const description = children(() => merged.description);
   const error = children(() => merged.error);
   const name = () => merged.name ?? id;
-  const kept = createKept<string | undefined>();
-  const checked = () => (merged.value === undefined ? merged.defaultValue : merged.value);
+  const kept = createKept<string>();
   const items = () =>
     merged.items.map((entry): RadioGroupItemData =>
       typeof entry === "string" ? { value: entry, label: entry } : entry,
@@ -64,9 +69,12 @@ export function RadioGroup(props: RadioGroupProps) {
     for (const radio of root.querySelectorAll<HTMLInputElement>(".culmen-radio-group__input"))
       radio.checked = radio.value === value;
   };
+  createDefaultEffect(() => merged, kept, show);
   createResetEffect(
     () => root,
-    () => show(checked()),
+    () => {
+      if (merged.value !== undefined) show(merged.value);
+    },
   );
   const describedBy = () => {
     const ids = [
@@ -122,14 +130,7 @@ export function RadioGroup(props: RadioGroupProps) {
                 onChange={(event) => {
                   const details = changeFrom("item-press", event);
                   merged.onValueChange?.(item().value, details);
-                  if (!details.canceled)
-                    kept.keep(
-                      item().value,
-                      root.form,
-                      () =>
-                        root.querySelector<HTMLInputElement>(".culmen-radio-group__input:checked")
-                          ?.value,
-                    );
+                  if (!details.canceled) kept.keep(item().value, root.form);
                   const shown =
                     merged.value === undefined ? (kept.get() ?? merged.defaultValue) : merged.value;
                   if (details.canceled || merged.value !== undefined) show(shown);

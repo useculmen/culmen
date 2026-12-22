@@ -181,9 +181,9 @@ describe("Annotations while data changes", () => {
       await expect.poll(() => one("control")).toBeDefined();
       await userEvent.click(one("control")!.querySelector("button")!);
     };
-    one("content")!.focus();
     select(4, 7);
     await comment();
+    one("content")!.focus();
     select(0, 7);
     await comment();
     expect(fields()).toHaveLength(1);

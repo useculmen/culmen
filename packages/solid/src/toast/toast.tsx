@@ -1,5 +1,11 @@
 import { merge, omit, onSettled, type ComponentProps } from "solid-js";
-import { toastMessages, toastIcons, listenForUndo, type SpecProps } from "@culmen/core";
+import {
+  toastMessages,
+  toastIcons,
+  listenForUndo,
+  pressToastAction,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/toast";
 import {
   Toast as ToastPart,
@@ -71,7 +77,14 @@ export function Toaster(props: ToasterProps) {
             <ToastTitle class="culmen-toast__title" />
             <ToastDescription class="culmen-toast__description" />
           </div>
-          <ToastAction class="culmen-button" data-variant="outline" data-size="sm" />
+          <ToastAction
+            class="culmen-button"
+            data-variant="outline"
+            data-size="sm"
+            {...(shown.action && {
+              onAction: pressToastAction(() => merged.toaster ?? toast, shown.id),
+            })}
+          />
           <ToastClose
             aria-label={closeLabel()}
             render={(attributes) => (

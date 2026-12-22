@@ -58,7 +58,7 @@ export function describePasswordField(
         placeholder: "Long",
       });
       expect(input.name).toBe("secret");
-      expect(input.autocomplete).toBe("new-password");
+      expect(input.getAttribute("autocomplete")).toBe("new-password");
       expect(input.placeholder).toBe("Long");
     });
 

@@ -91,11 +91,24 @@ export const createResetEffect = (
   );
 };
 
+export const createDefaultEffect = <T>(
+  given: () => { value?: unknown; defaultValue?: unknown },
+  kept: { get: () => T | undefined },
+  show: (value: T) => void,
+) =>
+  createEffect(
+    () => ({ isControlled: given().value !== undefined, initial: given().defaultValue }),
+    ({ isControlled }) => {
+      const value = kept.get();
+      if (!isControlled && value !== undefined) show(value);
+    },
+  );
+
 export function createSelectChange(
   given: () => { value?: string | undefined; defaultValue?: string | undefined },
   change: () => ((value: string, details: ChangeDetails) => void) | undefined,
+  kept = createKept<string>(),
 ) {
-  const kept = createKept<string>();
   return (event: Event & { currentTarget: HTMLSelectElement }) => {
     const select = event.currentTarget;
     const next = select.value;
@@ -105,6 +118,6 @@ export function createSelectChange(
       const first = [...select.options].find((option) => !option.disabled);
       const { value, defaultValue } = given();
       select.value = value ?? kept.get() ?? defaultValue ?? first?.value ?? "";
-    } else kept.keep(next, select.form, () => select.value);
+    } else kept.keep(next, select.form);
   };
 }
