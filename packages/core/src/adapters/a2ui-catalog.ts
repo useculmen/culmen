@@ -165,6 +165,9 @@ const losesInput = (spec: ComponentSpec) => {
     : bindable === 0 && states.length > 0;
 };
 
+export const isGenerative = (spec: ComponentSpec) =>
+  spec.data !== undefined && !spec.needsApp && !losesInput(spec);
+
 const checkable = (spec: ComponentSpec) =>
   Object.hasOwn(spec.props, "invalid") || spec.actions?.["press"] !== undefined;
 
@@ -344,9 +347,7 @@ export const createA2uiCatalog = (
     ].join("\n"),
   }: A2uiCatalogOptions = {},
 ): A2uiCatalogDefinition => {
-  const listed = specs.filter(
-    (spec) => spec.data !== undefined && !spec.needsApp && !losesInput(spec),
-  );
+  const listed = specs.filter(isGenerative);
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: catalogId,

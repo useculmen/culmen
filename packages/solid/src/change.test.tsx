@@ -36,6 +36,7 @@ import { Dialog } from "./dialog/dialog.tsx";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { GenerativeMarkdown } from "./generative-markdown/generative-markdown.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { Menu } from "./menu/menu.tsx";
 import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
@@ -235,6 +236,20 @@ describeChanges([
     name: "A2uiSurface checkbox",
     ...pressed,
     ...view((change) => agentForm("CheckBox", true, change)),
+  },
+  {
+    name: "GenerativeMarkdown field",
+    ...typed,
+    act: async (container) => {
+      await expect.poll(() => container.querySelector("input")).not.toBeNull();
+      await type(container);
+    },
+    shown: (container) => container.querySelector("input")?.value ?? "",
+    ...view((change) => (
+      <GenerativeMarkdown onDataChange={change}>
+        {`<TextField label="Name" value={{"@path": "/name"}} />`}
+      </GenerativeMarkdown>
+    )),
   },
   {
     name: "McpAppFrame",
