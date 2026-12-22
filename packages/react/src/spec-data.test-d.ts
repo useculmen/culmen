@@ -18,6 +18,12 @@ import type numberField from "@culmen/core/specs/number-field";
 import type radioGroup from "@culmen/core/specs/radio-group";
 import type switchSpec from "@culmen/core/specs/switch";
 import type textArea from "@culmen/core/specs/text-area";
+import type inputGroup from "@culmen/core/specs/input-group";
+import type otpField from "@culmen/core/specs/otp-field";
+import type passwordField from "@culmen/core/specs/password-field";
+import type rangeSlider from "@culmen/core/specs/range-slider";
+import type slider from "@culmen/core/specs/slider";
+import type timeField from "@culmen/core/specs/time-field";
 import type { ReactNode } from "react";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
 import type { ButtonProps } from "./button/types.ts";
@@ -37,6 +43,12 @@ import type { NumberFieldProps } from "./number-field/types.ts";
 import type { RadioGroupProps } from "./radio-group/types.ts";
 import type { SwitchProps } from "./switch/types.ts";
 import type { TextAreaProps } from "./text-area/types.ts";
+import type { InputGroupProps } from "./input-group/types.ts";
+import type { OtpFieldProps } from "./otp-field/types.ts";
+import type { PasswordFieldProps } from "./password-field/types.ts";
+import type { RangeSliderProps } from "./range-slider/types.ts";
+import type { SliderProps } from "./slider/types.ts";
+import type { TimeFieldProps } from "./time-field/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
@@ -50,6 +62,15 @@ export type SpecDataMatchesProps = AllMatch<{
   NativeSelect: Matches<typeof nativeSelect, NativeSelectProps>;
   NumberField: Matches<typeof numberField, NumberFieldProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  InputGroup: Matches<typeof inputGroup, InputGroupProps>;
+  OtpField: Matches<typeof otpField, OtpFieldProps>;
+  PasswordField: Matches<
+    typeof passwordField,
+    PasswordFieldProps & { autocomplete?: PasswordFieldProps["autoComplete"] }
+  >;
+  RangeSlider: Matches<typeof rangeSlider, RangeSliderProps>;
+  Slider: Matches<typeof slider, SliderProps>;
+  TimeField: Matches<typeof timeField, TimeFieldProps>;
   Switch: Matches<typeof switchSpec, SwitchProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
