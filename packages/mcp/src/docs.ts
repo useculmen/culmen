@@ -101,7 +101,14 @@ const body = (
       code(String(prop.default)),
     ]),
   ),
-  data: spec.data && table(["Prop", "Type", "Required", "Holds"], dataRows(spec.data)),
+  data:
+    spec.data &&
+    [
+      table(["Prop", "Type", "Required", "Holds"], dataRows(spec.data)),
+      ...(spec.needsApp
+        ? ["What a person does in it reaches only the app, so the A2UI catalogue leaves it out."]
+        : []),
+    ].join("\n\n"),
   state: table(
     ["Prop", "Initial value", "Change callback", "Type", "Holds"],
     Object.entries(spec.state ?? {}).map(([name, state]) => {

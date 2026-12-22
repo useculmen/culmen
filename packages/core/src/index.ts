@@ -66,6 +66,7 @@ export interface ComponentSpec {
   parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;
   props: Record<string, PropSpec>;
   data?: Record<string, DataSpec>;
+  needsApp?: true;
   state?: Record<string, StateSpec>;
   actions?: Record<string, ActionSpec>;
   markup: Markup;
