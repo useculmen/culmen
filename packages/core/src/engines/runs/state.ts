@@ -110,6 +110,27 @@ const hasSameSteps = (a: readonly RunPlanStep[], b: readonly RunPlanStep[]) =>
   a.length === b.length &&
   a.every(({ id, label }, index) => id === b[index]!.id && label === b[index]!.label);
 
+const contentOf = (part: MessagePart) =>
+  part.type === "tool-call" ? [part.tool, part.input] : [part.text];
+
+const shownFor = ({ request }: RequestState, messages: readonly ChatMessage[]) => {
+  if (request.kind !== "approval") return "";
+  const { about, toolCallId } = request;
+  return JSON.stringify(
+    messages.flatMap(({ id, parts }) =>
+      parts
+        .filter(
+          (part) =>
+            part.id === toolCallId ||
+            (about?.type === "message" &&
+              about.messageId === id &&
+              (about.partId === undefined || about.partId === part.id)),
+        )
+        .map(contentOf),
+    ),
+  );
+};
+
 const withdrawOpen = (requests: readonly RequestState[], at: number) =>
   requests.map((entry) =>
     entry.closed ? entry : { ...entry, closed: { how: "withdrawn" as const, at } },
@@ -138,8 +159,18 @@ const change = (run: RunState, event: RunEvent): RunState => {
         requests: isRunEnded(event.state) ? withdrawOpen(run.requests, event.at) : run.requests,
       };
     }
-    case "message":
-      return { ...run, messages: changeMessages(run.messages, event.change) };
+    case "message": {
+      const messages = changeMessages(run.messages, event.change);
+      return {
+        ...run,
+        messages,
+        requests: run.requests.map((entry) =>
+          entry.closed || shownFor(entry, run.messages) === shownFor(entry, messages)
+            ? entry
+            : { ...entry, closed: { how: "withdrawn" as const, at: event.at } },
+        ),
+      };
+    }
     case "plan": {
       const latest = run.plans.at(-1);
       const plan = { version: event.version, at: event.at, steps: event.steps };

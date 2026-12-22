@@ -349,3 +349,21 @@ test("adds amounts, replaces totals and keeps currencies apart", () => {
   );
   expect(log.state().runs.get("r")!.usage.costs).toEqual({ EUR: 3, credits: 8 });
 });
+
+test("withdraws an approval about a message when its text changes", () => {
+  const log = filled();
+  const about = { type: "message", messageId: "m" } as const;
+  log.report({
+    id: "8",
+    runId: "r",
+    type: "request",
+    request: { kind: "approval", id: "m-ok", title: "Post it", effect: "change", about },
+  });
+  log.report({
+    id: "9",
+    runId: "r",
+    type: "message",
+    change: { type: "delta", messageId: "m", partId: "t", delta: "!" },
+  });
+  expect(openRequests(log.state(), 50).map(({ request }) => request.id)).toEqual(["q"]);
+});
