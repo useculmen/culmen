@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
-import { createTextChange, textChangeKeys } from "../change.ts";
+import { callHandler, createTextChange, textChangeKeys } from "../change.ts";
 
 type TextAreaSpecProps = SpecProps<typeof spec>;
 
@@ -21,8 +21,18 @@ export interface TextAreaProps
   error?: JSX.Element;
   value?: string;
   defaultValue?: string;
+  submitShortcut?: "mod+enter";
   onValueChange?: (value: string, details: ChangeDetails) => void;
 }
+
+const submitForm = (form: HTMLFormElement | null) => {
+  const button = [...(form?.elements ?? [])].find(
+    (element): element is HTMLButtonElement | HTMLInputElement =>
+      element.matches("button, input") && (element as HTMLButtonElement).type === "submit",
+  );
+  if (button) button.click();
+  else form?.requestSubmit();
+};
 
 export function TextArea(props: TextAreaProps) {
   const merged = merge(
@@ -39,6 +49,8 @@ export function TextArea(props: TextAreaProps) {
     "description",
     "error",
     "class",
+    "submitShortcut",
+    "onKeyDown",
     ...textChangeKeys,
   );
   const text = createTextChange(merged);
@@ -61,6 +73,14 @@ export function TextArea(props: TextAreaProps) {
           value={merged.value ?? merged.defaultValue ?? ""}
           onBeforeInput={text.onBeforeInput}
           onInput={text.onInput}
+          onKeyDown={(event) => {
+            callHandler(merged.onKeyDown, event);
+            if (merged.submitShortcut === undefined || event.defaultPrevented) return;
+            if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.isComposing)
+              return;
+            event.preventDefault();
+            if (!event.repeat) submitForm(event.currentTarget.form);
+          }}
         />
       )}
     </Field>
