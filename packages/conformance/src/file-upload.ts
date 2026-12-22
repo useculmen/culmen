@@ -200,7 +200,7 @@ export function describeFileUpload(render: Render<FileUploadContract>, { scripte
     test("submits its files under its name and asks for one when required", () => {
       const form = document.createElement("form");
       const { root } = mount({ name: "documents", required: true });
-      form.append(root);
+      form.append(root.closest("main")!);
       document.body.append(form);
       expect(new FormData(form).getAll("documents").map((sent) => (sent as File).name)).toEqual([
         "lease-2026.pdf",
