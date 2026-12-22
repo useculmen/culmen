@@ -1,24 +1,17 @@
 import "@culmen/css/meter.css";
 import spec from "@culmen/core/specs/meter";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Meter, type MeterRootProps } from "./meter.tsx";
+import { Meter, type MeterProps } from "./meter.tsx";
 
-const Example = (props: MeterRootProps & { label: string }) => (
-  <Meter.Root {...props} style={{ "inline-size": "20rem" }}>
-    <Meter.Label>{props.label}</Meter.Label>
-    <Meter.Value />
-    <Meter.Track>
-      <Meter.Indicator />
-    </Meter.Track>
-  </Meter.Root>
-);
+const Example = (props: MeterProps) => <Meter {...props} style={{ "inline-size": "20rem" }} />;
 
 const meta = {
   title: "Components/Data display/Meter",
-  component: Example,
+  component: Meter,
   parameters: { spec },
   args: { label: "Storage used", value: 40 },
-} satisfies Meta<typeof Example>;
+  render: (args) => <Example {...args} />,
+} satisfies Meta<typeof Meter>;
 
 export default meta;
 

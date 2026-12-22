@@ -86,6 +86,13 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Alert: { title: "Seat" },
   Avatar: { name: "Seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
+  Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },
+  DescriptionList: { items: [{ term: "Seat", details: "12A" }] },
+  Empty: { title: "None", media: "seat" },
+  Item: { title: "Row 12", actions: ["seat"] },
+  Meter: { label: "Seat", value: 3, max: 9 },
+  Progress: { label: "Seat" },
+  Stepper: { steps: [{ label: "Seat" }], current: 0 },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
   RunTree: {

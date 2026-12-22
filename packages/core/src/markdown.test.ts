@@ -39,3 +39,22 @@ describe("Markdown that nests deeply", () => {
     expect(types).toEqual(["heading", "paragraph", "quote"]);
   });
 });
+
+describe("Markdown with very many emphasis marks", () => {
+  it("shows the block as the text it is and keeps the rest", () => {
+    const marks = "a **b** ".repeat(300).trim();
+    expect(parseMarkdown(`*One*\n\n${marks}`)).toEqual([
+      {
+        type: "paragraph",
+        children: [{ type: "emphasis", children: [{ type: "text", text: "One" }] }],
+      },
+      { type: "paragraph", children: [{ type: "text", text: marks }] },
+    ]);
+  });
+
+  it("formats a long block with many", () => {
+    const [paragraph] = parseMarkdown("a **b** ".repeat(200));
+    expect(paragraph).toMatchObject({ type: "paragraph" });
+    expect(JSON.stringify(paragraph).match(/strong/g)).toHaveLength(200);
+  });
+});

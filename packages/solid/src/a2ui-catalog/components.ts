@@ -169,4 +169,35 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../usage-budget/usage-budget.tsx"),
       ]),
   },
+  Accordion: {
+    slots: ["items/*/content"],
+    load: () =>
+      Promise.all([import("@culmen/core/specs/accordion"), import("../accordion/accordion.tsx")]),
+  },
+  DescriptionList: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/description-list"),
+        import("../description-list/description-list.tsx"),
+      ]),
+  },
+  Empty: {
+    slots: ["media", "actions"],
+    load: () => Promise.all([import("@culmen/core/specs/empty"), import("../empty/empty.tsx")]),
+  },
+  Item: {
+    slots: ["media", "actions"],
+    load: () => Promise.all([import("@culmen/core/specs/item"), import("../item/item.tsx")]),
+  },
+  Meter: {
+    load: () => Promise.all([import("@culmen/core/specs/meter"), import("../meter/meter.tsx")]),
+  },
+  Progress: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/progress"), import("../progress/progress.tsx")]),
+  },
+  Stepper: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/stepper"), import("../stepper/stepper.tsx")]),
+  },
 };

@@ -9,18 +9,21 @@ import { DescriptionList } from "./description-list.tsx";
 
 const meta = {
   title: "Components/Data display/DescriptionList",
-  component: DescriptionList.Root,
+  component: DescriptionList,
   parameters: { spec },
+  args: {
+    items: [
+      { term: "Owner", details: "Ada Okafor" },
+      { term: "Team", details: "Platform" },
+      { term: "Due", details: "October 22, 2026" },
+    ],
+  },
   render: (args) => (
     <div style={{ "inline-size": "22rem" }}>
-      <DescriptionList.Root {...args}>
-        <DescriptionList.Item term="Owner">Ada Okafor</DescriptionList.Item>
-        <DescriptionList.Item term="Team">Platform</DescriptionList.Item>
-        <DescriptionList.Item term="Due">October 22, 2026</DescriptionList.Item>
-      </DescriptionList.Root>
+      <DescriptionList {...args} />
     </div>
   ),
-} satisfies Meta<typeof DescriptionList.Root>;
+} satisfies Meta<typeof DescriptionList>;
 
 export default meta;
 
@@ -33,18 +36,17 @@ export const OrderGrid: Story = {
   parameters: { screenshot: { width: 800, height: 260 } },
   render: (args) => (
     <div style={{ "inline-size": "44rem" }}>
-      <DescriptionList.Root {...args}>
-        <DescriptionList.Item term="Order">#4821</DescriptionList.Item>
-        <DescriptionList.Item term="Status">
-          <Badge variant="success">Shipped</Badge>
-        </DescriptionList.Item>
-        <DescriptionList.Item term="Placed">October 14, 2026</DescriptionList.Item>
-        <DescriptionList.Item term="Customer">
-          <Link href="#">Grace Lindqvist</Link>
-        </DescriptionList.Item>
-        <DescriptionList.Item term="Payment">Visa ending 4242</DescriptionList.Item>
-        <DescriptionList.Item term="Total">$1,284.00</DescriptionList.Item>
-      </DescriptionList.Root>
+      <DescriptionList
+        {...args}
+        items={[
+          { term: "Order", details: "#4821" },
+          { term: "Status", details: <Badge variant="success">Shipped</Badge> },
+          { term: "Placed", details: "October 14, 2026" },
+          { term: "Customer", details: <Link href="#">Grace Lindqvist</Link> },
+          { term: "Payment", details: "Visa ending 4242" },
+          { term: "Total", details: "$1,284.00" },
+        ]}
+      />
     </div>
   ),
 };
@@ -53,13 +55,14 @@ export const NarrowSpace: Story = {
   args: { divided: true },
   render: (args) => (
     <div style={{ "inline-size": "14rem" }}>
-      <DescriptionList.Root {...args}>
-        <DescriptionList.Item term="Repository">useculmen/culmen</DescriptionList.Item>
-        <DescriptionList.Item term="Commit">
-          78d29a8c0f4b4d1f9f0c2f0f6f6f0c0b1a2d3e4f
-        </DescriptionList.Item>
-        <DescriptionList.Item term="Started">Two minutes ago</DescriptionList.Item>
-      </DescriptionList.Root>
+      <DescriptionList
+        {...args}
+        items={[
+          { term: "Repository", details: "useculmen/culmen" },
+          { term: "Commit", details: "78d29a8c0f4b4d1f9f0c2f0f6f6f0c0b1a2d3e4f" },
+          { term: "Started", details: "Two minutes ago" },
+        ]}
+      />
     </div>
   ),
 };

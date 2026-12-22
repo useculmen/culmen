@@ -1,5 +1,6 @@
 import type { ComponentProps } from "solid-js";
-import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, omit } from "solid-js";
 import {
   Accordion as UiAccordion,
   AccordionHeader as UiAccordionHeader,
@@ -42,4 +43,33 @@ function Panel(props: AccordionPanelProps) {
   return <UiAccordionPanel {...rest} class={["culmen-accordion__panel", props.class]} />;
 }
 
-export const Accordion = { Root, Item, Header, Trigger, Panel };
+export interface AccordionSection {
+  value: string;
+  label: JSX.Element;
+  content: JSX.Element;
+  disabled?: boolean;
+}
+
+export interface AccordionProps extends Omit<AccordionRootProps, "children"> {
+  items: readonly AccordionSection[];
+}
+
+function WholeAccordion(props: AccordionProps) {
+  const rest = omit(props, "items");
+  return (
+    <Root {...rest}>
+      <For each={props.items} keyed={(item) => item.value}>
+        {(item) => (
+          <Item value={item().value} disabled={item().disabled ?? false}>
+            <Header>
+              <Trigger>{item().label}</Trigger>
+            </Header>
+            <Panel>{item().content}</Panel>
+          </Item>
+        )}
+      </For>
+    </Root>
+  );
+}
+
+export const Accordion = Object.assign(WholeAccordion, { Root, Item, Header, Trigger, Panel });

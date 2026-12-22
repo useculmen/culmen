@@ -1,5 +1,6 @@
 export { Meter } from "./meter.tsx";
 export type {
+  MeterProps,
   MeterIndicatorProps,
   MeterLabelProps,
   MeterRootProps,

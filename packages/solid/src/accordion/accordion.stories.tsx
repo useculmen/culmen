@@ -1,36 +1,29 @@
 import "@culmen/css/accordion.css";
 import spec from "@culmen/core/specs/accordion";
-import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Accordion } from "./accordion.tsx";
 
 const faq = [
-  ["shipping", "When will my order ship?", "Orders ship within two business days."],
-  ["returns", "Can I return an item?", "Yes, within 30 days of delivery."],
-  ["gifts", "Do you wrap gifts?", "Add gift wrap at checkout."],
+  {
+    value: "shipping",
+    label: "When will my order ship?",
+    content: "Orders ship within two business days.",
+  },
+  { value: "returns", label: "Can I return an item?", content: "Yes, within 30 days of delivery." },
+  { value: "gifts", label: "Do you wrap gifts?", content: "Add gift wrap at checkout." },
 ] as const;
 
 const meta = {
   title: "Components/Data display/Accordion",
-  component: Accordion.Root,
+  component: Accordion,
   parameters: { spec },
+  args: { items: faq },
   render: (args) => (
     <div style={{ "inline-size": "22rem" }}>
-      <Accordion.Root {...args}>
-        <For each={faq}>
-          {([value, trigger, panel]) => (
-            <Accordion.Item value={value}>
-              <Accordion.Header>
-                <Accordion.Trigger>{trigger}</Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Panel>{panel}</Accordion.Panel>
-            </Accordion.Item>
-          )}
-        </For>
-      </Accordion.Root>
+      <Accordion {...args} />
     </div>
   ),
-} satisfies Meta<typeof Accordion.Root>;
+} satisfies Meta<typeof Accordion>;
 
 export default meta;
 

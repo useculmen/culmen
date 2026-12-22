@@ -155,8 +155,19 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
     ? value.some((item) => nestsDeeper(item, left))
     : left === 0 || Object.values(value).some((item) => nestsDeeper(item, left - 1)));
 
+const emphasisLimit = 500;
+
+class BoundedLexer extends Lexer {
+  override inlineTokens(source: string, tokens: Token[] = []): Token[] {
+    if ((source.match(/\*+|_+/g)?.length ?? 0) <= emphasisLimit)
+      return super.inlineTokens(source, tokens);
+    tokens.push({ type: "text", raw: source, text: source });
+    return tokens;
+  }
+}
+
 const lex = (source: string, links: Links = {}) => {
-  const lexer = new Lexer();
+  const lexer = new BoundedLexer();
   Object.assign(lexer.tokens.links, links);
   try {
     return lexer

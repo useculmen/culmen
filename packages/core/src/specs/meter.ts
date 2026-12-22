@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used.",
+  behavior: [
+    "Meter draws the label, the value and the bar from its label and value. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "span" },
@@ -15,6 +18,12 @@ export default defineSpec({
   },
   props: {
     tone: { type: ["neutral", "success", "warning", "danger"], default: "neutral" },
+  },
+  data: {
+    label: { type: "content", required: true, holds: "What is measured" },
+    value: { type: "number", required: true, holds: "The reading" },
+    min: { type: "number", holds: "The lowest reading, 0 at first" },
+    max: { type: "number", holds: "The highest reading, 100 at first" },
   },
   markup: {
     html: '<div class="culmen-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" aria-valuetext="72%" aria-labelledby="label" style="--meter-value: 72%"><span class="culmen-meter__label" id="label">Context window</span><span class="culmen-meter__value" aria-hidden="true">72%</span><div class="culmen-meter__track"><div class="culmen-meter__indicator" style="inline-size: 72%"></div></div></div>',

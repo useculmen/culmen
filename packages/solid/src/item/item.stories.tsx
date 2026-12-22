@@ -11,9 +11,10 @@ import { Item } from "./item.tsx";
 
 const meta = {
   title: "Components/Data display/Item",
-  component: Item.Root,
+  component: Item,
   parameters: { spec },
-} satisfies Meta<typeof Item.Root>;
+  args: { title: "Ada Reyes" },
+} satisfies Meta<typeof Item>;
 
 export default meta;
 
@@ -21,36 +22,34 @@ type Story = StoryObj<typeof meta>;
 
 export const Member: Story = {
   render: (args) => (
-    <Item.Root {...args} style={{ "inline-size": "22rem" }}>
-      <Item.Media>
+    <Item
+      {...args}
+      style={{ "inline-size": "22rem" }}
+      media={
         <Avatar.Root>
           <Avatar.Fallback>AR</Avatar.Fallback>
         </Avatar.Root>
-      </Item.Media>
-      <Item.Content>
-        <Item.Title>Ada Reyes</Item.Title>
-        <Item.Description>ada@example.com</Item.Description>
-      </Item.Content>
-      <Item.Actions>
-        <Badge>Owner</Badge>
-      </Item.Actions>
-    </Item.Root>
+      }
+      title="Ada Reyes"
+      description="ada@example.com"
+      actions={<Badge>Owner</Badge>}
+    />
   ),
 };
 
 export const Outline: Story = {
   args: { variant: "outline" },
   render: (args) => (
-    <Item.Root {...args} style={{ "inline-size": "22rem" }}>
-      <Item.Content>
-        <Item.Title>Two-factor sign-in for every account in the workspace</Item.Title>
-        <Item.Description>Required since March.</Item.Description>
-      </Item.Content>
-      <Item.Actions>
+    <Item
+      {...args}
+      style={{ "inline-size": "22rem" }}
+      title="Two-factor sign-in for every account in the workspace"
+      description="Required since March."
+      actions={
         <Button variant="outline" size="sm">
           Manage
         </Button>
-      </Item.Actions>
-    </Item.Root>
+      }
+    />
   ),
 };

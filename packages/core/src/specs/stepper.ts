@@ -20,6 +20,19 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  data: {
+    steps: {
+      type: "list",
+      required: true,
+      of: { label: { type: "string", required: true, holds: "The name of the step" } },
+      holds: "The steps in order",
+    },
+    current: {
+      type: "number",
+      required: true,
+      holds: "The place of the step the person is on, 0 for the first",
+    },
+  },
   markup: {
     html: `<nav class="culmen-stepper" aria-label="Progress"><ol class="culmen-stepper__list">${step("complete", "Cart")}${step("current", "Delivery")}${step("upcoming", "Payment")}${step("upcoming", "Review")}</ol></nav>`,
     slots: {},
