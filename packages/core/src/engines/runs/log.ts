@@ -1,4 +1,4 @@
-import type { Actor, DecidedEvent, ReportedEvent, RunEvent } from "./events.ts";
+import type { Actor, Answer, DecidedEvent, ReportedEvent, RunEvent, RunRequest } from "./events.ts";
 import { applyRunEvent, isRequestOpen, noRuns, type RunsState } from "./state.ts";
 
 export interface RunLogOptions {
@@ -18,6 +18,7 @@ export interface RunLog {
 
 const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
   "run.started",
+  "run.titled",
   "run.state",
   "message",
   "plan",
@@ -27,7 +28,26 @@ const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
   "usage",
 ]);
 
-const keyOf = ({ runId, id }: { runId: string; id: string }) => JSON.stringify([runId, id]);
+const keyOf = (event: { runId: string; id: string }) =>
+  JSON.stringify([event.runId, event.id, "by" in event]);
+
+const isAllowed = (request: RunRequest, answer: Answer) => {
+  if (request.kind === "approval" && answer.kind === "approval") {
+    const { decision, optionId } = answer;
+    if (!request.options || (decision === "deny" && optionId === undefined)) return true;
+    return request.options.some((option) => option.id === optionId && option.decision === decision);
+  }
+  if (request.kind === "question" && answer.kind === "question") {
+    const { values, other } = answer;
+    const count = values.length + (other === undefined ? 0 : 1);
+    return (
+      (request.multiple || count <= 1) &&
+      (request.other || other === undefined) &&
+      values.every((value) => request.options.some((option) => option.value === value))
+    );
+  }
+  return false;
+};
 
 const isDecision = (event: object) =>
   "by" in event ||
@@ -81,6 +101,7 @@ export function createRunLog({
           .get(event.runId)
           ?.requests.find(({ request }) => request.id === event.requestId);
         if (!entry || !isRequestOpen(entry, event.at ?? now())) return undefined;
+        if (!isAllowed(entry.request, event.answer)) return undefined;
       }
       return append({ ...event, by });
     },

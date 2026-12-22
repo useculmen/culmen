@@ -4,6 +4,7 @@ import type {
   Anchor,
   Answer,
   ArtifactRef,
+  ContextWindow,
   MessageChange,
   RunEvent,
   RunPlanStep,
@@ -30,6 +31,13 @@ export interface RunComment {
   anchor: Anchor;
   body: string;
   by: Actor;
+  resolved?: { at: number; by: Actor };
+}
+
+export interface RunUsage {
+  tokens: number;
+  costs: Readonly<Record<string, number>>;
+  context?: ContextWindow;
 }
 
 export interface RunState {
@@ -46,7 +54,7 @@ export interface RunState {
   artifacts: readonly ArtifactRef[];
   requests: readonly RequestState[];
   comments: readonly RunComment[];
-  usage: { tokens: number; cost: number };
+  usage: RunUsage;
 }
 
 export interface RunsState {
@@ -74,6 +82,7 @@ const changeMessages = (
   messages: readonly ChatMessage[],
   change: MessageChange,
 ): readonly ChatMessage[] => {
+  if (change.type === "messages") return change.messages;
   if (change.type === "message")
     return put(messages, change.message, ({ id }) => id === change.message.id);
   const index = messages.findIndex(({ id }) => id === change.messageId);
@@ -91,6 +100,16 @@ const changeMessages = (
 export const isRequestOpen = ({ closed, expiresAt }: RequestState, now: number) =>
   !closed && (expiresAt === undefined || expiresAt > now);
 
+export const addCosts = (a: RunUsage["costs"], b: RunUsage["costs"]): RunUsage["costs"] =>
+  Object.entries(b).reduce(
+    (sum, [currency, amount]) => ({ ...sum, [currency]: (sum[currency] ?? 0) + amount }),
+    a,
+  );
+
+const hasSameSteps = (a: readonly RunPlanStep[], b: readonly RunPlanStep[]) =>
+  a.length === b.length &&
+  a.every(({ id, label }, index) => id === b[index]!.id && label === b[index]!.label);
+
 const withdrawOpen = (requests: readonly RequestState[], at: number) =>
   requests.map((entry) =>
     entry.closed ? entry : { ...entry, closed: { how: "withdrawn" as const, at } },
@@ -98,14 +117,18 @@ const withdrawOpen = (requests: readonly RequestState[], at: number) =>
 
 const change = (run: RunState, event: RunEvent): RunState => {
   switch (event.type) {
-    case "run.started":
+    case "run.started": {
+      const { reason: _, ...rest } = run;
       return {
-        ...run,
+        ...rest,
         agentId: event.agentId,
         title: event.title,
         status: "working",
         ...(event.parentId === undefined ? {} : { parentId: event.parentId }),
       };
+    }
+    case "run.titled":
+      return { ...run, title: event.title };
     case "run.state": {
       const { reason: _, ...rest } = run;
       return {
@@ -121,6 +144,7 @@ const change = (run: RunState, event: RunEvent): RunState => {
       const latest = run.plans.at(-1);
       const plan = { version: event.version, at: event.at, steps: event.steps };
       if (latest && event.version < latest.version) return run;
+      if (latest?.version === event.version && !hasSameSteps(latest.steps, event.steps)) return run;
       return {
         ...run,
         plans: put(run.plans, plan, ({ version }) => version === event.version),
@@ -128,14 +152,11 @@ const change = (run: RunState, event: RunEvent): RunState => {
     }
     case "artifact": {
       const { artifact } = event;
-      return {
-        ...run,
-        artifacts: put(
-          run.artifacts,
-          artifact,
-          ({ id, version }) => id === artifact.id && version === artifact.version,
-        ),
-      };
+      return run.artifacts.some(
+        ({ id, version }) => id === artifact.id && version === artifact.version,
+      )
+        ? run
+        : { ...run, artifacts: [...run.artifacts, artifact] };
     }
     case "request":
       return run.requests.some(({ request }) => request.id === event.request.id)
@@ -175,14 +196,30 @@ const change = (run: RunState, event: RunEvent): RunState => {
       const { id, at, anchor, body, by } = event;
       return { ...run, comments: [...run.comments, { id, at, anchor, body, by }] };
     }
-    case "usage":
+    case "comment.resolved":
+      return {
+        ...run,
+        comments: run.comments.map((comment) =>
+          comment.id === event.commentId && !comment.resolved
+            ? { ...comment, resolved: { at: event.at, by: event.by } }
+            : comment,
+        ),
+      };
+    case "usage": {
+      const { tokens = 0, cost, totalCost, context } = event;
+      const costs = cost
+        ? addCosts(run.usage.costs, { [cost.currency]: cost.amount })
+        : run.usage.costs;
       return {
         ...run,
         usage: {
-          tokens: run.usage.tokens + event.tokens,
-          cost: run.usage.cost + (event.cost ?? 0),
+          ...run.usage,
+          tokens: run.usage.tokens + tokens,
+          costs: totalCost ? { ...costs, [totalCost.currency]: totalCost.amount } : costs,
+          ...(context === undefined ? {} : { context }),
         },
       };
+    }
   }
 };
 
@@ -196,7 +233,7 @@ const newRun = (id: string, at: number): RunState => ({
   artifacts: [],
   requests: [],
   comments: [],
-  usage: { tokens: 0, cost: 0 },
+  usage: { tokens: 0, costs: {} },
 });
 
 export const applyRunEvent = (state: RunsState, event: RunEvent): RunsState => {
