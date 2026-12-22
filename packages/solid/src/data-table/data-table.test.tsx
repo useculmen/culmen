@@ -566,6 +566,23 @@ describe("DataTable state", () => {
     expect(toggles(refused)[0]!.getAttribute("aria-expanded")).toBe("false");
   });
 
+  test("keeps what is typed in an open row when the rows are filtered", async () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const root = mount({
+      defaultExpanded: ["ada"],
+      rowDetail: (person) => <input aria-label={`Note for ${person.name}`} />,
+      get filters() {
+        return filters();
+      },
+    });
+    const field = root.querySelector<HTMLInputElement>("[aria-label^=Note]")!;
+    await userEvent.type(field, "hello");
+    setFilters([{ key: "name", operator: "contains", values: ["Ada"] }]);
+    flush();
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe("hello");
+  });
+
   test("keeps a row open through groups, sorting, paging and a hidden column", async () => {
     const [hidden, setHidden] = createSignal<readonly string[]>([]);
     const root = mount({
@@ -787,6 +804,15 @@ describe("DataTable state", () => {
     expect(table.checked()).toEqual([true, true]);
     expect(headerBox(table.root).checked).toBe(true);
     expect(table.bulk()).toBe("40 selected");
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  test("leaves the ids alone while an app holds the claim of every row", async () => {
+    const onSelectionChange = vi.fn();
+    const table = server({ allRowsSelected: true, onSelectionChange });
+    await userEvent.click(boxes(table.root)[0]!);
+    flush();
+    expect(table.checked()).toEqual([true, true]);
     expect(onSelectionChange).not.toHaveBeenCalled();
   });
 

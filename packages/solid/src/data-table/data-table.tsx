@@ -240,6 +240,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const leaveAllRows = (left: readonly string[], details: ChangeDetails) => {
     const kept = new Set([...selectedIds(), ...table.getRowModel().rows.map((row) => row.id)]);
     if (!requestAllRows(false, details)) return;
+    flush();
+    if (allRows()) return;
     for (const id of left) kept.delete(id);
     selectIds(kept, details);
   };
@@ -263,7 +265,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   createEffect(
     () => JSON.stringify(props.filters ?? []),
     () => {
-      if (allRows()) requestAllRows(false, createChange("data-change"));
+      if (untrack(allRows)) requestAllRows(false, createChange("data-change"));
     },
     { defer: true },
   );
@@ -274,7 +276,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       const removed =
         selection !== undefined && controlledSelection?.some((id) => !selection.includes(id));
       controlledSelection = selection;
-      if (removed && allRows()) requestAllRows(false, createChange("data-change"));
+      if (removed && untrack(allRows)) requestAllRows(false, createChange("data-change"));
     },
   );
 
@@ -446,6 +448,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               </Show>
               <For
                 each={group().rows}
+                keyed={(row) => row.id}
                 fallback={
                   <Show
                     when={props.loading}
@@ -475,13 +478,14 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 }
               >
                 {(row) => {
+                  const record = createMemo(() => row().original);
                   const detail = createUniqueId();
                   const expandable = () =>
-                    props.rowDetail !== undefined && (props.rowExpandable?.(row.original) ?? true);
-                  const open = () => expanded().includes(row.id);
+                    props.rowDetail !== undefined && (props.rowExpandable?.(record()) ?? true);
+                  const open = () => expanded().includes(row().id);
                   return (
                     <>
-                      <Table.Row selected={(version(), allRows() || row.getIsSelected())}>
+                      <Table.Row selected={(version(), allRows() || row().getIsSelected())}>
                         <Show when={props.rowDetail}>
                           <Table.Cell class="culmen-data-table__expand-column">
                             <Show when={expandable()}>
@@ -489,12 +493,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                                 class="culmen-data-table__expand"
                                 type="button"
                                 aria-label={t("dataTable.rowDetails", {
-                                  label: label(row.original),
+                                  label: label(record()),
                                 })}
                                 aria-expanded={open() ? "true" : "false"}
                                 aria-controls={detail}
                                 onClick={(event) =>
-                                  expand(row.id, !open(), changeFrom("expand-press", event))
+                                  expand(row().id, !open(), changeFrom("expand-press", event))
                                 }
                               />
                             </Show>
@@ -505,14 +509,16 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                             <input
                               class="culmen-checkbox__input culmen-data-table__select"
                               type="checkbox"
-                              aria-label={t("dataTable.selectRow", { label: label(row.original) })}
-                              checked={(version(), allRows() || row.getIsSelected())}
+                              aria-label={t("dataTable.selectRow", {
+                                label: label(record()),
+                              })}
+                              checked={(version(), allRows() || row().getIsSelected())}
                               onClick={(event) => {
                                 const details = changeFrom("row-press", event);
-                                if (allRows()) leaveAllRows([row.id], details);
-                                else change(details, () => row.getToggleSelectedHandler()(event));
+                                if (allRows()) leaveAllRows([row().id], details);
+                                else change(details, () => row().getToggleSelectedHandler()(event));
                                 flush();
-                                event.currentTarget.checked = allRows() || row.getIsSelected();
+                                event.currentTarget.checked = allRows() || row().getIsSelected();
                               }}
                             />
                           </Table.Cell>
@@ -520,8 +526,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                         <For each={shownColumns()}>
                           {(entry) => (
                             <Table.Cell align={entry.align ?? "start"}>
-                              {entry.cell?.(row.original) ??
-                                String(columnValue(row.original, entry.key, entry) ?? "")}
+                              {entry.cell?.(record()) ??
+                                String(columnValue(record(), entry.key, entry) ?? "")}
                             </Table.Cell>
                           )}
                         </For>
@@ -529,7 +535,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                       <Show when={expandable()}>
                         <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
                           <Table.Cell colspan={width()}>
-                            <Show when={open()}>{props.rowDetail?.(row.original)}</Show>
+                            <Show when={open()}>{props.rowDetail?.(record())}</Show>
                           </Table.Cell>
                         </Table.Row>
                       </Show>
