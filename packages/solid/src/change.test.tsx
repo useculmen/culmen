@@ -55,6 +55,7 @@ import { Pagination } from "./pagination/pagination.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PlanReview } from "./plan-review/plan-review.tsx";
+import { Reactions } from "./reactions/reactions.tsx";
 import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
@@ -99,6 +100,9 @@ const pressed = {
   shown: checked,
   press: pressTargets.input,
 } as const;
+
+const reactionIn = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-reactions__reaction")!;
 
 const agentForm = (component: string, initial: A2uiValue, onChange: OnChange) => {
   const [data, setData] = createSignal<A2uiValue>({ value: initial });
@@ -248,6 +252,26 @@ const liveControl = panelPart(".culmen-live-view__control");
 const handoffDecline = panelPart(".culmen-handoff__decline");
 
 describeChanges([
+  {
+    name: "Reactions",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(reactionIn(container)),
+    press: reactionIn,
+    shown: (container) => reactionIn(container).getAttribute("aria-pressed"),
+    ...view((change) => {
+      const [mine, setMine] = createSignal(false);
+      return (
+        <Reactions
+          reactions={[{ emoji: "👍", by: ["Ada"], mine: mine() }]}
+          onReact={(next, details) => {
+            change(next, details);
+            if (!details.canceled) setMine(next.reacted);
+          }}
+        />
+      );
+    }),
+  },
   {
     name: "TextField",
     ...typed,

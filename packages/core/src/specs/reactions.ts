@@ -1,0 +1,55 @@
+import { defineSpec } from "../index.ts";
+
+const emoji = (text: string) =>
+  `<span class="culmen-reactions__emoji" aria-hidden="true">${text}</span>`;
+
+const reaction = (text: string, name: string, pressed: boolean, count = "") =>
+  `<button class="culmen-reactions__reaction" type="button" aria-pressed="${pressed}" aria-label="${name}">${emoji(text)}${count && `<span class="culmen-reactions__count" aria-hidden="true">${count}</span>`}</button>`;
+
+export default defineSpec({
+  name: "Reactions",
+  category: "ai",
+  status: "beta",
+  summary:
+    "Emoji under a message that say one thing each, such as OK, seen, in progress or done, set by people and by agents. Pressing one adds or removes your own.",
+  behavior: [
+    "Seven emoji have a meaning and a name: OK, no, thanks, question, seen, in progress and done. An app can offer others, each with a name.",
+    "An agent can mark a message as seen, then in progress, then done, which says how far it is without writing a reply.",
+    "Each reaction is named by its meaning, its count and who reacted. Pointing at it with a mouse or focusing it shows the same. A count of one is not shown.",
+    "The button that adds a reaction appears while the pointer is over the element that holds the reactions, or while focus is inside. On a touch screen it is always shown.",
+    "The app holds the reactions. Without `onReact` they are only shown and take no focus.",
+    "A touch screen has no pointer to show who reacted, and a reaction that is only shown takes no keyboard focus. Where people need the names there, list them in text.",
+  ],
+  parts: {
+    root: { element: "div" },
+    reaction: { element: "button" },
+    emoji: { element: "span" },
+    count: { element: "span" },
+    add: { element: "button" },
+    choices: { element: "div" },
+    choice: { element: "button" },
+  },
+  props: {},
+  markup: {
+    html: `<div class="culmen-reactions" role="group" aria-label="Reactions">${reaction("👍", "OK, 3: You, Ada Reyes, and Ben Ito", true, "3")}${reaction("👀", "Seen, 1: Docs assistant", false)}<button class="culmen-button culmen-icon-button culmen-reactions__add" type="button" aria-label="Add a reaction" aria-expanded="false" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#emoji-add"></use></svg></span></button></div>`,
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: [],
+  cssVars: ["--culmen-reactions-gap", "--culmen-reactions-height"],
+  keyboard: {
+    Tab: "move to the next reaction, then to the button that adds one",
+    "Enter / Space": "add or remove your reaction, or open and close the choices",
+    Escape: "close the choices and return to the button that opened them",
+  },
+  a11y: { role: "group", wcag: ["1.1.1", "1.4.1", "1.4.13", "2.1.1", "2.4.3", "2.5.8", "4.1.2"] },
+  useWhen: [
+    "People or agents answer a message without writing one, such as OK or thanks",
+    "An agent shows that it has seen a message, is working on it or has finished",
+  ],
+  doNotUseWhen: [
+    "Rating an answer to improve the model: use MessageActions",
+    "Showing what an agent does right now, outside a message: use AgentStatus",
+    "An answer that the agent needs before it carries on: use Question or ApprovalRequest",
+  ],
+});
