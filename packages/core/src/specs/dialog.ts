@@ -8,6 +8,7 @@ export default defineSpec({
     "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
   behavior: [
     "A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
+    "A press outside closes it, until someone changes a field in it. Then only Escape, a close button or the app closes it. closeOnOutsidePress overrides this, and onDismissAttempt reports a refused press.",
   ],
   parts: {
     root: { element: "div" },
