@@ -8,6 +8,7 @@ export default {
     "agent-status",
     "checkpoint",
     "diff-view",
+    "empty",
     "file-changes",
     "file-icon",
     "plan",
