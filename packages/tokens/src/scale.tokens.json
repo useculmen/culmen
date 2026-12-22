@@ -138,10 +138,10 @@
     "family": {
       "$type": "fontFamily",
       "text": {
-        "$value": ["Mona Sans", "system-ui", "sans-serif"]
+        "$value": ["Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
       },
       "heading": {
-        "$value": ["Mona Sans", "system-ui", "sans-serif"]
+        "$value": ["Mona Sans", "Mona Sans Fallback", "system-ui", "sans-serif"]
       },
       "code": {
         "$value": ["Monaspace Neon", "ui-monospace", "monospace"]

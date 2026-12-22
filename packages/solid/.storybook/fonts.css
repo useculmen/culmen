@@ -1,8 +1,0 @@
-@font-face {
-  font-family: "Mona Sans";
-  font-style: normal;
-  font-display: block;
-  font-weight: 200 900;
-  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2")
-    format("woff2-variations");
-}

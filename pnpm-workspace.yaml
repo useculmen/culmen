@@ -12,7 +12,6 @@ catalogMode: strict
 minimumReleaseAge: 1440
 catalog:
   "@changesets/cli": 3.2.0
-  "@fontsource-variable/mona-sans": 5.3.1
   "@modelcontextprotocol/server": 2.6.0
   "@solidjs/vite-plugin": 3.0.1
   "@solidjs/web": 2.0.5
