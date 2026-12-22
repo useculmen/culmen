@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A small picture with one clear meaning, drawn from an imported icon or by its name from the shared sprite, and sized to the text around it.",
+  behavior: [
+    "When an imported icon changes to another, the shapes both share stay in place and the others come in, so change the icon of one Icon instead of showing a second one.",
+  ],
   parts: {
     root: { element: "svg" },
     use: { element: "use" },

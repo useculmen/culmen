@@ -1,7 +1,18 @@
 import "@culmen/css/button.css";
 import "@culmen/css/icon.css";
 import spec from "@culmen/core/specs/icon";
-import { approvalIcon, iconNames } from "@culmen/icons";
+import {
+  approvalIcon,
+  copiedIcon,
+  copyIcon,
+  iconNames,
+  lockIcon,
+  microphoneIcon,
+  microphoneOffIcon,
+  pauseIcon,
+  playIcon,
+  unlockIcon,
+} from "@culmen/icons";
 import { approvalIcon as approvalModel } from "@culmen/icons/3d";
 import {
   createIconViewer,
@@ -68,6 +79,35 @@ export const Imported: Story = {
     <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
       <Icon icon={approvalIcon} decorative />
       <Icon icon={approvalSolidIcon} twoTone decorative />
+    </div>
+  ),
+};
+
+const pairs = [
+  [playIcon, pauseIcon, "Play"],
+  [copyIcon, copiedIcon, "Copy"],
+  [microphoneIcon, microphoneOffIcon, "Mute"],
+  [lockIcon, unlockIcon, "Unlock"],
+] as const;
+
+export const ChangesInPlace: Story = {
+  render: () => (
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+      <For each={pairs}>
+        {([off, on, label]) => {
+          const [pressed, setPressed] = createSignal(false);
+          return (
+            <Button
+              variant="outline"
+              startIcon={pressed() ? on : off}
+              aria-pressed={pressed() ? "true" : "false"}
+              onClick={() => setPressed(!pressed())}
+            >
+              {label}
+            </Button>
+          );
+        }}
+      </For>
     </div>
   ),
 };
