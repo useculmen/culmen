@@ -77,7 +77,10 @@ export const createResetEffect = (
   element: () => { readonly form: HTMLFormElement | null },
   follow: () => void,
 ) => {
-  const followLater = () => setTimeout(follow);
+  const followLater = (event: Event) =>
+    setTimeout(() => {
+      if (!event.defaultPrevented) follow();
+    });
   createEffect(
     () => undefined,
     () => {
