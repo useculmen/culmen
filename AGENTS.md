@@ -15,10 +15,12 @@ These rules apply to every contributor, human or agent.
 - `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit. It also holds the `culmen` skill for people who build with Culmen, in `skills/culmen`, and a framework package writes that folder and the docs into its own tarball when it is packed.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
+- `@culmen/react` is private until its first release. A component's prop types sit in `types.ts` beside it. Its props match Solid's, except where React has its own name for one, such as `className`, and event handlers get React's events. The build is `tsc` alone, which keeps each file's `"use client"` line.
+- `@culmen/core/controls` holds what a framework package needs to report and refuse a change to a native control. It is the entry point to use instead of copying such code into a framework package.
 - `pnpm scaffold <name> <category>` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
 - `pnpm spec:markup <name>` prints the markup that the component's first story renders, without the attributes a spec leaves out. Use it to write or check `markup.html` in the spec of a component built on UI SDK parts.
 - A spec's `summary` says what the component is in a sentence or two, because the docs index and search results repeat it. Finer points of how it behaves go in `behavior`, which only the component's page shows.
-- A spec lists the content a component takes in `data` and what an agent can do with it in `actions`. Fields that share data take it from `packages/core/src/field-data.ts`, and `packages/solid/src/spec-data.test-d.ts` makes the type check fail when a value the data allows does not fit the Solid prop, or a required prop is missing from the data. Add the component there when you give its spec `data`.
+- A spec lists the content a component takes in `data` and what an agent can do with it in `actions`. Fields that share data take it from `packages/core/src/field-data.ts`, and `packages/solid/src/spec-data.test-d.ts` makes the type check fail when a value the data allows does not fit the Solid prop, or a required prop is missing from the data. Add the component there when you give its spec `data`. `packages/react/src/spec-data.test-d.ts` does the same for React, and also checks the props that control each `state`.
 - In `data`, `content` is text, `component` is one child component and `components` is a run of them. Only a spec that lists `data` joins the A2UI catalogue, so write `data: {}` for a component that takes none. Name the action that activates a control `press`: it becomes the control's A2UI action. The catalogue offers an agent only state whose type is text, a number, a boolean or a list of them, and leaves out a component when that would lose what the person enters.
 - Package exports and the Solid build find components and engines by pattern (`src/*/index.ts`, `src/*.css`, `src/specs/*.ts`, `src/engines/*/index.ts`), so adding a component edits no shared list.
 - A component's built-in text lives in `packages/core/src/messages/<name>.ts`, and the component reads it with `useMessages`, so an app ships only the text it uses. A block is described in `packages/core/src/blocks/<name>.ts`. Each folder's `all.ts` has one line per file, which merges as a union, and a test fails when a line is missing.
@@ -30,8 +32,8 @@ These rules apply to every contributor, human or agent.
 
 - Source files carry no comments. Say it with names, types and the component spec.
 - Format with `pnpm format`. Oxfmt runs with its defaults and has no configuration file.
-- Oxlint runs Solid's `configs/v2` rules from `eslint-plugin-solid` and fails on any warning. Its configuration is `oxlint.config.ts`.
-- TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the one root `tsconfig.json`.
+- Oxlint fails on any warning. It runs Solid's `configs/v2` rules from `eslint-plugin-solid` on `packages/solid` and its own React rules on `packages/react`. Its configuration is `oxlint.config.ts`.
+- TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the root `tsconfig.json`. `packages/react/tsconfig.json` extends it only to set React's JSX, so the type check runs once for each.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
 - Turborepo runs package builds and caches them by their inputs, so an unchanged package is not rebuilt. `pnpm check` runs only the tests affected by changes since `origin/main`.
 
