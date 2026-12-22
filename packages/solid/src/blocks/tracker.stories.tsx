@@ -18,6 +18,8 @@ import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
+import "@culmen/css/live-region.css";
+import "@culmen/css/menu.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
@@ -30,10 +32,12 @@ import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
+import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
 import { browserStorage, urlFilters, urlFlag, urlText } from "@culmen/core/url-state";
-import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
@@ -52,6 +56,8 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
+import { LiveRegion } from "../live-region/live-region.tsx";
+import { Menu } from "../menu/menu.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
@@ -137,12 +143,14 @@ const firstIssues: Issue[] = [
 ];
 
 const fields = {
-  status: { label: "Status", options: statuses },
-  priority: { label: "Priority", options: priorities },
-  assignee: { label: "Assignee", options: people },
+  status: { label: "Status", options: statuses, key: "s" },
+  priority: { label: "Priority", options: priorities, key: "p" },
+  assignee: { label: "Assignee", options: people, key: "a" },
 } as const;
 
 type Field = keyof typeof fields;
+
+const fieldNames = Object.keys(fields) as Field[];
 
 const views = [
   { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
@@ -190,6 +198,9 @@ const initials = (name: string) =>
     .map((word) => word[0])
     .join("");
 
+const fieldLabel = (issue: Issue, field: Field) =>
+  `${fields[field].label} of ${issue.id}: ${issue[field]}`;
+
 const rowId = (id: string) => `issue-${id}`;
 
 const muted = { color: "var(--culmen-color-fg-muted)" };
@@ -229,6 +240,13 @@ function Tracker(props: {
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
+  const [palettePages, setPalettePages] = createSignal<string[]>([]);
+  const [target, setTarget] = createSignal<string | null>(null);
+  const [quick, setQuick] = createSignal<{ id: string; field: Field; anchor: HTMLElement }>();
+  const [quickOpen, setQuickOpen] = createSignal(false);
+  const [said, setSaid] = createSignal("");
+  const quickMenu = createMenuController();
+  let returnTo: { id: string; at: number } | undefined;
   let filter: HTMLDivElement | undefined;
 
   const query = () => queryParam() ?? "";
@@ -289,6 +307,11 @@ function Tracker(props: {
     description: "Filter issues",
   });
   useShortcut("c", () => setCreating(true), { description: "Create an issue" });
+  for (const field of fieldNames)
+    useShortcut(fields[field].key, () => openPalette(field), {
+      when: () => focusedIssue() !== null,
+      description: `Change the ${field} of the issue`,
+    });
   useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
   useShortcut(
     "escape",
@@ -306,10 +329,38 @@ function Tracker(props: {
   const edit = (id: string, field: Field, value: string) => {
     const issue = issues().find((entry) => entry.id === id);
     if (!issue || issue[field] === value) return;
+    returnTo = { id, at: ordered().findIndex((entry) => entry.id === id) };
+    setSaid(`${id}: ${fields[field].label} changed to ${value}`);
     setIssues((all) =>
       all.map((entry) => (entry === issue ? { ...issue, [field]: value } : entry)),
     );
     record(id, { title: `${fields[field].label} changed to ${value}`, time: "Now" });
+  };
+
+  const rowToFocus = () => {
+    if (!returnTo) return null;
+    const { id, at } = returnTo;
+    const list = ordered();
+    const next = list.find((issue) => issue.id === id) ?? list[Math.min(at, list.length - 1)];
+    return next ? document.getElementById(rowId(next.id)) : null;
+  };
+
+  const focusedIssue = () =>
+    document.activeElement?.closest("[data-issue]")?.getAttribute("data-issue") ?? issueId();
+
+  const openPalette = (page?: Field) => {
+    returnTo = undefined;
+    setTarget(focusedIssue());
+    setPalettePages(page ? [page] : []);
+    setPalette(true);
+  };
+
+  const openQuick = (id: string, field: Field, anchor: HTMLElement) => {
+    returnTo = undefined;
+    setQuick({ id, field, anchor });
+    setQuickOpen(true);
+    flush();
+    void quickMenu.open();
   };
 
   const create = (form: HTMLFormElement) => {
@@ -337,13 +388,36 @@ function Tracker(props: {
   };
 
   const act = (value: string) => {
-    if (value === "create") setCreating(true);
+    const [field, choice] = value.split(":") as [Field, string];
+    const id = target();
+    if (field in fields && choice && id) edit(id, field, choice);
+    else if (value === "create") setCreating(true);
     else if (value === "shortcuts") setHelp(true);
     else if (value.startsWith("view:")) {
       setView(value.slice(5));
       setIssue(null);
     } else setIssue(value);
   };
+
+  const QuickButton = (own: { issue: Issue; field: Field; children: JSX.Element }) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      tabindex="-1"
+      style={{ "--culmen-button-padding": "var(--culmen-space-1-5)" }}
+      aria-label={own.field === "assignee" ? undefined : fieldLabel(own.issue, own.field)}
+      aria-haspopup="menu"
+      aria-expanded={
+        quickOpen() && quick()?.id === own.issue.id && quick()?.field === own.field
+          ? "true"
+          : "false"
+      }
+      aria-keyshortcuts={fields[own.field].key}
+      onClick={(event) => openQuick(own.issue.id, own.field, event.currentTarget)}
+    >
+      {own.children}
+    </Button>
+  );
 
   return (
     <AppShell.Root>
@@ -425,7 +499,7 @@ function Tracker(props: {
               variant="outline"
               icon="search"
               aria-label="Search"
-              onClick={() => setPalette(true)}
+              onClick={() => openPalette()}
             />
             <ShortcutButton keys="c" startIcon="add" onClick={() => setCreating(true)}>
               New issue
@@ -536,35 +610,40 @@ function Tracker(props: {
                       <LinkList.Root virtual>
                         <For each={group().issues} keyed={(issue) => issue.id}>
                           {(issue) => (
-                            <LinkList.Item
-                              id={rowId(issue().id)}
-                              href={link({ issue: issue().id })}
-                              current={issueId() === issue().id}
+                            <li
+                              class="culmen-link-list__item"
+                              data-issue={issue().id}
                               style={{
                                 display: "grid",
-                                "grid-template-columns": "6rem minmax(0, 1fr) auto auto",
+                                "grid-template-columns": "auto minmax(0, 1fr) auto auto",
                                 "align-items": "center",
-                                gap: "0.75rem",
                               }}
                             >
-                              <span
-                                style={{
-                                  display: "flex",
-                                  "align-items": "center",
-                                  gap: "0.375rem",
-                                }}
-                              >
+                              <QuickButton issue={issue()} field="status">
                                 <StatusIcon status={issue().status} />
-                                <Text tone="muted">{issue().id}</Text>
-                              </span>
-                              <Text truncate>{issue().title}</Text>
-                              <Badge variant={priorityVariant[issue().priority]}>
-                                {issue().priority}
-                              </Badge>
-                              <Avatar.Root size="sm" aria-label={issue().assignee}>
-                                <Avatar.Fallback>{initials(issue().assignee)}</Avatar.Fallback>
-                              </Avatar.Root>
-                            </LinkList.Item>
+                              </QuickButton>
+                              <a
+                                id={rowId(issue().id)}
+                                class="culmen-link-list__link"
+                                href={link({ issue: issue().id })}
+                                aria-current={issueId() === issue().id ? "true" : undefined}
+                              >
+                                <Text tone="muted" style={{ flex: "0 0 4.25rem" }}>
+                                  {issue().id}
+                                </Text>
+                                <Text truncate>{issue().title}</Text>
+                              </a>
+                              <QuickButton issue={issue()} field="priority">
+                                <Badge variant={priorityVariant[issue().priority]}>
+                                  {issue().priority}
+                                </Badge>
+                              </QuickButton>
+                              <QuickButton issue={issue()} field="assignee">
+                                <Avatar.Root size="sm" aria-label={fieldLabel(issue(), "assignee")}>
+                                  <Avatar.Fallback>{initials(issue().assignee)}</Avatar.Fallback>
+                                </Avatar.Root>
+                              </QuickButton>
+                            </li>
                           )}
                         </For>
                       </LinkList.Root>
@@ -664,12 +743,69 @@ function Tracker(props: {
             </Show>
           </SplitView.Root>
         </Sidebar.Inset>
+        <LiveRegion>
+          <VisuallyHidden>{said()}</VisuallyHidden>
+        </LiveRegion>
+        <Menu.Root
+          controller={quickMenu}
+          onOpenChange={(next) => {
+            if (!next) setQuickOpen(false);
+          }}
+        >
+          <Show when={quick()}>
+            {(at) => (
+              <Menu.Content
+                anchor={at().anchor}
+                aria-label={`${fields[at().field].label} of ${at().id}`}
+                finalFocus={() => rowToFocus() ?? document.getElementById(rowId(at().id))}
+              >
+                <Menu.RadioGroup
+                  value={issues().find((issue) => issue.id === at().id)?.[at().field] ?? ""}
+                  onValueChange={(value) => edit(at().id, at().field, value)}
+                >
+                  <For each={fields[at().field].options}>
+                    {(option) => (
+                      <Menu.RadioItem value={option} closeOnSelect>
+                        {option}
+                      </Menu.RadioItem>
+                    )}
+                  </For>
+                </Menu.RadioGroup>
+              </Menu.Content>
+            )}
+          </Show>
+        </Menu.Root>
         <CommandPalette
           shortcut="mod+k"
           open={palette()}
-          onOpenChange={setPalette}
+          pages={palettePages()}
+          onPagesChange={setPalettePages}
+          onOpenChange={(next) => {
+            if (next) return openPalette();
+            setPalette(false);
+            flush();
+            const row = rowToFocus();
+            requestAnimationFrame(() => row?.focus());
+          }}
           onAction={act}
           items={[
+            ...(target() === null
+              ? []
+              : [
+                  {
+                    type: "group" as const,
+                    label: target()!,
+                    items: fieldNames.map((field) => ({
+                      value: field,
+                      label: `Change ${field}`,
+                      shortcut: fields[field].key,
+                      items: fields[field].options.map((option) => ({
+                        value: `${field}:${option}`,
+                        label: option,
+                      })),
+                    })),
+                  },
+                ]),
             {
               type: "group",
               label: "Actions",

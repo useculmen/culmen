@@ -53,3 +53,46 @@ test("a status changed on the open issue moves it in the list", async () => {
   expect(rows("In progress")).toEqual(["CUL-139"]);
   await expect.element(page.getByText("Status changed to Todo")).toBeVisible();
 });
+
+const focused = () => document.activeElement?.id;
+
+test("a row button changes its field, and focus stays on the issue", async () => {
+  await show();
+  await userEvent.click(page.getByRole("button", { name: "Status of CUL-139: In progress" }));
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Todo" }));
+  await expect.poll(() => rows("Todo")).toEqual(["CUL-139", "CUL-137", "CUL-131"]);
+  await expect.poll(focused).toBe("issue-CUL-139");
+  await expect
+    .poll(() => document.querySelector(".culmen-live-region")!.textContent)
+    .toBe("CUL-139: Status changed to Todo");
+});
+
+test("S, P and A open the choices for the focused row, and focus goes on when it leaves", async () => {
+  await show();
+  document.getElementById("issue-CUL-139")!.focus();
+  await userEvent.keyboard("a");
+  await userEvent.keyboard("Lena{Enter}");
+  await expect
+    .element(page.getByRole("button", { name: "Assignee of CUL-139: Lena Fischer" }))
+    .toBeInTheDocument();
+  await expect.poll(focused).toBe("issue-CUL-139");
+  await userEvent.keyboard("s");
+  await userEvent.keyboard("Done{Enter}");
+  await expect.poll(() => rows("In progress")).toEqual(["CUL-142"]);
+  await expect.poll(focused).toBe("issue-CUL-137");
+});
+
+test("the palette changes the focused issue, and the list adds one tab stop for each row", async () => {
+  const host = await show();
+  document.getElementById("issue-CUL-137")!.focus();
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await userEvent.click(page.getByRole("option", { name: "Change priority" }));
+  await userEvent.click(page.getByRole("option", { name: "Urgent" }));
+  await expect
+    .element(page.getByRole("button", { name: "Priority of CUL-137: Urgent" }))
+    .toBeInTheDocument();
+  const stops = [...host.querySelectorAll<HTMLElement>("[data-issue] :is(a, button)")].filter(
+    (element) => element.tabIndex >= 0,
+  );
+  expect(stops).toHaveLength(4);
+});
