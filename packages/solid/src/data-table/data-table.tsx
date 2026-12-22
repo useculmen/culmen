@@ -100,33 +100,34 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
-  const { table, control, update, change, selected } = createDataTable<T>({
-    ...untrack(() => ({
+  const { table, control, update, change, selected } = untrack(() =>
+    createDataTable<T>({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
       defaultPage: props.page ?? props.defaultPage,
       defaultPageSize: props.pageSize ?? props.defaultPageSize,
       defaultSelection: props.selection ?? props.defaultSelection,
-    })),
-    onSortChange: (sort, details) => {
-      props.onSortChange?.(sort, details);
-      if (details.canceled) return;
-      const column = props.columns.find((entry) => entry.key === sort?.key);
-      setStatus(sortAnnouncement(column?.header ?? "", sort));
-    },
-    onSelectionChange: (ids, details) => {
-      props.onSelectionChange?.(ids, details);
-      if (details.canceled) return;
-      if (props.bulkActions || props.selectAllRows)
-        setStatus(t("dataTable.selectedCount", { count: ids.length }));
-    },
-    onPaginationChange: ({ page, pageSize }, details) => {
-      if (page !== undefined) props.onPageChange?.(page, details);
-      if (pageSize !== undefined) props.onPageSizeChange?.(pageSize, details);
-      if (details.canceled) return;
-      if (pageSize !== undefined) setStatus(pageSizeAnnouncement(pageSize));
-      else if (page !== undefined) setStatus(pageAnnouncement(page, table.getPageCount()));
-    },
-  });
+      onSortChange: (sort, details) => {
+        props.onSortChange?.(sort, details);
+        if (details.canceled) return;
+        const column = props.columns.find((entry) => entry.key === sort?.key);
+        setStatus(sortAnnouncement(column?.header ?? "", sort));
+      },
+      onSelectionChange: (ids, details) => {
+        props.onSelectionChange?.(ids, details);
+        if (details.canceled) return;
+        if (props.bulkActions || props.selectAllRows)
+          setStatus(t("dataTable.selectedCount", { count: ids.length }));
+      },
+      onPaginationChange: ({ page, pageSize }, details) => {
+        if (page !== undefined) props.onPageChange?.(page, details);
+        if (pageSize !== undefined) props.onPageSizeChange?.(pageSize, details);
+        if (details.canceled) return;
+        if (pageSize !== undefined) setStatus(pageSizeAnnouncement(pageSize));
+        else if (page !== undefined) setStatus(pageAnnouncement(page, table.getPageCount()));
+      },
+    }),
+  );
+
   const source = createMemo(() => ({
     data: props.data,
     columns: props.columns,
