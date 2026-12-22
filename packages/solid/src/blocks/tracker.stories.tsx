@@ -136,6 +136,14 @@ const firstIssues: Issue[] = [
   },
 ];
 
+const fields = {
+  status: { label: "Status", options: statuses },
+  priority: { label: "Priority", options: priorities },
+  assignee: { label: "Assignee", options: people },
+} as const;
+
+type Field = keyof typeof fields;
+
 const views = [
   { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
   { value: "backlog", label: "Backlog", icon: "circle-dashed", statuses: ["Backlog"] },
@@ -198,7 +206,9 @@ function Tracker(props: {
   load?: Load;
   inlineSize?: string;
 }) {
-  const issues = untrack(() => props.issues ?? firstIssues);
+  const given = untrack(() => props.issues ?? firstIssues);
+  const original = new Map(given.map((issue) => [issue.id, issue]));
+  const [issues, setIssues] = createSignal<readonly Issue[]>(given);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
@@ -214,7 +224,7 @@ function Tracker(props: {
   );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [drafts, setDrafts] = createSignal<Record<string, string>>({});
-  const [comments, setComments] = createSignal<Record<string, ActivityEntry[]>>({});
+  const [entries, setEntries] = createSignal<Record<string, ActivityEntry[]>>({});
   const [collapsed, setCollapsed] = createUrlState("collapsed", urlFlag, settings);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
@@ -238,7 +248,7 @@ function Tracker(props: {
   const shown = createMemo(() => {
     const text = typed();
     const allowed: readonly string[] = view().statuses;
-    return issues.filter(
+    return issues().filter(
       (issue) =>
         allowed.includes(issue.status) &&
         matchesFilters((key) => issue[key as keyof Issue], filters()) &&
@@ -251,10 +261,10 @@ function Tracker(props: {
       .filter((group) => group.issues.length > 0),
   );
   const ordered = () => groups().flatMap((group) => group.issues);
-  const open = () => issues.find((issue) => issue.id === issueId());
+  const open = () => issues().find((issue) => issue.id === issueId());
 
   const history = createMemo((): ActivityEntry[] => {
-    const issue = open();
+    const issue = original.get(issueId() ?? "");
     if (!issue) return [];
     return [
       { title: `${issue.assignee} was assigned`, time: "Mon" },
@@ -262,7 +272,7 @@ function Tracker(props: {
       { title: `Moved to ${issue.status}`, time: "Tue" },
     ];
   });
-  const activity = () => [...history(), ...(comments()[issueId() ?? ""] ?? [])];
+  const activity = () => [...history(), ...(entries()[issueId() ?? ""] ?? [])];
 
   const move = (step: number) => {
     const list = ordered();
@@ -290,13 +300,39 @@ function Tracker(props: {
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
 
+  const record = (id: string, entry: ActivityEntry) =>
+    setEntries((all) => ({ ...all, [id]: [...(all[id] ?? []), entry] }));
+
+  const edit = (id: string, field: Field, value: string) => {
+    const issue = issues().find((entry) => entry.id === id);
+    if (!issue || issue[field] === value) return;
+    setIssues((all) =>
+      all.map((entry) => (entry === issue ? { ...issue, [field]: value } : entry)),
+    );
+    record(id, { title: `${fields[field].label} changed to ${value}`, time: "Now" });
+  };
+
+  const create = (form: HTMLFormElement) => {
+    const data = new FormData(form);
+    const last = Math.max(100, ...issues().map((issue) => Number(issue.id.slice(4))));
+    const issue: Issue = {
+      id: `CUL-${last + 1}`,
+      title: String(data.get("title")).trim(),
+      status: "Todo",
+      priority: data.get("priority") as Issue["priority"],
+      assignee: data.get("assignee") as Issue["assignee"],
+      summary: "",
+    };
+    setIssues((all) => [issue, ...all]);
+    record(issue.id, { title: "You created the issue", time: "Now" });
+    setCreating(false);
+    setIssue(issue.id);
+  };
+
   const comment = (id: string) => {
     const text = drafts()[id]?.trim();
     if (!text) return;
-    setComments((all) => ({
-      ...all,
-      [id]: [...(all[id] ?? []), { title: "You commented", detail: text, time: "Now" }],
-    }));
+    record(id, { title: "You commented", detail: text, time: "Now" });
     setDrafts((all) => ({ ...all, [id]: "" }));
   };
 
@@ -449,13 +485,13 @@ function Tracker(props: {
                 <Empty.Root>
                   <Empty.Title level={2}>No issues here</Empty.Title>
                   <Empty.Description>
-                    {issues.length === 0
+                    {issues().length === 0
                       ? "Create the first issue and it shows up in this list."
                       : "No issue matches this view and filter."}
                   </Empty.Description>
                   <Empty.Actions>
                     <Show
-                      when={issues.length > 0}
+                      when={issues().length > 0}
                       fallback={
                         <Button startIcon="add" onClick={() => setCreating(true)}>
                           New issue
@@ -498,12 +534,12 @@ function Tracker(props: {
                         </span>
                       </Heading>
                       <LinkList.Root virtual>
-                        <For each={group().issues}>
+                        <For each={group().issues} keyed={(issue) => issue.id}>
                           {(issue) => (
                             <LinkList.Item
-                              id={rowId(issue.id)}
-                              href={link({ issue: issue.id })}
-                              current={issueId() === issue.id}
+                              id={rowId(issue().id)}
+                              href={link({ issue: issue().id })}
+                              current={issueId() === issue().id}
                               style={{
                                 display: "grid",
                                 "grid-template-columns": "6rem minmax(0, 1fr) auto auto",
@@ -518,15 +554,15 @@ function Tracker(props: {
                                   gap: "0.375rem",
                                 }}
                               >
-                                <StatusIcon status={issue.status} />
-                                <Text tone="muted">{issue.id}</Text>
+                                <StatusIcon status={issue().status} />
+                                <Text tone="muted">{issue().id}</Text>
                               </span>
-                              <Text truncate>{issue.title}</Text>
-                              <Badge variant={priorityVariant[issue.priority]}>
-                                {issue.priority}
+                              <Text truncate>{issue().title}</Text>
+                              <Badge variant={priorityVariant[issue().priority]}>
+                                {issue().priority}
                               </Badge>
-                              <Avatar.Root size="sm" aria-label={issue.assignee}>
-                                <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
+                              <Avatar.Root size="sm" aria-label={issue().assignee}>
+                                <Avatar.Fallback>{initials(issue().assignee)}</Avatar.Fallback>
                               </Avatar.Root>
                             </LinkList.Item>
                           )}
@@ -574,22 +610,27 @@ function Tracker(props: {
                       />
                     </Stack>
                     <Stack gap="4" style={{ padding: "0.5rem 1rem 1rem", overflow: "auto" }}>
-                      <Text as="p">{issue().summary}</Text>
+                      <Show when={issue().summary}>
+                        {(summary) => <Text as="p">{summary()}</Text>}
+                      </Show>
                       <Grid columns="2">
                         <NativeSelect
                           label="Status"
-                          defaultValue={issue().status}
+                          value={issue().status}
+                          onValueChange={(value) => edit(issue().id, "status", value)}
                           items={[...statuses]}
                         />
                         <NativeSelect
                           label="Priority"
-                          defaultValue={issue().priority}
+                          value={issue().priority}
+                          onValueChange={(value) => edit(issue().id, "priority", value)}
                           items={[...priorities]}
                         />
                       </Grid>
                       <NativeSelect
                         label="Assignee"
-                        defaultValue={issue().assignee}
+                        value={issue().assignee}
+                        onValueChange={(value) => edit(issue().id, "assignee", value)}
                         items={[...people]}
                       />
                       <ActivityLog aria-label="Issue activity" entries={activity()} />
@@ -645,7 +686,7 @@ function Tracker(props: {
             {
               type: "group",
               label: "Issues",
-              items: issues.map((issue) => ({
+              items: issues().map((issue) => ({
                 value: issue.id,
                 label: issue.title,
                 keywords: [issue.id],
@@ -661,16 +702,17 @@ function Tracker(props: {
               style={{ display: "grid", gap: "1rem" }}
               onSubmit={(event) => {
                 event.preventDefault();
-                setCreating(false);
+                create(event.currentTarget);
               }}
             >
-              <TextField label="Title" name="title" required />
+              <TextField label="Title" name="title" pattern=".*\S.*" required />
               <NativeSelect
                 label="Priority"
                 name="priority"
                 defaultValue="Medium"
                 items={[...priorities]}
               />
+              <NativeSelect label="Assignee" name="assignee" items={[...people]} />
               <Dialog.Actions>
                 <Dialog.Close variant="outline">Cancel</Dialog.Close>
                 <Button type="submit">Create issue</Button>
