@@ -21,7 +21,7 @@ Culmen is released under the [MIT license](LICENSE). By opening a pull request, 
 5. Run `pnpm check`. The pre-push hook runs it too.
 6. Open a pull request against `main` and fill in its template.
 
-Keep each pull request to one concern. A maintainer reviews it and merges it with a merge commit.
+A pull request may bundle related changes, with one concern per commit. Keep unrelated changes in separate pull requests. A maintainer reviews it and merges it with a merge commit.
 
 ## Commits
 
