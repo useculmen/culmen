@@ -33,6 +33,10 @@
       transition-timing-function: var(--culmen-easing-exit);
     }
 
+    &[data-instant]:not([data-ending-style]) {
+      transition: none;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       &[data-starting-style],
       &[data-ending-style] {
