@@ -9,7 +9,8 @@
     "directory": "packages/icons"
   },
   "files": [
-    "dist"
+    "dist",
+    "pictures/*.webp"
   ],
   "type": "module",
   "sideEffects": false,
@@ -19,7 +20,8 @@
     "./meanings": "./src/meanings.ts",
     "./sprite.svg": "./dist/sprite.svg",
     "./solid.svg": "./dist/solid.svg",
-    "./files.svg": "./dist/files.svg"
+    "./files.svg": "./dist/files.svg",
+    "./3d/*.webp": "./pictures/*.webp"
   },
   "publishConfig": {
     "exports": {
@@ -37,19 +39,25 @@
       },
       "./sprite.svg": "./dist/sprite.svg",
       "./solid.svg": "./dist/solid.svg",
-      "./files.svg": "./dist/files.svg"
+      "./files.svg": "./dist/files.svg",
+      "./3d/*.webp": "./pictures/*.webp"
     },
     "access": "public",
     "provenance": true
   },
   "scripts": {
     "build": "node scripts/icons.ts && node scripts/files.ts && oxfmt src && tsc -p tsconfig.build.json",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "pictures": "node scripts/pictures.ts"
   },
   "devDependencies": {
+    "@types/three": "catalog:",
     "fit-curve": "catalog:",
     "material-icon-theme": "catalog:",
     "pathkit-wasm": "catalog:",
-    "svgpath": "catalog:"
+    "playwright": "catalog:",
+    "svgpath": "catalog:",
+    "three": "catalog:",
+    "vite": "catalog:"
   }
 }

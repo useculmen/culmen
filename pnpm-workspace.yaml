@@ -26,6 +26,7 @@ catalog:
   "@types/d3-scale": 4.0.9
   "@types/d3-shape": 3.2.0
   "@types/node": 26.6.12
+  "@types/three": 0.187.0
   "@ui-sdk/core": 0.1.0-beta.26
   "@ui-sdk/solid": 0.1.0-beta.26
   "@vitest/browser-playwright": 5.1.2
@@ -46,6 +47,7 @@ catalog:
   "storybook-solidjs-vite": 11.0.2
   "svgpath": 2.7.3
   "tailwindcss": 4.3.5
+  "three": 0.187.0
   "turbo": 2.11.17
   "typescript": 7.1.2
   "vite": 8.4.4

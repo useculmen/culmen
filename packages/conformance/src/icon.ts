@@ -124,11 +124,11 @@ export function describeIcon(render: Render) {
     });
 
     test.each([
-      ["dialog", 0],
-      ["toolbar", 0],
-      ["button", 1],
-      ["menuitem", 1],
-    ])("hovering the text beside it in a %s", async (role, motions) => {
+      ["dialog", "none"],
+      ["toolbar", "none"],
+      ["button", "culmen-icon-play"],
+      ["menuitem", "culmen-icon-play"],
+    ])("hovering the text beside it in a %s", async (role, motion) => {
       const host = document.createElement("div");
       host.setAttribute("role", role);
       const text = document.createElement("p");
@@ -136,7 +136,7 @@ export function describeIcon(render: Render) {
       host.append(text);
       const root = mount({ animated: true }, host);
       await userEvent.hover(text);
-      expect(root.getAnimations()).toHaveLength(motions);
+      expect(getComputedStyle(root).animationName).toBe(motion);
     });
 
     test("forwards class to the root", () => {
