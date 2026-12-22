@@ -1,4 +1,5 @@
 @import "./button.css";
+@import "./kbd.css";
 @import "./text-area.css";
 @import "./text-field.css";
 
@@ -87,6 +88,14 @@
   .culmen-question__detail {
     grid-column: 2;
     color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-kbd.culmen-question__key {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-100);
   }
 
   .culmen-question__other {

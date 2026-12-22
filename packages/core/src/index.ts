@@ -120,6 +120,7 @@ export * from "./reasoning.ts";
 export * from "./scroll-follow.ts";
 export type * from "./message-parts.ts";
 export * from "./plan.ts";
+export * from "./question.ts";
 export * from "./agent-progress.ts";
 export * from "./attention-inbox.ts";
 export * from "./run-tree.ts";

@@ -51,3 +51,21 @@ export const OtherAndNote: Story = {
 export const Answered: Story = {
   args: { disabled: true },
 };
+
+export const ManyAnswers: Story = {
+  args: {
+    prompt: "Which region should the database run in?",
+    options: [
+      "Frankfurt",
+      "Ireland",
+      "London",
+      "Mumbai",
+      "Oregon",
+      "Sao Paulo",
+      "Singapore",
+      "Sydney",
+      "Tokyo",
+      "Virginia",
+    ].map((label) => ({ value: label, label })),
+  },
+};
