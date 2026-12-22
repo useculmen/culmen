@@ -10,6 +10,9 @@ export default defineSpec({
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
     "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay.",
     "A column with total adds a totals row under the table. It counts every row that passes the filters, on every page, selected or not. A manual table has only one page of rows, so it calls no total and shows what totals gives for each column key.",
+    "With selectAllRows, selecting the whole page offers to select every row, next to the selected count. On client data that selects the ids of every row that passes the filters, and onSelectionChange gets them.",
+    "A manual table does not have the ids of other pages, so it sets allRowsSelected and calls onAllRowsSelectedChange. The ids of onSelectionChange and bulkActions are then only those the table has seen: act on the server's query instead. bulkActions gets allRows as its second argument.",
+    "Unselecting a row or a page, clearing, changing filters or removing ids from a controlled selection sets allRowsSelected back to false and keeps only the ids the table has. Pass a manual table the same filters as the server, or control allRowsSelected and reset it when the query changes.",
   ],
   parts: {
     root: { element: "div" },
@@ -30,9 +33,11 @@ export default defineSpec({
     skeletonRow: { element: "tr" },
     bulk: { element: "div" },
     bulkCount: { element: "span" },
+    selectAllRows: { element: "button" },
     bulkClear: { element: "button" },
     footer: { element: "div" },
     count: { element: "span" },
+    countClear: { element: "button" },
     pageSize: { element: "label" },
     status: { element: "div" },
   },
@@ -41,6 +46,7 @@ export default defineSpec({
     stickyHeader: { type: "boolean", default: false },
     selectable: { type: "boolean", default: false },
     loading: { type: "boolean", default: false },
+    selectAllRows: { type: "boolean", default: false },
   },
   state: {
     sort: { type: "DataTableSort | null", holds: "The sorted column and its direction" },
@@ -48,6 +54,10 @@ export default defineSpec({
     pageSize: { type: "number", holds: "The rows shown on each page" },
     selection: { type: "readonly string[]", holds: "The ids of the selected rows" },
     expanded: { type: "readonly string[]", holds: "The ids of the rows whose detail is shown" },
+    allRowsSelected: {
+      type: "boolean",
+      holds: "Whether every matching row of a manual table is selected",
+    },
     hiddenColumns: { type: "readonly string[]", holds: "The keys of the columns not shown" },
   },
   markup: {
@@ -86,6 +96,7 @@ export default defineSpec({
     "More about one row than fits in its cells: pass rowDetail",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are hidden",
+    "Acting on more rows than one page holds: set selectAllRows",
     "Rows that a server sorts, filters and pages: set manual and rowCount. Groups then hold only the rows of the page and show no count",
   ],
   doNotUseWhen: [

@@ -4,6 +4,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  flush,
   For,
   onCleanup,
   Repeat,
@@ -28,6 +29,7 @@ import {
 } from "@culmen/core/data-table";
 import {
   attributeChange,
+  createChange,
   dataTableMessages,
   type ChangeDetails,
   type SpecProps,
@@ -76,7 +78,10 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   defaultHiddenColumns?: readonly string[];
   columnChoice?: boolean;
   toolbar?: JSX.Element;
-  bulkActions?: (ids: Accessor<readonly string[]>) => JSX.Element;
+  bulkActions?: (ids: Accessor<readonly string[]>, allRows: Accessor<boolean>) => JSX.Element;
+  allRowsSelected?: boolean;
+  defaultAllRowsSelected?: boolean;
+  onAllRowsSelectedChange?: (all: boolean, details: ChangeDetails) => void;
   empty?: JSX.Element;
   rowLabel?: (row: T) => string;
   rowDetail?: (row: T) => JSX.Element;
@@ -111,7 +116,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     onSelectionChange: (ids, details) => {
       props.onSelectionChange?.(ids, details);
       if (details.canceled) return;
-      if (props.bulkActions) setStatus(t("dataTable.selectedCount", { count: ids.length }));
+      if (props.bulkActions || props.selectAllRows)
+        setStatus(t("dataTable.selectedCount", { count: ids.length }));
     },
     onPaginationChange: ({ page, pageSize }, details) => {
       if (page !== undefined) props.onPageChange?.(page, details);
@@ -165,6 +171,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       pageCount: Math.max(table.getPageCount(), 1),
       selection: selected(),
       allSelected: table.getIsAllPageRowsSelected(),
+      pageRows: table.getRowModel().rows.length,
+      unselected: table.getCoreRowModel().rows.some((row) => !row.getIsSelected()),
       someSelected: table.getIsSomePageRowsSelected(),
       total: props.rowCount ?? table.options.data.length,
       rows: table.options.data as readonly T[],
@@ -206,9 +214,71 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const labelled = () => Math.max(firstTotal(), 1);
   const selectedIds = createMemo(() => state().selection.ids);
 
-  let selectAll: HTMLInputElement | undefined;
+  const [ownAllRows, setOwnAllRows] = createSignal(
+    untrack(() => props.defaultAllRowsSelected ?? false),
+  );
+  const allRows = () =>
+    Boolean(props.selectable && props.selectAllRows && props.manual) &&
+    (props.allRowsSelected ?? ownAllRows());
+  const selectedCount = () =>
+    allRows() ? (props.rowCount ?? selectedIds().length) : selectedIds().length;
+  const requestAllRows = (all: boolean, details: ChangeDetails) => {
+    props.onAllRowsSelectedChange?.(all, details);
+    if (details.canceled) return false;
+    setOwnAllRows(all);
+    const count = all ? (props.rowCount ?? 0) : selectedIds().length;
+    setStatus(t("dataTable.selectedCount", { count }));
+    return true;
+  };
+  const selectIds = (ids: Iterable<string>, details: ChangeDetails) =>
+    change(details, () =>
+      table.setRowSelection(Object.fromEntries([...ids].map((id) => [id, true]))),
+    );
+  const leaveAllRows = (left: readonly string[], details: ChangeDetails) => {
+    const kept = new Set([...selectedIds(), ...table.getRowModel().rows.map((row) => row.id)]);
+    if (!requestAllRows(false, details)) return;
+    for (const id of left) kept.delete(id);
+    selectIds(kept, details);
+  };
+  const selectEveryRow = (details: ChangeDetails) => {
+    if (props.manual) requestAllRows(true, details);
+    else
+      selectIds([...selectedIds(), ...table.getCoreRowModel().rows.map((row) => row.id)], details);
+  };
+  const clearSelection = (details: ChangeDetails) => {
+    if (allRows() && !requestAllRows(false, details)) return;
+    change(details, () => table.resetRowSelection(true));
+  };
+  const offersAllRows = () =>
+    Boolean(props.selectable && props.selectAllRows) &&
+    state().allSelected &&
+    !allRows() &&
+    (props.manual ? (props.rowCount ?? 0) > state().pageRows : state().unselected);
+  const everyRowSelected = () =>
+    allRows() || (!props.manual && !state().unselected && state().rows.length > state().pageRows);
+
   createEffect(
-    () => (props.selectable ?? false) && state().someSelected,
+    () => JSON.stringify(props.filters ?? []),
+    () => {
+      if (allRows()) requestAllRows(false, createChange("data-change"));
+    },
+    { defer: true },
+  );
+  let controlledSelection = untrack(() => props.selection);
+  createEffect(
+    () => props.selection,
+    (selection) => {
+      const removed =
+        selection !== undefined && controlledSelection?.some((id) => !selection.includes(id));
+      controlledSelection = selection;
+      if (removed && allRows()) requestAllRows(false, createChange("data-change"));
+    },
+  );
+
+  let selectAll: HTMLInputElement | undefined;
+  let clear: HTMLButtonElement | undefined;
+  createEffect(
+    () => (props.selectable ?? false) && !allRows() && state().someSelected,
     (mixed) => {
       if (selectAll) selectAll.indeterminate = mixed;
     },
@@ -301,14 +371,20 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   class="culmen-checkbox__input culmen-data-table__select"
                   type="checkbox"
                   aria-label={t("dataTable.selectAll")}
-                  checked={state().allSelected}
+                  checked={allRows() || state().allSelected}
                   onChange={(event) => {
                     const { checked } = event.currentTarget;
-                    change(changeFrom("select-all-press", event), () =>
-                      table.toggleAllPageRowsSelected(checked),
-                    );
-                    event.currentTarget.checked = table.getIsAllPageRowsSelected();
-                    event.currentTarget.indeterminate = table.getIsSomePageRowsSelected();
+                    const details = changeFrom("select-all-press", event);
+                    if (allRows())
+                      leaveAllRows(
+                        table.getRowModel().rows.map((row) => row.id),
+                        details,
+                      );
+                    else change(details, () => table.toggleAllPageRowsSelected(checked));
+                    flush();
+                    event.currentTarget.checked = allRows() || table.getIsAllPageRowsSelected();
+                    event.currentTarget.indeterminate =
+                      !allRows() && table.getIsSomePageRowsSelected();
                   }}
                 />
               </Table.Header>
@@ -403,7 +479,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   const open = () => expanded().includes(row.id);
                   return (
                     <>
-                      <Table.Row selected={(version(), row.getIsSelected())}>
+                      <Table.Row selected={(version(), allRows() || row.getIsSelected())}>
                         <Show when={props.rowDetail}>
                           <Table.Cell class="culmen-data-table__expand-column">
                             <Show when={expandable()}>
@@ -428,12 +504,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                               class="culmen-checkbox__input culmen-data-table__select"
                               type="checkbox"
                               aria-label={t("dataTable.selectRow", { label: label(row.original) })}
-                              checked={(version(), row.getIsSelected())}
+                              checked={(version(), allRows() || row.getIsSelected())}
                               onClick={(event) => {
-                                change(changeFrom("row-press", event), () =>
-                                  row.getToggleSelectedHandler()(event),
-                                );
-                                event.currentTarget.checked = row.getIsSelected();
+                                const details = changeFrom("row-press", event);
+                                if (allRows()) leaveAllRows([row.id], details);
+                                else change(details, () => row.getToggleSelectedHandler()(event));
+                                flush();
+                                event.currentTarget.checked = allRows() || row.getIsSelected();
                               }}
                             />
                           </Table.Cell>
@@ -480,7 +557,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           </Table.Foot>
         </Show>
       </Table.Root>
-      <Show when={props.selectable && state().selection.ids.length > 0 && props.bulkActions}>
+      <Show
+        when={
+          props.selectable && (state().selection.ids.length > 0 || allRows()) && props.bulkActions
+        }
+      >
         {(actions) => {
           onCleanup(returnBulkFocus);
           return (
@@ -492,20 +573,33 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             >
               <span class="culmen-data-table__bulk-count">
                 {state().selection.hidden === 0
-                  ? t("dataTable.selectedCount", { count: selectedIds().length })
+                  ? t("dataTable.selectedCount", { count: selectedCount() })
                   : t("dataTable.selectedHidden", {
-                      count: selectedIds().length,
+                      count: selectedCount(),
                       hidden: state().selection.hidden,
                     })}
               </span>
-              {actions()(selectedIds)}
+              <Show when={offersAllRows()}>
+                <Button
+                  class="culmen-data-table__select-all-rows"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(event) => {
+                    selectEveryRow(changeFrom("select-all-rows-press", event));
+                    flush();
+                    if (!offersAllRows()) clear?.focus();
+                  }}
+                >
+                  {t("dataTable.selectAllRows", { count: state().total })}
+                </Button>
+              </Show>
+              {actions()(selectedIds, allRows)}
               <Button
+                ref={(element: HTMLButtonElement) => (clear = element)}
                 class="culmen-data-table__bulk-clear"
                 variant="ghost"
                 size="sm"
-                onClick={(event) =>
-                  change(changeFrom("clear-press", event), () => table.resetRowSelection(true))
-                }
+                onClick={(event) => clearSelection(changeFrom("clear-press", event))}
               >
                 {t("dataTable.clearSelection")}
               </Button>
@@ -517,10 +611,41 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <Show when={props.selectable}>
           <span class="culmen-data-table__count">
             {t("dataTable.selected", {
-              count: state().selection.ids.length - state().selection.hidden,
+              count: allRows()
+                ? state().total
+                : state().selection.ids.length - state().selection.hidden,
               total: state().total,
             })}
           </span>
+          <Show when={!props.bulkActions && offersAllRows()}>
+            <Button
+              class="culmen-data-table__select-all-rows"
+              variant="ghost"
+              size="sm"
+              onClick={(event) => {
+                selectEveryRow(changeFrom("select-all-rows-press", event));
+                flush();
+                if (!offersAllRows()) clear?.focus();
+              }}
+            >
+              {t("dataTable.selectAllRows", { count: state().total })}
+            </Button>
+          </Show>
+          <Show when={!props.bulkActions && props.selectAllRows && everyRowSelected()}>
+            <Button
+              ref={(element: HTMLButtonElement) => (clear = element)}
+              class="culmen-data-table__count-clear"
+              variant="ghost"
+              size="sm"
+              onClick={(event) => {
+                clearSelection(changeFrom("clear-press", event));
+                flush();
+                if (!everyRowSelected()) selectAll?.focus();
+              }}
+            >
+              {t("dataTable.clearSelection")}
+            </Button>
+          </Show>
         </Show>
         <Show when={props.pageSizes}>
           {(sizes) => (

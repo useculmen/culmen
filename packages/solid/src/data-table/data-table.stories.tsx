@@ -132,13 +132,39 @@ export const ColumnChoice: Story = {
   args: { columnChoice: true, defaultHiddenColumns: ["status"] },
 };
 
+const exportRows = (ids: () => readonly string[]) => (
+  <Button variant="outline" size="sm">
+    Export {ids().length}
+  </Button>
+);
+
 export const BulkActions: Story = {
   args: {
     selectable: true,
     defaultSelection: ["m5gr84i9", "derv1ws0"],
-    bulkActions: (ids) => (
+    bulkActions: exportRows,
+  },
+};
+
+export const OffersAllRows: Story = {
+  args: {
+    selectable: true,
+    selectAllRows: true,
+    defaultSelection: ["m5gr84i9", "3u1reuv4", "derv1ws0", "5kma53ae", "bhqecj4p"],
+  },
+};
+
+export const AllRowsSelectedOnServer: Story = {
+  args: {
+    manual: true,
+    rowCount: 240,
+    selectable: true,
+    selectAllRows: true,
+    defaultAllRowsSelected: true,
+    data: payments.slice(0, 5),
+    bulkActions: (_, allRows) => (
       <Button variant="outline" size="sm">
-        Export {ids().length}
+        {allRows() ? "Export everything" : "Export"}
       </Button>
     ),
   },

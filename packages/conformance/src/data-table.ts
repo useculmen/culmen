@@ -224,6 +224,30 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await expectNoAxeViolations();
     });
 
+    test("offers every row once the page is selected, then offers to clear", async () => {
+      const onSelectionChange = vi.fn();
+      const root = await mount({ selectable: true, selectAllRows: true, onSelectionChange });
+      const all = root.querySelector<HTMLInputElement>(".culmen-data-table__select")!;
+      expect(part(root, "select-all-rows")).toBe(null);
+      await userEvent.click(all);
+      await settle();
+      const offer = part(root, "select-all-rows")!;
+      expect(offer.textContent).toBe("Select all 5 rows");
+      await userEvent.click(offer);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("5 of 5 rows selected");
+      expect(part(root, "status")!.textContent).toBe("5 selected");
+      expect(onSelectionChange.mock.lastCall![0]).toHaveLength(5);
+      expect(part(root, "select-all-rows")).toBe(null);
+      expect(document.activeElement).toBe(part(root, "count-clear"));
+      await expectNoAxeViolations();
+      await userEvent.click(part(root, "count-clear")!);
+      await settle();
+      expect(part(root, "count")!.textContent).toBe("0 of 5 rows selected");
+      expect(part(root, "count-clear")).toBe(null);
+      expect(document.activeElement).toBe(all);
+    });
+
     test("shows an empty row when there is no data", async () => {
       const root = await mount({ people: [] });
       expect(part(root, "empty")!.textContent).toBe("No results.");

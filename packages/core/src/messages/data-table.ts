@@ -11,6 +11,7 @@ export const dataTableMessages = {
   "dataTable.rowDetails": "Details for {label}",
   "dataTable.rowsPerPage": "Rows per page",
   "dataTable.selectAll": "Select all rows on this page",
+  "dataTable.selectAllRows": "Select all {count} rows",
   "dataTable.selectRow": "Select {label}",
   "dataTable.selected": "{count} of {total} rows selected",
   "dataTable.selectedCount": "{count} selected",
