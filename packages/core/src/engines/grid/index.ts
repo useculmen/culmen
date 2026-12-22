@@ -8,4 +8,6 @@ export * from "./drafts.ts";
 export * from "./memory.ts";
 export * from "./model.ts";
 export { headerRow } from "./move.ts";
+export { cellsIn } from "./range.ts";
+export type { GridRange } from "./range.ts";
 export * from "./window.ts";

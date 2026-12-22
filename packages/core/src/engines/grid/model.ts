@@ -18,6 +18,7 @@ import {
   editText,
   readCell,
   sortText,
+  type CellReading,
   type GridTranslate,
 } from "./columns.ts";
 import {
@@ -34,7 +35,21 @@ import {
   type CellRef,
   type GridDrafts,
 } from "./drafts.ts";
-import { headerRow, moveInGrid } from "./move.ts";
+import { headerRow, moveInGrid, reachInGrid, type GridPosition } from "./move.ts";
+import {
+  cellsIn,
+  cellsToText,
+  createCopyText,
+  createPasteReader,
+  loadedRow,
+  loadRows,
+  mostChanged,
+  mostCopied,
+  pasteRange,
+  rangeBetween,
+  textToCells,
+  type GridRange,
+} from "./range.ts";
 import { isSame } from "./same.ts";
 import type { CellEdit, EditResult, GridRow, RowSource } from "./source.ts";
 import type { GridColumn } from "./view.ts";
@@ -42,6 +57,10 @@ import type { GridColumn } from "./view.ts";
 const overscan = 4;
 
 const step = 4;
+
+const keptSteps = 100;
+
+const saidProblems = 3;
 
 export interface GridCell {
   row: number;
@@ -75,7 +94,9 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
   span: RowSpan;
   drafts: GridDrafts;
   active: GridCell;
+  range: { anchor: GridCell; end: GridCell } | null;
   editor: GridEditor<T> | null;
+  notice: string;
   announcement: string;
 }
 
@@ -100,7 +121,15 @@ export type GridKey = Pick<
   "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "isComposing" | "getModifierState"
 >;
 
-export type ChangeMaker = (reason: "sort-press" | "cell-edit" | "cell-clear") => ChangeDetails;
+export type ChangeMaker = (
+  reason: "sort-press" | "cell-edit" | "cell-clear" | "cell-undo" | "cell-redo",
+) => ChangeDetails;
+
+interface Step extends CellRef {
+  from: unknown;
+  to: unknown;
+  version: string;
+}
 
 const sameSorts = (a: readonly DataTableSort[], b: readonly DataTableSort[]) =>
   a.length === b.length &&
@@ -155,12 +184,17 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     span: { start: 0, count: 0 },
     drafts: noDrafts,
     active: { row: 0, key: columns[0]?.key ?? "" },
+    range: null,
     editor: null,
+    notice: "",
     announcement: "",
   };
+  let done: (readonly Step[])[] = [];
+  let undone: (readonly Step[])[] = [];
 
   const update = (patch: Partial<GridState<T, C>>) => {
-    state = { ...state, ...patch };
+    const moved = patch.active !== undefined && patch.active !== state.active;
+    state = { ...state, ...(moved && { range: null, notice: "" }), ...patch };
     for (const listener of listeners) listener();
   };
 
@@ -207,6 +241,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       failure: rows.failure(),
       active: active.row === activeRow ? active : { ...active, row: activeRow },
       editor: openEditor,
+      ...((swapped || total !== state.total) && { range: null }),
       ...(rows.failure() && !state.failure && { announcement: t("dataGrid.loadFailed") }),
     });
     if (swapped && editor && editedRow === undefined) settleEditor();
@@ -254,7 +289,14 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const announceProblems = (from: Book, cells: readonly CellRef[]): Partial<GridState<T, C>> => {
     const said = cells.flatMap((cell) => problemText(from, cell));
-    return said.length === 0 ? {} : { announcement: said.join(" ") };
+    if (said.length === 0) return {};
+    const more = said.length - saidProblems;
+    return {
+      announcement: [
+        ...said.slice(0, saidProblems),
+        ...(more > 0 ? [t("dataGrid.more", { count: more })] : []),
+      ].join(" "),
+    };
   };
 
   const setDrafts = (from: Book, drafts: GridDrafts) => {
@@ -300,29 +342,83 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     );
   };
 
+  const applyChanges = (
+    changes: readonly CellChange[],
+    steps: readonly Step[],
+    details: ChangeDetails,
+  ) => {
+    if (changes.length === 0) return;
+    options.onCellsChange?.(changes, details);
+    if (details.canceled) return;
+    done = [...done, steps].slice(-keptSteps);
+    undone = [];
+    setDrafts(book, editCells(state.drafts, changes));
+    update({});
+    save();
+  };
+
+  const changeTo = (
+    column: C,
+    row: { id: string; version: string; data: T },
+    value: unknown,
+    before = cellValue(column, row.data),
+  ): { change: CellChange; step: Step } | undefined => {
+    const cell = { rowId: row.id, key: column.key };
+    const draft = draftAt(state.drafts, cell);
+    const from = shownValue(column, row);
+    const again = draft?.status === "rejected" || draft?.status === "unsaved";
+    if (!again && isSame(value, from)) return undefined;
+    const { version } = row;
+    return {
+      change: { ...cell, value, before, version },
+      step: { ...cell, from, to: value, version },
+    };
+  };
+
   const change = (
     column: C,
     row: { id: string; version: string; data: T },
     value: unknown,
     details: ChangeDetails,
-    before = cellValue(column, row.data),
+    before?: unknown,
   ) => {
-    const draft = draftAt(state.drafts, { rowId: row.id, key: column.key });
-    const again = draft?.status === "rejected" || draft?.status === "unsaved";
-    if (!again && isSame(value, shownValue(column, row))) return;
-    const changes: CellChange[] = [
-      {
-        rowId: row.id,
-        key: column.key,
-        value,
-        before,
-        version: row.version,
-      },
-    ];
-    options.onCellsChange?.(changes, details);
+    const made = changeTo(column, row, value, before);
+    if (made) applyChanges([made.change], [made.step], details);
+  };
+
+  const replay = (kind: "undo" | "redo", details: ChangeDetails) => {
+    const steps = (kind === "undo" ? done : undone).at(-1);
+    if (!steps) {
+      const notice = t(kind === "undo" ? "dataGrid.nothingToUndo" : "dataGrid.nothingToRedo");
+      update({ notice, announcement: notice });
+      return;
+    }
+    const changes = steps.flatMap(({ rowId, key, from, to, version }): CellChange[] => {
+      const [value, now] = kind === "undo" ? [from, to] : [to, from];
+      const column = columnOf(key);
+      const row = loadedRow(state.blocks, rowId);
+      if (!column || !row) return [{ rowId, key, value, before: now, version }];
+      if (!isSame(shownValue(column, row), now)) return [];
+      const before = cellValue(column, row.data);
+      return [{ rowId, key, value, before, version: row.version }];
+    });
+    if (changes.length > 0) options.onCellsChange?.(changes, details);
     if (details.canceled) return;
+    if (kind === "undo") {
+      done = done.slice(0, -1);
+      undone = [...undone, steps];
+    } else {
+      undone = undone.slice(0, -1);
+      done = [...done, steps];
+    }
+    if (changes.length === 0) {
+      replay(kind, details);
+      return;
+    }
+    const [{ rowId, key }] = changes as [CellChange];
+    const row = indexOfRow(state.blocks, rowId);
     setDrafts(book, editCells(state.drafts, changes));
-    update({});
+    update(row === undefined || !columnOf(key) ? {} : { active: { row, key } });
     save();
   };
 
@@ -388,11 +484,141 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const value = shownValue(column, row);
     const opened = { text: editText(column, value), value };
     const text = typed && (type === "text" || type === "number") ? "" : opened.text;
-    update({ editor: { ...active, record: row, opened, text, incomplete: false, problem: null } });
+    update({
+      range: null,
+      editor: { ...active, record: row, opened, text, incomplete: false, problem: null },
+    });
     return true;
   };
 
+  const position = ({ row, key }: GridCell): GridPosition => ({
+    row,
+    column: Math.max(
+      0,
+      state.columns.findIndex((column) => column.key === key),
+    ),
+  });
+
+  const range = (): GridRange | null =>
+    state.range && rangeBetween(position(state.range.anchor), position(state.range.end));
+
+  const chosen = (): GridRange | null => {
+    const { active } = state;
+    return active.row === headerRow || (state.total ?? 0) === 0
+      ? null
+      : (range() ?? rangeBetween(position(active), position(active)));
+  };
+
+  const say = (notice: string) => update({ notice, announcement: notice });
+
+  const withRows = <R>(
+    area: GridRange,
+    most: number,
+    run: (rows: readonly GridRow<T>[]) => R,
+  ): R | Promise<R | undefined> | undefined => {
+    if (cellsIn(area) > most) {
+      say(t("dataGrid.tooMany", { count: most }));
+      return undefined;
+    }
+    const from = book;
+    const { order } = state;
+    const rows = loadRows(from.source, order, state.blocks, area);
+    if (!(rows instanceof Promise)) return run(rows);
+    return rows.then(
+      (all) => (from === book && order === state.order ? run(all) : undefined),
+      () => {
+        say(t("dataGrid.loadFailed"));
+        return undefined;
+      },
+    );
+  };
+
+  const copy = (): string | Promise<string | undefined> | undefined => {
+    const area = chosen();
+    if (!area) return undefined;
+    const within = state.columns.slice(area.left, area.right + 1);
+    const textFor = createCopyText(options.locale());
+    return withRows(area, mostCopied, (rows) => {
+      update({ announcement: t("dataGrid.copied", { count: cellsIn(area) }) });
+      return cellsToText(
+        rows.map((row) =>
+          within.map((column) => textFor(column, shownValue(column, row), row.data)),
+        ),
+      );
+    });
+  };
+
+  const changeArea = (
+    area: GridRange,
+    read: (column: C, row: T, at: GridPosition) => CellReading | undefined,
+    details: ChangeDetails,
+  ) => {
+    const within = state.columns.slice(area.left, area.right + 1);
+    return withRows(area, mostChanged, (rows) => {
+      let refused = 0;
+      const made = rows.flatMap((row, down) =>
+        within.flatMap((column, along) => {
+          const reading = read(column, row.data, { row: down, column: along });
+          if (!reading) return [];
+          if (isEditable(column, row.data) && "value" in reading)
+            return changeTo(column, row, reading.value) ?? [];
+          refused += 1;
+          return [];
+        }),
+      );
+      applyChanges(
+        made.map(({ change: entry }) => entry),
+        made.map(({ step: entry }) => entry),
+        details,
+      );
+      return refused;
+    });
+  };
+
+  const paste = (text: string, details: ChangeDetails) => {
+    const from = chosen();
+    const { active } = state;
+    if (!from || text === "" || !book.source.commit) return;
+    const cells = textToCells(text);
+    const area = pasteRange(from, cells);
+    const bottom = Math.min(area.bottom, state.total! - 1);
+    const right = Math.min(area.right, state.columns.length - 1);
+    const shown = { ...area, bottom, right };
+    const width = Math.max(...cells.map((line) => line.length));
+    const readText = createPasteReader(t, options.locale());
+    const beyond = cellsIn(area) - cellsIn(shown);
+    const first = state.columns[area.left]!.key;
+    const last = state.columns[right]!.key;
+    const finish = (refused: number | undefined) => {
+      if (refused === undefined || details.canceled) return;
+      if (state.active === active && cellsIn(shown) > 1)
+        select({ row: area.top, key: first }, { row: bottom, key: last });
+      const count = refused + beyond;
+      if (count > 0) say(t("dataGrid.leftOut", { count }));
+    };
+    const refused = changeArea(
+      shown,
+      (column, row, at) => {
+        const value = cells[at.row % cells.length]![at.column % width];
+        return value === undefined ? undefined : readText(column, value, row);
+      },
+      details,
+    );
+    if (refused instanceof Promise) void refused.then(finish);
+    else finish(refused);
+  };
+
   const clear = (details: ChangeDetails): boolean => {
+    const area = range();
+    if (area) {
+      const finish = (count: number | undefined) => {
+        if (count && !details.canceled) say(t("dataGrid.leftOut", { count }));
+      };
+      const refused = changeArea(area, (column, row) => readCell(column, "", row, t), details);
+      if (refused instanceof Promise) void refused.then(finish);
+      else finish(refused);
+      return true;
+    }
     const column = columnOf(state.active.key);
     const row = rowOf(state.active);
     if (!column || !row || !isEditable(column, row.data)) return false;
@@ -401,6 +627,30 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     if ("problem" in reading) update({ announcement: reading.problem });
     else change(column, row, reading.value, details);
     return true;
+  };
+
+  const select = (anchor: GridCell, end: GridCell) => {
+    const same = anchor.row === end.row && anchor.key === end.key;
+    update({ range: same ? null : { anchor, end } });
+  };
+
+  const extendTo = (end: GridCell): boolean => {
+    const { active, range: from } = state;
+    if (active.row === headerRow || end.row === headerRow || state.editor) return false;
+    if (from?.end.row !== end.row || from.end.key !== end.key) select(from?.anchor ?? active, end);
+    return true;
+  };
+
+  const saySelected = () => {
+    const area = range();
+    if (!area) return;
+    const announcement = t("dataGrid.selected", {
+      first: state.columns[area.left]!.header,
+      top: area.top + 2,
+      last: state.columns[area.right]!.header,
+      bottom: area.bottom + 2,
+    });
+    update({ announcement });
   };
 
   const setOrder = (order: Partial<GridOrder>) => {
@@ -421,23 +671,57 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return true;
   };
 
-  const move = (key: string, { jump = false, rtl = false } = {}): GridCell | undefined => {
-    const { active } = state;
-    const column = Math.max(
-      0,
-      state.columns.findIndex((entry) => entry.key === active.key),
-    );
-    const { size, rowSize } = place;
-    const to = moveInGrid(
-      { row: active.row, column },
-      { key, jump, rtl },
-      {
-        rows: state.total ?? 0,
-        columns: state.columns.length,
-        page: Math.max(1, Math.floor(size / rowSize) - 1 || 1),
-      },
-    );
-    return to && { row: to.row, key: state.columns[to.column]?.key ?? "" };
+  const cellAt = (to: GridPosition | undefined): GridCell | undefined =>
+    to && { row: to.row, key: state.columns[to.column]?.key ?? "" };
+
+  const gridSize = () => ({
+    rows: state.total ?? 0,
+    columns: state.columns.length,
+    page: Math.max(1, Math.floor(place.size / place.rowSize) - 1 || 1),
+  });
+
+  const move = (key: string, { jump = false, rtl = false } = {}): GridCell | undefined =>
+    cellAt(moveInGrid(position(state.active), { key, jump, rtl }, gridSize()));
+
+  const pressForRange = (
+    key: GridKey,
+    make: ChangeMaker,
+    rtl: boolean,
+  ): "done" | "held" | undefined => {
+    const jump = key.ctrlKey || key.metaKey;
+    const letter = key.key.toLowerCase();
+    if (jump && !key.altKey && (letter === "z" || letter === "y")) {
+      const redo = letter === "y" || key.shiftKey;
+      replay(redo ? "redo" : "undo", make(redo ? "cell-redo" : "cell-undo"));
+      return "done";
+    }
+    if (key.altKey) return undefined;
+    if (key.key === "Escape" && state.range) {
+      update({ range: null });
+      return "held";
+    }
+    const { active, total } = state;
+    const first = state.columns[0]?.key;
+    const last = state.columns.at(-1)?.key;
+    if (active.row === headerRow || !total || first === undefined || last === undefined)
+      return undefined;
+    const { anchor, end } = state.range ?? { anchor: active, end: active };
+    const hold = (from: GridCell, to: GridCell) => {
+      select(from, to);
+      saySelected();
+      return "held" as const;
+    };
+    if (jump && !key.shiftKey && letter === "a")
+      return hold({ row: 0, key: first }, { row: total - 1, key: last });
+    if (key.key === " " && key.shiftKey && !jump)
+      return hold({ row: anchor.row, key: first }, { row: end.row, key: last });
+    if (key.key === " " && jump && !key.shiftKey)
+      return hold({ row: 0, key: anchor.key }, { row: total - 1, key: end.key });
+    if (!key.shiftKey) return undefined;
+    const to = cellAt(reachInGrid(position(end), { key: key.key, jump, rtl }, gridSize()));
+    if (!to || !extendTo(to)) return undefined;
+    saySelected();
+    return "done";
   };
 
   const pressInEditor = (key: GridKey, make: ChangeMaker): "done" | undefined => {
@@ -453,9 +737,16 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return "done";
   };
 
-  const press = (key: GridKey, make: ChangeMaker, rtl = false): "done" | "typing" | undefined => {
+  const press = (
+    key: GridKey,
+    make: ChangeMaker,
+    rtl = false,
+  ): "done" | "held" | "typing" | undefined => {
     if (state.editor) return pressInEditor(key, make);
     const { active } = state;
+    if (state.notice !== "") update({ notice: "" });
+    const ranged = pressForRange(key, make, rtl);
+    if (ranged) return ranged;
     if (replaces(key)) return open(true) ? "typing" : undefined;
     if (key.altKey || key.shiftKey) return undefined;
     const jump = key.ctrlKey || key.metaKey;
@@ -524,6 +815,11 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         sorts,
         filters,
         columns: nextColumns,
+        range:
+          nextColumns.length === state.columns.length &&
+          nextColumns.every(({ key }, at) => key === state.columns[at]!.key)
+            ? state.range
+            : null,
         active: nextColumns.some(({ key }) => key === active.key)
           ? active
           : { ...active, key: nextColumns[0]?.key ?? "" },
@@ -532,7 +828,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         const old = book;
         save(old);
         book = openBook(next.source, orderNow());
-        state = { ...state, drafts: noDrafts };
+        state = { ...state, drafts: noDrafts, range: null };
+        done = [];
+        undone = [];
         const left = [...old.drafts].flatMap(([rowId, row]) =>
           [...row.keys()].map((key) => ({ rowId, key })),
         );
@@ -559,6 +857,17 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     },
     top: () => place.top,
     activate,
+    extendTo,
+    collapse: () => {
+      if (state.range) update({ range: null });
+    },
+    range,
+    copy,
+    copyFailed: () => {
+      if (state.notice === "") say(t("dataGrid.copyFailed"));
+    },
+    paste,
+    clear,
     press,
     open,
     type: (text: string, incomplete: boolean) => {

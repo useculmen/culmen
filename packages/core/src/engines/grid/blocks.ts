@@ -38,12 +38,18 @@ export interface RowLoader<T> {
 export const rowAt = <T>(blocks: GridBlocks<T>, index: number): GridRow<T> | undefined =>
   blocks.get(Math.floor(index / blockSize))?.[index % blockSize];
 
+const placesOf = new WeakMap<object, ReadonlyMap<string, number>>();
+
 export const indexOfRow = <T>(blocks: GridBlocks<T>, id: string): number | undefined => {
-  for (const [block, rows] of blocks) {
-    const at = rows.findIndex((row) => row.id === id);
-    if (at !== -1) return block * blockSize + at;
-  }
-  return undefined;
+  const places =
+    placesOf.get(blocks) ??
+    new Map(
+      [...blocks].flatMap(([block, rows]) =>
+        rows.map((row, at): [string, number] => [row.id, block * blockSize + at]),
+      ),
+    );
+  placesOf.set(blocks, places);
+  return places.get(id);
 };
 
 const ask = <A>(
