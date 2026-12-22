@@ -1,4 +1,4 @@
-import { createMemo, For, omit } from "solid-js";
+import { createMemo, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { findMatches, markPassages, type Passage } from "@culmen/core";
 
@@ -18,10 +18,12 @@ export function Highlight(props: HighlightProps) {
   );
   return (
     <span {...rest} class={["culmen-highlight", props.class]}>
-      <For each={parts()}>
-        {(part) =>
-          part.marked ? <mark class="culmen-highlight__mark">{part.text}</mark> : part.text
-        }
+      <For each={parts()} keyed={false}>
+        {(part) => (
+          <Show when={part().marked} fallback={part().text}>
+            <mark class="culmen-highlight__mark">{part().text}</mark>
+          </Show>
+        )}
       </For>
     </span>
   );
