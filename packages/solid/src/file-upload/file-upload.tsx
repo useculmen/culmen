@@ -9,7 +9,7 @@ import {
   FileInputTrigger,
   formatFileSize,
 } from "@ui-sdk/solid/file-input";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/file-upload";
 import { Field } from "../field/field.tsx";
 import { FileIcon } from "../file-icon/file-icon.tsx";
@@ -36,7 +36,7 @@ export interface FileUploadProps extends FileUploadSpecProps {
   maxSize?: number;
   value?: File[];
   defaultValue?: File[];
-  onValueChange?: (files: File[]) => void;
+  onValueChange?: (files: File[], details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
   prompt?: string;
   browseLabel?: string;
@@ -76,7 +76,9 @@ export function FileUpload(props: FileUploadProps) {
           class="culmen-file-upload"
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(files: File[]) => merged.onValueChange?.(files)}
+          onValueChange={(value: File[], details: ChangeDetails) =>
+            merged.onValueChange?.(value, attributeChange(details))
+          }
           onReject={(rejected: FileUploadRejection[]) => merged.onReject?.(rejected)}
         >
           <FileInputDropzone class="culmen-file-upload__dropzone">

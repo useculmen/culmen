@@ -1,3 +1,4 @@
+import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const slots =
@@ -25,6 +26,12 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    length: { type: "number", holds: "How many characters the code has. 6 by default" },
+    groupSize: { type: "number", holds: "How many characters each group has. 3 by default" },
   },
   state: {
     value: { type: "string", holds: "The code entered so far" },

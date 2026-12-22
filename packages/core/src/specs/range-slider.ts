@@ -1,3 +1,4 @@
+import { fieldData, nameData, rangeData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const thumb = (label: string) =>
@@ -22,6 +23,13 @@ export default defineSpec({
   props: {
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    ...rangeData,
+    startLabel: { type: "string", holds: "The accessible name of the lower thumb" },
+    endLabel: { type: "string", holds: "The accessible name of the upper thumb" },
   },
   state: {
     value: { type: "readonly [number, number]", holds: "The start and end of the selected range" },

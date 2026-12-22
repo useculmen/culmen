@@ -1,3 +1,5 @@
+import type { ActionSpec, DataSpec } from "./contract.ts";
+
 export const categories = {
   foundations: {
     label: "Foundations",
@@ -61,7 +63,9 @@ export interface ComponentSpec {
   summary: string;
   parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;
   props: Record<string, PropSpec>;
+  data?: Record<string, DataSpec>;
   state?: Record<string, StateSpec>;
+  actions?: Record<string, ActionSpec>;
   markup: Markup;
   dataAttributes: readonly `data-${string}`[];
   cssVars: readonly `--culmen-${string}`[];
@@ -102,6 +106,8 @@ export const specArgTypes = (spec: ComponentSpec) =>
       },
     ]),
   );
+export * from "./change.ts";
+export * from "./contract.ts";
 export * from "./messages.ts";
 export * from "./theme.ts";
 export * from "./loading.ts";

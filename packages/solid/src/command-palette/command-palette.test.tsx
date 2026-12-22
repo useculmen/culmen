@@ -86,3 +86,25 @@ test("draws a search icon and lines up commands with and without an icon", async
   const [home, settings] = [...document.querySelectorAll('[role="option"]')];
   await expect.poll(() => labelStart(settings!) - labelStart(home!)).toBeCloseTo(0, 0);
 });
+
+test("a refused query leaves the typed text and the list as they were", async () => {
+  dispose = render(
+    () => (
+      <CommandPalette
+        items={commandPaletteItems}
+        defaultOpen
+        defaultQuery="set"
+        onQueryChange={(query, details) => query.includes("z") && details.cancel()}
+      />
+    ),
+    document.body,
+  );
+  flush();
+  await expect.poll(visible).toEqual(["Open settings"]);
+  const input = document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+  input.focus();
+  input.setSelectionRange(3, 3);
+  await userEvent.keyboard("zt");
+  await expect.poll(() => input.value).toBe("sett");
+  expect(visible()).toEqual(["Open settings"]);
+});

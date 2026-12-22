@@ -194,7 +194,7 @@ export function describeFileUpload(render: Render<FileUploadContract>, { scripte
       const { root, remove } = mount({ onValueChange });
       remove.click();
       await vi.waitFor(() => expect(names(root)).toEqual([]));
-      expect(onValueChange).toHaveBeenLastCalledWith([]);
+      expect(onValueChange).toHaveBeenLastCalledWith([], expect.anything());
     });
 
     test("submits its files under its name and asks for one when required", () => {

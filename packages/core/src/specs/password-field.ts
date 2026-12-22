@@ -1,3 +1,4 @@
+import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const toggleIcon = (state: string) =>
@@ -24,6 +25,16 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    autocomplete: {
+      type: "option",
+      options: ["current-password", "new-password"],
+      holds: "Whether the person types a password they have or chooses a new one",
+    },
+    toggleLabel: { type: "string", holds: "The accessible name of the button that shows it" },
   },
   state: {
     value: { type: "string", holds: "The password in the field" },

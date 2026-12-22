@@ -1,8 +1,9 @@
 import { children, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/range-slider";
 import { useLocale } from "../locale/locale.tsx";
+import { changeFrom } from "../change.ts";
 
 type RangeSliderSpecProps = SpecProps<typeof spec>;
 
@@ -28,7 +29,7 @@ export interface RangeSliderProps
   endLabel?: string;
   value?: readonly [number, number];
   defaultValue?: readonly [number, number];
-  onValueChange?: (value: RangeSliderValue) => void;
+  onValueChange?: (value: RangeSliderValue, details: ChangeDetails) => void;
 }
 
 const pixels = (length: string) =>
@@ -88,15 +89,21 @@ export function RangeSlider(props: RangeSliderProps) {
   };
   const inputs: HTMLInputElement[] = [];
 
-  const commit = (index: 0 | 1, wanted: number) => {
+  const commit = (
+    index: 0 | 1,
+    wanted: number,
+    reason: "input-change" | "track-press",
+    event: Event,
+  ) => {
     const [start, end] = current();
     const next: RangeSliderValue =
       index === 0 ? [Math.min(wanted, end), end] : [start, Math.max(wanted, start)];
+    const details = changeFrom(reason, event);
     if (next[0] !== start || next[1] !== end) {
-      setMoved(next);
-      merged.onValueChange?.(next);
+      merged.onValueChange?.(next, details);
+      if (!details.canceled) setMoved(next);
     }
-    const shown = merged.value ?? next;
+    const shown = merged.value ?? (details.canceled ? [start, end] : next);
     for (const [position, input] of inputs.entries()) input.value = String(shown[position]);
   };
 
@@ -114,7 +121,7 @@ export function RangeSlider(props: RangeSliderProps) {
     const index = wanted <= end && Math.abs(wanted - start) <= Math.abs(wanted - end) ? 0 : 1;
     event.preventDefault();
     inputs[index]!.focus();
-    commit(index, wanted);
+    commit(index, wanted, "track-press", event);
   };
 
   const thumb = (index: 0 | 1) => (
@@ -138,7 +145,7 @@ export function RangeSlider(props: RangeSliderProps) {
       aria-valuetext={
         merged.format === undefined ? undefined : formatter().format(current()[index])
       }
-      onInput={(event) => commit(index, event.currentTarget.valueAsNumber)}
+      onInput={(event) => commit(index, event.currentTarget.valueAsNumber, "input-change", event)}
     />
   );
 

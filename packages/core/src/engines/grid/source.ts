@@ -1,0 +1,38 @@
+import type { DataTableSort } from "../../data-table.ts";
+import type { GridFilter } from "../../filter.ts";
+
+export interface GridQuery {
+  filters: readonly GridFilter[];
+  sorts: readonly DataTableSort[];
+  offset: number;
+  limit: number;
+}
+
+export interface GridRow<T> {
+  id: string;
+  version: string;
+  data: T;
+}
+
+export interface GridPage<T> {
+  rows: readonly GridRow<T>[];
+  total: number;
+}
+
+export interface CellEdit {
+  rowId: string;
+  key: string;
+  value: unknown;
+  version: string;
+}
+
+export type EditResult =
+  | { status: "saved"; version: string }
+  | { status: "conflict"; current: unknown; version: string }
+  | { status: "rejected"; message: string };
+
+export interface RowSource<T> {
+  query: (query: GridQuery, signal: AbortSignal) => Promise<GridPage<T>> | GridPage<T>;
+  subscribe?: (onChange: (ids: readonly string[]) => void) => () => void;
+  commit?: (edits: readonly CellEdit[]) => Promise<readonly EditResult[]>;
+}

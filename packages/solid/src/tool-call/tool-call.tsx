@@ -37,7 +37,7 @@ export function ToolCall(props: ToolCallProps) {
       open={disclosure.open()}
       onToggle={disclosure.onToggle}
     >
-      <summary class="culmen-tool-call__summary">
+      <summary onClick={disclosure.onPress} class="culmen-tool-call__summary">
         <span class="culmen-tool-call__tool">{merged.tool}</span>
         <Icon
           class="culmen-tool-call__icon"

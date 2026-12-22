@@ -90,7 +90,10 @@ export function describeDateRangePicker(
       expect(dialog()).not.toBe(null);
       expect(onValueChange).not.toHaveBeenCalled();
       await userEvent.click(day("October 22"));
-      expect(onValueChange).toHaveBeenLastCalledWith(["2026-10-14", "2026-10-22"]);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["2026-10-14", "2026-10-22"],
+        expect.anything(),
+      );
       expect([start.value, end.value]).toEqual(["10/14/2026", "10/22/2026"]);
       expect(dialog()).toBe(null);
     });
@@ -100,7 +103,10 @@ export function describeDateRangePicker(
       const { start, end } = mount({ onValueChange });
       await userEvent.type(start, "11/03/2026{Enter}");
       await userEvent.type(end, "11/09/2026{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith(["2026-11-03", "2026-11-09"]);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["2026-11-03", "2026-11-09"],
+        expect.anything(),
+      );
     });
 
     test("marks an end typed before the start as invalid", async () => {

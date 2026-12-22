@@ -6,10 +6,11 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from "@ui-sdk/solid/date-picker";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/date-picker";
 import { CalendarBody } from "../calendar/calendar.tsx";
 import { Field } from "../field/field.tsx";
+import { attributed } from "../change.ts";
 
 type DatePickerSpecProps = SpecProps<typeof spec>;
 
@@ -38,7 +39,7 @@ export interface DatePickerProps
   name?: string;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
   min?: string;
   max?: string;
   locale?: string;
@@ -48,9 +49,9 @@ export interface DatePickerProps
   months?: number;
   defaultOpen?: boolean;
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   month?: string;
-  onMonthChange?: (month: string) => void;
+  onMonthChange?: (month: string, details: ChangeDetails) => void;
 }
 
 export function DatePicker(props: DatePickerProps) {
@@ -98,9 +99,11 @@ export function DatePicker(props: DatePickerProps) {
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),
     ...(merged.defaultOpen === undefined ? {} : { defaultOpen: merged.defaultOpen }),
     ...(merged.open === undefined ? {} : { open: merged.open }),
-    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: merged.onOpenChange }),
+    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: attributed(merged.onOpenChange) }),
     ...(merged.month === undefined ? {} : { month: merged.month }),
-    ...(merged.onMonthChange === undefined ? {} : { onMonthChange: merged.onMonthChange }),
+    ...(merged.onMonthChange === undefined
+      ? {}
+      : { onMonthChange: attributed(merged.onMonthChange) }),
     months: merged.months,
   });
   return (
@@ -120,7 +123,9 @@ export function DatePicker(props: DatePickerProps) {
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value) => merged.onValueChange?.(value as string | null)}
+          onValueChange={(value, details) =>
+            merged.onValueChange?.(value as string | null, attributeChange(details))
+          }
         >
           <DatePickerInput {...rest} {...control} class="culmen-date-picker__input" />
           <DatePickerTrigger

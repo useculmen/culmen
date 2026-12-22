@@ -95,7 +95,7 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
       await userEvent.click(trigger);
       expect(trigger.getAttribute("aria-expanded")).toBe("true");
       await userEvent.click(day("October 22"));
-      expect(onValueChange).toHaveBeenLastCalledWith("2026-10-22");
+      expect(onValueChange).toHaveBeenLastCalledWith("2026-10-22", expect.anything());
       expect(input.value).toBe("10/22/2026");
       expect(dialog()).toBe(null);
       expect(document.activeElement).toBe(trigger);
@@ -108,14 +108,14 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
       await settle();
       expect(document.activeElement).toBe(day("October 14"));
       await userEvent.keyboard("{ArrowDown}{ArrowRight}{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("2026-10-22");
+      expect(onValueChange).toHaveBeenLastCalledWith("2026-10-22", expect.anything());
     });
 
     test("reads a typed date on Enter", async () => {
       const onValueChange = vi.fn();
       const { input } = mount({ onValueChange });
       await userEvent.type(input, "11/03/2026{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("2026-11-03");
+      expect(onValueChange).toHaveBeenLastCalledWith("2026-11-03", expect.anything());
     });
 
     test("closes with Escape without choosing and returns focus", async () => {

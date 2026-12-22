@@ -1,3 +1,4 @@
+import { fieldData, nameData, rangeData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -22,6 +23,12 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    ...rangeData,
+    largeStep: { type: "number", holds: "The distance Page Up and Page Down move" },
   },
   state: {
     value: { type: "number | null", holds: "The number, or null when the field is empty" },

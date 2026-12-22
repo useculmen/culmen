@@ -1,7 +1,7 @@
 import { For, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { TimeInput, TimeInputSegment } from "@ui-sdk/solid/time-input";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/time-field";
 import { Field } from "../field/field.tsx";
 import { useLocale } from "../locale/locale.tsx";
@@ -23,7 +23,7 @@ export interface TimeFieldProps extends TimeFieldSpecProps {
   locale?: string;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
 }
 
 export function TimeField(props: TimeFieldProps) {
@@ -67,7 +67,9 @@ export function TimeField(props: TimeFieldProps) {
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value: string | null) => merged.onValueChange?.(value)}
+          onValueChange={(value: string | null, details: ChangeDetails) =>
+            merged.onValueChange?.(value, attributeChange(details))
+          }
         >
           {(state) => (
             <For each={state.segments} keyed={(segment) => segment.key}>

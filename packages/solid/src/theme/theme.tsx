@@ -2,9 +2,11 @@ import { createContext, createEffect, createSignal, onSettled, useContext } from
 import type { JSX } from "@solidjs/web";
 import {
   applyThemeMode,
+  createChange,
   isThemeMode,
   resolveThemeMode,
   themeStorageKey,
+  type ChangeDetails,
   type ResolvedThemeMode,
   type ThemeMode,
 } from "@culmen/core";
@@ -12,7 +14,7 @@ import {
 export interface ThemeState {
   mode: () => ThemeMode;
   resolvedMode: () => ResolvedThemeMode;
-  setMode: (mode: ThemeMode) => void;
+  setMode: (mode: ThemeMode, details?: ChangeDetails) => void;
 }
 
 const Theme = createContext<ThemeState>({
@@ -24,7 +26,7 @@ const Theme = createContext<ThemeState>({
 export interface ThemeProviderProps {
   mode?: ThemeMode;
   defaultMode?: ThemeMode;
-  onModeChange?: (mode: ThemeMode) => void;
+  onModeChange?: (mode: ThemeMode, details: ChangeDetails) => void;
   storageKey?: string | null;
   children: JSX.Element;
 }
@@ -51,6 +53,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
   );
   const [prefersDark, setPrefersDark] = createSignal(false);
   const mode = () => props.mode ?? chosen();
+  let requests = 0;
   onSettled(() => {
     const query = matchMedia("(prefers-color-scheme: dark)");
     const update = () => setPrefersDark(query.matches);
@@ -64,10 +67,12 @@ export function ThemeProvider(props: ThemeProviderProps) {
       value={{
         mode,
         resolvedMode: () => resolveThemeMode(mode(), prefersDark()),
-        setMode: (next) => {
+        setMode: (next, details = createChange("imperative")) => {
+          const request = ++requests;
+          props.onModeChange?.(next, details);
+          if (details.canceled || request !== requests) return;
           setChosen(next);
           write(storageKey(), next);
-          props.onModeChange?.(next);
         },
       }}
     >

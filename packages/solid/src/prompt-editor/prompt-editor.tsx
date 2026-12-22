@@ -30,6 +30,8 @@ import {
   type TriggerDefinition,
 } from "@ui-sdk/solid/trigger-menu";
 import {
+  createChange,
+  type ChangeDetails,
   canSubmitPrompt,
   checkAttachments,
   describeRejections,
@@ -52,6 +54,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useLocale } from "../locale/locale.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
+import { changeFrom, createSelectChange } from "../change.ts";
 
 type PromptEditorSpecProps = SpecProps<typeof spec>;
 
@@ -77,7 +80,7 @@ export interface PromptEditorProps
   class?: string;
   value?: PromptValue;
   defaultValue?: PromptValue;
-  onValueChange?: (value: PromptValue, reason: PromptEditorChangeReason) => void;
+  onValueChange?: (value: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
   history?: readonly PromptValue[];
@@ -94,7 +97,7 @@ export interface PromptEditorProps
   onRemoveAttachment?: (id: string) => void;
   models?: readonly PromptModel[];
   model?: string;
-  onModelChange?: (model: string) => void;
+  onModelChange?: (model: string, details: ChangeDetails) => void;
   submitLabel?: string;
   stopLabel?: string;
   attachLabel?: string;
@@ -195,9 +198,10 @@ export function PromptEditor(props: PromptEditorProps) {
   let recalled: PromptValue | undefined;
   let layer: { sync: () => void } | undefined;
 
-  const change = (next: PromptValue, reason: PromptEditorChangeReason) => {
-    setDraft(next);
-    merged.onValueChange?.(next, reason);
+  const report = (next: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => {
+    merged.onValueChange?.(next, details);
+    if (!details.canceled) setDraft(next);
+    return !details.canceled;
   };
 
   const write = (reason: PromptEditorChangeReason, edit: () => void) => {
@@ -205,6 +209,11 @@ export function PromptEditor(props: PromptEditorProps) {
     edit();
     cause = undefined;
   };
+
+  const changeModel = createSelectChange(
+    () => ({ value: merged.model }),
+    () => merged.onModelChange,
+  );
 
   const triggers = createMemo(() => [
     ...(merged.mentions ? [rule("@", "mention", merged.mentions)] : []),
@@ -267,7 +276,7 @@ export function PromptEditor(props: PromptEditorProps) {
     merged.onSubmit?.(current, promptToText(current));
     setRejected(undefined);
     history.reset();
-    change([], "submit");
+    report([], changeFrom("submit"));
   };
 
   const label = (text: string) =>
@@ -397,10 +406,14 @@ export function PromptEditor(props: PromptEditorProps) {
               return attachPaste(text);
             }
           }
+          setRejected(undefined);
+          const { source, event } = details;
+          const change = cause
+            ? changeFrom(cause)
+            : createChange(details.reason, { source, event });
+          if (!report(next, change)) return details.cancel();
           latest = next;
           if (cause === "history") recalled = next;
-          setRejected(undefined);
-          change(next, cause ?? details.reason);
         }}
         onSubmit={send}
       >
@@ -494,7 +507,7 @@ export function PromptEditor(props: PromptEditorProps) {
               class="culmen-prompt-input__model"
               aria-label={merged.modelLabel ?? t("promptInput.model")}
               disabled={merged.disabled}
-              onChange={(event) => merged.onModelChange?.(event.currentTarget.value)}
+              onChange={changeModel}
             >
               <For each={merged.models}>
                 {(model) => (

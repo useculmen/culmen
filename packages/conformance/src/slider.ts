@@ -67,7 +67,7 @@ export function describeSlider(render: Render<SliderContract>, { scripted = true
       expect(output.textContent).toBe("40");
       input.focus();
       await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-      expect(onValueChange.mock.calls).toEqual([[41], [42]]);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([41, 42]);
       expect(output.textContent).toBe("42");
     });
 
@@ -76,7 +76,7 @@ export function describeSlider(render: Render<SliderContract>, { scripted = true
       const { input, output } = mount({ value: 30, onValueChange });
       input.focus();
       await userEvent.keyboard("{ArrowRight}");
-      expect(onValueChange).toHaveBeenCalledWith(31);
+      expect(onValueChange).toHaveBeenCalledWith(31, expect.anything());
       expect(input.value).toBe("30");
       expect(output.textContent).toBe("30");
     });

@@ -63,7 +63,7 @@ export function describeOtpField(render: Render<OtpFieldContract>, { scripted = 
       const onComplete = vi.fn();
       const { input } = mount({ onValueChange, onComplete });
       await userEvent.type(input, "482913");
-      expect(onValueChange).toHaveBeenLastCalledWith("482913");
+      expect(onValueChange).toHaveBeenLastCalledWith("482913", expect.anything());
       expect(onComplete).toHaveBeenCalledWith("482913");
     });
 

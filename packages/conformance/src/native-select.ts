@@ -75,14 +75,14 @@ export function describeNativeSelect(
       const select = mount({ defaultValue: "viewer", onValueChange });
       expect(select.value).toBe("viewer");
       await userEvent.selectOptions(select, "admin");
-      expect(onValueChange).toHaveBeenCalledWith("admin");
+      expect(onValueChange).toHaveBeenCalledWith("admin", expect.anything());
     });
 
     test.runIf(scripted)("stays as given while controlled", async () => {
       const onValueChange = vi.fn();
       const select = mount({ value: "viewer", onValueChange });
       await userEvent.selectOptions(select, "admin");
-      expect(onValueChange).toHaveBeenCalledWith("admin");
+      expect(onValueChange).toHaveBeenCalledWith("admin", expect.anything());
       expect(select.value).toBe("viewer");
     });
 

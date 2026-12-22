@@ -1,3 +1,4 @@
+import { createChange, type ChangeDetails } from "@culmen/core";
 import { createSignal, For, merge, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
@@ -17,6 +18,7 @@ import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconName } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
+import { attributed, changeFrom, createTextRestore } from "../change.ts";
 
 export interface CommandPaletteItem {
   value: string;
@@ -51,13 +53,13 @@ export interface CommandPaletteProps {
   onAction?: (value: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   query?: string;
   defaultQuery?: string;
-  onQueryChange?: (query: string) => void;
+  onQueryChange?: (query: string, details: ChangeDetails) => void;
   pages?: string[];
   defaultPages?: string[];
-  onPagesChange?: (pages: string[]) => void;
+  onPagesChange?: (pages: string[], details: ChangeDetails) => void;
   shortcut?: string;
   inline?: boolean;
   label?: string;
@@ -121,24 +123,34 @@ export function CommandPalette(props: CommandPaletteProps) {
   const merged = merge({} as const, props);
   const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
   const open = () => merged.open ?? shown();
-  const change = (next: boolean) => {
-    setShown(next);
-    merged.onOpenChange?.(next);
+  const change = (next: boolean, details: ChangeDetails) => {
+    merged.onOpenChange?.(next, details);
+    if (!details.canceled) setShown(next);
+  };
+  const text = createTextRestore();
+  let input!: HTMLInputElement;
+  const changeQuery = (query: string, details: ChangeDetails) => {
+    attributed(merged.onQueryChange)(query, details);
+    if (details.canceled && details.reason === "input-change")
+      text.restore(input, merged.query ?? "");
+    text.forget();
   };
   const commandState = () => ({
     ...(merged.query === undefined ? {} : { query: merged.query }),
     ...(merged.defaultQuery === undefined ? {} : { defaultQuery: merged.defaultQuery }),
-    ...(merged.onQueryChange === undefined ? {} : { onQueryChange: merged.onQueryChange }),
+    ...(merged.onQueryChange === undefined ? {} : { onQueryChange: changeQuery }),
     ...(merged.pages === undefined ? {} : { pages: merged.pages }),
     ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
-    ...(merged.onPagesChange === undefined ? {} : { onPagesChange: merged.onPagesChange }),
+    ...(merged.onPagesChange === undefined
+      ? {}
+      : { onPagesChange: attributed(merged.onPagesChange) }),
   });
   useShortcut(
     () => merged.shortcut,
-    () => change(!open()),
+    (event) => change(!open(), changeFrom("shortcut", event)),
   );
   return (
-    <Dialog open={open()} onOpenChange={change} modal={!merged.inline}>
+    <Dialog open={open()} onOpenChange={attributed(change)} modal={!merged.inline}>
       <DialogContent
         class={["culmen-command-palette", merged.class]}
         aria-label={merged.label ?? t("commandPalette.label")}
@@ -147,14 +159,18 @@ export function CommandPalette(props: CommandPaletteProps) {
         <Command
           {...commandState()}
           class="culmen-command-palette__command"
-          onAction={(value: string) => {
+          onAction={(value: string, { source, event }) => {
             merged.onAction?.(value);
-            change(false);
+            change(false, createChange("item-press", { source, event }));
           }}
         >
           <div class="culmen-command-palette__search">
             <Icon name="search" class="culmen-command-palette__icon" decorative />
             <CommandInput
+              ref={(element: HTMLInputElement) => {
+                input = element;
+              }}
+              onBeforeInput={() => text.remember(input)}
               class="culmen-command-palette__input"
               aria-label={merged.label ?? t("commandPalette.label")}
               placeholder={merged.placeholder ?? t("commandPalette.placeholder")}

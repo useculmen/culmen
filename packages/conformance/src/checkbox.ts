@@ -92,14 +92,14 @@ export function describeCheckbox(
       const { input } = mount({ onCheckedChange, children: "Agree" });
       await userEvent.click(input);
       await userEvent.click(input);
-      expect(onCheckedChange.mock.calls).toEqual([[true], [false]]);
+      expect(onCheckedChange.mock.calls.map(([value]) => value)).toEqual([true, false]);
     });
 
     test.runIf(scripted)("stays as given while controlled", async () => {
       const onCheckedChange = vi.fn();
       const { input } = mount({ checked: false, onCheckedChange, children: "Agree" });
       await userEvent.click(input);
-      expect(onCheckedChange).toHaveBeenCalledWith(true);
+      expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
       expect(input.checked).toBe(false);
     });
 

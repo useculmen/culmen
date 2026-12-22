@@ -6,8 +6,9 @@ import {
   PasswordInputToggle,
   type PasswordInputOptions,
 } from "@ui-sdk/solid/password-input";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/password-field";
+import { attributed } from "../change.ts";
 import { Field } from "../field/field.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
@@ -30,10 +31,10 @@ export interface PasswordFieldProps
   readonly?: boolean;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   visible?: boolean;
   defaultVisible?: boolean;
-  onVisibleChange?: (visible: boolean) => void;
+  onVisibleChange?: (visible: boolean, details: ChangeDetails) => void;
   toggleLabel?: string;
 }
 
@@ -101,8 +102,8 @@ export function PasswordField(props: PasswordFieldProps) {
           autoComplete={merged.autocomplete}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value: string) => merged.onValueChange?.(value)}
-          onVisibleChange={(visible: boolean) => merged.onVisibleChange?.(visible)}
+          onValueChange={attributed(merged.onValueChange)}
+          onVisibleChange={attributed(merged.onVisibleChange)}
         >
           <PasswordInputControl
             {...rest}

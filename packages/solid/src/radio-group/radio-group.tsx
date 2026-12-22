@@ -1,7 +1,8 @@
 import { children, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/radio-group";
+import { changeFrom, createKept } from "../change.ts";
 
 type RadioGroupSpecProps = SpecProps<typeof spec>;
 
@@ -24,7 +25,7 @@ export interface RadioGroupProps
   name?: string;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
 export function RadioGroup(props: RadioGroupProps) {
@@ -52,6 +53,7 @@ export function RadioGroup(props: RadioGroupProps) {
   const description = children(() => merged.description);
   const error = children(() => merged.error);
   const name = () => merged.name ?? id;
+  const kept = createKept<string | undefined>();
   const checked = () => (merged.value === undefined ? merged.defaultValue : merged.value);
   const describedBy = () => {
     const ids = [
@@ -103,13 +105,27 @@ export function RadioGroup(props: RadioGroupProps) {
                   disabled={item.disabled}
                   checked={checked() === item.value}
                   onChange={(event) => {
-                    const input = event.currentTarget;
-                    if (merged.value !== undefined)
-                      for (const radio of input
+                    const details = changeFrom("item-press", event);
+                    merged.onValueChange?.(item.value, details);
+                    const group = event.currentTarget.closest("fieldset")!;
+                    if (!details.canceled)
+                      kept.keep(
+                        item.value,
+                        group.form,
+                        () =>
+                          group.querySelector<HTMLInputElement>(
+                            ".culmen-radio-group__input:checked",
+                          )?.value,
+                      );
+                    const shown =
+                      merged.value === undefined
+                        ? (kept.get() ?? merged.defaultValue)
+                        : merged.value;
+                    if (details.canceled || merged.value !== undefined)
+                      for (const radio of event.currentTarget
                         .closest("fieldset")!
                         .querySelectorAll<HTMLInputElement>(".culmen-radio-group__input"))
-                        radio.checked = radio.value === merged.value;
-                    merged.onValueChange?.(item.value);
+                        radio.checked = radio.value === shown;
                   }}
                 />
                 <span class="culmen-radio-group__text">{item.label}</span>

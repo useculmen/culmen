@@ -1,4 +1,4 @@
-import type { ComponentSpec } from "@culmen/core";
+import { checkData, stateProps, type ComponentSpec } from "@culmen/core";
 import { find, type Entry } from "./catalog.ts";
 
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
@@ -44,7 +44,7 @@ export const compare = (entries: readonly Entry[]) =>
 
 export interface PlanNode {
   component: string;
-  props?: Record<string, string | boolean> | undefined;
+  props?: Record<string, unknown> | undefined;
   children?: PlanNode[] | undefined;
 }
 
@@ -87,14 +87,20 @@ export const closest = (catalog: readonly Entry[], name: string) => {
   return near.length > 0 ? near.slice(0, 3) : search(catalog, name, 3).map((hit) => hit.name);
 };
 
-const checkProp = (spec: ComponentSpec, path: string, name: string, value: string | boolean) => {
+const stateNames = (spec: ComponentSpec) =>
+  Object.keys(spec.state ?? {}).flatMap((name) => {
+    const { value, initial } = stateProps(name);
+    return [value, initial];
+  });
+
+const checkProp = (spec: ComponentSpec, path: string, name: string, value: unknown) => {
   const prop = spec.props[name];
-  if (!prop && passThrough.test(name)) return [];
+  if (!prop && (passThrough.test(name) || stateNames(spec).includes(name))) return [];
   if (!prop) {
     return {
       path,
       severity: "note",
-      message: `${name} is not in ${spec.name}'s spec, so it passes through to the rendered element. Spec props: ${Object.keys(spec.props).join(", ") || "none"}.`,
+      message: `${name} is not in ${spec.name}'s spec, so it passes through to the rendered element. Spec props: ${[...Object.keys(spec.props), ...Object.keys(spec.data ?? {})].join(", ") || "none"}.`,
     } satisfies Finding;
   }
   if (prop.type === "boolean") {
@@ -131,10 +137,17 @@ export const checkPlan = (
       ...children,
     ];
   }
+  const { data = {} } = entry.spec;
+  const props = Object.entries(node.props ?? {});
+  const given = {
+    ...(data["children"] && node.children?.length ? { children: node.children } : {}),
+    ...Object.fromEntries(props.filter(([name]) => Object.hasOwn(data, name))),
+  };
   return [
-    ...Object.entries(node.props ?? {}).flatMap(([name, value]) =>
-      checkProp(entry.spec, path, name, value),
-    ),
+    ...props
+      .filter(([name]) => !Object.hasOwn(data, name))
+      .flatMap(([name, value]) => checkProp(entry.spec, path, name, value)),
+    ...checkData(data, given).map(({ message }): Finding => ({ path, severity: "error", message })),
     ...children,
   ];
 };

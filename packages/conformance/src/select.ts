@@ -109,7 +109,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
         selectItems.map((item) => item.label),
       );
       await userEvent.keyboard("{ArrowDown}{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("editor");
+      expect(onValueChange).toHaveBeenLastCalledWith("editor", expect.anything());
       expect(trigger.textContent).toBe("Editor");
       expect(listbox()).toBe(null);
       expect(document.activeElement).toBe(trigger);
@@ -120,7 +120,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
       const trigger = mount({ defaultValue: "editor", onValueChange });
       trigger.focus();
       await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("admin");
+      expect(onValueChange).toHaveBeenLastCalledWith("admin", expect.anything());
     });
 
     test("closes with Escape without choosing", async () => {
@@ -145,7 +145,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
       const trigger = mount({ value: "viewer", onValueChange });
       await userEvent.click(combobox());
       await userEvent.click(options()[1]!);
-      expect(onValueChange).toHaveBeenCalledWith("editor");
+      expect(onValueChange).toHaveBeenCalledWith("editor", expect.anything());
       expect(trigger.textContent).toBe("Viewer");
     });
 

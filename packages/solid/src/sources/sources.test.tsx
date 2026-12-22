@@ -35,5 +35,5 @@ test("starts closed with defaultOpen and reports onOpenChange to the details ele
   expect(document.querySelector("details")!.open).toBe(false);
   await userEvent.click(document.querySelector("summary")!);
   await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
 });

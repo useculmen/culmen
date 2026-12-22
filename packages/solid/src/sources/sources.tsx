@@ -31,7 +31,7 @@ export function Sources(props: SourcesProps) {
       open={disclosure.open()}
       onToggle={disclosure.onToggle}
     >
-      <summary class="culmen-sources__summary">
+      <summary onClick={disclosure.onPress} class="culmen-sources__summary">
         {merged.summary ?? t("sources.summary", { count: merged.sources.length })}
       </summary>
       <ol class="culmen-sources__list">

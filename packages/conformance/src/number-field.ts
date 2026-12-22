@@ -95,7 +95,7 @@ export function describeNumberField(render: Render<NumberFieldContract>, { scrip
       const onValueChange = vi.fn();
       const { input, increment } = mount({ value: 3, onValueChange });
       await userEvent.click(increment);
-      expect(onValueChange).toHaveBeenCalledWith(4);
+      expect(onValueChange).toHaveBeenCalledWith(4, expect.anything());
       expect(input.value).toBe("3");
     });
 
