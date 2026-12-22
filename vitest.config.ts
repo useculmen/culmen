@@ -103,7 +103,10 @@ const browser = () => ({
     },
   },
   instances: [
-    { browser: "chromium" as const },
+    {
+      browser: "chromium" as const,
+      provider: playwright({ launchOptions: { args: ["--font-render-hinting=none"] } }),
+    },
     { browser: "firefox" as const },
     { browser: "webkit" as const },
   ],
