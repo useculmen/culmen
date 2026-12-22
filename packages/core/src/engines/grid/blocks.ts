@@ -257,7 +257,10 @@ export function createRowLoader<T>(
     changes += 1;
     for (const { changed } of pending.values()) for (const id of ids) changed.add(id);
     if (source.get && ids.length > 0) for (const id of ids) dirty.add(id);
-    else askAgain();
+    else {
+      failure = null;
+      askAgain();
+    }
     advance();
   };
 

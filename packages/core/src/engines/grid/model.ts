@@ -16,9 +16,11 @@ import {
 import {
   arrangeColumns,
   cellValue,
+  columnTitle,
   columnType,
   createCellText,
   editText,
+  headerRows,
   readCell,
   sortText,
   type CellReading,
@@ -277,9 +279,23 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       return index === undefined ? undefined : lines.lineOf(index);
     };
     const { active, editor, lines: oldLines } = state;
+    const parentOf = (line: number) => {
+      let { level } = rowOf({ row: line, key: "" })?.outline ?? {};
+      for (let above = line - 1; level !== undefined && level > 1; above -= 1) {
+        const row = rowOf({ row: above, key: "" });
+        if (!row) return undefined;
+        if ((row.outline?.level ?? level) >= level) continue;
+        const found = lineOf(row.id);
+        if (found !== undefined) return found;
+        ({ level } = row.outline!);
+      }
+      return undefined;
+    };
     const follow = (line: number, id: string | undefined) => {
       const found = id === undefined ? undefined : lineOf(id);
       if (found !== undefined) return { line: found, isHidden: false };
+      const parent = refolded ? parentOf(line) : undefined;
+      if (parent !== undefined) return { line: parent, isHidden: true };
       const linePlace = refolded || id === undefined ? oldLines.placeOf(line) : undefined;
       return linePlace && lines.find(linePlace);
     };
@@ -327,6 +343,11 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const columnOf = (key: string) => state.columns.find((column) => column.key === key);
 
+  const titleOf = (key: string) => {
+    const column = columnOf(key);
+    return column ? columnTitle(column) : key;
+  };
+
   const rowsShown = (): RowSpan => {
     const { span, lines, total } = state;
     return total === null || total === lines.count
@@ -365,13 +386,13 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const draft = draftAt(from.drafts, { rowId, key });
     const status = cellStatus(from.drafts.get(rowId), key);
     if (!draft || status === undefined || status === "saving") return [];
-    const column = columnOf(key)?.header ?? key;
+    const column = titleOf(key);
     const index = from === book ? indexOfRow(state.blocks, rowId) : undefined;
     return index === undefined
       ? t("dataGrid.outOfView", { column, message: t("dataGrid.unsaved") })
       : t("dataGrid.at", {
           column,
-          row: state.lines.lineOf(index) + 2,
+          row: state.lines.lineOf(index) + 1 + headerRows(state.columns),
           message: problemOf(key, rowAt(state.blocks, index)!, draft),
         });
   };
@@ -421,7 +442,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
           ? {
               target: rowId,
               key,
-              label: columnOf(key)?.header ?? key,
+              label: titleOf(key),
               before: draft.before,
               after: value,
               by: agents.get(cellId({ rowId, key })) ?? person,
@@ -683,7 +704,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const settleEditor = () => {
     const { editor } = state;
     if (!editor || saveEditor(createChange("cell-edit"))) return;
-    const column = columnOf(editor.key)?.header ?? editor.key;
+    const column = titleOf(editor.key);
     const message = state.editor?.problem ?? "";
     update({
       editor: null,
@@ -927,11 +948,12 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const saySelected = () => {
     const area = range();
     if (!area) return;
+    const first = 1 + headerRows(state.columns);
     const announcement = t("dataGrid.selected", {
-      first: state.columns[area.left]!.header,
-      top: area.top + 2,
-      last: state.columns[area.right]!.header,
-      bottom: area.bottom + 2,
+      first: columnTitle(state.columns[area.left]!),
+      top: area.top + first,
+      last: columnTitle(state.columns[area.right]!),
+      bottom: area.bottom + first,
     });
     update({ announcement });
   };
@@ -941,7 +963,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     book.rows.setOrder(orderNow());
   };
 
-  const toggleGroup = ({ key }: GridGroup, details: ChangeDetails) => {
+  const toggleGroup = ({ key }: Pick<GridGroup, "key">, details: ChangeDetails) => {
     if (state.editor && !saveEditor(details)) return;
     const { collapsedGroups } = state;
     const next = collapsedGroups.includes(key)
@@ -953,7 +975,17 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     book.rows.setOrder(orderNow(), true);
   };
 
-  const pressOnGroup = (group: GridGroup, key: GridKey, make: ChangeMaker, rtl: boolean) => {
+  const branchAt = (cell: GridCell): Pick<GridGroup, "key"> | undefined => {
+    const row = cell.key === state.columns[0]?.key ? rowOf(cell) : undefined;
+    return row?.outline?.isOpen === undefined ? undefined : { key: row.id };
+  };
+
+  const pressOnGroup = (
+    group: Pick<GridGroup, "key">,
+    key: GridKey,
+    make: ChangeMaker,
+    rtl: boolean,
+  ) => {
     const isClosed = state.collapsedGroups.includes(group.key);
     const wanted = isClosed !== rtl ? "ArrowRight" : "ArrowLeft";
     if (key.key !== "Enter" && key.key !== " " && key.key !== wanted) return undefined;
@@ -969,7 +1001,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const sorts: DataTableSort[] = direction ? [{ key, direction }] : [];
     options.onSortChange?.(sorts, details);
     if (details.canceled) return true;
-    update({ announcement: sortText(column.header, direction, t) });
+    update({ announcement: sortText(columnTitle(column), direction, t) });
     if (controlled.sorts === undefined) setOrder({ sorts });
     return true;
   };
@@ -1051,7 +1083,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     if (state.notice !== "") update({ notice: "" });
     const ranged = pressForRange(key, make, rtl);
     if (ranged) return ranged;
-    const group = state.lines.groupAt(active.row);
+    const group = state.lines.groupAt(active.row) ?? branchAt(active);
     const isPlain = !key.altKey && !key.shiftKey && !key.ctrlKey && !key.metaKey;
     const toggled = group && isPlain ? pressOnGroup(group, key, make, rtl) : undefined;
     if (toggled) return toggled;
@@ -1215,6 +1247,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     saveEditor,
     toggleSort,
     toggleGroup,
+    branchAt,
     groupLabel: ({ key, value }: GridGroup): string => {
       const column = columnOf(state.groupBy ?? "");
       const given = value === undefined ? key : value;

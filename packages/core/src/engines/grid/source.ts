@@ -16,10 +16,17 @@ export interface GridGroup {
   count: number | null;
 }
 
+export interface GridOutline {
+  level?: number;
+  isOpen?: boolean;
+  isTotal?: boolean;
+}
+
 export interface GridRow<T> {
   id: string;
   version: string;
   data: T;
+  outline?: GridOutline;
 }
 
 export interface GridPage<T> {
