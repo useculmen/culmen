@@ -8,7 +8,7 @@ import {
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
-import { diffHunks, type ChangeDetails } from "@culmen/core";
+import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
@@ -19,6 +19,8 @@ import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
+import { Annotations } from "./annotations/annotations.tsx";
+import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
@@ -43,6 +45,7 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { Pagination } from "./pagination/pagination.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PlanReview } from "./plan-review/plan-review.tsx";
 import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
@@ -175,6 +178,42 @@ const stagedLine: StagedChange = {
 };
 const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
   container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
+
+const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, end: 3 };
+
+const quoteButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-annotations__quote")!;
+
+const settleButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-annotations__settle")!;
+
+const planChoice = (container: HTMLElement, index: number) =>
+  container.querySelectorAll<HTMLElement>(".culmen-plan-review__choice")[index]!;
+const artifactPanel = (props: Partial<ArtifactPanelProps>) => (
+  <ArtifactPanel
+    items={[
+      {
+        id: "a",
+        title: "Notes",
+        kind: "document",
+        versions: [{ version: 1 }, { version: 2 }, { version: 3 }],
+        views: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" },
+          { value: "changes", label: "Changes" },
+        ],
+      },
+    ]}
+    {...props}
+  >
+    {(now) => `${now.version} ${now.view}`}
+  </ArtifactPanel>
+);
+const panelPart = (selector: string) => (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(selector)!;
+const previousVersion = panelPart(".culmen-artifact-panel__step");
+const lastView = panelPart('[role="tab"]:last-of-type');
+const closePanel = panelPart(".culmen-artifact-panel__close");
 
 describeChanges([
   {
@@ -790,6 +829,141 @@ start();`)}
     ...view((change) => (
       <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
     )),
+  },
+  {
+    name: "Annotations",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(quoteButton(container)),
+    press: quoteButton,
+    shown: (container) => quoteButton(container).getAttribute("aria-current"),
+    ...view((change) => (
+      <Annotations items={[comment]} onCurrentChange={change}>
+        One two
+      </Annotations>
+    )),
+  },
+  {
+    name: "Annotations comment",
+    reason: "add-press",
+    source: "keyboard",
+    act: async (container) => {
+      if (!container.querySelector("textarea")) await pressTargets.button(container).click();
+      container.querySelector("textarea")!.focus();
+      await userEvent.keyboard("{Control>}a{/Control}Hi{Control>}{Enter}{/Control}");
+    },
+    shown: (container) => container.querySelectorAll("li").length,
+    ...view((change) => {
+      const [comments, setComments] = createSignal<readonly Annotation[]>([]);
+      return (
+        <Annotations
+          items={comments()}
+          onAdd={(added, details) => {
+            change(added, details);
+            if (!details.canceled) setComments([{ ...comment, ...added }]);
+          }}
+        >
+          One two
+        </Annotations>
+      );
+    }),
+  },
+  ...(["resolve", "reopen"] as const).map((answer) => ({
+    name: `Annotations ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: async (container: HTMLElement) => {
+      for (const fold of container.querySelectorAll("details")) fold.open = true;
+      await userEvent.click(settleButton(container));
+    },
+    press: settleButton,
+    shown: (container: HTMLElement) => settleButton(container).textContent,
+    ...view((change) => {
+      const [resolved, setResolved] = createSignal(answer === "reopen");
+      const settle = (id: string, details: ChangeDetails) => {
+        change(id, details);
+        if (!details.canceled) setResolved((before) => !before);
+      };
+      return (
+        <Annotations
+          items={[{ ...comment, resolved: resolved() }]}
+          onResolve={settle}
+          onReopen={settle}
+        >
+          One two
+        </Annotations>
+      );
+    }),
+  })),
+  ...(["approve", "revise", "deny"] as const).map((decision, index) => ({
+    name: `PlanReview ${decision}`,
+    reason: `${decision}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(planChoice(container, index)),
+    press: (container: HTMLElement) => planChoice(container, index),
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-plan-review")!.getAttribute("data-state"),
+    ...view((change) => {
+      const [state, setState] = createSignal<PlanReviewState>("open");
+      return (
+        <PlanReview
+          title="Plan"
+          versions={[{ version: 1, steps: [{ id: "a", label: "Look" }] }]}
+          comments={[comment]}
+          state={state()}
+          onAnswer={(given, details) => {
+            change(given, details);
+            if (!details.canceled) setState("answered");
+          }}
+        />
+      );
+    }),
+  })),
+  {
+    name: "PlanReview version",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector(".culmen-plan-review__version")!.textContent,
+    ...view((change) => (
+      <PlanReview
+        title="Plan"
+        versions={[
+          { version: 1, steps: [] },
+          { version: 2, steps: [] },
+        ]}
+        defaultShown={1}
+        onShownChange={change}
+      />
+    )),
+  },
+  {
+    name: "ArtifactPanel version",
+    reason: "previous-press",
+    source: "mouse",
+    act: (container) => userEvent.click(previousVersion(container)),
+    press: previousVersion,
+    shown: text,
+    ...view((change) => artifactPanel({ onVersionChange: change })),
+  },
+  {
+    name: "ArtifactPanel view",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(lastView(container)),
+    press: lastView,
+    shown: text,
+    ...view((change) => artifactPanel({ onViewChange: change })),
+  },
+  {
+    name: "ArtifactPanel open",
+    reason: "close-press",
+    source: "mouse",
+    act: (container) => userEvent.click(closePanel(container)),
+    press: closePanel,
+    shown: text,
+    ...view((change) => artifactPanel({ onOpenChange: change })),
   },
 ]);
 

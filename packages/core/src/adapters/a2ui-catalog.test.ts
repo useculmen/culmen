@@ -130,6 +130,7 @@ test("lists only specs with data, and no component whose input would be lost", (
   const { components } = createA2uiCatalog([
     defineSpec({ ...sample, name: "Plain" }),
     defineSpec({ ...sample, name: "Line", data: {} }),
+    defineSpec({ ...sample, name: "Approval", data: {}, needsApp: true }),
     defineSpec({ ...sample, name: "Files", props: invalid, data: {} }),
     defineSpec({
       ...sample,

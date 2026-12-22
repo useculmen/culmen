@@ -252,4 +252,12 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../terminal-output/terminal-output.tsx"),
       ]),
   },
+  ArtifactPanel: {
+    slots: ["children"],
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/artifact-panel"),
+        import("../artifact-panel/artifact-panel.tsx"),
+      ]),
+  },
 };

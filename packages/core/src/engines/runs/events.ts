@@ -104,7 +104,8 @@ type Change =
 type Decision =
   | { type: "request.closed"; requestId: string; how: "answered"; answer: Answer }
   | { type: "comment"; anchor: Anchor; body: string }
-  | { type: "comment.resolved"; commentId: string };
+  | { type: "comment.resolved"; commentId: string }
+  | { type: "comment.reopened"; commentId: string };
 
 interface Reported {
   id: string;

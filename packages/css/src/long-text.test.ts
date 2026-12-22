@@ -16,9 +16,12 @@ const freeText = {
   accordion: ".culmen-accordion__trigger",
   "agent-status": ".culmen-agent-status__label",
   alert: ".culmen-alert__title, .culmen-alert__description",
+  annotations: ".culmen-annotations__author, .culmen-annotations__quote, .culmen-annotations__body",
   "approval-request": ".culmen-approval-request__title",
   board:
     ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
+  "artifact-panel":
+    ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
   "attention-inbox": ".culmen-attention-inbox__title",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
@@ -37,6 +40,7 @@ const freeText = {
   "link-list": ".culmen-link-list__link",
   meter: ".culmen-meter__label",
   plan: ".culmen-plan__title, .culmen-plan__label",
+  "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",

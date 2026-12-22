@@ -344,7 +344,9 @@ export const createA2uiCatalog = (
     ].join("\n"),
   }: A2uiCatalogOptions = {},
 ): A2uiCatalogDefinition => {
-  const listed = specs.filter((spec) => spec.data !== undefined && !losesInput(spec));
+  const listed = specs.filter(
+    (spec) => spec.data !== undefined && !spec.needsApp && !losesInput(spec),
+  );
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: catalogId,

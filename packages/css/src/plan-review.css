@@ -1,0 +1,231 @@
+@import "./annotations.css";
+@import "./button.css";
+@import "./text-area.css";
+
+@layer culmen.components {
+  .culmen-plan-review {
+    --culmen-plan-review-bg: var(--culmen-color-bg-surface);
+    --culmen-plan-review-border: var(--culmen-color-accent-bg);
+    --culmen-plan-review-gap: var(--culmen-space-3);
+    --culmen-annotations-border: var(--culmen-color-border-default);
+    --culmen-annotations-mark: var(--culmen-color-warning-border);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-plan-review-gap);
+    padding: var(--culmen-space-3) var(--culmen-space-4);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-plan-review-border);
+    border-inline-start-width: var(--culmen-focus-ring-width);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-plan-review-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+
+    &:is([data-state="answered"], [data-state="withdrawn"], [data-state="expired"]) {
+      --culmen-plan-review-border: var(--culmen-color-border-default);
+    }
+  }
+
+  .culmen-plan-review__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--culmen-space-3);
+  }
+
+  .culmen-plan-review__title {
+    min-inline-size: 0;
+    margin: 0;
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-plan-review__version {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-plan-review__status,
+  .culmen-plan-review__summary {
+    margin: 0;
+
+    &:empty {
+      position: absolute;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-plan-review__status {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-plan-review__summary {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-plan-review__newer {
+    display: grid;
+    justify-items: start;
+    gap: var(--culmen-space-2);
+
+    &:not([data-shown]) {
+      position: absolute;
+    }
+
+    &[data-shown] {
+      padding: var(--culmen-space-3);
+      border: var(--culmen-border-width-hairline) solid var(--culmen-color-warning-border);
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-color-warning-subtle);
+    }
+  }
+
+  .culmen-plan-review__notice {
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-plan-review__steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-plan-review__step,
+  .culmen-plan-review__whole {
+    padding-block: var(--culmen-space-1);
+    padding-inline-start: var(--culmen-space-2);
+    border-inline-start: var(--culmen-focus-ring-width) solid transparent;
+
+    & > .culmen-annotations__threads > :first-child {
+      margin-block-start: var(--culmen-space-2);
+    }
+  }
+
+  .culmen-plan-review__whole {
+    padding-block-start: var(--culmen-space-3);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+  }
+
+  .culmen-plan-review__step[data-changes] {
+    border-inline-start-color: var(--culmen-color-warning-border);
+
+    &[data-changes="added"] {
+      border-inline-start-color: var(--culmen-color-success-border);
+    }
+
+    &[data-changes="removed"] {
+      border-inline-start-color: var(--culmen-color-danger-border);
+    }
+  }
+
+  .culmen-plan-review__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-plan-review__place {
+    flex: none;
+    min-inline-size: 2ch;
+    padding-block: calc((var(--culmen-size-control-sm) - 1lh) / 2);
+    color: var(--culmen-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-plan-review__label {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: calc((var(--culmen-size-control-sm) - 1lh) / 2);
+
+    &:is(del) {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-plan-review__comment {
+    flex: none;
+  }
+
+  .culmen-plan-review__changes,
+  .culmen-plan-review__before {
+    margin: 0;
+    padding-inline-start: calc(2ch + var(--culmen-space-2));
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-plan-review__changes {
+    color: var(--culmen-color-warning-text);
+    font-weight: var(--culmen-font-weight-medium);
+
+    [data-changes="added"] > & {
+      color: var(--culmen-color-success-text);
+    }
+
+    [data-changes="removed"] > & {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-plan-review__before {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-plan-review__answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+    padding-block-start: var(--culmen-space-3);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+  }
+
+  .culmen-plan-review__count,
+  .culmen-plan-review__unsent {
+    margin: 0;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-plan-review__count {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-plan-review__unsent {
+    color: var(--culmen-color-warning-text);
+  }
+
+  .culmen-plan-review__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-button.culmen-plan-review__choice {
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--culmen-button-height);
+    padding-block: var(--culmen-space-1);
+    white-space: normal;
+
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-plan-review__lasting {
+    color: var(--culmen-color-fg-muted);
+    font-weight: var(--culmen-font-weight-regular);
+  }
+}

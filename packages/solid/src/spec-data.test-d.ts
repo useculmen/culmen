@@ -65,11 +65,14 @@ import type { StackProps } from "./stack/stack.tsx";
 import type { TabsProps } from "./tabs/tabs.tsx";
 import type { TextProps } from "./text/text.tsx";
 import type attentionInbox from "@culmen/core/specs/attention-inbox";
+import type artifactPanel from "@culmen/core/specs/artifact-panel";
 import type runTree from "@culmen/core/specs/run-tree";
 import type usageBudget from "@culmen/core/specs/usage-budget";
 import type diffView from "@culmen/core/specs/diff-view";
 import type codeBlock from "@culmen/core/specs/code-block";
 import type terminalOutput from "@culmen/core/specs/terminal-output";
+import type annotations from "@culmen/core/specs/annotations";
+import type planReview from "@culmen/core/specs/plan-review";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
 import type { InputGroupProps } from "./input-group/input-group.tsx";
@@ -92,6 +95,7 @@ import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { TimelineProps } from "./timeline/timeline.tsx";
 import type { AttentionInboxProps } from "./attention-inbox/attention-inbox.tsx";
+import type { ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import type { RunTreeProps } from "./run-tree/run-tree.tsx";
 import type { UsageBudgetProps } from "./usage-budget/usage-budget.tsx";
 import type { DiffViewProps } from "./diff-view/diff-view.tsx";
@@ -109,6 +113,8 @@ import type statSpec from "@culmen/core/specs/stat";
 import type { StatProps } from "./stat/stat.tsx";
 import type tableSpec from "@culmen/core/specs/table";
 import type { TableProps } from "./table/table.tsx";
+import type { AnnotationsProps } from "./annotations/annotations.tsx";
+import type { PlanReviewProps } from "./plan-review/plan-review.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -149,6 +155,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Tabs: Matches<typeof tabsSpec, TabsProps>;
   Text: Matches<typeof textSpec, TextProps>;
   AttentionInbox: Matches<typeof attentionInbox, AttentionInboxProps>;
+  ArtifactPanel: Matches<typeof artifactPanel, ArtifactPanelProps>;
   RunTree: Matches<typeof runTree, RunTreeProps>;
   UsageBudget: Matches<typeof usageBudget, UsageBudgetProps>;
   Accordion: Matches<typeof accordionSpec, AccordionProps>;
@@ -167,4 +174,6 @@ export type SpecDataMatchesProps = AllMatch<{
   Sparkline: Matches<typeof sparklineSpec, Extract<SparklineProps, { label: string }>>;
   Stat: Matches<typeof statSpec, StatProps>;
   Table: Matches<typeof tableSpec, TableProps>;
+  Annotations: Matches<typeof annotations, AnnotationsProps>;
+  PlanReview: Matches<typeof planReview, PlanReviewProps>;
 }>;

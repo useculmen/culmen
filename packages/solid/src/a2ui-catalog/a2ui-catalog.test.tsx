@@ -140,6 +140,10 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   DiffView: { patch: "@@ -1 +1 @@\n-Sofa\n+Seat" },
   CodeBlock: { code: "Seat" },
   TerminalOutput: { output: "Seat" },
+  ArtifactPanel: {
+    items: [{ id: "a", title: "Trip", kind: "document", versions: [{ version: 1 }] }],
+    children: "seat",
+  },
 };
 
 test.each(listed)("draws %s from an agent's description", async (name) => {

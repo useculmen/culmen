@@ -131,8 +131,8 @@ describe("DiffView changes", () => {
     const { update } = setup();
     const [, last] = bars();
     const undo = last!.querySelectorAll("button")[1]!;
-    undo.focus();
     await userEvent.click(undo);
+    undo.focus();
     update({ patch: second.replace("-9,2 +9,2", "-9,2 +8,2") });
     expect(focused()).toBe("Undo Use digits, line 8");
     update({ patch: first });

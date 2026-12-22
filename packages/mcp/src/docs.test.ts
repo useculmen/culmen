@@ -61,6 +61,10 @@ describe("generated docs", () => {
     expect(page(catalog, select, ["data"])).toContain(
       "| `items` | `a list of { value, label, disabled?, keywords?, group? } or strings` | yes |",
     );
+    const alone = "reaches only the app";
+    expect(page(catalog, select, ["data"])).not.toContain(alone);
+    const needsApp = { ...select, spec: { ...select.spec, needsApp: true } } as const;
+    expect(page(catalog, needsApp, ["data"])).toContain(alone);
     const actions = {
       choose: {
         summary: "Chooses an item",
