@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import { keepEqual } from "./keep-equal.ts";
+
+const last = {
+  rows: [
+    { id: "a", tags: ["x"] },
+    { id: "b", tags: ["y"] },
+  ],
+  total: 2,
+};
+
+test("returns the last value when the next one is equal", () => {
+  expect(keepEqual(last, structuredClone(last))).toBe(last);
+});
+
+test("keeps the parts that did not change", () => {
+  const next = structuredClone(last);
+  next.rows[1]!.tags.push("z");
+  const kept = keepEqual(last, next);
+  expect(kept).toEqual(next);
+  expect(kept.rows[0]).toBe(last.rows[0]);
+  expect(kept.rows[1]).not.toBe(last.rows[1]);
+});
+
+test.each([
+  ["a missing key", { a: 1, b: undefined }, { a: 1 }],
+  ["another key", { a: undefined }, { b: undefined }],
+  ["a shorter list", [1, 2], [1]],
+  ["a list in place of an object", { 0: 1 }, [1]],
+  ["another class", { a: 1 }, new Date(0)],
+])("takes the next value for %s", (_name, before, next) => {
+  expect(keepEqual<unknown>(before, next)).toStrictEqual(next);
+});

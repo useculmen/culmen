@@ -143,6 +143,7 @@ export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
+export * from "./keep-equal.ts";
 export * from "./passages.ts";
 export * from "./matches.ts";
 export * from "./annotations.ts";
