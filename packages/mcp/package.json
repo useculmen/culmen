@@ -1,6 +1,6 @@
 {
   "name": "@culmen/mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server and agent docs for Culmen: search, read and compare components, check a plan and read tokens",
   "keywords": [
     "components",

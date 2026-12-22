@@ -1,5 +1,77 @@
 # @culmen/css
 
+## 0.3.0
+
+### Minor Changes
+
+- ac3fe8c: ApprovalRequest says whether an action can be undone with `undo`, and offers a way to send the agent back with `onRevise`. **Behavior change:** a high-risk request now calls `onApprove` on the second press. The first press asks the person to check the details, and a double click or a held Enter does not count as the second. The request goes back to the first press when focus leaves the button or the request changes.
+- 67dd47a: CommandPalette opens and closes with no animation, because people use it many times a day.
+- 807fa8e: Add `activity-log.css`.
+- 73cbe0a: Add `agent-status.css`.
+- d439afa: `alert.css` lays a leading status icon out in a column beside the title and description, in the variant's title color, and imports `icon.css`.
+- d671f5c: Add `attachments.css`: compact file chips that wrap onto more lines, cut long names short, show upload progress along the bottom edge and mark a failed upload with a red border as well as its reason in words. It imports the FileIcon, IconButton and LiveRegion stylesheets.
+- 512b48b: Add `branch.css`, for the version switcher of a message.
+- cc587d7: Button styles `data-danger` in every variant, spaces a `culmen-button__icon` before or after the label, and hides icons with the label while loading.
+- a315ae1: Calendar keeps its previous and next buttons square and mirrors their chevrons in right-to-left text.
+- a8cd8fe: Add `checkpoint.css`.
+- 72e6b71: CommandPalette draws a search icon beside the input and lines up commands with and without an icon.
+- acb3ab5: `message-actions.css` and `code-block.css` import `icon-button.css`, so their actions draw as square icon buttons.
+- cea1ae4: `data-table.css` styles a toolbar, group rows and a bar of actions for selected rows.
+- 2adfc15: Add `date-range-picker.css`, which builds on `date-picker.css` and adds the separator between the two inputs.
+- d4cc0a2: Add `description-list.css`.
+- 1330b20: Dialog styles `culmen-dialog__dismiss` in its top corner and keeps the title clear of it. `dialog.css` now imports `icon-button.css`.
+- c010bf2: Add `diff-view.css`.
+- 0bbb13c: Add `error-summary.css`.
+- 872e417: Add `file-changes.css`.
+- 4c272a8: Add `file-icon.css`.
+- d4db883: FileUpload sizes and colors its upload icon.
+- 6c64522: Add `file-upload.css`.
+- 2f3fcfe: Add `filter-bar.css`.
+- ed14fd9: `icon-button.css` now imports `tooltip.css`.
+- 57a1dcd: Add `link-list.css`.
+- dfb096f: Menu draws an item's icon muted, danger colored on a destructive item, and lines up the labels of items without one.
+- 9d99563: Add `meter.css`.
+- c4626a1: Add `password-field.css`.
+- 93fe402: `prompt-editor.css` styles PromptEditor's inline completion, the ghost text after the caret: the `completion` box that clips them to the field and the `completion-text` in the muted text color, `GrayText` in forced colors.
+- 28915e5: `prompt-editor.css` lays out PromptEditor's `suggestions` on their own row above the field and brings in `suggestions.css`.
+- dce60b0: Add `prompt-editor.css`. It builds on `prompt-input.css`, so both prompts share their frame, actions, send and stop button, attachments and error line, and adds the editable field, token chips, and the option menu. Pending tokens show a dashed border and an ellipsis and unresolved ones a dashed border and a question mark, so their state never rests on color alone.
+- 408bb5e: `prompt-input.css` imports `attachments.css` and styles the `culmen-prompt-input__attachments` row and the `culmen-prompt-input__error` line. The `culmen-prompt-input__files`, `__file`, `__file-name` and `__remove` classes are gone.
+- b5ccf28: PromptInput's menu classes are now `culmen-prompt-input__options`, `__option`, `__option-label` and `__option-detail`, in place of the `suggestion` names.
+- 86ba254: `prompt-input.css` imports `icon-button.css` and drops its own styles for the send, stop and attach buttons, which now take the IconButton look.
+- b3c72a8: `question.css` styles the Other option, its answer field, which shows only while Other is chosen, and the note field.
+- 5242f18: Add `question.css`.
+- 0f7be7f: Add `segmented-bar.css`.
+- 14e8254: Add `shimmer.css`.
+- 187e34e: Add `shortcut-list.css`.
+- f340dee: Add `sparkline.css`.
+- ff988d9: Add `split-view.css`.
+- 67d6d3d: Stat spaces the trend icon of a change.
+- 2256c38: Add `stat.css`.
+- b51899a: `plan.css`, `tool-call.css` and `agent-status.css` style status icons in place of CSS-drawn dots and diamonds. The spinner stops when the person prefers reduced motion. `.culmen-agent-status__dot` is now `.culmen-agent-status__icon`, and the tool call has a `.culmen-tool-call__icon`.
+- ed34ab1: Add `stepper.css`.
+- 40db02f: Add `terminal-output.css`.
+- becb6fe: Add `time-field.css`.
+- 72716ad: `toast.css` styles a leading status icon in the type's color, spinning while loading unless the person prefers reduced motion, and imports `icon-button.css` and `icon.css`.
+- 6b3426c: Outlined toggles in a ToggleGroup join into one control. Other toggles keep a gap.
+- 4ed4efc: Add `tree.css`.
+- fa4c5d5: LinkList takes `virtual`, which lets the browser skip layout and paint of rows out of view in a long list. The rows stay in the page for search and screen readers. `--culmen-link-list-row-size` sets the size a row is taken to have before it is first shown.
+- 007c707: Spinner and Skeleton stay invisible for the first 300 ms, set by the new `--culmen-duration-loader-delay` token, so a short wait shows no flicker. `createLoading` in `@culmen/solid/loading` keeps a loader that has appeared on screen for at least 300 ms. The `culmen` skill says when to use it.
+- 670220b: A source can carry a `quote`, the passage that supports the answer. Sources shows it under the link, and InlineCitation previews it on hover and keyboard focus when given the `source`. **Behavior change:** Sources starts open. Pass `defaultOpen={false}` to start it closed.
+
+### Patch Changes
+
+- 6a9bc9e: `a2ui-surface.css` imports `link.css`, for the link that stands in for media the app has not allowed.
+- 7b55dcc: `a2ui-surface.css` imports `skeleton.css` and sizes the placeholder of a component that has not arrived.
+- e376653: Dialog and AlertDialog open in the center of the viewport. With UI SDK's own styles on the page they opened in the top left corner.
+- 129a013: LinkList rows keep their own height when the list is taller than its rows.
+- 44f8470: The skill, `llms.txt`, the component pages and the package READMEs now say to put the `culmen` class on `<html>` and to wrap the app in `IconProvider`.
+- Updated dependencies [007c707]
+- Updated dependencies [44f8470]
+- Updated dependencies [23aead8]
+- Updated dependencies [f5769c7]
+- Updated dependencies [cc587d7]
+  - @culmen/tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

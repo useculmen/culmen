@@ -1,0 +1,110 @@
+# @culmen/mcp
+
+## 0.3.0
+
+### Minor Changes
+
+- 633ad67: A component spec can list its data props in `data`, such as labels and items, and what an agent can do with it in `actions`, each with its inputs and its effect. The 18 fields list their data. The agent docs gain Data and Actions sections, and `check_plan` reports a missing label or a wrong item. `checkData` and `checkAction` in `@culmen/core` check values against a spec.
+- 21f4a15: `llms.txt` ends with a Blocks section that lists each block with its summary, the components it composes and its path in Storybook.
+- c54f39e: Add `@culmen/mcp`, an MCP server for coding agents, run with `npx @culmen/mcp`. It searches components with up to 8 queries at once, returns a component's outline and then only the sections asked for, compares similar components, checks a planned component tree and its prop values against the specs, and lists design tokens. It also serves the docs index and the Culmen agent skill. The same build writes `llms.txt`, `llms-full.txt` and one Markdown page per component from the specs.
+- af174c8: Group components by category in place of tier. `llms.txt` has one section per category, in order and headed by its label, each component page names its category, and `search_components` results carry `category` in place of `tier`. The `tiers` export is removed; use `categories` from `@culmen/core`.
+- ac233b3: A component spec can list its controllable state in a `state` field, and the agent docs gain a State section that names the prop, its initial-value prop and its change callback.
+- 80308b7: Add `@culmen/core/url-state`, codecs and helpers that keep a value in a URL search param, and `createUrlState` in `@culmen/solid/url-state`, which binds a component's controlled props to that param for apps without a router. The `culmen` skill explains how to deep-link component state.
+
+### Patch Changes
+
+- 610dbba: Ship the agent docs inside `@culmen/solid`: `docs/llms.txt` and one `docs/components/<name>.md` per component, generated from the specs when the package is packed, so they always match the installed version and need no network. The README gains a pointer to copy into a project's `AGENTS.md`, and the `culmen` skill now sends an agent without the MCP server to these files.
+- 007c707: Spinner and Skeleton stay invisible for the first 300 ms, set by the new `--culmen-duration-loader-delay` token, so a short wait shows no flicker. `createLoading` in `@culmen/solid/loading` keeps a loader that has appeared on screen for at least 300 ms. The `culmen` skill says when to use it.
+- 44f8470: The skill, `llms.txt`, the component pages and the package READMEs now say to put the `culmen` class on `<html>` and to wrap the app in `IconProvider`.
+- a5f5442: The Toast page imports `Toaster` and `toast`, which are the names `@culmen/solid/toast` exports.
+- 7b9692d: The `culmen` agent skill sends an agent to the docs inside `@culmen/solid` first and to the MCP server only when it is connected, points at the blocks for whole pages, and ends with checks for types, stylesheets and both color modes.
+- 54be68e: Ship the `culmen` agent skill inside `@culmen/solid` at `skills/culmen/SKILL.md`, and move it to the same path in `@culmen/mcp`. pnpm, the `skills` installer and TanStack Intent read a package's `skills` folder, so a project that depends on `@culmen/solid` can now link the skill for its coding agent, and it always matches the installed version.
+- e4c5a7a: Specs of the components with controllable state now list it, so the agent docs show which props an app can keep in a link.
+- Updated dependencies [d35c3e2]
+- Updated dependencies [ac3fe8c]
+- Updated dependencies [67dd47a]
+- Updated dependencies [6a003c9]
+- Updated dependencies [6a9bc9e]
+- Updated dependencies [7b55dcc]
+- Updated dependencies [807fa8e]
+- Updated dependencies [73cbe0a]
+- Updated dependencies [d439afa]
+- Updated dependencies [a23f81c]
+- Updated dependencies [d671f5c]
+- Updated dependencies [21f4a15]
+- Updated dependencies [512b48b]
+- Updated dependencies [cc587d7]
+- Updated dependencies [a315ae1]
+- Updated dependencies [907ad5c]
+- Updated dependencies [a8cd8fe]
+- Updated dependencies [72e6b71]
+- Updated dependencies [66d8fd4]
+- Updated dependencies [acb3ab5]
+- Updated dependencies [d47a4bb]
+- Updated dependencies [cea1ae4]
+- Updated dependencies [11b2efb]
+- Updated dependencies [2adfc15]
+- Updated dependencies [d4cc0a2]
+- Updated dependencies [1330b20]
+- Updated dependencies [c010bf2]
+- Updated dependencies [b94f0a7]
+- Updated dependencies [0bbb13c]
+- Updated dependencies [872e417]
+- Updated dependencies [4c272a8]
+- Updated dependencies [d4db883]
+- Updated dependencies [6c64522]
+- Updated dependencies [2f3fcfe]
+- Updated dependencies [62c0c2b]
+- Updated dependencies [bc99bda]
+- Updated dependencies [b2384ac]
+- Updated dependencies [57a1dcd]
+- Updated dependencies [dfb096f]
+- Updated dependencies [70d834e]
+- Updated dependencies [9d99563]
+- Updated dependencies [c4626a1]
+- Updated dependencies [c6e9a4e]
+- Updated dependencies [93fe402]
+- Updated dependencies [1361086]
+- Updated dependencies [28915e5]
+- Updated dependencies [dce60b0]
+- Updated dependencies [408bb5e]
+- Updated dependencies [b5ccf28]
+- Updated dependencies [86ba254]
+- Updated dependencies [9020c5f]
+- Updated dependencies [b3c72a8]
+- Updated dependencies [617a4d9]
+- Updated dependencies [5242f18]
+- Updated dependencies [1681324]
+- Updated dependencies [0f7be7f]
+- Updated dependencies [14e8254]
+- Updated dependencies [187e34e]
+- Updated dependencies [f340dee]
+- Updated dependencies [af174c8]
+- Updated dependencies [633ad67]
+- Updated dependencies [a5f5442]
+- Updated dependencies [bf1c3a5]
+- Updated dependencies [ff988d9]
+- Updated dependencies [67d6d3d]
+- Updated dependencies [2256c38]
+- Updated dependencies [b51899a]
+- Updated dependencies [ed34ab1]
+- Updated dependencies [2eeca38]
+- Updated dependencies [2884a61]
+- Updated dependencies [40db02f]
+- Updated dependencies [becb6fe]
+- Updated dependencies [72716ad]
+- Updated dependencies [4ed4efc]
+- Updated dependencies [07602d8]
+- Updated dependencies [ef58e77]
+- Updated dependencies [fa4c5d5]
+- Updated dependencies [007c707]
+- Updated dependencies [44f8470]
+- Updated dependencies [670220b]
+- Updated dependencies [e4c5a7a]
+- Updated dependencies [ac233b3]
+- Updated dependencies [23aead8]
+- Updated dependencies [f5769c7]
+- Updated dependencies [cc587d7]
+- Updated dependencies [80308b7]
+  - @culmen/core@0.3.0
+  - @culmen/tokens@0.3.0
