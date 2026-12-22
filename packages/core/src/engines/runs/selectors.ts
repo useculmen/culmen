@@ -24,7 +24,7 @@ export type AnchorStatus = "current" | "outdated" | "missing";
 
 const byStart = (a: RunState, b: RunState) => a.startedAt - b.startedAt;
 
-const ancestorsOf = ({ runs }: RunsState, id: string): string[] => {
+export const ancestorsOf = ({ runs }: RunsState, id: string): string[] => {
   const seen = new Set([id]);
   let parentId = runs.get(id)?.parentId;
   while (parentId !== undefined && !seen.has(parentId) && runs.has(parentId)) {

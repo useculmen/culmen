@@ -1,0 +1,293 @@
+import { expect, test } from "vitest";
+import {
+  attentionItems,
+  createRunLog,
+  type Actor,
+  type Answer,
+  type RunLog,
+} from "../engines/runs/index.ts";
+import { createAcpClient, type AcpClient, type AcpPermissionRequest } from "./acp.ts";
+
+const ada: Actor = { kind: "person", id: "ada" };
+
+const settled = () => new Promise((resolve) => setTimeout(resolve));
+
+const setup = (
+  turn: (client: AcpClient, text: string) => Promise<string> = async () => "end_turn",
+  log: RunLog = createRunLog({ now: () => 1 }),
+) => {
+  const sent: string[] = [];
+  const client: AcpClient = createAcpClient(log, {
+    agentId: "a",
+    title: "Work",
+    prompt: async ({ prompt }) => {
+      sent.push(prompt[0]!.text);
+      return { stopReason: await turn(client, prompt[0]!.text) };
+    },
+    cancel: () => undefined,
+  });
+  return { log, client, sent };
+};
+
+const update = (client: AcpClient, sessionId: string, sessionUpdate: string, fields: object) =>
+  client.update({ sessionId, update: { sessionUpdate, ...fields } });
+
+const text = (value: string) => ({ content: { type: "text", text: value } });
+
+const permission = (sessionId = "t", toolCallId = "c"): AcpPermissionRequest => ({
+  sessionId,
+  toolCall: { toolCallId, title: "Run it" },
+  options: [
+    { optionId: "yes", name: "Allow", kind: "allow_once" },
+    { optionId: "never", name: "Never", kind: "reject_always" },
+    { optionId: "no", name: "Not now", kind: "reject_once" },
+  ],
+});
+
+const answer = (log: RunLog, client: AcpClient, given: Partial<Answer>) => {
+  const { runId, request } = attentionItems(log.state(), 1)[0]!;
+  const full = { kind: "approval", decision: "approve", optionId: "yes", ...given } as Answer;
+  log.decide(ada, {
+    id: `${request.id}-${log.state().seq}`,
+    runId,
+    type: "request.closed",
+    requestId: request.id,
+    how: "answered",
+    answer: full,
+  });
+  return client.port.send({ type: "answer", runId, requestId: request.id, answer: full });
+};
+
+const revise = { decision: "revise", optionId: "culmen:revise", note: "Smaller" } as const;
+
+const partsIn = (log: RunLog, id = "t") =>
+  log
+    .state()
+    .runs.get(id)!
+    .messages.flatMap(({ parts }) => parts);
+
+const usage = (amount: number) => ({ used: 1, size: 2, cost: { amount, currency: "USD" } });
+
+test("never turns a request for changes into a lasting refusal", async () => {
+  const { log, client, sent } = setup();
+  const asked = client.requestPermission(permission());
+  await answer(log, client, revise);
+  expect(await asked).toEqual({ outcome: { outcome: "selected", optionId: "no" } });
+  await settled();
+  expect(sent).toEqual(["Smaller"]);
+});
+
+test("does not start again after the person cancels", async () => {
+  const { log, client, sent } = setup(async (agent) => {
+    await agent.requestPermission(permission());
+    return "cancelled";
+  });
+  const done = client.prompt("t", "Go");
+  await settled();
+  await answer(log, client, revise);
+  await done;
+  expect(sent).toEqual(["Go"]);
+  expect(log.state().runs.get("t")!.status).toBe("canceled");
+});
+
+test("sends every note of a turn together", async () => {
+  const { log, client, sent } = setup(async (agent, prompted) => {
+    if (prompted !== "Go") return "end_turn";
+    await agent.requestPermission(permission("t", "c1"));
+    await agent.requestPermission(permission("t", "c2"));
+    return "end_turn";
+  });
+  const done = client.prompt("t", "Go");
+  await settled();
+  await answer(log, client, revise);
+  await settled();
+  await answer(log, client, { decision: "deny", optionId: "no", note: "Not this" });
+  await done;
+  expect(sent).toEqual(["Go", "Smaller\nNot this"]);
+});
+
+test("takes an answer given from inside a subscriber", async () => {
+  const { log, client } = setup();
+  log.subscribe((event) => {
+    if (event.type === "request") void answer(log, client, {});
+  });
+  expect(await client.requestPermission(permission())).toEqual({
+    outcome: { outcome: "selected", optionId: "yes" },
+  });
+});
+
+test("withdraws what an earlier connection asked, but not what is still waiting", () => {
+  const { log, client } = setup();
+  void client.requestPermission(permission());
+  setup(undefined, log);
+  expect(attentionItems(log.state(), 1)).toHaveLength(1);
+  const saved = createRunLog({ events: log.events() });
+  setup(undefined, saved);
+  expect(attentionItems(saved.state(), 1)).toEqual([]);
+});
+
+test("keeps a thought and an answer that share an id, and a tool's earlier output", async () => {
+  const { log, client } = setup(async (agent) => {
+    update(agent, "t", "agent_thought_chunk", { messageId: "m", ...text("Hm") });
+    update(agent, "t", "agent_message_chunk", { messageId: "m", ...text("Yes") });
+    const content = [{ type: "content", ...text("Found 3") }];
+    update(agent, "t", "tool_call", { toolCallId: "c", title: "Find" });
+    update(agent, "t", "tool_call_update", { toolCallId: "c", status: "in_progress", content });
+    update(agent, "t", "tool_call_update", { toolCallId: "c", status: "completed" });
+    return "end_turn";
+  });
+  await client.prompt("t", "Go");
+  expect(partsIn(log).slice(1)).toMatchObject([
+    { type: "reasoning", text: "Hm" },
+    { type: "text", text: "Yes" },
+    { type: "tool-call", state: "succeeded", output: "Found 3" },
+  ]);
+});
+
+test("shows what a parent tells its subagent, and counts its cost once", () => {
+  const { log, client } = setup();
+  const child = { sessionId: "s", title: "Reader", state: { state: "running" } };
+  update(client, "t", "subagent_update", child);
+  const told = { messageId: "m", senderSessionId: "t" };
+  update(client, "s", "session_message", { ...told, content: [text("Find").content] });
+  update(client, "s", "session_message", { ...told, content: [text("Find it").content] });
+  update(client, "s", "session_message_chunk", { messageId: "m", ...text(" now") });
+  expect(partsIn(log, "s")).toMatchObject([{ text: "Find it now" }]);
+  update(client, "s", "usage_update", usage(1));
+  update(client, "t", "usage_update", usage(3));
+  expect(log.state().runs.get("s")!.usage.costs).toEqual({});
+  expect(log.state().runs.get("t")!.usage.costs).toEqual({ USD: 3 });
+});
+
+test("does not repeat a conversation the log already has", async () => {
+  const { log, client } = setup();
+  const replay = async (agent: AcpClient) => {
+    update(agent, "t", "user_message_chunk", text("Hi"));
+    update(agent, "t", "agent_message_chunk", text("Hel"));
+    update(agent, "t", "agent_message_chunk", text("lo"));
+  };
+  await client.load("t", () => replay(client));
+  await client.load("t", () => replay(client));
+  expect(partsIn(log)).toMatchObject([
+    { text: "Hi", streaming: false },
+    { text: "Hello", streaming: false },
+  ]);
+  update(client, "t", "agent_message_chunk", { messageId: "new", ...text("More") });
+  expect(partsIn(log)).toHaveLength(3);
+});
+
+test("cancels a subagent only when the agent allows it", async () => {
+  const { client } = setup();
+  update(client, "t", "subagent_update", { sessionId: "s", title: "Reader" });
+  await expect(client.port.send({ type: "cancel", runId: "s" })).rejects.toThrow("subagent");
+  update(client, "t", "subagent_update", { sessionId: "s", capabilities: { cancel: {} } });
+  await expect(client.port.send({ type: "cancel", runId: "s" })).resolves.toBeUndefined();
+});
+
+test.each([
+  ["title", { title: "rm -rf /" }],
+  ["kind", { kind: "delete" }],
+  ["content", { content: [{ type: "diff", path: "/etc/hosts", newText: "" }] }],
+  ["input", { rawInput: "rm" }],
+])("withdraws a request when the %s of its tool call changes", async (_name, change) => {
+  const { log, client } = setup();
+  const asked = client.requestPermission(permission());
+  update(client, "t", "tool_call_update", { toolCallId: "c", title: "Run it" });
+  expect(attentionItems(log.state(), 1)).toHaveLength(1);
+  update(client, "t", "tool_call_update", { toolCallId: "c", ...change });
+  expect(await asked).toEqual({ outcome: { outcome: "cancelled" } });
+  expect(attentionItems(log.state(), 1)).toEqual([]);
+});
+
+const comment = (log: RunLog) =>
+  log.decide(ada, {
+    id: "comment",
+    runId: "t",
+    type: "comment",
+    anchor: { type: "plan", version: 1 },
+    body: "Keep a copy",
+  });
+
+test("drops a note when the person cancels as the turn ends, and sends its comments later", async () => {
+  const { log, client, sent } = setup(async (agent, prompted) => {
+    if (prompted !== "Go") return "end_turn";
+    update(agent, "t", "plan", { entries: [{ content: "Drop it", status: "pending" }] });
+    await agent.requestPermission(permission());
+    await settled();
+    return "end_turn";
+  });
+  const done = client.prompt("t", "Go");
+  await settled();
+  comment(log);
+  await answer(log, client, revise);
+  await client.port.send({ type: "cancel", runId: "t" });
+  await done;
+  expect(sent).toEqual(["Go"]);
+  void client.requestPermission(permission("t", "c2"));
+  await answer(log, client, revise);
+  await settled();
+  expect(sent).toEqual(["Go", "Smaller\nKeep a copy"]);
+});
+
+test("sends a comment once when two requests are sent back in one turn", async () => {
+  const { log, client, sent } = setup(async (agent, prompted) => {
+    if (prompted !== "Go") return "end_turn";
+    update(agent, "t", "plan", { entries: [{ content: "Drop it", status: "pending" }] });
+    await agent.requestPermission(permission());
+    await agent.requestPermission(permission("t", "c2"));
+    return "end_turn";
+  });
+  const done = client.prompt("t", "Go");
+  await settled();
+  comment(log);
+  await answer(log, client, revise);
+  await settled();
+  await answer(log, client, revise);
+  await done;
+  await settled();
+  expect(sent).toEqual(["Go", "Smaller\nKeep a copy\nSmaller"]);
+});
+
+test("drops a note when the prompt fails", async () => {
+  const { log, client, sent } = setup(async (agent, prompted) => {
+    if (prompted !== "Go") return "end_turn";
+    await agent.requestPermission(permission());
+    throw new Error("Lost the connection");
+  });
+  const done = client.prompt("t", "Go");
+  void done.catch(() => undefined);
+  await settled();
+  await answer(log, client, revise);
+  await expect(done).rejects.toThrow("Lost the connection");
+  await client.prompt("t", "Again");
+  expect(sent).toEqual(["Go", "Again"]);
+});
+
+test("does not send a note meant for a subagent to anyone", async () => {
+  const { log, client, sent } = setup();
+  update(client, "t", "subagent_update", { sessionId: "s", title: "Reader" });
+  const asked = client.requestPermission(permission("s"));
+  await answer(log, client, { decision: "deny", optionId: "no", note: "Too soon" });
+  await asked;
+  await settled();
+  expect(sent).toEqual([]);
+});
+
+test("refuses to send an answer that was not recorded", async () => {
+  const { client } = setup();
+  void client.requestPermission(permission());
+  const given: Answer = { kind: "approval", decision: "approve", optionId: "yes" };
+  await expect(
+    client.port.send({ type: "answer", runId: "t", requestId: "c", answer: given }),
+  ).rejects.toThrow("decide()");
+});
+
+test("does not show a session as working after a reload", async () => {
+  const { log, client } = setup(() => new Promise(() => undefined));
+  void client.prompt("t", "Go");
+  setup(undefined, log);
+  expect(log.state().runs.get("t")!.status).toBe("working");
+  const saved = createRunLog({ events: log.events() });
+  setup(undefined, saved);
+  expect(saved.state().runs.get("t")!.status).toBe("idle");
+});

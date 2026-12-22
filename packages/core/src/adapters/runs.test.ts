@@ -1,0 +1,415 @@
+import { expect, test } from "vitest";
+import {
+  attentionItems,
+  createRunLog,
+  type Actor,
+  type Answer,
+  type PlanEntry,
+  type RunLog,
+  type RunState,
+} from "../engines/runs/index.ts";
+import { createAcpClient, type AcpClientOptions } from "./acp.ts";
+import {
+  createAgUiPort,
+  createAgUiStream,
+  type AgUiResume,
+  type AgUiRunEvent,
+} from "./ag-ui-runs.ts";
+
+const ada: Actor = { kind: "person", id: "ada" };
+
+const options = { agentId: "writer", title: "Move the invoices" };
+
+const at = () => 1;
+
+const decide = (log: RunLog, runId: string, requestId: string, answer: Answer) => {
+  log.decide(ada, {
+    id: `decide-${requestId}`,
+    runId,
+    type: "request.closed",
+    requestId,
+    how: "answered",
+    answer,
+  });
+  return { type: "answer", runId, requestId, answer } as const;
+};
+
+const settled = () => new Promise((resolve) => setTimeout(resolve));
+
+const planOf = (first: PlanEntry["status"], second: PlanEntry["status"]): PlanEntry[] => [
+  { label: "Read the table", status: first },
+  { label: "Move the rows", status: second },
+];
+
+const strategy = {
+  type: "object",
+  properties: { strategy: { type: "string", enum: ["copy", "move"] } },
+};
+
+const firstRun: AgUiRunEvent[] = [
+  { type: "RUN_STARTED", threadId: "t", runId: "run-1" },
+  { type: "TEXT_MESSAGE_START", messageId: "u1", role: "user" },
+  { type: "TEXT_MESSAGE_CONTENT", messageId: "u1", delta: "Move them" },
+  { type: "TEXT_MESSAGE_END", messageId: "u1" },
+  { type: "REASONING_MESSAGE_START", messageId: "r1" },
+  { type: "REASONING_MESSAGE_CONTENT", messageId: "r1", delta: "Two steps" },
+  { type: "REASONING_MESSAGE_END", messageId: "r1" },
+  { type: "STATE_SNAPSHOT", snapshot: { plan: planOf("active", "pending") } },
+  { type: "TEXT_MESSAGE_START", messageId: "a1", role: "assistant" },
+  { type: "TEXT_MESSAGE_CONTENT", messageId: "a1", delta: "Reading " },
+  { type: "TEXT_MESSAGE_CONTENT", messageId: "a1", delta: "first." },
+  { type: "TEXT_MESSAGE_END", messageId: "a1" },
+  { type: "SUBAGENT_STARTED", subagentRunId: "child", name: "Reader", description: "Read rows" },
+  { type: "TOOL_CALL_START", subagentRunId: "child", toolCallId: "c1", toolCallName: "read" },
+  { type: "TOOL_CALL_ARGS", subagentRunId: "child", toolCallId: "c1", delta: '{"n":' },
+  { type: "TOOL_CALL_ARGS", subagentRunId: "child", toolCallId: "c1", delta: "2}" },
+  { type: "TOOL_CALL_END", subagentRunId: "child", toolCallId: "c1" },
+  { type: "TOOL_CALL_RESULT", subagentRunId: "child", toolCallId: "c1", content: "2 rows" },
+  { type: "SUBAGENT_FINISHED", subagentRunId: "child" },
+  {
+    type: "STATE_DELTA",
+    delta: [{ op: "replace", path: "/plan", value: planOf("done", "active") }],
+  },
+  { type: "TOOL_CALL_START", toolCallId: "c2", toolCallName: "move" },
+  { type: "TOOL_CALL_ARGS", toolCallId: "c2", delta: "{}" },
+  { type: "TOOL_CALL_END", toolCallId: "c2" },
+  {
+    type: "RUN_FINISHED",
+    threadId: "t",
+    runId: "run-1",
+    outcome: {
+      type: "interrupt",
+      interrupts: [{ id: "c2", reason: "tool_call", message: "Move 2 rows", toolCallId: "c2" }],
+    },
+    usage: [{ inputTokens: 30, outputTokens: 10 }],
+  },
+];
+
+const secondRun: AgUiRunEvent[] = [
+  { type: "RUN_STARTED", threadId: "t", runId: "run-2" },
+  { type: "TOOL_CALL_RESULT", toolCallId: "c2", content: "Moved" },
+  { type: "STATE_SNAPSHOT", snapshot: { plan: planOf("done", "done") } },
+  { type: "RUN_FINISHED", threadId: "t", runId: "run-2", usage: [{ totalTokens: 5 }] },
+];
+
+const form = { sessionId: "t", mode: "form", message: "How?", requestedSchema: strategy };
+
+const readState = (state: unknown) => state as { plan: PlanEntry[] };
+
+const approval = [
+  { id: "yes", label: "Allow", decision: "approve" },
+  { id: "always", label: "Always allow", decision: "approve", lasting: true },
+] as const;
+
+const approve: Answer = { kind: "approval", decision: "approve", optionId: "yes" };
+
+const throughAgUi = async () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, {
+    ...options,
+    readState,
+    describe: () => ({ effect: "change", options: approval }),
+  });
+  const resumed: AgUiResume[][] = [];
+  const port = createAgUiPort(log, {
+    resume: ({ resume }) => {
+      resumed.push(resume);
+      for (const event of secondRun) receive(event);
+    },
+  });
+  for (const event of firstRun) receive(event);
+  const waiting = attentionItems(log.state(), 1).map(({ request }) => request.id);
+  await port.send(decide(log, "t", "c2", approve));
+  return { log, waiting, resumed };
+};
+
+const entries = (first: string, second: string) => ({
+  entries: [
+    { content: "Read the table", priority: "high", status: first },
+    { content: "Move the rows", priority: "high", status: second },
+  ],
+});
+const text = (value: string) => ({ type: "text", text: value });
+
+const throughAcp = async () => {
+  const log = createRunLog({ now: at });
+  let waiting: string[] = [];
+  let outcome: unknown;
+  const update = (sessionId: string, sessionUpdate: string, fields: object) =>
+    client.update({ sessionId, update: { sessionUpdate, ...fields } });
+  const prompt: AcpClientOptions["prompt"] = async () => {
+    update("t", "agent_thought_chunk", { messageId: "r1", content: text("Two steps") });
+    update("t", "plan", entries("in_progress", "pending"));
+    update("t", "agent_message_chunk", { messageId: "a1", content: text("Reading ") });
+    update("t", "agent_message_chunk", { messageId: "a1", content: text("first.") });
+    const child = { sessionId: "child", title: "Reader", description: "Read rows" };
+    update("t", "subagent_update", { ...child, state: { state: "running" } });
+    update("child", "tool_call", { toolCallId: "c1", title: "Read", name: "read" });
+    update("child", "tool_call_update", {
+      toolCallId: "c1",
+      status: "completed",
+      rawInput: { n: 2 },
+      content: [{ type: "content", content: text("2 rows") }],
+    });
+    update("t", "subagent_update", {
+      sessionId: "child",
+      state: { state: "idle", stopReason: "end_turn" },
+    });
+    update("t", "plan", entries("completed", "in_progress"));
+    const asked = client.requestPermission({
+      sessionId: "t",
+      toolCall: {
+        toolCallId: "c2",
+        title: "Move 2 rows",
+        name: "move",
+        kind: "move",
+        rawInput: {},
+      },
+      options: [
+        { optionId: "yes", name: "Allow", kind: "allow_once" },
+        { optionId: "always", name: "Always allow", kind: "allow_always" },
+      ],
+    });
+    waiting = attentionItems(log.state(), 1).map(({ request }) => request.id);
+    void client.port.send(decide(log, "t", "c2", approve));
+    outcome = await asked;
+    update("t", "tool_call_update", { toolCallId: "c2", status: "completed", rawOutput: "Moved" });
+    update("t", "plan", entries("completed", "completed"));
+    update("t", "usage_update", { used: 40, size: 200, cost: { amount: 1, currency: "USD" } });
+    update("t", "usage_update", { used: 45, size: 200, cost: { amount: 3, currency: "USD" } });
+    return { stopReason: "end_turn" };
+  };
+  const client = createAcpClient(log, { ...options, prompt });
+  await client.prompt("t", "Move them");
+  return { log, waiting, outcome };
+};
+
+const comparable = (log: RunLog) =>
+  [...log.state().runs.values()].map(({ usage: _usage, ...run }: RunState) => ({
+    ...run,
+    messages: run.messages.map((message, index) =>
+      message.from === "user"
+        ? { ...message, id: index, parts: message.parts.map((part) => ({ ...part, id: index })) }
+        : message,
+    ),
+    requests: run.requests.map((entry) => {
+      const { source: _source, ...request } = entry.request;
+      return { ...entry, request };
+    }),
+  }));
+
+test("gives the same runs through both protocols", async () => {
+  const agUi = await throughAgUi();
+  const acp = await throughAcp();
+  expect(comparable(agUi.log)).toEqual(comparable(acp.log));
+  const run = agUi.log.state().runs.get("t")!;
+  expect(run).toMatchObject({
+    status: "done",
+    plans: [{ version: 1, steps: [{ status: "done" }, { status: "done" }] }],
+    requests: [{ closed: { how: "answered", by: ada } }],
+  });
+  expect(run.messages[1]!.parts.map((part) => part.type)).toEqual([
+    "reasoning",
+    "text",
+    "tool-call",
+  ]);
+  expect([agUi.waiting, acp.waiting]).toEqual([["c2"], ["c2"]]);
+});
+
+test("reports the usage each protocol sends", async () => {
+  const agUi = await throughAgUi();
+  const acp = await throughAcp();
+  expect(agUi.log.state().runs.get("t")!.usage).toEqual({ tokens: 45, costs: {} });
+  expect(acp.log.state().runs.get("t")!.usage).toEqual({
+    tokens: 0,
+    costs: { USD: 3 },
+    context: { used: 45, size: 200 },
+  });
+});
+
+test("sends each protocol the answer in its own words", async () => {
+  expect((await throughAgUi()).resumed).toEqual([
+    [{ interruptId: "c2", status: "resolved", payload: { approved: true } }],
+  ]);
+  expect((await throughAcp()).outcome).toEqual({
+    outcome: { outcome: "selected", optionId: "yes" },
+  });
+});
+
+test("ignores an AG-UI run that is sent again, also after a reload", async () => {
+  const { log } = await throughAgUi();
+  const before = log.state();
+  const again = createAgUiStream(log, { ...options, readState });
+  for (const event of [...firstRun, ...secondRun]) again(event);
+  expect(log.state()).toBe(before);
+});
+
+test("waits for every AG-UI interrupt, then answers them together", async () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, options);
+  const resumed: AgUiResume[][] = [];
+  const port = createAgUiPort(log, { resume: ({ resume }) => void resumed.push(resume) });
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({
+    type: "RUN_FINISHED",
+    outcome: {
+      type: "interrupt",
+      interrupts: [
+        { id: "a", reason: "confirmation", message: "Sure?" },
+        { id: "b", reason: "input_required", message: "How?", responseSchema: strategy },
+        { id: "c", reason: "input_required", message: "How?", responseSchema: strategy },
+      ],
+    },
+  });
+  await expect(
+    port.send({ type: "answer", runId: "t", requestId: "a", answer: approve }),
+  ).rejects.toThrow("decide()");
+  const denied: Answer = { kind: "approval", decision: "deny", note: "Too soon" };
+  await port.send(decide(log, "t", "a", denied));
+  await port.send(decide(log, "t", "b", { kind: "question", values: ["copy"] }));
+  expect(resumed).toEqual([]);
+  await port.send(decide(log, "t", "c", { kind: "question", values: [] }));
+  expect(resumed).toEqual([
+    [
+      {
+        interruptId: "a",
+        status: "resolved",
+        payload: false,
+      },
+      { interruptId: "b", status: "resolved", payload: { strategy: "copy" } },
+      { interruptId: "c", status: "cancelled" },
+    ],
+  ]);
+});
+
+test("ends an AG-UI run as canceled or failed", () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, options);
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({ type: "RUN_FINISHED", outcome: { type: "cancelled" } });
+  expect(log.state().runs.get("t")!.status).toBe("canceled");
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-2" });
+  receive({ type: "RUN_ERROR", message: "Rate limited" });
+  expect(log.state().runs.get("t")).toMatchObject({ status: "error", reason: "Rate limited" });
+});
+
+test("turns a request for changes into a refusal and a next prompt over Agent Client Protocol", async () => {
+  const log = createRunLog({ now: at });
+  const sent: string[] = [];
+  let outcome: unknown;
+  const client = createAcpClient(log, {
+    ...options,
+    prompt: async ({ prompt }) => {
+      sent.push(prompt[0]!.text);
+      if (sent.length > 1) return { stopReason: "end_turn" };
+      const steps = [{ content: "Drop the table", status: "pending" }];
+      client.update({ sessionId: "t", update: { sessionUpdate: "plan", entries: steps } as never });
+      outcome = await client.requestPermission({
+        sessionId: "t",
+        toolCall: { toolCallId: "p", title: "Ready to start?", kind: "switch_mode" },
+        options: [
+          { optionId: "go", name: "Start", kind: "allow_once" },
+          { optionId: "no", name: "Keep planning", kind: "reject_once" },
+        ],
+      });
+      return { stopReason: "end_turn" };
+    },
+  });
+  const done = client.prompt("t", "Clean up");
+  await settled();
+  const { request } = attentionItems(log.state(), 1)[0]!;
+  expect(request).toMatchObject({ about: { type: "plan", version: 1 } });
+  log.decide(ada, {
+    id: "comment",
+    runId: "t",
+    type: "comment",
+    anchor: { type: "plan-step", version: 1, stepId: "step-1" },
+    body: "Archive it instead",
+  });
+  await client.port.send(
+    decide(log, "t", "p", {
+      kind: "approval",
+      decision: "revise",
+      optionId: "culmen:revise",
+      note: "Almost",
+    }),
+  );
+  await done;
+  expect(outcome).toEqual({ outcome: { outcome: "selected", optionId: "no" } });
+  expect(sent).toEqual(["Clean up", "Almost\nDrop the table: Archive it instead"]);
+});
+
+test("asks a question, and withdraws it when the agent stops", async () => {
+  const log = createRunLog({ now: at });
+  const replies: unknown[] = [];
+  const client = createAcpClient(log, {
+    ...options,
+    prompt: async () => {
+      replies.push(await client.elicit(form));
+      void client.elicit(form).then((reply) => replies.push(reply));
+      return { stopReason: "cancelled" };
+    },
+  });
+  const done = client.prompt("t", "Go");
+  await settled();
+  const { id } = attentionItems(log.state(), 1)[0]!.request;
+  await client.port.send(decide(log, "t", id, { kind: "question", values: ["move"] }));
+  await done;
+  await settled();
+  expect(replies).toEqual([
+    { action: "accept", content: { strategy: "move" } },
+    { action: "cancel" },
+  ]);
+  expect(attentionItems(log.state(), 1)).toEqual([]);
+  expect(log.state().runs.get("t")!.status).toBe("canceled");
+});
+
+test("keeps the id of a step that is reworded and gives a new step its own", () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, { ...options, readState });
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  const plan = (...labels: string[]) =>
+    receive({
+      type: "STATE_SNAPSHOT",
+      snapshot: { plan: labels.map((label) => ({ label, status: "pending" })) },
+    });
+  plan("Read", "Send");
+  plan("Read", "Send a draft");
+  plan("Check", "Read", "Send a draft");
+  expect(
+    log
+      .state()
+      .runs.get("t")!
+      .plans.map(({ steps }) => steps.map(({ id }) => id)),
+  ).toEqual([
+    ["step-1", "step-2"],
+    ["step-1", "step-2"],
+    ["step-3", "step-1", "step-2"],
+  ]);
+});
+
+test("withdraws an approval when the tool call it asks about changes", async () => {
+  const log = createRunLog({ now: at });
+  let outcome: unknown;
+  const client = createAcpClient(log, {
+    ...options,
+    prompt: async () => {
+      const toolCall = { toolCallId: "c", title: "Run a command", name: "run" };
+      const asked = client.requestPermission({
+        sessionId: "t",
+        toolCall: { ...toolCall, rawInput: "ls" },
+        options: [{ optionId: "yes", name: "Allow", kind: "allow_once" }],
+      });
+      expect(attentionItems(log.state(), 1)).toHaveLength(1);
+      client.update({
+        sessionId: "t",
+        update: { sessionUpdate: "tool_call_update", ...toolCall, rawInput: "rm" },
+      } as never);
+      outcome = await asked;
+      return { stopReason: "end_turn" };
+    },
+  });
+  await client.prompt("t", "Go");
+  expect(outcome).toEqual({ outcome: { outcome: "cancelled" } });
+  expect(log.state().runs.get("t")!.requests[0]!.closed?.how).toBe("withdrawn");
+});
