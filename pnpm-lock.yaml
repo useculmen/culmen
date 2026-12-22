@@ -469,6 +469,9 @@ importers:
       '@culmen/core':
         specifier: workspace:*
         version: link:../core
+      '@culmen/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@culmen/tokens':
         specifier: workspace:*
         version: link:../tokens

@@ -72,7 +72,7 @@ The viewer fills the canvas, so set its size in CSS. Without one, it is 16rem sq
 
 ## Find an icon by its meaning
 
-`@culmen/icons/meanings` says what each icon means and which other words people use for it, so search for "trash" finds `delete`.
+`@culmen/icons/meanings` says what each icon means and which other words people use for it, so search for "trash" finds `delete`. Coding agents can ask the `search_icons` tool of [@culmen/mcp](https://www.npmjs.com/package/@culmen/mcp).
 
 ```ts
 import { iconMeanings } from "@culmen/icons/meanings";

@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@culmen/core": "workspace:*",
+    "@culmen/icons": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "@modelcontextprotocol/server": "catalog:",
     "zod": "catalog:"

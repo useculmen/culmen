@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { find, type Entry } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
+import { searchIcons } from "./icons.ts";
 import { checkPlan, compare, search, type PlanNode } from "./query.ts";
 import { filterTokens, type Token } from "./tokens.ts";
 
@@ -12,7 +13,8 @@ const instructions = [
   "2. compare_components when two or more results could fit.",
   "3. get_component without sections for the outline, then with only the sections you need.",
   "4. check_plan on the planned tree before writing code, and fix every error.",
-  "5. get_tokens for the custom properties to style and theme with.",
+  "5. search_icons with one query for each icon, by what it means.",
+  "6. get_tokens for the custom properties to style and theme with.",
   "Read the culmen skill resource once for the setup steps and the rules.",
 ].join("\n");
 
@@ -113,6 +115,25 @@ export const createServer = (
         findings.length === 0 ? "The plan matches the specs." : JSON.stringify(findings, null, 2),
       );
     },
+  );
+
+  server.registerTool(
+    "search_icons",
+    {
+      title: "Search icons",
+      description:
+        "Find icons by what they mean, such as ['delete a file', 'human approval']. Send up to 8 queries at once. Import a result from @culmen/icons by its import name, or its solid form from @culmen/icons/solid.",
+      inputSchema: z.object({ queries: z.array(z.string().min(1)).min(1).max(8) }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ queries }) =>
+      text(
+        JSON.stringify(
+          queries.map((query) => ({ query, results: searchIcons(query) })),
+          null,
+          2,
+        ),
+      ),
   );
 
   server.registerTool(
