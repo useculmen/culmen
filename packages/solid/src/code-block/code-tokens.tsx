@@ -1,5 +1,5 @@
 import { For, Show, createMemo } from "solid-js";
-import type { CodeHighlighter, CodeToken } from "@culmen/core";
+import { keepEqual, type CodeHighlighter, type CodeToken } from "@culmen/core";
 
 export const codeToken = (token: () => CodeToken) => (
   <Show when={token().kind} fallback={token().text}>
@@ -12,16 +12,17 @@ export function CodeTokens(props: {
   language: string | null | undefined;
   highlight: CodeHighlighter | null;
 }) {
-  const tokens = createMemo(() =>
-    props.highlight && props.language ? props.highlight(props.code, props.language) : null,
+  const tokens = createMemo<readonly CodeToken[] | null>((last) =>
+    keepEqual(
+      last,
+      props.highlight && props.language ? props.highlight(props.code, props.language) : null,
+    ),
   );
   return (
     <Show when={tokens()} fallback={props.code}>
       {(list) => (
-        <For each={list()}>
-          {(token) =>
-            token.kind ? <span data-token={token.kind}>{token.text}</span> : <>{token.text}</>
-          }
+        <For each={list()} keyed={false}>
+          {(token) => <>{codeToken(token)}</>}
         </For>
       )}
     </Show>

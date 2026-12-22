@@ -167,6 +167,20 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       expect(element.querySelectorAll("p")[1]!.textContent).toBe("Second paragraph grows");
     });
 
+    test.each([
+      ["list", "- **One**\n- Two", " and more\n- Three", "li"],
+      ["table", "| A | B |\n|---|---|\n| 1 | 2 |\n| 3", " | 4 |", "tr"],
+      ["code block", "```ts\nconst one = 1;\nconst two", " = 2;\nconst three = 3;", "[data-token]"],
+    ])("keeps what a growing %s already shows", async (_name, start, more, selector) => {
+      const { element, write } = stream(renderStream!);
+      await write(start, false);
+      const shown = [...element.querySelectorAll(selector)];
+      expect(shown.length).toBeGreaterThan(1);
+      await write(start + more, false);
+      expect([...element.querySelectorAll(selector)].slice(0, shown.length)).toEqual(shown);
+      expect(shown.every((item) => item.isConnected)).toBe(true);
+    });
+
     test("closes unfinished inline syntax and code fences in the last block", async () => {
       const { element, write } = stream(renderStream!);
       await write("Some **bold", false);

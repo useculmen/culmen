@@ -1,4 +1,5 @@
 import { Lexer, type Links, type Token, type Tokens } from "marked";
+import { keepEqual } from "./keep-equal.ts";
 
 export type MarkdownInline =
   | { type: "text"; text: string }
@@ -209,6 +210,7 @@ export const createMarkdownStream = () => {
   let offset = 0;
   let settled: MarkdownBlock[] = [];
   let links: Links = {};
+  let shown: readonly MarkdownBlock[] = [];
   const update = (next: string, done: boolean): MarkdownSnapshot => {
     if (!next.startsWith(source)) {
       offset = 0;
@@ -240,7 +242,17 @@ export const createMarkdownStream = () => {
     if (done) return { settled, pending: [] };
     const rest = source.slice(offset);
     const open = unclosedFence(rest);
-    return { settled, pending: open ? [open] : blocks(lex(repairMarkdown(rest), links)) };
+    if (open) return { settled, pending: [open] };
+    const repaired = repairMarkdown(rest);
+    return {
+      settled,
+      pending: blocks(repaired === rest && last <= 0 ? tokens : lex(repaired, links)),
+    };
   };
-  return (next: string, done = false): MarkdownSnapshot => update(next, done);
+  return (next: string, done = false): MarkdownSnapshot => {
+    const { settled: fixed, pending } = update(next, done);
+    shown = keepEqual(shown, [...fixed, ...pending]);
+    settled = shown.slice(0, fixed.length);
+    return { settled, pending: shown.slice(fixed.length) };
+  };
 };

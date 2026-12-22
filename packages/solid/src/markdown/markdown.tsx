@@ -42,8 +42,10 @@ type Parent = { children: MarkdownInline[] };
 
 export function Inlines(props: { nodes: readonly MarkdownInline[] }) {
   return (
-    <For each={props.nodes}>
-      {(node) => <Dynamic component={inlineViews[node.type] as View<MarkdownInline>} node={node} />}
+    <For each={props.nodes} keyed={false}>
+      {(node) => (
+        <Dynamic component={inlineViews[node().type] as View<MarkdownInline>} node={node()} />
+      )}
     </For>
   );
 }
@@ -80,17 +82,19 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
 
 function Blocks(props: { nodes: readonly MarkdownBlock[] }) {
   return (
-    <For each={props.nodes}>
-      {(node) => <Dynamic component={blockViews[node.type] as View<MarkdownBlock>} node={node} />}
+    <For each={props.nodes} keyed={false}>
+      {(node) => (
+        <Dynamic component={blockViews[node().type] as View<MarkdownBlock>} node={node()} />
+      )}
     </For>
   );
 }
 
 const Cells = (props: { tag: "th" | "td"; cells: MarkdownInline[][]; align: MarkdownAlign[] }) => (
-  <For each={props.cells}>
+  <For each={props.cells} keyed={false}>
     {(cell, index) => (
-      <Dynamic component={props.tag} data-align={props.align[index()] ?? undefined}>
-        <Inlines nodes={cell} />
+      <Dynamic component={props.tag} data-align={props.align[index] ?? undefined}>
+        <Inlines nodes={cell()} />
       </Dynamic>
     )}
   </For>
@@ -133,18 +137,18 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
         component={props.node.ordered ? "ol" : "ul"}
         start={props.node.ordered && props.node.start !== 1 ? props.node.start : undefined}
       >
-        <For each={props.node.items}>
+        <For each={props.node.items} keyed={false}>
           {(item) => (
             <li>
-              <Show when={item.checked !== null}>
+              <Show when={item().checked !== null}>
                 <input
                   type="checkbox"
                   disabled
-                  defaultChecked={item.checked === true}
-                  aria-label={item.checked ? t("markdown.taskDone") : t("markdown.taskNotDone")}
+                  defaultChecked={item().checked === true}
+                  aria-label={item().checked ? t("markdown.taskDone") : t("markdown.taskNotDone")}
                 />
               </Show>
-              <Blocks nodes={item.children} />
+              <Blocks nodes={item().children} />
             </li>
           )}
         </For>
@@ -159,10 +163,10 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
         </tr>
       </thead>
       <tbody>
-        <For each={props.node.rows}>
+        <For each={props.node.rows} keyed={false}>
           {(row) => (
             <tr>
-              <Cells tag="td" cells={row} align={props.node.align} />
+              <Cells tag="td" cells={row()} align={props.node.align} />
             </tr>
           )}
         </For>
@@ -185,8 +189,7 @@ export function Markdown(props: MarkdownProps) {
       aria-busy={merged.streaming ? "true" : undefined}
     >
       <Highlighter value={{ highlight: () => merged.highlight }}>
-        <Blocks nodes={snapshot().settled} />
-        <Blocks nodes={snapshot().pending} />
+        <Blocks nodes={[...snapshot().settled, ...snapshot().pending]} />
       </Highlighter>
     </div>
   );
