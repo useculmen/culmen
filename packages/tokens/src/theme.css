@@ -1,5 +1,6 @@
 @layer culmen.reset, culmen.tokens, culmen.components, culmen.overrides;
 
+@import "../fonts/mona-sans.css";
 @import "../dist/tokens.css" layer(culmen.tokens);
 
 @layer culmen.reset {

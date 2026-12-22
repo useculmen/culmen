@@ -51,7 +51,6 @@
   },
   "devDependencies": {
     "@culmen/conformance": "workspace:*",
-    "@culmen/fonts": "workspace:*",
     "@culmen/mcp": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "@solidjs/web": "catalog:",

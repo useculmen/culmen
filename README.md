@@ -10,7 +10,7 @@ Culmen is in early development, so expect breaking changes before 1.0. Browse ev
 | ----------------------------------- | ----------------------------------------------------- |
 | [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components               |
 | [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML |
-| [`@culmen/tokens`](packages/tokens) | Design tokens and the theme stylesheet                |
+| [`@culmen/tokens`](packages/tokens) | Design tokens, the theme stylesheet and Mona Sans     |
 | [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic       |
 | [`@culmen/icons`](packages/icons)   | 320 icons, as single imports and SVG sprites          |
 | [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents    |

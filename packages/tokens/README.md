@@ -10,7 +10,7 @@ npm install @culmen/tokens
 @import "@culmen/tokens/theme.css";
 ```
 
-`theme.css` holds the tokens and the Culmen cascade layers. `tokens.css` holds the custom properties alone.
+`theme.css` holds the tokens, the Culmen cascade layers and Mona Sans, the typeface the tokens name. `tokens.css` holds the custom properties alone.
 
 Culmen components render inside an element with the `culmen` class, which follows the system color scheme. Put the class on `<html>` when Culmen styles the whole page, because the rest of the page keeps its own color scheme. Set `data-mode="light"` or `data-mode="dark"` on that element to fix its mode.
 
@@ -21,6 +21,44 @@ Everything that scrolls inside that element gets a slim scrollbar in the `--culm
 ```html
 <html class="culmen" data-mode="dark">
 ```
+
+## Typeface
+
+[Mona Sans](https://github.com/github/mona-sans) is Culmen's typeface for text and headings, and `theme.css` loads it. To use another one, override both font tokens. The browser then downloads no Mona Sans file:
+
+```css
+.culmen {
+  --culmen-font-family-text: "Your Typeface", sans-serif;
+  --culmen-font-family-heading: "Your Typeface", sans-serif;
+}
+```
+
+Otherwise it fetches each file when the page first needs it:
+
+| File                     | Size   | Fetched when the page shows                |
+| ------------------------ | ------ | ------------------------------------------ |
+| `mona-sans.woff2`        | 137 kB | Any text                                   |
+| `mona-sans-italic.woff2` | 281 kB | Italic text                                |
+| `mona-sans-width.woff2`  | 308 kB | Text with a `font-stretch` other than 100% |
+
+Every file holds the weights from 200 to 900 and an optical size axis, which the browser sets from the font size, so large text is drawn tighter and small text more open. The files cover languages written in the Latin alphabet, including Polish, Turkish and Vietnamese. Other scripts show in the system font.
+
+Until the first file arrives, text shows in a copy of Arial that is scaled to take the same space, so the page does not jump. Preload that file in the document head to shorten the wait. In Vite:
+
+```tsx
+import font from "@culmen/tokens/fonts/mona-sans.woff2?url";
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin="" />;
+```
+
+`font-stretch` from 75% to 125% gives condensed or expanded text. `font-variant-alternates: styleset(distinct)` gives the capital I its bars and the small l its tail, so that codes and IDs are read correctly. OTPField sets it already.
+
+### Build tools
+
+Vite, webpack with css-loader, and Tailwind's Vite and PostCSS plugins copy or link the files without setup. Two tools need a step:
+
+- **esbuild** stops with "No loader is configured" until it gets `--loader:.woff2=file`.
+- **Tailwind's own command line** leaves the file addresses as they are. Copy `node_modules/@culmen/tokens/fonts/*.woff2` beside the stylesheet it writes.
 
 ## Tailwind CSS 4
 
@@ -46,4 +84,4 @@ Tailwind's own spacing scale and palette stay available. Primitive colors and th
 
 ## License
 
-[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)
+[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE), except the files in `fonts`. Those are unmodified from [github/mona-sans](https://github.com/github/mona-sans) at commit `4bc6ba8`, under the [SIL Open Font License 1.1](https://github.com/useculmen/culmen/blob/main/packages/tokens/fonts/LICENSE), which reserves the name Mona Sans.
