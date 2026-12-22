@@ -418,6 +418,16 @@ test("reports the errors of bindings when the app allows it, each one once", () 
   dispose();
 });
 
+test("keeps drawing after text that nests too deeply", () => {
+  const { container, update, dispose } = mountWith([
+    { id: "root", component: "Text", text: `${">".repeat(3000)}a` },
+  ]);
+  expect(container.textContent).toContain(">>>a");
+  update({ components: { root: { id: "root", component: "Text", text: "Fine" } } });
+  expect(container.textContent).toBe("Fine");
+  dispose();
+});
+
 test("names an icon the agent draws, and says what is wrong with a checkbox", async () => {
   const { container, dispose, update } = mountWith(
     [

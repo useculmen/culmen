@@ -144,10 +144,27 @@ const block = (token: Token): MarkdownBlock[] => {
 
 const blocks = (tokens: readonly Token[]): MarkdownBlock[] => tokens.flatMap(block);
 
+const nestingLimit = 50;
+
+const plain = (raw: string): Token => ({ type: "plain", raw });
+
+const nestsDeeper = (value: unknown, left: number): boolean =>
+  typeof value === "object" &&
+  value !== null &&
+  (Array.isArray(value)
+    ? value.some((item) => nestsDeeper(item, left))
+    : left === 0 || Object.values(value).some((item) => nestsDeeper(item, left - 1)));
+
 const lex = (source: string, links: Links = {}) => {
   const lexer = new Lexer();
   Object.assign(lexer.tokens.links, links);
-  return lexer.lex(source);
+  try {
+    return lexer
+      .lex(source)
+      .map((token) => (nestsDeeper(token, nestingLimit) ? plain(token.raw) : token));
+  } catch {
+    return [plain(source)];
+  }
 };
 
 export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lex(source));

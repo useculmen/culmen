@@ -20,3 +20,22 @@ describe("createMarkdownStream", () => {
     });
   });
 });
+
+describe("Markdown that nests deeply", () => {
+  it.each([">".repeat(3000), "- ".repeat(2000), "> ".repeat(60)])(
+    "shows it as the text it is",
+    (marks) => {
+      const deep = `${marks}a`;
+      const text = [{ type: "paragraph", children: [{ type: "text", text: deep }] }];
+      expect(parseMarkdown(deep)).toEqual(text);
+      expect(createMarkdownStream()(deep, true).settled).toEqual(text);
+    },
+  );
+
+  it("keeps the rest of the source, and what nests a little", () => {
+    const types = parseMarkdown(`# Title\n\n${"> ".repeat(60)}a\n\n${"> ".repeat(8)}b`).map(
+      ({ type }) => type,
+    );
+    expect(types).toEqual(["heading", "paragraph", "quote"]);
+  });
+});
