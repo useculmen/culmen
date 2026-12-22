@@ -4,7 +4,9 @@ import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
 import { dataTableFixture, describeDataTable, type Person } from "@culmen/conformance/data-table";
+import { expectNoAxeViolations } from "@culmen/conformance/overlay";
 import type { DataTableSort } from "@culmen/core/data-table";
+import type { GridFilter } from "@culmen/core/filter";
 import { render } from "@solidjs/web";
 import { createSignal, flush, omit } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -39,6 +41,18 @@ const sortButton = (root: HTMLElement, text: string) =>
     (button) => button.textContent === text,
   )!;
 const status = (root: HTMLElement) => root.querySelector(".culmen-data-table__status")!.textContent;
+
+const groups = (root: HTMLElement) =>
+  [...root.querySelectorAll("tbody")].map((body) => [
+    body.querySelector('th[scope="rowgroup"]')?.textContent,
+    ...[...body.querySelectorAll("tr:not(.culmen-data-table__group)")].map(
+      (row) => row.querySelector("td")!.textContent,
+    ),
+  ]);
+const boxes = (root: HTMLElement) =>
+  root.querySelectorAll<HTMLInputElement>("tbody .culmen-data-table__select");
+
+const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')];
 
 describe("DataTable state", () => {
   const disposers: (() => void)[] = [];
@@ -226,5 +240,209 @@ describe("DataTable state", () => {
     expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
     expect(select.value).toBe("3");
     expect(onPageChange).toHaveBeenCalledTimes(2);
+  });
+
+  test("shows only the rows that match its filters and returns to the first page", () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const onPageChange = vi.fn();
+    const root = mount({
+      defaultPage: 2,
+      onPageChange,
+      get filters() {
+        return filters();
+      },
+    });
+    expect(names(root)).toEqual(["Katherine Johnson", "Edsger Dijkstra"]);
+    setFilters([{ key: "age", operator: "at-least", values: ["80"] }]);
+    flush();
+    expect(names(root)).toEqual(["Grace Hopper", "Katherine Johnson"]);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  test("keeps groups in data order, counts them whole and sorts inside them", async () => {
+    const people = [
+      { id: "1", name: "Cy", role: "Web", age: 1 },
+      { id: "2", name: "Bo", role: "App", age: 2 },
+      { id: "3", name: "Al", role: "Web", age: 3 },
+      { id: "4", name: "Di", role: "", age: 4 },
+      { id: "5", name: "Ed", role: "App", age: 5 },
+    ];
+    const root = mount({ data: people, groupBy: "role" });
+    expect(groups(root)).toEqual([
+      ["Web2", "Cy", "Al"],
+      ["App2", "Bo"],
+    ]);
+    await userEvent.click(sortButton(root, "Name"));
+    flush();
+    expect(groups(root)[0]).toEqual(["Web2", "Al", "Cy"]);
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+    flush();
+    expect(groups(root)).toEqual([
+      ["App2", "Ed"],
+      ["None1", "Di"],
+    ]);
+    await expectNoAxeViolations();
+  });
+
+  test("hides and shows columns from the column menu, but never the last one", async () => {
+    const onHiddenColumnsChange = vi.fn();
+    const root = mount({
+      columnChoice: true,
+      defaultHiddenColumns: ["role"],
+      columns: [
+        { key: "name", header: "Name" },
+        { key: "role", header: "Role" },
+      ],
+      onHiddenColumnsChange,
+    });
+    const headers = () => [...root.querySelectorAll("thead th")].map((cell) => cell.textContent);
+    expect(headers()).toEqual(["Name"]);
+    await userEvent.click(root.querySelector<HTMLElement>(".culmen-data-table__columns")!);
+    expect(items()[0]!.getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(items()[1]!);
+    flush();
+    expect(headers()).toEqual(["Name", "Role"]);
+    expect(onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
+    expect(items()[0]!.getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  test("offers actions for the selected rows, says how many a filter hides and clears them", async () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const [data, setData] = createSignal<readonly Person[]>(dataTableFixture.people);
+    const remove = vi.fn();
+    const root = mount({
+      selectable: true,
+      get data() {
+        return data();
+      },
+      get filters() {
+        return filters();
+      },
+      bulkActions: (ids) => (
+        <button type="button" class="remove" onClick={() => remove(ids())}>
+          Remove
+        </button>
+      ),
+    });
+    const bar = () => root.querySelector<HTMLElement>(".culmen-data-table__bulk");
+    const count = () => root.querySelector(".culmen-data-table__bulk-count")!.textContent;
+    expect(bar()).toBe(null);
+    await userEvent.click(boxes(root)[0]!);
+    flush();
+    const action = root.querySelector<HTMLElement>(".remove")!;
+    await userEvent.click(boxes(root)[1]!);
+    flush();
+    expect(root.querySelector(".remove")).toBe(action);
+    expect(count()).toBe("2 selected");
+    expect(status(root)).toBe("2 selected");
+    setFilters([{ key: "name", operator: "contains", values: ["ada"] }]);
+    flush();
+    expect(count()).toBe("2 selected, 1 hidden by filters");
+    await userEvent.click(action);
+    expect(remove).toHaveBeenCalledExactlyOnceWith(["ada", "grace"]);
+    setData(dataTableFixture.people.slice(1));
+    setFilters([]);
+    flush();
+    expect(count()).toBe("1 selected");
+    await userEvent.click(root.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!);
+    flush();
+    expect(bar()).toBe(null);
+    expect(document.activeElement).toBe(root.querySelector("thead input"));
+  });
+
+  test("asks for the first page when filters leave a controlled page past the end", () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const onPageChange = vi.fn();
+    mount({
+      page: 2,
+      onPageChange,
+      get filters() {
+        return filters();
+      },
+    });
+    setFilters([{ key: "name", operator: "contains", values: ["a"] }]);
+    flush();
+    expect(onPageChange).not.toHaveBeenCalled();
+    setFilters([{ key: "name", operator: "contains", values: ["ada"] }]);
+    flush();
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  test("moves focus to the header checkbox and forgets the rows when an action removes them", async () => {
+    const [data, setData] = createSignal<readonly Person[]>(dataTableFixture.people);
+    const onSelectionChange = vi.fn();
+    const root = mount({
+      selectable: true,
+      onSelectionChange,
+      get data() {
+        return data();
+      },
+      bulkActions: (ids) => (
+        <button
+          type="button"
+          class="remove"
+          onClick={() => setData((people) => people.filter(({ id }) => !ids().includes(id)))}
+        >
+          Remove
+        </button>
+      ),
+    });
+    await userEvent.click(boxes(root)[0]!);
+    flush();
+    await userEvent.click(root.querySelector<HTMLElement>(".remove")!);
+    flush();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(root.querySelector("thead input"));
+    await userEvent.click(boxes(root)[0]!);
+    flush();
+    expect(status(root)).toBe("1 selected");
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["grace"]);
+  });
+
+  test("keeps the focused row clear of the bar of actions", async () => {
+    const root = mount({
+      selectable: true,
+      defaultPageSize: 60,
+      defaultSelection: ["n0"],
+      data: Array.from({ length: 60 }, (_, index) => ({
+        id: `n${index}`,
+        name: `Person ${index}`,
+        role: "Engineer",
+        age: index,
+      })),
+      bulkActions: () => <button type="button">Remove</button>,
+    });
+    const bar = root.querySelector(".culmen-data-table__bulk")!;
+    boxes(root)[0]!.focus();
+    for (const box of [...boxes(root)].slice(1, 40)) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(box);
+      expect(box.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        bar.getBoundingClientRect().top,
+      );
+    }
+  });
+
+  test("creates its toolbar once and fills a column added later", () => {
+    const [columns, setColumns] = createSignal<DataTableProps<Person>["columns"]>([
+      { key: "name", header: "Name" },
+    ]);
+    const created = vi.fn();
+    const Tools = () => {
+      created();
+      return <span>Tools</span>;
+    };
+    const root = mount({
+      get toolbar() {
+        return <Tools />;
+      },
+      get columns() {
+        return columns();
+      },
+    });
+    expect(created).toHaveBeenCalledOnce();
+    setColumns((shown) => [...shown, { key: "role", header: "Role" }]);
+    flush();
+    expect(root.querySelector("tbody tr")!.textContent).toBe("Ada LovelaceEngineer");
   });
 });

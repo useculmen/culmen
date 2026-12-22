@@ -15,18 +15,62 @@ import {
   type Header,
   type PaginationState,
   type Row,
+  type RowModel,
   type RowSelectionState,
+  type RowData,
   type SortingState,
   type Table,
+  type TableFeatures,
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
+import { matchesFilters, type GridFilter } from "./filter.ts";
+
+type GroupOf = (row: object) => string;
+
+const groupRows = <R extends { original: object }>(rows: readonly R[], groupOf: GroupOf) => {
+  const groups = new Map<string, R[]>();
+  for (const row of rows) {
+    const key = groupOf(row.original);
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  return groups;
+};
+
+const createGroupedRowModel =
+  () =>
+  <F extends TableFeatures, T extends RowData>(table: Table<F, T>): (() => RowModel<F, T>) => {
+    const sorted = createSortedRowModel<F, T>()(table);
+    let from: RowModel<F, T> | undefined;
+    let by: GroupOf | null | undefined;
+    let grouped: RowModel<F, T> | undefined;
+    return () => {
+      const model = sorted();
+      const groupOf = (table.options.meta as TableMeta | undefined)?.groupOf;
+      if (!groupOf) return model;
+      if (grouped && from === model && by === groupOf) return grouped;
+      const order = [
+        ...groupRows(table.getPreSortedRowModel().rows as { original: object }[], groupOf).keys(),
+      ];
+      const groups = groupRows(model.rows as (Row<F, T> & { original: object })[], groupOf);
+      from = model;
+      by = groupOf;
+      grouped = { ...model, rows: order.flatMap((key) => groups.get(key) ?? []) };
+      return grouped;
+    };
+  };
+
+interface TableMeta {
+  groupOf: GroupOf | null;
+}
 
 export const dataTableFeatures = tableFeatures({
   coreReactivityFeature: storeReactivityBindings(),
   rowSortingFeature,
   rowSelectionFeature,
   rowPaginationFeature,
-  sortedRowModel: createSortedRowModel(),
+  sortedRowModel: createGroupedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
@@ -34,6 +78,7 @@ export const dataTableFeatures = tableFeatures({
     datetime: sortFn_datetime,
     text: sortFn_text,
   },
+  tableMeta: {} as TableMeta,
 });
 
 type Features = typeof dataTableFeatures;
@@ -53,6 +98,7 @@ export interface DataTableColumn<T extends object> {
   key: string;
   header: string;
   sortable?: boolean;
+  hideable?: boolean;
   align?: "start" | "end";
   value?: (row: T) => unknown;
 }
@@ -64,6 +110,14 @@ export interface DataTableSource<T extends object> {
   selectable?: boolean;
   manual?: boolean;
   rowCount?: number;
+  filters?: readonly GridFilter[];
+  groupBy?: string | null;
+}
+
+export interface DataTableGroup<T extends object> {
+  key: string;
+  count: number | null;
+  rows: DataTableRow<T>[];
 }
 
 export interface DataTableState {
@@ -116,17 +170,43 @@ export const pageAnnouncement = (page: number, pages: number) => `Page ${page} o
 
 export const pageSizeAnnouncement = (size: number) => `Showing ${size} rows per page`;
 
+export const columnValue = <T extends object>(
+  row: T,
+  key: string,
+  column: DataTableColumn<T> | undefined,
+): unknown => (column?.value ? column.value(row) : (row as Record<string, unknown>)[key]);
+
+export function pageGroups<T extends object>(table: DataTable<T>): DataTableGroup<T>[] {
+  const rows = table.getRowModel().rows;
+  const groupOf = table.options.meta?.groupOf;
+  if (!groupOf || rows.length === 0) return [{ key: "", count: null, rows }];
+  const all = table.options.manualPagination
+    ? null
+    : groupRows(table.getPrePaginatedRowModel().rows, groupOf);
+  return [...groupRows(rows, groupOf)].map(([key, members]) => ({
+    key,
+    count: all?.get(key)?.length ?? null,
+    rows: members,
+  }));
+}
+
+export const toggleColumn = (hidden: readonly string[], key: string, shown: boolean): string[] => {
+  const others = hidden.filter((entry) => entry !== key);
+  return shown ? others : [...others, key];
+};
+
 const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
   columns.map((column): ColumnDef<Features, T, unknown> => ({
     id: column.key,
     header: column.header,
-    accessorFn: column.value ?? ((row: T) => (row as Record<string, unknown>)[column.key]),
+    accessorFn: (row: T) => columnValue(row, column.key, column),
     enableSorting: column.sortable ?? false,
     sortUndefined: "last",
   }));
 
 export function createDataTable<T extends object>(options: DataTableOptions) {
   let controlled: DataTableState = {};
+  let applied: DataTableSource<T> | undefined;
   const table: DataTable<T> = constructTable({
     features: dataTableFeatures,
     columns: [] as ColumnDef<Features, T, unknown>[],
@@ -171,10 +251,18 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     if (next.pageSize !== current.pageSize) options.onPageSizeChange?.(next.pageSize);
   }
 
+  function presentIds(ids: string[]) {
+    if (ids.length === 0 || !applied || applied.manual) return ids;
+    const { data, getRowId } = applied;
+    const known = new Set(data.map(getRowId));
+    return ids.filter((id) => known.has(id));
+  }
+
   function requestRowSelection(next: RowSelectionState) {
-    const ids = selectedIds(next);
+    const ids = presentIds(selectedIds(next));
     if (sameIds(selectedIds(table.atoms.rowSelection.get()), ids)) return;
-    if (controlled.selection === undefined) table.baseAtoms.rowSelection.set(() => next);
+    if (controlled.selection === undefined)
+      table.baseAtoms.rowSelection.set(() => toRowSelection(ids));
     options.onSelectionChange?.(ids);
   }
 
@@ -193,13 +281,26 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
   }
 
   function update(source: DataTableSource<T>) {
-    const previous = table.options.data;
+    const previous = applied;
+    applied = source;
+    const read = (row: T, key: string) =>
+      columnValue(
+        row,
+        key,
+        source.columns.find((column) => column.key === key),
+      );
+    const { filters = [], groupBy } = source;
+    const data =
+      source.manual || filters.length === 0
+        ? source.data
+        : source.data.filter((row) => matchesFilters((key) => read(row, key), filters));
     table.setOptions((current) => {
       const next = {
         ...current,
-        data: source.data as T[],
+        data: data as T[],
         columns: columnDefs(source.columns),
         getRowId: source.getRowId,
+        meta: { groupOf: groupBy ? (row: object) => String(read(row as T, groupBy) ?? "") : null },
         enableRowSelection: source.selectable ?? false,
         manualSorting: source.manual ?? false,
         manualPagination: source.manual ?? false,
@@ -209,13 +310,25 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
       return next;
     });
     if (
-      source.data !== previous &&
-      previous.length > 0 &&
-      !table.options.manualPagination &&
-      controlled.page === undefined
-    )
-      requestPagination({ ...table.atoms.pagination.get(), pageIndex: 0 });
+      previous !== undefined &&
+      previous.data.length > 0 &&
+      (source.data !== previous.data ||
+        source.filters !== previous.filters ||
+        source.groupBy !== previous.groupBy) &&
+      !table.options.manualPagination
+    ) {
+      const current = table.atoms.pagination.get();
+      const pastEnd = source.data.length > 0 && current.pageIndex >= table.getPageCount();
+      if (controlled.page === undefined || pastEnd) requestPagination({ ...current, pageIndex: 0 });
+    }
   }
 
-  return { table, control, update };
+  function selected(): { ids: string[]; hidden: number } {
+    const ids = presentIds(selectedIds(table.atoms.rowSelection.get()));
+    if (applied?.manual) return { ids, hidden: 0 };
+    const shown = table.getCoreRowModel().rowsById;
+    return { ids, hidden: ids.filter((id) => !shown[id]).length };
+  }
+
+  return { table, control, update, selected };
 }

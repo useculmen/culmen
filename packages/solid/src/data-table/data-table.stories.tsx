@@ -4,10 +4,16 @@ import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/filter-bar.css";
 import spec from "@culmen/core/specs/data-table";
+import type { GridFilter } from "@culmen/core/filter";
+import { createMemo, createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge, type BadgeVariant } from "../badge/badge.tsx";
-import { DataTable } from "./data-table.tsx";
+import { Button } from "../button/button.tsx";
+import { FilterBar } from "../filter-bar/filter-bar.tsx";
+import { withIcons } from "../story-support/icons.tsx";
+import { DataTable, type DataTableProps } from "./data-table.tsx";
 
 interface Payment {
   id: string;
@@ -38,6 +44,7 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const meta = {
   title: "Components/Data display/DataTable",
   component: DataTable<Payment>,
+  decorators: [withIcons],
   parameters: { spec },
   args: {
     caption: "Recent payments",
@@ -86,3 +93,47 @@ export const CompactDensity: Story = { args: { density: "compact" } };
 export const RowsPerPage: Story = { args: { selectable: true, pageSizes: [5, 10, 20] } };
 
 export const NoResults: Story = { args: { data: [] } };
+
+export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
+
+export const ColumnChoice: Story = {
+  args: { columnChoice: true, defaultHiddenColumns: ["status"] },
+};
+
+export const BulkActions: Story = {
+  args: {
+    selectable: true,
+    defaultSelection: ["m5gr84i9", "derv1ws0"],
+    bulkActions: (ids) => (
+      <Button variant="outline" size="sm">
+        Export {ids().length}
+      </Button>
+    ),
+  },
+};
+
+const statusFilter: GridFilter = { key: "status", operator: "is", values: ["Success"] };
+
+function Filtered(props: DataTableProps<Payment>) {
+  const [filters, setFilters] = createSignal<readonly GridFilter[]>([statusFilter]);
+  const fields = createMemo(() => [
+    { key: "status", label: "Status", options: Object.keys(statuses) },
+    { key: "amount", label: "Amount", type: "number" as const },
+  ]);
+  return (
+    <DataTable
+      {...props}
+      filters={filters()}
+      toolbar={<FilterBar fields={fields()} filters={filters()} onFiltersChange={setFilters} />}
+    />
+  );
+}
+
+export const FilteredRows: Story = {
+  parameters: { screenshot: { width: 640, height: 480 } },
+  render: (args) => (
+    <div style={{ "inline-size": "32rem" }}>
+      <Filtered {...args} />
+    </div>
+  ),
+};
