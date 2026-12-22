@@ -1,0 +1,25 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const annotationsMessages = {
+  "annotations.label": "Comments",
+  "annotations.content": "Text with comments",
+  "annotations.hint": "Press Shift and an arrow key to select text, then Enter to comment on it.",
+  "annotations.empty": "No comments yet.",
+  "annotations.comment": "Comment",
+  "annotations.commentOnSelection": "Comment on selection",
+  "annotations.commentOnAll": "Comment on all",
+  "annotations.write": "Your comment",
+  "annotations.add": "Add comment",
+  "annotations.discard": "Discard",
+  "annotations.failed": "Not saved. Your comment is still here, so you can try again.",
+  "annotations.agent": "Agent",
+  "annotations.saving": "Saving",
+  "annotations.outdated": "Outdated: what this is about has changed.",
+  "annotations.showPassage": "Show the text",
+  "annotations.showQuote": "Show in the text: {quote}",
+  "annotations.resolve": "Resolve",
+  "annotations.resolveComment": "Resolve the comment by {author}",
+  "annotations.reopen": "Reopen",
+  "annotations.reopenComment": "Reopen the comment by {author}",
+  "annotations.resolved": { one: "{count} resolved comment", other: "{count} resolved comments" },
+} as const satisfies MessageGroup;

@@ -141,6 +141,7 @@ export * from "./attachments.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
 export * from "./passages.ts";
+export * from "./annotations.ts";
 export * from "./choices.ts";
 export * from "./conversation-window.ts";
 export * from "./blocks/index.ts";

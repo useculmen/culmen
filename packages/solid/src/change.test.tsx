@@ -8,7 +8,7 @@ import {
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
-import { diffHunks, type ChangeDetails } from "@culmen/core";
+import { diffHunks, type Annotation, type ChangeDetails } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
@@ -19,6 +19,7 @@ import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
+import { Annotations } from "./annotations/annotations.tsx";
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
@@ -175,6 +176,14 @@ const stagedLine: StagedChange = {
 };
 const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
   container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
+
+const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, end: 3 };
+
+const quoteButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-annotations__quote")!;
+
+const settleButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-annotations__settle")!;
 
 describeChanges([
   {
@@ -791,6 +800,71 @@ start();`)}
       <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
     )),
   },
+  {
+    name: "Annotations",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(quoteButton(container)),
+    press: quoteButton,
+    shown: (container) => quoteButton(container).getAttribute("aria-current"),
+    ...view((change) => (
+      <Annotations items={[comment]} onCurrentChange={change}>
+        One two
+      </Annotations>
+    )),
+  },
+  {
+    name: "Annotations comment",
+    reason: "add-press",
+    source: "keyboard",
+    act: async (container) => {
+      if (!container.querySelector("textarea")) await pressTargets.button(container).click();
+      container.querySelector("textarea")!.focus();
+      await userEvent.keyboard("{Control>}a{/Control}Hi{Control>}{Enter}{/Control}");
+    },
+    shown: (container) => container.querySelectorAll("li").length,
+    ...view((change) => {
+      const [comments, setComments] = createSignal<readonly Annotation[]>([]);
+      return (
+        <Annotations
+          items={comments()}
+          onAdd={(added, details) => {
+            change(added, details);
+            if (!details.canceled) setComments([{ ...comment, ...added }]);
+          }}
+        >
+          One two
+        </Annotations>
+      );
+    }),
+  },
+  ...(["resolve", "reopen"] as const).map((answer) => ({
+    name: `Annotations ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: async (container: HTMLElement) => {
+      for (const fold of container.querySelectorAll("details")) fold.open = true;
+      await userEvent.click(settleButton(container));
+    },
+    press: settleButton,
+    shown: (container: HTMLElement) => settleButton(container).textContent,
+    ...view((change) => {
+      const [resolved, setResolved] = createSignal(answer === "reopen");
+      const settle = (id: string, details: ChangeDetails) => {
+        change(id, details);
+        if (!details.canceled) setResolved((before) => !before);
+      };
+      return (
+        <Annotations
+          items={[{ ...comment, resolved: resolved() }]}
+          onResolve={settle}
+          onReopen={settle}
+        >
+          One two
+        </Annotations>
+      );
+    }),
+  })),
 ]);
 
 describeTextRefusal(
