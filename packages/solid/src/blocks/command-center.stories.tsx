@@ -2,6 +2,7 @@ import "@culmen/css/app-shell.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
+import "@culmen/css/attention-inbox.css";
 import "@culmen/css/approval-request.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
@@ -32,6 +33,7 @@ import { AppShell } from "../app-shell/app-shell.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/alert.tsx";
+import { AttentionInbox } from "../attention-inbox/attention-inbox.tsx";
 import { ApprovalRequest, type ApprovalRisk } from "../approval-request/approval-request.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
@@ -108,6 +110,26 @@ const runs: Run[] = [
     ],
   },
   {
+    id: "run-416",
+    task: "Rotate the staging keys",
+    repository: "acme/infra",
+    state: "waiting",
+    started: "10:20",
+    steps: [
+      { label: "Create the new keys", status: "done" },
+      { label: "Delete the old keys", status: "active" },
+    ],
+    log: [
+      { title: "Created two keys", time: "10:21", tone: "success" },
+      { title: "Waiting for approval to delete", time: "10:22" },
+    ],
+    approval: {
+      title: "Allow delete_keys to run?",
+      detail: "Deletes the two old staging keys. Services that still use them lose access.",
+      risk: "high",
+    },
+  },
+  {
     id: "run-415",
     task: "Write release notes for 2.4",
     repository: "acme/docs",
@@ -171,6 +193,7 @@ function CommandCenter(props: {
   const [said, setSaid] = createSignal("");
   const toaster = createToaster();
   let request: HTMLDivElement | undefined;
+  let detail: HTMLDivElement | undefined;
 
   const go = (next: Partial<Place>) => {
     if (next.filter !== undefined) setFilter(next.filter);
@@ -188,6 +211,21 @@ function CommandCenter(props: {
     return fleet().filter((run) => states.includes(run.state));
   });
   const open = createMemo(() => fleet().find((run) => run.id === runId()));
+  const requests = createMemo(() =>
+    fleet().flatMap(({ id, task, repository, approval }) =>
+      approval
+        ? [
+            {
+              id,
+              title: approval.title,
+              kind: "approval" as const,
+              agent: task,
+              detail: repository,
+            },
+          ]
+        : [],
+    ),
+  );
 
   const patch = (id: string, change: Partial<Run>) =>
     setFleet((list) => list.map((run) => (run.id === id ? { ...run, ...change } : run)));
@@ -232,6 +270,7 @@ function CommandCenter(props: {
     delete (rest as Run).approval;
     setFleet((list) => list.map((run) => (run.id === current.id ? rest : run)));
     setSaid(`${current.task} ${approved ? "approved" : "denied and paused"}`);
+    queueMicrotask(() => detail?.focus({ preventScroll: true }));
   };
 
   const pressApprove = () =>
@@ -374,6 +413,20 @@ function CommandCenter(props: {
                       </Empty.Root>
                     }
                   >
+                    <Show when={requests().length > 0}>
+                      <Stack gap="1" style={{ "padding-block-end": "0.75rem" }}>
+                        <Heading level={2} size="sm" style={{ "padding-inline": "0.75rem" }}>
+                          Waiting for you
+                        </Heading>
+                        <AttentionInbox
+                          items={requests()}
+                          value={runId()}
+                          onValueChange={(run) => {
+                            if (run !== null) go({ run });
+                          }}
+                        />
+                      </Stack>
+                    </Show>
                     <LinkList.Root>
                       <For each={shown()} keyed={(run) => run.id}>
                         {(run) => (
@@ -456,24 +509,25 @@ function CommandCenter(props: {
                       />
                     </Stack>
                     <Stack
+                      ref={detail}
                       gap="4"
                       tabindex="0"
                       role="region"
                       aria-labelledby="run-title"
                       style={{ padding: "0.5rem 1.5rem 1.25rem", overflow: "auto" }}
                     >
-                      <Show when={run().approval}>
+                      <Show when={run().approval} keyed>
                         {(approval) => (
                           <div ref={request}>
                             <ApprovalRequest
-                              title={approval().title}
-                              risk={approval().risk ?? "low"}
+                              title={approval.title}
+                              risk={approval.risk ?? "low"}
                               approveLabel="Approve"
                               aria-keyshortcuts="A"
                               onApprove={() => answer(true)}
                               onDeny={() => answer(false)}
                             >
-                              {approval().detail}
+                              {approval.detail}
                             </ApprovalRequest>
                           </div>
                         )}
