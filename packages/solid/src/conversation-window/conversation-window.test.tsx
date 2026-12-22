@@ -13,7 +13,7 @@ describeConversationWindow((props, container) => {
   const dispose = render(
     () => (
       <ConversationWindow {...rest} items={turns()} itemKey={(turn) => turn.id}>
-        {(turn) => <p style={{ margin: 0 }}>{turn.text}</p>}
+        {(turn) => <p style={{ margin: 0 }}>{turn().text}</p>}
       </ConversationWindow>
     ),
     container,

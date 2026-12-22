@@ -8,6 +8,7 @@ import {
   onCleanup,
   onSettled,
   untrack,
+  type Accessor,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
@@ -26,7 +27,7 @@ export interface ConversationWindowProps<T> extends Omit<
   "aria-label": string;
   items: readonly T[];
   itemKey: (item: T) => string;
-  children: (item: T) => JSX.Element;
+  children: (item: Accessor<T>) => JSX.Element;
   estimateSize?: number;
   overscan?: number;
   jumpLabel?: string;
@@ -229,7 +230,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
           <For each={visible()} keyed={(item) => merged.itemKey(item)}>
             {(item) => (
               <Item key={merged.itemKey(item())} observe={observe}>
-                {merged.children(item())}
+                {merged.children(item)}
               </Item>
             )}
           </For>
