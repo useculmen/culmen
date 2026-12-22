@@ -11,7 +11,11 @@ export default defineSpec({
   category: "agentic",
   status: "beta",
   summary:
-    "Lets an agent stop and ask the person to choose between a few options before it carries on. It can take one answer or several, an answer the person types themselves, and a note. One choice is required, and when several are allowed the person may also submit none.",
+    "Lets an agent stop and ask the person to choose between a few options before it carries on.",
+  behavior: [
+    "It can take one answer or several, an answer the person types themselves, and a note.",
+    "One choice is required. When several are allowed, the person may also submit none.",
+  ],
   parts: {
     root: { element: "form" },
     group: { element: "fieldset" },

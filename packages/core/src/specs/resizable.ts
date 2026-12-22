@@ -5,7 +5,7 @@ export default defineSpec({
   category: "layout",
   status: "beta",
   summary:
-    "Panels in a row or column whose sizes the person changes by dragging or moving the handles between them, with collapsible panels and saved layouts. Built on UI SDK resizable.",
+    "Panels in a row or column whose sizes the person changes by dragging or moving the handles between them, with collapsible panels and saved layouts.",
   parts: {
     root: { element: "div" },
     panel: { element: "div" },

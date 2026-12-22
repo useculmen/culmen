@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used. Built on UI SDK meter.",
+    "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used.",
   parts: {
     root: { element: "div" },
     label: { element: "span" },

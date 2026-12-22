@@ -6,7 +6,13 @@ export default defineSpec({
   category: "overlays",
   status: "beta",
   summary:
-    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own. A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading. Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration. Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. They mark the newest toast with data-front, the expanded region with data-expanded, and give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height. Without them the toasts show as a list.",
+    "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
+  behavior: [
+    "A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading.",
+    "Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration.",
+    "Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. Without them the toasts show as a list.",
+    "Scripted bindings mark the newest toast with data-front and the expanded region with data-expanded. They give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height.",
+  ],
   exports: ["Toaster", "toast"],
   parts: {
     root: { element: "section" },

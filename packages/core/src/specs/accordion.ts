@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once. Built on UI SDK accordion.",
+    "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once.",
   parts: {
     root: { element: "div" },
     item: { element: "div" },

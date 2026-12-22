@@ -5,7 +5,7 @@ export default defineSpec({
   category: "actions",
   status: "beta",
   summary:
-    "A row of related controls with one tab stop and arrow keys between them, in groups split by separators. Built on UI SDK toolbar.",
+    "A row of related controls with one tab stop and arrow keys between them, in groups split by separators.",
   parts: {
     root: { element: "div" },
     group: { element: "div" },

@@ -5,7 +5,7 @@ export default defineSpec({
   category: "navigation",
   status: "beta",
   summary:
-    "A site's top-level links, where some items open a panel of links on press or hover, shown in one shared viewport. Built on UI SDK navigation-menu.",
+    "A site's top-level links, where some items open a panel of links on press or hover, shown in one shared viewport.",
   parts: {
     root: { element: "nav" },
     list: { element: "ul" },

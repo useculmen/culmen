@@ -6,7 +6,10 @@ export default defineSpec({
   category: "agentic",
   status: "beta",
   summary:
-    "One tool the assistant runs, with its state as an icon and in text and its input and output in a disclosure. The icon spins while the input streams or the tool runs, and shows pending, success, error or blocked once it waits for approval, succeeds, fails or is denied.",
+    "One tool the assistant runs, with its state as an icon and in text and its input and output in a disclosure.",
+  behavior: [
+    "The icon spins while the input streams or the tool runs, and shows pending, success, error or blocked once it waits for approval, succeeds, fails or is denied.",
+  ],
   parts: {
     root: { element: "details" },
     summary: { element: "summary" },

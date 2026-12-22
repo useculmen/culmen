@@ -5,7 +5,17 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "A prompt field whose value is text with atomic tokens: mentions picked after @ and commands picked after / at the start of a line, from a menu at the caret. It sends on Enter, adds a line on Shift+Enter and turns its arrow-up send icon button into a stop icon button while a reply streams, named Send and Stop. Given suggestions, it lists them as buttons above the field while nothing is typed or attached and no reply streams; choosing one fills the field with it, without sending, and puts the caret at its end. Given the earlier prompts, ArrowUp brings them back one by one, as one undo step each with the caret at the end, and ArrowDown returns through them to the draft. It can take a model choice, extra controls and files, which it checks against type, size and count limits and lists with Attachments while the app uploads them. Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens; given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once. Given a completion provider, it shows the completion the provider returns after the caret as gray ghost text once typing pauses, only while the caret is at the end of the prompt and no options are open; Tab accepts them as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) one word, and Escape dismisses them. The ghost text is hidden from screen readers, which hear the completion as the field's description and once in its status. Built on UI SDK token input and trigger menu.",
+    "A prompt field for a chat with an assistant that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
+  behavior: [
+    "The Send icon button becomes a Stop icon button while a reply streams.",
+    "Commands open only at the start of a line.",
+    "Suggestions show as buttons above the field while nothing is typed or attached and no reply streams. Choosing one fills the field without sending and puts the caret at its end.",
+    "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
+    "It checks files against type, size and count limits and lists them with Attachments while the app uploads them.",
+    "Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens. Given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once.",
+    "Given a completion provider, it shows the completion as gray ghost text after the caret once typing pauses, only while the caret is at the end of the prompt and no options are open. Accepting all of it or one word is one undo step.",
+    "The ghost text is hidden from screen readers, which hear the completion as the field's description and once in its status.",
+  ],
   parts: {
     root: { element: "form" },
     field: { element: "div" },

@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A round picture of a person or team that shows initials until the image loads, or if it fails. Built on UI SDK avatar.",
+    "A round picture of a person or team that shows initials until the image loads, or if it fails.",
   parts: {
     root: { element: "span" },
     image: { element: "img" },

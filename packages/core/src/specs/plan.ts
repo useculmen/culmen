@@ -9,7 +9,10 @@ export default defineSpec({
   category: "agentic",
   status: "beta",
   summary:
-    "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early. Each step has a status icon, a circle when not started, a spinner while in progress, a check when done, an alert when failed and a dashed circle when skipped, and says its status in text too.",
+    "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
+  behavior: [
+    "Each step says its status in text and with an icon: a circle when not started, a spinner while in progress, a check when done, an alert when failed and a dashed circle when skipped.",
+  ],
   parts: {
     root: { element: "section" },
     title: { element: "p" },

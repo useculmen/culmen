@@ -6,7 +6,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits. Built on UI SDK number input.",
+    "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

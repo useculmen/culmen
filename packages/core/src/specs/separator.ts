@@ -4,8 +4,7 @@ export default defineSpec({
   name: "Separator",
   category: "layout",
   status: "beta",
-  summary:
-    "A thin rule between groups of content, horizontal or vertical. Built on UI SDK separator.",
+  summary: "A thin rule between groups of content, horizontal or vertical.",
   parts: {
     root: { element: "div" },
   },

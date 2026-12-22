@@ -9,7 +9,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A one-time code input inside a Field, drawn as one box per character, that takes typing, paste and the platform's code autofill. Built on UI SDK OTP input.",
+    "A one-time code input inside a Field, drawn as one box per character, that takes typing, paste and the platform's code autofill.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

@@ -5,7 +5,7 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A bar that fills as a task of known length completes, or moves without a value while its length is unknown. Built on UI SDK progress.",
+    "A bar that fills as a task of known length completes, or moves without a value while its length is unknown.",
   parts: {
     root: { element: "div" },
     label: { element: "span" },
