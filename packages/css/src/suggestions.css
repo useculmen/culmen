@@ -13,7 +13,6 @@
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
-      scrollbar-width: thin;
       padding-block: var(--culmen-focus-ring-width);
       padding-inline: var(--culmen-focus-ring-width);
     }

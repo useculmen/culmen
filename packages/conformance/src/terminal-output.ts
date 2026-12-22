@@ -1,6 +1,7 @@
 import spec from "@culmen/core/specs/terminal-output";
 import { describe, expect, test } from "vitest";
 import { describeStatic, type StaticContract } from "./static.ts";
+import { scrollPast } from "./overlay.ts";
 
 export type TerminalOutputContract = StaticContract<typeof spec> & {
   command: string;
@@ -26,6 +27,13 @@ export function describeTerminalOutput(render: Render) {
   });
 
   describe("TerminalOutput", () => {
+    test("keeps the header in view while the page scrolls past it", () => {
+      const root = mount();
+      const header = root.querySelector(".culmen-terminal-output__header")!;
+      const body = root.querySelector<HTMLElement>(".culmen-terminal-output__pre")!;
+      expect(scrollPast(header, root.parentElement!, body)).toBe(true);
+    });
+
     test("shows the command, its status in words and the output", () => {
       const root = mount({ status: "failed", statusLabel: "Exit 1" });
       expect(root.querySelector(".culmen-terminal-output__command")!.textContent).toBe("pnpm test");

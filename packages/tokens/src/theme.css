@@ -5,6 +5,11 @@
 @layer culmen.reset {
   .culmen {
     color-scheme: light dark;
+    scrollbar-color: var(--culmen-color-border-control) transparent;
+  }
+
+  .culmen * {
+    scrollbar-width: thin;
   }
 
   .culmen[data-mode="light"] {

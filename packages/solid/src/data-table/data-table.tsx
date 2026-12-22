@@ -239,7 +239,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           </Show>
         </div>
       </Show>
-      <Table.Root class="culmen-data-table__table" density={props.density ?? "comfortable"}>
+      <Table.Root
+        class="culmen-data-table__table"
+        density={props.density ?? "comfortable"}
+        stickyHeader={props.stickyHeader ?? false}
+      >
         <Table.Caption>{props.caption}</Table.Caption>
         <Table.Head>
           <Table.Row>

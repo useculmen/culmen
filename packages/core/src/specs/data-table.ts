@@ -27,6 +27,7 @@ export default defineSpec({
   },
   props: {
     density: { type: ["comfortable", "compact"], default: "comfortable" },
+    stickyHeader: { type: "boolean", default: false },
     selectable: { type: "boolean", default: false },
   },
   state: {
@@ -41,11 +42,13 @@ export default defineSpec({
     slots: {},
     attributes: {
       density: { on: ".culmen-data-table__table", name: "data-density" },
+      stickyHeader: { on: ".culmen-data-table__table", name: "data-sticky-header" },
       selectable: "data-selectable",
     },
   },
   dataAttributes: [
     "data-density",
+    "data-sticky-header",
     "data-selectable",
     "data-selected",
     "data-align",
@@ -59,6 +62,7 @@ export default defineSpec({
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
   useWhen: [
+    "More rows on a page than fit on the screen: set stickyHeader to keep the column names and sort buttons in view",
     "Records the user sorts, selects or pages through, such as users, orders or files",
     "Narrowing the rows: put a FilterBar in toolbar and pass the same filters to both",
     "Rows that belong together, such as issues by status: set groupBy to the key of a column. Groups follow the order in which they first appear in the data",

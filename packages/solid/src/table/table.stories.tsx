@@ -58,3 +58,39 @@ type Story = StoryObj<typeof meta>;
 export const Comfortable: Story = {};
 
 export const Compact: Story = { args: { density: "compact" } };
+
+export const StickyHeader: Story = {
+  args: { stickyHeader: true },
+  render: (args) => (
+    <div
+      role="region"
+      aria-label="All invoices"
+      tabindex="0"
+      style={{
+        "inline-size": "23rem",
+        "block-size": "16rem",
+        overflow: "auto",
+        background: "var(--culmen-color-bg-surface)",
+      }}
+    >
+      <Table.Root {...args}>
+        <Table.Head>
+          <Table.Row>
+            <Table.Header>Invoice</Table.Header>
+            <Table.Header align="end">Amount</Table.Header>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          <For each={Array.from({ length: 30 }, (_, index) => index + 1)}>
+            {(number) => (
+              <Table.Row>
+                <Table.Cell>INV-{String(number).padStart(3, "0")}</Table.Cell>
+                <Table.Cell align="end">${number * 50}.00</Table.Cell>
+              </Table.Row>
+            )}
+          </For>
+        </Table.Body>
+      </Table.Root>
+    </div>
+  ),
+};

@@ -73,3 +73,17 @@ export const expectNoAxeViolations = async () => {
 };
 
 export const settle = frame;
+
+export const visibleIn = (part: Element, scroller: Element) => {
+  const inner = part.getBoundingClientRect();
+  const outer = scroller.getBoundingClientRect();
+  return inner.top >= outer.top && inner.bottom <= outer.bottom;
+};
+
+export const scrollPast = (part: Element, scroller: HTMLElement, filler: HTMLElement) => {
+  scroller.style.blockSize = "20rem";
+  scroller.style.overflow = "auto";
+  filler.style.minBlockSize = "100rem";
+  scroller.scrollTop = 400;
+  return visibleIn(part, scroller);
+};

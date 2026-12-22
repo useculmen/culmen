@@ -265,222 +265,220 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
           "inline-size": "78rem",
           "block-size": "45.5rem",
           "box-sizing": "border-box",
-          padding: "1.5rem 2rem",
-          overflow: "auto",
+          display: "grid",
+          "grid-template-rows": "auto minmax(0, 1fr)",
           background: "var(--culmen-color-bg-canvas)",
           color: "var(--culmen-color-fg-default)",
           "font-family": "var(--culmen-font-family-text)",
         }}
       >
-        <Stack gap="6">
-          <header>
-            <Stack direction="row" align="center" gap="3">
-              <Stack gap="1" style={{ flex: 1 }}>
-                <Heading level={1} size="xl">
-                  {copy.title}
-                </Heading>
-                <Text tone="muted">{copy.subtitle}</Text>
-              </Stack>
-              <ToggleGroup
-                aria-label={copy.timeRange}
-                value={[range().value]}
-                deselectable={false}
-                onValueChange={(value: string[]) => go({ range: (value[0] ?? "30d") as Range })}
-              >
-                <For each={ranges}>
-                  {(entry) => (
-                    <Toggle variant="outline" value={entry.value}>
-                      {copy.ranges[entry.value]}
-                    </Toggle>
-                  )}
-                </For>
-              </ToggleGroup>
-              <ShortcutButton keys="r" variant="outline" startIcon="refresh" onClick={refresh}>
-                {copy.refresh}
-              </ShortcutButton>
-              <ShortcutButton
-                keys="mod+k"
-                variant="outline"
-                startIcon="command"
-                onClick={() => setPalette(true)}
-              >
-                {copy.commands}
-              </ShortcutButton>
-              <IconButton
-                icon="help"
-                aria-label={copy.shortcuts}
-                aria-keyshortcuts="?"
-                onClick={() => setHelp(true)}
-              />
+        <header style={{ padding: "1.5rem 2rem 0.75rem" }}>
+          <Stack direction="row" align="center" gap="3">
+            <Stack gap="1" style={{ flex: 1 }}>
+              <Heading level={1} size="xl">
+                {copy.title}
+              </Heading>
+              <Text tone="muted">{copy.subtitle}</Text>
             </Stack>
-          </header>
-          <AppShell.Main>
-            <Stack gap="6">
-              <Show when={load() === "failed"}>
-                <Alert.Root variant="danger">
-                  <Alert.Title>{copy.failedTitle}</Alert.Title>
-                  <Alert.Description>
-                    <Stack gap="2" align="start">
-                      {copy.failedBody}
-                      <Button variant="outline" size="sm" startIcon="refresh" onClick={refresh}>
-                        {copy.retry}
-                      </Button>
-                    </Stack>
-                  </Alert.Description>
-                </Alert.Root>
-              </Show>
-              <Show when={load() === "loading"}>
-                <Stack gap="6" role="status" aria-busy="true" aria-label={copy.loading}>
+            <ToggleGroup
+              aria-label={copy.timeRange}
+              value={[range().value]}
+              deselectable={false}
+              onValueChange={(value: string[]) => go({ range: (value[0] ?? "30d") as Range })}
+            >
+              <For each={ranges}>
+                {(entry) => (
+                  <Toggle variant="outline" value={entry.value}>
+                    {copy.ranges[entry.value]}
+                  </Toggle>
+                )}
+              </For>
+            </ToggleGroup>
+            <ShortcutButton keys="r" variant="outline" startIcon="refresh" onClick={refresh}>
+              {copy.refresh}
+            </ShortcutButton>
+            <ShortcutButton
+              keys="mod+k"
+              variant="outline"
+              startIcon="command"
+              onClick={() => setPalette(true)}
+            >
+              {copy.commands}
+            </ShortcutButton>
+            <IconButton
+              icon="help"
+              aria-label={copy.shortcuts}
+              aria-keyshortcuts="?"
+              onClick={() => setHelp(true)}
+            />
+          </Stack>
+        </header>
+        <AppShell.Main style={{ padding: "0.75rem 2rem 1.5rem", overflow: "auto" }}>
+          <Stack gap="6">
+            <Show when={load() === "failed"}>
+              <Alert.Root variant="danger">
+                <Alert.Title>{copy.failedTitle}</Alert.Title>
+                <Alert.Description>
+                  <Stack gap="2" align="start">
+                    {copy.failedBody}
+                    <Button variant="outline" size="sm" startIcon="refresh" onClick={refresh}>
+                      {copy.retry}
+                    </Button>
+                  </Stack>
+                </Alert.Description>
+              </Alert.Root>
+            </Show>
+            <Show when={load() === "loading"}>
+              <Stack gap="6" role="status" aria-busy="true" aria-label={copy.loading}>
+                <Grid columns="3">
+                  <For each={metrics}>
+                    {() => (
+                      <Card.Root>
+                        <Card.Content>
+                          <Stack gap="3">
+                            <Skeleton shape="text" style={{ "inline-size": "40%" }} />
+                            <Skeleton style={{ "block-size": "2rem", "inline-size": "60%" }} />
+                          </Stack>
+                        </Card.Content>
+                      </Card.Root>
+                    )}
+                  </For>
+                </Grid>
+                <Skeleton style={{ "block-size": "18rem" }} />
+              </Stack>
+            </Show>
+            <Show when={load() === "ready" && props.empty}>
+              <Empty.Root>
+                <Empty.Title level={2}>{copy.emptyTitle}</Empty.Title>
+                <Empty.Description>{copy.emptyBody}</Empty.Description>
+                <Empty.Actions>
+                  <Button startIcon="add">{copy.addProduct}</Button>
+                </Empty.Actions>
+              </Empty.Root>
+            </Show>
+            <Show when={load() === "ready" && !props.empty}>
+              <section aria-labelledby="figures-title">
+                <Stack gap="3">
+                  <Heading id="figures-title" level={2} size="md">
+                    {copy.last(copy.ranges[range().value])}
+                  </Heading>
                   <Grid columns="3">
                     <For each={metrics}>
-                      {() => (
+                      {(entry) => (
                         <Card.Root>
                           <Card.Content>
-                            <Stack gap="3">
-                              <Skeleton shape="text" style={{ "inline-size": "40%" }} />
-                              <Skeleton style={{ "block-size": "2rem", "inline-size": "60%" }} />
-                            </Stack>
+                            <Stat.Root tone={entry.tone}>
+                              <Stat.Label>{copy.metrics[entry.value]}</Stat.Label>
+                              <Stat.Value>
+                                {amount(entry.total * range().scale, entry.money)}
+                              </Stat.Value>
+                              <Stat.Change trend={entry.change > 0 ? "up" : "down"}>
+                                {(entry.change > 0 ? copy.up : copy.down)(
+                                  numbers().share.format(Math.abs(entry.change) / 100),
+                                )}
+                              </Stat.Change>
+                              <Sparkline values={path(entry)} tone="neutral" area decorative />
+                            </Stat.Root>
                           </Card.Content>
                         </Card.Root>
                       )}
                     </For>
                   </Grid>
-                  <Skeleton style={{ "block-size": "18rem" }} />
                 </Stack>
-              </Show>
-              <Show when={load() === "ready" && props.empty}>
-                <Empty.Root>
-                  <Empty.Title level={2}>{copy.emptyTitle}</Empty.Title>
-                  <Empty.Description>{copy.emptyBody}</Empty.Description>
-                  <Empty.Actions>
-                    <Button startIcon="add">{copy.addProduct}</Button>
-                  </Empty.Actions>
-                </Empty.Root>
-              </Show>
-              <Show when={load() === "ready" && !props.empty}>
-                <section aria-labelledby="figures-title">
+              </section>
+              <Grid columns="2">
+                <section aria-labelledby="trend-title">
                   <Stack gap="3">
-                    <Heading id="figures-title" level={2} size="md">
-                      {copy.last(copy.ranges[range().value])}
+                    <Heading id="trend-title" level={2} size="md">
+                      {copy.trend}
                     </Heading>
-                    <Grid columns="3">
-                      <For each={metrics}>
-                        {(entry) => (
-                          <Card.Root>
-                            <Card.Content>
-                              <Stat.Root tone={entry.tone}>
-                                <Stat.Label>{copy.metrics[entry.value]}</Stat.Label>
-                                <Stat.Value>
-                                  {amount(entry.total * range().scale, entry.money)}
-                                </Stat.Value>
-                                <Stat.Change trend={entry.change > 0 ? "up" : "down"}>
-                                  {(entry.change > 0 ? copy.up : copy.down)(
-                                    numbers().share.format(Math.abs(entry.change) / 100),
-                                  )}
-                                </Stat.Change>
-                                <Sparkline values={path(entry)} tone="neutral" area decorative />
-                              </Stat.Root>
-                            </Card.Content>
-                          </Card.Root>
-                        )}
-                      </For>
-                    </Grid>
-                  </Stack>
-                </section>
-                <Grid columns="2">
-                  <section aria-labelledby="trend-title">
-                    <Stack gap="3">
-                      <Heading id="trend-title" level={2} size="md">
-                        {copy.trend}
-                      </Heading>
-                      <Tabs.Root
-                        value={metric().value}
-                        onValueChange={(value) => go({ metric: (value ?? "revenue") as Metric })}
-                      >
-                        <Tabs.List aria-label={copy.metric}>
-                          <For each={metrics}>
-                            {(entry, index) => (
-                              <Tabs.Tab value={entry.value} aria-keyshortcuts={`${index() + 1}`}>
-                                {copy.metrics[entry.value]}
-                              </Tabs.Tab>
-                            )}
-                          </For>
-                        </Tabs.List>
+                    <Tabs.Root
+                      value={metric().value}
+                      onValueChange={(value) => go({ metric: (value ?? "revenue") as Metric })}
+                    >
+                      <Tabs.List aria-label={copy.metric}>
                         <For each={metrics}>
-                          {(entry) => (
-                            <Tabs.Panel value={entry.value}>
-                              <Show when={metric().value === entry.value}>
-                                <Chart
-                                  aria-label={copy.chartLabel(
-                                    copy.metrics[entry.value],
-                                    copy.ranges[range().value],
-                                  )}
-                                  kind="area"
-                                  data={series()}
-                                  x="period"
-                                  xLabel={copy.period}
-                                  series={[{ key: "value", label: copy.metrics[entry.value] }]}
-                                  format={(value) => amount(value, entry.money)}
-                                />
-                              </Show>
-                            </Tabs.Panel>
+                          {(entry, index) => (
+                            <Tabs.Tab value={entry.value} aria-keyshortcuts={`${index() + 1}`}>
+                              {copy.metrics[entry.value]}
+                            </Tabs.Tab>
                           )}
                         </For>
-                      </Tabs.Root>
-                    </Stack>
-                  </section>
-                  <section aria-labelledby="products-title">
-                    <Stack gap="3">
-                      <Heading id="products-title" level={2} size="md">
-                        {copy.topProducts}
-                      </Heading>
-                      <Table.Root>
-                        <Table.Caption>{copy.byRevenue(copy.ranges[range().value])}</Table.Caption>
-                        <Table.Head>
-                          <Table.Row>
-                            <Table.Header>{copy.product}</Table.Header>
-                            <Table.Header align="end">{copy.metrics.orders}</Table.Header>
-                            <Table.Header align="end">{copy.metrics.revenue}</Table.Header>
-                            <Table.Header>{copy.trend}</Table.Header>
-                          </Table.Row>
-                        </Table.Head>
-                        <Table.Body>
-                          <For each={products}>
-                            {(product) => (
-                              <Table.Row>
-                                <Table.Cell>{product.name}</Table.Cell>
-                                <Table.Cell align="end">
-                                  {amount(product.orders * range().scale, false)}
-                                </Table.Cell>
-                                <Table.Cell align="end">
-                                  {amount(product.revenue * range().scale, true)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                  <Badge variant={product.trend === "up" ? "success" : "warning"}>
-                                    {product.trend === "up" ? copy.rising : copy.falling}
-                                  </Badge>
-                                </Table.Cell>
-                              </Table.Row>
-                            )}
-                          </For>
-                        </Table.Body>
-                      </Table.Root>
-                      <Text size="sm">{copy.byChannel}</Text>
-                      <SegmentedBar
-                        aria-label={copy.byChannel}
-                        format={{ style: "percent" }}
-                        segments={channels.map((channel) => ({
-                          label: copy.channels[channel.value],
-                          value: channel.share,
-                        }))}
-                      />
-                    </Stack>
-                  </section>
-                </Grid>
-              </Show>
-            </Stack>
-          </AppShell.Main>
-        </Stack>
+                      </Tabs.List>
+                      <For each={metrics}>
+                        {(entry) => (
+                          <Tabs.Panel value={entry.value}>
+                            <Show when={metric().value === entry.value}>
+                              <Chart
+                                aria-label={copy.chartLabel(
+                                  copy.metrics[entry.value],
+                                  copy.ranges[range().value],
+                                )}
+                                kind="area"
+                                data={series()}
+                                x="period"
+                                xLabel={copy.period}
+                                series={[{ key: "value", label: copy.metrics[entry.value] }]}
+                                format={(value) => amount(value, entry.money)}
+                              />
+                            </Show>
+                          </Tabs.Panel>
+                        )}
+                      </For>
+                    </Tabs.Root>
+                  </Stack>
+                </section>
+                <section aria-labelledby="products-title">
+                  <Stack gap="3">
+                    <Heading id="products-title" level={2} size="md">
+                      {copy.topProducts}
+                    </Heading>
+                    <Table.Root>
+                      <Table.Caption>{copy.byRevenue(copy.ranges[range().value])}</Table.Caption>
+                      <Table.Head>
+                        <Table.Row>
+                          <Table.Header>{copy.product}</Table.Header>
+                          <Table.Header align="end">{copy.metrics.orders}</Table.Header>
+                          <Table.Header align="end">{copy.metrics.revenue}</Table.Header>
+                          <Table.Header>{copy.trend}</Table.Header>
+                        </Table.Row>
+                      </Table.Head>
+                      <Table.Body>
+                        <For each={products}>
+                          {(product) => (
+                            <Table.Row>
+                              <Table.Cell>{product.name}</Table.Cell>
+                              <Table.Cell align="end">
+                                {amount(product.orders * range().scale, false)}
+                              </Table.Cell>
+                              <Table.Cell align="end">
+                                {amount(product.revenue * range().scale, true)}
+                              </Table.Cell>
+                              <Table.Cell>
+                                <Badge variant={product.trend === "up" ? "success" : "warning"}>
+                                  {product.trend === "up" ? copy.rising : copy.falling}
+                                </Badge>
+                              </Table.Cell>
+                            </Table.Row>
+                          )}
+                        </For>
+                      </Table.Body>
+                    </Table.Root>
+                    <Text size="sm">{copy.byChannel}</Text>
+                    <SegmentedBar
+                      aria-label={copy.byChannel}
+                      format={{ style: "percent" }}
+                      segments={channels.map((channel) => ({
+                        label: copy.channels[channel.value],
+                        value: channel.share,
+                      }))}
+                    />
+                  </Stack>
+                </section>
+              </Grid>
+            </Show>
+          </Stack>
+        </AppShell.Main>
         <LiveRegion>{said()}</LiveRegion>
         <CommandPalette
           shortcut="mod+k"

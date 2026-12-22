@@ -25,7 +25,11 @@ export default defineSpec({
     "data-overflow-x",
     "data-overflow-y",
   ],
-  cssVars: ["--culmen-scroll-area-scrollbar-size", "--culmen-scroll-area-thumb"],
+  cssVars: [
+    "--culmen-scroll-area-scrollbar-size",
+    "--culmen-scroll-area-thumb",
+    "--culmen-scroll-area-thumb-hover",
+  ],
   keyboard: {
     Tab: "focus the viewport when nothing inside it takes focus",
     ArrowDown: "scroll down",

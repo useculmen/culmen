@@ -1,6 +1,7 @@
 import spec from "@culmen/core/specs/diff-view";
 import { describe, expect, test } from "vitest";
 import { describeStatic, type StaticContract } from "./static.ts";
+import { scrollPast } from "./overlay.ts";
 
 export type DiffViewContract = StaticContract<typeof spec> & { fileName: string };
 
@@ -18,6 +19,13 @@ export function describeDiffView(render: Render) {
   const mount = describeStatic(spec, render, { fileName: "src/retry.ts" });
 
   describe("DiffView", () => {
+    test("keeps the header in view while the page scrolls past it", () => {
+      const root = mount();
+      const header = root.querySelector(".culmen-diff-view__header")!;
+      const body = root.querySelector<HTMLElement>(".culmen-diff-view__pre")!;
+      expect(scrollPast(header, root.parentElement!, body)).toBe(true);
+    });
+
     test("marks added and removed lines with elements and signs, not only with color", () => {
       const lines = [...mount().querySelectorAll<HTMLElement>(".culmen-diff-view__line")];
       expect(
