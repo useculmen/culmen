@@ -41,6 +41,7 @@ const freeText = {
   item: ".culmen-item__title, .culmen-item__description",
   "link-list": ".culmen-link-list__link",
   listbox: ".culmen-field__label, .culmen-listbox__item",
+  "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
   meter: ".culmen-meter__label",
   plan: ".culmen-plan__title, .culmen-plan__label",
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",

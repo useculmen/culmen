@@ -6,6 +6,7 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
@@ -239,6 +240,7 @@ const panelPart = (selector: string) => (container: HTMLElement) =>
 const previousVersion = panelPart(".culmen-artifact-panel__step");
 const lastView = panelPart('[role="tab"]:last-of-type');
 const closePanel = panelPart(".culmen-artifact-panel__close");
+const liveControl = panelPart(".culmen-live-view__control");
 
 describeChanges([
   {
@@ -1079,6 +1081,15 @@ start();`)}
     press: closePanel,
     shown: text,
     ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
+  {
+    name: "LiveView control",
+    reason: "take-over-press",
+    source: "mouse",
+    act: (container) => userEvent.click(liveControl(container)),
+    press: liveControl,
+    shown: text,
+    ...view((change) => <LiveView title="Browser" onControlChange={change} />),
   },
 ]);
 
