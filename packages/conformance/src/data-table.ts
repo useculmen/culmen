@@ -193,6 +193,22 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
     });
 
+    test("shows placeholder rows, not an empty message, while the first rows load", async () => {
+      const root = await mount({ people: [], loading: true, selectable: true });
+      expect(part(root, "empty")).toBe(null);
+      expect(root.querySelectorAll(".culmen-data-table__skeleton-row")).toHaveLength(3);
+      expect(root.querySelector("table")!.getAttribute("aria-busy")).toBe("true");
+      expect(part(root, "status")!.textContent).toBe("Loading rows");
+      await expectNoAxeViolations();
+    });
+
+    test("keeps its rows while more load", async () => {
+      const root = await mount({ loading: true });
+      expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+      expect(root.querySelector("table")!.getAttribute("aria-busy")).toBe("true");
+      expect(part(root, "status")!.textContent).toBe("Loading rows");
+    });
+
     test("shows an empty row when there is no data", async () => {
       const root = await mount({ people: [] });
       expect(part(root, "empty")!.textContent).toBe("No results.");

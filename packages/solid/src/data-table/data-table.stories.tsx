@@ -1,5 +1,6 @@
 import "@culmen/css/badge.css";
 import "@culmen/css/table.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
@@ -102,6 +103,10 @@ export const ExpandableRows: Story = {
     rowExpandable: (payment: Payment) => payment.status !== "Processing",
   },
 };
+
+export const LoadingFirstRows: Story = { args: { data: [], loading: true, selectable: true } };
+
+export const LoadingMoreRows: Story = { args: { loading: true } };
 
 export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
 

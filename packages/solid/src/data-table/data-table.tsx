@@ -6,6 +6,7 @@ import {
   createUniqueId,
   For,
   onCleanup,
+  Repeat,
   Show,
   untrack,
   type Accessor,
@@ -39,6 +40,7 @@ import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { Menu } from "../menu/menu.tsx";
 import { Pagination } from "../pagination/pagination.tsx";
+import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Table } from "../table/table.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -199,6 +201,14 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     },
   );
 
+  const [announceLoading, setAnnounceLoading] = createSignal(false);
+  createEffect(
+    () => props.loading ?? false,
+    (loading) => {
+      setAnnounceLoading(loading);
+    },
+  );
+
   const toolbar = children(() => props.toolbar);
   let bulk: HTMLDivElement | undefined;
   const returnBulkFocus = () => {
@@ -261,6 +271,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         class="culmen-data-table__table"
         density={props.density ?? "comfortable"}
         stickyHeader={props.stickyHeader ?? false}
+        aria-busy={props.loading ? "true" : undefined}
       >
         <Table.Caption>{props.caption}</Table.Caption>
         <Table.Head>
@@ -345,11 +356,31 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               <For
                 each={group().rows}
                 fallback={
-                  <Table.Row>
-                    <Table.Cell class="culmen-data-table__empty" colspan={width()}>
-                      {props.empty ?? t("dataTable.empty")}
-                    </Table.Cell>
-                  </Table.Row>
+                  <Show
+                    when={props.loading}
+                    fallback={
+                      <Table.Row>
+                        <Table.Cell class="culmen-data-table__empty" colspan={width()}>
+                          {props.empty ?? t("dataTable.empty")}
+                        </Table.Cell>
+                      </Table.Row>
+                    }
+                  >
+                    <Repeat count={state().pageSize}>
+                      {() => (
+                        <Table.Row class="culmen-data-table__skeleton-row" aria-hidden="true">
+                          <Repeat count={leading()}>{() => <Table.Cell />}</Repeat>
+                          <For each={shownColumns()}>
+                            {(entry) => (
+                              <Table.Cell align={entry.align ?? "start"}>
+                                <Skeleton shape="text" />
+                              </Table.Cell>
+                            )}
+                          </For>
+                        </Table.Row>
+                      )}
+                    </Repeat>
+                  </Show>
                 }
               >
                 {(row) => {
@@ -492,6 +523,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       </div>
       <div class="culmen-data-table__status" aria-live="polite">
         {status()}
+        <Show when={announceLoading()}>
+          <span>{t("dataTable.loading")}</span>
+        </Show>
       </div>
     </div>
   );

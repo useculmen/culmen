@@ -6,6 +6,7 @@ export const dataTableMessages = {
   "dataTable.columns": "Columns",
   "dataTable.details": "Details",
   "dataTable.empty": "No results.",
+  "dataTable.loading": "Loading rows",
   "dataTable.noGroup": "None",
   "dataTable.rowDetails": "Details for {label}",
   "dataTable.rowsPerPage": "Rows per page",

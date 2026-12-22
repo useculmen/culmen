@@ -1,4 +1,5 @@
 import "@culmen/css/table.css";
+import "@culmen/css/skeleton.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
@@ -573,6 +574,25 @@ describe("DataTable state", () => {
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="previous"]')!);
     flush();
     expect(openDetails(root)).toEqual(["Ada Lovelace"]);
+  });
+
+  test("swaps placeholders for rows and stops saying that it is loading", () => {
+    const [loading, setLoading] = createSignal(true);
+    const [data, setData] = createSignal<readonly Person[]>([]);
+    const root = mount({
+      get loading() {
+        return loading();
+      },
+      get data() {
+        return data();
+      },
+    });
+    setData(dataTableFixture.people);
+    setLoading(false);
+    flush();
+    expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
+    expect(root.querySelector("table")!.hasAttribute("aria-busy")).toBe(false);
+    expect(status(root)).toBe("");
   });
 
   test("creates its toolbar once and fills a column added later", () => {

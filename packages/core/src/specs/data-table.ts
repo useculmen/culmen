@@ -8,6 +8,7 @@ export default defineSpec({
     "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
   behavior: [
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
+    "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay.",
   ],
   parts: {
     root: { element: "div" },
@@ -23,6 +24,7 @@ export default defineSpec({
     group: { element: "tr" },
     groupCount: { element: "span" },
     empty: { element: "td" },
+    skeletonRow: { element: "tr" },
     bulk: { element: "div" },
     bulkCount: { element: "span" },
     bulkClear: { element: "button" },
@@ -35,6 +37,7 @@ export default defineSpec({
     density: { type: ["comfortable", "compact"], default: "comfortable" },
     stickyHeader: { type: "boolean", default: false },
     selectable: { type: "boolean", default: false },
+    loading: { type: "boolean", default: false },
   },
   state: {
     sort: { type: "DataTableSort | null", holds: "The sorted column and its direction" },
@@ -51,6 +54,7 @@ export default defineSpec({
       density: { on: ".culmen-data-table__table", name: "data-density" },
       stickyHeader: { on: ".culmen-data-table__table", name: "data-sticky-header" },
       selectable: "data-selectable",
+      loading: { on: ".culmen-data-table__table", name: "aria-busy" },
     },
   },
   dataAttributes: [
@@ -74,6 +78,7 @@ export default defineSpec({
     "Records the user sorts, selects or pages through, such as users, orders or files",
     "Narrowing the rows: put a FilterBar in toolbar and pass the same filters to both",
     "Rows that belong together, such as issues by status: set groupBy to the key of a column. Groups follow the order in which they first appear in the data",
+    "Rows that take a moment to arrive, such as from a server: set loading",
     "More about one row than fits in its cells: pass rowDetail",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are hidden",
