@@ -386,211 +386,218 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           </Show>
         </div>
       </Show>
-      <Table.Root
-        class="culmen-data-table__table"
-        density={props.density ?? "comfortable"}
-        stickyHeader={props.stickyHeader ?? false}
-        aria-busy={props.loading ? "true" : undefined}
-      >
-        <Table.Caption>{props.caption}</Table.Caption>
-        <Table.Head>
-          <Table.Row>
-            <Show when={props.rowDetail}>
-              <Table.Header class="culmen-data-table__expand-column">
-                <span class="culmen-visually-hidden">{t("dataTable.details")}</span>
-              </Table.Header>
-            </Show>
-            <Show when={props.selectable}>
-              <Table.Header>
-                <input
-                  ref={selectAll}
-                  class="culmen-checkbox__input culmen-data-table__select"
-                  type="checkbox"
-                  aria-label={t("dataTable.selectAll")}
-                  checked={allRows() || state().allSelected}
-                  onChange={(event) => {
-                    const { checked } = event.currentTarget;
-                    const details = changeFrom("select-all-press", event);
-                    if (allRows())
-                      leaveAllRows(
-                        table.getRowModel().rows.map((row) => row.id),
-                        details,
-                      );
-                    else change(details, () => table.toggleAllPageRowsSelected(checked));
-                    flush();
-                    event.currentTarget.checked = allRows() || table.getIsAllPageRowsSelected();
-                    event.currentTarget.indeterminate = !allRows() && isMixed();
-                  }}
-                />
-              </Table.Header>
-            </Show>
-            <For each={shownHeaders()} keyed={({ entry }) => entry.key}>
-              {(item) => (
-                <Table.Header
-                  align={item().entry.align ?? "start"}
-                  aria-sort={
-                    item().entry.sortable
-                      ? ariaSort(
-                          state().sort?.key === item().entry.key
-                            ? item().header.column.getIsSorted()
-                            : false,
-                        )
-                      : undefined
-                  }
-                >
-                  <Show when={item().entry.sortable} fallback={item().entry.header}>
-                    <button
-                      class="culmen-data-table__sort"
-                      type="button"
-                      data-direction={
-                        state().sort?.key === item().entry.key ? state().sort?.direction : undefined
-                      }
-                      onClick={(event) =>
-                        change(changeFrom("sort-press", event), () =>
-                          item().header.column.toggleSorting(),
-                        )
-                      }
-                    >
-                      {item().entry.header}
-                    </button>
-                  </Show>
+      <div class="culmen-data-table__scroll" role="group" aria-label={props.caption} tabindex="0">
+        <Table.Root
+          class="culmen-data-table__table"
+          density={props.density ?? "comfortable"}
+          stickyHeader={props.stickyHeader ?? false}
+          aria-busy={props.loading ? "true" : undefined}
+        >
+          <Table.Caption>{props.caption}</Table.Caption>
+          <Table.Head>
+            <Table.Row>
+              <Show when={props.rowDetail}>
+                <Table.Header class="culmen-data-table__expand-column">
+                  <span class="culmen-visually-hidden">{t("dataTable.details")}</span>
                 </Table.Header>
-              )}
-            </For>
-          </Table.Row>
-        </Table.Head>
-        <For each={state().groups} keyed={(group) => group.key}>
-          {(group) => (
-            <Table.Body>
-              <Show when={props.groupBy && group().rows.length > 0}>
-                <Table.Row class="culmen-data-table__group">
-                  <Table.Header scope="rowgroup" colspan={width()}>
-                    {groupLabel(group().rows[0]?.original)}
-                    <Show when={group().count !== null}>
-                      <span class="culmen-data-table__group-count">{group().count}</span>
-                    </Show>
-                  </Table.Header>
-                </Table.Row>
               </Show>
-              <For
-                each={group().rows}
-                keyed={(row) => row.id}
-                fallback={
-                  <Show
-                    when={props.loading}
-                    fallback={
-                      <Table.Row>
-                        <Table.Cell class="culmen-data-table__empty" colspan={width()}>
-                          {props.empty ?? t("dataTable.empty")}
-                        </Table.Cell>
-                      </Table.Row>
+              <Show when={props.selectable}>
+                <Table.Header>
+                  <input
+                    ref={selectAll}
+                    class="culmen-checkbox__input culmen-data-table__select"
+                    type="checkbox"
+                    aria-label={t("dataTable.selectAll")}
+                    checked={allRows() || state().allSelected}
+                    onChange={(event) => {
+                      const { checked } = event.currentTarget;
+                      const details = changeFrom("select-all-press", event);
+                      if (allRows())
+                        leaveAllRows(
+                          table.getRowModel().rows.map((row) => row.id),
+                          details,
+                        );
+                      else change(details, () => table.toggleAllPageRowsSelected(checked));
+                      flush();
+                      event.currentTarget.checked = allRows() || table.getIsAllPageRowsSelected();
+                      event.currentTarget.indeterminate = !allRows() && isMixed();
+                    }}
+                  />
+                </Table.Header>
+              </Show>
+              <For each={shownHeaders()} keyed={({ entry }) => entry.key}>
+                {(item) => (
+                  <Table.Header
+                    align={item().entry.align ?? "start"}
+                    aria-sort={
+                      item().entry.sortable
+                        ? ariaSort(
+                            state().sort?.key === item().entry.key
+                              ? item().header.column.getIsSorted()
+                              : false,
+                          )
+                        : undefined
                     }
                   >
-                    <Repeat count={state().pageSize}>
-                      {() => (
-                        <Table.Row class="culmen-data-table__skeleton-row" aria-hidden="true">
-                          <Repeat count={leading()}>{() => <Table.Cell />}</Repeat>
+                    <Show when={item().entry.sortable} fallback={item().entry.header}>
+                      <button
+                        class="culmen-data-table__sort"
+                        type="button"
+                        data-direction={
+                          state().sort?.key === item().entry.key
+                            ? state().sort?.direction
+                            : undefined
+                        }
+                        onClick={(event) =>
+                          change(changeFrom("sort-press", event), () =>
+                            item().header.column.toggleSorting(),
+                          )
+                        }
+                      >
+                        {item().entry.header}
+                      </button>
+                    </Show>
+                  </Table.Header>
+                )}
+              </For>
+            </Table.Row>
+          </Table.Head>
+          <For each={state().groups} keyed={(group) => group.key}>
+            {(group) => (
+              <Table.Body>
+                <Show when={props.groupBy && group().rows.length > 0}>
+                  <Table.Row class="culmen-data-table__group">
+                    <Table.Header scope="rowgroup" colspan={width()}>
+                      {groupLabel(group().rows[0]?.original)}
+                      <Show when={group().count !== null}>
+                        <span class="culmen-data-table__group-count">{group().count}</span>
+                      </Show>
+                    </Table.Header>
+                  </Table.Row>
+                </Show>
+                <For
+                  each={group().rows}
+                  keyed={(row) => row.id}
+                  fallback={
+                    <Show
+                      when={props.loading}
+                      fallback={
+                        <Table.Row>
+                          <Table.Cell class="culmen-data-table__empty" colspan={width()}>
+                            {props.empty ?? t("dataTable.empty")}
+                          </Table.Cell>
+                        </Table.Row>
+                      }
+                    >
+                      <Repeat count={state().pageSize}>
+                        {() => (
+                          <Table.Row class="culmen-data-table__skeleton-row" aria-hidden="true">
+                            <Repeat count={leading()}>{() => <Table.Cell />}</Repeat>
+                            <For each={shownColumns()}>
+                              {(entry) => (
+                                <Table.Cell align={entry.align ?? "start"}>
+                                  <Skeleton shape="text" />
+                                </Table.Cell>
+                              )}
+                            </For>
+                          </Table.Row>
+                        )}
+                      </Repeat>
+                    </Show>
+                  }
+                >
+                  {(row) => {
+                    const record = createMemo(() => applied.ownRow(row().original));
+                    const detail = createUniqueId();
+                    const expandable = () =>
+                      props.rowDetail !== undefined && (props.rowExpandable?.(record()) ?? true);
+                    const open = () => expanded().includes(row().id);
+                    return (
+                      <>
+                        <Table.Row selected={(version(), allRows() || row().getIsSelected())}>
+                          <Show when={props.rowDetail}>
+                            <Table.Cell class="culmen-data-table__expand-column">
+                              <Show when={expandable()}>
+                                <button
+                                  class="culmen-data-table__expand"
+                                  type="button"
+                                  aria-label={t("dataTable.rowDetails", {
+                                    label: label(record()),
+                                  })}
+                                  aria-expanded={open() ? "true" : "false"}
+                                  aria-controls={detail}
+                                  onClick={(event) =>
+                                    expand(row().id, !open(), changeFrom("expand-press", event))
+                                  }
+                                />
+                              </Show>
+                            </Table.Cell>
+                          </Show>
+                          <Show when={props.selectable}>
+                            <Table.Cell>
+                              <input
+                                class="culmen-checkbox__input culmen-data-table__select"
+                                type="checkbox"
+                                aria-label={t("dataTable.selectRow", {
+                                  label: label(record()),
+                                })}
+                                checked={(version(), allRows() || row().getIsSelected())}
+                                onClick={(event) => {
+                                  const details = changeFrom("row-press", event);
+                                  if (allRows()) leaveAllRows([row().id], details);
+                                  else
+                                    change(details, () => row().getToggleSelectedHandler()(event));
+                                  flush();
+                                  event.currentTarget.checked = allRows() || row().getIsSelected();
+                                }}
+                              />
+                            </Table.Cell>
+                          </Show>
                           <For each={shownColumns()}>
                             {(entry) => (
                               <Table.Cell align={entry.align ?? "start"}>
-                                <Skeleton shape="text" />
+                                {entry.cell?.(record()) ??
+                                  String(columnValue(record(), entry.key, entry) ?? "")}
                               </Table.Cell>
                             )}
                           </For>
                         </Table.Row>
-                      )}
-                    </Repeat>
-                  </Show>
-                }
-              >
-                {(row) => {
-                  const record = createMemo(() => applied.ownRow(row().original));
-                  const detail = createUniqueId();
-                  const expandable = () =>
-                    props.rowDetail !== undefined && (props.rowExpandable?.(record()) ?? true);
-                  const open = () => expanded().includes(row().id);
-                  return (
-                    <>
-                      <Table.Row selected={(version(), allRows() || row().getIsSelected())}>
-                        <Show when={props.rowDetail}>
-                          <Table.Cell class="culmen-data-table__expand-column">
-                            <Show when={expandable()}>
-                              <button
-                                class="culmen-data-table__expand"
-                                type="button"
-                                aria-label={t("dataTable.rowDetails", {
-                                  label: label(record()),
-                                })}
-                                aria-expanded={open() ? "true" : "false"}
-                                aria-controls={detail}
-                                onClick={(event) =>
-                                  expand(row().id, !open(), changeFrom("expand-press", event))
-                                }
-                              />
-                            </Show>
-                          </Table.Cell>
-                        </Show>
-                        <Show when={props.selectable}>
-                          <Table.Cell>
-                            <input
-                              class="culmen-checkbox__input culmen-data-table__select"
-                              type="checkbox"
-                              aria-label={t("dataTable.selectRow", {
-                                label: label(record()),
-                              })}
-                              checked={(version(), allRows() || row().getIsSelected())}
-                              onClick={(event) => {
-                                const details = changeFrom("row-press", event);
-                                if (allRows()) leaveAllRows([row().id], details);
-                                else change(details, () => row().getToggleSelectedHandler()(event));
-                                flush();
-                                event.currentTarget.checked = allRows() || row().getIsSelected();
-                              }}
-                            />
-                          </Table.Cell>
-                        </Show>
-                        <For each={shownColumns()}>
-                          {(entry) => (
-                            <Table.Cell align={entry.align ?? "start"}>
-                              {entry.cell?.(record()) ??
-                                String(columnValue(record(), entry.key, entry) ?? "")}
+                        <Show when={expandable()}>
+                          <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
+                            <Table.Cell colspan={width()}>
+                              <Show when={open()}>{props.rowDetail?.(record())}</Show>
                             </Table.Cell>
-                          )}
-                        </For>
-                      </Table.Row>
-                      <Show when={expandable()}>
-                        <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
-                          <Table.Cell colspan={width()}>
-                            <Show when={open()}>{props.rowDetail?.(record())}</Show>
-                          </Table.Cell>
-                        </Table.Row>
-                      </Show>
-                    </>
-                  );
-                }}
-              </For>
-            </Table.Body>
-          )}
-        </For>
-        <Show when={firstTotal() >= 0 && state().rows.length > 0}>
-          <Table.Foot>
-            <Table.Row class="culmen-data-table__totals">
-              <Table.Header scope="row" colspan={leading() + labelled()}>
-                {t("dataTable.total")}
-                <Show when={firstTotal() === 0}>
-                  {" "}
-                  <span class="culmen-data-table__total-value">{totalOf(shownColumns()[0]!)}</span>
-                </Show>
-              </Table.Header>
-              <For each={shownColumns().slice(labelled())}>
-                {(entry) => (
-                  <Table.Cell align={entry.align ?? "start"}>{totalOf(entry)}</Table.Cell>
-                )}
-              </For>
-            </Table.Row>
-          </Table.Foot>
-        </Show>
-      </Table.Root>
+                          </Table.Row>
+                        </Show>
+                      </>
+                    );
+                  }}
+                </For>
+              </Table.Body>
+            )}
+          </For>
+          <Show when={firstTotal() >= 0 && state().rows.length > 0}>
+            <Table.Foot>
+              <Table.Row class="culmen-data-table__totals">
+                <Table.Header scope="row" colspan={leading() + labelled()}>
+                  {t("dataTable.total")}
+                  <Show when={firstTotal() === 0}>
+                    {" "}
+                    <span class="culmen-data-table__total-value">
+                      {totalOf(shownColumns()[0]!)}
+                    </span>
+                  </Show>
+                </Table.Header>
+                <For each={shownColumns().slice(labelled())}>
+                  {(entry) => (
+                    <Table.Cell align={entry.align ?? "start"}>{totalOf(entry)}</Table.Cell>
+                  )}
+                </For>
+              </Table.Row>
+            </Table.Foot>
+          </Show>
+        </Table.Root>
+      </div>
       <Show
         when={
           props.selectable && (state().selection.ids.length > 0 || allRows()) && props.bulkActions

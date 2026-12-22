@@ -35,6 +35,7 @@
   .culmen-calendar__months {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--culmen-space-6);
   }
 

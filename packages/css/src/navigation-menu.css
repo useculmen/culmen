@@ -102,7 +102,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
     gap: var(--culmen-space-1);
-    inline-size: min(var(--culmen-navigation-menu-panel-width), var(--available-width, 100vw));
+    inline-size: min(
+      var(--culmen-navigation-menu-panel-width),
+      var(--available-width, 100vw) - 2 *
+        (var(--culmen-space-2) + var(--culmen-border-width-hairline))
+    );
 
     & .culmen-navigation-menu__link {
       display: flex;

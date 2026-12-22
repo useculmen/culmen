@@ -21,6 +21,17 @@
     line-height: var(--culmen-font-line-height-normal);
   }
 
+  .culmen-data-table__scroll {
+    &:not(:has(> [data-sticky-header])) {
+      overflow-x: auto;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(var(--culmen-focus-ring-width) * -1);
+    }
+  }
+
   .culmen-data-table__toolbar {
     display: flex;
     align-items: start;
