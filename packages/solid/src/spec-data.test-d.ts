@@ -1,4 +1,5 @@
-import type { ComponentSpec, DataValues } from "@culmen/core";
+import type { JSX } from "@solidjs/web";
+import type { ChildComponent, ComponentSpec, DataValues } from "@culmen/core";
 import type textField from "@culmen/core/specs/text-field";
 import type textArea from "@culmen/core/specs/text-area";
 import type inputGroup from "@culmen/core/specs/input-group";
@@ -36,7 +37,13 @@ import type { DateRangePickerProps } from "./date-range-picker/date-range-picker
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 
-type Data<S extends ComponentSpec> = DataValues<NonNullable<S["data"]>>;
+type Rendered<T> = T extends ChildComponent
+  ? JSX.Element
+  : T extends object
+    ? { [K in keyof T]: Rendered<T[K]> }
+    : T;
+
+type Data<S extends ComponentSpec> = Rendered<DataValues<NonNullable<S["data"]>>>;
 
 type RequiredKeys<T> = {
   [K in keyof T]-?: Record<never, never> extends Pick<T, K> ? never : K;
