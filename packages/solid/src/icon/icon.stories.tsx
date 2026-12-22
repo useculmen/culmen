@@ -1,11 +1,20 @@
+import "@culmen/css/button.css";
 import "@culmen/css/icon.css";
 import spec from "@culmen/core/specs/icon";
 import { approvalIcon, iconNames } from "@culmen/icons";
+import { approvalIcon as approvalModel } from "@culmen/icons/3d";
+import {
+  createIconViewer,
+  finishes,
+  type FinishName,
+  type IconViewer,
+} from "@culmen/icons/3d/viewer";
 import { approvalIcon as approvalSolidIcon } from "@culmen/icons/solid";
 import solidSprite from "@culmen/icons/solid.svg?url";
 import iconSprite from "@culmen/icons/sprite.svg?url";
-import { For } from "solid-js";
+import { createSignal, For, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
 import { Icon, IconProvider } from "./icon.tsx";
 
 const meta: Meta<typeof Icon> = {
@@ -61,6 +70,48 @@ export const Imported: Story = {
       <Icon icon={approvalSolidIcon} twoTone decorative />
     </div>
   ),
+};
+
+const names = Object.keys(finishes) as FinishName[];
+
+function LiveApproval() {
+  let canvas!: HTMLCanvasElement;
+  let viewer: IconViewer | undefined;
+  const [finish, setFinish] = createSignal<FinishName>("porcelain");
+  onSettled(() => {
+    viewer = createIconViewer(canvas, { icon: approvalModel, label: "Approved, in 3D" });
+    return () => viewer?.dispose();
+  });
+  return (
+    <div style={{ display: "grid", gap: "1rem", "justify-items": "center" }}>
+      <canvas ref={canvas} style={{ "inline-size": "16rem", "block-size": "16rem" }} />
+      <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+        <Button size="sm" onClick={() => viewer?.play()}>
+          Play
+        </Button>
+        <For each={names}>
+          {(name) => (
+            <Button
+              size="sm"
+              variant="outline"
+              aria-pressed={finish() === name ? "true" : "false"}
+              onClick={() => {
+                setFinish(name);
+                viewer?.update({ finish: name });
+              }}
+            >
+              {name}
+            </Button>
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
+
+export const Live3D: Story = {
+  name: "Live 3D",
+  render: () => <LiveApproval />,
 };
 
 export const AllIcons: Story = {
