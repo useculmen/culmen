@@ -1,0 +1,86 @@
+@import "./button.css";
+@import "./checkbox.css";
+@import "./icon.css";
+@import "./icon-button.css";
+@import "./native-select.css";
+@import "./popover.css";
+@import "./text-field.css";
+
+@layer culmen.components {
+  .culmen-filter-bar {
+    --culmen-filter-bar-gap: var(--culmen-space-2);
+    --culmen-filter-bar-text-size: 18rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-filter-bar-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+  }
+
+  .culmen-filter-bar__list {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-filter-bar__item {
+    display: inline-flex;
+    max-inline-size: 100%;
+  }
+
+  .culmen-filter-bar__trigger.culmen-button {
+    min-inline-size: 0;
+
+    .culmen-filter-bar__item:not([data-active]) > & {
+      border-color: var(--culmen-color-border-control);
+      border-style: dashed;
+      background: transparent;
+      color: var(--culmen-color-fg-muted);
+      font-weight: var(--culmen-font-weight-medium);
+    }
+
+    .culmen-filter-bar__item[data-active] > & {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+      border-inline-end-width: 0;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+    }
+  }
+
+  .culmen-filter-bar__remove.culmen-button {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .culmen-filter-bar__text {
+    max-inline-size: var(--culmen-filter-bar-text-size);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .culmen-filter-bar__editor.culmen-popover {
+    --culmen-popover-width: 16rem;
+
+    justify-items: stretch;
+    gap: var(--culmen-space-3);
+  }
+
+  .culmen-filter-bar__options {
+    display: grid;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-filter-bar__count {
+    margin-inline-start: auto;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+  }
+}

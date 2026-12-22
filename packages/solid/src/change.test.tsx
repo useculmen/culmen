@@ -13,6 +13,7 @@ import { userEvent } from "vitest/browser";
 import { Branch } from "./branch/branch.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
@@ -235,6 +236,21 @@ describeChanges([
     press: pressTargets.button,
     shown: text,
     ...view((change) => <Branch total={5} onValueChange={change} />),
+  },
+  {
+    name: "FilterBar",
+    reason: "clear-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <FilterBar
+        fields={[{ key: "role", label: "Role", options: items }]}
+        defaultFilters={[{ key: "role", operator: "is", values: ["Viewer"] }]}
+        onFiltersChange={change}
+      />
+    )),
   },
   {
     name: "Sidebar",

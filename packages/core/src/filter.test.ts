@@ -1,5 +1,15 @@
 import { expect, test } from "vitest";
-import { matchesFilter, matchesFilters, type FilterOperator } from "./filter.ts";
+import {
+  filterText,
+  isFilledFilter,
+  matchesFilter,
+  matchesFilters,
+  withFilter,
+  withOperator,
+  type FilterField,
+  type FilterOperator,
+} from "./filter.ts";
+import { translate } from "./messages.ts";
 
 const matches = (value: unknown, operator: FilterOperator, ...values: string[]) =>
   matchesFilter(value, { key: "field", operator, values });
@@ -73,4 +83,44 @@ test("every complete filter must match, and an incomplete one is ignored", () =>
   expect(
     matchesFilters(valueOf, [status, { key: "points", operator: "between", values: ["5"] }]),
   ).toBe(true);
+});
+
+const status: FilterField = {
+  key: "status",
+  label: "Status",
+  options: ["Todo", { value: "done", label: "Done" }, "Backlog"],
+};
+const points: FilterField = { key: "points", label: "Points", type: "number" };
+const due: FilterField = { key: "due", label: "Due", type: "date" };
+
+const clause = (field: FilterField, operator: FilterOperator, ...values: string[]) =>
+  filterText({ key: field.key, operator, values }, field, translate, "en-US");
+
+test("a filter reads as a clause", () => {
+  expect(clause(status, "is", "Todo", "done")).toBe("Status is Todo or Done");
+  expect(clause(status, "is-not", "Todo", "done", "Backlog")).toBe("Status is not any of 3");
+  expect(clause(points, "between", "1000", "2500")).toBe("Points is between 1,000 and 2,500");
+  expect(clause(due, "at-least", "2026-12-22")).toBe("Due is on or after Dec 22, 2026");
+  expect(clause(due, "empty")).toBe("Due is empty");
+});
+
+test("a new operator keeps the values it can use", () => {
+  const filter = { key: "points", operator: "at-least", values: ["3"] } as const;
+  const between = withOperator(filter, "between", points);
+  expect(between.values).toEqual(["3", ""]);
+  expect(isFilledFilter(between)).toBe(false);
+  expect(withOperator(between, "at-most", points).values).toEqual(["3"]);
+  const chosen = { key: "status", operator: "is", values: ["Todo", "done"] } as const;
+  expect(withOperator(chosen, "is-not", status).values).toEqual(["Todo", "done"]);
+});
+
+test("a changed filter keeps its place and removes repeats of its field", () => {
+  const filters = [
+    { key: "status", operator: "is", values: ["Todo"] },
+    { key: "points", operator: "at-least", values: ["3"] },
+    { key: "status", operator: "is-not", values: ["done"] },
+  ] as const;
+  const next = { key: "status", operator: "is", values: ["done"] } as const;
+  expect(withFilter(filters, "status", next)).toEqual([next, filters[1]]);
+  expect(withFilter(filters, "points", null)).toEqual([filters[0], filters[2]]);
 });
