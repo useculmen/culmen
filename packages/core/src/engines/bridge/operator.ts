@@ -46,6 +46,23 @@ const setterOf = (key: string) => `set${key.charAt(0).toUpperCase()}${key.slice(
 
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+type ActInput = Parameters<Bridge["act"]>[0];
+
+const withRanges = (input: ActInput): ActInput =>
+  Array.isArray(input?.steps)
+    ? {
+        ...input,
+        steps: input.steps.map((step) =>
+          step?.action === "setValue" &&
+          Array.isArray(step.args) &&
+          step.args.length === 2 &&
+          step.args.every((value) => typeof value === "string")
+            ? { ...step, args: [step.args] }
+            : step,
+        ),
+      }
+    : input;
+
 const createTurns = () => {
   let turn = Promise.resolve();
   return () => {
@@ -281,7 +298,7 @@ export function createOperator({
       },
       act: (input, { signal } = {}) =>
         inCall(async (call) => {
-          const result = await bridge.act(input, {
+          const result = await bridge.act(withRanges(input), {
             signal: signal ? AbortSignal.any([signal, ended.signal]) : ended.signal,
           });
           if (!result.ok && acting?.call === call) await dropUntaken(call);

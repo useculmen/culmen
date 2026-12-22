@@ -66,7 +66,6 @@ const views: Record<string, () => JSX.Element> = {
 };
 
 const notInSpec: Record<string, readonly string[]> = {
-  "date-range-picker": ["setValue"],
   "file-upload": ["setValue", "addFiles", "removeFile", "open"],
 };
 

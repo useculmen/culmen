@@ -91,3 +91,15 @@ export const dateAction = {
     inputs: { value: { type: "string", required: true, holds: "The date, as YYYY-MM-DD" } },
   }),
 } satisfies Record<string, ActionSpec>;
+
+const date = { type: "string", required: true } as const;
+
+export const dateRangeAction = {
+  setValue: change({
+    summary: "Picks the first and the last date",
+    inputs: {
+      start: { ...date, holds: "The first date, as YYYY-MM-DD" },
+      end: { ...date, holds: "The last date, as YYYY-MM-DD" },
+    },
+  }),
+} satisfies Record<string, ActionSpec>;
