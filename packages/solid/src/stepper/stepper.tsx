@@ -1,8 +1,8 @@
 import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { stepperMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/stepper";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type StepperSpecProps = SpecProps<typeof spec>;
 
@@ -22,7 +22,7 @@ export interface StepperProps
 }
 
 export function Stepper(props: StepperProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(stepperMessages);
   const merged = merge({ orientation: "horizontal" } as const, props);
   const rest = omit(merged, "orientation", "steps", "current", "completedLabel", "class");
   const state = (index: number) =>

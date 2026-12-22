@@ -1,4 +1,5 @@
-import type { Translate } from "./messages.ts";
+import type { filterMessages } from "./messages/filter.ts";
+import type { TranslateGroup } from "./translate.ts";
 
 export const filterOperators = {
   is: { min: 1, max: Infinity },
@@ -161,7 +162,7 @@ export const withFilter = (
 export const operatorText = (
   operator: FilterOperator,
   type: FilterFieldType,
-  t: Translate,
+  t: TranslateGroup<typeof filterMessages>,
 ): string =>
   type === "date" && (operator === "at-least" || operator === "at-most")
     ? t(`filter.date-${operator}`)
@@ -170,7 +171,7 @@ export const operatorText = (
 export const filterText = (
   filter: GridFilter,
   field: FilterField,
-  t: Translate,
+  t: TranslateGroup<typeof filterMessages>,
   locale?: string,
 ): string => {
   const type = filterFieldType(field);

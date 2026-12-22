@@ -1,8 +1,8 @@
 import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { parseAnsi, type SpecProps } from "@culmen/core";
+import { terminalOutputMessages, parseAnsi, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/terminal-output";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type TerminalOutputSpecProps = SpecProps<typeof spec>;
 
@@ -16,7 +16,7 @@ export interface TerminalOutputProps
 }
 
 export function TerminalOutput(props: TerminalOutputProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(terminalOutputMessages);
   const merged = merge({ status: "succeeded", wrap: false } as const, props);
   const rest = omit(merged, "status", "wrap", "output", "command", "statusLabel", "class");
   return (

@@ -11,9 +11,9 @@ import {
   CarouselPrevious as UiCarouselPrevious,
   CarouselViewport as UiCarouselViewport,
 } from "@ui-sdk/solid/carousel";
-import type { SpecProps } from "@culmen/core";
+import { carouselMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/carousel";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type CarouselSpecProps = SpecProps<typeof spec>;
 
@@ -59,7 +59,7 @@ function Item(props: CarouselItemProps) {
 }
 
 function Previous(props: CarouselPreviousProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(carouselMessages);
   const rest = omit(props, "class", "aria-label");
   return (
     <UiCarouselPrevious
@@ -71,7 +71,7 @@ function Previous(props: CarouselPreviousProps) {
 }
 
 function Next(props: CarouselNextProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(carouselMessages);
   const rest = omit(props, "class", "aria-label");
   return (
     <UiCarouselNext
@@ -95,7 +95,7 @@ function Indicator(props: CarouselIndicatorProps) {
 }
 
 function PlayToggle(props: CarouselPlayToggleProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(carouselMessages);
   const rest = omit(props, "class", "children");
   return (
     <UiCarouselPlayToggle {...rest} class={["culmen-carousel__play-toggle", props.class]}>

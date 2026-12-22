@@ -1,4 +1,5 @@
-import type { Translate } from "./messages.ts";
+import type { attachmentsMessages } from "./messages/attachments.ts";
+import type { TranslateGroup } from "./translate.ts";
 
 export type AttachmentStatus = "uploading" | "ready" | "error";
 
@@ -94,7 +95,7 @@ export const formatFileSize = (bytes: number, locale?: string): string => {
 export const describeRejections = (
   rejected: readonly AttachmentRejection<Pick<Attachment, "name">>[],
   limits: AttachmentLimits,
-  t: Translate,
+  t: TranslateGroup<typeof attachmentsMessages>,
   locale?: string,
 ): string => {
   const reasons = rejected.map(({ file: { name }, reason }) =>

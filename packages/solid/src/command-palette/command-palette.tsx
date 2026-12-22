@@ -1,4 +1,4 @@
-import { createChange, type ChangeDetails } from "@culmen/core";
+import { commandPaletteMessages, createChange, type ChangeDetails } from "@culmen/core";
 import { createSignal, For, merge, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
@@ -17,7 +17,7 @@ import {
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconName } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
 
 export interface CommandPaletteItem {
@@ -119,7 +119,7 @@ function Entries(props: { items: CommandPaletteData }) {
 }
 
 export function CommandPalette(props: CommandPaletteProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(commandPaletteMessages);
   const merged = merge({} as const, props);
   const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
   const open = () => merged.open ?? shown();

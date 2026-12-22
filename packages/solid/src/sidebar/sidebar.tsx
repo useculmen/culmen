@@ -17,10 +17,10 @@ import {
   TooltipContent as UiTooltipContent,
   TooltipTrigger as UiTooltipTrigger,
 } from "@ui-sdk/solid/tooltip";
-import { createChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import { sidebarMessages, createChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sidebar";
 import { Drawer } from "../drawer/drawer.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 
 type SidebarSpecProps = SpecProps<typeof spec>;
@@ -129,7 +129,7 @@ export interface SidebarRootProps
 }
 
 function Root(props: SidebarRootProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(sidebarMessages);
   const state = provider("Root");
   const merged = merge(
     {
@@ -195,7 +195,7 @@ export interface SidebarTriggerProps extends Omit<
 }
 
 function Trigger(props: SidebarTriggerProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(sidebarMessages);
   const state = provider("Trigger");
   const hint = useShortcutHint(() => state.shortcut() ?? "");
   const rest = omit(props, "label", "class", "onClick");

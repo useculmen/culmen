@@ -1,3 +1,4 @@
+import { paginationMessages } from "@culmen/core";
 import { For, omit, Show, type ComponentProps } from "solid-js";
 import {
   Pagination as UiPagination,
@@ -10,7 +11,7 @@ import {
   PaginationNext as UiPaginationNext,
   PaginationPrevious as UiPaginationPrevious,
 } from "@ui-sdk/solid/pagination";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -22,7 +23,7 @@ export type PaginationStepProps = Classed<ComponentProps<typeof UiPaginationPrev
 export type PaginationEllipsisProps = Classed<ComponentProps<typeof UiPaginationEllipsis>>;
 
 function Root(props: PaginationRootProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class");
   return (
     <UiPagination
@@ -39,7 +40,7 @@ function Item(props: PaginationItemProps) {
 }
 
 function Link(props: PaginationLinkProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class");
   return (
     <UiPaginationLink
@@ -51,7 +52,7 @@ function Link(props: PaginationLinkProps) {
 }
 
 function Previous(props: PaginationStepProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationPrevious
@@ -65,7 +66,7 @@ function Previous(props: PaginationStepProps) {
 }
 
 function Next(props: PaginationStepProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationNext {...rest} class={["culmen-pagination__step", props.class]} data-step="next">
@@ -75,7 +76,7 @@ function Next(props: PaginationStepProps) {
 }
 
 function First(props: PaginationStepProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationFirst {...rest} class={["culmen-pagination__step", props.class]} data-step="first">
@@ -85,7 +86,7 @@ function First(props: PaginationStepProps) {
 }
 
 function Last(props: PaginationStepProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(paginationMessages);
   const rest = omit(props, "class", "children");
   return (
     <UiPaginationLast {...rest} class={["culmen-pagination__step", props.class]} data-step="last">

@@ -7,10 +7,15 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from "@ui-sdk/solid/number-input";
-import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import {
+  numberFieldMessages,
+  attributeChange,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/number-field";
 import { Field } from "../field/field.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type NumberFieldSpecProps = SpecProps<typeof spec>;
 
@@ -42,7 +47,7 @@ export interface NumberFieldProps
 }
 
 export function NumberField(props: NumberFieldProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(numberFieldMessages);
   const merged = merge(
     {
       size: "md",

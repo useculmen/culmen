@@ -1,8 +1,8 @@
 import { createEffect, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { approvalRequestMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ApprovalRequestSpecProps = SpecProps<typeof spec>;
 
@@ -26,7 +26,7 @@ export interface ApprovalRequestProps
 }
 
 export function ApprovalRequest(props: ApprovalRequestProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(approvalRequestMessages);
   const merged = merge(
     {
       risk: "low",

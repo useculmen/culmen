@@ -23,7 +23,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "@culmen/core/data-table";
-import type { SpecProps } from "@culmen/core";
+import { dataTableMessages, type SpecProps } from "@culmen/core";
 import type { GridFilter } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
 import { Button } from "../button/button.tsx";
@@ -31,7 +31,7 @@ import { Icon } from "../icon/icon.tsx";
 import { Menu } from "../menu/menu.tsx";
 import { Pagination } from "../pagination/pagination.tsx";
 import { Table } from "../table/table.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -75,7 +75,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
 }
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
-  const { t } = useLocale();
+  const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
   const { table, control, update, selected } = createDataTable<T>({
     ...untrack(() => ({

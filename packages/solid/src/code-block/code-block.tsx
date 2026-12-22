@@ -1,10 +1,15 @@
 import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/core";
+import {
+  codeBlockMessages,
+  highlightCode,
+  type CodeHighlighter,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/code-block";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { CodeTokens } from "./code-tokens.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type CodeBlockSpecProps = SpecProps<typeof spec>;
 
@@ -20,7 +25,7 @@ export interface CodeBlockProps
 }
 
 export function CodeBlock(props: CodeBlockProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(codeBlockMessages);
   const merged = merge({ wrap: false, highlight: highlightCode } as const, props);
   const rest = omit(
     merged,

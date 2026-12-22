@@ -110,6 +110,8 @@ export const specArgTypes = (spec: ComponentSpec) =>
 export * from "./change.ts";
 export * from "./contract.ts";
 export * from "./messages.ts";
+export * from "./messages/all.ts";
+export * from "./translate.ts";
 export * from "./theme.ts";
 export * from "./loading.ts";
 export * from "./tool-call.ts";
@@ -129,4 +131,4 @@ export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./highlight.ts";
 export * from "./conversation-window.ts";
-export * from "./blocks.ts";
+export * from "./blocks/index.ts";

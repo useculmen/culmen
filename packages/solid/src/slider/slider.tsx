@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/slider";
 import { Field } from "../field/field.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 
 type SliderSpecProps = SpecProps<typeof spec>;
@@ -36,7 +36,7 @@ export interface SliderProps
 }
 
 export function Slider(props: SliderProps) {
-  const { locale } = useLocale();
+  const { locale } = useMessages({});
   const merged = merge(
     { disabled: false, invalid: false, min: 0, max: 100, step: 1 } as const,
     props,

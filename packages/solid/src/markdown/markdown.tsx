@@ -9,7 +9,12 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/core";
+import {
+  markdownMessages,
+  highlightCode,
+  type CodeHighlighter,
+  type SpecProps,
+} from "@culmen/core";
 import {
   createMarkdownStream,
   type MarkdownAlign,
@@ -18,7 +23,7 @@ import {
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type MarkdownSpecProps = SpecProps<typeof spec>;
 
@@ -122,7 +127,7 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
     </blockquote>
   )) satisfies View<Of<"quote">>,
   list: ((props) => {
-    const { t } = useLocale();
+    const { t } = useMessages(markdownMessages);
     return (
       <Dynamic
         component={props.node.ordered ? "ol" : "ul"}

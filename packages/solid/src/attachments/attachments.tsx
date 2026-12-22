@@ -1,11 +1,11 @@
 import { createEffect, createSignal, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { formatFileSize, type Attachment, type SpecProps } from "@culmen/core";
+import { attachmentsMessages, formatFileSize, type Attachment, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/attachments";
 import { FileIcon } from "../file-icon/file-icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type AttachmentsSpecProps = SpecProps<typeof spec>;
 
@@ -20,7 +20,7 @@ export interface AttachmentsProps
 }
 
 export function Attachments(props: AttachmentsProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(attachmentsMessages);
   const merged = merge({ disabled: false } as const, props);
   const rest = omit(merged, "attachments", "onRemove", "label", "removeLabel", "disabled", "class");
   const [announcement, setAnnouncement] = createSignal<readonly string[]>();

@@ -30,6 +30,9 @@ import {
   type TriggerDefinition,
 } from "@ui-sdk/solid/trigger-menu";
 import {
+  attachmentsMessages,
+  promptEditorMessages,
+  promptInputMessages,
   createChange,
   type ChangeDetails,
   canSubmitPrompt,
@@ -51,10 +54,12 @@ import type spec from "@culmen/core/specs/prompt-editor";
 import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
 import { changeFrom, createSelectChange } from "../change.ts";
+
+const messages = { ...attachmentsMessages, ...promptEditorMessages, ...promptInputMessages };
 
 type PromptEditorSpecProps = SpecProps<typeof spec>;
 
@@ -125,7 +130,7 @@ const rule = (char: string, type: string, source: PromptOptionSource): TriggerDe
 });
 
 export function PromptEditor(props: PromptEditorProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(messages);
   const merged = merge(
     {
       streaming: false,

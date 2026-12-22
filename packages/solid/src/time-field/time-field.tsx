@@ -4,7 +4,7 @@ import { TimeInput, TimeInputSegment } from "@ui-sdk/solid/time-input";
 import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/time-field";
 import { Field } from "../field/field.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type TimeFieldSpecProps = SpecProps<typeof spec>;
 
@@ -27,7 +27,7 @@ export interface TimeFieldProps extends TimeFieldSpecProps {
 }
 
 export function TimeField(props: TimeFieldProps) {
-  const { locale } = useLocale();
+  const { locale } = useMessages({});
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false } as const,
     props,

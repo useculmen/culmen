@@ -1,9 +1,9 @@
 import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { sourceLink, type Source, type SpecProps } from "@culmen/core";
+import { sourcesMessages, sourceLink, type Source, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sources";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type SourcesSpecProps = SpecProps<typeof spec>;
 
@@ -20,7 +20,7 @@ export interface SourcesProps
 }
 
 export function Sources(props: SourcesProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(sourcesMessages);
   const merged = merge({} as const, props);
   const rest = omit(merged, "sources", "summary", "class", ...disclosureKeys);
   const disclosure = createDisclosure(merged, true);

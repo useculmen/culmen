@@ -1,7 +1,7 @@
 import { For, createMemo, createSignal, merge, omit, onCleanup, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { followScroll, scrollToEnd, windowConversation } from "@culmen/core";
-import { useLocale } from "../locale/locale.tsx";
+import { conversationMessages, followScroll, scrollToEnd, windowConversation } from "@culmen/core";
+import { useMessages } from "../locale/locale.tsx";
 
 export interface ConversationWindowProps<T> extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -31,7 +31,7 @@ function Item(props: {
 }
 
 export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
-  const { t } = useLocale();
+  const { t } = useMessages(conversationMessages);
   const merged = merge({ estimateSize: 96, overscan: 4 } as const, props);
   const rest = omit(
     merged,

@@ -1,7 +1,7 @@
 import { createUniqueId, For, omit, Show } from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
-import type { FileChange } from "@culmen/core";
-import { useLocale } from "../locale/locale.tsx";
+import { fileChangesMessages, type FileChange } from "@culmen/core";
+import { useMessages } from "../locale/locale.tsx";
 
 export interface FileChangesProps extends Omit<
   JSX.HTMLAttributes<HTMLElement>,
@@ -13,7 +13,7 @@ export interface FileChangesProps extends Omit<
 }
 
 export function FileChanges(props: FileChangesProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(fileChangesMessages);
   const rest = omit(props, "files", "title", "onSelect", "class");
   const titleId = createUniqueId();
   return (
