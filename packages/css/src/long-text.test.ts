@@ -42,6 +42,7 @@ const freeText = {
   switch: ".culmen-switch__label",
   text: ".culmen-text",
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
+  timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
   tree: ".culmen-tree__text",
 };

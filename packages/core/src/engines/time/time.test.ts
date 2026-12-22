@@ -7,6 +7,7 @@ import {
   startOfInterval,
   startOfNextInterval,
   timelineData,
+  timelineSections,
   type TimelineEvent,
 } from "./index.ts";
 
@@ -247,5 +248,27 @@ describe("timeline events", () => {
       ["2026-08-18T04:00Z", ["before"]],
       [undefined, ["unknown"]],
     ]);
+  });
+
+  test("an event shows only what its heading leaves out", () => {
+    const events = [{ time: "2026-08-19T14:05Z" }, { time: "2026-08-19" }, { time: "soon" }];
+    const labels = (groupBy: "day" | "month" | "none") =>
+      timelineSections(events, { groupBy, locale: "en-GB" }).map(({ label, dateTime, rows }) => [
+        label,
+        dateTime,
+        rows.map((row) => row.label),
+      ]);
+    expect(labels("day")).toEqual([
+      ["Wednesday, 19 August 2026", "2026-08-19", ["14:05", undefined]],
+      [undefined, undefined, ["soon"]],
+    ]);
+    expect(labels("month")).toEqual([
+      ["August 2026", "2026-08", ["19 Aug, 14:05", "19 Aug"]],
+      [undefined, undefined, ["soon"]],
+    ]);
+    expect(labels("none")).toEqual([
+      [undefined, undefined, ["19 Aug 2026, 14:05", "19 Aug 2026", "soon"]],
+    ]);
+    expect(timelineSections([], { groupBy: "none" })).toEqual([]);
   });
 });
