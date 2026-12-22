@@ -151,4 +151,22 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Toggle: {
     load: () => Promise.all([import("@culmen/core/specs/toggle"), import("../toggle/toggle.tsx")]),
   },
+  AttentionInbox: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/attention-inbox"),
+        import("../attention-inbox/attention-inbox.tsx"),
+      ]),
+  },
+  RunTree: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/run-tree"), import("../run-tree/run-tree.tsx")]),
+  },
+  UsageBudget: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/usage-budget"),
+        import("../usage-budget/usage-budget.tsx"),
+      ]),
+  },
 };

@@ -19,6 +19,7 @@ const freeText = {
   "approval-request": ".culmen-approval-request__title",
   board:
     ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
+  "attention-inbox": ".culmen-attention-inbox__title",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
@@ -38,6 +39,7 @@ const freeText = {
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
+  "run-tree": ".culmen-run-tree__title",
   "segmented-bar": ".culmen-segmented-bar__label",
   "shortcut-list": ".culmen-shortcut-list__description",
   stat: ".culmen-stat__label, .culmen-stat__value, .culmen-stat__change",
@@ -49,6 +51,7 @@ const freeText = {
   timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
   tree: ".culmen-tree__text",
+  "usage-budget": ".culmen-meter__label",
 };
 
 afterEach(() => document.body.replaceChildren());

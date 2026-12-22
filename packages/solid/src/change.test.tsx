@@ -17,6 +17,7 @@ import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
+import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
@@ -42,6 +43,7 @@ import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
+import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
@@ -133,6 +135,22 @@ const treeItem = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-tree__label")!;
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
+
+const runRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
+const runTree = (props: Partial<RunTreeProps>) => (
+  <RunTree
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        state: "working",
+        children: [{ id: "tests", title: "Run the tests", state: "done" }],
+      },
+    ]}
+    {...props}
+  />
+);
 
 describeChanges([
   {
@@ -624,6 +642,42 @@ describeChanges([
         onValueChange={change}
       />
     )),
+  },
+  {
+    name: "AttentionInbox",
+    reason: "item-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) =>
+      [...container.querySelectorAll("button")].map((row) => row.getAttribute("aria-current")),
+    ...view((change) => (
+      <AttentionInbox
+        items={items.map((title) => ({ id: title, title, kind: "approval" }))}
+        defaultValue="Viewer"
+        onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "RunTree",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(runRow(container)),
+    press: runRow,
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-selected"),
+    ...view((change) => runTree({ onValueChange: change })),
+  },
+  {
+    name: "RunTree branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=treeitem]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTree({ onExpandedChange: change })),
   },
 ]);
 
