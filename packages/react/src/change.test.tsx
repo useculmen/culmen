@@ -30,6 +30,7 @@ import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { Tabs } from "./tabs/index.ts";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -62,6 +63,8 @@ const { value, checked } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
 const stepped = { ...typed, act: arrowUp } as const;
+const lastTab = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLElement>('[role="tab"]')].at(-1)!;
 const pressed = {
   reason: "press",
   source: "mouse",
@@ -313,6 +316,24 @@ describeChanges([
     press: pressTargets.button,
     shown: value,
     ...view((change) => <NumberField label="Seats" defaultValue={2} onValueChange={change} />),
+  },
+  {
+    ...triggered,
+    name: "Tabs",
+    reason: "item-press",
+    act: (container) => userEvent.click(lastTab(container)),
+    press: lastTab,
+    shown: (container) => lastTab(container).ariaSelected,
+    ...view((change) => (
+      <Tabs.Root defaultValue="a" onValueChange={change}>
+        <Tabs.List aria-label="Views">
+          <Tabs.Tab value="a">List</Tabs.Tab>
+          <Tabs.Tab value="b">Board</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="a">List</Tabs.Panel>
+        <Tabs.Panel value="b">Board</Tabs.Panel>
+      </Tabs.Root>
+    )),
   },
   {
     ...triggered,

@@ -27,6 +27,10 @@ import type timeField from "@culmen/core/specs/time-field";
 import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type combobox from "@culmen/core/specs/combobox";
+import type alertSpec from "@culmen/core/specs/alert";
+import type avatarSpec from "@culmen/core/specs/avatar";
+import type cardSpec from "@culmen/core/specs/card";
+import type tabsSpec from "@culmen/core/specs/tabs";
 import type { ReactNode } from "react";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
 import type { ButtonProps } from "./button/types.ts";
@@ -55,6 +59,10 @@ import type { TimeFieldProps } from "./time-field/types.ts";
 import type { DatePickerProps } from "./date-picker/types.ts";
 import type { DateRangePickerProps } from "./date-range-picker/types.ts";
 import type { ComboboxProps } from "./combobox/types.ts";
+import type { AlertProps } from "./alert/types.ts";
+import type { AvatarProps } from "./avatar/types.ts";
+import type { CardProps } from "./card/types.ts";
+import type { TabsProps } from "./tabs/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
@@ -80,6 +88,10 @@ export type SpecDataMatchesProps = AllMatch<{
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   Combobox: Matches<typeof combobox, ComboboxProps<boolean>>;
+  Alert: Matches<typeof alertSpec, AlertProps>;
+  Avatar: Matches<typeof avatarSpec, AvatarProps>;
+  Card: Matches<typeof cardSpec, CardProps>;
+  Tabs: Matches<typeof tabsSpec, TabsProps>;
   Switch: Matches<typeof switchSpec, SwitchProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
