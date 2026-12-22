@@ -37,3 +37,72 @@ body.culmen {
   background: transparent;
   border-top-color: var(--culmen-color-border-default);
 }
+
+.sbdocs .docblock-source,
+.sbdocs .docblock-source pre,
+.sbdocs :not(pre) > code {
+  background: var(--culmen-color-bg-surface);
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
+
+.sbdocs .docblock-source pre .token {
+  color: var(--culmen-color-fg-default);
+}
+
+.sbdocs .docblock-source pre :is(.comment, .punctuation) {
+  color: var(--culmen-color-fg-muted);
+}
+
+.sbdocs .docblock-source pre :is(.keyword, .tag, .selector) {
+  color: var(--culmen-color-accent-text);
+}
+
+.sbdocs .docblock-source pre :is(.string, .attr-value, .number) {
+  color: var(--culmen-color-success-text);
+}
+
+.sbdocs .docblock-source pre :is(.function, .class-name, .attr-name, .property) {
+  color: var(--culmen-color-warning-text);
+}
+
+.sbdocs .docblock-source button {
+  background: var(--culmen-color-bg-hover);
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
+
+.sbdocs :is(.docblock-source, .docblock-argstable, .docs-story) {
+  color-scheme: inherit;
+}
+
+.sbdocs.sbdocs-preview {
+  background: var(--culmen-color-bg-surface);
+  border-color: var(--culmen-color-border-default);
+  color: var(--culmen-color-fg-default);
+}
+
+.sbdocs.sbdocs-preview :is(div, button) {
+  background-color: transparent;
+  border-color: var(--culmen-color-border-default);
+  color: var(--culmen-color-fg-default);
+}
+
+.sbdocs .sbdocs table :is(thead, tbody) > tr > *,
+.sbdocs table :is(thead, tbody).sb-argstableBlock-body > tr > *,
+.sbdocs table :is(thead, tbody) > tr > td {
+  background: transparent;
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
+
+.sbdocs .docblock-code-toggle,
+.sbdocs .docblock-code-toggle ~ button {
+  color: var(--culmen-color-fg-default);
+}
+
+.sbdocs select {
+  background-color: var(--culmen-color-bg-surface);
+  color: var(--culmen-color-fg-default);
+  border-color: var(--culmen-color-border-default);
+}
