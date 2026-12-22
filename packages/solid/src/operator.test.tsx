@@ -21,6 +21,7 @@ import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { Question } from "./question/question.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -80,6 +81,13 @@ const controls = [
   [
     "RadioGroup",
     () => <RadioGroup label="Field" items={items} defaultValue="Viewer" />,
+    "setValue",
+    "Viewer",
+    "Admin",
+  ],
+  [
+    "SegmentedControl",
+    () => <SegmentedControl label="Field" items={items} defaultValue="Viewer" />,
     "setValue",
     "Viewer",
     "Admin",

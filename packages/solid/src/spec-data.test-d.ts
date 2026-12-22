@@ -90,6 +90,8 @@ import type { SwitchProps } from "./switch/switch.tsx";
 import type { PasswordFieldProps } from "./password-field/password-field.tsx";
 import type { CheckboxGroupProps } from "./checkbox-group/checkbox-group.tsx";
 import type { RadioGroupProps } from "./radio-group/radio-group.tsx";
+import type segmentedControl from "@culmen/core/specs/segmented-control";
+import type { SegmentedControlProps } from "./segmented-control/segmented-control.tsx";
 import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
@@ -142,6 +144,7 @@ export type SpecDataMatchesProps = AllMatch<{
   PasswordField: Matches<typeof passwordField, PasswordFieldProps>;
   CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  SegmentedControl: Matches<typeof segmentedControl, SegmentedControlProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;

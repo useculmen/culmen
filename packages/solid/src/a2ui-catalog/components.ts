@@ -82,6 +82,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../range-slider/range-slider.tsx"),
       ]),
   },
+  SegmentedControl: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/segmented-control"),
+        import("../segmented-control/segmented-control.tsx"),
+      ]),
+  },
   Select: {
     load: () => Promise.all([import("@culmen/core/specs/select"), import("../select/select.tsx")]),
   },
