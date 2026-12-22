@@ -1,0 +1,67 @@
+@import "./live-region.css";
+
+@layer culmen.components {
+  .culmen-typing-indicator {
+    --culmen-typing-indicator-dot-size: 0.3125rem;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+    min-block-size: calc(var(--culmen-font-line-height-normal) * 1em);
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-typing-indicator__label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-typing-indicator__dots {
+    display: inline-flex;
+    flex: none;
+    gap: var(--culmen-space-0-5);
+
+    & > span {
+      inline-size: var(--culmen-typing-indicator-dot-size);
+      block-size: var(--culmen-typing-indicator-dot-size);
+      border-radius: 50%;
+      background: currentColor;
+      animation: culmen-typing-indicator-pulse var(--culmen-duration-loop)
+        var(--culmen-easing-standard) infinite;
+
+      &:nth-child(2) {
+        animation-delay: calc(var(--culmen-duration-loop) / 6);
+      }
+
+      &:nth-child(3) {
+        animation-delay: calc(var(--culmen-duration-loop) / 3);
+      }
+    }
+  }
+
+  @keyframes culmen-typing-indicator-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .culmen-typing-indicator__dots > span {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-typing-indicator__dots > span {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
