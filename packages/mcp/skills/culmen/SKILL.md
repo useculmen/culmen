@@ -11,17 +11,7 @@ description: Build SolidJS 2 interfaces with Culmen components, tokens and CSS. 
 2. Import `@culmen/tokens/theme.css` once, at the app entry. It loads Mona Sans, so add no font. To use another typeface, override `--culmen-font-family-text` and `--culmen-font-family-heading` on the `.culmen` root.
 3. Import the stylesheet of each component you use: `@culmen/css/<name>.css`. A stylesheet already imports those of the components it renders.
 4. Put the `culmen` class on `<html>`. It follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode. On any other element, the page behind it stays white in dark mode and has to be colored by hand.
-5. Components draw their own icons with no setup. Where a component takes an icon, import it: `import { approvalIcon } from "@culmen/icons"`. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words. For an empty state or onboarding, `@culmen/icons/3d/<name>.webp` is a 3D picture of the same icon, for 48 px and up. Only an icon given by its name, such as `icon="approval"` or a name an agent sends to `A2uiSurface`, needs the app to be inside `IconProvider`:
-
-   ```tsx
-   import sprite from "@culmen/icons/sprite.svg?url";
-   import { IconProvider } from "@culmen/solid/icon";
-
-   <IconProvider sprite={sprite}>
-     <App />
-   </IconProvider>;
-   ```
-
+5. Components draw their own icons with no setup. Where a component takes an icon, import it: `import { approvalIcon } from "@culmen/icons"`. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words. For an empty state or onboarding, `@culmen/icons/3d/<name>.webp` is a 3D picture of the same icon, for 48 px and up. When a name is known only at run time, pass the name, such as `icon="approval"`: the first one that shows loads the drawings of every icon.
 6. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
 
 ## Find the right component
@@ -106,4 +96,4 @@ To remember a setting on this device instead, such as a collapsed sidebar, hidde
 
 - Run the project's type check and build. The types name every part and prop, so most mistakes show up there.
 - Check that the stylesheet of every component you import is imported too. A missing one leaves the component unstyled with no error.
-- Look at the page in light and dark mode when you can run it. A blank space where an icon belongs means that it was given by name without `IconProvider`. Import it instead.
+- Look at the page in light and dark mode when you can run it. A blank space where an icon belongs means that no icon has the name it was given.

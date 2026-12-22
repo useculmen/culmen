@@ -24,7 +24,9 @@ import { iconNames, type IconName } from "@culmen/icons";
 import sprite from "@culmen/icons/sprite.svg?url";
 ```
 
-Serve the sprite from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
+`loadIcons` brings in the line drawings of every icon as one file of about 26 kB with gzip, and `loadedIcon(name)` then gives a drawing. Culmen's `Icon` does this for you when it gets a name.
+
+To use the sprite instead, serve it from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
 
 ## Color and motion
 

@@ -64,7 +64,7 @@ import { Button } from "@culmen/solid/button";
 <Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
-When a name is known only at run time, such as in screens that an agent makes, serve the sprite that holds every icon from your own origin and wrap the app in `IconProvider` once. Components then accept a name too.
+When a name is known only at run time, such as in screens that an agent makes, give the name: `<Icon icon="approval" decorative />`. The first one that shows loads the drawings of every icon, about 26 kB with gzip. To have them there from the start, such as in a page rendered on the server, serve the sprite from your own origin and wrap the app in `IconProvider` once.
 
 ```tsx
 import sprite from "@culmen/icons/sprite.svg?url";

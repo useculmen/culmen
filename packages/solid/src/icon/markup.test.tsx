@@ -3,11 +3,18 @@ import { closeIcon, searchIcon } from "@culmen/icons";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { expect, test } from "vitest";
-import { Icon, type IconProps } from "./index.ts";
+import { Icon, IconProvider, type IconProps } from "./index.ts";
 
 const structureOf = (icon: IconProps["icon"]) => {
   const container = document.createElement("div");
-  const dispose = render(() => <Icon icon={icon} decorative />, container);
+  const dispose = render(
+    () => (
+      <IconProvider sprite="">
+        <Icon icon={icon} decorative />
+      </IconProvider>
+    ),
+    container,
+  );
   flush();
   const result = structure(container.firstElementChild!);
   dispose();

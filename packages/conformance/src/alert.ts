@@ -81,8 +81,9 @@ export function describeAlert(render: Render) {
       expect(root.querySelector(".culmen-alert__icon")).toHaveAttribute("aria-hidden", "true");
     });
 
-    test("draws the icon an app names", () => {
-      expect(drawn(mount({ icon: "instant" }))).toBe("instant");
+    test("draws the icon an app names", async () => {
+      const root = mount({ icon: "instant" });
+      await expect.poll(() => drawn(root)).toBe("instant");
     });
 
     test("draws none when turned off, and keeps its text at the leading edge", () => {

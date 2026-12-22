@@ -3,7 +3,7 @@ import { describeIcon, iconSprite } from "@culmen/conformance/icon";
 import { render } from "@solidjs/web";
 import { copiedIcon, copyIcon, deleteIcon, type IconSource } from "@culmen/icons";
 import { createSignal, flush } from "solid-js";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
 import { Icon, IconProvider } from "./icon.tsx";
 
@@ -20,27 +20,30 @@ describeIcon(({ label, ...props }, container) => {
   return dispose;
 });
 
-test("warns once in development when no IconProvider is present", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+test("draws an icon given by name without a provider and keeps its space while it loads", async () => {
+  const [icon, setIcon] = createSignal<IconSource>("copy");
   const container = document.createElement("div");
-  const dispose = render(
-    () => (
-      <>
-        <Icon icon="close" decorative />
-        <Icon icon="check" decorative />
-      </>
-    ),
-    container,
-  );
+  document.body.append(container);
+  const dispose = render(() => <Icon icon={icon()} decorative />, container);
   flush();
-  expect(warn).toHaveBeenCalledTimes(1);
-  expect(warn.mock.calls[0]![0]).toContain("IconProvider");
+  const root = container.querySelector("svg")!;
+  const { width, height } = root.getBoundingClientRect();
+  expect(width).toBeGreaterThan(0);
+  expect(root.childElementCount).toBe(0);
+  await expect.poll(() => root.querySelectorAll("path").length).toBe(copyIcon.paths.length);
+  expect(root.querySelector("[data-enter]")).toBeNull();
+  expect(root.getBoundingClientRect()).toMatchObject({ width, height });
+  const before = [...root.querySelectorAll("path")];
+  setIcon("copied");
+  flush();
+  expect([...root.querySelectorAll("path")].filter((path) => before.includes(path))).toHaveLength(
+    1,
+  );
   dispose();
-  warn.mockRestore();
+  container.remove();
 });
 
-test("does not warn under a provider with a reactive sprite URL", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+test("follows a reactive sprite URL", () => {
   const [url, setUrl] = createSignal("");
   const container = document.createElement("div");
   const dispose = render(
@@ -54,24 +57,19 @@ test("does not warn under a provider with a reactive sprite URL", () => {
   flush();
   setUrl(iconSprite);
   flush();
-  expect(warn).not.toHaveBeenCalled();
   expect(container.querySelector("use")!.getAttribute("href")).toBe(`${iconSprite}#close`);
   dispose();
-  warn.mockRestore();
 });
 
 test("draws an imported icon without a provider", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const container = document.createElement("div");
   document.body.append(container);
   const dispose = render(() => <Icon icon={deleteIcon} label="Delete" />, container);
   flush();
-  expect(warn).not.toHaveBeenCalled();
   expect(container.querySelector("use")).toBeNull();
   expect(container.querySelector("path")!.getBoundingClientRect().width).toBeGreaterThan(0);
   dispose();
   container.remove();
-  warn.mockRestore();
 });
 
 test("scales an imported icon to its size", () => {
@@ -111,9 +109,6 @@ test("keeps the shapes two icons share and brings in the others", async () => {
   expect(getComputedStyle(check).animationName).toBe("none");
   await commands.emulateReducedMotion(false);
   await expect.poll(() => container.querySelector("[data-enter]")).toBeNull();
-  setIcon("close");
-  flush();
-  expect(container.querySelector("use")!.dataset["enter"]).toBe("grow");
   dispose();
   container.remove();
 });

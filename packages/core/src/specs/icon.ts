@@ -5,8 +5,9 @@ export default defineSpec({
   category: "foundations",
   status: "beta",
   summary:
-    "A small picture with one clear meaning, drawn from an imported icon or by its name from the shared sprite, and sized to the text around it.",
+    "A small picture with one clear meaning, drawn from an imported icon or by its name, and sized to the text around it.",
   behavior: [
+    "An icon given by its name loads the drawings of every icon the first time one shows, and keeps its space until then. Import the icon when you know it, so it is there at once and the app ships only what it uses.",
     "When an imported icon changes to another, the shapes both share stay in place and the others come in, so change the icon of one Icon instead of showing a second one.",
   ],
   parts: {

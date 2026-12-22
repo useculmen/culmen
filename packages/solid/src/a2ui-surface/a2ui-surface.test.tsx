@@ -13,6 +13,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/a2ui-surface.css";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
+import { drawnIcon } from "@culmen/conformance/markup";
 import { describeA2uiSurface } from "@culmen/conformance/a2ui-surface";
 import { changeAs } from "@culmen/core";
 import {
@@ -243,7 +244,7 @@ test("runs a button's local function call with the app's own function", async ()
   dispose();
 });
 
-test("draws a named icon from the sprite and a path icon inline", () => {
+test("draws a named icon and a path icon with no setup", async () => {
   const { container, dispose } = mount({
     booking: {
       ...a2uiSurfaceFixture,
@@ -255,7 +256,7 @@ test("draws a named icon from the sprite and a path icon inline", () => {
     },
   });
   const named = container.querySelector(".culmen-icon")!;
-  expect(named.querySelector("use")!.getAttribute("href")).toBe("#send");
+  await expect.poll(() => drawnIcon(named)).toBe("send");
   expect(named.getAttribute("aria-hidden")).toBe("true");
   expect(container.querySelector(".culmen-a2ui-surface__icon path")!.getAttribute("d")).toBe(
     "M4 4h16",

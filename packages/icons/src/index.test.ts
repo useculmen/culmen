@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { loadedIcon, loadIcons } from "./load.ts";
 import * as line from "./line.ts";
 import { iconMeanings } from "./meanings.ts";
 import { iconNames } from "./names.ts";
@@ -17,6 +18,12 @@ test.each([
   expect(
     symbols.map(([, , markup]) => [...markup!.matchAll(/ d="([^"]+)"/g)].map(([, d]) => d)),
   ).toEqual(Object.values(icons).map(({ paths }) => paths.map(({ d }) => d)));
+});
+
+test("an icon loaded by its name is the same as its import", async () => {
+  expect(loadedIcon("copy")).toBeUndefined();
+  await loadIcons();
+  expect(iconNames.map(loadedIcon)).toEqual(Object.values(line));
 });
 
 test("no two icons mean the same or look the same", () => {

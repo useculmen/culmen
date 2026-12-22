@@ -44,21 +44,18 @@ test("scales an imported icon with its size", () => {
   container.remove();
 });
 
-test("warns once in development when an icon given by name has no IconProvider", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const container = document.createElement("div");
-  const dispose = mount(
-    <>
-      <Icon icon={deleteIcon} decorative />
-      <Icon icon="close" decorative />
-      <Icon icon="check" decorative />
-    </>,
-    container,
-  );
-  expect(warn).toHaveBeenCalledOnce();
-  expect(warn.mock.calls[0]![0]).toContain("IconProvider");
+test("draws an icon given by name without a provider and keeps its space while it loads", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = mount(<Icon icon="copy" decorative />, container);
+  const root = container.querySelector("svg")!;
+  const { width, height } = root.getBoundingClientRect();
+  expect(width).toBeGreaterThan(0);
+  expect(root.childElementCount).toBe(0);
+  await expect.poll(() => root.querySelectorAll("path").length).toBe(copyIcon.paths.length);
+  expect(root.querySelector("[data-enter]")).toBeNull();
+  expect(root.getBoundingClientRect()).toMatchObject({ width, height });
   dispose();
-  warn.mockRestore();
+  container.remove();
 });
 
 test("keeps the shapes two icons share and brings in the others", async () => {
@@ -79,8 +76,6 @@ test("keeps the shapes two icons share and brings in the others", async () => {
   expect(kept[0]!.dataset["enter"]).toBeUndefined();
   expect(getComputedStyle(drawn().at(-1)!).animationName).toBe("culmen-icon-draw");
   await expect.poll(() => container.querySelector("[data-enter]")).toBeNull();
-  flushSync(() => change("close"));
-  expect(container.querySelector("use")!.dataset["enter"]).toBe("grow");
   dispose();
   container.remove();
 });

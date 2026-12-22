@@ -50,6 +50,13 @@ for (const [style, sprite] of [
 }
 
 writeFileSync(
+  new URL("named.ts", src),
+  `import type { IconDrawing } from "./drawing.ts";\nimport type { IconName } from "./names.ts";\n\nexport const namedIcons: Record<IconName, IconDrawing> = ${JSON.stringify(
+    Object.fromEntries(drawn.map(({ name, line }) => [name, { name, ...line }])),
+  )};\n`,
+);
+
+writeFileSync(
   new URL("models.ts", src),
   `import type { IconModel } from "./model.ts";\n\n${icons
     .map(([name, { body, ring, line, detail, spots, peak, motion, origin, moves }]) => {
