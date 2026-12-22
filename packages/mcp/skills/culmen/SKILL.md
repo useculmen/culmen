@@ -22,7 +22,7 @@ description: Build SolidJS 2 interfaces with Culmen components, tokens and CSS. 
    </IconProvider>;
    ```
 
-   An icon imported from `@culmen/icons`, such as `import { approvalIcon } from "@culmen/icons"`, works without the provider wherever a component takes an icon. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words.
+   An icon imported from `@culmen/icons`, such as `import { approvalIcon } from "@culmen/icons"`, works without the provider wherever a component takes an icon. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words. For an empty state or onboarding, `@culmen/icons/3d/<name>.webp` is a 3D picture of the same icon, for 48 px and up.
 
 6. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
 

@@ -38,6 +38,18 @@ Each icon has one part that carries its meaning, the peak, on a quieter base. Cu
 
 In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, and `data-animated` plays the motion once on hover and on keyboard focus. Nothing moves for people who ask for reduced motion.
 
+## 3D pictures
+
+Every icon also comes as a 3D picture, 256 px wide on a clear background. Use it from 48 px up, in empty states, onboarding and marketing.
+
+```tsx
+import inbox from "@culmen/icons/3d/inbox.webp";
+
+<img src={inbox} alt="" width="128" height="128" />;
+```
+
+The pictures are pale at the edges, so put the same message in text beside them.
+
 ## Find an icon by its meaning
 
 `@culmen/icons/meanings` says what each icon means and which other words people use for it, so search for "trash" finds `delete`.
@@ -63,7 +75,7 @@ fileTypeIcon("src/app.test.ts");
 
 ## Change a drawing
 
-The drawings are in `drawings`, one file for each area. `pnpm build` turns them into the sprites and the files in `src` that hold the names, meanings and imports. It stops when two parts of an icon come too close to stay clear at small sizes, or when an icon leaves its frame. Commit the generated files with the drawing.
+The drawings are in `drawings`, one file for each area. `pnpm build` turns them into the sprites and the files in `src` that hold the names, meanings and imports. It stops when two parts of an icon come too close to stay clear at small sizes, or when an icon leaves its frame. Then run `pnpm pictures`, which draws the 3D picture of each changed icon in Chromium. Commit the generated files and the pictures with the drawing.
 
 ## License
 
