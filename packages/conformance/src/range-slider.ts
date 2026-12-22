@@ -34,7 +34,7 @@ const cases = (base: Partial<RangeSliderContract>) =>
 const contract = (node: Structure): Structure => ({
   ...node,
   attributes: Object.fromEntries(
-    Object.entries(node.attributes).filter(([name]) => name !== "style"),
+    Object.entries(node.attributes).filter(([name]) => name !== "style" && name !== "value"),
   ),
   children: node.children.map(contract),
   text: node.tag === "output" ? null : node.text,
