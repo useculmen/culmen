@@ -8,6 +8,7 @@ import {
   omit,
   onSettled,
   Show,
+  untrack,
   useContext,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -22,6 +23,9 @@ import type spec from "@culmen/core/specs/sidebar";
 import { Drawer } from "../drawer/drawer.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
+import { ActionMenu } from "../menu/action-menu.tsx";
+import { SectionHandleContext } from "./section-handle.ts";
+import { Select, Selection } from "./selection.tsx";
 
 type SidebarSpecProps = SpecProps<typeof spec>;
 
@@ -244,13 +248,61 @@ const Footer = section("footer");
 
 export interface SidebarGroupProps extends JSX.HTMLAttributes<HTMLDivElement> {
   label?: JSX.Element;
+  actions?: JSX.Element;
+  collapsible?: boolean;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   children?: JSX.Element;
 }
 
 function Group(props: SidebarGroupProps) {
   const labelId = createUniqueId();
+  const state = provider("Group");
+  const root = useContext(RootContext);
+  const handle = useContext(SectionHandleContext);
   const label = children(() => props.label);
-  const rest = omit(props, "label", "class", "children");
+  const actions = children(() => props.actions);
+  const [ownOpen, setOwnOpen] = createSignal(untrack(() => props.defaultOpen ?? true));
+  const open = () => !props.collapsible || (props.open ?? ownOpen());
+  const iconOnly = () => root?.collapsible() === "icon" && !state.open() && !state.narrow();
+  const rest = omit(
+    props,
+    "label",
+    "actions",
+    "collapsible",
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "class",
+    "children",
+  );
+  const toggle = (event: Event) => {
+    const next = !open();
+    const details = changeFrom("trigger-press", event);
+    props.onOpenChange?.(next, details);
+    if (!details.canceled) setOwnOpen(next);
+  };
+  const heading = () => (
+    <Show
+      when={props.collapsible}
+      fallback={
+        <div class="culmen-sidebar__group-label" id={labelId}>
+          {label()}
+        </div>
+      }
+    >
+      <button
+        class="culmen-sidebar__group-label"
+        id={labelId}
+        type="button"
+        aria-expanded={open() ? "true" : "false"}
+        onClick={toggle}
+      >
+        {label()}
+      </button>
+    </Show>
+  );
   return (
     <div
       role="group"
@@ -259,11 +311,17 @@ function Group(props: SidebarGroupProps) {
       aria-labelledby={label() === undefined ? undefined : labelId}
     >
       <Show when={label() !== undefined}>
-        <div class="culmen-sidebar__group-label" id={labelId}>
-          {label()}
-        </div>
+        <Show when={handle !== null || actions() !== undefined} fallback={heading()}>
+          <div class="culmen-sidebar__group-header">
+            {heading()}
+            <div class="culmen-sidebar__group-actions">
+              {actions()}
+              {handle?.()}
+            </div>
+          </div>
+        </Show>
       </Show>
-      {props.children}
+      <Show when={open() || iconOnly()}>{props.children}</Show>
     </div>
   );
 }
@@ -278,6 +336,8 @@ function MenuItem(props: JSX.LiHTMLAttributes<HTMLLIElement> & { children?: JSX.
   return <li {...rest} class={["culmen-sidebar__item", props.class]} />;
 }
 
+const ItemActions = section("actions");
+
 function SubMenu(props: JSX.HTMLAttributes<HTMLUListElement> & { children?: JSX.Element }) {
   const rest = omit(props, "class");
   return <ul {...rest} class={["culmen-sidebar__menu", props.class]} data-sub="" />;
@@ -286,18 +346,30 @@ function SubMenu(props: JSX.HTMLAttributes<HTMLUListElement> & { children?: JSX.
 interface EntryProps {
   icon?: JSX.Element;
   badge?: JSX.Element;
+  unread?: boolean;
   tooltip?: string;
   children?: JSX.Element;
 }
 
 function menuEntry(part: string, tag: "a" | "button") {
   return (props: EntryProps & Record<string, unknown>) => {
+    const { t } = useMessages(sidebarMessages);
     const state = provider(part);
     const root = useContext(RootContext);
     const iconOnly = () => root?.collapsible() === "icon" && !state.open() && !state.narrow();
     const tip = () =>
       props.tooltip ?? (typeof props.children === "string" ? props.children : undefined);
-    const rest = omit(props, "icon", "badge", "tooltip", "children", "class", "current", "onClick");
+    const rest = omit(
+      props,
+      "icon",
+      "badge",
+      "unread",
+      "tooltip",
+      "children",
+      "class",
+      "current",
+      "onClick",
+    );
     const element = (attributes: Record<string, unknown>) => {
       const icon = children(() => props.icon);
       const badge = children(() => props.badge);
@@ -311,6 +383,9 @@ function menuEntry(part: string, tag: "a" | "button") {
         },
         get "data-current"() {
           return props.current ? "" : undefined;
+        },
+        get "data-unread"() {
+          return props.unread ? "" : undefined;
         },
         onClick: (event: MouseEvent) => {
           if (typeof props.onClick === "function") props.onClick(event);
@@ -328,6 +403,9 @@ function menuEntry(part: string, tag: "a" | "button") {
           <span class="culmen-sidebar__label">{props.children}</span>
           <Show when={badge() !== undefined}>
             <span class="culmen-sidebar__badge">{badge()}</span>
+          </Show>
+          <Show when={props.unread}>
+            <span class="culmen-sidebar__unread" role="img" aria-label={t("sidebar.unread")} />
           </Show>
         </>
       );
@@ -382,5 +460,9 @@ export const Sidebar = {
   MenuLink,
   MenuButton,
   SubMenu,
+  ItemActions,
+  ItemMenu: ActionMenu,
+  Selection,
+  Select,
   Inset,
 };

@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { ignoreHeldEnter } from "./held-enter.ts";
 
 export type MenuFocus = "first" | "last" | "popup";
 
@@ -40,6 +41,7 @@ export function createLazyMenu<Loaded extends object>(load: () => Promise<Loaded
         else show(event.detail === 0 ? "first" : "popup");
       },
       onKeyDown: (event: KeyboardEvent) => {
+        ignoreHeldEnter(event);
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         event.preventDefault();
         show(event.key === "ArrowDown" ? "first" : "last");

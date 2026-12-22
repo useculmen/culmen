@@ -1,9 +1,13 @@
 import { createMenuController } from "@ui-sdk/solid/menu";
 import { createEffect, omit } from "solid-js";
+import { ignoreHeldEnter } from "../held-enter.ts";
 import type { MenuFocus } from "../lazy-menu.ts";
 import { Menu, type MenuContentProps, type MenuRootProps } from "./menu.tsx";
 
-export interface AnchoredMenuProps extends Omit<MenuContentProps, "anchor" | "finalFocus"> {
+export interface AnchoredMenuProps extends Omit<
+  MenuContentProps,
+  "anchor" | "finalFocus" | "onKeyDown"
+> {
   anchor: HTMLElement;
   open: MenuFocus | null;
   onClose: () => void;
@@ -26,7 +30,7 @@ export function AnchoredMenu(props: AnchoredMenuProps) {
       onOpenChange={(open) => !open && props.onClose()}
       onCheckedChange={(checked, details) => props.onCheckedChange?.(checked, details)}
     >
-      <Menu.Content {...rest} finalFocus={() => props.anchor} />
+      <Menu.Content {...rest} onKeyDown={ignoreHeldEnter} finalFocus={() => props.anchor} />
     </Menu.Root>
   );
 }

@@ -17,3 +17,4 @@ export type {
   MenuSubTriggerProps,
   MenuTriggerProps,
 } from "./menu.tsx";
+export type { MenuAction } from "./action-menu.tsx";

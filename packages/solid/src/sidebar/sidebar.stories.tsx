@@ -1,12 +1,16 @@
+import "@culmen/css/button.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/tooltip.css";
 import spec from "@culmen/core/specs/sidebar";
+import { editIcon, deleteIcon, addIcon } from "@culmen/icons";
 import type { IconName } from "@culmen/icons";
-import { For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
+import { SidebarSections, type SidebarSection } from "./sections.tsx";
 import { Sidebar, type SidebarRootProps } from "./sidebar.tsx";
 
 const destinations: { label: string; icon: IconName; badge?: string }[] = [
@@ -95,3 +99,138 @@ export const CollapsedToIcons: Story = {
   args: { collapsible: "icon" },
   render: (args) => <Shell {...args} defaultOpen={false} />,
 };
+
+interface Chat {
+  id: string;
+  title: string;
+  unread?: boolean;
+}
+
+const folders: readonly (SidebarSection & { chats: readonly Chat[] })[] = [
+  {
+    id: "pinned",
+    label: "Pinned",
+    chats: [
+      { id: "launch", title: "Launch plan" },
+      { id: "names", title: "Names for the new release", unread: true },
+    ],
+  },
+  {
+    id: "research",
+    label: "Research",
+    chats: [
+      { id: "interviews", title: "Notes from the interviews in March" },
+      { id: "prices", title: "Price comparison" },
+    ],
+  },
+  { id: "archive", label: "Archive", chats: [{ id: "old", title: "Old drafts" }] },
+];
+
+const chatList =
+  (first: readonly string[] = []) =>
+  () => {
+    const [order, setOrder] = createSignal(folders.map(({ id }) => id));
+    const [selecting, setSelecting] = createSignal(first.length > 0);
+    const [chosen, setChosen] = createSignal(first);
+    const sections = () => order().map((id) => folders.find((folder) => folder.id === id)!);
+    const stop = () => {
+      setSelecting(false);
+      setChosen([]);
+    };
+    return (
+      <Sidebar.Provider
+        style={{
+          "--culmen-sidebar-height": "26rem",
+          "--culmen-sidebar-breakpoint": "20rem",
+          "inline-size": "23rem",
+        }}
+      >
+        <Sidebar.Root aria-label="Chats">
+          <Sidebar.Content>
+            <Sidebar.Selection active={selecting()} value={chosen()} onValueChange={setChosen}>
+              <SidebarSections sections={sections()} onOrderChange={setOrder}>
+                {(section) => (
+                  <Sidebar.Group
+                    label={section().label}
+                    collapsible
+                    defaultOpen={section().id !== "archive"}
+                    actions={
+                      <Sidebar.ItemMenu
+                        icon={addIcon}
+                        aria-label={`Add to ${section().label}`}
+                        items={[{ id: "chat", label: "New chat", onSelect: () => {} }]}
+                      />
+                    }
+                  >
+                    <Sidebar.Menu>
+                      <For each={section().chats} keyed={(chat) => chat.id}>
+                        {(chat) => (
+                          <Sidebar.MenuItem>
+                            <Sidebar.Select
+                              value={chat().id}
+                              aria-label={`Select ${chat().title}`}
+                            />
+                            <Sidebar.MenuLink
+                              href="#"
+                              current={chat().id === "launch"}
+                              unread={chat().unread ?? false}
+                            >
+                              {chat().title}
+                            </Sidebar.MenuLink>
+                            <Sidebar.ItemActions>
+                              <Sidebar.ItemMenu
+                                aria-label={`Actions for ${chat().title}`}
+                                items={[
+                                  {
+                                    id: "rename",
+                                    label: "Rename",
+                                    icon: editIcon,
+                                    onSelect: () => {},
+                                  },
+                                  {
+                                    id: "select",
+                                    label: "Select",
+                                    onSelect: () => {
+                                      setSelecting(true);
+                                      setChosen([chat().id]);
+                                    },
+                                  },
+                                  {
+                                    id: "delete",
+                                    label: "Delete",
+                                    icon: deleteIcon,
+                                    onSelect: () => {},
+                                  },
+                                ]}
+                              />
+                            </Sidebar.ItemActions>
+                          </Sidebar.MenuItem>
+                        )}
+                      </For>
+                    </Sidebar.Menu>
+                  </Sidebar.Group>
+                )}
+              </SidebarSections>
+            </Sidebar.Selection>
+          </Sidebar.Content>
+          <Show when={selecting()}>
+            <Sidebar.Footer>
+              <span role="status">{chosen().length} selected</span>
+              <Button variant="outline" size="sm" onClick={stop}>
+                Done
+              </Button>
+            </Sidebar.Footer>
+          </Show>
+        </Sidebar.Root>
+        <Sidebar.Inset>
+          <div style={{ padding: "0.5rem" }}>
+            <Sidebar.Trigger />
+          </div>
+        </Sidebar.Inset>
+      </Sidebar.Provider>
+    );
+  };
+
+export const Chats: Story = { render: chatList() };
+
+export const SelectingChats: Story = { render: chatList(["names"]) };
