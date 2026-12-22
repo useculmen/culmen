@@ -1,5 +1,5 @@
 import type { ComponentProps } from "solid-js";
-import { merge, omit } from "solid-js";
+import { merge, omit, Show } from "solid-js";
 import {
   Avatar as UiAvatar,
   AvatarFallback as UiAvatarFallback,
@@ -37,4 +37,27 @@ function Fallback(props: AvatarFallbackProps) {
   return <UiAvatarFallback {...rest} class={["culmen-avatar__fallback", props.class]} />;
 }
 
-export const Avatar = { Root, Image, Fallback };
+export interface AvatarProps extends Omit<AvatarRootProps, "children"> {
+  name: string;
+  src?: string;
+}
+
+const initials = (name: string) => {
+  const words = name.split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words.at(-1) : undefined]
+    .map((word) => [...(word ?? "")][0] ?? "")
+    .join("")
+    .toUpperCase();
+};
+
+function WholeAvatar(props: AvatarProps) {
+  const rest = omit(props, "name", "src");
+  return (
+    <Root {...rest} role="img" aria-label={props.name}>
+      <Show when={props.src}>{(src) => <Image src={src()} alt="" />}</Show>
+      <Fallback>{initials(props.name)}</Fallback>
+    </Root>
+  );
+}
+
+export const Avatar = Object.assign(WholeAvatar, { Root, Image, Fallback });

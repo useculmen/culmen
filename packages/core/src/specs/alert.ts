@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",
   behavior: [
+    "Alert draws a whole alert from its title and description. Compose the parts for any other layout.",
     "A decorative icon leads it: info for neutral and accent, success, warning, and error for danger. An app can name another icon or turn it off.",
   ],
   parts: {

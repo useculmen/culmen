@@ -19,10 +19,11 @@ const copy = {
 
 const meta = {
   title: "Components/Feedback/Alert",
-  component: Alert.Root,
+  component: Alert,
   decorators: [withIcons],
   parameters: { spec },
-} satisfies Meta<typeof Alert.Root>;
+  args: { title: copy.neutral[0], description: copy.neutral[1] },
+} satisfies Meta<typeof Alert>;
 
 export default meta;
 
@@ -40,10 +41,7 @@ export const Variants: Story = {
     >
       <For each={spec.props.variant.type}>
         {(variant) => (
-          <Alert.Root variant={variant}>
-            <Alert.Title>{copy[variant][0]}</Alert.Title>
-            <Alert.Description>{copy[variant][1]}</Alert.Description>
-          </Alert.Root>
+          <Alert variant={variant} title={copy[variant][0]} description={copy[variant][1]} />
         )}
       </For>
     </div>

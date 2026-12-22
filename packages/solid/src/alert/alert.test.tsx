@@ -2,18 +2,55 @@ import "@culmen/css/alert.css";
 import { alertFixture, describeAlert } from "@culmen/conformance/alert";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
+import { describe, expect, test } from "vitest";
 import { Alert } from "./alert.tsx";
 
-describeAlert((props, container) => {
-  const dispose = render(
-    () => (
-      <Alert.Root {...props}>
-        <Alert.Title>{alertFixture.title}</Alert.Title>
-        <Alert.Description>{alertFixture.description}</Alert.Description>
-      </Alert.Root>
-    ),
-    container,
-  );
+describe("parts", () => {
+  describeAlert((props, container) => {
+    const dispose = render(
+      () => (
+        <Alert.Root {...props}>
+          <Alert.Title>{alertFixture.title}</Alert.Title>
+          <Alert.Description>{alertFixture.description}</Alert.Description>
+        </Alert.Root>
+      ),
+      container,
+    );
+    flush();
+    return dispose;
+  });
+});
+
+describe("whole", () => {
+  describeAlert((props, container) => {
+    const dispose = render(
+      () => <Alert {...props} title={alertFixture.title} description={alertFixture.description} />,
+      container,
+    );
+    flush();
+    return dispose;
+  });
+});
+
+test("draws a whole alert from its props", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(() => <Alert title="Saved" variant="success" />, container);
   flush();
-  return dispose;
+  expect(container.querySelector(".culmen-alert")!.getAttribute("data-variant")).toBe("success");
+  expect(container.querySelector(".culmen-alert__title")!.textContent).toBe("Saved");
+  expect(container.querySelector(".culmen-alert__description")).toBeNull();
+  dispose();
+  container.remove();
+});
+
+test("draws no part for content that shows nothing", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(() => <Alert title="Seat" description={false} />, container);
+  flush();
+  expect([...container.querySelectorAll("div")].map(({ className }) => className)).toEqual([
+    "culmen-alert",
+    "culmen-alert__title",
+  ]);
+  dispose();
+  container.remove();
 });

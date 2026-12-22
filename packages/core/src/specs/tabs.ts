@@ -5,6 +5,9 @@ export default defineSpec({
   category: "navigation",
   status: "beta",
   summary: "Peer views that share one space, with one tab selected and only its panel shown.",
+  behavior: [
+    "Tabs draws whole tabs from its label and items. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     list: { element: "div" },

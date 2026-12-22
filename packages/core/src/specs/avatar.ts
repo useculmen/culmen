@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A round picture of a person or team that shows initials until the image loads, or if it fails.",
+  behavior: [
+    "Avatar draws a whole avatar from a name and a picture, and makes the initials from the name. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "span" },
     image: { element: "img" },
@@ -15,7 +18,7 @@ export default defineSpec({
     size: { type: ["sm", "md", "lg"], default: "md" },
   },
   markup: {
-    html: '<span class="culmen-avatar"><span class="culmen-avatar__fallback">AL</span></span>',
+    html: '<span class="culmen-avatar" role="img" aria-label="Ada Lovelace"><span class="culmen-avatar__fallback">AL</span></span>',
     slots: {},
     attributes: { size: "data-size" },
   },
