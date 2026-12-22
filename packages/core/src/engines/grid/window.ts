@@ -98,7 +98,8 @@ export function createRowLayout({ estimate }: { estimate: number }): RowLayout {
     },
     scrollTopFor: ({ key, offset }) => {
       const index = indexes.get(key);
-      return index === undefined ? undefined : offsetOf(index) + offset;
+      if (index === undefined) return undefined;
+      return Math.min(offsetOf(index) + offset, offsetOf(index + 1));
     },
   };
 }

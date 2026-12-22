@@ -46,6 +46,7 @@ test("holds the reader's place when older rows load above and get measured", () 
   expect(layout.scrollTopFor(place)).toBe(623);
   layout.measure("row-20", 40);
   expect(layout.scrollTopFor(place)).toBe(653);
+  expect(layout.scrollTopFor({ key: "row-20", offset: 90 })).toBe(240);
   expect(layout.scrollTopFor({ key: "gone", offset: 0 })).toBeUndefined();
 });
 
