@@ -194,7 +194,10 @@ export function Chart(props: ChartProps) {
                       />
                     )}
                   </For>
-                  <Show when={traced() && active() !== null}>
+                  <For each={series.dots}>
+                    {(dot) => <circle class="culmen-chart__marker" cx={dot.x} cy={dot.y} r="4" />}
+                  </For>
+                  <Show when={traced() && current()?.values[series.slot - 1]?.text}>
                     <circle
                       class="culmen-chart__marker"
                       cx={series.points[active()!]?.x}

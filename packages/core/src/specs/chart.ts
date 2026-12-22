@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "Bar, line, area, pie, donut, radar and radial bar charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
+  behavior: [
+    "Where a row has no value, a line or an area has a gap, a bar is left out, and the tooltip and the data table stay empty. Only 0 reads as 0.",
+  ],
   parts: {
     root: { element: "figure" },
     plot: { element: "div" },
