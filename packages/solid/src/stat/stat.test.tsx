@@ -2,15 +2,16 @@ import "@culmen/css/stat.css";
 import { drawnIcon } from "@culmen/conformance/markup";
 import { describeStat, statFixture } from "@culmen/conformance/stat";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { flush, omit } from "solid-js";
 import { expect, test } from "vitest";
 import { Stat } from "./stat.tsx";
 
 describeStat((props, container) => {
+  const rest = omit(props, "href");
   const dispose = render(
     () => (
-      <Stat.Root {...props}>
-        <Stat.Label>{statFixture.label}</Stat.Label>
+      <Stat.Root {...rest}>
+        <Stat.Label href={props.href}>{statFixture.label}</Stat.Label>
         <Stat.Value>{statFixture.value}</Stat.Value>
         <Stat.Change>{statFixture.change}</Stat.Change>
       </Stat.Root>

@@ -53,6 +53,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Linked: Story = {
+  render: () => (
+    <div style={{ "inline-size": "16rem" }}>
+      <Card.Root>
+        <Card.Content>
+          <Stat.Root>
+            <Stat.Label href="#revenue">Revenue</Stat.Label>
+            <Stat.Value>$48,250</Stat.Value>
+            <Stat.Change trend="up">Up 12.4% from last month</Stat.Change>
+          </Stat.Root>
+        </Card.Content>
+      </Card.Root>
+    </div>
+  ),
+};
+
 export const Tones: Story = {
   parameters: { screenshot: { width: 800, height: 200 } },
   render: () => (

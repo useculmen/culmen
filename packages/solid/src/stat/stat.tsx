@@ -14,6 +14,10 @@ export interface StatRootProps
 
 export type StatPartProps = JSX.HTMLAttributes<HTMLDivElement>;
 
+export interface StatLabelProps extends StatPartProps {
+  href?: string | undefined;
+}
+
 export interface StatChangeProps extends StatPartProps {
   trend?: "up" | "down" | undefined;
 }
@@ -25,6 +29,19 @@ function Root(props: StatRootProps) {
 }
 
 const trendIcons = { up: trendingUpIcon, down: trendingDownIcon };
+
+function Label(props: StatLabelProps) {
+  const rest = omit(props, "href", "class", "children");
+  return (
+    <div {...rest} class={["culmen-stat__label", props.class]}>
+      <Show when={props.href !== undefined} fallback={props.children}>
+        <a class="culmen-stat__link" href={props.href}>
+          {props.children}
+        </a>
+      </Show>
+    </div>
+  );
+}
 
 function Change(props: StatChangeProps) {
   const rest = omit(props, "trend", "class", "children");
@@ -45,7 +62,7 @@ const part = (name: string) => (props: StatPartProps) => {
 
 export const Stat = {
   Root,
-  Label: part("culmen-stat__label"),
+  Label,
   Value: part("culmen-stat__value"),
   Change,
 };

@@ -27,6 +27,38 @@
     color: var(--culmen-color-fg-muted);
   }
 
+  .culmen-stat:has(.culmen-stat__link) {
+    position: relative;
+  }
+
+  .culmen-stat__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--culmen-radius-control);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+        text-decoration: underline;
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-width);
+      }
+    }
+  }
+
   .culmen-stat__value {
     font-size: var(--culmen-stat-value-size);
     font-weight: var(--culmen-font-weight-semibold);
