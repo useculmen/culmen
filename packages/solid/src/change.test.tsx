@@ -39,6 +39,7 @@ import { Dialog } from "./dialog/dialog.tsx";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
 import { GenerativeMarkdown } from "./generative-markdown/generative-markdown.tsx";
 import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
@@ -640,6 +641,26 @@ start();`)}
         ]}
         defaultCards={[{ id: "copy", label: "Write the email", column: "todo" }]}
         onCardsChange={change}
+      />
+    )),
+  },
+  {
+    name: "FlowCanvas",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-flow-canvas__handle")!.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    },
+    shown: (container) => container.querySelector<HTMLElement>("[data-node]")!.style.transform,
+    ...view((change) => (
+      <FlowCanvas
+        kinds={[{ id: "mail", label: "Send an email" }]}
+        defaultFlow={{
+          nodes: [{ id: "reply", kind: "mail", label: "Send a reply", x: 0, y: 0 }],
+          links: [],
+        }}
+        onFlowChange={change}
       />
     )),
   },
