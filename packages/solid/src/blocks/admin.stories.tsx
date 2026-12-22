@@ -3,6 +3,9 @@ import "@culmen/css/button.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/data-table.css";
 import "@culmen/css/field.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
+import "@culmen/css/input-group.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/radio-group.css";
@@ -16,12 +19,16 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
 import { DataTable } from "../data-table/data-table.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { InputGroup } from "../input-group/input-group.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Switch } from "../switch/switch.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 interface Member {
   id: string;
@@ -71,6 +78,7 @@ const page = (title: string, description: string, action: JSX.Element, children:
 
 const meta = {
   title: "Blocks/Data and settings",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1024, height: 700 },
     layout: "fullscreen",
@@ -87,7 +95,7 @@ export const MembersTable: Story = {
     page(
       "Members",
       "People who can open this workspace.",
-      <Button>Invite people</Button>,
+      <Button startIcon="user-add">Invite people</Button>,
       <>
         <div
           style={{
@@ -97,7 +105,12 @@ export const MembersTable: Story = {
             "align-items": "end",
           }}
         >
-          <TextField label="Search members" type="search" name="query" />
+          <InputGroup
+            label="Search members"
+            type="search"
+            name="query"
+            start={<Icon name="search" decorative />}
+          />
           <NativeSelect
             label="Role"
             name="role"
@@ -121,6 +134,17 @@ export const MembersTable: Story = {
               header: "Status",
               cell: (member) => (
                 <Badge variant={statusVariant[member.status]}>{member.status}</Badge>
+              ),
+            },
+            {
+              key: "actions",
+              header: "Actions",
+              align: "end",
+              cell: (member) => (
+                <div style={{ display: "inline-flex", gap: "var(--culmen-space-1)" }}>
+                  <IconButton icon="edit" size="sm" aria-label={`Edit ${member.name}`} />
+                  <IconButton icon="delete" size="sm" danger aria-label={`Remove ${member.name}`} />
+                </div>
               ),
             },
           ]}

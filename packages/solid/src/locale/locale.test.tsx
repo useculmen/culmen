@@ -12,7 +12,8 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const copyButton = () => document.querySelector(".culmen-code-block__copy")!.textContent;
+const copyButton = () =>
+  document.querySelector(".culmen-code-block__copy")!.getAttribute("aria-label");
 
 test("components use English without a provider", () => {
   dispose = render(() => <CodeBlock code="x" />, document.body);
@@ -32,7 +33,9 @@ test("a provider's message replaces the built-in string, and a prop still wins",
   );
   flush();
   expect(
-    [...document.querySelectorAll(".culmen-code-block__copy")].map((button) => button.textContent),
+    [...document.querySelectorAll(".culmen-code-block__copy")].map((button) =>
+      button.getAttribute("aria-label"),
+    ),
   ).toEqual(["Kopieren", "Code kopieren"]);
 });
 

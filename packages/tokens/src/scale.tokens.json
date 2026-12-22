@@ -82,19 +82,19 @@
     "control": {
       "sm": {
         "$value": {
-          "value": 2.25,
+          "value": 2,
           "unit": "rem"
         }
       },
       "md": {
         "$value": {
-          "value": 2.75,
+          "value": 2.25,
           "unit": "rem"
         }
       },
       "lg": {
         "$value": {
-          "value": 3,
+          "value": 2.5,
           "unit": "rem"
         }
       }

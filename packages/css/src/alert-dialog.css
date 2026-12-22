@@ -27,6 +27,11 @@
       opacity var(--culmen-duration-overlay) var(--culmen-easing-standard),
       scale var(--culmen-duration-overlay) var(--culmen-easing-standard);
 
+    &[popover] {
+      inset: 0;
+      block-size: fit-content;
+    }
+
     &:popover-open,
     &[data-open] {
       display: grid;

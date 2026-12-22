@@ -18,7 +18,7 @@ const meta = {
         </AlertDialog.Description>
         <AlertDialog.Actions>
           <AlertDialog.Close variant="outline">Cancel</AlertDialog.Close>
-          <AlertDialog.Close>Delete</AlertDialog.Close>
+          <AlertDialog.Close danger>Delete project</AlertDialog.Close>
         </AlertDialog.Actions>
       </AlertDialog.Content>
     </AlertDialog.Root>
@@ -41,7 +41,7 @@ export const Open: Story = {
         </AlertDialog.Description>
         <AlertDialog.Actions>
           <AlertDialog.Close variant="outline">Cancel</AlertDialog.Close>
-          <AlertDialog.Close>Delete</AlertDialog.Close>
+          <AlertDialog.Close danger>Delete project</AlertDialog.Close>
         </AlertDialog.Actions>
       </AlertDialog.Content>
     </AlertDialog.Root>

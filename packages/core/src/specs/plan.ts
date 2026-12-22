@@ -1,20 +1,21 @@
 import { defineSpec } from "../index.ts";
+import { planStepIcons, type PlanStepStatus } from "../plan.ts";
 
-const step = (status: string, label: string, state: string) =>
-  `<li class="culmen-plan__step" data-status="${status}"${status === "active" ? ' aria-current="step"' : ""}><span class="culmen-plan__marker" aria-hidden="true"></span><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${state}</span></li>`;
+const step = (status: PlanStepStatus, label: string, state: string) =>
+  `<li class="culmen-plan__step" data-status="${status}"${status === "active" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status]}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${state}</span></li>`;
 
 export default defineSpec({
   name: "Plan",
   category: "agentic",
   status: "beta",
   summary:
-    "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
+    "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early. Each step has a status icon, a circle when not started, a spinner while in progress, a check when done, an alert when failed and a dashed circle when skipped, and says its status in text too.",
   parts: {
     root: { element: "section" },
     title: { element: "p" },
     steps: { element: "ol" },
     step: { element: "li" },
-    marker: { element: "span" },
+    marker: { element: "svg" },
     label: { element: "span" },
     status: { element: "span" },
   },
@@ -29,7 +30,7 @@ export default defineSpec({
   dataAttributes: ["data-streaming", "data-status"],
   cssVars: ["--culmen-plan-marker-size", "--culmen-plan-active", "--culmen-plan-done"],
   keyboard: {},
-  a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.11", "4.1.2"] },
+  a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.3.3", "4.1.2"] },
   useWhen: [
     "An agent works through several steps and the person benefits from seeing them ahead of time",
   ],

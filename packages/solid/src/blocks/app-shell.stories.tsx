@@ -2,9 +2,12 @@ import "@culmen/css/badge.css";
 import "@culmen/css/breadcrumb.css";
 import "@culmen/css/button.css";
 import "@culmen/css/card.css";
+import "@culmen/css/chart.css";
 import "@culmen/css/collapsible.css";
 import "@culmen/css/drawer.css";
+import "@culmen/css/icon.css";
 import "@culmen/css/sidebar.css";
+import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tooltip.css";
 import { For } from "solid-js";
@@ -13,9 +16,13 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "../badge/badge.tsx";
 import { Breadcrumb } from "../breadcrumb/breadcrumb.tsx";
 import { Card } from "../card/card.tsx";
+import { Chart } from "../chart/chart.tsx";
 import { Collapsible } from "../collapsible/collapsible.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { Sidebar, type SidebarRootProps } from "../sidebar/sidebar.tsx";
+import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const icon = (...paths: string[]) => (
   <svg
@@ -75,10 +82,16 @@ const frame = { "--culmen-sidebar-height": "38rem", "inline-size": "60rem" };
 
 const Workspace = () => (
   <Sidebar.Header>
-    <div style={{ display: "flex", "flex-direction": "column", padding: "0.25rem 0.5rem" }}>
-      <strong>Acme Inc</strong>
-      <span style={{ color: "var(--culmen-color-fg-muted)" }}>Enterprise plan</span>
-    </div>
+    <Sidebar.Menu>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuLink href="#" icon={<Icon name="building" decorative />} tooltip="Acme Inc">
+          <strong>Acme Inc</strong>
+          <span style={{ display: "block", color: "var(--culmen-color-fg-muted)" }}>
+            Enterprise plan
+          </span>
+        </Sidebar.MenuLink>
+      </Sidebar.MenuItem>
+    </Sidebar.Menu>
   </Sidebar.Header>
 );
 
@@ -178,9 +191,20 @@ const Placeholder = () => (
 );
 
 const Layout = (
-  props: SidebarRootProps & { defaultOpen?: boolean; trail?: boolean; content?: JSX.Element },
+  props: SidebarRootProps & {
+    defaultOpen?: boolean;
+    trail?: boolean;
+    content?: JSX.Element;
+    blockSize?: string;
+  },
 ) => (
-  <Sidebar.Provider defaultOpen={props.defaultOpen ?? true} style={frame}>
+  <Sidebar.Provider
+    defaultOpen={props.defaultOpen ?? true}
+    style={{
+      ...frame,
+      "--culmen-sidebar-height": props.blockSize ?? frame["--culmen-sidebar-height"],
+    }}
+  >
     <Sidebar.Root
       {...(props.side ? { side: props.side } : {})}
       {...(props.variant ? { variant: props.variant } : {})}
@@ -203,6 +227,7 @@ const Layout = (
 
 const meta = {
   title: "Blocks/App shell",
+  decorators: [withIcons],
   parameters: { screenshot, layout: "fullscreen", docs: { story: { height: "48rem" } } },
 } satisfies Meta;
 
@@ -274,14 +299,37 @@ const rows = [
 ];
 
 const stats = [
-  { label: "Revenue", value: "$45,231", note: "+20.1% from last month" },
-  { label: "Active users", value: "2,350", note: "+180 this week" },
-  { label: "Open issues", value: "12", note: "4 need review" },
+  {
+    label: "Revenue",
+    value: "$45,231",
+    note: "+20.1% from last month",
+    tone: "positive",
+    trend: "up",
+  },
+  { label: "Active users", value: "2,350", note: "+180 this week", tone: "positive", trend: "up" },
+  { label: "Open issues", value: "12", note: "4 need review", tone: "neutral", trend: undefined },
+] as const;
+
+const revenue = [
+  { month: "Jan", value: 29400 },
+  { month: "Feb", value: 31800 },
+  { month: "Mar", value: 30600 },
+  { month: "Apr", value: 36200 },
+  { month: "May", value: 37650 },
+  { month: "Jun", value: 45231 },
 ];
 
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
 export const Dashboard: Story = {
+  parameters: { screenshot: { width: 1024, height: 820 } },
   render: () => (
     <Layout
+      blockSize="49rem"
       collapsible="icon"
       trail
       content={
@@ -290,15 +338,25 @@ export const Dashboard: Story = {
             <For each={stats}>
               {(stat) => (
                 <Card.Root>
-                  <Card.Header>
-                    <Card.Description>{stat.label}</Card.Description>
-                    <Card.Title>{stat.value}</Card.Title>
-                  </Card.Header>
-                  <Card.Content>{stat.note}</Card.Content>
+                  <Card.Content>
+                    <Stat.Root tone={stat.tone}>
+                      <Stat.Label>{stat.label}</Stat.Label>
+                      <Stat.Value>{stat.value}</Stat.Value>
+                      <Stat.Change trend={stat.trend}>{stat.note}</Stat.Change>
+                    </Stat.Root>
+                  </Card.Content>
                 </Card.Root>
               )}
             </For>
           </div>
+          <Chart
+            aria-label="Revenue by month"
+            data={revenue}
+            x="month"
+            xLabel="Month"
+            series={[{ key: "value", label: "Revenue" }]}
+            format={(value) => dollars.format(value)}
+          />
           <Table.Root>
             <Table.Caption>Work in this sprint</Table.Caption>
             <Table.Head>
@@ -306,7 +364,7 @@ export const Dashboard: Story = {
                 <Table.Header>Item</Table.Header>
                 <Table.Header>Owner</Table.Header>
                 <Table.Header>Status</Table.Header>
-                <Table.Header>Points</Table.Header>
+                <Table.Header align="end">Points</Table.Header>
               </Table.Row>
             </Table.Head>
             <Table.Body>
@@ -318,7 +376,7 @@ export const Dashboard: Story = {
                     <Table.Cell>
                       <Badge>{row.status}</Badge>
                     </Table.Cell>
-                    <Table.Cell>{row.points}</Table.Cell>
+                    <Table.Cell align="end">{row.points}</Table.Cell>
                   </Table.Row>
                 )}
               </For>

@@ -16,6 +16,7 @@ import {
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-input";
 import { Attachments } from "../attachments/attachments.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type PromptInputSpecProps = SpecProps<typeof spec>;
@@ -294,17 +295,13 @@ export function PromptInput(props: PromptInputProps) {
               event.currentTarget.value = "";
             }}
           />
-          <button
+          <IconButton
             class="culmen-prompt-input__attach"
-            type="button"
+            icon="attach"
             aria-label={merged.attachLabel ?? t("promptInput.attach")}
             disabled={merged.disabled}
             onClick={() => picker.click()}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 3v10M3 8h10" />
-            </svg>
-          </button>
+          />
         </Show>
         <Show when={merged.models.length > 0}>
           <select
@@ -322,11 +319,18 @@ export function PromptInput(props: PromptInputProps) {
             </For>
           </select>
         </Show>
-        <button class="culmen-prompt-input__submit" type="submit" disabled={merged.disabled}>
-          {merged.streaming
-            ? (merged.stopLabel ?? t("promptInput.stop"))
-            : (merged.submitLabel ?? t("promptInput.submit"))}
-        </button>
+        <IconButton
+          class="culmen-prompt-input__submit"
+          type="submit"
+          variant="solid"
+          icon={merged.streaming ? "stop" : "arrow-up"}
+          aria-label={
+            merged.streaming
+              ? (merged.stopLabel ?? t("promptInput.stop"))
+              : (merged.submitLabel ?? t("promptInput.submit"))
+          }
+          disabled={merged.disabled}
+        />
       </div>
       <Show when={rejected()} keyed>
         {(list) => (

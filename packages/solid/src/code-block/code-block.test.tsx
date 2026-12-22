@@ -1,4 +1,4 @@
-import "@culmen/css/button.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/code-block.css";
 import { describeCodeBlock } from "@culmen/conformance/code-block";
 import { render } from "@solidjs/web";

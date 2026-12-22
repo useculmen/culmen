@@ -6,6 +6,7 @@ import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Link } from "../link/link.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 import { Alert } from "./alert.tsx";
 
 const copy = {
@@ -19,6 +20,7 @@ const copy = {
 const meta = {
   title: "Components/Feedback/Alert",
   component: Alert.Root,
+  decorators: [withIcons],
   parameters: { spec },
 } satisfies Meta<typeof Alert.Root>;
 
@@ -58,6 +60,21 @@ export const AnnouncedWithAction: Story = {
         </Alert.Description>
       </Alert.Root>
     </div>
+  ),
+};
+
+export const OwnOrNoIcon: Story = {
+  render: () => (
+    <Stack gap="3" style={{ "inline-size": "22rem" }}>
+      <Alert.Root variant="accent" icon="sparkles">
+        <Alert.Title>New reports</Alert.Title>
+        <Alert.Description>Export any table as CSV from its menu.</Alert.Description>
+      </Alert.Root>
+      <Alert.Root icon={false}>
+        <Alert.Title>Scheduled maintenance</Alert.Title>
+        <Alert.Description>The dashboard is read-only on Sunday from 2 to 3 AM.</Alert.Description>
+      </Alert.Root>
+    </Stack>
   ),
 };
 

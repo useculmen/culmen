@@ -1,3 +1,4 @@
+import "@culmen/css/badge.css";
 import "@culmen/css/table.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
@@ -5,6 +6,7 @@ import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
 import spec from "@culmen/core/specs/data-table";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Badge, type BadgeVariant } from "../badge/badge.tsx";
 import { DataTable } from "./data-table.tsx";
 
 interface Payment {
@@ -24,6 +26,13 @@ const payments: Payment[] = [
   { id: "q8w7e6r5", email: "omar@acme.io", status: "Success", amount: 455 },
 ];
 
+const statuses: Record<string, BadgeVariant> = {
+  Success: "success",
+  Processing: "accent",
+  Pending: "warning",
+  Failed: "danger",
+};
+
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 const meta = {
@@ -37,7 +46,13 @@ const meta = {
     defaultPageSize: 5,
     columns: [
       { key: "email", header: "Email", sortable: true },
-      { key: "status", header: "Status" },
+      {
+        key: "status",
+        header: "Status",
+        cell: (payment: Payment) => (
+          <Badge variant={statuses[payment.status]!}>{payment.status}</Badge>
+        ),
+      },
       {
         key: "amount",
         header: "Amount",

@@ -1,4 +1,5 @@
 @import "./button.css";
+@import "./icon.css";
 
 @layer culmen.components {
   .culmen-calendar {
@@ -21,6 +22,14 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--culmen-space-2);
+  }
+
+  .culmen-calendar__header > .culmen-button {
+    padding-inline: 0;
+  }
+
+  .culmen-calendar__icon:dir(rtl) {
+    scale: -1 1;
   }
 
   .culmen-calendar__months {

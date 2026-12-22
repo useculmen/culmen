@@ -5,6 +5,7 @@ import "@culmen/css/date-range-picker.css";
 import spec from "@culmen/core/specs/date-range-picker";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { withIcons } from "../story-support/icons.tsx";
 import { DateRangePicker } from "./date-range-picker.tsx";
 
 const meta = {
@@ -22,6 +23,7 @@ const meta = {
     (Story) => (
       <div style={{ "min-inline-size": "22rem", "inline-size": "min-content" }}>{Story()}</div>
     ),
+    withIcons,
   ],
 } satisfies Meta<typeof DateRangePicker>;
 

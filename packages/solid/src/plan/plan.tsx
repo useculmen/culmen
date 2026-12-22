@@ -1,7 +1,8 @@
 import { createUniqueId, For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { type PlanStep, type PlanStepStatus, type SpecProps } from "@culmen/core";
+import { planStepIcons, type PlanStep, type PlanStepStatus, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/plan";
+import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type PlanSpecProps = SpecProps<typeof spec>;
@@ -39,7 +40,12 @@ export function Plan(props: PlanProps) {
               data-status={step.status}
               aria-current={step.status === "active" ? "step" : undefined}
             >
-              <span class="culmen-plan__marker" aria-hidden="true" />
+              <Icon
+                class="culmen-plan__marker"
+                name={planStepIcons[step.status]}
+                size="sm"
+                decorative
+              />
               <span class="culmen-plan__label">{step.label}</span>
               <span class="culmen-plan__status">
                 {merged.statusLabels?.[step.status] ?? t(`plan.${step.status}`)}

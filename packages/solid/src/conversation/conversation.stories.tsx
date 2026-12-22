@@ -27,6 +27,7 @@ import {
 } from "../story-support/retry-chat.ts";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { Conversation } from "./conversation.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const Turns = (props: { turns: readonly Turn[] }) => (
   <For each={props.turns}>
@@ -42,6 +43,7 @@ const longChat = Array.from({ length: 8 }, () => turns).flat();
 
 const meta = {
   title: "AI/Conversation",
+  decorators: [withIcons],
   component: Conversation,
   parameters: { spec },
   args: { "aria-label": "Conversation about retrying uploads" },

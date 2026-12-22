@@ -9,6 +9,7 @@ import "@culmen/css/native-select.css";
 import "@culmen/css/stepper.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import fileIconSprite from "@culmen/icons/files.svg?url";
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -16,11 +17,13 @@ import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { DateRangePicker } from "../date-range-picker/date-range-picker.tsx";
 import { ErrorSummary } from "../error-summary/error-summary.tsx";
+import { FileIconProvider } from "../file-icon/file-icon.tsx";
 import { FileUpload } from "../file-upload/file-upload.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Stepper } from "../stepper/stepper.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const steps = [{ label: "Your details" }, { label: "Dates" }, { label: "Review" }];
 
@@ -59,6 +62,10 @@ const page = (current: number, title: string, children: JSX.Element) => (
   </div>
 );
 
+const withFileIcons = (Story: () => JSX.Element) => (
+  <FileIconProvider sprite={fileIconSprite}>{Story()}</FileIconProvider>
+);
+
 const answers = [
   ["Name", "Ada Okafor"],
   ["Team", "Platform"],
@@ -69,6 +76,7 @@ const answers = [
 
 const meta = {
   title: "Blocks/Multi-step form",
+  decorators: [withIcons, withFileIcons],
   parameters: {
     screenshot: { width: 800, height: 900 },
     layout: "fullscreen",
@@ -105,7 +113,9 @@ export const FormFirstStep: Story = {
         {actions(
           <>
             <span />
-            <Button type="submit">Continue</Button>
+            <Button type="submit" endIcon="arrow-right">
+              Continue
+            </Button>
           </>,
         )}
       </>,
@@ -152,10 +162,12 @@ export const FormStepWithErrors: Story = {
         />
         {actions(
           <>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" startIcon="arrow-left">
               Back
             </Button>
-            <Button type="submit">Continue</Button>
+            <Button type="submit" endIcon="arrow-right">
+              Continue
+            </Button>
           </>,
         )}
       </>,
@@ -191,7 +203,7 @@ export const FormReview: Story = {
         </Card.Root>
         {actions(
           <>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" startIcon="arrow-left">
               Back
             </Button>
             <Button type="submit">Send request</Button>

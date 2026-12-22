@@ -12,6 +12,14 @@ export const planStepLabels: Record<PlanStepStatus, string> = {
   skipped: messages["plan.skipped"],
 };
 
+export const planStepIcons = {
+  pending: "circle",
+  active: "loading",
+  done: "success",
+  failed: "error",
+  skipped: "circle-dashed",
+} as const satisfies Record<PlanStepStatus, string>;
+
 export interface PlanStep {
   label: string;
   status: PlanStepStatus;

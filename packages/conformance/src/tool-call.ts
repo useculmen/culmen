@@ -1,6 +1,12 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/tool-call";
-import { propCases, toolCallLabels, toolCallStates, type SpecProps } from "@culmen/core";
+import {
+  propCases,
+  toolCallIcons,
+  toolCallLabels,
+  toolCallStates,
+  type SpecProps,
+} from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -19,6 +25,9 @@ export type Render = (props: ToolCallContract, container: HTMLElement) => () => 
 
 export const renderToolCallMarkup: Render = ({ open, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
+  container
+    .querySelector(".culmen-tool-call__icon use")!
+    .setAttribute("href", `#${toolCallIcons[props.state ?? spec.props.state.default]}`);
   if (open) container.querySelector("details")!.open = true;
   return dispose;
 };
@@ -108,16 +117,42 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
       expect(status.closest("summary")).not.toBeNull();
     });
 
-    test("shows a different status shape for every state, so color is never the only cue", () => {
-      const shapes = toolCallStates.map((state) => {
-        const style = getComputedStyle(
-          mount({ state }).querySelector(".culmen-tool-call__status")!,
-          "::before",
-        );
-        return [style.borderStyle, style.rotate, style.borderRadius, style.backgroundColor].join();
-      });
-      const settled = new Set(shapes.filter((_, index) => index !== 0));
+    test("shows a different status icon for every settled or waiting state, so color is never the only cue", () => {
+      const icons = toolCallStates.map(
+        (state) =>
+          mount({ state })
+            .querySelector(".culmen-tool-call__icon use")!
+            .getAttribute("href")!
+            .split("#")[1],
+      );
+      expect(icons).toEqual(toolCallStates.map((state) => toolCallIcons[state]));
+      const settled = new Set(icons.filter((_, index) => index !== 0));
       expect(settled.size).toBe(toolCallStates.length - 1);
+    });
+
+    test.runIf(server.browser === "chromium")(
+      "keeps its icons still when the user prefers reduced motion",
+      async () => {
+        await commands.emulateReducedMotion(true);
+        try {
+          for (const state of toolCallStates)
+            expect(
+              getComputedStyle(mount({ state }).querySelector(".culmen-tool-call__icon")!)
+                .animationName,
+            ).toBe("none");
+        } finally {
+          await commands.emulateReducedMotion(false);
+        }
+      },
+    );
+
+    test("spins its icon only while the input streams or the tool runs", () => {
+      const moving = toolCallStates.filter(
+        (state) =>
+          getComputedStyle(mount({ state }).querySelector(".culmen-tool-call__icon")!)
+            .animationName !== "none",
+      );
+      expect(moving).toEqual(["input-streaming", "running"]);
     });
 
     test.each(["{Enter}", " "])("toggles its input and output with %s", async (key) => {

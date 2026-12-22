@@ -1,4 +1,4 @@
-import "@culmen/css/button.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
@@ -13,9 +13,11 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay } from "../story-support/replay.tsx";
 import { answer, question, summary } from "../story-support/retry-chat.ts";
 import { MessageActions, type MessageRating } from "./message-actions.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "AI/MessageActions",
+  decorators: [withIcons],
   component: MessageActions,
   parameters: { spec },
   args: {

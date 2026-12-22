@@ -14,6 +14,7 @@ import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
+import { markSubmit } from "./prompt-input.ts";
 
 type Source =
   | readonly PromptOption[]
@@ -52,6 +53,12 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
 }
 
 export type Render = (props: PromptEditorContract, container: HTMLElement) => () => void;
+
+export const renderPromptEditorMarkup: Render = ({ submitLabel, ...props }, container) => {
+  const dispose = renderMarkup(spec)(props, container);
+  markSubmit(container, submitLabel, props.streaming);
+  return dispose;
+};
 
 export type RenderLive = (
   props: PromptEditorContract,
@@ -245,7 +252,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       (_, props) => {
         const { root } = mount(props);
         const expected = document.createElement("div");
-        disposers.push(renderMarkup(spec)(defaults(props), expected));
+        disposers.push(renderPromptEditorMarkup(defaults(props), expected));
         expect(contract(structure(root))).toEqual(contract(structure(expected.firstElementChild!)));
       },
     );
@@ -379,7 +386,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "Next question{Enter}");
       expect(onStop).not.toHaveBeenCalled();
       expect(field.textContent).toBe("Next question");
-      expect(submit.textContent).toBe("Stop");
+      expect(submit.getAttribute("aria-label")).toBe("Stop");
+      expect(submit.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("stop");
       expect(submit.disabled).toBe(false);
       await userEvent.click(submit);
       expect(onStop).toHaveBeenCalledOnce();
@@ -947,7 +955,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.selectOptions(select, "deep");
       expect(onModelChange).toHaveBeenCalledWith("deep");
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
-      expect(actions.textContent).toBe("ToolsFastDeepVoiceSend");
+      expect(actions.textContent).toBe("ToolsFastDeepVoice");
+      expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
     });
 
     test("disables the field and every control", () => {

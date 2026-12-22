@@ -15,8 +15,9 @@ export interface CodeBlockContract extends SpecProps<typeof spec> {
 
 export type Render = (props: CodeBlockContract, container: HTMLElement) => () => void;
 
-export const renderCodeBlockMarkup: Render = (props, container) => {
+export const renderCodeBlockMarkup: Render = ({ copyLabel, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
+  container.querySelector(".culmen-code-block__copy")!.setAttribute("aria-label", copyLabel);
   const target = container.querySelector(".culmen-code-block__code")!;
   const tokens = highlightCode(props.children, props.language);
   if (tokens)
@@ -127,6 +128,13 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
       expect(root.classList.contains("app-code")).toBe(true);
     });
 
+    test("names the copy button by its label and shows it as an icon", () => {
+      const { copy } = mount({ copyLabel: "Copy code" });
+      expect(copy.getAttribute("aria-label")).toBe("Copy code");
+      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copy");
+      expect(copy.textContent).toBe("");
+    });
+
     test("meets the 24 by 24 CSS pixel target size on the copy button", () => {
       const { width, height } = mount().copy.getBoundingClientRect();
       expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
@@ -140,6 +148,7 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
       await userEvent.click(copy);
       await vi.waitFor(() => expect(status.textContent).toBe("Copied"));
       expect(write).toHaveBeenCalledWith(code);
+      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copied");
     });
   });
 

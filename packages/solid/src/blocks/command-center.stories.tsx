@@ -8,6 +8,8 @@ import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
+import "@culmen/css/icon.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
@@ -36,6 +38,7 @@ import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { Kbd } from "../kbd/kbd.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
@@ -51,6 +54,7 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { withIcons } from "../story-support/icons.tsx";
 
 type RunState = "working" | "waiting" | "paused" | "done" | "error";
 
@@ -288,17 +292,20 @@ function CommandCenter(props: {
                 )}
               </For>
             </ToggleGroup>
-            <ShortcutButton keys="mod+k" variant="outline" onClick={() => setPalette(true)}>
+            <ShortcutButton
+              startIcon="command"
+              keys="mod+k"
+              variant="outline"
+              onClick={() => setPalette(true)}
+            >
               Commands
             </ShortcutButton>
-            <Button
-              variant="ghost"
+            <IconButton
+              icon="help"
               aria-label="Keyboard shortcuts"
               aria-keyshortcuts="?"
               onClick={() => setHelp(true)}
-            >
-              ?
-            </Button>
+            />
           </Stack>
         </header>
         <AppShell.Main style={{ "min-block-size": 0 }}>
@@ -330,7 +337,12 @@ function CommandCenter(props: {
                     <Alert.Description>
                       <Stack gap="2" align="start">
                         The server did not answer. Your runs keep going.
-                        <Button variant="outline" size="sm" onClick={() => setLoad("ready")}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          startIcon="refresh"
+                          onClick={() => setLoad("ready")}
+                        >
                           Try again
                         </Button>
                       </Stack>
@@ -411,13 +423,21 @@ function CommandCenter(props: {
                         </Stack>
                         <AgentStatus state={run().state} />
                         <Show when={canPause()}>
-                          <ShortcutButton keys="p" variant="outline" onClick={togglePause}>
+                          <ShortcutButton
+                            startIcon={run().state === "paused" ? "play" : "pause"}
+                            keys="p"
+                            variant="outline"
+                            onClick={togglePause}
+                          >
                             {run().state === "paused" ? "Resume" : "Pause"}
                           </ShortcutButton>
                         </Show>
-                        <ShortcutButton keys="escape" variant="ghost" onClick={close}>
-                          Close
-                        </ShortcutButton>
+                        <IconButton
+                          icon="close"
+                          aria-label="Close"
+                          aria-keyshortcuts="Escape"
+                          onClick={close}
+                        />
                       </Stack>
                       <Show when={run().approval}>
                         {(approval) => (
@@ -492,6 +512,7 @@ function CommandCenter(props: {
 
 const meta = {
   title: "Blocks/Agent command center",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

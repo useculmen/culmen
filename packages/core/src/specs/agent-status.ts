@@ -1,3 +1,4 @@
+import { agentStatusIcons, agentStatusStates } from "../agent-progress.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -5,25 +6,22 @@ export default defineSpec({
   category: "agentic",
   status: "beta",
   summary:
-    "Says in a few words what an agent is doing right now, with a dot whose shape changes with the state, and announces each change.",
+    "Says in a few words what an agent is doing right now, with an icon for the state, a circle when idle, a spinner while working, a pending ring while waiting, a check when done, an alert on error and a pause sign when paused, and announces each change.",
   parts: {
     root: { element: "span" },
-    dot: { element: "span" },
+    icon: { element: "svg" },
     label: { element: "span" },
   },
   props: {
-    state: {
-      type: ["idle", "working", "waiting", "done", "error", "paused"],
-      default: "idle",
-    },
+    state: { type: agentStatusStates, default: "idle" },
   },
   markup: {
-    html: '<span class="culmen-agent-status" role="status"><span class="culmen-agent-status__dot" aria-hidden="true"></span><span class="culmen-agent-status__label"></span></span>',
+    html: `<span class="culmen-agent-status" role="status"><svg class="culmen-icon culmen-agent-status__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons.idle}"></use></svg><span class="culmen-agent-status__label"></span></span>`,
     slots: { label: ".culmen-agent-status__label" },
     attributes: { state: "data-state" },
   },
   dataAttributes: ["data-state"],
-  cssVars: ["--culmen-agent-status-dot-size", "--culmen-agent-status-dot-color"],
+  cssVars: ["--culmen-agent-status-icon-size", "--culmen-agent-status-icon-color"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.3.3", "4.1.3"] },
   useWhen: [

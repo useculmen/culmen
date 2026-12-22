@@ -20,6 +20,17 @@ export interface MessageActionsContract extends SpecProps<typeof spec> {
 
 export type Render = (props: MessageActionsContract, container: HTMLElement) => () => void;
 
+export const renderMessageActionsMarkup: Render = (
+  { copyLabel, retryLabel, likeLabel, dislikeLabel, ...props },
+  container,
+) => {
+  const dispose = renderMarkup(spec)(props, container);
+  const labels = { copy: copyLabel, retry: retryLabel, like: likeLabel, dislike: dislikeLabel };
+  for (const [part, label] of Object.entries(labels))
+    container.querySelector(`.culmen-message-actions__${part}`)!.setAttribute("aria-label", label);
+  return dispose;
+};
+
 const host = () => {
   const element = document.createElement("main");
   element.style.cssText = "padding: 1rem; background: var(--culmen-color-bg-canvas)";
@@ -83,7 +94,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       (_, props) => {
         const { root } = mount(props);
         const expected = document.createElement("div");
-        disposers.push(renderMarkup(spec)(defaults(props), expected));
+        disposers.push(renderMessageActionsMarkup(defaults(props), expected));
         expect(structure(root)).toEqual(structure(expected.firstElementChild!));
       },
     );
@@ -95,6 +106,26 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       expect(like.getAttribute("aria-pressed")).toBe("true");
       expect(dislike.getAttribute("aria-pressed")).toBe("false");
       expect(status.getAttribute("role")).toBe("status");
+    });
+
+    test("names every action by its label and shows it as an icon", () => {
+      const { copy, retry, like, dislike } = mount({
+        copyLabel: "Copy answer",
+        retryLabel: "Try again",
+        likeLabel: "Good answer",
+        dislikeLabel: "Bad answer",
+      });
+      const named = [copy, retry, like, dislike].map((button) => [
+        button.getAttribute("aria-label"),
+        button.querySelector("use")?.getAttribute("href")?.split("#")[1],
+        button.textContent,
+      ]);
+      expect(named).toEqual([
+        ["Copy answer", "copy", ""],
+        ["Try again", "refresh", ""],
+        ["Good answer", "like", ""],
+        ["Bad answer", "dislike", ""],
+      ]);
     });
 
     test("defines every documented CSS variable", () => {
@@ -124,6 +155,8 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       await userEvent.click(copy);
       await vi.waitFor(() => expect(status.textContent).toBe("Copied"));
       expect(write).toHaveBeenCalledWith("The answer");
+      expect(copy.getAttribute("aria-label")).toBe("Copy");
+      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copied");
     });
 
     test("asks for another answer", async () => {

@@ -14,6 +14,8 @@ import {
   CommandShortcut,
 } from "@ui-sdk/solid/command";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
+import type { IconName } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 export interface CommandPaletteItem {
@@ -21,6 +23,7 @@ export interface CommandPaletteItem {
   label: string;
   keywords?: string[];
   shortcut?: string;
+  icon?: IconName;
   disabled?: boolean;
   items?: CommandPaletteData;
 }
@@ -99,6 +102,9 @@ function Entries(props: { items: CommandPaletteData }) {
             {...(item.items === undefined ? {} : { page: item.value })}
             data-page={item.items === undefined ? undefined : ""}
           >
+            <Show when={item.icon}>
+              {(name) => <Icon name={name()} class="culmen-command-palette__icon" decorative />}
+            </Show>
             {item.label}
             <Show when={item.shortcut}>
               <CommandShortcut class="culmen-command-palette__shortcut" />
@@ -146,11 +152,14 @@ export function CommandPalette(props: CommandPaletteProps) {
             change(false);
           }}
         >
-          <CommandInput
-            class="culmen-command-palette__input"
-            aria-label={merged.label ?? t("commandPalette.label")}
-            placeholder={merged.placeholder ?? t("commandPalette.placeholder")}
-          />
+          <div class="culmen-command-palette__search">
+            <Icon name="search" class="culmen-command-palette__icon" decorative />
+            <CommandInput
+              class="culmen-command-palette__input"
+              aria-label={merged.label ?? t("commandPalette.label")}
+              placeholder={merged.placeholder ?? t("commandPalette.placeholder")}
+            />
+          </div>
           <CommandList class="culmen-command-palette__list">
             <CommandPage>
               <Entries items={merged.items} />

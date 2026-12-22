@@ -1,3 +1,5 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-stat {
     --culmen-stat-gap: var(--culmen-space-1);
@@ -34,5 +36,10 @@
   .culmen-stat__change {
     color: var(--culmen-stat-change-fg);
     font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-stat__change > .culmen-stat__icon {
+    margin-inline-end: var(--culmen-space-1);
+    vertical-align: text-bottom;
   }
 }

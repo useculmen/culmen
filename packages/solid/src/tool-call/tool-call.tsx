@@ -1,8 +1,9 @@
 import { children, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { type SpecProps } from "@culmen/core";
+import { toolCallIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
+import { Icon } from "../icon/icon.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type ToolCallSpecProps = SpecProps<typeof spec>;
@@ -38,6 +39,12 @@ export function ToolCall(props: ToolCallProps) {
     >
       <summary class="culmen-tool-call__summary">
         <span class="culmen-tool-call__tool">{merged.tool}</span>
+        <Icon
+          class="culmen-tool-call__icon"
+          name={toolCallIcons[merged.state]}
+          size="sm"
+          decorative
+        />
         <span class="culmen-tool-call__status" role="status">
           {merged.statusLabel ?? t(`toolCall.${merged.state}`)}
         </span>

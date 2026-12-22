@@ -1,7 +1,9 @@
-import { merge, omit } from "solid-js";
+import { Show, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/button";
+import type { IconName } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 
 type ButtonSpecProps = SpecProps<typeof spec>;
 
@@ -16,18 +18,30 @@ export interface ButtonProps
       keyof ButtonSpecProps | "onClick" | "children"
     > {
   onClick?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
+  startIcon?: IconName;
+  endIcon?: IconName;
   children: JSX.Element;
 }
 
 export function Button(props: ButtonProps) {
   const merged = merge(
-    { variant: "solid", size: "md", type: "button", loading: false, disabled: false } as const,
+    {
+      variant: "solid",
+      size: "md",
+      type: "button",
+      loading: false,
+      danger: false,
+      disabled: false,
+    } as const,
     props,
   );
   const rest = omit(
     merged,
     "variant",
+    "danger",
     "size",
+    "startIcon",
+    "endIcon",
     "type",
     "loading",
     "disabled",
@@ -41,6 +55,7 @@ export function Button(props: ButtonProps) {
       type={merged.type}
       class={["culmen-button", merged.class]}
       data-variant={merged.variant}
+      data-danger={merged.danger ? "" : undefined}
       data-size={merged.size}
       data-loading={merged.loading ? "" : undefined}
       disabled={merged.disabled}
@@ -53,7 +68,13 @@ export function Button(props: ButtonProps) {
         merged.onClick?.(event);
       }}
     >
+      <Show when={merged.startIcon}>
+        {(name) => <Icon name={name()} class="culmen-button__icon" decorative />}
+      </Show>
       <span class="culmen-button__label">{merged.children}</span>
+      <Show when={merged.endIcon}>
+        {(name) => <Icon name={name()} class="culmen-button__icon" decorative />}
+      </Show>
     </button>
   );
 }

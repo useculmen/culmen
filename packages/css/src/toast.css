@@ -1,4 +1,6 @@
 @import "./button.css";
+@import "./icon-button.css";
+@import "./icon.css";
 
 @layer culmen.components {
   .culmen-toast-region {
@@ -129,6 +131,8 @@
   }
 
   .culmen-toast {
+    --culmen-toast-icon: var(--culmen-color-fg-muted);
+
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -151,18 +155,34 @@
 
     &[data-type="success"] {
       --culmen-toast-accent: var(--culmen-color-success-border);
+      --culmen-toast-icon: var(--culmen-color-success-text);
     }
 
     &[data-type="error"] {
       --culmen-toast-accent: var(--culmen-color-danger-border);
+      --culmen-toast-icon: var(--culmen-color-danger-text);
     }
 
     &[data-type="warning"] {
       --culmen-toast-accent: var(--culmen-color-warning-border);
+      --culmen-toast-icon: var(--culmen-color-warning-text);
     }
 
     &[data-type="info"] {
       --culmen-toast-accent: var(--culmen-color-accent-bg);
+      --culmen-toast-icon: var(--culmen-color-accent-text);
+    }
+  }
+
+  .culmen-toast > .culmen-toast__icon {
+    align-self: flex-start;
+    block-size: 1lh;
+    color: var(--culmen-toast-icon);
+
+    @media (prefers-reduced-motion: no-preference) {
+      .culmen-toast[data-type="loading"] & {
+        animation: culmen-toast-spin var(--culmen-duration-loop) linear infinite;
+      }
     }
   }
 
@@ -177,5 +197,11 @@
 
   .culmen-toast__description {
     color: var(--culmen-color-fg-muted);
+  }
+
+  @keyframes culmen-toast-spin {
+    to {
+      rotate: 1turn;
+    }
   }
 }

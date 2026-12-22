@@ -38,6 +38,9 @@ export const Default: Story = {
 export const NoResults: Story = {
   render: (args) => (
     <Empty.Root {...args} style={{ "inline-size": "22rem" }}>
+      <Empty.Media>
+        <Icon name="search" decorative />
+      </Empty.Media>
       <Empty.Title>No results</Empty.Title>
       <Empty.Description>Nothing matches “quarterly”. Try a shorter search.</Empty.Description>
       <Empty.Actions>

@@ -1,3 +1,5 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-alert {
     --culmen-alert-bg: var(--culmen-color-bg-surface);
@@ -17,6 +19,23 @@
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
+
+    &:has(> .culmen-alert__icon) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--culmen-space-3);
+
+      & > * {
+        grid-column: 2;
+      }
+
+      & > .culmen-alert__icon {
+        grid-column: 1;
+        grid-row: 1;
+        block-size: 1lh;
+        color: var(--culmen-alert-title);
+      }
+    }
 
     &[data-variant="accent"] {
       --culmen-alert-bg: var(--culmen-color-accent-subtle);

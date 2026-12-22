@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/dialog";
 import { propCases, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import { animationsDone, button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -22,6 +22,9 @@ export const renderDialogMarkup: Render = (props, container) => {
   root
     .querySelector(".culmen-dialog__actions")!
     .append(button("Close", { popovertarget: root.id, popovertargetaction: "hide" }));
+  const dismiss = root.querySelector(".culmen-dialog__dismiss")!;
+  dismiss.setAttribute("popovertarget", root.id);
+  dismiss.setAttribute("popovertargetaction", "hide");
   container.prepend(button("Open", { popovertarget: root.id }));
   if (defaultOpen) root.showPopover();
   return () => {
@@ -93,6 +96,15 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
         expect(dialog()!.hasAttribute(attribute)).toBe(true);
     });
 
+    test("sits in the center of the viewport", async () => {
+      const { dialog } = await mount({ defaultOpen: true });
+      await animationsDone();
+      const { left, right, top, bottom } = dialog()!.getBoundingClientRect();
+      expect(left).toBeCloseTo(document.documentElement.clientWidth - right, 0);
+      expect(top).toBeCloseTo(document.documentElement.clientHeight - bottom, 0);
+      expect(top).toBeGreaterThan(document.documentElement.clientHeight / 4);
+    });
+
     test("defines every documented CSS variable", async () => {
       const { dialog } = await mount({ defaultOpen: true });
       const style = getComputedStyle(dialog()!);
@@ -112,6 +124,25 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       await expect.poll(() => isOpen(dialog())).toBe(true);
       await userEvent.click(dialog()!.querySelector(".culmen-dialog__actions button")!);
       await expect.poll(() => isOpen(dialog())).toBe(false);
+    });
+
+    test("closes with the named close button in its corner", async () => {
+      const { trigger, dialog } = await mount();
+      await userEvent.click(trigger);
+      await expect.poll(() => isOpen(dialog())).toBe(true);
+      const dismiss = dialog()!.querySelector(".culmen-dialog__dismiss")!;
+      expect(dismiss).toHaveAccessibleName("Close");
+      await userEvent.click(dismiss);
+      await expect.poll(() => isOpen(dialog())).toBe(false);
+    });
+
+    test.runIf(scripted)("starts focus on the content, not the close button", async () => {
+      const { trigger, dialog } = await mount();
+      await userEvent.click(trigger);
+      await expect
+        .poll(() => document.activeElement?.closest(".culmen-dialog__actions"))
+        .toBeTruthy();
+      expect(dialog()!.contains(document.activeElement)).toBe(true);
     });
 
     test.runIf(scripted)(

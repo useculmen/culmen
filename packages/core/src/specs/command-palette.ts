@@ -8,10 +8,12 @@ export default defineSpec({
   category: "navigation",
   status: "beta",
   summary:
-    "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one. It opens and closes with no animation, because people use it many times a day. Built on UI SDK dialog and command.",
+    "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one. A search icon leads the input, and a command can lead with a decorative icon, with the other commands lined up with it. It opens and closes with no animation, because people use it many times a day. Built on UI SDK dialog and command.",
   parts: {
     root: { element: "div" },
     command: { element: "div" },
+    search: { element: "div" },
+    icon: { element: "svg" },
     input: { element: "input" },
     list: { element: "div" },
     group: { element: "div" },
@@ -28,7 +30,7 @@ export default defineSpec({
     pages: { type: "string[]", holds: "The values of the open sub-pages, first opened first" },
   },
   markup: {
-    html: `<div class="culmen-command-palette" id="palette" role="dialog" popover="manual" aria-modal="true" aria-label="Command palette"><div class="culmen-command-palette__command"><input class="culmen-command-palette__input" role="combobox" type="text" aria-label="Command palette" placeholder="Search commands" aria-expanded="true" aria-autocomplete="list" aria-controls="list"><div class="culmen-command-palette__list" role="listbox" id="list" aria-label="Command palette"><div class="culmen-command-palette__group" role="group" aria-labelledby="navigation"><div class="culmen-command-palette__group-label" id="navigation">Navigation</div><div class="culmen-command-palette__item" role="option" aria-selected="true" aria-keyshortcuts="Control+H" data-highlighted>Go home<span class="culmen-command-palette__shortcut" aria-hidden="true">Ctrl+H</span></div>${item("Open settings")}</div><div class="culmen-command-palette__separator" role="none" aria-hidden="true"></div>${item("Change theme", " data-page")}${item("Delete project", ' aria-disabled="true" data-disabled')}</div><div class="culmen-command-palette__empty" role="status" aria-live="polite" aria-atomic="true"></div></div></div>`,
+    html: `<div class="culmen-command-palette" id="palette" role="dialog" popover="manual" aria-modal="true" aria-label="Command palette"><div class="culmen-command-palette__command"><div class="culmen-command-palette__search"><svg class="culmen-icon culmen-command-palette__icon" data-size="md" aria-hidden="true"><use href="#search"></use></svg><input class="culmen-command-palette__input" role="combobox" type="text" aria-label="Command palette" placeholder="Search commands" aria-expanded="true" aria-autocomplete="list" aria-controls="list"></div><div class="culmen-command-palette__list" role="listbox" id="list" aria-label="Command palette"><div class="culmen-command-palette__group" role="group" aria-labelledby="navigation"><div class="culmen-command-palette__group-label" id="navigation">Navigation</div><div class="culmen-command-palette__item" role="option" aria-selected="true" aria-keyshortcuts="Control+H" data-highlighted>Go home<span class="culmen-command-palette__shortcut" aria-hidden="true">Ctrl+H</span></div>${item("Open settings")}</div><div class="culmen-command-palette__separator" role="none" aria-hidden="true"></div>${item("Change theme", " data-page")}${item("Delete project", ' aria-disabled="true" data-disabled')}</div><div class="culmen-command-palette__empty" role="status" aria-live="polite" aria-atomic="true"></div></div></div>`,
     slots: {},
     attributes: {},
   },

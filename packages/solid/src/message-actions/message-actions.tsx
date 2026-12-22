@@ -2,7 +2,7 @@ import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
-import { Button } from "../button/button.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
 type MessageActionsSpecProps = SpecProps<typeof spec>;
@@ -58,35 +58,36 @@ export function MessageActions(props: MessageActionsProps) {
   };
   return (
     <div {...rest} class={["culmen-message-actions", merged.class]} role="group">
-      <Button class="culmen-message-actions__copy" variant="ghost" size="sm" onClick={copy}>
-        {merged.copyLabel ?? t("messageActions.copy")}
-      </Button>
-      <Button
+      <IconButton
+        class="culmen-message-actions__copy"
+        icon={status() ? "copied" : "copy"}
+        aria-label={merged.copyLabel ?? t("messageActions.copy")}
+        size="sm"
+        onClick={copy}
+      />
+      <IconButton
         class="culmen-message-actions__retry"
-        variant="ghost"
+        icon="refresh"
+        aria-label={merged.retryLabel ?? t("messageActions.retry")}
         size="sm"
         onClick={() => merged.onRetry()}
-      >
-        {merged.retryLabel ?? t("messageActions.retry")}
-      </Button>
-      <Button
+      />
+      <IconButton
         class="culmen-message-actions__like"
-        variant="ghost"
+        icon="like"
+        aria-label={merged.likeLabel ?? t("messageActions.like")}
         size="sm"
         aria-pressed={merged.liked ? "true" : "false"}
         onClick={() => merged.onFeedback(merged.liked ? null : "like")}
-      >
-        {merged.likeLabel ?? t("messageActions.like")}
-      </Button>
-      <Button
+      />
+      <IconButton
         class="culmen-message-actions__dislike"
-        variant="ghost"
+        icon="dislike"
+        aria-label={merged.dislikeLabel ?? t("messageActions.dislike")}
         size="sm"
         aria-pressed={merged.disliked ? "true" : "false"}
         onClick={() => merged.onFeedback(merged.disliked ? null : "dislike")}
-      >
-        {merged.dislikeLabel ?? t("messageActions.dislike")}
-      </Button>
+      />
       <span class="culmen-message-actions__status" role="status">
         {status()}
       </span>

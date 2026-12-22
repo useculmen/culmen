@@ -19,6 +19,7 @@ import { Plan } from "../plan/plan.tsx";
 import { Resizable } from "../resizable/resizable.tsx";
 import { TerminalOutput } from "../terminal-output/terminal-output.tsx";
 import { Tree, type TreeItemData } from "../tree/tree.tsx";
+import { withIcons } from "../story-support/icons.tsx";
 
 const file = (path: string): TreeItemData => ({
   value: path,
@@ -140,6 +141,7 @@ const changes = () => (
 
 const meta = {
   title: "Blocks/Coding agent workspace",
+  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

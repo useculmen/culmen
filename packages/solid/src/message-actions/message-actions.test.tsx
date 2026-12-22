@@ -1,4 +1,4 @@
-import "@culmen/css/button.css";
+import "@culmen/css/icon-button.css";
 import "@culmen/css/message-actions.css";
 import { describeMessageActions } from "@culmen/conformance/message-actions";
 import { render } from "@solidjs/web";

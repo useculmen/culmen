@@ -12,6 +12,7 @@ import {
   CalendarWeekdays,
   CalendarWeeks,
 } from "@ui-sdk/solid/calendar";
+import { Icon } from "../icon/icon.tsx";
 
 export type CalendarMode = NonNullable<SpecProps<typeof spec>["mode"]>;
 
@@ -28,9 +29,13 @@ export function CalendarBody(props: { months: number }) {
   return (
     <>
       <div class="culmen-calendar__header">
-        <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]} />
+        <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]}>
+          <Icon name="chevron-left" class="culmen-calendar__icon" decorative />
+        </CalendarPrevious>
         <CalendarHeading class="culmen-calendar__heading" />
-        <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]} />
+        <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]}>
+          <Icon name="chevron-right" class="culmen-calendar__icon" decorative />
+        </CalendarNext>
       </div>
       <div class="culmen-calendar__months">
         <Repeat count={props.months}>

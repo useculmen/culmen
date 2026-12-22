@@ -1,3 +1,5 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-button {
     --culmen-button-bg: var(--culmen-color-accent-bg);
@@ -5,6 +7,7 @@
     --culmen-button-fg: var(--culmen-color-accent-fg);
     --culmen-button-border: var(--culmen-color-accent-bg);
     --culmen-button-height: var(--culmen-size-control-md);
+    --culmen-button-padding: var(--culmen-space-4);
 
     position: relative;
     display: inline-flex;
@@ -13,7 +16,7 @@
     gap: var(--culmen-space-2);
     block-size: var(--culmen-button-height);
     min-inline-size: var(--culmen-button-height);
-    padding-inline: var(--culmen-space-4);
+    padding-inline: var(--culmen-button-padding);
     border: var(--culmen-border-width-hairline) solid var(--culmen-button-border);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-button-bg);
@@ -54,21 +57,55 @@
       --culmen-button-border: transparent;
     }
 
+    &[data-danger] {
+      --culmen-button-bg: var(--culmen-color-danger-bg);
+      --culmen-button-bg-hover: var(--culmen-color-danger-bg-hover);
+      --culmen-button-fg: var(--culmen-color-danger-fg);
+      --culmen-button-border: var(--culmen-color-danger-bg);
+
+      &:is([data-variant="outline"], [data-variant="ghost"]) {
+        --culmen-button-bg-hover: var(--culmen-color-danger-subtle);
+        --culmen-button-fg: var(--culmen-color-danger-text);
+      }
+
+      &[data-variant="outline"] {
+        --culmen-button-bg: var(--culmen-color-bg-surface);
+        --culmen-button-border: var(--culmen-color-danger-border);
+      }
+
+      &[data-variant="ghost"] {
+        --culmen-button-bg: transparent;
+        --culmen-button-border: transparent;
+      }
+    }
+
+    &:has(> .culmen-button__icon:first-child) {
+      padding-inline-start: calc(var(--culmen-button-padding) - var(--culmen-space-1));
+    }
+
+    &:has(> .culmen-button__icon:last-child) {
+      padding-inline-end: calc(var(--culmen-button-padding) - var(--culmen-space-1));
+    }
+
+    & > .culmen-button__icon {
+      --culmen-icon-size: 1.125em;
+    }
+
     &[data-size="sm"] {
       --culmen-button-height: var(--culmen-size-control-sm);
-      padding-inline: var(--culmen-space-3);
+      --culmen-button-padding: var(--culmen-space-3);
     }
 
     &[data-size="lg"] {
       --culmen-button-height: var(--culmen-size-control-lg);
-      padding-inline: var(--culmen-space-5);
+      --culmen-button-padding: var(--culmen-space-5);
       font-size: var(--culmen-font-size-400);
     }
 
     &[data-loading] {
       cursor: progress;
 
-      & > .culmen-button__label {
+      & > * {
         opacity: 0;
       }
 

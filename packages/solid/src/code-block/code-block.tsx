@@ -2,7 +2,7 @@ import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { highlightCode, type CodeHighlighter, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/code-block";
-import { Button } from "../button/button.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { CodeTokens } from "./code-tokens.tsx";
 import { useLocale } from "../locale/locale.tsx";
 
@@ -49,9 +49,13 @@ export function CodeBlock(props: CodeBlockProps) {
     >
       <figcaption class="culmen-code-block__header">
         <span class="culmen-code-block__language">{merged.language}</span>
-        <Button class="culmen-code-block__copy" variant="ghost" size="sm" onClick={copy}>
-          {merged.copyLabel ?? t("codeBlock.copy")}
-        </Button>
+        <IconButton
+          class="culmen-code-block__copy"
+          icon={status() ? "copied" : "copy"}
+          aria-label={merged.copyLabel ?? t("codeBlock.copy")}
+          size="sm"
+          onClick={copy}
+        />
       </figcaption>
       <pre class="culmen-code-block__pre" tabindex="0">
         <code class="culmen-code-block__code">

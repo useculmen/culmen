@@ -3,6 +3,7 @@ import "@culmen/css/menu.css";
 import { describeMenu, items, subItems } from "@culmen/conformance/menu";
 import { render } from "@solidjs/web";
 import { flush, Show } from "solid-js";
+import { afterEach, expect, test } from "vitest";
 import { Menu } from "./menu.tsx";
 
 describeMenu((props, container) => {
@@ -62,4 +63,55 @@ describeMenu((props, container) => {
   );
   flush();
   return dispose;
+});
+
+let dispose = () => {};
+
+afterEach(() => {
+  dispose();
+  document.body.replaceChildren();
+});
+
+const labelStart = (item: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents([...item.childNodes].findLast((node) => node.textContent !== "")!);
+  return range.getBoundingClientRect().left;
+};
+
+test("leads an item and a submenu trigger with a decorative icon and lines up the labels", () => {
+  dispose = render(
+    () => (
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Group>
+            <Menu.Item value="rename" icon="edit">
+              Rename
+            </Menu.Item>
+            <Menu.Item value="duplicate">Duplicate</Menu.Item>
+          </Menu.Group>
+          <Menu.CheckboxItem value="hidden">Show hidden files</Menu.CheckboxItem>
+          <Menu.Sub>
+            <Menu.SubTrigger icon="folder">Move to</Menu.SubTrigger>
+            <Menu.SubContent>
+              <Menu.Item value="inbox">Inbox</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu.Root>
+    ),
+    document.body,
+  );
+  flush();
+  const drawn = [...document.querySelectorAll(".culmen-menu__item")];
+  expect(drawn.map((item) => item.textContent)).toEqual([
+    "Rename",
+    "Duplicate",
+    "Show hidden files",
+    "Move to",
+  ]);
+  expect(
+    drawn.map((item) => item.querySelector(".culmen-menu__icon")?.getAttribute("aria-hidden")),
+  ).toEqual(["true", undefined, undefined, "true"]);
+  for (const item of drawn) expect(labelStart(item)).toBeCloseTo(labelStart(drawn[0]!), 0);
 });

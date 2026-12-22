@@ -5,12 +5,13 @@ export default defineSpec({
   category: "actions",
   status: "beta",
   summary: "Triggers an action on the current page. Use Link for navigation.",
-  parts: { root: { element: "button" }, label: { element: "span" } },
+  parts: { root: { element: "button" }, label: { element: "span" }, icon: { element: "svg" } },
   props: {
     variant: { type: ["solid", "outline", "ghost"], default: "solid" },
     size: { type: ["sm", "md", "lg"], default: "md" },
     type: { type: ["button", "submit", "reset"], default: "button" },
     loading: { type: "boolean", default: false },
+    danger: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
   markup: {
@@ -21,10 +22,11 @@ export default defineSpec({
       size: "data-size",
       type: "type",
       loading: ["data-loading", "aria-disabled"],
+      danger: "data-danger",
       disabled: "disabled",
     },
   },
-  dataAttributes: ["data-variant", "data-size", "data-loading"],
+  dataAttributes: ["data-variant", "data-size", "data-loading", "data-danger"],
   cssVars: [
     "--culmen-button-bg",
     "--culmen-button-bg-hover",
@@ -34,7 +36,11 @@ export default defineSpec({
   ],
   keyboard: { Enter: "activate", Space: "activate" },
   a11y: { role: "button", wcag: ["1.4.3", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
-  useWhen: ["The user triggers an action on the current page, such as saving or submitting a form"],
+  useWhen: [
+    "The user triggers an action on the current page, such as saving or submitting a form",
+    "The action deletes or cannot be undone: set danger and name the action, such as Delete project",
+    "An icon helps the label be recognized: pass startIcon, or endIcon for a menu or a next step",
+  ],
   doNotUseWhen: [
     "Navigating to another URL: use Link",
     "Showing only an icon: use IconButton, which requires a label",

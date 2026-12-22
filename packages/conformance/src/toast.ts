@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/toast";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, toastIcons, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
 import { button, expectNoAxeViolations, settle, shape } from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
@@ -12,29 +12,42 @@ export interface ToastContract extends SpecProps<typeof spec> {
   description: string;
   action?: { label: string; onAction: () => void };
   count?: number;
+  duration?: number;
+  toastDuration?: number;
 }
 
 export type Render = (props: ToastContract, container: HTMLElement) => () => void;
 
 export const renderToastMarkup: Render = (props, container) => {
-  const { action, count: _, ...given } = props;
+  const { action, count: _, duration: __, toastDuration: ___, ...given } = props;
   const dispose = renderMarkup(spec)(given, container);
   const root = container.querySelector<HTMLElement>(".culmen-toast-region")!;
   const toast = root.querySelector(".culmen-toast")!;
+  toast.querySelector("use")!.setAttribute("href", `#${toastIcons[props.type ?? "default"]}`);
   if (action) {
     const actionButton = button(action.label, { "data-variant": "outline", "data-size": "sm" });
     actionButton.addEventListener("click", action.onAction);
     toast.append(actionButton);
   }
-  toast.append(
-    button("✕", { "aria-label": "Dismiss", "data-variant": "ghost", "data-size": "sm" }),
-  );
+  toast.append(closeButton());
   root.showPopover();
   return () => {
     dispose();
     container.replaceChildren();
   };
 };
+
+const closeButton = () => {
+  const template = document.createElement("template");
+  template.innerHTML =
+    '<button type="button" class="culmen-button culmen-icon-button" aria-label="Dismiss" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button>';
+  return template.content.firstElementChild!;
+};
+
+const iconName = (element: Element | null) =>
+  element?.querySelector("use")?.getAttribute("href")?.split("#")[1];
+
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const toasts = () => [...document.querySelectorAll<HTMLElement>(".culmen-toast")];
 
@@ -126,6 +139,57 @@ export function describeToast(render: Render, { scripted = true } = {}) {
     test("forwards class to the region", async () => {
       const { region } = await mount({ class: "app-notices" });
       expect(region()!.classList).toContain("app-notices");
+    });
+  });
+
+  describe("Toast icons", () => {
+    test.each(spec.props.type.type)("leads a %s toast with its status icon", async (type) => {
+      const { toast } = await mount({ type });
+      await expect.poll(toast).not.toBeNull();
+      const icon = toast()!.querySelector(":scope > .culmen-toast__icon")!;
+      expect(iconName(icon)).toBe(toastIcons[type]);
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+      const title = toast()!.querySelector(".culmen-toast__title")!.getBoundingClientRect();
+      expect(icon.getBoundingClientRect().right).toBeLessThan(title.left);
+    });
+
+    test("closes with an icon button that keeps its name", async () => {
+      const { toast } = await mount();
+      await expect.poll(toast).not.toBeNull();
+      const close = toast()!.querySelector<HTMLElement>("[aria-label='Dismiss']")!;
+      expect(close.classList).toContain("culmen-icon-button");
+      expect(iconName(close)).toBe("close");
+      expect(close.textContent).toBe("");
+      const { width, height } = close.getBoundingClientRect();
+      expect(width).toBeCloseTo(height, 0);
+    });
+  });
+
+  describe.runIf(scripted)("Toast timing", () => {
+    const undo = { label: "Undo", onAction: () => {} };
+
+    test.each(["default", "success", "warning", "info"] as const)(
+      "dismisses a %s toast after its time",
+      async (type) => {
+        const { toast } = await mount({ type, toastDuration: 100 });
+        await expect.poll(toast).toBeNull();
+      },
+    );
+
+    test.each([
+      ["an error toast", { type: "error" }],
+      ["a toast with an action", { action: undo }],
+      ["a success toast with an action", { type: "success", action: undo }],
+    ] as const)("keeps %s until it is dismissed", async (_, props) => {
+      const { toast } = await mount({ ...props, toastDuration: 100 });
+      await expect.poll(toast).not.toBeNull();
+      await wait(400);
+      expect(toast()).not.toBeNull();
+    });
+
+    test("lets a duration given for a toast win", async () => {
+      const { toast } = await mount({ type: "error", toastDuration: 10_000, duration: 100 });
+      await expect.poll(toast).toBeNull();
     });
   });
 

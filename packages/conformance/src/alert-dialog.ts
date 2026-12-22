@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/alert-dialog";
 import { renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import { animationsDone, button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -87,6 +87,15 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
       const { dialog } = await mount({ defaultOpen: true });
       for (const attribute of spec.dataAttributes)
         expect(dialog()!.hasAttribute(attribute)).toBe(true);
+    });
+
+    test("sits in the center of the viewport", async () => {
+      const { dialog } = await mount({ defaultOpen: true });
+      await animationsDone();
+      const { left, right, top, bottom } = dialog()!.getBoundingClientRect();
+      expect(left).toBeCloseTo(document.documentElement.clientWidth - right, 0);
+      expect(top).toBeCloseTo(document.documentElement.clientHeight - bottom, 0);
+      expect(top).toBeGreaterThan(document.documentElement.clientHeight / 4);
     });
 
     test("defines every documented CSS variable", async () => {
