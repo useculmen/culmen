@@ -19,7 +19,8 @@ const slotPaths = (specs: Specs): string[] =>
     return slotPaths(spec.of).map((path) => `${name}/*/${path}`);
   });
 
-export const a2uiSlots = (spec: ComponentSpec): readonly string[] => slotPaths(spec.data ?? {});
+export const a2uiSlots = (spec: Pick<ComponentSpec, "data">): readonly string[] =>
+  slotPaths(spec.data ?? {});
 
 const finite = (value: unknown) => {
   const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value;

@@ -1,15 +1,16 @@
-import { changedBy, type ChangeDetails, type ComponentSpec } from "@culmen/core";
+import { changedBy, defineSpec, type ChangeDetails, type ComponentSpec } from "@culmen/core";
 import type { A2uiSurface as A2uiSurfaceModel, A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createA2uiCatalog, culmenCatalogId } from "@culmen/core/adapters/a2ui-catalog";
 import type { A2uiComponent } from "@culmen/core/adapters/a2ui-messages";
 import { a2uiSlots } from "@culmen/core/adapters/a2ui-props";
 import { writeA2uiData } from "@culmen/core/adapters/a2ui";
-import { render } from "@solidjs/web";
-import { createSignal, flush, type Component } from "solid-js";
+import cardSpec from "@culmen/core/specs/card";
+import { render, type JSX } from "@solidjs/web";
+import { createContext, createSignal, flush, useContext, type Component } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { A2uiSurface, type A2uiRenderer } from "../a2ui-surface/a2ui-surface.tsx";
-import { culmenCatalogs, loadA2uiRenderer } from "./a2ui-catalog.tsx";
+import { A2uiSurface, type A2uiCatalog, type A2uiRenderer } from "../a2ui-surface/a2ui-surface.tsx";
+import { createA2uiRenderer, culmenCatalog, loadA2uiRenderer } from "./a2ui-catalog.tsx";
 import { culmenComponents } from "./components.ts";
 
 const specs = Object.values(
@@ -26,7 +27,11 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const mount = (components: A2uiComponent[], start: A2uiValue, refuse = false) => {
+const mount = (
+  components: A2uiComponent[],
+  start: A2uiValue,
+  { refuse = false, catalog = culmenCatalog }: { refuse?: boolean; catalog?: A2uiCatalog } = {},
+) => {
   const container = document.body.appendChild(document.createElement("div"));
   const [data, setData] = createSignal<A2uiValue>(start);
   const onDataChange = vi.fn((path: string, value: A2uiValue, details: ChangeDetails) => {
@@ -34,6 +39,7 @@ const mount = (components: A2uiComponent[], start: A2uiValue, refuse = false) =>
     else setData((before) => writeA2uiData(before, path, value));
   });
   const onMessage = vi.fn();
+  const catalogs = { [culmenCatalogId]: catalog };
   const surface = (): A2uiSurfaceModel => ({
     id: "s",
     catalogId: culmenCatalogId,
@@ -45,7 +51,7 @@ const mount = (components: A2uiComponent[], start: A2uiValue, refuse = false) =>
     () => (
       <A2uiSurface
         surface={surface()}
-        catalogs={culmenCatalogs}
+        catalogs={catalogs}
         onDataChange={onDataChange}
         onMessage={onMessage}
       />
@@ -190,6 +196,75 @@ test("keeps a child up to date after the parent around it has changed", async ()
   expect(container.querySelector(".culmen-text")).toBe(seat);
 });
 
+const Choice = createContext<() => unknown>(() => "none");
+const Group = (props: Record<string, unknown>) => {
+  const choice = () => props["choice"];
+  return <Choice value={choice}>{props["children"] as JSX.Element}</Choice>;
+};
+const Member = () => {
+  const choice = useContext(Choice);
+  return <span>{choice() as string}</span>;
+};
+
+test("keeps the components inside a list item while the list changes", async () => {
+  const { container, setData } = mount(
+    [
+      {
+        id: "root",
+        component: "Tabs",
+        label: "Trip",
+        items: [{ value: "a", label: { "@path": "/name" }, content: ["seat"] }],
+      },
+      { id: "seat", component: "TextField", label: "Seat", value: { "@path": "/seat" } },
+    ],
+    { name: "Out", seat: "12A" },
+  );
+  await expect.poll(() => container.querySelector("input")).not.toBeNull();
+  const input = container.querySelector("input")!;
+  input.focus();
+  setData({ name: "Back", seat: "4C" });
+  flush();
+  expect(container.querySelector("[role=tab]")!.textContent).toBe("Back");
+  expect(container.querySelector("input")).toBe(input);
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe("4C");
+});
+
+test("gives a child the context that its parent provides", () => {
+  const catalog = {
+    ...culmenCatalog,
+    slots: { Group: ["children"] },
+    components: {
+      Group: createA2uiRenderer(
+        defineSpec({
+          ...cardSpec,
+          name: "Group",
+          data: {
+            children: { type: "components", holds: "The members" },
+            choice: { type: "string", holds: "The chosen one" },
+          },
+        }),
+        Group,
+      ),
+      Member,
+    },
+  } satisfies A2uiCatalog;
+  const { container, setData } = mount(
+    [
+      { id: "root", component: "Group", choice: { "@path": "/choice" }, children: ["a"] },
+      { id: "a", component: "Member" },
+    ],
+    { choice: "x" },
+    { catalog },
+  );
+  const member = container.querySelector("span");
+  expect(container.textContent).toBe("x");
+  setData({ choice: "y" });
+  flush();
+  expect(container.textContent).toBe("y");
+  expect(container.querySelector("span")).toBe(member);
+});
+
 test("leaves out a component that fails, keeps the rest working and draws it once it can", async () => {
   const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
   const { container, setData } = mount(
@@ -306,7 +381,7 @@ test("writes an edit to the data, keeps focus and shows what a check says", asyn
 });
 
 test("puts back an edit that the app refuses", async () => {
-  const { container } = mount([site, check], { site: "a" }, true);
+  const { container } = mount([site, check], { site: "a" }, { refuse: true });
   await expect.poll(() => container.querySelectorAll("input").length).toBe(2);
   const input = container.querySelector<HTMLInputElement>("input:not([type=checkbox])")!;
   await userEvent.type(input, "b");

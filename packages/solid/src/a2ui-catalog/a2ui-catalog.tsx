@@ -1,22 +1,27 @@
 import {
   createEffect,
+  createMemo,
   createProjection,
   createSignal,
   Errored,
-  getOwner,
+  mapArray,
+  merge,
   onSettled,
-  runWithOwner,
   Show,
   untrack,
   type Component,
 } from "solid-js";
-import type { JSX } from "@solidjs/web";
-import { stateProps, type ChangeDetails, type ComponentSpec } from "@culmen/core";
+import { stateProps, type ChangeDetails, type ComponentSpec, type DataSpec } from "@culmen/core";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { culmenCatalogId } from "@culmen/core/adapters/a2ui-catalog";
 import { a2uiBasicFunctions } from "@culmen/core/adapters/a2ui-functions";
-import { a2uiProps } from "@culmen/core/adapters/a2ui-props";
-import type { A2uiCatalog, A2uiCatalogs, A2uiRenderer } from "../a2ui-surface/a2ui-surface.tsx";
+import { a2uiProps, a2uiSlots } from "@culmen/core/adapters/a2ui-props";
+import type {
+  A2uiCatalog,
+  A2uiCatalogs,
+  A2uiRenderer,
+  A2uiRendererProps,
+} from "../a2ui-surface/a2ui-surface.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { culmenComponents } from "./components.ts";
 
@@ -28,21 +33,51 @@ function Failure(props: { error: unknown }) {
   return null;
 }
 
+type Fields = Record<string, unknown>;
+
+const withSlots = (
+  fields: () => Fields,
+  specs: Readonly<Record<string, DataSpec>>,
+  prefix: string,
+  host: A2uiRendererProps,
+): Fields => {
+  const slots: Fields = {};
+  for (const [name, spec] of Object.entries(specs)) {
+    const path = `${prefix}${name}`;
+    if (spec.type === "component" || spec.type === "components") {
+      const filled = createMemo(() => Object.hasOwn(host.node.slots, path));
+      Object.defineProperty(slots, name, {
+        enumerable: true,
+        get: () => (filled() ? host.slot(path) : undefined),
+      });
+    } else if (
+      spec.type === "list" &&
+      typeof spec.of === "object" &&
+      a2uiSlots({ data: spec.of }).length > 0
+    ) {
+      const { of } = spec;
+      const withItemSlots = (item: () => Fields, position: number) =>
+        withSlots(item, of, `${path}/${position}/`, host);
+      const items = mapArray(() => fields()[name] as Fields[] | undefined, withItemSlots, {
+        keyed: false,
+      });
+      Object.defineProperty(slots, name, { enumerable: true, get: items });
+    }
+  }
+  return merge(fields, slots);
+};
+
 export const createA2uiRenderer =
   (spec: ComponentSpec, Rendered: Component<Record<string, unknown>>): A2uiRenderer =>
   (host) => {
-    const owner = getOwner();
-    const slots = new Map<string, JSX.Element>();
-    const slot = (path: string) => {
-      if (!slots.has(path))
-        slots.set(
-          path,
-          runWithOwner(owner, () => host.slot(path)),
-        );
-      return slots.get(path);
-    };
-    const given = createProjection<Record<string, unknown>>(
-      () => a2uiProps(spec, { node: host.node, errors: host.errors, slot, media: host.media }),
+    const given = createProjection<Fields>(
+      () =>
+        a2uiProps(spec, {
+          node: host.node,
+          errors: host.errors,
+          slot: () => undefined,
+          media: host.media,
+        }),
       {},
     );
     const callbacks = {
@@ -56,7 +91,7 @@ export const createA2uiRenderer =
     };
     return (
       <Errored fallback={(error) => <Failure error={error()} />}>
-        <Rendered {...given} {...callbacks} />
+        <Rendered {...withSlots(() => given, spec.data ?? {}, "", host)} {...callbacks} />
       </Errored>
     );
   };
