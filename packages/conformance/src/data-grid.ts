@@ -165,6 +165,7 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       grid,
       cell,
       setProps,
+      dispose,
       header: (column: number) => cell(0, column),
       drawn: () => [...root.querySelectorAll<HTMLElement>(".culmen-data-grid__rows > *")],
       field: () => root.querySelector<HTMLInputElement>(".culmen-data-grid__editor"),
@@ -572,6 +573,21 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(field()).toBeNull();
       expect(cell(1, 2).textContent).toBe("Left");
       expect(document.activeElement).toBe(outside);
+    });
+
+    test.for([
+      ["saves typed text", "Left", [["Left"]]],
+      ["saves nothing when nothing was typed", "{F2}", []],
+    ] as const)("%s when the grid is removed", async ([, keys, saved]) => {
+      const onCellsChange = vi.fn();
+      const { cell, click, press, field, dispose } = await mount({ onCellsChange });
+      await click(cell(1, 2));
+      await press(keys);
+      expect(field()).not.toBeNull();
+      dispose();
+      expect(
+        onCellsChange.mock.calls.map(([changes]) => changes.map(({ value }: CellChange) => value)),
+      ).toEqual(saved);
     });
 
     test("keeps typed text and the focus when the open editor scrolls away", async () => {

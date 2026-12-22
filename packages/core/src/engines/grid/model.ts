@@ -1110,6 +1110,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       listenToStaged();
       disconnect = book.rows.connect();
       return () => {
+        saveEditor(createChange("cell-edit"));
         connected = false;
         stopListening?.();
         disconnect?.();
