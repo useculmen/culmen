@@ -74,6 +74,8 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
   const [measured, setMeasured] = createSignal<ReadonlyMap<string, number>>(new Map());
   let viewport!: HTMLDivElement;
   let content!: HTMLDivElement;
+  let scrolling = false;
+  let shift = 0;
 
   const range = createMemo(() => {
     const known = measured();
@@ -103,16 +105,33 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
   };
   const read = () =>
     setView({
-      top: viewport.scrollTop,
+      top: viewport.scrollTop + shift,
       size: viewport.clientHeight,
       gap: parseFloat(getComputedStyle(content).rowGap) || 0,
       anchor: firstInView(),
     });
 
+  const shiftContent = (next: number) => {
+    shift = next;
+    content.style.translate = next === 0 ? "" : `0 ${-next}px`;
+  };
+  const applyShift = () => {
+    if (shift === 0) return;
+    const top = viewport.scrollTop + shift;
+    shiftContent(0);
+    viewport.scrollTop = top;
+  };
+  const moveBy = (distance: number) => {
+    shiftContent(shift + distance);
+    if (!scrolling || viewport.scrollTop + shift < 0) applyShift();
+  };
+
   const holdPlace = (scrolledTo: number) => {
     const { top, anchor } = untrack(view);
     if (!untrack(away)) {
-      if (scrolledTo >= top) scrollToEnd(viewport);
+      if (scrolledTo < top) return;
+      shiftContent(0);
+      scrollToEnd(viewport);
       return;
     }
     if (!anchor) {
@@ -125,7 +144,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
     if (!element) return;
     const moved = offsetInView(element) - (anchor.offset - (scrolledTo - top));
     if (Math.abs(moved) < 1) return;
-    viewport.scrollTop += moved;
+    moveBy(moved);
     read();
   };
 
@@ -145,7 +164,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
           (entry.target as HTMLElement).dataset["key"]!,
           entry.borderBoxSize[0]!.blockSize,
         );
-      holdPlace(viewport.scrollTop);
+      holdPlace(viewport.scrollTop + shift);
       scheduled ||= requestAnimationFrame(commit);
     });
     const observer = sizes;
@@ -159,19 +178,33 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
 
   createEffect(() => {
     range();
-    return viewport?.scrollTop ?? 0;
+    return (viewport?.scrollTop ?? 0) + shift;
   }, holdPlace);
 
   onSettled(() => {
     const stop = followScroll(viewport, content, (following) => setAway(!following));
-    const box = new ResizeObserver(read);
+    const box = new ResizeObserver(() => {
+      holdPlace(viewport.scrollTop + shift);
+      read();
+    });
     box.observe(viewport);
     read();
-    viewport.addEventListener("scroll", read, { passive: true });
+    const onScroll = () => {
+      scrolling = "onscrollend" in viewport;
+      read();
+    };
+    const onScrollEnd = () => {
+      scrolling = false;
+      applyShift();
+      read();
+    };
+    viewport.addEventListener("scroll", onScroll, { passive: true });
+    viewport.addEventListener("scrollend", onScrollEnd);
     return () => {
       stop();
       box.disconnect();
-      viewport.removeEventListener("scroll", read);
+      viewport.removeEventListener("scroll", onScroll);
+      viewport.removeEventListener("scrollend", onScrollEnd);
     };
   });
 
