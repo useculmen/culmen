@@ -1,10 +1,10 @@
 import { children, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { toolCallIcons, type SpecProps } from "@culmen/core";
+import { toolCallMessages, toolCallIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
 import { Icon } from "../icon/icon.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ToolCallSpecProps = SpecProps<typeof spec>;
 
@@ -24,7 +24,7 @@ export interface ToolCallProps
 }
 
 export function ToolCall(props: ToolCallProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(toolCallMessages);
   const merged = merge({ state: "running" } as const, props);
   const rest = omit(merged, "state", "tool", "statusLabel", "class", "children", ...disclosureKeys);
   const disclosure = createDisclosure(merged);

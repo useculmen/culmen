@@ -9,12 +9,17 @@ import {
   FileInputTrigger,
   formatFileSize,
 } from "@ui-sdk/solid/file-input";
-import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import {
+  fileUploadMessages,
+  attributeChange,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/file-upload";
 import { Field } from "../field/field.tsx";
 import { FileIcon } from "../file-icon/file-icon.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type FileUploadSpecProps = SpecProps<typeof spec>;
 
@@ -45,7 +50,7 @@ export interface FileUploadProps extends FileUploadSpecProps {
 }
 
 export function FileUpload(props: FileUploadProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(fileUploadMessages);
   const merged = merge({ required: false, disabled: false, invalid: false } as const, props);
   const options = () =>
     Object.fromEntries(

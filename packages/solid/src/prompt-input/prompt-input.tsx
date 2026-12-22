@@ -1,6 +1,8 @@
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  attachmentsMessages,
+  promptInputMessages,
   type ChangeDetails,
   canSubmitPrompt,
   checkAttachments,
@@ -18,8 +20,10 @@ import {
 import type spec from "@culmen/core/specs/prompt-input";
 import { Attachments } from "../attachments/attachments.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { callHandler, changeFrom, createSelectChange, createTextRestore } from "../change.ts";
+
+const messages = { ...attachmentsMessages, ...promptInputMessages };
 
 type PromptInputSpecProps = SpecProps<typeof spec>;
 
@@ -59,7 +63,7 @@ export interface PromptInputProps
 }
 
 export function PromptInput(props: PromptInputProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(messages);
   const merged = merge(
     {
       streaming: false,

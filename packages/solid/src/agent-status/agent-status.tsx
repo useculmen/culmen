@@ -1,9 +1,9 @@
 import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { agentStatusIcons, type SpecProps } from "@culmen/core";
+import { agentStatusMessages, agentStatusIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/agent-status";
 import { Icon } from "../icon/icon.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type AgentStatusSpecProps = SpecProps<typeof spec>;
 
@@ -15,7 +15,7 @@ export interface AgentStatusProps
 }
 
 export function AgentStatus(props: AgentStatusProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(agentStatusMessages);
   const merged = merge({ state: "idle" } as const, props);
   const rest = omit(merged, "state", "label", "class");
   return (

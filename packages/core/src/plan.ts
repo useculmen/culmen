@@ -1,4 +1,4 @@
-import { messages } from "./messages.ts";
+import { planMessages as messages } from "./messages/plan.ts";
 
 export const planStepStatuses = ["pending", "active", "done", "failed", "skipped"] as const;
 

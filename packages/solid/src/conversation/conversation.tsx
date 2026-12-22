@@ -1,8 +1,8 @@
 import { createSignal, merge, omit, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { followScroll, scrollToEnd, type SpecProps } from "@culmen/core";
+import { conversationMessages, followScroll, scrollToEnd, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/conversation";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 export interface ConversationProps
   extends SpecProps<typeof spec>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"> {
@@ -12,7 +12,7 @@ export interface ConversationProps
 }
 
 export function Conversation(props: ConversationProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(conversationMessages);
   const merged = merge({ virtual: false } as const, props);
   const rest = omit(merged, "jumpLabel", "virtual", "class", "children");
   const [away, setAway] = createSignal(false);

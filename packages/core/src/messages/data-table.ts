@@ -1,0 +1,15 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const dataTableMessages = {
+  "dataTable.bulk": "Selected rows",
+  "dataTable.clearSelection": "Clear selection",
+  "dataTable.columns": "Columns",
+  "dataTable.empty": "No results.",
+  "dataTable.noGroup": "None",
+  "dataTable.rowsPerPage": "Rows per page",
+  "dataTable.selectAll": "Select all rows on this page",
+  "dataTable.selectRow": "Select {label}",
+  "dataTable.selected": "{count} of {total} rows selected",
+  "dataTable.selectedCount": "{count} selected",
+  "dataTable.selectedHidden": "{count} selected, {hidden} hidden by filters",
+} as const satisfies MessageGroup;

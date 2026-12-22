@@ -6,11 +6,16 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from "@ui-sdk/solid/date-picker";
-import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import {
+  dateRangePickerMessages,
+  attributeChange,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/date-range-picker";
 import { CalendarBody } from "../calendar/calendar.tsx";
 import { Field } from "../field/field.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { attributed } from "../change.ts";
 
 type DateRangePickerSpecProps = SpecProps<typeof spec>;
@@ -58,7 +63,7 @@ export interface DateRangePickerProps
 }
 
 export function DateRangePicker(props: DateRangePickerProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(dateRangePickerMessages);
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false, months: 2 } as const,
     props,

@@ -1,10 +1,10 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { dialogMessages, type SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import {
   Dialog as DialogRoot,
   DialogClose as DialogClosePart,
@@ -44,7 +44,7 @@ const Trigger: (props: DialogTriggerProps) => JSX.Element = withButtonLook(Dialo
 const Close: (props: DialogCloseProps) => JSX.Element = withButtonLook(DialogClosePart);
 
 function Content(props: DialogContentProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(dialogMessages);
   const merged = merge({ size: "md" } as const, props);
   const rest = omit(merged, "size", "class", "closeLabel", "children");
   const closeLabel = () => merged.closeLabel ?? t("dialog.close");

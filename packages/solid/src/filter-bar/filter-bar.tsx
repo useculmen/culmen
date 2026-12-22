@@ -13,16 +13,18 @@ import {
   type FilterOperator,
   type GridFilter,
 } from "@culmen/core/filter";
-import type { ChangeDetails } from "@culmen/core";
+import { filterMessages, filterBarMessages, type ChangeDetails } from "@culmen/core";
 import { changeFrom } from "../change.ts";
 import { Button } from "../button/button.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+
+const messages = { ...filterMessages, ...filterBarMessages };
 
 export interface FilterBarProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   fields: readonly FilterField[];
@@ -39,7 +41,7 @@ interface FieldFilterProps {
 }
 
 function FieldFilter(props: FieldFilterProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(messages);
   const [open, setOpen] = createSignal(false);
   const [draft, setDraft] = createSignal<GridFilter | null>(null);
   let trigger: HTMLElement | undefined;
@@ -177,7 +179,7 @@ function FieldFilter(props: FieldFilterProps) {
 }
 
 export function FilterBar(props: FilterBarProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(messages);
   const merged = merge(
     {
       get "aria-label"() {

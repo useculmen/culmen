@@ -9,10 +9,15 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@ui-sdk/solid/combobox";
-import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import {
+  comboboxMessages,
+  attributeChange,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/combobox";
 import { Field } from "../field/field.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ComboboxSpecProps = SpecProps<typeof spec>;
 
@@ -43,7 +48,7 @@ export interface ComboboxProps
 }
 
 export function Combobox(props: ComboboxProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(comboboxMessages);
   const merged = merge(
     {
       size: "md",

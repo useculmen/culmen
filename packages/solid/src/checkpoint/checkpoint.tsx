@@ -1,9 +1,9 @@
 import { createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { checkpointMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/checkpoint";
 import { Button } from "../button/button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type CheckpointSpecProps = SpecProps<typeof spec>;
 
@@ -18,7 +18,7 @@ export interface CheckpointProps
 }
 
 export function Checkpoint(props: CheckpointProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(checkpointMessages);
   const merged = merge({ disabled: false } as const, props);
   const rest = omit(merged, "disabled", "label", "time", "restoreLabel", "onRestore", "class");
   const labelId = createUniqueId();

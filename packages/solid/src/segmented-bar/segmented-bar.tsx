@@ -1,9 +1,9 @@
 import { createMemo, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { segmentedBarMessages, type SpecProps } from "@culmen/core";
 import { chartSlots } from "@culmen/core/chart";
 import type spec from "@culmen/core/specs/segmented-bar";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type SegmentedBarSpecProps = SpecProps<typeof spec>;
 
@@ -26,7 +26,7 @@ export interface SegmentedBarProps
 }
 
 export function SegmentedBar(props: SegmentedBarProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(segmentedBarMessages);
   const merged = merge({ size: "md" } as const, props);
   const rest = omit(merged, "size", "segments", "max", "remainderLabel", "format", "class");
   const bar = createMemo(() => {

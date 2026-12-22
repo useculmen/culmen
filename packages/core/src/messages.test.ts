@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
-import { createTranslator, formatMessage, translate } from "./messages.ts";
+import { basename } from "node:path";
+import { createTranslator, messages, translate } from "./messages.ts";
+import { formatMessage } from "./translate.ts";
 
 test("returns the English message when nothing overrides it", () => {
   expect(translate("codeBlock.copy")).toBe("Copy");
@@ -31,4 +33,21 @@ test("falls back to the other form when the locale's form is missing", () => {
 
 test("leaves an unknown placeholder in place", () => {
   expect(formatMessage("Remove {name}")).toBe("Remove {name}");
+});
+
+test("the catalog holds every message file, and each key starts with its component", () => {
+  const files = import.meta.glob<Record<string, Record<string, unknown>>>(
+    ["./messages/*.ts", "!./messages/all.ts"],
+    { eager: true },
+  );
+  const keys = Object.entries(files).flatMap(([file, module]) => {
+    const component = basename(file, ".ts").replaceAll(/-(.)/g, (_, letter) =>
+      letter.toUpperCase(),
+    );
+    const group = Object.keys(module[`${component}Messages`] ?? {});
+    expect(group.length).toBeGreaterThan(0);
+    expect(group.filter((key) => !key.startsWith(`${component}.`))).toEqual([]);
+    return group;
+  });
+  expect(Object.keys(messages).toSorted()).toEqual(keys.toSorted());
 });

@@ -1,4 +1,4 @@
-import { messages } from "./messages.ts";
+import { toolCallMessages as messages } from "./messages/tool-call.ts";
 
 export const toolCallStates = [
   "input-streaming",

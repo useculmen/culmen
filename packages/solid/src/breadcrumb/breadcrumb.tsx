@@ -1,8 +1,8 @@
 import { merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { breadcrumbMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/breadcrumb";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type BreadcrumbSpecProps = SpecProps<typeof spec>;
 
@@ -22,7 +22,7 @@ export interface BreadcrumbItemProps extends Omit<
 }
 
 function Root(props: BreadcrumbRootProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(breadcrumbMessages);
   const merged = merge({ separator: "chevron" } as const, props);
   const rest = omit(merged, "separator", "class", "children");
   return (

@@ -1,9 +1,9 @@
 import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { reasoningLabel, type SpecProps } from "@culmen/core";
+import { reasoningMessages, reasoningLabel, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/reasoning";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ReasoningSpecProps = SpecProps<typeof spec>;
 
@@ -21,7 +21,7 @@ export interface ReasoningProps
 }
 
 export function Reasoning(props: ReasoningProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(reasoningMessages);
   const merged = merge({ streaming: false } as const, props);
   const rest = omit(
     merged,

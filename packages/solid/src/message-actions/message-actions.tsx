@@ -1,9 +1,9 @@
 import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { messageActionsMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type MessageActionsSpecProps = SpecProps<typeof spec>;
 
@@ -25,7 +25,7 @@ export interface MessageActionsProps
 }
 
 export function MessageActions(props: MessageActionsProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(messageActionsMessages);
   const merged = merge(
     {
       liked: false,

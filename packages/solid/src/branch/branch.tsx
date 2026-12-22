@@ -1,8 +1,8 @@
-import type { ChangeDetails } from "@culmen/core";
+import { branchMessages, type ChangeDetails } from "@culmen/core";
 import { createSignal, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 
 export interface BranchProps extends Omit<
@@ -19,7 +19,7 @@ export interface BranchProps extends Omit<
 }
 
 export function Branch(props: BranchProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(branchMessages);
   const rest = omit(
     props,
     "value",

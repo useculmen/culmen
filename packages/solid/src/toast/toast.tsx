@@ -1,5 +1,5 @@
 import { merge, omit, type ComponentProps } from "solid-js";
-import { toastIcons, type SpecProps } from "@culmen/core";
+import { toastMessages, toastIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/toast";
 import {
   Toast as ToastPart,
@@ -12,7 +12,7 @@ import {
 } from "@ui-sdk/solid/toast";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 export type { Toaster as ToastQueue, ToastOptions, ToastType } from "@ui-sdk/solid/toast";
 
@@ -51,7 +51,7 @@ export interface ToasterProps
 }
 
 export function Toaster(props: ToasterProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(toastMessages);
   const merged = merge({ side: "bottom", align: "end" } as const, props);
   const rest = omit(merged, "class", "closeLabel", "toaster");
   const closeLabel = () => merged.closeLabel ?? t("toast.close");

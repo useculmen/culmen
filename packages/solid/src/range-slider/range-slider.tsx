@@ -1,8 +1,8 @@
 import { children, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { ChangeDetails, SpecProps } from "@culmen/core";
+import { rangeSliderMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/range-slider";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 
 type RangeSliderSpecProps = SpecProps<typeof spec>;
@@ -39,7 +39,7 @@ const pixels = (length: string) =>
     : 1);
 
 export function RangeSlider(props: RangeSliderProps) {
-  const { locale, t } = useLocale();
+  const { locale, t } = useMessages(rangeSliderMessages);
   const merged = merge(
     {
       disabled: false,

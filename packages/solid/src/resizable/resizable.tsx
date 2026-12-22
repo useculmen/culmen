@@ -1,10 +1,11 @@
+import { resizableMessages } from "@culmen/core";
 import { omit, type ComponentProps } from "solid-js";
 import {
   Resizable as UiResizable,
   ResizableHandle as UiResizableHandle,
   ResizablePanel as UiResizablePanel,
 } from "@ui-sdk/solid/resizable";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type Classed<P> = Omit<P, "class"> & { class?: string };
 
@@ -23,7 +24,7 @@ function Panel(props: ResizablePanelProps) {
 }
 
 function Handle(props: ResizableHandleProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(resizableMessages);
   const rest = omit(props, "class");
   return (
     <UiResizableHandle

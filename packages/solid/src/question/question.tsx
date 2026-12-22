@@ -1,9 +1,14 @@
 import { createSignal, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { QuestionAnswer, QuestionOption, SpecProps } from "@culmen/core";
+import {
+  questionMessages,
+  type QuestionAnswer,
+  type QuestionOption,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/question";
 import { Button } from "../button/button.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type QuestionSpecProps = SpecProps<typeof spec>;
 
@@ -30,7 +35,7 @@ export interface QuestionProps
 }
 
 export function Question(props: QuestionProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(questionMessages);
   const merged = merge(
     {
       disabled: false,

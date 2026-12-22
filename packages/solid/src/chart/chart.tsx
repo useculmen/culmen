@@ -8,9 +8,9 @@ import {
   type ChartRow,
   type ChartSeries,
 } from "@culmen/core/chart";
-import type { SpecProps } from "@culmen/core";
+import { chartMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/chart";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ChartSpecProps = SpecProps<typeof spec>;
 
@@ -35,7 +35,7 @@ const keys: Record<string, (index: number, last: number) => number> = {
 };
 
 export function Chart(props: ChartProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(chartMessages);
   const [size, setSize] = createSignal({ width: 0, height: 0 });
   const [active, setActive] = createSignal<number | null>(null);
   const [status, setStatus] = createSignal("");

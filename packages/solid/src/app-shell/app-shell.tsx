@@ -1,6 +1,7 @@
+import { appShellMessages } from "@culmen/core";
 import { createContext, merge, omit, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 const MainId = createContext<{ id: () => string }>({ id: () => "main" });
 
@@ -11,7 +12,7 @@ export interface AppShellRootProps extends JSX.HTMLAttributes<HTMLDivElement> {
 }
 
 function Root(props: AppShellRootProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(appShellMessages);
   const merged = merge({ mainId: "main" }, props);
   const rest = omit(merged, "mainId", "skipLabel", "class", "children");
   return (

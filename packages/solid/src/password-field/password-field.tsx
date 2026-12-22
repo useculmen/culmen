@@ -6,12 +6,12 @@ import {
   PasswordInputToggle,
   type PasswordInputOptions,
 } from "@ui-sdk/solid/password-input";
-import type { ChangeDetails, SpecProps } from "@culmen/core";
+import { passwordFieldMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/password-field";
 import { attributed } from "../change.ts";
 import { Field } from "../field/field.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type PasswordFieldSpecProps = SpecProps<typeof spec>;
 
@@ -39,7 +39,7 @@ export interface PasswordFieldProps
 }
 
 export function PasswordField(props: PasswordFieldProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(passwordFieldMessages);
   const merged = merge(
     {
       size: "md",

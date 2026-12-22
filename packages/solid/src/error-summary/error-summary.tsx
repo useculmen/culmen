@@ -1,8 +1,8 @@
 import { createUniqueId, For, merge, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { errorSummaryMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/error-summary";
-import { useLocale } from "../locale/locale.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type ErrorSummarySpecProps = SpecProps<typeof spec>;
 
@@ -35,7 +35,7 @@ const focusField = (link: HTMLElement, field: string) => {
 };
 
 export function ErrorSummary(props: ErrorSummaryProps) {
-  const { t } = useLocale();
+  const { t } = useMessages(errorSummaryMessages);
   const merged = merge({ autoFocus: true } as const, props);
   const rest = omit(merged, "title", "errors", "autoFocus", "class");
   const titleId = createUniqueId();
