@@ -1,5 +1,6 @@
 import "@culmen/css/chart.css";
 import spec from "@culmen/core/specs/chart";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Chart } from "./chart.tsx";
 
@@ -27,7 +28,7 @@ const meta = {
     ],
   },
   render: (args) => (
-    <div style={{ "inline-size": "24rem" }}>
+    <div style={{ "inline-size": "24rem", "max-inline-size": "100%" }}>
       <Chart {...args} />
     </div>
   ),
@@ -77,3 +78,30 @@ export const Donut: Story = { args: { ...Pie.args, kind: "donut" } };
 export const Radar: Story = { args: { kind: "radar" } };
 
 export const Radial: Story = { args: { ...Pie.args, kind: "radial" } };
+
+const sales = [
+  { month: "January", revenue: 42000, margin: 0.18 },
+  { month: "February", revenue: 51000, margin: 0.22 },
+  { month: "March", revenue: 47000, margin: 0.19 },
+  { month: "April", revenue: 63000, margin: 0.27 },
+  { month: "May", revenue: 58000, margin: 0.24 },
+  { month: "June", revenue: 71000, margin: 0.31 },
+];
+
+const percent = new Intl.NumberFormat("en", { style: "percent" });
+
+export const BarsAndLine: Story = {
+  args: {
+    "aria-label": "Revenue and margin by month",
+    data: sales,
+    series: [
+      { key: "revenue", label: "Revenue" },
+      { key: "margin", label: "Margin", kind: "line", axis: "end", format: percent.format },
+    ],
+    targets: [{ label: "Goal", value: 60000 }],
+  },
+};
+
+export const PressablePoints: Story = {
+  args: { onPointPress: fn() },
+};

@@ -1,9 +1,10 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/chart";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
-import { afterEach, describe, expect, test } from "vitest";
+import type { ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
 export const chartFixture = {
@@ -23,7 +24,12 @@ export const chartFixture = {
 
 export interface ChartContract extends SpecProps<typeof spec> {
   class?: string;
-  series?: readonly { key: string; label: string }[];
+  series?: readonly ChartSeries[];
+  targets?: readonly ChartTarget[];
+  onPointPress?: (
+    point: { index: number; row: ChartRow; series: string },
+    details: ChangeDetails,
+  ) => void;
 }
 
 export type Render = (props: ChartContract, container: HTMLElement) => () => void;
@@ -209,6 +215,67 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("{Escape}");
       await settle();
       expect(part(root, "tooltip")).toBeNull();
+    });
+
+    const combined = {
+      series: [
+        { key: "desktop", label: "Desktop" },
+        { key: "mobile", label: "Mobile", kind: "line", axis: "end" },
+      ],
+      targets: [{ label: "Goal", value: 400 }],
+    } as const;
+
+    test("draws a line over bars, a second axis and a target, and passes axe", async () => {
+      const root = await mount(combined);
+      expect(all(root, "bar")).toHaveLength(3);
+      expect(all(root, "line")).toHaveLength(1);
+      expect(root.querySelectorAll('[data-axis="end"] text').length).toBeGreaterThan(1);
+      expect(part(root, "target")!.textContent).toBe("Goal 400");
+      expect(part(root, "legend")!.textContent).toBe("DesktopMobile (right axis)");
+      expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
+        "Bar and line chart of Desktop and Mobile, January to March. Goal 400.",
+      );
+      await expectNoAxeViolations();
+    });
+
+    test("presses the point under the pointer", async () => {
+      const onPointPress = vi.fn();
+      const root = await mount({ onPointPress });
+      await expectNoAxeViolations();
+      await userEvent.click(all(root, "bar")[4]!);
+      const [point, details] = onPointPress.mock.lastCall!;
+      expect(point).toEqual({ index: 1, row: chartFixture.data[1], series: "mobile" });
+      expect(details).toMatchObject({ reason: "point-press", source: "mouse" });
+    });
+
+    test("chooses a point with the arrow keys, presses it with Enter and announces it", async () => {
+      const onPointPress = vi.fn();
+      const root = await mount({ onPointPress });
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{Enter}");
+      expect(onPointPress).not.toHaveBeenCalled();
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowDown}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("February: Mobile 200");
+      await userEvent.keyboard("{Enter}");
+      const [point, details] = onPointPress.mock.lastCall!;
+      expect(point).toEqual({ index: 1, row: chartFixture.data[1], series: "mobile" });
+      expect(details.source).toBe("keyboard");
+    });
+
+    test("presses a slice, and a value in the data table", async () => {
+      const onPointPress = vi.fn();
+      const root = await mount({ kind: "donut", onPointPress });
+      const slice = all(root, "slice")[1]!;
+      const { width, height } = slice.getBoundingClientRect();
+      await userEvent.click(slice, { position: { x: width / 2, y: height - 8 } });
+      expect(onPointPress.mock.lastCall![0]).toMatchObject({ index: 1, series: "desktop" });
+      await userEvent.unhover(slice);
+      all(root, "slice")[0]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(onPointPress.mock.lastCall![0]).toMatchObject({ index: 0, series: "desktop" });
+      await userEvent.click(part(root, "data-toggle")!);
+      await userEvent.click(root.querySelector("[aria-label='March: Desktop 237']")!);
+      expect(onPointPress.mock.lastCall![0]).toMatchObject({ index: 2, series: "desktop" });
     });
 
     test("shows the nearest category under the pointer", async () => {
