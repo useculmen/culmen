@@ -205,6 +205,14 @@
     }
   }
 
+  .culmen-table__row.culmen-data-table__totals > * {
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-data-table__total-value {
+    margin-inline-start: var(--culmen-space-2);
+  }
+
   .culmen-data-table__empty.culmen-table__cell {
     padding-block: var(--culmen-space-8);
     color: var(--culmen-color-fg-muted);

@@ -15,4 +15,5 @@ export const dataTableMessages = {
   "dataTable.selected": "{count} of {total} rows selected",
   "dataTable.selectedCount": "{count} selected",
   "dataTable.selectedHidden": "{count} selected, {hidden} hidden by filters",
+  "dataTable.total": "Total",
 } as const satisfies MessageGroup;

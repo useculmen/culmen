@@ -50,6 +50,7 @@ export type DataTableDensity = NonNullable<DataTableSpecProps["density"]>;
 
 export interface DataTableColumnProps<T extends object> extends DataTableColumn<T> {
   cell?: (row: T) => JSX.Element;
+  total?: (rows: readonly T[]) => JSX.Element;
 }
 
 export interface DataTableProps<T extends object> extends DataTableSpecProps {
@@ -68,6 +69,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   defaultSelection?: readonly string[];
   manual?: boolean;
   rowCount?: number;
+  totals?: Readonly<Record<string, JSX.Element>>;
   filters?: readonly GridFilter[];
   groupBy?: string | null;
   hiddenColumns?: readonly string[];
@@ -165,6 +167,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       allSelected: table.getIsAllPageRowsSelected(),
       someSelected: table.getIsSomePageRowsSelected(),
       total: props.rowCount ?? table.options.data.length,
+      rows: table.options.data as readonly T[],
     };
   });
 
@@ -191,6 +194,16 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   };
   const leading = () => (props.rowDetail ? 1 : 0) + (props.selectable ? 1 : 0);
   const width = () => shownColumns().length + leading();
+  const hasTotal = (entry: DataTableColumnProps<T>) =>
+    entry.key in (props.totals ?? {}) || (!props.manual && entry.total !== undefined);
+  const totalOf = (entry: DataTableColumnProps<T>) =>
+    entry.key in (props.totals ?? {})
+      ? props.totals![entry.key]
+      : props.manual
+        ? undefined
+        : entry.total?.(state().rows);
+  const firstTotal = createMemo(() => shownColumns().findIndex(hasTotal));
+  const labelled = () => Math.max(firstTotal(), 1);
   const selectedIds = createMemo(() => state().selection.ids);
 
   let selectAll: HTMLInputElement | undefined;
@@ -448,6 +461,24 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             </Table.Body>
           )}
         </For>
+        <Show when={firstTotal() >= 0 && state().rows.length > 0}>
+          <Table.Foot>
+            <Table.Row class="culmen-data-table__totals">
+              <Table.Header scope="row" colspan={leading() + labelled()}>
+                {t("dataTable.total")}
+                <Show when={firstTotal() === 0}>
+                  {" "}
+                  <span class="culmen-data-table__total-value">{totalOf(shownColumns()[0]!)}</span>
+                </Show>
+              </Table.Header>
+              <For each={shownColumns().slice(labelled())}>
+                {(entry) => (
+                  <Table.Cell align={entry.align ?? "start"}>{totalOf(entry)}</Table.Cell>
+                )}
+              </For>
+            </Table.Row>
+          </Table.Foot>
+        </Show>
       </Table.Root>
       <Show when={props.selectable && state().selection.ids.length > 0 && props.bulkActions}>
         {(actions) => {

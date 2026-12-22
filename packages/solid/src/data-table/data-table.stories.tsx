@@ -108,6 +108,24 @@ export const LoadingFirstRows: Story = { args: { data: [], loading: true, select
 
 export const LoadingMoreRows: Story = { args: { loading: true } };
 
+export const TotalsRow: Story = {
+  args: {
+    selectable: true,
+    columns: [
+      { key: "email", header: "Email", sortable: true },
+      { key: "status", header: "Status" },
+      {
+        key: "amount",
+        header: "Amount",
+        align: "end",
+        cell: (payment: Payment) => money.format(payment.amount),
+        total: (rows: readonly Payment[]) =>
+          money.format(rows.reduce((sum, payment) => sum + payment.amount, 0)),
+      },
+    ],
+  },
+};
+
 export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
 
 export const ColumnChoice: Story = {

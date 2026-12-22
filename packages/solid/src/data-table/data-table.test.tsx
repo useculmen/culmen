@@ -15,15 +15,20 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
+const sumOfAges = (people: readonly Person[]) => people.reduce((sum, { age }) => sum + age, 0);
+const totalled = dataTableFixture.columns.map((column) =>
+  column.key === "age" ? { ...column, total: sumOfAges } : column,
+);
+
 describeDataTable((props, container) => {
-  const rest = omit(props, "people", "expandable");
+  const rest = omit(props, "people", "expandable", "totals");
   const dispose = render(
     () => (
       <DataTable
         {...rest}
         caption={dataTableFixture.caption}
         data={props.people ?? dataTableFixture.people}
-        columns={dataTableFixture.columns}
+        columns={props.totals ? totalled : dataTableFixture.columns}
         getRowId={(person) => person.id}
         defaultPageSize={dataTableFixture.defaultPageSize}
         {...(props.expandable
@@ -65,6 +70,9 @@ const openDetails = (root: HTMLElement) =>
   [...root.querySelectorAll(".culmen-data-table__detail:not([hidden])")].map(
     (row) => row.textContent,
   );
+
+const footer = (root: HTMLElement) =>
+  [...root.querySelectorAll("tfoot tr > *")].map((cell) => cell.textContent);
 
 describe("DataTable state", () => {
   const disposers: (() => void)[] = [];
@@ -593,6 +601,42 @@ describe("DataTable state", () => {
     expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
     expect(root.querySelector("table")!.hasAttribute("aria-busy")).toBe(false);
     expect(status(root)).toBe("");
+  });
+
+  test("totals the rows that pass the filters, and labels a total in the first column", () => {
+    const [filters, setFilters] = createSignal<readonly GridFilter[]>([]);
+    const [hidden, setHidden] = createSignal<readonly string[]>([]);
+    const root = mount({
+      columns: totalled,
+      get filters() {
+        return filters();
+      },
+      get hiddenColumns() {
+        return hidden();
+      },
+    });
+    setFilters([{ key: "age", operator: "at-least", values: ["80"] }]);
+    flush();
+    expect(footer(root)).toEqual(["Total", "186"]);
+    setHidden(["name", "role"]);
+    flush();
+    expect(footer(root)).toEqual(["Total 186"]);
+    setHidden(["age"]);
+    flush();
+    expect(root.querySelector("tfoot")).toBe(null);
+  });
+
+  test("totals a manual table only with what the app gives", () => {
+    const total = vi.fn(sumOfAges);
+    const columns = dataTableFixture.columns.map((column) =>
+      column.key === "age" ? { ...column, total } : column,
+    );
+    const root = mount({ manual: true, rowCount: 40, columns });
+    expect(root.querySelector("tfoot")).toBe(null);
+    disposers.push(() => root.remove());
+    const supplied = mount({ manual: true, rowCount: 40, columns, totals: { age: "2,410" } });
+    expect(footer(supplied)).toEqual(["Total", "2,410"]);
+    expect(total).not.toHaveBeenCalled();
   });
 
   test("creates its toolbar once and fills a column added later", () => {

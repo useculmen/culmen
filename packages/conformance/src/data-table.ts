@@ -36,6 +36,7 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   onSelectionChange?: (ids: string[]) => void;
   pageSizes?: readonly number[];
   expandable?: boolean;
+  totals?: boolean;
   onPageSizeChange?: (size: number) => void;
 }
 
@@ -207,6 +208,20 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       expect(names(root)).toEqual(["Ada Lovelace", "Grace Hopper", "Alan Turing"]);
       expect(root.querySelector("table")!.getAttribute("aria-busy")).toBe("true");
       expect(part(root, "status")!.textContent).toBe("Loading rows");
+    });
+
+    test("totals every row, not only the page, in a row with its own header", async () => {
+      const root = await mount({ totals: true, selectable: true });
+      const row = root.querySelector("tfoot tr")!;
+      const head = row.querySelector("th")!;
+      expect(head.textContent).toBe("Total");
+      expect(head.scope).toBe("row");
+      expect(head.colSpan).toBe(3);
+      expect([...row.querySelectorAll("td")].map((cell) => cell.textContent)).toEqual(["335"]);
+      await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+      await settle();
+      expect(root.querySelector("tfoot td")!.textContent).toBe("335");
+      await expectNoAxeViolations();
     });
 
     test("shows an empty row when there is no data", async () => {
