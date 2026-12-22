@@ -69,7 +69,10 @@ describe("checkPlan", () => {
       }),
     ).toEqual([]);
     expect(
-      checkPlan(catalog, { component: "Checkbox", children: [{ component: "Link" }] }),
+      checkPlan(catalog, {
+        component: "Checkbox",
+        children: [{ component: "Link", props: { href: "/terms", children: "Terms" } }],
+      }),
     ).toEqual([]);
   });
 

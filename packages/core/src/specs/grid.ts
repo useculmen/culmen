@@ -11,6 +11,7 @@ export default defineSpec({
     columns: { type: ["auto", "1", "2", "3", "4", "6", "12"], default: "auto" },
     gap: { type: ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20"], default: "4" },
   },
+  data: { children: { type: "components", required: true, holds: "What the grid lays out" } },
   markup: {
     html: '<div class="culmen-grid"></div>',
     slots: { children: ".culmen-grid" },

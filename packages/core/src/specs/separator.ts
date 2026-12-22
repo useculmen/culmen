@@ -11,6 +11,7 @@ export default defineSpec({
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
+  data: {},
   markup: {
     html: '<div class="culmen-separator" role="separator"></div>',
     slots: {},

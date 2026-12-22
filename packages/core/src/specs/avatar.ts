@@ -17,6 +17,14 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
   },
+  data: {
+    name: {
+      type: "string",
+      required: true,
+      holds: "The name of the person or team, which gives the initials",
+    },
+    src: { type: "url", loads: "image", holds: "The picture" },
+  },
   markup: {
     html: '<span class="culmen-avatar" role="img" aria-label="Ada Lovelace"><span class="culmen-avatar__fallback">AL</span></span>',
     slots: {},

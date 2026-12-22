@@ -102,6 +102,45 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../time-field/time-field.tsx"),
       ]),
   },
+  Alert: {
+    load: () => Promise.all([import("@culmen/core/specs/alert"), import("../alert/alert.tsx")]),
+  },
+  Avatar: {
+    load: () => Promise.all([import("@culmen/core/specs/avatar"), import("../avatar/avatar.tsx")]),
+  },
+  Badge: {
+    load: () => Promise.all([import("@culmen/core/specs/badge"), import("../badge/badge.tsx")]),
+  },
+  Card: {
+    slots: ["children", "footer"],
+    load: () => Promise.all([import("@culmen/core/specs/card"), import("../card/card.tsx")]),
+  },
+  Grid: {
+    slots: ["children"],
+    load: () => Promise.all([import("@culmen/core/specs/grid"), import("../grid/grid.tsx")]),
+  },
+  Heading: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/heading"), import("../heading/heading.tsx")]),
+  },
+  Link: {
+    load: () => Promise.all([import("@culmen/core/specs/link"), import("../link/link.tsx")]),
+  },
+  Separator: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/separator"), import("../separator/separator.tsx")]),
+  },
+  Stack: {
+    slots: ["children"],
+    load: () => Promise.all([import("@culmen/core/specs/stack"), import("../stack/stack.tsx")]),
+  },
+  Tabs: {
+    slots: ["items/*/content"],
+    load: () => Promise.all([import("@culmen/core/specs/tabs"), import("../tabs/tabs.tsx")]),
+  },
+  Text: {
+    load: () => Promise.all([import("@culmen/core/specs/text"), import("../text/text.tsx")]),
+  },
   Timeline: {
     load: () =>
       Promise.all([import("@culmen/core/specs/timeline"), import("../timeline/timeline.tsx")]),

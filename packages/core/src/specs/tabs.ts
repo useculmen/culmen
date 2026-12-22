@@ -18,6 +18,24 @@ export default defineSpec({
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
     activation: { type: ["automatic", "manual"], default: "automatic" },
   },
+  data: {
+    label: {
+      type: "string",
+      required: true,
+      holds: "What the tabs choose between, for screen readers",
+    },
+    items: {
+      type: "list",
+      required: true,
+      of: {
+        value: { type: "string", required: true, holds: "What the tab is called in value" },
+        label: { type: "content", required: true, holds: "What the tab says" },
+        content: { type: "components", required: true, holds: "What its panel shows" },
+        disabled: { type: "boolean", holds: "Whether the tab cannot be selected" },
+      },
+      holds: "The tabs",
+    },
+  },
   state: {
     value: { type: "string | null", holds: "The value of the selected tab" },
   },

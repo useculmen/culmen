@@ -14,6 +14,7 @@ export default defineSpec({
       default: "neutral",
     },
   },
+  data: { children: { type: "content", required: true, holds: "The label" } },
   markup: {
     html: '<span class="culmen-badge"></span>',
     slots: { children: ".culmen-badge" },

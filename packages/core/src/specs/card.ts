@@ -17,6 +17,12 @@ export default defineSpec({
     footer: { element: "div" },
   },
   props: {},
+  data: {
+    title: { type: "content", holds: "The title" },
+    description: { type: "content", holds: "A line under the title" },
+    children: { type: "components", holds: "The content" },
+    footer: { type: "components", holds: "The actions at the end" },
+  },
   markup: {
     html: '<div class="culmen-card"><div class="culmen-card__header"><h3 class="culmen-card__title">Team plan</h3><p class="culmen-card__description">For groups of up to ten people.</p></div><div class="culmen-card__content">$24 a month for each seat.</div><div class="culmen-card__footer">Billed every year.</div></div>',
     slots: {},
