@@ -13,7 +13,7 @@ export const alertFixture = {
 
 export interface AlertContract extends SpecProps<typeof spec> {
   class?: string;
-  icon?: "bolt" | false;
+  icon?: "instant" | false;
 }
 
 export type Render = (props: AlertContract, container: HTMLElement) => () => void;
@@ -83,7 +83,7 @@ export function describeAlert(render: Render) {
     });
 
     test("draws the icon an app names", () => {
-      expect(drawn(mount({ icon: "bolt" }))).toBe("bolt");
+      expect(drawn(mount({ icon: "instant" }))).toBe("instant");
     });
 
     test("draws none when turned off, and keeps its text at the leading edge", () => {

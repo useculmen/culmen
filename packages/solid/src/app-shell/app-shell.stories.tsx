@@ -134,17 +134,17 @@ export const WithSidebar: Story = {
               <Sidebar.Group label="Workspace">
                 <Sidebar.Menu>
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuLink href="#" icon={<Icon name="home" decorative />} current>
+                    <Sidebar.MenuLink href="#" icon={<Icon icon="home" decorative />} current>
                       Home
                     </Sidebar.MenuLink>
                   </Sidebar.MenuItem>
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuLink href="#" icon={<Icon name="folder" decorative />}>
+                    <Sidebar.MenuLink href="#" icon={<Icon icon="folder" decorative />}>
                       Projects
                     </Sidebar.MenuLink>
                   </Sidebar.MenuItem>
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuLink href="#" icon={<Icon name="users" decorative />}>
+                    <Sidebar.MenuLink href="#" icon={<Icon icon="people" decorative />}>
                       Team
                     </Sidebar.MenuLink>
                   </Sidebar.MenuItem>

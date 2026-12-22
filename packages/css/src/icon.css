@@ -2,6 +2,8 @@
   .culmen-icon {
     --culmen-icon-size: 1.25em;
     --culmen-icon-stroke: 1.75;
+    --culmen-icon-peak: currentColor;
+    --culmen-icon-body: none;
 
     display: inline-block;
     flex: none;
@@ -13,6 +15,7 @@
     stroke-width: var(--culmen-icon-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
+    overflow: visible;
 
     &[data-size="sm"] {
       --culmen-icon-size: 1em;
@@ -22,6 +25,55 @@
     &[data-size="lg"] {
       --culmen-icon-size: 1.5em;
       --culmen-icon-stroke: 1.5;
+    }
+
+    &[data-two-tone] {
+      --culmen-icon-peak: var(--culmen-color-accent-text);
+      --culmen-icon-body: color-mix(in oklab, currentColor 12%, transparent);
+    }
+
+    @media (forced-colors: active) {
+      &[data-two-tone] {
+        --culmen-icon-peak: currentColor;
+        --culmen-icon-body: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-animated]:hover,
+      :is(a, button, label, summary, [role]):is(:hover, :focus-visible) &[data-animated] {
+        --culmen-icon-dash: 1 1.2;
+
+        animation: culmen-icon-play var(--culmen-duration-icon) linear;
+      }
+    }
+  }
+
+  @property --culmen-icon-play {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes culmen-icon-play {
+    from {
+      --culmen-icon-play: 0;
+
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    42% {
+      --culmen-icon-play: 1;
+    }
+
+    52% {
+      --culmen-icon-play: 1;
+
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    to {
+      --culmen-icon-play: 0;
     }
   }
 }

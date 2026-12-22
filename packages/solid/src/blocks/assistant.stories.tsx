@@ -247,7 +247,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     href={link(fresh)}
                     current={chatId() === fresh}
                     aria-keyshortcuts={freshHint.ariaKeyshortcuts()}
-                    icon={<Icon name="add" decorative />}
+                    icon={<Icon icon="add" decorative />}
                   >
                     New chat
                   </Sidebar.MenuLink>

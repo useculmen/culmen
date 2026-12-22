@@ -1,6 +1,7 @@
 import "@culmen/css/icon.css";
 import { describeIcon, iconSprite } from "@culmen/conformance/icon";
 import { render } from "@solidjs/web";
+import { deleteIcon } from "@culmen/icons";
 import { createSignal, flush } from "solid-js";
 import { expect, test, vi } from "vitest";
 import { Icon, IconProvider } from "./icon.tsx";
@@ -24,8 +25,8 @@ test("warns once in development when no IconProvider is present", () => {
   const dispose = render(
     () => (
       <>
-        <Icon name="close" decorative />
-        <Icon name="check" decorative />
+        <Icon icon="close" decorative />
+        <Icon icon="check" decorative />
       </>
     ),
     container,
@@ -44,7 +45,7 @@ test("does not warn under a provider with a reactive sprite URL", () => {
   const dispose = render(
     () => (
       <IconProvider sprite={url()}>
-        <Icon name="close" decorative />
+        <Icon icon="close" decorative />
       </IconProvider>
     ),
     container,
@@ -55,5 +56,19 @@ test("does not warn under a provider with a reactive sprite URL", () => {
   expect(warn).not.toHaveBeenCalled();
   expect(container.querySelector("use")!.getAttribute("href")).toBe(`${iconSprite}#close`);
   dispose();
+  warn.mockRestore();
+});
+
+test("draws an imported icon without a provider", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const container = document.createElement("div");
+  document.body.append(container);
+  const dispose = render(() => <Icon icon={deleteIcon} label="Delete" />, container);
+  flush();
+  expect(warn).not.toHaveBeenCalled();
+  expect(container.querySelector("use")).toBeNull();
+  expect(container.querySelector("path")!.getBoundingClientRect().width).toBeGreaterThan(0);
+  dispose();
+  container.remove();
   warn.mockRestore();
 });

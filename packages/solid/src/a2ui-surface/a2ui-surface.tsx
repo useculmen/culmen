@@ -307,7 +307,7 @@ export const a2uiBasicCatalog: A2uiCatalog = {
         </svg>
       }
     >
-      {(name) => <Icon name={name()} size="lg" decorative />}
+      {(name) => <Icon icon={name()} size="lg" decorative />}
     </Show>
   ),
   Video: (props) => (

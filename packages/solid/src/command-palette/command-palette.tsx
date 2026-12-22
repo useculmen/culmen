@@ -15,7 +15,7 @@ import {
   type CommandData,
 } from "@ui-sdk/solid/command";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
@@ -25,7 +25,7 @@ export interface CommandPaletteItem {
   label: string;
   keywords?: string[];
   shortcut?: string;
-  icon?: IconName;
+  icon?: IconSource;
   disabled?: boolean;
   items?: CommandPaletteData;
 }
@@ -179,7 +179,7 @@ function PaletteItem(props: { command: Command; index: number | undefined }) {
       data-page={props.command.item.items === undefined ? undefined : ""}
     >
       <Show when={props.command.item.icon}>
-        {(name) => <Icon name={name()} class="culmen-command-palette__icon" decorative />}
+        {(icon) => <Icon icon={icon()} class="culmen-command-palette__icon" decorative />}
       </Show>
       {props.command.item.label}
       <Show when={props.command.item.shortcut}>
@@ -281,7 +281,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           }}
         >
           <div class="culmen-command-palette__search">
-            <Icon name="search" class="culmen-command-palette__icon" decorative />
+            <Icon icon="search" class="culmen-command-palette__icon" decorative />
             <CommandInput
               ref={(element: HTMLInputElement) => {
                 input = element;

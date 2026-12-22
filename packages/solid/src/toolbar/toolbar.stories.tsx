@@ -16,10 +16,10 @@ const meta = {
     <Toolbar.Root aria-label="Formatting" {...args}>
       <Toolbar.Group aria-label="Text style">
         <Toolbar.Button aria-label="Bold" aria-pressed="true">
-          <Icon name="bold" decorative />
+          <Icon icon="bold" decorative />
         </Toolbar.Button>
         <Toolbar.Button aria-label="Italic" aria-pressed="false">
-          <Icon name="italic" decorative />
+          <Icon icon="italic" decorative />
         </Toolbar.Button>
       </Toolbar.Group>
       <Toolbar.Separator />

@@ -14,8 +14,8 @@ const destinations: { label: string; icon: IconName; badge?: string }[] = [
   { label: "Home", icon: "home" },
   { label: "Inbox", icon: "inbox", badge: "12" },
   { label: "Projects", icon: "folder" },
-  { label: "Reports", icon: "chart-bar" },
-  { label: "Team", icon: "users" },
+  { label: "Reports", icon: "chart" },
+  { label: "Team", icon: "people" },
 ];
 
 const Shell = (props: SidebarRootProps & { defaultOpen?: boolean }) => (
@@ -40,7 +40,7 @@ const Shell = (props: SidebarRootProps & { defaultOpen?: boolean }) => (
                 <Sidebar.MenuItem>
                   <Sidebar.MenuLink
                     href="#"
-                    icon={<Icon name={item.icon} decorative />}
+                    icon={<Icon icon={item.icon} decorative />}
                     current={index() === 1}
                     {...(item.badge ? { badge: item.badge } : {})}
                   >

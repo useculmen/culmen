@@ -84,7 +84,7 @@ const Workspace = () => (
   <Sidebar.Header>
     <Sidebar.Menu>
       <Sidebar.MenuItem>
-        <Sidebar.MenuLink href="#" icon={<Icon name="building" decorative />} tooltip="Acme Inc">
+        <Sidebar.MenuLink href="#" icon={<Icon icon="building" decorative />} tooltip="Acme Inc">
           <strong>Acme Inc</strong>
           <span style={{ display: "block", color: "var(--culmen-color-fg-muted)" }}>
             Enterprise plan

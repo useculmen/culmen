@@ -1,8 +1,8 @@
-import { DEV, createContext, merge, omit, useContext } from "solid-js";
+import { DEV, For, Show, createContext, merge, omit, untrack, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 
 type IconSpecProps = SpecProps<typeof spec>;
 
@@ -15,7 +15,7 @@ interface IconBaseProps
       JSX.SvgSVGAttributes<SVGSVGElement>,
       keyof IconSpecProps | "children" | "role" | "aria-label" | "aria-hidden"
     > {
-  name: IconName;
+  icon: IconSource;
 }
 
 export type IconProps = IconBaseProps &
@@ -35,13 +35,14 @@ export function IconProvider(props: IconProviderProps) {
 let warnedMissingSprite = false;
 
 export function Icon(props: IconProps) {
-  const merged = merge({ size: "md" } as const, props);
-  const rest = omit(merged, "size", "name", "label", "decorative", "class");
+  const merged = merge({ size: "md", twoTone: false, animated: false } as const, props);
+  const rest = omit(merged, "size", "twoTone", "animated", "icon", "label", "decorative", "class");
   const sprite = useContext(Sprite);
-  if (DEV && !warnedMissingSprite && !sprite) {
+  const drawing = () => (typeof merged.icon === "string" ? undefined : merged.icon);
+  if (DEV && !warnedMissingSprite && !sprite && !untrack(drawing)) {
     warnedMissingSprite = true;
     console.warn(
-      "Culmen Icon has no IconProvider, so it draws nothing. Wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
+      "Culmen Icon has no IconProvider, so an icon given by name draws nothing. Wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg, or import the icon from @culmen/icons.",
     );
   }
   return (
@@ -49,11 +50,22 @@ export function Icon(props: IconProps) {
       {...rest}
       class={["culmen-icon", merged.class]}
       data-size={merged.size}
+      data-two-tone={merged.twoTone ? "" : undefined}
+      data-animated={merged.animated ? "" : undefined}
       role={merged.label === undefined ? undefined : "img"}
       aria-label={merged.label}
       aria-hidden={merged.label === undefined ? "true" : undefined}
     >
-      <use href={`${sprite?.sprite() ?? ""}#${merged.name}`} />
+      <Show
+        when={drawing()}
+        fallback={<use href={`${sprite?.sprite() ?? ""}#${merged.icon as string}`} />}
+      >
+        {(imported) => (
+          <g style={imported().style}>
+            <For each={imported().paths}>{(path) => <path {...path} />}</For>
+          </g>
+        )}
+      </Show>
     </svg>
   );
 }

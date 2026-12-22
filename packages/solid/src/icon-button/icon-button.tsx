@@ -1,5 +1,5 @@
 import { Show, createSignal, merge, omit, onCleanup } from "solid-js";
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { watchHint } from "./hint.ts";
@@ -9,7 +9,7 @@ export interface IconButtonProps extends Omit<
   ButtonProps,
   "children" | "aria-label" | "startIcon" | "endIcon"
 > {
-  icon: IconName;
+  icon: IconSource;
   "aria-label": string;
   tooltip?: string | false;
 }
@@ -53,7 +53,7 @@ export function IconButton(props: IconButtonProps) {
         ]}
         class={["culmen-icon-button", merged.class]}
       >
-        <Icon name={merged.icon} size={merged.size} decorative />
+        <Icon icon={merged.icon} size={merged.size} decorative />
       </Button>
       <Show when={merged.tooltip !== false && hint()}>
         {(ready) => {

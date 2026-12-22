@@ -66,7 +66,7 @@ export const AnnouncedWithAction: Story = {
 export const OwnOrNoIcon: Story = {
   render: () => (
     <Stack gap="3" style={{ "inline-size": "22rem" }}>
-      <Alert.Root variant="accent" icon="sparkles">
+      <Alert.Root variant="accent" icon="generate">
         <Alert.Title>New reports</Alert.Title>
         <Alert.Description>Export any table as CSV from its menu.</Alert.Description>
       </Alert.Root>

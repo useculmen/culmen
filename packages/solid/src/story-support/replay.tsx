@@ -48,7 +48,7 @@ export function ReplayButton(props: { replay: Replay; children: string }) {
   return (
     <IconProvider sprite={iconSprite}>
       <Button variant="outline" size="sm" onClick={() => props.replay.start()}>
-        <Icon name="play" size="sm" decorative /> {props.children}
+        <Icon icon="play" size="sm" decorative /> {props.children}
       </Button>
     </IconProvider>
   );

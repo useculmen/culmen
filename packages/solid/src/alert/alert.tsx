@@ -2,7 +2,7 @@ import { Show, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { alertIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/alert";
-import type { IconName } from "@culmen/icons";
+import type { IconSource } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 
 type AlertSpecProps = SpecProps<typeof spec>;
@@ -11,7 +11,7 @@ export type AlertVariant = NonNullable<AlertSpecProps["variant"]>;
 
 export interface AlertRootProps
   extends AlertSpecProps, Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AlertSpecProps> {
-  icon?: IconName | false;
+  icon?: IconSource | false;
 }
 export type AlertPartProps = JSX.HTMLAttributes<HTMLDivElement>;
 
@@ -23,7 +23,7 @@ function Root(props: AlertRootProps) {
   return (
     <div {...rest} class={["culmen-alert", merged.class]} data-variant={merged.variant}>
       <Show when={icon()}>
-        {(name) => <Icon name={name()} class="culmen-alert__icon" decorative />}
+        {(source) => <Icon icon={source()} class="culmen-alert__icon" decorative />}
       </Show>
       {merged.children}
     </div>

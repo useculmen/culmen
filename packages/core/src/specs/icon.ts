@@ -5,22 +5,29 @@ export default defineSpec({
   category: "foundations",
   status: "beta",
   summary:
-    "A single-color glyph drawn from the shared sprite by its semantic name, sized to the text around it.",
+    "A small picture with one clear meaning, drawn from the shared sprite by its name or from an imported icon, and sized to the text around it.",
   parts: {
     root: { element: "svg" },
     use: { element: "use" },
   },
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
+    twoTone: { type: "boolean", default: false },
+    animated: { type: "boolean", default: false },
   },
   markup: {
     html: '<svg class="culmen-icon" aria-hidden="true"><use></use></svg>',
     slots: {},
-    attributes: { size: "data-size" },
+    attributes: { size: "data-size", twoTone: "data-two-tone", animated: "data-animated" },
     forward: "use",
   },
-  dataAttributes: ["data-size"],
-  cssVars: ["--culmen-icon-size", "--culmen-icon-stroke"],
+  dataAttributes: ["data-size", "data-two-tone", "data-animated"],
+  cssVars: [
+    "--culmen-icon-size",
+    "--culmen-icon-stroke",
+    "--culmen-icon-peak",
+    "--culmen-icon-body",
+  ],
   keyboard: {},
   a11y: { role: "img", wcag: ["1.1.1", "1.4.11"] },
   useWhen: [
