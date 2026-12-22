@@ -113,7 +113,11 @@ export function describeField<P extends FieldContract>(
     });
 
     test("exposes the data attribute of every prop", () => {
-      const { root } = mount({ label, required: true, disabled: true, invalid: true } as P);
+      const on = Object.entries(spec.props).filter(([, { type }]) => type === "boolean");
+      const { root } = mount({
+        label,
+        ...Object.fromEntries(on.map(([name]) => [name, true])),
+      } as P);
       const attributes = Object.values(spec.markup.attributes)
         .flat()
         .map((target) => (typeof target === "string" ? target : target.name))

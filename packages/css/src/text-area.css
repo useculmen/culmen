@@ -5,6 +5,7 @@
     --culmen-text-area-bg: var(--culmen-color-bg-surface);
     --culmen-text-area-border: var(--culmen-color-border-control);
     --culmen-text-area-min-height: calc(2 * var(--culmen-size-control-md));
+    --culmen-text-area-max-height: 50dvh;
 
     box-sizing: border-box;
     display: block;
@@ -43,6 +44,11 @@
       --culmen-text-area-border: var(--culmen-color-danger-border);
     }
 
+    &[data-grow] {
+      field-sizing: content;
+      max-block-size: max(var(--culmen-text-area-min-height), var(--culmen-text-area-max-height));
+    }
+
     &[data-size="sm"] {
       --culmen-text-area-min-height: calc(2 * var(--culmen-size-control-sm));
       padding-block: var(--culmen-space-1-5);
@@ -61,5 +67,26 @@
         font-size: 1rem;
       }
     }
+  }
+
+  .culmen-text-area__count {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+
+    &[data-over] {
+      color: var(--culmen-field-error-fg);
+    }
+  }
+
+  .culmen-text-area__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

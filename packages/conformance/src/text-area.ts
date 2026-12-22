@@ -7,6 +7,9 @@ import { describeTextField, type TextFieldContract } from "./text-field.ts";
 export interface TextAreaContract extends TextFieldContract {
   rows?: number;
   submitShortcut?: "mod+enter";
+  grow?: boolean;
+  characterLimit?: number;
+  defaultValue?: string;
 }
 
 export function describeTextArea(render: Render<TextAreaContract>, { scripted = true } = {}) {
@@ -34,6 +37,43 @@ export function describeTextArea(render: Render<TextAreaContract>, { scripted = 
       expect(area.value).toBe("one\ntwo");
       expect(area.rows).toBe(3);
       expect(submitted).toBe(false);
+    });
+
+    test.runIf(CSS.supports("field-sizing", "content"))(
+      "grows with its text, up to a limit",
+      () => {
+        const host = document.body.appendChild(document.createElement("div"));
+        disposers.push(render({ label: "Notes", grow: true }, host));
+        const area = host.querySelector("textarea")!;
+        area.style.setProperty("--culmen-text-area-max-height", "200px");
+        const heights = [1, 6, 60].map((lines) => {
+          area.value = Array.from({ length: lines }, () => "line").join("\n");
+          return area.offsetHeight;
+        });
+        expect(heights[1]).toBeGreaterThan(heights[0]!);
+        expect(heights[2]).toBe(200);
+      },
+    );
+
+    test.runIf(scripted)("counts down, lets text run over and then blocks the form", async () => {
+      const form = document.body.appendChild(document.createElement("form"));
+      disposers.push(render({ label: "Notes", characterLimit: 5, defaultValue: "ab" }, form));
+      const area = form.querySelector("textarea")!;
+      const count = form.querySelector(".culmen-text-area__count")!;
+      const status = form.querySelector("[role=status]")!;
+      expect(area.getAttribute("aria-describedby")).toBe(count.id);
+      expect(count.textContent).toBe("3 characters left");
+      await userEvent.type(area, "{End}cd");
+      await expect.poll(() => count.textContent).toBe("1 character left");
+      expect(form.checkValidity()).toBe(true);
+      await userEvent.type(area, "efg");
+      await expect.poll(() => count.textContent).toBe("2 characters too many");
+      expect(area.value).toBe("abcdefg");
+      expect(form.checkValidity()).toBe(false);
+      expect(status.textContent).toBe("");
+      await expect.poll(() => status.textContent, { timeout: 3000 }).toBe("2 characters too many");
+      await userEvent.type(area, "{Backspace}{Backspace}");
+      await expect.poll(() => form.checkValidity()).toBe(true);
     });
 
     test.runIf(scripted).each(["disabled", "aria-disabled"])(

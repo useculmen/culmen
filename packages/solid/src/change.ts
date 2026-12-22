@@ -81,7 +81,7 @@ export const createResetEffect = (
   createEffect(
     () => undefined,
     () => {
-      const { form } = element();
+      const form = element()?.form;
       form?.addEventListener("reset", followLater);
       return () => form?.removeEventListener("reset", followLater);
     },
