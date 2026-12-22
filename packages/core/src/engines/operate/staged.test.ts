@@ -210,6 +210,52 @@ test("a change asked for cannot be replaced or forgotten, and other values do no
   expect(waiting(staged.changes())).toEqual([later.id]);
 });
 
+test("undo puts the value back when the reply to a save was lost", async () => {
+  const { staged, stage, edit, write, values, name } = setup();
+  const save = write.getMockImplementation()!;
+  const loseReply = () =>
+    write.mockImplementationOnce(async (writes) => {
+      await save(writes);
+      throw new Error("offline");
+    });
+  const { id } = stage(planner, "Atlas");
+  loseReply();
+  await expect(staged.keep([id])).rejects.toThrow("offline");
+  expect(await staged.undo([id])).toMatchObject([{ status: "undone" }]);
+  expect(name()).toBe("Apollo");
+
+  write.mockRejectedValueOnce(new Error("offline"));
+  await expect(staged.keep([id])).rejects.toThrow("offline");
+  await staged.undo([id]);
+  expect(name()).toBe("Apollo");
+  expect(values.size).toBe(1);
+
+  loseReply();
+  await expect(staged.keep([id])).rejects.toThrow("offline");
+  const person = edit(ada, "Artemis");
+  await staged.undo([id, person.id]);
+  expect(name()).toBe("Apollo");
+});
+
+test("a value that moved before a recorded change comes back when that change is undone", async () => {
+  const { staged, edit, values, name } = setup();
+  edit(ada, "Artemis");
+  values.set("name", "Orion");
+  const agent = edit(planner, "Atlas");
+  await staged.undo([agent.id]);
+  expect(name()).toBe("Orion");
+});
+
+test("clearing right after an undo does not drop the undo", async () => {
+  const { staged, stage, name } = setup();
+  const { id } = stage(planner, "Atlas");
+  await staged.keep([id]);
+  const undoing = staged.undo([id]);
+  staged.clear();
+  await undoing;
+  expect(name()).toBe("Apollo");
+});
+
 test("a value changed elsewhere leaves another agent's proposal waiting", async () => {
   const { staged, stage, values } = setup();
   const first = stage(planner, "Atlas");
