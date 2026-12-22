@@ -64,6 +64,32 @@ test("groups in the order of the data, and leaves the rows of a closed group out
   });
 });
 
+test("goes on with the order it found for the same filters and sorts, also after a save", async () => {
+  const rows = source();
+  const getValue = vi.fn((row: object, key: string) => (row as Record<string, unknown>)[key]);
+  const counted = createMemoryRows({ rows: invoices, getRowId: ({ id }) => id, getValue });
+  const order = { filters: [], sorts: [{ key: "total", direction: "ascending" as const }] };
+  const idsOf = async (from: ReturnType<typeof source>, query: Partial<GridQuery>) =>
+    (await read(from, query)).rows.map(({ id }) => id);
+  expect(await idsOf(counted, { ...order, limit: 1 })).toEqual(["a"]);
+  const reads = getValue.mock.calls.length;
+  expect(await idsOf(counted, { ...order, offset: 1 })).toEqual(["c", "b"]);
+  expect(getValue).toHaveBeenCalledTimes(reads);
+
+  expect(await idsOf(rows, order)).toEqual(["a", "c", "b"]);
+  await rows.commit([{ rowId: "a", key: "total", value: 5000, version: "0" }]);
+  expect(await idsOf(rows, order)).toEqual(["a", "c", "b"]);
+  expect(await idsOf(rows, { ...order, sorts: [...order.sorts] })).toEqual(["c", "b", "a"]);
+});
+
+test("gives the rows with these ids as they are now", async () => {
+  const rows = source();
+  await rows.commit([{ rowId: "b", key: "total", value: 5, version: "0" }]);
+  expect(await rows.get(["b", "gone"], AbortSignal.timeout(1000))).toEqual([
+    { id: "b", version: "1", data: { ...invoices[1], total: 5 } },
+  ]);
+});
+
 test("saves edits to one row together and tells subscribers once", async () => {
   const rows = source();
   const listener = vi.fn();

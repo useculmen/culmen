@@ -42,6 +42,10 @@ export type EditResult =
 
 export interface RowSource<T> {
   query: (query: GridQuery, signal: AbortSignal) => Promise<GridPage<T>> | GridPage<T>;
+  get?: (
+    ids: readonly string[],
+    signal: AbortSignal,
+  ) => Promise<readonly GridRow<T>[]> | readonly GridRow<T>[];
   subscribe?: (onChange: (ids: readonly string[]) => void) => () => void;
   commit?: (edits: readonly CellEdit[]) => Promise<readonly EditResult[]>;
 }

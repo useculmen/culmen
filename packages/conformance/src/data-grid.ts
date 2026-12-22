@@ -1,0 +1,675 @@
+import "@culmen/tokens/theme.css";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
+import { propCases } from "@culmen/core";
+import type { DataTableSort } from "@culmen/core/data-table";
+import {
+  createMemoryRows,
+  type CellChange,
+  type GridColumn,
+  type GridPage,
+  type RowSource,
+} from "@culmen/core/engines/grid";
+import type { GridFilter } from "@culmen/core/filter";
+import spec from "@culmen/core/specs/data-grid";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { renderMarkup, structure } from "./markup.ts";
+import { expectNoAxeViolations } from "./overlay.ts";
+
+export interface GridTask {
+  id: string;
+  title: string;
+  points: number | null;
+  due: string;
+  status: string;
+  team: string;
+}
+
+export const dataGridColumns: readonly GridColumn<GridTask>[] = [
+  { key: "id", header: "Id", width: 5, pin: "start" },
+  { key: "title", header: "Title", width: 12, sortable: true, editable: true },
+  {
+    key: "points",
+    header: "Points",
+    type: "number",
+    width: 8,
+    sortable: true,
+    editable: true,
+  },
+  { key: "due", header: "Due", type: "date", width: 10, editable: true },
+  {
+    key: "status",
+    header: "Status",
+    width: 8,
+    options: [
+      { value: "todo", label: "To do" },
+      { value: "done", label: "Done" },
+    ],
+    editable: true,
+  },
+  { key: "team", header: "Team", width: 12 },
+];
+
+const tasks = (count: number): GridTask[] =>
+  Array.from({ length: count }, (_, at) => ({
+    id: `T-${at + 1}`,
+    title: `Task ${at + 1}`,
+    points: (at * 7) % 13,
+    due: "2026-12-01",
+    status: at % 2 === 0 ? "todo" : "done",
+    team: "Platform",
+  }));
+
+const memory = (count = 1000) =>
+  createMemoryRows({
+    rows: tasks(count),
+    getRowId: ({ id }) => id,
+    validate: ({ key, value }) =>
+      key === "points" && Number(value) < 0 ? "Points cannot be negative." : undefined,
+  });
+
+export interface DataGridContract extends SpecProps<typeof spec> {
+  class?: string;
+  source: RowSource<GridTask>;
+  columns?: readonly GridColumn<GridTask>[];
+  sort?: DataTableSort | null;
+  filters?: readonly GridFilter[];
+  onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
+  onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
+}
+
+export type Render = (
+  props: DataGridContract,
+  container: HTMLElement,
+) => { setProps: (props: Partial<DataGridContract>) => void; dispose: () => void };
+
+export const renderDataGridMarkup: Render = (
+  { source: _source, density, class: className },
+  container,
+) => ({
+  dispose: renderMarkup(spec)(
+    { ...(density && { density }), ...(className && { class: className }) },
+    container,
+  ),
+  setProps: () => {},
+});
+
+const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+const settle = async () => {
+  for (let index = 0; index < 3; index += 1) await frame();
+};
+
+const addButton = () => {
+  const button = document.body.appendChild(document.createElement("button"));
+  button.textContent = "Outside";
+  return button;
+};
+
+const focused = () => {
+  const { activeElement } = document;
+  return `${activeElement?.parentElement?.ariaRowIndex}/${activeElement?.ariaColIndex}`;
+};
+
+const inView = (cell: Element, grid: Element) => {
+  const box = cell.getBoundingClientRect();
+  const edges = grid.getBoundingClientRect();
+  const head = grid.querySelector(".culmen-data-grid__head")!.getBoundingClientRect();
+  const pinned = grid.querySelector('[data-pin="start"]')!.getBoundingClientRect();
+  return (
+    box.top >= head.bottom - 1 &&
+    box.bottom <= edges.top + grid.clientHeight + 1 &&
+    box.left >= pinned.right - 1 &&
+    box.right <= edges.left + grid.clientWidth + 1
+  );
+};
+
+export function describeDataGrid(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = async (overrides: Partial<DataGridContract> = {}, style = "") => {
+    const host = document.createElement("main");
+    host.style.cssText = `block-size: 20rem; inline-size: 30rem; ${style}`;
+    document.body.append(host);
+    const { dispose, setProps } = render({ source: memory(), ...overrides }, host);
+    disposers.push(dispose);
+    await settle();
+    const root = host.querySelector<HTMLElement>(".culmen-data-grid")!;
+    const grid = root.querySelector<HTMLElement>('[role="grid"]')!;
+    const cell = (row: number, column: number) =>
+      root.querySelector<HTMLElement>(
+        `.culmen-data-grid__row[aria-rowindex="${row + 1}"] > [aria-colindex="${column}"]`,
+      )!;
+    return {
+      host,
+      root,
+      grid,
+      cell,
+      setProps,
+      header: (column: number) => cell(0, column),
+      drawn: () => [...root.querySelectorAll<HTMLElement>(".culmen-data-grid__rows > *")],
+      field: () => root.querySelector<HTMLInputElement>(".culmen-data-grid__editor"),
+      problem: () => root.querySelector<HTMLElement>(".culmen-data-grid__problem"),
+      choice: (label: string) =>
+        [...root.querySelectorAll("button")].find((button) => button.textContent === label)!,
+      said: () => root.querySelector(".culmen-data-grid__status")!.textContent,
+      titles: (count = 3) => Array.from({ length: count }, (_, at) => cell(at + 1, 2).textContent),
+      scrollTo: async (top: number) => {
+        grid.scrollTop = top;
+        await settle();
+      },
+      press: async (keys: string) => {
+        await userEvent.keyboard(keys);
+        await settle();
+      },
+      click: async (element: Element) => {
+        await userEvent.click(element);
+        await settle();
+      },
+    };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+    document.body.removeAttribute("dir");
+  });
+
+  const cases = propCases(spec).map((props) => [JSON.stringify(props), props] as const);
+
+  describe.each(["light", "dark"])("DataGrid in %s mode", (mode) => {
+    test.each(cases)("%s passes axe", async (_, props) => {
+      document.body.dataset.mode = mode;
+      await mount(props);
+      await expectNoAxeViolations();
+    });
+  });
+
+  describe("DataGrid spec conformance", () => {
+    test("renders the markup in the spec", async () => {
+      const { root } = await mount({ source: memory(2) });
+      const rendered = root.cloneNode(true) as Element;
+      for (const element of [rendered, ...rendered.querySelectorAll("[style]")])
+        element.removeAttribute("style");
+      const expected = document.createElement("div");
+      disposers.push(renderDataGridMarkup({ source: memory(2) }, expected).dispose);
+      expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
+    });
+
+    test("defines every documented CSS variable", async () => {
+      const style = getComputedStyle((await mount()).root);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+    });
+
+    test("forwards class to the root", async () => {
+      const { root } = await mount({ class: "app-tasks" });
+      expect(root.classList.contains("app-tasks")).toBe(true);
+    });
+
+    test("draws rows at least 24 CSS pixels high, less in compact density", async () => {
+      const heights = [];
+      for (const density of spec.props.density.type)
+        heights.push((await mount({ density })).cell(1, 1).parentElement!.offsetHeight);
+      expect(heights[1]).toBeGreaterThanOrEqual(24);
+      expect(heights[0]).toBeGreaterThan(heights[1]!);
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid rows", () => {
+    test("keeps the focus and the picked choice when it gets new column objects", async () => {
+      const { cell, click, press, setProps, field } = await mount();
+      const copies = () => dataGridColumns.map((column) => ({ ...column }));
+      await click(cell(1, 2));
+      setProps({ columns: copies() });
+      await settle();
+      expect(document.activeElement).toBe(cell(1, 2));
+      const choice = dataGridColumns.findIndex(({ options }) => options) + 1;
+      await click(cell(1, choice));
+      await press("{F2}");
+      const other = [...(field() as unknown as HTMLSelectElement).options].at(-1)!.value;
+      await userEvent.selectOptions(field()!, other);
+      setProps({ columns: copies() });
+      await settle();
+      expect(field()!.value).toBe(other);
+    });
+
+    test("keeps only rows near the view in the page and says where each one is", async () => {
+      const { grid, drawn, cell, header, scrollTo } = await mount();
+      expect(grid.ariaRowCount).toBe("1001");
+      const [slot] = drawn();
+      const count = drawn().length;
+      expect(count).toBeLessThan(30);
+      await scrollTo(18_000);
+      expect(drawn()).toHaveLength(count);
+      expect(drawn()[0]).toBe(slot);
+      expect(cell(501, 1).textContent).toBe("T-501");
+      const top = header(1).getBoundingClientRect().bottom;
+      expect(cell(501, 1).getBoundingClientRect().top).toBeCloseTo(top, 0);
+      await scrollTo(1_000_000);
+      expect(drawn().at(-1)!.ariaRowIndex).toBe("1001");
+      expect(cell(1000, 1).getBoundingClientRect().bottom).toBeCloseTo(
+        grid.getBoundingClientRect().top + grid.clientHeight,
+        0,
+      );
+    });
+
+    test("keeps a pinned column in view while the others scroll under it", async () => {
+      const { grid, cell, header } = await mount();
+      const left = cell(1, 1).getBoundingClientRect().left;
+      const second = cell(1, 2).getBoundingClientRect().left;
+      grid.scrollLeft = 120;
+      await settle();
+      expect(cell(1, 1).getBoundingClientRect().left).toBeCloseTo(left, 0);
+      expect(header(1).getBoundingClientRect().left).toBeCloseTo(left, 0);
+      expect(cell(1, 2).getBoundingClientRect().left).toBeCloseTo(second - 120, 0);
+      expect(header(2).getBoundingClientRect().left).toBeCloseTo(second - 120, 0);
+    });
+
+    test("is busy and leaves rows empty until they are loaded", async () => {
+      const rows = memory();
+      const answers: (() => void)[] = [];
+      const { grid, cell, scrollTo } = await mount({
+        source: {
+          query: (query, signal) =>
+            new Promise<GridPage<GridTask>>((resolve) => {
+              answers.push(() => resolve(rows.query(query, signal)));
+            }),
+        },
+      });
+      expect(grid.ariaBusy).toBe("true");
+      expect(cell(1, 2).textContent).toBe("");
+      answers.shift()!();
+      await settle();
+      expect(grid.ariaBusy).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Task 1");
+      await scrollTo(18_000);
+      expect(grid.ariaBusy).toBe("true");
+      expect(cell(505, 2).textContent).toBe("");
+      expect(cell(505, 2).hasAttribute("aria-readonly")).toBe(false);
+    });
+
+    test("says that rows could not load and loads them again when asked", async () => {
+      const rows = memory();
+      let offline = true;
+      const { root, choice, click, titles, said } = await mount({
+        source: {
+          query: async (query, signal) => {
+            if (offline) throw new Error("offline");
+            return rows.query(query, signal);
+          },
+        },
+      });
+      expect(said()).toBe("The rows could not be loaded.");
+      await expectNoAxeViolations();
+      offline = false;
+      await click(choice("Try again"));
+      expect(titles(1)).toEqual(["Task 1"]);
+      expect(root.querySelector(".culmen-data-grid__failure")).toBeNull();
+    });
+
+    test("says when no row matches, and goes back to the top for new filters", async () => {
+      const { root, grid, setProps, scrollTo, titles } = await mount();
+      await scrollTo(9000);
+      setProps({ filters: [{ key: "status", operator: "is", values: ["done"] }] });
+      await settle();
+      expect(grid.scrollTop).toBe(0);
+      expect(titles()).toEqual(["Task 2", "Task 4", "Task 6"]);
+      setProps({ filters: [{ key: "status", operator: "is", values: ["none"] }] });
+      await settle();
+      expect(root.querySelector(".culmen-data-grid__empty")!.textContent).toBe("No results.");
+      await expectNoAxeViolations();
+    });
+
+    test("holds its place while it is hidden and when the density changes", async () => {
+      const { host, drawn, cell, setProps, scrollTo, header } = await mount({}, "display: none");
+      expect(drawn()).toHaveLength(0);
+      host.style.display = "";
+      await settle();
+      await scrollTo(3600);
+      const atTop = () =>
+        cell(101, 1).getBoundingClientRect().top - header(1).getBoundingClientRect().bottom;
+      expect(atTop()).toBeCloseTo(0, 0);
+      host.style.display = "none";
+      await settle();
+      host.style.display = "";
+      await settle();
+      expect(atTop()).toBeCloseTo(0, 0);
+      setProps({ density: "compact" });
+      await settle();
+      expect(atTop()).toBeCloseTo(0, 0);
+    });
+
+    test("shows every row of a short list in a container without a height", async () => {
+      const { grid, drawn } = await mount({ source: memory(5) }, "block-size: auto");
+      expect(drawn()).toHaveLength(5);
+      expect(grid.scrollHeight).toBe(grid.clientHeight);
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid keyboard", () => {
+    test("has one tab stop, and moves the focus with the keys", async () => {
+      const { root, press } = await mount();
+      const after = addButton();
+      await press("{Tab}");
+      expect(focused()).toBe("2/1");
+      await press("{ArrowDown}{ArrowRight}{ArrowRight}");
+      expect(focused()).toBe("3/3");
+      expect(root.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      await press("{ArrowUp}{ArrowUp}{Home}{ArrowUp}");
+      expect(focused()).toBe("1/1");
+      await press("{Tab}");
+      expect(document.activeElement).toBe(after);
+      await press("{Shift>}{Tab}{/Shift}");
+      expect(focused()).toBe("1/1");
+    });
+
+    test("shows the whole active cell, clear of the header and the pinned column", async () => {
+      const { grid, cell, press, click } = await mount();
+      await click(cell(1, 2));
+      for (const keys of [
+        "{End}",
+        "{PageDown}",
+        "{PageDown}",
+        "{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}",
+        "{PageUp}",
+        "{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}",
+        "{Control>}{End}{/Control}",
+      ]) {
+        await press(keys);
+        expect(document.activeElement!.role).toBe("gridcell");
+        expect(inView(document.activeElement!, grid), keys).toBe(true);
+      }
+      expect(focused()).toBe("1001/6");
+      await press("{Control>}{Home}{/Control}");
+      expect(focused()).toBe("2/1");
+      expect(grid.scrollTop).toBe(0);
+    });
+
+    test("holds the focus itself while the active cell is away, and goes back at the next key", async () => {
+      const { grid, cell, press, click, scrollTo } = await mount();
+      await click(cell(3, 2));
+      await scrollTo(60);
+      expect(focused()).toBe("4/2");
+      await scrollTo(9000);
+      expect(document.activeElement).toBe(grid);
+      expect(grid.tabIndex).toBe(0);
+      expect(grid.scrollTop).toBe(9000);
+      await press("{ArrowDown}");
+      expect(focused()).toBe("5/2");
+      await scrollTo(9000);
+      await press("New name{Enter}");
+      expect(cell(4, 2).textContent).toBe("New name");
+    });
+
+    test("moves the other way with the arrows in right-to-left text", async () => {
+      document.body.dir = "rtl";
+      const { cell, click, press, grid } = await mount();
+      await click(cell(1, 2));
+      await press("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+      expect(focused()).toBe("2/5");
+      const box = document.activeElement!.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(grid.getBoundingClientRect().left - 1);
+    });
+
+    test("sorts with Enter and with a click, says so, and marks the header", async () => {
+      const onSortChange = vi.fn();
+      const { header, click, press, titles, said, grid, scrollTo } = await mount({ onSortChange });
+      await scrollTo(9000);
+      await click(header(3));
+      expect(header(3).ariaSort).toBe("ascending");
+      expect(header(2).ariaSort).toBe("none");
+      expect(header(1).ariaSort).toBeNull();
+      expect(said()).toBe("Sorted by Points, ascending");
+      expect(grid.scrollTop).toBe(0);
+      expect(titles()).toEqual(["Task 1", "Task 14", "Task 27"]);
+      await press("{Enter}");
+      expect(header(3).ariaSort).toBe("descending");
+      expect(focused()).toBe("1/3");
+      expect(onSortChange).toHaveBeenLastCalledWith(
+        { key: "points", direction: "descending" },
+        expect.objectContaining({ reason: "sort-press", source: "keyboard" }),
+      );
+      await press("{Enter}");
+      expect(onSortChange.mock.lastCall![0]).toBeNull();
+      expect(titles()).toEqual(["Task 1", "Task 2", "Task 3"]);
+    });
+
+    test("keeps a controlled or refused sort as it was", async () => {
+      const { header, click, setProps } = await mount({ sort: null });
+      await click(header(2));
+      expect(header(2).ariaSort).toBe("none");
+      setProps({ sort: { key: "title", direction: "descending" } });
+      await settle();
+      expect(header(2).ariaSort).toBe("descending");
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid editing", () => {
+    test("replaces a value by typing, saves it with Enter and moves down", async () => {
+      const onCellsChange = vi.fn();
+      const { cell, click, press, field } = await mount({ onCellsChange });
+      await click(cell(1, 2));
+      await press("Plan");
+      expect(document.activeElement).toBe(field());
+      expect(field()!.value).toBe("Plan");
+      await expectNoAxeViolations();
+      await press("{Enter}");
+      expect(field()).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Plan");
+      expect(focused()).toBe("3/2");
+      expect(onCellsChange).toHaveBeenCalledExactlyOnceWith(
+        [{ rowId: "T-1", key: "title", value: "Plan", before: "Task 1", version: "0" }],
+        expect.objectContaining({ reason: "cell-edit", source: "keyboard" }),
+      );
+    });
+
+    test("edits the value with F2 or a double click, and gives up with Escape", async () => {
+      const { cell, click, press, field } = await mount();
+      await click(cell(1, 2));
+      await press("{F2} b{Escape}");
+      expect(cell(1, 2).textContent).toBe("Task 1");
+      expect(document.activeElement).toBe(cell(1, 2));
+      await userEvent.dblClick(cell(2, 2));
+      await settle();
+      expect(document.activeElement).toBe(field());
+      const box = field()!.getBoundingClientRect();
+      const under = cell(2, 2).getBoundingClientRect();
+      expect(box.left).toBeCloseTo(under.left, 0);
+      expect(box.top).toBeCloseTo(under.top, 0);
+      expect(box.width).toBeCloseTo(under.width, 0);
+      await press(" b");
+      await click(cell(5, 3));
+      expect(cell(2, 2).textContent).toBe("Task 2 b");
+      expect(focused()).toBe("6/3");
+    });
+
+    test("saves with Tab and moves right through a number, a date and a choice", async () => {
+      const { cell, click, press, field } = await mount();
+      await click(cell(1, 3));
+      await press("42{Tab}");
+      expect(cell(1, 3).textContent).toBe("42");
+      await press("{F2}");
+      expect(field()!.type).toBe("date");
+      await userEvent.fill(field()!, "2026-03-09");
+      await press("{Tab}{Enter}");
+      expect(cell(1, 4).textContent).toContain("2026");
+      expect(cell(1, 4).textContent).toContain("9");
+      await userEvent.selectOptions(field()!, "Done");
+      await press("{Tab}");
+      expect(cell(1, 5).textContent).toBe("Done");
+      expect(focused()).toBe("2/6");
+      expect(cell(1, 6).ariaReadOnly).toBe("true");
+      expect(cell(1, 5).ariaReadOnly).toBeNull();
+      await press("x{F2}{Enter}{Delete}");
+      expect(field()).toBeNull();
+      expect(cell(1, 6).textContent).toBe("Platform");
+    });
+
+    test("starts a choice or a date with the typed key", async () => {
+      const { cell, click, press, field, problem } = await mount();
+      await click(cell(1, 5));
+      await press("d");
+      expect(field()!.value).toBe("done");
+      await press("{Enter}");
+      expect(cell(1, 5).textContent).toBe("Done");
+      await click(cell(1, 4));
+      await press("x{Enter}");
+      expect(cell(1, 4).dataset.status).toBeUndefined();
+      await press("{F2}{Backspace}{Enter}");
+      expect(problem()!.textContent).toBe("Enter a full date.");
+      await press("{Escape}");
+      expect(cell(2, 4).textContent).toBe(cell(1, 4).textContent);
+    });
+
+    test("keeps a value it cannot read, says why, and does not let go of it", async () => {
+      const { cell, click, press, field, problem, said } = await mount();
+      const outside = addButton();
+      await click(cell(1, 3));
+      await press("lots{Enter}");
+      expect(field()!.value).toBe("lots");
+      expect(field()!.ariaInvalid).toBe("true");
+      expect(field()!.getAttribute("aria-describedby")).toBe(problem()!.querySelector("[id]")!.id);
+      expect(problem()!.textContent).toBe("Enter a number.");
+      expect(said()).toBe("Enter a number.");
+      await expectNoAxeViolations();
+      await click(cell(5, 5));
+      expect(document.activeElement).toBe(field());
+      await click(outside);
+      expect(field()!.value).toBe("lots");
+      await userEvent.fill(field()!, "8");
+      await settle();
+      expect(problem()).toBeNull();
+      await press("{Enter}");
+      expect(cell(1, 3).textContent).toBe("8");
+    });
+
+    test("saves when the focus leaves the grid", async () => {
+      const { cell, click, press, field } = await mount();
+      const outside = addButton();
+      await click(cell(1, 2));
+      await press("Left");
+      await click(outside);
+      expect(field()).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Left");
+      expect(document.activeElement).toBe(outside);
+    });
+
+    test("keeps typed text and the focus when the open editor scrolls away", async () => {
+      const { cell, click, press, field, scrollTo } = await mount();
+      await click(cell(2, 2));
+      await press("Half a na");
+      const input = field();
+      await scrollTo(9000);
+      expect(field()).toBe(input);
+      expect(document.activeElement).toBe(input);
+      await press("me{Enter}");
+      expect(focused()).toBe("4/2");
+      expect(cell(2, 2).textContent).toBe("Half a name");
+    });
+
+    test("clears a cell with Delete, and keeps an edited row in its place", async () => {
+      const { cell, click, press, titles } = await mount({
+        sort: { key: "points", direction: "ascending" },
+      });
+      await click(cell(1, 3));
+      await press("99{Enter}{Delete}");
+      expect([cell(1, 3).textContent, cell(2, 3).textContent]).toEqual(["99", ""]);
+      expect(titles()).toEqual(["Task 1", "Task 14", "Task 27"]);
+    });
+
+    test("leaves the cell as it was when the change is refused", async () => {
+      const commit = vi.fn();
+      const { cell, click, press, field } = await mount({
+        source: { ...memory(), commit },
+        onCellsChange: (_, details) => details.cancel(),
+      });
+      await click(cell(1, 2));
+      await press("Other{Enter}");
+      expect(field()).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Task 1");
+      expect(commit).not.toHaveBeenCalled();
+    });
+
+    test("shows what others change at once", async () => {
+      const source = memory();
+      const { cell } = await mount({ source });
+      await source.commit([{ rowId: "T-2", key: "title", value: "Theirs", version: "0" }]);
+      await settle();
+      expect(cell(2, 2).textContent).toBe("Theirs");
+    });
+
+    test("asks which value to keep in a conflict, by keyboard and by mouse", async () => {
+      const rows = memory();
+      const theirs = (value: string, version: string) =>
+        rows.commit([{ rowId: "T-1", key: "title", value, version }]);
+      const { subscribe: _, ...source } = rows;
+      const { cell, click, press, problem, choice, said } = await mount({ source });
+      await theirs("Theirs", "0");
+      await click(cell(1, 2));
+      await press("Mine{Enter}");
+      expect(cell(1, 2).textContent).toBe("Mine");
+      expect(cell(1, 2).dataset.status).toBe("conflict");
+      expect(cell(1, 2).ariaInvalid).toBe("true");
+      expect(getComputedStyle(cell(1, 2), "::after").content).toContain("\u2260");
+      expect(said()).toBe("Title, row 2: This changed to Theirs in the meantime.");
+      expect(problem()).toBeNull();
+      await press("{ArrowUp}");
+      expect(problem()!.textContent).toContain("This changed to Theirs in the meantime.");
+      expect(cell(1, 2).getAttribute("aria-describedby")).toBe(
+        problem()!.querySelector("[id]")!.id,
+      );
+      await expectNoAxeViolations();
+      await press("{Tab}");
+      expect(document.activeElement).toBe(choice("Keep mine"));
+      await press("{Escape}");
+      expect(document.activeElement).toBe(cell(1, 2));
+      await press("{Tab}{Enter}");
+      expect(problem()).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Mine");
+      expect(cell(1, 2).dataset.status).toBeUndefined();
+      expect(document.activeElement).toBe(cell(1, 2));
+
+      await theirs("Again", "2");
+      await press("Mine too{Enter}{ArrowUp}");
+      await click(choice("Take theirs"));
+      expect(cell(1, 2).textContent).toBe("Again");
+      expect(document.activeElement).toBe(cell(1, 2));
+    });
+
+    test("shows why a value was rejected, and drops it when asked", async () => {
+      const { cell, click, press, problem, choice } = await mount();
+      await click(cell(1, 3));
+      await press("-5{Enter}{ArrowUp}");
+      expect(cell(1, 3).textContent).toBe("-5");
+      expect(cell(1, 3).dataset.status).toBe("rejected");
+      expect(problem()!.textContent).toContain("Points cannot be negative.");
+      await click(choice("Discard my change"));
+      expect(cell(1, 3).textContent).toBe("0");
+      expect(problem()).toBeNull();
+    });
+
+    test("marks an edit that was not saved, and saves it when asked again", async () => {
+      const rows = memory();
+      let offline = true;
+      const { cell, click, press, choice, said } = await mount({
+        source: {
+          ...rows,
+          commit: async (edits) => {
+            if (offline) throw new Error("offline");
+            return rows.commit(edits);
+          },
+        },
+      });
+      await click(cell(1, 2));
+      await press("Later{Enter}{ArrowUp}");
+      expect(cell(1, 2).textContent).toBe("Later");
+      expect(cell(1, 2).dataset.status).toBe("unsaved");
+      expect(said()).toBe("Title, row 2: This change is not saved yet.");
+      offline = false;
+      await click(choice("Try again"));
+      expect(cell(1, 2).dataset.status).toBeUndefined();
+      expect(cell(1, 2).textContent).toBe("Later");
+    });
+  });
+}
