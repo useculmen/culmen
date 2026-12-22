@@ -8,7 +8,8 @@ type ItemSpec = "string" | "number" | Record<string, DataSpec>;
 export type DataSpec = Described &
   (
     | { type: "string" | "number" | "boolean" | "content" | "component" | "components" }
-    | { type: "option"; options: readonly string[] }
+    | { type: "url"; loads?: "image" | "video" | "audio" }
+    | { type: "option"; options: readonly (string | number)[] }
     | { type: "list"; of: ItemSpec; strings?: true; single?: true }
   );
 
@@ -27,6 +28,7 @@ export interface DataProblem {
 
 export const dataType = (spec: DataSpec): string => {
   if (spec.type === "option") return `one of ${spec.options.join(", ")}`;
+  if (spec.type === "url") return "a web, mail or phone address";
   if (spec.type === "content" || spec.type === "components") return spec.type;
   if (spec.type !== "list") return `a ${spec.type}`;
   if (typeof spec.of === "string")
@@ -40,6 +42,16 @@ export const dataType = (spec: DataSpec): string => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const addressSchemes = new Set(["http:", "https:", "mailto:", "tel:"]);
+
+export const isSafeUrl = (url: string): boolean => {
+  try {
+    return addressSchemes.has(new URL(url, "https://relative.invalid/").protocol);
+  } catch {
+    return false;
+  }
+};
+
 const show = (value: unknown) => {
   try {
     return JSON.stringify(value) ?? String(value);
@@ -51,9 +63,9 @@ const show = (value: unknown) => {
 const checkValue = (spec: DataSpec, name: string, value: unknown): DataProblem[] => {
   if (spec.type === "content" || spec.type === "component" || spec.type === "components") return [];
   const wrong = [{ name, message: `${name} takes ${dataType(spec)}, not ${show(value)}.` }];
-  if (spec.type === "option")
-    return typeof value === "string" && spec.options.includes(value) ? [] : wrong;
+  if (spec.type === "option") return spec.options.some((option) => option === value) ? [] : wrong;
   if (spec.type === "number") return Number.isFinite(value) ? [] : wrong;
+  if (spec.type === "url") return typeof value === "string" && isSafeUrl(value) ? [] : wrong;
   if (spec.type !== "list") return typeof value === spec.type ? [] : wrong;
   const { of, strings, single } = spec;
   if (!Array.isArray(value)) return single && typeof value === of ? [] : wrong;

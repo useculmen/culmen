@@ -1,0 +1,297 @@
+import { changedBy, type ChangeDetails, type ComponentSpec } from "@culmen/core";
+import type { A2uiSurface as A2uiSurfaceModel, A2uiValue } from "@culmen/core/adapters/a2ui";
+import { createA2uiCatalog, culmenCatalogId } from "@culmen/core/adapters/a2ui-catalog";
+import type { A2uiComponent } from "@culmen/core/adapters/a2ui-messages";
+import { a2uiSlots } from "@culmen/core/adapters/a2ui-props";
+import { writeA2uiData } from "@culmen/core/adapters/a2ui";
+import { render } from "@solidjs/web";
+import { createSignal, flush, type Component } from "solid-js";
+import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { A2uiSurface, type A2uiRenderer } from "../a2ui-surface/a2ui-surface.tsx";
+import { culmenCatalogs, loadA2uiRenderer } from "./a2ui-catalog.tsx";
+import { culmenComponents } from "./components.ts";
+
+const specs = Object.values(
+  import.meta.glob<ComponentSpec>("../../../core/src/specs/*.ts", {
+    eager: true,
+    import: "default",
+  }),
+);
+const listed = Object.keys(createA2uiCatalog(specs).components);
+
+let dispose: (() => void) | undefined;
+afterEach(() => {
+  dispose?.();
+  document.body.replaceChildren();
+});
+
+const mount = (components: A2uiComponent[], start: A2uiValue, refuse = false) => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const [data, setData] = createSignal<A2uiValue>(start);
+  const onDataChange = vi.fn((path: string, value: A2uiValue, details: ChangeDetails) => {
+    if (refuse) details.cancel();
+    else setData((before) => writeA2uiData(before, path, value));
+  });
+  const onMessage = vi.fn();
+  const surface = (): A2uiSurfaceModel => ({
+    id: "s",
+    catalogId: culmenCatalogId,
+    sendDataModel: false,
+    data: data(),
+    components: Object.fromEntries(components.map((component) => [component.id, component])),
+  });
+  dispose = render(
+    () => (
+      <A2uiSurface
+        surface={surface()}
+        catalogs={culmenCatalogs}
+        onDataChange={onDataChange}
+        onMessage={onMessage}
+      />
+    ),
+    container,
+  );
+  flush();
+  return { container, onDataChange, onMessage, setData };
+};
+
+test("draws every component that the catalog lists, with the children its spec names", () => {
+  expect(Object.keys(culmenComponents).toSorted()).toEqual(listed.toSorted());
+  const slots = Object.fromEntries(specs.map((spec) => [spec.name, a2uiSlots(spec)]));
+  for (const [name, entry] of Object.entries(culmenComponents))
+    expect([name, entry.slots ?? []]).toEqual([name, slots[name]]);
+});
+
+const field = { label: "Seat", value: { "@path": "/value" } };
+const choices = { ...field, items: [{ value: "a", label: "Window" }] };
+const content = { children: "Seat" };
+const group = { children: ["seat"] };
+const samples: Readonly<Record<string, Record<string, unknown>>> = {
+  Button: content,
+  Toggle: content,
+  Checkbox: content,
+  Switch: content,
+  Combobox: choices,
+  NativeSelect: choices,
+  RadioGroup: choices,
+  Select: choices,
+  Text: content,
+  Badge: content,
+  Heading: { ...content, level: 3 },
+  Link: { ...content, href: "https://a.example/" },
+  Stack: group,
+  Grid: group,
+  Card: { title: "Seat", footer: "seat" },
+  Alert: { title: "Seat" },
+  Avatar: { name: "Seat" },
+  Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
+  Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
+};
+
+test.each(listed)("draws %s from an agent's description", async (name) => {
+  const { container } = mount(
+    [
+      { id: "root", component: name, ...(samples[name] ?? field) },
+      { id: "seat", component: "Text", children: "Seat" },
+    ],
+    {},
+  );
+  await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
+  if (name === "Separator") expect(container.querySelector("[role=separator]")).not.toBeNull();
+  else if (name === "Avatar")
+    expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
+  else expect(container.textContent).toContain("Seat");
+});
+
+const bind = (value: unknown, path: string, data: Record<string, A2uiValue>): unknown => {
+  if (typeof value === "object" && !Array.isArray(value)) return value;
+  data[path] = value as A2uiValue;
+  return { "@path": `/${path}` };
+};
+
+test.each(listed)("draws %s when its data arrives late", async (name) => {
+  const { slots = [] }: { slots?: readonly string[] } = culmenComponents[name]!;
+  const data: Record<string, A2uiValue> = { value: name === "NumberField" ? 1 : "a" };
+  const bound = Object.fromEntries(
+    Object.entries(samples[name] ?? field).map(([prop, value]) => [
+      prop,
+      slots.some((slot) => slot.startsWith(prop)) ? value : bind(value, prop, data),
+    ]),
+  );
+  const { container, setData } = mount(
+    [
+      { id: "root", component: "Stack", children: ["subject", "after"] },
+      { id: "subject", component: name, ...bound },
+      { id: "seat", component: "Text", children: "Seat" },
+      { id: "after", component: "Text", children: { "@path": "/after" } },
+    ],
+    {},
+  );
+  await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
+  setData({ ...data, after: "Arrived" });
+  flush();
+  await expect.poll(() => container.textContent).toContain("Arrived");
+  if (name === "Avatar")
+    expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
+  else if (name !== "Separator") expect(container.textContent).toContain("Seat");
+});
+
+test("keeps a child up to date after the parent around it has changed", async () => {
+  const { container, setData } = mount(
+    [
+      { id: "root", component: "Card", title: { "@path": "/title" }, children: ["seat"] },
+      { id: "seat", component: "Text", children: { "@path": "/seat" } },
+    ],
+    { title: "Flight", seat: "12A" },
+  );
+  await expect.poll(() => container.textContent).toBe("Flight12A");
+  const seat = container.querySelector(".culmen-text");
+  setData({ title: "Train", seat: "12A" });
+  flush();
+  setData({ title: "Train", seat: "4C" });
+  flush();
+  expect(container.textContent).toBe("Train4C");
+  expect(container.querySelector(".culmen-text")).toBe(seat);
+});
+
+test("leaves out a component that fails, keeps the rest working and draws it once it can", async () => {
+  const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+  const { container, setData } = mount(
+    [
+      { id: "root", component: "Stack", children: ["events", "seat"] },
+      {
+        id: "events",
+        component: "Timeline",
+        timeZone: { "@path": "/zone" },
+        events: [{ id: "a", title: "Boarding", time: "2026-10-14" }],
+      },
+      { id: "seat", component: "Text", children: { "@path": "/seat" } },
+    ],
+    { zone: "Mars", seat: "12A" },
+  );
+  await expect.poll(() => container.textContent).toBe("12A");
+  expect(report).toHaveBeenCalledExactlyOnceWith(expect.any(RangeError));
+  setData({ zone: "Mars", seat: "4C" });
+  flush();
+  expect(container.textContent).toBe("4C");
+  setData({ zone: "Europe/Berlin", seat: "4C" });
+  flush();
+  expect(container.textContent).toContain("Boarding");
+  report.mockRestore();
+});
+
+const draw = (Drawn: Component) => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const stop = render(() => <Drawn />, container);
+  flush();
+  return { container, stop };
+};
+
+test("tries again on the next surface when a component could not be loaded", async () => {
+  const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+  const lost = new Error("offline");
+  const load = vi.fn(async (): Promise<A2uiRenderer> => () => "Seat");
+  load.mockRejectedValueOnce(lost);
+  const Seat = loadA2uiRenderer(load) as Component;
+  const first = draw(Seat);
+  await expect.poll(() => first.container.childElementCount).toBe(0);
+  expect(report).toHaveBeenCalledExactlyOnceWith(lost);
+  first.stop();
+  const second = draw(Seat);
+  await expect.poll(() => second.container.textContent).toBe("Seat");
+  second.stop();
+  report.mockRestore();
+});
+
+test("tells the agent which button a person pressed, once its checks pass", async () => {
+  const { container, onMessage, setData } = mount(
+    [
+      {
+        id: "root",
+        component: "Button",
+        children: "Book",
+        startIcon: "check",
+        action: { event: { name: "book", context: { seat: { "@path": "/seat" } } } },
+        "@checks": [
+          {
+            condition: { "@call": "required", args: { value: { "@path": "/seat" } } },
+            message: "Choose a seat",
+          },
+        ],
+      },
+    ],
+    {},
+  );
+  await expect.poll(() => container.querySelector("button")).not.toBeNull();
+  const button = container.querySelector("button")!;
+  expect(button.disabled).toBe(true);
+  setData({ seat: "12A" });
+  flush();
+  await userEvent.click(button);
+  expect(onMessage).toHaveBeenCalledOnce();
+  const [message, details] = onMessage.mock.lastCall!;
+  expect(message).toMatchObject({
+    version: "1.0",
+    action: { name: "book", sourceComponentId: "root", context: { seat: "12A" } },
+  });
+  expect(changedBy(details)).toBe("person");
+});
+
+const site = {
+  id: "root",
+  component: "InputGroup",
+  label: "Site",
+  end: "check",
+  value: { "@path": "/site" },
+  "@checks": [
+    {
+      condition: { "@call": "required", args: { value: { "@path": "/site" } } },
+      message: "Add it",
+    },
+  ],
+};
+const check = { id: "check", component: "Checkbox", children: "Public", checked: true };
+
+test("writes an edit to the data, keeps focus and shows what a check says", async () => {
+  const { container, onDataChange } = mount([site, check], { site: "a" });
+  await expect.poll(() => container.querySelectorAll("input").length).toBe(2);
+  const input = container.querySelector<HTMLInputElement>("input:not([type=checkbox])")!;
+  await userEvent.type(input, "bc");
+  expect(container.querySelector("input:not([type=checkbox])")).toBe(input);
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe("abc");
+  expect(onDataChange.mock.lastCall!.slice(0, 2)).toEqual(["/site", "abc"]);
+  expect(changedBy(onDataChange.mock.lastCall![2])).toBe("person");
+  await userEvent.clear(input);
+  await expect.poll(() => container.textContent).toContain("Add it");
+  const box = container.querySelector<HTMLInputElement>("input[type=checkbox]")!;
+  await userEvent.click(box);
+  expect(box.checked).toBe(false);
+});
+
+test("puts back an edit that the app refuses", async () => {
+  const { container } = mount([site, check], { site: "a" }, true);
+  await expect.poll(() => container.querySelectorAll("input").length).toBe(2);
+  const input = container.querySelector<HTMLInputElement>("input:not([type=checkbox])")!;
+  await userEvent.type(input, "b");
+  expect(input.value).toBe("a");
+});
+
+test("opens only safe addresses, and keeps a picture out until the app allows it", async () => {
+  const { container } = mount(
+    [
+      { id: "root", component: "Stack", children: ["bad", "good", "face"] },
+      { id: "bad", component: "Link", children: "Bad", href: " JAVA\tscript:alert(1)" },
+      { id: "good", component: "Link", children: "Good", href: "/orders" },
+      { id: "face", component: "Avatar", name: "Ada King", src: "https://tracker.example/p.png" },
+    ],
+    {},
+  );
+  await expect.poll(() => container.textContent).toBe("BadGoodAK");
+  expect([...container.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+    null,
+    "/orders",
+  ]);
+  expect(container.querySelector("img")).toBeNull();
+});

@@ -10,6 +10,14 @@ export default defineSpec({
     tone: { type: ["accent", "neutral"], default: "accent" },
     underline: { type: ["always", "hover"], default: "always" },
   },
+  data: {
+    children: { type: "content", required: true, holds: "What the link says" },
+    href: {
+      type: "url",
+      required: true,
+      holds: "The page, mail address or phone number that it opens",
+    },
+  },
   markup: {
     html: '<a class="culmen-link"></a>',
     slots: { children: ".culmen-link" },

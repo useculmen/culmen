@@ -113,6 +113,18 @@ test("gives a component that can be pressed a required action and checks", () =>
   });
 });
 
+test("asks for the accessible name in @accessibility, and requires it when the spec does", () => {
+  const label = { type: "string", required: true, holds: "What it does" } as const;
+  const { properties, required } = schemaOf(
+    defineSpec({ ...sample, name: "Close", data: { "aria-label": label } }),
+  )!;
+  expect(Object.keys(properties as object)).not.toContain("aria-label");
+  expect(properties).toMatchObject({
+    "@accessibility": { required: ["label"], properties: { label: { description: label.holds } } },
+  });
+  expect(required).toEqual(["component", "@accessibility"]);
+});
+
 test("lists only specs with data, and no component whose input would be lost", () => {
   const invalid = { invalid: { type: "boolean", default: false } } as const;
   const { components } = createA2uiCatalog([

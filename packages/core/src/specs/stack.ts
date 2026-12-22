@@ -13,6 +13,7 @@ export default defineSpec({
     justify: { type: ["start", "center", "end", "between"], default: "start" },
     wrap: { type: "boolean", default: false },
   },
+  data: { children: { type: "components", required: true, holds: "What the stack lays out" } },
   markup: {
     html: '<div class="culmen-stack"></div>',
     slots: { children: ".culmen-stack" },

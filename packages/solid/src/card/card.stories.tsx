@@ -13,9 +13,9 @@ import { Card } from "./card.tsx";
 
 const meta = {
   title: "Components/Data display/Card",
-  component: Card.Root,
+  component: Card,
   parameters: { spec },
-} satisfies Meta<typeof Card.Root>;
+} satisfies Meta<typeof Card>;
 
 export default meta;
 
@@ -23,17 +23,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Plan: Story = {
   render: (args) => (
-    <Card.Root {...args} style={{ "inline-size": "20rem" }}>
-      <Card.Header>
-        <Card.Title>Team plan</Card.Title>
-        <Card.Description>For groups of up to ten people.</Card.Description>
-      </Card.Header>
-      <Card.Content>$24 a month for each seat, billed every year.</Card.Content>
-      <Card.Footer>
-        <Button>Choose plan</Button>
-        <Button variant="ghost">Compare</Button>
-      </Card.Footer>
-    </Card.Root>
+    <Card
+      {...args}
+      style={{ "inline-size": "20rem" }}
+      title="Team plan"
+      description="For groups of up to ten people."
+      footer={
+        <>
+          <Button>Choose plan</Button>
+          <Button variant="ghost">Compare</Button>
+        </>
+      }
+    >
+      $24 a month for each seat, billed every year.
+    </Card>
   ),
 };
 
@@ -76,19 +79,13 @@ export const ComparePlans: Story = {
 
 export const LongContent: Story = {
   render: (args) => (
-    <Card.Root {...args} style={{ "inline-size": "16rem" }}>
-      <Card.Header>
-        <Card.Title>
-          Quarterly infrastructure cost review for the platform and data teams
-        </Card.Title>
-        <Card.Description>
-          Compares compute, storage and network spend across every region and flags the services
-          whose cost grew faster than their traffic.
-        </Card.Description>
-      </Card.Header>
-      <Card.Content>
-        retry-uploads-with-exponential-backoff-and-jitter-for-large-multipart-files
-      </Card.Content>
-    </Card.Root>
+    <Card
+      {...args}
+      style={{ "inline-size": "16rem" }}
+      title="Quarterly infrastructure cost review for the platform and data teams"
+      description="Compares compute, storage and network spend across every region and flags the services whose cost grew faster than their traffic."
+    >
+      retry-uploads-with-exponential-backoff-and-jitter-for-large-multipart-files
+    </Card>
   ),
 };

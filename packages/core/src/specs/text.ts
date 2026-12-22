@@ -15,6 +15,7 @@ export default defineSpec({
     weight: { type: ["regular", "medium", "semibold"], default: "regular" },
     truncate: { type: "boolean", default: false },
   },
+  data: { children: { type: "content", required: true, holds: "The text" } },
   markup: {
     html: '<span class="culmen-text"></span>',
     slots: { children: ".culmen-text" },

@@ -1,6 +1,7 @@
-import { Show, merge, omit } from "solid-js";
+import { children, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { alertIcons, type SpecProps } from "@culmen/core";
+import { isShown } from "../shown.ts";
 import type spec from "@culmen/core/specs/alert";
 import type { IconSource } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
@@ -40,4 +41,22 @@ function Description(props: AlertPartProps) {
   return <div {...rest} class={["culmen-alert__description", props.class]} />;
 }
 
-export const Alert = { Root, Title, Description };
+export interface AlertProps extends Omit<AlertRootProps, "title" | "children"> {
+  title: JSX.Element;
+  description?: JSX.Element;
+}
+
+function WholeAlert(props: AlertProps) {
+  const rest = omit(props, "title", "description");
+  const description = children(() => props.description);
+  return (
+    <Root {...rest}>
+      <Title>{props.title}</Title>
+      <Show when={isShown(description())}>
+        <Description>{description()}</Description>
+      </Show>
+    </Root>
+  );
+}
+
+export const Alert = Object.assign(WholeAlert, { Root, Title, Description });

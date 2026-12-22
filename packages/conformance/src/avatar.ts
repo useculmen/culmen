@@ -97,7 +97,8 @@ export function describeAvatar(render: Render, { scripted = true } = {}) {
       const root = mount({ src: avatarFixture.image });
       await expect.poll(() => root.dataset.loadingStatus).toBe("loaded");
       expect(root.querySelector(".culmen-avatar__fallback")).toBeNull();
-      expect(root.querySelector("img")!.getAttribute("alt")).toBe(avatarFixture.alt);
+      expect(root.getAttribute("aria-label")).toBe(avatarFixture.alt);
+      expect(root.querySelector("img")!.getAttribute("alt")).toBe("");
       const { violations } = await axe.run(document.body);
       expect(violations.map((violation) => violation.id)).toEqual([]);
     });

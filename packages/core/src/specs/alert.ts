@@ -8,6 +8,7 @@ export default defineSpec({
   summary:
     "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",
   behavior: [
+    "Alert draws a whole alert from its title and description. Compose the parts for any other layout.",
     "A decorative icon leads it: info for neutral and accent, success, warning, and error for danger. An app can name another icon or turn it off.",
   ],
   parts: {
@@ -21,6 +22,10 @@ export default defineSpec({
       type: ["neutral", "accent", "success", "warning", "danger"],
       default: "neutral",
     },
+  },
+  data: {
+    title: { type: "content", required: true, holds: "What happened" },
+    description: { type: "content", holds: "What it means, or what to do" },
   },
   markup: {
     html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "solid-js";
-import { omit } from "solid-js";
+import { For, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   Tabs as UiTabs,
   TabsList as UiTabsList,
@@ -45,4 +46,36 @@ function Panel(props: TabsPanelProps) {
   return <UiTabsPanel {...rest} class={["culmen-tabs__panel", props.class]} />;
 }
 
-export const Tabs = { Root, List, Tab, Panel };
+export interface TabsItem {
+  value: string;
+  label: JSX.Element;
+  content: JSX.Element;
+  disabled?: boolean;
+}
+
+export interface TabsProps extends Omit<TabsRootProps, "children"> {
+  label: string;
+  items: readonly TabsItem[];
+}
+
+function WholeTabs(props: TabsProps) {
+  const rest = omit(props, "label", "items");
+  return (
+    <Root {...rest}>
+      <List aria-label={props.label}>
+        <For each={props.items} keyed={(item) => item.value}>
+          {(item) => (
+            <Tab value={item().value} disabled={item().disabled ?? false}>
+              {item().label}
+            </Tab>
+          )}
+        </For>
+      </List>
+      <For each={props.items} keyed={(item) => item.value}>
+        {(item) => <Panel value={item().value}>{item().content}</Panel>}
+      </For>
+    </Root>
+  );
+}
+
+export const Tabs = Object.assign(WholeTabs, { Root, List, Tab, Panel });

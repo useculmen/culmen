@@ -10,6 +10,14 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg", "xl", "2xl"], default: "lg" },
   },
+  data: {
+    children: { type: "content", required: true, holds: "The title" },
+    level: {
+      type: "option",
+      options: [1, 2, 3, 4, 5, 6],
+      holds: "The heading level in the outline of the page, 2 at first",
+    },
+  },
   markup: {
     html: '<h2 class="culmen-heading"></h2>',
     slots: { children: ".culmen-heading" },

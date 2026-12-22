@@ -10,6 +10,7 @@ export default defineSpec({
     "While streaming, a component that has not arrived yet shows as a placeholder.",
     "An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
     "Text can hold simple Markdown, such as a heading, emphasis or a list.",
+    "culmenCatalogs from @culmen/solid/a2ui-catalog adds Culmen's own components, taken from their specs. Each one loads when a surface first shows it. createA2uiCatalog writes the definition to send to the agent.",
     "A binding or a check can call a function that only the agent has. Each such call sends its arguments, which can hold what the person is typing, before the person submits anything. An error in a binding or a check can reveal what the person types too. So the surface sends neither unless agentFunctions is on. What the person presses is always sent.",
     "Every message for the agent goes to onMessage: actions, function calls and errors. Send what onMessage gets, and pass what the agent sends to receiveA2uiMessage.",
   ],

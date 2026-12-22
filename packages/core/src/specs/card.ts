@@ -5,6 +5,9 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary: "A bordered surface that groups one subject's title, description, content and actions.",
+  behavior: [
+    "Card draws a whole card from its title, description, children and footer. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     header: { element: "div" },
@@ -14,6 +17,12 @@ export default defineSpec({
     footer: { element: "div" },
   },
   props: {},
+  data: {
+    title: { type: "content", holds: "The title" },
+    description: { type: "content", holds: "A line under the title" },
+    children: { type: "components", holds: "The content" },
+    footer: { type: "components", holds: "The actions at the end" },
+  },
   markup: {
     html: '<div class="culmen-card"><div class="culmen-card__header"><h3 class="culmen-card__title">Team plan</h3><p class="culmen-card__description">For groups of up to ten people.</p></div><div class="culmen-card__content">$24 a month for each seat.</div><div class="culmen-card__footer">Billed every year.</div></div>',
     slots: {},
