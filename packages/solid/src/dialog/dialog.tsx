@@ -56,9 +56,14 @@ const Changed = createContext<(changed: boolean) => void>(() => {});
 
 function Root(props: DialogRootProps) {
   const [changed, setChanged] = createSignal(false);
+  const rest = merge(props, {
+    get closeOnOutsidePress() {
+      return props.closeOnOutsidePress ?? (changed() ? false : undefined);
+    },
+  }) as DialogRootProps;
   return (
     <Changed value={setChanged}>
-      <DialogRoot {...(changed() ? { closeOnOutsidePress: false } : {})} {...props} />
+      <DialogRoot {...rest} />
     </Changed>
   );
 }
