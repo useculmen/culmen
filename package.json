@@ -11,7 +11,7 @@
     "scaffold": "node scripts/scaffold.ts",
     "spec:markup": "node scripts/spec-markup.ts",
     "preview:storybook": "turbo run build:storybook && wrangler preview",
-    "check": "oxfmt --check && oxlint --deny-warnings && tsc && turbo run build && vitest run --project node --project '* (chromium)' --changed origin/main",
+    "check": "oxfmt --check && oxlint --deny-warnings && tsc && tsc -p packages/react && turbo run build && vitest run --project node --project '* (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project '* (chromium)'",
     "screenshots": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble node_modules/.bin/vitest run --project '* (chromium)' stories --update",

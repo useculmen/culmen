@@ -18,6 +18,7 @@ catalog:
   "@solidjs/web": 2.0.5
   "@storybook/addon-a11y": 11.0.7
   "@storybook/addon-docs": 11.0.7
+  "@storybook/react-vite": 11.0.7
   "@tanstack/form-core": 1.33.6
   "@tanstack/table-core": 9.3.1
   "@terrazzo/cli": 2.11.0
@@ -26,8 +27,11 @@ catalog:
   "@types/d3-scale": 4.0.9
   "@types/d3-shape": 3.2.0
   "@types/node": 26.6.12
+  "@types/react": 19.3.4
+  "@types/react-dom": 19.3.0
   "@types/three": 0.187.0
   "@ui-sdk/core": 0.1.0-beta.26
+  "@ui-sdk/react": 0.1.0-beta.26
   "@ui-sdk/solid": 0.1.0-beta.26
   "@vitest/browser-playwright": 5.1.2
   "axe-core": 4.14.1
@@ -42,6 +46,8 @@ catalog:
   "oxlint": 1.98.0
   "pathkit-wasm": 1.0.0
   "playwright": 1.66.0
+  "react": 19.3.1
+  "react-dom": 19.3.1
   "solid-js": 2.0.5
   "storybook": 11.0.7
   "storybook-solidjs-vite": 11.0.2
@@ -58,4 +64,6 @@ catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
     "@tanstack/form-core": "^1.33.6"
+    "react": "^19.0.0"
+    "react-dom": "^19.0.0"
     "solid-js": "^2.0.0"

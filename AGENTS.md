@@ -15,6 +15,7 @@ These rules apply to every contributor, human or agent.
 - `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit. It also holds the `culmen` skill for people who build with Culmen, in `skills/culmen`, and a framework package writes that folder and the docs into its own tarball when it is packed.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
+- `@culmen/react` is private until its first release. A component's prop types sit in `types.ts` beside it. Its props match Solid's, except where React has its own name for one, such as `className`, and event handlers get React's events. The build is `tsc` alone, which keeps each file's `"use client"` line.
 - `@culmen/core/controls` holds what a framework package needs to report and refuse a change to a native control. It is the entry point to use instead of copying such code into a framework package.
 - `pnpm scaffold <name> <category>` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
 - `pnpm spec:markup <name>` prints the markup that the component's first story renders, without the attributes a spec leaves out. Use it to write or check `markup.html` in the spec of a component built on UI SDK parts.
@@ -31,8 +32,8 @@ These rules apply to every contributor, human or agent.
 
 - Source files carry no comments. Say it with names, types and the component spec.
 - Format with `pnpm format`. Oxfmt runs with its defaults and has no configuration file.
-- Oxlint runs Solid's `configs/v2` rules from `eslint-plugin-solid` and fails on any warning. Its configuration is `oxlint.config.ts`.
-- TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the one root `tsconfig.json`.
+- Oxlint fails on any warning. It runs Solid's `configs/v2` rules from `eslint-plugin-solid` on `packages/solid` and its own React rules on `packages/react`. Its configuration is `oxlint.config.ts`.
+- TypeScript runs in strict mode with `exactOptionalPropertyTypes`, from the root `tsconfig.json`. `packages/react/tsconfig.json` extends it only to set React's JSX, so the type check runs once for each.
 - `pnpm check` must pass before you push. The pre-push hook runs it.
 - Turborepo runs package builds and caches them by their inputs, so an unchanged package is not rebuilt. `pnpm check` runs only the tests affected by changes since `origin/main`.
 
