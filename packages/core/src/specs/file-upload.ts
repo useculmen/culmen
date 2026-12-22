@@ -1,3 +1,4 @@
+import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -27,6 +28,20 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    accept: {
+      type: "list",
+      of: "string",
+      single: true,
+      holds: "The accepted file types, such as image/* or .pdf",
+    },
+    multiple: { type: "boolean", holds: "Whether more than one file can be chosen" },
+    maxFiles: { type: "number", holds: "The most files that can be chosen" },
+    minSize: { type: "number", holds: "The smallest file size, in bytes" },
+    maxSize: { type: "number", holds: "The largest file size, in bytes" },
   },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-file-upload"><div class="culmen-file-upload__dropzone"><svg class="culmen-icon culmen-file-upload__icon" data-size="md" aria-hidden="true"><use href="#upload"></use></svg><p class="culmen-file-upload__prompt">Drag and drop files here</p><button class="culmen-button culmen-file-upload__trigger" data-variant="outline" data-size="sm" type="button" id="input" aria-labelledby="label input" aria-describedby="description error">Browse files</button></div><div class="culmen-file-upload__list" role="list" aria-label="Files"><div class="culmen-file-upload__item" role="listitem" tabindex="0"><svg class="culmen-file-icon culmen-file-upload__file-icon" data-size="md" aria-hidden="true"><use href="#pdf"></use></svg><span class="culmen-file-upload__name">lease-2026.pdf</span><span class="culmen-file-upload__size">184 kB</span><button class="culmen-file-upload__remove" type="button" tabindex="-1" aria-label="Remove lease-2026.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div></div></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',

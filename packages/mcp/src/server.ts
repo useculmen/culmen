@@ -22,9 +22,9 @@ const planNode: z.ZodType<PlanNode> = z.lazy(() =>
   z.object({
     component: z.string().describe("Component name, such as Button or DatePicker"),
     props: z
-      .record(z.string(), z.union([z.string(), z.boolean()]))
+      .record(z.string(), z.unknown())
       .optional()
-      .describe("Prop values the plan sets"),
+      .describe("Prop values the plan sets, such as a label or a list of items"),
     children: z.array(planNode).optional(),
   }),
 );

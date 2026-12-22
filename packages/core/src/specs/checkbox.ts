@@ -1,3 +1,4 @@
+import { nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -14,6 +15,10 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...nameData,
+    children: { type: "content", required: true, holds: "The visible label beside the control" },
   },
   state: {
     checked: { type: "boolean", holds: "Whether the checkbox is checked" },

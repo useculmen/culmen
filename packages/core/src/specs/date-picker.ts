@@ -1,3 +1,4 @@
+import { dateLimitsData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -22,6 +23,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  data: { ...fieldData, ...nameData, ...dateLimitsData },
   state: {
     value: { type: "string | null", holds: "The chosen date" },
     open: { type: "boolean", holds: "Whether the calendar popup is open" },

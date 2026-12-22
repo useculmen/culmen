@@ -1,3 +1,4 @@
+import { fieldData, nameData, placeholderData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -18,6 +19,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  data: { ...fieldData, ...nameData, ...placeholderData },
   state: {
     value: { type: "string", holds: "The text in the field" },
   },

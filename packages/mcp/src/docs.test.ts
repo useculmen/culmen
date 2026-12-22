@@ -20,10 +20,12 @@ describe("generated docs", () => {
     expect(catalog.every((entry) => entry.spec.name.length > 0)).toBe(true);
   });
 
-  test("give every component a page with every section", () => {
+  test("give every component a page with every section its spec fills", () => {
     for (const entry of catalog) {
       const markdown = page(catalog, entry);
-      expect(markdown.match(/^## /gm)).toHaveLength(sectionNames.length);
+      expect(markdown.match(/^## /gm)).toHaveLength(
+        sectionNames.length - (entry.spec.data ? 0 : 1) - (entry.spec.actions ? 0 : 1),
+      );
       expect(markdown).toContain(`@culmen/solid/${entry.id}`);
     }
   });
@@ -32,6 +34,23 @@ describe("generated docs", () => {
     const markdown = page(catalog, find(catalog, "Tabs")!, ["state"]);
     expect(markdown).toContain(
       "| `value` | `defaultValue` | `onValueChange` | `string \\| null` |",
+    );
+  });
+
+  test("describe the data and the actions a spec lists", () => {
+    const select = find(catalog, "Select")!;
+    expect(page(catalog, select, ["data"])).toContain(
+      "| `items` | `a list of { value, label, disabled? } or strings` | yes |",
+    );
+    const actions = {
+      choose: {
+        summary: "Chooses an item",
+        inputs: { value: { type: "string", required: true, holds: "The item's value" } },
+        effect: "change",
+      },
+    } as const;
+    expect(page(catalog, { ...select, spec: { ...select.spec, actions } }, ["actions"])).toContain(
+      "### choose\n\nChooses an item. Effect: change.\n\n| Input |",
     );
   });
 

@@ -1,3 +1,4 @@
+import { dateLimitsData, fieldData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -22,6 +23,14 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...dateLimitsData,
+    startName: { type: "string", holds: "The name the first date has when a form is submitted" },
+    endName: { type: "string", holds: "The name the last date has when a form is submitted" },
+    minDays: { type: "number", holds: "The fewest days the range can hold" },
+    maxDays: { type: "number", holds: "The most days the range can hold" },
   },
   state: {
     value: { type: "readonly [string, string] | null", holds: "The chosen start and end dates" },

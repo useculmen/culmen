@@ -1,3 +1,4 @@
+import { choicesData, fieldData, nameData, placeholderData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -23,6 +24,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  data: { ...fieldData, ...nameData, ...placeholderData, ...choicesData },
   state: {
     value: { type: "string", holds: "The value of the selected option" },
   },

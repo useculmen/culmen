@@ -45,6 +45,27 @@ describe("checkPlan", () => {
     expect(findings[1]?.message).toContain("Closest: Button");
   });
 
+  test("asks for the data a component cannot do without", () => {
+    const check = (component: string, props: Record<string, unknown>) =>
+      checkPlan(catalog, { component, props }).map(({ message }) => message);
+    expect(check("Select", { items: ["Viewer"] })).toEqual([
+      "label is required: content. The visible name of the field.",
+    ]);
+    expect(check("Select", { label: "Role", items: [{ value: "viewer" }] })).toEqual([
+      "items[0].label is required: a string. The visible text of the choice.",
+    ]);
+    expect(
+      check("Select", {
+        label: "Role",
+        defaultValue: "a",
+        items: ["a", { value: "b", label: "B" }],
+      }),
+    ).toEqual([]);
+    expect(
+      checkPlan(catalog, { component: "Checkbox", children: [{ component: "Link" }] }),
+    ).toEqual([]);
+  });
+
   test("notes a prop the spec does not list", () => {
     expect(checkPlan(catalog, { component: "Button", props: { tone: "info" } })).toEqual([
       expect.objectContaining({ severity: "note" }),

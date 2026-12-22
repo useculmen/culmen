@@ -1,3 +1,4 @@
+import { choicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const radio = (value: string, label: string, disabled = false) =>
@@ -25,6 +26,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  data: { ...fieldData, ...nameData, ...choicesData },
   state: {
     value: { type: "string | null", holds: "The value of the selected radio" },
   },

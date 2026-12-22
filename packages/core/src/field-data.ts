@@ -1,0 +1,52 @@
+import type { DataSpec } from "./contract.ts";
+
+export const fieldData = {
+  label: { type: "content", required: true, holds: "The visible name of the field" },
+  description: { type: "content", holds: "Help shown under the control" },
+  error: { type: "content", holds: "What is wrong and how to fix it, shown while invalid" },
+} as const satisfies Record<string, DataSpec>;
+
+export const nameData = {
+  name: { type: "string", holds: "The name the value has when a form is submitted" },
+} as const satisfies Record<string, DataSpec>;
+
+export const placeholderData = {
+  placeholder: { type: "string", holds: "Shown while there is no value. Never the only label" },
+} as const satisfies Record<string, DataSpec>;
+
+const choiceFields = {
+  value: { type: "string", required: true, holds: "The value the choice stands for" },
+  label: { type: "string", required: true, holds: "The visible text of the choice" },
+  disabled: { type: "boolean", holds: "Whether the choice cannot be picked" },
+} as const satisfies Record<string, DataSpec>;
+
+export const choicesData = {
+  items: {
+    type: "list",
+    required: true,
+    strings: true,
+    of: choiceFields,
+    holds: "The choices, in order. A string stands for both value and label",
+  },
+} as const satisfies Record<string, DataSpec>;
+
+export const searchableChoicesData = {
+  items: {
+    ...choicesData.items,
+    of: {
+      ...choiceFields,
+      keywords: { type: "list", of: "string", holds: "More words the search matches" },
+    },
+  },
+} as const satisfies Record<string, DataSpec>;
+
+export const rangeData = {
+  min: { type: "number", holds: "The smallest value" },
+  max: { type: "number", holds: "The largest value" },
+  step: { type: "number", holds: "The distance between two values" },
+} as const satisfies Record<string, DataSpec>;
+
+export const dateLimitsData = {
+  min: { type: "string", holds: "The first date that can be picked, as YYYY-MM-DD" },
+  max: { type: "string", holds: "The last date that can be picked, as YYYY-MM-DD" },
+} as const satisfies Record<string, DataSpec>;

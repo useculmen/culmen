@@ -1,3 +1,4 @@
+import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const segment = (type: string, label: string, min: number, max: number) =>
@@ -26,6 +27,17 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    min: { type: "string", holds: "The earliest time, as HH:MM" },
+    max: { type: "string", holds: "The latest time, as HH:MM" },
+    granularity: {
+      type: "option",
+      options: ["hour", "minute", "second"],
+      holds: "The smallest unit a person can set",
+    },
   },
   state: {
     value: { type: "string | null", holds: 'The time as 24-hour text such as "14:30", or null' },

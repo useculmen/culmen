@@ -1,11 +1,21 @@
-import { blocks, categories, stateProps, type BlockSpec, type ComponentSpec } from "@culmen/core";
+import {
+  blocks,
+  categories,
+  dataType,
+  stateProps,
+  type BlockSpec,
+  type ComponentSpec,
+  type DataSpec,
+} from "@culmen/core";
 import { find, type Entry } from "./catalog.ts";
 
 export const sectionNames = [
   "overview",
   "usage",
   "props",
+  "data",
   "state",
+  "actions",
   "parts",
   "keyboard",
   "accessibility",
@@ -42,7 +52,27 @@ export const related = (catalog: readonly Entry[], entry: Entry) => {
   return [...named, ...naming];
 };
 
-const body = (catalog: readonly Entry[], { id, spec }: Entry): Record<SectionName, string> => ({
+const cell = (text: string) => text.replaceAll("|", "\\|");
+
+const dataRows = (specs: Record<string, DataSpec>) =>
+  Object.entries(specs).map(([name, data]) => [
+    code(name),
+    code(cell(dataType(data))),
+    data.required ? "yes" : "no",
+    data.holds,
+  ]);
+
+const actionText = ([name, action]: [string, NonNullable<ComponentSpec["actions"]>[string]]) =>
+  [
+    `### ${name}`,
+    `${action.summary}. Effect: ${action.effect}.`,
+    table(["Input", "Type", "Required", "Holds"], dataRows(action.inputs)),
+  ].join("\n\n");
+
+const body = (
+  catalog: readonly Entry[],
+  { id, spec }: Entry,
+): Record<SectionName, string | undefined> => ({
   overview: [
     spec.summary,
     `${categories[spec.category].label} category, ${spec.status}.`,
@@ -70,6 +100,7 @@ const body = (catalog: readonly Entry[], { id, spec }: Entry): Record<SectionNam
       code(String(prop.default)),
     ]),
   ),
+  data: spec.data && table(["Prop", "Type", "Required", "Holds"], dataRows(spec.data)),
   state: table(
     ["Prop", "Initial value", "Change callback", "Type", "Holds"],
     Object.entries(spec.state ?? {}).map(([name, state]) => {
@@ -83,6 +114,7 @@ const body = (catalog: readonly Entry[], { id, spec }: Entry): Record<SectionNam
       ];
     }),
   ),
+  actions: spec.actions && Object.entries(spec.actions).map(actionText).join("\n\n"),
   parts: table(
     ["Part", "Element"],
     Object.entries(spec.parts).map(([name, part]) => [code(name), code(`<${part.element}>`)]),
@@ -110,7 +142,9 @@ const headings: Record<SectionName, string> = {
   overview: "Overview",
   usage: "Usage",
   props: "Props",
+  data: "Data",
   state: "State",
+  actions: "Actions",
   parts: "Parts",
   keyboard: "Keyboard",
   accessibility: "Accessibility",
@@ -132,15 +166,14 @@ const blockLine = (catalog: readonly Entry[], block: BlockSpec) => {
 
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
-export const page = (
-  catalog: readonly Entry[],
-  entry: Entry,
-  only: readonly SectionName[] = sectionNames,
-) => {
+export const page = (catalog: readonly Entry[], entry: Entry, only?: readonly SectionName[]) => {
   const sections = body(catalog, entry);
+  const names = only ?? sectionNames.filter((name) => sections[name] !== undefined);
   return [
     `# ${entry.spec.name}`,
-    ...only.map((name) => `## ${headings[name]}\n\n${sections[name]}`),
+    ...names.map(
+      (name) => `## ${headings[name]}\n\n${sections[name] ?? "The spec does not list these yet."}`,
+    ),
   ].join("\n\n");
 };
 
@@ -150,7 +183,10 @@ export const outline = (catalog: readonly Entry[], entry: Entry) => {
     id: entry.id,
     name: entry.spec.name,
     summary: entry.spec.summary,
-    sections: sectionNames.map((name) => ({ name, tokens: estimateTokens(sections[name]) })),
+    sections: sectionNames.flatMap((name) => {
+      const text = sections[name];
+      return text === undefined ? [] : [{ name, tokens: estimateTokens(text) }];
+    }),
   };
 };
 

@@ -1,3 +1,4 @@
+import { fieldData, nameData, placeholderData, searchableChoicesData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -23,6 +24,13 @@ export default defineSpec({
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
+  },
+  data: {
+    ...fieldData,
+    ...nameData,
+    ...placeholderData,
+    ...searchableChoicesData,
+    emptyMessage: { type: "content", holds: "Shown when no choice matches the typed text" },
   },
   state: {
     value: { type: "string | null", holds: "The value of the selected item" },
