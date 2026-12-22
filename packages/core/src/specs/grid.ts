@@ -9,7 +9,7 @@ export default defineSpec({
   parts: { root: { element: "div" } },
   props: {
     columns: { type: ["auto", "1", "2", "3", "4", "6", "12"], default: "auto" },
-    gap: { type: ["0", "1", "2", "3", "4", "6", "8"], default: "4" },
+    gap: { type: ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20"], default: "4" },
   },
   markup: {
     html: '<div class="culmen-grid"></div>',

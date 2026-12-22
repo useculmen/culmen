@@ -8,7 +8,7 @@ export default defineSpec({
   parts: { root: { element: "div" } },
   props: {
     direction: { type: ["column", "row"], default: "column" },
-    gap: { type: ["0", "1", "2", "3", "4", "6", "8"], default: "3" },
+    gap: { type: ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20"], default: "3" },
     align: { type: ["stretch", "start", "center", "end", "baseline"], default: "stretch" },
     justify: { type: ["start", "center", "end", "between"], default: "start" },
     wrap: { type: "boolean", default: false },
