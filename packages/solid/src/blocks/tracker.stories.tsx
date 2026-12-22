@@ -28,6 +28,7 @@ import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
+import type { ActivityEntry } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
@@ -210,6 +211,8 @@ function Tracker(props: {
     source,
   );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
+  const [drafts, setDrafts] = createSignal<Record<string, string>>({});
+  const [comments, setComments] = createSignal<Record<string, ActivityEntry[]>>({});
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
@@ -247,6 +250,17 @@ function Tracker(props: {
   const ordered = () => groups().flatMap((group) => group.issues);
   const open = () => issues.find((issue) => issue.id === issueId());
 
+  const history = createMemo((): ActivityEntry[] => {
+    const issue = open();
+    if (!issue) return [];
+    return [
+      { title: `${issue.assignee} was assigned`, time: "Mon" },
+      { title: `Priority set to ${issue.priority}`, time: "Mon" },
+      { title: `Moved to ${issue.status}`, time: "Tue" },
+    ];
+  });
+  const activity = () => [...history(), ...(comments()[issueId() ?? ""] ?? [])];
+
   const move = (step: number) => {
     const list = ordered();
     if (list.length === 0) return;
@@ -272,6 +286,16 @@ function Tracker(props: {
     },
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
+
+  const comment = (id: string) => {
+    const text = drafts()[id]?.trim();
+    if (!text) return;
+    setComments((all) => ({
+      ...all,
+      [id]: [...(all[id] ?? []), { title: "You commented", detail: text, time: "Now" }],
+    }));
+    setDrafts((all) => ({ ...all, [id]: "" }));
+  };
 
   const act = (value: string) => {
     if (value === "create") setCreating(true);
@@ -563,20 +587,25 @@ function Tracker(props: {
                         defaultValue={issue().assignee}
                         items={[...people]}
                       />
-                      <ActivityLog
-                        aria-label="Issue activity"
-                        entries={[
-                          { title: `${issue().assignee} was assigned`, time: "Mon" },
-                          { title: `Priority set to ${issue().priority}`, time: "Mon" },
-                          { title: `Moved to ${issue().status}`, time: "Tue" },
-                        ]}
-                      />
+                      <ActivityLog aria-label="Issue activity" entries={activity()} />
                       <form
                         style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
-                        onSubmit={(event) => event.preventDefault()}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          comment(issue().id);
+                        }}
                       >
                         <div style={{ "inline-size": "100%" }}>
-                          <TextArea label="Comment" name="comment" rows={3} />
+                          <TextArea
+                            label="Comment"
+                            name="comment"
+                            rows={3}
+                            submitShortcut="mod+enter"
+                            value={drafts()[issue().id] ?? ""}
+                            onValueChange={(text) =>
+                              setDrafts((all) => ({ ...all, [issue().id]: text }))
+                            }
+                          />
                         </div>
                         <Button type="submit" size="sm">
                           Comment

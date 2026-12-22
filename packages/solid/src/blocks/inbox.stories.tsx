@@ -144,6 +144,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
   );
   const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
   const [mail, setMail] = createSignal(conversations);
+  const [drafts, setDrafts] = createSignal<Record<string, string>>({});
   const [help, setHelp] = createSignal(false);
   const [said, setSaid] = createSignal("");
   const toaster = createToaster();
@@ -493,6 +494,8 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                       }}
                       onSubmit={(event) => {
                         event.preventDefault();
+                        if (!drafts()[current().id]?.trim()) return;
+                        setDrafts((all) => ({ ...all, [current().id]: "" }));
                         toaster.success("Reply sent", { description: current().subject });
                       }}
                     >
@@ -502,6 +505,11 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                           name="reply"
                           rows={3}
                           aria-keyshortcuts="R"
+                          submitShortcut="mod+enter"
+                          value={drafts()[current().id] ?? ""}
+                          onValueChange={(text) =>
+                            setDrafts((all) => ({ ...all, [current().id]: text }))
+                          }
                         />
                       </div>
                       <Button type="submit" startIcon="send">
