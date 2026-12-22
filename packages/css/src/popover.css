@@ -13,6 +13,7 @@
     max-block-size: var(--available-height, calc(100vb - 2 * var(--culmen-space-4)));
     padding: var(--culmen-space-4);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: var(--culmen-border-width-hairline) solid var(--culmen-popover-border);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-popover-bg);

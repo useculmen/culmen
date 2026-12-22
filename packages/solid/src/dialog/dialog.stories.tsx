@@ -1,9 +1,21 @@
 import "@culmen/css/button.css";
 import "@culmen/css/dialog.css";
 import spec from "@culmen/core/specs/dialog";
+import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { withIcons } from "../story-support/icons.tsx";
 import { Dialog, type DialogContentProps } from "./dialog.tsx";
+
+const terms = [
+  "You keep the rights to everything you upload.",
+  "We store your files only to run the service for you.",
+  "You can export your files at any time, in the format you uploaded them in.",
+  "You can delete your account from the settings page.",
+  "We delete your files within 30 days after you close your account.",
+  "We tell you by email before a change to these terms takes effect.",
+  "Do not upload files that you have no right to share.",
+  "Write to support if you have a question about these terms.",
+];
 
 const meta = {
   title: "Components/Overlays/Dialog",
@@ -44,5 +56,23 @@ export const Open: Story = {
         </Dialog.Actions>
       </Dialog.Content>
     </Dialog.Root>
+  ),
+};
+
+export const LongContent: Story = {
+  render: (args) => (
+    <div style={{ "block-size": "26rem" }}>
+      <Dialog.Root defaultOpen modal={false}>
+        <Dialog.Content {...args} inline initialFocus="none">
+          <Dialog.Title>Terms of use</Dialog.Title>
+          <Dialog.Description>Read the terms before you accept them.</Dialog.Description>
+          <For each={terms}>{(term) => <p style={{ margin: 0 }}>{term}</p>}</For>
+          <Dialog.Actions>
+            <Dialog.Close variant="outline">Decline</Dialog.Close>
+            <Dialog.Close>Accept</Dialog.Close>
+          </Dialog.Actions>
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
   ),
 };

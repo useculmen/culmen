@@ -1,9 +1,17 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/alert-dialog";
 import { renderMarkup } from "./markup.ts";
-import { animationsDone, button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import {
+  animationsDone,
+  button,
+  expectNoAxeViolations,
+  isOpen,
+  settle,
+  shape,
+  visibleIn,
+} from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
-import { commands, server, userEvent } from "vitest/browser";
+import { commands, page, server, userEvent } from "vitest/browser";
 
 export interface AlertDialogContract {
   class?: string;
@@ -96,6 +104,32 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
       expect(left).toBeCloseTo(document.documentElement.clientWidth - right, 0);
       expect(top).toBeCloseTo(document.documentElement.clientHeight - bottom, 0);
       expect(top).toBeGreaterThan(document.documentElement.clientHeight / 4);
+    });
+
+    test("keeps the question and its answers in view while long content scrolls", async () => {
+      await page.viewport(1280, 800);
+      await mount({ defaultOpen: true });
+      const root = document.querySelector<HTMLElement>(".culmen-alert-dialog")!;
+      await animationsDone();
+      const content = document.createElement("div");
+      content.innerHTML =
+        '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
+      root.querySelector(".culmen-alert-dialog__description")!.after(content);
+      const pinned = ["title", "actions"].map((part) =>
+        root.querySelector(`.culmen-alert-dialog__${part}`)!,
+      );
+      root.scrollTop = root.scrollHeight / 2;
+      for (const part of pinned) expect(visibleIn(part, root)).toBe(true);
+      const { top, bottom } = root.getBoundingClientRect();
+      expect(pinned[0]!.getBoundingClientRect().top - top).toBeLessThanOrEqual(1);
+      expect(bottom - pinned[1]!.getBoundingClientRect().bottom).toBeLessThanOrEqual(1);
+      root.scrollTop = 0;
+      content.querySelector("input")!.focus();
+      const field = content.querySelector("input")!.getBoundingClientRect();
+      for (const part of pinned) {
+        const box = part.getBoundingClientRect();
+        expect(field.top >= box.bottom || field.bottom <= box.top).toBe(true);
+      }
     });
 
     test("defines every documented CSS variable", async () => {

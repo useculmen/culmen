@@ -2,7 +2,15 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/drawer";
 import { propCases, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import {
+  animationsDone,
+  button,
+  expectNoAxeViolations,
+  isOpen,
+  settle,
+  shape,
+  visibleIn,
+} from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
@@ -107,6 +115,29 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       await mount({ defaultOpen: true });
       for (const attribute of spec.dataAttributes)
         expect(drawer()!.hasAttribute(attribute)).toBe(true);
+    });
+
+    test("keeps the title in view while long content scrolls", async () => {
+      await page.viewport(1280, 800);
+      await mount({ defaultOpen: true });
+      const root = document.querySelector<HTMLElement>(".culmen-drawer")!;
+      await animationsDone();
+      const content = document.createElement("div");
+      content.innerHTML =
+        '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
+      root.querySelector(".culmen-drawer__description")!.after(content);
+      const pinned = ["title"].map((part) => root.querySelector(`.culmen-drawer__${part}`)!);
+      root.scrollTop = root.scrollHeight / 2;
+      for (const part of pinned) expect(visibleIn(part, root)).toBe(true);
+      const { top } = root.getBoundingClientRect();
+      expect(pinned[0]!.getBoundingClientRect().top - top).toBeLessThanOrEqual(1);
+      root.scrollTop = 0;
+      content.querySelector("input")!.focus();
+      const field = content.querySelector("input")!.getBoundingClientRect();
+      for (const part of pinned) {
+        const box = part.getBoundingClientRect();
+        expect(field.top >= box.bottom || field.bottom <= box.top).toBe(true);
+      }
     });
 
     test("defines every documented CSS variable", async () => {
