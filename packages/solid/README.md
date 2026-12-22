@@ -74,7 +74,8 @@ await planner.act({ steps: [{ ref: "Project name", action: "setValue", args: ["A
 - Each change of a value goes through the same `on…Change` callback as a click, with `source: "agent"` and the agent's id, and can be refused. Opening or closing a dialog, popover or menu carries the source but not the id.
 - `operator.changes` holds what the agents changed. `undo(ids)` puts values back and leaves alone what the person changed since. Passwords and one-time codes are never recorded, so they cannot be undone.
 - Submitting or resetting a form and pressing a danger button wait for `allow`. Without it they are refused. An approval no longer counts when the wording of the control changes, or when another agent changes the same form, while the person decides. While `allow` runs, read the page with `planner.snapshot()`: `query` and `act` wait until the step is decided. Mark any other control that needs the person with `data-agent-confirm="What it does"`.
-- `ApprovalRequest` and `Question` are hidden from agents, so an agent cannot answer for the person. Put `data-agent-hidden` on any approval UI of your own.
+- `ChangeReview` lists the changes for the person to keep or undo. Subscribe to `operator.changes` and pass it `operator.changes.changes()`.
+- `ApprovalRequest`, `ChangeReview` and `Question` are hidden from agents, so an agent cannot answer for the person. Put `data-agent-hidden` on any approval UI of your own.
 
 With Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }` to the config, so the page loads one copy of it.
 

@@ -20,6 +20,8 @@ const freeText = {
   board:
     ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
   card: ".culmen-card__title, .culmen-card__description",
+  "change-review":
+    ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
   checkbox: ".culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",
   "description-list": ".culmen-description-list__term, .culmen-description-list__details",
