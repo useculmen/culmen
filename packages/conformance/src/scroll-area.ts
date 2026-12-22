@@ -145,6 +145,25 @@ export function describeScrollArea(render: Render, { scripted = true } = {}) {
     });
   });
 
+  describe.runIf(!scripted)("Scrollers in a Culmen root", () => {
+    test("share the color of the ScrollArea thumb, and stay native in forced colors", async () => {
+      const viewport = part(mount(), "viewport");
+      const pane = document.createElement("div");
+      pane.style.overflow = "auto";
+      document.body.append(pane);
+      const { scrollbarColor } = getComputedStyle(pane);
+      expect(scrollbarColor).not.toBe("auto");
+      expect(scrollbarColor).toBe(getComputedStyle(viewport).scrollbarColor);
+      if (server.browser !== "chromium") return;
+      await commands.emulateForcedColors(true);
+      try {
+        expect(getComputedStyle(pane).scrollbarColor).toBe("auto");
+      } finally {
+        await commands.emulateForcedColors(false);
+      }
+    });
+  });
+
   describe.runIf(scripted)("ScrollArea behavior", () => {
     test("hides the native scrollbar and shows the themed ones on hover", async () => {
       const root = mount();

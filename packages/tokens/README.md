@@ -16,6 +16,8 @@ Culmen components render inside an element with the `culmen` class, which follow
 
 To theme Culmen, override `--culmen-*` properties on the `.culmen` root, or on `.culmen[data-mode]`. Declarations on `:root` do not reach inside it.
 
+Everything that scrolls inside that element gets a slim scrollbar in the `--culmen-color-border-control` color. The page's own scrollbar keeps its full width. Set `scrollbar-width: auto` on an element to give it a full-width scrollbar.
+
 ```html
 <html class="culmen" data-mode="dark">
 ```
