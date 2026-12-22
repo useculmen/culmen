@@ -20,6 +20,12 @@ export default defineSpec({
   props: {
     variant: { type: ["plain", "outline"], default: "plain" },
   },
+  data: {
+    title: { type: "content", required: true, holds: "What the row is about" },
+    description: { type: "content", holds: "A line under the title" },
+    media: { type: "component", holds: "A picture at the start, such as an avatar" },
+    actions: { type: "components", holds: "What stands at the end, such as a badge or a button" },
+  },
   markup: {
     html: '<div class="culmen-item"><div class="culmen-item__media">AR</div><div class="culmen-item__content"><div class="culmen-item__title">Ada Reyes</div><p class="culmen-item__description">ada@example.com</p></div><div class="culmen-item__actions">Owner</div></div>',
     slots: {},

@@ -17,6 +17,11 @@ export default defineSpec({
     indicator: { element: "div" },
   },
   props: {},
+  data: {
+    label: { type: "content", required: true, holds: "The task" },
+    value: { type: "number", holds: "How much is done, or nothing while the length is unknown" },
+    max: { type: "number", holds: "The value when the task is done, 100 at first" },
+  },
   markup: {
     html: '<div class="culmen-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40%" aria-labelledby="label" data-progressing><span class="culmen-progress__label" id="label" data-progressing>Uploading report</span><span class="culmen-progress__value" aria-hidden="true" data-progressing>40%</span><div class="culmen-progress__track" data-progressing><div class="culmen-progress__indicator" data-progressing style="inline-size: 40%"></div></div></div>',
     slots: {},

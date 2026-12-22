@@ -20,6 +20,17 @@ export default defineSpec({
     layout: { type: ["rows", "grid"], default: "rows" },
     divided: { type: "boolean", default: false },
   },
+  data: {
+    items: {
+      type: "list",
+      required: true,
+      of: {
+        term: { type: "content", required: true, holds: "The name of the field" },
+        details: { type: "content", required: true, holds: "Its value" },
+      },
+      holds: "The pairs",
+    },
+  },
   markup: {
     html: `<dl class="culmen-description-list">${item("Owner", "Ada Okafor")}${item("Team", "Platform")}${item("Due", "October 22, 2026")}</dl>`,
     slots: {},

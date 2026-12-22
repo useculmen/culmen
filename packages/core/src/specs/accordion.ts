@@ -20,6 +20,20 @@ export default defineSpec({
   state: {
     value: { type: "string[]", holds: "The values of the open items" },
   },
+  data: {
+    items: {
+      type: "list",
+      required: true,
+      of: {
+        value: { type: "string", required: true, holds: "What the section is called in value" },
+        label: { type: "content", required: true, holds: "What its button says" },
+        content: { type: "components", required: true, holds: "What its panel shows" },
+        disabled: { type: "boolean", holds: "Whether the section cannot be opened" },
+      },
+      holds: "The sections",
+    },
+    multiple: { type: "boolean", holds: "Whether several sections can be open at once" },
+  },
   markup: {
     html: '<div class="culmen-accordion"><div class="culmen-accordion__item" data-open><h3 class="culmen-accordion__header" data-open><button class="culmen-accordion__trigger" id="shipping-trigger" type="button" aria-expanded="true" data-open>When will my order ship?</button></h3><div class="culmen-accordion__panel" role="region" id="shipping-panel" aria-labelledby="shipping-trigger" data-open>Orders ship within two business days.</div></div><div class="culmen-accordion__item" data-closed><h3 class="culmen-accordion__header" data-closed><button class="culmen-accordion__trigger" id="returns-trigger" type="button" aria-expanded="false" data-closed>Can I return an item?</button></h3></div><div class="culmen-accordion__item" data-closed data-disabled><h3 class="culmen-accordion__header" data-closed data-disabled><button class="culmen-accordion__trigger" id="gifts-trigger" type="button" aria-expanded="false" aria-disabled="true" data-closed data-disabled>Do you wrap gifts?</button></h3></div></div>',
     slots: {},
