@@ -23,8 +23,10 @@ const show = async (name = "TrackerList") => {
 
 const rows = (status: string) =>
   [
-    ...(document.getElementById(`group-${status}`)?.closest("section")?.querySelectorAll("li a") ??
-      []),
+    ...(document
+      .getElementById(`group-${status.replace(" ", "-")}`)
+      ?.closest("section")
+      ?.querySelectorAll("li a") ?? []),
   ].map((row) => row.id.replace("issue-", ""));
 
 afterEach(async () => {
@@ -36,6 +38,9 @@ afterEach(async () => {
 test("a created issue is at the top of Todo and opens", async () => {
   await show();
   await userEvent.keyboard("c");
+  await userEvent.fill(page.getByLabelText("Title"), "  ");
+  await userEvent.click(page.getByRole("button", { name: "Create issue" }));
+  await expect.element(page.getByRole("dialog")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Title"), "Keep the scroll position");
   await userEvent.selectOptions(page.getByLabelText("Priority"), "High");
   await userEvent.click(page.getByRole("button", { name: "Create issue" }));
@@ -115,4 +120,40 @@ test("a card moved on the board keeps its place and status in the list", async (
     .toContain("Urgent");
   await userEvent.click(page.getByRole("button", { name: "List" }));
   await expect.poll(() => rows("Todo")).toEqual(["CUL-137", "CUL-128", "CUL-131"]);
+});
+
+test("keys keep changing the open issue after it leaves the list", async () => {
+  await show("TrackerIssueOpen");
+  document.getElementById("issue-CUL-142")!.focus();
+  await userEvent.keyboard("s");
+  await userEvent.keyboard("Done{Enter}");
+  await expect.poll(focused).toBe("issue-title");
+  await userEvent.keyboard("p");
+  await expect.element(page.getByPlaceholder("Change priority of CUL-142")).toBeVisible();
+  await userEvent.keyboard("Low{Enter}");
+  await expect.element(page.getByText("Priority changed to Low")).toBeVisible();
+  await expect.poll(focused).toBe("issue-title");
+  await userEvent.keyboard("j");
+  await expect.poll(focused).toBe("issue-CUL-139");
+  await userEvent.click(page.getByRole("button", { name: "Close", exact: true }));
+  await expect.poll(focused).toBe("issue-CUL-139");
+});
+
+test("a focused row wins over the open issue, and an open menu keeps the keys", async () => {
+  await show("TrackerIssueOpen");
+  document.getElementById("issue-CUL-137")!.focus();
+  await userEvent.keyboard("s");
+  await expect.element(page.getByPlaceholder("Change status of CUL-137")).toBeVisible();
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.poll(focused).toBe("issue-CUL-137");
+  const button = page.getByRole("button", { name: "Priority of CUL-139: High" });
+  await userEvent.click(button);
+  await expect.element(page.getByRole("menu")).toBeVisible();
+  await userEvent.keyboard("p");
+  expect(document.querySelector(".culmen-command-palette")).toBeNull();
+  await userEvent.click(button);
+  await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull();
+  await expect
+    .poll(() => document.activeElement?.closest("[data-issue]")?.getAttribute("data-issue"))
+    .toBe("CUL-139");
 });

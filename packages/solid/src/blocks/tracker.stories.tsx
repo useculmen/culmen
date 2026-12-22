@@ -212,6 +212,8 @@ const initials = (name: string) =>
 const fieldLabel = (issue: Issue, field: Field) =>
   `${fields[field].label} of ${issue.id}: ${issue[field]}`;
 
+const groupId = (status: Issue["status"]) => `group-${status.replace(" ", "-")}`;
+
 const rowId = (id: string) => `issue-${id}`;
 
 const muted = { color: "var(--culmen-color-fg-muted)" };
@@ -328,10 +330,20 @@ function Tracker(props: {
   const move = (step: number) => {
     const list = ordered();
     if (list.length === 0) return;
-    const at = list.findIndex((issue) => issue.id === issueId());
+    const listed = list.findIndex((issue) => issue.id === issueId());
+    const left = returnTo && returnTo.id === issueId() ? returnTo.at : -1;
+    const at = listed < 0 && left >= 0 && step > 0 ? left - 1 : Math.max(listed, left);
     const next = list[Math.min(Math.max(at + step, 0), list.length - 1)]!;
     setIssue(next.id);
     elementOf(next.id)?.focus();
+  };
+
+  const close = () => {
+    const closed = issueId();
+    setIssue(null);
+    const next = ordered()[0];
+    const row = closed === null ? null : elementOf(closed);
+    (row ?? (next && elementOf(next.id)) ?? document.getElementById("main"))?.focus();
   };
 
   useShortcut("j", () => move(1), { repeat: true, description: "Open the next issue" });
@@ -342,16 +354,14 @@ function Tracker(props: {
   useShortcut("c", () => setCreating(true), { description: "Create an issue" });
   for (const field of fieldNames)
     useShortcut(fields[field].key, () => openPalette(field), {
-      when: () => focusedIssue() !== null,
+      when: () => focusedIssue() !== null && !document.activeElement?.closest('[role="menu"]'),
       description: `Change the ${field} of the issue`,
     });
   useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
   useShortcut(
     "escape",
     () => {
-      const closed = issueId();
-      setIssue(null);
-      if (closed !== null) elementOf(closed)?.focus();
+      close();
     },
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
@@ -374,19 +384,22 @@ function Tracker(props: {
     if (!returnTo) return null;
     const { id, at } = returnTo;
     const list = ordered();
+    if (id === issueId() && !list.some((issue) => issue.id === id))
+      return document.getElementById("issue-title");
     const next = list.find((issue) => issue.id === id) ?? list[Math.min(at, list.length - 1)];
     return next ? elementOf(next.id) : null;
   };
 
   const focusedIssue = () => {
     const row = document.activeElement?.closest<HTMLElement>("[data-issue], [data-card]");
-    return row?.dataset["issue"] ?? row?.dataset["card"] ?? issueId();
+    return row?.dataset["issue"] ?? row?.dataset["card"] ?? open()?.id ?? null;
   };
 
   const place = ({ card, to, before, after }: BoardChangeDetails["move"]) => {
     const issue = issues().find((entry) => entry.id === card);
     if (!issue) return;
     const status = to as Issue["status"];
+    setSaid("");
     setIssues((all) => {
       const others = all.filter((entry) => entry !== issue);
       const at =
@@ -415,6 +428,7 @@ function Tracker(props: {
   };
 
   const create = (form: HTMLFormElement) => {
+    if (!creating()) return;
     const data = new FormData(form);
     const last = Math.max(100, ...issues().map((issue) => Number(issue.id.slice(4))));
     const issue: Issue = {
@@ -429,6 +443,9 @@ function Tracker(props: {
     record(issue.id, { title: "You created the issue", time: "Now" });
     setCreating(false);
     setIssue(issue.id);
+    flush();
+    const hidden = shown().includes(issue) ? "" : ". This view does not show it";
+    setSaid(`Created ${issue.id}${hidden}`);
   };
 
   const comment = (id: string) => {
@@ -682,9 +699,9 @@ function Tracker(props: {
               <Show when={load() === "ready" && layout() === "list"}>
                 <For each={groups()} keyed={(group) => group.status}>
                   {(group) => (
-                    <section aria-labelledby={`group-${group().status}`}>
+                    <section aria-labelledby={groupId(group().status)}>
                       <Heading
-                        id={`group-${group().status}`}
+                        id={groupId(group().status)}
                         level={2}
                         size="sm"
                         style={{
@@ -769,7 +786,7 @@ function Tracker(props: {
                           <StatusIcon status={issue().status} />
                           <Text tone="muted">{issue().id}</Text>
                         </Stack>
-                        <Heading id="issue-title" level={2} size="lg">
+                        <Heading id="issue-title" tabindex="-1" level={2} size="lg">
                           {issue().title}
                         </Heading>
                       </Stack>
@@ -779,7 +796,7 @@ function Tracker(props: {
                         size="sm"
                         icon="close"
                         aria-label="Close"
-                        onClick={() => setIssue(null)}
+                        onClick={close}
                       />
                     </Stack>
                     <Stack gap="4" style={{ padding: "0.5rem 1rem 1rem", overflow: "auto" }}>
@@ -844,6 +861,10 @@ function Tracker(props: {
           controller={quickMenu}
           onOpenChange={(next) => {
             if (!next) setQuickOpen(false);
+          }}
+          onOpenChangeComplete={(next) => {
+            const id = quick()?.id;
+            if (!next && id && document.activeElement === document.body) elementOf(id)?.focus();
           }}
         >
           <Show when={quick()}>
@@ -1005,10 +1026,6 @@ const thousandIssues: Issue[] = Array.from({ length: 1000 }, (_, index) => {
 
 export const TrackerThousandIssues: Story = {
   render: () => <Tracker issues={thousandIssues} initial={{ view: "all" }} />,
-};
-
-export const TrackerBoardThousandIssues: Story = {
-  render: () => <Tracker issues={thousandIssues} initial={{ view: "all", layout: "board" }} />,
 };
 
 export const TrackerBoard: Story = {
