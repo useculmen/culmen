@@ -8,5 +8,6 @@ export { default as "dashboard" } from "./dashboard.ts";
 export { default as "data-workspace" } from "./data-workspace.ts";
 export { default as "form" } from "./form.ts";
 export { default as "inbox" } from "./inbox.ts";
+export { default as "record-page" } from "./record-page.ts";
 export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
