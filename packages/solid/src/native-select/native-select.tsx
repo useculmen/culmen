@@ -58,14 +58,11 @@ export function NativeSelect(props: NativeSelectProps) {
     () => merged,
     () => merged.onValueChange,
   );
-  const shown = () =>
-    merged.value ?? merged.defaultValue ?? (merged.placeholder === undefined ? undefined : "");
   let select!: HTMLSelectElement;
   createResetEffect(
     () => select,
     () => {
-      const value = shown();
-      if (value !== undefined) select.value = value;
+      if (merged.value !== undefined) select.value = merged.value;
     },
   );
   const items = () =>
@@ -87,7 +84,7 @@ export function NativeSelect(props: NativeSelectProps) {
             {...control}
             ref={select}
             class="culmen-native-select__input"
-            {...(shown() === undefined ? {} : { value: shown() })}
+            {...(merged.value === undefined ? {} : { value: merged.value })}
             onChange={(event) => {
               change(event);
               if (merged.value !== undefined) event.currentTarget.value = merged.value;
@@ -101,7 +98,11 @@ export function NativeSelect(props: NativeSelectProps) {
             </Show>
             <For each={items()}>
               {(item) => (
-                <option value={item.value} disabled={item.disabled}>
+                <option
+                  value={item.value}
+                  disabled={item.disabled}
+                  defaultSelected={merged.value === undefined && item.value === merged.defaultValue}
+                >
                   {item.label}
                 </option>
               )}

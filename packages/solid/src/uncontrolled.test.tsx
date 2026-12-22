@@ -58,6 +58,20 @@ test.each<
     (invalid) => <NativeSelect label="Role" items={items} invalid={invalid()} />,
     (control) => userEvent.selectOptions(control, "Editor"),
   ],
+  [
+    "NativeSelect with a default",
+    (invalid) => (
+      <NativeSelect label="Role" items={items} defaultValue="Viewer" invalid={invalid()} />
+    ),
+    (control) => userEvent.selectOptions(control, "Editor"),
+  ],
+  [
+    "NativeSelect with a placeholder",
+    (invalid) => (
+      <NativeSelect label="Role" items={items} placeholder="Pick one" invalid={invalid()} />
+    ),
+    (control) => userEvent.selectOptions(control, "Editor"),
+  ],
   ["RadioGroup", (invalid) => <RadioGroup label="Role" items={items} invalid={invalid()} />, press],
 ])(
   "%s keeps what the person entered when it turns invalid, until a reset",
