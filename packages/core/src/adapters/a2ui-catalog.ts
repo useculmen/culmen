@@ -148,10 +148,13 @@ const losesInput = (spec: ComponentSpec) => {
 const checkable = (spec: ComponentSpec) =>
   Object.hasOwn(spec.props, "invalid") || spec.actions?.["press"] !== undefined;
 
+const accessibleName = "aria-label";
+
 const componentSchema = (spec: ComponentSpec): A2uiSchema => {
   const fromChecks = Object.hasOwn(spec.props, "invalid") ? ["invalid", "error"] : [];
   const press = spec.actions?.["press"];
   const data = spec.data ?? {};
+  const accessible = Object.hasOwn(data, accessibleName);
   const properties = Object.fromEntries(
     [
       ...Object.entries(dataSchemas(data)),
@@ -161,12 +164,25 @@ const componentSchema = (spec: ComponentSpec): A2uiSchema => {
         return schema ? [[name, { ...schema, description: state.holds }] as const] : [];
       }),
       ...(press ? [["action", { ...common("Action"), description: press.summary }] as const] : []),
-    ].filter(([name]) => !fromChecks.includes(name)),
+    ].filter(([name]) => !fromChecks.includes(name) && name !== accessibleName),
   );
+  const named = accessible
+    ? {
+        "@accessibility": {
+          type: "object",
+          properties: { label: { ...text, description: data[accessibleName]!.holds } },
+          ...(data[accessibleName]!.required ? { required: ["label"] } : {}),
+        },
+      }
+    : {};
   const schema = {
     type: "object",
-    properties: { component: { const: spec.name }, ...properties },
-    required: ["component", ...requiredNames(data), ...(press ? ["action"] : [])],
+    properties: { component: { const: spec.name }, ...named, ...properties },
+    required: [
+      "component",
+      ...requiredNames(data).map((name) => (name === accessibleName ? "@accessibility" : name)),
+      ...(press ? ["action"] : []),
+    ],
   };
   const description = `${spec.summary} Use it when: ${spec.useWhen.join("; ")}.`;
   return checkable(spec)
