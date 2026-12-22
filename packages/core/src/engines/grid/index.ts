@@ -7,6 +7,7 @@ export * from "./columns.ts";
 export * from "./drafts.ts";
 export * from "./memory.ts";
 export * from "./model.ts";
+export type { GridLines } from "./lines.ts";
 export { headerRow } from "./move.ts";
 export { cellsIn } from "./range.ts";
 export type { GridRange } from "./range.ts";

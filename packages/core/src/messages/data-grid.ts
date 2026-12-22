@@ -10,6 +10,7 @@ export const dataGridMessages = {
   "dataGrid.discard": "Discard my change",
   "dataGrid.dropped": "{column}: {text} was not saved. {message}",
   "dataGrid.empty": "No results.",
+  "dataGrid.groupEmpty": "None",
   "dataGrid.invalid": "This value does not fit here.",
   "dataGrid.invalidDate": "Enter a full date.",
   "dataGrid.invalidNumber": "Enter a number.",

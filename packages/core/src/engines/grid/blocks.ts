@@ -1,10 +1,11 @@
+import { groupLines, plainLines, type GridLines } from "./lines.ts";
 import type { GridPage, GridQuery, GridRow, RowSource } from "./source.ts";
 
 export const blockSize = 100;
 
 const keptAround = 10;
 
-export type GridOrder = Pick<GridQuery, "filters" | "sorts">;
+export type GridOrder = Pick<GridQuery, "filters" | "sorts" | "groupBy" | "collapsedGroups">;
 
 export type GridBlocks<T> = ReadonlyMap<number, readonly GridRow<T>[]>;
 
@@ -17,7 +18,10 @@ export interface LoadedRows<T> {
   order: GridOrder;
   blocks: GridBlocks<T>;
   total: number | null;
+  lines: GridLines;
 }
+
+const noLines = plainLines(0);
 
 interface Request {
   controller: AbortController;
@@ -30,7 +34,7 @@ export interface RowLoader<T> {
   failure: () => { cause: unknown } | null;
   connect: () => () => void;
   setSpan: (span: RowSpan) => void;
-  setOrder: (order: GridOrder) => void;
+  setOrder: (order: GridOrder, stay?: boolean) => void;
   retry: () => void;
   refresh: (ids: readonly string[], done: () => void) => void;
 }
@@ -73,8 +77,9 @@ export function createRowLoader<T>(
   order: GridOrder,
   onChange: () => void,
 ): RowLoader<T> {
-  let loaded: LoadedRows<T> = { order, blocks: new Map(), total: null };
+  let loaded: LoadedRows<T> = { order, blocks: new Map(), total: null, lines: noLines };
   let coming: LoadedRows<T> | undefined;
+  let stays = false;
   let span: RowSpan = { start: 0, count: 0 };
   let failure: { cause: unknown } | null = null;
   let connection: AbortController | undefined;
@@ -87,7 +92,8 @@ export function createRowLoader<T>(
 
   const needed = () => {
     const { total } = coming ?? loaded;
-    const start = coming ? 0 : span.start;
+    const start =
+      coming && !stays ? 0 : Math.min(span.start, Math.max(0, (total ?? Infinity) - span.count));
     const end = Math.min(start + span.count, total ?? Infinity);
     const first = Math.floor(start / blockSize);
     return Array.from(
@@ -126,7 +132,10 @@ export function createRowLoader<T>(
     );
     blocks.set(block, page.rows);
     fresh = new Set([...fresh].filter((key) => blocks.has(key))).add(block);
-    const next = { ...into, blocks, total: page.total };
+    const { groupBy, collapsedGroups = [] } = into.order;
+    const lines =
+      groupBy && page.groups ? groupLines(page.groups, collapsedGroups) : plainLines(page.total);
+    const next = { ...into, blocks, total: page.total, lines };
     if (source.get) for (const { id } of page.rows) if (changed.has(id)) dirty.add(id);
     if (!coming) {
       loaded = next;
@@ -136,7 +145,7 @@ export function createRowLoader<T>(
     if (missing().length > 0) return;
     loaded = next;
     coming = undefined;
-    span = { ...span, start: 0 };
+    if (!stays) span = { ...span, start: 0 };
   };
 
   const request = (block: number) => {
@@ -154,7 +163,14 @@ export function createRowLoader<T>(
           { ...(coming ?? loaded).order, offset: block * blockSize, limit: blockSize },
           entry.controller.signal,
         ),
-      (page) => settle(() => take(block, entry, page)),
+      (page) =>
+        settle(() => {
+          try {
+            take(block, entry, page);
+          } catch (cause) {
+            failure = { cause };
+          }
+        }),
       (cause) =>
         settle(() => {
           failure = { cause };
@@ -262,10 +278,11 @@ export function createRowLoader<T>(
       span = next;
       if (missing().length > 0 || pending.size > 0) advance();
     },
-    setOrder: (next) => {
+    setOrder: (next, stay = false) => {
       askAgain();
       failure = null;
-      coming = { order: next, blocks: new Map(), total: null };
+      stays = stay && (coming === undefined || stays);
+      coming = { order: next, blocks: new Map(), total: null, lines: noLines };
       advance();
     },
     retry: () => {
