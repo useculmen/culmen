@@ -3,7 +3,12 @@ import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/native-select";
 import { Field } from "../field/field.tsx";
-import { createResetEffect, createSelectChange } from "../change.ts";
+import {
+  createDefaultEffect,
+  createKept,
+  createResetEffect,
+  createSelectChange,
+} from "../change.ts";
 
 type NativeSelectSpecProps = SpecProps<typeof spec>;
 
@@ -54,11 +59,20 @@ export function NativeSelect(props: NativeSelectProps) {
     "onValueChange",
     "onChange",
   );
+  const kept = createKept<string>();
   const change = createSelectChange(
     () => merged,
     () => merged.onValueChange,
+    kept,
   );
   let select!: HTMLSelectElement;
+  createDefaultEffect(
+    () => merged,
+    kept,
+    (value) => {
+      select.value = value;
+    },
+  );
   createResetEffect(
     () => select,
     () => {

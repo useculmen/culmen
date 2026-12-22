@@ -32,11 +32,17 @@ export function createTextRestore() {
 
 export function createKept<T>() {
   let kept: { value: T } | undefined;
+  let isListening = false;
   return {
     get: () => kept?.value,
-    keep: (value: T, form: HTMLFormElement | null, read: () => T) => {
-      if (!kept)
-        form?.addEventListener("reset", () => setTimeout(() => (kept = { value: read() })));
+    keep: (value: T, form: HTMLFormElement | null) => {
+      if (!isListening)
+        form?.addEventListener("reset", (event) =>
+          setTimeout(() => {
+            if (!event.defaultPrevented) kept = undefined;
+          }),
+        );
+      isListening = true;
       kept = { value };
     },
   };

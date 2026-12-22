@@ -166,6 +166,43 @@ test.each<[string, () => JSX.Element]>([
   expect(read()).toEqual(initial);
 });
 
+test.each<[string, (initial: () => string) => JSX.Element]>([
+  [
+    "RadioGroup",
+    (initial) => (
+      <RadioGroup label="Role" items={["Viewer", "Editor", "Admin"]} defaultValue={initial()} />
+    ),
+  ],
+  [
+    "NativeSelect",
+    (initial) => (
+      <NativeSelect label="Role" items={["Viewer", "Editor", "Admin"]} defaultValue={initial()} />
+    ),
+  ],
+])("%s keeps the answer when its default changes, until a reset", async (_, view) => {
+  const [initial, setInitial] = createSignal("Viewer");
+  const form = document.body.appendChild(document.createElement("form"));
+  const dispose = render(() => <>{view(initial)}</>, form);
+  onTestFinished(() => {
+    dispose();
+    form.remove();
+  });
+  flush();
+  const answer = () => form.querySelector<Control>("input:checked, select")!.value;
+  const radio = form.querySelector<HTMLInputElement>("input[value=Editor]");
+  if (radio) await userEvent.click(radio);
+  else await userEvent.selectOptions(form.querySelector("select")!, "Editor");
+  setInitial("Admin");
+  flush();
+  expect(answer()).toBe("Editor");
+  form.reset();
+  await new Promise((done) => setTimeout(done));
+  expect(answer()).toBe("Admin");
+  setInitial("Viewer");
+  flush();
+  expect(answer()).toBe("Viewer");
+});
+
 test("keeps a chosen file and a half-typed number when the field turns invalid", async () => {
   const [invalid, setInvalid] = createSignal(false);
   const dispose = render(
