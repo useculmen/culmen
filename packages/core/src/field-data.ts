@@ -36,6 +36,7 @@ export const searchableChoicesData = {
     of: {
       ...choiceFields,
       keywords: { type: "list", of: "string", holds: "More words the search matches" },
+      group: { type: "string", holds: "The heading the choice is listed under" },
     },
   },
 } as const satisfies Record<string, DataSpec>;

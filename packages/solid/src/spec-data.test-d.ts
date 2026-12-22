@@ -58,7 +58,7 @@ export type SpecDataMatchesProps = All<{
   InputGroup: Matches<typeof inputGroup, InputGroupProps>;
   Select: Matches<typeof select, SelectProps>;
   NativeSelect: Matches<typeof nativeSelect, NativeSelectProps>;
-  Combobox: Matches<typeof combobox, ComboboxProps>;
+  Combobox: Matches<typeof combobox, ComboboxProps<boolean>>;
   NumberField: Matches<typeof numberField, NumberFieldProps>;
   OtpField: Matches<typeof otpField, OtpFieldProps>;
   Slider: Matches<typeof slider, SliderProps>;

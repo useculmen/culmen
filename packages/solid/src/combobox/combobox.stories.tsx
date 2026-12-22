@@ -1,7 +1,7 @@
 import "@culmen/css/field.css";
 import "@culmen/css/combobox.css";
 import spec from "@culmen/core/specs/combobox";
-import { For } from "solid-js";
+import { createSignal, For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Combobox } from "./combobox.tsx";
 
@@ -48,3 +48,70 @@ export const Invalid: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultValue: "pe" } };
+
+const labels = [
+  { value: "bug", label: "Bug", group: "Type" },
+  { value: "feature", label: "Feature", group: "Type" },
+  { value: "docs", label: "Documentation", group: "Type" },
+  { value: "low", label: "Low priority", group: "Priority" },
+  { value: "high", label: "High priority", group: "Priority" },
+];
+
+export const Multiple: Story = {
+  render: () => (
+    <Combobox
+      multiple
+      label="Labels"
+      description="Used to filter the issue list."
+      placeholder="Add a label"
+      items={labels}
+      defaultValue={["bug", "docs", "high"]}
+    />
+  ),
+};
+
+export const Groups: Story = {
+  render: () => <Combobox label="Label" placeholder="Search labels" items={labels} />,
+};
+
+const people = ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson"];
+
+const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 500));
+
+const searchPeople = async (text: string, { signal }: { signal: AbortSignal }) => {
+  await wait();
+  signal.throwIfAborted();
+  return people.filter((name) => name.toLowerCase().includes(text.toLowerCase()));
+};
+
+export const ServerSearch: Story = {
+  render: () => (
+    <Combobox
+      label="Reviewer"
+      description="Searches everyone in the company."
+      placeholder="Search people"
+      items={people.slice(0, 2)}
+      search={searchPeople}
+    />
+  ),
+};
+
+export const Create: Story = {
+  render: () => {
+    const [items, setItems] = createSignal(["Bug", "Feature"]);
+    return (
+      <Combobox
+        multiple
+        label="Labels"
+        description="Type a new name to create a label."
+        items={items()}
+        onCreate={(text) =>
+          wait().then(() => {
+            setItems((current) => [...current, text]);
+            return text;
+          })
+        }
+      />
+    );
+  },
+};
