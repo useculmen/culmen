@@ -3,7 +3,7 @@ import type { ActionEffect } from "../../contract.ts";
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
 import type { PlanStep } from "../../plan.ts";
 
-export type RunStatus = AgentStatusState | "canceled";
+export type RunStatus = AgentStatusState;
 
 export interface Actor {
   kind: "person" | "agent" | "app";

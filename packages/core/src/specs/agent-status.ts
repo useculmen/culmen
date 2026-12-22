@@ -8,7 +8,7 @@ export default defineSpec({
   summary:
     "Says in a few words what an agent is doing right now, with an icon for the state, and announces each change.",
   behavior: [
-    "The icon is a circle when idle, a spinner while working, a pending ring while waiting, a check when done, an alert on error and a pause sign when paused.",
+    "The icon is a circle when idle, a spinner while working, a pending ring while waiting, a check when done, an alert on error, a pause sign when paused and a stop sign when canceled.",
   ],
   parts: {
     root: { element: "span" },

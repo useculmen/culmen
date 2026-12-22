@@ -7,4 +7,5 @@ export const agentStatusMessages = {
   "agentStatus.done": "Done",
   "agentStatus.error": "Stopped on an error",
   "agentStatus.paused": "Paused",
+  "agentStatus.canceled": "Canceled",
 } as const satisfies MessageGroup;
