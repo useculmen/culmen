@@ -447,11 +447,11 @@ function Tracker(props: {
                 </Empty.Root>
               </Show>
               <Show when={load() === "ready"}>
-                <For each={groups()}>
+                <For each={groups()} keyed={(group) => group.status}>
                   {(group) => (
-                    <section aria-labelledby={`group-${group.status}`}>
+                    <section aria-labelledby={`group-${group().status}`}>
                       <Heading
-                        id={`group-${group.status}`}
+                        id={`group-${group().status}`}
                         level={2}
                         size="sm"
                         style={{
@@ -464,12 +464,12 @@ function Tracker(props: {
                         }}
                       >
                         <span style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
-                          <StatusIcon status={group.status} />
-                          {group.status} · {group.issues.length}
+                          <StatusIcon status={group().status} />
+                          {group().status} · {group().issues.length}
                         </span>
                       </Heading>
                       <LinkList.Root virtual>
-                        <For each={group.issues}>
+                        <For each={group().issues}>
                           {(issue) => (
                             <LinkList.Item
                               id={rowId(issue.id)}
