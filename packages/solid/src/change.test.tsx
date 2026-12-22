@@ -69,6 +69,7 @@ import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
+import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
@@ -448,6 +449,15 @@ start();`)}
     reason: "item-press",
     act: pickLastRadio,
     ...view((change) => <Rating label="Score" defaultValue={2} onValueChange={change} />),
+  },
+  {
+    name: "TagsInput",
+    reason: "remove-press",
+    source: "mouse",
+    act: pressLastButton,
+    shown: text,
+    press: pressTargets.button,
+    ...view((change) => <TagsInput label="Tags" defaultValue={["css"]} onValueChange={change} />),
   },
     )),
   },

@@ -95,6 +95,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   CheckboxGroup: { ...choices, value: { "@path": "/values" } },
   SegmentedControl: choices,
   Rating: { ...field, value: { "@path": "/count" } },
+  TagsInput: { ...field, value: { "@path": "/values" } },
   Select: choices,
   Text: content,
   Badge: content,

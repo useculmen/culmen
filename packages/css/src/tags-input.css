@@ -1,0 +1,31 @@
+@import "./combobox.css";
+
+@layer culmen.components {
+  .culmen-combobox.culmen-tags-input[data-multiple] {
+    padding-inline-end: 0;
+    cursor: text;
+
+    &:has(> input:disabled) {
+      opacity: 1;
+      cursor: not-allowed;
+
+      .culmen-combobox__chip {
+        padding-inline-end: var(--culmen-space-2);
+        color: var(--culmen-color-fg-muted);
+      }
+
+      .culmen-combobox__chip-remove {
+        display: none;
+      }
+    }
+  }
+
+  .culmen-tags-input__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

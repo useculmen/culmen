@@ -58,6 +58,7 @@ export * from "./select.ts";
 export * from "./sidebar.ts";
 export * from "./sources.ts";
 export * from "./stepper.ts";
+export * from "./tags-input.ts";
 export * from "./terminal-output.ts";
 export * from "./text-area.ts";
 export * from "./toast.ts";

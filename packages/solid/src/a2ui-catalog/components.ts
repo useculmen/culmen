@@ -103,6 +103,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Rating: {
     load: () => Promise.all([import("@culmen/core/specs/rating"), import("../rating/rating.tsx")]),
   },
+  TagsInput: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/tags-input"),
+        import("../tags-input/tags-input.tsx"),
+      ]),
+  },
       ]),
   },
   SegmentedControl: {
