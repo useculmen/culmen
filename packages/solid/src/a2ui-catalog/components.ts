@@ -225,6 +225,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../attention-inbox/attention-inbox.tsx"),
       ]),
   },
+  RunTimeline: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/run-timeline"),
+        import("../run-timeline/run-timeline.tsx"),
+      ]),
+  },
   RunTree: {
     load: () =>
       Promise.all([import("@culmen/core/specs/run-tree"), import("../run-tree/run-tree.tsx")]),

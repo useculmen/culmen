@@ -56,6 +56,7 @@ import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
+import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
@@ -150,6 +151,25 @@ const treeItem = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-tree__label")!;
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
+
+const timelineRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-timeline__title")!;
+const runTimeline = (props: Partial<RunTimelineProps>) => (
+  <RunTimeline
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "done",
+        start: 0,
+        spans: [{ status: "working", start: 0, end: 60_000 }],
+        children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
+      },
+    ]}
+    defaultTime={30_000}
+    {...props}
+  />
+);
 
 const runRow = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
@@ -820,6 +840,31 @@ start();`)}
         onValueChange={change}
       />
     )),
+  },
+  {
+    name: "RunTimeline",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(timelineRow(container)),
+    press: timelineRow,
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-selected"),
+    ...view((change) => runTimeline({ onValueChange: change })),
+  },
+  {
+    name: "RunTimeline branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=row]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTimeline({ onExpandedChange: change })),
+  },
+  {
+    name: "RunTimeline moment",
+    ...stepped,
+    ...view((change) => runTimeline({ onTimeChange: change })),
   },
   {
     name: "RunTree",

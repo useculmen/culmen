@@ -49,6 +49,7 @@ const freeText = {
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
+  "run-timeline": ".culmen-run-timeline__title, .culmen-run-timeline__agent",
   "run-tree": ".culmen-run-tree__title",
   "segmented-control": ".culmen-segmented-control__label, .culmen-segmented-control__text",
   "segmented-bar": ".culmen-segmented-bar__label",
