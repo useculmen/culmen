@@ -386,7 +386,7 @@ function Tracker(props: {
           >
             <SplitView.List
               aria-busy={load() === "loading" ? "true" : undefined}
-              style={{ padding: "0.5rem 1rem" }}
+              style={{ padding: "0.5rem 1rem", "scroll-padding-block-start": "2.5rem" }}
             >
               <Show when={load() === "loading"}>
                 <Stack
@@ -454,7 +454,14 @@ function Tracker(props: {
                         id={`group-${group.status}`}
                         level={2}
                         size="sm"
-                        style={{ ...muted, margin: "0.75rem 0 0.25rem" }}
+                        style={{
+                          ...muted,
+                          position: "sticky",
+                          "inset-block-start": "-0.5rem",
+                          "z-index": 1,
+                          padding: "0.75rem 0 0.25rem",
+                          background: "var(--culmen-color-bg-canvas)",
+                        }}
                       >
                         <span style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
                           <StatusIcon status={group.status} />
@@ -508,12 +515,17 @@ function Tracker(props: {
                     aria-labelledby="issue-title"
                     style={{
                       display: "grid",
-                      "align-content": "start",
-                      gap: "1rem",
-                      padding: "1rem",
+                      "grid-template-rows": "auto minmax(0, 1fr)",
+                      "block-size": "100%",
                     }}
                   >
-                    <Stack as="header" direction="row" align="start" gap="2">
+                    <Stack
+                      as="header"
+                      direction="row"
+                      align="start"
+                      gap="2"
+                      style={{ padding: "1rem 1rem 0.5rem" }}
+                    >
                       <Stack gap="1" style={{ flex: 1 }}>
                         <Stack direction="row" align="center" gap="2">
                           <StatusIcon status={issue().status} />
@@ -532,43 +544,45 @@ function Tracker(props: {
                         onClick={() => setIssue(null)}
                       />
                     </Stack>
-                    <Text as="p">{issue().summary}</Text>
-                    <Grid columns="2">
+                    <Stack gap="4" style={{ padding: "0.5rem 1rem 1rem", overflow: "auto" }}>
+                      <Text as="p">{issue().summary}</Text>
+                      <Grid columns="2">
+                        <NativeSelect
+                          label="Status"
+                          defaultValue={issue().status}
+                          items={[...statuses]}
+                        />
+                        <NativeSelect
+                          label="Priority"
+                          defaultValue={issue().priority}
+                          items={[...priorities]}
+                        />
+                      </Grid>
                       <NativeSelect
-                        label="Status"
-                        defaultValue={issue().status}
-                        items={[...statuses]}
+                        label="Assignee"
+                        defaultValue={issue().assignee}
+                        items={[...people]}
                       />
-                      <NativeSelect
-                        label="Priority"
-                        defaultValue={issue().priority}
-                        items={[...priorities]}
+                      <ActivityLog
+                        aria-label="Issue activity"
+                        entries={[
+                          { title: `${issue().assignee} was assigned`, time: "Mon" },
+                          { title: `Priority set to ${issue().priority}`, time: "Mon" },
+                          { title: `Moved to ${issue().status}`, time: "Tue" },
+                        ]}
                       />
-                    </Grid>
-                    <NativeSelect
-                      label="Assignee"
-                      defaultValue={issue().assignee}
-                      items={[...people]}
-                    />
-                    <ActivityLog
-                      aria-label="Issue activity"
-                      entries={[
-                        { title: `${issue().assignee} was assigned`, time: "Mon" },
-                        { title: `Priority set to ${issue().priority}`, time: "Mon" },
-                        { title: `Moved to ${issue().status}`, time: "Tue" },
-                      ]}
-                    />
-                    <form
-                      style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
-                      onSubmit={(event) => event.preventDefault()}
-                    >
-                      <div style={{ "inline-size": "100%" }}>
-                        <TextArea label="Comment" name="comment" rows={3} />
-                      </div>
-                      <Button type="submit" size="sm">
-                        Comment
-                      </Button>
-                    </form>
+                      <form
+                        style={{ display: "grid", gap: "0.5rem", "justify-items": "end" }}
+                        onSubmit={(event) => event.preventDefault()}
+                      >
+                        <div style={{ "inline-size": "100%" }}>
+                          <TextArea label="Comment" name="comment" rows={3} />
+                        </div>
+                        <Button type="submit" size="sm">
+                          Comment
+                        </Button>
+                      </form>
+                    </Stack>
                   </section>
                 </SplitView.Detail>
               )}

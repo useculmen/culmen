@@ -410,35 +410,54 @@ function CommandCenter(props: {
                 }
               >
                 {(run) => (
-                  <section aria-labelledby="run-title" style={{ padding: "1.25rem 1.5rem" }}>
-                    <Stack gap="4">
-                      <Stack direction="row" align="center" gap="3" wrap>
-                        <Stack gap="1" style={{ flex: "1 1 16rem" }}>
-                          <Heading id="run-title" level={2} size="lg">
-                            {run().task}
-                          </Heading>
-                          <Text size="sm" tone="muted">
-                            {run().id} · {run().repository}
-                          </Text>
-                        </Stack>
-                        <AgentStatus state={run().state} />
-                        <Show when={canPause()}>
-                          <ShortcutButton
-                            startIcon={run().state === "paused" ? "play" : "pause"}
-                            keys="p"
-                            variant="outline"
-                            onClick={togglePause}
-                          >
-                            {run().state === "paused" ? "Resume" : "Pause"}
-                          </ShortcutButton>
-                        </Show>
-                        <IconButton
-                          icon="close"
-                          aria-label="Close"
-                          aria-keyshortcuts="Escape"
-                          onClick={close}
-                        />
+                  <article
+                    aria-labelledby="run-title"
+                    style={{
+                      display: "grid",
+                      "grid-template-rows": "auto minmax(0, 1fr)",
+                      "block-size": "100%",
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      align="center"
+                      gap="3"
+                      wrap
+                      style={{ padding: "1.25rem 1.5rem 0.5rem" }}
+                    >
+                      <Stack gap="1" style={{ flex: "1 1 16rem" }}>
+                        <Heading id="run-title" level={2} size="lg">
+                          {run().task}
+                        </Heading>
+                        <Text size="sm" tone="muted">
+                          {run().id} · {run().repository}
+                        </Text>
                       </Stack>
+                      <AgentStatus state={run().state} />
+                      <Show when={canPause()}>
+                        <ShortcutButton
+                          startIcon={run().state === "paused" ? "play" : "pause"}
+                          keys="p"
+                          variant="outline"
+                          onClick={togglePause}
+                        >
+                          {run().state === "paused" ? "Resume" : "Pause"}
+                        </ShortcutButton>
+                      </Show>
+                      <IconButton
+                        icon="close"
+                        aria-label="Close"
+                        aria-keyshortcuts="Escape"
+                        onClick={close}
+                      />
+                    </Stack>
+                    <Stack
+                      gap="4"
+                      tabindex="0"
+                      role="region"
+                      aria-labelledby="run-title"
+                      style={{ padding: "0.5rem 1.5rem 1.25rem", overflow: "auto" }}
+                    >
                       <Show when={run().approval}>
                         {(approval) => (
                           <ApprovalRequest
@@ -455,7 +474,7 @@ function CommandCenter(props: {
                       <Plan title="Plan" steps={run().steps} />
                       <ActivityLog aria-label="Run activity" entries={run().log} />
                     </Stack>
-                  </section>
+                  </article>
                 )}
               </Show>
             </SplitView.Detail>
