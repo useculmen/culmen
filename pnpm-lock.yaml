@@ -383,6 +383,9 @@ importers:
       '@tanstack/table-core':
         specifier: 'catalog:'
         version: 9.3.1
+      '@ui-sdk/core':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.26
       d3-scale:
         specifier: 'catalog:'
         version: 4.0.3

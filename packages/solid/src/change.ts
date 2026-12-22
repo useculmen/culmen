@@ -1,51 +1,12 @@
-import { attributeChange, createChange, type ChangeDetails } from "@culmen/core";
-import { sourceOf } from "@ui-sdk/core";
+import type { ChangeDetails } from "@culmen/core";
+import { changeFrom, createKept, createTextRestore, type TextControl } from "@culmen/core/controls";
 
-if (typeof document !== "undefined") sourceOf();
-
-export const changeFrom = <const Reason extends string>(reason: Reason, event?: Event) =>
-  createChange(reason, { source: sourceOf(event), event });
-
-export const attributed =
-  <V>(callback: ((value: V, details: ChangeDetails) => void) | undefined) =>
-  (value: V, details: ChangeDetails) =>
-    callback?.(value, attributeChange(details));
+export { attributed, changeFrom, createKept, createTextRestore } from "@culmen/core/controls";
 
 export const callHandler = (handler: unknown, event: Event) => {
   if (typeof handler === "function") handler(event);
   else if (Array.isArray(handler)) handler[0](handler[1], event);
 };
-
-type TextControl = HTMLInputElement | HTMLTextAreaElement;
-
-export function createTextRestore() {
-  let shown: { value: string; start: number | null; end: number | null } | undefined;
-  return {
-    remember: ({ value, selectionStart: start, selectionEnd: end }: TextControl) => {
-      shown = { value, start, end };
-    },
-    forget: () => {
-      shown = undefined;
-    },
-    restore: (control: TextControl, fallback: string) => {
-      const { value, start, end } = shown ?? { value: fallback, start: null, end: null };
-      control.value = value;
-      if (start !== null) control.setSelectionRange(start, end);
-    },
-  };
-}
-
-export function createKept<T>() {
-  let kept: { value: T } | undefined;
-  return {
-    get: () => kept?.value,
-    keep: (value: T, form: HTMLFormElement | null, read: () => T) => {
-      if (!kept)
-        form?.addEventListener("reset", () => setTimeout(() => (kept = { value: read() })));
-      kept = { value };
-    },
-  };
-}
 
 interface TextChangeProps {
   value?: string;

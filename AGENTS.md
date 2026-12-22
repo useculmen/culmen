@@ -15,6 +15,7 @@ These rules apply to every contributor, human or agent.
 - `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit. It also holds the `culmen` skill for people who build with Culmen, in `skills/culmen`, and a framework package writes that folder and the docs into its own tarball when it is packed.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
+- `@culmen/core/controls` holds what a framework package needs to report and refuse a change to a native control. It is the entry point to use instead of copying such code into a framework package.
 - `pnpm scaffold <name> <category>` writes a new component's spec, stylesheet, conformance suite, Solid folder, story and changesets. The result passes every check except the one that asks for a complete spec, so start there.
 - `pnpm spec:markup <name>` prints the markup that the component's first story renders, without the attributes a spec leaves out. Use it to write or check `markup.html` in the spec of a component built on UI SDK parts.
 - A spec's `summary` says what the component is in a sentence or two, because the docs index and search results repeat it. Finer points of how it behaves go in `behavior`, which only the component's page shows.
