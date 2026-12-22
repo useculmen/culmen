@@ -26,6 +26,11 @@
       background: var(--culmen-command-palette-backdrop);
     }
 
+    &[popover] {
+      inset: 0;
+      block-size: fit-content;
+    }
+
     &:not([popover]) {
       margin: 0;
     }

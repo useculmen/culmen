@@ -27,6 +27,17 @@ const visible = () =>
     (option) => option.firstChild!.textContent,
   );
 
+const palette = () => document.querySelector(".culmen-command-palette:popover-open");
+
+test("opens in the middle of the screen", async () => {
+  dispose = render(() => <CommandPalette items={commandPaletteItems} defaultOpen />, document.body);
+  flush();
+  await expect.poll(palette).not.toBeNull();
+  const { left, right } = palette()!.getBoundingClientRect();
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBeCloseTo(document.documentElement.clientWidth - right, 0);
+});
+
 test("filters the list from defaultQuery when it opens", async () => {
   dispose = render(
     () => <CommandPalette items={commandPaletteItems} defaultOpen defaultQuery="settings" />,
