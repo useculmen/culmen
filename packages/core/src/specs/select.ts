@@ -1,3 +1,4 @@
+import { searchableChoiceActions } from "../action-data.ts";
 import { fieldData, nameData, placeholderData, searchableChoicesData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -44,6 +45,7 @@ export default defineSpec({
       holds: "The value of the selected item, or a list of values with multiple",
     },
   },
+  actions: searchableChoiceActions,
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="trigger"></label><button class="culmen-select" type="button" role="combobox" id="trigger" aria-labelledby="label" aria-describedby="description error" aria-haspopup="listbox" aria-expanded="false" data-placeholder><span class="culmen-select__value" id="value" data-placeholder></span></button><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

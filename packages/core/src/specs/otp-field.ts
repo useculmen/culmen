@@ -1,3 +1,4 @@
+import { clearAction, textAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -36,6 +37,7 @@ export default defineSpec({
   state: {
     value: { type: "string", holds: "The code entered so far" },
   },
+  actions: { ...textAction, ...clearAction },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-otp-field">${slots}<div class="culmen-otp-field__separator" aria-hidden="true"></div>${slots}<input type="text" id="input" aria-labelledby="label" aria-describedby="description error" maxlength="6" minlength="6" inputmode="numeric" autocomplete="one-time-code"></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
     slots: {

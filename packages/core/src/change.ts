@@ -1,3 +1,5 @@
+import { noteRefusal, originFor } from "./change-hooks.ts";
+
 export type ChangeSource =
   | "mouse"
   | "touch"
@@ -42,10 +44,12 @@ export const createChange = <const Reason extends string>(
   return {
     source: "programmatic",
     ...origin,
+    ...originFor(origin.source ?? "programmatic"),
     ...acting,
     reason,
     cancel: () => {
       canceled = true;
+      noteRefusal();
     },
     get canceled() {
       return canceled;
@@ -53,13 +57,15 @@ export const createChange = <const Reason extends string>(
   };
 };
 
-export const attributeChange = <D extends ChangeDetails>(details: D): D =>
-  acting
-    ? Object.defineProperty({ ...details, ...acting }, "canceled", {
+export const attributeChange = <D extends ChangeDetails>(details: D): D => {
+  const origin = acting ?? originFor(details.source);
+  return origin
+    ? Object.defineProperty({ ...details, ...origin }, "canceled", {
         get: () => details.canceled,
         enumerable: true,
       })
     : details;
+};
 
 export type Changer = "person" | "agent" | "app";
 

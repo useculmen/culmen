@@ -1,3 +1,4 @@
+import { pressAction } from "../action-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -14,6 +15,7 @@ export default defineSpec({
     danger: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
+  actions: pressAction,
   markup: {
     html: '<button class="culmen-button"><span class="culmen-button__label"></span></button>',
     slots: { children: ".culmen-button__label" },

@@ -16,6 +16,13 @@ export default defineSpec({
   state: {
     pressed: { type: 'boolean | "mixed"', holds: "Whether the toggle is pressed" },
   },
+  actions: {
+    setPressed: {
+      summary: "Presses or releases the toggle",
+      inputs: { pressed: { type: "boolean", required: true, holds: "Whether it is pressed" } },
+      effect: "change",
+    },
+  },
   markup: {
     html: '<button class="culmen-toggle" type="button" aria-pressed="false"></button>',
     slots: { children: ".culmen-toggle" },

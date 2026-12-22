@@ -1,3 +1,4 @@
+import { textAction } from "../action-data.ts";
 import { fieldData, nameData, placeholderData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -23,6 +24,7 @@ export default defineSpec({
   state: {
     value: { type: "string", holds: "The text in the field" },
   },
+  actions: textAction,
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><input class="culmen-text-field" id="input" aria-labelledby="label" aria-describedby="description error"><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

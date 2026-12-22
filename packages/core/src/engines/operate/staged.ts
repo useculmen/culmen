@@ -72,7 +72,7 @@ interface Writing {
   value: unknown;
   reason: ChangeWrite["reason"];
   since: number;
-  landed: boolean;
+  lost: boolean;
 }
 
 interface Cell extends ChangeCell {
@@ -210,9 +210,15 @@ export function createStagedChanges({
     return cell;
   };
 
-  const continued = (cell: Cell, { by, batch }: ProposedChange, applied: boolean) => {
+  const continued = (
+    cell: Cell,
+    { by, batch }: ProposedChange,
+    status: Entry["status"],
+    applied: boolean,
+  ) => {
     const last = cell.entries.findLast(isStanding);
-    return last?.status === "open" &&
+    return last?.status === status &&
+      (status === "open" || batch !== undefined) &&
       last.asked === 0 &&
       last.applied === applied &&
       last.batch === batch &&
@@ -226,15 +232,14 @@ export function createStagedChanges({
     const { label, before, after, by, batch, version } = change;
     const cell = cellFor(change);
     const { writing } = cell;
-    if (writing && !equal(before, savedValue(cell)) && equal(before, writing.value)) {
+    if (writing && !equal(before, savedValue(cell)) && equal(before, writing.value))
       cell.entries = settled(cell.entries, writing);
-      writing.landed = true;
-    }
+    if (writing?.lost) cell.writing = undefined;
     const isCurrent = equal(before, savedValue(cell));
     if (applied && !isCurrent) insertFound(cell, label, before);
     if (version !== undefined && isCurrent) cell.version = version;
     const status = applied && by.kind !== "agent" ? "kept" : "open";
-    const last = status === "open" ? continued(cell, change, applied) : undefined;
+    const last = continued(cell, change, status, applied);
     if (last) cell.entries.splice(cell.entries.indexOf(last), 1);
     if (equal(after, shownValue(cell)) && (!applied || equal(after, savedValue(cell))))
       return undefined;
@@ -260,10 +265,7 @@ export function createStagedChanges({
   };
 
   const isStale = (job: Job, result: WriteResult) =>
-    result.status === "conflict" &&
-    !job.writing.landed &&
-    !isOvertaken(job) &&
-    equal(result.current, job.write.expected);
+    result.status === "conflict" && !isOvertaken(job) && equal(result.current, job.write.expected);
 
   const finish = (job: Job, result: WriteResult) => {
     const { cell, writing, write: sent } = job;
@@ -272,7 +274,6 @@ export function createStagedChanges({
       return;
     }
     if (result.version !== undefined) cell.version = result.version;
-    if (writing.landed) return;
     if (result.status === "saved" || equal(result.current, sent.value)) {
       cell.entries = settled(cell.entries, writing);
       return;
@@ -321,13 +322,15 @@ export function createStagedChanges({
     const entries = settled(cell.entries, { ids, reason });
     const expected = savedValue(cell);
     const value = savedValue({ base: cell.base, entries });
-    if (equal(expected, value)) {
+    const isSaved = equal(expected, value);
+    const lost = isSaved ? cell.writing : undefined;
+    if (isSaved && !lost) {
       cell.entries = entries;
       return [];
     }
-    const writing: Writing = { ids, value, reason, since: count, landed: false };
+    const writing: Writing = { ids, value, reason, since: count, lost: false };
     cell.writing = writing;
-    const sent = { target, key, value, expected, reason };
+    const sent = { target, key, value, expected: lost ? lost.value : expected, reason };
     return [{ cell, writing, write: version === undefined ? sent : { ...sent, version } }];
   };
 
@@ -345,15 +348,15 @@ export function createStagedChanges({
     const { promise, resolve } = Promise.withResolvers<void>();
     for (const cell of found) cell.turn = promise;
     mark(1);
-    let sent = false;
+    let jobs: Job[] = [];
     try {
       notify(found);
       await Promise.all(earlier);
-      sent = true;
-      await send(found.flatMap((cell) => plan(cell, asked, reason)));
+      jobs = found.flatMap((cell) => plan(cell, asked, reason));
+      await send(jobs);
     } finally {
       mark(-1);
-      if (sent) for (const cell of found) cell.writing = undefined;
+      for (const { cell, writing } of jobs) if (cell.writing === writing) writing.lost = true;
       void Promise.all(earlier).then(() => resolve());
       notify(found);
     }

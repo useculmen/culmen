@@ -120,6 +120,8 @@ const threeModules = [
 
 const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
 
+const optimizeDeps = { include: storyModules, exclude: ["@ui-sdk/core"] };
+
 export default defineConfig({
   test: {
     projects: [
@@ -141,6 +143,7 @@ export default defineConfig({
       },
       {
         root: "packages/solid",
+        optimizeDeps,
         plugins: [solid()],
         test: {
           name: "perf",
@@ -158,8 +161,8 @@ export default defineConfig({
       },
       {
         root: "packages/solid",
+        optimizeDeps,
         plugins: [solid()],
-        optimizeDeps: { include: storyModules },
         test: {
           name: "solid",
           include: ["src/**/*.test.tsx"],
@@ -173,8 +176,8 @@ export default defineConfig({
       },
       {
         root: "packages/solid",
+        optimizeDeps,
         plugins: [solid({ solid: { hydratable: true } })],
-        optimizeDeps: { include: storyModules },
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
     ],

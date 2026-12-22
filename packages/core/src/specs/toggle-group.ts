@@ -15,6 +15,26 @@ export default defineSpec({
   state: {
     value: { type: "string[]", holds: "The values of the pressed toggles" },
   },
+  actions: {
+    setValue: {
+      summary: "Replaces the pressed toggles",
+      inputs: {
+        value: {
+          type: "list",
+          of: "string",
+          single: true,
+          required: true,
+          holds: "The values of the toggles to press",
+        },
+      },
+      effect: "change",
+    },
+    toggle: {
+      summary: "Presses or releases one toggle",
+      inputs: { value: { type: "string", required: true, holds: "The value of the toggle" } },
+      effect: "change",
+    },
+  },
   markup: {
     html: '<div class="culmen-toggle-group" role="group" aria-label="Text alignment"><button class="culmen-toggle" type="button" tabindex="0" aria-pressed="true" data-pressed data-variant="outline" data-size="md">Start</button><button class="culmen-toggle" type="button" tabindex="-1" aria-pressed="false" data-variant="outline" data-size="md">Center</button><button class="culmen-toggle" type="button" tabindex="-1" aria-pressed="false" aria-disabled="true" data-disabled data-variant="outline" data-size="md">End</button></div>',
     slots: {},

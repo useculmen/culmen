@@ -1,3 +1,4 @@
+import { clearAction, textAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -39,6 +40,22 @@ export default defineSpec({
   state: {
     value: { type: "string", holds: "The password in the field" },
     visible: { type: "boolean", holds: "Whether the password is shown as plain text" },
+  },
+  actions: {
+    ...textAction,
+    ...clearAction,
+    setVisible: {
+      summary: "Shows or hides the password on the screen. The agent never sees it",
+      inputs: {
+        visible: { type: "boolean", required: true, holds: "Whether the password is shown" },
+      },
+      effect: "read",
+    },
+    toggleVisible: {
+      summary: "Shows the password when it is hidden, and hides it when it is shown",
+      inputs: {},
+      effect: "read",
+    },
   },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-password-field"><input class="culmen-password-field__input" type="password" id="input" aria-labelledby="label" aria-describedby="description error"><button class="culmen-password-field__toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="input">${toggleIcon("visible")}${toggleIcon("hidden")}</button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
