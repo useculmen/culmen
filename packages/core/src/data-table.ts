@@ -198,6 +198,9 @@ export const toggleColumn = (hidden: readonly string[], key: string, shown: bool
   return shown ? others : [...others, key];
 };
 
+export const toggleExpanded = (expanded: readonly string[], id: string, open: boolean): string[] =>
+  toggleColumn(expanded, id, !open);
+
 const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
   columns.map((column): ColumnDef<Features, T, unknown> => ({
     id: column.key,

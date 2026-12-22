@@ -5,6 +5,7 @@
 @import "./native-select.css";
 @import "./pagination.css";
 @import "./table.css";
+@import "./visually-hidden.css";
 
 @layer culmen.components {
   .culmen-data-table {
@@ -81,6 +82,55 @@
   .culmen-data-table__table td:has(> .culmen-data-table__select) {
     inline-size: 1.5rem;
     padding-inline-end: 0;
+  }
+
+  .culmen-data-table__table .culmen-data-table__expand-column {
+    inline-size: 1.5rem;
+    padding-inline-end: 0;
+  }
+
+  .culmen-data-table__expand {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    color: var(--culmen-color-fg-muted);
+    cursor: pointer;
+    vertical-align: middle;
+
+    &::before {
+      content: "";
+      box-sizing: border-box;
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-block-end: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+      border-inline-end: calc(var(--culmen-border-width-hairline) * 2) solid currentColor;
+      rotate: -45deg;
+    }
+
+    &:dir(rtl)::before {
+      rotate: 135deg;
+    }
+
+    &[aria-expanded="true"]::before {
+      rotate: 45deg;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+        color: var(--culmen-color-fg-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: 0;
+    }
   }
 
   .culmen-data-table__select {

@@ -15,7 +15,7 @@ import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
 describeDataTable((props, container) => {
-  const rest = omit(props, "people");
+  const rest = omit(props, "people", "expandable");
   const dispose = render(
     () => (
       <DataTable
@@ -25,6 +25,9 @@ describeDataTable((props, container) => {
         columns={dataTableFixture.columns}
         getRowId={(person) => person.id}
         defaultPageSize={dataTableFixture.defaultPageSize}
+        {...(props.expandable
+          ? { rowDetail: (person: Person) => `${person.name} is ${person.age}` }
+          : {})}
       />
     ),
     container,
@@ -54,6 +57,13 @@ const boxes = (root: HTMLElement) =>
   root.querySelectorAll<HTMLInputElement>("tbody .culmen-data-table__select");
 
 const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')];
+
+const toggles = (root: HTMLElement) =>
+  root.querySelectorAll<HTMLButtonElement>(".culmen-data-table__expand");
+const openDetails = (root: HTMLElement) =>
+  [...root.querySelectorAll(".culmen-data-table__detail:not([hidden])")].map(
+    (row) => row.textContent,
+  );
 
 describe("DataTable state", () => {
   const disposers: (() => void)[] = [];
@@ -509,6 +519,60 @@ describe("DataTable state", () => {
         bar.getBoundingClientRect().top,
       );
     }
+  });
+  test("shows a controlled set of open rows and asks for a change that it can be refused", async () => {
+    const [expanded, setExpanded] = createSignal<readonly string[]>(["grace"]);
+    const onExpandedChange = vi.fn();
+    const root = mount({
+      rowDetail: (person) => person.role,
+      rowExpandable: (person) => person.id !== "alan",
+      get expanded() {
+        return expanded();
+      },
+      onExpandedChange,
+    });
+    expect(openDetails(root)).toEqual(["Admiral"]);
+    expect(toggles(root)).toHaveLength(2);
+    await userEvent.click(toggles(root)[0]!);
+    flush();
+    expect(onExpandedChange).toHaveBeenCalledExactlyOnceWith(["grace", "ada"], expect.anything());
+    expect(openDetails(root)).toEqual(["Admiral"]);
+    setExpanded(["ada"]);
+    flush();
+    expect(openDetails(root)).toEqual(["Engineer"]);
+    disposers.push(() => root.remove());
+    const refused = mount({
+      rowDetail: (person) => person.role,
+      onExpandedChange: (_, change) => change.cancel(),
+    });
+    await userEvent.click(toggles(refused)[0]!);
+    flush();
+    expect(openDetails(refused)).toEqual([]);
+    expect(toggles(refused)[0]!.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  test("keeps a row open through groups, sorting, paging and a hidden column", async () => {
+    const [hidden, setHidden] = createSignal<readonly string[]>([]);
+    const root = mount({
+      groupBy: "role",
+      defaultExpanded: ["ada"],
+      rowDetail: (person) => person.name,
+      get hiddenColumns() {
+        return hidden();
+      },
+    });
+    const span = () => root.querySelector<HTMLTableCellElement>(".culmen-data-table__detail td")!;
+    expect(span().colSpan).toBe(4);
+    setHidden(["age"]);
+    await userEvent.click(sortButton(root, "Name"));
+    flush();
+    expect(span().colSpan).toBe(3);
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
+    flush();
+    expect(openDetails(root)).toEqual([]);
+    await userEvent.click(root.querySelector<HTMLElement>('[data-step="previous"]')!);
+    flush();
+    expect(openDetails(root)).toEqual(["Ada Lovelace"]);
   });
 
   test("creates its toolbar once and fills a column added later", () => {

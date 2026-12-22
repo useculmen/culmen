@@ -35,6 +35,7 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   people?: readonly Person[];
   onSelectionChange?: (ids: string[]) => void;
   pageSizes?: readonly number[];
+  expandable?: boolean;
   onPageSizeChange?: (size: number) => void;
 }
 
@@ -167,6 +168,29 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await settle();
       expect(part(root, "count")!.textContent).toBe("3 of 5 rows selected");
       expect(all!.checked).toBe(true);
+    });
+
+    test("shows a row's detail in a full-width row under it and hides it again", async () => {
+      const root = await mount({ expandable: true, selectable: true });
+      const button = root.querySelector<HTMLButtonElement>(".culmen-data-table__expand")!;
+      expect(button.getAttribute("aria-label")).toBe("Details for Ada Lovelace");
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+      const detail = document.getElementById(button.getAttribute("aria-controls")!)!;
+      expect(detail.checkVisibility()).toBe(false);
+      button.focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+      expect(detail.checkVisibility()).toBe(true);
+      expect(detail.textContent).toBe("Ada Lovelace is 36");
+      expect(detail.previousElementSibling!.contains(button)).toBe(true);
+      expect(detail.querySelector("td")!.colSpan).toBe(5);
+      await expectNoAxeViolations();
+      await userEvent.click(button);
+      await settle();
+      expect(detail.checkVisibility()).toBe(false);
+      const { width, height } = button.getBoundingClientRect();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
     });
 
     test("shows an empty row when there is no data", async () => {

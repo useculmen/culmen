@@ -3,6 +3,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   For,
   onCleanup,
   Show,
@@ -20,6 +21,7 @@ import {
   pageSizeAnnouncement,
   sortAnnouncement,
   toggleColumn,
+  toggleExpanded,
   type DataTableColumn,
   type DataTableSort,
 } from "@culmen/core/data-table";
@@ -73,6 +75,11 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   bulkActions?: (ids: Accessor<readonly string[]>) => JSX.Element;
   empty?: JSX.Element;
   rowLabel?: (row: T) => string;
+  rowDetail?: (row: T) => JSX.Element;
+  rowExpandable?: (row: T) => boolean;
+  expanded?: readonly string[];
+  defaultExpanded?: readonly string[];
+  onExpandedChange?: (ids: string[], details: ChangeDetails) => void;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onSelectionChange?: (ids: string[], details: ChangeDetails) => void;
   onPageChange?: (page: number, details: ChangeDetails) => void;
@@ -171,7 +178,17 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     props.onHiddenColumnsChange?.(next, details);
     if (!details.canceled) setOwnHidden(next);
   };
-  const width = () => shownColumns().length + (props.selectable ? 1 : 0);
+  const [ownExpanded, setOwnExpanded] = createSignal<readonly string[]>(
+    untrack(() => props.defaultExpanded ?? []),
+  );
+  const expanded = () => props.expanded ?? ownExpanded();
+  const expand = (id: string, open: boolean, details: ChangeDetails) => {
+    const next = toggleExpanded(expanded(), id, open);
+    props.onExpandedChange?.(next, details);
+    if (!details.canceled) setOwnExpanded(next);
+  };
+  const leading = () => (props.rowDetail ? 1 : 0) + (props.selectable ? 1 : 0);
+  const width = () => shownColumns().length + leading();
   const selectedIds = createMemo(() => state().selection.ids);
 
   let selectAll: HTMLInputElement | undefined;
@@ -248,6 +265,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <Table.Caption>{props.caption}</Table.Caption>
         <Table.Head>
           <Table.Row>
+            <Show when={props.rowDetail}>
+              <Table.Header class="culmen-data-table__expand-column">
+                <span class="culmen-visually-hidden">{t("dataTable.details")}</span>
+              </Table.Header>
+            </Show>
             <Show when={props.selectable}>
               <Table.Header>
                 <input
@@ -330,34 +352,67 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   </Table.Row>
                 }
               >
-                {(row) => (
-                  <Table.Row selected={(version(), row.getIsSelected())}>
-                    <Show when={props.selectable}>
-                      <Table.Cell>
-                        <input
-                          class="culmen-checkbox__input culmen-data-table__select"
-                          type="checkbox"
-                          aria-label={t("dataTable.selectRow", { label: label(row.original) })}
-                          checked={(version(), row.getIsSelected())}
-                          onClick={(event) => {
-                            change(changeFrom("row-press", event), () =>
-                              row.getToggleSelectedHandler()(event),
-                            );
-                            event.currentTarget.checked = row.getIsSelected();
-                          }}
-                        />
-                      </Table.Cell>
-                    </Show>
-                    <For each={shownColumns()}>
-                      {(entry) => (
-                        <Table.Cell align={entry.align ?? "start"}>
-                          {entry.cell?.(row.original) ??
-                            String(columnValue(row.original, entry.key, entry) ?? "")}
-                        </Table.Cell>
-                      )}
-                    </For>
-                  </Table.Row>
-                )}
+                {(row) => {
+                  const detail = createUniqueId();
+                  const expandable = () =>
+                    props.rowDetail !== undefined && (props.rowExpandable?.(row.original) ?? true);
+                  const open = () => expanded().includes(row.id);
+                  return (
+                    <>
+                      <Table.Row selected={(version(), row.getIsSelected())}>
+                        <Show when={props.rowDetail}>
+                          <Table.Cell class="culmen-data-table__expand-column">
+                            <Show when={expandable()}>
+                              <button
+                                class="culmen-data-table__expand"
+                                type="button"
+                                aria-label={t("dataTable.rowDetails", {
+                                  label: label(row.original),
+                                })}
+                                aria-expanded={open() ? "true" : "false"}
+                                aria-controls={detail}
+                                onClick={(event) =>
+                                  expand(row.id, !open(), changeFrom("expand-press", event))
+                                }
+                              />
+                            </Show>
+                          </Table.Cell>
+                        </Show>
+                        <Show when={props.selectable}>
+                          <Table.Cell>
+                            <input
+                              class="culmen-checkbox__input culmen-data-table__select"
+                              type="checkbox"
+                              aria-label={t("dataTable.selectRow", { label: label(row.original) })}
+                              checked={(version(), row.getIsSelected())}
+                              onClick={(event) => {
+                                change(changeFrom("row-press", event), () =>
+                                  row.getToggleSelectedHandler()(event),
+                                );
+                                event.currentTarget.checked = row.getIsSelected();
+                              }}
+                            />
+                          </Table.Cell>
+                        </Show>
+                        <For each={shownColumns()}>
+                          {(entry) => (
+                            <Table.Cell align={entry.align ?? "start"}>
+                              {entry.cell?.(row.original) ??
+                                String(columnValue(row.original, entry.key, entry) ?? "")}
+                            </Table.Cell>
+                          )}
+                        </For>
+                      </Table.Row>
+                      <Show when={expandable()}>
+                        <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
+                          <Table.Cell colspan={width()}>
+                            <Show when={open()}>{props.rowDetail?.(row.original)}</Show>
+                          </Table.Cell>
+                        </Table.Row>
+                      </Show>
+                    </>
+                  );
+                }}
               </For>
             </Table.Body>
           )}

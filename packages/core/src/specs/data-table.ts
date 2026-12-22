@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
+  behavior: [
+    "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
+  ],
   parts: {
     root: { element: "div" },
     toolbar: { element: "div" },
@@ -14,6 +17,9 @@ export default defineSpec({
     table: { element: "table" },
     sort: { element: "button" },
     select: { element: "input" },
+    expandColumn: { element: "td" },
+    expand: { element: "button" },
+    detail: { element: "tr" },
     group: { element: "tr" },
     groupCount: { element: "span" },
     empty: { element: "td" },
@@ -35,6 +41,7 @@ export default defineSpec({
     page: { type: "number", holds: "The shown page, counted from 1" },
     pageSize: { type: "number", holds: "The rows shown on each page" },
     selection: { type: "readonly string[]", holds: "The ids of the selected rows" },
+    expanded: { type: "readonly string[]", holds: "The ids of the rows whose detail is shown" },
     hiddenColumns: { type: "readonly string[]", holds: "The keys of the columns not shown" },
   },
   markup: {
@@ -56,9 +63,10 @@ export default defineSpec({
   ],
   cssVars: ["--culmen-data-table-sort-indicator"],
   keyboard: {
-    Tab: "move between the column menu, the sort buttons, the row checkboxes, the rows-per-page select and the pages",
-    Enter: "sort by the focused column, then reverse it",
-    Space: "toggle the focused row, or every row on the page from the header checkbox",
+    Tab: "move between the column menu, the sort buttons, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
+    Enter: "sort by the focused column, then reverse it, or show and hide the focused row's detail",
+    Space:
+      "toggle the focused row, or every row on the page from the header checkbox, or show and hide the focused row's detail",
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
   useWhen: [
@@ -66,6 +74,7 @@ export default defineSpec({
     "Records the user sorts, selects or pages through, such as users, orders or files",
     "Narrowing the rows: put a FilterBar in toolbar and pass the same filters to both",
     "Rows that belong together, such as issues by status: set groupBy to the key of a column. Groups follow the order in which they first appear in the data",
+    "More about one row than fits in its cells: pass rowDetail",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are hidden",
     "Rows that a server sorts, filters and pages: set manual and rowCount. Groups then hold only the rows of the page and show no count",

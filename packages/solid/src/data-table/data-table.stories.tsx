@@ -94,6 +94,15 @@ export const RowsPerPage: Story = { args: { selectable: true, pageSizes: [5, 10,
 
 export const NoResults: Story = { args: { data: [] } };
 
+export const ExpandableRows: Story = {
+  args: {
+    selectable: true,
+    defaultExpanded: ["3u1reuv4"],
+    rowDetail: (payment: Payment) => `Payment ${payment.id} from ${payment.email}`,
+    rowExpandable: (payment: Payment) => payment.status !== "Processing",
+  },
+};
+
 export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
 
 export const ColumnChoice: Story = {
