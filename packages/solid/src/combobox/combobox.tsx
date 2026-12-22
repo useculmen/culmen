@@ -132,15 +132,25 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
     keepEqual(last, groupChoices(items())),
   );
   const [picked, setPicked] = createSignal<ReadonlyMap<string, Choice>>(new Map());
-  const itemOf = (value: string) =>
-    merged.items.map(toChoice).find((item) => item.value === value) ?? picked().get(value);
-  const labelOf = (value: string) => itemOf(value)?.label ?? value;
   const remember = (added: Choice[]) =>
     setPicked((known) => new Map([...known, ...added.map((item) => [item.value, item] as const)]));
 
   const [chosen, setChosen] = createSignal<Value>(merged.defaultValue ?? null);
   const [typed, setTyped] = createSignal<string | null>(null);
   const selected = (): Value => (merged.value === undefined ? chosen() : merged.value);
+  const listed = (value: string) =>
+    merged.items.map(toChoice).find((item) => item.value === value) ?? picked().get(value);
+  const chosenItems = createMemo<ReadonlyMap<string, Choice>>(
+    (known) =>
+      new Map(
+        toList(selected()).flatMap((value) => {
+          const item = listed(value) ?? known?.get(value);
+          return item ? [[value, item] as const] : [];
+        }),
+      ),
+  );
+  const itemOf = (value: string) => listed(value) ?? chosenItems().get(value);
+  const labelOf = (value: string) => itemOf(value)?.label ?? value;
   const query = () => {
     const value = selected();
     return typed() ?? (typeof value === "string" ? itemOf(value)?.label : undefined) ?? "";
@@ -223,7 +233,8 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
             disabled={merged.disabled}
             query={query()}
             onQueryChange={(next, details) => {
-              setTyped(details.reason === "item-press" ? null : next);
+              const isTyped = details.reason === "input-change" || details.reason === "imperative";
+              setTyped(isTyped ? next : null);
               if (merged.search) found.setQuery(next, details);
             }}
             onValueChange={change}
