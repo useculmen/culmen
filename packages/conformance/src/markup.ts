@@ -1,4 +1,5 @@
 import type { ComponentSpec, MarkupAttribute } from "@culmen/core";
+import * as icons from "@culmen/icons";
 
 const references = ["for", "aria-describedby", "aria-labelledby", "aria-controls"];
 
@@ -69,6 +70,30 @@ export interface Structure {
   text: string | null;
 }
 
+const shape = (paths: readonly (string | null)[]) => paths.join("|");
+
+const namesByShape = new Map(
+  Object.values(icons).flatMap((icon) =>
+    typeof icon === "object" && "paths" in icon
+      ? [[shape(icon.paths.map(({ d }) => d)), icon.name] as const]
+      : [],
+  ),
+);
+
+const importedIcon = (element: Element) =>
+  element.matches("svg.culmen-icon")
+    ? namesByShape.get(
+        shape([...element.querySelectorAll("path")].map((path) => path.getAttribute("d"))),
+      )
+    : undefined;
+
+const namedUse = (name: string): Structure => ({
+  tag: "use",
+  attributes: { href: `#${name}` },
+  children: [],
+  text: "",
+});
+
 export const structure = (root: Element): Structure => {
   const ids = new Map(
     [root, ...root.querySelectorAll("[id]")]
@@ -84,13 +109,18 @@ export const structure = (root: Element): Structure => {
             .map((id) => ids.get(id) ?? id)
             .join(" ")
         : value;
-  const walk = (element: Element): Structure => ({
-    tag: element.localName,
-    attributes: Object.fromEntries(
-      [...element.attributes].map(({ name, value }) => [name, normalize(name, value)]),
-    ),
-    children: [...element.children].map(walk),
-    text: element.children.length === 0 ? element.textContent : null,
-  });
+  const walk = (element: Element): Structure => {
+    const icon = importedIcon(element);
+    return {
+      tag: element.localName,
+      attributes: Object.fromEntries(
+        [...element.attributes]
+          .filter(({ name }) => icon === undefined || name !== "viewBox")
+          .map(({ name, value }) => [name, normalize(name, value)]),
+      ),
+      children: icon === undefined ? [...element.children].map(walk) : [namedUse(icon)],
+      text: element.children.length === 0 ? element.textContent : null,
+    };
+  };
   return walk(root);
 };

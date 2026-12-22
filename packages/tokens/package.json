@@ -2,7 +2,7 @@
   "name": "@culmen/tokens",
   "version": "0.3.0",
   "description": "Design tokens and theme stylesheet for Culmen",
-  "license": "MIT",
+  "license": "(MIT AND OFL-1.1)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/useculmen/culmen.git",
@@ -10,6 +10,7 @@
   },
   "files": [
     "dist",
+    "fonts",
     "src/*.css"
   ],
   "type": "module",
@@ -17,6 +18,7 @@
     "*.css"
   ],
   "exports": {
+    "./fonts/*.woff2": "./fonts/*.woff2",
     "./tailwind.css": "./src/tailwind.css",
     "./theme.css": "./src/theme.css",
     "./tokens.css": "./dist/tokens.css"

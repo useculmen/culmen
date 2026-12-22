@@ -12,7 +12,7 @@ These rules apply to every contributor, human or agent.
 
 ## Layout
 
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/fonts`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit. It also holds the `culmen` skill for people who build with Culmen, in `skills/culmen`, and a framework package writes that folder and the docs into its own tarball when it is packed.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - `@culmen/react` is private until its first release. A component's prop types sit in `types.ts` beside it. Its props match Solid's, except where React has its own name for one, such as `className`, and event handlers get React's events. The build is `tsc` alone, which keeps each file's `"use client"` line. Such a file exports only functions, because a server component cannot read a property of anything else. So `index.ts` puts the parts of a component such as `Dialog` together. The React stories are compared with Solid's screenshots, so both frameworks must look the same.
@@ -41,7 +41,7 @@ These rules apply to every contributor, human or agent.
 
 - Component tests run in Chromium through Vitest browser mode. `pnpm test` runs every project's Chromium instance. Run `pnpm exec playwright install chromium` once. Firefox and WebKit support is deferred; `pnpm test:engines` runs all three when their browsers are installed.
 - Call `flush()` from `solid-js` before asserting on the DOM. Solid 2 applies updates on the next microtask.
-- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in the official Playwright container, and the screenshot tests run only there: in `pnpm screenshots` and in the Release workflow, which runs in the same image. After an intended visual change, run `pnpm screenshots`, which needs Docker, and review the new images. It retakes the Solid references, then fails if React looks different. Without Docker, name each story that changed in the pull request. Storybook loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
+- Every story is rendered in light and dark mode and compared with its screenshot in `__screenshots__`. The references are taken in the official Playwright container, and the screenshot tests run only there: in `pnpm screenshots` and in the Release workflow, which runs in the same image. After an intended visual change, run `pnpm screenshots`, which needs Docker, and review the new images. It retakes the Solid references, then fails if React looks different. Without Docker, name each story that changed in the pull request. `theme.css` loads Mona Sans, the font the tokens name, so screenshots do not depend on the fonts installed on the machine.
 - `packages/css/rules.test.ts` checks every stylesheet: all rules sit in the components layer, every `--culmen-*` property it reads is defined by a token or a stylesheet, classes start with `culmen-`, colors come from tokens or system colors, spacing, position and size use logical properties, no `px` value is over 2, `:hover` sits inside `@media (hover: hover)`, and a field's text is at least 1rem when the pointer is coarse.
 - `packages/css/src/long-text.test.ts` puts one long word in the parts that show people's own text and checks that it stays inside a phone screen. Add a component there when it shows such text.
 - `packages/css/specs.test.ts` checks every spec against the rest of the repository: it has a stylesheet, a conformance suite, a Solid folder and a story, it says when to use the component, its CSS variables are defined, and it names a part for every element class in its markup.
@@ -74,7 +74,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/fonts`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
 - A release is a pull request whose only change is the output of `pnpm changeset version`.
 - A release is published by pushing a tag `vX.Y.Z` that matches the fixed group's version on `main`. The Release workflow then builds, runs the full test suite, publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the per-package tags. Pushes to `main` publish nothing, and the repository holds no npm token.
 

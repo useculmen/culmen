@@ -8,7 +8,6 @@
       "@culmen/css",
       "@culmen/core",
       "@culmen/icons",
-      "@culmen/fonts",
       "@culmen/solid",
       "@culmen/mcp"
     ]

@@ -197,7 +197,7 @@ const intro = (skill: string) =>
     "",
     "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional, AI and agentic apps.",
     "",
-    "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens` and `@culmen/icons`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, give `<html>` the `culmen` class, wrap the app in `IconProvider` from `@culmen/solid/icon` with the URL of `@culmen/icons/sprite.svg`, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. Each component's spec is importable from `@culmen/core/specs/<name>`.",
+    "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens` and `@culmen/icons`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, give `<html>` the `culmen` class, wrap the app in `IconProvider` from `@culmen/solid/icon` with the URL of `@culmen/icons/sprite.svg`, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. The theme loads Mona Sans, and overriding `--culmen-font-family-text` and `--culmen-font-family-heading` replaces it. Each component's spec is importable from `@culmen/core/specs/<name>`.",
     "",
     `For agents: \`npx @culmen/mcp\` runs an MCP server that searches, reads and compares components, checks a planned component tree and lists tokens. The skill at ${skill} gives the rules for building with Culmen, including how to use space and motion.`,
   ].join("\n");

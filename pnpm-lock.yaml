@@ -437,8 +437,6 @@ importers:
         specifier: workspace:*
         version: link:../core
 
-  packages/fonts: {}
-
   packages/icons:
     devDependencies:
       '@types/three':
@@ -551,9 +549,6 @@ importers:
       '@culmen/conformance':
         specifier: workspace:*
         version: link:../conformance
-      '@culmen/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@culmen/mcp':
         specifier: workspace:*
         version: link:../mcp
