@@ -105,6 +105,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
       },
     ],
   },
+  UsageBudget: { label: "Seat", used: 2, limit: 5 },
 };
 
 test.each(listed)("draws %s from an agent's description", async (name) => {

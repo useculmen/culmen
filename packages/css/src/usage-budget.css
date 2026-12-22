@@ -1,0 +1,21 @@
+@import "./meter.css";
+
+@layer culmen.components {
+  .culmen-usage-budget {
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-usage-budget__rest {
+    grid-column: 1 / -1;
+    color: var(--culmen-color-fg-muted);
+
+    [data-tone="warning"] > & {
+      color: var(--culmen-color-warning-text);
+    }
+
+    [data-tone="danger"] > & {
+      color: var(--culmen-color-danger-text);
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+  }
+}

@@ -1,7 +1,13 @@
 import type { AttentionRow } from "../../attention-inbox.ts";
 import type { RunRow } from "../../run-tree.ts";
-import { attentionItems, runTree, type AttentionItem, type RunNode } from "./selectors.ts";
+import { attentionItems, runTree, usageOf, type AttentionItem, type RunNode } from "./selectors.ts";
 import type { RunsState } from "./state.ts";
+
+export interface UsageRow {
+  used: number;
+  limit: number;
+  format?: Intl.NumberFormatOptions;
+}
 
 export const attentionRowId = (runId: string, requestId: string) =>
   JSON.stringify([runId, requestId]);
@@ -37,3 +43,18 @@ const runRow = ({ run, children, openRequests }: RunNode): RunRow => ({
 });
 
 export const runRows = (state: RunsState, now: number): RunRow[] => runTree(state, now).map(runRow);
+
+const currencyCode = /^[a-z]{3}$/i;
+
+export const usageRow = (
+  state: RunsState,
+  runId: string,
+  { limit, currency }: { limit: number; currency?: string },
+): UsageRow => {
+  const { tokens, costs } = usageOf(state, runId);
+  if (currency === undefined) return { used: tokens, limit };
+  const used = costs[currency] ?? 0;
+  return currencyCode.test(currency)
+    ? { used, limit, format: { style: "currency", currency } }
+    : { used, limit };
+};

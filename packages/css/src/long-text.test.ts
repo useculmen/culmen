@@ -51,6 +51,7 @@ const freeText = {
   timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
   tree: ".culmen-tree__text",
+  "usage-budget": ".culmen-meter__label",
 };
 
 afterEach(() => document.body.replaceChildren());

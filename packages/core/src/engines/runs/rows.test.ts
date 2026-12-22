@@ -4,6 +4,7 @@ import {
   attentionRows,
   createRunLog,
   runRows,
+  usageRow,
   type ReportedEvent,
 } from "./index.ts";
 
@@ -90,4 +91,25 @@ test("nests runs with their state and what waits in each branch", () => {
     },
     { id: "early", title: "early", state: "idle", waiting: 0 },
   ]);
+});
+
+test("measures a run and those below it in tokens, money or an agent's own unit", () => {
+  const { log, report, start } = setup();
+  start("lead", "Release 2.4");
+  start("db", "Migrate", "lead");
+  const use = (runId: string, currency: string, amount: number) =>
+    report(runId, { type: "usage", tokens: 10, cost: { amount, currency } });
+  use("lead", "EUR", 1);
+  use("db", "EUR", 0.5);
+  use("db", "credits", 7);
+  const row = (currency?: string) =>
+    usageRow(log.state(), "lead", { limit: 50, ...(currency === undefined ? {} : { currency }) });
+  expect(row()).toEqual({ used: 30, limit: 50 });
+  expect(row("EUR")).toEqual({
+    used: 1.5,
+    limit: 50,
+    format: { style: "currency", currency: "EUR" },
+  });
+  expect(row("credits")).toEqual({ used: 7, limit: 50 });
+  expect(row("USD").used).toBe(0);
 });
