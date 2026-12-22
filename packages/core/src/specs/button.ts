@@ -1,4 +1,5 @@
 import { pressAction } from "../action-data.ts";
+import { iconChoice } from "../icon-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -14,6 +15,11 @@ export default defineSpec({
     loading: { type: "boolean", default: false },
     danger: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
+  },
+  data: {
+    children: { type: "content", required: true, holds: "The label, naming the action" },
+    startIcon: { ...iconChoice, holds: "An icon before the label" },
+    endIcon: { ...iconChoice, holds: "An icon after the label, for a menu or a next step" },
   },
   actions: pressAction,
   markup: {

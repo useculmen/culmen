@@ -13,6 +13,10 @@ export default defineSpec({
     size: { type: ["sm", "md", "lg"], default: "md" },
     disabled: { type: "boolean", default: false },
   },
+  data: {
+    children: { type: "content", required: true, holds: "The label, which stays the same" },
+    value: { type: "string", holds: "What the toggle stands for inside a ToggleGroup" },
+  },
   state: {
     pressed: { type: 'boolean | "mixed"', holds: "Whether the toggle is pressed" },
   },
