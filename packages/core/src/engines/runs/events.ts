@@ -37,6 +37,8 @@ export type Anchor =
 
 export type ApprovalDecision = "approve" | "deny" | "revise";
 
+export type RequestSource = Readonly<Record<string, unknown>>;
+
 export interface ApprovalOption {
   id: string;
   label: string;
@@ -53,6 +55,7 @@ export interface ApprovalRequest {
   toolCallId?: string;
   about?: Anchor;
   options?: readonly ApprovalOption[];
+  source?: RequestSource;
 }
 
 export interface QuestionRequest {
@@ -62,6 +65,7 @@ export interface QuestionRequest {
   options: readonly QuestionOption[];
   multiple?: boolean;
   other?: boolean;
+  source?: RequestSource;
 }
 
 export type RunRequest = ApprovalRequest | QuestionRequest;
