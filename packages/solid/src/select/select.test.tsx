@@ -6,7 +6,7 @@ import { flush } from "solid-js";
 import { Select } from "./select.tsx";
 
 describeSelect((props, container) => {
-  const dispose = render(() => <Select {...props} items={selectItems} />, container);
+  const dispose = render(() => <Select<boolean> items={selectItems} {...props} />, container);
   flush();
   return dispose;
 });

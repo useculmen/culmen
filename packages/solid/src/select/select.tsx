@@ -1,27 +1,40 @@
-import { For, merge, omit, type ComponentProps } from "solid-js";
+import { createMemo, For, merge, omit, Show, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   Select as UiSelect,
+  SelectClear,
   SelectContent,
+  SelectEmpty,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectInput,
   SelectItem,
+  SelectList,
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/solid/select";
-import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
+import {
+  attributeChange,
+  groupChoices,
+  selectMessages,
+  type ChangeDetails,
+  type Choice,
+  type Choices,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/select";
 import { Field } from "../field/field.tsx";
+import { useMessages } from "../locale/locale.tsx";
 
 type SelectSpecProps = SpecProps<typeof spec>;
 
 export type SelectSize = NonNullable<SelectSpecProps["size"]>;
 
-export interface SelectItemData {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
+export type SelectItemData = Choice;
 
-export interface SelectProps
+type SelectValueOf<Multiple extends boolean> = Multiple extends true ? string[] : string | null;
+
+export interface SelectProps<Multiple extends boolean = false>
   extends
     SelectSpecProps,
     Omit<
@@ -32,15 +45,32 @@ export interface SelectProps
   label: JSX.Element;
   description?: JSX.Element;
   error?: JSX.Element;
-  items: readonly (string | SelectItemData)[];
+  items: Choices;
   placeholder?: string;
   name?: string;
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+  multiple?: Multiple;
+  searchable?: boolean;
+  clearable?: boolean;
+  value?: SelectValueOf<Multiple>;
+  defaultValue?: SelectValueOf<Multiple>;
+  onValueChange?: (value: SelectValueOf<Multiple>, details: ChangeDetails) => void;
 }
 
-export function Select(props: SelectProps) {
+function Option(props: { item: Choice }) {
+  return (
+    <SelectItem
+      class="culmen-select__item"
+      value={props.item.value}
+      label={props.item.label}
+      disabled={props.item.disabled ?? false}
+    >
+      {props.item.label}
+    </SelectItem>
+  );
+}
+
+export function Select<Multiple extends boolean = false>(props: SelectProps<Multiple>) {
+  const { t } = useMessages(selectMessages);
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false } as const,
     props,
@@ -61,12 +91,18 @@ export function Select(props: SelectProps) {
     "value",
     "defaultValue",
     "onValueChange",
+    "multiple",
+    "searchable",
+    "clearable",
   );
-  const items = () =>
-    merged.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item));
-  const state = () => ({
+  const entries = createMemo(() => groupChoices(merged.items));
+  const state = (): {
+    value?: string | string[] | null;
+    defaultValue?: string | string[] | null;
+    name?: string;
+  } => ({
     ...(merged.value === undefined
-      ? { defaultValue: merged.defaultValue ?? null }
+      ? { defaultValue: merged.defaultValue ?? (merged.multiple ? [] : null) }
       : { value: merged.value }),
     ...(merged.name === undefined ? {} : { name: merged.name }),
   });
@@ -80,17 +116,8 @@ export function Select(props: SelectProps) {
       disabled={merged.disabled}
       invalid={merged.invalid}
     >
-      {(control) => (
-        <UiSelect
-          {...state()}
-          items={items()}
-          placeholder={merged.placeholder ?? ""}
-          required={merged.required}
-          disabled={merged.disabled}
-          onValueChange={(value: string | null, details: ChangeDetails) =>
-            merged.onValueChange?.(value, attributeChange(details))
-          }
-        >
+      {(control) => {
+        const trigger = () => (
           <SelectTrigger
             {...rest}
             id={control.id}
@@ -100,23 +127,61 @@ export function Select(props: SelectProps) {
             class="culmen-select"
             data-size={merged.size}
           >
-            <SelectValue class="culmen-select__value" />
+            <SelectValue
+              class="culmen-select__value"
+              maxLabels={2}
+              getMoreLabel={(count) => t("select.more", { count })}
+            />
           </SelectTrigger>
-          <SelectContent class="culmen-select__content">
-            <For each={items()}>
-              {(item) => (
-                <SelectItem
-                  class="culmen-select__item"
-                  value={item.value}
-                  disabled={item.disabled ?? false}
-                >
-                  {item.label}
-                </SelectItem>
-              )}
-            </For>
-          </SelectContent>
-        </UiSelect>
-      )}
+        );
+        const options = () => (
+          <For each={entries()}>
+            {(entry) =>
+              "type" in entry ? (
+                <SelectGroup class="culmen-select__group">
+                  <SelectGroupLabel class="culmen-select__group-label">
+                    {entry.label}
+                  </SelectGroupLabel>
+                  <For each={entry.items}>{(item) => <Option item={item} />}</For>
+                </SelectGroup>
+              ) : (
+                <Option item={entry} />
+              )
+            }
+          </For>
+        );
+        return (
+          <UiSelect<string, boolean>
+            {...state()}
+            multiple={merged.multiple ?? false}
+            items={entries()}
+            placeholder={merged.placeholder ?? ""}
+            required={merged.required}
+            disabled={merged.disabled}
+            onValueChange={(value: string | string[] | null, details: ChangeDetails) =>
+              merged.onValueChange?.(value as SelectValueOf<Multiple>, attributeChange(details))
+            }
+          >
+            <Show when={merged.clearable} fallback={trigger()}>
+              <div class="culmen-select__control" data-size={merged.size}>
+                {trigger()}
+                <SelectClear class="culmen-select__clear" aria-label={t("select.clear")} />
+              </div>
+            </Show>
+            <SelectContent class="culmen-select__content">
+              <Show when={merged.searchable} fallback={options()}>
+                <SelectInput
+                  class="culmen-select__search"
+                  aria-label={t("select.search")}
+                  placeholder={t("select.search")}
+                />
+                <SelectList>{options()}</SelectList>
+                <SelectEmpty class="culmen-select__empty">{t("select.empty")}</SelectEmpty>
+              </Show>
+            </SelectContent>
+          </UiSelect>
+        );
+      }}
     </Field>
   );
 }

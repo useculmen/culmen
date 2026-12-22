@@ -46,3 +46,34 @@ export const Invalid: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultValue: "viewer" } };
+
+const permissions = [
+  { value: "read", label: "Read files", group: "Files" },
+  { value: "write", label: "Change files", group: "Files" },
+  { value: "invite", label: "Invite people", group: "People" },
+  { value: "remove", label: "Remove people", group: "People" },
+];
+
+export const Multiple: Story = {
+  render: () => (
+    <Select
+      multiple
+      clearable
+      label="Permissions"
+      items={permissions}
+      defaultValue={["read", "write", "invite"]}
+    />
+  ),
+};
+
+export const SearchAndGroups: Story = {
+  render: () => (
+    <Select
+      searchable
+      clearable
+      label="Permission"
+      placeholder="Choose a permission"
+      items={permissions}
+    />
+  ),
+};

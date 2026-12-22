@@ -1,4 +1,4 @@
-import { choicesData, fieldData, nameData, placeholderData } from "../field-data.ts";
+import { fieldData, nameData, placeholderData, searchableChoicesData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
@@ -6,14 +6,20 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "Chooses one value from a popup list, inside a Field with its label, help text and error. Built on UI SDK select.",
+    "Chooses one value from a popup list, or several with multiple, inside a Field with its label, help text and error. The options can sit under group headings, the list can hold a search field, and a button can clear the choice.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },
     trigger: { element: "button" },
     value: { element: "span" },
     content: { element: "div" },
+    group: { element: "div" },
+    groupLabel: { element: "div" },
     item: { element: "div" },
+    search: { element: "input" },
+    empty: { element: "div" },
+    control: { element: "div" },
+    clear: { element: "button" },
     description: { element: "p" },
     error: { element: "p" },
   },
@@ -23,9 +29,20 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
-  data: { ...fieldData, ...nameData, ...placeholderData, ...choicesData },
+  data: {
+    ...fieldData,
+    ...nameData,
+    ...placeholderData,
+    ...searchableChoicesData,
+    multiple: { type: "boolean", holds: "Whether several choices can be picked" },
+    searchable: { type: "boolean", holds: "Whether the list starts with a search field" },
+    clearable: { type: "boolean", holds: "Whether a button clears the choice" },
+  },
   state: {
-    value: { type: "string | null", holds: "The value of the selected item" },
+    value: {
+      type: "string | string[] | null",
+      holds: "The value of the selected item, or a list of values with multiple",
+    },
   },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="trigger"></label><button class="culmen-select" type="button" role="combobox" id="trigger" aria-labelledby="label" aria-describedby="description error" aria-haspopup="listbox" aria-expanded="false" data-placeholder><span class="culmen-select__value" id="value" data-placeholder></span></button><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
@@ -73,10 +90,13 @@ export default defineSpec({
     role: "combobox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
-  useWhen: ["The user chooses one value from a list of about five to fifteen known options"],
+  useWhen: [
+    "The user chooses one value from a list of about five to fifteen known options",
+    "The user chooses several values and a summary such as a count is enough: set multiple",
+  ],
   doNotUseWhen: [
     "Two to four options that should stay visible: use RadioGroup",
-    "Typing to search a long or remote list: use Combobox",
+    "Typing to search a remote list, or showing each of several choices as a chip: use Combobox",
     "Running a command rather than choosing a value: use Menu",
   ],
 });

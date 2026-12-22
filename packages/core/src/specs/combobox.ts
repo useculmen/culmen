@@ -6,7 +6,7 @@ export default defineSpec({
   category: "forms",
   status: "beta",
   summary:
-    "A text input inside a Field that filters a list of options as the user types and picks one, or several shown as removable chips. The options can sit under group headings or come from a server search, and the user can create a missing one. Built on UI SDK combobox.",
+    "A text input inside a Field that filters a list of options as the user types and picks one, or several shown as removable chips. The options can sit under group headings or come from a server search, and the user can create a missing one.",
   parts: {
     root: { element: "div" },
     label: { element: "label" },

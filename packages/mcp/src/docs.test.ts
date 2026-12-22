@@ -59,7 +59,7 @@ describe("generated docs", () => {
   test("describe the data and the actions a spec lists", () => {
     const select = find(catalog, "Select")!;
     expect(page(catalog, select, ["data"])).toContain(
-      "| `items` | `a list of { value, label, disabled? } or strings` | yes |",
+      "| `items` | `a list of { value, label, disabled?, keywords?, group? } or strings` | yes |",
     );
     const actions = {
       choose: {
