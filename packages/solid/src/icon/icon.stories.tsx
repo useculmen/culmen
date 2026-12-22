@@ -35,10 +35,13 @@ export const Sizes: Story = {
 };
 
 export const AllIcons: Story = {
+  parameters: { screenshot: { width: 1024, height: 1400 } },
   render: () => (
     <ul
       style={{
         display: "grid",
+        "inline-size": "60rem",
+        "max-inline-size": "100%",
         "grid-template-columns": "repeat(auto-fill, minmax(9rem, 1fr))",
         gap: "0.75rem",
         padding: 0,
