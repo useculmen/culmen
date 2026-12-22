@@ -1,5 +1,18 @@
 # @culmen/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- 007c707: Spinner and Skeleton stay invisible for the first 300 ms, set by the new `--culmen-duration-loader-delay` token, so a short wait shows no flicker. `createLoading` in `@culmen/solid/loading` keeps a loader that has appeared on screen for at least 300 ms. The `culmen` skill says when to use it.
+- 23aead8: Add `@culmen/tokens/tailwind.css`, an optional entry for Tailwind CSS 4 apps. Imported before `tailwindcss`, it loads the theme, maps the semantic and scale tokens into Tailwind's theme so utilities such as `bg-surface`, `p-4` and `rounded-control` resolve to Culmen tokens, and orders the Culmen layers between Tailwind's `base` and `utilities`.
+- f5769c7: Control sizes are smaller: `sm` is 2rem, `md` is 2.25rem and `lg` is 2.5rem. Buttons, toggles and icon buttons keep a 2.75rem hit area on a coarse pointer.
+- cc587d7: Add `color.danger.bg-hover`, the hover fill of a solid danger control.
+
+### Patch Changes
+
+- 44f8470: The skill, `llms.txt`, the component pages and the package READMEs now say to put the `culmen` class on `<html>` and to wrap the app in `IconProvider`.
+
 ## 0.2.0
 
 ### Minor Changes

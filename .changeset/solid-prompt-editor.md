@@ -1,5 +1,0 @@
----
-"@culmen/solid": minor
----
-
-Add PromptEditor, a prompt field whose value is text with atomic tokens, built on UI SDK token input and trigger menu. Typing `@` offers `mentions` and `/` at the start of a line offers `commands`, from an array or a loader that gets the query and an `AbortSignal`; the menu shows at most eight options and Enter or Tab inserts the highlighted one as a token. Enter sends with `onSubmit(value, text)`, where `text` is the value as `[@label](type:value)` text, and Shift+Enter adds a line. The value is controllable through `value`, `defaultValue` and `onValueChange(value, reason)`. Files are controlled: picked, dropped and pasted files are checked against `accept`, `maxFiles` and `maxFileSize`, `onAttach` gets the ones that pass and `onReject` the rest, `attachments` lists them with Attachments, and nothing sends while one uploads or failed. `models`, `streaming` and `onStop` work as in PromptInput, and `start` and `end` take extra controls for the action row. PromptInput loads none of this code.

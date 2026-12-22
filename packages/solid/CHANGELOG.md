@@ -1,5 +1,231 @@
 # @culmen/solid
 
+## 0.3.0
+
+### Minor Changes
+
+- ac3fe8c: ApprovalRequest says whether an action can be undone with `undo`, and offers a way to send the agent back with `onRevise`. **Behavior change:** a high-risk request now calls `onApprove` on the second press. The first press asks the person to check the details, and a double click or a held Enter does not count as the second. The request goes back to the first press when focus leaves the button or the request changes.
+- 66d8fd4: CommandPalette takes `query`, `defaultQuery`, `onQueryChange`, `pages`, `defaultPages` and `onPagesChange`, so an application can own the search text and the open sub-pages. The spec lists its controllable state.
+- 11b2efb: DatePicker and DateRangePicker take `open`, `onOpenChange`, `month` and `onMonthChange`, so an application can own whether the calendar is open and which month it shows. Their specs list the controllable state.
+- b94f0a7: Reasoning, ToolCall and Sources take `open`, `defaultOpen` and `onOpenChange`, so an application can own whether they are expanded. A controlled `open` returns to its value after the user toggles it, until the application changes it. Their specs list the controllable state.
+- 07602d8: DataTable takes `sort`, `page`, `pageSize` and `selection` to control its view state, so an application can keep it in a link, and `defaultPage` and `defaultSelection` to set where it starts. The DataTable spec lists this state, and `createDataTable` returns `control` and `update` in place of `updateDataTable` and `dispose`.
+- ef58e77: **Behavior change:** `fieldProps` from the TanStack Form adapter shows a field's error after the first submit instead of while the person types, and clears it as soon as the value is valid. Pass `{ showErrors: "blur" }` to also show it once the person leaves the field.
+- fa4c5d5: LinkList takes `virtual`, which lets the browser skip layout and paint of rows out of view in a long list. The rows stay in the page for search and screen readers. `--culmen-link-list-row-size` sets the size a row is taken to have before it is first shown.
+- 007c707: Spinner and Skeleton stay invisible for the first 300 ms, set by the new `--culmen-duration-loader-delay` token, so a short wait shows no flicker. `createLoading` in `@culmen/solid/loading` keeps a loader that has appeared on screen for at least 300 ms. The `culmen` skill says when to use it.
+- 6a9bc9e: A2uiSurface no longer loads an agent's image, video or audio by default. Each one shows as a link to its source until the new `media` prop allows it: pass the origins to load from, or a function that returns the URL to load. Custom renderers get the policy as `media(url, kind)`.
+- 7b55dcc: A2uiSurface accepts `streaming`. While it is set, the surface is marked busy and shows a Skeleton in place of each component the agent has not sent yet.
+- 807fa8e: Add ActivityLog.
+- 73cbe0a: Add AgentStatus.
+- d439afa: Alert shows a decorative status icon for its variant: info for neutral and accent, success, warning, and error for danger. `Alert.Root` takes `icon` to name another one, or `false` to show none. It needs an `IconProvider` like any Icon.
+- d671f5c: Add Attachments, which lists the files attached to a prompt from an `attachments` array of `Attachment` values. Each file shows its kind, name and size, or its upload progress or error. Pass `onRemove` to show a remove button on each file; after a removal, focus moves to the next file's remove button, or the previous one, and when the list is empty the app decides where focus goes. It announces once, politely, when an upload finishes or fails. It needs `IconProvider` and `FileIconProvider` to draw its icons.
+- 512b48b: Add Branch: previous and next buttons with a count, for stepping between the versions of a message. It takes `value` or `defaultValue`, `total` and `onValueChange`.
+- cc587d7: Button takes `danger`, `startIcon` and `endIcon`. The trigger and close parts of Dialog, AlertDialog, Drawer and Popover take `danger` too.
+- a315ae1: Calendar, DatePicker and DateRangePicker draw chevron icons for previous and next in place of text characters. They now need an IconProvider.
+- e78fe32: Every field, `PromptInput`, `PromptEditor`, `CommandPalette`, `Branch`, `DataTable`, `Sidebar.Provider`, `ThemeProvider` and the disclosures pass `ChangeDetails` as the second argument of their `on…Change` callbacks. Call `details.cancel()` to refuse a change and leave the component as it was. Components that hand their props straight to UI SDK, such as `Tabs` and `Dialog`, keep passing its details, which have the same shape but never an `agentId`. `PromptEditor` passed only the reason before, which is now `details.reason`.
+- a8cd8fe: Add Checkpoint.
+- 72e6b71: CommandPalette draws a search icon beside the input and takes `icon` on an item. It now needs an IconProvider.
+- acb3ab5: MessageActions and CodeBlock show their actions as icon buttons. The copy icon turns to a check while "Copied" is announced, the rating toggles keep `aria-pressed`, and `copyLabel`, `retryLabel`, `likeLabel` and `dislikeLabel` now name the buttons through `aria-label`.
+- cea1ae4: DataTable takes `filters`, `groupBy`, `columnChoice`, `hiddenColumns`, `toolbar` and `bulkActions`, so people can narrow, group and act on rows and choose the columns they see. The selected count and the rows-per-page label come from the message catalog.
+- 2adfc15: Add DateRangePicker: a Field with a start and an end date input and a two-month calendar popover, with `startName`, `endName`, `minDays` and `maxDays`.
+- d4cc0a2: Add DescriptionList, for the fields of one record in rows or in a grid.
+- 1330b20: Every Dialog shows a close button in its top corner, named by `closeLabel` on `Dialog.Content` or the `dialog.close` message. Dialog now needs an `IconProvider`. AlertDialog is unchanged.
+- c010bf2: Add DiffView.
+- 0bbb13c: Add ErrorSummary: the errors of a submitted form in one list, each linked to its field.
+- 872e417: Add FileChanges.
+- af9e750: Add FileIcon and FileIconProvider.
+- d4db883: FileUpload draws an upload icon in the drop zone and a FileIcon beside each file. It now needs an IconProvider and a FileIconProvider.
+- 6c64522: Add FileUpload: a drop zone, a browse button and a list of the chosen files inside a Field, with type, size and count checks.
+- 2f3fcfe: Add FilterBar, a row of fields that narrow a list. Each set filter reads as a clause and can be removed on its own. `onFiltersChange` receives the change details, and a refused change leaves the filters as they were.
+- ed14fd9: IconButton shows its `aria-label` in a tooltip on hover and keyboard focus. The tooltip code loads the first time it is needed. Pass `tooltip` to change the text, or `tooltip={false}` to turn it off.
+- 57a1dcd: Add LinkList.
+- dfb096f: `Menu.Item` and `Menu.SubTrigger` take `icon`, and so do the Menubar items built on them. An item with an icon needs an IconProvider.
+- 9d99563: Add Meter.
+- c4626a1: Add PasswordField, a password input with a button that shows what was typed and hides it again when the form is sent.
+- 93fe402: PromptEditor shows a completion, the next words as ghost text, when given `complete`, a provider that gets `{ text, value }` and an `AbortSignal` and resolves to the text to show after the caret. It asks once typing pauses for `completionDelay` (250 ms by default), only while the field is focused and editable, the caret sits at the end of the prompt, no input method composes and no option menu has a match. The ghost text starts at the caret, after tokens and line breaks too, wraps exactly as the accepted text will, follows right-to-left text, and grows the field while it runs over several lines. Tab accepts it as one undo step, Control+ArrowRight (Command+ArrowRight on macOS) accepts one word, Escape dismisses it, and typing that matches it keeps the rest; with nothing showing, Tab moves focus as before. `onValueChange` reports an accepted completion with the reason `"completion"`. The ghost text is hidden from screen readers: the field is described by "Suggestion: … Tab to accept, Escape to dismiss.", which `completionLabel(text)` replaces, and the status says it once and says what was inserted. The completion code loads in its own chunk, only once `complete` is set.
+- 1361086: PromptEditor takes `history`, the earlier prompts, oldest first, which the app keeps and appends to on send. ArrowUp brings back the previous one and ArrowDown the next, then the draft that was there before, when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged. Never while options are open, an input method composes or a completion shows. Each recall is one undo step, puts the caret at the end and reaches `onValueChange` with the reason `"history"`. Edits to a recalled prompt last until the history changes or a prompt is sent.
+- c6e9a4e: PromptEditor takes `maxPasteLength`. With it and `onAttach`, pasted text longer than that becomes a `text/plain` file named "Pasted text.txt" (from the `promptEditor.pastedFile` message), which goes through the same type, size and count checks, `onAttach` and `onReject` as a dropped file, and the status says once that the paste was attached. Without it, pasting works as before: plain text only, never markup, and token text such as `[@Ada](mention:ada)`, or a copy from another PromptEditor, becomes tokens.
+- 28915e5: PromptEditor takes `suggestions`, whole prompts offered for one click before typing. It lists them with Suggestions, as a group named "Suggested prompts", above the field while the prompt is empty, nothing is attached, no reply streams and the field is enabled, whether or not it has focus. Choosing one fills the field with it as one undo step, reported to `onValueChange` with the reason `"suggestion"`, and moves focus to the field with the caret at the end; it does not send.
+- dce60b0: Add PromptEditor, a prompt field whose value is text with atomic tokens, built on UI SDK token input and trigger menu. Typing `@` offers `mentions` and `/` at the start of a line offers `commands`, from an array or a loader that gets the query and an `AbortSignal`; the menu shows at most eight options and Enter or Tab inserts the highlighted one as a token. Enter sends with `onSubmit(value, text)`, where `text` is the value as `[@label](type:value)` text, and Shift+Enter adds a line. The value is controllable through `value`, `defaultValue` and `onValueChange(value, reason)`. Files are controlled: picked, dropped and pasted files are checked against `accept`, `maxFiles` and `maxFileSize`, `onAttach` gets the ones that pass and `onReject` the rest, `attachments` lists them with Attachments, and nothing sends while one uploads or failed. `models`, `streaming` and `onStop` work as in PromptInput, and `start` and `end` take extra controls for the action row. PromptInput loads none of this code.
+- 408bb5e: PromptInput lists attached files with Attachments, so each file shows its kind and size. Picked, dropped and pasted files are all checked against `accept` and the new `maxFiles` and `maxFileSize` props; before, dropped and pasted files skipped `accept`. Files that fail are left out, a line under the field says why, and `onReject` receives each file with its reason. The line clears on the next attach, edit or send. When the last file is removed, focus returns to the field. Remove buttons now read the `attachments.remove` message; `promptInput.removeFile` is still accepted in overrides but no longer used. PromptInput needs `IconProvider` and `FileIconProvider` to draw the icons of attached files.
+- b5ccf28: PromptInput's `suggestionsLabel` prop is now `optionsLabel`, and `commands` and `mentions` take `PromptOption` values.
+- 86ba254: PromptInput and PromptEditor show send as an arrow-up icon button and stop as a stop icon button, with `submitLabel` and `stopLabel` as their accessible names. The attach button uses the attach icon in place of a drawn plus.
+- b3c72a8: Question gains `allowOther` and `allowNote`. `onAnswer` now receives `{ values, other, note }` instead of a list of values.
+- 5242f18: Add Question.
+- 0f7be7f: Add SegmentedBar, one bar split into up to six named parts of a whole.
+- 14e8254: Add Shimmer.
+- 187e34e: Add ShortcutList.
+- f340dee: Add Sparkline, a small line without axes for the recent path of one number.
+- ff988d9: Add SplitView.
+- 67d6d3d: `Stat.Change` takes `trend`, `"up"` or `"down"`, and leads the text with a decorative trending icon. It is the direction of the change and does not set the tone. It needs an IconProvider.
+- 2256c38: Add Stat.
+- b51899a: Plan, ToolCall and AgentStatus show an Icon for each state beside the state in text: a spinner while a step runs, a check when done, an alert on failure, a pending ring while waiting, a blocked sign when denied, a pause sign when paused, and a circle or dashed circle when not started or skipped. They need an `IconProvider` like any Icon.
+- ed34ab1: Add Stepper: the steps of a task split over several pages, with the current step marked.
+- e99c8a8: Add an experimental TanStack Form bridge for Solid 2 as `@culmen/solid/tanstack-form`: `createForm`, `createField` and `useStore` on `@tanstack/form-core`, which is an optional peer. It stands in until `@tanstack/solid-form` supports Solid 2 and will be removed then.
+- 40db02f: Add TerminalOutput.
+- becb6fe: Add TimeField.
+- fe96c85: `Card.Title` and `Empty.Title` take a `level` from 1 to 6, so the heading fits the outline of the page. The default stays 3.
+- 72716ad: Each toast leads with a status icon for its type and closes with an `IconButton`, so `Toaster` needs an `IconProvider`. Error toasts and toasts with an action now stay until dismissed, unless given a `duration`. `toast` is now Culmen's own queue, so a toast sent to the `toast` of `@ui-sdk/solid` no longer shows in a `Toaster`.
+- 4ed4efc: Add Tree, a hierarchy with expandable branches, selection, optional tri-state checkboxes and custom row labels, built on UI SDK tree.
+- 670220b: A source can carry a `quote`, the passage that supports the answer. Sources shows it under the link, and InlineCitation previews it on hover and keyboard focus when given the `source`. **Behavior change:** Sources starts open. Pass `defaultOpen={false}` to start it closed.
+- 80308b7: Add `@culmen/core/url-state`, codecs and helpers that keep a value in a URL search param, and `createUrlState` in `@culmen/solid/url-state`, which binds a component's controlled props to that param for apps without a router. The `culmen` skill explains how to deep-link component state.
+
+### Patch Changes
+
+- d35c3e2: The AppShell skip link moves focus to the main content without changing the URL, so an app that keeps its state in the hash, or a hash router, keeps its place.
+- 70d834e: An app ships only the built-in text of the components it uses, instead of the whole message catalog. Each component's messages are exported on their own, such as `codeBlockMessages`, and `translateGroup` reads one group. `messages`, `createTranslator` and `LocaleProvider` work as before.
+- 610dbba: Ship the agent docs inside `@culmen/solid`: `docs/llms.txt` and one `docs/components/<name>.md` per component, generated from the specs when the package is packed, so they always match the installed version and need no network. The README gains a pointer to copy into a project's `AGENTS.md`, and the `culmen` skill now sends an agent without the MCP server to these files.
+- 44f8470: The skill, `llms.txt`, the component pages and the package READMEs now say to put the `culmen` class on `<html>` and to wrap the app in `IconProvider`.
+- 7b9692d: The `culmen` agent skill sends an agent to the docs inside `@culmen/solid` first and to the MCP server only when it is connected, points at the blocks for whole pages, and ends with checks for types, stylesheets and both color modes.
+- 54be68e: Ship the `culmen` agent skill inside `@culmen/solid` at `skills/culmen/SKILL.md`, and move it to the same path in `@culmen/mcp`. pnpm, the `skills` installer and TanStack Intent read a package's `skills` folder, so a project that depends on `@culmen/solid` can now link the skill for its coding agent, and it always matches the installed version.
+- 3836053: PromptEditor's completion starts exactly at the caret in engines that round the caret position, such as WebKit in right-to-left text.
+- 7e55d41: `ConversationWindow` renders on the server. It creates the observer that measures its turns when the first turn mounts in the browser, instead of while it renders.
+- f318555: `DataTable` applies its data and columns while it renders instead of in an effect, so a server render holds its header and rows.
+- ec5613e: Components read each element prop once: the `description` and `error` of every field, `start` and `end` of `InputGroup`, the body of `ToolCall`, and the `label`, `icon` and `badge` of `Sidebar` parts. Passing an element now builds it once instead of up to three times, and a server-rendered page hydrates it without hydration key misses.
+- 680bc8c: ErrorSummary links now find a field by its `name` when no element has the `field` id, so a form library's field names work without setting ids.
+- 5413225: A disabled PromptInput no longer takes dropped or pasted files.
+- 9020c5f: PromptInput decides whether it can send with `canSubmitPrompt` and writes its rejected-file line with `describeRejections`, both from `@culmen/core`. What it does is unchanged.
+- 617a4d9: Question no longer accepts a typed Other answer that holds only spaces.
+- af92e5c: Sidebar entries keep their element when an attribute changes after mount, so a server-rendered sidebar hydrates in place, and `Sidebar.MenuLink` no longer renders `type="button"` on its anchor on the server.
+- Updated dependencies [d35c3e2]
+- Updated dependencies [ac3fe8c]
+- Updated dependencies [67dd47a]
+- Updated dependencies [6a003c9]
+- Updated dependencies [6a9bc9e]
+- Updated dependencies [7b55dcc]
+- Updated dependencies [807fa8e]
+- Updated dependencies [73cbe0a]
+- Updated dependencies [d439afa]
+- Updated dependencies [a23f81c]
+- Updated dependencies [d671f5c]
+- Updated dependencies [21f4a15]
+- Updated dependencies [512b48b]
+- Updated dependencies [cc587d7]
+- Updated dependencies [a315ae1]
+- Updated dependencies [907ad5c]
+- Updated dependencies [a8cd8fe]
+- Updated dependencies [72e6b71]
+- Updated dependencies [66d8fd4]
+- Updated dependencies [acb3ab5]
+- Updated dependencies [d47a4bb]
+- Updated dependencies [cea1ae4]
+- Updated dependencies [11b2efb]
+- Updated dependencies [2adfc15]
+- Updated dependencies [d4cc0a2]
+- Updated dependencies [1330b20]
+- Updated dependencies [c010bf2]
+- Updated dependencies [b94f0a7]
+- Updated dependencies [0bbb13c]
+- Updated dependencies [872e417]
+- Updated dependencies [4c272a8]
+- Updated dependencies [d4db883]
+- Updated dependencies [6c64522]
+- Updated dependencies [2f3fcfe]
+- Updated dependencies [62c0c2b]
+- Updated dependencies [bc99bda]
+- Updated dependencies [b2384ac]
+- Updated dependencies [57a1dcd]
+- Updated dependencies [dfb096f]
+- Updated dependencies [70d834e]
+- Updated dependencies [9d99563]
+- Updated dependencies [c4626a1]
+- Updated dependencies [c6e9a4e]
+- Updated dependencies [93fe402]
+- Updated dependencies [1361086]
+- Updated dependencies [28915e5]
+- Updated dependencies [dce60b0]
+- Updated dependencies [408bb5e]
+- Updated dependencies [b5ccf28]
+- Updated dependencies [86ba254]
+- Updated dependencies [9020c5f]
+- Updated dependencies [b3c72a8]
+- Updated dependencies [617a4d9]
+- Updated dependencies [5242f18]
+- Updated dependencies [1681324]
+- Updated dependencies [0f7be7f]
+- Updated dependencies [14e8254]
+- Updated dependencies [187e34e]
+- Updated dependencies [f340dee]
+- Updated dependencies [af174c8]
+- Updated dependencies [633ad67]
+- Updated dependencies [a5f5442]
+- Updated dependencies [bf1c3a5]
+- Updated dependencies [ff988d9]
+- Updated dependencies [67d6d3d]
+- Updated dependencies [2256c38]
+- Updated dependencies [b51899a]
+- Updated dependencies [ed34ab1]
+- Updated dependencies [2eeca38]
+- Updated dependencies [2884a61]
+- Updated dependencies [40db02f]
+- Updated dependencies [becb6fe]
+- Updated dependencies [72716ad]
+- Updated dependencies [4ed4efc]
+- Updated dependencies [6a9bc9e]
+- Updated dependencies [7b55dcc]
+- Updated dependencies [807fa8e]
+- Updated dependencies [73cbe0a]
+- Updated dependencies [d439afa]
+- Updated dependencies [d671f5c]
+- Updated dependencies [512b48b]
+- Updated dependencies [cc587d7]
+- Updated dependencies [a315ae1]
+- Updated dependencies [a8cd8fe]
+- Updated dependencies [72e6b71]
+- Updated dependencies [acb3ab5]
+- Updated dependencies [cea1ae4]
+- Updated dependencies [2adfc15]
+- Updated dependencies [d4cc0a2]
+- Updated dependencies [e376653]
+- Updated dependencies [1330b20]
+- Updated dependencies [c010bf2]
+- Updated dependencies [0bbb13c]
+- Updated dependencies [872e417]
+- Updated dependencies [4c272a8]
+- Updated dependencies [d4db883]
+- Updated dependencies [6c64522]
+- Updated dependencies [2f3fcfe]
+- Updated dependencies [ed14fd9]
+- Updated dependencies [129a013]
+- Updated dependencies [57a1dcd]
+- Updated dependencies [dfb096f]
+- Updated dependencies [9d99563]
+- Updated dependencies [c4626a1]
+- Updated dependencies [93fe402]
+- Updated dependencies [28915e5]
+- Updated dependencies [dce60b0]
+- Updated dependencies [408bb5e]
+- Updated dependencies [b5ccf28]
+- Updated dependencies [86ba254]
+- Updated dependencies [b3c72a8]
+- Updated dependencies [5242f18]
+- Updated dependencies [0f7be7f]
+- Updated dependencies [14e8254]
+- Updated dependencies [187e34e]
+- Updated dependencies [f340dee]
+- Updated dependencies [ff988d9]
+- Updated dependencies [67d6d3d]
+- Updated dependencies [2256c38]
+- Updated dependencies [b51899a]
+- Updated dependencies [ed34ab1]
+- Updated dependencies [40db02f]
+- Updated dependencies [becb6fe]
+- Updated dependencies [72716ad]
+- Updated dependencies [6b3426c]
+- Updated dependencies [4ed4efc]
+- Updated dependencies [07602d8]
+- Updated dependencies [ef58e77]
+- Updated dependencies [343f5b2]
+- Updated dependencies [fa4c5d5]
+- Updated dependencies [007c707]
+- Updated dependencies [44f8470]
+- Updated dependencies [670220b]
+- Updated dependencies [e4c5a7a]
+- Updated dependencies [ac233b3]
+- Updated dependencies [80308b7]
+  - @culmen/core@0.3.0
+  - @culmen/css@0.3.0
+  - @culmen/icons@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

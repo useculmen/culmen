@@ -1,6 +1,6 @@
 {
   "name": "@culmen/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-free TypeScript core for Culmen: component specs and shared logic",
   "license": "MIT",
   "repository": {
