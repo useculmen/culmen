@@ -32,7 +32,7 @@ import { AppShell } from "../app-shell/app-shell.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/alert.tsx";
-import { ApprovalRequest } from "../approval-request/approval-request.tsx";
+import { ApprovalRequest, type ApprovalRisk } from "../approval-request/approval-request.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
@@ -66,7 +66,7 @@ interface Run {
   started: string;
   steps: PlanStep[];
   log: ActivityEntry[];
-  approval?: { title: string; detail: string };
+  approval?: { title: string; detail: string; risk?: ApprovalRisk };
 }
 
 const runs: Run[] = [
@@ -170,6 +170,7 @@ function CommandCenter(props: {
   const [palette, setPalette] = createSignal(false);
   const [said, setSaid] = createSignal("");
   const toaster = createToaster();
+  let request: HTMLDivElement | undefined;
 
   const go = (next: Partial<Place>) => {
     if (next.filter !== undefined) setFilter(next.filter);
@@ -233,12 +234,15 @@ function CommandCenter(props: {
     setSaid(`${current.task} ${approved ? "approved" : "denied and paused"}`);
   };
 
+  const pressApprove = () =>
+    request?.querySelector<HTMLElement>(".culmen-approval-request__approve")?.click();
+
   const reading = () => open() !== undefined;
 
   useShortcut("j", () => move(1), { repeat: true, description: "Open the next run" });
   useShortcut("k", () => move(-1), { repeat: true, description: "Open the previous run" });
   useShortcut("p", togglePause, { when: canPause, description: "Pause or resume the run" });
-  useShortcut("a", () => answer(true), {
+  useShortcut("a", pressApprove, {
     when: () => open()?.approval !== undefined,
     description: "Approve the pending request",
   });
@@ -253,7 +257,7 @@ function CommandCenter(props: {
 
   const act = (value: string) => {
     if (value === "pause") togglePause();
-    else if (value === "approve") answer(true);
+    else if (value === "approve") setTimeout(pressApprove);
     else if (value === "shortcuts") setHelp(true);
     else if (value.startsWith("filter:")) go({ filter: value.slice(7) as Filter });
     else go({ run: value });
@@ -460,15 +464,18 @@ function CommandCenter(props: {
                     >
                       <Show when={run().approval}>
                         {(approval) => (
-                          <ApprovalRequest
-                            title={approval().title}
-                            approveLabel="Approve"
-                            aria-keyshortcuts="A"
-                            onApprove={() => answer(true)}
-                            onDeny={() => answer(false)}
-                          >
-                            {approval().detail}
-                          </ApprovalRequest>
+                          <div ref={request}>
+                            <ApprovalRequest
+                              title={approval().title}
+                              risk={approval().risk ?? "low"}
+                              approveLabel="Approve"
+                              aria-keyshortcuts="A"
+                              onApprove={() => answer(true)}
+                              onDeny={() => answer(false)}
+                            >
+                              {approval().detail}
+                            </ApprovalRequest>
+                          </div>
                         )}
                       </Show>
                       <Plan title="Plan" steps={run().steps} />
