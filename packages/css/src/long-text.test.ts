@@ -17,6 +17,8 @@ const freeText = {
   "agent-status": ".culmen-agent-status__label",
   alert: ".culmen-alert__title, .culmen-alert__description",
   "approval-request": ".culmen-approval-request__title",
+  board:
+    ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
   card: ".culmen-card__title, .culmen-card__description",
   checkbox: ".culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",

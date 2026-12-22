@@ -5,6 +5,7 @@ import {
   boardData,
   cardsByColumn,
   moveCard,
+  placeCards,
   type BoardCard,
   type BoardColumn,
 } from "./index.ts";
@@ -100,6 +101,16 @@ describe("moving a card", () => {
     expect(result.cards.filter(({ id }) => id !== "a")).toEqual(cards.slice(1));
     expect(result.cards.find(({ id }) => id === "b")).toBe(cards[1]);
   });
+});
+
+test("placeCards puts each card where the lists say and keeps the rest", () => {
+  const placed = placeCards(cards, { doing: ["b"], todo: ["c", "a", "gone"] });
+  expect(placed.slice(0, 3).map(({ id, column }) => [id, column])).toEqual([
+    ["b", "doing"],
+    ["c", "todo"],
+    ["a", "todo"],
+  ]);
+  expect(placed.map(({ id }) => id).toSorted()).toEqual(cards.map(({ id }) => id).toSorted());
 });
 
 describe("the board contract", () => {

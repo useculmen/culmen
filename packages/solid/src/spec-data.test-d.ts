@@ -19,6 +19,7 @@ import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
+import type board from "@culmen/core/specs/board";
 import type timeline from "@culmen/core/specs/timeline";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
@@ -38,6 +39,7 @@ import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
+import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { TimelineProps } from "./timeline/timeline.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
@@ -61,5 +63,6 @@ export type SpecDataMatchesProps = AllMatch<{
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
+  Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
   Timeline: Matches<typeof timeline, TimelineProps>;
 }>;

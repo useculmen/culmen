@@ -1,0 +1,89 @@
+import { boardActions, boardData } from "../engines/board/contract.ts";
+import { defineSpec } from "../index.ts";
+
+const dots =
+  '<svg viewBox="0 0 24 24" class="culmen-icon" data-size="sm" aria-hidden="true"><g><path d="M3.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path><path d="M10.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path><path d="M17.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path></g></svg>';
+
+const card = (id: string, label: string, tabindex: 0 | -1 = -1) =>
+  `<li class="culmen-board__card" data-card="${id}"><button class="culmen-board__handle" type="button" tabindex="${tabindex}" aria-describedby="board-hint">${label}</button><button class="culmen-button culmen-icon-button culmen-board__move" type="button" tabindex="${tabindex}" data-variant="ghost" data-size="sm" aria-label="Move ${label}" aria-haspopup="menu" aria-expanded="false"><span class="culmen-button__label">${dots}</span></button></li>`;
+
+const column = (id: string, label: string, count: string, cards: string) =>
+  `<section class="culmen-board__column" aria-labelledby="board-${id}"><div class="culmen-board__header"><h3 class="culmen-board__heading" id="board-${id}">${label}</h3><span class="culmen-board__count">${count}</span></div><ul class="culmen-board__cards" role="list" aria-labelledby="board-${id}">${cards}</ul>${cards ? "" : '<p class="culmen-board__empty">No cards</p>'}</section>`;
+
+export default defineSpec({
+  name: "Board",
+  category: "data-display",
+  status: "beta",
+  summary:
+    "Cards in columns, such as tasks by status. People move a card by dragging it, with the keyboard or from its menu.",
+  behavior: [
+    "Every way to move a card makes one change, which says where the card came from, where it went and which cards it is between. The app can refuse it",
+    "A column's limit is a guide. A card can still go in, and the column then says that it is over the limit. To close a column to a card, use accepts",
+    "A finger scrolls the board instead of dragging a card, so on a touch screen a card moves from its menu",
+    "The menu loads when it is first opened",
+    "The board has two tab stops. A link or button that an app puts on a card adds its own",
+  ],
+  parts: {
+    root: { element: "div" },
+    hint: { element: "span" },
+    column: { element: "section" },
+    header: { element: "div" },
+    heading: { element: "h3" },
+    count: { element: "span" },
+    cards: { element: "ul" },
+    card: { element: "li" },
+    handle: { element: "button" },
+    move: { element: "button" },
+    content: { element: "div" },
+    empty: { element: "p" },
+  },
+  props: {},
+  data: boardData,
+  state: {
+    cards: {
+      type: "readonly BoardCard[]",
+      holds: "The cards of every column, each with the id of the column that holds it",
+    },
+  },
+  actions: boardActions,
+  markup: {
+    html: `<div class="culmen-board" role="group" aria-label="Launch plan"><span class="culmen-board__hint" id="board-hint">Press Space to pick up the card, the arrow keys to move it, Space to drop it and Escape to put it back.</span>${column("todo", "To do", "2 cards", card("copy", "Write the email", 0) + card("photos", "Choose photos"))}${column("doing", "In progress", "1 of 1", card("page", "Build the page"))}${column("review", "In review", "0 cards", "")}${column("done", "Done", "1 card", card("name", "Pick a name"))}</div>`,
+    slots: {},
+    attributes: {},
+  },
+  dataAttributes: ["data-moving", "data-dragging", "data-over", "data-card"],
+  cssVars: ["--culmen-board-column-size", "--culmen-board-gap", "--culmen-board-column-bg"],
+  keyboard: {
+    Tab: "move to the card last used, then to its menu button, then past the board",
+    "Arrow keys": "move between cards, or move the card that is picked up",
+    "Home and End": "go to the first or last card of the column, or move the picked up card there",
+    Space: "pick up the card, or drop it",
+    Enter: "open the card when it opens something, and otherwise pick it up or drop it",
+    Escape: "put the picked up card back",
+  },
+  a11y: {
+    role: "group",
+    wcag: [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.7",
+      "2.5.8",
+      "4.1.2",
+      "4.1.3",
+    ],
+  },
+  useWhen: [
+    "Work that goes through a few stages, where people want to see what is in each stage and move it on",
+    "Records that a person sorts by hand into groups, in an order that matters",
+  ],
+  doNotUseWhen: [
+    "Comparing or sorting records by several fields: use DataTable",
+    "One list whose stages do not matter: use LinkList",
+    "Showing the steps of one process: use Stepper",
+  ],
+});
