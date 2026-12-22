@@ -26,6 +26,7 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
     "says that rows are loading after mount, because a live region announces only changes",
   ".culmen-navigation-menu": "moves the open panel into its viewport",
+  ".culmen-pivot-table__fields": "offers to close every group once its rows have loaded",
   ".culmen-scroll-area": "shows a scrollbar only when its measured content overflows",
   ".culmen-toast-region": "holds the toasts that a story adds after mount",
   ".culmen-virtual-list": "shows the rows that fit its measured height",

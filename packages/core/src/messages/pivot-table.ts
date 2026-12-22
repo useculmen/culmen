@@ -1,0 +1,31 @@
+import type { MessageGroup } from "../translate.ts";
+
+export const pivotTableMessages = {
+  "pivotTable.add": "Add to {zone}",
+  "pivotTable.added": "{field} added to {zone}",
+  "pivotTable.average": "Average of {field}",
+  "pivotTable.closeAll": "Close all groups",
+  "pivotTable.columns": "Columns",
+  "pivotTable.count": "Count of {field}",
+  "pivotTable.fields": "Fields",
+  "pivotTable.group": "Group",
+  "pivotTable.leftOut": {
+    one: "{count} more column is not shown. Add a filter or choose another field.",
+    other: "{count} more columns are not shown. Add a filter or choose another field.",
+  },
+  "pivotTable.max": "Highest {field}",
+  "pivotTable.measures": "Values",
+  "pivotTable.min": "Lowest {field}",
+  "pivotTable.missing": "None",
+  "pivotTable.moveEarlier": "Move earlier",
+  "pivotTable.moveLater": "Move later",
+  "pivotTable.moveToColumns": "Move to columns",
+  "pivotTable.moveToRows": "Move to rows",
+  "pivotTable.moved": "{field} moved to {zone}, position {position}",
+  "pivotTable.openAll": "Open all groups",
+  "pivotTable.remove": "Remove",
+  "pivotTable.removed": "{field} removed from {zone}",
+  "pivotTable.rows": "Rows",
+  "pivotTable.sum": "Sum of {field}",
+  "pivotTable.total": "Total",
+} as const satisfies MessageGroup;

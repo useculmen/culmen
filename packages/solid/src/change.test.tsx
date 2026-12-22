@@ -14,6 +14,7 @@ import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } 
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
+import { createMemoryPivot } from "@culmen/core/engines/pivot";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
@@ -52,6 +53,7 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { Pagination } from "./pagination/pagination.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PlanReview } from "./plan-review/plan-review.tsx";
 import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
@@ -620,6 +622,31 @@ start();`)}
         columns={[{ key: "name", header: "Name", editable: true }]}
         source={createMemoryRows({ rows: people, getRowId: ({ name }) => name })}
         onCellsChange={change}
+      />
+    )),
+  },
+  {
+    name: "PivotTable",
+    reason: "field-remove",
+    source: "keyboard",
+    shown: text,
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-pivot-table__field")!.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => document.querySelector('[role="menu"][data-open]')).not.toBe(null);
+      await userEvent.keyboard("{End}{Enter}");
+    },
+    ...view((change) => (
+      <PivotTable
+        aria-label="People"
+        fields={[{ key: "name", label: "Name" }]}
+        source={createMemoryPivot({ rows: people })}
+        defaultLayout={{
+          rows: ["name"],
+          columns: [],
+          measures: [{ key: "name", summary: "count" }],
+        }}
+        onLayoutChange={change}
       />
     )),
   },
