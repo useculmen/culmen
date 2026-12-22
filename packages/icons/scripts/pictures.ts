@@ -24,7 +24,7 @@ const server = await createServer({
   root: fileURLToPath(new URL("..", import.meta.url)),
   configFile: false,
   logLevel: "error",
-  optimizeDeps: { entries: ["scripts/scene.ts"] },
+  optimizeDeps: { entries: ["scripts/shoot.ts"] },
 });
 await server.listen();
 const browser = await chromium.launch({
@@ -39,10 +39,10 @@ const draw = async () => {
   await page.goto(`${server.resolvedUrls!.local[0]}studio.html`);
   const studio = await page.evaluateHandle(
     async ([module, size]) => {
-      const { createStudio }: typeof import("./scene.ts") = await import(module);
+      const { createStudio }: typeof import("./shoot.ts") = await import(module);
       return createStudio(size);
     },
-    ["/scripts/scene.ts", SIZE] as const,
+    ["/scripts/shoot.ts", SIZE] as const,
   );
   for (let icon = changed.pop(); icon; icon = changed.pop()) {
     const [name, drawing] = icon;

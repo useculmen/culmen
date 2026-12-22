@@ -5,3 +5,4 @@ packages/icons/src/solid.ts linguist-generated=true
 packages/icons/src/names.ts linguist-generated=true
 packages/icons/src/meanings.ts linguist-generated=true
 packages/icons/pictures/** linguist-generated=true
+packages/icons/src/models.ts linguist-generated=true

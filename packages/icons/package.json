@@ -18,6 +18,8 @@
     ".": "./src/index.ts",
     "./solid": "./src/solid.ts",
     "./meanings": "./src/meanings.ts",
+    "./3d": "./src/models.ts",
+    "./3d/viewer": "./src/viewer.ts",
     "./sprite.svg": "./dist/sprite.svg",
     "./solid.svg": "./dist/solid.svg",
     "./files.svg": "./dist/files.svg",
@@ -36,6 +38,14 @@
       "./meanings": {
         "types": "./dist/meanings.d.ts",
         "default": "./dist/meanings.js"
+      },
+      "./3d": {
+        "types": "./dist/models.d.ts",
+        "default": "./dist/models.js"
+      },
+      "./3d/viewer": {
+        "types": "./dist/viewer.d.ts",
+        "default": "./dist/viewer.js"
       },
       "./sprite.svg": "./dist/sprite.svg",
       "./solid.svg": "./dist/solid.svg",
@@ -59,5 +69,13 @@
     "svgpath": "catalog:",
     "three": "catalog:",
     "vite": "catalog:"
+  },
+  "peerDependencies": {
+    "three": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   }
 }

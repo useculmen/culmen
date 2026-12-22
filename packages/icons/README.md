@@ -50,6 +50,26 @@ import inbox from "@culmen/icons/3d/inbox.webp";
 
 The pictures are pale at the edges, so put the same message in text beside them.
 
+## Live 3D
+
+`@culmen/icons/3d/viewer` draws a 3D icon that a person can turn by dragging it or with the arrow keys. It needs [three](https://threejs.org), which an app downloads only when it imports the viewer.
+
+```sh
+npm install three
+```
+
+```ts
+import { approvalIcon } from "@culmen/icons/3d";
+import { createIconViewer } from "@culmen/icons/3d/viewer";
+
+const viewer = createIconViewer(canvas, { icon: approvalIcon, label: "Approved" });
+viewer.play();
+viewer.update({ finish: "graphite" });
+viewer.dispose();
+```
+
+The viewer fills the canvas, so set its size in CSS. `play` runs the same motion as the flat icon, and does nothing for people who ask for reduced motion. `finish` is `porcelain`, `graphite`, `glass`, `sunrise` or `meadow`, or your own colors in the same form as `finishes`. Load the viewer with a dynamic import, and show the 3D picture of the icon until it is ready.
+
 ## Find an icon by its meaning
 
 `@culmen/icons/meanings` says what each icon means and which other words people use for it, so search for "trash" finds `delete`.

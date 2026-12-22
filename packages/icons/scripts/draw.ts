@@ -4,20 +4,12 @@ import { fitCubic } from "fit-curve";
 import PathKitInit from "pathkit-wasm";
 import svgpath from "svgpath";
 import type { IconPath } from "../src/drawing.ts";
-import { motionStyle, type Motion } from "./motion.ts";
+import type { IconShape } from "../src/model.ts";
+import { motionStyle } from "./motion.ts";
 
-export interface Drawing {
+export interface Drawing extends IconShape {
   means: string;
   words: string[];
-  body?: string[];
-  ring?: string[];
-  line?: string;
-  detail?: string;
-  peak?: string;
-  spots?: string[];
-  motion: Motion;
-  origin?: [number, number];
-  moves?: "all";
   filled?: true;
   overlap?: "line" | "body";
 }

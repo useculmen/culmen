@@ -112,6 +112,14 @@ const browser = () => ({
   ],
 });
 
+const threeModules = [
+  "three",
+  "three/examples/jsm/environments/RoomEnvironment.js",
+  "three/examples/jsm/loaders/SVGLoader.js",
+];
+
+const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
+
 export default defineConfig({
   test: {
     projects: [
@@ -119,7 +127,13 @@ export default defineConfig({
         test: {
           name: "node",
           include: ["packages/{tokens,core,icons,mcp}/src/**/*.test.ts", "packages/css/*.test.ts"],
+          exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
+      },
+      {
+        root: "packages/icons",
+        optimizeDeps: { include: threeModules },
+        test: { name: "icons", include: ["src/**/*.browser.test.ts"], browser: browser() },
       },
       {
         root: "packages/css",
@@ -145,6 +159,7 @@ export default defineConfig({
       {
         root: "packages/solid",
         plugins: [solid()],
+        optimizeDeps: { include: storyModules },
         test: {
           name: "solid",
           include: ["src/**/*.test.tsx"],
@@ -159,6 +174,7 @@ export default defineConfig({
       {
         root: "packages/solid",
         plugins: [solid({ solid: { hydratable: true } })],
+        optimizeDeps: { include: storyModules },
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
     ],
