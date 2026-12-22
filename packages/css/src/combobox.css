@@ -28,6 +28,20 @@
       --culmen-combobox-border: var(--culmen-color-danger-border);
     }
 
+    &[data-multiple] {
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--culmen-space-1);
+      position: relative;
+      block-size: auto;
+      min-block-size: var(--culmen-combobox-height);
+      padding-inline-end: var(--culmen-combobox-height);
+    }
+
+    &[data-multiple]:has(> .culmen-combobox__chip) {
+      padding-inline-start: var(--culmen-space-1);
+    }
+
     &[data-size="sm"] {
       --culmen-combobox-height: var(--culmen-size-control-sm);
     }
@@ -62,6 +76,16 @@
     .culmen-combobox[data-size="sm"] > & {
       padding-inline: var(--culmen-space-2);
     }
+
+    .culmen-combobox[data-multiple] > & {
+      min-inline-size: 4rem;
+      block-size: calc(var(--culmen-combobox-height) - 2 * var(--culmen-border-width-hairline));
+      padding-block: 0;
+    }
+
+    .culmen-combobox__chip ~ & {
+      padding-inline: var(--culmen-space-1);
+    }
   }
 
   .culmen-combobox__trigger {
@@ -84,6 +108,82 @@
       border-inline-end: var(--culmen-border-width-hairline) solid currentColor;
       translate: 0 -25%;
       rotate: 45deg;
+    }
+
+    .culmen-combobox[data-multiple] > & {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      block-size: calc(var(--culmen-combobox-height) - 2 * var(--culmen-border-width-hairline));
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-combobox__chip {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-block-size: var(--culmen-space-6);
+    margin-block: var(--culmen-space-1);
+    padding-inline-start: var(--culmen-space-2);
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    background: var(--culmen-color-bg-hover);
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-tight);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
+  .culmen-combobox__chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-combobox__chip-remove {
+    display: grid;
+    place-content: center;
+    flex: none;
+    inline-size: var(--culmen-space-6);
+    block-size: var(--culmen-space-6);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--culmen-color-fg-muted);
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+      background: currentColor;
+      clip-path: polygon(
+        10% 0,
+        50% 40%,
+        90% 0,
+        100% 10%,
+        60% 50%,
+        100% 90%,
+        90% 100%,
+        50% 60%,
+        10% 100%,
+        0 90%,
+        40% 50%,
+        0 10%
+      );
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--culmen-color-fg-default);
     }
 
     &:disabled {
@@ -126,6 +226,36 @@
       &[data-ending-style] {
         scale: 0.96;
       }
+    }
+  }
+
+  .culmen-combobox__group:not(:has([role="option"]:not([hidden]))) {
+    display: none;
+  }
+
+  .culmen-combobox__group-label {
+    padding: var(--culmen-space-2) var(--culmen-space-2) var(--culmen-space-1);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-combobox__create {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--culmen-space-8);
+    padding-inline: var(--culmen-space-2);
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &[data-highlighted] {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &[data-pending] {
+      color: var(--culmen-color-fg-muted);
+      cursor: progress;
     }
   }
 
@@ -173,7 +303,16 @@
   }
 
   @media (forced-colors: active) {
-    .culmen-combobox__item[data-highlighted] {
+    .culmen-combobox__chip {
+      border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+
+    .culmen-combobox__chip-remove::before {
+      background: ButtonText;
+    }
+
+    .culmen-combobox__item[data-highlighted],
+    .culmen-combobox__create[data-highlighted] {
       outline: var(--culmen-focus-ring-width) solid Highlight;
       outline-offset: calc(-1 * var(--culmen-focus-ring-width));
     }

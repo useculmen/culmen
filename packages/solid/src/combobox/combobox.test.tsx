@@ -6,7 +6,7 @@ import { flush } from "solid-js";
 import { Combobox } from "./combobox.tsx";
 
 describeCombobox((props, container) => {
-  const dispose = render(() => <Combobox {...props} items={comboboxItems} />, container);
+  const dispose = render(() => <Combobox<boolean> items={comboboxItems} {...props} />, container);
   flush();
   return dispose;
 });
