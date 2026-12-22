@@ -8,6 +8,25 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--culmen-message-actions-gap);
+
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      &[data-visibility="hover"] {
+        opacity: 0;
+        transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+        :hover > &,
+        &:focus-within,
+        &:has([aria-pressed="true"]) {
+          opacity: 1;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-visibility="hover"] {
+        transition: none;
+      }
+    }
   }
 
   :is(

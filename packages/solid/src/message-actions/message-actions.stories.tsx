@@ -4,6 +4,7 @@ import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/message-actions";
+import { editIcon, pinIcon } from "@culmen/icons";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -25,6 +26,7 @@ const meta = {
     copyText: summary,
     onRetry: fn(),
     onFeedback: fn(),
+    visibility: "always",
   },
 } satisfies Meta<typeof MessageActions>;
 
@@ -38,6 +40,20 @@ export const Liked: Story = { args: { liked: true } };
 
 export const Disliked: Story = { args: { disliked: true } };
 
+export const OwnActions: Story = {
+  render: () => (
+    <MessageActions
+      aria-label="Actions for your message"
+      visibility="always"
+      copyText={question}
+      actions={[
+        { icon: editIcon, label: "Edit", onSelect: () => {} },
+        { icon: pinIcon, label: "Pin", onSelect: () => {} },
+      ]}
+    />
+  ),
+};
+
 export const RatingToggles: Story = {
   render: (args) => {
     const [rating, setRating] = createSignal<MessageRating>(null);
@@ -48,7 +64,7 @@ export const RatingToggles: Story = {
         disliked={rating() === "dislike"}
         onFeedback={(next) => {
           setRating(next);
-          args.onFeedback(next);
+          args.onFeedback?.(next);
         }}
       />
     );
@@ -75,11 +91,11 @@ export const UnderTheAnswer: Story = {
             disliked={rating() === "dislike"}
             onRetry={() => {
               replay.start();
-              args.onRetry();
+              args.onRetry?.();
             }}
             onFeedback={(next) => {
               setRating(next);
-              args.onFeedback(next);
+              args.onFeedback?.(next);
             }}
           />
         </Stack>

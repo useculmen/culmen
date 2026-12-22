@@ -30,6 +30,7 @@ const meta = {
         <MessageActions
           aria-label="Antwort"
           copyText="Hallo"
+          visibility="always"
           onRetry={() => {}}
           onFeedback={() => {}}
         />
