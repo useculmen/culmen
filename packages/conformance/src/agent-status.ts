@@ -2,7 +2,7 @@ import { agentStatusIcons } from "@culmen/core";
 import spec from "@culmen/core/specs/agent-status";
 import { describe, expect, test } from "vitest";
 import { commands, server } from "vitest/browser";
-import { renderMarkup } from "./markup.ts";
+import { drawnIcon, renderMarkup } from "./markup.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
 export type AgentStatusContract = StaticContract<typeof spec> & { label: string };
@@ -14,13 +14,11 @@ export const renderAgentStatusMarkup: Render = (props, container) => {
   const state = props.state ?? spec.props.state.default;
   container
     .querySelector(".culmen-agent-status__icon use")!
-    .setAttribute("href", `#${agentStatusIcons[state]}`);
+    .setAttribute("href", `#${agentStatusIcons[state].name}`);
   return dispose;
 };
 
 const icon = (root: HTMLElement) => root.querySelector<SVGElement>(".culmen-agent-status__icon")!;
-
-const glyph = (root: HTMLElement) => icon(root).querySelector("use")!.getAttribute("href")!;
 
 export function describeAgentStatus(render: Render) {
   const mount = describeStatic(spec, render, { label: "Working" }, renderAgentStatusMarkup);
@@ -34,10 +32,8 @@ export function describeAgentStatus(render: Render) {
     });
 
     test("gives every state its own icon, so color is not the only signal", () => {
-      const glyphs = spec.props.state.type.map((state) => glyph(mount({ state })));
-      expect(glyphs.map((href) => href.split("#")[1])).toEqual(
-        spec.props.state.type.map((state) => agentStatusIcons[state]),
-      );
+      const glyphs = spec.props.state.type.map((state) => drawnIcon(icon(mount({ state }))));
+      expect(glyphs).toEqual(spec.props.state.type.map((state) => agentStatusIcons[state].name));
       expect(new Set(glyphs).size).toBe(spec.props.state.type.length);
     });
 

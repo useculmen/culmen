@@ -5,7 +5,7 @@ export default defineSpec({
   category: "foundations",
   status: "beta",
   summary:
-    "A small picture with one clear meaning, drawn from the shared sprite by its name or from an imported icon, and sized to the text around it.",
+    "A small picture with one clear meaning, drawn from an imported icon or by its name from the shared sprite, and sized to the text around it.",
   parts: {
     root: { element: "svg" },
     use: { element: "use" },

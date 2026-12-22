@@ -16,6 +16,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/file-upload";
+import { uploadIcon } from "@culmen/icons";
 import { Field } from "../field/field.tsx";
 import { FileIcon } from "../file-icon/file-icon.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -87,7 +88,7 @@ export function FileUpload(props: FileUploadProps) {
           onReject={(rejected: FileUploadRejection[]) => merged.onReject?.(rejected)}
         >
           <FileInputDropzone class="culmen-file-upload__dropzone">
-            <Icon icon="upload" class="culmen-file-upload__icon" decorative />
+            <Icon icon={uploadIcon} class="culmen-file-upload__icon" decorative />
             <p class="culmen-file-upload__prompt">{merged.prompt ?? t("fileUpload.prompt")}</p>
             <FileInputTrigger
               id={control.id}

@@ -25,7 +25,7 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the call's details are expanded" },
   },
   markup: {
-    html: `<details class="culmen-tool-call"><summary class="culmen-tool-call__summary"><span class="culmen-tool-call__tool"></span><svg class="culmen-icon culmen-tool-call__icon" data-size="sm" aria-hidden="true"><use href="#${toolCallIcons.running}"></use></svg><span class="culmen-tool-call__status" role="status"></span></summary><div class="culmen-tool-call__body"></div></details>`,
+    html: `<details class="culmen-tool-call"><summary class="culmen-tool-call__summary"><span class="culmen-tool-call__tool"></span><svg class="culmen-icon culmen-tool-call__icon" data-size="sm" aria-hidden="true"><use href="#${toolCallIcons.running.name}"></use></svg><span class="culmen-tool-call__status" role="status"></span></summary><div class="culmen-tool-call__body"></div></details>`,
     slots: {
       tool: ".culmen-tool-call__tool",
       statusLabel: ".culmen-tool-call__status",

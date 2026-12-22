@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/toast";
 import { propCases, toastIcons, type SpecProps } from "@culmen/core";
-import { renderMarkup } from "./markup.ts";
+import { drawnIcon, renderMarkup } from "./markup.ts";
 import { button, expectNoAxeViolations, settle, shape } from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
@@ -23,7 +23,7 @@ export const renderToastMarkup: Render = (props, container) => {
   const dispose = renderMarkup(spec)(given, container);
   const root = container.querySelector<HTMLElement>(".culmen-toast-region")!;
   const toast = root.querySelector(".culmen-toast")!;
-  toast.querySelector("use")!.setAttribute("href", `#${toastIcons[props.type ?? "default"]}`);
+  toast.querySelector("use")!.setAttribute("href", `#${toastIcons[props.type ?? "default"].name}`);
   if (action) {
     const actionButton = button(action.label, { "data-variant": "outline", "data-size": "sm" });
     actionButton.addEventListener("click", action.onAction);
@@ -43,9 +43,6 @@ const closeButton = () => {
     '<button type="button" class="culmen-button culmen-icon-button" aria-label="Dismiss" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button>';
   return template.content.firstElementChild!;
 };
-
-const iconName = (element: Element | null) =>
-  element?.querySelector("use")?.getAttribute("href")?.split("#")[1];
 
 const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -147,7 +144,7 @@ export function describeToast(render: Render, { scripted = true } = {}) {
       const { toast } = await mount({ type });
       await expect.poll(toast).not.toBeNull();
       const icon = toast()!.querySelector(":scope > .culmen-toast__icon")!;
-      expect(iconName(icon)).toBe(toastIcons[type]);
+      expect(drawnIcon(icon)).toBe(toastIcons[type].name);
       expect(icon).toHaveAttribute("aria-hidden", "true");
       const title = toast()!.querySelector(".culmen-toast__title")!.getBoundingClientRect();
       expect(icon.getBoundingClientRect().right).toBeLessThan(title.left);
@@ -158,7 +155,7 @@ export function describeToast(render: Render, { scripted = true } = {}) {
       await expect.poll(toast).not.toBeNull();
       const close = toast()!.querySelector<HTMLElement>("[aria-label='Dismiss']")!;
       expect(close.classList).toContain("culmen-icon-button");
-      expect(iconName(close)).toBe("close");
+      expect(drawnIcon(close)).toBe("close");
       expect(close.textContent).toBe("");
       const { width, height } = close.getBoundingClientRect();
       expect(width).toBeCloseTo(height, 0);

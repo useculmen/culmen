@@ -8,7 +8,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -27,7 +27,7 @@ export const renderToolCallMarkup: Render = ({ open, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   container
     .querySelector(".culmen-tool-call__icon use")!
-    .setAttribute("href", `#${toolCallIcons[props.state ?? spec.props.state.default]}`);
+    .setAttribute("href", `#${toolCallIcons[props.state ?? spec.props.state.default].name}`);
   if (open) container.querySelector("details")!.open = true;
   return dispose;
 };
@@ -118,14 +118,8 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
     });
 
     test("shows a different status icon for every settled or waiting state, so color is never the only cue", () => {
-      const icons = toolCallStates.map(
-        (state) =>
-          mount({ state })
-            .querySelector(".culmen-tool-call__icon use")!
-            .getAttribute("href")!
-            .split("#")[1],
-      );
-      expect(icons).toEqual(toolCallStates.map((state) => toolCallIcons[state]));
+      const icons = toolCallStates.map((state) => drawnIcon(mount({ state })));
+      expect(icons).toEqual(toolCallStates.map((state) => toolCallIcons[state].name));
       const settled = new Set(icons.filter((_, index) => index !== 0));
       expect(settled.size).toBe(toolCallStates.length - 1);
     });

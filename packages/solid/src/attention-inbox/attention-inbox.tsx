@@ -2,13 +2,12 @@ import { createEffect, createMemo, createSignal, For, omit, Show, untrack } from
 import type { JSX } from "@solidjs/web";
 import {
   attentionInboxMessages,
+  attentionKindIcons,
   createChange,
   rowInPlaceOf,
-  type AttentionKind,
   type AttentionRow,
   type ChangeDetails,
 } from "@culmen/core";
-import { approvalIcon, helpIcon, type IconSource } from "@culmen/icons";
 import { changeFrom } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -29,8 +28,6 @@ export interface AttentionInboxProps extends Omit<
   ) => void;
   empty?: JSX.Element;
 }
-
-const kindIcons: Record<AttentionKind, IconSource> = { approval: approvalIcon, question: helpIcon };
 
 const steps: Record<string, (index: number, last: number) => number> = {
   ArrowDown: (index, last) => Math.min(index + 1, last),
@@ -146,7 +143,7 @@ export function AttentionInbox(props: AttentionInboxProps) {
                 >
                   <Icon
                     class="culmen-attention-inbox__icon"
-                    icon={kindIcons[item().kind]}
+                    icon={attentionKindIcons[item().kind]}
                     size="sm"
                     decorative
                   />

@@ -1,3 +1,14 @@
+import {
+  circleIcon,
+  errorIcon,
+  loadingIcon,
+  pauseIcon,
+  pendingIcon,
+  stopIcon,
+  successIcon,
+  type IconDrawing,
+} from "@culmen/icons";
+
 export interface QuestionOption {
   value: string;
   label: string;
@@ -34,11 +45,11 @@ export const agentStatusStates = [
 export type AgentStatusState = (typeof agentStatusStates)[number];
 
 export const agentStatusIcons = {
-  idle: "circle",
-  working: "loading",
-  waiting: "pending",
-  done: "success",
-  error: "error",
-  paused: "pause",
-  canceled: "stop",
-} as const satisfies Record<AgentStatusState, string>;
+  idle: circleIcon,
+  working: loadingIcon,
+  waiting: pendingIcon,
+  done: successIcon,
+  error: errorIcon,
+  paused: pauseIcon,
+  canceled: stopIcon,
+} as const satisfies Record<AgentStatusState, IconDrawing>;

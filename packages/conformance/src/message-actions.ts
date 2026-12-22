@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/message-actions";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -117,7 +117,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       });
       const named = [copy, retry, like, dislike].map((button) => [
         button.getAttribute("aria-label"),
-        button.querySelector("use")?.getAttribute("href")?.split("#")[1],
+        drawnIcon(button),
         button.textContent,
       ]);
       expect(named).toEqual([
@@ -156,7 +156,7 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
       await vi.waitFor(() => expect(status.textContent).toBe("Copied"));
       expect(write).toHaveBeenCalledWith("The answer");
       expect(copy.getAttribute("aria-label")).toBe("Copy");
-      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copied");
+      expect(drawnIcon(copy)).toBe("copied");
     });
 
     test("asks for another answer", async () => {

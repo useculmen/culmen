@@ -32,7 +32,7 @@ export default defineSpec({
     expanded: { type: "boolean", default: false },
   },
   markup: {
-    html: `<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><svg class="culmen-icon culmen-toast__icon" data-size="md" aria-hidden="true"><use href="#${toastIcons.default}"></use></svg><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>`,
+    html: `<section class="culmen-toast-region" role="region" aria-label="Notifications" popover="manual"><ol><li class="culmen-toast" tabindex="0" aria-labelledby="toast-title" aria-describedby="toast-description"><svg class="culmen-icon culmen-toast__icon" data-size="md" aria-hidden="true"><use href="#${toastIcons.default.name}"></use></svg><div class="culmen-toast__content"><div class="culmen-toast__title" id="toast-title"></div><div class="culmen-toast__description" id="toast-description"></div></div></li></ol></section>`,
     slots: { title: ".culmen-toast__title", description: ".culmen-toast__description" },
     attributes: {
       side: "data-side",

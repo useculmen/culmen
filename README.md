@@ -29,7 +29,7 @@ import { Button } from "@culmen/solid/button";
 export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
-Render components inside an element with the `culmen` class, best on `<html>`, and wrap the app in `IconProvider` so that their icons show. Each component has its own entry point and its own stylesheet.
+Render components inside an element with the `culmen` class, best on `<html>`. Each component has its own entry point and its own stylesheet.
 
 Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
 

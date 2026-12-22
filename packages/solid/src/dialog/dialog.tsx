@@ -9,6 +9,7 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { dialogMessages, type SpecProps } from "@culmen/core";
+import { closeIcon } from "@culmen/icons";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
 import { attributeChanges, callHandler } from "../change.ts";
@@ -101,7 +102,7 @@ function Content(props: DialogContentProps) {
           <IconButton
             {...attributes}
             class="culmen-dialog__dismiss"
-            icon="close"
+            icon={closeIcon}
             size="sm"
             aria-label={closeLabel()}
           />

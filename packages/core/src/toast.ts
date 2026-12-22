@@ -1,13 +1,21 @@
+import {
+  errorIcon,
+  infoIcon,
+  loadingIcon,
+  successIcon,
+  warningIcon,
+  type IconDrawing,
+} from "@culmen/icons";
 import type { ChangeSource } from "./change.ts";
 
 export const toastIcons = {
-  default: "info",
-  success: "success",
-  error: "error",
-  warning: "warning",
-  info: "info",
-  loading: "loading",
-} as const;
+  default: infoIcon,
+  success: successIcon,
+  error: errorIcon,
+  warning: warningIcon,
+  info: infoIcon,
+  loading: loadingIcon,
+} as const satisfies Record<string, IconDrawing>;
 
 interface UndoQueue {
   toasts: () => readonly { id: string; order: number; action?: object | undefined }[];

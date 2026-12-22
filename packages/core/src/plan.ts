@@ -1,3 +1,11 @@
+import {
+  circleDashedIcon,
+  circleIcon,
+  errorIcon,
+  loadingIcon,
+  successIcon,
+  type IconDrawing,
+} from "@culmen/icons";
 import { planMessages as messages } from "./messages/plan.ts";
 
 export const planStepStatuses = ["pending", "active", "done", "failed", "skipped"] as const;
@@ -13,12 +21,12 @@ export const planStepLabels: Record<PlanStepStatus, string> = {
 };
 
 export const planStepIcons = {
-  pending: "circle",
-  active: "loading",
-  done: "success",
-  failed: "error",
-  skipped: "circle-dashed",
-} as const satisfies Record<PlanStepStatus, string>;
+  pending: circleIcon,
+  active: loadingIcon,
+  done: successIcon,
+  failed: errorIcon,
+  skipped: circleDashedIcon,
+} as const satisfies Record<PlanStepStatus, IconDrawing>;
 
 export interface PlanStep {
   label: string;

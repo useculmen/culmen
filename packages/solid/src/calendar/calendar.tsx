@@ -12,6 +12,7 @@ import {
   CalendarWeekdays,
   CalendarWeeks,
 } from "@ui-sdk/solid/calendar";
+import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { attributeChanges } from "../change.ts";
 
@@ -31,11 +32,11 @@ export function CalendarBody(props: { months: number }) {
     <>
       <div class="culmen-calendar__header">
         <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]}>
-          <Icon icon="chevron-left" class="culmen-calendar__icon" decorative />
+          <Icon icon={chevronLeftIcon} class="culmen-calendar__icon" decorative />
         </CalendarPrevious>
         <CalendarHeading class="culmen-calendar__heading" />
         <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]}>
-          <Icon icon="chevron-right" class="culmen-calendar__icon" decorative />
+          <Icon icon={chevronRightIcon} class="culmen-calendar__icon" decorative />
         </CalendarNext>
       </div>
       <div class="culmen-calendar__months">

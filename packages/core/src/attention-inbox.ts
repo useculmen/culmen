@@ -1,11 +1,13 @@
+import { approvalIcon, helpIcon, type IconDrawing } from "@culmen/icons";
+
 export const attentionKinds = ["approval", "question"] as const;
 
 export type AttentionKind = (typeof attentionKinds)[number];
 
 export const attentionKindIcons = {
-  approval: "approval",
-  question: "help",
-} as const satisfies Record<AttentionKind, string>;
+  approval: approvalIcon,
+  question: helpIcon,
+} as const satisfies Record<AttentionKind, IconDrawing>;
 
 export interface AttentionRow {
   id: string;

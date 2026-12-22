@@ -1,6 +1,7 @@
 import { branchMessages, type ChangeDetails } from "@culmen/core";
 import { createSignal, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
@@ -49,7 +50,7 @@ export function Branch(props: BranchProps) {
     >
       <IconButton
         class="culmen-branch__previous"
-        icon="chevron-left"
+        icon={chevronLeftIcon}
         size="sm"
         aria-label={props.previousLabel ?? t("branch.previous")}
         aria-disabled={value() <= 1 ? "true" : undefined}
@@ -63,7 +64,7 @@ export function Branch(props: BranchProps) {
       </span>
       <IconButton
         class="culmen-branch__next"
-        icon="chevron-right"
+        icon={chevronRightIcon}
         size="sm"
         aria-label={props.nextLabel ?? t("branch.next")}
         aria-disabled={value() >= props.total ? "true" : undefined}

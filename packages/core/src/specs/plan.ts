@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 import { planStepIcons, type PlanStepStatus } from "../plan.ts";
 
 const step = (status: PlanStepStatus, label: string, state: string) =>
-  `<li class="culmen-plan__step" data-status="${status}"${status === "active" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status]}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${state}</span></li>`;
+  `<li class="culmen-plan__step" data-status="${status}"${status === "active" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status].name}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${state}</span></li>`;
 
 export default defineSpec({
   name: "Plan",

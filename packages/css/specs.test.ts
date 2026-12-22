@@ -28,6 +28,21 @@ test("every stylesheet has a spec", () => {
   ).toEqual([]);
 });
 
+test("components import the icons they draw, so none needs a provider", () => {
+  const components = globSync("{solid,react}/src/*/*.tsx", {
+    cwd: packages,
+    exclude: ["**/*.{test,stories}.tsx", "**/story-support/**"],
+  });
+  expect(components.length).toBeGreaterThan(0);
+  expect(
+    components.filter((file) =>
+      /(?<![-\w])(icon|startIcon|endIcon)=(\{[^}]*)?["`]/.test(
+        readFileSync(join(packages, file), "utf8"),
+      ),
+    ),
+  ).toEqual([]);
+});
+
 describe.each(specs)("%s spec", (name, spec) => {
   test("is named after its file", () => {
     expect(kebab(spec.name).replace(/^a2-ui/, "a2ui")).toBe(name);

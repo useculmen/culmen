@@ -87,6 +87,12 @@ const importedIcon = (element: Element) =>
       )
     : undefined;
 
+export const drawnIcon = (root: Element | null | undefined) => {
+  const svg = root?.closest("svg.culmen-icon") ?? root?.querySelector("svg.culmen-icon");
+  const href = svg?.querySelector("use")?.getAttribute("href");
+  return href ? href.split("#")[1] : svg ? importedIcon(svg) : undefined;
+};
+
 const namedUse = (name: string): Structure => ({
   tag: "use",
   attributes: { href: `#${name}` },

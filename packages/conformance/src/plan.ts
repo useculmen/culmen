@@ -8,7 +8,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server } from "vitest/browser";
 
@@ -126,11 +126,8 @@ export function describePlan(render: Render, { stepsFromProps = true } = {}) {
     });
 
     test.runIf(stepsFromProps)("gives every status its own icon", () => {
-      const icons = mount({ steps: everyStatus }).steps.map(
-        (step) =>
-          step.querySelector(".culmen-plan__marker use")!.getAttribute("href")!.split("#")[1],
-      );
-      expect(icons).toEqual(planStepStatuses.map((status) => planStepIcons[status]));
+      const icons = mount({ steps: everyStatus }).steps.map((step) => drawnIcon(step));
+      expect(icons).toEqual(planStepStatuses.map((status) => planStepIcons[status].name));
       expect(new Set(icons).size).toBe(planStepStatuses.length);
     });
 

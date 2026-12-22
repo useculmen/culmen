@@ -7,7 +7,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
@@ -197,7 +197,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
     ])("names the icon button by its label while streaming is %s", (streaming, name, icon) => {
       const { submit } = mount({ streaming });
       expect(submit.getAttribute("aria-label")).toBe(name);
-      expect(submit.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe(icon);
+      expect(drawnIcon(submit)).toBe(icon);
       expect(submit.textContent).toBe("");
     });
 

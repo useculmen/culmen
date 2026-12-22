@@ -7,6 +7,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/code-block";
+import { copiedIcon, copyIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { CodeTokens } from "./code-tokens.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -56,7 +57,7 @@ export function CodeBlock(props: CodeBlockProps) {
         <span class="culmen-code-block__language">{merged.language}</span>
         <IconButton
           class="culmen-code-block__copy"
-          icon={status() ? "copied" : "copy"}
+          icon={status() ? copiedIcon : copyIcon}
           aria-label={merged.copyLabel ?? t("codeBlock.copy")}
           size="sm"
           onClick={copy}
