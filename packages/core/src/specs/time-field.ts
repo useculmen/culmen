@@ -1,3 +1,4 @@
+import { clearAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -41,6 +42,20 @@ export default defineSpec({
   },
   state: {
     value: { type: "string | null", holds: 'The time as 24-hour text such as "14:30", or null' },
+  },
+  actions: {
+    ...clearAction,
+    setValue: {
+      summary: "Sets the time",
+      inputs: {
+        value: {
+          type: "string",
+          required: true,
+          holds: "The time in 24 hours, as HH:MM or HH:MM:SS",
+        },
+      },
+      effect: "change",
+    },
   },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-time-field" role="group" id="input" aria-labelledby="label" aria-describedby="description error">${segment("hour", "hour", 1, 12)}${literal(":")}${segment("minute", "minute", 0, 59)}${literal(" ")}${segment("dayPeriod", "AM/PM", 0, 1)}</div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,

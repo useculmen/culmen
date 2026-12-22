@@ -1,3 +1,4 @@
+import { numberAction } from "../action-data.ts";
 import { fieldData, nameData, rangeData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -34,6 +35,7 @@ export default defineSpec({
   state: {
     value: { type: "readonly [number, number]", holds: "The start and end of the selected range" },
   },
+  actions: numberAction,
   markup: {
     html: `<fieldset class="culmen-range-slider" aria-labelledby="label" aria-describedby="description error"><legend class="culmen-range-slider__label" id="label"></legend><p class="culmen-range-slider__description" id="description"></p><div class="culmen-range-slider__control"><div class="culmen-range-slider__track">${thumb("Minimum")}${thumb("Maximum")}</div><output class="culmen-range-slider__value"></output></div><p class="culmen-range-slider__error" id="error"></p></fieldset>`,
     slots: {

@@ -1,3 +1,4 @@
+import { checkedAction } from "../action-data.ts";
 import { nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -23,6 +24,7 @@ export default defineSpec({
   state: {
     checked: { type: "boolean", holds: "Whether the switch is on" },
   },
+  actions: checkedAction,
   markup: {
     html: '<label class="culmen-switch"><input class="culmen-switch__input" type="checkbox" role="switch"><span class="culmen-switch__label"></span></label>',
     slots: { children: ".culmen-switch__label" },

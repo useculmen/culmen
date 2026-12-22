@@ -1,3 +1,4 @@
+import { calendarActions } from "../action-data.ts";
 import { dateLimitsData, fieldData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
@@ -37,6 +38,7 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the calendar popup is open" },
     month: { type: "string", holds: "The first month the calendar shows, such as 2026-10" },
   },
+  actions: calendarActions,
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-date-picker culmen-date-range-picker" role="group" aria-labelledby="label"><input class="culmen-date-picker__input" type="text" id="input" aria-label="Start date" aria-describedby="description error"><span class="culmen-date-range-picker__separator" aria-hidden="true">–</span><input class="culmen-date-picker__input" type="text" aria-label="End date" aria-describedby="description error"><button class="culmen-button culmen-date-picker__trigger" type="button" id="trigger" aria-label="Choose dates" aria-haspopup="dialog" aria-expanded="false" data-variant="ghost" data-size="sm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"></rect><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"></path></svg></button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {
