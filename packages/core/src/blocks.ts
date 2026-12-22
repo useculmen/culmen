@@ -8,20 +8,21 @@ export const blocks = {
   admin: {
     name: "Data and settings",
     summary:
-      "A members table with row selection, and settings in tabs with switches, choices and text fields.",
+      "A members table with filters, groups, column choice and actions on selected rows, and settings in tabs with switches, choices and text fields.",
     components: [
       "badge",
       "button",
       "data-table",
+      "filter-bar",
       "icon",
       "icon-button",
       "input-group",
-      "native-select",
       "radio-group",
       "switch",
       "tabs",
       "text-area",
       "text-field",
+      "visually-hidden",
     ],
   },
   "app-shell": {
@@ -194,7 +195,7 @@ export const blocks = {
   tracker: {
     name: "Issue tracker",
     summary:
-      "An issue list grouped by status that filters and scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
+      "An issue list grouped by status with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
     components: [
       "activity-log",
       "alert",
@@ -205,13 +206,13 @@ export const blocks = {
       "command-palette",
       "dialog",
       "empty",
+      "filter-bar",
       "grid",
       "heading",
       "icon",
       "icon-button",
       "input-group",
       "link-list",
-      "live-region",
       "native-select",
       "shortcut-list",
       "sidebar",
