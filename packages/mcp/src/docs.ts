@@ -83,7 +83,7 @@ const body = (
     "```tsx",
     'import "@culmen/tokens/theme.css";',
     `import "@culmen/css/${id}.css";`,
-    `import { ${spec.name} } from "@culmen/solid/${id}";`,
+    `import { ${(spec.exports ?? [spec.name]).join(", ")} } from "@culmen/solid/${id}";`,
     "```",
     "",
     `Render it inside an element with the ${code("culmen")} class. The types in ${code(`@culmen/solid/${id}`)} name every part and prop, and the docs site shows live samples with their source. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,

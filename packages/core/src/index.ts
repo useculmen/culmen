@@ -61,6 +61,7 @@ export interface ComponentSpec {
   category: Category;
   status: Status;
   summary: string;
+  exports?: readonly [string, ...string[]];
   parts: Record<string, { element: keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap }>;
   props: Record<string, PropSpec>;
   data?: Record<string, DataSpec>;

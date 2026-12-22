@@ -6,6 +6,12 @@ import { llmsTxt, page, related, sectionNames } from "./docs.ts";
 
 const catalog = await loadCatalog();
 
+const solidEntries = import.meta.glob<string>("../../solid/src/*/index.ts", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
 const blockStories = Object.entries(
   import.meta.glob<string>("../../solid/src/blocks/*.stories.tsx", {
     eager: true,
@@ -27,6 +33,19 @@ describe("generated docs", () => {
         sectionNames.length - (entry.spec.data ? 0 : 1) - (entry.spec.actions ? 0 : 1),
       );
       expect(markdown).toContain(`@culmen/solid/${entry.id}`);
+    }
+  });
+
+  test("import only names that the Solid entry exports", () => {
+    for (const entry of catalog) {
+      const [, names = ""] = /^import \{ (.+) \} from "@culmen\/solid\//m.exec(
+        page(catalog, entry, ["usage"]),
+      )!;
+      const values = solidEntries[`../../solid/src/${entry.id}/index.ts`]!.replaceAll(
+        /export type \{[^}]*\}/g,
+        "",
+      );
+      for (const name of names.split(", ")) expect(values).toMatch(new RegExp(`\\b${name}\\b`));
     }
   });
 
