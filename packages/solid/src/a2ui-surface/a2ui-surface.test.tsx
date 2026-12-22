@@ -4,19 +4,30 @@ import "@culmen/css/checkbox.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
 import "@culmen/css/link.css";
+import "@culmen/css/markdown.css";
 import "@culmen/css/radio-group.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/slider.css";
 import "@culmen/css/tabs.css";
+import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/a2ui-surface.css";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { describeA2uiSurface } from "@culmen/conformance/a2ui-surface";
-import { applyA2uiMessage, type A2uiSurfaces } from "@culmen/core/adapters/a2ui";
+import { changeAs } from "@culmen/core";
+import {
+  a2uiBasicCatalogId,
+  applyA2uiMessage,
+  type A2uiSurface as A2uiSurfaceModel,
+  type A2uiSurfaces,
+  type A2uiValue,
+} from "@culmen/core/adapters/a2ui";
+import type { A2uiComponent } from "@culmen/core/adapters/a2ui-messages";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { A2uiSurface } from "./a2ui-surface.tsx";
+import { userEvent } from "vitest/browser";
+import { A2uiSurface, a2uiBasicCatalog, type A2uiSurfaceProps } from "./a2ui-surface.tsx";
 
 describeA2uiSurface(
   (props, container) => {
@@ -52,7 +63,10 @@ const mount = (surfaces: A2uiSurfaces) => {
         surface={state()["booking"]!}
         onDataChange={(path, value) =>
           setState((current) =>
-            applyA2uiMessage(current, { updateDataModel: { surfaceId: "booking", path, value } }),
+            applyA2uiMessage(current, {
+              version: "1.0",
+              updateDataModel: { surfaceId: "booking", path, value },
+            }),
           )
         }
       />
@@ -74,7 +88,7 @@ test("renders a template child for each item and skips unknown components", () =
           component: "List",
           children: { componentId: "time", path: "/times" },
         },
-        time: { id: "time", component: "Text", text: { path: "label" } },
+        time: { id: "time", component: "Text", text: { "@path": "label" } },
         map: { id: "map", component: "Map" },
       },
     },
@@ -94,7 +108,7 @@ test("shows the tab and modal content that components refer to by id", async () 
         tabs: {
           id: "tabs",
           component: "Tabs",
-          accessibility: { label: "Menu" },
+          "@accessibility": { label: "Menu" },
           tabs: [
             { title: "Lunch", child: "lunch" },
             { title: "Dinner", child: "dinner" },
@@ -130,7 +144,7 @@ test("writes the selected choices as a list", () => {
           component: "ChoicePicker",
           label: "Extras",
           variant: "multipleSelection",
-          value: { path: "/extras" },
+          value: { "@path": "/extras" },
           options: [
             { label: "Wine", value: "wine" },
             { label: "Dessert", value: "dessert" },
@@ -150,7 +164,7 @@ test("writes the selected choices as a list", () => {
 });
 
 test("shows a field's failed check once edited and disables a button whose check fails", () => {
-  const filled = { call: "required", args: { value: { path: "/name" } } };
+  const filled = { "@call": "required", args: { value: { "@path": "/name" } } };
   const { container, dispose } = mount({
     booking: {
       ...a2uiSurfaceFixture,
@@ -161,14 +175,14 @@ test("shows a field's failed check once edited and disables a button whose check
           id: "name",
           component: "TextField",
           label: "Name",
-          value: { path: "/name" },
-          checks: [{ condition: filled, message: "Enter a name" }],
+          value: { "@path": "/name" },
+          "@checks": [{ condition: filled, message: "Enter a name" }],
         },
         submit: {
           id: "submit",
           component: "Button",
           child: "label",
-          checks: [{ condition: filled, message: "Enter a name" }],
+          "@checks": [{ condition: filled, message: "Enter a name" }],
         },
         label: { id: "label", component: "Text", text: "Book" },
       },
@@ -193,14 +207,19 @@ test("shows a field's failed check once edited and disables a button whose check
   dispose();
 });
 
-test("runs a button's local function call with the app's actions", () => {
+test("runs a button's local function call with the app's own function", async () => {
   const share = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
   const dispose = render(
     () => (
       <A2uiSurface
-        actions={{ share }}
+        catalogs={{
+          [a2uiBasicCatalogId]: {
+            ...a2uiBasicCatalog,
+            functions: { share: { run: share, requiresUserActivation: true } },
+          },
+        }}
         surface={{
           ...a2uiSurfaceFixture,
           data: { name: "Ada" },
@@ -209,7 +228,7 @@ test("runs a button's local function call with the app's actions", () => {
               id: "root",
               component: "Button",
               child: "label",
-              action: { functionCall: { call: "share", args: { who: { path: "/name" } } } },
+              action: { functionCall: { "@call": "share", args: { who: { "@path": "/name" } } } },
             },
             label: { id: "label", component: "Text", text: "Share" },
           },
@@ -219,7 +238,7 @@ test("runs a button's local function call with the app's actions", () => {
     container,
   );
   flush();
-  container.querySelector("button")!.click();
+  await userEvent.click(container.querySelector("button")!);
   expect(share).toHaveBeenCalledWith({ who: "Ada" });
   dispose();
 });
@@ -241,6 +260,253 @@ test("draws a named icon from the sprite and a path icon inline", () => {
   expect(container.querySelector(".culmen-a2ui-surface__icon path")!.getAttribute("d")).toBe(
     "M4 4h16",
   );
+  dispose();
+});
+
+const mountWith = (
+  components: A2uiComponent[],
+  props: Partial<A2uiSurfaceProps> = {},
+  data: A2uiValue = {},
+) => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const surface = {
+    ...a2uiSurfaceFixture,
+    data,
+    components: Object.fromEntries(components.map((component) => [component.id, component])),
+  };
+  const [current, setCurrent] = createSignal<A2uiSurfaceModel>(surface);
+  const dispose = render(() => <A2uiSurface {...props} surface={current()} />, container);
+  flush();
+  return {
+    container,
+    dispose,
+    update: (change: Partial<A2uiSurfaceModel>) => {
+      setCurrent((before) => ({ ...before, ...change }));
+      flush();
+    },
+  };
+};
+
+test("draws simple Markdown in text: a heading, a phrase and a list", () => {
+  const { container, dispose } = mountWith([
+    { id: "root", component: "Column", children: ["title", "phrase", "list"] },
+    { id: "title", component: "Text", text: "## Your *order*" },
+    { id: "phrase", component: "Text", text: "Ready **today**", variant: "caption" },
+    { id: "list", component: "Text", text: "- Soup\n- Stew" },
+  ]);
+  const [title, phrase, list] = container.querySelectorAll(".culmen-a2ui-surface__text");
+  expect([title!.localName, title!.innerHTML]).toEqual(["h2", "Your <em>order</em>"]);
+  expect([phrase!.localName, phrase!.innerHTML]).toEqual(["span", "Ready <strong>today</strong>"]);
+  expect([...list!.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+    "Soup",
+    "Stew",
+  ]);
+  dispose();
+});
+
+test("gives a component its accessible name, live region and share of the row", () => {
+  const { container, dispose } = mountWith([
+    { id: "root", component: "Row", children: ["close", "total"] },
+    {
+      id: "close",
+      component: "Button",
+      child: "x",
+      "@accessibility": { label: "Close", description: "Closes the order" },
+    },
+    { id: "x", component: "Text", text: "x" },
+    {
+      id: "total",
+      component: "Text",
+      text: "5",
+      weight: 2,
+      "@accessibility": { live: "polite" },
+    },
+  ]);
+  const button = container.querySelector("button")!;
+  expect(button.getAttribute("aria-label")).toBe("Close");
+  expect(button.getAttribute("aria-description")).toBe("Closes the order");
+  const item = container.querySelector<HTMLElement>(".culmen-a2ui-surface__item")!;
+  expect(item.getAttribute("aria-live")).toBe("polite");
+  expect(item.style.flexGrow).toBe("2");
+  dispose();
+});
+
+test("draws a long text field with its placeholder, and a slider with steps", () => {
+  const { container, dispose } = mountWith([
+    { id: "root", component: "Column", children: ["note", "size"] },
+    { id: "note", component: "TextField", label: "Note", variant: "longText", placeholder: "Any" },
+    { id: "size", component: "Slider", label: "Size", min: 10, max: 20, steps: 5, value: 12 },
+  ]);
+  expect(container.querySelector("textarea")!.placeholder).toBe("Any");
+  expect(container.querySelector<HTMLInputElement>("input[type=range]")!.step).toBe("2");
+  dispose();
+});
+
+const stock = { "@call": "stock", args: { id: { "@path": "/id" } } };
+const stockText = [{ id: "root", component: "Text", text: stock }];
+
+test("sends nothing from a binding or a check unless the app allows it", async () => {
+  const onMessage = vi.fn();
+  const pattern = {
+    "@call": "formatString",
+    args: { value: "[r-${not(value:regex(value:/pw,pattern:'^h'))}]" },
+  };
+  const { container, update, dispose } = mountWith(
+    [
+      { id: "root", component: "Column", children: ["stock", "pw", "send"] },
+      { id: "stock", component: "Text", text: stock },
+      {
+        id: "pw",
+        component: "TextField",
+        label: "Password",
+        value: { "@path": "/pw" },
+        "@checks": [{ condition: { "@call": "regex", args: { value: "a", pattern } } }],
+      },
+      { id: "send", component: "Button", child: "label", action: { functionCall: stock } },
+      { id: "label", component: "Text", text: "Send" },
+    ],
+    { onMessage, onDataChange: (_path, pw) => update({ data: { pw } }) },
+    { pw: "" },
+  );
+  await userEvent.type(container.querySelector("input")!, "hunter2");
+  expect(onMessage).not.toHaveBeenCalled();
+  await userEvent.click(container.querySelector("button")!);
+  expect(onMessage.mock.calls.map(([message]) => message)).toMatchObject([
+    { callAgentFunction: { callFunction: { "@call": "stock" } } },
+  ]);
+  dispose();
+});
+
+test("calls an agent's function once while it is wanted, and again for a new surface", () => {
+  const onMessage = vi.fn();
+  const { container, update, dispose } = mountWith(
+    stockText,
+    { onMessage, agentFunctions: true },
+    { id: 1 },
+  );
+  update({ sendDataModel: true });
+  update({ data: { id: 2 } });
+  const calls = () =>
+    onMessage.mock.calls.map(([message]) => message.callAgentFunction.callFunction.args);
+  expect(calls()).toEqual([{ id: 1 }, { id: 2 }]);
+  const { functionCallId } = onMessage.mock.calls[1]![0].callAgentFunction;
+  update({ answers: { [functionCallId]: { value: "3 left" } } });
+  expect(container.textContent).toBe("3 left");
+  update({ answers: {}, components: {} });
+  update({ components: { root: stockText[0]! } });
+  expect(calls()).toEqual([{ id: 1 }, { id: 2 }, { id: 2 }]);
+  dispose();
+});
+
+test("reports the errors of bindings when the app allows it, each one once", () => {
+  const onMessage = vi.fn();
+  const { update, dispose } = mountWith(
+    [
+      {
+        id: "root",
+        component: "Text",
+        text: { "@call": "regex", args: { value: "a", pattern: "(" } },
+      },
+    ],
+    { onMessage, agentFunctions: true },
+  );
+  update({ sendDataModel: true });
+  expect(onMessage.mock.calls.map(([message]) => message)).toMatchObject([
+    { error: { code: "EXPRESSION_ERROR" } },
+  ]);
+  dispose();
+});
+
+test("keeps drawing after text that nests too deeply", () => {
+  const { container, update, dispose } = mountWith([
+    { id: "root", component: "Text", text: `${">".repeat(3000)}a` },
+  ]);
+  expect(container.textContent).toContain(">>>a");
+  update({ components: { root: { id: "root", component: "Text", text: "Fine" } } });
+  expect(container.textContent).toBe("Fine");
+  dispose();
+});
+
+test("names an icon the agent draws, and says what is wrong with a checkbox", async () => {
+  const { container, dispose, update } = mountWith(
+    [
+      { id: "root", component: "Column", children: ["icon", "terms"] },
+      {
+        id: "icon",
+        component: "Icon",
+        name: { svgPath: "M0 0h9" },
+        "@accessibility": { label: "Logo" },
+      },
+      {
+        id: "terms",
+        component: "CheckBox",
+        label: "Terms",
+        value: { "@path": "/terms" },
+        "@accessibility": { description: "The house rules" },
+        "@checks": [{ condition: { "@path": "/terms" }, message: "Accept the terms" }],
+      },
+    ],
+    { onDataChange: (_path, terms) => update({ data: { terms } }) },
+    { terms: true },
+  );
+  expect(container.querySelector("svg")!.getAttribute("aria-label")).toBe("Logo");
+  const input = container.querySelector("input")!;
+  expect(input.getAttribute("aria-description")).toBe("The house rules");
+  await userEvent.click(input);
+  expect(input.getAttribute("aria-description")).toBe("Accept the terms The house rules");
+  expect(container.querySelector(".culmen-a2ui-surface__error")!.textContent).toBe(
+    "Accept the terms",
+  );
+  dispose();
+});
+
+test("keeps a field and its focus when its visibility and the catalogs change", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const [data, setData] = createSignal<A2uiValue>({});
+  const field = {
+    id: "root",
+    component: "TextField",
+    label: "Name",
+    "@accessibility": { hidden: { "@path": "/hidden" } },
+  };
+  const dispose = render(
+    () => (
+      <A2uiSurface
+        surface={{ ...a2uiSurfaceFixture, data: data(), components: { root: field } }}
+        catalogs={{
+          [a2uiBasicCatalogId]: {
+            ...a2uiBasicCatalog,
+            components: { TextField: () => <input aria-label="Name" /> },
+          },
+        }}
+      />
+    ),
+    container,
+  );
+  flush();
+  const input = container.querySelector("input")!;
+  input.focus();
+  setData({ hidden: false });
+  flush();
+  expect(container.querySelector("input")).toBe(input);
+  expect(document.activeElement).toBe(input);
+  dispose();
+});
+
+test("credits an agent that presses a button", () => {
+  const onMessage = vi.fn();
+  const { container, dispose } = mountWith(
+    [
+      { id: "root", component: "Button", child: "label", action: { event: { name: "go" } } },
+      { id: "label", component: "Text", text: "Go" },
+    ],
+    { onMessage },
+  );
+  changeAs({ source: "agent", agentId: "helper" }, () =>
+    container.querySelector("button")!.click(),
+  );
+  expect(onMessage.mock.calls[0]![1]).toMatchObject({ source: "agent", agentId: "helper" });
   dispose();
 });
 

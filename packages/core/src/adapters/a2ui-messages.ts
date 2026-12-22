@@ -1,6 +1,12 @@
-import type { A2uiComponent, A2uiValue } from "./a2ui.ts";
+import { isA2uiPath, isRecord, type A2uiFields, type A2uiValue } from "./a2ui-values.ts";
 
 export const a2uiVersion = "1.0";
+
+export interface A2uiComponent {
+  readonly id: string;
+  readonly component: string;
+  readonly [prop: string]: unknown;
+}
 
 type Versioned<T> = { readonly version: typeof a2uiVersion } & T;
 
@@ -107,16 +113,11 @@ export type A2uiRendererMessage = Versioned<
 
 export type A2uiReading = { readonly message: A2uiAgentMessage } | { readonly error: A2uiError };
 
-type Fields = Readonly<Record<string, unknown>>;
-
 interface Problem {
   readonly code?: "INVALID_RESERVED_KEY";
   readonly path: string;
   readonly message: string;
 }
-
-const isRecord = (value: unknown): value is Fields =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const identifier = /^[\p{XID_Start}_]\p{XID_Continue}*$/u;
 
@@ -125,15 +126,15 @@ export const isA2uiIdentifier = (name: unknown): name is string =>
 
 const wrong = (path: string, message: string): Problem[] => [{ path, message }];
 
-const text = (fields: Fields, name: string, path = "") =>
+const text = (fields: A2uiFields, name: string, path = "") =>
   typeof fields[name] === "string" ? [] : wrong(`${path}/${name}`, `${name} must be a string.`);
 
-const optional = (fields: Fields, name: string, type: "string" | "boolean") =>
+const optional = (fields: A2uiFields, name: string, type: "string" | "boolean") =>
   fields[name] === undefined || typeof fields[name] === type
     ? []
     : wrong(`/${name}`, `${name} must be a ${type}.`);
 
-const metadata = (fields: Fields, name: string, path: string) => {
+const metadata = (fields: A2uiFields, name: string, path: string) => {
   const value = fields[name];
   if (value === undefined) return [];
   return isRecord(value) && (value["extensions"] === undefined || isRecord(value["extensions"]))
@@ -171,12 +172,12 @@ const component = (value: unknown, index: number): Problem[] => {
   return metadata(value, "@metadata", path);
 };
 
-const components = ({ components: list }: Fields) =>
+const components = ({ components: list }: A2uiFields) =>
   Array.isArray(list) && list.length > 0
     ? list.flatMap(component)
     : wrong("/components", "components must list at least one component.");
 
-const call = ({ callFunction }: Fields) => {
+const call = ({ callFunction }: A2uiFields) => {
   const path = "/callFunction";
   if (!isRecord(callFunction)) return wrong(path, "callFunction must be an object.");
   return [
@@ -188,12 +189,12 @@ const call = ({ callFunction }: Fields) => {
   ];
 };
 
-const failure = ({ error }: Fields) =>
+const failure = ({ error }: A2uiFields) =>
   isRecord(error)
     ? [...text(error, "code", "/error"), ...text(error, "message", "/error")]
     : wrong("/error", "error must be an object.");
 
-const checks: Readonly<Record<string, (fields: Fields) => Problem[]>> = {
+const checks: Readonly<Record<string, (fields: A2uiFields) => Problem[]>> = {
   createSurface: (fields) => [
     ...text(fields, "surfaceId"),
     ...optional(fields, "catalogId", "string"),
@@ -208,6 +209,9 @@ const checks: Readonly<Record<string, (fields: Fields) => Problem[]>> = {
   updateDataModel: (fields) => [
     ...text(fields, "surfaceId"),
     ...optional(fields, "path", "string"),
+    ...(typeof fields["path"] === "string" && !isA2uiPath(fields["path"])
+      ? wrong("/path", "path is too long.")
+      : []),
     ...(fields["value"] === undefined
       ? wrong("/value", "value is required. Send null to remove what is at the path.")
       : []),
@@ -228,6 +232,13 @@ const checks: Readonly<Record<string, (fields: Fields) => Problem[]>> = {
   ],
 };
 
+const nestingLimit = 200;
+
+const nestsDeeper = (value: unknown, left: number): boolean =>
+  typeof value === "object" &&
+  value !== null &&
+  (left === 0 || Object.values(value).some((item) => nestsDeeper(item, left - 1)));
+
 const fail = ({ code, path, message }: Problem, surfaceId = ""): A2uiReading => ({
   error: code
     ? { code, surfaceId, message }
@@ -238,6 +249,8 @@ export const readA2uiMessage = (input: unknown): A2uiReading => {
   if (!isRecord(input)) return fail({ path: "", message: "A message must be an object." });
   if (input["version"] !== a2uiVersion)
     return fail({ path: "/version", message: `version must be "${a2uiVersion}".` });
+  if (nestsDeeper(input, nestingLimit))
+    return fail({ path: "", message: `A message nests at most ${nestingLimit} levels.` });
   const kinds = Object.keys(checks).filter((kind) => input[kind] !== undefined);
   const [kind] = kinds;
   if (kind === undefined || kinds.length > 1)

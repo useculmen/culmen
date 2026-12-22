@@ -5,11 +5,14 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import type { ChangeDetails } from "@culmen/core";
+import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
@@ -56,6 +59,24 @@ const pressed = {
   press: pressTargets.input,
 } as const;
 
+const agentForm = (component: string, initial: A2uiValue, onChange: OnChange) => {
+  const [data, setData] = createSignal<A2uiValue>({ value: initial });
+  return (
+    <A2uiSurface
+      surface={{
+        ...a2uiSurfaceFixture,
+        data: data(),
+        components: {
+          root: { id: "root", component, label: "Name", value: { "@path": "/value" } },
+        },
+      }}
+      onDataChange={(_path, next, details) => {
+        onChange(next, details);
+        if (!details.canceled) setData({ value: next });
+      }}
+    />
+  );
+};
 const people = ["Ada", "Alan", "Grace", "Edsger"].map((name) => ({ name }));
 const roster = (props: Partial<DataTableProps<{ name: string }>>) => (
   <DataTable
@@ -84,6 +105,16 @@ describeChanges([
     name: "Controlled TextField",
     ...typed,
     ...view((change) => <TextField label="Name" value="Ada" onValueChange={change} />),
+  },
+  {
+    name: "A2uiSurface text field",
+    ...typed,
+    ...view((change) => agentForm("TextField", "Ada", change)),
+  },
+  {
+    name: "A2uiSurface checkbox",
+    ...pressed,
+    ...view((change) => agentForm("CheckBox", true, change)),
   },
   {
     name: "PasswordField",

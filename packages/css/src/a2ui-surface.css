@@ -4,11 +4,13 @@
 @import "./dialog.css";
 @import "./icon.css";
 @import "./link.css";
+@import "./markdown.css";
 @import "./radio-group.css";
 @import "./separator.css";
 @import "./skeleton.css";
 @import "./slider.css";
 @import "./tabs.css";
+@import "./text-area.css";
 @import "./text-field.css";
 
 @layer culmen.components {
@@ -86,32 +88,38 @@
     }
   }
 
+  .culmen-a2ui-surface__item {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
   .culmen-a2ui-surface__text {
     margin: 0;
 
-    &:is(h1, h2, h3, h4, h5) {
+    &:is(h1, h2, h3, h4, h5, h6) {
       font-family: var(--culmen-font-family-heading);
       font-weight: var(--culmen-font-weight-semibold);
       line-height: var(--culmen-font-line-height-tight);
     }
 
-    &[data-variant="h1"] {
+    &:is(h1) {
       font-size: var(--culmen-font-size-700);
     }
 
-    &[data-variant="h2"] {
+    &:is(h2) {
       font-size: var(--culmen-font-size-600);
     }
 
-    &[data-variant="h3"] {
+    &:is(h3) {
       font-size: var(--culmen-font-size-500);
     }
 
-    &[data-variant="h4"] {
+    &:is(h4) {
       font-size: var(--culmen-font-size-400);
     }
 
-    &[data-variant="h5"] {
+    &:is(h5) {
       font-size: var(--culmen-font-size-300);
     }
 

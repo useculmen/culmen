@@ -1,9 +1,10 @@
 import "@culmen/tokens/theme.css";
+import { changedBy, type ChangeDetails } from "@culmen/core";
 import spec from "@culmen/core/specs/a2ui-surface";
+import type { A2uiRendererMessage } from "@culmen/core/adapters/a2ui-messages";
 import {
   a2uiDepthLimit,
   applyA2uiMessage,
-  type A2uiAction,
   type A2uiSurface,
   type A2uiValue,
 } from "@culmen/core/adapters/a2ui";
@@ -17,8 +18,8 @@ export interface A2uiSurfaceContract {
   surface: A2uiSurface;
   streaming?: boolean;
   class?: string;
-  onDataChange?: (path: string, value: A2uiValue) => void;
-  onAction?: (action: A2uiAction) => void;
+  onDataChange?: (path: string, value: A2uiValue, details: ChangeDetails) => void;
+  onMessage?: (message: A2uiRendererMessage, details: ChangeDetails) => void;
 }
 
 export type Render = (props: A2uiSurfaceContract, container: HTMLElement) => () => void;
@@ -62,15 +63,18 @@ export const a2uiHostileFixture: A2uiSurface = {
         url: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>",
         description: "Chart",
       },
-      { id: "markup", component: "Text", text: { path: "/markup" } },
+      { id: "markup", component: "Text", text: { "@path": "/markup" } },
       {
         id: "field",
         component: "TextField",
         label: "<script>window.culmenHostile = true</script>",
-        value: { path: "/name" },
-        checks: [
+        value: { "@path": "/name" },
+        "@checks": [
           {
-            condition: { call: "regex", args: { value: { path: "/name" }, pattern: "^(a+)+$" } },
+            condition: {
+              "@call": "regex",
+              args: { value: { "@path": "/name" }, pattern: "^(a+)+$" },
+            },
             message: "Letters only",
           },
         ],
@@ -79,7 +83,7 @@ export const a2uiHostileFixture: A2uiSurface = {
         id: "open",
         component: "Button",
         child: "openLabel",
-        action: { functionCall: { call: "openUrl", args: { url: "javascript:alert(1)" } } },
+        action: { functionCall: { "@call": "openUrl", args: { url: "javascript:alert(1)" } } },
       },
       { id: "openLabel", component: "Text", text: "Open" },
       { id: "loop", component: "Column", children: ["loop", "root"] },
@@ -105,7 +109,7 @@ const long = (length: number): A2uiSurface => ({
   data: { items: Array.from({ length }, (_, index) => ({ label: `Item ${index}` })) },
   components: {
     root: { id: "root", component: "List", children: { componentId: "item", path: "/items" } },
-    item: { id: "item", component: "Text", text: { path: "label" } },
+    item: { id: "item", component: "Text", text: { "@path": "label" } },
   },
 });
 
@@ -211,26 +215,40 @@ export function describeA2uiSurface(
       expect(checkbox.checked).toBe(true);
       await userEvent.type(input, "m");
       await userEvent.click(checkbox);
-      expect(onDataChange.mock.calls).toEqual([
+      expect(onDataChange.mock.calls.map(([path, value]) => [path, value])).toEqual([
         ["/name", "Adam"],
         ["/updates", false],
       ]);
+      const details = onDataChange.mock.calls.map((call) => call[2] as ChangeDetails);
+      expect(details.map(({ reason }) => reason)).toEqual(["input-change", "press"]);
+      expect(details.map(changedBy)).toEqual(["person", "person"]);
+    });
+
+    test("puts back an edit that the app refuses", async () => {
+      const { input, checkbox } = mount({ onDataChange: (_, __, details) => details.cancel() });
+      await userEvent.type(input, "m");
+      await userEvent.click(checkbox);
+      expect(input.value).toBe("Ada");
+      expect(checkbox.checked).toBe(true);
     });
 
     test("sends the button's action with its resolved context", async () => {
-      const onAction = vi.fn();
-      const { button } = mount({ onAction });
+      const onMessage = vi.fn();
+      const { button } = mount({ onMessage });
       await userEvent.click(button);
-      expect(onAction).toHaveBeenCalledWith({
-        version: "v0.9",
-        action: {
-          name: "book",
-          surfaceId: "booking",
-          sourceComponentId: "submit",
-          timestamp: expect.any(String),
-          context: { name: "Ada" },
+      expect(onMessage).toHaveBeenCalledWith(
+        {
+          version: "1.0",
+          action: {
+            name: "book",
+            surfaceId: "booking",
+            sourceComponentId: "submit",
+            timestamp: expect.any(String),
+            context: { name: "Ada" },
+          },
         },
-      });
+        expect.objectContaining({ reason: "press", source: "mouse" }),
+      );
     });
   });
 
@@ -276,7 +294,7 @@ export function describeA2uiSurface(
         surface: surfaces.booking,
         streaming,
         onDataChange: (path, value) =>
-          send({ updateDataModel: { surfaceId: "booking", path, value } }),
+          send({ version: "1.0", updateDataModel: { surfaceId: "booking", path, value } }),
       },
       element,
     );
@@ -287,6 +305,7 @@ export function describeA2uiSurface(
     };
     const add = (...ids: string[]) =>
       send({
+        version: "1.0",
         updateComponents: {
           surfaceId: "booking",
           components: ids.map((id) => a2uiSurfaceFixture.components[id]!),
@@ -334,6 +353,7 @@ export function describeA2uiSurface(
       await userEvent.type(input, "m");
       add("updates", "actions", "submit", "submitLabel");
       send({
+        version: "1.0",
         updateComponents: {
           surfaceId: "booking",
           components: [{ ...a2uiSurfaceFixture.components["name"]!, label: "Full name" }],
