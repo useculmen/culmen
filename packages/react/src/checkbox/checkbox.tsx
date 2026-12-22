@@ -3,6 +3,7 @@
 import { changeFrom } from "@culmen/core/controls";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { classes } from "../classes.ts";
+import { useFormReset } from "../form-reset.ts";
 import { mergeRefs } from "../refs.ts";
 import type { CheckboxProps } from "./types.ts";
 
@@ -21,6 +22,10 @@ export function Checkbox({
   useLayoutEffect(() => {
     own.current!.indeterminate = indeterminate;
   }, [indeterminate]);
+  useFormReset(own, () => {
+    const box = own.current!;
+    box.checked = rest.checked ?? box.checked;
+  });
   return (
     <label
       className={classes("culmen-checkbox", className)}
