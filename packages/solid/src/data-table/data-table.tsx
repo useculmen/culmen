@@ -60,7 +60,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   caption: string;
   data: readonly T[];
   columns: readonly DataTableColumnProps<T>[];
-  getRowId: (row: T, index: number) => string;
+  getRowId?: (row: T, index: number) => string;
   sort?: DataTableSort | null;
   defaultSort?: DataTableSort | null;
   page?: number;
@@ -107,6 +107,8 @@ const matchRows = <T extends object>(own: readonly T[], plain: readonly T[]) => 
   };
 };
 
+const placeOfRow = (_: object, index: number) => String(index);
+
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
@@ -150,7 +152,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     origin: rows().own,
     ownRow: rows().ownRow,
     columns: engineColumns(),
-    getRowId: props.getRowId,
+    getRowId: props.getRowId ?? placeOfRow,
     selectable: props.selectable ?? false,
     manual: props.manual ?? false,
     ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),

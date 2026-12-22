@@ -7,8 +7,9 @@ export default defineSpec({
   summary:
     "One key figure with its label and how it changed, such as revenue for the month and the change since the month before.",
   behavior: [
+    "Stat draws the whole figure from props. Its parts take other content, such as a Sparkline beside the value.",
     "The change can lead with a decorative trending-up or trending-down icon that shows its direction, apart from the tone that says whether it is good.",
-    "With href on Label, the label is a link that stretches over the whole stat. Its name is the label alone.",
+    "With href, the label is a link that stretches over the whole stat. Its name is the label alone.",
   ],
   parts: {
     root: { element: "div" },
@@ -20,6 +21,17 @@ export default defineSpec({
   },
   props: {
     tone: { type: ["neutral", "positive", "negative"], default: "neutral" },
+  },
+  data: {
+    label: { type: "content", required: true, holds: "What the figure is" },
+    value: { type: "content", required: true, holds: "The figure, as the person should read it" },
+    change: { type: "content", holds: "How it changed, with the direction in words" },
+    trend: {
+      type: "option",
+      options: ["up", "down"],
+      holds: "The direction of the change, shown as an icon",
+    },
+    href: { type: "url", holds: "The report behind the figure" },
   },
   markup: {
     html: '<div class="culmen-stat"><div class="culmen-stat__label">Revenue</div><div class="culmen-stat__value">$48,250</div><div class="culmen-stat__change">Up 12.4% from last month</div></div>',
@@ -36,8 +48,8 @@ export default defineSpec({
   useWhen: [
     "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
     "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",
-    "A figure that opens the report behind it: pass href to Label, and put no other link or button in that stat",
-    "A figure that went up or down: pass trend to Change, which is the direction and not the tone, so a rise in refunds is trend up with tone negative",
+    "A figure that opens the report behind it: pass href, and put no other link or button in that stat",
+    "A figure that went up or down: pass trend, which is the direction and not the tone, so a rise in refunds is trend up with tone negative",
   ],
   doNotUseWhen: [
     "A value against a known range: use Meter",

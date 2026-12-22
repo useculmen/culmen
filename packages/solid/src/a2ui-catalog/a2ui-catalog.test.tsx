@@ -73,6 +73,12 @@ const field = { label: "Seat", value: { "@path": "/value" } };
 const choices = { ...field, items: [{ value: "a", label: "Window" }] };
 const content = { children: "Seat" };
 const group = { children: ["seat"] };
+const columns = [
+  { key: "seat", header: "Seat" },
+  { key: "free", header: "Free" },
+];
+const rows = [{ seat: "12A", free: true }, { seat: "4C" }];
+const pictures = ["Avatar", "Sparkline"];
 const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Button: content,
   IconButton: { icon: "close", "@accessibility": { label: "Seat" } },
@@ -101,6 +107,16 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Meter: { label: "Seat", value: 3, max: 9 },
   Progress: { label: "Seat" },
   Stepper: { steps: [{ label: "Seat" }], current: 0 },
+  Stat: { label: "Seat", value: "12A" },
+  Sparkline: { label: "Seat", values: [1, 3, 2] },
+  Chart: {
+    "@accessibility": { label: "Seats" },
+    data: [{ month: "May", seats: 3 }, { month: "June" }],
+    x: "month",
+    series: [{ key: "seats", label: "Seat" }],
+  },
+  Table: { caption: "Seats", columns, rows },
+  DataTable: { caption: "Seats", columns, data: rows },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
   RunTree: {
@@ -138,7 +154,7 @@ test.each(listed)("draws %s from an agent's description", async (name) => {
   if (name === "Separator") expect(container.querySelector("[role=separator]")).not.toBeNull();
   else if (name === "IconButton")
     expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
-  else if (name === "Avatar")
+  else if (pictures.includes(name))
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
   else expect(container.textContent).toContain("Seat");
 });
@@ -171,7 +187,7 @@ test.each(listed)("draws %s when its data arrives late", async (name) => {
   setData({ ...data, after: "Arrived" });
   flush();
   await expect.poll(() => container.textContent).toContain("Arrived");
-  if (name === "Avatar")
+  if (pictures.includes(name))
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
   else if (name === "IconButton")
     expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
@@ -288,6 +304,51 @@ test("leaves out a component that fails, keeps the rest working and draws it onc
   setData({ zone: "Europe/Berlin", seat: "4C" });
   flush();
   expect(container.textContent).toContain("Boarding");
+  report.mockRestore();
+});
+
+const many = (count: number) =>
+  Array.from({ length: count }, (_, at) => ({ seat: `Seat ${at + 1}`, free: at % 2 === 0 }));
+
+test("pages through 100,000 rows from an agent", async () => {
+  const { container, setData } = mount(
+    [{ id: "root", component: "DataTable", caption: "Seats", columns, data: { "@path": "/rows" } }],
+    { rows: many(1) },
+  );
+  await expect.poll(() => container.textContent).toContain("Seat 1");
+  setData({ rows: many(100_000) });
+  flush();
+  expect(container.textContent).toContain("Seat 2");
+  expect(container.querySelectorAll("tbody tr").length).toBeLessThan(100);
+});
+
+test.each([
+  ["Table", { caption: "Seats", columns }, "rows"],
+  ["Chart", samples["Chart"]!, "data"],
+])("leaves out a %s with more rows than it can draw, until they fit", async (name, props, list) => {
+  const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+  const { container, setData } = mount(
+    [
+      { id: "root", component: "Stack", children: ["big", "seat"] },
+      { id: "big", component: name, ...props, [list]: { "@path": "/rows" } },
+      { id: "seat", component: "Text", children: "12A" },
+    ],
+    { rows: many(1001) },
+  );
+  await expect.poll(() => container.textContent).toBe("12A");
+  expect(report).toHaveBeenCalledExactlyOnceWith(
+    new RangeError(`${list} takes a list of rows, 1000 at most, not 1001.`),
+  );
+  for (const [count, tables] of [
+    [3, 1],
+    [1001, 0],
+    [4, 1],
+  ] as const) {
+    setData({ rows: many(count) });
+    flush();
+    expect(container.querySelectorAll("table")).toHaveLength(tables);
+    expect(container.textContent).toContain("12A");
+  }
   report.mockRestore();
 });
 
