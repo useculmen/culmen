@@ -3,6 +3,7 @@ import spec from "@culmen/core/specs/code-block";
 import { highlightCode, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
+import { scrollPast } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
@@ -115,6 +116,13 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
       expect(colors.size).toBe(2);
       expect(colors.has(getComputedStyle(pre).color)).toBe(false);
       expect(pre.textContent).toBe(code);
+    });
+
+    test("keeps the header in view while the page scrolls past it", () => {
+      const root = mount().root;
+      const header = root.querySelector(".culmen-code-block__header")!;
+      const body = root.querySelector<HTMLElement>(".culmen-code-block__pre")!;
+      expect(scrollPast(header, root.parentElement!, body)).toBe(true);
     });
 
     test("defines every documented CSS variable", () => {

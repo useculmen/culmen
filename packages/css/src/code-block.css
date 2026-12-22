@@ -14,6 +14,15 @@
   }
 
   .culmen-code-block__header {
+    position: sticky;
+    inset-block-start: 0;
+    border-start-start-radius: calc(
+      var(--culmen-radius-control) - var(--culmen-border-width-hairline)
+    );
+    border-start-end-radius: calc(
+      var(--culmen-radius-control) - var(--culmen-border-width-hairline)
+    );
+    background: var(--culmen-code-block-bg);
     display: flex;
     align-items: center;
     justify-content: space-between;
