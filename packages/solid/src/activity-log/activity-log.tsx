@@ -1,6 +1,6 @@
-import { For, omit, Show } from "solid-js";
+import { createMemo, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { ActivityEntry } from "@culmen/core";
+import { keepEqualItems, type ActivityEntry } from "@culmen/core";
 
 export interface ActivityLogProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   entries: readonly ActivityEntry[];
@@ -8,19 +8,22 @@ export interface ActivityLogProps extends Omit<JSX.HTMLAttributes<HTMLDivElement
 
 export function ActivityLog(props: ActivityLogProps) {
   const rest = omit(props, "entries", "class");
+  const entries = createMemo<readonly ActivityEntry[]>((last) =>
+    keepEqualItems(last, props.entries),
+  );
   return (
     <div {...rest} class={["culmen-activity-log", props.class]} role="log">
       <ol class="culmen-activity-log__entries">
-        <For each={props.entries} keyed={false}>
+        <For each={entries()}>
           {(entry) => (
-            <li class="culmen-activity-log__entry" data-tone={entry().tone ?? "neutral"}>
+            <li class="culmen-activity-log__entry" data-tone={entry.tone ?? "neutral"}>
               <span class="culmen-activity-log__marker" aria-hidden="true" />
-              <span class="culmen-activity-log__title">{entry().title}</span>
-              <Show when={entry().time}>
-                <span class="culmen-activity-log__time">{entry().time}</span>
+              <span class="culmen-activity-log__title">{entry.title}</span>
+              <Show when={entry.time}>
+                <span class="culmen-activity-log__time">{entry.time}</span>
               </Show>
-              <Show when={entry().detail}>
-                <span class="culmen-activity-log__detail">{entry().detail}</span>
+              <Show when={entry.detail}>
+                <span class="culmen-activity-log__detail">{entry.detail}</span>
               </Show>
             </li>
           )}

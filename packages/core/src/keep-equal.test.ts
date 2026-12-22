@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { keepEqual } from "./keep-equal.ts";
+import { keepEqual, keepEqualItems } from "./keep-equal.ts";
 
 const last = {
   rows: [
@@ -30,4 +30,18 @@ test.each([
   ["another class", { a: 1 }, new Date(0)],
 ])("takes the next value for %s", (_name, before, next) => {
   expect(keepEqual<unknown>(before, next)).toStrictEqual(next);
+});
+
+const entries = ["a", "b", "b", "c"].map((title) => ({ title }));
+
+test("keeps equal items when the first one leaves and another joins", () => {
+  const next = [...structuredClone(entries.slice(1)), { title: "d" }];
+  const kept = keepEqualItems(entries, next);
+  expect(kept).toEqual(next);
+  expect(kept.map((item) => entries.indexOf(item))).toEqual([1, 2, 3, -1]);
+});
+
+test("adds an item that is equal to one the list still holds", () => {
+  const added = { title: "c" };
+  expect(keepEqualItems(entries, [...entries, added]).at(-1)).toBe(added);
 });
