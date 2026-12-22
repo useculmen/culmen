@@ -267,6 +267,12 @@
         "unit": "ms"
       }
     },
+    "loader-delay": {
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      }
+    },
     "loop": {
       "$value": {
         "value": 800,

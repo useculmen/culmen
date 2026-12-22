@@ -24,12 +24,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Collapsed: Story = {};
+export const Expanded: Story = {};
 
-export const Expanded: Story = { args: { defaultOpen: true, sources: sources("sources-open") } };
+export const Collapsed: Story = {
+  args: { defaultOpen: false, sources: sources("sources-closed") },
+};
 
 export const OneSource: Story = {
-  args: { defaultOpen: true, sources: sources("sources-one").slice(0, 1) },
+  args: { sources: sources("sources-one").slice(0, 1) },
 };
 
 export const CustomSummary: Story = {
@@ -38,7 +40,6 @@ export const CustomSummary: Story = {
 
 export const UnsafeUrlIsNotLinked: Story = {
   args: {
-    defaultOpen: true,
     sources: [
       ...sources("sources-unsafe").slice(0, 1),
       { id: "sources-unsafe-notes", title: "Team notes on retries", url: "file:///notes/retry.md" },

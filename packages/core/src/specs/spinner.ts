@@ -5,7 +5,7 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "A turning ring that shows work in progress of unknown length, announced by its label as a status.",
+    "A turning ring that shows work in progress of unknown length, announced by its label as a status. It stays invisible for the first 300 ms, so short waits show no flicker.",
   parts: {
     root: { element: "span" },
     label: { element: "span" },
@@ -27,7 +27,7 @@ export default defineSpec({
     "Filling a region whose content shape is unknown while it loads",
   ],
   doNotUseWhen: [
-    "Progress can be measured: use Progress",
+    "Progress can be measured, or the wait passes about 10 seconds: use Progress",
     "The shape of the loading content is known: use Skeleton",
     "A button is busy: use Button with loading",
   ],

@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/spinner";
-import { propCases, type SpecProps } from "@culmen/core";
+import { loaderDelay, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -66,7 +66,14 @@ export function describeSpinner(render: Render) {
 
   describe("Spinner layout", () => {
     test("turns while shown", () => {
-      expect(getComputedStyle(mount()).animationName).toBe("culmen-spinner-spin");
+      expect(getComputedStyle(mount()).animationName).toContain("culmen-spinner-spin");
+    });
+
+    test("stays invisible until a wait is long enough to notice", async () => {
+      const root = mount();
+      expect(getComputedStyle(root).opacity).toBe("0");
+      expect(getComputedStyle(root).animationDelay).toBe(`0s, ${loaderDelay / 1000}s`);
+      await expect.poll(() => Number(getComputedStyle(root).opacity)).toBeGreaterThan(0);
     });
 
     test("grows with each size and stays round", () => {

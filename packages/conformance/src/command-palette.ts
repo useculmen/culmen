@@ -137,6 +137,12 @@ export function describeCommandPalette(render: Render, { scripted = true } = {})
       expect(isOpen(palette())).toBe(true);
     });
 
+    test("opens and closes with no animation", async () => {
+      await mount({ defaultOpen: true });
+      for (const pseudo of [undefined, "::backdrop"])
+        expect(getComputedStyle(palette()!, pseudo).transitionDuration).toBe("0s");
+    });
+
     test("shows each command's shortcut", async () => {
       await mount({ defaultOpen: true });
       expect(document.querySelector(".culmen-command-palette__shortcut")!.textContent).toContain(

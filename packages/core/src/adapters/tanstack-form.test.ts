@@ -25,12 +25,15 @@ const signUp = (onSubmit = vi.fn()) => {
   return { form, email, terms, onSubmit };
 };
 
-test("maps a form-core field to the props of a Culmen field", () => {
-  const { email } = signUp();
+test("maps a form-core field to the props of a Culmen field", async () => {
+  const { form, email } = signUp();
   expect(fieldProps(email)).toMatchObject({ name: "email", value: "", invalid: false });
   expect("error" in fieldProps(email)).toBe(false);
 
   fieldProps(email).onValueChange("ada");
+  expect(fieldProps(email)).toMatchObject({ value: "ada", invalid: false });
+
+  await form.handleSubmit();
   expect(fieldProps(email)).toMatchObject({
     value: "ada",
     invalid: true,
@@ -42,6 +45,18 @@ test("maps a form-core field to the props of a Culmen field", () => {
 
   fieldProps(email).onBlur();
   expect(email.state.meta.isBlurred).toBe(true);
+});
+
+test("shows an error once the person leaves the field when asked to", () => {
+  const { email } = signUp();
+  const props = () => fieldProps(email, { showErrors: "blur" });
+  props().onValueChange("ada");
+  expect(props().invalid).toBe(false);
+  props().onBlur();
+  expect(props().error).toBe("Enter an email address.");
+  expect(fieldProps(email).invalid).toBe(false);
+  props().onValueChange("ada@example.com");
+  expect(props().invalid).toBe(false);
 });
 
 test("maps a boolean field to the props of a Checkbox or Switch", () => {

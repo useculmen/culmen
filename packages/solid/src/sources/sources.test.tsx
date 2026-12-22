@@ -19,21 +19,21 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-test("wires defaultOpen and onOpenChange to the details element", async () => {
+test("starts closed with defaultOpen and reports onOpenChange to the details element", async () => {
   const onOpenChange = vi.fn();
   dispose = render(
     () => (
       <Sources
         sources={[{ title: "Details", url: "https://example.com/a" }]}
-        defaultOpen
+        defaultOpen={false}
         onOpenChange={onOpenChange}
       />
     ),
     document.body,
   );
   flush();
-  expect(document.querySelector("details")!.open).toBe(true);
+  expect(document.querySelector("details")!.open).toBe(false);
   await userEvent.click(document.querySelector("summary")!);
   await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(true);
 });

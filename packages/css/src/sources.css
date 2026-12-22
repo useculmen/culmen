@@ -59,6 +59,7 @@
   .culmen-sources__link {
     display: inline-flex;
     flex-wrap: wrap;
+    align-content: center;
     align-items: baseline;
     column-gap: var(--culmen-space-2);
     min-block-size: var(--culmen-size-control-sm);
@@ -76,6 +77,12 @@
   .culmen-sources__title {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+
+  .culmen-sources__quote {
+    display: block;
+    margin-block-end: var(--culmen-space-3);
+    overflow-wrap: anywhere;
   }
 
   .culmen-sources__host {

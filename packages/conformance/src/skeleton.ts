@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/skeleton";
-import { propCases, type SpecProps } from "@culmen/core";
+import { loaderDelay, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -62,7 +62,14 @@ export function describeSkeleton(render: Render) {
 
   describe("Skeleton layout", () => {
     test("pulses while shown", () => {
-      expect(getComputedStyle(mount()).animationName).toBe("culmen-skeleton-pulse");
+      expect(getComputedStyle(mount()).animationName).toContain("culmen-skeleton-pulse");
+    });
+
+    test("stays invisible until a wait is long enough to notice", async () => {
+      const root = mount();
+      expect(getComputedStyle(root).opacity).toBe("0");
+      expect(getComputedStyle(root).animationDelay).toBe(`0s, ${loaderDelay / 1000}s`);
+      await expect.poll(() => Number(getComputedStyle(root).opacity)).toBeGreaterThan(0);
     });
 
     test("draws a circle as wide as it is tall", () => {

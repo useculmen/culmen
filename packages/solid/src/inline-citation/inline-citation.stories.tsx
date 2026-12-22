@@ -23,6 +23,7 @@ const meta = {
     href: "#citation-source-1",
     "aria-label": "Source 1: Exponential backoff and jitter",
     children: "1",
+    source: cited[0]!,
   },
   render: (args) => (
     <Stack gap="2" style={{ "inline-size": "22rem" }}>
@@ -54,6 +55,7 @@ export const SeveralInOneMessage: Story = {
             <Text as="p">
               Wait longer before each attempt, and add jitter so clients spread out
               <InlineCitation
+                source={inMessage[0]!}
                 href="#citation-message-source-1"
                 aria-label="Source 1: Exponential backoff and jitter"
               >
@@ -64,6 +66,7 @@ export const SeveralInOneMessage: Story = {
             <Text as="p">
               Use setTimeout wrapped in a promise for the wait
               <InlineCitation
+                source={inMessage[1]!}
                 href="#citation-message-source-2"
                 aria-label="Source 2: setTimeout() global function"
               >
@@ -71,6 +74,7 @@ export const SeveralInOneMessage: Story = {
               </InlineCitation>
               , and when the server sends Retry-After, wait the time it names instead
               <InlineCitation
+                source={inMessage[2]!}
                 href="#citation-message-source-3"
                 aria-label="Source 3: Retry-After header"
               >

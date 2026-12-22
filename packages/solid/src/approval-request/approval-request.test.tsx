@@ -1,7 +1,9 @@
 import "@culmen/css/approval-request.css";
 import { describeApprovalRequest } from "@culmen/conformance/approval-request";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
+import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ApprovalRequest } from "./approval-request.tsx";
 
 describeApprovalRequest((props, container) => {
@@ -11,6 +13,7 @@ describeApprovalRequest((props, container) => {
         onApprove={() => {}}
         onDeny={() => {}}
         {...(props.alwaysAllowLabel ? { onAlwaysAllow: () => {} } : {})}
+        {...(props.reviseLabel ? { onRevise: () => {} } : {})}
         {...props}
       />
     ),
@@ -18,4 +21,33 @@ describeApprovalRequest((props, container) => {
   );
   flush();
   return dispose;
+});
+
+test.each([
+  ["title", "Drop the production table?", "Runs on db-1"],
+  ["details", "Delete branch a?", "Runs on db-2"],
+])("asks again when the %s changes before the second press", async (_, nextTitle, nextDetails) => {
+  const onApprove = vi.fn();
+  const [title, setTitle] = createSignal("Delete branch a?");
+  const [details, setDetails] = createSignal("Runs on db-1");
+  const dispose = render(
+    () => (
+      <ApprovalRequest risk="high" title={title()} onApprove={onApprove} onDeny={() => {}}>
+        {details()}
+      </ApprovalRequest>
+    ),
+    document.body,
+  );
+  flush();
+  const approve = document.querySelector<HTMLButtonElement>(".culmen-approval-request__approve")!;
+  await userEvent.click(approve);
+  await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
+  setTitle(nextTitle);
+  setDetails(nextDetails);
+  await expect.poll(() => approve.textContent).toBe("Allow");
+  await userEvent.click(approve);
+  expect(onApprove).not.toHaveBeenCalled();
+  await userEvent.click(approve);
+  expect(onApprove).toHaveBeenCalledOnce();
+  dispose();
 });

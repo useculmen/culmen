@@ -1,10 +1,12 @@
 export interface TanStackFieldMeta {
   readonly errors: readonly unknown[];
+  readonly isBlurred: boolean;
 }
 
 export interface TanStackField<TValue> {
   readonly name: string;
   readonly state: { readonly value: TValue; readonly meta: TanStackFieldMeta };
+  readonly form: { readonly state: { readonly submissionAttempts: number } };
   handleChange(value: NoInfer<TValue>): void;
   handleBlur(): void;
 }
@@ -12,7 +14,11 @@ export interface TanStackField<TValue> {
 export interface TanStackFormState {
   readonly submissionAttempts: number;
   readonly errors: readonly unknown[];
-  readonly fieldMeta: Readonly<Record<string, TanStackFieldMeta | undefined>>;
+  readonly fieldMeta: Readonly<Record<string, Pick<TanStackFieldMeta, "errors"> | undefined>>;
+}
+
+export interface FieldOptions {
+  showErrors?: "submit" | "blur";
 }
 
 export interface FieldProps<TValue> {
@@ -48,8 +54,14 @@ const firstMessage = (errors: readonly unknown[]) => {
   return first === undefined ? undefined : errorMessage(first);
 };
 
-export function fieldProps<TValue>(field: TanStackField<TValue>): FieldProps<TValue> {
-  const error = firstMessage(field.state.meta.errors);
+export function fieldProps<TValue>(
+  field: TanStackField<TValue>,
+  { showErrors = "submit" }: FieldOptions = {},
+): FieldProps<TValue> {
+  const shown =
+    field.form.state.submissionAttempts > 0 ||
+    (showErrors === "blur" && field.state.meta.isBlurred);
+  const error = shown ? firstMessage(field.state.meta.errors) : undefined;
   return {
     name: field.name,
     value: field.state.value,

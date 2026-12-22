@@ -1,4 +1,4 @@
-import { For, merge, omit } from "solid-js";
+import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { sourceLink, type Source, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sources";
@@ -23,7 +23,7 @@ export function Sources(props: SourcesProps) {
   const { t } = useLocale();
   const merged = merge({} as const, props);
   const rest = omit(merged, "sources", "summary", "class", ...disclosureKeys);
-  const disclosure = createDisclosure(merged);
+  const disclosure = createDisclosure(merged, true);
   return (
     <details
       {...rest}
@@ -44,6 +44,9 @@ export function Sources(props: SourcesProps) {
                   <span class="culmen-sources__title">{source.title}</span>
                   <span class="culmen-sources__host">{link().host}</span>
                 </a>
+                <Show when={source.quote}>
+                  {(quote) => <q class="culmen-sources__quote">{quote()}</q>}
+                </Show>
               </li>
             );
           }}

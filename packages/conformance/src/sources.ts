@@ -24,6 +24,7 @@ export const sourcesFixture: readonly Source[] = [
     id: "source-2",
     title: "Disclosure pattern",
     url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+    quote: "Enter activates the disclosure control and toggles the content.",
   },
 ];
 
@@ -108,6 +109,16 @@ export function describeSources(render: Render, { sourcesFromProps = true } = {}
       expect(root.querySelector(".culmen-sources__link")!.hasAttribute("href")).toBe(false);
     });
 
+    test("shows the passage that supports the answer under its source", () => {
+      const quotes = [...mount().root.querySelectorAll("li")].map(
+        (item) => item.querySelector("q")?.textContent,
+      );
+      expect(quotes).toEqual([
+        undefined,
+        "Enter activates the disclosure control and toggles the content.",
+      ]);
+    });
+
     test("defines every documented CSS variable", () => {
       const style = getComputedStyle(mount().root);
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
@@ -125,13 +136,14 @@ export function describeSources(render: Render, { sourcesFromProps = true } = {}
         expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
     });
 
-    test("opens and closes from the keyboard", async () => {
+    test("starts open, and closes and opens from the keyboard", async () => {
       const { root, summary } = mount();
+      expect(root.open).toBe(true);
       summary.focus();
       await userEvent.keyboard("{Enter}");
-      expect(root.open).toBe(true);
-      await userEvent.keyboard(" ");
       expect(root.open).toBe(false);
+      await userEvent.keyboard(" ");
+      expect(root.open).toBe(true);
     });
   });
 }

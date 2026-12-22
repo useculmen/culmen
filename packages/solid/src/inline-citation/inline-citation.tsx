@@ -1,5 +1,7 @@
-import { omit } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { sourceLink, type Source } from "@culmen/core";
+import { HoverCard, type HoverCardTriggerProps } from "../hover-card/hover-card.tsx";
 
 export interface InlineCitationProps extends Omit<
   JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -8,6 +10,7 @@ export interface InlineCitationProps extends Omit<
   href: `#${string}`;
   "aria-label": string;
   children: JSX.Element;
+  source?: Source;
 }
 
 const reveal = (event: MouseEvent, href: string) => {
@@ -22,14 +25,35 @@ const reveal = (event: MouseEvent, href: string) => {
 };
 
 export function InlineCitation(props: InlineCitationProps) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "children", "source");
+  const onClick = (event: MouseEvent) => reveal(event, props.href);
   return (
-    <a
-      {...rest}
-      class={["culmen-citation", props.class]}
-      onClick={(event) => reveal(event, props.href)}
+    <Show
+      when={props.source}
+      fallback={
+        <a {...rest} class={["culmen-citation", props.class]} onClick={onClick}>
+          {props.children}
+        </a>
+      }
     >
-      {props.children}
-    </a>
+      {(source) => (
+        <HoverCard.Root>
+          <HoverCard.Trigger
+            {...(rest as HoverCardTriggerProps)}
+            class={["culmen-citation", props.class]}
+            onClick={onClick}
+          >
+            {props.children}
+          </HoverCard.Trigger>
+          <HoverCard.Content>
+            <span class="culmen-citation__title">{source().title}</span>
+            <span class="culmen-citation__host">{sourceLink(source().url).host}</span>
+            <Show when={source().quote}>
+              {(quote) => <q class="culmen-citation__quote">{quote()}</q>}
+            </Show>
+          </HoverCard.Content>
+        </HoverCard.Root>
+      )}
+    </Show>
   );
 }

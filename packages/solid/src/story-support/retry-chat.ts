@@ -80,10 +80,14 @@ export const sources = (prefix: string): Source[] => [
     id: `${prefix}-source-2`,
     title: "setTimeout() global function",
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout",
+    quote:
+      "The setTimeout() method of the Window interface sets a timer which executes a function or specified piece of code once the timer expires.",
   },
   {
     id: `${prefix}-source-3`,
     title: "Retry-After header",
-    url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After",
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After",
+    quote:
+      "The HTTP Retry-After response header indicates how long the user agent should wait before making a follow-up request.",
   },
 ];

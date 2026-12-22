@@ -13,6 +13,7 @@ const meta = {
     children: "Searches the public docs for “streaming markdown”. Reads only.",
     onApprove: fn(),
     onDeny: fn(),
+    onRevise: fn(),
     onAlwaysAllow: fn(),
   },
   render: (args) => (
@@ -31,7 +32,8 @@ export const LowRisk: Story = {};
 export const HighRisk: Story = {
   args: {
     risk: "high",
+    undo: "impossible",
     title: "Allow delete_branch to run?",
-    children: "Deletes the remote branch feat/tabs. This cannot be undone.",
+    children: "Deletes the remote branch feat/tabs, with 3 commits that are on no other branch.",
   },
 };

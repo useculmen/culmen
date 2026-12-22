@@ -50,7 +50,7 @@ const tracked =
 
 export const createForm = mounted(FormApi);
 
-export const createField = tracked(FieldApi);
+const createTrackedField = tracked(FieldApi);
 
 export function useStore<TState, TSelected = TState>(
   store: Readable<TState>,
@@ -59,3 +59,13 @@ export function useStore<TState, TSelected = TState>(
   const version = track(store);
   return createMemo(() => (version(), select(store.state)));
 }
+
+type CreateField = typeof createTrackedField;
+
+const attempts = (state: { submissionAttempts: number }) => state.submissionAttempts;
+
+export const createField = ((options: Parameters<CreateField>[0]) => {
+  const field = createTrackedField(options);
+  const submitted = useStore(untrack(field).form.store, attempts);
+  return () => (submitted(), field());
+}) as CreateField;
