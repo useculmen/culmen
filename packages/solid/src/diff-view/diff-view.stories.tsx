@@ -1,5 +1,9 @@
 import "@culmen/css/diff-view.css";
+import { diffHunks } from "@culmen/core";
+import { createStagedChanges, type StagedChange } from "@culmen/core/engines/operate";
 import spec from "@culmen/core/specs/diff-view";
+import { createSignal, onCleanup } from "solid-js";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { DiffView } from "./diff-view.tsx";
 
@@ -77,6 +81,100 @@ export const ChangedWords: Story = {
    return send(file);
  };
 `,
+  },
+};
+
+const uploadPatch = `@@ -3,4 +3,4 @@ export async function upload(files) {
+   const limit = 3;
+-  const wait = 100;
++  const wait = 250;
+   const failed = [];
+   log("Uploading", files.length);
+@@ -18,3 +18,4 @@ export async function upload(files) {
+   for (const file of files) {
++    if (file.size === 0) continue;
+     await send(file, { limit, wait });
+   }
+@@ -31,3 +32,3 @@ export async function upload(files) {
+   log("Done");
+-  return failed;
++  return { failed, sent: files.length - failed.length };
+ }
+@@ -40,3 +41,2 @@ export async function send(file) {
+   const form = new FormData();
+-  console.log(form);
+   form.append("file", file);
+@@ -52,2 +52,3 @@ export async function send(file) {
+   const answer = await post(form);
++  if (answer.status === 429) await pause(answer);
+   return answer.ok;
+`;
+
+const labels = [
+  "Wait longer between attempts",
+  "Skip empty files",
+  "Report how many files were sent",
+  "Remove a log",
+  "Pause when the server is busy",
+];
+
+const proposed = diffHunks(uploadPatch).map(({ key, before, after }, index) => ({
+  target: "src/upload.ts",
+  key,
+  label: labels[index]!,
+  before,
+  after,
+  by: { kind: "agent", id: "planner" } as const,
+}));
+
+const states: Partial<StagedChange>[] = [
+  {},
+  { status: "kept", applied: true },
+  { status: "undone" },
+  { saving: true },
+  { problem: { status: "conflict", current: "" } },
+];
+
+export const KeepOrUndo: Story = {
+  args: { fileName: "src/upload.ts", patch: uploadPatch, words: true },
+  render: (args) => {
+    const staged = createStagedChanges({
+      write: async (writes) => writes.map(() => ({ status: "saved" })),
+    });
+    staged.stage(proposed);
+    const [changes, setChanges] = createSignal(staged.changes());
+    onCleanup(staged.subscribe(() => setChanges(staged.changes())));
+    return (
+      <div style={{ "inline-size": "24rem" }}>
+        <DiffView
+          {...args}
+          changes={changes()}
+          onKeep={(ids) => void staged.keep(ids)}
+          onUndo={(ids) => void staged.undo(ids)}
+        />
+      </div>
+    );
+  },
+};
+
+export const ChangeStates: Story = {
+  ...wide,
+  parameters: { screenshot: { width: 1024, height: 900 } },
+  args: {
+    ...KeepOrUndo.args,
+    layout: "split",
+    changes: proposed.map((change, index) => ({
+      ...change,
+      id: `change-${index + 1}`,
+      at: 0,
+      status: "open",
+      applied: false,
+      covered: false,
+      saving: false,
+      ...states[index],
+    })),
+    onKeep: fn(),
+    onUndo: fn(),
   },
 };
 

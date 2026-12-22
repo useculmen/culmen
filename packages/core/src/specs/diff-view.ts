@@ -44,6 +44,10 @@ export default defineSpec({
     "With layout set to split, the two sides wrap long lines and need at least 40rem between them. In less room the lines stand in one column and scroll sideways, with each removed line directly above the one that replaces it. Give it a parent with a width of its own, because a split diff does not widen its parent.",
     "fold hides runs of unchanged lines, keeping three beside each change, behind a button that says which lines it holds. The button stays in place when it opens them, so focus stays on it and a second press folds them again.",
     "Lines between two hunks are not in the patch. Pass newText or oldText to offer them in folds too. A text that does not match the patch is ignored.",
+    "changes takes the staged changes of createStagedChanges. A change belongs to the hunk whose key it holds, and to this file when its target is fileName. diffHunks gives the keys. When several changes sit on one hunk, the last one not undone is shown.",
+    "onKeep and onUndo get the ids of the change and ChangeDetails. DiffView never edits text or remembers an answer: it shows the status, saving and problem that changes holds, so a refused press changes nothing.",
+    "While a change is saving, and once it is kept or undone, the button that no longer applies ignores a press but keeps focus. If a hunk leaves the patch while one of its buttons has focus, focus moves to the diff.",
+    "A screen reader hears the result when a change is kept, undone or runs into a problem, not when the diff first appears.",
     "Code reads left to right on a right-to-left page.",
   ],
   parts: {
@@ -62,6 +66,14 @@ export default defineSpec({
     word: { element: "mark" },
     fold: { element: "button" },
     foldLabel: { element: "span" },
+    change: { element: "span" },
+    changeLabel: { element: "span" },
+    changeState: { element: "span" },
+    problem: { element: "span" },
+    actions: { element: "span" },
+    keep: { element: "button" },
+    undo: { element: "button" },
+    status: { element: "span" },
   },
   props: {
     layout: { type: ["unified", "split"], default: "unified" },
@@ -94,12 +106,28 @@ export default defineSpec({
       holds: "The whole file before the change, for when newText is not at hand",
     },
   },
+  actions: {
+    keep: {
+      summary: "Keep one staged change",
+      inputs: {
+        change: { type: "string", required: true, holds: "The id of the staged change" },
+      },
+      effect: "change",
+    },
+    undo: {
+      summary: "Undo one staged change",
+      inputs: {
+        change: { type: "string", required: true, holds: "The id of the staged change" },
+      },
+      effect: "change",
+    },
+  },
   markup: {
     html: `<figure class="culmen-diff-view"><figcaption class="culmen-diff-view__header"><span class="culmen-diff-view__file"></span><span class="culmen-diff-view__stats"><span class="culmen-diff-view__added">+2</span><span class="culmen-diff-view__removed">−1</span></span></figcaption><pre class="culmen-diff-view__pre" tabindex="0"><code class="culmen-diff-view__code">${lines.join("")}</code></pre></figure>`,
     slots: { fileName: ".culmen-diff-view__file" },
     attributes: { layout: "data-layout" },
   },
-  dataAttributes: ["data-layout", "data-kind", "data-token"],
+  dataAttributes: ["data-layout", "data-kind", "data-token", "data-state"],
   cssVars: [
     "--culmen-diff-view-bg",
     "--culmen-diff-view-border",
@@ -109,16 +137,18 @@ export default defineSpec({
     "--culmen-diff-view-removed-word",
   ],
   keyboard: {
-    Tab: "reach the diff, which scrolls with the arrow keys, then each fold",
-    "Enter / Space": "open or close the focused fold",
+    Tab: "reach the diff, which scrolls with the arrow keys, then each fold and each Keep and Undo button",
+    "Enter / Space":
+      "open or close the focused fold, or keep or undo the change that the focused button names",
   },
   a11y: {
     role: "figure",
-    wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.4.7", "2.5.8", "4.1.2"],
+    wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"],
   },
   useWhen: [
     "Showing the edit an agent made or proposes to one file, before or after it is applied",
     "Comparing two versions of a file in a wide panel: set layout to split",
+    "Letting a person answer each change an agent proposes in a file: stage one change per hunk and pass changes, onKeep and onUndo",
   ],
   doNotUseWhen: [
     "Listing which files changed: use FileChanges",

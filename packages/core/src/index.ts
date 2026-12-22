@@ -130,6 +130,7 @@ export * from "./ansi.ts";
 export * from "./diff.ts";
 export * from "./diff-words.ts";
 export * from "./diff-sections.ts";
+export * from "./diff-changes.ts";
 export * from "./file-changes.ts";
 export * from "./sources.ts";
 export * from "./prompt.ts";

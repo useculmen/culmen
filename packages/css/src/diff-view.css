@@ -1,3 +1,5 @@
+@import "./button.css";
+
 @layer culmen.components {
   .culmen-diff-view {
     --culmen-diff-view-bg: var(--culmen-color-bg-surface);
@@ -78,6 +80,10 @@
     font: inherit;
     tab-size: 2;
 
+    &:has(> * > .culmen-diff-view__change) {
+      container-type: inline-size;
+    }
+
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: calc(var(--culmen-focus-ring-width) * -1);
@@ -110,6 +116,74 @@
     &[data-kind="hunk"] {
       background: var(--culmen-color-bg-hover);
     }
+  }
+
+  .culmen-diff-view:dir(rtl) :is(.culmen-diff-view__fold, .culmen-diff-view__change) {
+    direction: rtl;
+  }
+
+  .culmen-diff-view__change {
+    --culmen-diff-view-state-fg: var(--culmen-color-fg-muted);
+
+    position: sticky;
+    inset-inline: 0;
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1) var(--culmen-space-3);
+    box-sizing: border-box;
+    inline-size: 100cqi;
+    padding: var(--culmen-space-2) var(--culmen-space-3);
+    background: var(--culmen-color-bg-canvas);
+    font-family: var(--culmen-font-family-text);
+    white-space: normal;
+
+    &[data-state="kept"] {
+      --culmen-diff-view-state-fg: var(--culmen-color-success-text);
+    }
+
+    &[data-state="problem"] {
+      --culmen-diff-view-state-fg: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-diff-view__change-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-diff-view__change-state {
+    color: var(--culmen-diff-view-state-fg);
+  }
+
+  .culmen-diff-view__actions {
+    display: flex;
+    gap: var(--culmen-space-2);
+    margin-inline-start: auto;
+
+    & > .culmen-button[aria-disabled="true"] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-diff-view__problem {
+    order: 1;
+    inline-size: 100%;
+    overflow-wrap: anywhere;
+    color: var(--culmen-diff-view-state-fg);
+  }
+
+  .culmen-diff-view__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .culmen-diff-view__fold {

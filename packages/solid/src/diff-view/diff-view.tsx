@@ -1,25 +1,34 @@
-import { createMemo, createSignal, For, merge, omit, Show } from "solid-js";
+import { createMemo, createSignal, For, merge, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  changesIn,
   diffParts,
   diffSections,
   diffViewMessages,
   highlightCode,
+  hunkChange,
+  hunkNews,
+  hunkState,
   languageOf,
   pairLines,
   type ChangeDetails,
   type CodeHighlighter,
   type DiffLine,
   type DiffParts,
+  type HunkNews,
   type SpecProps,
 } from "@culmen/core";
+import type { StagedChange } from "@culmen/core/engines/operate";
 import type spec from "@culmen/core/specs/diff-view";
+import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 
 type DiffViewSpecProps = SpecProps<typeof spec>;
 
 export type DiffLayout = NonNullable<DiffViewSpecProps["layout"]>;
+
+type AnswerHandler = (ids: readonly string[], details: ChangeDetails) => void;
 
 export interface DiffViewProps
   extends
@@ -31,6 +40,9 @@ export interface DiffViewProps
   highlight?: CodeHighlighter | null;
   oldText?: string | undefined;
   newText?: string | undefined;
+  changes?: readonly StagedChange[] | undefined;
+  onKeep?: AnswerHandler | undefined;
+  onUndo?: AnswerHandler | undefined;
   openFolds?: readonly number[];
   defaultOpenFolds?: readonly number[];
   onOpenFoldsChange?: (openFolds: readonly number[], details: ChangeDetails) => void;
@@ -119,6 +131,9 @@ export function DiffView(props: DiffViewProps) {
     "highlight",
     "oldText",
     "newText",
+    "changes",
+    "onKeep",
+    "onUndo",
     "openFolds",
     "defaultOpenFolds",
     "onOpenFoldsChange",
@@ -158,6 +173,81 @@ export function DiffView(props: DiffViewProps) {
     }));
   });
   const isOpen = (start: number) => openFolds().includes(start);
+  const changes = createMemo(() => changesIn(merged.changes ?? [], merged.fileName));
+  const problemOf = ({ problem }: StagedChange) =>
+    problem?.status === "rejected" ? problem.message : t("diffView.conflict");
+  const news = createMemo<HunkNews>((last) => hunkNews(last, changes()));
+  const announcement = () =>
+    news()
+      .results.map(([state, found]) =>
+        found.length > 1
+          ? t("diffView.results", { count: found.length, result: t(`diffView.${state}`) })
+          : t("diffView.result", {
+              label: found[0]!.label,
+              result: state === "problem" ? problemOf(found[0]!) : t(`diffView.${state}`),
+            }),
+      )
+      .join(". ");
+  let pre!: HTMLPreElement;
+  const keepFocus = (part: () => HTMLElement | undefined) =>
+    onCleanup(() => {
+      if (part()?.contains(document.activeElement)) pre.focus({ preventScroll: true });
+    });
+  const changeBar = (change: () => StagedChange, line: () => number) => {
+    let bar: HTMLSpanElement | undefined;
+    keepFocus(() => bar);
+    const state = () => hunkState(change());
+    const name = () => t("diffView.change", { label: change().label, line: line() });
+    const isSettled = (status: StagedChange["status"]) =>
+      change().saving || change().status === status;
+    return (
+      <span
+        ref={bar}
+        class="culmen-diff-view__change"
+        role="group"
+        aria-label={name()}
+        data-state={state()}
+      >
+        <span class="culmen-diff-view__change-label">{change().label}</span>
+        <span class="culmen-diff-view__change-state">{t(`diffView.${state()}`)}</span>
+        <Show when={state() === "problem"}>
+          <span class="culmen-diff-view__problem">{problemOf(change())}</span>
+        </Show>
+        <span class="culmen-diff-view__actions">
+          <Show when={merged.onKeep}>
+            <Button
+              class="culmen-diff-view__keep"
+              variant="outline"
+              size="sm"
+              aria-label={t("diffView.keepChange", { change: name() })}
+              aria-disabled={isSettled("kept") ? "true" : undefined}
+              onClick={(event) => {
+                if (!isSettled("kept"))
+                  merged.onKeep?.([change().id], changeFrom("keep-press", event));
+              }}
+            >
+              {t("diffView.keep")}
+            </Button>
+          </Show>
+          <Show when={merged.onUndo}>
+            <Button
+              class="culmen-diff-view__undo"
+              variant="ghost"
+              size="sm"
+              aria-label={t("diffView.undoChange", { change: name() })}
+              aria-disabled={isSettled("undone") ? "true" : undefined}
+              onClick={(event) => {
+                if (!isSettled("undone"))
+                  merged.onUndo?.([change().id], changeFrom("undo-press", event));
+              }}
+            >
+              {t("diffView.undo")}
+            </Button>
+          </Show>
+        </span>
+      </span>
+    );
+  };
   return (
     <figure {...rest} class={["culmen-diff-view", merged.class]} data-layout={merged.layout}>
       <figcaption class="culmen-diff-view__header">
@@ -169,7 +259,7 @@ export function DiffView(props: DiffViewProps) {
           <span class="culmen-diff-view__removed">−{diff().deletions}</span>
         </span>
       </figcaption>
-      <pre class="culmen-diff-view__pre" tabindex="0">
+      <pre ref={pre} class="culmen-diff-view__pre" tabindex="0">
         <code class="culmen-diff-view__code">
           <For each={sections()} keyed={({ key }) => key}>
             {(section) => (
@@ -184,38 +274,51 @@ export function DiffView(props: DiffViewProps) {
                     </span>
                   )}
                 </Show>
+                <Show when={hunkChange(changes(), section().key)}>
+                  {(change) => changeBar(change, () => section().line)}
+                </Show>
                 <For each={section().blocks} keyed={(block) => block.fold?.start ?? block}>
-                  {(block) => (
-                    <>
-                      <Show when={block().fold}>
-                        {(fold) => (
-                          <button
-                            class="culmen-diff-view__fold"
-                            type="button"
-                            aria-expanded={isOpen(fold().start) ? "true" : "false"}
-                            onClick={(event) => toggleFold(fold().start, event)}
-                          >
-                            <span class="culmen-diff-view__fold-label">
-                              {t("diffView.unchanged", {
-                                count: fold().lines.length,
-                                start: fold().start,
-                                end: fold().end,
-                              })}
-                            </span>
-                          </button>
-                        )}
-                      </Show>
-                      <Show when={!block().fold || isOpen(block().fold!.start)}>
-                        {linesOf(block())}
-                      </Show>
-                    </>
-                  )}
+                  {(block) => {
+                    let toggle: HTMLButtonElement | undefined;
+                    keepFocus(() => toggle);
+                    return (
+                      <>
+                        <Show when={block().fold}>
+                          {(fold) => (
+                            <button
+                              ref={toggle}
+                              class="culmen-diff-view__fold"
+                              type="button"
+                              aria-expanded={isOpen(fold().start) ? "true" : "false"}
+                              onClick={(event) => toggleFold(fold().start, event)}
+                            >
+                              <span class="culmen-diff-view__fold-label">
+                                {t("diffView.unchanged", {
+                                  count: fold().lines.length,
+                                  start: fold().start,
+                                  end: fold().end,
+                                })}
+                              </span>
+                            </button>
+                          )}
+                        </Show>
+                        <Show when={!block().fold || isOpen(block().fold!.start)}>
+                          {linesOf(block())}
+                        </Show>
+                      </>
+                    );
+                  }}
                 </For>
               </>
             )}
           </For>
         </code>
       </pre>
+      <Show when={merged.changes}>
+        <span class="culmen-diff-view__status" role="status">
+          {announcement()}
+        </span>
+      </Show>
     </figure>
   );
 }

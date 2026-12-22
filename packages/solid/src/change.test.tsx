@@ -7,7 +7,8 @@ import {
   shownState,
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
-import type { ChangeDetails } from "@culmen/core";
+import { diffHunks, type ChangeDetails } from "@culmen/core";
+import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { render, type JSX } from "@solidjs/web";
@@ -152,6 +153,23 @@ const runTree = (props: Partial<RunTreeProps>) => (
     {...props}
   />
 );
+const twoLines = "@@ -9 +9 @@\n-one\n+two";
+const stagedLine: StagedChange = {
+  id: "change-1",
+  target: "a.txt",
+  key: diffHunks(twoLines)[0]!.key,
+  label: "Count further",
+  before: "one",
+  after: "two",
+  by: { kind: "agent", id: "a1" },
+  at: 0,
+  status: "open",
+  applied: false,
+  covered: false,
+  saving: false,
+};
+const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
+  container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
 
 describeChanges([
   {
@@ -689,12 +707,36 @@ describeChanges([
     shown: text,
     ...view((change) => (
       <DiffView
-        patch={"@@ -9 +9 @@\n-one\n+two"}
+        patch={twoLines}
         newText={`${"same\n".repeat(8)}two\n`}
         onOpenFoldsChange={change}
       />
     )),
   },
+  ...(["keep", "undo"] as const).map((answer) => ({
+    name: `DiffView ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(answerButton(container, answer)),
+    press: (container: HTMLElement) => answerButton(container, answer),
+    shown: text,
+    ...view((change) => {
+      const [status, setStatus] = createSignal<StagedChange["status"]>("open");
+      const settle =
+        (next: StagedChange["status"]) => (ids: readonly string[], details: ChangeDetails) => {
+          change(ids, details);
+          if (!details.canceled) setStatus(next);
+        };
+      return (
+        <DiffView
+          patch={twoLines}
+          changes={[{ ...stagedLine, status: status() }]}
+          onKeep={settle("kept")}
+          onUndo={settle("undone")}
+        />
+      );
+    }),
+  })),
 ]);
 
 describeTextRefusal(

@@ -1,5 +1,7 @@
 import "@culmen/css/diff-view.css";
 import "@culmen/tokens/theme.css";
+import { diffHunks } from "@culmen/core";
+import { createStagedChanges } from "@culmen/core/engines/operate";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, beforeAll, expect, test } from "vitest";
@@ -42,10 +44,25 @@ const measure = (props: Partial<DiffViewProps>) => {
   return { script, total, nodes };
 };
 
+const changes = createStagedChanges({ write: async () => [] }).stage(
+  diffHunks(patch).map(({ key, line, before, after }) => ({
+    target: "src/steps.ts",
+    key,
+    label: `Change ${line}`,
+    before,
+    after,
+    by: { kind: "agent", id: "a1" },
+  })),
+);
+
 const cases: { name: string; props: Partial<DiffViewProps> }[] = [
   { name: "without colors", props: { highlight: null } },
   { name: "as it is by default", props: {} },
   { name: "with changed words marked", props: { words: true } },
+  {
+    name: "with 300 changes to keep or undo",
+    props: { changes, onKeep: () => {}, onUndo: () => {} },
+  },
   { name: "side by side with changed words", props: { layout: "split", words: true } },
 ];
 
