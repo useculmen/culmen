@@ -15,6 +15,7 @@ import { Combobox } from "./combobox/combobox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import { DatePicker } from "./date-picker/date-picker.tsx";
 import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
+import { Listbox } from "./listbox/listbox.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
@@ -110,6 +111,13 @@ const controls = [
   [
     "Select",
     () => <Select label="Field" items={items} defaultValue="Viewer" />,
+    "setValue",
+    "Viewer",
+    "Admin",
+  ],
+  [
+    "Listbox",
+    () => <Listbox label="Field" items={items} defaultValue="Viewer" />,
     "setValue",
     "Viewer",
     "Admin",

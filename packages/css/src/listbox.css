@@ -1,0 +1,106 @@
+@import "./field.css";
+
+@layer culmen.components {
+  .culmen-listbox {
+    --culmen-listbox-bg: var(--culmen-color-bg-surface);
+    --culmen-listbox-border: var(--culmen-color-border-control);
+    --culmen-listbox-max-height: 20rem;
+
+    box-sizing: border-box;
+    max-block-size: var(--culmen-listbox-max-height);
+    min-inline-size: 0;
+    padding: var(--culmen-space-1);
+    overflow-y: auto;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-listbox-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-listbox-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[aria-invalid="true"] {
+      --culmen-listbox-border: var(--culmen-color-danger-border);
+    }
+
+    &[aria-disabled="true"] {
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-listbox__label {
+    align-self: start;
+    max-inline-size: 100%;
+    cursor: default;
+  }
+
+  .culmen-listbox__group-label {
+    padding: var(--culmen-space-2) var(--culmen-space-2) var(--culmen-space-1);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-listbox__item {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-space-8);
+    padding-inline: var(--culmen-space-2);
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.75em;
+      block-size: 0.75em;
+      margin-inline-start: auto;
+      background: currentColor;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+      visibility: hidden;
+    }
+
+    &[aria-selected="true"] {
+      background: var(--culmen-color-accent-subtle);
+      color: var(--culmen-color-accent-text);
+
+      &::after {
+        visibility: visible;
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--culmen-color-fg-muted);
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled="true"], [aria-selected="true"]) {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .culmen-listbox__item {
+      &::after {
+        background: CanvasText;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+
+      &[aria-disabled="true"] {
+        color: GrayText;
+      }
+    }
+  }
+}

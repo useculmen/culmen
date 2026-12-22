@@ -12,6 +12,7 @@ import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
+import { Listbox } from "./listbox/listbox.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
@@ -59,6 +60,7 @@ const views: Record<string, () => JSX.Element> = {
   "otp-field": () => <OtpField label="Field" />,
   slider: () => <Slider label="Field" />,
   "range-slider": () => <RangeSlider label="Field" />,
+  listbox: () => <Listbox label="Field" items={items} />,
   select: () => <Select label="Field" items={items} />,
   combobox: () => <Combobox label="Field" items={items} />,
   "date-picker": () => <DatePicker label="Field" />,

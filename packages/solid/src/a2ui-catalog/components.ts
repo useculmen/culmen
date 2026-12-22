@@ -43,6 +43,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../input-group/input-group.tsx"),
       ]),
   },
+  Listbox: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/listbox"), import("../listbox/listbox.tsx")]),
+  },
   NativeSelect: {
     load: () =>
       Promise.all([

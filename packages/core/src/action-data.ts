@@ -46,15 +46,7 @@ export const choiceAction = {
   }),
 } satisfies Record<string, ActionSpec>;
 
-export const openAction = {
-  setOpen: read({
-    summary: "Opens or closes the popup",
-    inputs: { open: { type: "boolean", required: true, holds: "Whether it is open" } },
-  }),
-} satisfies Record<string, ActionSpec>;
-
-export const searchableChoiceActions = {
-  ...openAction,
+export const listAction = {
   setValue: change({
     summary: "Picks a choice, or replaces all picked choices with multiple",
     inputs: {
@@ -68,6 +60,22 @@ export const searchableChoiceActions = {
     },
   }),
   clear,
+} satisfies Record<string, ActionSpec>;
+
+export const selectAllAction = {
+  selectAll: change({ summary: "Picks every choice, with multiple", inputs: {} }),
+} satisfies Record<string, ActionSpec>;
+
+export const openAction = {
+  setOpen: read({
+    summary: "Opens or closes the popup",
+    inputs: { open: { type: "boolean", required: true, holds: "Whether it is open" } },
+  }),
+} satisfies Record<string, ActionSpec>;
+
+export const searchableChoiceActions = {
+  ...openAction,
+  ...listAction,
   setQuery: read({
     summary: "Searches the choices",
     inputs: { query: { type: "string", required: true, holds: "The text to search for" } },

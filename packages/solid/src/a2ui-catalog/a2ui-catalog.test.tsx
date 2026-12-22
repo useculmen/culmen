@@ -87,6 +87,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Checkbox: content,
   Switch: content,
   Combobox: choices,
+  Listbox: choices,
   NativeSelect: choices,
   RadioGroup: choices,
   CheckboxGroup: { ...choices, value: { "@path": "/values" } },
