@@ -35,6 +35,10 @@
       }
     }
 
+    &:active:not(:disabled, [data-loading]) {
+      background: color-mix(in oklab, var(--culmen-button-bg-hover), var(--culmen-button-fg) 8%);
+    }
+
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: var(--culmen-focus-ring-offset);
