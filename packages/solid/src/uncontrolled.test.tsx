@@ -1,0 +1,151 @@
+import { render, type JSX } from "@solidjs/web";
+import { createSignal, flush } from "solid-js";
+import { expect, onTestFinished, test } from "vitest";
+import { userEvent } from "vitest/browser";
+import { Checkbox } from "./checkbox/checkbox.tsx";
+import { InputGroup } from "./input-group/input-group.tsx";
+import { NativeSelect } from "./native-select/native-select.tsx";
+import { NumberField } from "./number-field/number-field.tsx";
+import { OtpField } from "./otp-field/otp-field.tsx";
+import { PasswordField } from "./password-field/password-field.tsx";
+import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { Slider } from "./slider/slider.tsx";
+import { Switch } from "./switch/switch.tsx";
+import { TextArea } from "./text-area/text-area.tsx";
+import { TextField } from "./text-field/text-field.tsx";
+
+type Control = HTMLInputElement | HTMLSelectElement;
+
+const items = ["Viewer", "Editor"];
+const type = (control: Control) => userEvent.type(control, "Ada");
+const press = (control: Control) => userEvent.click(control);
+
+test.each<
+  [string, (invalid: () => boolean) => JSX.Element, (control: Control) => Promise<unknown>]
+>([
+  ["TextField", (invalid) => <TextField label="Name" invalid={invalid()} />, type],
+  ["TextArea", (invalid) => <TextArea label="Name" invalid={invalid()} />, type],
+  ["InputGroup", (invalid) => <InputGroup label="Name" invalid={invalid()} />, type],
+  ["PasswordField", (invalid) => <PasswordField label="Name" invalid={invalid()} />, type],
+  [
+    "NumberField",
+    (invalid) => <NumberField label="Seats" invalid={invalid()} />,
+    (control) => userEvent.type(control, "3"),
+  ],
+  [
+    "OtpField",
+    (invalid) => <OtpField label="Code" invalid={invalid()} />,
+    (control) => userEvent.type(control, "3"),
+  ],
+  ["Checkbox", (invalid) => <Checkbox invalid={invalid()}>Terms</Checkbox>, press],
+  ["Switch", (invalid) => <Switch invalid={invalid()}>Alerts</Switch>, press],
+  [
+    "Slider",
+    (invalid) => <Slider label="Seats" invalid={invalid()} />,
+    async (control) => {
+      control.focus();
+      await userEvent.keyboard("{Home}");
+    },
+  ],
+  [
+    "NativeSelect",
+    (invalid) => <NativeSelect label="Role" items={items} invalid={invalid()} />,
+    (control) => userEvent.selectOptions(control, "Editor"),
+  ],
+  ["RadioGroup", (invalid) => <RadioGroup label="Role" items={items} invalid={invalid()} />, press],
+])(
+  "%s keeps what the person entered when it turns invalid, until a reset",
+  async (_, view, enter) => {
+    const [invalid, setInvalid] = createSignal(false);
+    const form = document.body.appendChild(document.createElement("form"));
+    const dispose = render(() => <>{view(invalid)}</>, form);
+    onTestFinished(() => {
+      dispose();
+      form.remove();
+    });
+    flush();
+    const control = form.querySelector<Control>("input, select, textarea")!;
+    const read = () => [control.value, (control as HTMLInputElement).checked];
+    const initial = read();
+    await enter(control);
+    const entered = read();
+    expect(entered).not.toEqual(initial);
+    setInvalid(true);
+    flush();
+    expect(read()).toEqual(entered);
+    form.reset();
+    await new Promise((done) => setTimeout(done));
+    const reset = read();
+    setInvalid(false);
+    flush();
+    expect(read()).toEqual(reset);
+  },
+);
+
+test.each<[string, (ref: (element: HTMLElement) => void) => JSX.Element]>([
+  ["TextField", (ref) => <TextField label="Name" ref={ref} />],
+  ["TextArea", (ref) => <TextArea label="Name" ref={ref} />],
+  ["InputGroup", (ref) => <InputGroup label="Name" ref={ref} />],
+  ["Checkbox", (ref) => <Checkbox ref={ref}>Terms</Checkbox>],
+  ["Switch", (ref) => <Switch ref={ref}>Alerts</Switch>],
+  ["Slider", (ref) => <Slider label="Seats" ref={ref} />],
+])("%s gives its control to the caller's ref", (_, view) => {
+  const refs: HTMLElement[] = [];
+  const dispose = render(() => view((element) => refs.push(element)), document.body);
+  flush();
+  expect(refs).toEqual([document.querySelector("input, textarea")]);
+  dispose();
+});
+
+test.each<[string, () => JSX.Element]>([
+  ["TextField", () => <TextField label="Name" defaultValue="Ada" />],
+  ["TextArea", () => <TextArea label="Name" defaultValue="Ada" />],
+  ["InputGroup", () => <InputGroup label="Name" defaultValue="Ada" />],
+  ["Checkbox", () => <Checkbox defaultChecked>Terms</Checkbox>],
+  ["Switch", () => <Switch defaultChecked>Alerts</Switch>],
+  ["Slider", () => <Slider label="Seats" defaultValue={20} />],
+])("%s goes back to its default when its form is reset", async (_, view) => {
+  const form = document.body.appendChild(document.createElement("form"));
+  const dispose = render(view, form);
+  onTestFinished(() => {
+    dispose();
+    form.remove();
+  });
+  flush();
+  const control = form.querySelector<Control>("input, select, textarea")!;
+  const read = () => [control.value, (control as HTMLInputElement).checked, form.textContent];
+  const initial = read();
+  if (control.matches("[type=checkbox]")) control.click();
+  else {
+    control.value = "5";
+    control.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  }
+  flush();
+  expect(read()).not.toEqual(initial);
+  form.reset();
+  await new Promise((done) => setTimeout(done));
+  flush();
+  expect(read()).toEqual(initial);
+});
+
+test("keeps a chosen file and a half-typed number when the field turns invalid", async () => {
+  const [invalid, setInvalid] = createSignal(false);
+  const dispose = render(
+    () => (
+      <>
+        <TextField label="File" type="file" invalid={invalid()} />
+        <TextField label="Seats" type="number" invalid={invalid()} />
+      </>
+    ),
+    document.body,
+  );
+  onTestFinished(dispose);
+  flush();
+  const [file, seats] = document.querySelectorAll("input");
+  await userEvent.upload(file!, new File(["a"], "a.txt"));
+  await userEvent.type(seats!, "1e");
+  setInvalid(true);
+  flush();
+  expect(file!.files).toHaveLength(1);
+  expect(seats!.validity.badInput).toBe(true);
+});

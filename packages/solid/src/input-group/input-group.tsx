@@ -76,6 +76,7 @@ export function InputGroup(props: InputGroupProps) {
           <input
             {...rest}
             {...control}
+            {...text.given()}
             ref={input}
             class="culmen-input-group__input"
             aria-describedby={
@@ -87,7 +88,6 @@ export function InputGroup(props: InputGroupProps) {
                 .flat()
                 .join(" ") || undefined
             }
-            value={merged.value ?? merged.defaultValue ?? ""}
             onBeforeInput={text.onBeforeInput}
             onInput={text.onInput}
           />
