@@ -40,6 +40,7 @@
   }
 
   .culmen-error-summary__link {
+    max-inline-size: 100%;
     display: inline-block;
     min-block-size: 1.5rem;
     border-radius: calc(var(--culmen-radius-control) / 2);
@@ -47,8 +48,10 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
 
-    &:hover {
-      text-decoration-thickness: 0.125em;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-thickness: 0.125em;
+      }
     }
 
     &:focus-visible {

@@ -59,9 +59,11 @@
       border-radius: var(--culmen-radius-control) 0 0 var(--culmen-radius-control);
     }
 
-    &:hover:not([data-disabled]) {
-      background: var(--culmen-color-bg-hover);
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--culmen-color-bg-hover);
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &[data-selected] {

@@ -173,8 +173,10 @@
     text-decoration: none;
     cursor: pointer;
 
-    &:hover {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &[data-current] {
@@ -278,8 +280,10 @@
       clip-path: inset(50%);
     }
 
-    &:hover {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &:focus-visible {
@@ -307,8 +311,10 @@
       inline-size: var(--culmen-border-width-hairline);
     }
 
-    &:hover::after {
-      background: var(--culmen-sidebar-border);
+    @media (hover: hover) {
+      &:hover::after {
+        background: var(--culmen-sidebar-border);
+      }
     }
 
     .culmen-sidebar[data-side="end"] & {

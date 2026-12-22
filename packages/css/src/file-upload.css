@@ -9,6 +9,7 @@
     --culmen-file-upload-border: var(--culmen-color-border-control);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-2);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -53,6 +54,7 @@
   }
 
   .culmen-file-upload__prompt {
+    max-inline-size: 100%;
     margin: 0;
     color: var(--culmen-color-fg-muted);
   }
@@ -112,9 +114,11 @@
     color: var(--culmen-color-fg-muted);
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      background: var(--culmen-color-bg-hover);
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--culmen-color-bg-hover);
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &:focus-visible {

@@ -10,8 +10,10 @@
     text-underline-offset: 0.2em;
     cursor: pointer;
 
-    &:hover {
-      text-decoration-thickness: calc(var(--culmen-border-width-hairline) * 2);
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-thickness: calc(var(--culmen-border-width-hairline) * 2);
+      }
     }
 
     &:focus-visible {
@@ -23,8 +25,14 @@
       --culmen-link-color: var(--culmen-color-fg-default);
     }
 
-    &[data-underline="hover"]:not(:hover) {
+    &[data-underline="hover"] {
       text-decoration-line: none;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration-line: underline;
+        }
+      }
     }
   }
 }

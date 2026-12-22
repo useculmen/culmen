@@ -19,6 +19,7 @@
   }
 
   .culmen-accordion__trigger {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -52,8 +53,10 @@
       transform: rotate(-135deg);
     }
 
-    &:hover:not([data-disabled]) {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        text-decoration: underline;
+      }
     }
 
     &[data-disabled] {

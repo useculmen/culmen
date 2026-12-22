@@ -41,8 +41,10 @@
       padding-inline: var(--culmen-space-4);
     }
 
-    &:hover:not([data-disabled]) {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &[data-pressed] {

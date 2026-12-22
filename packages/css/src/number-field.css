@@ -64,6 +64,10 @@
     &:disabled {
       cursor: not-allowed;
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 
   .culmen-number-field__decrement,
@@ -87,8 +91,10 @@
       background: linear-gradient(currentColor, currentColor) center / 100% 0.125em no-repeat;
     }
 
-    &:hover:not(:disabled) {
-      background: var(--culmen-color-accent-subtle);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--culmen-color-accent-subtle);
+      }
     }
 
     &:disabled {

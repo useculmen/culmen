@@ -33,8 +33,10 @@
   .culmen-table__row {
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-table-rule);
 
-    .culmen-table__body > &:hover {
-      background: var(--culmen-table-row-hover-bg);
+    @media (hover: hover) {
+      .culmen-table__body > &:hover {
+        background: var(--culmen-table-row-hover-bg);
+      }
     }
 
     &[data-selected] {

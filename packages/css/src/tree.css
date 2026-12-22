@@ -6,6 +6,7 @@
     --culmen-tree-selected-fg: var(--culmen-color-accent-text);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-300);
@@ -14,6 +15,7 @@
 
   .culmen-tree__item {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     outline: none;
 
     &:focus-visible > .culmen-tree__label {
@@ -24,6 +26,7 @@
 
   .culmen-tree__group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .culmen-tree__label {
@@ -49,8 +52,10 @@
       );
     }
 
-    &:hover:not([data-disabled]) {
-      background: var(--culmen-color-bg-hover);
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &[data-selected],

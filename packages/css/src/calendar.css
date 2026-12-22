@@ -69,8 +69,10 @@
     outline: none;
     user-select: none;
 
-    &:not([data-disabled], [data-selected]):hover {
-      background: var(--culmen-calendar-day-bg-hover);
+    @media (hover: hover) {
+      &:not([data-disabled], [data-selected]):hover {
+        background: var(--culmen-calendar-day-bg-hover);
+      }
     }
 
     &:focus-visible {

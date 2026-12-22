@@ -78,8 +78,10 @@
     grid-row: 1 / span 2;
     grid-column: 3;
 
-    &:hover:not(:disabled) {
-      --culmen-button-fg: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        --culmen-button-fg: var(--culmen-color-fg-default);
+      }
     }
   }
 

@@ -52,6 +52,10 @@
     &:disabled {
       cursor: not-allowed;
     }
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
   }
 
   .culmen-prompt-input__actions {
@@ -91,6 +95,10 @@
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
     }
   }
 

@@ -63,10 +63,12 @@
     text-decoration: none;
     transition: color var(--culmen-duration-fast) var(--culmen-easing-standard);
 
-    &:hover {
-      color: var(--culmen-color-fg-default);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
     }
 
     &:focus-visible {

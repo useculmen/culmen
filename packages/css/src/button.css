@@ -29,8 +29,14 @@
     cursor: pointer;
     transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
 
-    &:hover:not(:disabled, [data-loading]) {
-      background: var(--culmen-button-bg-hover);
+    @media (hover: hover) {
+      &:hover:not(:disabled, [data-loading]) {
+        background: var(--culmen-button-bg-hover);
+      }
+    }
+
+    &:active:not(:disabled, [data-loading]) {
+      background: color-mix(in oklab, var(--culmen-button-bg-hover), var(--culmen-button-fg) 8%);
     }
 
     &:focus-visible {

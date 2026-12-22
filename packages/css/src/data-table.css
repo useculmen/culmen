@@ -141,9 +141,11 @@
       translate: 0 -0.125em;
     }
 
-    &:hover {
-      background: var(--culmen-color-bg-hover);
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &:focus-visible {

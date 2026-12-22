@@ -73,5 +73,9 @@
     &[aria-invalid="true"] {
       --culmen-native-select-border: var(--culmen-color-danger-border);
     }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
   }
 }

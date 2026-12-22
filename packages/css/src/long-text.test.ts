@@ -1,0 +1,75 @@
+import "@culmen/tokens/theme.css";
+import type { ComponentSpec } from "@culmen/core";
+import { renderMarkup } from "@culmen/conformance/markup";
+import { afterEach, expect, test } from "vitest";
+
+import.meta.glob("./*.css", { eager: true });
+
+const specs = import.meta.glob<ComponentSpec>("../../core/src/specs/*.ts", {
+  eager: true,
+  import: "default",
+});
+
+const longText = `${"a".repeat(32)}@${"b".repeat(27)}.com`;
+
+const freeText = {
+  accordion: ".culmen-accordion__trigger",
+  "agent-status": ".culmen-agent-status__label",
+  alert: ".culmen-alert__title, .culmen-alert__description",
+  "approval-request": ".culmen-approval-request__title",
+  card: ".culmen-card__title, .culmen-card__description",
+  checkbox: ".culmen-checkbox__label",
+  checkpoint: ".culmen-checkpoint__label",
+  "description-list": ".culmen-description-list__term, .culmen-description-list__details",
+  empty: ".culmen-empty__title, .culmen-empty__description",
+  "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
+  "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
+  heading: ".culmen-heading",
+  item: ".culmen-item__title, .culmen-item__description",
+  "link-list": ".culmen-link-list__link",
+  meter: ".culmen-meter__label",
+  plan: ".culmen-plan__title, .culmen-plan__label",
+  progress: ".culmen-progress__label",
+  question:
+    ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
+  "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
+  "range-slider": ".culmen-range-slider__label",
+  "segmented-bar": ".culmen-segmented-bar__label",
+  "shortcut-list": ".culmen-shortcut-list__description",
+  stat: ".culmen-stat__label, .culmen-stat__value, .culmen-stat__change",
+  stepper: ".culmen-stepper__label",
+  suggestions: ".culmen-button__label",
+  switch: ".culmen-switch__label",
+  text: ".culmen-text",
+  "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
+  "tool-call": ".culmen-tool-call__tool",
+  tree: ".culmen-tree__text",
+};
+
+afterEach(() => document.body.replaceChildren());
+
+test.each(Object.entries(freeText))("%s keeps long text inside a phone screen", (name, parts) => {
+  document.body.classList.add("culmen");
+  const spec = specs[`../../core/src/specs/${name}.ts`]!;
+  const host = document.createElement("div");
+  host.style.inlineSize = "18rem";
+  document.body.append(host);
+  renderMarkup(spec)(
+    Object.fromEntries(Object.keys(spec.markup.slots).map((slot) => [slot, "Text"])),
+    host,
+  );
+  for (const part of parts.split(", ")) {
+    const texts = [...host.querySelectorAll(part)];
+    expect(texts, part).not.toEqual([]);
+    for (const text of texts) text.textContent = longText;
+  }
+  const edge = host.getBoundingClientRect().right;
+  const outside = [...host.querySelectorAll(parts)].filter((text) => {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const clipped = getComputedStyle(text).overflowX !== "visible";
+    const { right } = (clipped ? text : range).getBoundingClientRect();
+    return right > edge + 1;
+  });
+  expect(outside.map((element) => element.className)).toEqual([]);
+});

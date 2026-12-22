@@ -122,8 +122,10 @@
       );
     }
 
-    &:hover {
-      color: var(--culmen-color-fg-default);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
     }
 
     &:focus-visible {
@@ -215,6 +217,10 @@
       border-block-end-color: var(--culmen-color-focus-ring);
       box-shadow: inset 0 calc(-1 * var(--culmen-border-width-hairline)) 0
         var(--culmen-color-focus-ring);
+    }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
     }
   }
 

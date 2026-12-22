@@ -6,6 +6,7 @@
     --culmen-link-list-row-size: var(--culmen-space-10);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     margin: 0;
     padding: 0;
@@ -26,6 +27,7 @@
   }
 
   .culmen-link-list__link {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     gap: var(--culmen-link-list-gap);
@@ -34,9 +36,14 @@
     color: inherit;
     text-decoration: none;
 
-    &:hover,
     &[aria-current] {
       background: var(--culmen-link-list-current-bg);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-link-list-current-bg);
+      }
     }
 
     &[aria-current] {

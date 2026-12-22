@@ -43,9 +43,14 @@
     cursor: pointer;
     transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
 
-    &:hover,
     &[data-open] {
       background: var(--culmen-color-bg-hover);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
     }
 
     &[data-current] {
@@ -109,8 +114,10 @@
       font-weight: var(--culmen-font-weight-medium);
       text-decoration: none;
 
-      &:hover {
-        background: var(--culmen-color-bg-hover);
+      @media (hover: hover) {
+        &:hover {
+          background: var(--culmen-color-bg-hover);
+        }
       }
 
       &:focus-visible {

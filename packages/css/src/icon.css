@@ -39,7 +39,7 @@
       }
     }
 
-    @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
       &[data-animated]:hover,
       :is(
           a,

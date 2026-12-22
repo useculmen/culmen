@@ -28,6 +28,7 @@
     position: relative;
     display: grid;
     flex: 1;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     justify-items: center;
     gap: var(--culmen-space-1);
@@ -61,7 +62,7 @@
 
     [data-orientation="vertical"] & {
       flex: none;
-      grid-template-columns: var(--culmen-stepper-marker-size) 1fr;
+      grid-template-columns: var(--culmen-stepper-marker-size) minmax(0, 1fr);
       align-items: center;
       justify-items: start;
       column-gap: var(--culmen-space-2);

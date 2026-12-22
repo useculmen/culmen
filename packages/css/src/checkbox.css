@@ -6,6 +6,7 @@
 
     display: inline-flex;
     align-items: center;
+    max-inline-size: 100%;
     gap: var(--culmen-space-2);
     min-block-size: var(--culmen-space-6);
     color: var(--culmen-color-fg-default);
@@ -18,6 +19,10 @@
       color: var(--culmen-color-fg-muted);
       cursor: not-allowed;
     }
+  }
+
+  .culmen-checkbox__label {
+    min-inline-size: 0;
   }
 
   .culmen-checkbox__input {

@@ -5,6 +5,7 @@
 @layer culmen.reset {
   .culmen {
     color-scheme: light dark;
+    overflow-wrap: break-word;
     scrollbar-color: var(--culmen-color-border-control) transparent;
   }
 

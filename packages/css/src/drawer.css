@@ -38,6 +38,10 @@
       max-block-size: none;
     }
 
+    &[data-dragging] {
+      transition: none;
+    }
+
     &::backdrop {
       background: var(--culmen-drawer-backdrop);
     }

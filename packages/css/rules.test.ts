@@ -57,4 +57,28 @@ describe.each(sheets)("%s.css", (_, css) => {
   test("keeps px for hairlines, with nothing over 2px", () => {
     expect(all(css, /(\d*\.?\d+)px\b/g).filter((value) => Number(value) > 2)).toEqual([]);
   });
+
+  test("styles hover only on devices that can hover", () => {
+    const hovers: string[] = [];
+    const conditions: string[] = [];
+    for (const [line] of css.matchAll(/[^{};]+(?=\{)|\{|\}/g)) {
+      if (line === "}") conditions.pop();
+      else if (line !== "{") {
+        if (
+          line.includes(":hover") &&
+          !conditions.some((condition) => condition.startsWith("@media (hover: hover)"))
+        )
+          hovers.push(line.trim());
+        conditions.push(line.trim());
+      }
+    }
+    expect(hovers).toEqual([]);
+  });
+
+  test.runIf(css.includes("::placeholder"))(
+    "sets field text to at least 1rem on touch screens, so iOS does not zoom in",
+    () => {
+      expect(css).toMatch(/@media \(pointer: coarse\) \{[^@]*?font-size: (1rem|max\(1rem, 1em\));/);
+    },
+  );
 });

@@ -7,11 +7,16 @@
     --culmen-plan-done: var(--culmen-color-success-text);
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-2);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-200);
     line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-plan__label {
+    min-inline-size: 0;
   }
 
   .culmen-plan__title {
@@ -22,6 +27,7 @@
 
   .culmen-plan__steps {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--culmen-space-1);
     margin: 0;
     padding: 0;
