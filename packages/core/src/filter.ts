@@ -1,3 +1,5 @@
+import type { Translate } from "./messages.ts";
+
 export const filterOperators = {
   is: { min: 1, max: Infinity },
   "is-not": { min: 1, max: Infinity },
@@ -92,3 +94,106 @@ export const matchesFilters = (
   valueOf: (key: string) => unknown,
   filters: readonly GridFilter[],
 ): boolean => filters.every((filter) => matchesFilter(valueOf(filter.key), filter));
+
+export type FilterFieldType = "choice" | "text" | "number" | "date";
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+export interface FilterField {
+  key: string;
+  label: string;
+  type?: FilterFieldType;
+  options?: readonly (string | FilterOption)[];
+  operators?: readonly [FilterOperator, ...FilterOperator[]];
+}
+
+const defaultOperators = {
+  choice: ["is", "is-not"],
+  text: ["contains", "not-contains", "is"],
+  number: ["at-least", "at-most", "between", "is"],
+  date: ["is", "at-least", "at-most", "between"],
+} as const satisfies Record<FilterFieldType, readonly [FilterOperator, ...FilterOperator[]]>;
+
+export const filterFieldType = (field: FilterField): FilterFieldType =>
+  field.type ?? (field.options ? "choice" : "text");
+
+export const filterFieldOperators = (
+  field: FilterField,
+): readonly [FilterOperator, ...FilterOperator[]] =>
+  field.operators ?? defaultOperators[filterFieldType(field)];
+
+export const filterFieldOptions = (field: FilterField): FilterOption[] =>
+  (field.options ?? []).map((option) =>
+    typeof option === "string" ? { value: option, label: option } : option,
+  );
+
+export const isFilledFilter = (filter: GridFilter): boolean =>
+  isCompleteFilter(filter) && filter.values.every((value) => value.trim() !== "");
+
+export const withOperator = (
+  filter: GridFilter,
+  operator: FilterOperator,
+  field: FilterField,
+): GridFilter => {
+  const { min, max } = filterOperators[operator];
+  if (max === Infinity && filterFieldType(field) === "choice") return { ...filter, operator };
+  return {
+    ...filter,
+    operator,
+    values: Array.from({ length: min }, (_, at) => filter.values[at] ?? ""),
+  };
+};
+
+export const withFilter = (
+  filters: readonly GridFilter[],
+  key: string,
+  next: GridFilter | null,
+): GridFilter[] => {
+  const at = filters.findIndex((filter) => filter.key === key);
+  const others = filters.filter((filter) => filter.key !== key);
+  if (next === null) return others;
+  return at === -1 ? [...filters, next] : others.toSpliced(at, 0, next);
+};
+
+export const operatorText = (
+  operator: FilterOperator,
+  type: FilterFieldType,
+  t: Translate,
+): string =>
+  type === "date" && (operator === "at-least" || operator === "at-most")
+    ? t(`filter.date-${operator}`)
+    : t(`filter.${operator}`);
+
+export const filterText = (
+  filter: GridFilter,
+  field: FilterField,
+  t: Translate,
+  locale?: string,
+): string => {
+  const type = filterFieldType(field);
+  const text = (value: string) => {
+    if (type === "choice")
+      return filterFieldOptions(field).find((option) => option.value === value)?.label ?? value;
+    if (type === "number" && value.trim() !== "" && Number.isFinite(Number(value)))
+      return new Intl.NumberFormat(locale).format(Number(value));
+    const instant = type === "date" ? instantOf(value) : Number.NaN;
+    return Number.isNaN(instant)
+      ? value
+      : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(instant);
+  };
+  const values = filter.values.map(text);
+  const said =
+    filter.operator === "between"
+      ? t("filter.range", { low: values[0] ?? "", high: values[1] ?? "" })
+      : values.length > 2
+        ? t("filter.anyOf", { count: values.length })
+        : new Intl.ListFormat(locale, { type: "disjunction" }).format(values);
+  return t("filter.clause", {
+    field: field.label,
+    operator: operatorText(filter.operator, type, t),
+    values: said,
+  }).trim();
+};

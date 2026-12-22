@@ -1,4 +1,7 @@
+@import "./button.css";
 @import "./checkbox.css";
+@import "./icon.css";
+@import "./menu.css";
 @import "./native-select.css";
 @import "./pagination.css";
 @import "./table.css";
@@ -14,6 +17,64 @@
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-data-table__toolbar {
+    display: flex;
+    align-items: start;
+    gap: var(--culmen-space-3);
+  }
+
+  .culmen-data-table__tools {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .culmen-data-table__columns {
+    flex: none;
+  }
+
+  .culmen-data-table__group > .culmen-table__header {
+    padding-block-start: var(--culmen-space-4);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-data-table__group-count {
+    margin-inline-start: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-weight: var(--culmen-font-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-data-table:has(> .culmen-data-table__bulk)
+    .culmen-data-table__table
+    :is(a, button, input) {
+    scroll-margin-block-end: 8rem;
+  }
+
+  .culmen-data-table__bulk {
+    position: sticky;
+    inset-block-end: var(--culmen-space-2);
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-2);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    box-shadow: var(--culmen-shadow-overlay);
+  }
+
+  .culmen-data-table__bulk-count {
+    padding-inline: var(--culmen-space-2);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-data-table__bulk-clear {
+    margin-inline-start: auto;
   }
 
   .culmen-data-table__table th:has(> .culmen-data-table__select),

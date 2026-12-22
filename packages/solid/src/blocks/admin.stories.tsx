@@ -3,10 +3,10 @@ import "@culmen/css/button.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/data-table.css";
 import "@culmen/css/field.css";
+import "@culmen/css/filter-bar.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/input-group.css";
-import "@culmen/css/native-select.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/radio-group.css";
 import "@culmen/css/switch.css";
@@ -14,20 +14,24 @@ import "@culmen/css/table.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import "@culmen/css/visually-hidden.css";
+import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
 import type { JSX } from "@solidjs/web";
+import { createMemo, createSignal, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
 import { DataTable } from "../data-table/data-table.tsx";
+import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
-import { NativeSelect } from "../native-select/native-select.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Switch } from "../switch/switch.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { withIcons } from "../story-support/icons.tsx";
 
 interface Member {
@@ -80,7 +84,7 @@ const meta = {
   title: "Blocks/Data and settings",
   decorators: [withIcons],
   parameters: {
-    screenshot: { width: 1024, height: 700 },
+    screenshot: { width: 1024, height: 820 },
     layout: "fullscreen",
     docs: { story: { height: "48rem" } },
   },
@@ -90,68 +94,127 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const MembersTable: Story = {
-  render: () =>
-    page(
-      "Members",
-      "People who can open this workspace.",
-      <Button startIcon="user-add">Invite people</Button>,
-      <>
+const memberFields: FilterField[] = [
+  { key: "role", label: "Role", options: ["Owner", "Admin", "Editor", "Viewer"] },
+  { key: "status", label: "Status", options: ["Active", "Invited", "Suspended"] },
+];
+
+function Members(props: {
+  filters?: readonly GridFilter[];
+  selection?: readonly string[];
+  groupBy?: string;
+}) {
+  const [query, setQuery] = createSignal("");
+  const [filters, setFilters] = createSignal<readonly GridFilter[]>(
+    untrack(() => props.filters ?? []),
+  );
+  const found = createMemo(() => {
+    const text = query().trim().toLowerCase();
+    return members.filter((member) =>
+      [member.name, member.email].some((value) => value.toLowerCase().includes(text)),
+    );
+  });
+  const shown = createMemo(() =>
+    found().filter((member) => matchesFilters((key) => member[key as keyof Member], filters())),
+  );
+  return (
+    <DataTable
+      caption="Members"
+      data={found()}
+      filters={filters()}
+      groupBy={props.groupBy ?? null}
+      getRowId={(member) => member.id}
+      rowLabel={(member) => member.name}
+      selectable
+      columnChoice
+      defaultSelection={props.selection ?? []}
+      defaultPageSize={6}
+      toolbar={
         <div
           style={{
             display: "grid",
-            "grid-template-columns": "1fr 12rem",
-            gap: "1rem",
-            "align-items": "end",
+            "grid-template-columns": "16rem 1fr",
+            gap: "0.75rem",
+            "align-items": "start",
           }}
         >
-          <InputGroup
-            label="Search members"
-            type="search"
-            name="query"
-            start={<Icon name="search" decorative />}
-          />
-          <NativeSelect
-            label="Role"
-            name="role"
-            defaultValue="Any role"
-            items={["Any role", "Owner", "Admin", "Editor", "Viewer"]}
+          <div style={{ "margin-block-start": "calc(-1 * var(--culmen-space-1-5))" }}>
+            <InputGroup
+              label={<VisuallyHidden>Search members</VisuallyHidden>}
+              type="search"
+              name="query"
+              size="sm"
+              placeholder="Name or email"
+              start={<Icon name="search" decorative />}
+              value={query()}
+              onValueChange={setQuery}
+            />
+          </div>
+          <FilterBar
+            fields={memberFields}
+            filters={filters()}
+            onFiltersChange={setFilters}
+            resultCount={shown().length}
           />
         </div>
-        <DataTable
-          caption="Members"
-          data={members}
-          getRowId={(member) => member.id}
-          rowLabel={(member) => member.name}
-          selectable
-          defaultPageSize={5}
-          columns={[
-            { key: "name", header: "Name", sortable: true },
-            { key: "email", header: "Email", sortable: true },
-            { key: "role", header: "Role" },
-            {
-              key: "status",
-              header: "Status",
-              cell: (member) => (
-                <Badge variant={statusVariant[member.status]}>{member.status}</Badge>
-              ),
-            },
-            {
-              key: "actions",
-              header: "Actions",
-              align: "end",
-              cell: (member) => (
-                <div style={{ display: "inline-flex", gap: "var(--culmen-space-1)" }}>
-                  <IconButton icon="edit" size="sm" aria-label={`Edit ${member.name}`} />
-                  <IconButton icon="delete" size="sm" danger aria-label={`Remove ${member.name}`} />
-                </div>
-              ),
-            },
-          ]}
-        />
-      </>,
+      }
+      bulkActions={() => (
+        <>
+          <Button variant="outline" size="sm" startIcon="edit">
+            Change role
+          </Button>
+          <Button variant="outline" size="sm" danger startIcon="delete">
+            Remove
+          </Button>
+        </>
+      )}
+      columns={[
+        { key: "name", header: "Name", sortable: true, hideable: false },
+        { key: "email", header: "Email", sortable: true },
+        { key: "role", header: "Role" },
+        {
+          key: "status",
+          header: "Status",
+          cell: (member) => <Badge variant={statusVariant[member.status]}>{member.status}</Badge>,
+        },
+        {
+          key: "actions",
+          header: "Actions",
+          align: "end",
+          hideable: false,
+          cell: (member) => (
+            <div style={{ display: "inline-flex", gap: "var(--culmen-space-1)" }}>
+              <IconButton icon="edit" size="sm" aria-label={`Edit ${member.name}`} />
+              <IconButton icon="delete" size="sm" danger aria-label={`Remove ${member.name}`} />
+            </div>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+const membersPage = (children: JSX.Element) =>
+  page(
+    "Members",
+    "People who can open this workspace.",
+    <Button startIcon="user-add">Invite people</Button>,
+    children,
+  );
+
+export const MembersTable: Story = { render: () => membersPage(<Members />) };
+
+export const MembersFiltered: Story = {
+  render: () =>
+    membersPage(
+      <Members
+        filters={[{ key: "role", operator: "is", values: ["Editor", "Viewer"] }]}
+        selection={["omar", "mona"]}
+      />,
     ),
 };
+
+export const MembersByRole: Story = { render: () => membersPage(<Members groupBy="role" />) };
 
 export const SettingsTabs: Story = {
   render: () =>

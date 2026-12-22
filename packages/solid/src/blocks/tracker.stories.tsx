@@ -9,6 +9,7 @@ import "@culmen/css/dialog.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/field.css";
+import "@culmen/css/filter-bar.css";
 import "@culmen/css/grid.css";
 import "@culmen/css/heading.css";
 import "@culmen/css/icon.css";
@@ -17,7 +18,6 @@ import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
-import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
@@ -30,7 +30,8 @@ import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { IconName } from "@culmen/icons";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { urlText } from "@culmen/core/url-state";
+import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
+import { urlFilters, urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
@@ -42,6 +43,7 @@ import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
+import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -49,7 +51,6 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
-import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
@@ -67,6 +68,11 @@ import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
 const priorities = ["Urgent", "High", "Medium", "Low"] as const;
 const people = ["Ada Okafor", "Grace Lin", "Omar Haddad", "Lena Fischer"] as const;
+
+const filterFields: FilterField[] = [
+  { key: "priority", label: "Priority", options: [...priorities] },
+  { key: "assignee", label: "Assignee", options: [...people] },
+];
 
 interface Issue {
   id: string;
@@ -141,6 +147,7 @@ interface Place {
   view: ViewName;
   issue: string | null;
   query: string;
+  filters: readonly GridFilter[];
 }
 
 const statusIcon: Record<Issue["status"], { name: IconName; color: string }> = {
@@ -194,6 +201,14 @@ function Tracker(props: {
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
   const [issueId, setIssue] = createUrlState("issue", urlText(initial.issue ?? null), source);
   const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
+  const [filters, setFilters] = createUrlState(
+    "filter",
+    {
+      ...urlFilters,
+      parse: (raw) => (raw === null ? [...(initial.filters ?? [])] : urlFilters.parse(raw)),
+    },
+    source,
+  );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
@@ -201,8 +216,13 @@ function Tracker(props: {
   let filter: HTMLDivElement | undefined;
 
   const query = () => queryParam() ?? "";
-  const link = (next: Partial<Place>) =>
-    hashLink({ view: viewName(), issue: issueId(), q: query(), ...next });
+  const link = (next: Pick<Place, "issue">) =>
+    hashLink({
+      view: viewName(),
+      q: query(),
+      filter: urlFilters.serialize(filters()),
+      ...next,
+    });
 
   onCleanup(clearHash);
 
@@ -215,6 +235,7 @@ function Tracker(props: {
     return issues.filter(
       (issue) =>
         allowed.includes(issue.status) &&
+        matchesFilters((key) => issue[key as keyof Issue], filters()) &&
         (issue.title.toLowerCase().includes(text) || issue.id.toLowerCase().includes(text)),
     );
   });
@@ -301,7 +322,7 @@ function Tracker(props: {
           tabindex="-1"
           style={{
             display: "grid",
-            "grid-template-rows": "auto minmax(0, 1fr)",
+            "grid-template-rows": "auto auto minmax(0, 1fr)",
             "block-size": "45.5rem",
           }}
         >
@@ -351,6 +372,14 @@ function Tracker(props: {
               onClick={() => setHelp(true)}
             />
           </Stack>
+          <FilterBar
+            aria-label="Issue filters"
+            fields={filterFields}
+            filters={filters()}
+            onFiltersChange={setFilters}
+            resultCount={shown().length}
+            style={{ padding: "0.5rem 1rem", "border-block-end": border }}
+          />
           <SplitView.Root
             open={open() !== undefined}
             style={{ "--culmen-split-view-list-size": "calc(100% - 30rem)" }}
@@ -404,8 +433,14 @@ function Tracker(props: {
                         </Button>
                       }
                     >
-                      <Button variant="outline" onClick={() => setQuery("")}>
-                        Clear the filter
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setQuery("");
+                          setFilters([]);
+                        }}
+                      >
+                        Clear the filters
                       </Button>
                     </Show>
                   </Empty.Actions>
@@ -435,7 +470,7 @@ function Tracker(props: {
                               current={issueId() === issue.id}
                               style={{
                                 display: "grid",
-                                "grid-template-columns": "5rem minmax(0, 1fr) auto auto",
+                                "grid-template-columns": "5.5rem minmax(0, 1fr) auto auto",
                                 "align-items": "center",
                                 gap: "0.75rem",
                               }}
@@ -539,9 +574,6 @@ function Tracker(props: {
               )}
             </Show>
           </SplitView.Root>
-          <LiveRegion>
-            {shown().length === 1 ? "1 issue shown" : `${shown().length} issues shown`}
-          </LiveRegion>
         </Sidebar.Inset>
         <CommandPalette
           shortcut="mod+k"
@@ -651,7 +683,14 @@ export const TrackerThousandIssues: Story = {
 };
 
 export const TrackerFiltered: Story = {
-  render: () => <Tracker initial={{ view: "all", query: "retry" }} />,
+  render: () => (
+    <Tracker
+      initial={{
+        view: "all",
+        filters: [{ key: "assignee", operator: "is", values: ["Ada Okafor", "Omar Haddad"] }],
+      }}
+    />
+  ),
 };
 
 export const TrackerLoading: Story = { render: () => <Tracker load="loading" /> };

@@ -17,7 +17,7 @@ const meta = {
     ],
   },
   render: (args) => (
-    <div style={{ "inline-size": "28rem" }}>
+    <div style={{ "inline-size": "22rem" }}>
       <SegmentedBar {...args} />
     </div>
   ),

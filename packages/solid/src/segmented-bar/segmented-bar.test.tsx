@@ -21,7 +21,7 @@ test("fills the bar when the parts pass max, and skips a value that is not a num
         segments={[
           { label: "Spent", value: 15 },
           { label: "Planned", value: 5 },
-          { label: "Unknown", value: Number.NaN },
+          { label: "Rent", value: Number.NaN },
         ]}
       />
     ),
@@ -31,6 +31,7 @@ test("fills the bar when the parts pass max, and skips a value that is not a num
   const segments = [...document.querySelectorAll<HTMLElement>(".culmen-segmented-bar__segment")];
   expect(segments.map((segment) => segment.style.inlineSize)).toEqual(["75%", "25%"]);
   expect(document.querySelector("[data-remainder]")!.textContent).toBe("Left0");
+  expect(document.querySelectorAll("li")[2]!.textContent).toBe("RentUnknown");
   dispose();
 });
 

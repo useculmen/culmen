@@ -1,17 +1,34 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import {
+  children,
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+  untrack,
+  type Accessor,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   ariaSort,
+  columnValue,
   createDataTable,
   currentSort,
   pageAnnouncement,
+  pageGroups,
   pageSizeAnnouncement,
   sortAnnouncement,
+  toggleColumn,
   type DataTableColumn,
   type DataTableSort,
 } from "@culmen/core/data-table";
 import type { SpecProps } from "@culmen/core";
+import type { GridFilter } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
+import { Button } from "../button/button.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { Menu } from "../menu/menu.tsx";
 import { Pagination } from "../pagination/pagination.tsx";
 import { Table } from "../table/table.tsx";
 import { useLocale } from "../locale/locale.tsx";
@@ -40,19 +57,27 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   defaultSelection?: readonly string[];
   manual?: boolean;
   rowCount?: number;
+  filters?: readonly GridFilter[];
+  groupBy?: string | null;
+  hiddenColumns?: readonly string[];
+  defaultHiddenColumns?: readonly string[];
+  columnChoice?: boolean;
+  toolbar?: JSX.Element;
+  bulkActions?: (ids: Accessor<readonly string[]>) => JSX.Element;
   empty?: JSX.Element;
   rowLabel?: (row: T) => string;
   onSortChange?: (sort: DataTableSort | null) => void;
   onSelectionChange?: (ids: string[]) => void;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  onHiddenColumnsChange?: (keys: string[]) => void;
   class?: string;
 }
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useLocale();
   const [status, setStatus] = createSignal("");
-  const { table, control, update } = createDataTable<T>({
+  const { table, control, update, selected } = createDataTable<T>({
     ...untrack(() => ({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
       defaultPage: props.page ?? props.defaultPage,
@@ -64,7 +89,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       setStatus(sortAnnouncement(column?.header ?? "", sort));
       props.onSortChange?.(sort);
     },
-    onSelectionChange: (ids) => props.onSelectionChange?.(ids),
+    onSelectionChange: (ids) => {
+      if (props.bulkActions) setStatus(t("dataTable.selectedCount", { count: ids.length }));
+      props.onSelectionChange?.(ids);
+    },
     onPageChange: (page) => {
       setStatus(pageAnnouncement(page, table.getPageCount()));
       props.onPageChange?.(page);
@@ -81,9 +109,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     selectable: props.selectable ?? false,
     manual: props.manual ?? false,
     ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),
+    ...(props.filters === undefined ? {} : { filters: props.filters }),
+    groupBy: props.groupBy ?? null,
   }));
   let applied = untrack(source);
-  update(applied);
+  untrack(() => update(applied));
   const [version, setVersion] = createSignal(0);
   const subscription = table.store.subscribe(() => setVersion((count) => count + 1));
   onCleanup(() => subscription.unsubscribe());
@@ -109,17 +139,32 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     version();
     return {
       headers: table.getHeaderGroups()[0]!.headers,
-      rows: table.getRowModel().rows,
+      groups: pageGroups(table),
       sort: currentSort(table),
       page: table.atoms.pagination.get().pageIndex + 1,
       pageSize: table.atoms.pagination.get().pageSize,
       pageCount: Math.max(table.getPageCount(), 1),
-      selected: Object.values(table.atoms.rowSelection.get()).filter(Boolean).length,
+      selection: selected(),
       allSelected: table.getIsAllPageRowsSelected(),
       someSelected: table.getIsSomePageRowsSelected(),
-      total: props.rowCount ?? props.data.length,
+      total: props.rowCount ?? table.options.data.length,
     };
   });
+
+  const [ownHidden, setOwnHidden] = createSignal<readonly string[]>(
+    untrack(() => props.defaultHiddenColumns ?? []),
+  );
+  const hidden = () => props.hiddenColumns ?? ownHidden();
+  const shownColumns = createMemo(() =>
+    props.columns.filter((entry) => entry.hideable === false || !hidden().includes(entry.key)),
+  );
+  const showColumn = (key: string, shown: boolean) => {
+    const next = toggleColumn(hidden(), key, shown);
+    setOwnHidden(next);
+    props.onHiddenColumnsChange?.(next);
+  };
+  const width = () => shownColumns().length + (props.selectable ? 1 : 0);
+  const selectedIds = createMemo(() => state().selection.ids);
 
   let selectAll: HTMLInputElement | undefined;
   createEffect(
@@ -129,15 +174,60 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     },
   );
 
+  const toolbar = children(() => props.toolbar);
+  let bulk: HTMLDivElement | undefined;
+  const returnBulkFocus = () => {
+    if (!bulk?.contains(document.activeElement)) return;
+    queueMicrotask(() => {
+      if (document.activeElement === document.body) selectAll?.focus();
+    });
+  };
+
   const column = (key: string) => props.columns.find((entry) => entry.key === key)!;
   const label = (row: T) =>
     props.rowLabel?.(row) ?? String((row as Record<string, unknown>)[props.columns[0]!.key]);
+
+  const groupLabel = (row: T | undefined) => {
+    const key = props.groupBy;
+    if (!key || !row) return null;
+    const entry = props.columns.find((candidate) => candidate.key === key);
+    const value = columnValue(row, key, entry);
+    if (value === null || value === undefined || value === "") return t("dataTable.noGroup");
+    return entry?.cell?.(row) ?? String(value);
+  };
 
   return (
     <div
       class={["culmen-data-table", props.class]}
       data-selectable={props.selectable ? "" : undefined}
     >
+      <Show when={toolbar() !== undefined || props.columnChoice}>
+        <div class="culmen-data-table__toolbar">
+          <div class="culmen-data-table__tools">{toolbar()}</div>
+          <Show when={props.columnChoice}>
+            <Menu.Root onCheckedChange={(shown, { value }) => showColumn(String(value), shown)}>
+              <Menu.Trigger class="culmen-data-table__columns" variant="outline" size="sm">
+                <Icon name="columns" size="sm" decorative />
+                {t("dataTable.columns")}
+              </Menu.Trigger>
+              <Menu.Content align="end">
+                <For each={props.columns.filter((entry) => entry.hideable !== false)}>
+                  {(entry) => (
+                    <Menu.CheckboxItem
+                      value={entry.key}
+                      checked={!hidden().includes(entry.key)}
+                      disabled={shownColumns().length === 1 && !hidden().includes(entry.key)}
+                      closeOnSelect={false}
+                    >
+                      {entry.header}
+                    </Menu.CheckboxItem>
+                  )}
+                </For>
+              </Menu.Content>
+            </Menu.Root>
+          </Show>
+        </div>
+      </Show>
       <Table.Root class="culmen-data-table__table" density={props.density ?? "comfortable"}>
         <Table.Caption>{props.caption}</Table.Caption>
         <Table.Head>
@@ -158,9 +248,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 />
               </Table.Header>
             </Show>
-            <For each={state().headers}>
+            <For
+              each={state().headers.filter((header) =>
+                shownColumns().includes(column(header.column.id)),
+              )}
+            >
               {(header) => {
-                const entry = column(header.column.id);
+                const entry = untrack(() => column(header.column.id));
                 return (
                   <Table.Header
                     align={entry.align ?? "start"}
@@ -190,58 +284,104 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
             </For>
           </Table.Row>
         </Table.Head>
-        <Table.Body>
-          <For
-            each={state().rows}
-            fallback={
-              <Table.Row>
-                <Table.Cell
-                  class="culmen-data-table__empty"
-                  colspan={props.columns.length + (props.selectable ? 1 : 0)}
-                >
-                  {props.empty ?? t("dataTable.empty")}
-                </Table.Cell>
-              </Table.Row>
-            }
-          >
-            {(row) => (
-              <Table.Row selected={(version(), row.getIsSelected())}>
-                <Show when={props.selectable}>
-                  <Table.Cell>
-                    <input
-                      class="culmen-checkbox__input culmen-data-table__select"
-                      type="checkbox"
-                      aria-label={t("dataTable.selectRow", { label: label(row.original) })}
-                      checked={(version(), row.getIsSelected())}
-                      onClick={(event) => {
-                        row.getToggleSelectedHandler()(event);
-                        event.currentTarget.checked = row.getIsSelected();
-                      }}
-                    />
-                  </Table.Cell>
-                </Show>
-                <For each={props.columns}>
-                  {(entry) => (
-                    <Table.Cell align={entry.align ?? "start"}>
-                      {entry.cell?.(row.original) ?? String(row.getValue(entry.key) ?? "")}
+        <For each={state().groups} keyed={(group) => group.key}>
+          {(group) => (
+            <Table.Body>
+              <Show when={props.groupBy && group().rows.length > 0}>
+                <Table.Row class="culmen-data-table__group">
+                  <Table.Header scope="rowgroup" colspan={width()}>
+                    {groupLabel(group().rows[0]?.original)}
+                    <Show when={group().count !== null}>
+                      <span class="culmen-data-table__group-count">{group().count}</span>
+                    </Show>
+                  </Table.Header>
+                </Table.Row>
+              </Show>
+              <For
+                each={group().rows}
+                fallback={
+                  <Table.Row>
+                    <Table.Cell class="culmen-data-table__empty" colspan={width()}>
+                      {props.empty ?? t("dataTable.empty")}
                     </Table.Cell>
-                  )}
-                </For>
-              </Table.Row>
-            )}
-          </For>
-        </Table.Body>
+                  </Table.Row>
+                }
+              >
+                {(row) => (
+                  <Table.Row selected={(version(), row.getIsSelected())}>
+                    <Show when={props.selectable}>
+                      <Table.Cell>
+                        <input
+                          class="culmen-checkbox__input culmen-data-table__select"
+                          type="checkbox"
+                          aria-label={t("dataTable.selectRow", { label: label(row.original) })}
+                          checked={(version(), row.getIsSelected())}
+                          onClick={(event) => {
+                            row.getToggleSelectedHandler()(event);
+                            event.currentTarget.checked = row.getIsSelected();
+                          }}
+                        />
+                      </Table.Cell>
+                    </Show>
+                    <For each={shownColumns()}>
+                      {(entry) => (
+                        <Table.Cell align={entry.align ?? "start"}>
+                          {entry.cell?.(row.original) ??
+                            String(columnValue(row.original, entry.key, entry) ?? "")}
+                        </Table.Cell>
+                      )}
+                    </For>
+                  </Table.Row>
+                )}
+              </For>
+            </Table.Body>
+          )}
+        </For>
       </Table.Root>
+      <Show when={props.selectable && state().selection.ids.length > 0 && props.bulkActions}>
+        {(actions) => {
+          onCleanup(returnBulkFocus);
+          return (
+            <div
+              ref={bulk}
+              class="culmen-data-table__bulk"
+              role="group"
+              aria-label={t("dataTable.bulk")}
+            >
+              <span class="culmen-data-table__bulk-count">
+                {state().selection.hidden === 0
+                  ? t("dataTable.selectedCount", { count: selectedIds().length })
+                  : t("dataTable.selectedHidden", {
+                      count: selectedIds().length,
+                      hidden: state().selection.hidden,
+                    })}
+              </span>
+              {actions()(selectedIds)}
+              <Button
+                class="culmen-data-table__bulk-clear"
+                variant="ghost"
+                size="sm"
+                onClick={() => table.resetRowSelection(true)}
+              >
+                {t("dataTable.clearSelection")}
+              </Button>
+            </div>
+          );
+        }}
+      </Show>
       <div class="culmen-data-table__footer">
         <Show when={props.selectable}>
           <span class="culmen-data-table__count">
-            {state().selected} of {state().total} rows selected
+            {t("dataTable.selected", {
+              count: state().selection.ids.length - state().selection.hidden,
+              total: state().total,
+            })}
           </span>
         </Show>
         <Show when={props.pageSizes}>
           {(sizes) => (
             <label class="culmen-data-table__page-size">
-              Rows per page
+              {t("dataTable.rowsPerPage")}
               <span class="culmen-native-select" data-size="sm">
                 <select
                   class="culmen-native-select__input"
