@@ -1,0 +1,35 @@
+import type { BlockSpec } from "./index.ts";
+
+export default {
+  name: "Issue tracker",
+  summary:
+    "An issue list grouped by status with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
+  components: [
+    "activity-log",
+    "alert",
+    "app-shell",
+    "avatar",
+    "badge",
+    "button",
+    "command-palette",
+    "dialog",
+    "empty",
+    "filter-bar",
+    "grid",
+    "heading",
+    "icon",
+    "icon-button",
+    "input-group",
+    "link-list",
+    "native-select",
+    "shortcut-list",
+    "sidebar",
+    "skeleton",
+    "split-view",
+    "stack",
+    "text",
+    "text-area",
+    "text-field",
+    "visually-hidden",
+  ],
+} as const satisfies BlockSpec;

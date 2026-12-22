@@ -1,0 +1,18 @@
+import type { BlockSpec } from "./index.ts";
+
+export default {
+  name: "Coding agent workspace",
+  summary:
+    "Resizable panes with the project files, the agent's plan and status, terminal output, file changes, a diff and checkpoints.",
+  components: [
+    "agent-status",
+    "checkpoint",
+    "diff-view",
+    "file-changes",
+    "file-icon",
+    "plan",
+    "resizable",
+    "terminal-output",
+    "tree",
+  ],
+} as const satisfies BlockSpec;
