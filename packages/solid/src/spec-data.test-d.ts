@@ -101,6 +101,8 @@ import type rating from "@culmen/core/specs/rating";
 import type { RatingProps } from "./rating/rating.tsx";
 import type tagsInput from "@culmen/core/specs/tags-input";
 import type { TagsInputProps } from "./tags-input/tags-input.tsx";
+import type colorPicker from "@culmen/core/specs/color-picker";
+import type { ColorPickerProps } from "./color-picker/color-picker.tsx";
 import type segmentedControl from "@culmen/core/specs/segmented-control";
 import type { SegmentedControlProps } from "./segmented-control/segmented-control.tsx";
 import type listbox from "@culmen/core/specs/listbox";
@@ -175,6 +177,7 @@ export type SpecDataMatchesProps = AllMatch<{
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
   Rating: Matches<typeof rating, RatingProps>;
   TagsInput: Matches<typeof tagsInput, TagsInputProps>;
+  ColorPicker: Matches<typeof colorPicker, ColorPickerProps>;
   SegmentedControl: Matches<typeof segmentedControl, SegmentedControlProps>;
   Listbox: Matches<typeof listbox, ListboxProps<boolean>>;
   Autocomplete: Matches<typeof autocomplete, AutocompleteProps>;

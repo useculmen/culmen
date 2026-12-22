@@ -17,6 +17,7 @@ export * from "./change-review.ts";
 export * from "./chart.ts";
 export * from "./checkpoint.ts";
 export * from "./code-block.ts";
+export * from "./color-picker.ts";
 export * from "./combobox.ts";
 export * from "./command-palette.ts";
 export * from "./conversation.ts";

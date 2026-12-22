@@ -67,6 +67,7 @@ import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { TagsInput } from "./tags-input/tags-input.tsx";
@@ -459,6 +460,17 @@ start();`)}
     press: pressTargets.button,
     ...view((change) => <TagsInput label="Tags" defaultValue={["css"]} onValueChange={change} />),
   },
+  {
+    name: "ColorPicker",
+    reason: "input-commit",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.clear(container.querySelector("input")!);
+      await userEvent.keyboard("red{Enter}");
+    },
+    shown: value,
+    ...view((change) => (
+      <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
     )),
   },
   {

@@ -23,6 +23,7 @@ import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { Question } from "./question/question.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
@@ -110,6 +111,12 @@ const controls = [
     "Admin",
   ],
   ["Rating", () => <Rating label="Field" defaultValue={2} />, "setValue", "2", "5"],
+  [
+    "ColorPicker",
+    () => <ColorPicker label="Field" defaultValue="#0ea5e9" />,
+    "setValue",
+    "#0ea5e9",
+    "#22c55e",
   ],
   ["Slider", () => <Slider label="Field" defaultValue={20} />, "setValue", 20, 60],
   [

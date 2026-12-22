@@ -96,6 +96,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   SegmentedControl: choices,
   Rating: { ...field, value: { "@path": "/count" } },
   TagsInput: { ...field, value: { "@path": "/values" } },
+  ColorPicker: field,
   Select: choices,
   Text: content,
   Badge: content,
