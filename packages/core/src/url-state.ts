@@ -1,4 +1,5 @@
 import type { DataTableSort } from "./data-table.ts";
+import { isCompleteFilter, isFilterOperator, type GridFilter } from "./filter.ts";
 
 export interface UrlCodec<T> {
   parse: (raw: string | null) => T;
@@ -52,6 +53,32 @@ export const urlRange: UrlCodec<readonly [string, string] | null> = {
     return parts.length === 2 && parts[0] && parts[1] ? [parts[0], parts[1]] : null;
   },
   serialize: (value) => (value === null ? null : `${value[0]}..${value[1]}`),
+};
+
+export const urlFilters: UrlCodec<GridFilter[]> = {
+  parse: (raw) =>
+    (raw?.split(";") ?? []).flatMap((clause) => {
+      const [key = "", operator = "", values] = clause.split(":");
+      if (!isFilterOperator(operator)) return [];
+      const filter: GridFilter = {
+        key: decode(key),
+        operator,
+        values: values === undefined ? [] : values.split(",").map(decode),
+      };
+      return isCompleteFilter(filter) ? [filter] : [];
+    }),
+  serialize: (filters) => {
+    const clauses = filters
+      .filter(isCompleteFilter)
+      .map(({ key, operator, values }) =>
+        [
+          encodeURIComponent(key),
+          operator,
+          ...(values.length === 0 ? [] : [values.map(encodeURIComponent).join(",")]),
+        ].join(":"),
+      );
+    return clauses.length === 0 ? null : clauses.join(";");
+  },
 };
 
 export type UrlHistory = "push" | "replace";

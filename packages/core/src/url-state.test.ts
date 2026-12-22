@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
+import type { GridFilter } from "./filter.ts";
 import {
   readUrlParam,
+  urlFilters,
   urlFlag,
   urlInteger,
   urlList,
@@ -59,6 +61,28 @@ test("codecs fall back on absent or malformed values", () => {
   expect(urlSort.parse("-")).toBeNull();
   expect(urlRange.parse("2026-01-01")).toBeNull();
   expect(urlRange.parse("a..b..c")).toBeNull();
+});
+
+test("filters round-trip as readable clauses", () => {
+  const filters: GridFilter[] = [
+    { key: "status", operator: "is", values: ["In progress", "a,b;c:d", "%"] },
+    { key: "due:date", operator: "between", values: ["2026-01-01", "2026-01-31"] },
+    { key: "assignee", operator: "empty", values: [] },
+  ];
+  expect(roundTrip(urlFilters, filters)).toEqual(filters);
+  expect(urlFilters.serialize([{ key: "status", operator: "is", values: ["Todo", "Done"] }])).toBe(
+    "status:is:Todo,Done",
+  );
+  expect(urlFilters.serialize([{ key: "status", operator: "is", values: [] }])).toBeNull();
+});
+
+test("filters drop clauses they cannot read and keep the rest", () => {
+  const todo = { key: "status", operator: "is", values: ["Todo"] };
+  expect(urlFilters.parse("status:is:Todo;status:like:x;:is:x;due:between:2026;;junk")).toEqual([
+    todo,
+  ]);
+  expect(urlFilters.parse("status:toString:x")).toEqual([]);
+  expect(urlFilters.parse(null)).toEqual([]);
 });
 
 test("writeUrlParam keeps other params and removes the param on its default", () => {
