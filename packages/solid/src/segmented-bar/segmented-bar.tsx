@@ -26,7 +26,7 @@ export interface SegmentedBarProps
 }
 
 export function SegmentedBar(props: SegmentedBarProps) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const merged = merge({ size: "md" } as const, props);
   const rest = omit(merged, "size", "segments", "max", "remainderLabel", "format", "class");
   const bar = createMemo(() => {
@@ -44,7 +44,7 @@ export function SegmentedBar(props: SegmentedBarProps) {
       label,
       series: index + 1,
       share: total === 0 ? 0 : (amounts[index]! / total) * 100,
-      text: number.format(value),
+      text: Number.isFinite(value) ? number.format(value) : t("segmentedBar.unknown"),
     }));
     return { parts, remainder: number.format(total - used) };
   });

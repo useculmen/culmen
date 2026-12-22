@@ -12,7 +12,7 @@ const meta = {
   component: DescriptionList.Root,
   parameters: { spec },
   render: (args) => (
-    <div style={{ "inline-size": "24rem" }}>
+    <div style={{ "inline-size": "22rem" }}>
       <DescriptionList.Root {...args}>
         <DescriptionList.Item term="Owner">Ada Okafor</DescriptionList.Item>
         <DescriptionList.Item term="Team">Platform</DescriptionList.Item>

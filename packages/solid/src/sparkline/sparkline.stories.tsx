@@ -55,7 +55,7 @@ const services = [
 
 export const InTable: Story = {
   render: () => (
-    <div style={{ "inline-size": "28rem" }}>
+    <div style={{ "inline-size": "22rem" }}>
       <Table.Root>
         <Table.Head>
           <Table.Row>
