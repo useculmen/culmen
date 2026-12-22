@@ -57,4 +57,13 @@
       column-gap: var(--culmen-space-4);
     }
   }
+
+  .culmen-checkbox-group[data-card] > .culmen-checkbox-group__items {
+    gap: var(--culmen-space-2);
+
+    .culmen-checkbox-group[data-orientation="horizontal"] > & {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    }
+  }
 }

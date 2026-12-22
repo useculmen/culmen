@@ -1,5 +1,5 @@
 import { choiceAction } from "../action-data.ts";
-import { choicesData, fieldData, nameData } from "../field-data.ts";
+import { describedChoicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const radio = (value: string, label: string, disabled = false) =>
@@ -11,6 +11,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Picks exactly one option from a short list of native radio buttons, with a group label, help text and an error message.",
+  behavior: [
+    "With card, each option is drawn as a box that is one target, for options that need a line of explanation. Cards sit side by side with the horizontal orientation, and stack when there is no room.",
+    "An option's description is read out after its name.",
+  ],
   parts: {
     root: { element: "fieldset" },
     label: { element: "legend" },
@@ -20,14 +24,16 @@ export default defineSpec({
     input: { element: "input" },
     error: { element: "p" },
     text: { element: "span" },
+    itemDescription: { element: "span" },
   },
   props: {
     orientation: { type: ["vertical", "horizontal"], default: "vertical" },
+    card: { type: "boolean", default: false },
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
-  data: { ...fieldData, ...nameData, ...choicesData },
+  data: { ...fieldData, ...nameData, ...describedChoicesData },
   state: {
     value: { type: "string | null", holds: "The value of the selected radio" },
   },
@@ -41,13 +47,20 @@ export default defineSpec({
     },
     attributes: {
       orientation: ["data-orientation", "aria-orientation"],
+      card: "data-card",
       required: ["data-required", "aria-required", { on: "input", name: "required" }],
       disabled: ["data-disabled", "disabled"],
       invalid: ["data-invalid", "aria-invalid"],
     },
     forward: "input",
   },
-  dataAttributes: ["data-orientation", "data-required", "data-disabled", "data-invalid"],
+  dataAttributes: [
+    "data-orientation",
+    "data-card",
+    "data-required",
+    "data-disabled",
+    "data-invalid",
+  ],
   cssVars: [
     "--culmen-radio-group-gap",
     "--culmen-radio-size",
@@ -66,7 +79,10 @@ export default defineSpec({
     role: "radiogroup",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
-  useWhen: ["The user picks exactly one option from a short list, and seeing every option helps"],
+  useWhen: [
+    "The user picks exactly one option from a short list, and seeing every option helps",
+    "The options need a line of explanation, such as plans: set card",
+  ],
   doNotUseWhen: [
     "The list is long or space is tight: use Select",
     "The user picks any number of options: use CheckboxGroup",

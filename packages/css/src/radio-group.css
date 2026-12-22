@@ -124,7 +124,71 @@
     }
   }
 
+  .culmen-radio-group[data-card] > .culmen-radio-group__items {
+    gap: var(--culmen-space-2);
+
+    .culmen-radio-group[data-orientation="horizontal"] > & {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    }
+  }
+
+  .culmen-radio-group__item:has(> .culmen-radio-group__item-description) {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0;
+  }
+
+  .culmen-radio-group__item-description {
+    grid-column: 2;
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-radio-group[data-card] .culmen-radio-group__item {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+
+    &:has(:checked) {
+      border-color: var(--culmen-color-accent-bg);
+      box-shadow: inset 0 0 0 var(--culmen-border-width-hairline) var(--culmen-color-accent-bg);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+
+      :focus-visible {
+        outline: none;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:has(:disabled)) {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    .culmen-radio-group[data-invalid] & {
+      border-color: var(--culmen-color-danger-border);
+    }
+
+    .culmen-radio-group__text {
+      font-weight: var(--culmen-font-weight-medium);
+    }
+  }
+
   @media (forced-colors: active) {
+    .culmen-radio-group[data-card] .culmen-radio-group__item:has(:checked) {
+      border-color: Highlight;
+    }
+
     .culmen-radio-group__input {
       forced-color-adjust: none;
       border-color: CanvasText;

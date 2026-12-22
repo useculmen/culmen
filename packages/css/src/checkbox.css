@@ -76,7 +76,62 @@
     }
   }
 
+  .culmen-checkbox:has(> .culmen-checkbox__description) {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0;
+  }
+
+  .culmen-checkbox__description {
+    grid-column: 2;
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-checkbox[data-card] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+
+    &:has(:checked, :indeterminate) {
+      border-color: var(--culmen-color-accent-bg);
+      box-shadow: inset 0 0 0 var(--culmen-border-width-hairline) var(--culmen-color-accent-bg);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+
+      :focus-visible {
+        outline: none;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:has(:disabled)) {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    &[data-invalid] {
+      border-color: var(--culmen-color-danger-border);
+    }
+
+    .culmen-checkbox__label {
+      font-weight: var(--culmen-font-weight-medium);
+    }
+  }
+
   @media (forced-colors: active) {
+    .culmen-checkbox[data-card]:has(:checked, :indeterminate) {
+      border-color: Highlight;
+    }
+
     .culmen-checkbox__input {
       forced-color-adjust: none;
       border-color: CanvasText;

@@ -12,6 +12,7 @@ export type RadioGroupOrientation = NonNullable<RadioGroupSpecProps["orientation
 export interface RadioGroupItemData {
   value: string;
   label: string;
+  description?: string;
   disabled?: boolean;
 }
 
@@ -31,12 +32,19 @@ export interface RadioGroupProps
 
 export function RadioGroup(props: RadioGroupProps) {
   const merged = merge(
-    { orientation: "vertical", required: false, disabled: false, invalid: false } as const,
+    {
+      orientation: "vertical",
+      card: false,
+      required: false,
+      disabled: false,
+      invalid: false,
+    } as const,
     props,
   );
   const rest = omit(
     merged,
     "orientation",
+    "card",
     "required",
     "disabled",
     "invalid",
@@ -72,6 +80,7 @@ export function RadioGroup(props: RadioGroupProps) {
       aria-invalid={merged.invalid ? "true" : undefined}
       disabled={merged.disabled}
       data-orientation={merged.orientation}
+      data-card={merged.card ? "" : undefined}
       data-required={merged.required ? "" : undefined}
       data-disabled={merged.disabled ? "" : undefined}
       data-invalid={merged.invalid ? "" : undefined}
@@ -86,24 +95,39 @@ export function RadioGroup(props: RadioGroupProps) {
       </Show>
       <div class="culmen-radio-group__items">
         <For each={items()} keyed={({ value }) => value}>
-          {(item) => (
-            <label
-              class="culmen-radio-group__item"
-              data-disabled={item().disabled ? "" : undefined}
-            >
-              <input
-                class="culmen-radio-group__input"
-                type="radio"
-                name={name()}
-                value={item().value}
-                required={merged.required}
-                disabled={item().disabled}
-                {...choice.given(item().value)}
-                onChange={(event) => choice.pick(item().value, event)}
-              />
-              <span class="culmen-radio-group__text">{item().label}</span>
-            </label>
-          )}
+          {(item) => {
+            const own = createUniqueId();
+            return (
+              <label
+                class="culmen-radio-group__item"
+                data-disabled={item().disabled ? "" : undefined}
+              >
+                <input
+                  class="culmen-radio-group__input"
+                  type="radio"
+                  name={name()}
+                  value={item().value}
+                  required={merged.required}
+                  disabled={item().disabled}
+                  aria-labelledby={item().description ? `${own}-text` : undefined}
+                  aria-describedby={item().description ? `${own}-help` : undefined}
+                  {...choice.given(item().value)}
+                  onChange={(event) => choice.pick(item().value, event)}
+                />
+                <span
+                  class="culmen-radio-group__text"
+                  id={item().description ? `${own}-text` : undefined}
+                >
+                  {item().label}
+                </span>
+                <Show when={item().description}>
+                  <span class="culmen-radio-group__item-description" id={`${own}-help`}>
+                    {item().description}
+                  </span>
+                </Show>
+              </label>
+            );
+          }}
         </For>
       </div>
       <Show when={help.error() !== undefined}>

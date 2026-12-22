@@ -58,7 +58,10 @@ const isTurnedOff = (element: HTMLElement) =>
     radios(element).every((input) => input.matches(":disabled")));
 
 const labelOf = (input: HTMLInputElement) =>
-  input.labels?.[0]?.textContent?.trim() || input.getAttribute("aria-label") || input.value;
+  document.getElementById(input.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() ||
+  input.labels?.[0]?.textContent?.trim() ||
+  input.getAttribute("aria-label") ||
+  input.value;
 
 const numberOf = (text: string) => (text === "" ? undefined : Number(text));
 

@@ -1,22 +1,26 @@
 "use client";
 
 import { changeFrom } from "@culmen/core/controls";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { classes } from "../classes.ts";
 import { useFormReset } from "../form-reset.ts";
 import { mergeRefs } from "../refs.ts";
 import type { CheckboxProps } from "./types.ts";
 
 export function Checkbox({
+  card = false,
   invalid = false,
   indeterminate = false,
   ref,
   onCheckedChange,
   onChange,
   className,
+  description,
   children,
   ...rest
 }: CheckboxProps) {
+  const id = useId();
+  const hasDescription = description !== undefined;
   const own = useRef<HTMLInputElement>(null);
   const attach = useMemo(() => mergeRefs(own, ref), [ref]);
   useLayoutEffect(() => {
@@ -29,6 +33,7 @@ export function Checkbox({
   return (
     <label
       className={classes("culmen-checkbox", className)}
+      data-card={card ? "" : undefined}
       data-disabled={rest.disabled ? "" : undefined}
       data-invalid={invalid ? "" : undefined}
     >
@@ -37,6 +42,9 @@ export function Checkbox({
         ref={attach}
         type="checkbox"
         className="culmen-checkbox__input"
+        {...(hasDescription
+          ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-description` }
+          : {})}
         aria-invalid={invalid ? "true" : undefined}
         onChange={(event) => {
           const input = event.currentTarget;
@@ -48,7 +56,14 @@ export function Checkbox({
           onChange?.(event);
         }}
       />
-      <span className="culmen-checkbox__label">{children}</span>
+      <span className="culmen-checkbox__label" id={hasDescription ? `${id}-label` : undefined}>
+        {children}
+      </span>
+      {hasDescription && (
+        <span className="culmen-checkbox__description" id={`${id}-description`}>
+          {description}
+        </span>
+      )}
     </label>
   );
 }

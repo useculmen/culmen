@@ -21,6 +21,7 @@ export type CheckboxGroupOrientation = NonNullable<CheckboxGroupSpecProps["orien
 export interface CheckboxGroupItemData {
   value: string;
   label: string;
+  description?: string;
   disabled?: boolean;
 }
 
@@ -43,12 +44,19 @@ export interface CheckboxGroupProps
 
 export function CheckboxGroup(props: CheckboxGroupProps) {
   const merged = merge(
-    { orientation: "vertical", required: false, disabled: false, invalid: false } as const,
+    {
+      orientation: "vertical",
+      card: false,
+      required: false,
+      disabled: false,
+      invalid: false,
+    } as const,
     props,
   );
   const rest = omit(
     merged,
     "orientation",
+    "card",
     "required",
     "disabled",
     "invalid",
@@ -114,6 +122,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
       aria-describedby={describedBy()}
       disabled={merged.disabled}
       data-orientation={merged.orientation}
+      data-card={merged.card ? "" : undefined}
       data-required={merged.required ? "" : undefined}
       data-disabled={merged.disabled ? "" : undefined}
       data-invalid={merged.invalid ? "" : undefined}
@@ -130,6 +139,8 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
         <For each={entries()} keyed={({ value }) => value}>
           {(item) => (
             <Checkbox
+              card={merged.card}
+              description={item().description}
               name={merged.name}
               value={item().value}
               required={merged.required && isEmpty()}
