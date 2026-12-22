@@ -13,6 +13,12 @@ export const questionFixture: readonly QuestionOption[] = [
   { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
 ];
 
+const named = (label: HTMLLabelElement) =>
+  [...label.children]
+    .filter((child) => child.ariaHidden !== "true")
+    .map((child) => child.textContent)
+    .join("");
+
 const radios = (root: HTMLElement) => [
   ...root.querySelectorAll<HTMLInputElement>(".culmen-question__input"),
 ];
@@ -32,10 +38,27 @@ export function describeQuestion(render: Render) {
     });
 
     test("names each option by its label and detail", () => {
-      expect(radios(mount()).map((input) => input.labels![0]!.textContent)).toEqual([
+      expect(radios(mount()).map((input) => named(input.labels![0]!))).toEqual([
         ...questionFixture.map((option) => option.label + option.detail),
         "Other",
       ]);
+    });
+
+    test("numbers each option, on screen and as its key shortcut", () => {
+      const root = mount();
+      expect(radios(root).map((input) => input.getAttribute("aria-keyshortcuts"))).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+      ]);
+      expect(
+        [...root.querySelectorAll<HTMLElement>(".culmen-question__key")].map((key) => [
+          key.textContent,
+          key.ariaHidden,
+          key.checkVisibility(),
+        ]),
+      ).toEqual(["1", "2", "3", "4"].map((key) => [key, "true", true]));
     });
 
     test("marks the chosen option with more than the native control", () => {

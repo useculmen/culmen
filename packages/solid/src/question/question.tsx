@@ -1,13 +1,18 @@
 import { createSignal, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  answerKey,
+  pickedByKey,
   questionMessages,
+  takesText,
   type QuestionAnswer,
   type QuestionOption,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/question";
 import { Button } from "../button/button.tsx";
+import { callHandler } from "../change.ts";
+import { Kbd } from "../kbd/kbd.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type QuestionSpecProps = SpecProps<typeof spec>;
@@ -33,6 +38,14 @@ export interface QuestionProps
   onAnswer: (answer: QuestionAnswer) => void;
   onSkip?: () => void;
 }
+
+const hint = (key: string | undefined) => (
+  <Show when={key}>
+    <Kbd class="culmen-question__key" aria-hidden="true">
+      {key}
+    </Kbd>
+  </Show>
+);
 
 export function Question(props: QuestionProps) {
   const { t } = useMessages(questionMessages);
@@ -66,12 +79,25 @@ export function Question(props: QuestionProps) {
     "noteLabel",
     "onAnswer",
     "onSkip",
+    "onKeyDown",
     "class",
   );
+  const pick = (event: KeyboardEvent & { currentTarget: HTMLFormElement; target: Element }) => {
+    callHandler(merged.onKeyDown, event);
+    const index = pickedByKey(event);
+    if (index === undefined || takesText(event.target)) return;
+    const input =
+      event.currentTarget.querySelectorAll<HTMLInputElement>(".culmen-question__input")[index];
+    if (!input || input.matches(":disabled")) return;
+    event.preventDefault();
+    input.focus();
+    input.click();
+  };
   return (
     <form
       {...rest}
       class={["culmen-question", merged.class]}
+      onKeyDown={pick}
       onChange={() => setOtherChosen(other?.checked ?? false)}
       onSubmit={(event) => {
         event.preventDefault();
@@ -91,7 +117,7 @@ export function Question(props: QuestionProps) {
         <legend class="culmen-question__prompt">{merged.prompt}</legend>
         <div class="culmen-question__options">
           <For each={merged.options}>
-            {(option) => (
+            {(option, index) => (
               <label class="culmen-question__option">
                 <input
                   class="culmen-question__input"
@@ -99,11 +125,13 @@ export function Question(props: QuestionProps) {
                   name={merged.name}
                   value={option.value}
                   required={!merged.multiple}
+                  aria-keyshortcuts={answerKey(index())}
                 />
                 <span class="culmen-question__label">{option.label}</span>
                 <Show when={option.detail}>
                   <span class="culmen-question__detail">{option.detail}</span>
                 </Show>
+                {hint(answerKey(index()))}
               </label>
             )}
           </For>
@@ -116,8 +144,10 @@ export function Question(props: QuestionProps) {
                 name={merged.name}
                 value=""
                 required={!merged.multiple}
+                aria-keyshortcuts={answerKey(merged.options.length)}
               />
               <span class="culmen-question__label">{merged.otherLabel ?? t("question.other")}</span>
+              {hint(answerKey(merged.options.length))}
             </label>
             <input
               ref={otherText}

@@ -3,6 +3,7 @@ import { describeQuestion, questionFixture } from "@culmen/conformance/question"
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { Question, type QuestionProps } from "./question.tsx";
 
 describeQuestion((props, container) => {
@@ -88,4 +89,89 @@ test("offers Skip only when it is handled, and skipping does not answer", () => 
   form.querySelector<HTMLButtonElement>(".culmen-question__skip")!.click();
   expect(onSkip).toHaveBeenCalledOnce();
   expect(onAnswer).not.toHaveBeenCalled();
+});
+
+const chosen = (inputs: HTMLInputElement[]) => inputs.filter((input) => input.checked);
+
+const nineAndMore = Array.from({ length: 10 }, (_, index) => ({
+  value: `v${index + 1}`,
+  label: `Choice ${index + 1}`,
+}));
+
+test("picks the answer with the number pressed, as a click does", async () => {
+  const onClick = vi.fn();
+  const { form, inputs, onAnswer } = mount({ onClick });
+  inputs[0]!.focus();
+  await userEvent.keyboard("2");
+  expect(chosen(inputs)).toEqual([inputs[1]]);
+  expect(document.activeElement).toBe(inputs[1]);
+  expect(onClick).toHaveBeenCalledOnce();
+  await userEvent.keyboard("2");
+  expect(chosen(inputs)).toEqual([inputs[1]]);
+  form.requestSubmit();
+  expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ values: ["sqlite"] });
+});
+
+test("toggles the answer with the number pressed when several are allowed", async () => {
+  const { inputs } = mount({ multiple: true });
+  inputs[0]!.focus();
+  await userEvent.keyboard("13");
+  expect(chosen(inputs)).toEqual([inputs[0], inputs[2]]);
+  await userEvent.keyboard("1");
+  expect(chosen(inputs)).toEqual([inputs[2]]);
+});
+
+test("leaves the choice alone when the click is refused", async () => {
+  const { inputs } = mount({ multiple: true, onClick: (event) => event.preventDefault() });
+  inputs[0]!.focus();
+  await userEvent.keyboard("2");
+  expect(chosen(inputs)).toEqual([]);
+});
+
+test("picks Other by its number and then leaves digits to its field", async () => {
+  const { form, inputs } = mount({ allowOther: true, allowNote: true });
+  inputs[0]!.focus();
+  await userEvent.keyboard("4");
+  flush();
+  const [other, typed] = [
+    ...form.querySelectorAll<HTMLInputElement>("[data-other] input, .culmen-question__other"),
+  ];
+  expect(other!.checked).toBe(true);
+  typed!.focus();
+  await userEvent.keyboard("12");
+  const note = form.querySelector("textarea")!;
+  note.focus();
+  await userEvent.keyboard("3");
+  expect([typed!.value, note.value, other!.checked]).toEqual(["12", "3", true]);
+});
+
+test("numbers only the first nine answers", async () => {
+  const { form, inputs } = mount({ options: nineAndMore, allowOther: true });
+  expect(form.querySelectorAll(".culmen-question__key")).toHaveLength(9);
+  expect(form.querySelectorAll("[aria-keyshortcuts]")).toHaveLength(9);
+  inputs[0]!.focus();
+  await userEvent.keyboard("90");
+  expect(chosen(inputs)).toEqual([inputs[8]]);
+});
+
+test("ignores keys with a modifier, during composition and when disabled", async () => {
+  const { inputs } = mount({ multiple: true });
+  inputs[0]!.focus();
+  await userEvent.keyboard("{Control>}2{/Control}{Alt>}2{/Alt}{Meta>}2{/Meta}");
+  inputs[0]!.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "2", bubbles: true, isComposing: true }),
+  );
+  expect(chosen(inputs)).toEqual([]);
+  dispose();
+  document.body.replaceChildren();
+  const disabled = mount({ multiple: true, disabled: true });
+  disabled.inputs[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true }));
+  expect(chosen(disabled.inputs)).toEqual([]);
+});
+
+test("keeps the number out of each answer's name", async () => {
+  mount({});
+  await expect
+    .element(page.getByRole("radio", { name: "SQLite No server to manage", exact: true }))
+    .toBeInTheDocument();
 });

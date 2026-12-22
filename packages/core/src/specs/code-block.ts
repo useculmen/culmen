@@ -6,31 +6,70 @@ export default defineSpec({
   status: "beta",
   summary:
     "Shows a block of code with its language and a copy icon button that turns to a check once copied, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",
+  behavior: [
+    "A file name shows in the header, beside the language when both are given.",
+    "Line numbers count from startLine and are not picked up when the code is selected. markedLines names lines by the number they would show, with or without numbers on screen, and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
+    "foldAfter shows that many lines of longer code, with a button that gives the line count and opens the rest. Copy always copies the whole code.",
+    "Turning on line numbers, marked lines or folding renders one element for each line. A marked line is a mark element.",
+  ],
   parts: {
     root: { element: "figure" },
     header: { element: "figcaption" },
+    file: { element: "span" },
     language: { element: "span" },
     copy: { element: "button" },
     pre: { element: "pre" },
     code: { element: "code" },
+    line: { element: "span" },
     token: { element: "span" },
+    fold: { element: "button" },
     status: { element: "span" },
   },
   props: {
     wrap: { type: "boolean", default: false },
+    lineNumbers: { type: "boolean", default: false },
+  },
+  data: {
+    code: { type: "string", required: true, holds: "The code, exactly as it is copied" },
+    language: {
+      type: "string",
+      holds: "The language, such as ts or sh. It is shown in the header and picks the colors",
+    },
+    fileName: { type: "string", holds: "The name of the file the code is from" },
+    startLine: { type: "number", holds: "The number of the first line. 1 when not given" },
+    markedLines: {
+      type: "list",
+      of: "number",
+      holds: "The lines to draw attention to, by the number they show",
+    },
+    foldAfter: {
+      type: "number",
+      holds: "How many lines show before the rest is folded away. All show when not given",
+    },
+  },
+  state: {
+    expanded: { type: "boolean", holds: "Whether folded code is open" },
   },
   markup: {
-    html: '<figure class="culmen-code-block"><figcaption class="culmen-code-block__header"><span class="culmen-code-block__language"></span><button class="culmen-button culmen-icon-button culmen-code-block__copy" type="button" aria-label="Copy" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#copy"></use></svg></span></button></figcaption><pre class="culmen-code-block__pre" tabindex="0"><code class="culmen-code-block__code"></code></pre><span class="culmen-code-block__status" role="status"></span></figure>',
+    html: '<figure class="culmen-code-block"><figcaption class="culmen-code-block__header"><span class="culmen-code-block__file"></span><span class="culmen-code-block__language"></span><button class="culmen-button culmen-icon-button culmen-code-block__copy" type="button" aria-label="Copy" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#copy"></use></svg></span></button></figcaption><pre class="culmen-code-block__pre" tabindex="0"><code class="culmen-code-block__code"></code></pre><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button><span class="culmen-code-block__status" role="status"></span></figure>',
     slots: {
+      fileName: ".culmen-code-block__file",
       language: ".culmen-code-block__language",
       children: ".culmen-code-block__code",
+      foldLabel: ".culmen-code-block__fold .culmen-button__label",
     },
-    attributes: { wrap: "data-wrap" },
+    attributes: { wrap: "data-wrap", lineNumbers: "data-line-numbers" },
   },
-  dataAttributes: ["data-wrap", "data-token"],
-  cssVars: ["--culmen-code-block-bg", "--culmen-code-block-border"],
+  dataAttributes: ["data-wrap", "data-line-numbers", "data-line", "data-token"],
+  cssVars: [
+    "--culmen-code-block-bg",
+    "--culmen-code-block-border",
+    "--culmen-code-block-mark",
+    "--culmen-code-block-mark-bg",
+  ],
   keyboard: {
     Tab: "reach the copy button, then the code, which scrolls with the arrow keys",
+    "Enter / Space": "open or fold long code on its button",
   },
   a11y: { role: "figure", wcag: ["1.1.1", "1.3.1", "1.4.10", "2.1.1", "2.5.8", "4.1.3"] },
   useWhen: [

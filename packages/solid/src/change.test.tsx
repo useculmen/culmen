@@ -7,7 +7,8 @@ import {
   shownState,
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
-import type { ChangeDetails } from "@culmen/core";
+import { diffHunks, type ChangeDetails } from "@culmen/core";
+import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { render, type JSX } from "@solidjs/web";
@@ -22,11 +23,13 @@ import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { CodeBlock } from "./code-block/code-block.tsx";
 import { Collapsible } from "./collapsible/collapsible.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
+import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
@@ -49,6 +52,7 @@ import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { Tabs } from "./tabs/tabs.tsx";
+import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -151,6 +155,23 @@ const runTree = (props: Partial<RunTreeProps>) => (
     {...props}
   />
 );
+const twoLines = "@@ -9 +9 @@\n-one\n+two";
+const stagedLine: StagedChange = {
+  id: "change-1",
+  target: "a.txt",
+  key: diffHunks(twoLines)[0]!.key,
+  label: "Count further",
+  before: "one",
+  after: "two",
+  by: { kind: "agent", id: "a1" },
+  at: 0,
+  status: "open",
+  applied: false,
+  covered: false,
+  saving: false,
+};
+const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
+  container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
 
 describeChanges([
   {
@@ -678,6 +699,65 @@ describeChanges([
     },
     shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
     ...view((change) => runTree({ onExpandedChange: change })),
+  },
+  {
+    name: "DiffView fold",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <DiffView
+        patch={twoLines}
+        newText={`${"same\n".repeat(8)}two\n`}
+        onOpenFoldsChange={change}
+      />
+    )),
+  },
+  ...(["keep", "undo"] as const).map((answer) => ({
+    name: `DiffView ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(answerButton(container, answer)),
+    press: (container: HTMLElement) => answerButton(container, answer),
+    shown: text,
+    ...view((change) => {
+      const [status, setStatus] = createSignal<StagedChange["status"]>("open");
+      const settle =
+        (next: StagedChange["status"]) => (ids: readonly string[], details: ChangeDetails) => {
+          change(ids, details);
+          if (!details.canceled) setStatus(next);
+        };
+      return (
+        <DiffView
+          patch={twoLines}
+          changes={[{ ...stagedLine, status: status() }]}
+          onKeep={settle("kept")}
+          onUndo={settle("undone")}
+        />
+      );
+    }),
+  })),
+  {
+    name: "CodeBlock",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => <CodeBlock code={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />),
+  },
+  {
+    name: "TerminalOutput",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => (
+      <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
   },
 ]);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightCode, type CodeToken } from "./highlight.ts";
+import { highlightCode, type CodeToken, highlightLines, languageOf } from "./highlight.ts";
 
 const kinds = (tokens: readonly CodeToken[] | null) =>
   tokens?.filter((token) => token.kind).map((token) => `${token.kind}:${token.text}`);
@@ -50,5 +50,29 @@ describe("highlightCode", () => {
         .join(""),
     ).toBe(code);
     expect(highlightCode(code, "brainfuck")).toBeNull();
+  });
+});
+
+describe("highlightLines", () => {
+  it("splits a token that spans lines and keeps blank lines", () => {
+    expect(highlightLines(["/* a", "", "b */ let"], "ts", highlightCode)).toEqual([
+      [{ text: "/* a", kind: "comment" }],
+      [],
+      [
+        { text: "b */", kind: "comment" },
+        { text: " ", kind: null },
+        { text: "let", kind: "keyword" },
+      ],
+    ]);
+  });
+});
+
+describe("languageOf", () => {
+  it.each([
+    ["src/retry.test.TS", "ts"],
+    ["C:\\app\\main.py", "py"],
+    ["deploy/Dockerfile", "dockerfile"],
+  ])("reads the language of %s from its name", (fileName, language) => {
+    expect(languageOf(fileName)).toBe(language);
   });
 });

@@ -64,6 +64,9 @@ import type { TextProps } from "./text/text.tsx";
 import type attentionInbox from "@culmen/core/specs/attention-inbox";
 import type runTree from "@culmen/core/specs/run-tree";
 import type usageBudget from "@culmen/core/specs/usage-budget";
+import type diffView from "@culmen/core/specs/diff-view";
+import type codeBlock from "@culmen/core/specs/code-block";
+import type terminalOutput from "@culmen/core/specs/terminal-output";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
 import type { InputGroupProps } from "./input-group/input-group.tsx";
@@ -87,6 +90,9 @@ import type { TimelineProps } from "./timeline/timeline.tsx";
 import type { AttentionInboxProps } from "./attention-inbox/attention-inbox.tsx";
 import type { RunTreeProps } from "./run-tree/run-tree.tsx";
 import type { UsageBudgetProps } from "./usage-budget/usage-budget.tsx";
+import type { DiffViewProps } from "./diff-view/diff-view.tsx";
+import type { CodeBlockProps } from "./code-block/code-block.tsx";
+import type { TerminalOutputProps } from "./terminal-output/terminal-output.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -134,4 +140,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Meter: Matches<typeof meterSpec, MeterProps>;
   Progress: Matches<typeof progressSpec, ProgressProps>;
   Stepper: Matches<typeof stepperSpec, StepperProps>;
+  DiffView: Matches<typeof diffView, DiffViewProps>;
+  CodeBlock: Matches<typeof codeBlock, CodeBlockProps>;
+  TerminalOutput: Matches<typeof terminalOutput, TerminalOutputProps>;
 }>;

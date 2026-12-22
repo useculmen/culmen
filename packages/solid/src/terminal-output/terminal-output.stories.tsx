@@ -1,6 +1,9 @@
+import "@culmen/css/stack.css";
 import "@culmen/css/terminal-output.css";
 import spec from "@culmen/core/specs/terminal-output";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { TerminalOutput } from "./terminal-output.tsx";
 
 const escape = String.fromCharCode(27);
@@ -51,5 +54,43 @@ export const RunningAndWrapped: Story = {
     wrap: true,
     command: "pnpm install --frozen-lockfile",
     output: `${paint("33", "WARN")} 2 deprecated subdependencies found, which will be removed in the next major version\nProgress: resolved 812, reused 790, downloaded 4`,
+  },
+};
+
+const install = [
+  `${paint("2", "$ tsc -p tsconfig.build.json")}`,
+  `${paint("31", "src/upload.ts(12,9): error TS2322:")}`,
+  `${paint("31", "  Type 'string' is not assignable to type 'number'.")}`,
+  `${paint("33", "Retrying with the previous lockfile, which resolves the same versions")}`,
+  ...Array.from({ length: 36 }, (_, index) => `built package ${index + 1} of 36`),
+  `${paint("1;32", "DONE")} in 4.2 s`,
+].join("\n");
+
+export const NumberedAndMarked: Story = {
+  args: {
+    command: "pnpm build",
+    status: "failed",
+    statusLabel: "Exit 2",
+    lineNumbers: true,
+    markedLines: [2, 3],
+    foldAfter: 6,
+    output: install,
+  },
+};
+
+export const Following: Story = {
+  args: { command: "pnpm build", follow: true, lineNumbers: true, output: install },
+  render: (args) => {
+    const replay = createReplay(args.output, 80);
+    return (
+      <Stack gap="3" style={{ "inline-size": "24rem" }}>
+        <ReplayButton replay={replay}>Replay the output</ReplayButton>
+        <TerminalOutput
+          {...args}
+          status={replay.streaming() ? "running" : "succeeded"}
+          output={replay.text()}
+        />
+      </Stack>
+    );
   },
 };

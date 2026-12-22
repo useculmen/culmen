@@ -1,7 +1,22 @@
-import { For, merge, omit, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { terminalOutputMessages, parseAnsi, type SpecProps } from "@culmen/core";
+import {
+  followScroll,
+  parseAnsi,
+  scrollToEnd,
+  terminalOutputMessages,
+  type AnsiSegment,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/terminal-output";
+import { Button } from "../button/button.tsx";
+import {
+  createLines,
+  FoldButton,
+  LineList,
+  linesKeys,
+  type LinesProps,
+} from "../code-block/lines.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type TerminalOutputSpecProps = SpecProps<typeof spec>;
@@ -9,22 +24,67 @@ type TerminalOutputSpecProps = SpecProps<typeof spec>;
 export interface TerminalOutputProps
   extends
     TerminalOutputSpecProps,
-    Omit<JSX.HTMLAttributes<HTMLElement>, keyof TerminalOutputSpecProps | "children"> {
+    Omit<LinesProps, keyof TerminalOutputSpecProps>,
+    Omit<
+      JSX.HTMLAttributes<HTMLElement>,
+      keyof TerminalOutputSpecProps | keyof LinesProps | "children"
+    > {
   output: string;
   command?: string | undefined;
   statusLabel?: string | undefined;
+  jumpLabel?: string | undefined;
 }
+
+const ansiSegment = (segment: () => AnsiSegment) => (
+  <Show when={segment().color || segment().bold || segment().dim} fallback={segment().text}>
+    <span
+      data-color={segment().color}
+      data-bold={segment().bold ? "" : undefined}
+      data-dim={segment().dim ? "" : undefined}
+    >
+      {segment().text}
+    </span>
+  </Show>
+);
 
 export function TerminalOutput(props: TerminalOutputProps) {
   const { t } = useMessages(terminalOutputMessages);
-  const merged = merge({ status: "succeeded", wrap: false } as const, props);
-  const rest = omit(merged, "status", "wrap", "output", "command", "statusLabel", "class");
+  const merged = merge({ status: "succeeded", wrap: false, follow: false } as const, props);
+  const rest = omit(
+    merged,
+    "status",
+    "wrap",
+    "follow",
+    "output",
+    "command",
+    "statusLabel",
+    "jumpLabel",
+    ...linesKeys,
+    "class",
+  );
+  const segments = createMemo(() => parseAnsi(merged.output));
+  const lines = createLines(merged, segments);
+  const [away, setAway] = createSignal(false);
+  let viewport!: HTMLPreElement;
+  let content!: HTMLElement;
+  createEffect(
+    () => merged.follow,
+    (follow) => {
+      if (!follow) return;
+      setAway(false);
+      return followScroll(viewport, content, (following) => setAway(!following), {
+        appendOnly: true,
+      });
+    },
+  );
   return (
     <figure
       {...rest}
       class={["culmen-terminal-output", merged.class]}
       data-status={merged.status}
       data-wrap={merged.wrap ? "" : undefined}
+      data-line-numbers={merged.lineNumbers ? "" : undefined}
+      data-follow={merged.follow ? "" : undefined}
     >
       <figcaption class="culmen-terminal-output__header">
         <Show when={merged.command}>
@@ -34,23 +94,38 @@ export function TerminalOutput(props: TerminalOutputProps) {
           {merged.statusLabel ?? t(`terminalOutput.${merged.status}`)}
         </span>
       </figcaption>
-      <pre class="culmen-terminal-output__pre" tabindex="0">
-        <code class="culmen-terminal-output__code">
-          <For each={parseAnsi(merged.output)}>
-            {(segment) => (
-              <Show when={segment.color || segment.bold || segment.dim} fallback={segment.text}>
-                <span
-                  data-color={segment.color}
-                  data-bold={segment.bold ? "" : undefined}
-                  data-dim={segment.dim ? "" : undefined}
-                >
-                  {segment.text}
-                </span>
-              </Show>
-            )}
-          </For>
+      <pre ref={viewport} class="culmen-terminal-output__pre" tabindex="0">
+        <code ref={content} class="culmen-terminal-output__code" style={lines.digits()}>
+          <Show
+            when={lines.split()}
+            fallback={
+              <For each={segments()} keyed={false}>
+                {(segment) => <>{ansiSegment(segment)}</>}
+              </For>
+            }
+          >
+            <LineList lines={lines}>{ansiSegment}</LineList>
+          </Show>
         </code>
       </pre>
+      <Show when={merged.follow && away()}>
+        <Button
+          class="culmen-terminal-output__jump"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            scrollToEnd(viewport);
+            viewport.focus({ preventScroll: true });
+          }}
+        >
+          {merged.jumpLabel ?? t("terminalOutput.jump")}
+        </Button>
+      </Show>
+      <FoldButton lines={lines}>
+        {lines.expanded()
+          ? t("terminalOutput.showLess")
+          : t("terminalOutput.showAll", { count: lines.total() })}
+      </FoldButton>
     </figure>
   );
 }

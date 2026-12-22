@@ -55,3 +55,36 @@ export const InAnswer: Story = {
     </Stack>
   ),
 };
+
+const upload = `import { retry } from "./retry.ts";
+
+/*
+ * Uploads once, and again while the server is busy.
+ */
+export async function upload(file: File) {
+  const body = new FormData();
+  body.set("file", file);
+  const message = \`Upload of \${file.name}
+failed after three attempts\`;
+  const response = await retry(() => fetch("/files", { method: "POST", body }), { attempts: 3 });
+  if (!response.ok) throw new Error(message);
+  return response.json();
+}
+`;
+
+export const NumberedAndMarked: Story = {
+  args: {
+    code: upload,
+    fileName: "src/upload.ts",
+    lineNumbers: true,
+    markedLines: [9, 11],
+  },
+};
+
+export const WrappedAndNumbered: Story = {
+  args: { code: upload, lineNumbers: true, wrap: true, startLine: 96, markedLines: [105] },
+};
+
+export const Folded: Story = {
+  args: { code: upload, fileName: "src/upload.ts", foldAfter: 5 },
+};

@@ -1,4 +1,4 @@
-import { createSignal, merge, omit, onCleanup } from "solid-js";
+import { createSignal, merge, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   codeBlockMessages,
@@ -9,7 +9,8 @@ import {
 import type spec from "@culmen/core/specs/code-block";
 import { copiedIcon, copyIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { CodeTokens } from "./code-tokens.tsx";
+import { codeToken, CodeTokens } from "./code-tokens.tsx";
+import { createLines, FoldButton, LineList, linesKeys, type LinesProps } from "./lines.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type CodeBlockSpecProps = SpecProps<typeof spec>;
@@ -17,9 +18,14 @@ type CodeBlockSpecProps = SpecProps<typeof spec>;
 export interface CodeBlockProps
   extends
     CodeBlockSpecProps,
-    Omit<JSX.HTMLAttributes<HTMLElement>, keyof CodeBlockSpecProps | "children"> {
+    Omit<LinesProps, keyof CodeBlockSpecProps>,
+    Omit<
+      JSX.HTMLAttributes<HTMLElement>,
+      keyof CodeBlockSpecProps | keyof LinesProps | "children"
+    > {
   code: string;
   language?: string;
+  fileName?: string;
   copyLabel?: string;
   copiedLabel?: string;
   highlight?: CodeHighlighter | null;
@@ -33,6 +39,8 @@ export function CodeBlock(props: CodeBlockProps) {
     "wrap",
     "code",
     "language",
+    "fileName",
+    ...linesKeys,
     "copyLabel",
     "copiedLabel",
     "highlight",
@@ -41,6 +49,13 @@ export function CodeBlock(props: CodeBlockProps) {
   const [status, setStatus] = createSignal("");
   let reset: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(reset));
+  const lines = createLines(merged, () => {
+    const tokens =
+      merged.highlight && merged.language
+        ? merged.highlight(merged.code, merged.language)
+        : undefined;
+    return tokens ?? [{ text: merged.code, kind: null }];
+  });
   const copy = async () => {
     await navigator.clipboard.writeText(merged.code);
     setStatus(merged.copiedLabel ?? t("codeBlock.copied"));
@@ -52,8 +67,12 @@ export function CodeBlock(props: CodeBlockProps) {
       {...rest}
       class={["culmen-code-block", merged.class]}
       data-wrap={merged.wrap ? "" : undefined}
+      data-line-numbers={merged.lineNumbers ? "" : undefined}
     >
       <figcaption class="culmen-code-block__header">
+        <Show when={merged.fileName}>
+          <span class="culmen-code-block__file">{merged.fileName}</span>
+        </Show>
         <span class="culmen-code-block__language">{merged.language}</span>
         <IconButton
           class="culmen-code-block__copy"
@@ -64,10 +83,26 @@ export function CodeBlock(props: CodeBlockProps) {
         />
       </figcaption>
       <pre class="culmen-code-block__pre" tabindex="0">
-        <code class="culmen-code-block__code">
-          <CodeTokens code={merged.code} language={merged.language} highlight={merged.highlight} />
+        <code class="culmen-code-block__code" style={lines.digits()}>
+          <Show
+            when={lines.split()}
+            fallback={
+              <CodeTokens
+                code={merged.code}
+                language={merged.language}
+                highlight={merged.highlight}
+              />
+            }
+          >
+            <LineList lines={lines}>{codeToken}</LineList>
+          </Show>
         </code>
       </pre>
+      <FoldButton lines={lines}>
+        {lines.expanded()
+          ? t("codeBlock.showLess")
+          : t("codeBlock.showAll", { count: lines.total() })}
+      </FoldButton>
       <span class="culmen-code-block__status" role="status">
         {status()}
       </span>
