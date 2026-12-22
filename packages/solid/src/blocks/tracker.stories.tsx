@@ -377,7 +377,7 @@ function Tracker(props: {
             fields={filterFields}
             filters={filters()}
             onFiltersChange={setFilters}
-            resultCount={shown().length}
+            resultCount={load() === "ready" ? shown().length : undefined}
             style={{ padding: "0.5rem 1rem", "border-block-end": border }}
           />
           <SplitView.Root

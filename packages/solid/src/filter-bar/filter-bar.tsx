@@ -31,7 +31,7 @@ export interface FilterBarProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>,
   filters?: readonly GridFilter[];
   defaultFilters?: readonly GridFilter[];
   onFiltersChange?: (filters: GridFilter[], details: ChangeDetails) => void;
-  resultCount?: number;
+  resultCount?: number | undefined;
 }
 
 interface FieldFilterProps {
