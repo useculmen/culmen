@@ -10,8 +10,12 @@ import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { AlertDialog } from "./alert-dialog/index.ts";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
+import { Drawer } from "./drawer/index.ts";
+import { Menu } from "./menu/index.ts";
+import { Popover } from "./popover/index.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { TextField } from "./text-field/text-field.tsx";
@@ -64,6 +68,9 @@ const triggered = {
   act: pressLastButton,
   press: pressTargets.button,
 } as const;
+const expanded = (container: HTMLElement) =>
+  container.querySelector("[aria-expanded]")!.getAttribute("aria-expanded");
+const popupShown = () => document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
 
@@ -118,6 +125,58 @@ describeChanges([
           <Dialog.Title>Share</Dialog.Title>
         </Dialog.Content>
       </Dialog.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: popupShown,
+    name: "AlertDialog",
+    ...view((change) => (
+      <AlertDialog.Root onOpenChange={change}>
+        <AlertDialog.Trigger>Open</AlertDialog.Trigger>
+        <AlertDialog.Content>
+          <AlertDialog.Title>Delete?</AlertDialog.Title>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: popupShown,
+    name: "Drawer",
+    ...view((change) => (
+      <Drawer.Root onOpenChange={change}>
+        <Drawer.Trigger>Open</Drawer.Trigger>
+        <Drawer.Content>
+          <Drawer.Title>Filters</Drawer.Title>
+        </Drawer.Content>
+      </Drawer.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Popover",
+    ...view((change) => (
+      <Popover.Root onOpenChange={change}>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Content>
+          <Popover.Title>Share</Popover.Title>
+        </Popover.Content>
+      </Popover.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Menu",
+    ...view((change) => (
+      <Menu.Root onOpenChange={change}>
+        <Menu.Trigger>Open</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item value="edit">Edit</Menu.Item>
+        </Menu.Content>
+      </Menu.Root>
     )),
   },
   {
