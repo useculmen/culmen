@@ -32,6 +32,7 @@ import {
   attributeChange,
   createChange,
   dataTableMessages,
+  keepEqual,
   type ChangeDetails,
   type SpecProps,
 } from "@culmen/core";
@@ -145,7 +146,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     const plain = deep(own);
     return { own, plain, ownRow: matchRows(own, plain) };
   });
-  const engineColumns = createMemo(() => deep(props.columns));
+  const columns = createMemo<readonly DataTableColumnProps<T>[]>((last) =>
+    keepEqual(last, props.columns),
+  );
+  const engineColumns = createMemo(() => deep(columns()));
   const filters = createMemo(() => props.filters && deep(props.filters));
   const source = createMemo(() => ({
     data: rows().plain,
@@ -208,7 +212,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   );
   const hidden = () => props.hiddenColumns ?? ownHidden();
   const shownColumns = createMemo(() =>
-    props.columns.filter((entry) => entry.hideable === false || !hidden().includes(entry.key)),
+    columns().filter((entry) => entry.hideable === false || !hidden().includes(entry.key)),
+  );
+  const shownHeaders = createMemo(() =>
+    state().headers.flatMap((header) => {
+      const entry = shownColumns().find(({ key }) => key === header.column.id);
+      return entry ? [{ header, entry }] : [];
+    }),
   );
   const showColumn = (key: string, shown: boolean, details: ChangeDetails) => {
     const next = toggleColumn(hidden(), key, shown);
@@ -327,14 +337,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     });
   };
 
-  const column = (key: string) => props.columns.find((entry) => entry.key === key)!;
   const label = (row: T) =>
-    props.rowLabel?.(row) ?? String((row as Record<string, unknown>)[props.columns[0]!.key]);
+    props.rowLabel?.(row) ?? String((row as Record<string, unknown>)[columns()[0]!.key]);
 
   const groupLabel = (row: T | undefined) => {
     const key = props.groupBy;
     if (!key || !row) return null;
-    const entry = props.columns.find((candidate) => candidate.key === key);
+    const entry = columns().find((candidate) => candidate.key === key);
     const value = columnValue(row, key, entry);
     if (value === null || value === undefined || value === "") return t("dataTable.noGroup");
     return entry?.cell?.(applied.ownRow(row)) ?? String(value);
@@ -359,7 +368,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 {t("dataTable.columns")}
               </Menu.Trigger>
               <Menu.Content align="end">
-                <For each={props.columns.filter((entry) => entry.hideable !== false)}>
+                <For each={columns().filter((entry) => entry.hideable !== false)}>
                   {(entry) => (
                     <Menu.CheckboxItem
                       value={entry.key}
@@ -414,43 +423,38 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 />
               </Table.Header>
             </Show>
-            <For
-              each={state().headers.filter((header) =>
-                shownColumns().includes(column(header.column.id)),
+            <For each={shownHeaders()} keyed={({ entry }) => entry.key}>
+              {(item) => (
+                <Table.Header
+                  align={item().entry.align ?? "start"}
+                  aria-sort={
+                    item().entry.sortable
+                      ? ariaSort(
+                          state().sort?.key === item().entry.key
+                            ? item().header.column.getIsSorted()
+                            : false,
+                        )
+                      : undefined
+                  }
+                >
+                  <Show when={item().entry.sortable} fallback={item().entry.header}>
+                    <button
+                      class="culmen-data-table__sort"
+                      type="button"
+                      data-direction={
+                        state().sort?.key === item().entry.key ? state().sort?.direction : undefined
+                      }
+                      onClick={(event) =>
+                        change(changeFrom("sort-press", event), () =>
+                          item().header.column.toggleSorting(),
+                        )
+                      }
+                    >
+                      {item().entry.header}
+                    </button>
+                  </Show>
+                </Table.Header>
               )}
-            >
-              {(header) => {
-                const entry = untrack(() => column(header.column.id));
-                return (
-                  <Table.Header
-                    align={entry.align ?? "start"}
-                    aria-sort={
-                      entry.sortable
-                        ? ariaSort(
-                            state().sort?.key === entry.key ? header.column.getIsSorted() : false,
-                          )
-                        : undefined
-                    }
-                  >
-                    <Show when={entry.sortable} fallback={entry.header}>
-                      <button
-                        class="culmen-data-table__sort"
-                        type="button"
-                        data-direction={
-                          state().sort?.key === entry.key ? state().sort?.direction : undefined
-                        }
-                        onClick={(event) =>
-                          change(changeFrom("sort-press", event), () =>
-                            header.column.toggleSorting(),
-                          )
-                        }
-                      >
-                        {entry.header}
-                      </button>
-                    </Show>
-                  </Table.Header>
-                );
-              }}
             </For>
           </Table.Row>
         </Table.Head>

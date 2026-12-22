@@ -16,6 +16,8 @@ import {
 import {
   attributeChange,
   groupChoices,
+  keepEqual,
+  type ChoiceGroup,
   selectMessages,
   type ChangeDetails,
   type Choice,
@@ -95,7 +97,9 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
     "searchable",
     "clearable",
   );
-  const entries = createMemo(() => groupChoices(merged.items));
+  const entries = createMemo<(Choice | ChoiceGroup)[]>((last) =>
+    keepEqual(last, groupChoices(merged.items)),
+  );
   const state = (): {
     value?: string | string[] | null;
     defaultValue?: string | string[] | null;

@@ -39,11 +39,13 @@ export interface QuestionProps
   onSkip?: () => void;
 }
 
-const hint = (key: string | undefined) => (
-  <Show when={key}>
-    <Kbd class="culmen-question__key" aria-hidden="true">
-      {key}
-    </Kbd>
+const Hint = (props: { index: number }) => (
+  <Show when={answerKey(props.index)}>
+    {(key) => (
+      <Kbd class="culmen-question__key" aria-hidden="true">
+        {key()}
+      </Kbd>
+    )}
   </Show>
 );
 
@@ -116,22 +118,22 @@ export function Question(props: QuestionProps) {
       <fieldset class="culmen-question__group" disabled={merged.disabled}>
         <legend class="culmen-question__prompt">{merged.prompt}</legend>
         <div class="culmen-question__options">
-          <For each={merged.options}>
+          <For each={merged.options} keyed={({ value }) => value}>
             {(option, index) => (
               <label class="culmen-question__option">
                 <input
                   class="culmen-question__input"
                   type={merged.multiple ? "checkbox" : "radio"}
                   name={merged.name}
-                  value={option.value}
+                  value={option().value}
                   required={!merged.multiple}
                   aria-keyshortcuts={answerKey(index())}
                 />
-                <span class="culmen-question__label">{option.label}</span>
-                <Show when={option.detail}>
-                  <span class="culmen-question__detail">{option.detail}</span>
+                <span class="culmen-question__label">{option().label}</span>
+                <Show when={option().detail}>
+                  <span class="culmen-question__detail">{option().detail}</span>
                 </Show>
-                {hint(answerKey(index()))}
+                <Hint index={index()} />
               </label>
             )}
           </For>
@@ -147,7 +149,7 @@ export function Question(props: QuestionProps) {
                 aria-keyshortcuts={answerKey(merged.options.length)}
               />
               <span class="culmen-question__label">{merged.otherLabel ?? t("question.other")}</span>
-              {hint(answerKey(merged.options.length))}
+              <Hint index={merged.options.length} />
             </label>
             <input
               ref={otherText}

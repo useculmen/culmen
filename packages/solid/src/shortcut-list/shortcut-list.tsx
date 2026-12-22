@@ -20,12 +20,12 @@ export function ShortcutList(props: ShortcutListProps) {
   const rest = omit(props, "shortcuts", "class");
   return (
     <dl {...rest} class={["culmen-shortcut-list", props.class]}>
-      <For each={props.shortcuts ?? registered()}>
+      <For each={props.shortcuts ?? registered()} keyed={false}>
         {(entry) => (
           <div class="culmen-shortcut-list__item">
-            <dt class="culmen-shortcut-list__description">{entry.description}</dt>
+            <dt class="culmen-shortcut-list__description">{entry().description}</dt>
             <dd class="culmen-shortcut-list__keys">
-              <kbd class="culmen-kbd">{entry.hint}</kbd>
+              <kbd class="culmen-kbd">{entry().hint}</kbd>
             </dd>
           </div>
         )}

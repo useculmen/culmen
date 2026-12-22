@@ -56,10 +56,10 @@ export function ErrorSummary(props: ErrorSummaryProps) {
         {merged.title ?? t("errorSummary.title")}
       </h2>
       <ul class="culmen-error-summary__list">
-        <For each={merged.errors}>
+        <For each={merged.errors} keyed={false}>
           {(error) => (
             <li class="culmen-error-summary__item">
-              <Show when={error.field} fallback={error.message}>
+              <Show when={error().field} fallback={error().message}>
                 {(field) => (
                   <a
                     class="culmen-error-summary__link"
@@ -68,7 +68,7 @@ export function ErrorSummary(props: ErrorSummaryProps) {
                       if (focusField(event.currentTarget, field())) event.preventDefault();
                     }}
                   >
-                    {error.message}
+                    {error().message}
                   </a>
                 )}
               </Show>

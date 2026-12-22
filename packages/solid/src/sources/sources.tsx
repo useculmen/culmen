@@ -35,16 +35,16 @@ export function Sources(props: SourcesProps) {
         {merged.summary ?? t("sources.summary", { count: merged.sources.length })}
       </summary>
       <ol class="culmen-sources__list">
-        <For each={merged.sources}>
+        <For each={merged.sources} keyed={false}>
           {(source) => {
-            const link = () => sourceLink(source.url);
+            const link = () => sourceLink(source().url);
             return (
-              <li class="culmen-sources__item" id={source.id}>
+              <li class="culmen-sources__item" id={source().id}>
                 <a class="culmen-sources__link" href={link().href ?? undefined} rel="noreferrer">
-                  <span class="culmen-sources__title">{source.title}</span>
+                  <span class="culmen-sources__title">{source().title}</span>
                   <span class="culmen-sources__host">{link().host}</span>
                 </a>
-                <Show when={source.quote}>
+                <Show when={source().quote}>
                   {(quote) => <q class="culmen-sources__quote">{quote()}</q>}
                 </Show>
               </li>

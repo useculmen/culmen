@@ -11,16 +11,16 @@ export function ActivityLog(props: ActivityLogProps) {
   return (
     <div {...rest} class={["culmen-activity-log", props.class]} role="log">
       <ol class="culmen-activity-log__entries">
-        <For each={props.entries}>
+        <For each={props.entries} keyed={false}>
           {(entry) => (
-            <li class="culmen-activity-log__entry" data-tone={entry.tone ?? "neutral"}>
+            <li class="culmen-activity-log__entry" data-tone={entry().tone ?? "neutral"}>
               <span class="culmen-activity-log__marker" aria-hidden="true" />
-              <span class="culmen-activity-log__title">{entry.title}</span>
-              <Show when={entry.time}>
-                <span class="culmen-activity-log__time">{entry.time}</span>
+              <span class="culmen-activity-log__title">{entry().title}</span>
+              <Show when={entry().time}>
+                <span class="culmen-activity-log__time">{entry().time}</span>
               </Show>
-              <Show when={entry.detail}>
-                <span class="culmen-activity-log__detail">{entry.detail}</span>
+              <Show when={entry().detail}>
+                <span class="culmen-activity-log__detail">{entry().detail}</span>
               </Show>
             </li>
           )}

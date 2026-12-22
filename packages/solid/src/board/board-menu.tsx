@@ -34,10 +34,10 @@ export function BoardMenu(props: BoardMenuProps) {
   return (
     <Menu.Root controller={controller} onOpenChange={(open) => !open && props.onClose()}>
       <Menu.Content anchor={props.place.anchor} align="end" finalFocus={() => props.finalFocus()}>
-        <For each={props.place.columns}>
+        <For each={props.place.columns} keyed={({ id }) => id}>
           {(column) => (
-            <Menu.Item onSelect={(event) => props.onColumn(column.id, event)}>
-              {t("board.moveTo", { column: column.label })}
+            <Menu.Item onSelect={(event) => props.onColumn(column().id, event)}>
+              {t("board.moveTo", { column: column().label })}
             </Menu.Item>
           )}
         </For>

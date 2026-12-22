@@ -39,22 +39,22 @@ export function Plan(props: PlanProps) {
         {merged.title}
       </p>
       <ol class="culmen-plan__steps">
-        <For each={merged.steps}>
+        <For each={merged.steps} keyed={false}>
           {(step) => (
             <li
               class="culmen-plan__step"
-              data-status={step.status}
-              aria-current={step.status === "active" ? "step" : undefined}
+              data-status={step().status}
+              aria-current={step().status === "active" ? "step" : undefined}
             >
               <Icon
                 class="culmen-plan__marker"
-                icon={planStepIcons[step.status]}
+                icon={planStepIcons[step().status]}
                 size="sm"
                 decorative
               />
-              <span class="culmen-plan__label">{step.label}</span>
+              <span class="culmen-plan__label">{step().label}</span>
               <span class="culmen-plan__status">
-                {merged.statusLabels?.[step.status] ?? t(`plan.${step.status}`)}
+                {merged.statusLabels?.[step().status] ?? t(`plan.${step().status}`)}
               </span>
             </li>
           )}

@@ -22,24 +22,24 @@ export function FileChanges(props: FileChangesProps) {
         {props.title ?? t("fileChanges.summary", { count: props.files.length })}
       </p>
       <ul class="culmen-file-changes__files">
-        <For each={props.files}>
+        <For each={props.files} keyed={({ path }) => path}>
           {(file) => (
-            <li class="culmen-file-changes__file" data-status={file.status}>
+            <li class="culmen-file-changes__file" data-status={file().status}>
               <Dynamic
                 component={props.onSelect ? "button" : "span"}
                 class="culmen-file-changes__path"
                 type={props.onSelect ? "button" : undefined}
-                onClick={() => props.onSelect?.(file)}
+                onClick={() => props.onSelect?.(file())}
               >
-                {file.path}
+                {file().path}
               </Dynamic>
-              <span class="culmen-file-changes__status">{t(`fileChanges.${file.status}`)}</span>
+              <span class="culmen-file-changes__status">{t(`fileChanges.${file().status}`)}</span>
               <span class="culmen-file-changes__stats">
-                <Show when={file.additions}>
-                  <span class="culmen-file-changes__added">+{file.additions}</span>
+                <Show when={file().additions}>
+                  <span class="culmen-file-changes__added">+{file().additions}</span>
                 </Show>
-                <Show when={file.deletions}>
-                  <span class="culmen-file-changes__removed">−{file.deletions}</span>
+                <Show when={file().deletions}>
+                  <span class="culmen-file-changes__removed">−{file().deletions}</span>
                 </Show>
               </span>
             </li>

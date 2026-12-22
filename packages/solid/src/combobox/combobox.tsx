@@ -21,6 +21,8 @@ import {
   comboboxMessages,
   attributeChange,
   groupChoices,
+  keepEqual,
+  type ChoiceGroup,
   toChoice,
   type ChangeDetails,
   type Choice,
@@ -126,7 +128,9 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
     if (!searching()) return merged.items.map(toChoice);
     return found.status === "error" ? [] : found.items.map(toChoice);
   });
-  const entries = createMemo(() => groupChoices(items()));
+  const entries = createMemo<(Choice | ChoiceGroup)[]>((last) =>
+    keepEqual(last, groupChoices(items())),
+  );
   const [picked, setPicked] = createSignal<ReadonlyMap<string, Choice>>(new Map());
   const itemOf = (value: string) =>
     merged.items.map(toChoice).find((item) => item.value === value) ?? picked().get(value);

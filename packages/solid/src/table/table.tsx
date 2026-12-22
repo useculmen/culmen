@@ -111,18 +111,18 @@ function WholeTable(props: TableProps) {
       <Caption>{props.caption}</Caption>
       <Head>
         <Row>
-          <For each={props.columns}>
-            {(column) => <Header align={column.align ?? "start"}>{column.header}</Header>}
+          <For each={props.columns} keyed={({ key }) => key}>
+            {(column) => <Header align={column().align ?? "start"}>{column().header}</Header>}
           </For>
         </Row>
       </Head>
       <Body>
-        <For each={props.rows}>
+        <For each={props.rows} keyed={false}>
           {(row) => (
             <Row>
-              <For each={props.columns}>
+              <For each={props.columns} keyed={({ key }) => key}>
                 {(column) => (
-                  <Cell align={column.align ?? "start"}>{String(row[column.key] ?? "")}</Cell>
+                  <Cell align={column().align ?? "start"}>{String(row()[column().key] ?? "")}</Cell>
                 )}
               </For>
             </Row>

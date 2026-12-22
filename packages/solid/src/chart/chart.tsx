@@ -119,47 +119,54 @@ export function Chart(props: ChartProps) {
             aria-hidden="true"
           >
             <g class="culmen-chart__grid">
-              <For each={layout().rings}>{(ring) => <path d={ring} />}</For>
-              <For each={layout().spokes}>
+              <For each={layout().rings} keyed={false}>
+                {(ring) => <path d={ring()} />}
+              </For>
+              <For each={layout().spokes} keyed={false}>
                 {(spoke) => (
-                  <line x1={layout().center.x} y1={layout().center.y} x2={spoke.x} y2={spoke.y} />
+                  <line
+                    x1={layout().center.x}
+                    y1={layout().center.y}
+                    x2={spoke().x}
+                    y2={spoke().y}
+                  />
                 )}
               </For>
-              <For each={layout().yTicks}>
+              <For each={layout().yTicks} keyed={false}>
                 {(tick) => (
                   <line
                     x1={layout().plot.left}
                     x2={layout().plot.right}
-                    y1={tick.position}
-                    y2={tick.position}
+                    y1={tick().position}
+                    y2={tick().position}
                   />
                 )}
               </For>
             </g>
             <g class="culmen-chart__axis" data-axis="y">
-              <For each={layout().yTicks}>
+              <For each={layout().yTicks} keyed={false}>
                 {(tick) => (
-                  <text x={layout().plot.left - 8} y={tick.position}>
-                    {tick.label}
+                  <text x={layout().plot.left - 8} y={tick().position}>
+                    {tick().label}
                   </text>
                 )}
               </For>
             </g>
             <g class="culmen-chart__axis" data-axis="x">
-              <For each={layout().xTicks}>
+              <For each={layout().xTicks} keyed={false}>
                 {(tick) => (
-                  <text x={tick.position} y={layout().height - 8}>
-                    {tick.label}
+                  <text x={tick().position} y={layout().height - 8}>
+                    {tick().label}
                   </text>
                 )}
               </For>
             </g>
             <Show when={layout().spokes.length > 0}>
               <g class="culmen-chart__axis" data-axis="angle">
-                <For each={layout().spokes}>
+                <For each={layout().spokes} keyed={false}>
                   {(spoke) => (
-                    <text x={spoke.labelX} y={spoke.labelY} text-anchor={spoke.anchor}>
-                      {spoke.label}
+                    <text x={spoke().labelX} y={spoke().labelY} text-anchor={spoke().anchor}>
+                      {spoke().label}
                     </text>
                   )}
                 </For>
@@ -176,32 +183,34 @@ export function Chart(props: ChartProps) {
                 />
               )}
             </Show>
-            <For each={layout().series}>
+            <For each={layout().series} keyed={false}>
               {(series) => (
-                <g class="culmen-chart__series" data-series={series.slot}>
-                  <Show when={series.area}>
+                <g class="culmen-chart__series" data-series={series().slot}>
+                  <Show when={series().area}>
                     {(path) => <path class="culmen-chart__area" d={path()} />}
                   </Show>
-                  <Show when={series.line}>
+                  <Show when={series().line}>
                     {(path) => <path class="culmen-chart__line" d={path()} />}
                   </Show>
-                  <For each={series.bars}>
+                  <For each={series().bars} keyed={false}>
                     {(bar, index) => (
                       <path
                         class="culmen-chart__bar"
-                        d={bar.path}
-                        data-active={active() === index() ? "" : undefined}
+                        d={bar().path}
+                        data-active={active() === index ? "" : undefined}
                       />
                     )}
                   </For>
-                  <For each={series.dots}>
-                    {(dot) => <circle class="culmen-chart__marker" cx={dot.x} cy={dot.y} r="4" />}
+                  <For each={series().dots} keyed={false}>
+                    {(dot) => (
+                      <circle class="culmen-chart__marker" cx={dot().x} cy={dot().y} r="4" />
+                    )}
                   </For>
-                  <Show when={traced() && current()?.values[series.slot - 1]?.text}>
+                  <Show when={traced() && current()?.values[series().slot - 1]?.text}>
                     <circle
                       class="culmen-chart__marker"
-                      cx={series.points[active()!]?.x}
-                      cy={series.points[active()!]?.y}
+                      cx={series().points[active()!]?.x}
+                      cy={series().points[active()!]?.y}
                       r="4"
                     />
                   </Show>
@@ -209,21 +218,21 @@ export function Chart(props: ChartProps) {
               )}
             </For>
             <g transform={`translate(${layout().width / 2} ${layout().height / 2})`}>
-              <For each={layout().slices}>
+              <For each={layout().slices} keyed={false}>
                 {(slice) => (
-                  <Show when={slice.track}>
+                  <Show when={slice().track}>
                     {(track) => <path class="culmen-chart__track" d={track()} />}
                   </Show>
                 )}
               </For>
-              <For each={layout().slices}>
+              <For each={layout().slices} keyed={false}>
                 {(slice, index) => (
                   <path
                     class="culmen-chart__slice"
-                    data-series={slice.slot}
-                    d={slice.path}
-                    data-active={active() === index() ? "" : undefined}
-                    onPointerEnter={() => setActive(index())}
+                    data-series={slice().slot}
+                    d={slice().path}
+                    data-active={active() === index ? "" : undefined}
+                    onPointerEnter={() => setActive(index)}
                   />
                 )}
               </For>
@@ -241,11 +250,11 @@ export function Chart(props: ChartProps) {
               }}
             >
               <div class="culmen-chart__tooltip-label">{category().label}</div>
-              <For each={category().values}>
+              <For each={category().values} keyed={false}>
                 {(value) => (
-                  <div class="culmen-chart__tooltip-row" data-series={value.slot}>
-                    <span>{value.label}</span>
-                    <span>{value.text}</span>
+                  <div class="culmen-chart__tooltip-row" data-series={value().slot}>
+                    <span>{value().label}</span>
+                    <span>{value().text}</span>
                   </div>
                 )}
               </For>
@@ -255,10 +264,10 @@ export function Chart(props: ChartProps) {
       </div>
       <Show when={round() || props.series.length > 1}>
         <ul class="culmen-chart__legend">
-          <For each={round() ? layout().slices : props.series}>
+          <For each={round() ? layout().slices : props.series} keyed={false}>
             {(entry, index) => (
-              <li class="culmen-chart__legend-item" data-series={index() + 1}>
-                {entry.label}
+              <li class="culmen-chart__legend-item" data-series={index + 1}>
+                {entry().label}
               </li>
             )}
           </For>
@@ -275,15 +284,19 @@ export function Chart(props: ChartProps) {
           <thead>
             <tr>
               <th scope="col">{props.xLabel ?? props.x}</th>
-              <For each={props.series}>{(series) => <th scope="col">{series.label}</th>}</For>
+              <For each={props.series} keyed={false}>
+                {(series) => <th scope="col">{series().label}</th>}
+              </For>
             </tr>
           </thead>
           <tbody>
-            <For each={layout().categories}>
+            <For each={layout().categories} keyed={false}>
               {(category) => (
                 <tr>
-                  <th scope="row">{category.label}</th>
-                  <For each={category.values}>{(value) => <td>{value.text}</td>}</For>
+                  <th scope="row">{category().label}</th>
+                  <For each={category().values} keyed={false}>
+                    {(value) => <td>{value().text}</td>}
+                  </For>
                 </tr>
               )}
             </For>

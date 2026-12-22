@@ -55,23 +55,23 @@ function Rows(props: {
   renderLabel: ((item: TreeItemData) => JSX.Element) | undefined;
 }) {
   return (
-    <For each={props.items}>
+    <For each={props.items} keyed={({ value }) => value}>
       {(item) => (
         <Item
-          value={item.value}
-          branch={item.children !== undefined}
-          disabled={item.disabled ?? false}
+          value={item().value}
+          branch={item().children !== undefined}
+          disabled={item().disabled ?? false}
         >
           <Label>
-            <Show when={item.children}>
+            <Show when={item().children}>
               <Indicator />
             </Show>
             <Show when={props.checkable}>
               <Checkbox />
             </Show>
-            <span class="culmen-tree__text">{props.renderLabel?.(item) ?? item.label}</span>
+            <span class="culmen-tree__text">{props.renderLabel?.(item()) ?? item().label}</span>
           </Label>
-          <Show when={item.children}>
+          <Show when={item().children}>
             {(children) => (
               <Group>
                 <Rows

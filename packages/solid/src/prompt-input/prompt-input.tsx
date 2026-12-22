@@ -244,7 +244,7 @@ export function PromptInput(props: PromptInputProps) {
           role="listbox"
           aria-label={merged.optionsLabel ?? t("promptInput.options")}
         >
-          <For each={options()}>
+          <For each={options()} keyed={({ value }) => value}>
             {(option, index) => (
               <li
                 class="culmen-prompt-input__option"
@@ -252,13 +252,13 @@ export function PromptInput(props: PromptInputProps) {
                 role="option"
                 aria-selected={index() === active() ? "true" : "false"}
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => choose(option)}
+                onClick={() => choose(option())}
               >
                 <span class="culmen-prompt-input__option-label">
                   {trigger()?.char}
-                  {option.value}
+                  {option().value}
                 </span>
-                <Show when={option.description ?? option.label}>
+                <Show when={option().description ?? option().label}>
                   {(detail) => <span class="culmen-prompt-input__option-detail">{detail()}</span>}
                 </Show>
               </li>
@@ -331,10 +331,10 @@ export function PromptInput(props: PromptInputProps) {
             disabled={merged.disabled}
             onChange={changeModel}
           >
-            <For each={merged.models}>
+            <For each={merged.models} keyed={({ value }) => value}>
               {(model) => (
-                <option value={model.value} selected={model.value === merged.model}>
-                  {model.label}
+                <option value={model().value} selected={model().value === merged.model}>
+                  {model().label}
                 </option>
               )}
             </For>

@@ -35,16 +35,16 @@ export function Stepper(props: StepperProps) {
       data-orientation={merged.orientation}
     >
       <ol class="culmen-stepper__list">
-        <For each={merged.steps}>
+        <For each={merged.steps} keyed={false}>
           {(step, index) => (
             <li
               class="culmen-stepper__step"
-              data-state={state(index())}
-              aria-current={state(index()) === "current" ? "step" : undefined}
+              data-state={state(index)}
+              aria-current={state(index) === "current" ? "step" : undefined}
             >
               <span class="culmen-stepper__marker" aria-hidden="true" />
-              <span class="culmen-stepper__label">{step.label}</span>
-              <Show when={state(index()) === "complete"}>
+              <span class="culmen-stepper__label">{step().label}</span>
+              <Show when={state(index) === "complete"}>
                 <span class="culmen-stepper__state">
                   {merged.completedLabel ?? t("stepper.completed")}
                 </span>
