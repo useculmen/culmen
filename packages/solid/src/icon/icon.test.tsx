@@ -72,3 +72,19 @@ test("draws an imported icon without a provider", () => {
   container.remove();
   warn.mockRestore();
 });
+
+test("scales an imported icon to its size", () => {
+  const container = document.createElement("div");
+  container.style.fontSize = "12px";
+  document.body.append(container);
+  const dispose = render(() => <Icon icon={deleteIcon} size="sm" decorative />, container);
+  flush();
+  const box = container.querySelector("svg")!.getBoundingClientRect();
+  const drawn = container.querySelector("g")!.getBoundingClientRect();
+  expect(box.width).toBe(12);
+  expect(drawn.left).toBeGreaterThanOrEqual(box.left);
+  expect(drawn.right).toBeLessThanOrEqual(box.right);
+  expect(drawn.bottom).toBeLessThanOrEqual(box.bottom);
+  dispose();
+  container.remove();
+});

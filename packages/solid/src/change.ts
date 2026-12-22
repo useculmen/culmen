@@ -1,7 +1,23 @@
-import type { ChangeDetails } from "@culmen/core";
+import { attributeChange, type ChangeDetails } from "@culmen/core";
 import { changeFrom, createKept, createTextRestore, type TextControl } from "@culmen/core/controls";
+import { merge } from "solid-js";
 
 export { attributed, changeFrom, createKept, createTextRestore } from "@culmen/core/controls";
+
+type ChangeCallback = (value: never, details: never) => void;
+
+export const attributeChanges = <P extends object>(
+  props: P,
+  ...names: { [K in keyof P]-?: K extends `on${string}Change` ? K : never }[keyof P][]
+): P => {
+  const wrapped = names.map((name) => [
+    name,
+    (value: never, details: never) =>
+      (props[name] as ChangeCallback | undefined)?.(value, attributeChange(details)),
+  ]);
+  const attributing = merge(props, Object.fromEntries(wrapped));
+  return attributing as P;
+};
 
 export const callHandler = (handler: unknown, event: Event) => {
   if (typeof handler === "function") handler(event);

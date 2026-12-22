@@ -58,6 +58,8 @@ export function NativeSelect(props: NativeSelectProps) {
     () => merged,
     () => merged.onValueChange,
   );
+  const shown = () =>
+    merged.value ?? merged.defaultValue ?? (merged.placeholder === undefined ? undefined : "");
   const items = () =>
     merged.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item));
   return (
@@ -76,11 +78,7 @@ export function NativeSelect(props: NativeSelectProps) {
             {...rest}
             {...control}
             class="culmen-native-select__input"
-            value={
-              merged.value ??
-              merged.defaultValue ??
-              (merged.placeholder === undefined ? undefined : "")
-            }
+            {...(shown() === undefined ? {} : { value: shown() })}
             onChange={(event) => {
               change(event);
               if (merged.value !== undefined) event.currentTarget.value = merged.value;

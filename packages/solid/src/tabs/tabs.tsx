@@ -8,6 +8,7 @@ import {
 } from "@ui-sdk/solid/tabs";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tabs";
+import { attributeChanges } from "../change.ts";
 
 type TabsSpecProps = SpecProps<typeof spec>;
 
@@ -25,7 +26,7 @@ export type TabsTabProps = Classed<ComponentProps<typeof UiTabsTab>>;
 export type TabsPanelProps = Classed<ComponentProps<typeof UiTabsPanel>>;
 
 function Root(props: TabsRootProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onValueChange"), "class");
   return <UiTabs {...rest} class={["culmen-tabs", props.class]} />;
 }
 

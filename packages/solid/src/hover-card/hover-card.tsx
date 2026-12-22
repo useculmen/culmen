@@ -6,6 +6,7 @@ import {
   HoverCardContent as HoverCardContentPart,
   HoverCardTrigger,
 } from "@ui-sdk/solid/hover-card";
+import { attributeChanges } from "../change.ts";
 
 type HoverCardSpecProps = SpecProps<typeof spec>;
 
@@ -29,8 +30,12 @@ function Content(props: HoverCardContentProps) {
   return <HoverCardContentPart {...rest} class={["culmen-hover-card", merged.class]} />;
 }
 
+function Root(props: HoverCardRootProps) {
+  return <HoverCardRoot {...attributeChanges(props, "onOpenChange")} />;
+}
+
 export const HoverCard = {
-  Root: HoverCardRoot,
+  Root,
   Trigger: HoverCardTrigger,
   Content,
 };

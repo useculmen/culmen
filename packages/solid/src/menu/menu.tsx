@@ -21,6 +21,7 @@ import {
   MenuSubTrigger as MenuSubTriggerPart,
   MenuTrigger as MenuTriggerPart,
 } from "@ui-sdk/solid/menu";
+import { attributeChanges } from "../change.ts";
 
 type MenuSpecProps = SpecProps<typeof spec>;
 
@@ -152,12 +153,12 @@ function Item(props: MenuItemProps) {
 }
 
 function CheckboxItem(props: MenuCheckboxItemProps) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onCheckedChange"), "class");
   return <MenuCheckboxItemPart {...rest} class={["culmen-menu__item", props.class]} />;
 }
 
 function RadioGroup<T extends string = string>(props: MenuRadioGroupProps<T>) {
-  const rest = omit(props, "class");
+  const rest = omit(attributeChanges(props, "onValueChange"), "class");
   return <MenuRadioGroupPart<T> {...rest} class={["culmen-menu__group", props.class]} />;
 }
 
@@ -199,8 +200,12 @@ function Separator(props: MenuSeparatorProps) {
   return <MenuSeparatorPart {...rest} class={["culmen-menu__separator", props.class]} />;
 }
 
+function Root(props: MenuRootProps) {
+  return <MenuRoot {...attributeChanges(props, "onOpenChange")} />;
+}
+
 export const Menu = {
-  Root: MenuRoot,
+  Root,
   Trigger,
   ContextTrigger,
   Content,

@@ -11,7 +11,7 @@ import type { JSX } from "@solidjs/web";
 import { dialogMessages, type SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
-import { callHandler } from "../change.ts";
+import { attributeChanges, callHandler } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import {
@@ -56,9 +56,14 @@ const Changed = createContext<(changed: boolean) => void>(() => {});
 
 function Root(props: DialogRootProps) {
   const [changed, setChanged] = createSignal(false);
+  const rest = merge(attributeChanges(props, "onOpenChange"), {
+    get closeOnOutsidePress() {
+      return props.closeOnOutsidePress ?? (changed() ? false : undefined);
+    },
+  }) as DialogRootProps;
   return (
     <Changed value={setChanged}>
-      <DialogRoot {...(changed() ? { closeOnOutsidePress: false } : {})} {...props} />
+      <DialogRoot {...rest} />
     </Changed>
   );
 }

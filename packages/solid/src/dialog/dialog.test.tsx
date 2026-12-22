@@ -39,12 +39,14 @@ const input = () => document.querySelector<HTMLInputElement>(".culmen-dialog inp
 const pressOutside = () => userEvent.click(document.documentElement, { position: { x: 4, y: 4 } });
 
 const showForm = (
-  props: Pick<DialogRootProps, "closeOnOutsidePress" | "modal" | "onDismissAttempt"> = {},
+  props: Pick<DialogRootProps, "modal" | "onDismissAttempt"> & {
+    closeOnOutsidePress?: DialogRootProps["closeOnOutsidePress"] | undefined;
+  } = {},
 ) => {
   const [open, setOpen] = createSignal(true);
   dispose = render(
     () => (
-      <Dialog.Root {...props} open={open()} onOpenChange={setOpen}>
+      <Dialog.Root {...(props as DialogRootProps)} open={open()} onOpenChange={setOpen}>
         <Dialog.Content>
           <Dialog.Title>New issue</Dialog.Title>
           <input aria-label="Title" value="Untitled" />
@@ -78,6 +80,15 @@ test("a press outside closes the dialog until someone changes a field in it", as
   await expect.poll(input).not.toBeNull();
   await pressOutside();
   await expect.poll(open).toBe(false);
+});
+
+test("an undefined closeOnOutsidePress keeps a changed field safe", async () => {
+  const onDismissAttempt = vi.fn();
+  const { open } = showForm({ closeOnOutsidePress: undefined, onDismissAttempt });
+  await userEvent.type(input()!, "!");
+  await pressOutside();
+  await expect.poll(() => onDismissAttempt.mock.calls.length).toBe(1);
+  expect(open()).toBe(true);
 });
 
 test("closeOnOutsidePress decides when it is given", async () => {
