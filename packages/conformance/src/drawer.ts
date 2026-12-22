@@ -117,6 +117,14 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         expect(drawer()!.hasAttribute(attribute)).toBe(true);
     });
 
+    test("follows the pointer without easing while it is dragged", async () => {
+      await mount({ defaultOpen: true });
+      const root = drawer()!;
+      expect(getComputedStyle(root).transitionDuration).not.toBe("0s");
+      root.dataset.dragging = "";
+      expect(getComputedStyle(root).transitionProperty).toBe("none");
+    });
+
     test("keeps the title in view while long content scrolls", async () => {
       await page.viewport(1280, 800);
       await mount({ defaultOpen: true });
