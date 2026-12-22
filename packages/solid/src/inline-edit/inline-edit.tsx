@@ -56,17 +56,22 @@ export function InlineEdit(props: InlineEditProps) {
   let busy = false;
   let removed = false;
   let returnFocus = false;
+  let before: string | undefined;
 
-  createEffect(editing, (now) => {
-    if (now) {
-      input?.focus();
-      input?.select();
-    } else {
-      setProblem(undefined);
-      if (returnFocus) button?.focus();
-    }
-    returnFocus = false;
-  });
+  createEffect(
+    () => ({ now: editing(), hadFocus: input !== undefined && document.activeElement === input }),
+    ({ now, hadFocus }) => {
+      if (now) {
+        before = undefined;
+        input?.focus();
+        input?.select();
+      } else {
+        setProblem(undefined);
+        if (returnFocus || hadFocus) button?.focus();
+      }
+      returnFocus = false;
+    },
+  );
 
   onCleanup(() => {
     removed = true;
@@ -80,7 +85,7 @@ export function InlineEdit(props: InlineEditProps) {
 
   const save = (reason: string, event: FieldEvent) => {
     const text = event.currentTarget.value.trim();
-    const changed = text !== value().trim();
+    const changed = text !== value().trim() && text !== before?.trim();
     const wrong =
       merged.required && text === ""
         ? t("inlineEdit.required", { label: merged.label })
@@ -89,6 +94,7 @@ export function InlineEdit(props: InlineEditProps) {
           : undefined;
     setProblem(wrong);
     if (wrong !== undefined) return;
+    before = undefined;
     if (changed) {
       const details = changeFrom(reason, event);
       merged.onValueChange?.(text, details);
@@ -110,9 +116,7 @@ export function InlineEdit(props: InlineEditProps) {
   };
 
   const onBlur = (event: FocusEvent & { currentTarget: HTMLInputElement }) => {
-    if (busy || removed || document.activeElement === event.currentTarget) return;
-    returnFocus = !editing();
-    if (returnFocus) return;
+    if (busy || removed || !editing() || document.activeElement === event.currentTarget) return;
     save("focus-out", event);
   };
 
@@ -157,6 +161,9 @@ export function InlineEdit(props: InlineEditProps) {
           aria-invalid={problem() === undefined ? undefined : "true"}
           aria-describedby={problem() === undefined ? undefined : `${id}-error`}
           onKeyDown={onKeyDown}
+          onInput={() => {
+            before ??= value();
+          }}
           onChange={(event) => {
             if (!event.isTrusted) save("input-change", event);
           }}

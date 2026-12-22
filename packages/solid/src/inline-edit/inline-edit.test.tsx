@@ -12,6 +12,8 @@ describeInlineEdit((props, container) => {
   return dispose;
 });
 
+const stop = (event: Event) => event.stopImmediatePropagation();
+
 test("keeps what the person types when the app gives a new text meanwhile", async () => {
   const [name, setName] = createSignal("Apollo");
   const dispose = render(
@@ -116,4 +118,42 @@ test("reports every text while the app keeps the field open", async () => {
   await userEvent.fill(input, "");
   await userEvent.tab();
   expect(input.getAttribute("aria-invalid")).toBe("true");
+});
+
+test("leaves a rename that arrives while the typed text is back to what it was", async () => {
+  const changes: string[] = [];
+  const [name, setName] = createSignal("Apollo");
+  onTestFinished(
+    render(
+      () => (
+        <InlineEdit
+          label="project name"
+          value={name()}
+          defaultEditing
+          onValueChange={(value) => changes.push(value)}
+        />
+      ),
+      document.body,
+    ),
+  );
+  flush();
+  await userEvent.keyboard("{End}x{Backspace}");
+  setName("Artemis");
+  flush();
+  await userEvent.tab();
+  expect(changes).toEqual([]);
+  expect(document.querySelector("button")!.textContent).toBe("Artemis");
+});
+
+test("returns focus where the browser sends no blur for a removed field", async () => {
+  const [editing, setEditing] = createSignal(true);
+  onTestFinished(
+    render(() => <InlineEdit label="project name" editing={editing()} />, document.body),
+  );
+  flush();
+  window.addEventListener("blur", stop, true);
+  onTestFinished(() => window.removeEventListener("blur", stop, true));
+  setEditing(false);
+  flush();
+  expect(document.activeElement).toBe(document.querySelector("button"));
 });
