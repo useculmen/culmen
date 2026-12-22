@@ -21,7 +21,7 @@ import type {
   A2uiCatalogs,
   A2uiRenderer,
   A2uiRendererProps,
-} from "../a2ui-surface/a2ui-surface.tsx";
+} from "../a2ui-surface/surface.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { culmenComponents } from "./components.ts";
 
