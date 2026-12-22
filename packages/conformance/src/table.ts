@@ -3,6 +3,7 @@ import spec from "@culmen/core/specs/table";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
+import { scrollPast } from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server } from "vitest/browser";
 
@@ -72,6 +73,24 @@ export function describeTable(render: Render) {
       const comfortable = bodyRows(mount())[0]!.getBoundingClientRect().height;
       const compact = bodyRows(mount({ density: "compact" }))[0]!.getBoundingClientRect().height;
       expect(compact).toBeLessThan(comfortable);
+    });
+
+    test("keeps a sticky header in view while the rows scroll", () => {
+      const root = mount({ stickyHeader: true });
+      const [row] = bodyRows(root);
+      row!.style.blockSize = "100rem";
+      expect(scrollPast(root.tHead!.rows[0]!.cells[0]!, root.parentElement!, root)).toBe(true);
+    });
+
+    test("covers a row's positioned button with the sticky header", () => {
+      const root = mount({ stickyHeader: true });
+      const button = document.createElement("button");
+      button.style.cssText = "position: relative; inline-size: 100%; block-size: 100rem";
+      bodyRows(root)[0]!.cells[0]!.replaceChildren(button);
+      const header = root.tHead!.rows[0]!.cells[0]!;
+      scrollPast(header, root.parentElement!, root);
+      const { left, top, width, height } = header.getBoundingClientRect();
+      expect(document.elementFromPoint(left + width / 2, top + height / 2)).toBe(header);
     });
 
     test("marks the selected row with its own background", () => {

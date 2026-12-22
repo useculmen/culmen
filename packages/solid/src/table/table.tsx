@@ -26,9 +26,16 @@ export interface TableCellProps extends Omit<JSX.TdHTMLAttributes<HTMLTableCellE
 }
 
 function Root(props: TableRootProps) {
-  const merged = merge({ density: "comfortable" } as const, props);
-  const rest = omit(merged, "density", "class");
-  return <table {...rest} class={["culmen-table", merged.class]} data-density={merged.density} />;
+  const merged = merge({ density: "comfortable", stickyHeader: false } as const, props);
+  const rest = omit(merged, "density", "stickyHeader", "class");
+  return (
+    <table
+      {...rest}
+      class={["culmen-table", merged.class]}
+      data-density={merged.density}
+      data-sticky-header={merged.stickyHeader ? "" : undefined}
+    />
+  );
 }
 
 function Caption(props: TableCaptionProps) {
