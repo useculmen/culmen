@@ -47,6 +47,7 @@ export * from "./prompt-input.ts";
 export * from "./question.ts";
 export * from "./range-slider.ts";
 export * from "./reactions.ts";
+export * from "./rating.ts";
 export * from "./reasoning.ts";
 export * from "./resizable.ts";
 export * from "./run-timeline.ts";

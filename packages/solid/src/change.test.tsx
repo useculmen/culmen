@@ -67,6 +67,7 @@ import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
+import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
@@ -439,6 +440,15 @@ start();`)}
     act: pickLastRadio,
     ...view((change) => (
       <SegmentedControl label="View" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Rating",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => <Rating label="Score" defaultValue={2} onValueChange={change} />),
+  },
     )),
   },
   {

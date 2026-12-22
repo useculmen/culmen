@@ -10,6 +10,7 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -79,6 +80,7 @@ test.each<
     (invalid) => <SegmentedControl label="Role" items={items} invalid={invalid()} />,
     press,
   ],
+  ["Rating", (invalid) => <Rating label="Score" invalid={invalid()} />, press],
 ])(
   "%s keeps what the person entered when it turns invalid, until a reset",
   async (_, view, enter) => {

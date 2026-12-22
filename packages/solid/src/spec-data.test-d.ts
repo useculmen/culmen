@@ -97,6 +97,8 @@ import type { SwitchProps } from "./switch/switch.tsx";
 import type { PasswordFieldProps } from "./password-field/password-field.tsx";
 import type { CheckboxGroupProps } from "./checkbox-group/checkbox-group.tsx";
 import type { RadioGroupProps } from "./radio-group/radio-group.tsx";
+import type rating from "@culmen/core/specs/rating";
+import type { RatingProps } from "./rating/rating.tsx";
 import type segmentedControl from "@culmen/core/specs/segmented-control";
 import type { SegmentedControlProps } from "./segmented-control/segmented-control.tsx";
 import type listbox from "@culmen/core/specs/listbox";
@@ -169,6 +171,7 @@ export type SpecDataMatchesProps = AllMatch<{
   PasswordField: Matches<typeof passwordField, PasswordFieldProps>;
   CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   RadioGroup: Matches<typeof radioGroup, RadioGroupProps>;
+  Rating: Matches<typeof rating, RatingProps>;
   SegmentedControl: Matches<typeof segmentedControl, SegmentedControlProps>;
   Listbox: Matches<typeof listbox, ListboxProps<boolean>>;
   Autocomplete: Matches<typeof autocomplete, AutocompleteProps>;
