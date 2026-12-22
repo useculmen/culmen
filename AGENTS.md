@@ -12,7 +12,7 @@ These rules apply to every contributor, human or agent.
 
 ## Layout
 
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/fonts`, `@culmen/css`, `@culmen/core`, `@culmen/conformance` and `@culmen/mcp` know nothing about any framework.
 - `@culmen/mcp` builds the agent docs (`llms.txt`, `llms-full.txt` and one page per component) from the specs, and Storybook serves them. A spec change updates them with no other edit. It also holds the `culmen` skill for people who build with Culmen, in `skills/culmen`, and a framework package writes that folder and the docs into its own tarball when it is packed.
 - A framework package such as `@culmen/solid` holds only component files, their stories and the test file that runs the shared conformance suite.
 - `@culmen/react` is private until its first release. A component's prop types sit in `types.ts` beside it. Its props match Solid's, except where React has its own name for one, such as `className`, and event handlers get React's events. The build is `tsc` alone, which keeps each file's `"use client"` line.
@@ -74,7 +74,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/fonts`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
 - A release is a pull request whose only change is the output of `pnpm changeset version`.
 - A release is published by pushing a tag `vX.Y.Z` that matches the fixed group's version on `main`. The Release workflow then builds, runs the full test suite, publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the per-package tags. Pushes to `main` publish nothing, and the repository holds no npm token.
 
