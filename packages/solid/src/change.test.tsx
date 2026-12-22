@@ -7,6 +7,7 @@ import {
   shownState,
 } from "@culmen/conformance/change";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
+import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { diffHunks, type ChangeDetails } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
@@ -35,6 +36,7 @@ import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { Menu } from "./menu/menu.tsx";
+import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NavigationMenu } from "./navigation-menu/navigation-menu.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
@@ -194,6 +196,30 @@ describeChanges([
     name: "A2uiSurface checkbox",
     ...pressed,
     ...view((change) => agentForm("CheckBox", true, change)),
+  },
+  {
+    name: "McpAppFrame",
+    reason: "app-request",
+    source: "programmatic",
+    act: async (container) => {
+      await expect
+        .poll(() => container.firstElementChild!.getAttribute("data-state"))
+        .toBe("ready");
+      container
+        .querySelector("iframe")!
+        .contentWindow!.postMessage({ jsonrpc: "2.0", method: "leave" }, "*");
+    },
+    shown: (container) => container.querySelector("iframe") !== null,
+    ...view((change) => (
+      <McpAppFrame
+        label="Forecast"
+        host={mcpAppFixture.host}
+        html={mcpAppProbe(`heard.leave = () => notify("ui/notifications/request-teardown");
+heard["ui/resource-teardown"] = (_, { id }) => send({ id, result: {} });
+start();`)}
+        onOpenChange={change}
+      />
+    )),
   },
   {
     name: "PasswordField",

@@ -47,6 +47,7 @@ const clientOnly: Record<string, readonly string[]> = {
     "data-modality",
     "data-index",
   ],
+  "an app loads once the page listens to it": ["srcdoc"],
   "a resize handle reports the size of its panel once the panels have mounted": [
     "aria-valuenow",
     "aria-valuemin",

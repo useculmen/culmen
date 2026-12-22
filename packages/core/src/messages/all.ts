@@ -26,6 +26,7 @@ export * from "./file-upload.ts";
 export * from "./filter.ts";
 export * from "./filter-bar.ts";
 export * from "./markdown.ts";
+export * from "./mcp-app-frame.ts";
 export * from "./message-actions.ts";
 export * from "./number-field.ts";
 export * from "./pagination.ts";

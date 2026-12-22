@@ -1,0 +1,40 @@
+@layer culmen.components {
+  .culmen-mcp-app-frame {
+    --culmen-mcp-app-frame-height: 10rem;
+    --culmen-mcp-app-frame-max-height: 40rem;
+    --culmen-mcp-app-frame-border: var(--culmen-color-border-default);
+    --culmen-mcp-app-frame-bg: var(--culmen-color-bg-surface);
+
+    display: grid;
+    overflow: hidden;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-mcp-app-frame-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-mcp-app-frame-bg);
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+
+    &[data-state="closed"] {
+      display: none;
+    }
+  }
+
+  .culmen-mcp-app-frame__app {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: min(var(--culmen-mcp-app-frame-height), var(--culmen-mcp-app-frame-max-height));
+    border: 0;
+
+    .culmen-mcp-app-frame:not([data-state="ready"]) > & {
+      visibility: hidden;
+    }
+  }
+
+  .culmen-mcp-app-frame__status {
+    grid-area: 1 / 1;
+    place-self: center;
+    margin: 0;
+    padding: var(--culmen-space-4);
+    pointer-events: none;
+  }
+}
