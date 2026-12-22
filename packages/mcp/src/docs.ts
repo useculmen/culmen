@@ -86,7 +86,7 @@ const body = (
     `import { ${(spec.exports ?? [spec.name]).join(", ")} } from "@culmen/solid/${id}";`,
     "```",
     "",
-    `Render it inside an element with the ${code("culmen")} class. The types in ${code(`@culmen/solid/${id}`)} name every part and prop, and the docs site shows live samples with their source. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
+    `Give ${code("<html>")} the ${code("culmen")} class, and wrap the app in ${code("IconProvider")} once so icons show. The types in ${code(`@culmen/solid/${id}`)} name every part and prop, and the docs site shows live samples with their source. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
     "",
     "```html",
     spec.markup.html,
@@ -196,7 +196,7 @@ const intro = (skill: string) =>
     "",
     "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional, AI and agentic apps.",
     "",
-    "Install `@culmen/solid`, `@culmen/css` and `@culmen/tokens`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, render inside an element with the `culmen` class, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. Each component's spec is importable from `@culmen/core/specs/<name>`.",
+    "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens` and `@culmen/icons`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, give `<html>` the `culmen` class, wrap the app in `IconProvider` from `@culmen/solid/icon` with the URL of `@culmen/icons/sprite.svg`, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. Each component's spec is importable from `@culmen/core/specs/<name>`.",
     "",
     `For agents: \`npx @culmen/mcp\` runs an MCP server that searches, reads and compares components, checks a planned component tree and lists tokens. The skill at ${skill} gives the rules for building with Culmen.`,
   ].join("\n");

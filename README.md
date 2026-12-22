@@ -18,7 +18,7 @@ Culmen is in early development, so expect breaking changes before 1.0. Browse ev
 ## Quick start
 
 ```sh
-npm install @culmen/solid @culmen/css @culmen/tokens solid-js @solidjs/web
+npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons solid-js @solidjs/web
 ```
 
 ```tsx
@@ -29,7 +29,7 @@ import { Button } from "@culmen/solid/button";
 export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
-Render components inside an element with the `culmen` class, such as `<body class="culmen">`. Each component has its own entry point and its own stylesheet.
+Render components inside an element with the `culmen` class, best on `<html>`, and wrap the app in `IconProvider` so that their icons show. Each component has its own entry point and its own stylesheet.
 
 Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
 

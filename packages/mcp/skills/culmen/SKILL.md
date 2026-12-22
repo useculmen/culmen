@@ -9,11 +9,22 @@ Culmen is a SolidJS 2 component library. Its tokens, CSS and component specs are
 
 ## Setup
 
-1. Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `solid-js` and `@solidjs/web`. Add `@culmen/icons` for `Icon`.
+1. Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `solid-js` and `@solidjs/web`.
 2. Import `@culmen/tokens/theme.css` once, at the app entry.
 3. Import the stylesheet of each component you use: `@culmen/css/<name>.css`. A stylesheet already imports the stylesheets of the components it renders.
-4. Render the app inside an element with the `culmen` class. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode; without it, the root follows the system.
-5. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
+4. Put the `culmen` class on `<html>`. It follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode. On any other element, the page behind it stays white in dark mode and has to be colored by hand.
+5. Wrap the app in `IconProvider` once. Many components draw icons, such as Alert, Calendar, Dialog, Menu and Toast. They show blank spaces until the app is inside `IconProvider`:
+
+   ```tsx
+   import sprite from "@culmen/icons/sprite.svg?url";
+   import { IconProvider } from "@culmen/solid/icon";
+
+   <IconProvider sprite={sprite}>
+     <App />
+   </IconProvider>;
+   ```
+
+6. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
 
 ## Find the right component
 
@@ -68,4 +79,4 @@ Use `history: "push"` for state that Back should undo, such as a tab or a page. 
 
 - Run the project's type check and build. The types name every part and prop, so most mistakes show up there.
 - Check that the stylesheet of every component you import is imported too. A missing one leaves the component unstyled with no error.
-- Look at the page in light and dark mode when you can run it.
+- Look at the page in light and dark mode when you can run it. Blank spaces where icons belong mean that `IconProvider` is missing.
