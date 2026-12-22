@@ -1,6 +1,6 @@
 import type { DataTableSort } from "../../data-table.ts";
 import { matchesFilters } from "../../filter.ts";
-import type { CellEdit, EditResult, GridRow, RowSource } from "./source.ts";
+import type { CellEdit, EditResult, GridGroup, GridQuery, GridRow, RowSource } from "./source.ts";
 
 export interface MemoryRowsOptions<T extends object> {
   rows: readonly T[];
@@ -9,6 +9,15 @@ export interface MemoryRowsOptions<T extends object> {
   setValue?: (row: T, key: string, value: unknown) => T;
   validate?: (edit: CellEdit, row: T) => string | undefined;
 }
+
+type Order = Omit<GridQuery, "offset" | "limit">;
+
+interface Found {
+  ids: readonly string[];
+  groups?: readonly GridGroup[];
+}
+
+const orderKeys = ["filters", "sorts", "groupBy", "collapsedGroups"] as const;
 
 const text = new Intl.Collator(undefined, { numeric: true });
 
@@ -46,28 +55,45 @@ export function createMemoryRows<T extends object>(
     return 0;
   };
 
+  const find = ({ filters, sorts, groupBy, collapsedGroups = [] }: Order): Found => {
+    const found = [...rows.values()].filter(({ data }) =>
+      matchesFilters((key) => getValue(data, key), filters),
+    );
+    const sorted = sorts.length === 0 ? found : found.toSorted(bySorts(sorts));
+    if (!groupBy) return { ids: sorted.map(({ id }) => id) };
+    const collapsed = new Set(collapsedGroups);
+    const groupOf = ({ data }: GridRow<T>) => String(getValue(data, groupBy) ?? "");
+    const members = new Map(found.map((row): [string, GridRow<T>[]] => [groupOf(row), []]));
+    for (const row of sorted) members.get(groupOf(row))!.push(row);
+    return {
+      ids: [...members].flatMap(([key, group]) =>
+        collapsed.has(key) ? [] : group.map(({ id }) => id),
+      ),
+      groups: [...members].map(([key, group]) => ({
+        key,
+        value: getValue(group[0]!.data, groupBy),
+        count: group.length,
+      })),
+    };
+  };
+
+  let last: { order: Order; found: Found } | undefined;
+  const findOnce = (order: Order) => {
+    if (!last || orderKeys.some((key) => last!.order[key] !== order[key]))
+      last = { order, found: find(order) };
+    return last.found;
+  };
+
   return {
-    query: ({ filters, sorts, offset, limit, groupBy, collapsedGroups = [] }) => {
-      const found = [...rows.values()].filter(({ data }) =>
-        matchesFilters((key) => getValue(data, key), filters),
-      );
-      const sorted = sorts.length === 0 ? found : found.toSorted(bySorts(sorts));
-      if (!groupBy) return { rows: sorted.slice(offset, offset + limit), total: found.length };
-      const collapsed = new Set(collapsedGroups);
-      const groupOf = ({ data }: GridRow<T>) => String(getValue(data, groupBy) ?? "");
-      const members = new Map(found.map((row): [string, GridRow<T>[]] => [groupOf(row), []]));
-      for (const row of sorted) members.get(groupOf(row))!.push(row);
-      const shown = [...members].flatMap(([key, group]) => (collapsed.has(key) ? [] : group));
+    query: ({ offset, limit, ...order }) => {
+      const { ids, groups } = findOnce(order);
       return {
-        rows: shown.slice(offset, offset + limit),
-        total: shown.length,
-        groups: [...members].map(([key, group]) => ({
-          key,
-          value: getValue(group[0]!.data, groupBy),
-          count: group.length,
-        })),
+        rows: ids.slice(offset, offset + limit).map((id) => rows.get(id)!),
+        total: ids.length,
+        ...(groups && { groups }),
       };
     },
+    get: (ids) => ids.flatMap((id) => rows.get(id) ?? []),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
