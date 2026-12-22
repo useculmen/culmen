@@ -50,6 +50,9 @@ const offsetAt = (time: number, timeZone = "UTC") => {
 
 const wallAt = (time: number, timeZone?: string) => time + offsetAt(time, timeZone);
 
+export const dateOf = (time: number, { timeZone }: Pick<TimeCalendar, "timeZone"> = {}) =>
+  new Date(wallAt(time, timeZone)).toISOString().slice(0, 10);
+
 const timeAtWall = (wall: number, timeZone?: string) => {
   const before = wall - offsetAt(wall - day, timeZone);
   const after = wall - offsetAt(wall + day, timeZone);

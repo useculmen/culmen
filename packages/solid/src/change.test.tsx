@@ -17,6 +17,7 @@ import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
+import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
@@ -414,6 +415,27 @@ describeChanges([
         columns={[{ key: "name", header: "Name", editable: true }]}
         source={createMemoryRows({ rows: people, getRowId: ({ name }) => name })}
         onCellsChange={change}
+      />
+    )),
+  },
+  {
+    name: "Board",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-board__handle")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+    },
+    shown: (container) =>
+      [...container.querySelectorAll("section")].map((column) => column.textContent),
+    ...view((change) => (
+      <Board
+        columns={[
+          { id: "todo", label: "To do" },
+          { id: "done", label: "Done" },
+        ]}
+        defaultCards={[{ id: "copy", label: "Write the email", column: "todo" }]}
+        onCardsChange={change}
       />
     )),
   },

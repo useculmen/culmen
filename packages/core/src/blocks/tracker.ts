@@ -3,13 +3,14 @@ import type { BlockSpec } from "./index.ts";
 export default {
   name: "Issue tracker",
   summary:
-    "An issue list grouped by status with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
+    "An issue list grouped by status or a board with a column for each status, where the status, priority and assignee change from the row, the keyboard and the palette, with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
   components: [
     "activity-log",
     "alert",
     "app-shell",
     "avatar",
     "badge",
+    "board",
     "button",
     "command-palette",
     "dialog",
@@ -21,6 +22,8 @@ export default {
     "icon-button",
     "input-group",
     "link-list",
+    "live-region",
+    "menu",
     "native-select",
     "shortcut-list",
     "sidebar",
@@ -30,6 +33,8 @@ export default {
     "text",
     "text-area",
     "text-field",
+    "toggle",
+    "toggle-group",
     "visually-hidden",
   ],
 } as const satisfies BlockSpec;

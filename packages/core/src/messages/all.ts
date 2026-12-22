@@ -2,6 +2,7 @@ export * from "./agent-status.ts";
 export * from "./app-shell.ts";
 export * from "./approval-request.ts";
 export * from "./attachments.ts";
+export * from "./board.ts";
 export * from "./branch.ts";
 export * from "./breadcrumb.ts";
 export * from "./carousel.ts";

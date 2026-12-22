@@ -11,6 +11,22 @@ export const cardsByColumn = <T extends Placed>(
   return lists;
 };
 
+export const placeCards = <T extends Placed>(
+  cards: readonly T[],
+  lists: Readonly<Record<string, readonly string[]>>,
+): T[] => {
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  const placed = Object.entries(lists).flatMap(([column, ids]) =>
+    ids.flatMap((id) => {
+      const card = byId.get(id);
+      if (!card) return [];
+      byId.delete(id);
+      return [card.column === column ? card : { ...card, column }];
+    }),
+  );
+  return [...placed, ...byId.values()];
+};
+
 export interface MoveRequest {
   card: string;
   column: string;

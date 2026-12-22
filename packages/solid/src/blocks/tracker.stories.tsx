@@ -3,6 +3,7 @@ import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
 import "@culmen/css/badge.css";
+import "@culmen/css/board.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
 import "@culmen/css/dialog.css";
@@ -18,6 +19,8 @@ import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
+import "@culmen/css/live-region.css";
+import "@culmen/css/menu.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
@@ -26,20 +29,25 @@ import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import "@culmen/css/toggle.css";
+import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
+import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
 import { browserStorage, urlFilters, urlFlag, urlText } from "@culmen/core/url-state";
-import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Badge } from "../badge/badge.tsx";
+import { Board, type BoardChangeDetails } from "../board/board.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
@@ -52,6 +60,8 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
+import { LiveRegion } from "../live-region/live-region.tsx";
+import { Menu } from "../menu/menu.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
@@ -60,6 +70,8 @@ import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { Toggle } from "../toggle/toggle.tsx";
+import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
@@ -136,6 +148,18 @@ const firstIssues: Issue[] = [
   },
 ];
 
+const fields = {
+  status: { label: "Status", options: statuses, key: "s" },
+  priority: { label: "Priority", options: priorities, key: "p" },
+  assignee: { label: "Assignee", options: people, key: "a" },
+} as const;
+
+type Field = keyof typeof fields;
+
+const fieldNames = Object.keys(fields) as Field[];
+
+const stages = ["Backlog", "Todo", "In progress", "Done"] as const satisfies Issue["status"][];
+
 const views = [
   { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
   { value: "backlog", label: "Backlog", icon: "circle-dashed", statuses: ["Backlog"] },
@@ -144,8 +168,11 @@ const views = [
 
 type ViewName = (typeof views)[number]["value"];
 
+type Layout = "list" | "board";
+
 interface Place {
   view: ViewName;
+  layout: Layout;
   issue: string | null;
   query: string;
   filters: readonly GridFilter[];
@@ -182,6 +209,11 @@ const initials = (name: string) =>
     .map((word) => word[0])
     .join("");
 
+const fieldLabel = (issue: Issue, field: Field) =>
+  `${fields[field].label} of ${issue.id}: ${issue[field]}`;
+
+const groupId = (status: Issue["status"]) => `group-${status.replace(" ", "-")}`;
+
 const rowId = (id: string) => `issue-${id}`;
 
 const muted = { color: "var(--culmen-color-fg-muted)" };
@@ -198,10 +230,17 @@ function Tracker(props: {
   load?: Load;
   inlineSize?: string;
 }) {
-  const issues = untrack(() => props.issues ?? firstIssues);
+  const given = untrack(() => props.issues ?? firstIssues);
+  const original = new Map(given.map((issue) => [issue.id, issue]));
+  const [issues, setIssues] = createSignal<readonly Issue[]>(given);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
+  const [layoutParam, setLayout] = createUrlState(
+    "layout",
+    urlText(initial.layout ?? "list"),
+    source,
+  );
   const [issueId, setIssue] = createUrlState("issue", urlText(initial.issue ?? null), source);
   const [queryParam, setQuery] = createUrlState("q", urlText(initial.query ?? ""), source);
   const [filters, setFilters] = createUrlState(
@@ -214,17 +253,25 @@ function Tracker(props: {
   );
   const [load, setLoad] = createSignal(() => props.load ?? "ready");
   const [drafts, setDrafts] = createSignal<Record<string, string>>({});
-  const [comments, setComments] = createSignal<Record<string, ActivityEntry[]>>({});
+  const [entries, setEntries] = createSignal<Record<string, ActivityEntry[]>>({});
   const [collapsed, setCollapsed] = createUrlState("collapsed", urlFlag, settings);
   const [creating, setCreating] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
+  const [palettePages, setPalettePages] = createSignal<string[]>([]);
+  const [target, setTarget] = createSignal<string | null>(null);
+  const [quick, setQuick] = createSignal<{ id: string; field: Field; anchor: HTMLElement }>();
+  const [quickOpen, setQuickOpen] = createSignal(false);
+  const [said, setSaid] = createSignal("");
+  const quickMenu = createMenuController();
+  let returnTo: { id: string; at: number } | undefined;
   let filter: HTMLDivElement | undefined;
 
   const query = () => queryParam() ?? "";
   const link = (next: Pick<Place, "issue">) =>
     hashLink({
       view: viewName(),
+      layout: layout(),
       q: query(),
       filter: urlFilters.serialize(filters()),
       ...next,
@@ -234,11 +281,12 @@ function Tracker(props: {
 
   const view = () => views.find((entry) => entry.value === viewParam()) ?? views[0];
   const viewName = () => view().value;
+  const layout = (): Layout => (layoutParam() === "board" ? "board" : "list");
   const typed = createMemo(() => query().trim().toLowerCase());
   const shown = createMemo(() => {
     const text = typed();
     const allowed: readonly string[] = view().statuses;
-    return issues.filter(
+    return issues().filter(
       (issue) =>
         allowed.includes(issue.status) &&
         matchesFilters((key) => issue[key as keyof Issue], filters()) &&
@@ -250,11 +298,26 @@ function Tracker(props: {
       .map((status) => ({ status, issues: shown().filter((issue) => issue.status === status) }))
       .filter((group) => group.issues.length > 0),
   );
-  const ordered = () => groups().flatMap((group) => group.issues);
-  const open = () => issues.find((issue) => issue.id === issueId());
+  const columns = createMemo(() =>
+    stages
+      .filter((status) => (view().statuses as readonly string[]).includes(status))
+      .map((status) => ({ id: status, label: status })),
+  );
+  const cards = createMemo(() =>
+    shown().map((issue) => ({ id: issue.id, label: issue.title, column: issue.status, issue })),
+  );
+  const ordered = () =>
+    layout() === "board"
+      ? columns().flatMap(({ id }) => shown().filter((issue) => issue.status === id))
+      : groups().flatMap((group) => group.issues);
+  const elementOf = (id: string) =>
+    layout() === "board"
+      ? document.querySelector<HTMLElement>(`[data-card="${id}"] > .culmen-board__handle`)
+      : document.getElementById(rowId(id));
+  const open = () => issues().find((issue) => issue.id === issueId());
 
   const history = createMemo((): ActivityEntry[] => {
-    const issue = open();
+    const issue = original.get(issueId() ?? "");
     if (!issue) return [];
     return [
       { title: `${issue.assignee} was assigned`, time: "Mon" },
@@ -262,15 +325,25 @@ function Tracker(props: {
       { title: `Moved to ${issue.status}`, time: "Tue" },
     ];
   });
-  const activity = () => [...history(), ...(comments()[issueId() ?? ""] ?? [])];
+  const activity = () => [...history(), ...(entries()[issueId() ?? ""] ?? [])];
 
   const move = (step: number) => {
     const list = ordered();
     if (list.length === 0) return;
-    const at = list.findIndex((issue) => issue.id === issueId());
+    const listed = list.findIndex((issue) => issue.id === issueId());
+    const left = returnTo && returnTo.id === issueId() ? returnTo.at : -1;
+    const at = listed < 0 && left >= 0 && step > 0 ? left - 1 : Math.max(listed, left);
     const next = list[Math.min(Math.max(at + step, 0), list.length - 1)]!;
     setIssue(next.id);
-    document.getElementById(rowId(next.id))?.focus();
+    elementOf(next.id)?.focus();
+  };
+
+  const close = () => {
+    const closed = issueId();
+    setIssue(null);
+    const next = ordered()[0];
+    const row = closed === null ? null : elementOf(closed);
+    (row ?? (next && elementOf(next.id)) ?? document.getElementById("main"))?.focus();
   };
 
   useShortcut("j", () => move(1), { repeat: true, description: "Open the next issue" });
@@ -279,35 +352,140 @@ function Tracker(props: {
     description: "Filter issues",
   });
   useShortcut("c", () => setCreating(true), { description: "Create an issue" });
+  for (const field of fieldNames)
+    useShortcut(fields[field].key, () => openPalette(field), {
+      when: () => focusedIssue() !== null && !document.activeElement?.closest('[role="menu"]'),
+      description: `Change the ${field} of the issue`,
+    });
   useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
   useShortcut(
     "escape",
     () => {
-      const closed = issueId();
-      setIssue(null);
-      if (closed !== null) document.getElementById(rowId(closed))?.focus();
+      close();
     },
     { when: () => issueId() !== null, description: "Close the open issue" },
   );
 
+  const record = (id: string, entry: ActivityEntry) =>
+    setEntries((all) => ({ ...all, [id]: [...(all[id] ?? []), entry] }));
+
+  const edit = (id: string, field: Field, value: string) => {
+    const issue = issues().find((entry) => entry.id === id);
+    if (!issue || issue[field] === value) return;
+    returnTo = { id, at: ordered().findIndex((entry) => entry.id === id) };
+    setSaid(`${id}: ${fields[field].label} changed to ${value}`);
+    setIssues((all) =>
+      all.map((entry) => (entry === issue ? { ...issue, [field]: value } : entry)),
+    );
+    record(id, { title: `${fields[field].label} changed to ${value}`, time: "Now" });
+  };
+
+  const rowToFocus = () => {
+    if (!returnTo) return null;
+    const { id, at } = returnTo;
+    const list = ordered();
+    if (id === issueId() && !list.some((issue) => issue.id === id))
+      return document.getElementById("issue-title");
+    const next = list.find((issue) => issue.id === id) ?? list[Math.min(at, list.length - 1)];
+    return next ? elementOf(next.id) : null;
+  };
+
+  const focusedIssue = () => {
+    const row = document.activeElement?.closest<HTMLElement>("[data-issue], [data-card]");
+    return row?.dataset["issue"] ?? row?.dataset["card"] ?? open()?.id ?? null;
+  };
+
+  const place = ({ card, to, before, after }: BoardChangeDetails["move"]) => {
+    const issue = issues().find((entry) => entry.id === card);
+    if (!issue) return;
+    const status = to as Issue["status"];
+    setSaid("");
+    setIssues((all) => {
+      const others = all.filter((entry) => entry !== issue);
+      const at =
+        before === undefined
+          ? others.findIndex((entry) => entry.id === after) + 1
+          : others.findIndex((entry) => entry.id === before);
+      return others.toSpliced(at, 0, { ...issue, status });
+    });
+    if (status !== issue.status)
+      record(issue.id, { title: `Status changed to ${status}`, time: "Now" });
+  };
+
+  const openPalette = (page?: Field) => {
+    returnTo = undefined;
+    setTarget(focusedIssue());
+    setPalettePages(page ? [page] : []);
+    setPalette(true);
+  };
+
+  const openQuick = (id: string, field: Field, anchor: HTMLElement) => {
+    returnTo = undefined;
+    setQuick({ id, field, anchor });
+    setQuickOpen(true);
+    flush();
+    void quickMenu.open();
+  };
+
+  const create = (form: HTMLFormElement) => {
+    if (!creating()) return;
+    const data = new FormData(form);
+    const last = Math.max(100, ...issues().map((issue) => Number(issue.id.slice(4))));
+    const issue: Issue = {
+      id: `CUL-${last + 1}`,
+      title: String(data.get("title")).trim(),
+      status: "Todo",
+      priority: data.get("priority") as Issue["priority"],
+      assignee: data.get("assignee") as Issue["assignee"],
+      summary: "",
+    };
+    setIssues((all) => [issue, ...all]);
+    record(issue.id, { title: "You created the issue", time: "Now" });
+    setCreating(false);
+    setIssue(issue.id);
+    flush();
+    const hidden = shown().includes(issue) ? "" : ". This view does not show it";
+    setSaid(`Created ${issue.id}${hidden}`);
+  };
+
   const comment = (id: string) => {
     const text = drafts()[id]?.trim();
     if (!text) return;
-    setComments((all) => ({
-      ...all,
-      [id]: [...(all[id] ?? []), { title: "You commented", detail: text, time: "Now" }],
-    }));
+    record(id, { title: "You commented", detail: text, time: "Now" });
     setDrafts((all) => ({ ...all, [id]: "" }));
   };
 
   const act = (value: string) => {
-    if (value === "create") setCreating(true);
+    const [field, choice] = value.split(":") as [Field, string];
+    const id = target();
+    if (field in fields && choice && id) edit(id, field, choice);
+    else if (value === "create") setCreating(true);
     else if (value === "shortcuts") setHelp(true);
     else if (value.startsWith("view:")) {
       setView(value.slice(5));
       setIssue(null);
     } else setIssue(value);
   };
+
+  const QuickButton = (own: { issue: Issue; field: Field; children: JSX.Element }) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      tabindex="-1"
+      style={{ "--culmen-button-padding": "var(--culmen-space-1-5)" }}
+      aria-label={own.field === "assignee" ? undefined : fieldLabel(own.issue, own.field)}
+      aria-haspopup="menu"
+      aria-expanded={
+        quickOpen() && quick()?.id === own.issue.id && quick()?.field === own.field
+          ? "true"
+          : "false"
+      }
+      aria-keyshortcuts={fields[own.field].key}
+      onClick={(event) => openQuick(own.issue.id, own.field, event.currentTarget)}
+    >
+      {own.children}
+    </Button>
+  );
 
   return (
     <AppShell.Root>
@@ -332,7 +510,7 @@ function Tracker(props: {
                   {(entry) => (
                     <Sidebar.MenuItem>
                       <Sidebar.MenuLink
-                        href={hashLink({ view: entry.value })}
+                        href={hashLink({ view: entry.value, layout: layout() })}
                         current={viewName() === entry.value}
                         icon={<Icon icon={entry.icon} decorative />}
                       >
@@ -384,12 +562,25 @@ function Tracker(props: {
                 onValueChange={setQuery}
               />
             </div>
+            <ToggleGroup
+              aria-label="Layout"
+              value={[layout()]}
+              deselectable={false}
+              onValueChange={([next]) => setLayout(next ?? "list")}
+            >
+              <Toggle value="list" aria-label="List">
+                <Icon icon="list" decorative />
+              </Toggle>
+              <Toggle value="board" aria-label="Board">
+                <Icon icon="kanban" decorative />
+              </Toggle>
+            </ToggleGroup>
             <ShortcutButton
               keys="mod+k"
               variant="outline"
               icon="search"
               aria-label="Search"
-              onClick={() => setPalette(true)}
+              onClick={() => openPalette()}
             />
             <ShortcutButton keys="c" startIcon="add" onClick={() => setCreating(true)}>
               New issue
@@ -445,17 +636,17 @@ function Tracker(props: {
                   </Alert.Description>
                 </Alert.Root>
               </Show>
-              <Show when={load() === "ready" && groups().length === 0}>
+              <Show when={load() === "ready" && shown().length === 0}>
                 <Empty.Root>
                   <Empty.Title level={2}>No issues here</Empty.Title>
                   <Empty.Description>
-                    {issues.length === 0
+                    {issues().length === 0
                       ? "Create the first issue and it shows up in this list."
                       : "No issue matches this view and filter."}
                   </Empty.Description>
                   <Empty.Actions>
                     <Show
-                      when={issues.length > 0}
+                      when={issues().length > 0}
                       fallback={
                         <Button startIcon="add" onClick={() => setCreating(true)}>
                           New issue
@@ -475,12 +666,42 @@ function Tracker(props: {
                   </Empty.Actions>
                 </Empty.Root>
               </Show>
-              <Show when={load() === "ready"}>
+              <Show when={load() === "ready" && layout() === "board" && shown().length > 0}>
+                <Board
+                  aria-label={view().label}
+                  headingLevel={2}
+                  columns={columns()}
+                  cards={cards()}
+                  onCardsChange={(_, details) => place(details.move)}
+                  cardHref={(card) => link({ issue: card.id })}
+                  current={issueId() ?? undefined}
+                  style={{ "block-size": "100%" }}
+                >
+                  {(card) => (
+                    <>
+                      <Text tone="muted" size="sm">
+                        {card.id}
+                      </Text>
+                      <Badge variant={priorityVariant[card.issue.priority]}>
+                        {card.issue.priority}
+                      </Badge>
+                      <Avatar.Root
+                        size="sm"
+                        aria-label={card.issue.assignee}
+                        style={{ "margin-inline-start": "auto" }}
+                      >
+                        <Avatar.Fallback>{initials(card.issue.assignee)}</Avatar.Fallback>
+                      </Avatar.Root>
+                    </>
+                  )}
+                </Board>
+              </Show>
+              <Show when={load() === "ready" && layout() === "list"}>
                 <For each={groups()} keyed={(group) => group.status}>
                   {(group) => (
-                    <section aria-labelledby={`group-${group().status}`}>
+                    <section aria-labelledby={groupId(group().status)}>
                       <Heading
-                        id={`group-${group().status}`}
+                        id={groupId(group().status)}
                         level={2}
                         size="sm"
                         style={{
@@ -498,37 +719,42 @@ function Tracker(props: {
                         </span>
                       </Heading>
                       <LinkList.Root virtual>
-                        <For each={group().issues}>
+                        <For each={group().issues} keyed={(issue) => issue.id}>
                           {(issue) => (
-                            <LinkList.Item
-                              id={rowId(issue.id)}
-                              href={link({ issue: issue.id })}
-                              current={issueId() === issue.id}
+                            <li
+                              class="culmen-link-list__item"
+                              data-issue={issue().id}
                               style={{
                                 display: "grid",
-                                "grid-template-columns": "6rem minmax(0, 1fr) auto auto",
+                                "grid-template-columns": "auto minmax(0, 1fr) auto auto",
                                 "align-items": "center",
-                                gap: "0.75rem",
                               }}
                             >
-                              <span
-                                style={{
-                                  display: "flex",
-                                  "align-items": "center",
-                                  gap: "0.375rem",
-                                }}
+                              <QuickButton issue={issue()} field="status">
+                                <StatusIcon status={issue().status} />
+                              </QuickButton>
+                              <a
+                                id={rowId(issue().id)}
+                                class="culmen-link-list__link"
+                                href={link({ issue: issue().id })}
+                                aria-current={issueId() === issue().id ? "true" : undefined}
                               >
-                                <StatusIcon status={issue.status} />
-                                <Text tone="muted">{issue.id}</Text>
-                              </span>
-                              <Text truncate>{issue.title}</Text>
-                              <Badge variant={priorityVariant[issue.priority]}>
-                                {issue.priority}
-                              </Badge>
-                              <Avatar.Root size="sm" aria-label={issue.assignee}>
-                                <Avatar.Fallback>{initials(issue.assignee)}</Avatar.Fallback>
-                              </Avatar.Root>
-                            </LinkList.Item>
+                                <Text tone="muted" style={{ flex: "0 0 4.25rem" }}>
+                                  {issue().id}
+                                </Text>
+                                <Text truncate>{issue().title}</Text>
+                              </a>
+                              <QuickButton issue={issue()} field="priority">
+                                <Badge variant={priorityVariant[issue().priority]}>
+                                  {issue().priority}
+                                </Badge>
+                              </QuickButton>
+                              <QuickButton issue={issue()} field="assignee">
+                                <Avatar.Root size="sm" aria-label={fieldLabel(issue(), "assignee")}>
+                                  <Avatar.Fallback>{initials(issue().assignee)}</Avatar.Fallback>
+                                </Avatar.Root>
+                              </QuickButton>
+                            </li>
                           )}
                         </For>
                       </LinkList.Root>
@@ -560,7 +786,7 @@ function Tracker(props: {
                           <StatusIcon status={issue().status} />
                           <Text tone="muted">{issue().id}</Text>
                         </Stack>
-                        <Heading id="issue-title" level={2} size="lg">
+                        <Heading id="issue-title" tabindex="-1" level={2} size="lg">
                           {issue().title}
                         </Heading>
                       </Stack>
@@ -570,26 +796,31 @@ function Tracker(props: {
                         size="sm"
                         icon="close"
                         aria-label="Close"
-                        onClick={() => setIssue(null)}
+                        onClick={close}
                       />
                     </Stack>
                     <Stack gap="4" style={{ padding: "0.5rem 1rem 1rem", overflow: "auto" }}>
-                      <Text as="p">{issue().summary}</Text>
+                      <Show when={issue().summary}>
+                        {(summary) => <Text as="p">{summary()}</Text>}
+                      </Show>
                       <Grid columns="2">
                         <NativeSelect
                           label="Status"
-                          defaultValue={issue().status}
+                          value={issue().status}
+                          onValueChange={(value) => edit(issue().id, "status", value)}
                           items={[...statuses]}
                         />
                         <NativeSelect
                           label="Priority"
-                          defaultValue={issue().priority}
+                          value={issue().priority}
+                          onValueChange={(value) => edit(issue().id, "priority", value)}
                           items={[...priorities]}
                         />
                       </Grid>
                       <NativeSelect
                         label="Assignee"
-                        defaultValue={issue().assignee}
+                        value={issue().assignee}
+                        onValueChange={(value) => edit(issue().id, "assignee", value)}
                         items={[...people]}
                       />
                       <ActivityLog aria-label="Issue activity" entries={activity()} />
@@ -623,12 +854,78 @@ function Tracker(props: {
             </Show>
           </SplitView.Root>
         </Sidebar.Inset>
+        <LiveRegion>
+          <VisuallyHidden>{said()}</VisuallyHidden>
+        </LiveRegion>
+        <Menu.Root
+          controller={quickMenu}
+          onOpenChange={(next) => {
+            if (!next) setQuickOpen(false);
+          }}
+          onOpenChangeComplete={(next) => {
+            const id = quick()?.id;
+            if (!next && id && document.activeElement === document.body) elementOf(id)?.focus();
+          }}
+        >
+          <Show when={quick()}>
+            {(at) => (
+              <Menu.Content
+                anchor={at().anchor}
+                aria-label={`${fields[at().field].label} of ${at().id}`}
+                finalFocus={() => rowToFocus() ?? document.getElementById(rowId(at().id))}
+              >
+                <Menu.RadioGroup
+                  value={issues().find((issue) => issue.id === at().id)?.[at().field] ?? ""}
+                  onValueChange={(value) => edit(at().id, at().field, value)}
+                >
+                  <For each={fields[at().field].options}>
+                    {(option) => (
+                      <Menu.RadioItem value={option} closeOnSelect>
+                        {option}
+                      </Menu.RadioItem>
+                    )}
+                  </For>
+                </Menu.RadioGroup>
+              </Menu.Content>
+            )}
+          </Show>
+        </Menu.Root>
         <CommandPalette
           shortcut="mod+k"
           open={palette()}
-          onOpenChange={setPalette}
+          pages={palettePages()}
+          placeholder={
+            palettePages()[0] === undefined
+              ? "Search commands"
+              : `Change ${palettePages()[0]} of ${target()}`
+          }
+          onPagesChange={setPalettePages}
+          onOpenChange={(next) => {
+            if (next) return openPalette();
+            setPalette(false);
+            flush();
+            const row = rowToFocus();
+            requestAnimationFrame(() => row?.focus());
+          }}
           onAction={act}
           items={[
+            ...(target() === null
+              ? []
+              : [
+                  {
+                    type: "group" as const,
+                    label: target()!,
+                    items: fieldNames.map((field) => ({
+                      value: field,
+                      label: `Change ${field}`,
+                      shortcut: fields[field].key,
+                      items: fields[field].options.map((option) => ({
+                        value: `${field}:${option}`,
+                        label: option,
+                      })),
+                    })),
+                  },
+                ]),
             {
               type: "group",
               label: "Actions",
@@ -645,7 +942,7 @@ function Tracker(props: {
             {
               type: "group",
               label: "Issues",
-              items: issues.map((issue) => ({
+              items: issues().map((issue) => ({
                 value: issue.id,
                 label: issue.title,
                 keywords: [issue.id],
@@ -661,16 +958,17 @@ function Tracker(props: {
               style={{ display: "grid", gap: "1rem" }}
               onSubmit={(event) => {
                 event.preventDefault();
-                setCreating(false);
+                create(event.currentTarget);
               }}
             >
-              <TextField label="Title" name="title" required />
+              <TextField label="Title" name="title" pattern=".*\S.*" required />
               <NativeSelect
                 label="Priority"
                 name="priority"
                 defaultValue="Medium"
                 items={[...priorities]}
               />
+              <NativeSelect label="Assignee" name="assignee" items={[...people]} />
               <Dialog.Actions>
                 <Dialog.Close variant="outline">Cancel</Dialog.Close>
                 <Button type="submit">Create issue</Button>
@@ -730,6 +1028,10 @@ export const TrackerThousandIssues: Story = {
   render: () => <Tracker issues={thousandIssues} initial={{ view: "all" }} />,
 };
 
+export const TrackerBoard: Story = {
+  render: () => <Tracker initial={{ view: "all", layout: "board" }} />,
+};
+
 export const TrackerFiltered: Story = {
   render: () => (
     <Tracker
@@ -765,4 +1067,9 @@ export const TrackerPhoneList: Story = {
 export const TrackerPhoneIssueOpen: Story = {
   parameters: phone,
   render: () => <Tracker inlineSize="22.5rem" initial={{ issue: "CUL-142" }} />,
+};
+
+export const TrackerPhoneBoard: Story = {
+  parameters: phone,
+  render: () => <Tracker inlineSize="22.5rem" initial={{ view: "all", layout: "board" }} />,
 };

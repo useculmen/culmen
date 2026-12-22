@@ -17,6 +17,8 @@ const freeText = {
   "agent-status": ".culmen-agent-status__label",
   alert: ".culmen-alert__title, .culmen-alert__description",
   "approval-request": ".culmen-approval-request__title",
+  board:
+    ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
   card: ".culmen-card__title, .culmen-card__description",
   checkbox: ".culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",
@@ -42,6 +44,7 @@ const freeText = {
   switch: ".culmen-switch__label",
   text: ".culmen-text",
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
+  timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
   tree: ".culmen-tree__text",
 };

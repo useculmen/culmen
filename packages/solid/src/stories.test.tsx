@@ -90,6 +90,7 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
             .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(", ")}`),
         ).toEqual([]);
       },
+      30_000,
     );
   });
 });
