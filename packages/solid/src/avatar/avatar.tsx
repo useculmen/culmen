@@ -42,7 +42,7 @@ function Fallback(props: AvatarFallbackProps) {
 
 export interface AvatarProps extends Omit<AvatarRootProps, "children"> {
   name: string;
-  src?: string;
+  src?: string | undefined;
   presence?: AvatarPresence;
 }
 

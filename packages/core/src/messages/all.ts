@@ -8,6 +8,7 @@ export * from "./attachments.ts";
 export * from "./autocomplete.ts";
 export * from "./board.ts";
 export * from "./attention-inbox.ts";
+export * from "./avatar-group.ts";
 export * from "./avatar.ts";
 export * from "./branch.ts";
 export * from "./breadcrumb.ts";
