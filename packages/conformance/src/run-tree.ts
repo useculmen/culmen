@@ -108,9 +108,9 @@ export function describeRunTree(render: Render, { scripted = true } = {}) {
         row(title).querySelector(".culmen-run-tree__state")!.textContent,
       ]);
       expect(shown).toEqual([
-        [`#${agentStatusIcons.waiting}`, "Waiting for you"],
-        [`#${agentStatusIcons.working}`, "Working"],
-        [`#${agentStatusIcons.canceled}`, "Canceled"],
+        [`#${agentStatusIcons.waiting.name}`, "Waiting for you"],
+        [`#${agentStatusIcons.working.name}`, "Working"],
+        [`#${agentStatusIcons.canceled.name}`, "Canceled"],
       ]);
     });
 

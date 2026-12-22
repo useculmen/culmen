@@ -12,6 +12,7 @@ import {
 import { createContext, useContext, useEffect, useState } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { closeIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type {
@@ -65,7 +66,7 @@ function Dismiss({ label }: { label: string | undefined }) {
       aria-label={label ?? t("dialog.close")}
     >
       <span className="culmen-button__label">
-        <Icon icon="close" size="sm" decorative />
+        <Icon icon={closeIcon} size="sm" decorative />
       </span>
     </DialogClosePart>
   );

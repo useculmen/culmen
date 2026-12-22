@@ -10,6 +10,7 @@ import {
   ToastTitle,
   createToaster as createQueue,
 } from "@ui-sdk/solid/toast";
+import { closeIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -74,7 +75,7 @@ export function Toaster(props: ToasterProps) {
           <ToastClose
             aria-label={closeLabel()}
             render={(attributes) => (
-              <IconButton {...attributes} icon="close" size="sm" aria-label={closeLabel()} />
+              <IconButton {...attributes} icon={closeIcon} size="sm" aria-label={closeLabel()} />
             )}
           />
         </ToastPart>

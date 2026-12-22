@@ -28,7 +28,7 @@ export default defineSpec({
     description: { type: "content", holds: "What it means, or what to do" },
   },
   markup: {
-    html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,
+    html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral.name}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,
     slots: {},
     attributes: { variant: "data-variant" },
   },

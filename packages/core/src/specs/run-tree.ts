@@ -22,7 +22,7 @@ const run = {
 const startedRuns = "The runs it started, with the same fields";
 
 const row = (title: string, agent: string, state: AgentStatusState, waiting: string) =>
-  `<span class="culmen-run-tree__run" data-state="${state}"><svg class="culmen-icon culmen-run-tree__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons[state]}"></use></svg><span class="culmen-run-tree__text"><span class="culmen-run-tree__title">${title}</span><span class="culmen-run-tree__agent">${agent}</span></span><span class="culmen-run-tree__state">${agentStatusMessages[`agentStatus.${state}`]}</span>${waiting && `<span class="culmen-run-tree__waiting">${waiting}</span>`}</span>`;
+  `<span class="culmen-run-tree__run" data-state="${state}"><svg class="culmen-icon culmen-run-tree__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons[state].name}"></use></svg><span class="culmen-run-tree__text"><span class="culmen-run-tree__title">${title}</span><span class="culmen-run-tree__agent">${agent}</span></span><span class="culmen-run-tree__state">${agentStatusMessages[`agentStatus.${state}`]}</span>${waiting && `<span class="culmen-run-tree__waiting">${waiting}</span>`}</span>`;
 
 export default defineSpec({
   name: "RunTree",

@@ -81,6 +81,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
+    "@culmen/icons": "workspace:*",
     "@tanstack/table-core": "catalog:",
     "@ui-sdk/core": "catalog:",
     "d3-scale": "catalog:",
@@ -88,7 +89,6 @@
     "marked": "catalog:"
   },
   "devDependencies": {
-    "@culmen/icons": "workspace:*",
     "@tanstack/form-core": "catalog:",
     "@types/d3-scale": "catalog:",
     "@types/d3-shape": "catalog:"

@@ -10,7 +10,7 @@ import {
   type PromptValue,
   type SpecProps,
 } from "@culmen/core";
-import { renderMarkup, structure, type Structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure, type Structure } from "./markup.ts";
 import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
@@ -397,7 +397,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(onStop).not.toHaveBeenCalled();
       expect(field.textContent).toBe("Next question");
       expect(submit.getAttribute("aria-label")).toBe("Stop");
-      expect(submit.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("stop");
+      expect(drawnIcon(submit)).toBe("stop");
       expect(submit.disabled).toBe(false);
       await userEvent.click(submit);
       expect(onStop).toHaveBeenCalledOnce();

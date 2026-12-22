@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/code-block";
 import { highlightCode, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { scrollPast } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -139,7 +139,7 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
     test("names the copy button by its label and shows it as an icon", () => {
       const { copy } = mount({ copyLabel: "Copy code" });
       expect(copy.getAttribute("aria-label")).toBe("Copy code");
-      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copy");
+      expect(drawnIcon(copy)).toBe("copy");
       expect(copy.textContent).toBe("");
     });
 
@@ -156,7 +156,7 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
       await userEvent.click(copy);
       await vi.waitFor(() => expect(status.textContent).toBe("Copied"));
       expect(write).toHaveBeenCalledWith(code);
-      expect(copy.querySelector("use")?.getAttribute("href")?.split("#")[1]).toBe("copied");
+      expect(drawnIcon(copy)).toBe("copied");
     });
   });
 

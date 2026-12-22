@@ -5,7 +5,7 @@ export default defineSpec({
   category: "foundations",
   status: "beta",
   summary:
-    "A full-color glyph for a file's type, picked from the file's name and drawn from the file icon sprite, sized to the text around it.",
+    "A full-color glyph for a file's type, picked from the file's name and sized to the text around it.",
   parts: {
     root: { element: "svg" },
     use: { element: "use" },

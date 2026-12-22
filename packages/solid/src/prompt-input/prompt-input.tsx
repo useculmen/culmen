@@ -19,6 +19,7 @@ import {
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-input";
 import { Attachments } from "../attachments/attachments.tsx";
+import { arrowUpIcon, attachIcon, stopIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { callHandler, changeFrom, createSelectChange, createTextRestore } from "../change.ts";
@@ -316,7 +317,7 @@ export function PromptInput(props: PromptInputProps) {
           />
           <IconButton
             class="culmen-prompt-input__attach"
-            icon="attach"
+            icon={attachIcon}
             aria-label={merged.attachLabel ?? t("promptInput.attach")}
             disabled={merged.disabled}
             onClick={() => picker.click()}
@@ -342,7 +343,7 @@ export function PromptInput(props: PromptInputProps) {
           class="culmen-prompt-input__submit"
           type="submit"
           variant="solid"
-          icon={merged.streaming ? "stop" : "arrow-up"}
+          icon={merged.streaming ? stopIcon : arrowUpIcon}
           aria-label={
             merged.streaming
               ? (merged.stopLabel ?? t("promptInput.stop"))

@@ -1,7 +1,7 @@
 import "@culmen/css/file-icon.css";
 import { describeFileIcon, fileIconSprite } from "@culmen/conformance/file-icon";
 import { flush } from "solid-js";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { render } from "@solidjs/web";
 import { FileIcon, FileIconProvider } from "./file-icon.tsx";
 
@@ -22,21 +22,20 @@ describeFileIcon(({ label, ...props }, container) => {
   return dispose;
 });
 
-test("warns once in development when no FileIconProvider is present", () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+test("draws the file type without a provider and keeps its space while it loads", async () => {
   const container = document.createElement("div");
-  const dispose = render(
-    () => (
-      <>
-        <FileIcon name="a.ts" decorative />
-        <FileIcon name="b.ts" decorative />
-      </>
-    ),
-    container,
-  );
+  document.body.append(container);
+  const dispose = render(() => <FileIcon name="Dockerfile" decorative />, container);
   flush();
-  expect(warn).toHaveBeenCalledTimes(1);
-  expect(warn.mock.calls[0]![0]).toContain("FileIconProvider");
+  const icon = container.querySelector("svg")!;
+  const { width, height } = icon.getBoundingClientRect();
+  expect(width).toBeGreaterThan(0);
+  expect(icon.childElementCount).toBe(0);
+  await expect.poll(() => icon.querySelectorAll("path").length).toBeGreaterThan(0);
+  const drawn = icon.querySelector("path")!.getBoundingClientRect();
+  expect(drawn.width).toBeGreaterThan(0);
+  expect(drawn.right).toBeLessThanOrEqual(icon.getBoundingClientRect().right);
+  expect(icon.getBoundingClientRect()).toMatchObject({ width, height });
   dispose();
-  warn.mockRestore();
+  container.remove();
 });

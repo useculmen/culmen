@@ -19,7 +19,7 @@ const warnMissingSprite = () => {
   if (warnedMissingSprite || process.env.NODE_ENV === "production") return;
   warnedMissingSprite = true;
   console.warn(
-    "Culmen Icon has no IconProvider, so an icon given by name draws nothing. Wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg, or import the icon from @culmen/icons.",
+    "Culmen Icon was given an icon by name without an IconProvider, so it draws nothing. Import the icon from @culmen/icons, or wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
   );
 };
 

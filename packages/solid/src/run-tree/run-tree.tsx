@@ -1,25 +1,15 @@
 import { createMemo, createSignal, For, omit, Show, untrack } from "solid-js";
 import {
+  agentStatusIcons,
   agentStatusMessages,
   isRunBranch,
   runBranches,
   runTreeMessages,
   waitingIn,
   waitingOwn,
-  type AgentStatusState,
   type ChangeDetails,
   type RunRow,
 } from "@culmen/core";
-import {
-  circleIcon,
-  errorIcon,
-  loadingIcon,
-  pauseIcon,
-  pendingIcon,
-  stopIcon,
-  successIcon,
-  type IconSource,
-} from "@culmen/icons";
 import { attributed } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -48,16 +38,6 @@ export interface RunTreeProps extends Omit<
   onExpandedChange?: (expanded: string[], details: ChangeDetails) => void;
 }
 
-const stateIcons: Record<AgentStatusState, IconSource> = {
-  idle: circleIcon,
-  working: loadingIcon,
-  waiting: pendingIcon,
-  done: successIcon,
-  error: errorIcon,
-  paused: pauseIcon,
-  canceled: stopIcon,
-};
-
 const treeItems = (runs: readonly RunRow[]): TreeItemData[] =>
   runs.map((run) => ({
     value: run.id,
@@ -81,7 +61,7 @@ function Rows(props: { runs: readonly RunRow[]; expanded: ReadonlySet<string> })
               <span class="culmen-run-tree__run" data-state={run().state}>
                 <Icon
                   class="culmen-run-tree__icon"
-                  icon={stateIcons[run().state]}
+                  icon={agentStatusIcons[run().state]}
                   size="sm"
                   decorative
                 />

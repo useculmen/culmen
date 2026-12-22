@@ -19,7 +19,7 @@ export default defineSpec({
     state: { type: agentStatusStates, default: "idle" },
   },
   markup: {
-    html: `<span class="culmen-agent-status" role="status"><svg class="culmen-icon culmen-agent-status__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons.idle}"></use></svg><span class="culmen-agent-status__label"></span></span>`,
+    html: `<span class="culmen-agent-status" role="status"><svg class="culmen-icon culmen-agent-status__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons.idle.name}"></use></svg><span class="culmen-agent-status__label"></span></span>`,
     slots: { label: ".culmen-agent-status__label" },
     attributes: { state: "data-state" },
   },

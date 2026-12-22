@@ -2,6 +2,7 @@ import { Show, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/stat";
+import { trendingDownIcon, trendingUpIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 
 type StatSpecProps = SpecProps<typeof spec>;
@@ -23,12 +24,14 @@ function Root(props: StatRootProps) {
   return <div {...rest} class={["culmen-stat", merged.class]} data-tone={merged.tone} />;
 }
 
+const trendIcons = { up: trendingUpIcon, down: trendingDownIcon };
+
 function Change(props: StatChangeProps) {
   const rest = omit(props, "trend", "class", "children");
   return (
     <div {...rest} class={["culmen-stat__change", props.class]}>
       <Show when={props.trend}>
-        {(trend) => <Icon icon={`trending-${trend()}`} class="culmen-stat__icon" decorative />}
+        {(trend) => <Icon icon={trendIcons[trend()]} class="culmen-stat__icon" decorative />}
       </Show>
       {props.children}
     </div>

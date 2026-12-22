@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/alert";
 import { alertIcons, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, server } from "vitest/browser";
 
@@ -25,12 +25,11 @@ export const renderAlertMarkup: Render = ({ icon, ...props }, container) => {
   else
     drawn
       .querySelector("use")!
-      .setAttribute("href", `#${icon ?? alertIcons[props.variant ?? "neutral"]}`);
+      .setAttribute("href", `#${icon ?? alertIcons[props.variant ?? "neutral"].name}`);
   return dispose;
 };
 
-const drawn = (root: HTMLElement) =>
-  root.querySelector(".culmen-alert__icon use")?.getAttribute("href")?.split("#")[1];
+const drawn = (root: HTMLElement) => drawnIcon(root.querySelector(".culmen-alert__icon"));
 
 export function describeAlert(render: Render) {
   const disposers: (() => void)[] = [];
@@ -78,7 +77,7 @@ export function describeAlert(render: Render) {
   describe("Alert icon", () => {
     test.each(spec.props.variant.type)("leads the %s variant with its status icon", (variant) => {
       const root = mount({ variant });
-      expect(drawn(root)).toBe(alertIcons[variant]);
+      expect(drawn(root)).toBe(alertIcons[variant].name);
       expect(root.querySelector(".culmen-alert__icon")).toHaveAttribute("aria-hidden", "true");
     });
 

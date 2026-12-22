@@ -16,6 +16,7 @@ import {
 } from "@ui-sdk/solid/command";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconSource } from "@culmen/icons";
+import { searchIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
@@ -281,7 +282,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           }}
         >
           <div class="culmen-command-palette__search">
-            <Icon icon="search" class="culmen-command-palette__icon" decorative />
+            <Icon icon={searchIcon} class="culmen-command-palette__icon" decorative />
             <CommandInput
               ref={(element: HTMLInputElement) => {
                 input = element;

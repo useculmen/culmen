@@ -31,6 +31,7 @@ import {
 } from "@culmen/core";
 import type { GridFilter } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
+import { columnsIcon } from "@culmen/icons";
 import { attributed, changeFrom } from "../change.ts";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -218,7 +219,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               }
             >
               <Menu.Trigger class="culmen-data-table__columns" variant="outline" size="sm">
-                <Icon icon="columns" size="sm" decorative />
+                <Icon icon={columnsIcon} size="sm" decorative />
                 {t("dataTable.columns")}
               </Menu.Trigger>
               <Menu.Content align="end">

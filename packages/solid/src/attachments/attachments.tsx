@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { attachmentsMessages, formatFileSize, type Attachment, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/attachments";
 import { FileIcon } from "../file-icon/file-icon.tsx";
+import { closeIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -109,7 +110,7 @@ export function Attachments(props: AttachmentsProps) {
                   <Show when={merged.onRemove}>
                     <IconButton
                       class="culmen-attachments__remove"
-                      icon="close"
+                      icon={closeIcon}
                       size="sm"
                       aria-label={
                         merged.removeLabel?.(attachment().name) ??

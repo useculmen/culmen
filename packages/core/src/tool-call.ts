@@ -1,3 +1,11 @@
+import {
+  blockedIcon,
+  errorIcon,
+  loadingIcon,
+  pendingIcon,
+  successIcon,
+  type IconDrawing,
+} from "@culmen/icons";
 import { toolCallMessages as messages } from "./messages/tool-call.ts";
 
 export const toolCallStates = [
@@ -32,13 +40,13 @@ export const toolCallLabels: Record<ToolCallState, string> = {
 };
 
 export const toolCallIcons = {
-  "input-streaming": "loading",
-  "awaiting-approval": "pending",
-  running: "loading",
-  succeeded: "success",
-  failed: "error",
-  denied: "blocked",
-} as const satisfies Record<ToolCallState, string>;
+  "input-streaming": loadingIcon,
+  "awaiting-approval": pendingIcon,
+  running: loadingIcon,
+  succeeded: successIcon,
+  failed: errorIcon,
+  denied: blockedIcon,
+} as const satisfies Record<ToolCallState, IconDrawing>;
 
 export const isToolCallSettled = (state: ToolCallState): boolean =>
   toolCallTransitions[state].length === 0;

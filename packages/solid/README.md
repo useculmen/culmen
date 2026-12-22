@@ -18,7 +18,16 @@ Render components inside an element with the `culmen` class. Put it on `<html>`,
 
 ## Icons
 
-Many components draw icons, such as Alert, Calendar, Dialog, Menu and Toast. They show blank spaces until the app is inside `IconProvider`, which takes the URL of the sprite. Add it once, near the root.
+Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports. The icons of file types load on demand, the first time one shows.
+
+```tsx
+import { approvalIcon } from "@culmen/icons";
+import { Button } from "@culmen/solid/button";
+
+<Button startIcon={approvalIcon}>Allow</Button>;
+```
+
+When a name is known only at run time, such as in screens that an agent makes, serve the sprite that holds every icon from your own origin and wrap the app in `IconProvider` once. Components then accept a name too.
 
 ```tsx
 import sprite from "@culmen/icons/sprite.svg?url";
@@ -27,15 +36,6 @@ import { IconProvider } from "@culmen/solid/icon";
 <IconProvider sprite={sprite}>
   <App />
 </IconProvider>;
-```
-
-An icon can also be imported, which needs no provider and ships only that icon. Every component that takes an icon accepts a name or an import.
-
-```tsx
-import { approvalIcon } from "@culmen/icons";
-import { Button } from "@culmen/solid/button";
-
-<Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
 ## Coding agents

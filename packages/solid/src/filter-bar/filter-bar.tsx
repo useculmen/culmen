@@ -14,6 +14,7 @@ import {
   type GridFilter,
 } from "@culmen/core/filter";
 import { filterMessages, filterBarMessages, type ChangeDetails } from "@culmen/core";
+import { addIcon, closeIcon } from "@culmen/icons";
 import { changeFrom } from "../change.ts";
 import { Button } from "../button/button.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
@@ -101,7 +102,7 @@ function FieldFilter(props: FieldFilterProps) {
           size="sm"
         >
           <Show when={!props.filter}>
-            <Icon icon="add" size="sm" decorative />
+            <Icon icon={addIcon} size="sm" decorative />
           </Show>
           <span class="culmen-filter-bar__text">
             {props.filter ? filterText(props.filter, props.field, t, locale()) : props.field.label}
@@ -163,7 +164,7 @@ function FieldFilter(props: FieldFilterProps) {
       <Show when={props.filter}>
         <IconButton
           class="culmen-filter-bar__remove"
-          icon="close"
+          icon={closeIcon}
           variant="outline"
           size="sm"
           aria-label={t("filterBar.remove", { field: props.field.label })}

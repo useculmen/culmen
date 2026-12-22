@@ -2,6 +2,7 @@ import { createSignal, merge, omit, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { messageActionsMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
+import { copiedIcon, copyIcon, dislikeIcon, likeIcon, refreshIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -60,21 +61,21 @@ export function MessageActions(props: MessageActionsProps) {
     <div {...rest} class={["culmen-message-actions", merged.class]} role="group">
       <IconButton
         class="culmen-message-actions__copy"
-        icon={status() ? "copied" : "copy"}
+        icon={status() ? copiedIcon : copyIcon}
         aria-label={merged.copyLabel ?? t("messageActions.copy")}
         size="sm"
         onClick={copy}
       />
       <IconButton
         class="culmen-message-actions__retry"
-        icon="refresh"
+        icon={refreshIcon}
         aria-label={merged.retryLabel ?? t("messageActions.retry")}
         size="sm"
         onClick={() => merged.onRetry()}
       />
       <IconButton
         class="culmen-message-actions__like"
-        icon="like"
+        icon={likeIcon}
         aria-label={merged.likeLabel ?? t("messageActions.like")}
         size="sm"
         aria-pressed={merged.liked ? "true" : "false"}
@@ -82,7 +83,7 @@ export function MessageActions(props: MessageActionsProps) {
       />
       <IconButton
         class="culmen-message-actions__dislike"
-        icon="dislike"
+        icon={dislikeIcon}
         aria-label={merged.dislikeLabel ?? t("messageActions.dislike")}
         size="sm"
         aria-pressed={merged.disliked ? "true" : "false"}

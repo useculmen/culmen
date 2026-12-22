@@ -10,6 +10,7 @@ import { passwordFieldMessages, type ChangeDetails, type SpecProps } from "@culm
 import type spec from "@culmen/core/specs/password-field";
 import { attributed } from "../change.ts";
 import { Field } from "../field/field.tsx";
+import { hiddenIcon, visibleIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -118,12 +119,17 @@ export function PasswordField(props: PasswordFieldProps) {
             aria-label={merged.toggleLabel ?? t("passwordField.show")}
           >
             <Icon
-              icon="visible"
+              icon={visibleIcon}
               class="culmen-password-field__icon"
               data-icon="visible"
               decorative
             />
-            <Icon icon="hidden" class="culmen-password-field__icon" data-icon="hidden" decorative />
+            <Icon
+              icon={hiddenIcon}
+              class="culmen-password-field__icon"
+              data-icon="hidden"
+              decorative
+            />
           </PasswordInputToggle>
         </PasswordInput>
       )}
