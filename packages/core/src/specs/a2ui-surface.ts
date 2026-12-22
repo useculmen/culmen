@@ -5,10 +5,13 @@ export default defineSpec({
   category: "ai",
   status: "beta",
   summary:
-    "Renders an interface that an agent describes with A2UI v0.9 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
+    "Renders an interface that an agent describes with A2UI 1.0 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
   behavior: [
     "While streaming, a component that has not arrived yet shows as a placeholder.",
     "An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
+    "Text can hold simple Markdown, such as a heading, emphasis or a list.",
+    "A binding or a check can call a function that only the agent has. Each such call sends its arguments, which can hold what the person is typing, before the person submits anything. An error in a binding or a check can reveal what the person types too. So the surface sends neither unless agentFunctions is on. What the person presses is always sent.",
+    "Every message for the agent goes to onMessage: actions, function calls and errors. Send what onMessage gets, and pass what the agent sends to receiveA2uiMessage.",
   ],
   parts: {
     root: { element: "div" },
@@ -17,6 +20,7 @@ export default defineSpec({
     column: { element: "div" },
     list: { element: "div" },
     text: { element: "span" },
+    item: { element: "div" },
     image: { element: "img" },
     icon: { element: "svg" },
     video: { element: "video" },
@@ -30,7 +34,7 @@ export default defineSpec({
   },
   props: { streaming: { type: "boolean", default: false } },
   markup: {
-    html: '<div class="culmen-a2ui-surface" data-surface-id="booking"><div class="culmen-card culmen-a2ui-surface__card"><div class="culmen-a2ui-surface__column"><h3 class="culmen-a2ui-surface__text" data-variant="h3">Book a table</h3><div class="culmen-field"><label class="culmen-field__label" id="name-label" for="name-control">Name</label><input type="text" id="name-control" aria-labelledby="name-label" class="culmen-text-field" data-size="md"></div><label class="culmen-checkbox"><input type="checkbox" class="culmen-checkbox__input"><span class="culmen-checkbox__label">Send me updates</span></label><div class="culmen-a2ui-surface__row" data-justify="end"><button type="button" class="culmen-button" data-variant="solid" data-size="md"><span class="culmen-button__label"><span class="culmen-a2ui-surface__text" data-variant="body">Book</span></span></button></div></div></div></div>',
+    html: '<div class="culmen-a2ui-surface" data-surface-id="booking"><div class="culmen-card culmen-a2ui-surface__card"><div class="culmen-a2ui-surface__column"><h3 class="culmen-a2ui-surface__text" data-variant="body">Book a table</h3><div class="culmen-field"><label class="culmen-field__label" id="name-label" for="name-control">Name</label><input type="text" id="name-control" aria-labelledby="name-label" class="culmen-text-field" data-size="md"></div><label class="culmen-checkbox"><input type="checkbox" class="culmen-checkbox__input"><span class="culmen-checkbox__label">Send me updates</span></label><div class="culmen-a2ui-surface__row" data-justify="end"><button type="button" class="culmen-button" data-variant="solid" data-size="md"><span class="culmen-button__label"><span class="culmen-a2ui-surface__text" data-variant="body">Book</span></span></button></div></div></div></div>',
     slots: {},
     attributes: { streaming: ["data-streaming", "aria-busy"] },
   },

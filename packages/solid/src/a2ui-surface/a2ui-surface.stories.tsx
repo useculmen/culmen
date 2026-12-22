@@ -3,6 +3,7 @@ import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/field.css";
+import "@culmen/css/markdown.css";
 import "@culmen/css/radio-group.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/slider.css";
@@ -31,6 +32,7 @@ const meta = {
           onDataChange={(path, value) =>
             setSurfaces((current) =>
               applyA2uiMessage(current, {
+                version: "1.0",
                 updateDataModel: { surfaceId: args.surface.id, path, value },
               }),
             )
@@ -61,11 +63,11 @@ export const TemplateList: Story = {
       },
       components: {
         root: { id: "root", component: "Column", children: ["heading", "list"] },
-        heading: { id: "heading", component: "Text", text: "Open times", variant: "h4" },
+        heading: { id: "heading", component: "Text", text: "#### Open times" },
         list: { id: "list", component: "List", children: { componentId: "slot", path: "/times" } },
         slot: { id: "slot", component: "Row", justify: "spaceBetween", children: ["time", "note"] },
-        time: { id: "time", component: "Text", text: { path: "time" } },
-        note: { id: "note", component: "Text", text: { path: "note" }, variant: "caption" },
+        time: { id: "time", component: "Text", text: { "@path": "time" } },
+        note: { id: "note", component: "Text", text: { "@path": "note" }, variant: "caption" },
       },
     },
   },

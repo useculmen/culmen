@@ -40,7 +40,7 @@ const Highlighter = createContext<{ highlight: () => CodeHighlighter | null }>({
 type View<T> = Component<{ node: T }>;
 type Parent = { children: MarkdownInline[] };
 
-function Inlines(props: { nodes: readonly MarkdownInline[] }) {
+export function Inlines(props: { nodes: readonly MarkdownInline[] }) {
   return (
     <For each={props.nodes}>
       {(node) => <Dynamic component={inlineViews[node.type] as View<MarkdownInline>} node={node} />}

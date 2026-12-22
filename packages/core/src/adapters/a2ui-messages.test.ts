@@ -48,6 +48,7 @@ describe("names the field that is wrong", () => {
       "/components/0/component",
     ],
     [{ updateDataModel: { surfaceId, path: "/name" } }, "/value"],
+    [{ updateDataModel: { surfaceId, path: "/a".repeat(201), value: 1 } }, "/path"],
     [{ createSurface: { surfaceId, metadata: { extensions: [1] } } }, "/metadata"],
     [
       { updateComponents: { surfaceId, components: [{ ...root, "@catalogId": 5 }] } },
@@ -94,6 +95,8 @@ test("refuses another version, no message and two messages at once", () => {
     "",
   ]);
   expect(readA2uiMessage(null)).toHaveProperty("error");
+  const value: unknown = JSON.parse(`${"[".repeat(5000)}${"]".repeat(5000)}`);
+  expect(problem({ updateDataModel: { surfaceId, value } })).toEqual(["VALIDATION_FAILED", "", ""]);
 });
 
 test("answers a malformed function call by its call id", () => {
