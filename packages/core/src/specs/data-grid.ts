@@ -63,7 +63,7 @@ export default defineSpec({
   },
   state: {
     sort: { type: "DataTableSort | null", holds: "The sorted column and its direction" },
-    filters: { type: "readonly GridFilter[]", holds: "The filters every shown row matches" },
+    filters: { type: "readonly FilterRule[]", holds: "The filters every shown row matches" },
     collapsedGroups: { type: "readonly string[]", holds: "The keys of the groups that are closed" },
   },
   actions: { sort, filter, editCells },

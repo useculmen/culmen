@@ -4,9 +4,13 @@ import {
   isFilledFilter,
   matchesFilter,
   matchesFilters,
+  removeRule,
+  replaceRule,
+  ruleAt,
   withFilter,
   withOperator,
   type FilterField,
+  type FilterGroup,
   type FilterOperator,
 } from "./filter.ts";
 import { translate } from "./messages.ts";
@@ -123,4 +127,32 @@ test("a changed filter keeps its place and removes repeats of its field", () => 
   const next = { key: "status", operator: "is", values: ["done"] } as const;
   expect(withFilter(filters, "status", next)).toEqual([next, filters[1]]);
   expect(withFilter(filters, "points", null)).toEqual([filters[0], filters[2]]);
+});
+
+const late = { key: "status", operator: "is", values: ["Late"] } as const;
+const large = { key: "total", operator: "at-least", values: ["500"] } as const;
+const unfinished = { key: "total", operator: "at-least", values: [""] } as const;
+const nested: FilterGroup = { match: "any", rules: [late, { match: "all", rules: [large] }] };
+
+const rowMatches = (row: Record<string, unknown>, group: FilterGroup) =>
+  matchesFilters((key) => row[key], [group]);
+
+test("a group matches all or any of its rules, at every level", () => {
+  expect(rowMatches({ status: "Late", total: 1 }, nested)).toBe(true);
+  expect(rowMatches({ status: "Paid", total: 900 }, nested)).toBe(true);
+  expect(rowMatches({ status: "Paid", total: 1 }, nested)).toBe(false);
+  expect(rowMatches({ status: "Late", total: 1 }, { ...nested, match: "all" })).toBe(false);
+});
+
+test("a group ignores what is not finished, and matches everything when nothing is", () => {
+  const empty: FilterGroup = { match: "any", rules: [unfinished, { match: "all", rules: [] }] };
+  expect(rowMatches({ status: "Paid" }, empty)).toBe(true);
+  expect(rowMatches({ status: "Paid" }, { match: "any", rules: [late, empty] })).toBe(false);
+});
+
+test("a rule is read, replaced and removed by its path, and an emptied group goes with it", () => {
+  expect(ruleAt(nested, [1, 0])).toBe(large);
+  expect(ruleAt(nested, [0, 0])).toBe(undefined);
+  expect(replaceRule(nested, [1, 0], late).rules[1]).toEqual({ match: "all", rules: [late] });
+  expect(removeRule(nested, [1, 0])).toEqual({ match: "any", rules: [late] });
 });

@@ -146,7 +146,7 @@ const groupings = [
   { value: "packer", label: "Group by packer" },
 ];
 
-type Arrangement = Pick<GridView, "filters" | "sorts" | "groupBy">;
+type Arrangement = Pick<GridView, "sorts" | "groupBy"> & { filters: readonly GridFilter[] };
 
 interface SavedView extends Arrangement {
   value: string;

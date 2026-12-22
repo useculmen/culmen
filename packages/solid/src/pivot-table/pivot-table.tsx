@@ -34,7 +34,7 @@ import {
   type PivotSource,
   type PivotZone,
 } from "@culmen/core/engines/pivot";
-import type { GridFilter } from "@culmen/core/filter";
+import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/pivot-table";
 import { addIcon, chevronsUpDownIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
@@ -52,7 +52,7 @@ export interface PivotTableProps extends PivotTableSpecProps {
   fields: readonly PivotField[];
   layout?: PivotLayout;
   defaultLayout?: PivotLayout;
-  filters?: readonly GridFilter[];
+  filters?: readonly FilterRule[];
   sort?: DataTableSort | null;
   defaultSort?: DataTableSort | null;
   collapsedGroups?: readonly string[];
@@ -75,7 +75,7 @@ const zones = ["rows", "columns", "measures"] as const;
 
 const emptyLayout: PivotLayout = { rows: [], columns: [], measures: [] };
 
-const noFilters: readonly GridFilter[] = [];
+const noFilters: readonly FilterRule[] = [];
 
 export function PivotTable(props: PivotTableProps) {
   const { t, locale } = useMessages(pivotTableMessages);

@@ -21,6 +21,15 @@ export interface GridFilter {
   values: readonly string[];
 }
 
+export interface FilterGroup {
+  match: "all" | "any";
+  rules: readonly FilterRule[];
+}
+
+export type FilterRule = GridFilter | FilterGroup;
+
+export const isFilterGroup = (rule: FilterRule): rule is FilterGroup => "rules" in rule;
+
 export const isFilterOperator = (name: string): name is FilterOperator =>
   Object.hasOwn(filterOperators, name);
 
@@ -91,10 +100,78 @@ const tests: Record<FilterOperator, (value: unknown, values: readonly string[]) 
 export const matchesFilter = (value: unknown, filter: GridFilter): boolean =>
   !isCompleteFilter(filter) || tests[filter.operator](value, filter.values);
 
+export const isFilledFilter = (filter: GridFilter): boolean =>
+  isCompleteFilter(filter) && filter.values.every((value) => value.trim() !== "");
+
+const matchesGroup = (
+  valueOf: (key: string) => unknown,
+  { match, rules }: FilterGroup,
+): boolean | undefined => {
+  let answer: boolean | undefined;
+  for (const rule of rules) {
+    const found = isFilterGroup(rule)
+      ? matchesGroup(valueOf, rule)
+      : isFilledFilter(rule)
+        ? matchesFilter(valueOf(rule.key), rule)
+        : undefined;
+    if (found === undefined) continue;
+    if (found === (match === "any")) return found;
+    answer = found;
+  }
+  return answer;
+};
+
 export const matchesFilters = (
   valueOf: (key: string) => unknown,
-  filters: readonly GridFilter[],
-): boolean => filters.every((filter) => matchesFilter(valueOf(filter.key), filter));
+  filters: readonly FilterRule[],
+): boolean =>
+  filters.every((filter) =>
+    isFilterGroup(filter)
+      ? (matchesGroup(valueOf, filter) ?? true)
+      : matchesFilter(valueOf(filter.key), filter),
+  );
+
+export type RulePath = readonly number[];
+
+export const ruleAt = (group: FilterGroup, path: RulePath): FilterRule | undefined => {
+  const [at, ...rest] = path;
+  if (at === undefined) return group;
+  const rule = group.rules[at];
+  return rule === undefined || rest.length === 0
+    ? rule
+    : isFilterGroup(rule)
+      ? ruleAt(rule, rest)
+      : undefined;
+};
+
+export const replaceRule = (group: FilterGroup, path: RulePath, next: FilterRule): FilterGroup => {
+  const [at, ...rest] = path;
+  if (at === undefined) return isFilterGroup(next) ? next : group;
+  return {
+    ...group,
+    rules: group.rules.map((rule, index) =>
+      index !== at
+        ? rule
+        : rest.length > 0 && isFilterGroup(rule)
+          ? replaceRule(rule, rest, next)
+          : next,
+    ),
+  };
+};
+
+export const removeRule = (group: FilterGroup, path: RulePath): FilterGroup => {
+  const [at, ...rest] = path;
+  if (at === undefined) return { ...group, rules: [] };
+  return {
+    ...group,
+    rules: group.rules.flatMap((rule, index) => {
+      if (index !== at) return [rule];
+      if (rest.length === 0 || !isFilterGroup(rule)) return [];
+      const inside = removeRule(rule, rest);
+      return inside.rules.length === 0 ? [] : [inside];
+    }),
+  };
+};
 
 export type FilterFieldType = "choice" | "text" | "number" | "date";
 
@@ -130,9 +207,6 @@ export const filterFieldOptions = (field: FilterField): FilterOption[] =>
   (field.options ?? []).map((option) =>
     typeof option === "string" ? { value: option, label: option } : option,
   );
-
-export const isFilledFilter = (filter: GridFilter): boolean =>
-  isCompleteFilter(filter) && filter.values.every((value) => value.trim() !== "");
 
 export const withOperator = (
   filter: GridFilter,

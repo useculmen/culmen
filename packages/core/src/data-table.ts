@@ -24,7 +24,7 @@ import {
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
 import { createChange, type ChangeDetails } from "./change.ts";
-import { matchesFilters, type GridFilter } from "./filter.ts";
+import { matchesFilters, type FilterRule } from "./filter.ts";
 
 type GroupOf = (row: object) => string;
 
@@ -112,7 +112,7 @@ export interface DataTableSource<T extends object> {
   selectable?: boolean;
   manual?: boolean;
   rowCount?: number;
-  filters?: readonly GridFilter[];
+  filters?: readonly FilterRule[];
   groupBy?: string | null;
 }
 

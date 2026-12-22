@@ -1,4 +1,4 @@
-import type { GridFilter } from "../../filter.ts";
+import type { FilterRule } from "../../filter.ts";
 import type { pivotSummaries } from "./summary.ts";
 
 export type PivotSummary = (typeof pivotSummaries)[number];
@@ -15,7 +15,7 @@ export interface PivotLayout {
 }
 
 export interface PivotQuery extends PivotLayout {
-  filters: readonly GridFilter[];
+  filters: readonly FilterRule[];
 }
 
 export type PivotValue = string | number | boolean | null;
