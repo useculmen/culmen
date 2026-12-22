@@ -68,6 +68,7 @@ import { Reactions } from "./reactions/reactions.tsx";
 import { Popover } from "./popover/popover.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { QueryBuilder } from "./query-builder/query-builder.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
@@ -611,6 +612,18 @@ start();`)}
         defaultFilters={[{ key: "role", operator: "is", values: ["Viewer"] }]}
         onFiltersChange={change}
       />
+    )),
+  },
+  {
+    name: "QueryBuilder",
+    reason: "rule-add",
+    source: "mouse",
+    act: async (container) =>
+      userEvent.click(container.querySelector<HTMLElement>(".culmen-query-builder__add")!),
+    press: (container) => container.querySelector(".culmen-query-builder__add")!,
+    shown: (container) => container.querySelectorAll(".culmen-query-builder__rule").length,
+    ...view((change) => (
+      <QueryBuilder fields={[{ key: "name", label: "Name" }]} onValueChange={change} />
     )),
   },
   {

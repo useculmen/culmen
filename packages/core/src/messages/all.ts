@@ -47,6 +47,7 @@ export * from "./plan-review.ts";
 export * from "./plan.ts";
 export * from "./prompt-editor.ts";
 export * from "./prompt-input.ts";
+export * from "./query-builder.ts";
 export * from "./question.ts";
 export * from "./range-slider.ts";
 export * from "./reactions.ts";

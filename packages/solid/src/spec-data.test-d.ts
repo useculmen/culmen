@@ -166,6 +166,8 @@ import type heatmapSpec from "@culmen/core/specs/heatmap";
 import type { HeatmapProps } from "./heatmap/heatmap.tsx";
 import type funnelSpec from "@culmen/core/specs/funnel";
 import type { FunnelProps } from "./funnel/funnel.tsx";
+import type queryBuilderSpec from "@culmen/core/specs/query-builder";
+import type { QueryBuilderProps } from "./query-builder/query-builder.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -257,4 +259,5 @@ export type SpecDataMatchesProps = AllMatch<{
   Question: Matches<typeof question, QuestionProps>;
   Heatmap: Matches<typeof heatmapSpec, HeatmapProps>;
   Funnel: Matches<typeof funnelSpec, FunnelProps>;
+  QueryBuilder: Matches<typeof queryBuilderSpec, QueryBuilderProps>;
 }>;
