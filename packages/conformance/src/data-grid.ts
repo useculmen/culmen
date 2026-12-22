@@ -77,6 +77,9 @@ export interface DataGridContract extends SpecProps<typeof spec> {
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   staged?: StagedChanges;
+  groupBy?: string | null;
+  collapsedGroups?: readonly string[];
+  onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
 }
@@ -806,6 +809,42 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(root.querySelector(".culmen-data-grid__suggestions")).toBeNull();
       const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
       expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
+    });
+
+    test("puts rows in groups that open and close where they are", async () => {
+      const onCollapsedGroupsChange = vi.fn();
+      const { root, grid, cell, click, press, setProps } = await mount({
+        groupBy: "status",
+        onCollapsedGroupsChange,
+      });
+      const group = (row: number) =>
+        root.querySelector<HTMLElement>(`[aria-rowindex="${row + 1}"] > [aria-expanded]`)!;
+      expect(grid.ariaRowCount).toBe("1003");
+      expect(group(1).textContent).toBe("To do500");
+      expect(cell(2, 2).textContent).toBe("Task 1");
+      await expectNoAxeViolations();
+      await click(cell(2, 3));
+      await press("{ArrowUp}{ArrowLeft}");
+      expect(document.activeElement).toBe(group(1));
+      expect(group(1).ariaExpanded).toBe("false");
+      expect(group(2).textContent).toBe("Done500");
+      expect(grid.ariaRowCount).toBe("503");
+      await press("{ArrowDown}{ArrowDown}");
+      expect(cell(3, 3).textContent).toBe("7");
+      await press("2{Enter}");
+      expect(cell(3, 3).textContent).toBe("2");
+      await click(group(1));
+      expect(onCollapsedGroupsChange).toHaveBeenLastCalledWith([], expect.anything());
+      expect(cell(2, 2).textContent).toBe("Task 1");
+      await press("{Control>}{End}{/Control}");
+      expect(inView(cell(1002, 6), grid)).toBe(true);
+      setProps({ collapsedGroups: ["done"] });
+      await settle();
+      expect(grid.ariaRowCount).toBe("503");
+      expect(root.querySelectorAll('[aria-expanded="false"]')).toHaveLength(1);
+      setProps({ groupBy: null });
+      await settle();
+      expect(cell(1, 2).textContent).toBe("Task 1");
     });
   });
 }

@@ -153,6 +153,10 @@ const edit = (cell: Element, text: string) => {
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 };
 
+export const GroupedRows: Story = {
+  args: { groupBy: "status", defaultCollapsedGroups: ["Draft"], source: source(24) },
+};
+
 export const PastedCells: Story = {
   render: (args) => {
     let host!: HTMLDivElement;
