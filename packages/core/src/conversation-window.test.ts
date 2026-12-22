@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { windowConversation } from "./conversation-window.ts";
+import { turnOffset, windowConversation } from "./conversation-window.ts";
+
+it("places a turn after the turns and gaps before it", () => {
+  expect(turnOffset([20, 30, 40], 10, 0)).toBe(0);
+  expect(turnOffset([20, 30, 40], 10, 2)).toBe(70);
+});
 
 describe("windowConversation", () => {
   const sizes = Array.from({ length: 100 }, () => 50);
