@@ -339,7 +339,8 @@ const accessibilityOf = (value: unknown, scope: Scope): A2uiAccessibility => {
   };
 };
 
-const structural = new Set(["id", "component", "child", "children", "action"]);
+const structural = new Set(["id", "component", "action"]);
+const childProps = ["child", "children"];
 
 const slotReferences = (component: A2uiFields, pattern: string) =>
   pattern.split("/").reduce<(readonly [string, unknown])[]>(
@@ -455,16 +456,18 @@ export const resolveA2uiSurface = (
           )
         : [];
     };
+    const patterns = own(logic.slots ?? {}, component.component);
+    const holders = new Set(patterns ?? childProps);
     const props: Record<string, unknown> = {};
     const bindings: Record<string, string> = {};
     for (const [name, value] of Object.entries(component)) {
-      if (structural.has(name) || reserved.test(name)) continue;
+      if (structural.has(name) || holders.has(name) || reserved.test(name)) continue;
       if (isRecord(value) && typeof value["@path"] === "string")
         bindings[name] = resolveA2uiPath(value["@path"], scope.path);
       props[name] = evaluate(value, scope);
     }
     const slots = Object.fromEntries(
-      (own(logic.slots ?? {}, component.component) ?? [])
+      (patterns ?? [])
         .flatMap((pattern) => slotReferences(component, pattern))
         .map(([name, value]) => [name, list(value)]),
     );
@@ -476,8 +479,8 @@ export const resolveA2uiSurface = (
       props,
       bindings,
       accessibility: accessibilityOf(component["@accessibility"], scope),
-      child: at(component["child"])[0] ?? null,
-      children: component["children"] === undefined ? [] : list(component["children"]),
+      child: patterns ? null : (at(component["child"])[0] ?? null),
+      children: patterns || component["children"] === undefined ? [] : list(component["children"]),
       slots,
       valid: failed.length === 0,
       errors: failed.filter((message) => message !== ""),
