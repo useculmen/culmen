@@ -55,6 +55,29 @@ Culmen and Solid 2 may be newer than your training data. Before you write code t
 
 `npx -y @culmen/mcp` runs an MCP server over the same docs.
 
+## Agents that use the page
+
+`@culmen/core/engines/bridge` lets an agent read and operate the controls on the page: Culmen's own, and native buttons, checkboxes, sliders, selects, text, date and time fields. Create the operator in the browser once the app has rendered, and route your model's tool calls to it.
+
+```ts
+import { createOperator } from "@culmen/core/engines/bridge";
+
+const operator = createOperator({
+  allow: (step) => (step.confirm ? askPerson(step) : true),
+});
+const planner = operator.agent({ id: "planner", name: "Planner" });
+
+await planner.act({ steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }] });
+```
+
+- `planner.tools` describes `snapshot`, `query` and `act` for your model. The spec of each control lists its actions.
+- Each change of a value goes through the same `on…Change` callback as a click, with `source: "agent"` and the agent's id, and can be refused. Opening or closing a dialog, popover or menu carries the source but not the id.
+- `operator.changes` holds what the agents changed. `undo(ids)` puts values back and leaves alone what the person changed since. Passwords and one-time codes are never recorded, so they cannot be undone.
+- Submitting or resetting a form and pressing a danger button wait for `allow`. Without it they are refused. An approval no longer counts when the wording of the control changes, or when another agent changes the same form, while the person decides. While `allow` runs, read the page with `planner.snapshot()`: `query` and `act` wait until the step is decided. Mark any other control that needs the person with `data-agent-confirm="What it does"`.
+- `ApprovalRequest` and `Question` are hidden from agents, so an agent cannot answer for the person. Put `data-agent-hidden` on any approval UI of your own.
+
+With Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }` to the config, so the page loads one copy of it.
+
 ## Language
 
 Every built-in string, including accessible names, comes from a typed message catalog in `@culmen/core`. Wrap your app in `LocaleProvider` to set the locale for numbers and plurals and to replace any message. A label prop on a component still wins over the provider.

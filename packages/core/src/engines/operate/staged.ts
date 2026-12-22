@@ -210,9 +210,15 @@ export function createStagedChanges({
     return cell;
   };
 
-  const continued = (cell: Cell, { by, batch }: ProposedChange, applied: boolean) => {
+  const continued = (
+    cell: Cell,
+    { by, batch }: ProposedChange,
+    status: Entry["status"],
+    applied: boolean,
+  ) => {
     const last = cell.entries.findLast(isStanding);
-    return last?.status === "open" &&
+    return last?.status === status &&
+      (status === "open" || batch !== undefined) &&
       last.asked === 0 &&
       last.applied === applied &&
       last.batch === batch &&
@@ -233,7 +239,7 @@ export function createStagedChanges({
     if (applied && !isCurrent) insertFound(cell, label, before);
     if (version !== undefined && isCurrent) cell.version = version;
     const status = applied && by.kind !== "agent" ? "kept" : "open";
-    const last = status === "open" ? continued(cell, change, applied) : undefined;
+    const last = continued(cell, change, status, applied);
     if (last) cell.entries.splice(cell.entries.indexOf(last), 1);
     if (equal(after, shownValue(cell)) && (!applied || equal(after, savedValue(cell))))
       return undefined;
