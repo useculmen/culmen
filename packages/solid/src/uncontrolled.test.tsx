@@ -206,3 +206,22 @@ test("a choice the app controls stays when its form is reset", async () => {
   dispose();
   form.remove();
 });
+
+const role = (value: string) => ({ value, label: value });
+
+test.each<[string, (given: () => ReturnType<typeof role>[]) => JSX.Element]>([
+  ["NativeSelect", (given) => <NativeSelect label="Role" items={given()} defaultValue="Viewer" />],
+  ["RadioGroup", (given) => <RadioGroup label="Role" items={given()} defaultValue="Viewer" />],
+])("%s keeps the choice when the app gives its items again", async (_, view) => {
+  const [given, setGiven] = createSignal(items.map((value) => role(value)));
+  const dispose = render(() => <>{view(given)}</>, document.body);
+  onTestFinished(dispose);
+  flush();
+  const select = document.querySelector("select");
+  if (select) await userEvent.selectOptions(select, "Editor");
+  else await userEvent.click(document.querySelector("[value=Editor]")!);
+  setGiven([...items, "Admin"].map((value) => role(value)));
+  flush();
+  expect(document.querySelectorAll("option, input")).toHaveLength(3);
+  expect(document.querySelector<Control>("select, input:checked")!.value).toBe("Editor");
+});

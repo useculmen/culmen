@@ -96,14 +96,16 @@ export function NativeSelect(props: NativeSelectProps) {
                 {merged.placeholder}
               </option>
             </Show>
-            <For each={items()}>
+            <For each={items()} keyed={({ value }) => value}>
               {(item) => (
                 <option
-                  value={item.value}
-                  disabled={item.disabled}
-                  defaultSelected={merged.value === undefined && item.value === merged.defaultValue}
+                  value={item().value}
+                  disabled={item().disabled}
+                  defaultSelected={
+                    merged.value === undefined && item().value === merged.defaultValue
+                  }
                 >
-                  {item.label}
+                  {item().label}
                 </option>
               )}
             </For>
