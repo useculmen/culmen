@@ -14,7 +14,9 @@ import "@culmen/css/icon-button.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/segmented-bar.css";
 import "@culmen/css/skeleton.css";
+import "@culmen/css/sparkline.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
@@ -42,7 +44,9 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LocaleProvider, useLocale } from "../locale/locale.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
+import { SegmentedBar } from "../segmented-bar/segmented-bar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
+import { Sparkline } from "../sparkline/sparkline.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
@@ -72,6 +76,12 @@ const ranges = [
 type Range = (typeof ranges)[number]["value"];
 
 const shape = [0.62, 0.7, 0.66, 0.81, 0.77, 0.9, 0.86, 1, 0.94, 1.08, 1.02, 1.15];
+
+const channels = [
+  { value: "online", share: 0.58 },
+  { value: "stores", share: 0.27 },
+  { value: "partners", share: 0.15 },
+] as const;
 
 const products = [
   { name: "Trail pack 30 L", orders: 312, revenue: 14040, trend: "up" },
@@ -112,6 +122,8 @@ const english = {
   period: "Period",
   topProducts: "Top products",
   byRevenue: (range: string) => `By revenue, last ${range}`,
+  byChannel: "Revenue by channel",
+  channels: { online: "Online", stores: "Stores", partners: "Partners" },
   product: "Product",
   rising: "Rising",
   falling: "Falling",
@@ -151,6 +163,8 @@ const german: Copy = {
   period: "Abschnitt",
   topProducts: "Meistverkaufte Produkte",
   byRevenue: (range) => `Nach Umsatz, letzte ${range}`,
+  byChannel: "Umsatz nach Kanal",
+  channels: { online: "Online", stores: "Filialen", partners: "Partner" },
   product: "Produkt",
   rising: "Steigend",
   falling: "Fallend",
@@ -214,11 +228,14 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
   const metric = createMemo(
     () => metrics.find((entry) => entry.value === metricParam()) ?? metrics[0],
   );
+  const path = (entry: (typeof metrics)[number]) => {
+    const weights = shape.slice(0, range().points);
+    return (entry.change > 0 ? weights : weights.toReversed()).map((weight) =>
+      Math.round((entry.total * range().scale * weight) / range().points),
+    );
+  };
   const series = createMemo(() =>
-    shape.slice(0, range().points).map((weight, index) => ({
-      period: `${index + 1}`,
-      value: Math.round((metric().total * range().scale * weight) / range().points),
-    })),
+    path(metric()).map((value, index) => ({ period: `${index + 1}`, value })),
   );
 
   const refresh = () => {
@@ -361,6 +378,7 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                                     numbers().share.format(Math.abs(entry.change) / 100),
                                   )}
                                 </Stat.Change>
+                                <Sparkline values={path(entry)} tone="neutral" area decorative />
                               </Stat.Root>
                             </Card.Content>
                           </Card.Root>
@@ -447,6 +465,15 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
                           </For>
                         </Table.Body>
                       </Table.Root>
+                      <Text size="sm">{copy.byChannel}</Text>
+                      <SegmentedBar
+                        aria-label={copy.byChannel}
+                        format={{ style: "percent" }}
+                        segments={channels.map((channel) => ({
+                          label: copy.channels[channel.value],
+                          value: channel.share,
+                        }))}
+                      />
                     </Stack>
                   </section>
                 </Grid>

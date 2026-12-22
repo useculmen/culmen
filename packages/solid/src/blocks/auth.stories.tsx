@@ -2,12 +2,14 @@ import "@culmen/css/button.css";
 import "@culmen/css/card.css";
 import "@culmen/css/checkbox.css";
 import "@culmen/css/field.css";
+import "@culmen/css/password-field.css";
 import "@culmen/css/text-field.css";
 import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
+import { PasswordField } from "../password-field/password-field.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { withIcons } from "../story-support/icons.tsx";
 
@@ -32,13 +34,7 @@ const page = (children: JSX.Element) => (
 const LoginForm = () => (
   <form style={stack} onSubmit={(event) => event.preventDefault()}>
     <TextField label="Email" type="email" name="email" autocomplete="email" required />
-    <TextField
-      label="Password"
-      type="password"
-      name="password"
-      autocomplete="current-password"
-      required
-    />
+    <PasswordField label="Password" name="password" required />
     <Checkbox name="remember">Keep me signed in</Checkbox>
     <Button type="submit">Sign in</Button>
     <Button type="button" variant="outline" startIcon="fingerprint">
@@ -51,9 +47,8 @@ const SignupForm = () => (
   <form style={stack} onSubmit={(event) => event.preventDefault()}>
     <TextField label="Name" name="name" autocomplete="name" required />
     <TextField label="Email" type="email" name="email" autocomplete="email" required />
-    <TextField
+    <PasswordField
       label="Password"
-      type="password"
       name="password"
       autocomplete="new-password"
       description="At least 12 characters."

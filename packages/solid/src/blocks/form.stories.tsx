@@ -2,6 +2,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/calendar.css";
 import "@culmen/css/card.css";
 import "@culmen/css/date-range-picker.css";
+import "@culmen/css/description-list.css";
 import "@culmen/css/error-summary.css";
 import "@culmen/css/field.css";
 import "@culmen/css/file-upload.css";
@@ -16,6 +17,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { DateRangePicker } from "../date-range-picker/date-range-picker.tsx";
+import { DescriptionList } from "../description-list/description-list.tsx";
 import { ErrorSummary } from "../error-summary/error-summary.tsx";
 import { FileIconProvider } from "../file-icon/file-icon.tsx";
 import { FileUpload } from "../file-upload/file-upload.tsx";
@@ -182,23 +184,13 @@ export const FormReview: Story = {
       <>
         <Card.Root>
           <Card.Content>
-            <dl
-              style={{
-                display: "grid",
-                "grid-template-columns": "8rem 1fr",
-                gap: "0.75rem 1rem",
-                margin: 0,
-              }}
-            >
+            <DescriptionList.Root>
               <For each={answers}>
                 {([term, answer]) => (
-                  <>
-                    <dt style={{ color: "var(--culmen-color-fg-muted)" }}>{term}</dt>
-                    <dd style={{ margin: 0 }}>{answer}</dd>
-                  </>
+                  <DescriptionList.Item term={term}>{answer}</DescriptionList.Item>
                 )}
               </For>
-            </dl>
+            </DescriptionList.Root>
           </Card.Content>
         </Card.Root>
         {actions(

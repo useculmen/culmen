@@ -67,7 +67,7 @@ export const blocks = {
   auth: {
     name: "Sign in and sign up",
     summary: "A sign-in card and a split sign-up page with email, password and consent fields.",
-    components: ["button", "card", "checkbox", "text-field"],
+    components: ["button", "card", "checkbox", "password-field", "text-field"],
   },
   chat: {
     name: "Agent chat",
@@ -120,7 +120,7 @@ export const blocks = {
   dashboard: {
     name: "Analytics dashboard",
     summary:
-      "Metric tiles, a chart per metric in tabs, a time range switch and a table of products, with loading, failed, empty and translated states.",
+      "Metric tiles with sparklines, a chart per metric in tabs, a time range switch and a table of products and revenue by channel, with loading, failed, empty and translated states.",
     components: [
       "alert",
       "app-shell",
@@ -136,7 +136,9 @@ export const blocks = {
       "icon-button",
       "live-region",
       "shortcut-list",
+      "segmented-bar",
       "skeleton",
+      "sparkline",
       "stack",
       "stat",
       "table",
@@ -154,6 +156,7 @@ export const blocks = {
       "button",
       "card",
       "date-range-picker",
+      "description-list",
       "error-summary",
       "file-icon",
       "file-upload",
