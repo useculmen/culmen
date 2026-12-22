@@ -207,6 +207,13 @@ export function describeScrollArea(render: Render, { scripted = true } = {}) {
       expect(box.width).toBeLessThan(track.width * 0.9);
     });
 
+    test("changes the thumb color under the pointer", async () => {
+      const { thumb } = bar(mount(), "vertical");
+      const before = getComputedStyle(thumb).backgroundColor;
+      await userEvent.hover(thumb);
+      expect(getComputedStyle(thumb).backgroundColor).not.toBe(before);
+    });
+
     test("moves the thumb as the viewport scrolls", async () => {
       const root = mount();
       const viewport = part(root, "viewport");
