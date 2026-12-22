@@ -2,6 +2,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/icon.css";
 import spec from "@culmen/core/specs/empty";
+import inbox from "@culmen/icons/3d/inbox.webp";
 import iconSprite from "@culmen/icons/sprite.svg?url";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
@@ -46,6 +47,19 @@ export const NoResults: Story = {
       <Empty.Actions>
         <Button variant="ghost">Clear search</Button>
       </Empty.Actions>
+    </Empty.Root>
+  ),
+};
+
+export const With3DPicture: Story = {
+  name: "With 3D Picture",
+  render: (args) => (
+    <Empty.Root {...args} style={{ "inline-size": "22rem" }}>
+      <Empty.Media>
+        <img src={inbox} alt="" />
+      </Empty.Media>
+      <Empty.Title>You are all caught up</Empty.Title>
+      <Empty.Description>New messages arrive here.</Empty.Description>
     </Empty.Root>
   ),
 };

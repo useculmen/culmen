@@ -30,6 +30,17 @@
       inline-size: 50%;
       block-size: 50%;
     }
+
+    &:has(> img) {
+      --culmen-empty-media-size: 8rem;
+
+      background: none;
+    }
+
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
 
   .culmen-empty__title {
