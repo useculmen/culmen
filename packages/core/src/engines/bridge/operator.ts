@@ -10,6 +10,7 @@ import {
   type WriteResult,
 } from "../operate/staged.ts";
 import type { Actor } from "../runs/events.ts";
+import { createPresence, type OperatorPresence } from "./presence.ts";
 import { watchControls } from "./watch.ts";
 
 type Bridge = ReturnType<typeof createAgent>;
@@ -27,6 +28,7 @@ export type OperatorAgent = Pick<Bridge, "snapshot" | "act" | "query" | "tools">
 export interface Operator {
   agent: (agent: { id: string; name?: string }) => OperatorAgent;
   changes: StagedChanges;
+  presence: OperatorPresence;
   destroy: () => void;
 }
 
@@ -35,6 +37,8 @@ interface Call {
   release?: () => void;
   recorded: ProposedChange[];
 }
+
+const waitTime = 50;
 
 const undoable = new Set(["value", "checked", "pressed"]);
 
@@ -102,6 +106,7 @@ export function createOperator({
   person = { kind: "person", id: "person" },
 }: OperatorOptions = {}): Operator {
   const controls = watchControls();
+  const presence = createPresence();
   const restorer = createAgent({ allow: () => true });
   const natives = new Map<string, string>();
   const touched = new Set<string>();
@@ -221,33 +226,36 @@ export function createOperator({
       delete call.release;
     };
 
-    const bridge = createAgent(
-      allow && {
-        allow: async (step, context) => {
-          const call = current!;
-          const shown = controls.confirmed(step.confirm ?? "");
-          pause(call);
-          const { promise: aborted, resolve } = Promise.withResolvers<boolean>();
-          context.signal.addEventListener("abort", () => resolve(false), { once: true });
-          const changesBefore = agentChanges;
-          let answer = false;
-          try {
-            answer = await Promise.race([allow({ ...step, by }, context), aborted]);
-          } finally {
-            if (!call.isOver && !context.signal.aborted) await start(call);
-          }
-          if (!answer) return false;
-          const now = shown();
-          if (!now.isSame)
-            throw new Error("The control changed while the person decided. Look again.");
-          if (!now.isSameForm && agentChanges !== changesBefore)
-            throw new Error(
-              "Another agent changed this form while the person decided. Look again.",
-            );
-          return true;
-        },
+    const bridge = createAgent({
+      allow: async (step, context) => {
+        const call = current!;
+        if (!allow && step.confirm)
+          throw new Error(`Needs a person: "${step.confirm}". Ask them to do it themselves.`);
+        presence.show(by, step, call);
+        if (!allow) return true;
+        const shown = controls.confirmed(step.confirm ?? "");
+        pause(call);
+        const { promise: aborted, resolve } = Promise.withResolvers<boolean>();
+        context.signal.addEventListener("abort", () => resolve(false), { once: true });
+        const changesBefore = agentChanges;
+        const waiting = setTimeout(() => presence.setState(by.id, "waiting", call), waitTime);
+        let answer = false;
+        try {
+          answer = await Promise.race([allow({ ...step, by }, context), aborted]);
+        } finally {
+          clearTimeout(waiting);
+          presence.setState(by.id, "acting", call);
+          if (!call.isOver && !context.signal.aborted) await start(call);
+        }
+        if (!answer) return false;
+        const now = shown();
+        if (!now.isSame)
+          throw new Error("The control changed while the person decided. Look again.");
+        if (!now.isSameForm && agentChanges !== changesBefore)
+          throw new Error("Another agent changed this form while the person decided. Look again.");
+        return true;
       },
-    );
+    });
 
     const inCall = async <T>(run: (call: Call) => Promise<T>) => {
       const end = await takeCall();
@@ -260,6 +268,7 @@ export function createOperator({
       } finally {
         call.isOver = true;
         pause(call);
+        presence.leave(by.id, call);
         end();
       }
     };
@@ -286,11 +295,13 @@ export function createOperator({
   return {
     agent,
     changes,
+    presence: presence.view,
     destroy: () => {
       if (ended.signal.aborted) return;
       ended.abort(new Error("This operator was destroyed."));
       stopRecording();
       controls.stop();
+      presence.clear();
     },
   };
 }

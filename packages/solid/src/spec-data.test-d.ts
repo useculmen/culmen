@@ -1,6 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
 import type { ComponentSpec } from "@culmen/core";
+import type button from "@culmen/core/specs/button";
+import type toggle from "@culmen/core/specs/toggle";
 import type textField from "@culmen/core/specs/text-field";
 import type textArea from "@culmen/core/specs/text-area";
 import type inputGroup from "@culmen/core/specs/input-group";
@@ -21,6 +23,8 @@ import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type board from "@culmen/core/specs/board";
 import type timeline from "@culmen/core/specs/timeline";
+import type { ButtonProps } from "./button/button.tsx";
+import type { ToggleProps } from "./toggle/toggle.tsx";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
 import type { InputGroupProps } from "./input-group/input-group.tsx";
@@ -45,6 +49,8 @@ import type { TimelineProps } from "./timeline/timeline.tsx";
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
 export type SpecDataMatchesProps = AllMatch<{
+  Button: Matches<typeof button, ButtonProps>;
+  Toggle: Matches<typeof toggle, ToggleProps>;
   TextField: Matches<typeof textField, TextFieldProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;
   InputGroup: Matches<typeof inputGroup, InputGroupProps>;

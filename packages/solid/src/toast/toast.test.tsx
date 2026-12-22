@@ -3,8 +3,9 @@ import "@culmen/css/toast.css";
 import { describeToast } from "@culmen/conformance/toast";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { describe, expect, test } from "vitest";
-import { Toaster, createToaster, toast } from "./toast.tsx";
+import { describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { Toaster, createToaster, toast, undoAction } from "./toast.tsx";
 
 describeToast((props, container) => {
   const queue = createToaster(
@@ -72,5 +73,125 @@ describe("Toast durations", () => {
     const failed = queue.error("Upload failed", { duration: 8000 });
     queue.update(failed, { title: "Upload failed again" });
     expect(durations(queue)).toEqual([8000]);
+  });
+});
+
+const mount = () => {
+  const queue = createToaster();
+  const host = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => (
+      <>
+        <input aria-label="Name" />
+        <Toaster toaster={queue} />
+      </>
+    ),
+    host,
+  );
+  flush();
+  return {
+    queue,
+    input: host.querySelector("input")!,
+    [Symbol.dispose]: () => {
+      dispose();
+      host.remove();
+    },
+  };
+};
+const press = () => userEvent.keyboard("{Control>}z{/Control}");
+
+describe("Undo from the keyboard", () => {
+  test("runs the latest undo once, and leaves other actions alone", async () => {
+    using view = mount();
+    const calls: string[] = [];
+    const undo = (name: string) =>
+      undoAction({ label: "Undo", onAction: () => void calls.push(name) });
+    view.queue("First", { action: undo("first") });
+    view.queue("Second", { action: undo("second") });
+    view.queue("Report", { action: { label: "Open", onAction: () => void calls.push("open") } });
+    await press();
+    await expect
+      .poll(() => view.queue.toasts().map(({ title }) => title))
+      .toEqual(["Report", "First"]);
+    await press();
+    await press();
+    expect(calls).toEqual(["second", "first"]);
+  });
+
+  test("leaves the keys to a text field that has focus", async () => {
+    using view = mount();
+    const onAction = vi.fn();
+    view.queue("Archived", { action: undoAction({ label: "Undo", onAction }) });
+    await userEvent.click(view.input);
+    await press();
+    expect(onAction).not.toHaveBeenCalled();
+    view.input.blur();
+    await press();
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onAction.mock.lastCall![1]).toEqual({ source: "keyboard" });
+  });
+
+  test("keeps the toast while the undo runs", async () => {
+    using view = mount();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const onAction = vi.fn(() => promise);
+    view.queue("Archived", { action: undoAction({ label: "Undo", onAction }) });
+    await press();
+    await press();
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(view.queue.toasts()).toHaveLength(1);
+    resolve();
+    await expect.poll(() => view.queue.toasts()).toEqual([]);
+  });
+
+  test("runs an undo once when the button and the keys are both used", async () => {
+    using view = mount();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const onAction = vi.fn(() => promise);
+    view.queue("Archived", { action: undoAction({ label: "Undo", onAction }) });
+    await userEvent.click(page.getByRole("button", { name: "Undo" }));
+    await press();
+    expect(onAction).toHaveBeenCalledOnce();
+    resolve();
+    await expect.poll(() => view.queue.toasts()).toEqual([]);
+  });
+
+  test("does not start an undo again from the button while the keys run it", async () => {
+    using view = mount();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const onAction = vi.fn(() => promise);
+    view.queue("Archived", { action: undoAction({ label: "Undo", onAction }) });
+    await press();
+    await userEvent.click(page.getByRole("button", { name: "Undo" }));
+    expect(onAction).toHaveBeenCalledOnce();
+    resolve();
+    await expect.poll(() => view.queue.toasts()).toEqual([]);
+  });
+
+  test("runs the undo of a toast that stays once, also when toasts share the action", async () => {
+    using view = mount();
+    const onAction = vi.fn();
+    const action = undoAction({ label: "Undo", onAction, dismiss: false });
+    view.queue("Archived", { action });
+    await press();
+    await press();
+    expect(onAction).toHaveBeenCalledOnce();
+    view.queue("Archived again", { action });
+    await press();
+    expect(onAction).toHaveBeenCalledTimes(2);
+  });
+
+  test("finds the latest undo across toasters and on other keyboard layouts", () => {
+    using older = mount();
+    using newer = mount();
+    const calls: string[] = [];
+    const undo = (name: string) =>
+      undoAction({ label: "Undo", onAction: () => void calls.push(name) });
+    older.queue("Older", { action: undo("older") });
+    newer.queue("Newer", { action: undo("newer") });
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true, cancelable: true }),
+    );
+    expect(calls).toEqual(["newer"]);
   });
 });

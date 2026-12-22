@@ -1,5 +1,5 @@
-import { merge, omit, type ComponentProps } from "solid-js";
-import { toastMessages, toastIcons, type SpecProps } from "@culmen/core";
+import { merge, omit, onSettled, type ComponentProps } from "solid-js";
+import { toastMessages, toastIcons, listenForUndo, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/toast";
 import {
   Toast as ToastPart,
@@ -14,6 +14,7 @@ import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
+export { undoAction } from "@culmen/core";
 export type { Toaster as ToastQueue, ToastOptions, ToastType } from "@ui-sdk/solid/toast";
 
 type ToastSpecProps = SpecProps<typeof spec>;
@@ -55,6 +56,7 @@ export function Toaster(props: ToasterProps) {
   const merged = merge({ side: "bottom", align: "end" } as const, props);
   const rest = omit(merged, "class", "closeLabel", "toaster");
   const closeLabel = () => merged.closeLabel ?? t("toast.close");
+  onSettled(() => listenForUndo(() => merged.toaster ?? toast));
   return (
     <ToastRegion
       {...rest}

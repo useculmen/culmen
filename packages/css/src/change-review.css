@@ -1,0 +1,123 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-change-review {
+    --culmen-change-review-border: var(--culmen-color-border-default);
+    --culmen-change-review-bg: var(--culmen-color-bg-surface);
+
+    position: relative;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-change-review-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-change-review-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-change-review__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-2) var(--culmen-space-4);
+  }
+
+  .culmen-change-review__title {
+    min-inline-size: 0;
+    margin: 0;
+    font-weight: var(--culmen-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-change-review__all,
+  .culmen-change-review__actions {
+    display: flex;
+    flex: none;
+    gap: var(--culmen-space-2);
+    margin-inline-start: auto;
+  }
+
+  .culmen-change-review__problems {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-change-review__changes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-change-review__change {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--culmen-space-4);
+    align-items: center;
+    padding: var(--culmen-space-2) var(--culmen-space-4);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-change-review-border);
+
+    &:not([data-status="open"]) {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-change-review__label,
+  .culmen-change-review__values,
+  .culmen-change-review__note {
+    grid-column: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-change-review__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-change-review__by {
+    margin-inline-start: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-weight: var(--culmen-font-weight-regular);
+  }
+
+  .culmen-change-review__before {
+    margin-inline-end: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+
+    [data-status="undone"] > * > & {
+      text-decoration: none;
+    }
+  }
+
+  .culmen-change-review__after {
+    text-decoration: none;
+
+    [data-status="undone"] > * > & {
+      text-decoration: line-through;
+    }
+  }
+
+  .culmen-change-review__note {
+    color: var(--culmen-color-fg-muted);
+
+    [data-problem] > & {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-change-review__actions {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+}

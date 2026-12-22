@@ -1,4 +1,4 @@
-export { Toaster, createToaster, toast } from "./toast.tsx";
+export { Toaster, createToaster, toast, undoAction } from "./toast.tsx";
 export type {
   ToastOptions,
   ToastQueue,

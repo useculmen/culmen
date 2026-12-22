@@ -12,6 +12,7 @@ const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.s
 });
 
 const changesAfterMount: Record<string, string> = {
+  ".culmen-agent-presence": "frames controls, which it can only measure in the browser",
   canvas: "is set up by the 3D icon viewer, which needs the browser to draw",
   ".culmen-carousel": "marks the current slide from its measured scroll position",
   ".culmen-chart": "draws its plot at its measured size",

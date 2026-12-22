@@ -4,7 +4,7 @@ import { attach, controls, isWriting, type Attached } from "./native.ts";
 const confirmMark = "data-agent-confirm";
 const hiddenMark = "data-agent-hidden";
 
-const forPeople = ".culmen-approval-request, .culmen-question";
+const forPeople = ".culmen-approval-request, .culmen-change-review, .culmen-question";
 
 const candidates = `${controls}, [data-danger], ${forPeople}`;
 
@@ -16,7 +16,7 @@ const isConsequential = (element: Element) =>
     element.form !== null &&
     formActions.has(element.type));
 
-const nameOf = (element: Element) => {
+export const nameOf = (element: Element) => {
   const labels = (element.getAttribute("aria-labelledby") ?? "")
     .split(/\s+/)
     .map((id) => (id ? document.getElementById(id)?.textContent?.trim() : ""));

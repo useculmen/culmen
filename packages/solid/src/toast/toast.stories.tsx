@@ -2,7 +2,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/toast.css";
 import spec from "@culmen/core/specs/toast";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Toaster, createToaster, type ToasterProps } from "./toast.tsx";
+import { Toaster, createToaster, undoAction, type ToasterProps } from "./toast.tsx";
 import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
@@ -22,7 +22,7 @@ const meta = {
           onClick={() =>
             queue.success("Message sent", {
               description: "Delivered to 3 people.",
-              action: { label: "Undo", onAction: () => {} },
+              action: undoAction({ label: "Undo", onAction: () => {} }),
             })
           }
         >
@@ -49,7 +49,7 @@ const fill = () => {
   });
   queue.success("Message sent", {
     description: "Delivered to 3 people.",
-    action: { label: "Undo", onAction: () => {} },
+    action: undoAction({ label: "Undo", onAction: () => {} }),
     duration: Infinity,
   });
   return queue;

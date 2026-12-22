@@ -26,7 +26,10 @@ describe("checkPlan", () => {
         component: "Dialog",
         props: { size: "sm" },
         children: [
-          { component: "Button", props: { variant: "outline", loading: true, onClick: "save" } },
+          {
+            component: "Button",
+            props: { children: "Save", variant: "outline", loading: true, onClick: "save" },
+          },
         ],
       }),
     ).toEqual([]);
@@ -38,7 +41,7 @@ describe("checkPlan", () => {
       props: { size: "xl" },
       children: [
         { component: "Buton", props: { loading: "yes" } },
-        { component: "Button", props: { loading: "yes" } },
+        { component: "Button", props: { children: "Save", loading: "yes" } },
       ],
     });
     expect(findings.map((finding) => [finding.path, finding.severity])).toEqual([
@@ -71,8 +74,8 @@ describe("checkPlan", () => {
   });
 
   test("notes a prop the spec does not list", () => {
-    expect(checkPlan(catalog, { component: "Button", props: { tone: "info" } })).toEqual([
-      expect.objectContaining({ severity: "note" }),
-    ]);
+    expect(
+      checkPlan(catalog, { component: "Button", props: { children: "Save", tone: "info" } }),
+    ).toEqual([expect.objectContaining({ severity: "note" })]);
   });
 });

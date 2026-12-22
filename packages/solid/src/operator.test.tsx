@@ -1,4 +1,5 @@
 import "@culmen/css/button.css";
+import { changeReviewFixture } from "@culmen/conformance/change-review";
 import { createOperator, type Operator, type OperatorOptions } from "@culmen/core/engines/bridge";
 import { isWaiting } from "@culmen/core/engines/operate";
 import type { ChangeDetails } from "@culmen/core";
@@ -8,6 +9,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Button } from "./button/button.tsx";
+import { ChangeReview } from "./change-review/change-review.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
@@ -458,13 +460,16 @@ test("a password stays secret after it is shown, and a read-only field stays as 
   await expect.element(page.getByLabelText("Code")).toHaveValue("A1");
 });
 
-test("an agent cannot answer what is asked of the person", async () => {
+test("an agent cannot answer or approve in place of the person", async () => {
   const { agent } = mount(() => (
-    <Question
-      prompt="Which scope?"
-      options={[{ value: "one", label: "One" }]}
-      onAnswer={() => {}}
-    />
+    <>
+      <Question
+        prompt="Which scope?"
+        options={[{ value: "one", label: "One" }]}
+        onAnswer={() => {}}
+      />
+      <ChangeReview changes={changeReviewFixture} onKeep={() => {}} onUndo={() => {}} />
+    </>
   ));
   expect(agent.snapshot().filter(({ offPage }) => !offPage)).toEqual([]);
 });

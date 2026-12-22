@@ -38,7 +38,7 @@ import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
-import { createToaster, Toaster } from "../toast/toast.tsx";
+import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
@@ -200,7 +200,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
     setSaid(`${current.subject} moved to ${target}`);
     toaster.success(target === "archive" ? "Conversation archived" : "Moved to the inbox", {
       description: current.subject,
-      action: { label: "Undo", onAction: () => patch(current.id, { folder: origin }) },
+      action: undoAction({ label: "Undo", onAction: () => patch(current.id, { folder: origin }) }),
     });
   };
 

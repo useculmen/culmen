@@ -10,6 +10,7 @@ export default defineSpec({
   behavior: [
     "A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading.",
     "Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration.",
+    "Scripted bindings run the newest action made with undoAction when the person presses the undo keys outside a text field.",
     "Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. Without them the toasts show as a list.",
     "Scripted bindings mark the newest toast with data-front and the expanded region with data-expanded. They give each toast --toast-index, --toast-offset and --toast-height, and the region --toast-count, --toast-front-height and --toast-stack-height.",
   ],
@@ -52,6 +53,7 @@ export default defineSpec({
   keyboard: {
     F6: "move focus to the newest toast, and back to where it came from",
     Tab: "move through the toasts and their buttons",
+    "Ctrl+Z / Cmd+Z": "run the latest undo, unless a text field has focus",
     Escape: "dismiss the focused toast",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.2.1", "2.4.3", "4.1.2", "4.1.3"] },
