@@ -4,6 +4,7 @@ import {
   attentionRows,
   createRunLog,
   createRunReplay,
+  runTimelineRows,
   type Actor,
   type Answer,
   type PlanEntry,
@@ -220,6 +221,7 @@ test("gives the same runs through both protocols", async () => {
 const view = (state: RunsState, time: number) => ({
   state,
   waiting: attentionRows(state, time),
+  timeline: runTimelineRows(state),
 });
 
 test.each([
