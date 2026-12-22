@@ -12,6 +12,7 @@ import { DatePicker } from "./date-picker/date-picker.tsx";
 import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
+import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
@@ -53,6 +54,7 @@ const views: Record<string, () => JSX.Element> = {
   "radio-group": () => <RadioGroup label="Field" items={items} />,
   "segmented-control": () => <SegmentedControl label="Field" items={items} />,
   "text-field": () => <TextField label="Field" />,
+  "inline-edit": () => <InlineEdit label="Field" defaultEditing />,
   "text-area": () => <TextArea label="Field" />,
   "input-group": () => <InputGroup label="Field" />,
   "password-field": () => <PasswordField label="Field" />,

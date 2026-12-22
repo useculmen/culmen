@@ -42,6 +42,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../date-range-picker/date-range-picker.tsx"),
       ]),
   },
+  InlineEdit: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/inline-edit"),
+        import("../inline-edit/inline-edit.tsx"),
+      ]),
+  },
   InputGroup: {
     slots: ["start", "end"],
     load: () =>

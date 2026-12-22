@@ -96,6 +96,8 @@ import type listbox from "@culmen/core/specs/listbox";
 import type { ListboxProps } from "./listbox/listbox.tsx";
 import type autocomplete from "@culmen/core/specs/autocomplete";
 import type { AutocompleteProps } from "./autocomplete/autocomplete.tsx";
+import type inlineEdit from "@culmen/core/specs/inline-edit";
+import type { InlineEditProps } from "./inline-edit/inline-edit.tsx";
 import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
@@ -151,6 +153,7 @@ export type SpecDataMatchesProps = AllMatch<{
   SegmentedControl: Matches<typeof segmentedControl, SegmentedControlProps>;
   Listbox: Matches<typeof listbox, ListboxProps<boolean>>;
   Autocomplete: Matches<typeof autocomplete, AutocompleteProps>;
+  InlineEdit: Matches<typeof inlineEdit, InlineEditProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;

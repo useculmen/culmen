@@ -38,6 +38,7 @@ import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { GenerativeMarkdown } from "./generative-markdown/generative-markdown.tsx";
+import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/menu.tsx";
@@ -451,6 +452,30 @@ start();`)}
     ...typed,
     ...view((change) => (
       <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit",
+    reason: "enter-key",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.click(container.querySelector("button")!);
+      await userEvent.keyboard("Atlas{Enter}");
+    },
+    shown: text,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit opening",
+    reason: "trigger-press",
+    source: "mouse",
+    act: (container) => userEvent.click(container.querySelector("button")!),
+    shown: (container) => container.querySelector("input") !== null,
+    press: pressTargets.button,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onEditingChange={change} />
     )),
   },
   {

@@ -28,6 +28,7 @@ export * from "./file-changes.ts";
 export * from "./file-upload.ts";
 export * from "./filter.ts";
 export * from "./filter-bar.ts";
+export * from "./inline-edit.ts";
 export * from "./markdown.ts";
 export * from "./mcp-app-frame.ts";
 export * from "./message-actions.ts";
