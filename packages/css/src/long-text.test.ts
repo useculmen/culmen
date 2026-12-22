@@ -48,6 +48,7 @@ const freeText = {
   stepper: ".culmen-stepper__label",
   suggestions: ".culmen-button__label",
   switch: ".culmen-switch__label",
+  "terminal-output": ".culmen-terminal-output__command",
   text: ".culmen-text",
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
   timeline: ".culmen-timeline__title, .culmen-timeline__detail",

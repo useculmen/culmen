@@ -1,6 +1,7 @@
 import "./terminal-output.css";
-import { renderMarkup } from "@culmen/conformance/markup";
-import { describeTerminalOutput } from "@culmen/conformance/terminal-output";
-import spec from "@culmen/core/specs/terminal-output";
+import {
+  describeTerminalOutput,
+  renderTerminalOutputMarkup,
+} from "@culmen/conformance/terminal-output";
 
-describeTerminalOutput(renderMarkup(spec));
+describeTerminalOutput(renderTerminalOutputMarkup, { scripted: false });

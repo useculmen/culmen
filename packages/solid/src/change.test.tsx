@@ -52,6 +52,7 @@ import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { Tabs } from "./tabs/tabs.tsx";
+import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -746,6 +747,17 @@ describeChanges([
     press: pressTargets.button,
     shown: (container) => container.querySelector("code")!.textContent,
     ...view((change) => <CodeBlock code={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />),
+  },
+  {
+    name: "TerminalOutput",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => (
+      <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
   },
 ]);
 

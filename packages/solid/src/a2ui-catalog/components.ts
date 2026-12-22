@@ -211,4 +211,11 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../code-block/code-block.tsx"),
       ]),
   },
+  TerminalOutput: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/terminal-output"),
+        import("../terminal-output/terminal-output.tsx"),
+      ]),
+  },
 };
