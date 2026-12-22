@@ -1,4 +1,4 @@
-import { merge, omit } from "solid-js";
+import { For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/description-list";
@@ -39,4 +39,24 @@ function Item(props: DescriptionListItemProps) {
   );
 }
 
-export const DescriptionList = { Root, Item };
+export interface DescriptionListEntry {
+  term: JSX.Element;
+  details: JSX.Element;
+}
+
+export interface DescriptionListProps extends Omit<DescriptionListRootProps, "children"> {
+  items: readonly DescriptionListEntry[];
+}
+
+function WholeDescriptionList(props: DescriptionListProps) {
+  const rest = omit(props, "items");
+  return (
+    <Root {...rest}>
+      <For each={props.items} keyed={false}>
+        {(item) => <Item term={item().term}>{item().details}</Item>}
+      </For>
+    </Root>
+  );
+}
+
+export const DescriptionList = Object.assign(WholeDescriptionList, { Root, Item });

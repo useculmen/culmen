@@ -1,7 +1,8 @@
-import { merge, omit } from "solid-js";
+import { children, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/item";
+import { isShown } from "../shown.ts";
 
 type ItemSpecProps = SpecProps<typeof spec>;
 
@@ -29,7 +30,7 @@ function Description(props: ItemDescriptionProps) {
   return <p {...rest} class={["culmen-item__description", props.class]} />;
 }
 
-export const Item = {
+const parts = {
   Root,
   Media: part("culmen-item__media"),
   Content: part("culmen-item__content"),
@@ -37,3 +38,35 @@ export const Item = {
   Description,
   Actions: part("culmen-item__actions"),
 };
+
+export interface ItemProps extends Omit<ItemRootProps, "title" | "children"> {
+  title: JSX.Element;
+  description?: JSX.Element;
+  media?: JSX.Element;
+  actions?: JSX.Element;
+}
+
+function WholeItem(props: ItemProps) {
+  const rest = omit(props, "title", "description", "media", "actions");
+  const description = children(() => props.description);
+  const media = children(() => props.media);
+  const actions = children(() => props.actions);
+  return (
+    <Root {...rest}>
+      <Show when={isShown(media())}>
+        <parts.Media>{media()}</parts.Media>
+      </Show>
+      <parts.Content>
+        <parts.Title>{props.title}</parts.Title>
+        <Show when={isShown(description())}>
+          <Description>{description()}</Description>
+        </Show>
+      </parts.Content>
+      <Show when={isShown(actions())}>
+        <parts.Actions>{actions()}</parts.Actions>
+      </Show>
+    </Root>
+  );
+}
+
+export const Item = Object.assign(WholeItem, parts);

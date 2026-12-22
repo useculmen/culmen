@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used.",
+  behavior: [
+    "Meter draws the label, the value and the bar from its label and value. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "span" },

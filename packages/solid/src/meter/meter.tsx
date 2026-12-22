@@ -1,4 +1,5 @@
 import type { ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { merge, omit } from "solid-js";
 import {
   Meter as UiMeter,
@@ -44,4 +45,21 @@ function Indicator(props: MeterIndicatorProps) {
   return <UiMeterIndicator {...rest} class={["culmen-meter__indicator", props.class]} />;
 }
 
-export const Meter = { Root, Label, Value, Track, Indicator };
+export interface MeterProps extends Omit<MeterRootProps, "children"> {
+  label: JSX.Element;
+}
+
+function WholeMeter(props: MeterProps) {
+  const rest = omit(props, "label");
+  return (
+    <Root {...rest}>
+      <Label>{props.label}</Label>
+      <Value />
+      <Track>
+        <Indicator />
+      </Track>
+    </Root>
+  );
+}
+
+export const Meter = Object.assign(WholeMeter, { Root, Label, Value, Track, Indicator });

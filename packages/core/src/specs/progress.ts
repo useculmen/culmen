@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A bar that fills as a task of known length completes, or moves without a value while its length is unknown.",
+  behavior: [
+    "Progress draws the label, the value and the bar from its label and value. With no value it shows that the length is unknown. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "span" },

@@ -1,4 +1,5 @@
 import type { ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import {
   Progress as UiProgress,
@@ -41,4 +42,22 @@ function Indicator(props: ProgressIndicatorProps) {
   return <UiProgressIndicator {...rest} class={["culmen-progress__indicator", props.class]} />;
 }
 
-export const Progress = { Root, Label, Value, Track, Indicator };
+export interface ProgressProps extends Omit<ProgressRootProps, "children" | "value"> {
+  label: JSX.Element;
+  value?: number | null;
+}
+
+function WholeProgress(props: ProgressProps) {
+  const rest = omit(props, "label", "value");
+  return (
+    <Root {...rest} value={props.value ?? null}>
+      <Label>{props.label}</Label>
+      <Value />
+      <Track>
+        <Indicator />
+      </Track>
+    </Root>
+  );
+}
+
+export const Progress = Object.assign(WholeProgress, { Root, Label, Value, Track, Indicator });

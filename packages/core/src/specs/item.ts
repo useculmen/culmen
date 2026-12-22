@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "One row that pairs media with a title, a description and trailing actions, such as a file, a member or a setting in a list.",
+  behavior: [
+    "Item draws the whole row from its title, description, media and actions. Compose the parts for any other layout.",
+  ],
   parts: {
     root: { element: "div" },
     media: { element: "div" },

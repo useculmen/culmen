@@ -9,6 +9,7 @@ export default defineSpec({
   status: "beta",
   summary:
     "Pairs of a term and its details, such as the fields of a record or the answers of a form, in rows or in a grid.",
+  behavior: ["DescriptionList draws its rows from items. Compose the parts for any other layout."],
   parts: {
     root: { element: "dl" },
     item: { element: "div" },

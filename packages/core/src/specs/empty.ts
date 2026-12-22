@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "The placeholder a list, table or page shows when it has nothing yet: an icon, a title, a short explanation and the action that fills it.",
+  behavior: [
+    "Empty draws the whole placeholder from its title, description, media and actions. Compose the parts for any other layout, such as another heading level.",
+  ],
   parts: {
     root: { element: "div" },
     media: { element: "div" },

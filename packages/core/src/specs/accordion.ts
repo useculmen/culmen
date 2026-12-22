@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A stack of sections, each a heading whose button shows and hides its panel, with one or several open at once.",
+  behavior: [
+    "Accordion draws its sections from items. Compose the parts for any other layout, such as another heading level.",
+  ],
   parts: {
     root: { element: "div" },
     item: { element: "div" },
