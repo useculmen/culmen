@@ -37,7 +37,7 @@ test("defaultOpen sets only the initial state and reports nothing", async () => 
   expect(details().open).toBe(true);
   await userEvent.click(summary());
   await expect.poll(() => details().open).toBe(false);
-  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, expect.anything());
 });
 
 test("reports a user toggle through onOpenChange and still runs onToggle", async () => {
@@ -54,7 +54,7 @@ test("reports a user toggle through onOpenChange and still runs onToggle", async
   flush();
   await userEvent.click(summary());
   await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   expect(onToggle).toHaveBeenCalledOnce();
   expect(details().open).toBe(true);
 });
@@ -73,7 +73,7 @@ test("a controlled open returns to the prop after a toggle until the prop change
   flush();
   await userEvent.click(summary());
   await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   expect(details().open).toBe(false);
   const opened = vi.fn();
   details().addEventListener("toggle", (event) => {

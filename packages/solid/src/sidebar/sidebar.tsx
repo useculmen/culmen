@@ -17,10 +17,11 @@ import {
   TooltipContent as UiTooltipContent,
   TooltipTrigger as UiTooltipTrigger,
 } from "@ui-sdk/solid/tooltip";
-import type { SpecProps } from "@culmen/core";
+import { createChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sidebar";
 import { Drawer } from "../drawer/drawer.tsx";
 import { useLocale } from "../locale/locale.tsx";
+import { changeFrom } from "../change.ts";
 
 type SidebarSpecProps = SpecProps<typeof spec>;
 
@@ -30,11 +31,11 @@ export type SidebarCollapsible = NonNullable<SidebarSpecProps["collapsible"]>;
 
 interface ProviderState {
   open: () => boolean;
-  setOpen: (open: boolean) => void;
+  setOpen: (open: boolean, details?: ChangeDetails) => void;
   narrow: () => boolean;
   openNarrow: () => boolean;
   setOpenNarrow: (open: boolean) => void;
-  toggle: () => void;
+  toggle: (details?: ChangeDetails) => void;
   panelId: string;
   shortcut: () => string | null;
 }
@@ -55,7 +56,7 @@ export function useSidebar() {
     narrow: state.narrow,
     openNarrow: state.openNarrow,
     setOpenNarrow: state.setOpenNarrow,
-    toggle: state.toggle,
+    toggle: () => state.toggle(),
   };
 }
 
@@ -68,7 +69,7 @@ const provider = (part: string) => {
 export interface SidebarProviderProps extends JSX.HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   shortcut?: string | null;
   children?: JSX.Element;
 }
@@ -78,9 +79,11 @@ function Provider(props: SidebarProviderProps) {
   const [narrow, setNarrow] = createSignal(false);
   const [openNarrow, setOpenNarrow] = createSignal(false);
   const open = () => props.open ?? ownOpen();
-  const setOpen = (next: boolean) => {
-    setOwnOpen(next);
-    props.onOpenChange?.(next);
+  let requests = 0;
+  const setOpen = (next: boolean, details: ChangeDetails = createChange("imperative")) => {
+    const request = ++requests;
+    props.onOpenChange?.(next, details);
+    if (!details.canceled && request === requests) setOwnOpen(next);
   };
   const state: ProviderState = {
     open,
@@ -88,7 +91,7 @@ function Provider(props: SidebarProviderProps) {
     narrow,
     openNarrow,
     setOpenNarrow,
-    toggle: () => (narrow() ? setOpenNarrow(!openNarrow()) : setOpen(!open())),
+    toggle: (details) => (narrow() ? setOpenNarrow(!openNarrow()) : setOpen(!open(), details)),
     panelId: createUniqueId(),
     shortcut: () => (props.shortcut === undefined ? "mod+b" : props.shortcut),
   };
@@ -104,7 +107,7 @@ function Provider(props: SidebarProviderProps) {
     observer.observe(element);
     return () => observer.disconnect();
   });
-  useShortcut(state.shortcut, () => state.toggle());
+  useShortcut(state.shortcut, (event) => state.toggle(changeFrom("shortcut", event)));
   const rest = omit(props, "open", "defaultOpen", "onOpenChange", "shortcut", "class", "children");
   return (
     <ProviderContext value={state}>
@@ -206,7 +209,7 @@ function Trigger(props: SidebarTriggerProps) {
       aria-keyshortcuts={state.shortcut() ? hint.ariaKeyshortcuts() : undefined}
       onClick={(event) => {
         if (typeof props.onClick === "function") props.onClick(event);
-        if (!event.defaultPrevented) state.toggle();
+        if (!event.defaultPrevented) state.toggle(changeFrom("trigger-press", event));
       }}
     >
       <span class="culmen-sidebar__label">{props.label ?? t("sidebar.trigger")}</span>
@@ -224,7 +227,7 @@ function Rail(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children
       aria-hidden="true"
       {...rest}
       class={["culmen-sidebar__rail", props.class]}
-      onClick={() => state.setOpen(!state.open())}
+      onClick={(event) => state.setOpen(!state.open(), changeFrom("trigger-press", event))}
     />
   );
 }

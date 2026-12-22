@@ -1,8 +1,9 @@
 import { For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/native-select";
 import { Field } from "../field/field.tsx";
+import { createSelectChange } from "../change.ts";
 
 type NativeSelectSpecProps = SpecProps<typeof spec>;
 
@@ -28,7 +29,7 @@ export interface NativeSelectProps
   placeholder?: string;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
 export function NativeSelect(props: NativeSelectProps) {
@@ -52,6 +53,10 @@ export function NativeSelect(props: NativeSelectProps) {
     "defaultValue",
     "onValueChange",
     "onChange",
+  );
+  const change = createSelectChange(
+    () => merged,
+    () => merged.onValueChange,
   );
   const items = () =>
     merged.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item));
@@ -77,10 +82,8 @@ export function NativeSelect(props: NativeSelectProps) {
               (merged.placeholder === undefined ? undefined : "")
             }
             onChange={(event) => {
-              const select = event.currentTarget;
-              const next = select.value;
-              if (merged.value !== undefined) select.value = merged.value;
-              merged.onValueChange?.(next);
+              change(event);
+              if (merged.value !== undefined) event.currentTarget.value = merged.value;
               if (typeof merged.onChange === "function") merged.onChange(event);
             }}
           >

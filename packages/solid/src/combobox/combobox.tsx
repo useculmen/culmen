@@ -9,7 +9,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@ui-sdk/solid/combobox";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/combobox";
 import { Field } from "../field/field.tsx";
 import { useLocale } from "../locale/locale.tsx";
@@ -37,7 +37,7 @@ export interface ComboboxProps
   name?: string;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
   emptyMessage?: JSX.Element;
   triggerLabel?: string;
 }
@@ -101,9 +101,9 @@ export function Combobox(props: ComboboxProps) {
           disabled={merged.disabled}
           query={query()}
           onQueryChange={(next, details) => setTyped(details.reason === "item-press" ? null : next)}
-          onValueChange={(value: string | null) => {
-            setChosen(value);
-            merged.onValueChange?.(value);
+          onValueChange={(value: string | null, details: ChangeDetails) => {
+            merged.onValueChange?.(value, attributeChange(details));
+            if (!details.canceled) setChosen(value);
           }}
         >
           <div class="culmen-combobox" data-size={merged.size}>

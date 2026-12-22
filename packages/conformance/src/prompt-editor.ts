@@ -6,6 +6,7 @@ import {
   type AttachmentRejection,
   type InlineCompletionProvider,
   type PromptOption,
+  type ChangeDetails,
   type PromptValue,
   type SpecProps,
 } from "@culmen/core";
@@ -27,7 +28,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   class?: string;
   value?: PromptValue;
   defaultValue?: PromptValue;
-  onValueChange?: (value: PromptValue, reason: string) => void;
+  onValueChange?: (value: PromptValue, details: ChangeDetails) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
   history?: readonly PromptValue[];
@@ -334,10 +335,16 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ placeholder: "Ask anything", onValueChange, onSubmit });
       expect(field.getAttribute("aria-placeholder")).toBe("Ask anything");
       await typeInto(field, "Hello");
-      expect(onValueChange).toHaveBeenLastCalledWith(["Hello"], "input-change");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Hello"],
+        expect.objectContaining({ reason: "input-change" }),
+      );
       await userEvent.keyboard("{Enter}");
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello");
-      expect(onValueChange).toHaveBeenLastCalledWith([], "submit");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        [],
+        expect.objectContaining({ reason: "submit" }),
+      );
       expect(field.textContent).toBe("");
       expect(field.hasAttribute("data-empty")).toBe(true);
       expect(document.activeElement).toBe(field);
@@ -348,7 +355,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const onSubmit = vi.fn();
       const { field } = live({ onValueChange, onSubmit });
       await typeInto(field, "One{Shift>}{Enter}{/Shift}Two");
-      expect(onValueChange).toHaveBeenLastCalledWith(["One\nTwo"], "input-change");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["One\nTwo"],
+        expect.objectContaining({ reason: "input-change" }),
+      );
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
@@ -470,7 +480,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { root, field } = live({ suggestions, onValueChange, onSubmit });
       await userEvent.click(buttons(root)[1]!);
       await frame();
-      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply"], "suggestion");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Draft a reply"],
+        expect.objectContaining({ reason: "suggestion" }),
+      );
       expect(onSubmit).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(field);
       expect(group(root)).toBeNull();
@@ -479,7 +492,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(buttons(root)).toHaveLength(2);
       await userEvent.click(buttons(root)[1]!);
       await typeInto(field, " to Ada");
-      expect(onValueChange).toHaveBeenLastCalledWith(["Draft a reply to Ada"], "input-change");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Draft a reply to Ada"],
+        expect.objectContaining({ reason: "input-change" }),
+      );
     });
 
     test("chooses from the keyboard", async () => {
@@ -488,7 +504,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       buttons(root)[0]!.focus();
       await userEvent.keyboard("{Enter}");
       await frame();
-      expect(onValueChange).toHaveBeenLastCalledWith(["Summarize this thread"], "suggestion");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Summarize this thread"],
+        expect.objectContaining({ reason: "suggestion" }),
+      );
       expect(document.activeElement).toBe(field);
     });
 
@@ -531,21 +550,27 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "{ArrowUp}");
       expect(shown(field)).toBe("Ask Ada Lovelace mention again");
       expect(plain(onValueChange.mock.lastCall![0])).toEqual(sent[1]);
-      expect(onValueChange.mock.lastCall![1]).toBe("history");
+      expect(onValueChange.mock.lastCall![1].reason).toBe("history");
       await typeInto(field, "{ArrowUp}");
       expect(shown(field)).toBe("First question");
       await typeInto(field, "{ArrowUp}");
       expect(shown(field)).toBe("First question");
       await typeInto(field, "{ArrowDown}{ArrowDown}");
       expect(shown(field)).toBe("");
-      expect(onValueChange).toHaveBeenLastCalledWith([], "history");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        [],
+        expect.objectContaining({ reason: "history" }),
+      );
     });
 
     test("puts the caret at the end of a recalled prompt, and undo takes it back", async () => {
       const onValueChange = vi.fn();
       const { field } = live({ history: sent, onValueChange });
       await typeInto(field, "{ArrowUp}{ArrowUp}?");
-      expect(onValueChange).toHaveBeenLastCalledWith(["First question?"], "input-change");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["First question?"],
+        expect.objectContaining({ reason: "input-change" }),
+      );
       await typeInto(field, "{Control>}z{/Control}{Control>}z{/Control}");
       expect(shown(field)).toBe("Ask Ada Lovelace mention again");
     });
@@ -567,7 +592,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "{ArrowUp}!{ArrowUp}");
       expect(shown(field)).toBe("One\nTwo!");
       await typeInto(field, "?");
-      expect(onValueChange).toHaveBeenLastCalledWith(["One?\nTwo!"], "input-change");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["One?\nTwo!"],
+        expect.objectContaining({ reason: "input-change" }),
+      );
     });
 
     test("starts again from the newest prompt after a send", async () => {
@@ -847,7 +875,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         "text/html": '<b>Bold</b> and <a href="https://example.com">linked</a><img src="x">',
       });
       await frame();
-      expect(onValueChange).toHaveBeenLastCalledWith(["Bold and linked"], "paste");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Bold and linked"],
+        expect.objectContaining({ reason: "paste" }),
+      );
       expect(field.querySelector("b, a, img")).toBeNull();
       expect(shown(field)).toBe("Bold and linked");
     });
@@ -878,7 +909,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         " Ask ",
         { type: "mention", value: "ada", label: "Ada Lovelace" },
       ]);
-      expect(onValueChange.mock.lastCall![1]).toBe("paste");
+      expect(onValueChange.mock.lastCall![1].reason).toBe("paste");
     });
 
     test("attaches text longer than maxPasteLength as a text file and says so", async () => {
@@ -953,7 +984,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const select = root.querySelector("select")!;
       expect(select.value).toBe("fast");
       await userEvent.selectOptions(select, "deep");
-      expect(onModelChange).toHaveBeenCalledWith("deep");
+      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
       expect(actions.textContent).toBe("ToolsFastDeepVoice");
       expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
@@ -1039,7 +1070,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await ghostShows(" world");
       await typeInto(field, "{Tab}");
       expect(field.textContent).toBe("Hello world");
-      expect(onValueChange).toHaveBeenLastCalledWith(["Hello world"], "completion");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Hello world"],
+        expect.objectContaining({ reason: "completion" }),
+      );
       expect(document.activeElement).toBe(field);
       expect(ghost()).toBeNull();
       expect(field.hasAttribute("aria-describedby")).toBe(false);
@@ -1059,7 +1093,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await ghostShows(" big, wide world");
       await typeInto(field, "{Control>}{ArrowRight}{/Control}");
       expect(field.textContent).toBe("Hello big");
-      expect(onValueChange).toHaveBeenLastCalledWith(["Hello big"], "completion");
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        ["Hello big"],
+        expect.objectContaining({ reason: "completion" }),
+      );
       await ghostShows(", wide world");
       await typeInto(field, "{Control>}{ArrowRight}{/Control}{Tab}");
       expect(field.textContent).toBe("Hello big, wide world");

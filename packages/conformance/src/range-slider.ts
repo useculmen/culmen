@@ -128,7 +128,10 @@ export function describeRangeSlider(render: Render, { scripted = true } = {}) {
       end.focus();
       await userEvent.keyboard("{Home}");
       expect([start.value, end.value]).toEqual(["42", "42"]);
-      expect(onValueChange.mock.calls).toEqual([[[41, 42]], [[42, 42]]]);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
+        [41, 42],
+        [42, 42],
+      ]);
     });
 
     test.runIf(scripted)("reports each change and shows the range", async () => {
@@ -137,7 +140,7 @@ export function describeRangeSlider(render: Render, { scripted = true } = {}) {
       expect(output.textContent).toBe("20–80");
       end.focus();
       await userEvent.keyboard("{ArrowLeft}");
-      expect(onValueChange).toHaveBeenLastCalledWith([20, 79]);
+      expect(onValueChange).toHaveBeenLastCalledWith([20, 79], expect.anything());
       expect(output.textContent).toBe("20–79");
     });
 
@@ -146,7 +149,7 @@ export function describeRangeSlider(render: Render, { scripted = true } = {}) {
       const { start, output } = mount({ value: [20, 80], onValueChange });
       start.focus();
       await userEvent.keyboard("{ArrowRight}");
-      expect(onValueChange).toHaveBeenCalledWith([21, 80]);
+      expect(onValueChange).toHaveBeenCalledWith([21, 80], expect.anything());
       expect(start.value).toBe("20");
       expect(output.textContent).toBe("20–80");
     });

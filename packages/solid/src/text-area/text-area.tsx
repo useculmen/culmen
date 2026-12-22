@@ -1,8 +1,9 @@
 import { merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
+import { createTextChange, textChangeKeys } from "../change.ts";
 
 type TextAreaSpecProps = SpecProps<typeof spec>;
 
@@ -20,7 +21,7 @@ export interface TextAreaProps
   error?: JSX.Element;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
 export function TextArea(props: TextAreaProps) {
@@ -38,11 +39,9 @@ export function TextArea(props: TextAreaProps) {
     "description",
     "error",
     "class",
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "onInput",
+    ...textChangeKeys,
   );
+  const text = createTextChange(merged);
   return (
     <Field
       class={merged.class}
@@ -60,10 +59,8 @@ export function TextArea(props: TextAreaProps) {
           class="culmen-text-area"
           data-size={merged.size}
           value={merged.value ?? merged.defaultValue ?? ""}
-          onInput={(event) => {
-            merged.onValueChange?.(event.currentTarget.value);
-            if (typeof merged.onInput === "function") merged.onInput(event);
-          }}
+          onBeforeInput={text.onBeforeInput}
+          onInput={text.onInput}
         />
       )}
     </Field>

@@ -1,6 +1,7 @@
 import { For, Show, createMemo, createSignal, createUniqueId, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  type ChangeDetails,
   canSubmitPrompt,
   checkAttachments,
   describeRejections,
@@ -18,6 +19,7 @@ import type spec from "@culmen/core/specs/prompt-input";
 import { Attachments } from "../attachments/attachments.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useLocale } from "../locale/locale.tsx";
+import { callHandler, changeFrom, createSelectChange, createTextRestore } from "../change.ts";
 
 type PromptInputSpecProps = SpecProps<typeof spec>;
 
@@ -49,8 +51,8 @@ export interface PromptInputProps
   models?: readonly PromptModel[];
   model?: string;
   modelLabel?: string;
-  onModelChange?: (model: string) => void;
-  onValueChange?: (value: string) => void;
+  onModelChange?: (model: string, details: ChangeDetails) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   onSubmit?: (prompt: string, files: readonly File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onStop?: () => void;
@@ -115,11 +117,22 @@ export function PromptInput(props: PromptInputProps) {
   const open = () => options().length > 0;
   const optionId = (index: number) => `${id}-option-${index}`;
 
-  const write = (value: string) => {
-    setDraft(value);
-    field.value = value;
-    merged.onValueChange?.(value);
+  const text = createTextRestore();
+  const write = (value: string, details: ChangeDetails) => {
+    merged.onValueChange?.(value, details);
+    if (details.canceled) text.restore(field, draft());
+    else {
+      field.value = value;
+      setDraft(value);
+    }
+    text.forget();
+    return !details.canceled;
   };
+
+  const changeModel = createSelectChange(
+    () => ({ value: merged.model }),
+    () => merged.onModelChange,
+  );
 
   const track = () => {
     setTrigger(findPromptTrigger(field.value, field.selectionStart));
@@ -130,8 +143,7 @@ export function PromptInput(props: PromptInputProps) {
     const current = trigger();
     if (!current) return;
     const next = insertPromptOption(field.value, field.selectionStart, current, option.value);
-    write(next.text);
-    field.setSelectionRange(next.caret, next.caret);
+    if (write(next.text, changeFrom("item-press"))) field.setSelectionRange(next.caret, next.caret);
     setTrigger(null);
   };
 
@@ -177,7 +189,7 @@ export function PromptInput(props: PromptInputProps) {
     setFiles([]);
     setRejected(undefined);
     setTrigger(null);
-    write("");
+    write("", changeFrom("submit"));
   };
 
   const navigate = (event: KeyboardEvent) => {
@@ -259,10 +271,13 @@ export function PromptInput(props: PromptInputProps) {
         aria-autocomplete={merged.commands.length + merged.mentions.length > 0 ? "list" : undefined}
         aria-controls={open() ? `${id}-options` : undefined}
         aria-activedescendant={open() ? optionId(active()) : undefined}
+        onBeforeInput={(event) => {
+          text.remember(event.currentTarget);
+          callHandler(merged.onBeforeInput, event);
+        }}
         onInput={(event) => {
           setRejected(undefined);
-          setDraft(event.currentTarget.value);
-          merged.onValueChange?.(event.currentTarget.value);
+          write(event.currentTarget.value, changeFrom("input-change", event));
           track();
         }}
         onClick={track}
@@ -308,7 +323,7 @@ export function PromptInput(props: PromptInputProps) {
             class="culmen-prompt-input__model"
             aria-label={merged.modelLabel ?? t("promptInput.model")}
             disabled={merged.disabled}
-            onChange={(event) => merged.onModelChange?.(event.currentTarget.value)}
+            onChange={changeModel}
           >
             <For each={merged.models}>
               {(model) => (

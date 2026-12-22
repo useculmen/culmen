@@ -138,14 +138,14 @@ export function describeRadioGroup(render: Render, { scripted = true } = {}) {
       const { inputs } = mount({ onValueChange });
       await userEvent.click(inputs[1]!);
       await userEvent.click(inputs[0]!);
-      expect(onValueChange.mock.calls).toEqual([["pro"], ["free"]]);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["pro", "free"]);
     });
 
     test.runIf(scripted)("stays as given while controlled", async () => {
       const onValueChange = vi.fn();
       const { inputs } = mount({ value: "free", onValueChange });
       await userEvent.click(inputs[1]!);
-      expect(onValueChange).toHaveBeenCalledWith("pro");
+      expect(onValueChange).toHaveBeenCalledWith("pro", expect.anything());
       expect(inputs.map((input) => input.checked)).toEqual([true, false, false]);
     });
 

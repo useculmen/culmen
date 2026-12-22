@@ -53,7 +53,7 @@ test("setMode applies, stores and reports the mode, and system clears it", () =>
   flush();
   expect(mode()).toBe("dark");
   expect(localStorage.getItem("culmen-mode")).toBe("dark");
-  expect(onModeChange).toHaveBeenCalledWith("dark");
+  expect(onModeChange).toHaveBeenCalledWith("dark", expect.anything());
   theme.setMode("system");
   flush();
   expect(mode()).toBeUndefined();
@@ -82,4 +82,29 @@ test("a controlled mode wins over the stored one and storage can be turned off",
   setControlled("dark");
   flush();
   expect(mode()).toBe("dark");
+});
+
+test("onModeChange can refuse a mode or choose another one", () => {
+  dispose = render(
+    () => (
+      <ThemeProvider
+        defaultMode="light"
+        onModeChange={(next, details) => {
+          if (next === "system") theme.setMode("dark");
+          if (next === "light") details.cancel();
+        }}
+      >
+        <Capture />
+      </ThemeProvider>
+    ),
+    document.body,
+  );
+  flush();
+  theme.setMode("system");
+  flush();
+  expect(theme.mode()).toBe("dark");
+  theme.setMode("light");
+  flush();
+  expect(theme.mode()).toBe("dark");
+  expect(localStorage.getItem("culmen-mode")).toBe("dark");
 });

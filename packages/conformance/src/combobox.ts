@@ -102,7 +102,7 @@ export function describeCombobox(render: Render<ComboboxContract>, { scripted = 
       expect(input.getAttribute("aria-expanded")).toBe("true");
       expect(visible()).toEqual(["Nicaragua"]);
       await userEvent.keyboard("{ArrowDown}{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("ni");
+      expect(onValueChange).toHaveBeenLastCalledWith("ni", expect.anything());
       expect(input.value).toBe("Nicaragua");
       expect(input.getAttribute("aria-expanded")).toBe("false");
     });
@@ -112,7 +112,7 @@ export function describeCombobox(render: Render<ComboboxContract>, { scripted = 
       const { input } = mount({ onValueChange });
       await userEvent.type(input, "n");
       await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-      expect(onValueChange).toHaveBeenLastCalledWith("ni");
+      expect(onValueChange).toHaveBeenLastCalledWith("ni", expect.anything());
     });
 
     test("says so when nothing matches", async () => {
@@ -144,7 +144,7 @@ export function describeCombobox(render: Render<ComboboxContract>, { scripted = 
       const { input, trigger } = mount({ value: "pe", onValueChange });
       await userEvent.click(trigger);
       await userEvent.click(listbox()!.querySelector<HTMLElement>('[role="option"]')!);
-      expect(onValueChange).toHaveBeenCalledWith("nl");
+      expect(onValueChange).toHaveBeenCalledWith("nl", expect.anything());
       expect(input.value).toBe("Peru");
     });
 

@@ -42,7 +42,7 @@ export function Reasoning(props: ReasoningProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <summary class="culmen-reasoning__summary">
+      <summary onClick={disclosure.onPress} class="culmen-reasoning__summary">
         {merged.label ?? reasoningLabel(merged.streaming, merged.seconds, t)}
       </summary>
       <div class="culmen-reasoning__content">{merged.children}</div>

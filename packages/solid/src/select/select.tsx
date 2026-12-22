@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/solid/select";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/select";
 import { Field } from "../field/field.tsx";
 
@@ -37,7 +37,7 @@ export interface SelectProps
   name?: string;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
 }
 
 export function Select(props: SelectProps) {
@@ -87,7 +87,9 @@ export function Select(props: SelectProps) {
           placeholder={merged.placeholder ?? ""}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value: string | null) => merged.onValueChange?.(value)}
+          onValueChange={(value: string | null, details: ChangeDetails) =>
+            merged.onValueChange?.(value, attributeChange(details))
+          }
         >
           <SelectTrigger
             {...rest}

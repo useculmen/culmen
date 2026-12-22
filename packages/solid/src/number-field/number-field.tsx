@@ -7,7 +7,7 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from "@ui-sdk/solid/number-input";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/number-field";
 import { Field } from "../field/field.tsx";
 import { useLocale } from "../locale/locale.tsx";
@@ -36,7 +36,7 @@ export interface NumberFieldProps
   locale?: string;
   value?: number | null;
   defaultValue?: number | null;
-  onValueChange?: (value: number | null) => void;
+  onValueChange?: (value: number | null, details: ChangeDetails) => void;
   decrementLabel?: string;
   incrementLabel?: string;
 }
@@ -109,7 +109,9 @@ export function NumberField(props: NumberFieldProps) {
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value: number | null) => merged.onValueChange?.(value)}
+          onValueChange={(value: number | null, details: ChangeDetails) =>
+            merged.onValueChange?.(value, attributeChange(details))
+          }
         >
           <NumberInputGroup class="culmen-number-field__group">
             <NumberInputDecrement

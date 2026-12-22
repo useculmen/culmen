@@ -35,5 +35,5 @@ test("wires defaultOpen and onOpenChange to the details element", async () => {
   expect(details.open).toBe(true);
   await userEvent.click(document.querySelector("summary")!);
   await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
 });

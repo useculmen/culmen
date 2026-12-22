@@ -1,8 +1,9 @@
 import { children, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/input-group";
 import { Field } from "../field/field.tsx";
+import { createTextChange, textChangeKeys } from "../change.ts";
 
 type InputGroupSpecProps = SpecProps<typeof spec>;
 
@@ -19,7 +20,7 @@ export interface InputGroupProps
   end?: JSX.Element;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
 }
 
 export function InputGroup(props: InputGroupProps) {
@@ -39,14 +40,12 @@ export function InputGroup(props: InputGroupProps) {
     "class",
     "start",
     "end",
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "onInput",
+    ...textChangeKeys,
   );
   const id = createUniqueId();
   const start = children(() => merged.start);
   const end = children(() => merged.end);
+  const text = createTextChange(merged);
   let input!: HTMLInputElement;
   return (
     <Field
@@ -89,10 +88,8 @@ export function InputGroup(props: InputGroupProps) {
                 .join(" ") || undefined
             }
             value={merged.value ?? merged.defaultValue ?? ""}
-            onInput={(event) => {
-              merged.onValueChange?.(event.currentTarget.value);
-              if (typeof merged.onInput === "function") merged.onInput(event);
-            }}
+            onBeforeInput={text.onBeforeInput}
+            onInput={text.onInput}
           />
           <Show when={end() !== undefined}>
             <span class="culmen-input-group__addon" id={`${id}-end`} data-position="end">

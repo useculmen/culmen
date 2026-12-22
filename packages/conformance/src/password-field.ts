@@ -94,7 +94,7 @@ export function describePasswordField(
       const onVisibleChange = vi.fn();
       const { input, toggle } = mount({ visible: false, onVisibleChange });
       await userEvent.click(toggle);
-      expect(onVisibleChange).toHaveBeenCalledExactlyOnceWith(true);
+      expect(onVisibleChange).toHaveBeenCalledExactlyOnceWith(true, expect.anything());
       expect(input.type).toBe("password");
     });
 
@@ -115,7 +115,7 @@ export function describePasswordField(
       const onValueChange = vi.fn();
       const { input } = mount({ value: "a", onValueChange });
       await userEvent.type(input, "b");
-      expect(onValueChange).toHaveBeenCalledWith("ab");
+      expect(onValueChange).toHaveBeenCalledWith("ab", expect.anything());
       expect(input.value).toBe("a");
     });
 

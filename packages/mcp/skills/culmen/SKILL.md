@@ -40,6 +40,7 @@ If the `culmen` MCP server is connected, use its tools instead, in this order:
 - Pass only the values a spec lists for a prop. A prop not in the spec goes through to the rendered element.
 - Style with tokens. Use `--culmen-*` custom properties instead of raw colors, sizes or durations, and override them on the `.culmen` root, not on `:root`.
 - Keep the anatomy. Put each part inside its root, as the spec's parts and markup show.
+- Read the second argument of an `on…Change` callback when it matters who made the change. `details.reason` and `details.source` say why and how, `changedBy(details)` from `@culmen/core` gives `"person"`, `"agent"` or `"app"`, and `details.cancel()` refuses the change. `DataTable` and `A2uiSurface` do not pass it yet.
 - Write Solid 2, not Solid 1 or React: read props without destructuring, and call `flush()` before you read the DOM in tests.
 - Show a loader with `createLoading(pending)` from `@culmen/solid/loading`. Spinner and Skeleton appear after 300 ms, and it keeps one that has appeared on screen for at least 300 ms.
 - Every label, name and status must be text. Never use color alone to carry meaning.

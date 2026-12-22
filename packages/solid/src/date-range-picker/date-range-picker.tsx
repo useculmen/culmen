@@ -6,11 +6,12 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from "@ui-sdk/solid/date-picker";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/date-range-picker";
 import { CalendarBody } from "../calendar/calendar.tsx";
 import { Field } from "../field/field.tsx";
 import { useLocale } from "../locale/locale.tsx";
+import { attributed } from "../change.ts";
 
 type DateRangePickerSpecProps = SpecProps<typeof spec>;
 
@@ -39,7 +40,7 @@ export interface DateRangePickerProps
   endName?: string;
   value?: DateRange | null;
   defaultValue?: DateRange | null;
-  onValueChange?: (value: DateRange | null) => void;
+  onValueChange?: (value: DateRange | null, details: ChangeDetails) => void;
   min?: string;
   max?: string;
   minDays?: number;
@@ -51,9 +52,9 @@ export interface DateRangePickerProps
   months?: number;
   defaultOpen?: boolean;
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   month?: string;
-  onMonthChange?: (month: string) => void;
+  onMonthChange?: (month: string, details: ChangeDetails) => void;
 }
 
 export function DateRangePicker(props: DateRangePickerProps) {
@@ -112,9 +113,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),
     ...(merged.defaultOpen === undefined ? {} : { defaultOpen: merged.defaultOpen }),
     ...(merged.open === undefined ? {} : { open: merged.open }),
-    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: merged.onOpenChange }),
+    ...(merged.onOpenChange === undefined ? {} : { onOpenChange: attributed(merged.onOpenChange) }),
     ...(merged.month === undefined ? {} : { month: merged.month }),
-    ...(merged.onMonthChange === undefined ? {} : { onMonthChange: merged.onMonthChange }),
+    ...(merged.onMonthChange === undefined
+      ? {}
+      : { onMonthChange: attributed(merged.onMonthChange) }),
     months: merged.months,
   });
   return (
@@ -137,7 +140,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value) => merged.onValueChange?.(value as DateRange | null)}
+          onValueChange={(value, details) =>
+            merged.onValueChange?.(value as DateRange | null, attributeChange(details))
+          }
         >
           <DatePickerInput
             {...rest}

@@ -156,7 +156,7 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
       const onOpenChange = vi.fn();
       const root = mount({ onOpenChange });
       await userEvent.click(trigger(root));
-      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
       expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
       expect(sidebar(root).dataset.state).toBe("collapsed");
       await expect.poll(() => getComputedStyle(panel(root)).visibility).toBe("hidden");

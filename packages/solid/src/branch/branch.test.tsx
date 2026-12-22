@@ -33,7 +33,7 @@ test("steps on its own from defaultValue and stops at each end without losing fo
   next!.focus();
   next!.click();
   flush();
-  expect(onValueChange).toHaveBeenLastCalledWith(3);
+  expect(onValueChange).toHaveBeenLastCalledWith(3, expect.anything());
   expect(status()).toBe("Version 3 of 3");
   expect(next!.getAttribute("aria-disabled")).toBe("true");
   expect(document.activeElement).toBe(next);
@@ -43,7 +43,7 @@ test("steps on its own from defaultValue and stops at each end without losing fo
   flush();
   previous!.click();
   flush();
-  expect(onValueChange).toHaveBeenLastCalledWith(1);
+  expect(onValueChange).toHaveBeenLastCalledWith(1, expect.anything());
   expect(previous!.getAttribute("aria-disabled")).toBe("true");
 });
 
@@ -57,7 +57,7 @@ test("shows the value it is given and leaves the change to its owner", () => {
   flush();
   buttons()[1]!.click();
   flush();
-  expect(onValueChange).toHaveBeenLastCalledWith(2);
+  expect(onValueChange).toHaveBeenLastCalledWith(2, expect.anything());
   expect(status()).toBe("Version 1 of 3");
   setValue(3);
   flush();

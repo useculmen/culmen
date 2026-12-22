@@ -1,9 +1,10 @@
 import { createSignal, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/slider";
 import { Field } from "../field/field.tsx";
 import { useLocale } from "../locale/locale.tsx";
+import { changeFrom } from "../change.ts";
 
 type SliderSpecProps = SpecProps<typeof spec>;
 
@@ -31,7 +32,7 @@ export interface SliderProps
   locale?: string;
   value?: number;
   defaultValue?: number;
-  onValueChange?: (value: number) => void;
+  onValueChange?: (value: number, details: ChangeDetails) => void;
 }
 
 export function Slider(props: SliderProps) {
@@ -90,9 +91,10 @@ export function Slider(props: SliderProps) {
             onInput={(event) => {
               const input = event.currentTarget;
               const next = input.valueAsNumber;
-              setMoved(next);
-              if (merged.value !== undefined) input.value = String(merged.value);
-              merged.onValueChange?.(next);
+              const details = changeFrom("input-change", event);
+              merged.onValueChange?.(next, details);
+              if (details.canceled || merged.value !== undefined) input.value = String(current());
+              if (!details.canceled) setMoved(next);
               if (typeof merged.onInput === "function") merged.onInput(event);
             }}
           />

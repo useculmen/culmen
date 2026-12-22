@@ -359,7 +359,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const select = root.querySelector("select")!;
       expect(select.value).toBe("fast");
       await userEvent.selectOptions(select, "deep");
-      expect(onModelChange).toHaveBeenCalledWith("deep");
+      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
     });
   });
 

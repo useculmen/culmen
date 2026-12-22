@@ -1,7 +1,7 @@
 import { For, merge, omit, Show, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from "@ui-sdk/solid/otp-input";
-import type { SpecProps } from "@culmen/core";
+import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/otp-field";
 import { Field } from "../field/field.tsx";
 
@@ -30,7 +30,7 @@ export interface OtpFieldProps
   groupSize?: number;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   onComplete?: (value: string) => void;
 }
 
@@ -95,9 +95,9 @@ export function OtpField(props: OtpFieldProps) {
           class="culmen-otp-field"
           data-size={merged.size}
           maxLength={merged.length}
-          onValueChange={(value: string) => {
-            merged.onValueChange?.(value);
-            if (value.length === merged.length) merged.onComplete?.(value);
+          onValueChange={(value: string, details: ChangeDetails) => {
+            merged.onValueChange?.(value, attributeChange(details));
+            if (!details.canceled && value.length === merged.length) merged.onComplete?.(value);
           }}
         >
           <For each={groups()}>
