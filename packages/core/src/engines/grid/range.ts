@@ -36,49 +36,59 @@ export const rangeBetween = (a: GridPosition, b: GridPosition): GridRange => ({
 export const cellsIn = ({ top, bottom, left, right }: GridRange) =>
   (bottom - top + 1) * (right - left + 1);
 
+export const widthOf = (cells: readonly (readonly string[])[]) =>
+  cells.reduce((width, line) => Math.max(width, line.length), 0);
+
 export const pasteRange = (
   { top, bottom, left, right }: GridRange,
   cells: readonly (readonly string[])[],
 ): GridRange => {
   const rows = cells.length;
-  const columns = Math.max(...cells.map((line) => line.length));
+  const columns = widthOf(cells);
   const fits = (bottom - top + 1) % rows === 0 && (right - left + 1) % columns === 0;
   return fits
     ? { top, bottom, left, right }
     : { top, bottom: top + rows - 1, left, right: left + columns - 1 };
 };
 
-export const loadRows = <T>(
-  source: RowSource<T>,
-  order: GridOrder,
+export const loadedRows = <T>(
   blocks: GridBlocks<T>,
   { top, bottom }: GridRange,
-): GridRow<T>[] | Promise<GridRow<T>[]> => {
-  const known = Array.from({ length: bottom - top + 1 }, (_, at) => rowAt(blocks, top + at));
-  const isMissing = (row: GridRow<T> | undefined) => row === undefined;
-  if (!known.some(isMissing)) return known as GridRow<T>[];
+): GridRow<T>[] | undefined => {
+  const rows: GridRow<T>[] = [];
+  for (let index = top; index <= bottom; index += 1) {
+    const row = rowAt(blocks, index);
+    if (!row) return undefined;
+    rows.push(row);
+  }
+  return rows;
+};
+
+export const readRows = async <T>(
+  source: RowSource<T>,
+  order: GridOrder,
+  { top, bottom }: GridRange,
+): Promise<GridRow<T>[] | undefined> => {
+  const count = bottom - top + 1;
+  const rows: GridRow<T>[] = [];
   const { signal } = new AbortController();
-  const fill = async () => {
-    let at = known.findIndex(isMissing);
-    while (at !== -1) {
-      const next = known.findIndex((row, index) => index > at && row !== undefined);
-      const page = await source.query(
-        { ...order, offset: top + at, limit: (next === -1 ? known.length : next) - at },
-        signal,
-      );
-      if (page.rows.length === 0) throw new RangeError("The source has fewer rows than it said.");
-      for (const row of page.rows) if (at < known.length) known[at++] ??= row;
-      at = known.findIndex(isMissing);
-    }
-    return known as GridRow<T>[];
-  };
-  return fill();
+  while (rows.length < count) {
+    const page = await source.query(
+      { ...order, offset: top + rows.length, limit: count - rows.length },
+      signal,
+    );
+    if (page.rows.length === 0) return undefined;
+    for (const row of page.rows) rows.push(row);
+  }
+  return new Set(rows.map(({ id }) => id)).size === rows.length ? rows.slice(0, count) : undefined;
 };
 
 export const loadedRow = <T>(blocks: GridBlocks<T>, id: string): GridRow<T> | undefined => {
   const index = indexOfRow(blocks, id);
   return index === undefined ? undefined : rowAt(blocks, index);
 };
+
+const directionMarks = /[\u200e\u200f\u061c]/g;
 
 export const createCopyText = (locale?: string) => {
   const numbers = new Intl.NumberFormat(locale, {
@@ -89,7 +99,7 @@ export const createCopyText = (locale?: string) => {
   const shown = createCellText(locale);
   return <T extends object>(column: GridColumn<T>, value: unknown, row: T): string => {
     if (typeof value === "number" && Number.isFinite(value) && !column.parse)
-      return numbers.format(value);
+      return numbers.format(value).replace(directionMarks, "");
     const isObject = typeof value === "object" && value !== null && !(value instanceof Date);
     return isObject || columnType(column) === "choice"
       ? shown(column, value, row)
@@ -108,7 +118,11 @@ const createNumberReader = (locale?: string) => {
   const grouped = new RegExp(`^[+-]?\\d{1,3}(${group}\\d{2,3})*${group}\\d{3}(${decimal}\\d+)?$`);
   const plain = new RegExp(`^[+-]?\\d*(${decimal}\\d+)?$`);
   return (given: string) => {
-    const text = given.trim().replace(/\s/g, " ").replace("\u2212", "-");
+    const text = given
+      .replace(directionMarks, "")
+      .trim()
+      .replace(/\s/g, " ")
+      .replace("\u2212", "-");
     return grouped.test(text) || plain.test(text)
       ? text.replaceAll(new RegExp(group, "g"), "").replace(new RegExp(decimal), ".")
       : text;

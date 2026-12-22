@@ -25,7 +25,7 @@ export interface WorkerPort extends RowPort {
   };
 }
 
-export const serveRows = <T>(source: RowSource<T>, port: RowPort) => {
+export const serveRows = <T>(source: Required<RowSource<T>>, port: RowPort) => {
   const running = new Map<number, AbortController>();
   let last: { text: string; order: Omit<GridQuery, "offset" | "limit"> } | undefined;
 
@@ -39,10 +39,7 @@ export const serveRows = <T>(source: RowSource<T>, port: RowPort) => {
 
   const answer = (request: Ask, signal: AbortSignal) => {
     if (request.type === "query") return source.query(sameOrder(request.query), signal);
-    const { get, commit } = source;
-    if (request.type === "get" && get) return get(request.ids, signal);
-    if (request.type === "commit" && commit) return commit(request.edits);
-    throw new TypeError(`These rows have no ${request.type}().`);
+    return request.type === "get" ? source.get(request.ids, signal) : source.commit(request.edits);
   };
 
   const run = async (request: Ask & { id: number }) => {
@@ -60,7 +57,7 @@ export const serveRows = <T>(source: RowSource<T>, port: RowPort) => {
     }
   };
 
-  source.subscribe?.((ids) => reply({ type: "changed", ids }));
+  source.subscribe((ids) => reply({ type: "changed", ids }));
   port.addEventListener("message", ({ data }: MessageEvent<Request>) => {
     if (data.type === "abort") running.get(data.id)?.abort();
     else void run(data);
@@ -72,9 +69,12 @@ export const connectRows = <T>(port: RowPort | WorkerPort): Required<RowSource<T
   const waiting = new Map<number, PromiseWithResolvers<unknown>>();
   const listeners = new Set<(ids: readonly string[]) => void>();
   let count = 0;
+  let hasAnswered = false;
+  let broken: Error | undefined;
 
   const ask = async <A>(request: Ask, signal?: AbortSignal): Promise<A> => {
     signal?.throwIfAborted();
+    if (broken) throw broken;
     count += 1;
     const id = count;
     const answer = Promise.withResolvers<unknown>();
@@ -95,12 +95,15 @@ export const connectRows = <T>(port: RowPort | WorkerPort): Required<RowSource<T
   };
 
   port.addEventListener("message", ({ data }: MessageEvent<Reply>) => {
+    hasAnswered = true;
     if (data.type === "changed") for (const listener of listeners) listener(data.ids);
     else if (data.type === "answer") waiting.get(data.id)?.resolve(data.value);
     else waiting.get(data.id)?.reject(new Error(data.message));
   });
   (port as WorkerPort).addEventListener("error", ({ message }) => {
-    for (const { reject } of waiting.values()) reject(new Error(message));
+    const failure = new Error(message || "The worker could not start.");
+    if (!hasAnswered) broken = failure;
+    for (const { reject } of waiting.values()) reject(failure);
   });
   port.start?.();
 

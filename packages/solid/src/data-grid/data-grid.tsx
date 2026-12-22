@@ -416,11 +416,12 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const onCopy = (event: ClipboardEvent) => {
     if (!isOnCell(event)) return;
     const isCut = event.type === "cut";
-    const copied = grid.copy();
-    if (copied === undefined) return;
+    const cells = grid.cut();
+    if (!cells) return;
+    const { text: copied } = cells;
     event.preventDefault();
     const clear = () => {
-      if (isCut) grid.clear(changeFrom("cell-clear", event));
+      if (isCut) cells.clear(changeFrom("cell-clear", event));
     };
     if (typeof copied === "string") {
       event.clipboardData?.setData("text/plain", copied);

@@ -1,15 +1,26 @@
 import type { GridGroup } from "./source.ts";
 
+export interface LinePlace {
+  group: string;
+  offset: number;
+}
+
 export interface GridLines {
   count: number;
+  shape: string;
   groupAt: (line: number) => GridGroup | undefined;
   rowAt: (line: number) => number | undefined;
   lineOf: (row: number) => number;
+  placeOf: (line: number) => LinePlace | undefined;
+  find: (place: LinePlace) => { line: number; isHidden: boolean } | undefined;
   rowsIn: (top: number, bottom: number) => { start: number; count: number };
 }
 
 export const plainLines = (count: number): GridLines => ({
   count,
+  shape: String(count),
+  placeOf: () => undefined,
+  find: () => undefined,
   groupAt: () => undefined,
   rowAt: (line) => (line >= 0 && line < count ? line : undefined),
   lineOf: (row) => row,
@@ -56,6 +67,17 @@ export const groupLines = (
   };
   return {
     count: lines,
+    shape: JSON.stringify(groups.map(({ key, count }) => [key, collapsed.has(key) ? null : count])),
+    placeOf: (line) => {
+      const at = lastAtMost(lineStarts, line);
+      return at < 0 ? undefined : { group: groups[at]!.key, offset: line - lineStarts[at]! };
+    },
+    find: ({ group, offset }) => {
+      const at = groups.findIndex(({ key }) => key === group);
+      if (at < 0) return undefined;
+      const open = collapsed.has(group) ? 0 : (groups[at]!.count ?? 0);
+      return { line: lineStarts[at]! + Math.min(offset, open), isHidden: offset > open };
+    },
     groupAt: (line) => {
       const at = lastAtMost(lineStarts, line);
       return lineStarts[at] === line ? groups[at] : undefined;

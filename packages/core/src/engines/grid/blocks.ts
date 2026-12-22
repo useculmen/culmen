@@ -36,6 +36,8 @@ export interface RowLoader<T> {
   setSpan: (span: RowSpan) => void;
   setOrder: (order: GridOrder, stay?: boolean) => void;
   retry: () => void;
+  renew: () => void;
+  changes: () => number;
   refresh: (ids: readonly string[], done: () => void) => void;
 }
 
@@ -84,6 +86,7 @@ export function createRowLoader<T>(
   let failure: { cause: unknown } | null = null;
   let connection: AbortController | undefined;
   let fresh = new Set<number>();
+  let changes = 0;
   let pulling = false;
   let advancing = false;
   const waiting: (() => void)[] = [];
@@ -95,9 +98,11 @@ export function createRowLoader<T>(
     const start =
       coming && !stays ? 0 : Math.min(span.start, Math.max(0, (total ?? Infinity) - span.count));
     const end = Math.min(start + span.count, total ?? Infinity);
-    const first = Math.floor(start / blockSize);
+    const last = total === null ? Infinity : Math.max(0, Math.ceil(total / blockSize) - 1);
+    const first = Math.min(last, Math.floor(start / blockSize));
+    const least = coming || total !== null ? 1 : 0;
     return Array.from(
-      { length: Math.max(0, Math.ceil(end / blockSize) - first) },
+      { length: Math.max(least, Math.ceil(end / blockSize) - first) },
       (_, at) => first + at,
     );
   };
@@ -249,6 +254,7 @@ export function createRowLoader<T>(
   };
 
   const change = (ids: readonly string[]) => {
+    changes += 1;
     for (const { changed } of pending.values()) for (const id of ids) changed.add(id);
     if (source.get && ids.length > 0) for (const id of ids) dirty.add(id);
     else askAgain();
@@ -289,6 +295,11 @@ export function createRowLoader<T>(
       failure = null;
       advance();
     },
+    renew: () => {
+      askAgain();
+      advance();
+    },
+    changes: () => changes,
     refresh: (ids, done) => {
       waiting.push(done);
       change(ids);

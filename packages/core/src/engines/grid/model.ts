@@ -4,6 +4,7 @@ import type { GridFilter } from "../../filter.ts";
 import type { StagedChange, StagedChanges } from "../operate/index.ts";
 import type { Actor } from "../runs/events.ts";
 import {
+  blockSize,
   createRowLoader,
   indexOfRow,
   rowAt,
@@ -45,12 +46,14 @@ import {
   createCopyText,
   createPasteReader,
   loadedRow,
-  loadRows,
+  loadedRows,
   mostChanged,
   mostCopied,
   pasteRange,
+  readRows,
   rangeBetween,
   textToCells,
+  widthOf,
   type GridRange,
 } from "./range.ts";
 import { isSame } from "./same.ts";
@@ -72,6 +75,8 @@ const cellId = ({ rowId, key }: CellRef) => JSON.stringify([rowId, key]);
 const keptSteps = 100;
 
 const saidProblems = 3;
+
+const readAttempts = 3;
 
 export interface GridCell {
   row: number;
@@ -271,14 +276,22 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       const index = indexOfRow(blocks, id);
       return index === undefined ? undefined : lines.lineOf(index);
     };
-    const { active, editor } = state;
-    const editedRow = editor ? lineOf(editor.record.id) : undefined;
+    const { active, editor, lines: oldLines } = state;
+    const follow = (line: number, id: string | undefined) => {
+      const found = id === undefined ? undefined : lineOf(id);
+      if (found !== undefined) return { line: found, isHidden: false };
+      const linePlace = refolded || id === undefined ? oldLines.placeOf(line) : undefined;
+      return linePlace && lines.find(linePlace);
+    };
+    const edited = editor && !swapped ? follow(editor.row, editor.record.id) : undefined;
+    const editedRow = edited?.line ?? (editor ? lineOf(editor.record.id) : undefined);
     const openEditor = editor && editedRow !== undefined ? { ...editor, row: editedRow } : editor;
-    const activeId = swapped ? undefined : rowOf(active)?.id;
     const activeRow =
       openEditor?.row ??
-      (activeId === undefined ? undefined : lineOf(activeId)) ??
+      (swapped ? undefined : follow(active.row, rowOf(active)?.id)?.line) ??
       Math.min(active.row, last);
+    const keepsRange =
+      !swapped && !refolded && lines.shape === oldLines.shape && hasSameRows(blocks);
     update({
       order,
       blocks,
@@ -289,12 +302,28 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       failure: rows.failure(),
       active: active.row === activeRow ? active : { ...active, row: activeRow },
       editor: openEditor,
-      ...((swapped || refolded || total !== state.total) && { range: null }),
+      ...(!keepsRange && { range: null }),
       ...(rows.failure() && !state.failure && { announcement: t("dataGrid.loadFailed") }),
     });
-    if (swapped && editor && editedRow === undefined) settleEditor();
+    if (editor && ((swapped && editedRow === undefined) || edited?.isHidden)) settleEditor();
     if (moved || refolded) rows.setSpan(rowsShown());
   }
+
+  const hasSameRows = (blocks: GridBlocks<T>) => {
+    const area = state.range && blocks !== state.blocks ? chosen() : null;
+    if (!area) return true;
+    return [...state.blocks].every(([block, rows]) => {
+      const now = blocks.get(block);
+      const first = block * blockSize;
+      return (
+        !now ||
+        now === rows ||
+        rows.every(
+          ({ id }, at) => first + at < area.top || first + at > area.bottom || now[at]?.id === id,
+        )
+      );
+    });
+  };
 
   const columnOf = (key: string) => state.columns.find((column) => column.key === key);
 
@@ -373,6 +402,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const person: Actor = { kind: "person", id: "me" };
   const agents = new Map<string, Actor>();
+  const replayed = new Set<string>();
+  const held = new Set<string>();
 
   const noteWriter = (cells: readonly CellRef[], { source, agentId }: ChangeDetails) => {
     for (const cell of cells)
@@ -408,7 +439,12 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     update({});
     const finish = (results: readonly EditResult[]) => {
       recordSaved(from, edits, results);
-      setDrafts(from, finishSaving(from.drafts, edits, results));
+      const settled = finishSaving(from.drafts, edits, results);
+      const outdated = edits.filter(
+        (edit) => replayed.has(cellId(edit)) && draftAt(settled, edit)?.status === "conflict",
+      );
+      for (const edit of edits) replayed.delete(cellId(edit));
+      setDrafts(from, dropDrafts(settled, outdated));
       update(announceProblems(from, edits));
       if (results.length >= edits.length) save(from);
     };
@@ -434,20 +470,28 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const applyChanges = (
-    changes: readonly CellChange[],
-    steps: readonly Step[],
+    made: readonly { change: CellChange; step: Step }[],
     details: ChangeDetails,
   ) => {
-    if (changes.length === 0) return;
-    options.onCellsChange?.(changes, details);
+    const refused = new Map(
+      made.flatMap((entry) => {
+        const { rowId, key, value, before } = entry.change;
+        const suggestion = state.suggestions.get(rowId)?.get(key);
+        const isRefusal = suggestion && !suggestion.applied && isSame(value, before);
+        return isRefusal ? [[entry, suggestion.id] as const] : [];
+      }),
+    );
+    const kept = made.filter(
+      (entry) => !refused.has(entry) || draftAt(state.drafts, entry.change) !== undefined,
+    );
+    const changes = kept.map(({ change: entry }) => entry);
+    if (changes.length > 0) options.onCellsChange?.(changes, details);
     if (details.canceled) return;
-    const refused = changes.flatMap(({ rowId, key, value, before }) => {
-      const suggestion = state.suggestions.get(rowId)?.get(key);
-      return suggestion && !suggestion.applied && isSame(value, before) ? suggestion.id : [];
-    });
-    if (refused.length > 0) void settle("undo", refused);
+    if (refused.size > 0) void settle("undo", [...refused.values()]);
+    if (changes.length === 0) return;
     noteWriter(changes, details);
-    done = [...done, steps].slice(-keptSteps);
+    for (const cell of changes) replayed.delete(cellId(cell));
+    done = [...done, kept.map(({ step: entry }) => entry)].slice(-keptSteps);
     undone = [];
     setDrafts(book, editCells(state.drafts, changes));
     update({});
@@ -480,7 +524,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     before?: unknown,
   ) => {
     const made = changeTo(column, row, value, before);
-    if (made) applyChanges([made.change], [made.step], details);
+    if (made) applyChanges([made], details);
   };
 
   const replay = (kind: "undo" | "redo", details: ChangeDetails) => {
@@ -495,8 +539,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       const column = columnOf(key);
       const row = loadedRow(state.blocks, rowId);
       if (!column || !row) return [{ rowId, key, value, before: now, version }];
-      if (!isSame(shownValue(column, row), now)) return [];
       const before = cellValue(column, row.data);
+      const draft = draftAt(state.drafts, { rowId, key });
+      if (!isSame(draft ? draft.value : before, now)) return [];
       return [{ rowId, key, value, before, version: row.version }];
     });
     if (changes.length > 0) options.onCellsChange?.(changes, details);
@@ -514,6 +559,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     }
     const [{ rowId, key }] = changes as [CellChange];
     noteWriter(changes, details);
+    for (const cell of changes) replayed.add(cellId(cell));
     const index = indexOfRow(state.blocks, rowId);
     setDrafts(book, editCells(state.drafts, changes));
     update(
@@ -528,14 +574,38 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const { staged } = controlled;
     const from = book;
     if (!staged) return;
+    const asked = new Set(ids);
+    const written = [...state.suggestions.values()].flatMap((row) =>
+      [...row.values()].filter(({ id, applied }) => asked.has(id) && applied === (kind === "undo")),
+    );
+    const names = written.map(({ target, key }) => cellId({ rowId: target, key }));
+    for (const name of names) held.add(name);
+    const release = () => {
+      for (const name of names) held.delete(name);
+      if (staged === controlled.staged) showStaged(staged, written);
+    };
     try {
-      const settled = await staged[kind](ids);
-      if (!from.source.subscribe && settled.length > 0)
-        from.rows.refresh([...new Set(settled.map(({ target }) => target))], () => {});
+      await staged[kind](ids);
+      if (written.length === 0 || from !== book) release();
+      else from.rows.refresh([...new Set(written.map(({ target }) => target))], release);
     } catch {
-      const notice = t("dataGrid.notSettled");
-      update({ notice, announcement: notice });
+      release();
+      say(t("dataGrid.notSettled"));
     }
+  };
+
+  const showStaged = (staged: StagedChanges, cells: readonly { target: string; key: string }[]) => {
+    const count = suggestionCount(state.suggestions);
+    const shown = cells.filter(
+      ({ target, key }) =>
+        !held.has(cellId({ rowId: target, key })) || staged.waitingAt(target, key) !== undefined,
+    );
+    const suggestions = updateSuggestions(state.suggestions, staged, shown);
+    const next = suggestionCount(suggestions);
+    update({
+      suggestions,
+      ...(next > count && { announcement: t("dataGrid.suggestions", { count: next }) }),
+    });
   };
 
   const suggestionText = (
@@ -559,20 +629,13 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const listenToStaged = () => {
     stopListening?.();
+    stopListening = undefined;
+    held.clear();
     const { staged } = controlled;
     state = { ...state, suggestions: noSuggestions };
-    const show = (cells: readonly { target: string; key: string }[]) => {
-      if (!staged) return;
-      const count = suggestionCount(state.suggestions);
-      const suggestions = updateSuggestions(state.suggestions, staged, cells);
-      const next = suggestionCount(suggestions);
-      update({
-        suggestions,
-        ...(next > count && { announcement: t("dataGrid.suggestions", { count: next }) }),
-      });
-    };
-    stopListening = staged?.subscribe(show);
-    show(staged?.changes() ?? []);
+    if (!staged) return;
+    stopListening = staged.subscribe((cells) => showStaged(staged, cells));
+    showStaged(staged, staged.changes());
   };
 
   const refuse = (problem: string) => {
@@ -667,6 +730,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const withRows = <R>(
     area: GridRange,
     most: number,
+    outdated: "dataGrid.nothingChanged" | "dataGrid.notCopied",
     run: (rows: readonly GridRow<T>[]) => R,
   ): R | Promise<R | undefined> | undefined => {
     if (cellsIn(area) > most) {
@@ -674,24 +738,87 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       return undefined;
     }
     const from = book;
-    const { order } = state;
-    const rows = loadRows(from.source, order, state.blocks, area);
-    if (!(rows instanceof Promise)) return run(rows);
-    return rows.then(
-      (all) => (from === book && order === state.order ? run(all) : undefined),
-      () => {
-        say(t("dataGrid.loadFailed"));
-        return undefined;
-      },
-    );
+    const { order, lines } = state;
+    const loaded = loadedRows(state.blocks, area);
+    if (loaded) return run(loaded);
+    const isCurrent = () =>
+      from === book && order === state.order && lines.shape === state.lines.shape;
+    const read = async () => {
+      for (let tries = 0; tries < readAttempts && isCurrent(); tries += 1) {
+        const seen = from.rows.changes();
+        const rows = await readRows(from.source, order, area);
+        if (!rows || seen !== from.rows.changes()) continue;
+        if (!isCurrent()) break;
+        const matches = rows.every(({ id }, at) => {
+          const shown = rowAt(state.blocks, area.top + at);
+          return !shown || shown.id === id;
+        });
+        if (matches) return run(rows);
+        from.rows.renew();
+        break;
+      }
+      say(t(outdated));
+      return undefined;
+    };
+    return read().catch(() => {
+      say(t("dataGrid.loadFailed"));
+      return undefined;
+    });
   };
 
-  const copy = (): string | Promise<string | undefined> | undefined => {
+  const changeRows = (
+    rows: readonly GridRow<T>[],
+    within: readonly C[],
+    read: (column: C, row: GridRow<T>, at: GridPosition) => CellReading | undefined,
+    details: ChangeDetails,
+  ): number => {
+    let refused = 0;
+    const made = rows.flatMap((row, down) =>
+      within.flatMap((column, along) => {
+        const reading = read(column, row, { row: down, column: along });
+        if (!reading) return [];
+        if (isEditable(column, row.data) && "value" in reading)
+          return changeTo(column, row, reading.value) ?? [];
+        refused += 1;
+        return [];
+      }),
+    );
+    applyChanges(made, details);
+    return refused;
+  };
+
+  const columnsIn = ({ left, right }: GridRange) => state.columns.slice(left, right + 1);
+
+  const sayLeftOut = (count: number | undefined, details: ChangeDetails) => {
+    if (count && !details.canceled) say(t("dataGrid.leftOut", { count }));
+  };
+
+  const clearRows = (
+    rows: readonly GridRow<T>[],
+    within: readonly C[],
+    details: ChangeDetails,
+  ): number =>
+    changeRows(
+      rows,
+      within,
+      (column, row) =>
+        editText(column, shownValue(column, row)) === ""
+          ? undefined
+          : readCell(column, "", row.data, t),
+      details,
+    );
+
+  const cut = ():
+    | { text: string | Promise<string | undefined>; clear: (details: ChangeDetails) => void }
+    | undefined => {
     const area = chosen();
     if (!area) return undefined;
-    const within = state.columns.slice(area.left, area.right + 1);
+    const from = book;
+    const within = columnsIn(area);
     const textFor = createCopyText(options.locale());
-    return withRows(area, mostCopied, (rows) => {
+    let copied: readonly GridRow<T>[] = [];
+    const text = withRows(area, mostCopied, "dataGrid.notCopied", (rows) => {
+      copied = rows;
       update({ announcement: t("dataGrid.copied", { count: cellsIn(area) }) });
       return cellsToText(
         rows.map((row) =>
@@ -699,34 +826,22 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
         ),
       );
     });
+    if (text === undefined) return undefined;
+    return {
+      text,
+      clear: (details) => {
+        if (from !== book) return;
+        if (cellsIn(area) > mostChanged) {
+          say(t("dataGrid.tooMany", { count: mostChanged }));
+          return;
+        }
+        const rows = copied.map((row) => loadedRow(state.blocks, row.id) ?? row);
+        sayLeftOut(clearRows(rows, within, details), details);
+      },
+    };
   };
 
-  const changeArea = (
-    area: GridRange,
-    read: (column: C, row: T, at: GridPosition) => CellReading | undefined,
-    details: ChangeDetails,
-  ) => {
-    const within = state.columns.slice(area.left, area.right + 1);
-    return withRows(area, mostChanged, (rows) => {
-      let refused = 0;
-      const made = rows.flatMap((row, down) =>
-        within.flatMap((column, along) => {
-          const reading = read(column, row.data, { row: down, column: along });
-          if (!reading) return [];
-          if (isEditable(column, row.data) && "value" in reading)
-            return changeTo(column, row, reading.value) ?? [];
-          refused += 1;
-          return [];
-        }),
-      );
-      applyChanges(
-        made.map(({ change: entry }) => entry),
-        made.map(({ step: entry }) => entry),
-        details,
-      );
-      return refused;
-    });
-  };
+  const copy = () => cut()?.text;
 
   const paste = (text: string, details: ChangeDetails) => {
     const from = chosen();
@@ -737,7 +852,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const bottom = Math.min(area.bottom, state.total! - 1);
     const right = Math.min(area.right, state.columns.length - 1);
     const shown = { ...area, bottom, right };
-    const width = Math.max(...cells.map((line) => line.length));
+    const width = widthOf(cells);
     const readText = createPasteReader(t, options.locale());
     const beyond = cellsIn(area) - cellsIn(shown);
     const first = state.columns[area.left]!.key;
@@ -749,16 +864,18 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
           { row: state.lines.lineOf(area.top), key: first },
           { row: state.lines.lineOf(bottom), key: last },
         );
-      const count = refused + beyond;
-      if (count > 0) say(t("dataGrid.leftOut", { count }));
+      sayLeftOut(refused + beyond, details);
     };
-    const refused = changeArea(
-      shown,
-      (column, row, at) => {
-        const value = cells[at.row % cells.length]![at.column % width];
-        return value === undefined ? undefined : readText(column, value, row);
-      },
-      details,
+    const refused = withRows(shown, mostChanged, "dataGrid.nothingChanged", (rows) =>
+      changeRows(
+        rows,
+        columnsIn(shown),
+        (column, row, at) => {
+          const value = cells[at.row % cells.length]![at.column % width];
+          return value === undefined ? undefined : readText(column, value, row.data);
+        },
+        details,
+      ),
     );
     if (refused instanceof Promise) void refused.then(finish);
     else finish(refused);
@@ -768,12 +885,12 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     if (state.range) {
       const area = chosen();
       if (!area) return false;
-      const finish = (count: number | undefined) => {
-        if (count && !details.canceled) say(t("dataGrid.leftOut", { count }));
-      };
-      const refused = changeArea(area, (column, row) => readCell(column, "", row, t), details);
-      if (refused instanceof Promise) void refused.then(finish);
-      else finish(refused);
+      const within = columnsIn(area);
+      const refused = withRows(area, mostChanged, "dataGrid.nothingChanged", (rows) =>
+        clearRows(rows, within, details),
+      );
+      if (refused instanceof Promise) void refused.then((count) => sayLeftOut(count, details));
+      else sayLeftOut(refused, details);
       return true;
     }
     const column = columnOf(state.active.key);
@@ -1074,6 +1191,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     },
     range,
     copy,
+    cut,
     copyFailed: () => {
       if (state.notice === "") say(t("dataGrid.copyFailed"));
     },

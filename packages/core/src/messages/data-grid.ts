@@ -22,6 +22,8 @@ export const dataGridMessages = {
   "dataGrid.loadFailed": "The rows could not be loaded.",
   "dataGrid.more": "More cells with a problem: {count}",
   "dataGrid.notSettled": "The changes could not be saved. Try again.",
+  "dataGrid.nothingChanged": "The rows changed in the meantime, so no cell was changed. Try again.",
+  "dataGrid.notCopied": "The rows changed in the meantime, so nothing was copied. Try again.",
   "dataGrid.nothingToRedo": "There is nothing to redo.",
   "dataGrid.nothingToUndo": "There is nothing to undo.",
   "dataGrid.outOfView": "{column}, in a row out of view: {message}",

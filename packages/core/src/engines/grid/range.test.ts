@@ -175,6 +175,8 @@ test("numbers written with separators are read in the person's language", () => 
   expect(pastedNumber("de", "1.234,5")).toBe(1234.5);
   expect(pastedNumber("fr", "1 234,5")).toBe(1234.5);
   expect(pastedNumber("en", "\u22123")).toBe(-3);
+  expect(pastedNumber("he", "\u200e-5")).toBe(-5);
+  expect(pastedNumber("fa", "\u200e\u22125")).toBe(-5);
   expect(pastedNumber("en", "1,2,3")).toBe(0.5);
 });
 

@@ -1,5 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { connectRows, createMemoryRows, serveRows, type RowSource } from "./index.ts";
+import {
+  connectRows,
+  createMemoryRows,
+  serveRows,
+  type RowSource,
+  type WorkerPort,
+} from "./index.ts";
 
 interface Task {
   id: string;
@@ -15,7 +21,9 @@ afterEach(() => {
   }
 });
 
-const connect = (change: (rows: Required<RowSource<Task>>) => RowSource<Task> = (rows) => rows) => {
+const connect = (
+  change: (rows: Required<RowSource<Task>>) => Required<RowSource<Task>> = (rows) => rows,
+) => {
   const channel = new MessageChannel();
   channels.push(channel);
   const rows = createMemoryRows<Task>({
@@ -55,12 +63,20 @@ test("a failure and a stopped question reach the asker", async () => {
   const query = vi.fn((_query: unknown, given: AbortSignal) =>
     given.aborted ? Promise.reject(new Error("late")) : Promise.reject(new Error("No rows today")),
   );
-  const rows = connect(() => ({ query }));
+  const rows = connect((source) => ({ ...source, query }));
   await expect(rows.query({ ...sorted, offset: 0 }, signal)).rejects.toThrow("No rows today");
-  await expect(rows.commit([])).rejects.toThrow("These rows have no commit().");
-  const slow = connect(() => ({ query: () => new Promise(() => {}) }));
+  const slow = connect((source) => ({ ...source, query: () => new Promise(() => {}) }));
   const controller = new AbortController();
   const answer = slow.query({ ...sorted, offset: 0 }, controller.signal);
   controller.abort();
   await expect(answer).rejects.toThrow(/abort/i);
+});
+
+test("a worker that cannot start refuses later questions instead of keeping them waiting", async () => {
+  const worker = Object.assign(new EventTarget(), { postMessage: () => {} });
+  const rows = connectRows<Task>(worker as unknown as WorkerPort);
+  const first = rows.query({ ...sorted, offset: 0 }, signal);
+  worker.dispatchEvent(Object.assign(new Event("error"), { message: "Not found" }));
+  await expect(first).rejects.toThrow("Not found");
+  await expect(rows.query({ ...sorted, offset: 0 }, signal)).rejects.toThrow("Not found");
 });
