@@ -147,6 +147,29 @@ const edit = (cell: Element, text: string) => {
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 };
 
+export const PastedCells: Story = {
+  render: (args) => {
+    let host!: HTMLDivElement;
+    onSettled(() => {
+      const timer = setTimeout(() => {
+        const cell = cellAt(host, 3, 2);
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", "Tailspin\t1,250\nWingtip\tsoon\nProseware\t80");
+        cell.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+        cell.dispatchEvent(
+          new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+        );
+      });
+      return () => clearTimeout(timer);
+    });
+    return (
+      <div ref={host} style={{ "inline-size": "42rem", "block-size": "22rem" }}>
+        <DataGrid {...args} />
+      </div>
+    );
+  },
+};
+
 const changedElsewhere = (): RowSource<Invoice> => {
   const rows = source(200);
   return {

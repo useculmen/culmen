@@ -110,6 +110,19 @@ const focused = () => {
   return `${activeElement?.parentElement?.ariaRowIndex}/${activeElement?.ariaColIndex}`;
 };
 
+const clipboard = (type: "copy" | "cut" | "paste", text = "") => {
+  const clipboardData = new DataTransfer();
+  if (type === "paste") clipboardData.setData("text/plain", text);
+  const event = new ClipboardEvent(type, { bubbles: true, cancelable: true, clipboardData });
+  document.activeElement!.dispatchEvent(event);
+  return clipboardData.getData("text/plain");
+};
+
+const pointAt = (target: Element) => {
+  const box = target.getBoundingClientRect();
+  return { clientX: box.left + 8, clientY: box.top + 8, bubbles: true };
+};
+
 const inView = (cell: Element, grid: Element) => {
   const box = cell.getBoundingClientRect();
   const edges = grid.getBoundingClientRect();
@@ -670,6 +683,78 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       await click(choice("Try again"));
       expect(cell(1, 2).dataset.status).toBeUndefined();
       expect(cell(1, 2).textContent).toBe("Later");
+    });
+
+    test("selects cells with the keyboard, copies them and pastes them elsewhere", async () => {
+      const { root, cell, click, press, said } = await mount();
+      const selected = () =>
+        [...root.querySelectorAll("[aria-selected]")].map((entry) => entry.textContent);
+      await click(cell(1, 2));
+      expect(selected()).toEqual([]);
+      await press("{Shift>}{ArrowDown}{ArrowRight}{/Shift}");
+      expect(selected()).toEqual(["Task 1", "0", "Task 2", "7"]);
+      expect(said()).toBe("Selected Title, row 2, to Points, row 3");
+      expect(document.activeElement).toBe(cell(1, 2));
+      await expectNoAxeViolations();
+      const text = clipboard("copy");
+      expect(text).toBe("Task 1\t0\nTask 2\t7");
+      await press("{ArrowDown}{ArrowDown}{ArrowDown}");
+      expect(selected()).toEqual([]);
+      clipboard("paste", text);
+      await settle();
+      expect([cell(4, 2), cell(5, 3)].map((entry) => entry.textContent)).toEqual(["Task 1", "7"]);
+      expect(selected()).toEqual(["Task 1", "0", "Task 2", "7"]);
+      await press("{Control>}z{/Control}");
+      expect([cell(4, 2), cell(5, 3)].map((entry) => entry.textContent)).toEqual(["Task 4", "2"]);
+    });
+
+    test("scrolls to the end of a growing selection and keeps the active cell", async () => {
+      const { grid, cell, click, press } = await mount();
+      await click(cell(1, 2));
+      await press("{Control>}{Shift>}{ArrowDown}{/Shift}{/Control}");
+      expect(inView(cell(1000, 2), grid)).toBe(true);
+      expect(cell(1000, 2).ariaSelected).toBe("true");
+      await press("{Escape}{ArrowDown}");
+      expect(focused()).toBe("3/2");
+      expect(inView(cell(2, 2), grid)).toBe(true);
+    });
+
+    test("cuts cells and says how many pasted values were left out", async () => {
+      const { root, cell, click } = await mount();
+      await click(cell(1, 2));
+      expect(clipboard("cut")).toBe("Task 1");
+      await settle();
+      expect(cell(1, 2).textContent).toBe("");
+      await click(cell(1, 5));
+      clipboard("paste", "Done\tMine");
+      await settle();
+      expect(cell(1, 5).textContent).toBe("Done");
+      const notice = () => root.querySelector(".culmen-data-grid__notice")?.textContent;
+      expect(notice()).toMatch(/: 1$/);
+      await click(cell(2, 2));
+      expect(notice()).toBeUndefined();
+    });
+
+    test("selects cells by dragging and by Shift with a click", async () => {
+      const { root, cell, click } = await mount();
+      const count = () => root.querySelectorAll("[aria-selected]").length;
+      await click(cell(1, 2));
+      cell(1, 2).dispatchEvent(
+        new PointerEvent("pointerdown", { ...pointAt(cell(1, 2)), pointerType: "mouse" }),
+      );
+      document.dispatchEvent(new PointerEvent("pointermove", pointAt(cell(3, 3))));
+      await settle();
+      document.dispatchEvent(new PointerEvent("pointerup"));
+      expect(count()).toBe(6);
+      document.dispatchEvent(new PointerEvent("pointermove", pointAt(cell(5, 3))));
+      await settle();
+      expect(count()).toBe(6);
+      await userEvent.click(cell(2, 2), { modifiers: ["Shift"] });
+      await settle();
+      expect(count()).toBe(2);
+      expect(document.activeElement).toBe(cell(1, 2));
+      await click(cell(4, 2));
+      expect(count()).toBe(0);
     });
   });
 }

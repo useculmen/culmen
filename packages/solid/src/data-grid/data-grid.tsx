@@ -81,6 +81,9 @@ const changeOf =
   (reason) =>
     changeFrom(reason, event);
 
+const past = (value: number, from: number, to: number) =>
+  value < from ? value - from : Math.max(0, value - to);
+
 interface RowTexts {
   columns: readonly object[];
   texts: readonly (string | null)[];
@@ -177,6 +180,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const active = createMemo(() => state().active);
   const editor = createMemo(() => state().editor);
   const total = createMemo(() => state().total);
+  const range = createMemo(() => (state().range ? grid.range() : null));
+  const notice = createMemo(() => state().notice);
   const sort = createMemo(() => state().sorts[0]);
   const text = createMemo(() => createCellText(locale()));
   const problem = createMemo(() => {
@@ -215,7 +220,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     return line?.children[all.findIndex((entry) => entry.key === key)] as HTMLElement | undefined;
   };
 
-  const cellOf = (event: Event): GridCell | undefined => {
+  const cellOf = (event: Pick<Event, "target">): GridCell | undefined => {
     const target = event.target as Element;
     const cell = target.closest('[role="gridcell"], [role="columnheader"]');
     if (!cell || cell === over) return undefined;
@@ -250,14 +255,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const low = left + pinnedWidth(rtl ? "end" : "start");
     const high = left + viewport.clientWidth - pinnedWidth(rtl ? "start" : "end");
     const middle = (box.left + box.right) / 2 - left;
-    setAlignEnd(middle > viewport.clientWidth / 2 !== rtl);
+    if (key === grid.state().active.key) setAlignEnd(middle > viewport.clientWidth / 2 !== rtl);
     if (column.pin) return;
     if (box.left < low || box.width > high - low) viewport.scrollLeft += box.left - low;
     else if (box.right > high) viewport.scrollLeft += box.right - high;
   };
 
-  const showActive = () => {
-    const { row, key } = grid.state().active;
+  const showCell = ({ row, key }: GridCell) => {
     const top = grid.topFor(row);
     if (Math.abs(top - viewport.scrollTop) >= 1) {
       viewport.scrollTop = top;
@@ -267,6 +271,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     flush();
     focusActive();
   };
+
+  const showActive = () => showCell(grid.state().active);
 
   const act = (run: () => void) => () => {
     run();
@@ -280,8 +286,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     if (inProblem || (target !== viewport && !over?.contains(target) && !target.ariaColIndex))
       return;
     const pressed = grid.press(event, changeOf(event), isRtl());
-    if (pressed === "done") event.preventDefault();
-    if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
+    if (pressed === "done" || pressed === "held") event.preventDefault();
+    if (pressed === "held") return;
+    if (pressed === "done") showCell(grid.state().range?.end ?? grid.state().active);
+    else if (pressed || (target === viewport && !quietKeys.includes(event.key))) showActive();
   };
 
   const onFocusIn = (event: FocusEvent) => {
@@ -309,10 +317,105 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     if (cell?.row === at.row && cell.key === at.key && grid.open()) showActive();
   };
 
+  const cellAtPoint = (x: number, y: number) => {
+    const box = viewport.getBoundingClientRect();
+    const rtl = isRtl();
+    const low = box.left + viewport.clientLeft;
+    const top = head.getBoundingClientRect().bottom;
+    const element = document.elementFromPoint(
+      Math.max(low + 1, Math.min(x, low + viewport.clientWidth - 1)),
+      Math.max(top + 1, Math.min(y, box.top + viewport.clientTop + viewport.clientHeight - 1)),
+    );
+    const cell = element && viewport.contains(element) ? cellOf({ target: element }) : undefined;
+    const left = low + pinnedWidth(rtl ? "end" : "start");
+    const right = low + viewport.clientWidth - pinnedWidth(rtl ? "start" : "end");
+    return {
+      cell,
+      along: past(x, left, right),
+      down: past(y, top, box.top + viewport.clientTop + viewport.clientHeight),
+    };
+  };
+
+  let stopDrag: (() => void) | undefined;
+  const startDrag = () => {
+    let point: { x: number; y: number } | undefined;
+    let frame = 0;
+    let isPainting = false;
+    const paint = () => {
+      frame = 0;
+      if (!point) return;
+      const { cell, along, down } = cellAtPoint(point.x, point.y);
+      const { active: at } = grid.state();
+      isPainting ||= cell !== undefined && (cell.row !== at.row || cell.key !== at.key);
+      if (!isPainting) return;
+      if (cell) grid.extendTo(cell);
+      const before = [viewport.scrollLeft, viewport.scrollTop];
+      viewport.scrollBy(along / 4, down / 4);
+      if (before[0] !== viewport.scrollLeft || before[1] !== viewport.scrollTop)
+        frame = requestAnimationFrame(paint);
+    };
+    const move = (event: PointerEvent) => {
+      point = { x: event.clientX, y: event.clientY };
+      frame ||= requestAnimationFrame(paint);
+    };
+    const events = new AbortController();
+    stopDrag = () => {
+      events.abort();
+      cancelAnimationFrame(frame);
+    };
+    const { signal } = events;
+    document.addEventListener("pointermove", move, { signal });
+    document.addEventListener("pointerup", stopDrag, { signal });
+    document.addEventListener("pointercancel", stopDrag, { signal });
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     const cell = cellOf(event);
     const { active: at } = grid.state();
     pressedActive = holdsFocus && cell?.row === at.row && cell.key === at.key;
+    if (!cell || cell.row === headerRow || event.button !== 0 || event.pointerType === "touch")
+      return;
+    if (!event.shiftKey) grid.collapse();
+    stopDrag?.();
+    startDrag();
+  };
+
+  const onMouseDown = (event: MouseEvent) => {
+    const cell = event.button === 0 && event.shiftKey ? cellOf(event) : undefined;
+    if (!cell || !holdsFocus || !grid.extendTo(cell)) return;
+    event.preventDefault();
+    focusActive();
+  };
+
+  const isOnCell = (event: Event) => !over?.contains(event.target as Node);
+
+  const onCopy = (event: ClipboardEvent) => {
+    if (!isOnCell(event)) return;
+    const isCut = event.type === "cut";
+    const copied = grid.copy();
+    if (copied === undefined) return;
+    event.preventDefault();
+    const clear = () => {
+      if (isCut) grid.clear(changeFrom("cell-clear", event));
+    };
+    if (typeof copied === "string") {
+      event.clipboardData?.setData("text/plain", copied);
+      clear();
+      return;
+    }
+    const blob = copied.then((found) => {
+      if (found === undefined) throw new DOMException("The rows were not read.", "AbortError");
+      return new Blob([found], { type: "text/plain" });
+    });
+    navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]).then(clear, () => {
+      grid.copyFailed();
+    });
+  };
+
+  const onPaste = (event: ClipboardEvent) => {
+    if (!isOnCell(event)) return;
+    event.preventDefault();
+    grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
   };
 
   const onClick = (event: MouseEvent) => {
@@ -342,6 +445,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     };
     viewport.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      stopDrag?.();
       viewport.removeEventListener("scroll", scroll);
       box.disconnect();
       unsubscribe();
@@ -375,12 +479,17 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         aria-label={props["aria-label"]}
         aria-rowcount={total() === null ? -1 : total()! + 1}
         aria-colcount={columns().length}
+        aria-multiselectable="true"
         aria-busy={state().loading ? "true" : undefined}
         tabindex={isDrawn(active()) ? "-1" : "0"}
         onKeyDown={onKeyDown}
         onFocusIn={onFocusIn}
         onFocusOut={onFocusOut}
         onPointerDown={onPointerDown}
+        onMouseDown={onMouseDown}
+        onCopy={onCopy}
+        onCut={onCopy}
+        onPaste={onPaste}
         onClick={onClick}
         onDblClick={openAt}
       >
@@ -432,6 +541,14 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                 const activeKey = createMemo(() =>
                   active().row === index() ? active().key : undefined,
                 );
+                const selected = createMemo(() => {
+                  const area = range();
+                  return area && index() >= area.top && index() <= area.bottom ? area : null;
+                });
+                const isSelected = (at: number) => {
+                  const area = selected();
+                  return area !== null && at >= area.left && at <= area.right;
+                };
                 const locked = createMemo(
                   () => {
                     const found = row();
@@ -490,6 +607,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                             data-align={columnAlign(column)}
                             data-pin={column.pin}
                             data-status={status()}
+                            aria-selected={isSelected(at()) ? "true" : undefined}
                             style={inset(column)}
                           >
                             {column.cell && content()}
@@ -566,6 +684,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       </div>
       <Show when={total() === 0 && !state().loading}>
         <div class="culmen-data-grid__empty">{props.empty ?? t("dataGrid.empty")}</div>
+      </Show>
+      <Show when={notice()}>
+        {(found) => <div class="culmen-data-grid__notice">{found()}</div>}
       </Show>
       <Show when={state().failure}>
         <div class="culmen-data-grid__failure">
