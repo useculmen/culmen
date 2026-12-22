@@ -1,7 +1,13 @@
 "use client";
 
 import type { IconDrawing } from "@culmen/icons";
-import { createContext, useContext, type CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+} from "react";
 import { classes } from "../classes.ts";
 import type { IconProps, IconProviderProps } from "./types.ts";
 
@@ -38,20 +44,29 @@ const styleFrom = (text: string | undefined): CSSProperties | undefined =>
         }),
       );
 
-function Drawing({ drawing }: { drawing: IconDrawing }) {
+const settle = (event: AnimationEvent) => event.currentTarget.removeAttribute("data-enter");
+
+function Shape({ path, entering }: { path: IconDrawing["paths"][number]; entering: boolean }) {
+  const [entry] = useState(entering ? (path.pathLength ? "draw" : "grow") : undefined);
+  const { style, "fill-rule": fillRule, "stroke-width": strokeWidth, ...rest } = path;
+  return (
+    <path
+      {...rest}
+      fillRule={fillRule}
+      strokeWidth={strokeWidth}
+      style={styleFrom(style)}
+      data-enter={entry}
+      onAnimationEnd={settle}
+    />
+  );
+}
+
+function Drawing({ drawing, entering }: { drawing: IconDrawing; entering: boolean }) {
   return (
     <g style={styleFrom(drawing.style)}>
-      {drawing.paths.map(
-        ({ style, "fill-rule": fillRule, "stroke-width": strokeWidth, ...path }) => (
-          <path
-            key={path.d}
-            {...path}
-            fillRule={fillRule}
-            strokeWidth={strokeWidth}
-            style={styleFrom(style)}
-          />
-        ),
-      )}
+      {drawing.paths.map((path) => (
+        <Shape key={path.d} path={path} entering={entering} />
+      ))}
     </g>
   );
 }
@@ -68,6 +83,9 @@ export function Icon({
 }: IconProps) {
   const sprite = useContext(Sprite);
   if (sprite === null && typeof icon === "string") warnMissingSprite();
+  const [shown, setShown] = useState({ icon, changed: false });
+  if (shown.icon !== icon) setShown({ icon, changed: true });
+  const entering = shown.changed;
   return (
     <svg
       {...rest}
@@ -81,9 +99,14 @@ export function Icon({
       aria-hidden={decorative ? "true" : undefined}
     >
       {typeof icon === "string" ? (
-        <use href={`${sprite ?? ""}#${icon}`} />
+        <use
+          key={icon}
+          href={`${sprite ?? ""}#${icon}`}
+          data-enter={entering ? "grow" : undefined}
+          onAnimationEnd={settle}
+        />
       ) : (
-        <Drawing drawing={icon} />
+        <Drawing drawing={icon} entering={entering} />
       )}
     </svg>
   );

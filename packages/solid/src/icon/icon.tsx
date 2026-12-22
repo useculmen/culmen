@@ -1,4 +1,14 @@
-import { DEV, For, Show, createContext, merge, omit, untrack, useContext } from "solid-js";
+import {
+  DEV,
+  For,
+  Show,
+  createContext,
+  merge,
+  omit,
+  onSettled,
+  untrack,
+  useContext,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
@@ -34,6 +44,9 @@ export function IconProvider(props: IconProviderProps) {
 
 let warnedMissingSprite = false;
 
+const settle = (event: { currentTarget: Element }) =>
+  event.currentTarget.removeAttribute("data-enter");
+
 export function Icon(props: IconProps) {
   const merged = merge({ size: "md", twoTone: false, animated: false } as const, props);
   const rest = omit(merged, "size", "twoTone", "animated", "icon", "label", "decorative", "class");
@@ -45,6 +58,10 @@ export function Icon(props: IconProps) {
       "Culmen Icon was given an icon by name without an IconProvider, so it draws nothing. Import the icon from @culmen/icons, or wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
     );
   }
+  let settled = false;
+  onSettled(() => {
+    settled = true;
+  });
   return (
     <svg
       viewBox={drawing() && "0 0 24 24"}
@@ -59,11 +76,26 @@ export function Icon(props: IconProps) {
     >
       <Show
         when={drawing()}
-        fallback={<use href={`${sprite?.sprite() ?? ""}#${merged.icon as string}`} />}
+        fallback={
+          <Show when={merged.icon as string} keyed>
+            {(name) => (
+              <use
+                href={`${sprite?.sprite() ?? ""}#${name}`}
+                data-enter={settled ? "grow" : undefined}
+                onAnimationEnd={settled ? settle : undefined}
+              />
+            )}
+          </Show>
+        }
       >
         {(imported) => (
           <g style={imported().style}>
-            <For each={imported().paths}>{(path) => <path {...path} />}</For>
+            <For each={imported().paths} keyed={(path) => path.d}>
+              {(path) => {
+                const entry = settled ? (untrack(path).pathLength ? "draw" : "grow") : undefined;
+                return <path {...path()} data-enter={entry} onAnimationEnd={entry && settle} />;
+              }}
+            </For>
           </g>
         )}
       </Show>

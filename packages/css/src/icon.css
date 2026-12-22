@@ -39,6 +39,17 @@
       }
     }
 
+    @media (prefers-reduced-motion: no-preference) {
+      [data-enter] {
+        transform-origin: center;
+        animation: culmen-icon-grow var(--culmen-duration-normal) ease-out;
+      }
+
+      [data-enter="draw"] {
+        animation-name: culmen-icon-draw;
+      }
+    }
+
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
       &[data-animated]:hover,
       :is(
@@ -63,6 +74,25 @@
 
         animation: culmen-icon-play var(--culmen-duration-icon) linear;
       }
+    }
+  }
+
+  @keyframes culmen-icon-grow {
+    from {
+      opacity: 0.4;
+      scale: 0.75;
+    }
+  }
+
+  @keyframes culmen-icon-draw {
+    from {
+      stroke-dasharray: 1 1.2;
+      stroke-dashoffset: 1.1px;
+    }
+
+    to {
+      stroke-dasharray: 1 1.2;
+      stroke-dashoffset: 0;
     }
   }
 
