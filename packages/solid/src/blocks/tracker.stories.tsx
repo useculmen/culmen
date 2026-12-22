@@ -470,7 +470,7 @@ function Tracker(props: {
                               current={issueId() === issue.id}
                               style={{
                                 display: "grid",
-                                "grid-template-columns": "5.5rem minmax(0, 1fr) auto auto",
+                                "grid-template-columns": "6rem minmax(0, 1fr) auto auto",
                                 "align-items": "center",
                                 gap: "0.75rem",
                               }}

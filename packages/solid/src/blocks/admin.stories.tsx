@@ -59,7 +59,7 @@ const page = (title: string, description: string, action: JSX.Element, children:
   <div
     style={{
       "inline-size": "60rem",
-      "block-size": "42rem",
+      "block-size": "48rem",
       padding: "2rem",
       "box-sizing": "border-box",
       background: "var(--culmen-color-bg-canvas)",
