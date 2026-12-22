@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Getting started
 
-Culmen is a library of accessible, themeable SolidJS 2 components. Every component has its own entry point and its own stylesheet, so an app loads only what it uses.
+Culmen is a library of accessible, themeable SolidJS 2 components.
 
 ## Install
 
@@ -14,7 +14,7 @@ npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons solid-js @sol
 
 ## Load the theme and a stylesheet
 
-Import the theme once, then the stylesheet of each component you use. A stylesheet already imports the stylesheets of the components it renders, so `date-picker.css` also styles the Button, Calendar and Field inside it.
+Import the theme once, then the stylesheet of each component you use. A stylesheet already imports those of the components it renders, so `date-picker.css` also styles the Button, Calendar and Field inside it.
 
 ```tsx
 import "@culmen/tokens/theme.css";
@@ -55,7 +55,7 @@ The tokens name Mona Sans for text and Monaspace Neon for code, with system font
 
 ## Icons
 
-Many components draw icons, such as Alert, Calendar, Dialog, Menu and Toast. They show blank spaces until the app is inside `IconProvider`, because every icon is a symbol from one SVG sprite. Serve the sprite from your own origin and pass its URL to `IconProvider` once, near the root of the app.
+Many components draw icons, such as Alert, Calendar, Dialog, Menu and Toast. They show blank spaces until the app is inside `IconProvider`. Serve the SVG sprite from your own origin and pass its URL to `IconProvider` once, near the root of the app.
 
 ```tsx
 import sprite from "@culmen/icons/sprite.svg?url";
@@ -79,7 +79,7 @@ import { FileIconProvider } from "@culmen/solid/file-icon";
 
 ## Find a component
 
-Each page in the sidebar has live samples, a props table built from the component's spec, and the source of every story in the code panel. The spec for any component is importable from `@culmen/core/specs/<name>`. It lists the component's parts, props, keyboard contract and accessibility requirements.
+Each page in the sidebar says when to use the component and shows live samples, with their source in the code panel. The spec behind the page is importable from `@culmen/core/specs/<name>`.
 
 ## Build with an AI agent
 

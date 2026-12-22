@@ -5,13 +5,11 @@ description: Build SolidJS 2 interfaces with Culmen components, tokens and CSS. 
 
 # Building with Culmen
 
-Culmen is a SolidJS 2 component library. Its tokens, CSS and component specs are framework-free, and each component has its own entry point and stylesheet.
-
 ## Setup
 
 1. Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `solid-js` and `@solidjs/web`.
 2. Import `@culmen/tokens/theme.css` once, at the app entry.
-3. Import the stylesheet of each component you use: `@culmen/css/<name>.css`. A stylesheet already imports the stylesheets of the components it renders.
+3. Import the stylesheet of each component you use: `@culmen/css/<name>.css`. A stylesheet already imports those of the components it renders.
 4. Put the `culmen` class on `<html>`. It follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode. On any other element, the page behind it stays white in dark mode and has to be colored by hand.
 5. Wrap the app in `IconProvider` once. Many components draw icons, such as Alert, Calendar, Dialog, Menu and Toast. They show blank spaces until the app is inside `IconProvider`:
 
