@@ -1,9 +1,10 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import type { CDPSession, Page } from "playwright";
-import { createServer, type PluginOption, type ViteDevServer } from "vite";
+import { createServer, type Plugin, type PluginOption, type ViteDevServer } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 
@@ -103,6 +104,7 @@ const browser = (renderStoryOnServer = renderSolidStory) => ({
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
       comparatorOptions: { allowedMismatchedPixelRatio: 0.02 },
+      resolveScreenshotPath: screenshotPath,
     },
   },
   instances: [
@@ -115,6 +117,96 @@ const browser = (renderStoryOnServer = renderSolidStory) => ({
   ],
 });
 
+const exportedFrom = async (index: string): Promise<[name: string, path: string][]> => {
+  const paths = [...readFileSync(index, "utf8").matchAll(/^export .*?from "(.+?)";$/gms)].map(
+    ([, path]) => resolve(dirname(index), path!),
+  );
+  const found = await Promise.all(
+    paths.map(async (path) => {
+      const nested = await exportedFrom(path);
+      const own = Object.keys(await import(pathToFileURL(path).href));
+      return [...own.map((name): [string, string] => [name, path]), ...nested];
+    }),
+  );
+  return found.flat();
+};
+
+const directImports = async (): Promise<Plugin> => {
+  const paths = new Map<string, Map<string, string>>(
+    await Promise.all(
+      ["core", "icons"].map(
+        async (name) =>
+          [
+            `@culmen/${name}`,
+            new Map(await exportedFrom(resolve(`packages/${name}/src/index.ts`))),
+          ] as const,
+      ),
+    ),
+  );
+  return {
+    name: "direct-imports",
+    enforce: "post",
+    transform: (code) =>
+      code.replaceAll(
+        /^import\s*\{([^}]*)\}\s*from\s*"(@culmen\/(?:core|icons))";?/gm,
+        (statement, names: string, source: string) =>
+          names
+            .split(",")
+            .map((name) => name.trim())
+            .filter(Boolean)
+            .map((name) => {
+              const path = paths.get(source)!.get(name.split(" as ")[0]!);
+              return `import { ${name} } from "${path ?? source}";`;
+            })
+            .join(" ") + "\n".repeat(statement.split("\n").length - 1),
+      ),
+  };
+};
+
+const direct = await directImports();
+
+const storyFile = /\.stories\.tsx$/;
+
+const storiesAsTests = (...tests: string[]): Plugin => ({
+  name: "stories-as-tests",
+  enforce: "pre",
+  async resolveId(source, importer) {
+    if (!importer || !storyFile.test(source)) return null;
+    const story = await this.resolve(source, importer, { skipSelf: true });
+    return story && `${story.id}?story`;
+  },
+  transform(_, id) {
+    const file = id.split("?")[0]!;
+    if (!storyFile.test(file) || id.includes("?story")) return null;
+    const path = JSON.stringify(file.replace(resolve(this.environment.config.root, "src"), "."));
+    return [
+      `import * as stories from "${file}";`,
+      ...tests.flatMap((test, index) => [
+        `import test${index} from "/src/story-support/${test}.tsx";`,
+        `test${index}(${path}, stories);`,
+      ]),
+    ].join("\n");
+  },
+});
+
+const storyProject = {
+  include: ["src/**/*.stories.tsx"],
+  provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
+};
+
+const storyEntries = ["src/**/*.stories.tsx", "src/story-support/test-*.tsx"];
+
+const screenshotPath = ({
+  arg,
+  browserName,
+  platform,
+  ext,
+}: Record<"arg" | "browserName" | "platform" | "ext", string>) =>
+  resolve(
+    "packages/solid/src/__screenshots__/stories.test.tsx",
+    `${arg}-${browserName}-${platform}${ext}`,
+  );
+
 const threeModules = [
   "three",
   "three/examples/jsm/environments/RoomEnvironment.js",
@@ -125,12 +217,24 @@ const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
 
 const optimizeDeps = { include: ["solid-js/internal", ...storyModules], exclude: ["@ui-sdk/core"] };
 
-const react = browser(renderReactStory);
+const reactDeps = {
+  exclude: ["@ui-sdk/core", "@ui-sdk/react"],
+  include: [
+    "react",
+    "react/jsx-runtime",
+    "react/jsx-dev-runtime",
+    "react-dom",
+    "react-dom/client",
+    "react-dom/server",
+    "axe-core",
+  ],
+};
 
 export default defineConfig({
   test: {
     projects: [
       {
+        plugins: [direct],
         test: {
           name: "node",
           include: ["packages/{tokens,core,icons,mcp}/src/**/*.test.ts", "packages/css/*.test.ts"],
@@ -150,16 +254,18 @@ export default defineConfig({
       {
         root: "packages/icons",
         optimizeDeps: { include: threeModules },
+        plugins: [direct],
         test: { name: "icons", include: ["src/**/*.browser.test.ts"], browser: browser() },
       },
       {
         root: "packages/css",
+        plugins: [direct],
         test: { name: "css", include: ["src/**/*.test.ts"], browser: browser() },
       },
       {
         root: "packages/solid",
         optimizeDeps,
-        plugins: [solid()],
+        plugins: [solid(), direct],
         test: {
           name: "perf",
           include: ["src/**/*.perf.test.tsx"],
@@ -177,56 +283,49 @@ export default defineConfig({
       {
         root: "packages/solid",
         optimizeDeps,
-        plugins: [solid()],
+        plugins: [solid(), direct],
         test: {
           name: "solid",
           include: ["src/**/*.test.tsx"],
           exclude: [...configDefaults.exclude, "src/**/*.perf.test.tsx", "src/hydration.test.tsx"],
           browser: browser(),
-          provide: {
-            screenshots: existsSync("/ms-playwright"),
-            specMarkup: process.env.CULMEN_SPEC_MARKUP ?? "",
-          },
+          provide: { screenshots: false, specMarkup: process.env.CULMEN_SPEC_MARKUP ?? "" },
         },
       },
       {
         root: "packages/solid",
+        optimizeDeps: { ...optimizeDeps, entries: storyEntries },
+        plugins: [storiesAsTests("test-stories", "test-same-data"), solid(), direct],
+        test: { ...storyProject, name: "stories", browser: browser() },
+      },
+      {
+        root: "packages/solid",
+        optimizeDeps: { ...optimizeDeps, entries: storyEntries },
+        plugins: [storiesAsTests("test-hydration"), solid({ solid: { hydratable: true } }), direct],
+        test: { ...storyProject, name: "story-hydration", browser: browser() },
+      },
+      {
+        root: "packages/solid",
         optimizeDeps,
-        plugins: [solid({ solid: { hydratable: true } })],
+        plugins: [solid({ solid: { hydratable: true } }), direct],
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
       {
         root: "packages/react",
-        optimizeDeps: {
-          exclude: ["@ui-sdk/core", "@ui-sdk/react"],
-          include: [
-            "react",
-            "react/jsx-runtime",
-            "react/jsx-dev-runtime",
-            "react-dom",
-            "react-dom/client",
-            "react-dom/server",
-            "axe-core",
-          ],
-        },
+        plugins: [direct],
+        optimizeDeps: reactDeps,
         test: {
           name: "react",
           include: ["src/**/*.test.tsx"],
-          browser: {
-            ...react,
-            expect: {
-              toMatchScreenshot: {
-                ...react.expect.toMatchScreenshot,
-                resolveScreenshotPath: ({ arg, browserName, platform, ext }) =>
-                  resolve(
-                    "packages/solid/src/__screenshots__/stories.test.tsx",
-                    `${arg}-${browserName}-${platform}${ext}`,
-                  ),
-              },
-            },
-          },
+          browser: browser(renderReactStory),
           provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
         },
+      },
+      {
+        root: "packages/react",
+        optimizeDeps: { ...reactDeps, entries: storyEntries },
+        plugins: [storiesAsTests("test-stories", "test-hydration"), direct],
+        test: { ...storyProject, name: "react-stories", browser: browser(renderReactStory) },
       },
     ],
   },

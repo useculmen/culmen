@@ -14,7 +14,7 @@
     "check": "oxfmt --check && oxlint --deny-warnings && tsc && tsc -p packages/react && turbo run build && vitest run --project node --project '* (chromium)' --changed origin/main",
     "format": "oxfmt",
     "test": "vitest run --project node --project '* (chromium)'",
-    "screenshots": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble sh -c \"node_modules/.bin/vitest run --project 'solid (chromium)' stories --update && node_modules/.bin/vitest run --project 'react (chromium)' stories\"",
+    "screenshots": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble sh -c \"node_modules/.bin/vitest run --project 'stories (chromium)' --update && node_modules/.bin/vitest run --project 'react-stories (chromium)'\"",
     "storybook": "pnpm --filter @culmen/solid storybook",
     "test:engines": "vitest run --project '!screen-reader'",
     "test:screen-reader": "turbo run build:storybook && vitest run --project screen-reader"

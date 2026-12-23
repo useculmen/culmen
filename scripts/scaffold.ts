@@ -15,7 +15,7 @@ const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => lette
 const root = join(import.meta.dirname, "..");
 
 const files: Record<string, string> = {
-  [`packages/core/src/specs/${name}.ts`]: `import { defineSpec } from "../index.ts";
+  [`packages/core/src/specs/${name}.ts`]: `import { defineSpec } from "../spec.ts";
 
 export default defineSpec({
   name: "${pascal}",
