@@ -36,6 +36,52 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
+  data: {
+    "aria-label": {
+      type: "string",
+      required: true,
+      holds: "What to write, such as Message the assistant",
+    },
+    placeholder: { type: "string", holds: "Shown while the prompt is empty" },
+    defaultValue: { type: "string", holds: "The text it starts with" },
+    attachable: { type: "boolean", holds: "Whether people can add files" },
+    commands: {
+      type: "list",
+      of: {
+        value: { type: "string", required: true, holds: "The text it puts in the prompt" },
+        label: { type: "string", required: true, holds: "The visible name" },
+        description: { type: "string", holds: "More about it, in a few words" },
+      },
+      holds: "What typing / offers",
+    },
+    mentions: {
+      type: "list",
+      of: {
+        value: { type: "string", required: true, holds: "The text it puts in the prompt" },
+        label: { type: "string", required: true, holds: "The visible name" },
+        description: { type: "string", holds: "More about it, in a few words" },
+      },
+      holds: "What typing @ offers",
+    },
+    models: {
+      type: "list",
+      of: {
+        value: { type: "string", required: true, holds: "The value the model stands for" },
+        label: { type: "string", required: true, holds: "The name of the model" },
+      },
+      holds: "The models to choose from",
+    },
+    model: { type: "string", holds: "The value of the chosen model" },
+    queue: {
+      type: "list",
+      of: {
+        id: { type: "string", required: true, holds: "A stable id" },
+        text: { type: "string", required: true, holds: "The text of the message" },
+      },
+      holds: "The messages that wait until the response is done, in order",
+    },
+  },
+  needsApp: true,
   markup: {
     html: '<form class="culmen-prompt-input"><textarea class="culmen-prompt-input__field" name="prompt" rows="1"></textarea><div class="culmen-prompt-input__actions"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></form>',
     slots: {},
