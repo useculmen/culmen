@@ -17,6 +17,7 @@ export default defineSpec({
   summary:
     "Cards in columns, such as tasks by status. People move a card by dragging it, with the keyboard or from its menu.",
   behavior: [
+    "The menu button of a card shows when the pointer or the focus is on the card, or while its menu is open. On a touch screen it always shows",
     "Every way to move a card makes one change, which says where the card came from, where it went and which cards it is between. The app can refuse it",
     "A column's limit is a guide. A card can still go in, and the column then says that it is over the limit. To close a column to a card, use accepts",
     "A finger scrolls the board instead of dragging a card, so on a touch screen a card moves from its menu",

@@ -36,6 +36,7 @@ export default defineSpec({
   summary:
     "Lets a person review the plan an agent proposes before it runs: see what changed since the last version, comment on any step, then approve it, ask for changes or reject it.",
   behavior: [
+    "The comment button of a step shows when the pointer or the focus is on that step. On a touch screen it always shows. The one for the whole plan always shows.",
     "Give every version in `versions`. The one the person sees stays when a newer one arrives: a notice says so and offers to show it, and what they write stays where it is. Until they press it, no answer that approves can be given.",
     "Steps are compared by `id` with the last version the person saw: `seen` at first, then the version they moved on from. A step is moved only when it changed its order, not when others were added or removed around it.",
     "`onAnswer` gets the version on screen, the decision, the note, the option when the request has `options`, and with a request for changes the ids of the open comments that are saved. The answer can be refused, and the view follows `state` and `decision` only.",

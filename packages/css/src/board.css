@@ -185,4 +185,10 @@
       position: relative;
     }
   }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .culmen-board__card:not(:hover, :focus-within) .culmen-board__move:not([aria-expanded="true"]) {
+      opacity: 0;
+    }
+  }
 }

@@ -46,4 +46,10 @@
     flex: none;
     order: 2;
   }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .culmen-checkpoint:not(:hover, :focus-within) .culmen-checkpoint__restore {
+      opacity: 0;
+    }
+  }
 }
