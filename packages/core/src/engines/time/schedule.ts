@@ -45,6 +45,7 @@ export interface EventMoveRequest extends Partial<EventPlace> {
 
 export interface ScheduleChangeDetails extends ChangeDetails {
   move: EventMove;
+  ask: () => void;
 }
 
 export interface EventSpan extends TimeRange {

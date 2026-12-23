@@ -14,7 +14,7 @@ export default defineSpec({
     "A booking without a row, or with one that is not in resources, sits in a first row for work that is not assigned. It can be moved to a row, and not back",
     "Moving a booking in a week or month keeps its clock times. A booking of whole days keeps its days when it moves in the view of one day",
     "Times without an offset are on the clock of timeZone, which is UTC unless it is set. A move writes the new times the way the booking had them",
-    "Every way to move a booking makes one change, which says where it was and where it goes. The app can refuse it. editable turns moving off, for all bookings or for some",
+    "Every way to move a booking makes one change, which says where it was and where it goes. The app can refuse it, or call ask on the change when it has a question first, and make the change itself once that is answered. editable turns moving off, for all bookings or for some",
     "Pressing a booking opens it with its times, its row and a form to change them. Return more content, such as a link to its page, from children",
     "A finger scrolls the timeline instead of dragging a booking, so on a touch screen a booking moves with its form",
     "resourceLabel names the rows, such as Team or Rooms. Return more for a row, such as an Avatar beside the name, from resourceContent",

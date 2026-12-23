@@ -396,6 +396,25 @@ export function describeScheduler(render: Render, { scripted = true } = {}) {
       await expect.poll(() => event("Lunch").getBoundingClientRect().top).toBe(before);
     });
 
+    test("an app that asks first gets the event put back without a word, and the form closed", async () => {
+      const onEventsChange = watch().mockImplementation((_events, details) => details.ask());
+      const { event } = mount({ onEventsChange });
+      const before = event("Lunch").getBoundingClientRect().top;
+      event("Lunch").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      await expect.poll(() => event("Lunch").getBoundingClientRect().top).toBe(before);
+      expect(heard()).not.toContain("Put Lunch back");
+      await userEvent.click(event("Standup"));
+      await expect.poll(dialog).not.toBeNull();
+      const end = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input")[1]!;
+      await userEvent.fill(end, "3/24/2027");
+      await userEvent.keyboard("{Tab}");
+      await userEvent.click([...dialog()!.querySelectorAll("button")].at(-1)!);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(2);
+      await expect.poll(dialog).toBeNull();
+    });
+
     test("a calendar that is only read does not pick up events", async () => {
       const { root, event } = mount({ editable: false });
       event("Lunch").focus();

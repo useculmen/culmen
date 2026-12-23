@@ -119,15 +119,20 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     change: <D extends ChangeDetails>(
       request: EventMoveRequest | undefined,
       details: D,
-    ): "moved" | "same" | "refused" => {
+    ): "moved" | "same" | "refused" | "asks" => {
       const result = request && moveEvent(events(), request, zone());
       if (!result) return "same";
-      const attributed = Object.defineProperty(attributeChange(details), "move", {
-        value: result.move,
-        enumerable: true,
+      let asks = false;
+      const ask = () => {
+        asks = true;
+        details.cancel();
+      };
+      const attributed = Object.defineProperties(attributeChange(details), {
+        move: { value: result.move, enumerable: true },
+        ask: { value: ask },
       }) as D & ScheduleChangeDetails;
       props.onEventsChange?.(result.events, attributed);
-      if (details.canceled) return "refused";
+      if (details.canceled) return asks ? "asks" : "refused";
       setOwnEvents(result.events);
       return "moved";
     },

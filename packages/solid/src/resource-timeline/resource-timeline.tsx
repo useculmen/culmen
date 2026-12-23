@@ -174,8 +174,10 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
       const moved = shiftedTo(part, shift);
       return moved && isShown(moved) ? shift : undefined;
     },
-    shift: (part, shift, details): boolean =>
-      change(requestShift(part, shift), details) === "moved",
+    shift: (part, shift, details): boolean | "asks" => {
+      const answer = change(requestShift(part, shift), details);
+      return answer === "asks" ? answer : answer === "moved";
+    },
     draw:
       props.onSlotSelect && opened() === null
         ? ({ track, start, end }, details) => {

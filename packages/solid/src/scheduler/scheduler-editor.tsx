@@ -28,7 +28,7 @@ export interface SchedulerEditorProps {
   editable: boolean;
   resources?: readonly ScheduleResource[] | undefined;
   resourceLabel?: string | undefined;
-  onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused";
+  onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused" | "asks";
   onClose: (event: Event | undefined) => void;
   children?: JSX.Element;
 }
