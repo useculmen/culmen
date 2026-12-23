@@ -164,3 +164,20 @@ export const readTime = (
   const offset = Number(match[10]) * hour + Number(match[11]) * minute;
   return match[9] === "-" ? wall + offset : wall - offset;
 };
+
+export const isLocal = (value: string) => {
+  const match = iso.exec(value);
+  return match !== null && !match[8] && !match[9];
+};
+
+export const writeTime = (
+  time: number,
+  like: string,
+  { timeZone }: Pick<TimeCalendar, "timeZone"> = {},
+): string => {
+  const match = iso.exec(like);
+  if (match && !match[4]) return dateOf(time, { timeZone });
+  const marked = match !== null && !isLocal(like);
+  const text = new Date(marked ? time : wallAt(time, timeZone)).toISOString().slice(0, -1);
+  return `${text.replace(/(:00)?\.000$/, "")}${marked ? "Z" : ""}`;
+};
