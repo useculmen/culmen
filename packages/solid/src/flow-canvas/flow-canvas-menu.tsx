@@ -65,14 +65,15 @@ export function FlowCanvasMenu(props: FlowCanvasMenuProps) {
   const Kinds = (kinds: { target: AddTarget }) => (
     <For
       each={props.kindsFor(kinds.target)}
+      keyed={(kind) => kind.id}
       fallback={<Menu.Item disabled>{t("flowCanvas.nothingToAdd")}</Menu.Item>}
     >
       {(kind) => (
         <Menu.Item
-          {...(kind.icon && { icon: kind.icon })}
-          onSelect={(event) => props.onAdd(kind.id, kinds.target, event)}
+          {...(kind().icon && { icon: kind().icon! })}
+          onSelect={(event) => props.onAdd(kind().id, kinds.target, event)}
         >
-          {kind.label}
+          {kind().label}
         </Menu.Item>
       )}
     </For>
@@ -109,29 +110,29 @@ export function FlowCanvasMenu(props: FlowCanvasMenuProps) {
             const isOne = () => place().outputs.length === 1;
             return (
               <>
-                <For each={place().outputs}>
+                <For each={place().outputs} keyed={(output) => output.id}>
                   {(output) => (
                     <Menu.Sub>
                       <Menu.SubTrigger>
                         {isOne()
                           ? t("flowCanvas.addAfter")
-                          : t("flowCanvas.addAfterPort", { port: output.label })}
+                          : t("flowCanvas.addAfterPort", { port: output().label })}
                       </Menu.SubTrigger>
                       <Menu.SubContent>
-                        <Kinds target={output.target} />
+                        <Kinds target={output().target} />
                       </Menu.SubContent>
                     </Menu.Sub>
                   )}
                 </For>
-                <For each={place().outputs}>
+                <For each={place().outputs} keyed={(output) => output.id}>
                   {(output) => (
                     <Menu.Item
-                      disabled={!output.connects}
-                      onSelect={() => props.onConnect(place().node, output.id)}
+                      disabled={!output().connects}
+                      onSelect={() => props.onConnect(place().node, output().id)}
                     >
                       {isOne()
                         ? t("flowCanvas.connect")
-                        : t("flowCanvas.connectPort", { port: output.label })}
+                        : t("flowCanvas.connectPort", { port: output().label })}
                     </Menu.Item>
                   )}
                 </For>
@@ -139,12 +140,15 @@ export function FlowCanvasMenu(props: FlowCanvasMenuProps) {
                   <Menu.Sub>
                     <Menu.SubTrigger>{t("flowCanvas.disconnect")}</Menu.SubTrigger>
                     <Menu.SubContent>
-                      <For each={place().links}>
+                      <For each={place().links} keyed={(link) => link.id}>
                         {(link) => (
-                          <Menu.Item onSelect={(event) => props.onDisconnect(link.id, event)}>
-                            {t(link.way === "from" ? "flowCanvas.fromNode" : "flowCanvas.toNode", {
-                              node: link.node,
-                            })}
+                          <Menu.Item onSelect={(event) => props.onDisconnect(link().id, event)}>
+                            {t(
+                              link().way === "from" ? "flowCanvas.fromNode" : "flowCanvas.toNode",
+                              {
+                                node: link().node,
+                              },
+                            )}
                           </Menu.Item>
                         )}
                       </For>

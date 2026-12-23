@@ -114,17 +114,22 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
   const [menu, setMenu] = createSignal<FlowMenuPlace | null>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
   const [Loaded, setLoaded] = createSignal<Component<FlowCanvasMenuProps> | null>(null);
+  let loading = false;
+  const loadMenu = () => {
+    if (loading) return;
+    loading = true;
+    void import("./flow-canvas-menu.tsx").then(
+      ({ FlowCanvasMenu }) => setLoaded(() => FlowCanvasMenu),
+      () => {
+        loading = false;
+        setMenuOpen(false);
+      },
+    );
+  };
   const openMenu = (place: FlowMenuPlace) => {
     setMenu(place);
     setMenuOpen(true);
-    if (!untrack(Loaded))
-      void import("./flow-canvas-menu.tsx").then(
-        ({ FlowCanvasMenu }) => setLoaded(() => FlowCanvasMenu),
-        (error: unknown) => {
-          setMenuOpen(false);
-          throw error;
-        },
-      );
+    loadMenu();
   };
 
   const canvas = usePrimitive(
@@ -299,6 +304,7 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
                       ? "true"
                       : "false"
                   }
+                  onPointerEnter={loadMenu}
                   onClick={(event) => openNode(shown(), event.currentTarget)}
                 />
               </Show>
