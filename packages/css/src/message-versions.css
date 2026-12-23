@@ -1,14 +1,14 @@
 @import "./icon-button.css";
 
 @layer culmen.components {
-  .culmen-branch {
-    --culmen-branch-fg: var(--culmen-color-fg-muted);
+  .culmen-message-versions {
+    --culmen-message-versions-fg: var(--culmen-color-fg-muted);
 
     display: inline-flex;
     position: relative;
     align-items: center;
     gap: var(--culmen-space-1);
-    color: var(--culmen-branch-fg);
+    color: var(--culmen-message-versions-fg);
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-200);
     line-height: var(--culmen-font-line-height-tight);
@@ -19,12 +19,12 @@
     }
   }
 
-  .culmen-branch__count {
+  .culmen-message-versions__count {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .culmen-branch__status {
+  .culmen-message-versions__status {
     position: absolute;
     inline-size: var(--culmen-border-width-hairline);
     block-size: var(--culmen-border-width-hairline);

@@ -1,14 +1,14 @@
-import "@culmen/css/branch.css";
-import spec from "@culmen/core/specs/branch";
+import "@culmen/css/message-versions.css";
+import spec from "@culmen/core/specs/message-versions";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Branch } from "./branch.tsx";
+import { MessageVersions } from "./message-versions.tsx";
 
 const meta = {
-  title: "Components/Conversation/Branch",
-  component: Branch,
+  title: "Components/Conversation/MessageVersions",
+  component: MessageVersions,
   parameters: { spec },
   args: { defaultValue: 2, total: 3 },
-} satisfies Meta<typeof Branch>;
+} satisfies Meta<typeof MessageVersions>;
 
 export default meta;
 

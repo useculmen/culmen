@@ -1,12 +1,18 @@
-import "@culmen/css/branch.css";
-import { branchFixture, describeBranch } from "@culmen/conformance/branch";
+import "@culmen/css/message-versions.css";
+import {
+  messageVersionsFixture,
+  describeMessageVersions,
+} from "@culmen/conformance/message-versions";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { Branch } from "./branch.tsx";
+import { MessageVersions } from "./message-versions.tsx";
 
-describeBranch((props, container) => {
-  const dispose = render(() => <Branch {...branchFixture} {...props} />, container);
+describeMessageVersions((props, container) => {
+  const dispose = render(
+    () => <MessageVersions {...messageVersionsFixture} {...props} />,
+    container,
+  );
   flush();
   return dispose;
 });
@@ -25,7 +31,7 @@ const status = () => document.querySelector('[role="status"]')!.textContent;
 test("steps on its own from defaultValue and stops at each end without losing focus", () => {
   const onValueChange = vi.fn();
   dispose = render(
-    () => <Branch defaultValue={2} total={3} onValueChange={onValueChange} />,
+    () => <MessageVersions defaultValue={2} total={3} onValueChange={onValueChange} />,
     document.body,
   );
   flush();
@@ -51,7 +57,7 @@ test("shows the value it is given and leaves the change to its owner", () => {
   const [value, setValue] = createSignal(1);
   const onValueChange = vi.fn();
   dispose = render(
-    () => <Branch value={value()} total={3} onValueChange={onValueChange} />,
+    () => <MessageVersions value={value()} total={3} onValueChange={onValueChange} />,
     document.body,
   );
   flush();

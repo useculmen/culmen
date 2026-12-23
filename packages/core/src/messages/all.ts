@@ -10,7 +10,7 @@ export * from "./board.ts";
 export * from "./attention-inbox.ts";
 export * from "./avatar-group.ts";
 export * from "./avatar.ts";
-export * from "./branch.ts";
+export * from "./message-versions.ts";
 export * from "./breadcrumb.ts";
 export * from "./carousel.ts";
 export * from "./change-review.ts";

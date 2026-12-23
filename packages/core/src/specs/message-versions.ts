@@ -1,10 +1,10 @@
 import { defineSpec } from "../index.ts";
 
 const step = (part: string, label: string, icon: string) =>
-  `<button class="culmen-button culmen-icon-button culmen-branch__${part}" type="button" aria-label="${label}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#${icon}"></use></svg></span></button>`;
+  `<button class="culmen-button culmen-icon-button culmen-message-versions__${part}" type="button" aria-label="${label}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#${icon}"></use></svg></span></button>`;
 
 export default defineSpec({
-  name: "Branch",
+  name: "MessageVersions",
   category: "conversation",
   status: "beta",
   summary:
@@ -18,12 +18,12 @@ export default defineSpec({
   },
   props: {},
   markup: {
-    html: `<div class="culmen-branch" role="group" aria-label="Versions">${step("previous", "Previous version", "chevron-left")}<span class="culmen-branch__count" aria-hidden="true">2 / 3</span><span class="culmen-branch__status" role="status">Version 2 of 3</span>${step("next", "Next version", "chevron-right")}</div>`,
+    html: `<div class="culmen-message-versions" role="group" aria-label="Versions">${step("previous", "Previous version", "chevron-left")}<span class="culmen-message-versions__count" aria-hidden="true">2 / 3</span><span class="culmen-message-versions__status" role="status">Version 2 of 3</span>${step("next", "Next version", "chevron-right")}</div>`,
     slots: {},
     attributes: {},
   },
   dataAttributes: [],
-  cssVars: ["--culmen-branch-fg"],
+  cssVars: ["--culmen-message-versions-fg"],
   keyboard: {
     Enter: "show the previous or the next version",
     Space: "show the previous or the next version",

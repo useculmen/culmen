@@ -1,4 +1,4 @@
-import { branchMessages, type ChangeDetails } from "@culmen/core";
+import { messageVersionsMessages, type ChangeDetails } from "@culmen/core";
 import { createSignal, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
@@ -6,7 +6,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 
-export interface BranchProps extends Omit<
+export interface MessageVersionsProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"
 > {
@@ -19,8 +19,8 @@ export interface BranchProps extends Omit<
   status?: string;
 }
 
-export function Branch(props: BranchProps) {
-  const { t } = useMessages(branchMessages);
+export function MessageVersions(props: MessageVersionsProps) {
+  const { t } = useMessages(messageVersionsMessages);
   const rest = omit(
     props,
     "value",
@@ -43,30 +43,30 @@ export function Branch(props: BranchProps) {
   };
   return (
     <div
-      aria-label={t("branch.label")}
+      aria-label={t("messageVersions.label")}
       {...rest}
-      class={["culmen-branch", props.class]}
+      class={["culmen-message-versions", props.class]}
       role="group"
     >
       <IconButton
-        class="culmen-branch__previous"
+        class="culmen-message-versions__previous"
         icon={chevronLeftIcon}
         size="sm"
-        aria-label={props.previousLabel ?? t("branch.previous")}
+        aria-label={props.previousLabel ?? t("messageVersions.previous")}
         aria-disabled={value() <= 1 ? "true" : undefined}
         onClick={(event) => move(-1, event)}
       />
-      <span class="culmen-branch__count" aria-hidden="true">
+      <span class="culmen-message-versions__count" aria-hidden="true">
         {value()} / {props.total}
       </span>
-      <span class="culmen-branch__status" role="status">
-        {props.status ?? t("branch.status", { current: value(), total: props.total })}
+      <span class="culmen-message-versions__status" role="status">
+        {props.status ?? t("messageVersions.status", { current: value(), total: props.total })}
       </span>
       <IconButton
-        class="culmen-branch__next"
+        class="culmen-message-versions__next"
         icon={chevronRightIcon}
         size="sm"
-        aria-label={props.nextLabel ?? t("branch.next")}
+        aria-label={props.nextLabel ?? t("messageVersions.next")}
         aria-disabled={value() >= props.total ? "true" : undefined}
         onClick={(event) => move(1, event)}
       />

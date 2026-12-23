@@ -30,7 +30,7 @@ import { Board } from "./board/board.tsx";
 import { Gantt } from "./gantt/gantt.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { Scheduler } from "./scheduler/scheduler.tsx";
-import { Branch } from "./branch/branch.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CodeBlock } from "./code-block/code-block.tsx";
@@ -585,13 +585,13 @@ start();`)}
     ...view((change) => <Reasoning onOpenChange={change}>Because</Reasoning>),
   },
   {
-    name: "Branch",
+    name: "MessageVersions",
     reason: "next-press",
     source: "mouse",
     act: pressLastButton,
     press: pressTargets.button,
     shown: text,
-    ...view((change) => <Branch total={5} onValueChange={change} />),
+    ...view((change) => <MessageVersions total={5} onValueChange={change} />),
   },
   {
     name: "FilterBar",
