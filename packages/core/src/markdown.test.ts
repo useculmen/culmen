@@ -19,6 +19,22 @@ describe("createMarkdownStream", () => {
       ],
     });
   });
+
+  it.each([
+    ["Total: 1", "Total: 10"],
+    ["- Soup\n- Ste", "- Soup\n- Stew"],
+    ["Total: 10 **bo", "Total: 10 **bold**"],
+  ])("reads finished text again when more is added to it", (before, after) => {
+    const write = createMarkdownStream();
+    write(before, true);
+    expect(write(after, true)).toEqual({ settled: parseMarkdown(after), pending: [] });
+  });
+
+  it("keeps the blocks of finished text that did not change", () => {
+    const write = createMarkdownStream();
+    const [title] = write("# Menu\n\nSoup", true).settled;
+    expect(write("# Menu\n\nSoup and stew", true).settled[0]).toBe(title);
+  });
 });
 
 describe("Markdown that nests deeply", () => {
