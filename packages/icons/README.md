@@ -42,7 +42,24 @@ In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, 
 
 ## Scenes for empty screens
 
-A scene is a flat drawing of one situation, and the default picture for an empty screen. `@culmen/icons/scenes` exports `nothingYetScene`, `noResultsScene`, `allDoneScene` and `offlineScene`. Import one and put it in the media of `Empty`:
+A scene is a flat drawing of one situation, and the default picture for an empty screen. `@culmen/icons/scenes` exports twelve, each named after its situation:
+
+| Scene                  | Situation                                 |
+| ---------------------- | ----------------------------------------- |
+| `nothingYetScene`      | A list, table or page with no items yet   |
+| `noResultsScene`       | A search or filter that matched nothing   |
+| `allDoneScene`         | Everything waiting has been handled       |
+| `offlineScene`         | The connection is lost                    |
+| `errorScene`           | Something broke and the person can retry  |
+| `noAccessScene`        | The person may not see this               |
+| `notFoundScene`        | The page or item does not exist           |
+| `welcomeScene`         | The first visit to an app or an area      |
+| `dropFilesScene`       | A place to drop or upload files           |
+| `agentWorkingScene`    | An agent is working and nothing shows yet |
+| `nothingSelectedScene` | A detail pane with no item chosen         |
+| `setupDoneScene`       | A setup flow is complete                  |
+
+Import one and put it in the media of `Empty`:
 
 ```tsx
 import { noResultsScene } from "@culmen/icons/scenes";
