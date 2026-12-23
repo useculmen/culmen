@@ -42,7 +42,7 @@ In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, 
 
 ## 3D pictures
 
-Every icon also comes as a 3D picture, 256 px wide on a clear background. Use it from 48 px up, in empty states, onboarding and marketing.
+Every icon also comes as a 3D picture, 256 px wide on a clear background. Use it from 48 px up. `inbox.webp` faces the reader and lines up with the text and icons around it, so it fits most screens. `inbox-tilted.webp` shows its side, for bigger moments such as onboarding and marketing.
 
 ```tsx
 import inbox from "@culmen/icons/3d/inbox.webp";
@@ -70,7 +70,7 @@ viewer.update({ finish: "graphite" });
 viewer.dispose();
 ```
 
-The viewer fills the canvas, so set its size in CSS. Without one, it is 16rem square. `play` runs the same motion as the flat icon, and does nothing for people who ask for reduced motion. `finish` is `porcelain`, `graphite`, `glass`, `sunrise` or `meadow`, or your own colors in the same form as `finishes`. Load the viewer with a dynamic import, and show the 3D picture of the icon until it is ready.
+The viewer fills the canvas, so set its size in CSS. Without one, it is 16rem square. `play` runs the same motion as the flat icon, and does nothing for people who ask for reduced motion. `view` is `straight` or `tilted`, the way the icon rests until a person turns it. `finish` is `porcelain`, `graphite`, `glass`, `sunrise` or `meadow`, or your own colors in the same form as `finishes`. Load the viewer with a dynamic import, and show the 3D picture of the icon until it is ready.
 
 ## Find an icon by its meaning
 
@@ -93,7 +93,7 @@ fileTypeIcon("src/app.test.ts");
 fileTypeIcon("src/app.test.ts", "solid");
 ```
 
-The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. The first one that shows loads the drawings of every type, about 14 kB with gzip. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages.
+The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. The first one that shows loads the drawings of every type, about 14 kB with gzip. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages, and each has a `-tilted.webp` too.
 
 When you know the type, import its icon, and the app ships that one alone:
 

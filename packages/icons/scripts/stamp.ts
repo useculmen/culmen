@@ -5,6 +5,11 @@ import areas from "../drawings/index.ts";
 import { finishes, type Finish, type Surface } from "../src/finishes.ts";
 import type { IconShape } from "../src/model.ts";
 
+export const pictureNames = (name: string) => ({
+  straight: `${name}.webp`,
+  tilted: `${name}-tilted.webp`,
+});
+
 export interface Shot {
   shape: IconShape;
   finish: Finish;

@@ -32,7 +32,6 @@ import { poses, type Pose } from "./motion.ts";
 
 const DEPTH = 5;
 const FRONT = DEPTH / 2;
-export const TURN = { down: 0.12, side: -0.24 };
 const PEAK_WIDTH = 2.4;
 const SMALLEST_BEVEL = 0.3;
 const EDGE_INSET = 1.9;
@@ -40,6 +39,18 @@ const SHARPEST_BEND = 0.35;
 const CURVE_STEPS = 28;
 const TUBE_SIDES = 20;
 const LIFT = 1.6;
+
+export interface Turn {
+  down: number;
+  side: number;
+}
+
+export const views = {
+  straight: { down: 0, side: 0 },
+  tilted: { down: 0.12, side: -0.24 },
+} as const satisfies Record<string, Turn>;
+
+export type View = keyof typeof views;
 
 const loader = new SVGLoader();
 const parse = (path: string) =>
@@ -294,7 +305,6 @@ export function buildIcon(shape: IconShape, finish: Finish): Built {
   upright.scale.y = -1;
   const turned = new Group();
   turned.add(upright);
-  turned.rotation.set(TURN.down, TURN.side, 0);
   return { turned, pieces, shape };
 }
 
@@ -339,6 +349,9 @@ export function moveIcon({ pieces, shape }: Built, played: number) {
   }
 }
 
+export const turnIcon = ({ turned }: Built, { down, side }: Turn) =>
+  turned.rotation.set(down, side, 0);
+
 export function discardIcon({ turned }: Built) {
   turned.removeFromParent();
   turned.traverse((part) => {
@@ -357,6 +370,7 @@ export function createStage(canvas: HTMLCanvasElement) {
   const scene = new Scene();
   scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environmentIntensity = 0.62;
+  scene.environmentRotation.x = -0.5;
 
   const key = new DirectionalLight("#fff", 2.1);
   key.position.set(-14, 22, 26);
