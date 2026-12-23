@@ -31,7 +31,7 @@ const listen = async (label: string, act: () => Promise<void>) => {
   const before = (await nvda.spokenPhraseLog()).length;
   await act();
   await wait(1000);
-  const heard = (await nvda.spokenPhraseLog()).slice(before).join(". ");
+  const heard = (await nvda.spokenPhraseLog()).slice(before).join(". ").replaceAll("\u00a0", " ");
   report(`| ${label} | ${heard.replaceAll("|", "\\|")} |`);
   return heard;
 };
@@ -39,6 +39,7 @@ const listen = async (label: string, act: () => Promise<void>) => {
 const expectWords = (key: string, heard: string, words: string[]) => {
   for (const word of words)
     expect.soft(heard.toLowerCase(), `after ${key}`).toContain(word.toLowerCase());
+  return heard;
 };
 
 export function useScreenReader() {
@@ -77,7 +78,7 @@ export function useScreenReader() {
       await element.waitFor();
       await bringToFront(page);
       const focus = () => nvda.capture(() => element.focus());
-      expectWords("focus", await listen("Focus", async () => void (await focus())), words);
+      return expectWords("focus", await listen("Focus", async () => void (await focus())), words);
     },
     press: async (key: string, ...words: string[]) =>
       expectWords(key, await listen(key, () => nvda.press(key)), words),

@@ -1,4 +1,4 @@
-import { test } from "vitest";
+import { expect, test } from "vitest";
 import { useScreenReader } from "./reader.ts";
 
 const { open, press } = useScreenReader();
@@ -57,6 +57,15 @@ test("PlanReview reads a button with the step it belongs to", async () => {
 
 test("ActivityLog reads out only the entry that is new", async () => {
   await open("components-data-display-activitylog--adds-entries", "button", "Run the next step");
-  await press("Enter", "Fixed the retry loop");
-  await press("Enter", "Test run failed");
+  await press("Enter", "Fixed the retry loop", "10:43, 2 files changed");
+  await press("Enter", "Test run failed", "10:44, 3 of 128 tests failed");
+});
+
+test("Question does not call a choice invalid before an answer", async () => {
+  const heard = await open(
+    "components-agents-question--playground",
+    'input[type="radio"]',
+    "radio",
+  );
+  expect(heard).not.toContain("invalid");
 });
