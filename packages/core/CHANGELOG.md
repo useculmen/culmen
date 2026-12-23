@@ -1,5 +1,224 @@
 # @culmen/core
 
+## 0.4.0
+
+### Minor Changes
+
+- 4016ea9: `createA2uiCatalog` in `@culmen/core/adapters/a2ui-catalog` writes an A2UI 1.0 catalog from component specs, so an agent can be told which Culmen components it may use. `readA2uiMessage` in `@culmen/core/adapters/a2ui-messages` checks an A2UI 1.0 message and says what is wrong with it. A spec's `data` now tells text (`content`) from places that hold other components (`component` and `components`).
+- a3a0a13: `A2uiSurface` can draw Culmen's own components. Pass `culmenCatalogs` from `@culmen/solid/a2ui-catalog`, alone or beside the basic catalog, and give the agent the definition from `createA2uiCatalog`. Each component loads when a surface first shows it, and one inside another gets the context of its parent, so a group can control its members. `createA2uiRenderer` does the same for a component of your own that has a spec.
+
+  A spec's `data` can say that a value is a `url`, and whether the browser loads it.
+
+- a596df7: `A2uiSurface` renders A2UI 1.0, with function calls in both directions, several catalogs on one surface, `@index`, `formatString` with functions, Markdown text, live regions and component weights. It no longer renders 0.9.
+
+  To move over:
+
+  - Pass what the agent sends to `receiveA2uiMessage`, which returns the new surfaces and a `reply` to send when there is one.
+  - `onMessage` replaces `onAction` and gets every message for the agent. Set `agentFunctions` to let bindings and checks call the agent's functions and report their errors, which can both reveal what a person types before they submit it.
+  - `catalogs`, a record from catalog id to components and functions, replaces `catalog`, `functions` and `actions`. A function is now an object with `run`.
+  - `onDataChange` and `onMessage` pass `ChangeDetails`, and an edit can be refused.
+  - In core, `resolveA2uiSurface` replaces `resolveA2uiNode`, and `runA2uiAction` replaces `createA2uiAction` and `runA2uiLocalAction`.
+  - An action that an agent or the app presses no longer runs a function with `requiresUserActivation`, such as `openUrl`.
+
+- cf19197: File edits that an agent makes over the Agent Client Protocol join the run as artifacts, one version for each edit, with the text before and after. ArtifactPanel can then show them. An edit whose request was denied or withdrawn is left out.
+- 4977994: `@culmen/core/engines/bridge` lets agents operate the controls on a page. `createOperator` gives each agent its own `snapshot`, `query` and `act`, credits every change to the agent that made it, and records it so a person can keep or undo it, except in password and one-time code fields. Submitting or resetting a form or pressing a danger button waits for the person's approval. With Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }`, so the page loads one copy of it.
+- 2ccf748: Attachments shows a picture for an attachment with a `preview`, which is an address or the image file itself. PromptInput gives the preview of the images a person adds.
+- d7467aa: Avatar takes `presence`: online, away, busy or offline. Each has its own shape, and the accessible name says it.
+- a81f072: The specs of Button and Toggle list the content they take, so an agent can draw them.
+- 0139ab5: AgentStatus has a `canceled` status, shown as a stop sign and the word "Canceled". Every status a run can have in `@culmen/core/engines/runs` can now be passed to it as it is.
+- be4ac30: Checkbox takes `indeterminate`, for a checkbox that turns a list on or off while only part of the list is on. Agents set the options one by one while it is mixed.
+- d0dd438: CodeBlock can number its lines, mark some of them, show a file name and fold long code behind a button. Copy still copies the whole code, and selected text carries no line numbers.
+- 057d503: Combobox can pick several choices with `multiple`, shown as removable chips. A choice's `group` lists it under a heading, `search` loads choices from a server as the user types, and `onCreate` offers to create the typed text when no choice matches it.
+- 9b894bd: The spec categories `ai` and `agentic` are now `conversation` and `agents`. Conversation holds every part of a chat, between people, agents or both. Agents holds what follows, answers or steers an agent's work, or shows what it made. Markdown, CodeBlock, DiffView, FileChanges, TerminalOutput and ActivityLog are now under Data display, and Shimmer is under Feedback. Only code that reads `category` from a spec has to change.
+- 9ef2030: Add the AgentPresence spec and its messages. An operator from `@culmen/core/engines/bridge` has `presence`, which tells which control each agent is using and which agents wait for the person.
+- 9e7f1b1: Add the Annotations spec as `@culmen/core/specs/annotations`, and its logic: `settleDrafts` keeps the text of a comment until the comment is saved, and `placeByPassage` finds a place beside a selection that covers none of its handles.
+- 876a188: Add the ArtifactPanel spec as `@culmen/core/specs/artifact-panel`, and its built-in text.
+- 89dc3e1: Add `artifactRows` in `@culmen/core/engines/runs`, which gathers the versions of each artifact of a run. `versionToShow`, `versionBeside` and `artifactNews` say which version a person should see, what is beside it and what to announce. `createScrollPlaces` keeps a scroll place for each thing one scroll area shows.
+- 7a18009: Add the Autocomplete spec as `@culmen/core/specs/autocomplete`, and its text as `autocompleteMessages`.
+- dd63936: Add the AvatarGroup spec as `@culmen/core/specs/avatar-group`.
+- de22692: Add `@culmen/core/engines/board`: the columns, cards and moves of a board, what an agent can do with it, and `moveCard`, which works out a move without changing the cards it is given.
+- 4f6c99e: Add the Board spec as `@culmen/core/specs/board`, and `@culmen/core/engines/board-primitive`, the drag, focus and keyboard behavior that every framework package renders.
+- 888d31f: Add `@culmen/core/engines/canvas`: the nodes, ports and links of a flow, and what an agent can do with it. `editFlow` makes one or more edits together or says why it cannot, `addEdits` finds a place and the links for a new node, `createFlowHistory` keeps the changes to undo and redo, and `undoFlowChange` takes a change back and keeps what changed since.
+- d75a996: Add the ChangeReview spec, its messages, and `showChangeValue` and `changeNote` in `@culmen/core/engines/operate`, which put a staged change into words.
+- 923c5f0: Add the CheckboxGroup spec as `@culmen/core/specs/checkbox-group`, for a group of checkboxes under one label.
+- b5328d9: Add the ColorPicker spec as `@culmen/core/specs/color-picker`.
+- 1a53f78: `@culmen/core/controls` holds the helpers that a framework package needs to report a change to a native control, say who made it and put the control back when the change is refused.
+- f8837f8: Add the layout of a dashboard as `@culmen/core/engines/dashboard`, the DashboardGrid spec as `@culmen/core/specs/dashboard-grid`, its behavior as `@culmen/core/engines/dashboard-primitive`, and its messages.
+- 4c815a9: Add the DataGrid spec as `@culmen/core/specs/data-grid`.
+- 0198964: Add the FilePreview spec as `@culmen/core/specs/file-preview`.
+- 750a376: Add the FlowCanvas spec as `@culmen/core/specs/flow-canvas`, its behavior as `@culmen/core/engines/canvas-primitive`, and its messages.
+- 73078d2: Add the Gantt spec as `@culmen/core/specs/gantt`, and the time range, ticks, link lines and keys of a Gantt chart to `@culmen/core/engines/time`.
+- 942b73e: Add `@culmen/core/adapters/generative-markdown`. `parseGenerativeMarkdown` turns Markdown with component tags into the components of an A2UI surface, and `generativeMarkdownGuide` tells an agent how to write it. The GenerativeMarkdown spec is `@culmen/core/specs/generative-markdown`.
+- e35e0f9: Add `GridColumn`, `GridView` and `gridActions` to `@culmen/core/engines/grid`: how a grid column is described, what a saved view holds, and what an agent may do in a grid.
+- ab4bd5b: Add unsaved cell edits to `@culmen/core/engines/grid`: a layer over the data that follows each edit through saving, a conflict or a rejection. A row has one version, and every cell saved in one commit gets the version the row ends on.
+- b8897b4: `createGrid` takes `groupBy` and `collapsedGroups`, and puts the rows a source returns under a header for each group.
+- acdaffe: A grid query can group rows by a column and leave out the rows of collapsed groups. A page then lists every group with its value and count, or `null` when a server does not count.
+- d634330: Add `createGrid` to `@culmen/core/engines/grid`, the state of a data grid without a framework: the rows in view and their loading, sorting, the active cell and its keys, the open editor, and saving with conflicts and rejections. Its text is in `dataGridMessages`.
+- c8da9c9: A grid made with `createGrid` can select a range of cells, copy it as text, paste or clear many cells as one change, and undo and redo a person's own changes.
+- 040aced: A `RowSource` can have `get`, which returns the rows with some ids as they are now, so a grid can refresh a changed row without asking for its page again. `createMemoryRows` has it, and it goes on with the order it found while a query keeps the same `filters` and `sorts` arrays. A saved edit then moves no row until new arrays ask for a new sort.
+- 42b7005: `createGrid` takes `staged`, a set of staged changes, and shows what an agent wants to change in a cell until the person keeps or undoes it. `writeToRows` makes the function that saves kept changes through a row source.
+- d0d261b: Add `createRowLayout` to `@culmen/core/engines/grid`, which works out the rows in view among rows of different heights and keeps the reading place when rows load above.
+- df429d5: `serveRows` and `connectRows` let a worker hold, sort and filter the rows of a grid, so the page stays responsive.
+- e084f65: `Handoff` has a spec: work that passes from an agent to a person or to another agent.
+- bd016f6: Add the Highlight spec as `@culmen/core/specs/highlight`. `findMatches` finds the words of a search in a text, in any case and with or without accents, and `markPassages` splits a text around its passages.
+- 59a7814: Add the InlineEdit spec as `@culmen/core/specs/inline-edit`, and its text as `inlineEditMessages`.
+- 379332f: Add the Listbox spec as `@culmen/core/specs/listbox`.
+- 4c9ac75: `LiveView` has a spec: the screen an agent works on, which a person can take over and give back.
+- 3304899: Add the McpAppFrame spec as `@culmen/core/specs/mcp-app-frame`.
+- 808f320: Add `@culmen/core/adapters/mcp-app`, the host side of MCP Apps without a framework. `createMcpAppHost` carries the messages, and `mcpAppSandbox` writes the page that keeps the app apart.
+- 51e81f7: `MemoryPanel` has a spec: what an agent remembers, which a person can correct.
+- 382bc4b: Add `Passage`, a range in the plain text of some content with an optional quote. `passageOf` makes one from a selection, `passageRanges` and `passageBoxes` find it in the DOM, and `passageFinder` finds it by its quote after the text has shifted.
+- 0a68613: `PermissionRules` has a spec: what an agent may do, has to ask for and may never do.
+- f92ed68: `@culmen/core/engines/pivot` groups rows and columns and summarizes them. `createMemoryPivot` answers from an array with a cell for each group and each total, as a sum, count, average, lowest or highest value. It works in short slices, so 100,000 rows do not hold up the page. A server can answer the same `query` with `GROUP BY ROLLUP (rows), ROLLUP (columns)`.
+- fc3950f: `createPivot` in `@culmen/core/engines/pivot` orders the cells of a `PivotSource` into groups, subtotals and columns for a grid. It sorts groups in short slices, asks again only when the fields or filters change, and drops an answer that a newer layout has replaced.
+- 7f677e0: Add the PlanReview spec as `@culmen/core/specs/plan-review`, and `comparePlans`, which finds the steps that were added, removed, reworded or moved between two versions. `planReviewRow` in `@culmen/core/engines/runs` turns the plan request of a run into its props.
+- 9a1ad29: Add the Rating spec as `@culmen/core/specs/rating`.
+- c6cfb0b: Add the Reactions spec as `@culmen/core/specs/reactions`. `reactionPurposes` holds seven emoji with a meaning, such as OK, seen, in progress and done, and `describeReaction` names a reaction and who set it.
+- b8fec10: Add the RequestInbox spec as `@culmen/core/specs/request-inbox`. `requestRows` in `@culmen/core/engines/runs` turns the open requests of the run log into its items.
+- 9878f9c: Add the ResourceTimeline spec as `@culmen/core/specs/resource-timeline`, and the layout of events in rows of people, rooms or machines in `@culmen/core/engines/time`.
+- 7d2bec5: Add the RunTimeline spec as `@culmen/core/specs/run-timeline`. `runTimelineRows` in `@culmen/core/engines/runs` turns the run log into its items.
+- 7a9ad62: Add the RunTree spec as `@culmen/core/specs/run-tree`. `runRows` in `@culmen/core/engines/runs` turns the run log into its items.
+- 0ebc0de: Add the events of a calendar to `@culmen/core/engines/time`. `moveEvent` moves an event to another time, day or resource, and keeps its length and the way its times are written.
+- 27ce450: Add the Scheduler spec as `@culmen/core/specs/scheduler`, the layout of events by day, week and month in `@culmen/core/engines/time`, and `@culmen/core/engines/time-primitive`, the drag, focus and keyboard behavior that every framework package renders.
+- c5ad1bb: Add the SegmentedControl spec as `@culmen/core/specs/segmented-control`.
+- 3fcda49: Add the TagsInput spec as `@culmen/core/specs/tags-input`.
+- 1f268ef: Add the tasks of a Gantt chart to `@culmen/core/engines/time`. `planTasks` works out the slack and the critical path of linked tasks. `move` on the plan says which other tasks a move pushes, over weekends and holidays, before anything changes.
+- a914721: Add `@culmen/core/engines/time`: calendar intervals in any time zone, a time scale that places ranges and ticks as fractions of its length, and grouping of events by day, week or month.
+- c07eb3c: Add the Timeline spec as `@culmen/core/specs/timeline`, and `timelineSections`, which groups and labels dated events in a time zone and a locale.
+- dd66548: Add the TypingIndicator spec as `@culmen/core/specs/typing-indicator`, and `describeTyping`, which says who is typing.
+- bf02505: Add the UsageBudget spec as `@culmen/core/specs/usage-budget`. `usageRow` in `@culmen/core/engines/runs` reads the tokens or the cost of a run and everything below it.
+- 71e578c: Add the VirtualList spec as `@culmen/core/specs/virtual-list`.
+- 667c9ea: `VoiceInput` has a spec, and `recordVoice` in `@culmen/core/engines/voice` records the microphone and reports how loud it is.
+- c13c5af: `watchHint` in `@culmen/core/controls` says when to show the name of a button that has only an icon: after a short hover, at once after another one, and on keyboard focus.
+- dbab76c: The specs of `Stat`, `Sparkline`, `Chart`, `Table`, `DataTable` and `FilterBar` list their `data`, so an agent can draw the first five. `getRowId` of `DataTable` is optional.
+- 3aa9685: `DataGrid` can draw its rows as a tree with `isOutline`, from the `outline` that the source gives each row. People open and close a row with rows inside by pressing it or with the arrow keys. `bands` on a column names the headers above its own, and columns side by side share a band.
+- 1ce65a3: The docs describe a new block, Data workspace: saved views, filters and groups above an editable grid of orders, with an agent's staged changes.
+- 0223b67: The DateRangePicker spec lists `setValue`, so an agent knows how to pick a range: it gives the first and the last date as two values.
+- 10db628: `@culmen/core` finds the words that changed inside a replaced line, pairs a removed line with the added line that replaces it, folds long runs of unchanged lines and colors the code of each side of a diff. `diffHunks` gives every hunk of a patch a key that stays the same when lines before it come or go, so an app can stage each hunk as one change.
+- 779d804: DiffView can fold long runs of unchanged lines behind a button that says which lines it holds: set `fold`. Pass the whole file as `newText` or `oldText`, and the lines the patch leaves out can be opened too. `openFolds` and `onOpenFoldsChange` control the open folds.
+- a037504: A person can keep or undo each change in DiffView. Stage one change per hunk of `diffHunks` with `createStagedChanges`, then pass `changes`, `onKeep` and `onUndo`. DiffView shows whether each change is waiting, saving, kept, undone or could not be saved, says the result to screen readers, and never edits text itself.
+- 4a2bc15: DiffView colors code by the language in the file name, or the one in `language`, and `highlight` takes another highlighter or `null` for plain text. `layout="split"` puts a removed line beside the line that replaces it, and falls back to one column when there is no room for two. `words` underlines the words that changed inside a replaced line. Code now reads left to right on a right-to-left page.
+- 1987623: The specs of `Stack`, `Grid`, `Card`, `Heading`, `Text`, `Link`, `Badge`, `Alert`, `Separator`, `Avatar` and `Tabs` list their `data`, so an agent can lay out a page with them.
+- 1a28ac0: `Icon` draws file types too, so `FileIcon` and `FileIconProvider` are gone. Write `<Icon icon={fileTypeIcon("src/app.tsx")} decorative />`, with `fileTypeIcon` from `@culmen/icons`, and drop the imports of `@culmen/css/file-icon.css` and `@culmen/icons/files.svg`. The `culmen-file-icon` class and `--culmen-file-icon-size` are now `culmen-icon` and `--culmen-icon-size`.
+
+  The 78 file types have Culmen's own drawings: a colored mark for lists, a line page, a filled page and two 3D pictures. `--culmen-icon-file` draws them all in one color. `fileTypeIcon` returns names such as `file-type-typescript`, and `fileTypes` lists the types in place of `fileIconNames`.
+
+- ae9d91d: Describe the Interactive responses block.
+- d9c7aaa: Agents can draw IconButton with A2UI: its spec lists the content it takes, and the Culmen catalogue has it.
+- c7be878: Every component that takes an icon accepts a name or an icon imported from `@culmen/icons`. `Icon` takes it as `icon`, which replaces `name`. `twoTone` colors the part that carries the meaning, and `animated` plays the icon's motion once on hover and keyboard focus, over the new `duration.icon` token.
+- 93dc7ac: `keepEqual(last, next)` returns the last value when the next one is equal, and otherwise keeps the parts that did not change. Use it to stop an equal copy of some data from drawing a page again. `keepEqualItems(last, next)` does this for a list whose items have no id, so the items that stay are kept when the first one leaves.
+- 363a51d: Two larger spacing steps, `--culmen-space-16` (4rem) and `--culmen-space-20` (5rem), for space between page sections. The `gap` of Stack and Grid now takes every whole step from 0 to 20. No existing value changes.
+- 56f211e: MessageActions is now hidden at rest. It appears while the pointer is over the element that directly holds it, on focus, once rated, and always on touch screens. Give each message its own element, or set `visibility="always"` to keep the row shown as before. It takes the app's own `actions`, and shows copy, retry and rating only when the app handles them.
+- ff5584c: `ConversationWindow` is now `MessageFeed`. The old name is gone.
+
+  To move over:
+
+  - Import `MessageFeed` from `@culmen/solid/message-feed`, `message-feed.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-feed`.
+  - In your own CSS, `culmen-conversation-window` in class names and custom properties becomes `culmen-message-feed`.
+  - In core, `windowConversation` is now `windowMessages`, and the type of what it returns is `MessageWindow`.
+
+- c5a5b63: `Branch` is now `MessageVersions`, because it steps through the versions of a message. The old name is gone.
+
+  To move over:
+
+  - Import `MessageVersions` from `@culmen/solid/message-versions`, `message-versions.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-versions`.
+  - In your own CSS, `culmen-branch` in class names becomes `culmen-message-versions`, and `--culmen-branch-fg` becomes `--culmen-message-versions-fg`.
+  - `branchMessages` is now `messageVersionsMessages`, and translation keys start with `messageVersions.` instead of `branch.`.
+
+- 80e47a3: The specs of `Progress`, `Meter`, `DescriptionList`, `Accordion`, `Empty`, `Item` and `Stepper` list their `data`, so an agent can use them.
+- 2120636: `Progress`, `Meter`, `DescriptionList`, `Accordion`, `Empty` and `Item` are now also components that draw the whole thing from props, such as `<Progress label="Uploading" value={40} />`. Their parts work as before.
+- 0febcfd: A spec can set `needsApp` when what a person does in the component reaches only the app. The A2UI catalogue leaves such a component out, and its docs page says so.
+- 2d411d1: `IconProvider` is gone, because every icon draws with no setup, and components such as Dialog, Alert, Calendar and Toast import the ones they draw. Remove `<IconProvider sprite={sprite}>` around your app and the import of its sprite. Give `Icon` an icon imported from `@culmen/icons`, such as `<Icon icon={approvalIcon} decorative />`, or keep giving a name. For filled icons, import them from `@culmen/icons/filled`. The sprites are still in `@culmen/icons` for markup you write yourself.
+
+  `alertIcons`, `toastIcons`, `planStepIcons`, `toolCallIcons` and `agentStatusIcons` in `@culmen/core` now hold the drawings instead of their names. Read `.name` for the name.
+
+- 74eb2eb: Components that show how far work has got share one prop name, `status`, and one set of words.
+
+  To move over:
+
+  - ToolCall and AgentStatus take `status` instead of `state`, and carry `data-status` instead of `data-state`.
+  - ToolCall: `input-streaming` is now `preparing`, `awaiting-approval` is `waiting`, and `succeeded` is `done`. A tool call in a `ChatMessage` has `status` too, so convert messages you have stored. The AG-UI and TanStack AI adapters give the new words.
+  - AgentStatus: `working` is now `running`, and `error` is `failed`.
+  - TerminalOutput: `succeeded` is now `done`.
+  - A step of a Plan: `active` is now `running`.
+  - An attachment: `error` is now `failed`.
+  - In core, `ToolCallState`, `toolCallStates` and `ToolCallNextState` are now `ToolCallStatus`, `toolCallStatuses` and `ToolCallNextStatus`. `AgentStatusState` and `agentStatusStates` are now `RunStatus` and `runStatuses`. `ToolCallStateName` from `@culmen/solid/tool-call` is now `ToolCallStatusName`.
+  - In `@culmen/core/engines/runs`, the event `run.state` with `state` is now `run.status` with `status`, and a run takes the same words as AgentStatus. Convert run logs you have stored, with the tool calls and plan steps inside them.
+  - Translation keys follow the words, such as `toolCall.done` and `agentStatus.running`. The texts are the same.
+
+- c199128: Describe the Project planner block.
+- bf97a1f: Question picks an answer with the keys 1 to 9 while focus is inside it, and shows each answer's number.
+- b19bc45: The docs describe a new block, Record page: one order with its status, actions, items, timeline and customer details.
+- 9e884fb: A spec's `data` can describe rows with any fields, `{ type: "list", of: "row" }`, and how many items a list takes with `most`. `checkData`, the A2UI catalogue and `a2uiProps` follow both.
+- dbe2bc0: Two adapters fill the run log. `createAgUiStream` and `createAgUiPort` from `@culmen/core/adapters/ag-ui-runs` read AG-UI 1.0, with subagents, interrupts, shared state, activities and token usage, and send the answers back. `createAcpClient` from `@culmen/core/adapters/acp` does the same for Agent Client Protocol 1, with child sessions, plans, permission requests, questions, context use and cost. The same run gives the same state through both, apart from usage, which the two report differently.
+
+  A tool call that names its message before the message has text no longer loses that text in `applyAgUiEvent`.
+
+- 6e580b3: The run log withdraws an open approval about a plan or a step once a newer version of the plan changes it. A comment can be reopened with `comment.reopened`. The Agent Client Protocol adapter also sends open comments on steps that are no longer in the plan.
+- a3ba707: The run log in `@culmen/core/engines/runs` holds what a plan review and a budget need:
+
+  - An approval can say what it is about, such as a plan version, and list the options the agent offers. A question can say that it takes a typed answer with `other`. `decide()` records only an answer that fits the request, and always records a refusal.
+  - A plan version or artifact version keeps its text once reported, so an agent cannot change what a person was asked about.
+  - Costs are kept per currency. A usage event takes `cost` as `{ amount, currency }` to add, or `totalCost` for the total so far. `usage.cost` in the state is now `usage.costs`.
+  - Usage can say how full the context window is, a run can be renamed with `run.titled`, a comment can be resolved, and a snapshot can replace a whole conversation.
+
+- 81689e0: `@culmen/core/engines/runs` answers the questions an agent dashboard asks. `requestItems` puts the request that blocks the most agents first, `runTree` nests runs under the run that started them, `usageOf` adds up a run and everything below it, and `commentsOn` and `anchorStatus` keep a comment with its plan step when the plan changes.
+- edf0fc0: The run log withdraws an open approval when the message or tool call it asks about changes, so the agent has to ask again. A request can carry `source`, data its adapter needs to answer it.
+- 97ff1d9: `createRunPlayer` in `@culmen/core/engines/runs` plays a recorded run frame by frame, at any speed, and stops at its end.
+- cf24176: Add the Run replay block, which plays a recorded run and shows its conversation, plan and requests as they were at each moment.
+- b0318f5: `createRunReplay` in `@culmen/core/engines/runs` takes a run log to any moment, steps from one change to the next, and plays it with long waits cut short.
+- ac78130: The run log records who took over a run and when they gave it back, with `control.taken` and `control.returned`. `openTakeover` says who holds a run now, and a run port can support `give-back`.
+- a9e2dad: The state of a run in `@culmen/core/engines/runs` now holds when it and each of its tool calls worked, waited and failed.
+- 9bfbe87: The ScrollArea thumb changes color under the pointer and while it is dragged. Set the color with `--culmen-scroll-area-thumb-hover`.
+- 7be443f: Select can pick several choices with `multiple`, put a search field at the top of the list with `searchable`, and show a clear button with `clearable`. A choice's `group` lists it under a heading.
+- 98f68ea: Component summaries are short, so the docs index and search results are quicker to read. A spec can list the finer points of how a component behaves in `behavior`, and its docs page shows them under Behavior.
+- e051e84: The specs of the buttons and form controls list the `actions` an agent can take, with their inputs.
+- f0ceebd: `@culmen/core/engines/operate` holds the changes agents propose or make until a person keeps or undoes them. `createStagedChanges` works for a grid cell, a form control or a part of a file, undoes one agent without touching what a person changed since, and never overwrites a value that changed elsewhere without asking.
+- 3420a9b: `Stat.Label` takes `href`, which makes the whole stat one link named by its label.
+- 14aac47: `browserStorage` from `@culmen/core/url-state` keeps settings such as a collapsed sidebar in local storage, through `createUrlState`. A page rendered on a server hydrates with the defaults first, then takes the state from the URL or from storage. A custom source can say what the server read with `readOnServer`.
+- 426a014: DataTable has a `loading` prop: placeholder rows until the first rows arrive, then the rows stay while a line under the header pulses. The table is marked busy and the wait is announced.
+- f9ea98e: DataTable rows can expand: `rowDetail` renders detail in a full-width row under a row, `rowExpandable` leaves rows out, and `expanded`, `defaultExpanded` and `onExpandedChange` control which rows are open.
+- 88ba71c: With `selectAllRows`, DataTable offers to select every row once the page is selected. A `manual` table reports it with `onAllRowsSelectedChange`, controlled by `allRowsSelected` or `defaultAllRowsSelected`, and `bulkActions` gets it as a second argument.
+- 5d90b61: Table and DataTable take `stickyHeader`, which keeps the column names and sort buttons in view while the rows scroll. Set `--culmen-table-header-inset` to the height of a pinned page header above the table.
+- a24f8a9: DataTable columns can take `total`, which adds a totals row over every row that passes the filters. A `manual` table shows the values passed in `totals` instead.
+- 4045af3: Describe the Team calendar block.
+- d7fef03: TerminalOutput can follow the end of output as it arrives, number and mark its lines and fold long output behind a button.
+- 7edfc8a: TextArea takes `grow`, which makes the field as tall as its text in browsers with `field-sizing`, and in Solid `characterLimit`, which shows how many characters are left and blocks the form while there are too many.
+- 1579e13: Ctrl+Z, or Cmd+Z on a Mac, runs the latest undo of any Toaster on the page when no text field has focus. Wrap the action in `undoAction` to mark it: `action: undoAction({ label: "Undo", onAction })`. An undo runs once per toast, also when `dismiss: false` keeps the toast and both the button and the keys are used.
+- 147fd99: Agents can draw ToggleGroup with A2UI, with Toggles inside it: its spec lists the content it takes, and the Culmen catalogue has it.
+- 0ba0e97: `Card`, `Alert`, `Avatar` and `Tabs` are now also components that draw the whole thing from props, such as `<Card title="Plan" footer={actions}>`. Their parts work as before.
+
+  The markup of `Avatar` names the person on the root, with `role="img"` and `aria-label`, so a screen reader reads the name and not the initials.
+
+- 32feced: `Stat` and `Table` are now also components that draw the whole thing from props, such as `<Stat label="Revenue" value="$48,250">` and `<Table caption="Bookings" columns={columns} rows={rows}>`. Their parts work as before.
+
+### Patch Changes
+
+- b72062c: The Agent workspace block shows its file in ArtifactPanel, so a person can go back to an earlier version.
+- 7abb679: A chart no longer draws or reads out a missing value as 0. A line or an area has a gap there, and the tooltip and the data table stay empty.
+- 835956a: A press outside a Dialog no longer closes it once someone has changed a field in it. `closeOnOutsidePress` overrides this.
+- 78bc0ad: CommandPalette renders long lists in steps of 50 commands, so it opens quickly with thousands. Typing now puts the best match first. A command can appear in more than one group.
+- efc9729: Components fit narrow screens. A wide DataTable scrolls inside its own frame, now in a `culmen-data-table__scroll` element, instead of pushing the page sideways. The frame takes keyboard focus, so arrow keys can scroll it. With `stickyHeader` it does neither, because the header sticks to the page. Tabs wrap to a second row when they do not fit. Card, Item and Empty count their padding in the width you give them. The open panel of NavigationMenu and the calendar of the date pickers stay on the screen, and Calendar centers its months when they wrap or have room to spare.
+- 7579984: An icon given by its name, such as `icon="search"`, draws with no setup, in `A2uiSurface` too. The first one that shows loads the drawings of every icon, and an app that only imports icons never downloads them. `@culmen/icons` exports `loadIcon` and `loadedIcon`.
+- b99956b: An icon that changes, such as copy to copied, keeps the shapes both icons share and brings in the others. Imported icons do this best, because one given by name comes in whole. Nothing moves for people who ask for reduced motion.
+- 4d5a2d9: Limit how much emphasis one block of Markdown formats. A block with more than 500 runs of `*` or `_` shows as plain text.
+- 57f8507: Limit how deep Markdown nests. A block past the limit shows as plain text.
+- 902cd5f: Markdown and CodeBlock change only the text that grew while a response streams. They used to rebuild the whole open list, table or code block on every token, which also lost a text selection inside it.
+- 43b11ce: The specs and docs use one word for each idea: an agent gives a response to a prompt, and a person gives an answer to a request. The AI workspace block is now called Agent workspace.
+- 128e77c: `OtpField` draws at most 32 boxes, and at least one.
+- 2c342fc: Controls that say nothing at rest now stay out of sight until the pointer or the focus is on the part they belong to: Copy on CodeBlock, the menu on a Board card, Restore on Checkpoint and Comment on a step of PlanReview. They keep their place, so nothing moves, and a device with a touch screen always shows them.
+- b7051dc: A run log that is made from saved events skips an event of a type it does not know. Before, such an event emptied the run.
+- d5e9bc3: MessageFeed keeps the reader's place when older messages load above, and when a message above the view turns out taller or shorter than expected. A reader at the newest message stays there.
+- 29d40f4: TextArea takes `submitShortcut="mod+enter"`, so Ctrl+Enter or Cmd+Enter submits its form.
+- Updated dependencies [03133c9]
+- Updated dependencies [1a28ac0]
+- Updated dependencies [bde4b3f]
+- Updated dependencies [5c2d57f]
+- Updated dependencies [7579984]
+- Updated dependencies [350957f]
+- Updated dependencies [e1bb1fd]
+  - @culmen/icons@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,22 @@
 # @culmen/tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- c7be878: Every component that takes an icon accepts a name or an icon imported from `@culmen/icons`. `Icon` takes it as `icon`, which replaces `name`. `twoTone` colors the part that carries the meaning, and `animated` plays the icon's motion once on hover and keyboard focus, over the new `duration.icon` token.
+- 363a51d: Two larger spacing steps, `--culmen-space-16` (4rem) and `--culmen-space-20` (5rem), for space between page sections. The `gap` of Stack and Grid now takes every whole step from 0 to 20. No existing value changes.
+- 32a93df: Long words, such as email addresses, now wrap inside a `.culmen` root instead of running past the edge of a phone screen. Suggestions wrap onto more lines when their text is wider than the space.
+- 10f72b3: `@culmen/tokens/theme.css` now loads Mona Sans, the typeface the tokens name, so Culmen looks the same everywhere with no font setup. Large text is drawn tighter, italics and other widths download only when a page uses them, and text keeps its place while the font loads. OtpField tells a capital I from a small l.
+
+  To keep another typeface, override `--culmen-font-family-text` and `--culmen-font-family-heading`, and the browser downloads no Mona Sans file. A build that runs esbuild directly needs `--loader:.woff2=file`.
+
+- 046076f: Everything that scrolls inside a `.culmen` root now has a slim scrollbar in the theme's colors, with no visible track.
+
+### Patch Changes
+
+- 98f68ea: Component summaries are short, so the docs index and search results are quicker to read. A spec can list the finer points of how a component behaves in `behavior`, and its docs page shows them under Behavior.
+
 ## 0.3.0
 
 ### Minor Changes

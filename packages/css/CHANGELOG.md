@@ -1,5 +1,150 @@
 # @culmen/css
 
+## 0.4.0
+
+### Minor Changes
+
+- a596df7: `A2uiSurface` renders A2UI 1.0, with function calls in both directions, several catalogs on one surface, `@index`, `formatString` with functions, Markdown text, live regions and component weights. It no longer renders 0.9.
+
+  To move over:
+
+  - Pass what the agent sends to `receiveA2uiMessage`, which returns the new surfaces and a `reply` to send when there is one.
+  - `onMessage` replaces `onAction` and gets every message for the agent. Set `agentFunctions` to let bindings and checks call the agent's functions and report their errors, which can both reveal what a person types before they submit it.
+  - `catalogs`, a record from catalog id to components and functions, replaces `catalog`, `functions` and `actions`. A function is now an object with `run`.
+  - `onDataChange` and `onMessage` pass `ChangeDetails`, and an edit can be refused.
+  - In core, `resolveA2uiSurface` replaces `resolveA2uiNode`, and `runA2uiAction` replaces `createA2uiAction` and `runA2uiLocalAction`.
+  - An action that an agent or the app presses no longer runs a function with `requiresUserActivation`, such as `openUrl`.
+
+- 2ccf748: Attachments shows a picture for an attachment with a `preview`, which is an address or the image file itself. PromptInput gives the preview of the images a person adds.
+- d7467aa: Avatar takes `presence`: online, away, busy or offline. Each has its own shape, and the accessible name says it.
+- cca8bc4: Button and IconButton now change color while they are pressed.
+- 657496e: Dialog and AlertDialog now grow from 98% instead of 96%, so a wide one moves less. When you move from one IconButton to the next, the next label shows at once and without motion.
+- be4ac30: Checkbox takes `indeterminate`, for a checkbox that turns a list on or off while only part of the list is on. Agents set the options one by one while it is mixed.
+- d0dd438: CodeBlock can number its lines, mark some of them, show a file name and fold long code behind a button. Copy still copies the whole code, and selected text carries no line numbers.
+- 2f66fdc: CodeBlock, DiffView and TerminalOutput keep their header in view while the page scrolls past a long block, so the copy button, the file name and the command stay in reach.
+- 057d503: Combobox can pick several choices with `multiple`, shown as removable chips. A choice's `group` lists it under a heading, `search` loads choices from a server as the user types, and `onCreate` offers to create the typed text when no choice matches it.
+- 9ef2030: Add `agent-presence.css`, the frame around a control an agent is using.
+- 9e7f1b1: Add `annotations.css`, which styles comments beside a piece of content and the marks on the passages they are about.
+- 876a188: Add `artifact-panel.css`, which styles the place where a person reads what an agent made. Its actions fold into one menu when the panel is narrower than 30rem.
+- 7a18009: Add `autocomplete.css`.
+- dd63936: Add `avatar-group.css`.
+- 4f6c99e: Add `board.css`, for cards in columns.
+- d75a996: Add `change-review.css`, the styles of a list of changes to keep or undo.
+- 923c5f0: Add `checkbox-group.css`, the styles of a labelled group of checkboxes.
+- b5328d9: Add `color-picker.css` for ColorPicker: the field, its swatch and the popup.
+- f8837f8: Add `dashboard-grid.css`, for tiles on a grid that becomes one column in a narrow space.
+- 4c815a9: Add `data-grid.css`.
+- 0198964: Add `file-preview.css`, a square that holds a picture or a file icon.
+- 750a376: Add `flow-canvas.css`, for nodes and the links between them on a canvas that pans and zooms.
+- 73078d2: Add `gantt.css`, for a table of tasks with a timeline.
+- 942b73e: Add `generative-markdown.css`.
+- e084f65: Style Handoff.
+- bd016f6: Add `highlight.css`, which gives marked words a background, also in forced colors.
+- 59a7814: Add `inline-edit.css`.
+- 379332f: Add `listbox.css`.
+- 4c9ac75: Style LiveView, the screen an agent works on.
+- 3304899: Add `mcp-app-frame.css`.
+- 51e81f7: Style MemoryPanel.
+- 0a68613: Style PermissionRules.
+- fc3950f: Add `pivot-table.css`.
+- 7f677e0: Add `plan-review.css`, which styles a plan under review with its changes, comments and answers.
+- 9a1ad29: Add `rating.css` for Rating: stars drawn on native radio buttons.
+- c6cfb0b: Add `reactions.css`.
+- b8fec10: Add `request-inbox.css`, which styles the list of requests that wait for a person.
+- 9878f9c: Add `resource-timeline.css`, for bookings along the time with a row for each person, room or machine.
+- 7d2bec5: Add `run-timeline.css`. Its waits are striped and its failures taller, so no status depends on color.
+- 7a9ad62: Add `run-tree.css`, which styles agent runs inside a Tree.
+- 27ce450: Add `scheduler.css`, for events on a day, week or month.
+- c5ad1bb: Add `segmented-control.css`, a bar of native radio buttons that works without JavaScript.
+- 3fcda49: Add `tags-input.css` for TagsInput: the field and its tags.
+- c07eb3c: Add `timeline.css`, for a list of dated events grouped under their dates.
+- dd66548: Add `typing-indicator.css`.
+- bf02505: Add `usage-budget.css`, which adds the text under a Meter that says what is left.
+- 71e578c: Add `virtual-list.css`.
+- 667c9ea: Style VoiceInput.
+- e12bef7: DataGrid takes `groupBy` and shows rows in groups that people can open and close. `collapsedGroups` controls which ones are closed.
+- 3aa9685: `DataGrid` can draw its rows as a tree with `isOutline`, from the `outline` that the source gives each row. People open and close a row with rows inside by pressing it or with the arrow keys. `bands` on a column names the headers above its own, and columns side by side share a band.
+- ecfd07a: People can select cells in DataGrid by dragging or with the keyboard, copy them to and from a spreadsheet, clear them, and undo their changes.
+- 42b7005: DataGrid takes `staged` and marks the cells an agent wants to change. People keep or undo one change, or all of them at once.
+- 779d804: DiffView can fold long runs of unchanged lines behind a button that says which lines it holds: set `fold`. Pass the whole file as `newText` or `oldText`, and the lines the patch leaves out can be opened too. `openFolds` and `onOpenFoldsChange` control the open folds.
+- a037504: A person can keep or undo each change in DiffView. Stage one change per hunk of `diffHunks` with `createStagedChanges`, then pass `changes`, `onKeep` and `onUndo`. DiffView shows whether each change is waiting, saving, kept, undone or could not be saved, says the result to screen readers, and never edits text itself.
+- 4a2bc15: DiffView colors code by the language in the file name, or the one in `language`, and `highlight` takes another highlighter or `null` for plain text. `layout="split"` puts a removed line beside the line that replaces it, and falls back to one column when there is no room for two. `words` underlines the words that changed inside a replaced line. Code now reads left to right on a right-to-left page.
+- 1a28ac0: `Icon` draws file types too, so `FileIcon` and `FileIconProvider` are gone. Write `<Icon icon={fileTypeIcon("src/app.tsx")} decorative />`, with `fileTypeIcon` from `@culmen/icons`, and drop the imports of `@culmen/css/file-icon.css` and `@culmen/icons/files.svg`. The `culmen-file-icon` class and `--culmen-file-icon-size` are now `culmen-icon` and `--culmen-icon-size`.
+
+  The 78 file types have Culmen's own drawings: a colored mark for lists, a line page, a filled page and two 3D pictures. `--culmen-icon-file` draws them all in one color. `fileTypeIcon` returns names such as `file-type-typescript`, and `fileTypes` lists the types in place of `fileIconNames`.
+
+- 5c2d57f: Every icon also comes as a 3D picture, such as `@culmen/icons/3d/inbox.webp`, for empty states, onboarding and marketing. That one is straight, and `@culmen/icons/3d/inbox-tilted.webp` shows its side. Empty shows a picture in its media part at 8rem, without the tile behind it.
+- c7be878: Every component that takes an icon accepts a name or an icon imported from `@culmen/icons`. `Icon` takes it as `icon`, which replaces `name`. `twoTone` colors the part that carries the meaning, and `animated` plays the icon's motion once on hover and keyboard focus, over the new `duration.icon` token.
+- b99956b: An icon that changes, such as copy to copied, keeps the shapes both icons share and brings in the others. Imported icons do this best, because one given by name comes in whole. Nothing moves for people who ask for reduced motion.
+- 363a51d: Two larger spacing steps, `--culmen-space-16` (4rem) and `--culmen-space-20` (5rem), for space between page sections. The `gap` of Stack and Grid now takes every whole step from 0 to 20. No existing value changes.
+- 32a93df: Long words, such as email addresses, now wrap inside a `.culmen` root instead of running past the edge of a phone screen. Suggestions wrap onto more lines when their text is wider than the space.
+- 56f211e: MessageActions is now hidden at rest. It appears while the pointer is over the element that directly holds it, on focus, once rated, and always on touch screens. Give each message its own element, or set `visibility="always"` to keep the row shown as before. It takes the app's own `actions`, and shows copy, retry and rating only when the app handles them.
+- ff5584c: `ConversationWindow` is now `MessageFeed`. The old name is gone.
+
+  To move over:
+
+  - Import `MessageFeed` from `@culmen/solid/message-feed`, `message-feed.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-feed`.
+  - In your own CSS, `culmen-conversation-window` in class names and custom properties becomes `culmen-message-feed`.
+  - In core, `windowConversation` is now `windowMessages`, and the type of what it returns is `MessageWindow`.
+
+- c5a5b63: `Branch` is now `MessageVersions`, because it steps through the versions of a message. The old name is gone.
+
+  To move over:
+
+  - Import `MessageVersions` from `@culmen/solid/message-versions`, `message-versions.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-versions`.
+  - In your own CSS, `culmen-branch` in class names becomes `culmen-message-versions`, and `--culmen-branch-fg` becomes `--culmen-message-versions-fg`.
+  - `branchMessages` is now `messageVersionsMessages`, and translation keys start with `messageVersions.` instead of `branch.`.
+
+- 10f72b3: `@culmen/tokens/theme.css` now loads Mona Sans, the typeface the tokens name, so Culmen looks the same everywhere with no font setup. Large text is drawn tighter, italics and other widths download only when a page uses them, and text keeps its place while the font loads. OtpField tells a capital I from a small l.
+
+  To keep another typeface, override `--culmen-font-family-text` and `--culmen-font-family-heading`, and the browser downloads no Mona Sans file. A build that runs esbuild directly needs `--loader:.woff2=file`.
+
+- 74eb2eb: Components that show how far work has got share one prop name, `status`, and one set of words.
+
+  To move over:
+
+  - ToolCall and AgentStatus take `status` instead of `state`, and carry `data-status` instead of `data-state`.
+  - ToolCall: `input-streaming` is now `preparing`, `awaiting-approval` is `waiting`, and `succeeded` is `done`. A tool call in a `ChatMessage` has `status` too, so convert messages you have stored. The AG-UI and TanStack AI adapters give the new words.
+  - AgentStatus: `working` is now `running`, and `error` is `failed`.
+  - TerminalOutput: `succeeded` is now `done`.
+  - A step of a Plan: `active` is now `running`.
+  - An attachment: `error` is now `failed`.
+  - In core, `ToolCallState`, `toolCallStates` and `ToolCallNextState` are now `ToolCallStatus`, `toolCallStatuses` and `ToolCallNextStatus`. `AgentStatusState` and `agentStatusStates` are now `RunStatus` and `runStatuses`. `ToolCallStateName` from `@culmen/solid/tool-call` is now `ToolCallStatusName`.
+  - In `@culmen/core/engines/runs`, the event `run.state` with `state` is now `run.status` with `status`, and a run takes the same words as AgentStatus. Convert run logs you have stored, with the tool calls and plan steps inside them.
+  - Translation keys follow the words, such as `toolCall.done` and `agentStatus.running`. The texts are the same.
+
+- 1a4d2e0: A long Dialog or AlertDialog keeps its title and actions in view while its content scrolls, and Dialog keeps its close button in view too. A long Drawer keeps its title. On a screen less than 30rem high they scroll with the content. Scrolling to the end of a Dialog, AlertDialog, Drawer, Popover, HoverCard or Menu no longer scrolls the page behind it.
+- bf97a1f: Question picks an answer with the keys 1 to 9 while focus is inside it, and shows each answer's number.
+- 2c342fc: Controls that say nothing at rest now stay out of sight until the pointer or the focus is on the part they belong to: Copy on CodeBlock, the menu on a Board card, Restore on Checkpoint and Comment on a step of PlanReview. They keep their place, so nothing moves, and a device with a touch screen always shows them.
+- 9bfbe87: The ScrollArea thumb changes color under the pointer and while it is dragged. Set the color with `--culmen-scroll-area-thumb-hover`.
+- 7be443f: Select can pick several choices with `multiple`, put a search field at the top of the list with `searchable`, and show a clear button with `clearable`. A choice's `group` lists it under a heading.
+- 046076f: Everything that scrolls inside a `.culmen` root now has a slim scrollbar in the theme's colors, with no visible track.
+- 3420a9b: `Stat.Label` takes `href`, which makes the whole stat one link named by its label.
+- 426a014: DataTable has a `loading` prop: placeholder rows until the first rows arrive, then the rows stay while a line under the header pulses. The table is marked busy and the wait is announced.
+- f9ea98e: DataTable rows can expand: `rowDetail` renders detail in a full-width row under a row, `rowExpandable` leaves rows out, and `expanded`, `defaultExpanded` and `onExpandedChange` control which rows are open.
+- 88ba71c: With `selectAllRows`, DataTable offers to select every row once the page is selected. A `manual` table reports it with `onAllRowsSelectedChange`, controlled by `allRowsSelected` or `defaultAllRowsSelected`, and `bulkActions` gets it as a second argument.
+- 5d90b61: Table and DataTable take `stickyHeader`, which keeps the column names and sort buttons in view while the rows scroll. Set `--culmen-table-header-inset` to the height of a pinned page header above the table.
+- a24f8a9: DataTable columns can take `total`, which adds a totals row over every row that passes the filters. A `manual` table shows the values passed in `totals` instead.
+- d7fef03: TerminalOutput can follow the end of output as it arrives, number and mark its lines and fold long output behind a button.
+- 7edfc8a: TextArea takes `grow`, which makes the field as tall as its text in browsers with `field-sizing`, and in Solid `characterLimit`, which shows how many characters are left and blocks the form while there are too many.
+
+### Patch Changes
+
+- 10b301d: CommandPalette opens in the middle of the screen instead of at its left edge.
+- 379dd12: A Drawer now follows the finger or pointer while it is dragged, instead of trailing behind it.
+- efc9729: Components fit narrow screens. A wide DataTable scrolls inside its own frame, now in a `culmen-data-table__scroll` element, instead of pushing the page sideways. The frame takes keyboard focus, so arrow keys can scroll it. With `stickyHeader` it does neither, because the header sticks to the page. Tabs wrap to a second row when they do not fit. Card, Item and Empty count their padding in the width you give them. The open panel of NavigationMenu and the calendar of the date pickers stay on the screen, and Calendar centers its months when they wrap or have room to spare.
+- 4ba92a1: Hover styles now apply only on devices that can hover, so a tapped control no longer keeps its hover color.
+- d5e9bc3: MessageFeed keeps the reader's place when older messages load above, and when a message above the view turns out taller or shorter than expected. A reader at the newest message stays there.
+- cd0935a: Text in form fields and prompt inputs is at least 1rem on touch screens, so iOS does not zoom in when a field gets focus.
+- 29e64f0: The branch arrows of Tree and RunTree point the right way in right-to-left text.
+- Updated dependencies [c7be878]
+- Updated dependencies [363a51d]
+- Updated dependencies [32a93df]
+- Updated dependencies [10f72b3]
+- Updated dependencies [98f68ea]
+- Updated dependencies [046076f]
+  - @culmen/tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

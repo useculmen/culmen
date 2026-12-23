@@ -1,5 +1,378 @@
 # @culmen/solid
 
+## 0.4.0
+
+### Minor Changes
+
+- a3a0a13: `A2uiSurface` can draw Culmen's own components. Pass `culmenCatalogs` from `@culmen/solid/a2ui-catalog`, alone or beside the basic catalog, and give the agent the definition from `createA2uiCatalog`. Each component loads when a surface first shows it, and one inside another gets the context of its parent, so a group can control its members. `createA2uiRenderer` does the same for a component of your own that has a spec.
+
+  A spec's `data` can say that a value is a `url`, and whether the browser loads it.
+
+- a596df7: `A2uiSurface` renders A2UI 1.0, with function calls in both directions, several catalogs on one surface, `@index`, `formatString` with functions, Markdown text, live regions and component weights. It no longer renders 0.9.
+
+  To move over:
+
+  - Pass what the agent sends to `receiveA2uiMessage`, which returns the new surfaces and a `reply` to send when there is one.
+  - `onMessage` replaces `onAction` and gets every message for the agent. Set `agentFunctions` to let bindings and checks call the agent's functions and report their errors, which can both reveal what a person types before they submit it.
+  - `catalogs`, a record from catalog id to components and functions, replaces `catalog`, `functions` and `actions`. A function is now an object with `run`.
+  - `onDataChange` and `onMessage` pass `ChangeDetails`, and an edit can be refused.
+  - In core, `resolveA2uiSurface` replaces `resolveA2uiNode`, and `runA2uiAction` replaces `createA2uiAction` and `runA2uiLocalAction`.
+  - An action that an agent or the app presses no longer runs a function with `requiresUserActivation`, such as `openUrl`.
+
+- 2ccf748: Attachments shows a picture for an attachment with a `preview`, which is an address or the image file itself. PromptInput gives the preview of the images a person adds.
+- d7467aa: Avatar takes `presence`: online, away, busy or offline. Each has its own shape, and the accessible name says it.
+- 657496e: Dialog and AlertDialog now grow from 98% instead of 96%, so a wide one moves less. When you move from one IconButton to the next, the next label shows at once and without motion.
+- 0139ab5: AgentStatus has a `canceled` status, shown as a stop sign and the word "Canceled". Every status a run can have in `@culmen/core/engines/runs` can now be passed to it as it is.
+- be4ac30: Checkbox takes `indeterminate`, for a checkbox that turns a list on or off while only part of the list is on. Agents set the options one by one while it is mixed.
+- d0dd438: CodeBlock can number its lines, mark some of them, show a file name and fold long code behind a button. Copy still copies the whole code, and selected text carries no line numbers.
+- 057d503: Combobox can pick several choices with `multiple`, shown as removable chips. A choice's `group` lists it under a heading, `search` loads choices from a server as the user types, and `onCreate` offers to create the typed text when no choice matches it.
+- dbab76c: The specs of `Stat`, `Sparkline`, `Chart`, `Table`, `DataTable` and `FilterBar` list their `data`, so an agent can draw the first five. `getRowId` of `DataTable` is optional.
+- e12bef7: DataGrid takes `groupBy` and shows rows in groups that people can open and close. `collapsedGroups` controls which ones are closed.
+- 3aa9685: `DataGrid` can draw its rows as a tree with `isOutline`, from the `outline` that the source gives each row. People open and close a row with rows inside by pressing it or with the arrow keys. `bands` on a column names the headers above its own, and columns side by side share a band.
+- ecfd07a: People can select cells in DataGrid by dragging or with the keyboard, copy them to and from a spreadsheet, clear them, and undo their changes.
+- 42b7005: DataGrid takes `staged` and marks the cells an agent wants to change. People keep or undo one change, or all of them at once.
+- 835956a: A press outside a Dialog no longer closes it once someone has changed a field in it. `closeOnOutsidePress` overrides this.
+- 779d804: DiffView can fold long runs of unchanged lines behind a button that says which lines it holds: set `fold`. Pass the whole file as `newText` or `oldText`, and the lines the patch leaves out can be opened too. `openFolds` and `onOpenFoldsChange` control the open folds.
+- a037504: A person can keep or undo each change in DiffView. Stage one change per hunk of `diffHunks` with `createStagedChanges`, then pass `changes`, `onKeep` and `onUndo`. DiffView shows whether each change is waiting, saving, kept, undone or could not be saved, says the result to screen readers, and never edits text itself.
+- 4a2bc15: DiffView colors code by the language in the file name, or the one in `language`, and `highlight` takes another highlighter or `null` for plain text. `layout="split"` puts a removed line beside the line that replaces it, and falls back to one column when there is no room for two. `words` underlines the words that changed inside a replaced line. Code now reads left to right on a right-to-left page.
+- 1987623: The specs of `Stack`, `Grid`, `Card`, `Heading`, `Text`, `Link`, `Badge`, `Alert`, `Separator`, `Avatar` and `Tabs` list their `data`, so an agent can lay out a page with them.
+- 1a28ac0: `Icon` draws file types too, so `FileIcon` and `FileIconProvider` are gone. Write `<Icon icon={fileTypeIcon("src/app.tsx")} decorative />`, with `fileTypeIcon` from `@culmen/icons`, and drop the imports of `@culmen/css/file-icon.css` and `@culmen/icons/files.svg`. The `culmen-file-icon` class and `--culmen-file-icon-size` are now `culmen-icon` and `--culmen-icon-size`.
+
+  The 78 file types have Culmen's own drawings: a colored mark for lists, a line page, a filled page and two 3D pictures. `--culmen-icon-file` draws them all in one color. `fileTypeIcon` returns names such as `file-type-typescript`, and `fileTypes` lists the types in place of `fileIconNames`.
+
+- d9c7aaa: Agents can draw IconButton with A2UI: its spec lists the content it takes, and the Culmen catalogue has it.
+- c7be878: Every component that takes an icon accepts a name or an icon imported from `@culmen/icons`. `Icon` takes it as `icon`, which replaces `name`. `twoTone` colors the part that carries the meaning, and `animated` plays the icon's motion once on hover and keyboard focus, over the new `duration.icon` token.
+- 7579984: An icon given by its name, such as `icon="search"`, draws with no setup, in `A2uiSurface` too. The first one that shows loads the drawings of every icon, and an app that only imports icons never downloads them. `@culmen/icons` exports `loadIcon` and `loadedIcon`.
+- b99956b: An icon that changes, such as copy to copied, keeps the shapes both icons share and brings in the others. Imported icons do this best, because one given by name comes in whole. Nothing moves for people who ask for reduced motion.
+- 363a51d: Two larger spacing steps, `--culmen-space-16` (4rem) and `--culmen-space-20` (5rem), for space between page sections. The `gap` of Stack and Grid now takes every whole step from 0 to 20. No existing value changes.
+- 56f211e: MessageActions is now hidden at rest. It appears while the pointer is over the element that directly holds it, on focus, once rated, and always on touch screens. Give each message its own element, or set `visibility="always"` to keep the row shown as before. It takes the app's own `actions`, and shows copy, retry and rating only when the app handles them.
+- ff5584c: MessageFeed, which was ConversationWindow, passes `children` an accessor, as VirtualList does, so a message that streams changes in place instead of being rebuilt. Change `{(turn) => <Message>{turn.text}</Message>}` to `{(turn) => <Message>{turn().text}</Message>}`.
+- ff5584c: `ConversationWindow` is now `MessageFeed`. The old name is gone.
+
+  To move over:
+
+  - Import `MessageFeed` from `@culmen/solid/message-feed`, `message-feed.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-feed`.
+  - In your own CSS, `culmen-conversation-window` in class names and custom properties becomes `culmen-message-feed`.
+  - In core, `windowConversation` is now `windowMessages`, and the type of what it returns is `MessageWindow`.
+
+- c5a5b63: `Branch` is now `MessageVersions`, because it steps through the versions of a message. The old name is gone.
+
+  To move over:
+
+  - Import `MessageVersions` from `@culmen/solid/message-versions`, `message-versions.css` from `@culmen/css`, and the spec from `@culmen/core/specs/message-versions`.
+  - In your own CSS, `culmen-branch` in class names becomes `culmen-message-versions`, and `--culmen-branch-fg` becomes `--culmen-message-versions-fg`.
+  - `branchMessages` is now `messageVersionsMessages`, and translation keys start with `messageVersions.` instead of `branch.`.
+
+- 80e47a3: The specs of `Progress`, `Meter`, `DescriptionList`, `Accordion`, `Empty`, `Item` and `Stepper` list their `data`, so an agent can use them.
+- 2120636: `Progress`, `Meter`, `DescriptionList`, `Accordion`, `Empty` and `Item` are now also components that draw the whole thing from props, such as `<Progress label="Uploading" value={40} />`. Their parts work as before.
+- 2d411d1: `IconProvider` is gone, because every icon draws with no setup, and components such as Dialog, Alert, Calendar and Toast import the ones they draw. Remove `<IconProvider sprite={sprite}>` around your app and the import of its sprite. Give `Icon` an icon imported from `@culmen/icons`, such as `<Icon icon={approvalIcon} decorative />`, or keep giving a name. For filled icons, import them from `@culmen/icons/filled`. The sprites are still in `@culmen/icons` for markup you write yourself.
+
+  `alertIcons`, `toastIcons`, `planStepIcons`, `toolCallIcons` and `agentStatusIcons` in `@culmen/core` now hold the drawings instead of their names. Read `.name` for the name.
+
+- 74eb2eb: Components that show how far work has got share one prop name, `status`, and one set of words.
+
+  To move over:
+
+  - ToolCall and AgentStatus take `status` instead of `state`, and carry `data-status` instead of `data-state`.
+  - ToolCall: `input-streaming` is now `preparing`, `awaiting-approval` is `waiting`, and `succeeded` is `done`. A tool call in a `ChatMessage` has `status` too, so convert messages you have stored. The AG-UI and TanStack AI adapters give the new words.
+  - AgentStatus: `working` is now `running`, and `error` is `failed`.
+  - TerminalOutput: `succeeded` is now `done`.
+  - A step of a Plan: `active` is now `running`.
+  - An attachment: `error` is now `failed`.
+  - In core, `ToolCallState`, `toolCallStates` and `ToolCallNextState` are now `ToolCallStatus`, `toolCallStatuses` and `ToolCallNextStatus`. `AgentStatusState` and `agentStatusStates` are now `RunStatus` and `runStatuses`. `ToolCallStateName` from `@culmen/solid/tool-call` is now `ToolCallStatusName`.
+  - In `@culmen/core/engines/runs`, the event `run.state` with `state` is now `run.status` with `status`, and a run takes the same words as AgentStatus. Convert run logs you have stored, with the tool calls and plan steps inside them.
+  - Translation keys follow the words, such as `toolCall.done` and `agentStatus.running`. The texts are the same.
+
+- bf97a1f: Question picks an answer with the keys 1 to 9 while focus is inside it, and shows each answer's number.
+- 7be443f: Select can pick several choices with `multiple`, put a search field at the top of the list with `searchable`, and show a clear button with `clearable`. A choice's `group` lists it under a heading.
+- 65f6922: Separator is a plain `div` and no longer loads UI SDK, so alone it is 0.4 kB after gzip instead of 14.8 kB. It takes the props of a native `div`, without UI SDK's `render`, and its `class` and `style` no longer take a function.
+- 9ef2030: Add AgentPresence, which draws a frame with the agent's name around the control it is using.
+- 9e7f1b1: Add Annotations, which shows the comments of people and agents beside a piece of content and marks the passages they are about without changing it. The person selects text with a mouse, a finger or the keyboard to comment on it, and what they write stays until it is saved.
+- 876a188: Add ArtifactPanel, which shows the documents, code, pictures and pages an agent made beside the conversation. It switches between artifacts, versions and views, keeps each one's scroll place, and names a newer version instead of moving a person who is reading.
+- 7a18009: Add Autocomplete, a text field that suggests as the person types and accepts any text.
+- dd63936: Add AvatarGroup, overlapping avatars with a count of the rest.
+- 4f6c99e: Add Board. Cards move between columns by dragging, with the keyboard or from a menu, and an app can refuse any move.
+- d75a996: Add ChangeReview, which lists what agents changed so the person can keep or undo it.
+- 923c5f0: Add CheckboxGroup, which lets the user pick any number of options and can require at least one.
+- b5328d9: Add ColorPicker, a field for a color, typed or picked from a popup that loads when it is first needed.
+- f8837f8: Add DashboardGrid, where people move, resize and remove tiles such as charts and stats by dragging, with the keyboard or from a menu.
+- 4c815a9: Add DataGrid, a table for reading and editing large sets of rows with the keyboard. Rows load as the person scrolls, columns can be pinned, and edits save on their own, with conflicts and rejections shown on the cell.
+- 0198964: Add FilePreview, which shows the picture in an image file, from an address or the file itself, or else the icon of the file.
+- 750a376: Add FlowCanvas, where people add, connect and move the nodes of a workflow by dragging, with the keyboard or from a menu.
+- 73078d2: Add Gantt, a project plan where tasks can wait for each other. Before a move changes anything, it shows which linked tasks move too and asks a person to confirm.
+- 942b73e: Add GenerativeMarkdown, which shows an agent's Markdown with Culmen components in it while it streams. It reads the tags as data and never runs what the agent writes.
+- e084f65: Add Handoff. It passes work from an agent to a person, who takes over, declines or gives it back with a note, and records a handoff between agents.
+- bd016f6: Add Highlight, which marks the parts of a text that match a search, or the passages it is given.
+- 59a7814: Add InlineEdit, a text that turns into a field where it stands and saves with Enter or on leaving it.
+- 379332f: Add Listbox, a list of options that stays in view and picks one or several.
+- 4c9ac75: Add LiveView. It shows the screen an agent works on, marks where the agent points, and lets the person take over and give it back.
+- 3304899: Add McpAppFrame, which shows the interface an MCP server sends as HTML in a sandbox. The app reaches only the domains its `policy` names, and asks the host for everything else through callbacks that can refuse.
+- 51e81f7: Add MemoryPanel. It lists what an agent remembers, and the person adds, corrects or removes a memory, or stops the agent from remembering more.
+- 0a68613: Add PermissionRules. The person sets for each action whether an agent may do it, has to ask first or may never do it.
+- fc3950f: Add `PivotTable`, which summarizes rows by the fields a person picks. Groups open and close, with subtotals and totals, and menus change what goes in rows, columns and values. The menus load when a person first points at the fields or moves the focus there.
+- 7f677e0: Add PlanReview, where a person reviews the plan an agent proposes. It says what changed since the last version, takes comments on any step, and approves, asks for changes or rejects. A newer version never replaces the one on screen, and cannot be approved before the person has seen it.
+- 9a1ad29: Add Rating, a score in stars that a person sets, or that shows an average.
+- c6cfb0b: Add Reactions, the emoji that people and agents set on a message. Each has a name, a count and the people behind it, and pressing one adds or removes your own.
+- b8fec10: Add RequestInbox, a list of the approvals and questions that wait for a person across all agent runs. It says how many runs each request holds up, announces new ones, and opens the next request when the open one is answered, withdrawn or expired.
+- 9878f9c: Add ResourceTimeline, which shows the bookings of people, rooms or machines in rows. A booking moves to another time or row by dragging, with the keyboard or in a form.
+- 7d2bec5: Add RunTimeline, which shows when each agent run and tool call worked, waited and failed. A person moves its handle to look back at any moment.
+- 7a9ad62: Add RunTree, which nests agent runs under the run that started them. Each run shows its status, and a closed branch still shows how many requests wait inside it.
+- 27ce450: Add Scheduler, a calendar of events by day, week or month. Events move by dragging, with the keyboard or in a form, and an app can refuse any move.
+- c5ad1bb: Add SegmentedControl, which picks one of a few short options shown side by side, such as a list or board view.
+- 3fcda49: Add TagsInput, a field that turns typed or pasted text into removable tags.
+- c07eb3c: Add Timeline, the dated events of one record grouped by day or month.
+- dd66548: Add TypingIndicator, which says who is writing a message. Screen readers hear it only when typing starts.
+- bf02505: Add UsageBudget, a Meter that says how much of a budget is used and how much is left or over, in the current locale. It warns from a share you set and turns to danger at the limit. An amount that is `NaN` reads as "Unknown", with an empty bar.
+- 71e578c: Add VirtualList, a scrolling list for thousands of rows of any height. Rows can load at either end without moving what the person reads.
+- 667c9ea: Add VoiceInput. A person speaks instead of typing, and the app turns the sound into text.
+- 1263c54: The `culmen` skill now says how much space to put between things and how to add motion, and `llms.txt` points to it.
+- 3420a9b: `Stat.Label` takes `href`, which makes the whole stat one link named by its label.
+- 14aac47: `browserStorage` from `@culmen/core/url-state` keeps settings such as a collapsed sidebar in local storage, through `createUrlState`. A page rendered on a server hydrates with the defaults first, then takes the state from the URL or from storage. A custom source can say what the server read with `readOnServer`.
+- 426a014: DataTable has a `loading` prop: placeholder rows until the first rows arrive, then the rows stay while a line under the header pulses. The table is marked busy and the wait is announced.
+- f9ea98e: DataTable rows can expand: `rowDetail` renders detail in a full-width row under a row, `rowExpandable` leaves rows out, and `expanded`, `defaultExpanded` and `onExpandedChange` control which rows are open.
+- 88ba71c: With `selectAllRows`, DataTable offers to select every row once the page is selected. A `manual` table reports it with `onAllRowsSelectedChange`, controlled by `allRowsSelected` or `defaultAllRowsSelected`, and `bulkActions` gets it as a second argument.
+- 5d90b61: Table and DataTable take `stickyHeader`, which keeps the column names and sort buttons in view while the rows scroll. Set `--culmen-table-header-inset` to the height of a pinned page header above the table.
+- a24f8a9: DataTable columns can take `total`, which adds a totals row over every row that passes the filters. A `manual` table shows the values passed in `totals` instead.
+- d7fef03: TerminalOutput can follow the end of output as it arrives, number and mark its lines and fold long output behind a button.
+- 7edfc8a: TextArea takes `grow`, which makes the field as tall as its text in browsers with `field-sizing`, and in Solid `characterLimit`, which shows how many characters are left and blocks the form while there are too many.
+- 29d40f4: TextArea takes `submitShortcut="mod+enter"`, so Ctrl+Enter or Cmd+Enter submits its form.
+- 1579e13: Ctrl+Z, or Cmd+Z on a Mac, runs the latest undo of any Toaster on the page when no text field has focus. Wrap the action in `undoAction` to mark it: `action: undoAction({ label: "Undo", onAction })`. An undo runs once per toast, also when `dismiss: false` keeps the toast and both the button and the keys are used.
+- 147fd99: Agents can draw ToggleGroup with A2UI, with Toggles inside it: its spec lists the content it takes, and the Culmen catalogue has it.
+- 0ba0e97: `Card`, `Alert`, `Avatar` and `Tabs` are now also components that draw the whole thing from props, such as `<Card title="Plan" footer={actions}>`. Their parts work as before.
+
+  The markup of `Avatar` names the person on the root, with `role="img"` and `aria-label`, so a screen reader reads the name and not the initials.
+
+- 32feced: `Stat` and `Table` are now also components that draw the whole thing from props, such as `<Stat label="Revenue" value="$48,250">` and `<Table caption="Bookings" columns={columns} rows={rows}>`. Their parts work as before.
+
+### Patch Changes
+
+- 8eec58a: Changes that an agent makes through `changeAs` now say so in Accordion, AlertDialog, Calendar, Carousel, Collapsible, Dialog, Drawer, HoverCard, Menu, NavigationMenu, Pagination, Popover, Resizable, Tabs, Toggle, ToggleGroup, Tooltip and Tree, as they already did in the form controls.
+- 7abb679: A chart no longer draws or reads out a missing value as 0. A line or an area has a gap there, and the tooltip and the data table stay empty.
+- 4a33c67: RadioGroup and NativeSelect keep the person's choice when the app gives them new `items`, a new `defaultValue` or another new prop, such as `invalid` after a failed submit. When their form is reset, they go back to their current `defaultValue` instead of being emptied. A NativeSelect without a value, a default or a placeholder keeps its option too, so a form still sends it.
+- 2ba959f: Combobox keeps showing the label of a chosen item that leaves `items`, and goes back to the current label when someone types and gives up.
+- 96a5a51: MessageFeed finishes a smooth scroll past messages it has not measured yet, and keeps the reader's place when the window gets narrower or wider.
+- b6fc261: DataTable loads its column menu when a person first points at, focuses or presses the Columns button, so a table's first download is 39 kB smaller after gzip.
+- 78bc0ad: CommandPalette renders long lists in steps of 50 commands, so it opens quickly with thousands. Typing now puts the best match first. A command can appear in more than one group.
+- b242377: TextField, TextArea, InputGroup, Checkbox and Switch keep what the person entered when another prop changes, such as `invalid` after a failed submit. They and Slider go back to their default when the form is reset.
+- efc9729: Components fit narrow screens. A wide DataTable scrolls inside its own frame, now in a `culmen-data-table__scroll` element, instead of pushing the page sideways. The frame takes keyboard focus, so arrow keys can scroll it. With `stickyHeader` it does neither, because the header sticks to the page. Tabs wrap to a second row when they do not fit. Card, Item and Empty count their padding in the width you give them. The open panel of NavigationMenu and the calendar of the date pickers stay on the screen, and Calendar centers its months when they wrap or have room to spare.
+- 9ae77ee: Stop the warning that IconButton logged in development when its tooltip loaded.
+- 663da4a: Components that show a list keep its elements, focus and typed text when they are given an equal copy of their data. This covers ActivityLog, Annotations, Chart, Combobox, DataGrid, DataTable, ErrorSummary, FileChanges, Plan, PlanReview, PromptEditor, PromptInput, Question, SegmentedBar, Select, ShortcutList, Sources, Stepper, Table and Tree.
+- 902cd5f: Markdown and CodeBlock change only the text that grew while a response streams. They used to rebuild the whole open list, table or code block on every token, which also lost a text selection inside it.
+- 128e77c: `OtpField` draws at most 32 boxes, and at least one.
+- a805055: OtpField submits the `value` from the app after a form reset.
+- 4f0159c: Plan keeps the elements of its steps when a new plan arrives, so only what changed is drawn again.
+- 98f68ea: Component summaries are short, so the docs index and search results are quicker to read. A spec can list the finer points of how a component behaves in `behavior`, and its docs page shows them under Behavior.
+- d5e9bc3: MessageFeed keeps the reader's place when older messages load above, and when a message above the view turns out taller or shorter than expected. A reader at the newest message stays there.
+- cc47ab9: DataTable's "select all" checkbox shows a tick, not a dash, once every row on the page is selected.
+- 701aa8b: `DataTable` follows rows, columns and filters that a Solid store changes in place. `DataGrid` does the same for its columns and filters.
+- Updated dependencies [4016ea9]
+- Updated dependencies [a3a0a13]
+- Updated dependencies [a596df7]
+- Updated dependencies [cf19197]
+- Updated dependencies [4977994]
+- Updated dependencies [b72062c]
+- Updated dependencies [2ccf748]
+- Updated dependencies [d7467aa]
+- Updated dependencies [a81f072]
+- Updated dependencies [cca8bc4]
+- Updated dependencies [657496e]
+- Updated dependencies [0139ab5]
+- Updated dependencies [7abb679]
+- Updated dependencies [be4ac30]
+- Updated dependencies [d0dd438]
+- Updated dependencies [2f66fdc]
+- Updated dependencies [057d503]
+- Updated dependencies [10b301d]
+- Updated dependencies [9b894bd]
+- Updated dependencies [9ef2030]
+- Updated dependencies [9e7f1b1]
+- Updated dependencies [876a188]
+- Updated dependencies [89dc3e1]
+- Updated dependencies [7a18009]
+- Updated dependencies [dd63936]
+- Updated dependencies [de22692]
+- Updated dependencies [4f6c99e]
+- Updated dependencies [888d31f]
+- Updated dependencies [d75a996]
+- Updated dependencies [923c5f0]
+- Updated dependencies [b5328d9]
+- Updated dependencies [1a53f78]
+- Updated dependencies [f8837f8]
+- Updated dependencies [4c815a9]
+- Updated dependencies [0198964]
+- Updated dependencies [750a376]
+- Updated dependencies [73078d2]
+- Updated dependencies [942b73e]
+- Updated dependencies [e35e0f9]
+- Updated dependencies [ab4bd5b]
+- Updated dependencies [b8897b4]
+- Updated dependencies [acdaffe]
+- Updated dependencies [d634330]
+- Updated dependencies [c8da9c9]
+- Updated dependencies [040aced]
+- Updated dependencies [42b7005]
+- Updated dependencies [d0d261b]
+- Updated dependencies [df429d5]
+- Updated dependencies [e084f65]
+- Updated dependencies [bd016f6]
+- Updated dependencies [59a7814]
+- Updated dependencies [379332f]
+- Updated dependencies [4c9ac75]
+- Updated dependencies [3304899]
+- Updated dependencies [808f320]
+- Updated dependencies [51e81f7]
+- Updated dependencies [382bc4b]
+- Updated dependencies [0a68613]
+- Updated dependencies [f92ed68]
+- Updated dependencies [fc3950f]
+- Updated dependencies [7f677e0]
+- Updated dependencies [9a1ad29]
+- Updated dependencies [c6cfb0b]
+- Updated dependencies [b8fec10]
+- Updated dependencies [9878f9c]
+- Updated dependencies [7d2bec5]
+- Updated dependencies [7a9ad62]
+- Updated dependencies [0ebc0de]
+- Updated dependencies [27ce450]
+- Updated dependencies [c5ad1bb]
+- Updated dependencies [3fcda49]
+- Updated dependencies [1f268ef]
+- Updated dependencies [a914721]
+- Updated dependencies [c07eb3c]
+- Updated dependencies [dd66548]
+- Updated dependencies [bf02505]
+- Updated dependencies [71e578c]
+- Updated dependencies [667c9ea]
+- Updated dependencies [c13c5af]
+- Updated dependencies [9ef2030]
+- Updated dependencies [9e7f1b1]
+- Updated dependencies [876a188]
+- Updated dependencies [7a18009]
+- Updated dependencies [dd63936]
+- Updated dependencies [4f6c99e]
+- Updated dependencies [d75a996]
+- Updated dependencies [923c5f0]
+- Updated dependencies [b5328d9]
+- Updated dependencies [f8837f8]
+- Updated dependencies [4c815a9]
+- Updated dependencies [0198964]
+- Updated dependencies [750a376]
+- Updated dependencies [73078d2]
+- Updated dependencies [942b73e]
+- Updated dependencies [e084f65]
+- Updated dependencies [bd016f6]
+- Updated dependencies [59a7814]
+- Updated dependencies [379332f]
+- Updated dependencies [4c9ac75]
+- Updated dependencies [3304899]
+- Updated dependencies [51e81f7]
+- Updated dependencies [0a68613]
+- Updated dependencies [fc3950f]
+- Updated dependencies [7f677e0]
+- Updated dependencies [9a1ad29]
+- Updated dependencies [c6cfb0b]
+- Updated dependencies [b8fec10]
+- Updated dependencies [9878f9c]
+- Updated dependencies [7d2bec5]
+- Updated dependencies [7a9ad62]
+- Updated dependencies [27ce450]
+- Updated dependencies [c5ad1bb]
+- Updated dependencies [3fcda49]
+- Updated dependencies [c07eb3c]
+- Updated dependencies [dd66548]
+- Updated dependencies [bf02505]
+- Updated dependencies [71e578c]
+- Updated dependencies [667c9ea]
+- Updated dependencies [dbab76c]
+- Updated dependencies [e12bef7]
+- Updated dependencies [3aa9685]
+- Updated dependencies [ecfd07a]
+- Updated dependencies [42b7005]
+- Updated dependencies [1ce65a3]
+- Updated dependencies [0223b67]
+- Updated dependencies [835956a]
+- Updated dependencies [10db628]
+- Updated dependencies [779d804]
+- Updated dependencies [a037504]
+- Updated dependencies [4a2bc15]
+- Updated dependencies [1987623]
+- Updated dependencies [379dd12]
+- Updated dependencies [78bc0ad]
+- Updated dependencies [03133c9]
+- Updated dependencies [1a28ac0]
+- Updated dependencies [efc9729]
+- Updated dependencies [ae9d91d]
+- Updated dependencies [4ba92a1]
+- Updated dependencies [d9c7aaa]
+- Updated dependencies [bde4b3f]
+- Updated dependencies [5c2d57f]
+- Updated dependencies [c7be878]
+- Updated dependencies [7579984]
+- Updated dependencies [b99956b]
+- Updated dependencies [93dc7ac]
+- Updated dependencies [363a51d]
+- Updated dependencies [350957f]
+- Updated dependencies [32a93df]
+- Updated dependencies [4d5a2d9]
+- Updated dependencies [57f8507]
+- Updated dependencies [902cd5f]
+- Updated dependencies [56f211e]
+- Updated dependencies [ff5584c]
+- Updated dependencies [c5a5b63]
+- Updated dependencies [10f72b3]
+- Updated dependencies [80e47a3]
+- Updated dependencies [2120636]
+- Updated dependencies [0febcfd]
+- Updated dependencies [2d411d1]
+- Updated dependencies [74eb2eb]
+- Updated dependencies [43b11ce]
+- Updated dependencies [128e77c]
+- Updated dependencies [1a4d2e0]
+- Updated dependencies [e1bb1fd]
+- Updated dependencies [c199128]
+- Updated dependencies [bf97a1f]
+- Updated dependencies [2c342fc]
+- Updated dependencies [b19bc45]
+- Updated dependencies [9e884fb]
+- Updated dependencies [dbe2bc0]
+- Updated dependencies [6e580b3]
+- Updated dependencies [a3ba707]
+- Updated dependencies [81689e0]
+- Updated dependencies [b7051dc]
+- Updated dependencies [edf0fc0]
+- Updated dependencies [97ff1d9]
+- Updated dependencies [cf24176]
+- Updated dependencies [b0318f5]
+- Updated dependencies [ac78130]
+- Updated dependencies [a9e2dad]
+- Updated dependencies [9bfbe87]
+- Updated dependencies [7be443f]
+- Updated dependencies [98f68ea]
+- Updated dependencies [046076f]
+- Updated dependencies [d5e9bc3]
+- Updated dependencies [e051e84]
+- Updated dependencies [f0ceebd]
+- Updated dependencies [3420a9b]
+- Updated dependencies [14aac47]
+- Updated dependencies [426a014]
+- Updated dependencies [f9ea98e]
+- Updated dependencies [88ba71c]
+- Updated dependencies [5d90b61]
+- Updated dependencies [a24f8a9]
+- Updated dependencies [4045af3]
+- Updated dependencies [d7fef03]
+- Updated dependencies [7edfc8a]
+- Updated dependencies [29d40f4]
+- Updated dependencies [1579e13]
+- Updated dependencies [147fd99]
+- Updated dependencies [cd0935a]
+- Updated dependencies [29e64f0]
+- Updated dependencies [0ba0e97]
+- Updated dependencies [32feced]
+  - @culmen/core@0.4.0
+  - @culmen/css@0.4.0
+  - @culmen/icons@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
