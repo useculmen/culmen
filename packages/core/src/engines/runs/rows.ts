@@ -1,16 +1,16 @@
 import { newestVersion, type ArtifactRow, type ArtifactVersionRow } from "../../artifact-panel.ts";
-import type { AttentionRow } from "../../attention-inbox.ts";
+import type { RequestRow } from "../../request-inbox.ts";
 import type { PlanComment, PlanReviewState, PlanVersion } from "../../plan-review.ts";
 import type { RunSpan, RunTimelineRow } from "../../run-timeline.ts";
 import type { RunRow } from "../../run-tree.ts";
 import type { ApprovalDecision, ApprovalOption, ArtifactRef } from "./events.ts";
 import {
   anchorStatus,
-  attentionItems,
+  requestItems,
   childRuns,
   runTree,
   usageOf,
-  type AttentionItem,
+  type RequestItem,
   type RunNode,
 } from "./selectors.ts";
 import {
@@ -28,21 +28,21 @@ export interface UsageRow {
   format?: Intl.NumberFormatOptions;
 }
 
-export const attentionRowId = (runId: string, requestId: string) =>
+export const requestRowId = (runId: string, requestId: string) =>
   JSON.stringify([runId, requestId]);
 
-export const attentionRows = (
+export const requestRows = (
   state: RunsState,
   now: number,
-  noteOf?: (item: AttentionItem) => string | undefined,
-): AttentionRow[] =>
-  attentionItems(state, now).map((item) => {
+  noteOf?: (item: RequestItem) => string | undefined,
+): RequestRow[] =>
+  requestItems(state, now).map((item) => {
     const { request, runId, blocks } = item;
     const agent = state.runs.get(runId)?.agentId;
     const detail = request.kind === "approval" ? request.detail : undefined;
     const note = noteOf?.(item);
     return {
-      id: attentionRowId(runId, request.id),
+      id: requestRowId(runId, request.id),
       title: request.title,
       kind: request.kind,
       blocks: blocks.length,

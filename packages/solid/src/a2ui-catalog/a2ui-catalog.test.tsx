@@ -128,7 +128,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Table: { caption: "Seats", columns, rows },
   DataTable: { caption: "Seats", columns, data: rows },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
-  AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
+  RequestInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
   RunTimeline: {
     items: [
       {

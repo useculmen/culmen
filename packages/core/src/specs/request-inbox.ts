@@ -1,24 +1,24 @@
-import { attentionKindIcons, attentionKinds, type AttentionKind } from "../attention-inbox.ts";
+import { requestKindIcons, requestKinds, type RequestKind } from "../request-inbox.ts";
 import { defineSpec } from "../index.ts";
 
 const row = (
-  kind: AttentionKind,
+  kind: RequestKind,
   word: string,
   title: string,
   { detail, agent, note, blocks }: Record<"detail" | "agent" | "note" | "blocks", string>,
   open: boolean,
 ) =>
-  `<li class="culmen-attention-inbox__item"><button class="culmen-attention-inbox__row" type="button" tabindex="${open ? "0" : "-1"}"${open ? ' aria-current="true"' : ""}><svg class="culmen-icon culmen-attention-inbox__icon" data-size="sm" aria-hidden="true"><use href="#${attentionKindIcons[kind].name}"></use></svg><span class="culmen-attention-inbox__content"><span class="culmen-attention-inbox__title">${title}</span>${detail && `<span class="culmen-attention-inbox__detail">${detail}</span>`}<span class="culmen-attention-inbox__meta"><span class="culmen-attention-inbox__kind">${word}</span><span class="culmen-attention-inbox__agent">${agent}</span>${note && `<span class="culmen-attention-inbox__note">${note}</span>`}</span>${blocks && `<span class="culmen-attention-inbox__blocks">${blocks}</span>`}</span></button></li>`;
+  `<li class="culmen-request-inbox__item"><button class="culmen-request-inbox__row" type="button" tabindex="${open ? "0" : "-1"}"${open ? ' aria-current="true"' : ""}><svg class="culmen-icon culmen-request-inbox__icon" data-size="sm" aria-hidden="true"><use href="#${requestKindIcons[kind].name}"></use></svg><span class="culmen-request-inbox__content"><span class="culmen-request-inbox__title">${title}</span>${detail && `<span class="culmen-request-inbox__detail">${detail}</span>`}<span class="culmen-request-inbox__meta"><span class="culmen-request-inbox__kind">${word}</span><span class="culmen-request-inbox__agent">${agent}</span>${note && `<span class="culmen-request-inbox__note">${note}</span>`}</span>${blocks && `<span class="culmen-request-inbox__blocks">${blocks}</span>`}</span></button></li>`;
 
 export default defineSpec({
-  name: "AttentionInbox",
+  name: "RequestInbox",
   category: "agents",
   status: "beta",
   summary:
     "Lists the approvals and questions that wait for a person across all agent runs, and opens the next one when the open one is gone.",
   behavior: [
     "The app renders the open request beside the inbox, with ApprovalRequest or Question. The inbox has no answer buttons.",
-    "Rows keep the order of `items`. `attentionRows` from `@culmen/core/engines/runs` puts first the request that holds up the most runs.",
+    "Rows keep the order of `items`. `requestRows` from `@culmen/core/engines/runs` puts first the request that holds up the most runs.",
     'When the open request leaves `items`, the row that followed it opens, or the last row. `onValueChange` gets the reason "item-removed", and null when no row is left. A press has the reason "item-press".',
     "When the row with keyboard focus leaves, focus moves to the row that opens in its place, or to the empty text. When a request arrives while the empty text has focus, focus moves to its row. Focus anywhere else stays where it is.",
     "New requests are announced politely: one by its title, several by how many there are.",
@@ -53,7 +53,7 @@ export default defineSpec({
         title: { type: "string", required: true, holds: "What the agent asks" },
         kind: {
           type: "option",
-          options: attentionKinds,
+          options: requestKinds,
           required: true,
           holds: "Whether the agent asks for an approval or an answer",
         },
@@ -79,15 +79,15 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<div class="culmen-attention-inbox" role="group" aria-label="Requests for you"><ul class="culmen-attention-inbox__list">${row("approval", "Approval", "Run the database migration", { detail: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { detail: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    html: `<div class="culmen-request-inbox" role="group" aria-label="Requests for you"><ul class="culmen-request-inbox__list">${row("approval", "Approval", "Run the database migration", { detail: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { detail: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
     slots: {},
     attributes: {},
   },
   dataAttributes: [],
   cssVars: [
-    "--culmen-attention-inbox-gap",
-    "--culmen-attention-inbox-padding",
-    "--culmen-attention-inbox-current-bg",
+    "--culmen-request-inbox-gap",
+    "--culmen-request-inbox-padding",
+    "--culmen-request-inbox-current-bg",
   ],
   keyboard: {
     ArrowDown: "focus the next request",

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  attentionItems,
+  requestItems,
   createRunLog,
   type Actor,
   type Answer,
@@ -89,7 +89,7 @@ test("asks again when a later run uses the same interrupt id", async () => {
   await answer("t", "i", approve);
   receive(start("2"));
   receive(ask);
-  const [item] = attentionItems(log.state(), 1);
+  const [item] = requestItems(log.state(), 1);
   await answer("t", item!.request.id, deny);
   expect(resumed).toEqual([
     [{ interruptId: "i", status: "resolved", payload: { approved: true } }],

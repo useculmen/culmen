@@ -127,7 +127,7 @@ export default defineSpec({
     "Picking the run whose conversation, plan or files show beside the tree",
   ],
   doNotUseWhen: [
-    "A list of everything that waits for a person: use AttentionInbox",
+    "A list of everything that waits for a person: use RequestInbox",
     "The steps one agent works through: use Plan",
     "Files, pages or categories: use Tree",
   ],

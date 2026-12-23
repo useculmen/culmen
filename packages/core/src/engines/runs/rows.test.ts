@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import type { ToolCallState } from "../../tool-call.ts";
 import {
   artifactRows,
-  attentionRowId,
-  attentionRows,
+  requestRowId,
+  requestRows,
   createRunLog,
   createRunReplay,
   planReviewRow,
@@ -51,9 +51,9 @@ test("shows each open request with its agent, its note and how many runs it hold
     at: 3,
     request: { kind: "question", id: "r2", title: "Which day?", options: [] },
   });
-  expect(attentionRows(log.state(), 4, note)).toEqual([
+  expect(requestRows(log.state(), 4, note)).toEqual([
     {
-      id: attentionRowId("db", "r1"),
+      id: requestRowId("db", "r1"),
       title: "Run it",
       kind: "approval",
       agent: "db-agent",
@@ -62,7 +62,7 @@ test("shows each open request with its agent, its note and how many runs it hold
       blocks: 1,
     },
     {
-      id: attentionRowId("db", "r2"),
+      id: requestRowId("db", "r2"),
       title: "Which day?",
       kind: "question",
       agent: "db-agent",
@@ -72,8 +72,8 @@ test("shows each open request with its agent, its note and how many runs it hold
 });
 
 test("gives two requests different row ids whatever their ids hold", () => {
-  expect(attentionRowId("a:b", "c")).not.toBe(attentionRowId("a", "b:c"));
-  expect(attentionRowId('a","b', "c")).not.toBe(attentionRowId("a", 'b","c'));
+  expect(requestRowId("a:b", "c")).not.toBe(requestRowId("a", "b:c"));
+  expect(requestRowId('a","b', "c")).not.toBe(requestRowId("a", 'b","c'));
 });
 
 test("nests runs with their state and what waits in each branch", () => {

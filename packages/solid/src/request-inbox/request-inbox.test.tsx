@@ -1,21 +1,21 @@
-import "@culmen/css/attention-inbox.css";
-import { attentionFixture, describeAttentionInbox } from "@culmen/conformance/attention-inbox";
-import type { AttentionRow, ChangeDetails } from "@culmen/core";
+import "@culmen/css/request-inbox.css";
+import { requestFixture, describeRequestInbox } from "@culmen/conformance/request-inbox";
+import type { RequestRow, ChangeDetails } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { AttentionInbox, type AttentionInboxProps } from "./attention-inbox.tsx";
+import { RequestInbox, type RequestInboxProps } from "./request-inbox.tsx";
 
-describeAttentionInbox((props, container) => {
+describeRequestInbox((props, container) => {
   const stop = render(
-    () => <AttentionInbox items={attentionFixture} defaultValue="migration" {...props} />,
+    () => <RequestInbox items={requestFixture} defaultValue="migration" {...props} />,
     container,
   );
   flush();
   return stop;
 });
 
-const row = (id: string, rest: Partial<AttentionRow> = {}): AttentionRow => ({
+const row = (id: string, rest: Partial<RequestRow> = {}): RequestRow => ({
   id,
   title: `Request ${id}`,
   kind: "approval",
@@ -23,20 +23,20 @@ const row = (id: string, rest: Partial<AttentionRow> = {}): AttentionRow => ({
 });
 
 const button = (id: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>(".culmen-attention-inbox__row")].find((entry) =>
+  [...document.querySelectorAll<HTMLButtonElement>(".culmen-request-inbox__row")].find((entry) =>
     entry.textContent.includes(`Request ${id}`),
   );
 
 let dispose = () => {};
 
-const mount = (props: Partial<AttentionInboxProps> = {}, given = ["a", "b", "c"]) => {
+const mount = (props: Partial<RequestInboxProps> = {}, given = ["a", "b", "c"]) => {
   const [items, setItems] = createSignal(given.map((id) => row(id)));
   const onValueChange = vi.fn<(value: string | null, details: ChangeDetails) => void>();
   dispose = render(
     () => (
       <main>
         <button id="outside">Outside</button>
-        <AttentionInbox items={items()} defaultValue="b" onValueChange={onValueChange} {...props} />
+        <RequestInbox items={items()} defaultValue="b" onValueChange={onValueChange} {...props} />
       </main>
     ),
     document.body,
@@ -44,20 +44,20 @@ const mount = (props: Partial<AttentionInboxProps> = {}, given = ["a", "b", "c"]
   flush();
   return {
     onValueChange,
-    show: async (...next: (string | AttentionRow)[]) => {
+    show: async (...next: (string | RequestRow)[]) => {
       setItems(next.map((entry) => (typeof entry === "string" ? row(entry) : entry)));
       flush();
       await Promise.resolve();
     },
     open: () =>
       document
-        .querySelector('[aria-current="true"] .culmen-attention-inbox__title')
+        .querySelector('[aria-current="true"] .culmen-request-inbox__title')
         ?.textContent.replace("Request ", ""),
     said: () => document.querySelector("[aria-live]")!.textContent,
   };
 };
 
-describe("AttentionInbox while requests come and go", () => {
+describe("RequestInbox while requests come and go", () => {
   afterEach(() => {
     dispose();
     document.body.replaceChildren();
@@ -79,7 +79,7 @@ describe("AttentionInbox while requests come and go", () => {
     const { onValueChange, show } = mount({ empty: "All caught up" });
     await show();
     expect(onValueChange.mock.calls[0]![0]).toBeNull();
-    expect(document.querySelector(".culmen-attention-inbox__empty")!.textContent).toBe(
+    expect(document.querySelector(".culmen-request-inbox__empty")!.textContent).toBe(
       "All caught up",
     );
     await show("d");
@@ -168,7 +168,7 @@ describe("AttentionInbox while requests come and go", () => {
     button("b")!.focus();
     flush();
     await show();
-    expect(document.activeElement).toBe(document.querySelector(".culmen-attention-inbox__empty"));
+    expect(document.activeElement).toBe(document.querySelector(".culmen-request-inbox__empty"));
   });
 
   test("moves focus from the empty text to the request that arrives", async () => {

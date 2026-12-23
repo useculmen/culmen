@@ -2,7 +2,7 @@ import "@culmen/css/app-shell.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
-import "@culmen/css/attention-inbox.css";
+import "@culmen/css/request-inbox.css";
 import "@culmen/css/approval-request.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
@@ -33,7 +33,7 @@ import { AppShell } from "../app-shell/app-shell.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/alert.tsx";
-import { AttentionInbox } from "../attention-inbox/attention-inbox.tsx";
+import { RequestInbox } from "../request-inbox/request-inbox.tsx";
 import { ApprovalRequest, type ApprovalRisk } from "../approval-request/approval-request.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
@@ -411,7 +411,7 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                         <Heading level={2} size="sm" style={{ "padding-inline": "0.75rem" }}>
                           Waiting for you
                         </Heading>
-                        <AttentionInbox
+                        <RequestInbox
                           items={requests()}
                           value={runId()}
                           onValueChange={(run) => {

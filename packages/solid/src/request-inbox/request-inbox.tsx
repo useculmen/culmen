@@ -1,11 +1,11 @@
 import { createEffect, createMemo, createSignal, For, omit, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
-  attentionInboxMessages,
-  attentionKindIcons,
+  requestInboxMessages,
+  requestKindIcons,
   createChange,
   rowInPlaceOf,
-  type AttentionRow,
+  type RequestRow,
   type ChangeDetails,
 } from "@culmen/core";
 import { changeFrom } from "../change.ts";
@@ -13,19 +13,16 @@ import { Icon } from "../icon/icon.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
-export type AttentionInboxChangeReason = "item-press" | "item-removed";
+export type RequestInboxChangeReason = "item-press" | "item-removed";
 
-export interface AttentionInboxProps extends Omit<
+export interface RequestInboxProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"
 > {
-  items: readonly AttentionRow[];
+  items: readonly RequestRow[];
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (
-    value: string | null,
-    details: ChangeDetails<AttentionInboxChangeReason>,
-  ) => void;
+  onValueChange?: (value: string | null, details: ChangeDetails<RequestInboxChangeReason>) => void;
   empty?: JSX.Element;
 }
 
@@ -36,8 +33,8 @@ const steps: Record<string, (index: number, last: number) => number> = {
   End: (_, last) => last,
 };
 
-export function AttentionInbox(props: AttentionInboxProps) {
-  const { t } = useMessages(attentionInboxMessages);
+export function RequestInbox(props: RequestInboxProps) {
+  const { t } = useMessages(requestInboxMessages);
   const rest = omit(props, "items", "value", "defaultValue", "onValueChange", "empty", "class");
   const [own, setOwn] = createSignal<string | null>(untrack(() => props.defaultValue ?? null));
   const [focused, setFocused] = createSignal<string | null>();
@@ -54,7 +51,7 @@ export function AttentionInbox(props: AttentionInboxProps) {
   const rows = () => [...(list?.querySelectorAll("button") ?? [])];
   const rowOf = (id: string | null) => (id === null ? undefined : rows()[ids().indexOf(id)]);
 
-  const open = (next: string | null, details: ChangeDetails<AttentionInboxChangeReason>) => {
+  const open = (next: string | null, details: ChangeDetails<RequestInboxChangeReason>) => {
     props.onValueChange?.(next, details);
     if (!details.canceled) setOwn(next);
   };
@@ -99,27 +96,27 @@ export function AttentionInbox(props: AttentionInboxProps) {
 
   return (
     <div
-      aria-label={t("attentionInbox.label")}
+      aria-label={t("requestInbox.label")}
       {...rest}
-      class={["culmen-attention-inbox", props.class]}
+      class={["culmen-request-inbox", props.class]}
       role="group"
     >
       <Show
         when={props.items.length > 0}
         fallback={
           <p
-            class="culmen-attention-inbox__empty"
+            class="culmen-request-inbox__empty"
             tabindex="-1"
             ref={emptyText}
             onFocus={() => setFocused(null)}
             onBlur={() => setFocused(undefined)}
           >
-            {props.empty ?? t("attentionInbox.empty")}
+            {props.empty ?? t("requestInbox.empty")}
           </p>
         }
       >
         <ul
-          class="culmen-attention-inbox__list"
+          class="culmen-request-inbox__list"
           ref={list}
           onKeyDown={move}
           onFocusOut={(event) => {
@@ -130,9 +127,9 @@ export function AttentionInbox(props: AttentionInboxProps) {
         >
           <For each={props.items} keyed={(item) => item.id}>
             {(item) => (
-              <li class="culmen-attention-inbox__item">
+              <li class="culmen-request-inbox__item">
                 <button
-                  class="culmen-attention-inbox__row"
+                  class="culmen-request-inbox__row"
                   type="button"
                   tabindex={tabStop() === item().id ? 0 : -1}
                   aria-current={value() === item().id ? "true" : undefined}
@@ -142,30 +139,30 @@ export function AttentionInbox(props: AttentionInboxProps) {
                   }}
                 >
                   <Icon
-                    class="culmen-attention-inbox__icon"
-                    icon={attentionKindIcons[item().kind]}
+                    class="culmen-request-inbox__icon"
+                    icon={requestKindIcons[item().kind]}
                     size="sm"
                     decorative
                   />
-                  <span class="culmen-attention-inbox__content">
-                    <span class="culmen-attention-inbox__title">{item().title}</span>
+                  <span class="culmen-request-inbox__content">
+                    <span class="culmen-request-inbox__title">{item().title}</span>
                     <Show when={item().detail}>
-                      <span class="culmen-attention-inbox__detail">{item().detail}</span>
+                      <span class="culmen-request-inbox__detail">{item().detail}</span>
                     </Show>
-                    <span class="culmen-attention-inbox__meta">
-                      <span class="culmen-attention-inbox__kind">
-                        {t(`attentionInbox.${item().kind}`)}
+                    <span class="culmen-request-inbox__meta">
+                      <span class="culmen-request-inbox__kind">
+                        {t(`requestInbox.${item().kind}`)}
                       </span>
                       <Show when={item().agent}>
-                        <span class="culmen-attention-inbox__agent">{item().agent}</span>
+                        <span class="culmen-request-inbox__agent">{item().agent}</span>
                       </Show>
                       <Show when={item().note}>
-                        <span class="culmen-attention-inbox__note">{item().note}</span>
+                        <span class="culmen-request-inbox__note">{item().note}</span>
                       </Show>
                     </span>
                     <Show when={(item().blocks ?? 0) > 0}>
-                      <span class="culmen-attention-inbox__blocks">
-                        {t("attentionInbox.blocks", { count: item().blocks! })}
+                      <span class="culmen-request-inbox__blocks">
+                        {t("requestInbox.blocks", { count: item().blocks! })}
                       </span>
                     </Show>
                   </span>
@@ -180,8 +177,8 @@ export function AttentionInbox(props: AttentionInboxProps) {
           {({ count, title }) => (
             <span>
               {count === 1
-                ? t("attentionInbox.arrived", { title })
-                : t("attentionInbox.arrivedMany", { count })}
+                ? t("requestInbox.arrived", { title })
+                : t("requestInbox.arrivedMany", { count })}
             </span>
           )}
         </Show>

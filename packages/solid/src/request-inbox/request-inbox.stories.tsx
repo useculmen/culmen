@@ -1,15 +1,15 @@
 import "@culmen/css/approval-request.css";
-import "@culmen/css/attention-inbox.css";
+import "@culmen/css/request-inbox.css";
 import "@culmen/css/question.css";
-import spec from "@culmen/core/specs/attention-inbox";
-import type { AttentionRow } from "@culmen/core";
+import spec from "@culmen/core/specs/request-inbox";
+import type { RequestRow } from "@culmen/core";
 import { createSignal, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ApprovalRequest } from "../approval-request/approval-request.tsx";
 import { Question } from "../question/question.tsx";
-import { AttentionInbox } from "./attention-inbox.tsx";
+import { RequestInbox } from "./request-inbox.tsx";
 
-const requests: AttentionRow[] = [
+const requests: RequestRow[] = [
   {
     id: "migration",
     title: "Run the database migration",
@@ -36,16 +36,16 @@ const requests: AttentionRow[] = [
 ];
 
 const meta = {
-  title: "Components/Agents/AttentionInbox",
-  component: AttentionInbox,
+  title: "Components/Agents/RequestInbox",
+  component: RequestInbox,
   parameters: { spec },
   args: { items: requests, defaultValue: "migration" },
   render: (args) => (
     <div style={{ "max-inline-size": "22rem" }}>
-      <AttentionInbox {...args} />
+      <RequestInbox {...args} />
     </div>
   ),
-} satisfies Meta<typeof AttentionInbox>;
+} satisfies Meta<typeof RequestInbox>;
 
 export default meta;
 
@@ -96,7 +96,7 @@ export const AnswerInTurn: Story = {
           "max-inline-size": "48rem",
         }}
       >
-        <AttentionInbox items={items()} value={open()} onValueChange={setOpen} />
+        <RequestInbox items={items()} value={open()} onValueChange={setOpen} />
         <Show when={request()} keyed>
           {(item) => (
             <Show

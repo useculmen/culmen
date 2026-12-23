@@ -2,10 +2,10 @@
 @import "./live-region.css";
 
 @layer culmen.components {
-  .culmen-attention-inbox {
-    --culmen-attention-inbox-gap: var(--culmen-space-1);
-    --culmen-attention-inbox-padding: var(--culmen-space-3);
-    --culmen-attention-inbox-current-bg: var(--culmen-color-accent-subtle);
+  .culmen-request-inbox {
+    --culmen-request-inbox-gap: var(--culmen-space-1);
+    --culmen-request-inbox-padding: var(--culmen-space-3);
+    --culmen-request-inbox-current-bg: var(--culmen-color-accent-subtle);
 
     position: relative;
     color: var(--culmen-color-fg-default);
@@ -14,26 +14,26 @@
     line-height: var(--culmen-font-line-height-normal);
   }
 
-  .culmen-attention-inbox__list {
+  .culmen-request-inbox__list {
     display: grid;
-    gap: var(--culmen-attention-inbox-gap);
+    gap: var(--culmen-request-inbox-gap);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .culmen-attention-inbox__item {
+  .culmen-request-inbox__item {
     min-inline-size: 0;
   }
 
-  .culmen-attention-inbox__row {
+  .culmen-request-inbox__row {
     display: flex;
     align-items: flex-start;
     gap: var(--culmen-space-2);
     box-sizing: border-box;
     inline-size: 100%;
     margin: 0;
-    padding: var(--culmen-attention-inbox-padding);
+    padding: var(--culmen-request-inbox-padding);
     border: var(--culmen-border-width-hairline) solid transparent;
     border-radius: var(--culmen-radius-control);
     background: transparent;
@@ -50,7 +50,7 @@
 
     &[aria-current] {
       border-color: var(--culmen-color-accent-text);
-      background: var(--culmen-attention-inbox-current-bg);
+      background: var(--culmen-request-inbox-current-bg);
     }
 
     &:focus-visible {
@@ -67,7 +67,7 @@
     }
   }
 
-  .culmen-attention-inbox__icon {
+  .culmen-request-inbox__icon {
     margin-block-start: calc((1lh - 1em) / 2);
     color: var(--culmen-color-fg-muted);
 
@@ -83,7 +83,7 @@
     }
   }
 
-  .culmen-attention-inbox__content {
+  .culmen-request-inbox__content {
     display: grid;
     flex: 1;
     gap: var(--culmen-space-0-5);
@@ -91,12 +91,12 @@
     overflow-wrap: anywhere;
   }
 
-  .culmen-attention-inbox__title {
+  .culmen-request-inbox__title {
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-attention-inbox__detail,
-  .culmen-attention-inbox__meta {
+  .culmen-request-inbox__detail,
+  .culmen-request-inbox__meta {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
 
@@ -105,34 +105,34 @@
     }
   }
 
-  .culmen-attention-inbox__detail {
+  .culmen-request-inbox__detail {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
-  .culmen-attention-inbox__meta {
+  .culmen-request-inbox__meta {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--culmen-space-3);
   }
 
-  .culmen-attention-inbox__kind,
-  .culmen-attention-inbox__agent,
-  .culmen-attention-inbox__note {
+  .culmen-request-inbox__kind,
+  .culmen-request-inbox__agent,
+  .culmen-request-inbox__note {
     min-inline-size: 0;
   }
 
-  .culmen-attention-inbox__blocks {
+  .culmen-request-inbox__blocks {
     color: var(--culmen-color-warning-text);
     font-size: var(--culmen-font-size-200);
     font-weight: var(--culmen-font-weight-medium);
   }
 
-  .culmen-attention-inbox__empty {
+  .culmen-request-inbox__empty {
     margin: 0;
-    padding: var(--culmen-attention-inbox-padding);
+    padding: var(--culmen-request-inbox-padding);
     border-radius: var(--culmen-radius-control);
     color: var(--culmen-color-fg-muted);
 

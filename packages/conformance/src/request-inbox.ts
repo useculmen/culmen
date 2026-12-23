@@ -1,11 +1,11 @@
-import spec from "@culmen/core/specs/attention-inbox";
-import type { AttentionRow, ChangeDetails } from "@culmen/core";
+import spec from "@culmen/core/specs/request-inbox";
+import type { RequestRow, ChangeDetails } from "@culmen/core";
 import { describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 import { renderMarkup } from "./markup.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
-export const attentionFixture: readonly AttentionRow[] = [
+export const requestFixture: readonly RequestRow[] = [
   {
     id: "migration",
     title: "Run the database migration",
@@ -23,23 +23,23 @@ export const attentionFixture: readonly AttentionRow[] = [
   },
 ];
 
-export type AttentionInboxContract = StaticContract<typeof spec> & {
+export type RequestInboxContract = StaticContract<typeof spec> & {
   onValueChange?: (value: string | null, details: ChangeDetails) => void;
 };
 
-export type Render = (props: AttentionInboxContract, container: HTMLElement) => () => void;
+export type Render = (props: RequestInboxContract, container: HTMLElement) => () => void;
 
 const rows = (root: HTMLElement) => [
-  ...root.querySelectorAll<HTMLButtonElement>(".culmen-attention-inbox__row"),
+  ...root.querySelectorAll<HTMLButtonElement>(".culmen-request-inbox__row"),
 ];
 
 const opened = (root: HTMLElement) =>
   rows(root).map((row) => row.getAttribute("aria-current") === "true");
 
-export function describeAttentionInbox(render: Render, { scripted = true } = {}) {
+export function describeRequestInbox(render: Render, { scripted = true } = {}) {
   const mount = describeStatic(spec, render, {}, renderMarkup(spec));
 
-  describe("AttentionInbox", () => {
+  describe("RequestInbox", () => {
     test("is a named group with one button per request in a list", () => {
       const root = mount();
       expect(root.getAttribute("role")).toBe("group");
@@ -73,7 +73,7 @@ export function describeAttentionInbox(render: Render, { scripted = true } = {})
     test("wraps a long title inside a narrow inbox", () => {
       const root = mount();
       root.style.inlineSize = "16rem";
-      root.querySelector(".culmen-attention-inbox__title")!.textContent = "x".repeat(200);
+      root.querySelector(".culmen-request-inbox__title")!.textContent = "x".repeat(200);
       expect(root.scrollWidth).toBe(root.clientWidth);
     });
 
@@ -97,7 +97,7 @@ export function describeAttentionInbox(render: Render, { scripted = true } = {})
     );
   });
 
-  describe.runIf(scripted)("AttentionInbox behavior", () => {
+  describe.runIf(scripted)("RequestInbox behavior", () => {
     test("arrow keys, Home and End move focus without opening a request", async () => {
       const onValueChange = vi.fn();
       const root = mount({ onValueChange });

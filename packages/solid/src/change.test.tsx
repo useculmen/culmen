@@ -24,7 +24,7 @@ import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
-import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
 import { Gantt } from "./gantt/gantt.tsx";
@@ -1018,7 +1018,7 @@ start();`)}
     )),
   },
   {
-    name: "AttentionInbox",
+    name: "RequestInbox",
     reason: "item-press",
     source: "mouse",
     act: pressLastButton,
@@ -1026,7 +1026,7 @@ start();`)}
     shown: (container) =>
       [...container.querySelectorAll("button")].map((row) => row.getAttribute("aria-current")),
     ...view((change) => (
-      <AttentionInbox
+      <RequestInbox
         items={items.map((title) => ({ id: title, title, kind: "approval" }))}
         defaultValue="Viewer"
         onValueChange={change}

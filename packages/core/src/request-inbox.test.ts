@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { rowInPlaceOf } from "./attention-inbox.ts";
+import { rowInPlaceOf } from "./request-inbox.ts";
 
 test("finds the row that followed the removed one, or the last row", () => {
   expect(rowInPlaceOf("b", ["a", "b", "c"], ["a", "c"])).toBe("c");

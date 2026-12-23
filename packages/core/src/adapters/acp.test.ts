@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import {
-  attentionItems,
+  requestItems,
   createRunLog,
   type Actor,
   type Answer,
@@ -45,7 +45,7 @@ const permission = (sessionId = "t", toolCallId = "c"): AcpPermissionRequest => 
 });
 
 const answer = (log: RunLog, client: AcpClient, given: Partial<Answer>) => {
-  const { runId, request } = attentionItems(log.state(), 1)[0]!;
+  const { runId, request } = requestItems(log.state(), 1)[0]!;
   const full = { kind: "approval", decision: "approve", optionId: "yes", ...given } as Answer;
   log.decide(ada, {
     id: `${request.id}-${log.state().seq}`,
@@ -120,10 +120,10 @@ test("withdraws what an earlier connection asked, but not what is still waiting"
   const { log, client } = setup();
   void client.requestPermission(permission());
   setup(undefined, log);
-  expect(attentionItems(log.state(), 1)).toHaveLength(1);
+  expect(requestItems(log.state(), 1)).toHaveLength(1);
   const saved = createRunLog({ events: log.events() });
   setup(undefined, saved);
-  expect(attentionItems(saved.state(), 1)).toEqual([]);
+  expect(requestItems(saved.state(), 1)).toEqual([]);
 });
 
 test("keeps a thought and an answer that share an id, and a tool's earlier output", async () => {
@@ -193,10 +193,10 @@ test.each([
   const { log, client } = setup();
   const asked = client.requestPermission(permission());
   update(client, "t", "tool_call_update", { toolCallId: "c", title: "Run it" });
-  expect(attentionItems(log.state(), 1)).toHaveLength(1);
+  expect(requestItems(log.state(), 1)).toHaveLength(1);
   update(client, "t", "tool_call_update", { toolCallId: "c", ...change });
   expect(await asked).toEqual({ outcome: { outcome: "cancelled" } });
-  expect(attentionItems(log.state(), 1)).toEqual([]);
+  expect(requestItems(log.state(), 1)).toEqual([]);
 });
 
 test("keeps each file edit that was made as a version of an artifact", () => {
