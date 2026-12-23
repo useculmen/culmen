@@ -4,6 +4,7 @@ import { changeFrom } from "@culmen/core/controls";
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { classes } from "../classes.ts";
 import { useFormReset } from "../form-reset.ts";
+import { present } from "../present.ts";
 import { mergeRefs } from "../refs.ts";
 import type { CheckboxProps } from "./types.ts";
 
@@ -20,7 +21,7 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   const id = useId();
-  const hasDescription = description !== undefined;
+  const hasDescription = present(description);
   const own = useRef<HTMLInputElement>(null);
   const attach = useMemo(() => mergeRefs(own, ref), [ref]);
   useLayoutEffect(() => {

@@ -22,6 +22,7 @@ const checkedValues = (root: HTMLElement) =>
 
 export function CheckboxGroup({
   orientation = "vertical",
+  card = false,
   required = false,
   disabled = false,
   invalid = false,
@@ -52,6 +53,7 @@ export function CheckboxGroup({
       ref={attach}
       block="culmen-checkbox-group"
       orientation={orientation}
+      card={card}
       required={required}
       disabled={disabled}
       invalid={invalid}
@@ -59,6 +61,8 @@ export function CheckboxGroup({
       {choiceItems(items).map((entry) => (
         <Checkbox
           key={entry.value}
+          card={card}
+          description={entry.description}
           name={name}
           value={entry.value}
           required={required && isEmpty}
