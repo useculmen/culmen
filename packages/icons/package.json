@@ -17,6 +17,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./filled": "./src/filled.ts",
+    "./scenes": "./src/scenes.ts",
     "./file-types": "./src/file-type-icons.ts",
     "./meanings": "./src/meanings.ts",
     "./3d": "./src/models.ts",
@@ -34,6 +35,10 @@
       "./filled": {
         "types": "./dist/filled.d.ts",
         "default": "./dist/filled.js"
+      },
+      "./scenes": {
+        "types": "./dist/scenes.d.ts",
+        "default": "./dist/scenes.js"
       },
       "./file-types": {
         "types": "./dist/file-type-icons.d.ts",
