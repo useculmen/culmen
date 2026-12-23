@@ -211,8 +211,9 @@ export const createMarkdownStream = () => {
   let settled: MarkdownBlock[] = [];
   let links: Links = {};
   let shown: readonly MarkdownBlock[] = [];
-  const update = (next: string, done: boolean): MarkdownSnapshot => {
-    if (!next.startsWith(source)) {
+  let finished = false;
+  const update = (next: string, done: boolean, restart = false): MarkdownSnapshot => {
+    if (restart || !next.startsWith(source)) {
       offset = 0;
       settled = [];
       links = {};
@@ -250,7 +251,8 @@ export const createMarkdownStream = () => {
     };
   };
   return (next: string, done = false): MarkdownSnapshot => {
-    const { settled: fixed, pending } = update(next, done);
+    const { settled: fixed, pending } = update(next, done, finished && next !== source);
+    finished = done;
     shown = keepEqual(shown, [...fixed, ...pending]);
     settled = shown.slice(0, fixed.length);
     return { settled, pending: shown.slice(fixed.length) };

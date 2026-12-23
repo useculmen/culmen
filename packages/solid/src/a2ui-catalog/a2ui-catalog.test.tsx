@@ -10,7 +10,8 @@ import { createContext, createSignal, flush, useContext, type Component } from "
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { A2uiSurface, type A2uiCatalog, type A2uiRenderer } from "../a2ui-surface/a2ui-surface.tsx";
-import { createA2uiRenderer, culmenCatalog, loadA2uiRenderer } from "./a2ui-catalog.tsx";
+import { loadA2uiRenderer } from "../a2ui-surface/load-renderer.tsx";
+import { createA2uiRenderer, culmenCatalog } from "./a2ui-catalog.tsx";
 import { culmenComponents } from "./components.ts";
 
 const specs = Object.values(
@@ -98,6 +99,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   TagsInput: { ...field, value: { "@path": "/values" } },
   ColorPicker: field,
   Select: choices,
+  Markdown: content,
   Text: content,
   Badge: content,
   Heading: { ...content, level: 3 },
@@ -422,14 +424,14 @@ const draw = (Drawn: Component) => {
   return { container, stop };
 };
 
-test("tries again on the next surface when a component could not be loaded", async () => {
+test("says that a component could not be loaded, and tries again on the next surface", async () => {
   const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
   const lost = new Error("offline");
   const load = vi.fn(async (): Promise<A2uiRenderer> => () => "Seat");
   load.mockRejectedValueOnce(lost);
   const Seat = loadA2uiRenderer(load) as Component;
   const first = draw(Seat);
-  await expect.poll(() => first.container.childElementCount).toBe(0);
+  await expect.poll(() => first.container.textContent).toBe("This part did not load");
   expect(report).toHaveBeenCalledExactlyOnceWith(lost);
   first.stop();
   const second = draw(Seat);
