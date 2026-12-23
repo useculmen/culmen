@@ -180,7 +180,7 @@ export const PastedCells: Story = {
   },
 };
 
-export const SuggestedEdits: Story = {
+export const StagedChanges: Story = {
   render: (args) => {
     const rows = source(200);
     const staged = createStagedChanges({ write: writeToRows(rows) });

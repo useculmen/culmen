@@ -2,16 +2,16 @@ import type { ChangeWrite, StagedChange, StagedChanges, WriteResult } from "../o
 import { isSame } from "./same.ts";
 import type { CellEdit, RowSource } from "./source.ts";
 
-export type GridSuggestions = ReadonlyMap<string, ReadonlyMap<string, StagedChange>>;
+export type StagedCells = ReadonlyMap<string, ReadonlyMap<string, StagedChange>>;
 
-export const noSuggestions: GridSuggestions = new Map();
+export const noStagedCells: StagedCells = new Map();
 
-export const updateSuggestions = (
-  suggestions: GridSuggestions,
+export const updateStagedCells = (
+  stagedCells: StagedCells,
   staged: StagedChanges,
   cells: readonly { target: string; key: string }[],
-): GridSuggestions => {
-  const next = new Map(suggestions);
+): StagedCells => {
+  const next = new Map(stagedCells);
   for (const [target, changed] of Map.groupBy(cells, (cell) => cell.target)) {
     const row = new Map(next.get(target));
     for (const { key } of changed) {
@@ -25,8 +25,8 @@ export const updateSuggestions = (
   return next;
 };
 
-export const suggestionCount = (suggestions: GridSuggestions) =>
-  [...suggestions.values()].reduce((count, row) => count + row.size, 0);
+export const stagedCount = (stagedCells: StagedCells) =>
+  [...stagedCells.values()].reduce((count, row) => count + row.size, 0);
 
 export const writeToRows =
   <T extends object>(source: RowSource<T>, getValue?: (row: T, key: string) => unknown) =>
