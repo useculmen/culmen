@@ -1,5 +1,6 @@
 import "@culmen/css/app-shell.css";
 import "@culmen/css/agent-status.css";
+import "@culmen/css/artifact-panel.css";
 import "@culmen/css/button.css";
 import "@culmen/css/code-block.css";
 import "@culmen/css/command-palette.css";
@@ -20,12 +21,13 @@ import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import type { PromptValue } from "@culmen/core";
+import type { ArtifactRow, PromptValue } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
+import { ArtifactPanel } from "../artifact-panel/artifact-panel.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
@@ -78,8 +80,17 @@ interface Chat {
   title: string;
   when: "Today" | "Earlier";
   turns: Turn[];
-  artifact?: { title: string; language: string; code: string };
+  artifact?: { row: ArtifactRow; language: string; code: Record<number, string> };
 }
+
+const firstRetry = `export async function retry(run, attempts = 3) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const result = await run();
+    if (result.ok) return result;
+  }
+  throw new Error("The request failed after every attempt.");
+}
+`;
 
 const retry = `export async function retry(run, attempts = 3) {
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -104,7 +115,19 @@ const chats: Chat[] = [
         text: "I wrote **retry.ts**. It stops after three attempts and doubles the wait each time. Open the artifact to read or copy it.",
       },
     ],
-    artifact: { title: "retry.ts", language: "ts", code: retry },
+    artifact: {
+      row: {
+        id: "retry",
+        title: "retry.ts",
+        kind: "code",
+        versions: [
+          { version: 1, note: "First draft" },
+          { version: 2, note: "Waits between attempts" },
+        ],
+      },
+      language: "ts",
+      code: { 1: firstRetry, 2: retry },
+    },
   },
   {
     id: "release-notes",
@@ -429,33 +452,15 @@ function Assistant(props: { initial?: Partial<Place> }) {
             </SplitView.List>
             <Show when={artifact()}>
               {(shown) => (
-                <SplitView.Detail
-                  id="artifact"
-                  role="complementary"
-                  aria-labelledby="artifact-title"
-                  style={{
-                    display: "grid",
-                    "align-content": "start",
-                    "grid-template-columns": "minmax(0, 1fr)",
-                    gap: "0.75rem",
-                    padding: "1rem",
-                  }}
-                >
-                  <header style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
-                    <h2
-                      id="artifact-title"
-                      style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}
-                    >
-                      {shown().title}
-                    </h2>
-                    <IconButton
-                      icon="close"
-                      aria-label="Close"
-                      size="sm"
-                      onClick={() => go({ artifact: false })}
-                    />
-                  </header>
-                  <CodeBlock code={shown().code} language={shown().language} />
+                <SplitView.Detail id="artifact">
+                  <ArtifactPanel
+                    items={[shown().row]}
+                    onOpenChange={(open) => go({ artifact: open })}
+                  >
+                    {({ version }) => (
+                      <CodeBlock code={shown().code[version!]!} language={shown().language} />
+                    )}
+                  </ArtifactPanel>
                 </SplitView.Detail>
               )}
             </Show>
