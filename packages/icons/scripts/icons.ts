@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import areas from "../drawings/index.ts";
 import type { IconDrawing } from "../src/drawing.ts";
-import { draw, type Drawing } from "./draw.ts";
+import { draw, importName, type Drawing } from "./draw.ts";
 import { fileTypeDrawings } from "./draw-file-type.ts";
 
 const icons: [string, Drawing][] = Object.values(areas).flatMap((area) => Object.entries(area));
@@ -9,9 +9,6 @@ const names = icons.map(([name]) => name);
 if (new Set(names).size !== names.length) throw new Error("Two icons share a name");
 
 const drawn = icons.map(([name, drawing]) => ({ name, ...draw(name, drawing) }));
-const importName = (name: string) =>
-  `${name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())}Icon`;
-
 const attributes = (values: object) =>
   Object.entries(values)
     .map(([name, value]) => ` ${name}="${value}"`)

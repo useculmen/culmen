@@ -93,7 +93,15 @@ fileTypeIcon("src/app.test.ts");
 fileTypeIcon("src/app.test.ts", "solid");
 ```
 
-The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages.
+The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. The first one that shows loads the drawings of every type, about 14 kB with gzip. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages.
+
+When you know the type, import its icon, and the app ships that one alone:
+
+```tsx
+import { fileTypePdfIcon, fileTypePdfSolidIcon } from "@culmen/icons/file-types";
+
+<Icon icon={fileTypePdfIcon} decorative />;
+```
 
 Each type has a color for light and dark mode. Set `--culmen-icon-file` to draw them all in one color, such as `currentColor`, and `--culmen-icon-file-ink` for the mark on a solid page.
 

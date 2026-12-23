@@ -17,6 +17,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./solid": "./src/solid.ts",
+    "./file-types": "./src/file-type-icons.ts",
     "./meanings": "./src/meanings.ts",
     "./3d": "./src/models.ts",
     "./3d/viewer": "./src/viewer.ts",
@@ -33,6 +34,10 @@
       "./solid": {
         "types": "./dist/solid.d.ts",
         "default": "./dist/solid.js"
+      },
+      "./file-types": {
+        "types": "./dist/file-type-icons.d.ts",
+        "default": "./dist/file-type-icons.js"
       },
       "./meanings": {
         "types": "./dist/meanings.d.ts",

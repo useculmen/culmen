@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileTypes, type FileTypeShape } from "../drawings/file-types.ts";
+import { importName } from "./draw.ts";
 import { fileTypeDrawings } from "./draw-file-type.ts";
 
 const theme = new URL(".", import.meta.resolve("material-icon-theme/package.json"));
@@ -41,6 +42,16 @@ writeFileSync(
   `import type { IconDrawing } from "./drawing.ts";\nimport type { FileTypeIconName } from "./files.ts";\n\nexport const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = ${JSON.stringify(
     Object.fromEntries(fileTypeDrawings.map((drawing) => [drawing.name, drawing])),
   )};\n`,
+);
+
+writeFileSync(
+  new URL("../src/file-type-icons.ts", import.meta.url),
+  `import type { IconDrawing } from "./drawing.ts";\n\n${fileTypeDrawings
+    .map(
+      (drawing) =>
+        `export const ${importName(drawing.name)}: IconDrawing = ${JSON.stringify(drawing)};\n`,
+    )
+    .join("")}`,
 );
 
 const dist = new URL("../dist/", import.meta.url);
