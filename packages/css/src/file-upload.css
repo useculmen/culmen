@@ -1,5 +1,6 @@
 @import "./button.css";
 @import "./field.css";
+@import "./file-preview.css";
 @import "./icon.css";
 
 @layer culmen.components {
@@ -61,6 +62,9 @@
   .culmen-file-upload__list {
     display: grid;
     gap: var(--culmen-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
     &:empty {
       display: none;
@@ -69,8 +73,9 @@
 
   .culmen-file-upload__item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--culmen-space-2);
+    gap: var(--culmen-space-1) var(--culmen-space-2);
     min-inline-size: 0;
     padding-block: var(--culmen-space-1);
     padding-inline: var(--culmen-space-3) var(--culmen-space-1);
@@ -91,6 +96,52 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  a.culmen-file-upload__name {
+    border-radius: var(--culmen-radius-control);
+    color: inherit;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
+  .culmen-file-upload__progress {
+    appearance: none;
+    flex: 1 0 calc(100% - var(--culmen-space-2));
+    inline-size: 0;
+    block-size: var(--culmen-space-1);
+    margin-block-end: var(--culmen-space-1);
+    margin-inline-end: var(--culmen-space-2);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--culmen-space-1);
+    background: var(--culmen-color-bg-hover);
+    accent-color: var(--culmen-color-accent-bg);
+
+    &::-webkit-progress-bar {
+      background: var(--culmen-color-bg-hover);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--culmen-color-accent-bg);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--culmen-color-accent-bg);
+    }
+  }
+
+  .culmen-file-upload__problem {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+    color: var(--culmen-color-danger-text);
+    overflow-wrap: anywhere;
   }
 
   .culmen-file-upload__size {

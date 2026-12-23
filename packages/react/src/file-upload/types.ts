@@ -9,6 +9,19 @@ export interface FileUploadRejection {
   reasons: readonly string[];
 }
 
+export interface FileUploadStatus {
+  progress?: number;
+  error?: string;
+}
+
+export interface SavedFile {
+  id: string;
+  name: string;
+  size?: number;
+  href?: string;
+  src?: string;
+}
+
 export interface FileUploadProps extends FileUploadSpecProps, FieldText {
   className?: string | undefined;
   name?: string;
@@ -20,6 +33,11 @@ export interface FileUploadProps extends FileUploadSpecProps, FieldText {
   value?: File[];
   defaultValue?: File[];
   onValueChange?: (files: File[], details: ChangeDetails) => void;
+  directory?: boolean;
+  status?: (file: File) => FileUploadStatus | undefined;
+  onRetry?: (file: File) => void;
+  savedFiles?: readonly SavedFile[];
+  onSavedFileRemove?: (id: string, details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
   prompt?: string;
   browseLabel?: string;

@@ -9,7 +9,9 @@ export default defineSpec({
   summary:
     "A file control inside a Field: a zone that takes dropped or pasted files, a button that opens the file picker and a list of the chosen files, each with a remove button.",
   behavior: [
-    "It checks type, size and count, and submits the files with a form. Sending them to a server is left to the app.",
+    "It checks type, size and count, and submits the files with a form. Sending them to a server is left to the app. A chosen picture shows a small preview.",
+    "Give it a status for each file, and it shows how far the upload is, or what went wrong with a button to retry.",
+    "savedFiles lists files that are already stored, apart from the newly chosen ones, and one of them is enough for a required field. With directory, a person picks or drops a whole folder.",
   ],
   parts: {
     root: { element: "div" },
@@ -25,6 +27,8 @@ export default defineSpec({
     name: { element: "span" },
     size: { element: "span" },
     remove: { element: "button" },
+    progress: { element: "progress" },
+    problem: { element: "span" },
     description: { element: "p" },
     error: { element: "p" },
   },
@@ -43,6 +47,7 @@ export default defineSpec({
       holds: "The accepted file types, such as image/* or .pdf",
     },
     multiple: { type: "boolean", holds: "Whether more than one file can be chosen" },
+    directory: { type: "boolean", holds: "Whether a person picks a whole folder" },
     maxFiles: { type: "number", holds: "The most files that can be chosen" },
     minSize: { type: "number", holds: "The smallest file size, in bytes" },
     maxSize: { type: "number", holds: "The largest file size, in bytes" },
