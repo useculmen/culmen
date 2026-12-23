@@ -2,8 +2,8 @@ import "@culmen/css/field.css";
 import "@culmen/css/otp-field.css";
 import { describeOtpField } from "@culmen/conformance/otp-field";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
-import { expect, test } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { expect, onTestFinished, test } from "vitest";
 import { OtpField } from "./otp-field.tsx";
 
 describeOtpField((props, container) => {
@@ -29,4 +29,23 @@ test.each([
   expect(container.querySelector("input")!.maxLength).toBe(boxes);
   dispose();
   container.remove();
+});
+
+test("submits the code from the app after a form reset", async () => {
+  const [code, setCode] = createSignal("12");
+  const form = document.body.appendChild(document.createElement("form"));
+  const dispose = render(
+    () => <OtpField label="Code" name="code" value={code()} onValueChange={setCode} />,
+    form,
+  );
+  onTestFinished(() => {
+    dispose();
+    form.remove();
+  });
+  flush();
+  setCode("1234");
+  flush();
+  form.reset();
+  await new Promise((done) => setTimeout(done));
+  expect(new FormData(form).get("code")).toBe("1234");
 });

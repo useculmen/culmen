@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from "@ui-sdk/solid/otp-input";
 import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/otp-field";
+import { createResetEffect } from "../change.ts";
 import { Field } from "../field/field.tsx";
 
 type OtpFieldSpecProps = SpecProps<typeof spec>;
@@ -77,6 +78,11 @@ export function OtpField(props: OtpFieldProps) {
       ),
     );
   };
+  let root!: HTMLDivElement;
+  const input = () => root.querySelector("input")!;
+  createResetEffect(input, () => {
+    if (merged.value !== undefined) input().value = merged.value;
+  });
   const state = () =>
     merged.value === undefined
       ? { defaultValue: merged.defaultValue ?? "" }
@@ -96,6 +102,7 @@ export function OtpField(props: OtpFieldProps) {
           {...rest}
           {...state()}
           {...control}
+          ref={[(element: HTMLDivElement) => (root = element), merged.ref]}
           class="culmen-otp-field"
           data-size={merged.size}
           maxLength={length()}
