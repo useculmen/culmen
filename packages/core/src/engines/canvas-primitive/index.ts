@@ -312,8 +312,9 @@ export const canvasPrimitive = definePrimitive({
 
     const travel = (way: "undo" | "redo", event?: Event) => {
       if (!canEdit()) return false;
+      const reason = event?.type === "click" ? `${way}-press` : way;
       const done = history.step(way, flowNow(), (next, made, replay) =>
-        write(next, made, replay, way, event),
+        write(next, made, replay, reason, event),
       );
       showHistory();
       if (done) say({ type: way === "undo" ? "undone" : "redone" });

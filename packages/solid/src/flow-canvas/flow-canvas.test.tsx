@@ -4,7 +4,7 @@ import { render, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, createStore, flush, untrack } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { FlowCanvas, type Flow } from "./flow-canvas.tsx";
+import { FlowCanvas, type Flow, type FlowNode } from "./flow-canvas.tsx";
 
 describeFlowCanvas((props, container) => {
   const dispose = render(
@@ -167,6 +167,65 @@ test("a field on a node keeps its text and focus while a store changes the flow 
   flush();
   expect(host.textContent).toContain("Nothing here yet");
   await expect.poll(() => document.activeElement!.textContent).toBe("Add the first one");
+});
+
+test("typing in a field on a node changes the flow and nothing else", async () => {
+  type Step = FlowNode & { note?: string };
+  const [flow, setFlow] = createSignal<Flow<Step>>(flowFixture.flow);
+  const onFlowChange = vi.fn<() => void>();
+  const { host, node } = renderFlow(() => (
+    <FlowCanvas<Step> kinds={kinds} flow={flow()} onFlowChange={onFlowChange}>
+      {(shown) => (
+        <input
+          class="note"
+          aria-label={`Note for ${shown.id}`}
+          value={shown.note ?? ""}
+          onInput={({ currentTarget: { value: note } }) =>
+            setFlow(({ nodes, links }) => ({
+              nodes: nodes.map((step) => (step.id === shown.id ? { ...step, note } : step)),
+              links,
+            }))
+          }
+        />
+      )}
+    </FlowCanvas>
+  ));
+  const note = node("team").querySelector<HTMLInputElement>(".note")!;
+  await userEvent.click(note);
+  const transform = node("team").style.transform;
+  await userEvent.keyboard(
+    "cat 1+0{ArrowLeft}{Backspace}{Delete}{Control>}a{/Control}{Delete}cab ",
+  );
+  flush();
+  expect(note.value).toBe("cab ");
+  expect(untrack(flow).nodes[2]).toMatchObject({ note: "cab " });
+  expect(document.activeElement).toBe(note);
+  expect(node("team").querySelector(".note")).toBe(note);
+  expect(node("team").style.transform).toBe(transform);
+  expect(host.querySelectorAll("[data-node]")).toHaveLength(4);
+  expect(onFlowChange).not.toHaveBeenCalled();
+});
+
+test("undo and redo work with the pointer and give no warning", async () => {
+  const warn = vi.spyOn(console, "warn");
+  onTestFinished(() => warn.mockRestore());
+  const reasons: string[] = [];
+  const { host, node, handle } = renderFlow(() => (
+    <FlowCanvas
+      kinds={kinds}
+      defaultFlow={flowFixture.flow}
+      onFlowChange={(_flow, { reason }) => reasons.push(reason)}
+    />
+  ));
+  handle("new").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+  const moved = node("new").style.transform;
+  await userEvent.click(host.querySelector('[aria-label^="Undo"]')!);
+  expect(node("new").style.transform).not.toBe(moved);
+  await userEvent.click(host.querySelector('[aria-label^="Redo"]')!);
+  expect(node("new").style.transform).toBe(moved);
+  expect(reasons.slice(1)).toEqual(["undo-press", "redo-press"]);
+  expect(warn).not.toHaveBeenCalled();
 });
 
 test("createNode gives a new node the app's own settings", async () => {
