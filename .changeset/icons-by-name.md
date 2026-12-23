@@ -5,4 +5,4 @@
 "@culmen/solid": minor
 ---
 
-An icon given by its name, such as `icon="search"`, draws with no `IconProvider`, in `A2uiSurface` too. The first one that shows loads the drawings of every icon, and an app that only imports icons never downloads them. `@culmen/icons` exports `loadIcon` and `loadedIcon`.
+An icon given by its name, such as `icon="search"`, draws with no setup, in `A2uiSurface` too. The first one that shows loads the drawings of every icon, and an app that only imports icons never downloads them. `@culmen/icons` exports `loadIcon` and `loadedIcon`.
