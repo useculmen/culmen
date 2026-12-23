@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "Walks a person through parts of a screen, one short card at a time, with the part it describes lit up.",
   behavior: [
-    "Each step names its target with a CSS selector or a function. A step whose target is missing shows its card in the middle of the screen.",
+    "Each step names its target with a CSS selector or a function. A step whose target is missing shows its card in the middle of the screen, and moves to the target if it appears later.",
     "The target is scrolled into view, and the card and the light follow it when the page moves.",
     "The page stays usable, and a press outside the card does not end the tour.",
     "A tour that opens again starts at its first step, unless the app holds the step.",

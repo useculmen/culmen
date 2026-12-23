@@ -22,10 +22,20 @@ const steps = [
   { title: "You are ready", description: "Take the tour again from the help menu at any time." },
 ];
 
+const screenshot = { width: 520, height: 384 };
+
 const Screen = (props: TourProps) => {
   const [open, setOpen] = createSignal(() => props.defaultOpen ?? false);
   return (
-    <div style={{ display: "grid", gap: "1rem", "inline-size": "min(28rem, 90vi)" }}>
+    <div
+      style={{
+        display: "grid",
+        "align-content": "start",
+        gap: "1rem",
+        "inline-size": "min(28rem, 90vi)",
+        "min-block-size": props.defaultOpen ? "22rem" : undefined,
+      }}
+    >
       <div id="tour-search">
         <TextField label="Search issues" />
       </div>
@@ -54,6 +64,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Open: Story = { args: { defaultOpen: true } };
+export const Open: Story = {
+  args: { defaultOpen: true },
+  parameters: { screenshot },
+};
 
-export const LastStep: Story = { args: { defaultOpen: true, defaultStep: 2 } };
+export const LastStep: Story = {
+  args: { defaultOpen: true, defaultStep: 2 },
+  parameters: { screenshot },
+};

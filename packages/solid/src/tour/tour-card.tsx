@@ -1,7 +1,8 @@
 import { createPopoverController } from "@ui-sdk/solid/popover";
-import { createEffect, createMemo, createSignal, flush, Show } from "solid-js";
+import { createEffect, createSignal, flush, Show } from "solid-js";
 import { tourMessages } from "@culmen/core";
 import { Button } from "../button/button.tsx";
+import { ignoreHeldEnter } from "../held-enter.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { Popover } from "../popover/popover.tsx";
 import type { TourStep } from "./tour.tsx";
@@ -32,12 +33,12 @@ export function TourCard(props: TourCardProps) {
   const { t } = useMessages(tourMessages);
   const controller = createPopoverController();
   const [target, setTarget] = createSignal<HTMLElement>();
-  const place = createMemo(() => ({ open: props.open, wanted: props.step.target }));
   const isLast = () => props.index === props.total - 1;
   let card: HTMLDivElement | undefined;
   let next: HTMLButtonElement | undefined;
   let spotlight: HTMLDivElement | undefined;
   let before: Element | null = null;
+  let shown: { index: number; element: HTMLElement | undefined } | undefined;
 
   const middle = {
     getBoundingClientRect: () => ({
@@ -48,37 +49,61 @@ export function TourCard(props: TourCardProps) {
     }),
   };
 
-  createEffect(place, ({ open, wanted }) => {
-    if (!open) return;
-    const element = find(wanted);
-    if (element && !isInView(element))
-      element.scrollIntoView({
-        block: "center",
-        inline: "nearest",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  createEffect(
+    () => ({ open: props.open, index: props.index, wanted: props.step.target }),
+    ({ open, index, wanted }) => {
+      if (!open) {
+        shown = undefined;
+        return;
+      }
+      const show = () => {
+        const element = find(wanted);
+        if (shown?.index === index && shown.element === element) return;
+        shown = { index, element };
+        if (element && !isInView(element))
+          element.scrollIntoView({
+            block: "center",
+            inline: "nearest",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          });
+        setTarget(element);
+      };
+      show();
+      if (!wanted) return;
+      const page = new MutationObserver(() => {
+        if (!shown?.element?.isConnected) show();
       });
-    setTarget(element);
-    const light = () => {
-      if (!spotlight) return;
-      const box = element?.getBoundingClientRect();
-      const { style } = spotlight;
-      style.left = `${box ? box.left - room : innerWidth / 2}px`;
-      style.top = `${box ? box.top - room : innerHeight / 2}px`;
-      style.width = `${box ? box.width + 2 * room : 0}px`;
-      style.height = `${box ? box.height + 2 * room : 0}px`;
-    };
-    light();
-    const sizes = new ResizeObserver(light);
-    sizes.observe(document.body);
-    if (element) sizes.observe(element);
-    addEventListener("scroll", light, { capture: true, passive: true });
-    addEventListener("resize", light);
-    return () => {
-      sizes.disconnect();
-      removeEventListener("scroll", light, { capture: true });
-      removeEventListener("resize", light);
-    };
-  });
+      page.observe(document.body, { childList: true, subtree: true });
+      return () => page.disconnect();
+    },
+  );
+
+  createEffect(
+    () => ({ open: props.open, element: target() }),
+    ({ open, element }) => {
+      if (!open) return;
+      const light = () => {
+        if (!spotlight) return;
+        const box = element?.getBoundingClientRect();
+        const { style } = spotlight;
+        style.left = `${box ? box.left - room : innerWidth / 2}px`;
+        style.top = `${box ? box.top - room : innerHeight / 2}px`;
+        style.width = `${box ? box.width + 2 * room : 0}px`;
+        style.height = `${box ? box.height + 2 * room : 0}px`;
+      };
+      light();
+      const sizes = new ResizeObserver(light);
+      sizes.observe(document.body);
+      if (element) sizes.observe(element);
+      addEventListener("scroll", light, { capture: true, passive: true });
+      addEventListener("resize", light);
+      return () => {
+        sizes.disconnect();
+        removeEventListener("scroll", light, { capture: true });
+        removeEventListener("resize", light);
+      };
+    },
+  );
 
   createEffect(
     () => props.open,
@@ -125,7 +150,7 @@ export function TourCard(props: TourCardProps) {
             <Popover.Title>{props.step.title}</Popover.Title>
             <Popover.Description>{props.step.description}</Popover.Description>
           </div>
-          <div class="culmen-tour__footer">
+          <div class="culmen-tour__footer" onKeyDown={ignoreHeldEnter}>
             <span class="culmen-tour__count">
               {t("tour.count", { step: props.index + 1, total: props.total })}
             </span>

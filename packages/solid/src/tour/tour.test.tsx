@@ -37,7 +37,11 @@ test("starts at the first step each time it opens, and stays shut without steps"
 
 const text = () => document.querySelector(".culmen-tour")?.textContent ?? "";
 
-test("stays on its step when the text of the steps changes", async () => {
+test("stays on its step and leaves the page where it is when the text changes", async () => {
+  await page.viewport(1280, 800);
+  const app = document.body.appendChild(document.createElement("main"));
+  app.innerHTML = '<button id="top">Find</button><div style="block-size: 200rem"></div>';
+  onTestFinished(() => app.remove());
   const [word, setWord] = createSignal("One");
   const dispose = render(
     () => (
@@ -45,7 +49,11 @@ test("stays on its step when the text of the steps changes", async () => {
         defaultOpen
         steps={[
           { title: word(), description: "First" },
-          { title: `${word()} more`, description: "Second" },
+          {
+            target: () => app.querySelector("button"),
+            title: `${word()} more`,
+            description: "Second",
+          },
         ]}
       />
     ),
@@ -55,7 +63,11 @@ test("stays on its step when the text of the steps changes", async () => {
   await expect.poll(text).toContain("First");
   await userEvent.click(page.getByRole("button", { name: "Next" }));
   expect(text()).toContain("Second");
+  scrollTo(0, 1500);
   setWord("Two");
   flush();
   expect(text()).toContain("Two more");
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(scrollY).toBe(1500);
+  scrollTo(0, 0);
 });
