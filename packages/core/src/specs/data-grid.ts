@@ -1,5 +1,5 @@
 import { gridActions } from "../engines/grid/actions.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const { sort, filter, editCells } = gridActions;
 

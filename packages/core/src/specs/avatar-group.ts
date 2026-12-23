@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const person = (name: string, initials: string) =>
   `<li class="culmen-avatar-group__item"><span class="culmen-avatar" role="img" aria-label="${name}"><span class="culmen-avatar__fallback">${initials}</span></span></li>`;

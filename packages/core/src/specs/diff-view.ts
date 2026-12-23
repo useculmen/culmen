@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const tags = { hunk: "span", context: "span", add: "ins", remove: "del" };
 const markers = { hunk: "", context: "", add: "+", remove: "-" };

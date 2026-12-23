@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { permissionDecisions } from "../permission-rules.ts";
 
 const icon = (name: string, className = "") =>

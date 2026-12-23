@@ -1,5 +1,5 @@
 import { boardActions, boardData } from "../engines/board/contract.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const dots =
   '<svg viewBox="0 0 24 24" class="culmen-icon" data-size="sm" aria-hidden="true"><g><path d="M3.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path><path d="M10.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path><path d="M17.25 12a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" fill="var(--culmen-icon-peak,currentColor)" stroke="none"></path></g></svg>';

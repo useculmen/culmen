@@ -12,7 +12,7 @@
     line-height: var(--culmen-font-line-height-normal);
   }
 
-  .culmen-collapsible__trigger {
+  :where(.culmen-collapsible__trigger) {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;

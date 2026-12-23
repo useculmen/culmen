@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { planStepIcons, type PlanStepStatus } from "../plan.ts";
 
 const step = (status: PlanStepStatus, label: string, text: string) =>

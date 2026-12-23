@@ -1,5 +1,5 @@
 import type { DataSpec } from "../contract.ts";
-import type { ComponentSpec } from "../index.ts";
+import type { ComponentSpec } from "../spec.ts";
 import { isGenerative } from "./a2ui-catalog.ts";
 import type { A2uiComponent } from "./a2ui-messages.ts";
 import type { A2uiCatalogLogic } from "./a2ui.ts";

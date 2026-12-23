@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { toolCallIcons, toolCallStatuses } from "../tool-call.ts";
 
 export default defineSpec({

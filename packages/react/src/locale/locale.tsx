@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  messages as english,
-  translateGroup,
-  type MessageGroup,
-  type Messages,
-} from "@culmen/core";
+import { translateGroup, type MessageGroup, type Messages } from "@culmen/core";
 import { createContext, useContext, useMemo } from "react";
-import type { LocaleProviderProps, LocaleState } from "./types.ts";
+import type { LocaleProviderProps } from "./types.ts";
 
 interface LocaleValue {
   locale: string | undefined;
@@ -29,5 +24,3 @@ export function useMessages<const G extends MessageGroup>(group: G) {
   const { locale, messages } = useContext(Locale);
   return { locale, t: translateGroup(group, locale, messages) };
 }
-
-export const useLocale = (): LocaleState => useMessages(english);

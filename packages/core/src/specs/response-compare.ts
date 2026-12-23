@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const response = (name: string, detail: string, shown: boolean, primary: boolean, text: string) =>
   `<div class="culmen-response-compare__response" role="group" aria-label="${name}"${shown ? ' data-shown=""' : ""}${primary ? ' data-primary=""' : ""}><div class="culmen-response-compare__header"><span class="culmen-response-compare__name">${name}</span><span class="culmen-response-compare__detail">${detail}</span><button class="culmen-button culmen-response-compare__use" type="button" aria-label="${primary ? "In use" : "Use this response"}: ${name}" aria-pressed="${primary}" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${primary ? "In use" : "Use this response"}</span></button></div><div class="culmen-response-compare__body">${text}</div></div>`;

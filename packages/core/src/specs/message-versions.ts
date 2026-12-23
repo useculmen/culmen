@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const step = (part: string, label: string, icon: string) =>
   `<button class="culmen-button culmen-icon-button culmen-message-versions__${part}" type="button" aria-label="${label}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#${icon}"></use></svg></span></button>`;

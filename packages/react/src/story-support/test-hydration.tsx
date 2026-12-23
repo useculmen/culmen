@@ -1,15 +1,11 @@
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import { act, type ComponentType } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { commands } from "vitest/browser";
-import preview from "../.storybook/preview.ts";
+import preview from "../../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
-
-const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
-  eager: true,
-});
 
 let root: Root | undefined;
 
@@ -19,7 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe.each(Object.entries(modules))("%s", (path, module) => {
+export default (path: string, module: Parameters<typeof composeStories>[0]) => {
   test.each(Object.entries(composeStories(module)) as [string, ComponentType][])(
     "%s hydrates its server render",
     async (name, Story) => {
@@ -40,4 +36,4 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       expect(host.firstElementChild).toBe(first);
     },
   );
-});
+};

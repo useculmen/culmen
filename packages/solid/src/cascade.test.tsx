@@ -104,6 +104,8 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
       expect(styles(host)).toEqual(before);
       append(iconButton);
       expect(styles(host)).toEqual(before);
+      append(css(["collapsible.css"]));
+      expect(styles(host)).toEqual(before);
     },
   );
 });

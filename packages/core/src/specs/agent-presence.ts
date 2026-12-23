@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const agent = (status: string, name: string, y: number) =>
   `<div class="culmen-agent-presence__agent" data-status="${status}" aria-hidden="true" style="translate: 24px ${y}px; inline-size: 160px; block-size: 36px;"><span class="culmen-agent-presence__name" dir="auto">${name}</span></div>`;

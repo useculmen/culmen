@@ -4,16 +4,12 @@ import axe from "axe-core";
 import type { ComponentType } from "react";
 import { afterEach, describe, expect, inject, test } from "vitest";
 import { commands, page } from "vitest/browser";
-import preview from "../.storybook/preview.ts";
-import { mount } from "./story-support/mount.tsx";
+import preview from "../../.storybook/preview.ts";
+import { mount } from "./mount.tsx";
 
 setProjectAnnotations(preview);
 
 await loadIcon("close");
-
-const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
-  eager: true,
-});
 
 type Story = ComponentType & {
   parameters: { screenshot?: { width: number; height: number } };
@@ -41,7 +37,7 @@ const isInDisabledGroup = ([selector]: axe.UnlabelledFrameSelector) =>
   typeof selector === "string" &&
   document.querySelector(selector)?.closest(".culmen-input-group:has(> :disabled)") != null;
 
-describe.each(Object.entries(modules))("%s", (path, module) => {
+export default (path: string, module: Parameters<typeof composeStories>[0]) => {
   const component = path.split("/")[1];
   const stories = Object.entries(composeStories(module)) as unknown as [string, Story][];
   describe.each(["light", "dark"])("in %s mode", (mode) => {
@@ -71,4 +67,4 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       },
     );
   });
-});
+};

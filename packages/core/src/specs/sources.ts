@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const item = (id: string, href: string, title: string, host: string, quote = "") =>
   `<li class="culmen-sources__item" id="${id}"><a class="culmen-sources__link" href="${href}" rel="noreferrer"><span class="culmen-sources__title">${title}</span><span class="culmen-sources__host">${host}</span></a>${quote && `<q class="culmen-sources__quote">${quote}</q>`}</li>`;

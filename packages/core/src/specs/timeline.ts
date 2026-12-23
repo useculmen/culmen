@@ -1,5 +1,5 @@
 import { timelineData } from "../engines/time/events.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const event = (tone: string, title: string, time: string, clock: string, detail?: string) =>
   `<li class="culmen-timeline__event" data-tone="${tone}"><span class="culmen-timeline__marker" aria-hidden="true"></span><span class="culmen-timeline__title">${title}</span><time class="culmen-timeline__time" datetime="${time}">${clock}</time>${detail ? `<span class="culmen-timeline__detail">${detail}</span>` : ""}</li>`;

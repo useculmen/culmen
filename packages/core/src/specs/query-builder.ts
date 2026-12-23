@@ -1,6 +1,6 @@
 import { gridActions } from "../engines/grid/actions.ts";
 import { filterFieldsData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const match = {
   type: "option",

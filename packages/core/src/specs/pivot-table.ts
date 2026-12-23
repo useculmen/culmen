@@ -1,6 +1,6 @@
 import { gridActions } from "../engines/grid/actions.ts";
 import { pivotActions } from "../engines/pivot/actions.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 export default defineSpec({
   name: "PivotTable",

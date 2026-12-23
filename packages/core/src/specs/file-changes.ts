@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const stat = (part: string, text: string) =>
   text && `<span class="culmen-file-changes__${part}">${text}</span>`;

@@ -4,6 +4,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/card.css";
 import "@culmen/css/drawer.css";
 import "@culmen/css/grid.css";
+import "@culmen/css/heading.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/sidebar.css";

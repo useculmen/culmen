@@ -1,11 +1,9 @@
 import { createContext, createMemo, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
-  messages as english,
   translateGroup,
   type MessageGroup,
   type Messages,
-  type Translate,
   type TranslateGroup,
 } from "@culmen/core";
 
@@ -32,11 +30,6 @@ export function LocaleProvider(props: LocaleProviderProps) {
   );
 }
 
-export interface LocaleState {
-  locale: () => string | undefined;
-  t: Translate;
-}
-
 export function useMessages<const G extends MessageGroup>(
   group: G,
 ): { locale: () => string | undefined; t: TranslateGroup<G> } {
@@ -46,5 +39,3 @@ export function useMessages<const G extends MessageGroup>(
     t: (key, ...values) => translateGroup(group, value.locale(), value.messages())(key, ...values),
   };
 }
-
-export const useLocale = (): LocaleState => useMessages(english);

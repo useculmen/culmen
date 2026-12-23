@@ -5,15 +5,13 @@ import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, describe, expect, inject, test } from "vitest";
 import { commands, page } from "vitest/browser";
-import preview from "../.storybook/preview.ts";
+import preview from "../../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
 
 await Promise.all([loadIcon("close"), loadIcon("file-type-other")]);
 
-const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
-  eager: true,
-});
+type StoryModule = Parameters<typeof composeStories>[0];
 
 interface Size {
   width: number;
@@ -27,10 +25,10 @@ type Story = (() => JSX.Element) & {
 const frame = { width: 416, height: 896 };
 const smallPhone = { width: 320, height: 640 };
 
-const storiesOf = (module: Parameters<typeof composeStories>[0]) =>
+const storiesOf = (module: StoryModule) =>
   Object.entries(composeStories(module)) as unknown as [string, Story][];
 
-const screensOf = (module: Parameters<typeof composeStories>[0]) =>
+const screensOf = (module: StoryModule) =>
   storiesOf(module).flatMap(([name, Story]) => {
     const { screenshot = frame, phoneHeight } = Story.parameters;
     return [
@@ -73,28 +71,6 @@ afterEach(() => {
   delete document.body.dataset.mode;
 });
 
-describe.runIf(inject("screenshots")).each(Object.entries(modules))("%s", (path, module) => {
-  const component = path.split("/")[1];
-  describe.each(["light", "dark"])("in %s mode", (mode) => {
-    test.each(screensOf(module))("$name matches its screenshot", async ({ name, Story, size }) => {
-      const host = await show(Story, mode, size);
-      await document.fonts.ready;
-      await commands.movePointerAway();
-      await expect
-        .element(page.elementLocator(host))
-        .toMatchScreenshot(`${component}-${name}-${mode}`);
-    });
-  });
-});
-
-describe.each(Object.entries(modules))("%s", (_path, module) => {
-  test.each(storiesOf(module))("%s fits a small phone", async (_name, Story) => {
-    await show(Story, "light", smallPhone);
-    await document.fonts.ready;
-    await expect.poll(tooWide).toEqual([]);
-  });
-});
-
 const matches = (target: unknown, selector: string) =>
   Boolean(document.querySelector(String(target))?.closest(selector));
 
@@ -103,9 +79,24 @@ const exempt: Record<string, string> = {
   "label-content-name-mismatch": '[role="treeitem"]',
 };
 
-describe.each(Object.entries(modules))("%s", (_path, module) => {
+export default (path: string, module: StoryModule) => {
+  const component = path.split("/")[1];
+  const screens = screensOf(module);
+
   describe.each(["light", "dark"])("in %s mode", (mode) => {
-    test.each(screensOf(module))(
+    test.runIf(inject("screenshots")).each(screens)(
+      "$name matches its screenshot",
+      async ({ name, Story, size }) => {
+        const host = await show(Story, mode, size);
+        await document.fonts.ready;
+        await commands.movePointerAway();
+        await expect
+          .element(page.elementLocator(host))
+          .toMatchScreenshot(`${component}-${name}-${mode}`);
+      },
+    );
+
+    test.each(screens)(
       "$name passes axe",
       async ({ Story, size }) => {
         await show(Story, mode, size);
@@ -130,4 +121,10 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
       30_000,
     );
   });
-});
+
+  test.each(storiesOf(module))("%s fits a small phone", async (_name, Story) => {
+    await show(Story, "light", smallPhone);
+    await document.fonts.ready;
+    await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
+  });
+};

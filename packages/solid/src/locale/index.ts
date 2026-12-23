@@ -1,2 +1,2 @@
-export { LocaleProvider, useLocale } from "./locale.tsx";
-export type { LocaleProviderProps, LocaleState } from "./locale.tsx";
+export { LocaleProvider, type LocaleProviderProps } from "./locale.tsx";
+export { useLocale, type LocaleState } from "./use-locale.ts";

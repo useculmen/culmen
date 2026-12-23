@@ -1,6 +1,6 @@
 import { listAction, selectAllAction } from "../action-data.ts";
 import { fieldData, nameData, searchableChoicesData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const option = (id: string, label: string) =>
   `<div class="culmen-listbox__item" role="option" id="${id}" aria-selected="false">${label}</div>`;

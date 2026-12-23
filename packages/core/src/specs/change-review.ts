@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const button = (variant: string, label: string, name?: string, note?: string) =>
   `<button class="culmen-button" data-variant="${variant}" data-size="sm" type="button"${name ? ` aria-label="${label}: ${name}"` : ""}${note ? ` aria-describedby="${note}"` : ""}><span class="culmen-button__label">${label}</span></button>`;
