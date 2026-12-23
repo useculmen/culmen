@@ -1182,7 +1182,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("shows a completion once typing pauses and describes it to screen readers", async () => {
       const complete = completes(" world");
-      const { field, status } = live({ complete, completionDelay: delay });
+      const { field, status } = live({ complete, completionDelay: 500 });
       await typeInto(field, "Hello");
       expect(complete).not.toHaveBeenCalled();
       await ghostShows(" world");
@@ -1399,8 +1399,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         complete: completes(" one\ntwo\nthree"),
         completionDelay: delay,
       });
-      await typeInto(field, "Count");
       const height = field.getBoundingClientRect().height;
+      await typeInto(field, "Count");
       await ghostShows(" one\ntwo\nthree");
       const last = textRects(ghost()!).at(-1)!;
       expect(last.y - textRects(field)[0]!.y).toBeCloseTo(
