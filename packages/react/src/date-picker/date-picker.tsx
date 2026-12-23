@@ -27,6 +27,9 @@ export function DatePicker({
   today,
   defaultMonth,
   months = 1,
+  monthMenus = false,
+  clearable = false,
+  presets = [],
   defaultOpen,
   open,
   onOpenChange,
@@ -71,7 +74,12 @@ export function DatePicker({
           }
         >
           <DatePickerInput {...rest} {...control} className="culmen-date-picker__input" />
-          <CalendarPopup months={months} />
+          <CalendarPopup
+            months={months}
+            monthMenus={monthMenus}
+            clearable={clearable}
+            presets={presets}
+          />
         </UiDatePicker>
       )}
     </Field>

@@ -45,6 +45,51 @@
     font-weight: var(--culmen-font-weight-semibold);
   }
 
+  .culmen-calendar__heading[data-hidden] {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-calendar__menus {
+    display: flex;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-calendar__menu {
+    block-size: var(--culmen-size-control-sm);
+    padding-inline: var(--culmen-space-1);
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--culmen-font-weight-semibold);
+    cursor: pointer;
+
+    & option {
+      background: var(--culmen-color-bg-surface);
+      color: var(--culmen-color-fg-default);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    @media (pointer: coarse) {
+      font-size: max(1rem, 1em);
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
   .culmen-calendar__grid {
     border-collapse: collapse;
     border-spacing: 0;

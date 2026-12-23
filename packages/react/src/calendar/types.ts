@@ -8,4 +8,4 @@ export type CalendarMode = NonNullable<SpecProps<typeof spec>["mode"]>;
 
 export type CalendarProps = Classed<
   Omit<ComponentProps<typeof CalendarRoot>, "render" | "children">
->;
+> & { monthMenus?: boolean };

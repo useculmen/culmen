@@ -79,6 +79,95 @@
     aspect-ratio: 1;
   }
 
+  .culmen-date-picker__clear {
+    display: grid;
+    flex: none;
+    place-content: center;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: none;
+    color: var(--culmen-color-fg-muted);
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+      background: currentColor;
+      clip-path: polygon(
+        10% 0,
+        50% 40%,
+        90% 0,
+        100% 10%,
+        60% 50%,
+        100% 90%,
+        90% 100%,
+        50% 60%,
+        10% 100%,
+        0 90%,
+        40% 50%,
+        0 10%
+      );
+    }
+
+    &:is([data-empty], :disabled) {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        forced-color-adjust: none;
+        background: ButtonText;
+      }
+    }
+  }
+
+  .culmen-date-picker__content:has(> .culmen-date-picker__presets):is(:popover-open, [data-open]) {
+    display: flex;
+    gap: var(--culmen-space-3);
+
+    @media (max-width: 40rem) {
+      flex-direction: column;
+    }
+  }
+
+  .culmen-date-picker__presets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-1);
+    padding-inline-end: var(--culmen-space-3);
+    border-inline-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+
+    & > .culmen-button {
+      justify-content: flex-start;
+
+      &[data-selected] {
+        background: var(--culmen-color-accent-subtle);
+      }
+    }
+
+    @media (max-width: 40rem) {
+      flex-flow: row wrap;
+      max-inline-size: 15rem;
+      padding: 0;
+      border: 0;
+    }
+  }
+
   .culmen-date-picker__content {
     box-sizing: border-box;
     max-inline-size: calc(100vw - 2 * var(--culmen-space-2));

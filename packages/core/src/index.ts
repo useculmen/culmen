@@ -57,3 +57,4 @@ export * from "./tags.ts";
 export * from "./signature.ts";
 export * from "./message-feed.ts";
 export * from "./blocks/index.ts";
+export * from "./last-days.ts";

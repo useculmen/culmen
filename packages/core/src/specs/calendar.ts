@@ -10,10 +10,15 @@ export default defineSpec({
   status: "beta",
   summary:
     "Shows the days of one or more months in a grid with one tab stop, and picks a date, several dates or a range with the pointer or the arrow keys.",
+  behavior: [
+    "With monthMenus, a month menu and a year menu take the place of the heading, for dates that are far away. Set min and max to choose the years.",
+  ],
   parts: {
     root: { element: "div" },
     header: { element: "div" },
     previous: { element: "button" },
+    menus: { element: "div" },
+    menu: { element: "select" },
     heading: { element: "h2" },
     next: { element: "button" },
     icon: { element: "svg" },

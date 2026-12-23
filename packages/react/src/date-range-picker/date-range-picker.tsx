@@ -39,6 +39,9 @@ export function DateRangePicker({
   today,
   defaultMonth,
   months = 2,
+  monthMenus = false,
+  clearable = false,
+  presets = [],
   defaultOpen,
   open,
   onOpenChange,
@@ -111,7 +114,12 @@ export function DateRangePicker({
             aria-invalid={control["aria-invalid"]}
             placeholder={endPlaceholder}
           />
-          <CalendarPopup months={months} />
+          <CalendarPopup
+            months={months}
+            monthMenus={monthMenus}
+            clearable={clearable}
+            presets={presets}
+          />
         </UiDatePicker>
       )}
     </Field>

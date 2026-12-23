@@ -7,18 +7,20 @@ import {
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
+  CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
+  CalendarYearSelect,
 } from "@ui-sdk/react/calendar";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
 import type { CalendarProps } from "./types.ts";
 
-export function CalendarBody({ months }: { months: number }) {
+export function CalendarBody({ months, monthMenus }: { months: number; monthMenus: boolean }) {
   return (
     <>
       <div className="culmen-calendar__header">
@@ -27,7 +29,16 @@ export function CalendarBody({ months }: { months: number }) {
         >
           <Icon icon={chevronLeftIcon} className="culmen-calendar__icon" decorative />
         </CalendarPrevious>
-        <CalendarHeading className="culmen-calendar__heading" />
+        {monthMenus && (
+          <div className="culmen-calendar__menus">
+            <CalendarMonthSelect className="culmen-calendar__menu" />
+            <CalendarYearSelect className="culmen-calendar__menu" />
+          </div>
+        )}
+        <CalendarHeading
+          className="culmen-calendar__heading"
+          data-hidden={monthMenus && months === 1 ? "" : undefined}
+        />
         <CalendarNext
           {...buttonLook({ variant: "ghost", size: "sm", className: "culmen-calendar__next" })}
         >
@@ -53,6 +64,7 @@ export function CalendarBody({ months }: { months: number }) {
 export function Calendar({
   className,
   months = 1,
+  monthMenus = false,
   onValueChange,
   onMonthChange,
   ...rest
@@ -65,7 +77,7 @@ export function Calendar({
       onMonthChange={(month, details) => onMonthChange?.(month, attributeChange(details))}
       className={classes("culmen-calendar", className)}
     >
-      <CalendarBody months={months} />
+      <CalendarBody months={months} monthMenus={monthMenus} />
     </CalendarRoot>
   );
 }

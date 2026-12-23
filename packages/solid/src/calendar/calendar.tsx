@@ -1,4 +1,4 @@
-import { Repeat, merge, omit, type ComponentProps } from "solid-js";
+import { Repeat, Show, merge, omit, type ComponentProps } from "solid-js";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/calendar";
 import {
@@ -6,11 +6,13 @@ import {
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
+  CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
+  CalendarYearSelect,
 } from "@ui-sdk/solid/calendar";
 import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
@@ -23,18 +25,28 @@ export interface CalendarProps extends Omit<
   "class" | "render" | "children"
 > {
   class?: string;
+  monthMenus?: boolean;
 }
 
 const step = { class: "culmen-button", "data-variant": "ghost", "data-size": "sm" } as const;
 
-export function CalendarBody(props: { months: number }) {
+export function CalendarBody(props: { months: number; monthMenus: boolean }) {
   return (
     <>
       <div class="culmen-calendar__header">
         <CalendarPrevious {...step} class={[step.class, "culmen-calendar__previous"]}>
           <Icon icon={chevronLeftIcon} class="culmen-calendar__icon" decorative />
         </CalendarPrevious>
-        <CalendarHeading class="culmen-calendar__heading" />
+        <Show when={props.monthMenus}>
+          <div class="culmen-calendar__menus">
+            <CalendarMonthSelect class="culmen-calendar__menu" />
+            <CalendarYearSelect class="culmen-calendar__menu" />
+          </div>
+        </Show>
+        <CalendarHeading
+          class="culmen-calendar__heading"
+          data-hidden={props.monthMenus && props.months === 1 ? "" : undefined}
+        />
         <CalendarNext {...step} class={[step.class, "culmen-calendar__next"]}>
           <Icon icon={chevronRightIcon} class="culmen-calendar__icon" decorative />
         </CalendarNext>
@@ -58,11 +70,15 @@ export function CalendarBody(props: { months: number }) {
 }
 
 export function Calendar(props: CalendarProps) {
-  const merged = merge({ months: 1 }, props);
-  const rest = omit(attributeChanges(merged, "onValueChange", "onMonthChange"), "class");
+  const merged = merge({ months: 1, monthMenus: false }, props);
+  const rest = omit(
+    attributeChanges(merged, "onValueChange", "onMonthChange"),
+    "class",
+    "monthMenus",
+  );
   return (
     <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
-      <CalendarBody months={merged.months} />
+      <CalendarBody months={merged.months} monthMenus={merged.monthMenus} />
     </CalendarRoot>
   );
 }

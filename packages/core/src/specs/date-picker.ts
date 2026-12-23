@@ -8,13 +8,19 @@ export default defineSpec({
   status: "beta",
   summary:
     "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date.",
+  behavior: [
+    "Presets list quick choices, such as Today, beside the calendar. Each has a label and an ISO date.",
+    "With monthMenus, the calendar jumps to a month and a year from menus. With clearable, a button empties the field while it holds a date.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },
     control: { element: "div" },
     input: { element: "input" },
     trigger: { element: "button" },
+    clear: { element: "button" },
     content: { element: "div" },
+    presets: { element: "div" },
     description: { element: "p" },
     error: { element: "p" },
   },
