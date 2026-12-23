@@ -199,6 +199,88 @@ test.each([
   expect(attentionItems(log.state(), 1)).toEqual([]);
 });
 
+test("keeps each file edit that was made as a version of an artifact", () => {
+  const { log, client } = setup();
+  const edit = (toolCallId: string, status: string, ...diffs: object[]) =>
+    update(client, "t", "tool_call_update", {
+      toolCallId,
+      status,
+      content: diffs.map((diff) => ({ type: "diff", ...diff })),
+    });
+  const artifacts = () => log.state().runs.get("t")!.artifacts;
+  const first = { path: "/app/src/retry.ts", oldText: null, newText: "a" };
+  const second = { path: "/app/src/retry.ts", oldText: "a", newText: "b" };
+  edit("one", "in_progress", first);
+  expect(artifacts()).toEqual([]);
+  update(client, "t", "tool_call_update", { toolCallId: "one", status: "completed" });
+  edit("one", "completed", first);
+  edit("failed", "failed", second);
+  edit("two", "completed", second, { path: "C:\\app\\notes.md", oldText: "x", newText: "" });
+  const retry = { id: "/app/src/retry.ts", kind: "code", title: "retry.ts" };
+  expect(artifacts()).toEqual([
+    { ...retry, version: 1, change: { newText: "a" } },
+    { ...retry, version: 2, change: { oldText: "a", newText: "b" } },
+    {
+      id: "C:\\app\\notes.md",
+      kind: "code",
+      title: "notes.md",
+      version: 1,
+      change: { oldText: "x", newText: "" },
+    },
+  ]);
+});
+
+test.each([
+  ["with a text in place of the edit", [{ type: "content", ...text("Updated") }], undefined],
+  ["before the edit arrives", undefined, [{ type: "diff", path: "/a.ts", newText: "a" }]],
+])("keeps an edit when its call completes %s", (_name, content, late) => {
+  const { log, client } = setup();
+  const send = (fields: object) =>
+    update(client, "t", "tool_call_update", { toolCallId: "c", ...fields });
+  if (!late) send({ content: [{ type: "diff", path: "/a.ts", newText: "a" }] });
+  send({ status: "completed", content });
+  if (late) send({ content: late });
+  expect(log.state().runs.get("t")!.artifacts).toMatchObject([{ id: "/a.ts", version: 1 }]);
+});
+
+test("keeps two edits of one file in one call once, also when it reports them again", () => {
+  const { log, client } = setup();
+  const content = [
+    { type: "diff", path: "/a.ts", oldText: "a", newText: "b" },
+    { type: "diff", path: "/a.ts", oldText: "b", newText: "c" },
+  ];
+  for (let count = 0; count < 2; count += 1)
+    update(client, "t", "tool_call_update", { toolCallId: "c", status: "completed", content });
+  expect(log.state().runs.get("t")!.artifacts).toMatchObject([
+    { id: "/a.ts", version: 1, change: { newText: "b" } },
+    { id: "/a.ts", version: 2, change: { newText: "c" } },
+  ]);
+});
+
+test("keeps an edit that came only with the request the person approved", async () => {
+  const { log, client } = setup();
+  const asked = client.requestPermission({
+    ...permission(),
+    toolCall: { toolCallId: "c", content: [{ type: "diff", path: "/a.ts", newText: "a" }] },
+  });
+  await answer(log, client, {});
+  await asked;
+  update(client, "t", "tool_call_update", { toolCallId: "c", status: "completed" });
+  expect(log.state().runs.get("t")!.artifacts).toMatchObject([{ id: "/a.ts", version: 1 }]);
+});
+
+test("keeps no edit that the person denied", async () => {
+  const { log, client } = setup();
+  const asked = client.requestPermission({
+    ...permission(),
+    toolCall: { toolCallId: "c", content: [{ type: "diff", path: "/a.ts", newText: "a" }] },
+  });
+  await answer(log, client, { decision: "deny", optionId: "no" });
+  await asked;
+  update(client, "t", "tool_call_update", { toolCallId: "c", status: "completed" });
+  expect(log.state().runs.get("t")!.artifacts).toEqual([]);
+});
+
 const comment = (log: RunLog) =>
   log.decide(ada, {
     id: "comment",

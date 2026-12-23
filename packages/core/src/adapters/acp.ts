@@ -9,6 +9,7 @@ import {
 import {
   ancestorsOf,
   type Answer,
+  type ArtifactRef,
   type ApprovalOption,
   type ApprovalRequest,
   type QuestionRequest,
@@ -16,6 +17,7 @@ import {
   type RunPort,
   type RunRequest,
   type RunStatus,
+  type TextChange,
 } from "../engines/runs/index.ts";
 import {
   everyPart,
@@ -205,12 +207,39 @@ const withToolCall = (
     };
   });
 
-const pathsIn = (content: unknown) =>
+interface FileEdit {
+  path: string;
+  change?: TextChange;
+}
+
+const editsIn = (content: unknown): FileEdit[] =>
   Array.isArray(content)
-    ? content.flatMap((item: { type?: unknown; path?: unknown } | null) =>
-        item?.type === "diff" && typeof item.path === "string" ? [item.path] : [],
+    ? content.flatMap(
+        (
+          item: { type?: unknown; path?: unknown; oldText?: unknown; newText?: unknown } | null,
+        ): FileEdit[] => {
+          if (item?.type !== "diff" || typeof item.path !== "string") return [];
+          const { path, oldText, newText } = item;
+          if (typeof newText !== "string") return [{ path }];
+          const before = typeof oldText === "string" ? { oldText } : {};
+          return [{ path, change: { ...before, newText } }];
+        },
       )
     : [];
+
+const artifactsFrom = (
+  known: readonly ArtifactRef[],
+  edits: readonly FileEdit[],
+): readonly ArtifactRef[] =>
+  edits.reduce<readonly ArtifactRef[]>((made, { path, change }) => {
+    const newest = [...known, ...made].findLast(({ id }) => id === path);
+    if (!change || JSON.stringify(newest?.change) === JSON.stringify(change)) return made;
+    const title = path.split(/[\\/]/).findLast(Boolean) ?? path;
+    return [
+      ...made,
+      { id: path, version: (newest?.version ?? 0) + 1, kind: "code", title, change },
+    ];
+  }, []);
 
 type Shown = Pick<AcpToolCall, "title" | "kind" | "content" | "rawInput">;
 
@@ -246,6 +275,8 @@ export const createAcpClient = (
   const turns = new Set<string>();
   const stopped = new Set<string>();
   const shown = new Map<string, Shown>();
+  const edits = new Map<string, readonly FileEdit[]>();
+  const keptEdits = new Map<string, Set<string>>();
   const notes = new Map<string, Feedback[]>();
   const sentComments = new Set<string>();
   const cancelable = new Set<string>();
@@ -378,6 +409,31 @@ export const createAcpClient = (
       if (runId === sessionId && toolCallId === toolCall.toolCallId) settle();
   };
 
+  const hasSucceeded = (runId: string, toolCallId: string) =>
+    !!runOf(runId)?.messages.some(({ parts }) =>
+      parts.some(
+        (part) => part.type === "tool-call" && part.id === toolCallId && part.state === "succeeded",
+      ),
+    );
+
+  const keepEdits = (runId: string, toolCallId: string, content: unknown) => {
+    const key = keyOf(runId, toolCallId);
+    const given = editsIn(content);
+    if (given.length > 0) edits.set(key, given);
+    if (!hasSucceeded(runId, toolCallId)) return;
+    const kept = keptEdits.get(key) ?? new Set<string>();
+    keptEdits.set(key, kept);
+    const added = (edits.get(key) ?? []).filter((edit) => !kept.has(JSON.stringify(edit)));
+    for (const edit of added) kept.add(JSON.stringify(edit));
+    report(
+      runId,
+      artifactsFrom(runOf(runId)?.artifacts ?? [], added).map((artifact) => ({
+        type: "artifact",
+        artifact,
+      })),
+    );
+  };
+
   const update = ({ sessionId, update: given }: AcpNotification) => {
     const fields = given as AcpFields;
     const isChild = given.sessionUpdate === "subagent_update";
@@ -403,7 +459,8 @@ export const createAcpClient = (
         const { toolCallId } = fields;
         if (toolCallId === undefined) return;
         show(sessionId, { ...fields, toolCallId });
-        return say(sessionId, (messages) => withToolCall(endAll(messages), toolCallId, fields));
+        say(sessionId, (messages) => withToolCall(endAll(messages), toolCallId, fields));
+        return keepEdits(sessionId, toolCallId, fields.content);
       }
       case "plan":
         return report(
@@ -466,6 +523,8 @@ export const createAcpClient = (
     const { toolCallId } = toolCall;
     ensure(sessionId);
     show(sessionId, toolCall);
+    const given = editsIn(toolCall.content);
+    if (given.length > 0) edits.set(keyOf(sessionId, toolCallId), given);
     const known = shown.get(keyOf(sessionId, toolCallId))!;
     const id = newRequestId(sessionId, toolCallId);
     const toolIs = (state: ToolCallState, extra: object = {}) =>
@@ -481,7 +540,7 @@ export const createAcpClient = (
     const plan = runOf(sessionId)?.plans.at(-1);
     const reject = options.find(({ kind }) => kind === "reject_once");
     const canTell = runOf(sessionId)?.parentId === undefined;
-    const paths = pathsIn(known.content);
+    const paths = editsIn(known.content).map(({ path }) => path);
     const answer = await ask(sessionId, {
       kind: "approval",
       id,
