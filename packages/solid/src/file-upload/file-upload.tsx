@@ -16,9 +16,8 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/file-upload";
-import { uploadIcon } from "@culmen/icons";
+import { fileTypeIcon, uploadIcon } from "@culmen/icons";
 import { Field } from "../field/field.tsx";
-import { FileIcon } from "../file-icon/file-icon.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -109,7 +108,11 @@ export function FileUpload(props: FileUploadProps) {
             <FileInputItem class="culmen-file-upload__item">
               {({ file }: { file: File }) => (
                 <>
-                  <FileIcon name={file.name} class="culmen-file-upload__file-icon" decorative />
+                  <Icon
+                    icon={fileTypeIcon(file.name)}
+                    class="culmen-file-upload__file-icon"
+                    decorative
+                  />
                   <span class="culmen-file-upload__name">{file.name}</span>
                   <span class="culmen-file-upload__size">{formatFileSize(file.size)}</span>
                   <FileInputItemRemove

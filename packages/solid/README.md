@@ -18,7 +18,7 @@ Render components inside an element with the `culmen` class. Put it on `<html>`,
 
 ## Icons
 
-Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports. The icons of file types load on demand, the first time one shows.
+Components draw their own icons with no setup. Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports.
 
 ```tsx
 import { approvalIcon } from "@culmen/icons";
@@ -27,7 +27,7 @@ import { Button } from "@culmen/solid/button";
 <Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
-When a name is known only at run time, such as in screens that an agent makes, serve the sprite that holds every icon from your own origin and wrap the app in `IconProvider` once. Components then accept a name too.
+When a name is known only at run time, such as in screens that an agent makes, give the name: `<Icon icon="approval" decorative />`. The first one that shows loads the drawings of every icon, about 26 kB with gzip. To have them there from the start, such as in a page rendered on the server, serve the sprite from your own origin and wrap the app in `IconProvider` once.
 
 ```tsx
 import sprite from "@culmen/icons/sprite.svg?url";
@@ -36,6 +36,15 @@ import { IconProvider } from "@culmen/solid/icon";
 <IconProvider sprite={sprite}>
   <App />
 </IconProvider>;
+```
+
+For a file's type, ask `fileTypeIcon` for the icon by the file's name or path. It draws a colored mark, and `"line"` or `"solid"` as the second argument puts the mark on a page.
+
+```tsx
+import { fileTypeIcon } from "@culmen/icons";
+import { Icon } from "@culmen/solid/icon";
+
+<Icon icon={fileTypeIcon("src/app.tsx")} decorative />;
 ```
 
 ## Coding agents

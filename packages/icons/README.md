@@ -24,7 +24,9 @@ import { iconNames, type IconName } from "@culmen/icons";
 import sprite from "@culmen/icons/sprite.svg?url";
 ```
 
-Serve the sprite from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
+`loadIcon(name)` gives the line drawing of an icon. The first call loads those of every icon, as one file of about 26 kB with gzip. Culmen's `Icon` does this for you when it gets a name.
+
+To use the sprite instead, serve it from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
 
 ## Color and motion
 
@@ -82,20 +84,24 @@ iconMeanings.delete.words;
 
 ## File types
 
-A third sprite, `files.svg`, draws full-color file type icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), whose MIT license ships as `dist/LICENSE-material-icon-theme`. Logos in it, such as Docker's or Python's, remain trademarks of their owners.
+`fileTypeIcon` names the icon for a file's name or path: an exact name such as `package.json` first, then the longest extension such as `test.ts`, and a plain page when nothing matches. There are 78 types.
 
 ```ts
 import { fileTypeIcon } from "@culmen/icons";
-import files from "@culmen/icons/files.svg?url";
 
 fileTypeIcon("src/app.test.ts");
+fileTypeIcon("src/app.test.ts", "solid");
 ```
 
-`fileTypeIcon` returns the id in `files.svg` for a file's name or path: an exact name such as `package.json` first, then the longest extension such as `test.ts`, and `file` when nothing matches.
+The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages.
+
+Each type has a color for light and dark mode. Set `--culmen-icon-file` to draw them all in one color, such as `currentColor`, and `--culmen-icon-file-ink` for the mark on a solid page.
+
+The drawings are Culmen's own. The list of which names and extensions belong to a type comes from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), whose MIT license ships as `dist/LICENSE-material-icon-theme`.
 
 ## Change a drawing
 
-The drawings are in `drawings`, one file for each area. `pnpm build` turns them into the sprites and the files in `src` that hold the names, meanings and imports. It stops when two parts of an icon come too close to stay clear at small sizes, or when an icon leaves its frame. Then run `pnpm pictures`, which draws the 3D picture of each changed icon in Chromium. Commit the generated files and the pictures with the drawing.
+The drawings are in `drawings`, one file for each area and `file-types.ts` for file types. `pnpm build` turns them into the sprites and the files in `src` that hold the names, meanings and imports. It stops when two parts of an icon come too close to stay clear at small sizes, or when an icon leaves its frame. Then run `pnpm pictures`, which draws the 3D picture of each changed icon in Chromium. Commit the generated files and the pictures with the drawing.
 
 ## License
 

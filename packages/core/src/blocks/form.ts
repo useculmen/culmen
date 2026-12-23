@@ -10,7 +10,6 @@ export default {
     "date-range-picker",
     "description-list",
     "error-summary",
-    "file-icon",
     "file-upload",
     "native-select",
     "stepper",

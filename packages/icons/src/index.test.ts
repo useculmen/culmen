@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { loadedIcon, loadIcon } from "./load.ts";
 import * as line from "./line.ts";
+import { fileTypeDrawings } from "./file-drawings.ts";
+import { fileTypes } from "./file-types.ts";
+import { fileTypeStyles, nameFileType } from "./files.ts";
 import { iconMeanings } from "./meanings.ts";
 import { iconNames } from "./names.ts";
 import * as solid from "./solid.ts";
@@ -13,10 +17,23 @@ test.each([
 ])("%s and the imports draw every name with the same paths", (file, icons) => {
   const sprite = readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8");
   const symbols = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>(.*?)<\/symbol>/g)];
-  expect(symbols.map(([, name]) => name)).toEqual(iconNames);
+  expect(symbols.map(([, name]) => name)).toEqual([
+    ...iconNames,
+    ...fileTypeStyles.flatMap((style) => fileTypes.map((type) => nameFileType(type, style))),
+  ]);
   expect(
     symbols.map(([, , markup]) => [...markup!.matchAll(/ d="([^"]+)"/g)].map(([, d]) => d)),
-  ).toEqual(Object.values(icons).map(({ paths }) => paths.map(({ d }) => d)));
+  ).toEqual(
+    [...Object.values(icons), ...Object.values(fileTypeDrawings)].map(({ paths }) =>
+      paths.map(({ d }) => d),
+    ),
+  );
+});
+
+test("an icon loaded by its name is the same as its import", async () => {
+  expect(loadedIcon("copy")).toBeUndefined();
+  await loadIcon("copy");
+  expect(iconNames.map(loadedIcon)).toEqual(Object.values(line));
 });
 
 test("no two icons mean the same or look the same", () => {

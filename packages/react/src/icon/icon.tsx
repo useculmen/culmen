@@ -1,17 +1,17 @@
 "use client";
 
-import type { IconDrawing } from "@culmen/icons";
+import { loadedIcon, loadIcon, type IconDrawing } from "@culmen/icons";
 import {
   createContext,
+  useCallback,
   useContext,
   useState,
+  useSyncExternalStore,
   type AnimationEvent,
   type CSSProperties,
 } from "react";
 import { classes } from "../classes.ts";
 import type { IconProps, IconProviderProps } from "./types.ts";
-
-declare const process: { env: { NODE_ENV?: string } };
 
 const Sprite = createContext<string | null>(null);
 
@@ -19,15 +19,7 @@ export function IconProvider({ sprite, children }: IconProviderProps) {
   return <Sprite value={sprite}>{children}</Sprite>;
 }
 
-let warnedMissingSprite = false;
-
-const warnMissingSprite = () => {
-  if (warnedMissingSprite || process.env.NODE_ENV === "production") return;
-  warnedMissingSprite = true;
-  console.warn(
-    "Culmen Icon was given an icon by name without an IconProvider, so it draws nothing. Import the icon from @culmen/icons, or wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
-  );
-};
+const stay = () => {};
 
 const camelCase = (name: string) =>
   name.startsWith("--")
@@ -82,14 +74,27 @@ export function Icon({
   ...rest
 }: IconProps) {
   const sprite = useContext(Sprite);
-  if (sprite === null && typeof icon === "string") warnMissingSprite();
+  const name = sprite === null && typeof icon === "string" ? icon : undefined;
+  const load = useCallback(
+    (redraw: () => void) => {
+      if (name) loadIcon(name).then(redraw, stay);
+      return stay;
+    },
+    [name],
+  );
+  const named = useSyncExternalStore(
+    load,
+    () => name && loadedIcon(name),
+    () => undefined,
+  );
+  const drawing = typeof icon === "string" ? named : icon;
   const [shown, setShown] = useState({ icon, changed: false });
   if (shown.icon !== icon) setShown({ icon, changed: true });
   const entering = shown.changed;
   return (
     <svg
       {...rest}
-      viewBox={typeof icon === "string" ? undefined : "0 0 24 24"}
+      viewBox={drawing && "0 0 24 24"}
       className={classes("culmen-icon", className)}
       data-size={size}
       data-two-tone={twoTone ? "" : undefined}
@@ -98,15 +103,14 @@ export function Icon({
       aria-label={label}
       aria-hidden={decorative ? "true" : undefined}
     >
-      {typeof icon === "string" ? (
+      {drawing && <Drawing drawing={drawing} entering={entering} />}
+      {sprite !== null && typeof icon === "string" && (
         <use
           key={icon}
-          href={`${sprite ?? ""}#${icon}`}
+          href={`${sprite}#${icon}`}
           data-enter={entering ? "grow" : undefined}
           onAnimationEnd={settle}
         />
-      ) : (
-        <Drawing drawing={icon} entering={entering} />
       )}
     </svg>
   );

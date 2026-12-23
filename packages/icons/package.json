@@ -18,12 +18,10 @@
     ".": "./src/index.ts",
     "./solid": "./src/solid.ts",
     "./meanings": "./src/meanings.ts",
-    "./files": "./src/file-drawings.ts",
     "./3d": "./src/models.ts",
     "./3d/viewer": "./src/viewer.ts",
     "./sprite.svg": "./dist/sprite.svg",
     "./solid.svg": "./dist/solid.svg",
-    "./files.svg": "./dist/files.svg",
     "./3d/*.webp": "./pictures/*.webp"
   },
   "publishConfig": {
@@ -40,10 +38,6 @@
         "types": "./dist/meanings.d.ts",
         "default": "./dist/meanings.js"
       },
-      "./files": {
-        "types": "./dist/file-drawings.d.ts",
-        "default": "./dist/file-drawings.js"
-      },
       "./3d": {
         "types": "./dist/models.d.ts",
         "default": "./dist/models.js"
@@ -54,7 +48,6 @@
       },
       "./sprite.svg": "./dist/sprite.svg",
       "./solid.svg": "./dist/solid.svg",
-      "./files.svg": "./dist/files.svg",
       "./3d/*.webp": "./pictures/*.webp"
     },
     "access": "public",

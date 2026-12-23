@@ -2,9 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import areas from "../drawings/index.ts";
-import type { Drawing } from "./draw.ts";
-import { stamp } from "./stamp.ts";
+import { shots, stamp } from "./stamp.ts";
 
 const SIZE = 256;
 const TABS = 4;
@@ -16,9 +14,8 @@ mkdirSync(pictures, { recursive: true });
 const before: Record<string, string> = existsSync(record)
   ? JSON.parse(readFileSync(record, "utf8"))
   : {};
-const icons: [string, Drawing][] = Object.values(areas).flatMap((area) => Object.entries(area));
-const stamps = Object.fromEntries(icons.map(([name, drawing]) => [name, stamp(drawing)]));
-const changed = icons.filter(([name]) => before[name] !== stamps[name]);
+const stamps = Object.fromEntries(Object.entries(shots).map(([name, shot]) => [name, stamp(shot)]));
+const changed = Object.entries(shots).filter(([name]) => before[name] !== stamps[name]);
 
 const server = await createServer({
   root: fileURLToPath(new URL("..", import.meta.url)),
@@ -45,8 +42,11 @@ const draw = async () => {
     ["/scripts/shoot.ts", SIZE] as const,
   );
   for (let icon = changed.pop(); icon; icon = changed.pop()) {
-    const [name, drawing] = icon;
-    const picture = await studio.evaluate((render, shape) => render(shape), drawing);
+    const [name, shot] = icon;
+    const picture = await studio.evaluate(
+      (render, { shape, finish }) => render(shape, finish),
+      shot,
+    );
     writeFileSync(
       new URL(`${name}.webp`, pictures),
       Buffer.from(picture.slice(picture.indexOf(",") + 1), "base64"),

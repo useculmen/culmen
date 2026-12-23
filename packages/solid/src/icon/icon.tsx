@@ -1,18 +1,18 @@
 import {
-  DEV,
   For,
   Show,
   createContext,
+  createEffect,
+  createSignal,
   merge,
   omit,
-  onSettled,
   untrack,
   useContext,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
-import type { IconSource } from "@culmen/icons";
+import { loadedIcon, loadIcon, type IconSource } from "@culmen/icons";
 
 type IconSpecProps = SpecProps<typeof spec>;
 
@@ -42,8 +42,6 @@ export function IconProvider(props: IconProviderProps) {
   return <Sprite value={{ sprite: () => props.sprite }}>{props.children}</Sprite>;
 }
 
-let warnedMissingSprite = false;
-
 const settle = (event: { currentTarget: Element }) =>
   event.currentTarget.removeAttribute("data-enter");
 
@@ -51,17 +49,28 @@ export function Icon(props: IconProps) {
   const merged = merge({ size: "md", twoTone: false, animated: false } as const, props);
   const rest = omit(merged, "size", "twoTone", "animated", "icon", "label", "decorative", "class");
   const sprite = useContext(Sprite);
-  const drawing = () => (typeof merged.icon === "string" ? undefined : merged.icon);
-  if (DEV && !warnedMissingSprite && !sprite && !untrack(drawing)) {
-    warnedMissingSprite = true;
-    console.warn(
-      "Culmen Icon was given an icon by name without an IconProvider, so it draws nothing. Import the icon from @culmen/icons, or wrap the app in IconProvider with the URL of @culmen/icons/sprite.svg.",
-    );
-  }
+  const [loaded, setLoaded] = createSignal<string>();
+  const drawing = () => {
+    if (typeof merged.icon !== "string") return merged.icon;
+    return !sprite && loaded() !== undefined ? loadedIcon(merged.icon) : undefined;
+  };
+  createEffect(
+    () => (sprite || typeof merged.icon !== "string" ? undefined : merged.icon),
+    (name) => {
+      if (name)
+        loadIcon(name).then(
+          () => setLoaded(name),
+          () => {},
+        );
+    },
+  );
   let settled = false;
-  onSettled(() => {
-    settled = true;
-  });
+  createEffect(
+    () => sprite !== null || drawing() !== undefined,
+    (drawn) => {
+      settled ||= drawn;
+    },
+  );
   return (
     <svg
       viewBox={drawing() && "0 0 24 24"}
@@ -77,10 +86,10 @@ export function Icon(props: IconProps) {
       <Show
         when={drawing()}
         fallback={
-          <Show when={merged.icon as string} keyed>
+          <Show when={sprite && (merged.icon as string)} keyed>
             {(name) => (
               <use
-                href={`${sprite?.sprite() ?? ""}#${name}`}
+                href={`${sprite!.sprite()}#${name}`}
                 data-enter={settled ? "grow" : undefined}
                 onAnimationEnd={settled ? settle : undefined}
               />

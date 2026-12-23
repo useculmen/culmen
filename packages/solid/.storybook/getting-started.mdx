@@ -64,7 +64,7 @@ import { Button } from "@culmen/solid/button";
 <Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
-When a name is known only at run time, such as in screens that an agent makes, serve the sprite that holds every icon from your own origin and wrap the app in `IconProvider` once. Components then accept a name too.
+When a name is known only at run time, such as in screens that an agent makes, give the name: `<Icon icon="approval" decorative />`. The first one that shows loads the drawings of every icon, about 26 kB with gzip. To have them there from the start, such as in a page rendered on the server, serve the sprite from your own origin and wrap the app in `IconProvider` once.
 
 ```tsx
 import sprite from "@culmen/icons/sprite.svg?url";
@@ -75,15 +75,13 @@ import { IconProvider } from "@culmen/solid/icon";
 </IconProvider>;
 ```
 
-`FileIcon`, which Attachments and FileUpload use, draws a full-color icon for a file's type. It loads the drawings the first time one shows. To have them there from the start, such as in a page rendered on the server, serve the file icon sprite and pass its URL to `FileIconProvider`.
+For a file's type, ask `fileTypeIcon` for the icon by the file's name or path. It draws a colored mark, and `"line"` or `"solid"` as the second argument puts the mark on a page.
 
 ```tsx
-import files from "@culmen/icons/files.svg?url";
-import { FileIconProvider } from "@culmen/solid/file-icon";
+import { fileTypeIcon } from "@culmen/icons";
+import { Icon } from "@culmen/solid/icon";
 
-<FileIconProvider sprite={files}>
-  <App />
-</FileIconProvider>;
+<Icon icon={fileTypeIcon("src/app.tsx")} decorative />;
 ```
 
 ## Find a component

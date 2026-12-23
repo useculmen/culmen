@@ -5,6 +5,8 @@ import {
   approvalIcon,
   copiedIcon,
   copyIcon,
+  fileTypeIcon,
+  fileTypeStyles,
   iconNames,
   lockIcon,
   microphoneIcon,
@@ -107,6 +109,73 @@ export const ChangesInPlace: Story = {
             </Button>
           );
         }}
+      </For>
+    </div>
+  ),
+};
+
+export const FileTypes: Story = {
+  render: () => (
+    <ul
+      style={{
+        display: "grid",
+        "grid-template-columns": "repeat(auto-fill, minmax(12rem, 1fr))",
+        gap: "0.5rem",
+        padding: 0,
+        "list-style": "none",
+        "font-size": "0.875rem",
+      }}
+    >
+      <For
+        each={[
+          "package.json",
+          "pnpm-workspace.yaml",
+          "README.md",
+          "LICENSE",
+          ".gitignore",
+          ".env",
+          "Dockerfile",
+          "vite.config.ts",
+          "src/index.ts",
+          "src/app.tsx",
+          "src/app.test.ts",
+          "src/types.d.ts",
+          "src/styles.css",
+          "server/main.go",
+          "scripts/build.py",
+          "scripts/deploy.sh",
+          "data/users.csv",
+          "public/logo.svg",
+          "public/hero.png",
+          "docs/guide.pdf",
+          "schema.graphql",
+          "notes.txt",
+          "release.zip",
+          "Makefile",
+        ]}
+      >
+        {(file) => (
+          <li style={{ display: "flex", gap: "0.5rem", "align-items": "center" }}>
+            <Icon icon={fileTypeIcon(file)} decorative />
+            {file}
+          </li>
+        )}
+      </For>
+    </ul>
+  ),
+};
+
+export const FileTypeStyles: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <For each={fileTypeStyles}>
+        {(style) => (
+          <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
+            <For each={["index.ts", "app.tsx", "package.json", "main.py", "hero.png", "guide.pdf"]}>
+              {(file) => <Icon icon={fileTypeIcon(file, style)} label={`${file}, ${style}`} />}
+            </For>
+          </div>
+        )}
       </For>
     </div>
   ),

@@ -1,93 +1,19 @@
 import associations from "./file-associations.json" with { type: "json" };
+import type { FileType } from "./file-types.ts";
 
-export const fileTypeIconNames = [
-  "file",
-  "document",
-  "typescript",
-  "typescript-def",
-  "test-ts",
-  "react_ts",
-  "javascript",
-  "test-js",
-  "react",
-  "test-jsx",
-  "json",
-  "yaml",
-  "xml",
-  "markdown",
-  "readme",
-  "license",
-  "changelog",
-  "html",
-  "css",
-  "sass",
-  "tailwindcss",
-  "vue",
-  "svelte",
-  "astro",
-  "python",
-  "jupyter",
-  "go",
-  "rust",
-  "java",
-  "swift",
-  "c",
-  "cpp",
-  "csharp",
-  "php",
-  "ruby",
-  "lua",
-  "dart",
-  "elixir",
-  "haskell",
-  "scala",
-  "r",
-  "julia",
-  "zig",
-  "nix",
-  "console",
-  "database",
-  "graphql",
-  "prisma",
-  "http",
-  "settings",
-  "tune",
-  "lock",
-  "key",
-  "certificate",
-  "log",
-  "diff",
-  "git",
-  "docker",
-  "kubernetes",
-  "terraform",
-  "nodejs",
-  "npm",
-  "vite",
-  "vitest",
-  "eslint",
-  "prettier",
-  "storybook",
-  "figma",
-  "image",
-  "svg",
-  "font",
-  "audio",
-  "video",
-  "pdf",
-  "word",
-  "powerpoint",
-  "table",
-  "zip",
-] as const;
+export const fileTypeStyles = ["mark", "line", "solid"] as const;
 
-export type FileTypeIconName = (typeof fileTypeIconNames)[number];
+export type FileTypeStyle = (typeof fileTypeStyles)[number];
 
-const names: Record<string, FileTypeIconName | undefined> = associations.names as never;
-const extensions: Record<string, FileTypeIconName | undefined> = associations.extensions as never;
+const endings = { mark: "", line: "-line", solid: "-solid" } as const;
+
+export type FileTypeIconName = `file-type-${FileType}${(typeof endings)[FileTypeStyle]}`;
+
+const names: Record<string, FileType | undefined> = associations.names as never;
+const extensions: Record<string, FileType | undefined> = associations.extensions as never;
 const longestExtension = Math.max(...Object.keys(extensions).map((key) => key.split(".").length));
 
-export function fileTypeIcon(path: string): FileTypeIconName {
+function fileType(path: string): FileType {
   const name = path
     .slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1)
     .toLowerCase();
@@ -103,5 +29,11 @@ export function fileTypeIcon(path: string): FileTypeIconName {
     const match = extensions[name.slice(dot + 1)];
     if (match) return match;
   }
-  return "file";
+  return "other";
 }
+
+export const nameFileType = (type: FileType, style: FileTypeStyle): FileTypeIconName =>
+  `file-type-${type}${endings[style]}`;
+
+export const fileTypeIcon = (path: string, style: FileTypeStyle = "mark") =>
+  nameFileType(fileType(path), style);

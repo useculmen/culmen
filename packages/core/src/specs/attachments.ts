@@ -8,7 +8,7 @@ const item = (
   meta: string,
   progress = "",
 ) =>
-  `<li class="culmen-attachments__item" data-status="${status}"><svg class="culmen-file-icon" data-size="lg" aria-hidden="true"><use href="#${icon}"></use></svg><span class="culmen-attachments__name" id="${id}">${name}</span><span class="culmen-attachments__meta">${meta}</span>${progress && `<progress class="culmen-attachments__progress" aria-labelledby="${id}" value="${progress}"></progress>`}<button class="culmen-button culmen-icon-button culmen-attachments__remove" type="button" aria-label="Remove ${name}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></li>`;
+  `<li class="culmen-attachments__item" data-status="${status}"><svg class="culmen-icon" data-size="lg" aria-hidden="true"><use href="#${icon}"></use></svg><span class="culmen-attachments__name" id="${id}">${name}</span><span class="culmen-attachments__meta">${meta}</span>${progress && `<progress class="culmen-attachments__progress" aria-labelledby="${id}" value="${progress}"></progress>`}<button class="culmen-button culmen-icon-button culmen-attachments__remove" type="button" aria-label="Remove ${name}" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></li>`;
 
 export default defineSpec({
   name: "Attachments",
@@ -32,7 +32,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
   },
   markup: {
-    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "error", "log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "error", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
     slots: {},
     attributes: {
       disabled: { on: ".culmen-attachments__remove", name: "disabled" },

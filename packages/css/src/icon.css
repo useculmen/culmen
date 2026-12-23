@@ -37,6 +37,9 @@
         --culmen-icon-peak: currentColor;
         --culmen-icon-body: none;
       }
+
+      --culmen-icon-file: currentColor;
+      --culmen-icon-file-ink: Canvas;
     }
 
     @media (prefers-reduced-motion: no-preference) {

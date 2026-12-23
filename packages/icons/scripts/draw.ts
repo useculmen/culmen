@@ -101,7 +101,7 @@ function parse(path: string): Subpath[] {
   return subpaths;
 }
 
-const outline = (path: string) =>
+export const outline = (path: string) =>
   parse(path).map(({ cubics }) => [
     ...cubics.flatMap((cubic) =>
       Array.from({ length: cubic.straight ? 12 : 24 }, (_, step) =>

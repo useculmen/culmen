@@ -122,7 +122,7 @@ export const createServer = (
     {
       title: "Search icons",
       description:
-        "Find icons by what they mean, such as ['delete a file', 'human approval']. Send up to 8 queries at once. Import a result from @culmen/icons by its import name, or its solid form from @culmen/icons/solid.",
+        "Find icons by what they mean, such as ['delete a file', 'human approval']. Send up to 8 queries at once. Import a result from @culmen/icons by its import name, or its solid form from @culmen/icons/solid. For the type of a file, use fileTypeIcon from @culmen/icons instead.",
       inputSchema: z.object({ queries: z.array(z.string().min(1)).min(1).max(8) }),
       annotations: { readOnlyHint: true },
     },

@@ -1,4 +1,4 @@
-@import "./file-icon.css";
+@import "./icon.css";
 
 @layer culmen.components {
   .culmen-file-preview {

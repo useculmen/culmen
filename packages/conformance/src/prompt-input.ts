@@ -283,7 +283,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>';
       attachFiles(root, [new File([drawing], "chart.svg", { type: "image/svg+xml" }), "a.txt"]);
       await expect.poll(() => root.querySelectorAll(".culmen-attachments img").length).toBe(1);
-      expect(root.querySelectorAll(".culmen-attachments .culmen-file-icon")).toHaveLength(1);
+      expect(root.querySelectorAll(".culmen-attachments__item > .culmen-icon")).toHaveLength(1);
     });
 
     test("checks picked, dropped and pasted files, says why it turned some away and clears that on an edit or a send", async () => {
