@@ -12,6 +12,7 @@ export { default as "inbox" } from "./inbox.ts";
 export { default as "project-planner" } from "./project-planner.ts";
 export { default as "record-page" } from "./record-page.ts";
 export { default as "plan-review" } from "./plan-review.ts";
+export { default as "team-calendar" } from "./team-calendar.ts";
 export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
 export { default as "run-replay" } from "./run-replay.ts";
