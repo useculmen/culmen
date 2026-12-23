@@ -6,8 +6,13 @@ export default defineSpec({
   status: "beta",
   summary:
     "Slides a panel in from an edge of the screen for navigation, filters or a secondary task, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
+  behavior: [
+    "Give it snapPoints, such as 0.5 and 1, and it rests at those heights. Add its handle, so a press or the arrow keys resize it too.",
+    "It keeps its content clear of a phone's notch and home bar when the page sets viewport-fit=cover.",
+  ],
   parts: {
     root: { element: "div" },
+    handle: { element: "button" },
     title: { element: "h2" },
     description: { element: "p" },
     trigger: { element: "button" },
@@ -34,6 +39,7 @@ export default defineSpec({
     "--culmen-drawer-shadow",
   ],
   keyboard: {
+    "ArrowUp, ArrowDown": "on the handle of a bottom drawer, move to the next height",
     Escape: "close and return focus to the trigger",
     Tab: "move to the next control, wrapping inside the drawer",
     "Shift+Tab": "move to the previous control, wrapping inside the drawer",

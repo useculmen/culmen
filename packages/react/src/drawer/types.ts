@@ -3,6 +3,7 @@ import type spec from "@culmen/core/specs/drawer";
 import type {
   DrawerClose,
   DrawerContent,
+  DrawerHandle,
   DrawerProps,
   DrawerTitle,
   DrawerTrigger,
@@ -18,6 +19,8 @@ export type DrawerSide = NonNullable<DrawerSpecProps["side"]>;
 export type DrawerRootProps = DrawerSpecProps & Omit<DrawerProps, "side">;
 
 export type DrawerContentProps = Classed<ComponentProps<typeof DrawerContent>>;
+
+export type DrawerHandleProps = Classed<ComponentProps<typeof DrawerHandle>>;
 
 export type DrawerTriggerProps = ButtonPart<ComponentProps<typeof DrawerTrigger>>;
 

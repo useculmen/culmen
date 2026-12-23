@@ -27,6 +27,7 @@ export * from "./data-grid.ts";
 export * from "./data-table.ts";
 export * from "./date-range-picker.ts";
 export * from "./dialog.ts";
+export * from "./drawer.ts";
 export * from "./diff-view.ts";
 export * from "./error-summary.ts";
 export * from "./file-changes.ts";

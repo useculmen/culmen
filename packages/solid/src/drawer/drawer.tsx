@@ -1,6 +1,6 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import type { SpecProps } from "@culmen/core";
+import { drawerMessages, type SpecProps } from "@culmen/core";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/drawer";
 import {
@@ -9,10 +9,12 @@ import {
   DrawerClose as DrawerClosePart,
   DrawerContent as DrawerContentPart,
   DrawerDescription as DrawerDescriptionPart,
+  DrawerHandle as DrawerHandlePart,
   DrawerTitle as DrawerTitlePart,
   DrawerTrigger as DrawerTriggerPart,
 } from "@ui-sdk/solid/drawer";
 import { attributeChanges } from "../change.ts";
+import { useMessages } from "../locale/locale.tsx";
 
 type DrawerSpecProps = SpecProps<typeof spec>;
 
@@ -31,6 +33,13 @@ export interface DrawerContentProps extends Omit<
 export type DrawerTriggerProps = ButtonLookProps<ComponentProps<typeof DrawerTriggerPart>>;
 
 export type DrawerCloseProps = ButtonLookProps<ComponentProps<typeof DrawerClosePart>>;
+
+export interface DrawerHandleProps extends Omit<
+  ComponentProps<typeof DrawerHandlePart>,
+  "class" | "render"
+> {
+  class?: string;
+}
 
 export interface DrawerTextProps {
   class?: string;
@@ -56,6 +65,18 @@ function Content(props: DrawerContentProps) {
   );
 }
 
+function Handle(props: DrawerHandleProps) {
+  const { t } = useMessages(drawerMessages);
+  const rest = omit(props, "class");
+  return (
+    <DrawerHandlePart
+      aria-label={t("drawer.resize")}
+      {...rest}
+      class={["culmen-drawer__handle", props.class]}
+    />
+  );
+}
+
 function Title(props: DrawerTextProps) {
   return (
     <DrawerTitlePart class={["culmen-drawer__title", props.class]}>
@@ -76,6 +97,7 @@ export const Drawer = {
   Root,
   Trigger,
   Content,
+  Handle,
   Title,
   Description,
   Close,

@@ -33,3 +33,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Heights: Story = {
+  args: { defaultOpen: true, side: "bottom", snapPoints: [0.5, 0.9] },
+  parameters: { screenshot: { width: 416, height: 640 } },
+  render: (args: DrawerRootProps) => (
+    <div style={{ blockSize: "36rem", inlineSize: "min(24rem, 90vi)" }}>
+      <Drawer.Root {...args}>
+        <Drawer.Trigger variant="outline">Filters</Drawer.Trigger>
+        <Drawer.Content style={{ blockSize: "90%" }}>
+          <Drawer.Handle />
+          <Body />
+        </Drawer.Content>
+      </Drawer.Root>
+    </div>
+  ),
+};
