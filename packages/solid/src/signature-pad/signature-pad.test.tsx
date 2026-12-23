@@ -43,7 +43,8 @@ test("an empty required pad sends focus to a control the person can see", async 
   const { form, press } = mount({ required: true });
   await press("Type instead");
   await press("Draw instead");
-  form.requestSubmit();
+  expect(form.checkValidity()).toBe(false);
+  form.querySelector<HTMLElement>(".culmen-signature-pad__value")!.focus();
   expect(document.activeElement).toBe(form.querySelector("button"));
 });
 

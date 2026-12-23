@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/tour";
 import { renderMarkup } from "./markup.ts";
-import { expectNoAxeViolations, isOpen, shape } from "./overlay.ts";
+import { expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -73,6 +73,7 @@ export function describeTour(render: Render, { scripted = true } = {}) {
       '<h1>Issues</h1><button id="search">Find</button><div style="block-size: 90rem"></div><button id="create">Create</button>';
     const host = document.createElement("div");
     document.body.append(app, host);
+    scrollTo(0, 0);
     document.querySelector<HTMLElement>("#search")!.focus();
     disposers.push(render({ steps, ...props }, host));
     await expect.poll(() => isOpen(card())).toBe(true);
@@ -82,6 +83,7 @@ export function describeTour(render: Render, { scripted = true } = {}) {
   describe("Tour", () => {
     test.each(["light", "dark"])("passes axe in %s mode, named by its step", async (mode) => {
       document.body.dataset.mode = mode;
+      await settle();
       await mount({ class: "app-tour" });
       if (scripted) await expect.poll(() => document.activeElement).toBe(next());
       await expectNoAxeViolations();
