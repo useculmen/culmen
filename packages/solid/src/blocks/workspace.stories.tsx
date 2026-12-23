@@ -26,7 +26,6 @@ import { Tabs } from "../tabs/tabs.tsx";
 import { TerminalOutput } from "../terminal-output/terminal-output.tsx";
 import { Tree, type TreeItemData } from "../tree/tree.tsx";
 import { createNarrow } from "../story-support/narrow.ts";
-import { withIcons } from "../story-support/icons.tsx";
 
 const file = (path: string): TreeItemData => ({
   value: path,
@@ -241,7 +240,6 @@ function Workspace(props: {
 
 const meta = {
   title: "Blocks/Coding agent workspace",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

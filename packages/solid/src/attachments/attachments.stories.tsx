@@ -3,12 +3,10 @@ import "@culmen/css/button.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/attachments";
 import type { Attachment } from "@culmen/core";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
-import { IconProvider } from "../icon/icon.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { chartPicture, landscapePicture } from "../story-support/pictures.ts";
 import { Attachments } from "./attachments.tsx";
@@ -42,7 +40,6 @@ const meta = {
   component: Attachments,
   parameters: { spec },
   args: { attachments: ready, onRemove: fn() },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
   render: (args) => (
     <Stack style={{ "inline-size": "22rem" }}>
       <Attachments {...args} />

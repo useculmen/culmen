@@ -23,7 +23,6 @@ import { Heading } from "../heading/heading.tsx";
 import { PlanReview, type NewPlanComment } from "../plan-review/plan-review.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Text } from "../text/text.tsx";
 import { UsageBudget } from "../usage-budget/usage-budget.tsx";
 
@@ -243,7 +242,6 @@ function PlanReviewBlock(props: { approved?: boolean }) {
 
 const meta = {
   title: "Blocks/Plan review",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 900 },
     layout: "fullscreen",

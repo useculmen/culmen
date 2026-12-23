@@ -3,7 +3,6 @@ import "@culmen/css/dialog.css";
 import spec from "@culmen/core/specs/dialog";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { Dialog, type DialogContentProps } from "./dialog.tsx";
 
 const terms = [
@@ -20,7 +19,6 @@ const terms = [
 const meta = {
   title: "Components/Overlays/Dialog",
   component: Dialog.Content,
-  decorators: [withIcons],
   parameters: { spec },
   args: { size: "md" },
   render: (args: DialogContentProps) => (

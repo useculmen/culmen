@@ -1322,14 +1322,8 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "cut",
     paths: [
       {
-        d: "M3.25 6.25a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0zM3.25 17.75a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0z",
-        fill: "var(--culmen-icon-body,none)",
-        stroke: "none",
+        d: "M3.25 6.25C3.25 7.77 4.48 9 6 9C7.52 9 8.75 7.77 8.75 6.25C8.75 4.73 7.52 3.5 6 3.5C4.48 3.5 3.25 4.73 3.25 6.25zM5.54 15.04C4.24 15.26 3.25 16.39 3.25 17.75C3.25 19.27 4.48 20.5 6 20.5C6.98 20.5 7.84 19.99 8.33 19.21M8.3 7.75L11.1 9.98M16.18 14.05L20.5 17.5",
       },
-      {
-        d: "M3.25 6.25C3.25 7.77 4.48 9 6 9C7.52 9 8.75 7.77 8.75 6.25C8.75 4.73 7.52 3.5 6 3.5C4.48 3.5 3.25 4.73 3.25 6.25zM5.54 15.04C4.24 15.26 3.25 16.39 3.25 17.75C3.25 19.27 4.48 20.5 6 20.5C6.98 20.5 7.84 19.99 8.33 19.21",
-      },
-      { d: "M8.3 7.75L11.1 9.98M16.18 14.05L20.5 17.5" },
       {
         d: "M8.3 16.25L20.5 6.5",
         stroke: "var(--culmen-icon-peak,currentColor)",
@@ -1414,15 +1408,12 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "print",
     paths: [
       {
-        d: "M5.75 8.25h12.5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-12.5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z",
+        d: "M9.25 3.25h5.5a2.25 2.25 0 0 1 2.25 2.25v2.75h-10v-2.75a2.25 2.25 0 0 1 2.25-2.25zM5.75 8.25h12.5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-12.5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z",
         fill: "var(--culmen-icon-body,none)",
         stroke: "none",
       },
       {
-        d: "M4.49 16.97C3.46 16.5 2.75 15.46 2.75 14.25L2.75 11.25C2.75 9.59 4.09 8.25 5.75 8.25L18.25 8.25C19.91 8.25 21.25 9.59 21.25 11.25L21.25 14.25C21.25 15.46 20.54 16.5 19.51 16.97",
-      },
-      {
-        d: "M7 8.25L7 5.5C7 4.26 8.01 3.25 9.25 3.25L14.75 3.25C15.99 3.25 17 4.26 17 5.5L17 8.25",
+        d: "M9.25 3.25L14.75 3.25C15.99 3.25 17 4.26 17 5.5L17 8.25L7 8.25L7 5.5C7 4.26 8.01 3.25 9.25 3.25zM4.49 16.97C3.46 16.5 2.75 15.46 2.75 14.25L2.75 11.25C2.75 9.59 4.09 8.25 5.75 8.25L18.25 8.25C19.91 8.25 21.25 9.59 21.25 11.25L21.25 14.25C21.25 15.46 20.54 16.5 19.51 16.97",
       },
       {
         d: "M9.25 13.75h5.5a1.75 1.75 0 0 1 1.75 1.75v3.5a1.75 1.75 0 0 1-1.75 1.75h-5.5a1.75 1.75 0 0 1-1.75-1.75v-3.5a1.75 1.75 0 0 1 1.75-1.75z",
@@ -2078,15 +2069,16 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "plan",
     paths: [
       {
-        d: "M3.35 12a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0zM3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
+        d: "M3.35 12.25a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0zM3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0z",
         fill: "var(--culmen-icon-body,none)",
       },
-      { d: "M11 5L21 5M11 12L21 12M11 19L17 19" },
+      { d: "M11.25 5L20.75 5M11.25 12.25L20.75 12.25M11.25 19L17.25 19" },
       {
-        d: "M3.05 5a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0z",
+        d: "M3 5.2l1.7 1.7 3.2-3.8",
         stroke: "var(--culmen-icon-peak,currentColor)",
+        pathLength: "1",
         style:
-          "transform-origin:5.25px 5px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+          "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
       },
     ],
   },
@@ -2207,15 +2199,23 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "workflow",
     paths: [
       {
-        d: "M5.3 3h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3zM16.05 13.75h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3z",
+        d: "M4.85 9.1h1.55a2.1 2.1 0 0 1 2.1 2.1v1.6a2.1 2.1 0 0 1 -2.1 2.1h-1.55a2.1 2.1 0 0 1 -2.1 -2.1v-1.6a2.1 2.1 0 0 1 2.1 -2.1z",
         fill: "var(--culmen-icon-body,none)",
       },
       {
-        d: "M6.6 13.2v0.8a3.4 3.4 0 0 0 3.4 3.4h0.8",
+        d: "M8.5 12L11.5 12M12.4 6.1C12.16 6.1 11.93 6.19 11.76 6.36C11.59 6.53 11.5 6.76 11.5 7L11.5 17C11.5 17.5 11.9 17.9 12.4 17.9",
+      },
+      {
+        d: "M17.6 3.25h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
         stroke: "var(--culmen-icon-peak,currentColor)",
-        pathLength: "1",
         style:
-          "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+          "transform-origin:18.4px 12px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M17.6 15.05h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
+        stroke: "var(--culmen-icon-peak,currentColor)",
+        style:
+          "transform-origin:18.4px 12px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
       },
     ],
   },
@@ -2303,17 +2303,12 @@ export const namedIcons: Record<IconName, IconDrawing> = {
   source: {
     name: "source",
     paths: [
+      { d: "M3.25 7.25L12 7.25M3.25 13L20.75 13M3.25 18.75L14.75 18.75" },
       {
-        d: "M6.25 3h4.75a3 3 0 0 1 3 3v4.75a3 3 0 0 1-3 3h-4.75a3 3 0 0 1-3-3v-4.75a3 3 0 0 1 3-3z",
-        fill: "var(--culmen-icon-body,none)",
-      },
-      { d: "M8.5 13.75L8.5 14.75C8.5 16.41 9.84 17.75 11.5 17.75L12.5 17.75" },
-      { d: "M7 7L10.25 7" },
-      {
-        d: "M15.4 17.75a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0z",
+        d: "M15.3 6.75a2.7 2.7 0 1 0 5.4 0 2.7 2.7 0 1 0 -5.4 0z",
         stroke: "var(--culmen-icon-peak,currentColor)",
         style:
-          "transform-origin:18px 17.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+          "transform-origin:18px 6.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
       },
     ],
   },
@@ -2348,9 +2343,13 @@ export const namedIcons: Record<IconName, IconDrawing> = {
   guardrail: {
     name: "guardrail",
     paths: [
-      { d: "M6.5 4v16M17.5 4v16" },
       {
-        d: "M2.75 8.5h18.5M2.75 15.25h18.5",
+        d: "M5.35 5.25h13.3a2.6 2.6 0 0 1 2.6 2.6v3.3a2.6 2.6 0 0 1 -2.6 2.6h-13.3a2.6 2.6 0 0 1 -2.6 -2.6v-3.3a2.6 2.6 0 0 1 2.6 -2.6z",
+        fill: "var(--culmen-icon-body,none)",
+      },
+      { d: "M6.75 16.63L6.75 19.5M17.25 13.75L17.25 19.5" },
+      {
+        d: "M7.6 13.75l3.1-8.5M13.3 13.75l3.1-8.5",
         stroke: "var(--culmen-icon-peak,currentColor)",
         pathLength: "1",
         style:
@@ -2409,7 +2408,7 @@ export const namedIcons: Record<IconName, IconDrawing> = {
   queue: {
     name: "queue",
     paths: [
-      { d: "M5.5 13.75L18.5 13.75M8 19L16 19" },
+      { d: "M4.1 13.75L19.9 13.75M4.1 19L19.9 19" },
       {
         d: "M5.65 3.75h12.7a2.4 2.4 0 0 1 2.4 2.4v0.7a2.4 2.4 0 0 1-2.4 2.4h-12.7a2.4 2.4 0 0 1-2.4-2.4v-0.7a2.4 2.4 0 0 1 2.4-2.4z",
         stroke: "var(--culmen-icon-peak,currentColor)",
@@ -2688,14 +2687,16 @@ export const namedIcons: Record<IconName, IconDrawing> = {
         fill: "var(--culmen-icon-body,none)",
       },
       {
-        d: "M9.6 9.1a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0z",
-        stroke: "var(--culmen-icon-peak,currentColor)",
+        d: "M9.6 9.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0 -4.8 0z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
         style:
           "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1px))",
       },
       {
-        d: "M8.2 16.8a4.2 3.4 0 0 1 7.6 0",
-        stroke: "var(--culmen-icon-peak,currentColor)",
+        d: "M7.9 16.75a4.1 3.3 0 0 1 8.2 0 0.75 0.75 0 0 1-0.75 0.75h-6.7a0.75 0.75 0 0 1-0.75-0.75z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
         style:
           "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1px))",
       },
@@ -2710,15 +2711,16 @@ export const namedIcons: Record<IconName, IconDrawing> = {
       },
       { d: "M14.25 10L17.75 10M14.25 14L17.75 14" },
       {
-        d: "M6.6 9.7a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
+        d: "M7 9.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0 -3.4 0z",
         fill: "var(--culmen-icon-peak,currentColor)",
         stroke: "none",
         style:
           "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1px))",
       },
       {
-        d: "M6 15.5a2.8 2.3 0 0 1 5 0",
-        stroke: "var(--culmen-icon-peak,currentColor)",
+        d: "M5.7 15a3 2 0 0 1 6 0 0.7 0.7 0 0 1-0.7 0.7h-4.600a0.7 0.7 0 0 1-0.7-0.7z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
         style:
           "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*1px))",
       },
@@ -3055,16 +3057,12 @@ export const namedIcons: Record<IconName, IconDrawing> = {
   "chart-area": {
     name: "chart-area",
     paths: [
+      { d: "M3.5 3.5L3.5 16.75C3.5 18.82 5.18 20.5 7.25 20.5L20.5 20.5" },
       {
-        d: "M3.5 11.45a2 2 0 0 1 0.6-1.4l3.7-3.9a1.6 1.6 0 0 1 2.2-0.1l3 2.5a1.6 1.6 0 0 0 2.2-0.1l3-3.1a1.35 1.35 0 0 1 2.3 0.95v9.2a3.25 3.25 0 0 1-3.25 3.25H6.75a3.25 3.25 0 0 1-3.25-3.25z",
-        fill: "var(--culmen-icon-body,none)",
-      },
-      {
-        d: "M7.5 15.3h9",
+        d: "M7.6 12.95a1.4 1.4 0 0 1 0.45-1l2.6-2.6a1.4 1.4 0 0 1 1.9-0.05l1.5 1.3a1.4 1.4 0 0 0 1.9-0.05l2-2a1.3 1.3 0 0 1 2.2 0.95v5.45a1.5 1.5 0 0 1-1.5 1.5h-9.55a1.5 1.5 0 0 1-1.5-1.5z",
         stroke: "var(--culmen-icon-peak,currentColor)",
-        pathLength: "1",
         style:
-          "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+          "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*-1.2px))",
       },
     ],
   },
@@ -3135,22 +3133,48 @@ export const namedIcons: Record<IconName, IconDrawing> = {
   heatmap: {
     name: "heatmap",
     paths: [
+      { d: "M5.4 5.4L5.41 5.4M5.4 18.6L5.41 18.6M12 18.6L12.01 18.6" },
       {
-        d: "M5.45 3.25h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2zM15.95 13.75h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z",
-        fill: "var(--culmen-icon-body,none)",
-      },
-      {
-        d: "M13.65 6.75a3.6 3.6 0 1 0 7.2 0 3.6 3.6 0 1 0-7.2 0z",
-        stroke: "var(--culmen-icon-peak,currentColor)",
-        style:
-          "transform-origin:17.25px 6.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
-      },
-      {
-        d: "M4.75 17.25a2 2 0 1 0 4 0 2 2 0 1 0-4 0z",
+        d: "M17.27 3.1h2.25a1.38 1.38 0 0 1 1.38 1.38v2.25a1.38 1.38 0 0 1 -1.38 1.38h-2.25a1.38 1.38 0 0 1 -1.38 -1.38v-2.25a1.38 1.38 0 0 1 1.38 -1.38z",
         fill: "var(--culmen-icon-peak,currentColor)",
         stroke: "none",
         style:
-          "transform-origin:17.25px 6.75px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M10.96 9.7h2.07a1.26 1.26 0 0 1 1.26 1.26v2.07a1.26 1.26 0 0 1 -1.26 1.26h-2.07a1.26 1.26 0 0 1 -1.26 -1.26v-2.07a1.26 1.26 0 0 1 1.26 -1.26z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
+        style:
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M17.36 9.7h2.07a1.26 1.26 0 0 1 1.26 1.26v2.07a1.26 1.26 0 0 1 -1.26 1.26h-2.07a1.26 1.26 0 0 1 -1.26 -1.26v-2.07a1.26 1.26 0 0 1 1.26 -1.26z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
+        style:
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M11.24 3.9h1.53a0.94 0.94 0 0 1 0.94 0.94v1.53a0.94 0.94 0 0 1 -0.94 0.94h-1.53a0.94 0.94 0 0 1 -0.94 -0.94v-1.53a0.94 0.94 0 0 1 0.94 -0.94z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
+        style:
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M4.73 10.5h1.35a0.83 0.83 0 0 1 0.83 0.83v1.35a0.83 0.83 0 0 1 -0.83 0.83h-1.35a0.83 0.83 0 0 1 -0.83 -0.83v-1.35a0.83 0.83 0 0 1 0.83 -0.83z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
+        style:
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+      },
+      {
+        d: "M17.72 16.9h1.35a0.83 0.83 0 0 1 0.83 0.83v1.35a0.83 0.83 0 0 1 -0.83 0.83h-1.35a0.83 0.83 0 0 1 -0.83 -0.83v-1.35a0.83 0.83 0 0 1 0.83 -0.83z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
+        style:
+          "transform-origin:15.3px 8.7px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
       },
     ],
   },
@@ -3321,16 +3345,13 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "date-field",
     paths: [
       {
-        d: "M6.75 5.5h10.5a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-10.5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4z",
-        fill: "var(--culmen-icon-body,none)",
+        d: "M12.75 5L6 5C4.21 5 2.75 6.46 2.75 8.25L2.75 16.75C2.75 18.54 4.21 20 6 20L12.75 20M6.75 3L6.75 6.25M11.75 3L11.75 6.25M6.5 10.5L12 10.5",
       },
-      { d: "M5.7 12L5.71 12M12 12L12.01 12M18.3 12L18.31 12" },
       {
-        d: "M9.4 9.25l-0.8 5.5M15.4 9.25l-0.8 5.5",
+        d: "M17.75 7v11M15.5 6.25c1.2 0 2.25 0.3 2.25 1.5 0-1.2 1.05-1.5 2.25-1.5M15.5 18.75c1.2 0 2.25-0.3 2.25-1.5 0 1.2 1.05 1.5 2.25 1.5",
         stroke: "var(--culmen-icon-peak,currentColor)",
-        pathLength: "1",
         style:
-          "stroke-dasharray:var(--culmen-icon-dash,none);stroke-dashoffset:calc(var(--culmen-icon-play,0)*1.1px)",
+          "transform-origin:17.75px 12.5px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0),calc(1 + var(--culmen-icon-play,0)*-0.85))",
       },
     ],
   },
@@ -3593,8 +3614,9 @@ export const namedIcons: Record<IconName, IconDrawing> = {
         fill: "var(--culmen-icon-body,none)",
       },
       {
-        d: "M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0z",
-        stroke: "var(--culmen-icon-peak,currentColor)",
+        d: "M7.4 12a4.6 4.6 0 1 0 9.2 0 4.6 4.6 0 1 0 -9.2 0z",
+        fill: "var(--culmen-icon-peak,currentColor)",
+        stroke: "none",
         style:
           "transform-origin:12px 12px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
       },
@@ -3905,7 +3927,7 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     paths: [
       { d: "M11.2 12.8l8.8-8.8M16.6 7.4l3.1 3.1" },
       {
-        d: "M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0-8.8 0z",
+        d: "M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0 -8.8 0z",
         stroke: "var(--culmen-icon-peak,currentColor)",
       },
     ],
@@ -4414,11 +4436,11 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "dependency",
     paths: [
       {
-        d: "M5.05 3h4.4a2.3 2.3 0 0 1 2.3 2.3v0.65a2.3 2.3 0 0 1-2.3 2.3h-4.4a2.3 2.3 0 0 1-2.3-2.3v-0.65a2.3 2.3 0 0 1 2.3-2.3zM14.55 15.75h4.4a2.3 2.3 0 0 1 2.3 2.3v0.65a2.3 2.3 0 0 1-2.3 2.3h-4.4a2.3 2.3 0 0 1-2.3-2.3v-0.65a2.3 2.3 0 0 1 2.3-2.3z",
+        d: "M4.95 3h4.6a2.2 2.2 0 0 1 2.2 2.2v1.6a2.2 2.2 0 0 1 -2.2 2.2h-4.6a2.2 2.2 0 0 1 -2.2 -2.2v-1.6a2.2 2.2 0 0 1 2.2 -2.2zM4.95 15h4.6a2.2 2.2 0 0 1 2.2 2.2v1.6a2.2 2.2 0 0 1 -2.2 2.2h-4.6a2.2 2.2 0 0 1 -2.2 -2.2v-1.6a2.2 2.2 0 0 1 2.2 -2.2z",
         fill: "var(--culmen-icon-body,none)",
       },
       {
-        d: "M6.25 11.4v3.98a3 3 0 0 0 3 3",
+        d: "M15.2 18h2.05a3.75 3.75 0 0 0 3.75-3.75v-4.5a3.75 3.75 0 0 0-3.75-3.75h-2.3M17.1 3.6l-2.4 2.4 2.4 2.4",
         stroke: "var(--culmen-icon-peak,currentColor)",
         pathLength: "1",
         style:
@@ -4445,15 +4467,15 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "subtask",
     paths: [
       {
-        d: "M5.55 3h3.4a2.3 2.3 0 0 1 2.3 2.3v1.65a2.3 2.3 0 0 1-2.3 2.3h-3.4a2.3 2.3 0 0 1-2.3-2.3v-1.65a2.3 2.3 0 0 1 2.3-2.3z",
+        d: "M4.65 3h1.95a1.9 1.9 0 0 1 1.9 1.9v1.95a1.9 1.9 0 0 1 -1.9 1.9h-1.95a1.9 1.9 0 0 1 -1.9 -1.9v-1.95a1.9 1.9 0 0 1 1.9 -1.9z",
         fill: "var(--culmen-icon-body,none)",
       },
-      { d: "M7.25 9.25L7.25 14.25C7.25 16.04 8.71 17.5 10.5 17.5L10.9 17.5" },
+      { d: "M12 5.85L20.75 5.85M5.6 8.75L5.6 14.7C5.59 16.11 6.57 17.34 7.95 17.65" },
       {
-        d: "M16.2 14.4h2.35a2.2 2.2 0 0 1 2.2 2.2v1.85a2.2 2.2 0 0 1-2.2 2.2h-2.35a2.2 2.2 0 0 1-2.2-2.2v-1.85a2.2 2.2 0 0 1 2.2-2.2z",
+        d: "M13.5 14.65h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z",
         stroke: "var(--culmen-icon-peak,currentColor)",
         style:
-          "transform-origin:17.4px 17.5px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
+          "transform-origin:14.5px 17.65px;transform:scale(calc(1 + var(--culmen-icon-play,0)*0.2),calc(1 + var(--culmen-icon-play,0)*0.2))",
       },
     ],
   },
@@ -4522,7 +4544,7 @@ export const namedIcons: Record<IconName, IconDrawing> = {
         fill: "var(--culmen-icon-body,none)",
       },
       {
-        d: "M10.75 6V3h4.75",
+        d: "M10.75 6.6V2.4l5.25 2.1-5.25 2.1",
         stroke: "var(--culmen-icon-peak,currentColor)",
         style:
           "transform-origin:12px 12px;transform:translate(calc(var(--culmen-icon-play,0)*0px),calc(var(--culmen-icon-play,0)*-1.2px))",
@@ -4849,15 +4871,12 @@ export const namedIcons: Record<IconName, IconDrawing> = {
     name: "building",
     paths: [
       {
-        d: "M6.55 2.75h5.4a2.8 2.8 0 0 1 2.8 2.8v12.9a2.8 2.8 0 0 1-2.8 2.8h-5.4a2.8 2.8 0 0 1-2.8-2.8v-12.9a2.8 2.8 0 0 1 2.8-2.8z",
+        d: "M6.55 2.75h5.4a2.8 2.8 0 0 1 2.8 2.8v12.9a2.8 2.8 0 0 1-2.8 2.8h-5.4a2.8 2.8 0 0 1-2.8-2.8v-12.9a2.8 2.8 0 0 1 2.8-2.8zM14.75 9.25h2.75a2.75 2.75 0 0 1 2.75 2.75v6.5a2.75 2.75 0 0 1-2.75 2.75h-2.75z",
         fill: "var(--culmen-icon-body,none)",
         stroke: "none",
       },
       {
-        d: "M6.27 21.24C5.63 21.17 5.03 20.89 4.57 20.43C4.04 19.9 3.75 19.19 3.75 18.45L3.75 5.55C3.75 4.81 4.04 4.1 4.57 3.57C5.1 3.04 5.81 2.75 6.55 2.75L11.95 2.75C12.69 2.75 13.4 3.04 13.93 3.57C14.46 4.1 14.75 4.81 14.75 5.55L14.75 18.45C14.75 19.19 14.46 19.9 13.93 20.43C13.47 20.89 12.87 21.17 12.23 21.24",
-      },
-      {
-        d: "M14.75 9.25L17.5 9.25C19.02 9.25 20.25 10.48 20.25 12L20.25 18.5C20.25 20.02 19.02 21.25 17.5 21.25L14.75 21.25",
+        d: "M6.27 21.24C5.63 21.17 5.03 20.89 4.57 20.43C4.04 19.9 3.75 19.19 3.75 18.45L3.75 5.55C3.75 4.81 4.04 4.1 4.57 3.57C5.1 3.04 5.81 2.75 6.55 2.75L11.95 2.75C12.69 2.75 13.4 3.04 13.93 3.57C14.46 4.1 14.75 4.81 14.75 5.55L14.75 18.45C14.75 19.19 14.46 19.9 13.93 20.43C13.47 20.89 12.87 21.17 12.23 21.24M14.75 9.25L17.5 9.25C19.02 9.25 20.25 10.48 20.25 12L20.25 18.5C20.25 20.02 19.02 21.25 17.5 21.25L14.75 21.25L14.75 9.25z",
       },
       { d: "M7.5 7L11 7M7.5 11L11 11" },
       {

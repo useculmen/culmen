@@ -1,5 +1,6 @@
 import type { ComponentSpec, MarkupAttribute } from "@culmen/core";
 import * as icons from "@culmen/icons";
+import * as fileTypeIcons from "@culmen/icons/file-types";
 
 const references = ["for", "aria-describedby", "aria-labelledby", "aria-controls"];
 
@@ -70,12 +71,19 @@ export interface Structure {
   text: string | null;
 }
 
-const shape = (paths: readonly (string | null)[]) => paths.join("|");
+await Promise.all([icons.loadIcon("close"), icons.loadIcon("file-type-other")]);
+
+const shape = (paths: readonly (string | null | undefined)[]) => paths.join("|");
 
 const namesByShape = new Map(
-  Object.values(icons).flatMap((icon) =>
+  Object.values({ ...icons, ...fileTypeIcons }).flatMap((icon) =>
     typeof icon === "object" && "paths" in icon
-      ? [[shape(icon.paths.map(({ d }) => d)), icon.name] as const]
+      ? [
+          [
+            shape(icon.paths.flatMap(({ d, stroke, fill }) => [d, stroke, fill])),
+            icon.name,
+          ] as const,
+        ]
       : [],
   ),
 );
@@ -83,7 +91,11 @@ const namesByShape = new Map(
 const importedIcon = (element: Element) =>
   element.matches("svg.culmen-icon")
     ? namesByShape.get(
-        shape([...element.querySelectorAll("path")].map((path) => path.getAttribute("d"))),
+        shape(
+          [...element.querySelectorAll("path")].flatMap((path) =>
+            ["d", "stroke", "fill"].map((name) => path.getAttribute(name)),
+          ),
+        ),
       )
     : undefined;
 
@@ -106,15 +118,17 @@ export const structure = (root: Element): Structure => {
       .filter((element) => element.id)
       .map((element, index) => [element.id, `#${index}`]),
   );
-  const normalize = (name: string, value: string) =>
-    name === "href" && ids.has(value.slice(1))
-      ? ids.get(value.slice(1))!
-      : name === "id" || references.includes(name)
-        ? value
-            .split(" ")
-            .map((id) => ids.get(id) ?? id)
-            .join(" ")
-        : value;
+  const normalize = (tag: string, name: string, value: string) =>
+    tag === "use"
+      ? value.slice(value.indexOf("#"))
+      : name === "href" && ids.has(value.slice(1))
+        ? ids.get(value.slice(1))!
+        : name === "id" || references.includes(name)
+          ? value
+              .split(" ")
+              .map((id) => ids.get(id) ?? id)
+              .join(" ")
+          : value;
   const walk = (element: Element): Structure => {
     const icon = importedIcon(element);
     return {
@@ -122,7 +136,7 @@ export const structure = (root: Element): Structure => {
       attributes: Object.fromEntries(
         [...element.attributes]
           .filter(({ name }) => icon === undefined || name !== "viewBox")
-          .map(({ name, value }) => [name, normalize(name, value)]),
+          .map(({ name, value }) => [name, normalize(element.localName, name, value)]),
       ),
       children: icon === undefined ? [...element.children].map(walk) : [namedUse(icon)],
       text: element.children.length === 0 ? element.textContent : null,

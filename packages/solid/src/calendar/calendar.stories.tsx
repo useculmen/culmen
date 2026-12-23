@@ -2,14 +2,12 @@ import "@culmen/css/button.css";
 import "@culmen/css/calendar.css";
 import spec from "@culmen/core/specs/calendar";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { Calendar, type CalendarProps } from "./calendar.tsx";
 
 const meta = {
   title: "Components/Forms/Calendar",
   component: Calendar,
   parameters: { spec },
-  decorators: [withIcons],
   args: {
     mode: "single",
     defaultMonth: "2026-10",

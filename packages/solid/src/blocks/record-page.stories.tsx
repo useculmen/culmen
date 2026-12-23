@@ -28,7 +28,6 @@ import { Link } from "../link/link.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Table } from "../table/table.tsx";
 import { Text } from "../text/text.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const statusVariant = { Packed: "accent", Shipped: "success", Cancelled: "danger" } as const;
 
@@ -274,7 +273,6 @@ function RecordPage(props: { status?: Status }) {
 
 const meta = {
   title: "Blocks/Record page",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 860 },
     layout: "fullscreen",

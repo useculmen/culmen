@@ -6,7 +6,6 @@ import spec from "@culmen/core/specs/input-group";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { InputGroup } from "./input-group.tsx";
 
 const meta = {
@@ -51,7 +50,6 @@ export const Currency: Story = {
 };
 
 export const WithButton: Story = {
-  decorators: [withIcons],
   args: {
     label: "Invite link",
     description: undefined,

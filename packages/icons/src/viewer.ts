@@ -1,15 +1,27 @@
 import { finishes, type Finish, type FinishName } from "./finishes.ts";
 import type { IconModel } from "./model.ts";
 import { MOTION_DURATION, playedAt } from "./motion.ts";
-import { buildIcon, createStage, discardIcon, moveIcon, TURN, type Built } from "./studio.ts";
+import {
+  buildIcon,
+  createStage,
+  discardIcon,
+  moveIcon,
+  turnIcon,
+  views,
+  type Built,
+  type Turn,
+  type View,
+} from "./studio.ts";
 
 export type { IconModel } from "./model.ts";
 export { finishes, type Finish, type FinishName } from "./finishes.ts";
+export type { View } from "./studio.ts";
 
 export interface IconViewerOptions {
   icon: IconModel;
   label: string;
   finish?: FinishName | Finish;
+  view?: View;
 }
 
 export interface IconViewer {
@@ -42,9 +54,10 @@ export function createIconViewer(
   const { signal } = listening;
   let current = options;
   let icon: Built | undefined;
-  let turn = { ...TURN };
-  let target = { ...TURN };
-  let grabbed: { x: number; y: number; from: typeof TURN } | undefined;
+  const resting = (): Turn => views[current.view ?? "straight"];
+  let turn = resting();
+  let target = resting();
+  let grabbed: { x: number; y: number; from: Turn } | undefined;
   let playing: number | undefined;
   let frame = 0;
 
@@ -61,7 +74,7 @@ export function createIconViewer(
       moveIcon(icon, t < 1 ? playedAt(Math.max(0, t)) : 0);
       if (t >= 1) playing = undefined;
     }
-    icon.turned.rotation.set(turn.down, turn.side, 0);
+    turnIcon(icon, turn);
     renderer.render(scene, camera);
     const left = Math.abs(target.down - turn.down) + Math.abs(target.side - turn.side);
     if (playing !== undefined || left > SETTLED) request();
@@ -75,7 +88,8 @@ export function createIconViewer(
   };
   const rest = () => {
     grabbed = undefined;
-    turnTo(TURN.down, TURN.side);
+    const { down, side } = resting();
+    turnTo(down, side);
   };
 
   const build = () => {
@@ -147,6 +161,7 @@ export function createIconViewer(
       current = { ...current, ...changes };
       canvas.setAttribute("aria-label", current.label);
       if (before.icon !== current.icon || before.finish !== current.finish) build();
+      if (before.view !== current.view) rest();
     },
     play() {
       if (calm.matches) return;

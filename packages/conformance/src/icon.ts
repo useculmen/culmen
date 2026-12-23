@@ -4,11 +4,9 @@ import { propCases, type SpecProps } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
 import iconSprite from "@culmen/icons/sprite.svg?url";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-
-export { iconSprite };
 
 export interface IconContract extends SpecProps<typeof spec> {
   class?: string;
@@ -71,10 +69,8 @@ export function describeIcon(render: Render) {
       expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
     });
 
-    test("draws its name from the sprite", () => {
-      expect(mount({ icon: "send" }).querySelector("use")!.getAttribute("href")).toBe(
-        `${iconSprite}#send`,
-      );
+    test("draws the icon it is given", () => {
+      expect(drawnIcon(mount({ icon: "send" }))).toBe("send");
     });
 
     test("is hidden from assistive technology without a label", () => {

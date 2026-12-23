@@ -8,8 +8,6 @@ import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-export { iconSprite };
-
 export interface IconButtonContract extends SpecProps<typeof spec> {
   class?: string;
   icon: IconName;

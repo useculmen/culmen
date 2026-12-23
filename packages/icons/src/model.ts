@@ -8,6 +8,7 @@ export interface IconShape {
   detail?: string;
   spots?: string[];
   peak?: string;
+  peakWidth?: number;
   motion: Motion;
   origin?: [number, number];
   moves?: "all";

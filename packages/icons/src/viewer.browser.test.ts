@@ -62,6 +62,14 @@ test("turns with the arrow keys and turns back when it loses focus", async () =>
   expect(difference(rest, await settled())).toBe(0);
 });
 
+test("rests straight or tilted", async () => {
+  const straight = await settled();
+  viewer.update({ view: "tilted" });
+  expect(difference(straight, await settled())).toBeGreaterThan(1);
+  viewer.update({ view: "straight" });
+  expect(difference(straight, await settled())).toBe(0);
+});
+
 test("shows another icon and finish", async () => {
   const approval = await settled();
   viewer.update({ icon: deleteIcon, label: "Delete" });

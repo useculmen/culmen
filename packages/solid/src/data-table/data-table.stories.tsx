@@ -13,7 +13,6 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge, type BadgeVariant } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
 interface Payment {
@@ -45,7 +44,6 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const meta = {
   title: "Components/Data display/DataTable",
   component: DataTable<Payment>,
-  decorators: [withIcons],
   parameters: { spec },
   args: {
     caption: "Recent payments",

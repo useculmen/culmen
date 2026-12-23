@@ -19,7 +19,6 @@ import { GenerativeMarkdown } from "../generative-markdown/generative-markdown.t
 import { McpAppFrame } from "../mcp-app-frame/mcp-app-frame.tsx";
 import { Message } from "../message/message.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 
@@ -170,7 +169,6 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
 const meta = {
   title: "Blocks/Generative answers",
   component: GenerativeAnswers,
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 768, height: 776 },
     layout: "fullscreen",

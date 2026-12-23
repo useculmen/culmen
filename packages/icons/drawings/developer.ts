@@ -40,7 +40,7 @@ export default {
     means: "Gives access",
     words: ["secret", "api key"],
     line: "M11.2 12.8l8.8-8.8M16.6 7.4l3.1 3.1",
-    spots: ["M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0-8.8 0z"],
+    peak: "M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0 -8.8 0z",
     motion: "sweep",
     origin: [8, 16],
     moves: "all",
@@ -166,6 +166,7 @@ export default {
     words: ["endpoint"],
     body: ["M6.75 5.5h10.5a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-10.5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4z"],
     peak: "M6.25 14.75L8 9.25l1.75 5.5M12.6 14.75v-5.5h1.25a1.7 1.7 0 0 1 0 3.4H12.6M17.6 9.25v5.5",
+    peakWidth: 1.5,
     motion: "draw",
   },
   processor: {

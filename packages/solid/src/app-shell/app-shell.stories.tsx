@@ -10,13 +10,12 @@ import "@culmen/css/sidebar.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/tooltip.css";
 import spec from "@culmen/core/specs/app-shell";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "../badge/badge.tsx";
 import { Card } from "../card/card.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { Icon, IconProvider } from "../icon/icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -26,7 +25,6 @@ const meta = {
   title: "Components/Layout/AppShell",
   component: AppShell.Root,
   parameters: { spec },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
   render: (args) => (
     <div style={{ "inline-size": "22rem", "block-size": "12rem", overflow: "auto" }}>
       <AppShell.Root {...args}>

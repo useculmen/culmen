@@ -687,11 +687,7 @@ export const copiedIcon: IconModel = {
 };
 export const cutIcon: IconModel = {
   name: "cut",
-  body: [
-    "M3.25 6.25a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0z",
-    "M3.25 17.75a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0-5.5 0z",
-  ],
-  line: "M8.3 7.75L20.5 17.5",
+  line: "M3.25 6.25a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0 -5.5 0zM3.25 17.75a2.75 2.75 0 1 0 5.5 0 2.75 2.75 0 1 0 -5.5 0zM8.3 7.75L20.5 17.5",
   peak: "M8.3 16.25L20.5 6.5",
   motion: "sweep",
   origin: [6, 17.75],
@@ -737,8 +733,10 @@ export const attachIcon: IconModel = {
 };
 export const printIcon: IconModel = {
   name: "print",
-  body: ["M5.75 8.25h12.5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-12.5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z"],
-  line: "M7 8.25V5.5a2.25 2.25 0 0 1 2.25-2.25h5.5A2.25 2.25 0 0 1 17 5.5v2.75",
+  body: [
+    "M9.25 3.25h5.5a2.25 2.25 0 0 1 2.25 2.25v2.75h-10v-2.75a2.25 2.25 0 0 1 2.25-2.25z",
+    "M5.75 8.25h12.5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-12.5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z",
+  ],
   spots: [
     "M9.25 13.75h5.5a1.75 1.75 0 0 1 1.75 1.75v3.5a1.75 1.75 0 0 1-1.75 1.75h-5.5a1.75 1.75 0 0 1-1.75-1.75v-3.5a1.75 1.75 0 0 1 1.75-1.75z",
   ],
@@ -1092,13 +1090,12 @@ export const ideaIcon: IconModel = {
 export const planIcon: IconModel = {
   name: "plan",
   body: [
-    "M3.35 12a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
-    "M3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
+    "M3.35 12.25a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0z",
+    "M3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0z",
   ],
-  line: "M11 5h10M11 12h10M11 19h6",
-  spots: ["M3.05 5a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0z"],
-  motion: "pop",
-  origin: [5.25, 5],
+  line: "M11.25 5h9.5M11.25 12.25h9.5M11.25 19h6",
+  peak: "M3 5.2l1.7 1.7 3.2-3.8",
+  motion: "draw",
 };
 export const runIcon: IconModel = {
   name: "run",
@@ -1173,11 +1170,15 @@ export const replayIcon: IconModel = {
 export const workflowIcon: IconModel = {
   name: "workflow",
   body: [
-    "M5.3 3h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3z",
-    "M16.05 13.75h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3z",
+    "M4.85 9.1h1.55a2.1 2.1 0 0 1 2.1 2.1v1.6a2.1 2.1 0 0 1 -2.1 2.1h-1.55a2.1 2.1 0 0 1 -2.1 -2.1v-1.6a2.1 2.1 0 0 1 2.1 -2.1z",
   ],
-  peak: "M6.6 13.2v0.8a3.4 3.4 0 0 0 3.4 3.4h0.8",
-  motion: "draw",
+  line: "M8.5 12h3M12.4 6.1a0.9 0.9 0 0 0-0.9 0.9v10a0.9 0.9 0 0 0 0.9 0.9",
+  spots: [
+    "M17.6 3.25h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
+    "M17.6 15.05h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
+  ],
+  motion: "pop",
+  origin: [18.4, 12],
 };
 export const triggerIcon: IconModel = {
   name: "trigger",
@@ -1226,12 +1227,10 @@ export const knowledgeIcon: IconModel = {
 };
 export const sourceIcon: IconModel = {
   name: "source",
-  body: ["M6.25 3h4.75a3 3 0 0 1 3 3v4.75a3 3 0 0 1-3 3h-4.75a3 3 0 0 1-3-3v-4.75a3 3 0 0 1 3-3z"],
-  line: "M8.5 13.75v1a3 3 0 0 0 3 3h1",
-  detail: "M7 7h3.25",
-  spots: ["M15.4 17.75a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0z"],
+  line: "M3.25 7.25h8.75M3.25 13h17.5M3.25 18.75h11.5",
+  spots: ["M15.3 6.75a2.7 2.7 0 1 0 5.4 0 2.7 2.7 0 1 0 -5.4 0z"],
   motion: "pop",
-  origin: [18, 17.75],
+  origin: [18, 6.75],
 };
 export const citationIcon: IconModel = {
   name: "citation",
@@ -1247,8 +1246,12 @@ export const evaluateIcon: IconModel = {
 };
 export const guardrailIcon: IconModel = {
   name: "guardrail",
-  line: "M6.5 4v16M17.5 4v16",
-  peak: "M2.75 8.5h18.5M2.75 15.25h18.5",
+  body: [
+    "M5.35 5.25h13.3a2.6 2.6 0 0 1 2.6 2.6v3.3a2.6 2.6 0 0 1 -2.6 2.6h-13.3a2.6 2.6 0 0 1 -2.6 -2.6v-3.3a2.6 2.6 0 0 1 2.6 -2.6z",
+  ],
+  line: "M6.75 13.75v5.75M17.25 13.75v5.75",
+  peak: "M7.6 13.75l3.1-8.5M13.3 13.75l3.1-8.5",
+  peakWidth: 1.8,
   motion: "draw",
 };
 export const budgetIcon: IconModel = {
@@ -1277,7 +1280,7 @@ export const skillIcon: IconModel = {
 };
 export const queueIcon: IconModel = {
   name: "queue",
-  line: "M5.5 13.75h13M8 19h8",
+  line: "M4.1 13.75h15.8M4.1 19h15.8",
   spots: [
     "M5.65 3.75h12.7a2.4 2.4 0 0 1 2.4 2.4v0.7a2.4 2.4 0 0 1-2.4 2.4h-12.7a2.4 2.4 0 0 1-2.4-2.4v-0.7a2.4 2.4 0 0 1 2.4-2.4z",
   ],
@@ -1434,16 +1437,20 @@ export const personRemoveIcon: IconModel = {
 export const accountIcon: IconModel = {
   name: "account",
   body: ["M2.75 12a9.25 9.25 0 1 0 18.5 0 9.25 9.25 0 1 0-18.5 0z"],
-  spots: ["M9.6 9.1a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0z"],
-  peak: "M8.2 16.8a4.2 3.4 0 0 1 7.6 0",
+  spots: [
+    "M9.6 9.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0 -4.8 0z",
+    "M7.9 16.75a4.1 3.3 0 0 1 8.2 0 0.75 0.75 0 0 1-0.75 0.75h-6.7a0.75 0.75 0 0 1-0.75-0.75z",
+  ],
   motion: "nod",
 };
 export const identityIcon: IconModel = {
   name: "identity",
   body: ["M6.75 4.5h10.5a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-10.5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z"],
   detail: "M14.25 10h3.5M14.25 14h3.5",
-  spots: ["M6.6 9.7a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z"],
-  peak: "M6 15.5a2.8 2.3 0 0 1 5 0",
+  spots: [
+    "M7 9.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0 -3.4 0z",
+    "M5.7 15a3 2 0 0 1 6 0 0.7 0.7 0 0 1-0.7 0.7h-4.600a0.7 0.7 0 0 1-0.7-0.7z",
+  ],
   motion: "nod",
 };
 export const teamIcon: IconModel = {
@@ -1626,11 +1633,11 @@ export const chartLineIcon: IconModel = {
 };
 export const chartAreaIcon: IconModel = {
   name: "chart-area",
-  body: [
-    "M3.5 11.45a2 2 0 0 1 0.6-1.4l3.7-3.9a1.6 1.6 0 0 1 2.2-0.1l3 2.5a1.6 1.6 0 0 0 2.2-0.1l3-3.1a1.35 1.35 0 0 1 2.3 0.95v9.2a3.25 3.25 0 0 1-3.25 3.25H6.75a3.25 3.25 0 0 1-3.25-3.25z",
+  line: "M3.5 3.5v13.25a3.75 3.75 0 0 0 3.75 3.75H20.5",
+  spots: [
+    "M7.6 12.95a1.4 1.4 0 0 1 0.45-1l2.6-2.6a1.4 1.4 0 0 1 1.9-0.05l1.5 1.3a1.4 1.4 0 0 0 1.9-0.05l2-2a1.3 1.3 0 0 1 2.2 0.95v5.45a1.5 1.5 0 0 1-1.5 1.5h-9.55a1.5 1.5 0 0 1-1.5-1.5z",
   ],
-  peak: "M7.5 15.3h9",
-  motion: "draw",
+  motion: "rise",
 };
 export const chartPieIcon: IconModel = {
   name: "chart-pie",
@@ -1663,16 +1670,17 @@ export const funnelIcon: IconModel = {
 };
 export const heatmapIcon: IconModel = {
   name: "heatmap",
-  body: [
-    "M5.45 3.25h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z",
-    "M15.95 13.75h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z",
-  ],
+  line: "M5.4 5.4h0.01M5.4 18.6h0.01M12 18.6h0.01",
   spots: [
-    "M13.65 6.75a3.6 3.6 0 1 0 7.2 0 3.6 3.6 0 1 0-7.2 0z",
-    "M4.75 17.25a2 2 0 1 0 4 0 2 2 0 1 0-4 0z",
+    "M17.27 3.1h2.25a1.38 1.38 0 0 1 1.38 1.38v2.25a1.38 1.38 0 0 1 -1.38 1.38h-2.25a1.38 1.38 0 0 1 -1.38 -1.38v-2.25a1.38 1.38 0 0 1 1.38 -1.38z",
+    "M10.96 9.7h2.07a1.26 1.26 0 0 1 1.26 1.26v2.07a1.26 1.26 0 0 1 -1.26 1.26h-2.07a1.26 1.26 0 0 1 -1.26 -1.26v-2.07a1.26 1.26 0 0 1 1.26 -1.26z",
+    "M17.36 9.7h2.07a1.26 1.26 0 0 1 1.26 1.26v2.07a1.26 1.26 0 0 1 -1.26 1.26h-2.07a1.26 1.26 0 0 1 -1.26 -1.26v-2.07a1.26 1.26 0 0 1 1.26 -1.26z",
+    "M11.24 3.9h1.53a0.94 0.94 0 0 1 0.94 0.94v1.53a0.94 0.94 0 0 1 -0.94 0.94h-1.53a0.94 0.94 0 0 1 -0.94 -0.94v-1.53a0.94 0.94 0 0 1 0.94 -0.94z",
+    "M4.73 10.5h1.35a0.83 0.83 0 0 1 0.83 0.83v1.35a0.83 0.83 0 0 1 -0.83 0.83h-1.35a0.83 0.83 0 0 1 -0.83 -0.83v-1.35a0.83 0.83 0 0 1 0.83 -0.83z",
+    "M17.72 16.9h1.35a0.83 0.83 0 0 1 0.83 0.83v1.35a0.83 0.83 0 0 1 -0.83 0.83h-1.35a0.83 0.83 0 0 1 -0.83 -0.83v-1.35a0.83 0.83 0 0 1 0.83 -0.83z",
   ],
   motion: "pop",
-  origin: [17.25, 6.75],
+  origin: [15.3, 8.7],
 };
 export const trendingUpIcon: IconModel = {
   name: "trending-up",
@@ -1759,10 +1767,10 @@ export const textFieldIcon: IconModel = {
 };
 export const dateFieldIcon: IconModel = {
   name: "date-field",
-  body: ["M6.75 5.5h10.5a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-10.5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4z"],
-  detail: "M5.7 12h0.01M12 12h0.01M18.3 12h0.01",
-  peak: "M9.4 9.25l-0.8 5.5M15.4 9.25l-0.8 5.5",
-  motion: "draw",
+  line: "M12.75 5H6A3.25 3.25 0 0 0 2.75 8.25v8.5A3.25 3.25 0 0 0 6 20h6.75M6.75 3v3.25M11.75 3v3.25M6.5 10.5h5.5",
+  peak: "M17.75 7v11M15.5 6.25c1.2 0 2.25 0.3 2.25 1.5 0-1.2 1.05-1.5 2.25-1.5M15.5 18.75c1.2 0 2.25-0.3 2.25-1.5 0 1.2 1.05 1.5 2.25 1.5",
+  motion: "blink",
+  origin: [17.75, 12.5],
 };
 export const jsonIcon: IconModel = {
   name: "json",
@@ -1893,7 +1901,7 @@ export const stopIcon: IconModel = {
 export const recordIcon: IconModel = {
   name: "record",
   body: ["M2.75 12a9.25 9.25 0 1 0 18.5 0 9.25 9.25 0 1 0-18.5 0z"],
-  spots: ["M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"],
+  spots: ["M7.4 12a4.6 4.6 0 1 0 9.2 0 4.6 4.6 0 1 0 -9.2 0z"],
   motion: "pop",
   origin: [12, 12],
 };
@@ -2060,7 +2068,7 @@ export const protectionIcon: IconModel = {
 export const keyIcon: IconModel = {
   name: "key",
   line: "M11.2 12.8l8.8-8.8M16.6 7.4l3.1 3.1",
-  spots: ["M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0-8.8 0z"],
+  peak: "M3.5 16.1a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0 -8.8 0z",
   motion: "sweep",
   origin: [8, 16],
   moves: "all",
@@ -2170,6 +2178,7 @@ export const apiIcon: IconModel = {
   name: "api",
   body: ["M6.75 5.5h10.5a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-10.5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4z"],
   peak: "M6.25 14.75L8 9.25l1.75 5.5M12.6 14.75v-5.5h1.25a1.7 1.7 0 0 1 0 3.4H12.6M17.6 9.25v5.5",
+  peakWidth: 1.5,
   motion: "draw",
 };
 export const processorIcon: IconModel = {
@@ -2320,10 +2329,10 @@ export const milestoneIcon: IconModel = {
 export const dependencyIcon: IconModel = {
   name: "dependency",
   body: [
-    "M5.05 3h4.4a2.3 2.3 0 0 1 2.3 2.3v0.65a2.3 2.3 0 0 1-2.3 2.3h-4.4a2.3 2.3 0 0 1-2.3-2.3v-0.65a2.3 2.3 0 0 1 2.3-2.3z",
-    "M14.55 15.75h4.4a2.3 2.3 0 0 1 2.3 2.3v0.65a2.3 2.3 0 0 1-2.3 2.3h-4.4a2.3 2.3 0 0 1-2.3-2.3v-0.65a2.3 2.3 0 0 1 2.3-2.3z",
+    "M4.95 3h4.6a2.2 2.2 0 0 1 2.2 2.2v1.6a2.2 2.2 0 0 1 -2.2 2.2h-4.6a2.2 2.2 0 0 1 -2.2 -2.2v-1.6a2.2 2.2 0 0 1 2.2 -2.2z",
+    "M4.95 15h4.6a2.2 2.2 0 0 1 2.2 2.2v1.6a2.2 2.2 0 0 1 -2.2 2.2h-4.6a2.2 2.2 0 0 1 -2.2 -2.2v-1.6a2.2 2.2 0 0 1 2.2 -2.2z",
   ],
-  peak: "M6.25 11.4v3.98a3 3 0 0 0 3 3",
+  peak: "M15.2 18h2.05a3.75 3.75 0 0 0 3.75-3.75v-4.5a3.75 3.75 0 0 0-3.75-3.75h-2.3M17.1 3.6l-2.4 2.4 2.4 2.4",
   motion: "draw",
 };
 export const taskIcon: IconModel = {
@@ -2335,14 +2344,12 @@ export const taskIcon: IconModel = {
 export const subtaskIcon: IconModel = {
   name: "subtask",
   body: [
-    "M5.55 3h3.4a2.3 2.3 0 0 1 2.3 2.3v1.65a2.3 2.3 0 0 1-2.3 2.3h-3.4a2.3 2.3 0 0 1-2.3-2.3v-1.65a2.3 2.3 0 0 1 2.3-2.3z",
+    "M4.65 3h1.95a1.9 1.9 0 0 1 1.9 1.9v1.95a1.9 1.9 0 0 1 -1.9 1.9h-1.95a1.9 1.9 0 0 1 -1.9 -1.9v-1.95a1.9 1.9 0 0 1 1.9 -1.9z",
   ],
-  line: "M7.25 9.25v5a3.25 3.25 0 0 0 3.25 3.25h0.4",
-  spots: [
-    "M16.2 14.4h2.35a2.2 2.2 0 0 1 2.2 2.2v1.85a2.2 2.2 0 0 1-2.2 2.2h-2.35a2.2 2.2 0 0 1-2.2-2.2v-1.85a2.2 2.2 0 0 1 2.2-2.2z",
-  ],
+  line: "M12 5.85h8.75M5.6 8.75v5.95a3 3 0 0 0 2.35 2.95",
+  spots: ["M13.5 14.65h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z"],
   motion: "pop",
-  origin: [17.4, 17.5],
+  origin: [14.5, 17.65],
 };
 export const kanbanIcon: IconModel = {
   name: "kanban",
@@ -2375,7 +2382,8 @@ export const goalIcon: IconModel = {
   body: [
     "M2.75 20.25L9.4 10.3a1.6 1.6 0 0 1 2.7 0l1.4 2.2 0.9-1.1a1.5 1.5 0 0 1 2.5 0l3.85 6.9a1.6 1.6 0 0 1-1.4 2.4z",
   ],
-  peak: "M10.75 6V3h4.75",
+  peak: "M10.75 6.6V2.4l5.25 2.1-5.25 2.1",
+  peakWidth: 1.8,
   motion: "rise",
 };
 export const launchIcon: IconModel = {
@@ -2476,6 +2484,7 @@ export const dollarIcon: IconModel = {
   name: "dollar",
   body: ["M2.75 12a9.25 9.25 0 1 0 18.5 0 9.25 9.25 0 1 0-18.5 0z"],
   peak: "M14.7 9.7c-0.3-1.1-1.35-1.7-2.7-1.7-1.6 0-2.75 0.8-2.75 2 0 3 5.5 1.3 5.5 4.2 0 1.2-1.15 2-2.75 2-1.35 0-2.4-0.6-2.7-1.7M12 6.3V8M12 16.2v1.7",
+  peakWidth: 1.8,
   motion: "draw",
 };
 export const invoiceIcon: IconModel = {
@@ -2485,18 +2494,21 @@ export const invoiceIcon: IconModel = {
   ],
   detail: "M8.25 7.25h3",
   peak: "M14.2 11.9c-0.3-0.8-1.1-1.2-2.2-1.2-1.3 0-2.2 0.6-2.2 1.5 0 2.2 4.4 1 4.4 3.1 0 0.9-0.9 1.5-2.2 1.5-1.1 0-1.9-0.4-2.2-1.2",
+  peakWidth: 1.5,
   motion: "draw",
 };
 export const refundIcon: IconModel = {
   name: "refund",
   line: "M4.4 7.6A8.9 8.9 0 1 1 3.1 12M3.9 3.6v3.9h3",
   peak: "M14.6 10c-0.3-0.95-1.2-1.5-2.4-1.5-1.4 0-2.4 0.7-2.4 1.75 0 2.55 4.8 1.15 4.8 3.6 0 1.05-1 1.75-2.4 1.75-1.2 0-2.1-0.55-2.4-1.5",
+  peakWidth: 1.6,
   motion: "draw",
 };
 export const subscriptionIcon: IconModel = {
   name: "subscription",
   line: "M3.6 9.5a8.75 8.75 0 0 1 15.6-2.4M19.75 3.9v3.2h-3.1M20.4 14.5a8.75 8.75 0 0 1-15.6 2.4M4.25 20.1v-3.2h3.1",
   peak: "M14.4 10c-0.3-0.95-1.2-1.5-2.4-1.5-1.4 0-2.4 0.7-2.4 1.75 0 2.55 4.8 1.15 4.8 3.6 0 1.05-1 1.75-2.4 1.75-1.2 0-2.1-0.55-2.4-1.5",
+  peakWidth: 1.6,
   motion: "draw",
 };
 export const locationIcon: IconModel = {
@@ -2537,6 +2549,7 @@ export const globeIcon: IconModel = {
   name: "globe",
   body: ["M2.75 12a9.25 9.25 0 1 0 18.5 0 9.25 9.25 0 1 0-18.5 0z"],
   peak: "M12 2.75c2.4 2.4 3.75 5.6 3.75 9.25S14.4 18.85 12 21.25C9.6 18.85 8.25 15.65 8.25 12S9.6 5.15 12 2.75zM2.75 12h18.5",
+  peakWidth: 1.6,
   motion: "wave",
   origin: [12, 12],
 };
@@ -2544,8 +2557,8 @@ export const buildingIcon: IconModel = {
   name: "building",
   body: [
     "M6.55 2.75h5.4a2.8 2.8 0 0 1 2.8 2.8v12.9a2.8 2.8 0 0 1-2.8 2.8h-5.4a2.8 2.8 0 0 1-2.8-2.8v-12.9a2.8 2.8 0 0 1 2.8-2.8z",
+    "M14.75 9.25h2.75a2.75 2.75 0 0 1 2.75 2.75v6.5a2.75 2.75 0 0 1-2.75 2.75h-2.75z",
   ],
-  line: "M14.75 9.25h2.75a2.75 2.75 0 0 1 2.75 2.75v6.5a2.75 2.75 0 0 1-2.75 2.75h-2.75",
   detail: "M7.5 7h3.5M7.5 11h3.5",
   peak: "M9.25 16.75v4.5",
   motion: "draw",
@@ -2588,6 +2601,7 @@ export const weatherIcon: IconModel = {
   name: "weather",
   body: ["M6.7 20.75a3.6 3.6 0 0 1-0.4-7.2 4.6 4.6 0 0 1 8.9 0.85 3.2 3.2 0 0 1 0.4 6.35z"],
   peak: "M12.55 7.6a3.1 3.1 0 1 1 5.85 2M15.5 2.7v0.2M21.2 8.1h0.2M19.45 4.25l0.15-0.15M11.55 4.25l-0.15-0.15",
+  peakWidth: 1.5,
   motion: "rise",
 };
 export const healthIcon: IconModel = {

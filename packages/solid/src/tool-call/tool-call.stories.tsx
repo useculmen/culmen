@@ -4,11 +4,9 @@ import spec from "@culmen/core/specs/tool-call";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ToolCall } from "./tool-call.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "Agentic/ToolCall",
-  decorators: [withIcons],
   component: ToolCall,
   parameters: { spec },
   args: { tool: "search_docs", children: "query: streaming markdown" },

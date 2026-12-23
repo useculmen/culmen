@@ -1,14 +1,12 @@
 import "@culmen/css/command-palette.css";
 import spec from "@culmen/core/specs/command-palette";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 
 const meta = {
   title: "Components/Navigation/CommandPalette",
   component: CommandPalette,
   parameters: { spec },
-  decorators: [withIcons],
   args: {
     shortcut: "mod+k",
     items: [

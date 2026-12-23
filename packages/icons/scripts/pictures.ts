@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import { shots, stamp } from "./stamp.ts";
+import { pictureNames, shots, stamp } from "./stamp.ts";
 
 const SIZE = 256;
 const TABS = 4;
@@ -43,14 +43,12 @@ const draw = async () => {
   );
   for (let icon = changed.pop(); icon; icon = changed.pop()) {
     const [name, shot] = icon;
-    const picture = await studio.evaluate(
-      (render, { shape, finish }) => render(shape, finish),
-      shot,
-    );
-    writeFileSync(
-      new URL(`${name}.webp`, pictures),
-      Buffer.from(picture.slice(picture.indexOf(",") + 1), "base64"),
-    );
+    const drawn = await studio.evaluate((render, { shape, finish }) => render(shape, finish), shot);
+    for (const [view, picture] of drawn)
+      writeFileSync(
+        new URL(pictureNames(name)[view], pictures),
+        Buffer.from(picture.slice(picture.indexOf(",") + 1), "base64"),
+      );
   }
 };
 

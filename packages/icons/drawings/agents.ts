@@ -70,13 +70,12 @@ export default {
     means: "The steps to take",
     words: ["checklist", "steps"],
     body: [
-      "M3.35 12a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
-      "M3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0-3.8 0z",
+      "M3.35 12.25a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0z",
+      "M3.35 19a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 1 0 -3.8 0z",
     ],
-    line: "M11 5h10M11 12h10M11 19h6",
-    spots: ["M3.05 5a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0z"],
-    motion: "pop",
-    origin: [5.25, 5],
+    line: "M11.25 5h9.5M11.25 12.25h9.5M11.25 19h6",
+    peak: "M3 5.2l1.7 1.7 3.2-3.8",
+    motion: "draw",
   },
   run: {
     means: "Start the work",
@@ -160,11 +159,15 @@ export default {
     means: "Steps that follow each other",
     words: ["automation", "process"],
     body: [
-      "M5.3 3h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3z",
-      "M16.05 13.75h2.65a2.3 2.3 0 0 1 2.3 2.3v2.65a2.3 2.3 0 0 1-2.3 2.3h-2.65a2.3 2.3 0 0 1-2.3-2.3v-2.65a2.3 2.3 0 0 1 2.3-2.3z",
+      "M4.85 9.1h1.55a2.1 2.1 0 0 1 2.1 2.1v1.6a2.1 2.1 0 0 1 -2.1 2.1h-1.55a2.1 2.1 0 0 1 -2.1 -2.1v-1.6a2.1 2.1 0 0 1 2.1 -2.1z",
     ],
-    peak: "M6.6 13.2v0.8a3.4 3.4 0 0 0 3.4 3.4h0.8",
-    motion: "draw",
+    line: "M8.5 12h3M12.4 6.1a0.9 0.9 0 0 0-0.9 0.9v10a0.9 0.9 0 0 0 0.9 0.9",
+    spots: [
+      "M17.6 3.25h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
+      "M17.6 15.05h1.7a2 2 0 0 1 2 2v1.7a2 2 0 0 1 -2 2h-1.7a2 2 0 0 1 -2 -2v-1.7a2 2 0 0 1 2 -2z",
+    ],
+    motion: "pop",
+    origin: [18.4, 12],
   },
   trigger: {
     means: "What starts a workflow",
@@ -221,14 +224,10 @@ export default {
   source: {
     means: "Where an answer came from",
     words: ["origin", "reference"],
-    body: [
-      "M6.25 3h4.75a3 3 0 0 1 3 3v4.75a3 3 0 0 1-3 3h-4.75a3 3 0 0 1-3-3v-4.75a3 3 0 0 1 3-3z",
-    ],
-    line: "M8.5 13.75v1a3 3 0 0 0 3 3h1",
-    detail: "M7 7h3.25",
-    spots: ["M15.4 17.75a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0z"],
+    line: "M3.25 7.25h8.75M3.25 13h17.5M3.25 18.75h11.5",
+    spots: ["M15.3 6.75a2.7 2.7 0 1 0 5.4 0 2.7 2.7 0 1 0 -5.4 0z"],
     motion: "pop",
-    origin: [18, 17.75],
+    origin: [18, 6.75],
   },
   citation: {
     means: "A numbered reference",
@@ -247,10 +246,14 @@ export default {
   guardrail: {
     means: "A limit the agent must respect",
     words: ["safety", "limit", "fence"],
-    line: "M6.5 4v16M17.5 4v16",
-    peak: "M2.75 8.5h18.5M2.75 15.25h18.5",
+    body: [
+      "M5.35 5.25h13.3a2.6 2.6 0 0 1 2.6 2.6v3.3a2.6 2.6 0 0 1 -2.6 2.6h-13.3a2.6 2.6 0 0 1 -2.6 -2.6v-3.3a2.6 2.6 0 0 1 2.6 -2.6z",
+    ],
+    line: "M6.75 13.75v5.75M17.25 13.75v5.75",
+    peak: "M7.6 13.75l3.1-8.5M13.3 13.75l3.1-8.5",
+    peakWidth: 1.8,
     motion: "draw",
-    overlap: "line",
+    overlap: "body",
   },
   budget: {
     means: "How much may be spent",
@@ -283,7 +286,7 @@ export default {
   queue: {
     means: "What is waiting to be done",
     words: ["backlog", "waiting"],
-    line: "M5.5 13.75h13M8 19h8",
+    line: "M4.1 13.75h15.8M4.1 19h15.8",
     spots: [
       "M5.65 3.75h12.7a2.4 2.4 0 0 1 2.4 2.4v0.7a2.4 2.4 0 0 1-2.4 2.4h-12.7a2.4 2.4 0 0 1-2.4-2.4v-0.7a2.4 2.4 0 0 1 2.4-2.4z",
     ],

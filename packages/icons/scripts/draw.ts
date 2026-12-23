@@ -16,6 +16,9 @@ export interface Drawing extends IconShape {
 
 export type Drawings = Record<string, Drawing>;
 
+export const importName = (name: string) =>
+  `${name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())}Icon`;
+
 type Point = [number, number];
 type Cubic = { points: [Point, Point, Point, Point]; straight: boolean };
 type Subpath = { cubics: Cubic[]; closed: boolean };

@@ -22,7 +22,6 @@ import { Icon } from "../icon/icon.tsx";
 import { Sidebar, type SidebarRootProps } from "../sidebar/sidebar.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const icon = (...paths: string[]) => (
   <svg
@@ -218,7 +217,6 @@ const Layout = (
 
 const meta = {
   title: "Blocks/App shell",
-  decorators: [withIcons],
   parameters: { screenshot, layout: "fullscreen", docs: { story: { height: "48rem" } } },
 } satisfies Meta;
 

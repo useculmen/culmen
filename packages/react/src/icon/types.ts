@@ -1,7 +1,7 @@
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
 import type { IconSource } from "@culmen/icons";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 type IconSpecProps = SpecProps<typeof spec>;
 
@@ -19,8 +19,3 @@ interface IconBaseProps
 
 export type IconProps = IconBaseProps &
   ({ label: string; decorative?: never } | { decorative: true; label?: never });
-
-export interface IconProviderProps {
-  sprite: string;
-  children: ReactNode;
-}

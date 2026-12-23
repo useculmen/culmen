@@ -4,7 +4,6 @@ import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/
 import { createMemo, createSignal, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { FilterBar, type FilterBarProps } from "./filter-bar.tsx";
 
 const fields: FilterField[] = [
@@ -47,7 +46,6 @@ function Example(props: FilterBarProps) {
 const meta = {
   title: "Components/Data display/FilterBar",
   component: FilterBar,
-  decorators: [withIcons],
   parameters: { spec, screenshot: { width: 800, height: 200 } },
   args: { fields, onFiltersChange: fn() },
   render: (args) => <Example {...args} />,

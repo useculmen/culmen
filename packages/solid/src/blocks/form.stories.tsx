@@ -23,7 +23,6 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { Stepper } from "../stepper/stepper.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const steps = [{ label: "Your details" }, { label: "Dates" }, { label: "Review" }];
 
@@ -68,7 +67,6 @@ const answers = [
 
 const meta = {
   title: "Blocks/Multi-step form",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 800, height: 900 },
     layout: "fullscreen",

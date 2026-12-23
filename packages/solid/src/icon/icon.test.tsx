@@ -1,46 +1,20 @@
 import "@culmen/css/icon.css";
-import { describeIcon, iconSprite } from "@culmen/conformance/icon";
+import { describeIcon } from "@culmen/conformance/icon";
 import { render } from "@solidjs/web";
 import { copiedIcon, copyIcon, deleteIcon, fileTypeIcon, type IconSource } from "@culmen/icons";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
-import { Icon, IconProvider } from "./icon.tsx";
+import { Icon } from "./icon.tsx";
 
 describeIcon(({ label, ...props }, container) => {
   const dispose = render(
-    () => (
-      <IconProvider sprite={iconSprite}>
-        {label === undefined ? <Icon {...props} decorative /> : <Icon {...props} label={label} />}
-      </IconProvider>
-    ),
+    () =>
+      label === undefined ? <Icon {...props} decorative /> : <Icon {...props} label={label} />,
     container,
   );
   flush();
   return dispose;
-});
-
-test("draws an icon given by name without a provider and keeps its space while it loads", async () => {
-  const [icon, setIcon] = createSignal<IconSource>("copy");
-  const container = document.createElement("div");
-  document.body.append(container);
-  const dispose = render(() => <Icon icon={icon()} decorative />, container);
-  flush();
-  const root = container.querySelector("svg")!;
-  const { width, height } = root.getBoundingClientRect();
-  expect(width).toBeGreaterThan(0);
-  expect(root.childElementCount).toBe(0);
-  await expect.poll(() => root.querySelectorAll("path").length).toBe(copyIcon.paths.length);
-  expect(root.querySelector("[data-enter]")).toBeNull();
-  expect(root.getBoundingClientRect()).toMatchObject({ width, height });
-  const before = [...root.querySelectorAll("path")];
-  setIcon("copied");
-  flush();
-  expect([...root.querySelectorAll("path")].filter((path) => before.includes(path))).toHaveLength(
-    1,
-  );
-  dispose();
-  container.remove();
 });
 
 test("draws a file's type in its own color, or in one the app sets", async () => {
@@ -62,25 +36,7 @@ test("draws a file's type in its own color, or in one the app sets", async () =>
   container.remove();
 });
 
-test("follows a reactive sprite URL", () => {
-  const [url, setUrl] = createSignal("");
-  const container = document.createElement("div");
-  const dispose = render(
-    () => (
-      <IconProvider sprite={url()}>
-        <Icon icon="close" decorative />
-      </IconProvider>
-    ),
-    container,
-  );
-  flush();
-  setUrl(iconSprite);
-  flush();
-  expect(container.querySelector("use")!.getAttribute("href")).toBe(`${iconSprite}#close`);
-  dispose();
-});
-
-test("draws an imported icon without a provider", () => {
+test("draws an imported icon", () => {
   const container = document.createElement("div");
   document.body.append(container);
   const dispose = render(() => <Icon icon={deleteIcon} label="Delete" />, container);

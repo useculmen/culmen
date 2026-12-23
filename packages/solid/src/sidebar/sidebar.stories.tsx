@@ -3,11 +3,10 @@ import "@culmen/css/icon.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/tooltip.css";
 import spec from "@culmen/core/specs/sidebar";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import type { IconName } from "@culmen/icons";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Icon, IconProvider } from "../icon/icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { Sidebar, type SidebarRootProps } from "./sidebar.tsx";
 
 const destinations: { label: string; icon: IconName; badge?: string }[] = [
@@ -77,7 +76,6 @@ const meta = {
   title: "Components/Navigation/Sidebar",
   component: Sidebar.Root,
   parameters: { spec },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
   render: (args) => <Shell {...args} />,
 } satisfies Meta<typeof Sidebar.Root>;
 

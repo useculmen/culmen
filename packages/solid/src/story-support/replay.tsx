@@ -1,9 +1,8 @@
 import "@culmen/css/button.css";
 import "@culmen/css/icon.css";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import { createSignal, onCleanup } from "solid-js";
 import { Button } from "../button/button.tsx";
-import { Icon, IconProvider } from "../icon/icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 
 export interface Replay {
   text: () => string;
@@ -46,10 +45,8 @@ export function createReplay(full: string, delay = 45): Replay {
 
 export function ReplayButton(props: { replay: Replay; children: string }) {
   return (
-    <IconProvider sprite={iconSprite}>
-      <Button variant="outline" size="sm" onClick={() => props.replay.start()}>
-        <Icon icon="play" size="sm" decorative /> {props.children}
-      </Button>
-    </IconProvider>
+    <Button variant="outline" size="sm" onClick={() => props.replay.start()}>
+      <Icon icon="play" size="sm" decorative /> {props.children}
+    </Button>
   );
 }

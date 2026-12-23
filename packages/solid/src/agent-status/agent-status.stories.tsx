@@ -3,11 +3,9 @@ import spec from "@culmen/core/specs/agent-status";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "./agent-status.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "Agentic/AgentStatus",
-  decorators: [withIcons],
   component: AgentStatus,
   parameters: { spec },
   args: { state: "working" },

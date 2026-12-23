@@ -5,7 +5,6 @@ import "@culmen/css/date-picker.css";
 import spec from "@culmen/core/specs/date-picker";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { DatePicker } from "./date-picker.tsx";
 
 const meta = {
@@ -19,7 +18,7 @@ const meta = {
     today: "2026-10-09",
     locale: "en-US",
   },
-  decorators: [(Story) => <div style={{ "inline-size": "20rem" }}>{Story()}</div>, withIcons],
+  decorators: [(Story) => <div style={{ "inline-size": "20rem" }}>{Story()}</div>],
 } satisfies Meta<typeof DatePicker>;
 
 export default meta;

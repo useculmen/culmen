@@ -7,7 +7,6 @@ import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Card } from "../card/card.tsx";
 import { Stat } from "../stat/stat.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Table } from "../table/table.tsx";
 import { Sparkline } from "./sparkline.tsx";
 
@@ -16,7 +15,6 @@ const revenue = [31, 34, 33, 39, 42, 48];
 const meta = {
   title: "Components/Data display/Sparkline",
   component: Sparkline,
-  decorators: [withIcons],
   parameters: { spec },
   args: { values: revenue, label: "Revenue rose from $31k to $48k in six weeks" },
   render: (args) => (

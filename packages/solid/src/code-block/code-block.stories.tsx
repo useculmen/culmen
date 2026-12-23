@@ -10,11 +10,9 @@ import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { code, intro, question } from "../story-support/retry-chat.ts";
 import { CodeBlock } from "./code-block.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "AI/CodeBlock",
-  decorators: [withIcons],
   component: CodeBlock,
   parameters: { spec },
   args: { language: "ts", code },

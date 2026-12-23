@@ -1,25 +1,19 @@
 import "@culmen/css/button.css";
 import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
-import { describeIconButton, iconSprite } from "@culmen/conformance/icon-button";
+import { describeIconButton } from "@culmen/conformance/icon-button";
 import { closeIcon } from "@culmen/icons";
 import { Activity, StrictMode, useState } from "react";
 import { flushSync } from "react-dom";
 import { expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
-import { IconProvider } from "../icon/icon.tsx";
 import { mount } from "../story-support/mount.tsx";
 import { IconButton } from "./icon-button.tsx";
 
 const shown = () => document.querySelector(".culmen-tooltip:popover-open")?.textContent;
 
 describeIconButton(({ class: className, ...props }, container) =>
-  mount(
-    <IconProvider sprite={iconSprite}>
-      <IconButton {...props} className={className} />
-    </IconProvider>,
-    container,
-  ),
+  mount(<IconButton {...props} className={className} />, container),
 );
 
 test("a render with a new ref keeps the wait for the tooltip", async () => {

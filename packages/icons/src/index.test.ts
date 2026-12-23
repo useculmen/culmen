@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { loadedIcon, loadIcon } from "./load.ts";
 import * as line from "./line.ts";
 import { fileTypeDrawings } from "./file-drawings.ts";
+import * as fileTypeIcons from "./file-type-icons.ts";
 import { fileTypes } from "./file-types.ts";
 import { fileTypeStyles, nameFileType } from "./files.ts";
 import { iconMeanings } from "./meanings.ts";
@@ -34,6 +35,7 @@ test("an icon loaded by its name is the same as its import", async () => {
   expect(loadedIcon("copy")).toBeUndefined();
   await loadIcon("copy");
   expect(iconNames.map(loadedIcon)).toEqual(Object.values(line));
+  expect(Object.values(fileTypeDrawings)).toEqual(Object.values(fileTypeIcons));
 });
 
 test("no two icons mean the same or look the same", () => {

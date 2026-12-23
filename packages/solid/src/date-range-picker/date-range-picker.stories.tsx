@@ -5,7 +5,6 @@ import "@culmen/css/date-range-picker.css";
 import spec from "@culmen/core/specs/date-range-picker";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { DateRangePicker } from "./date-range-picker.tsx";
 
 const meta = {
@@ -19,7 +18,6 @@ const meta = {
     today: "2026-10-09",
     locale: "en-US",
   },
-  decorators: [withIcons],
   render: (args) => (
     <div style={{ "inline-size": "22rem", "max-inline-size": "100%" }}>
       <DateRangePicker {...args} />

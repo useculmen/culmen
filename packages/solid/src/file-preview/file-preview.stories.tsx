@@ -6,14 +6,12 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Item } from "../item/item.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { chartPicture, landscapePicture } from "../story-support/pictures.ts";
-import { withIcons } from "../story-support/icons.tsx";
 import { FilePreview } from "./file-preview.tsx";
 
 const meta = {
   title: "Components/Data display/FilePreview",
   component: FilePreview,
   parameters: { spec },
-  decorators: [withIcons],
   args: { name: "lease-2026.pdf" },
 } satisfies Meta<typeof FilePreview>;
 

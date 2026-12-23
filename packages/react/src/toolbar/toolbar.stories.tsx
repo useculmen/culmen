@@ -4,14 +4,12 @@ import "@culmen/css/toolbar.css";
 import spec from "@culmen/core/specs/toolbar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon } from "../icon/icon.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Toolbar } from "./index.ts";
 
 const meta = {
   title: "Components/Actions/Toolbar",
   component: Toolbar.Root,
   parameters: { spec },
-  decorators: [withIcons],
   render: (args) => (
     <Toolbar.Root aria-label="Formatting" {...args}>
       <Toolbar.Group aria-label="Text style">

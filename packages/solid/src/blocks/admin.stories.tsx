@@ -32,7 +32,6 @@ import { Tabs } from "../tabs/tabs.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 interface Member {
   id: string;
@@ -89,7 +88,6 @@ const page = (title: string, description: string, action: JSX.Element, children:
 
 const meta = {
   title: "Blocks/Data and settings",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1024, height: 820 },
     layout: "fullscreen",

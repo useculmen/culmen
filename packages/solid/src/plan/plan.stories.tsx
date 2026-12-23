@@ -2,11 +2,9 @@ import "@culmen/css/plan.css";
 import spec from "@culmen/core/specs/plan";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Plan } from "./plan.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const meta = {
   title: "Agentic/Plan",
-  decorators: [withIcons],
   component: Plan,
   parameters: { spec },
   args: {

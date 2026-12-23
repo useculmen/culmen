@@ -5,7 +5,6 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { MessageActions } from "../message-actions/message-actions.tsx";
 import { Pagination } from "../pagination/pagination.tsx";
 import { LocaleProvider } from "./locale.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const german = {
   "messageActions.copy": "Kopieren",
@@ -21,7 +20,6 @@ const german = {
 
 const meta = {
   title: "Foundations/LocaleProvider",
-  decorators: [withIcons],
   component: LocaleProvider,
   args: { locale: "de-DE", messages: german, children: undefined },
   render: (args) => (

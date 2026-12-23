@@ -6,7 +6,6 @@ import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Link } from "../link/link.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Alert } from "./alert.tsx";
 
 const copy = {
@@ -20,7 +19,6 @@ const copy = {
 const meta = {
   title: "Components/Feedback/Alert",
   component: Alert,
-  decorators: [withIcons],
   parameters: { spec },
   args: { title: copy.neutral[0], description: copy.neutral[1] },
 } satisfies Meta<typeof Alert>;

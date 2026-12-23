@@ -5,6 +5,11 @@ import areas from "../drawings/index.ts";
 import { finishes, type Finish, type Surface } from "../src/finishes.ts";
 import type { IconShape } from "../src/model.ts";
 
+export const pictureNames = (name: string) => ({
+  straight: `${name}.webp`,
+  tilted: `${name}-tilted.webp`,
+});
+
 export interface Shot {
   shape: IconShape;
   finish: Finish;
@@ -14,9 +19,9 @@ const sources = ["studio.ts", "finishes.ts"].map((file) =>
   readFileSync(new URL(`../src/${file}`, import.meta.url)),
 );
 
-const pageOf = ({ line, spots }: FileTypeShape): IconShape => ({
+const pageOf = ({ line, spots, fine }: FileTypeShape): IconShape => ({
   body: [PAGE],
-  ...(line && { peak: line }),
+  ...(line && { peak: line, peakWidth: fine ? 1.3 : 1.7 }),
   ...(spots && { spots: [...spots] }),
   motion: "pop",
 });
@@ -42,10 +47,10 @@ export const shots: Record<string, Shot> = Object.fromEntries([
 ]);
 
 export function stamp({ shape, finish }: Shot) {
-  const { body, ring, line, detail, spots, peak } = shape;
+  const { body, ring, line, detail, spots, peak, peakWidth } = shape;
   const hash = createHash("sha256")
     .update(Buffer.concat(sources))
-    .update(JSON.stringify({ body, ring, line, detail, spots, peak }));
+    .update(JSON.stringify({ body, ring, line, detail, spots, peak, peakWidth }));
   if (finish !== finishes.porcelain) hash.update(JSON.stringify(finish));
   return hash.digest("hex").slice(0, 12);
 }

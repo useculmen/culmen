@@ -1,6 +1,6 @@
 import type { Finish } from "../src/finishes.ts";
 import type { IconShape } from "../src/model.ts";
-import { buildIcon, createStage, discardIcon } from "../src/studio.ts";
+import { buildIcon, createStage, discardIcon, turnIcon, views, type View } from "../src/studio.ts";
 
 export function createStudio(size: number) {
   const canvas = document.createElement("canvas");
@@ -10,9 +10,12 @@ export function createStudio(size: number) {
   return (shape: IconShape, finish: Finish) => {
     const icon = buildIcon(shape, finish);
     scene.add(icon.turned);
-    renderer.render(scene, camera);
-    const picture = canvas.toDataURL("image/webp", 0.9);
+    const pictures = (Object.keys(views) as View[]).map((view) => {
+      turnIcon(icon, views[view]);
+      renderer.render(scene, camera);
+      return [view, canvas.toDataURL("image/webp", 0.9)] as const;
+    });
     discardIcon(icon);
-    return picture;
+    return pictures;
   };
 }

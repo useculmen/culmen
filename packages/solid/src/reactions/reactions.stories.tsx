@@ -9,7 +9,6 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Reactions } from "./reactions.tsx";
 
 const change = (reactions: readonly Reaction[], { emoji, reacted }: ReactionChange) => {
@@ -24,7 +23,6 @@ const meta = {
   title: "AI/Reactions",
   component: Reactions,
   parameters: { spec },
-  decorators: [withIcons],
   args: {
     reactions: [
       { emoji: "👍", by: ["Ada Reyes", "Ben Ito"], mine: true },

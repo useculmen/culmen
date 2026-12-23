@@ -22,6 +22,8 @@ test("reads the last segment of a path and ignores case", () => {
 test("falls back to a plain file", () => {
   expect(fileTypeIcon("Makefile")).toBe("file-type-other");
   expect(fileTypeIcon("notes.unknown")).toBe("file-type-other");
+  expect(fileTypeIcon("constructor")).toBe("file-type-other");
+  expect(fileTypeIcon("notes.constructor")).toBe("file-type-other");
 });
 
 test("loads a drawing for every type in every style", async () => {

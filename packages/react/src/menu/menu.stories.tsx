@@ -2,7 +2,6 @@ import "@culmen/css/button.css";
 import "@culmen/css/menu.css";
 import spec from "@culmen/core/specs/menu";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { Menu } from "./index.ts";
 import type { MenuContentProps } from "./types.ts";
 
@@ -31,7 +30,6 @@ const meta = {
   title: "Components/Overlays/Menu",
   component: Menu.Content,
   parameters: { spec },
-  decorators: [withIcons],
   args: { side: "bottom", align: "start" },
   render: (args: MenuContentProps) => (
     <Menu.Root>
