@@ -179,6 +179,27 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/markdown"), import("../markdown/markdown.tsx")]),
   },
+  AudioClip: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/audio-clip"),
+        import("../audio-clip/audio-clip.tsx"),
+      ]),
+  },
+  MediaViewer: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/media-viewer"),
+        import("../media-viewer/media-viewer.tsx"),
+      ]),
+  },
+  LinkPreview: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/link-preview"),
+        import("../link-preview/link-preview.tsx"),
+      ]),
+  },
   Separator: {
     load: () =>
       Promise.all([import("@culmen/core/specs/separator"), import("../separator/separator.tsx")]),

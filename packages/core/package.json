@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./chart": "./src/chart.ts",
+    "./emoji": "./src/emoji.ts",
     "./markdown": "./src/markdown.ts",
     "./data-table": "./src/data-table.ts",
     "./filter": "./src/filter.ts",
@@ -36,6 +37,10 @@
       "./chart": {
         "types": "./dist/chart.d.ts",
         "default": "./dist/chart.js"
+      },
+      "./emoji": {
+        "types": "./dist/emoji.d.ts",
+        "default": "./dist/emoji.js"
       },
       "./markdown": {
         "types": "./dist/markdown.d.ts",
@@ -82,7 +87,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/emoji.ts && oxfmt src/emoji-lists.ts && tsc -p tsconfig.build.json",
     "prepack": "pnpm build"
   },
   "dependencies": {
@@ -96,6 +101,7 @@
   "devDependencies": {
     "@tanstack/form-core": "catalog:",
     "@types/d3-scale": "catalog:",
-    "@types/d3-shape": "catalog:"
+    "@types/d3-shape": "catalog:",
+    "emojibase-data": "catalog:"
   }
 }

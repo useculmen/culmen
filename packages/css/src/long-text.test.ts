@@ -45,6 +45,9 @@ const freeText = {
   "inline-edit": ".culmen-inline-edit__text",
   heatmap: ".culmen-heatmap__title, .culmen-heatmap__row .culmen-heatmap__label",
   item: ".culmen-item__title, .culmen-item__description",
+  "audio-clip": ".culmen-audio-clip__transcript",
+  "link-preview":
+    ".culmen-link-preview__site, .culmen-link-preview__title, .culmen-link-preview__description",
   "link-list": ".culmen-link-list__link",
   listbox: ".culmen-field__label, .culmen-listbox__item",
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",

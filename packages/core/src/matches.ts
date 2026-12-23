@@ -10,7 +10,7 @@ const accents =
 
 const plainLetters: Readonly<Record<string, string>> = { đ: "d", ħ: "h", ł: "l", ø: "o", ς: "σ" };
 
-const fold = (text: string) =>
+export const fold = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFD")

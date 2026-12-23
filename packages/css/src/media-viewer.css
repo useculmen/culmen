@@ -1,0 +1,170 @@
+@import "./icon-button.css";
+
+@layer culmen.components {
+  .culmen-media-viewer {
+    --culmen-media-viewer-height: 24rem;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--culmen-media-viewer-height);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+
+    .culmen-dialog > & {
+      flex: 1;
+      min-block-size: 0;
+    }
+
+    .culmen-artifact-panel__content > & {
+      min-block-size: 16rem;
+      block-size: 100%;
+    }
+  }
+
+  .culmen-artifact-panel__content:has(> .culmen-media-viewer) {
+    block-size: 100%;
+  }
+
+  .culmen-dialog:has(> .culmen-media-viewer) {
+    --culmen-dialog-width: 100rem;
+
+    padding: var(--culmen-space-3);
+    overflow: hidden;
+
+    &[popover] {
+      block-size: calc(100% - 2 * var(--culmen-space-4));
+    }
+
+    & > .culmen-dialog__dismiss {
+      position: absolute;
+      inset-block-start: calc(
+        var(--culmen-space-3) + (var(--culmen-size-control-md) - var(--culmen-size-control-sm)) / 2
+      );
+      inset-inline-end: var(--culmen-space-3);
+      margin: 0;
+    }
+
+    .culmen-media-viewer__bar {
+      padding-inline-end: calc(var(--culmen-size-control-sm) + var(--culmen-space-2));
+    }
+  }
+
+  .culmen-media-viewer__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-block-size: var(--culmen-size-control-md);
+    min-inline-size: 0;
+  }
+
+  .culmen-media-viewer__caption {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: var(--culmen-space-3);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .culmen-media-viewer__name {
+    overflow: hidden;
+    font-weight: var(--culmen-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-media-viewer__position {
+    flex: none;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-media-viewer__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-media-viewer__stage {
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    overflow: hidden;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-hover);
+    touch-action: pan-y pinch-zoom;
+
+    &[data-zoomed] {
+      display: block;
+      overflow: auto;
+      overscroll-behavior: contain;
+      touch-action: auto;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-media-viewer__media {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+
+    &:is(img) {
+      cursor: zoom-in;
+    }
+
+    [data-zoomed] > & {
+      inline-size: 200%;
+      max-inline-size: none;
+      max-block-size: none;
+      cursor: zoom-out;
+    }
+  }
+
+  .culmen-media-viewer__error {
+    margin: 0;
+    padding: var(--culmen-space-4);
+    color: var(--culmen-color-fg-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-media-viewer__previous.culmen-button,
+  .culmen-media-viewer__next.culmen-button {
+    position: absolute;
+    inset-block-start: calc(50% + var(--culmen-size-control-md) / 2);
+    box-shadow: var(--culmen-shadow-overlay);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    translate: 0 -50%;
+
+    &:disabled {
+      visibility: hidden;
+    }
+
+    &:dir(rtl) .culmen-icon {
+      scale: -1 1;
+    }
+  }
+
+  .culmen-media-viewer__previous.culmen-button {
+    inset-inline-start: var(--culmen-space-2);
+  }
+
+  .culmen-media-viewer__next.culmen-button {
+    inset-inline-end: var(--culmen-space-2);
+  }
+}
