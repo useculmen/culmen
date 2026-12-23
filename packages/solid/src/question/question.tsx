@@ -35,7 +35,7 @@ export interface QuestionProps
   otherLabel?: string;
   otherAnswerLabel?: string;
   noteLabel?: string;
-  onAnswer: (answer: QuestionAnswer) => void;
+  onAnswer?: (answer: QuestionAnswer) => void;
   onSkip?: () => void;
 }
 
@@ -105,7 +105,7 @@ export function Question(props: QuestionProps) {
         event.preventDefault();
         const typed = other?.checked ? otherText!.value.trim() : "";
         const noted = note?.value.trim();
-        merged.onAnswer({
+        merged.onAnswer?.({
           values: new FormData(event.currentTarget)
             .getAll(merged.name)
             .map(String)
