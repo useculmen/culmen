@@ -41,7 +41,7 @@ export const shots: Record<string, Shot> = Object.fromEntries([
     });
     return [
       [`file-type-${type}-line`, pictured({ ...color, color: "#eef2fc" }, color)],
-      [`file-type-${type}-solid`, pictured(color, { color: "#ffffff", edge: "#dfe6f7" })],
+      [`file-type-${type}-filled`, pictured(color, { color: "#ffffff", edge: "#dfe6f7" })],
     ];
   }),
 ]);

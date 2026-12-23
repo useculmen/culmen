@@ -10,7 +10,7 @@ test("picks an icon by exact file name, then by the longest extension", () => {
   expect(fileTypeIcon("types.d.ts")).toBe("file-type-typescript-types");
   expect(fileTypeIcon("app.test.ts")).toBe("file-type-typescript-test");
   expect(fileTypeIcon("app.ts")).toBe("file-type-typescript");
-  expect(fileTypeIcon("app.ts", "solid")).toBe("file-type-typescript-solid");
+  expect(fileTypeIcon("app.ts", "filled")).toBe("file-type-typescript-filled");
   expect(fileTypeIcon("archive.tar.gz")).toBe("file-type-archive");
 });
 

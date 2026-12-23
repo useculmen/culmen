@@ -25,7 +25,7 @@ type Subpath = { cubics: Cubic[]; closed: boolean };
 type Part = { path: string; kind: "stroke" | "outline" | "fill"; index: number };
 
 const LINE = 1.75;
-const SOLID_LINE = 2.25;
+const FILLED_LINE = 2.25;
 const RING_LINE = 3;
 const GAP = 1.2;
 const TOLERANCE = 0.06;
@@ -334,17 +334,17 @@ const element = (path: string, attributes: Omit<IconPath, "d"> = {}): IconPath =
 const PEAK = "var(--culmen-icon-peak,currentColor)";
 const BODY = "var(--culmen-icon-body,none)";
 
-function drawPeak(drawing: Drawing, parts: Part[], solid: boolean) {
+function drawPeak(drawing: Drawing, parts: Part[], filled: boolean) {
   return parts.map(({ path, kind, index }) => {
     const style = drawing.moves === "all" ? undefined : motionStyle(drawing, index);
     if (kind === "stroke")
       return element(path, {
         stroke: PEAK,
-        "stroke-width": solid ? `${SOLID_LINE}` : undefined,
+        "stroke-width": filled ? `${FILLED_LINE}` : undefined,
         pathLength: drawing.motion === "draw" ? "1" : undefined,
         style,
       });
-    if (kind === "outline" && !solid) return element(path, { stroke: PEAK, style });
+    if (kind === "outline" && !filled) return element(path, { stroke: PEAK, style });
     return element(path, { fill: PEAK, stroke: "none", style });
   });
 }
@@ -372,12 +372,12 @@ function drawLine(drawing: Drawing, parts: Part[], report: (problem: string) => 
   ].filter(({ d }) => d);
 }
 
-function drawSolid(drawing: Drawing, parts: Part[]) {
+function drawFilled(drawing: Drawing, parts: Part[]) {
   const { body = [], ring = [], line, detail, overlap } = drawing;
   const clearance = [
     ...parts.map(({ path, kind }) =>
       kind === "stroke"
-        ? stroked(path, SOLID_LINE + GAP * 2)
+        ? stroked(path, FILLED_LINE + GAP * 2)
         : combine(kit.FromSVGString(path), stroked(path, GAP * 2), "UNION"),
     ),
     ...(detail ? [stroked(detail, LINE * 0.9)] : []),
@@ -405,8 +405,11 @@ function drawSolid(drawing: Drawing, parts: Part[]) {
     ...(line
       ? [
           overlap === "line"
-            ? element(line, { "stroke-width": `${SOLID_LINE}` })
-            : punch(stroked(line, SOLID_LINE), element(line, { "stroke-width": `${SOLID_LINE}` })),
+            ? element(line, { "stroke-width": `${FILLED_LINE}` })
+            : punch(
+                stroked(line, FILLED_LINE),
+                element(line, { "stroke-width": `${FILLED_LINE}` }),
+              ),
         ]
       : []),
   ].filter(({ d }) => d);
@@ -440,6 +443,6 @@ export function draw(name: string, drawing: Drawing) {
   const group = (paths: IconPath[]) => ({ ...(whole && { style: whole }), paths });
   return {
     line: group([...drawLine(drawing, parts, report), ...drawPeak(drawing, parts, false)]),
-    solid: group([...drawSolid(drawing, parts), ...drawPeak(drawing, parts, true)]),
+    filled: group([...drawFilled(drawing, parts), ...drawPeak(drawing, parts, true)]),
   };
 }

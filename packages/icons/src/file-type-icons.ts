@@ -2074,8 +2074,8 @@ export const fileTypeArchiveLineIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeOtherSolidIcon: IconDrawing = {
-  name: "file-type-other-solid",
+export const fileTypeOtherFilledIcon: IconDrawing = {
+  name: "file-type-other-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2084,8 +2084,8 @@ export const fileTypeOtherSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeDocumentSolidIcon: IconDrawing = {
-  name: "file-type-document-solid",
+export const fileTypeDocumentFilledIcon: IconDrawing = {
+  name: "file-type-document-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2099,8 +2099,8 @@ export const fileTypeDocumentSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTypescriptSolidIcon: IconDrawing = {
-  name: "file-type-typescript-solid",
+export const fileTypeTypescriptFilledIcon: IconDrawing = {
+  name: "file-type-typescript-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2114,8 +2114,8 @@ export const fileTypeTypescriptSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTypescriptTypesSolidIcon: IconDrawing = {
-  name: "file-type-typescript-types-solid",
+export const fileTypeTypescriptTypesFilledIcon: IconDrawing = {
+  name: "file-type-typescript-types-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2129,8 +2129,8 @@ export const fileTypeTypescriptTypesSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTypescriptTestSolidIcon: IconDrawing = {
-  name: "file-type-typescript-test-solid",
+export const fileTypeTypescriptTestFilledIcon: IconDrawing = {
+  name: "file-type-typescript-test-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2144,8 +2144,8 @@ export const fileTypeTypescriptTestSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTypescriptReactSolidIcon: IconDrawing = {
-  name: "file-type-typescript-react-solid",
+export const fileTypeTypescriptReactFilledIcon: IconDrawing = {
+  name: "file-type-typescript-react-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2164,8 +2164,8 @@ export const fileTypeTypescriptReactSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJavascriptSolidIcon: IconDrawing = {
-  name: "file-type-javascript-solid",
+export const fileTypeJavascriptFilledIcon: IconDrawing = {
+  name: "file-type-javascript-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2179,8 +2179,8 @@ export const fileTypeJavascriptSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJavascriptTestSolidIcon: IconDrawing = {
-  name: "file-type-javascript-test-solid",
+export const fileTypeJavascriptTestFilledIcon: IconDrawing = {
+  name: "file-type-javascript-test-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2194,8 +2194,8 @@ export const fileTypeJavascriptTestSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJavascriptReactSolidIcon: IconDrawing = {
-  name: "file-type-javascript-react-solid",
+export const fileTypeJavascriptReactFilledIcon: IconDrawing = {
+  name: "file-type-javascript-react-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2214,8 +2214,8 @@ export const fileTypeJavascriptReactSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeReactTestSolidIcon: IconDrawing = {
-  name: "file-type-react-test-solid",
+export const fileTypeReactTestFilledIcon: IconDrawing = {
+  name: "file-type-react-test-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2229,8 +2229,8 @@ export const fileTypeReactTestSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJsonSolidIcon: IconDrawing = {
-  name: "file-type-json-solid",
+export const fileTypeJsonFilledIcon: IconDrawing = {
+  name: "file-type-json-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2244,8 +2244,8 @@ export const fileTypeJsonSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeYamlSolidIcon: IconDrawing = {
-  name: "file-type-yaml-solid",
+export const fileTypeYamlFilledIcon: IconDrawing = {
+  name: "file-type-yaml-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2264,8 +2264,8 @@ export const fileTypeYamlSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeXmlSolidIcon: IconDrawing = {
-  name: "file-type-xml-solid",
+export const fileTypeXmlFilledIcon: IconDrawing = {
+  name: "file-type-xml-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2279,8 +2279,8 @@ export const fileTypeXmlSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeMarkdownSolidIcon: IconDrawing = {
-  name: "file-type-markdown-solid",
+export const fileTypeMarkdownFilledIcon: IconDrawing = {
+  name: "file-type-markdown-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2294,8 +2294,8 @@ export const fileTypeMarkdownSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeReadmeSolidIcon: IconDrawing = {
-  name: "file-type-readme-solid",
+export const fileTypeReadmeFilledIcon: IconDrawing = {
+  name: "file-type-readme-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2309,8 +2309,8 @@ export const fileTypeReadmeSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeLicenseSolidIcon: IconDrawing = {
-  name: "file-type-license-solid",
+export const fileTypeLicenseFilledIcon: IconDrawing = {
+  name: "file-type-license-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2324,8 +2324,8 @@ export const fileTypeLicenseSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeChangelogSolidIcon: IconDrawing = {
-  name: "file-type-changelog-solid",
+export const fileTypeChangelogFilledIcon: IconDrawing = {
+  name: "file-type-changelog-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2339,8 +2339,8 @@ export const fileTypeChangelogSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeHtmlSolidIcon: IconDrawing = {
-  name: "file-type-html-solid",
+export const fileTypeHtmlFilledIcon: IconDrawing = {
+  name: "file-type-html-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2354,8 +2354,8 @@ export const fileTypeHtmlSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeCssSolidIcon: IconDrawing = {
-  name: "file-type-css-solid",
+export const fileTypeCssFilledIcon: IconDrawing = {
+  name: "file-type-css-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2369,8 +2369,8 @@ export const fileTypeCssSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeSassSolidIcon: IconDrawing = {
-  name: "file-type-sass-solid",
+export const fileTypeSassFilledIcon: IconDrawing = {
+  name: "file-type-sass-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2384,8 +2384,8 @@ export const fileTypeSassSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTailwindSolidIcon: IconDrawing = {
-  name: "file-type-tailwind-solid",
+export const fileTypeTailwindFilledIcon: IconDrawing = {
+  name: "file-type-tailwind-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2399,8 +2399,8 @@ export const fileTypeTailwindSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeVueSolidIcon: IconDrawing = {
-  name: "file-type-vue-solid",
+export const fileTypeVueFilledIcon: IconDrawing = {
+  name: "file-type-vue-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2414,8 +2414,8 @@ export const fileTypeVueSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeSvelteSolidIcon: IconDrawing = {
-  name: "file-type-svelte-solid",
+export const fileTypeSvelteFilledIcon: IconDrawing = {
+  name: "file-type-svelte-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2429,8 +2429,8 @@ export const fileTypeSvelteSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeAstroSolidIcon: IconDrawing = {
-  name: "file-type-astro-solid",
+export const fileTypeAstroFilledIcon: IconDrawing = {
+  name: "file-type-astro-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2444,8 +2444,8 @@ export const fileTypeAstroSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePythonSolidIcon: IconDrawing = {
-  name: "file-type-python-solid",
+export const fileTypePythonFilledIcon: IconDrawing = {
+  name: "file-type-python-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2459,8 +2459,8 @@ export const fileTypePythonSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeNotebookSolidIcon: IconDrawing = {
-  name: "file-type-notebook-solid",
+export const fileTypeNotebookFilledIcon: IconDrawing = {
+  name: "file-type-notebook-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2479,8 +2479,8 @@ export const fileTypeNotebookSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeGoSolidIcon: IconDrawing = {
-  name: "file-type-go-solid",
+export const fileTypeGoFilledIcon: IconDrawing = {
+  name: "file-type-go-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2494,8 +2494,8 @@ export const fileTypeGoSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeRustSolidIcon: IconDrawing = {
-  name: "file-type-rust-solid",
+export const fileTypeRustFilledIcon: IconDrawing = {
+  name: "file-type-rust-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2509,8 +2509,8 @@ export const fileTypeRustSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJavaSolidIcon: IconDrawing = {
-  name: "file-type-java-solid",
+export const fileTypeJavaFilledIcon: IconDrawing = {
+  name: "file-type-java-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2524,8 +2524,8 @@ export const fileTypeJavaSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeSwiftSolidIcon: IconDrawing = {
-  name: "file-type-swift-solid",
+export const fileTypeSwiftFilledIcon: IconDrawing = {
+  name: "file-type-swift-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2539,8 +2539,8 @@ export const fileTypeSwiftSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeCSolidIcon: IconDrawing = {
-  name: "file-type-c-solid",
+export const fileTypeCFilledIcon: IconDrawing = {
+  name: "file-type-c-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2554,8 +2554,8 @@ export const fileTypeCSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeCppSolidIcon: IconDrawing = {
-  name: "file-type-cpp-solid",
+export const fileTypeCppFilledIcon: IconDrawing = {
+  name: "file-type-cpp-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2569,8 +2569,8 @@ export const fileTypeCppSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeCsharpSolidIcon: IconDrawing = {
-  name: "file-type-csharp-solid",
+export const fileTypeCsharpFilledIcon: IconDrawing = {
+  name: "file-type-csharp-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2584,8 +2584,8 @@ export const fileTypeCsharpSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePhpSolidIcon: IconDrawing = {
-  name: "file-type-php-solid",
+export const fileTypePhpFilledIcon: IconDrawing = {
+  name: "file-type-php-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2599,8 +2599,8 @@ export const fileTypePhpSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeRubySolidIcon: IconDrawing = {
-  name: "file-type-ruby-solid",
+export const fileTypeRubyFilledIcon: IconDrawing = {
+  name: "file-type-ruby-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2614,8 +2614,8 @@ export const fileTypeRubySolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeLuaSolidIcon: IconDrawing = {
-  name: "file-type-lua-solid",
+export const fileTypeLuaFilledIcon: IconDrawing = {
+  name: "file-type-lua-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2629,8 +2629,8 @@ export const fileTypeLuaSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeDartSolidIcon: IconDrawing = {
-  name: "file-type-dart-solid",
+export const fileTypeDartFilledIcon: IconDrawing = {
+  name: "file-type-dart-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2644,8 +2644,8 @@ export const fileTypeDartSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeElixirSolidIcon: IconDrawing = {
-  name: "file-type-elixir-solid",
+export const fileTypeElixirFilledIcon: IconDrawing = {
+  name: "file-type-elixir-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2659,8 +2659,8 @@ export const fileTypeElixirSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeHaskellSolidIcon: IconDrawing = {
-  name: "file-type-haskell-solid",
+export const fileTypeHaskellFilledIcon: IconDrawing = {
+  name: "file-type-haskell-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2674,8 +2674,8 @@ export const fileTypeHaskellSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeScalaSolidIcon: IconDrawing = {
-  name: "file-type-scala-solid",
+export const fileTypeScalaFilledIcon: IconDrawing = {
+  name: "file-type-scala-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2689,8 +2689,8 @@ export const fileTypeScalaSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeRSolidIcon: IconDrawing = {
-  name: "file-type-r-solid",
+export const fileTypeRFilledIcon: IconDrawing = {
+  name: "file-type-r-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2704,8 +2704,8 @@ export const fileTypeRSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeJuliaSolidIcon: IconDrawing = {
-  name: "file-type-julia-solid",
+export const fileTypeJuliaFilledIcon: IconDrawing = {
+  name: "file-type-julia-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2719,8 +2719,8 @@ export const fileTypeJuliaSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeZigSolidIcon: IconDrawing = {
-  name: "file-type-zig-solid",
+export const fileTypeZigFilledIcon: IconDrawing = {
+  name: "file-type-zig-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2734,8 +2734,8 @@ export const fileTypeZigSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeNixSolidIcon: IconDrawing = {
-  name: "file-type-nix-solid",
+export const fileTypeNixFilledIcon: IconDrawing = {
+  name: "file-type-nix-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2749,8 +2749,8 @@ export const fileTypeNixSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeShellSolidIcon: IconDrawing = {
-  name: "file-type-shell-solid",
+export const fileTypeShellFilledIcon: IconDrawing = {
+  name: "file-type-shell-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2764,8 +2764,8 @@ export const fileTypeShellSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeDatabaseSolidIcon: IconDrawing = {
-  name: "file-type-database-solid",
+export const fileTypeDatabaseFilledIcon: IconDrawing = {
+  name: "file-type-database-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2779,8 +2779,8 @@ export const fileTypeDatabaseSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeGraphqlSolidIcon: IconDrawing = {
-  name: "file-type-graphql-solid",
+export const fileTypeGraphqlFilledIcon: IconDrawing = {
+  name: "file-type-graphql-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2799,8 +2799,8 @@ export const fileTypeGraphqlSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePrismaSolidIcon: IconDrawing = {
-  name: "file-type-prisma-solid",
+export const fileTypePrismaFilledIcon: IconDrawing = {
+  name: "file-type-prisma-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2814,8 +2814,8 @@ export const fileTypePrismaSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeHttpSolidIcon: IconDrawing = {
-  name: "file-type-http-solid",
+export const fileTypeHttpFilledIcon: IconDrawing = {
+  name: "file-type-http-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2829,8 +2829,8 @@ export const fileTypeHttpSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeSettingsSolidIcon: IconDrawing = {
-  name: "file-type-settings-solid",
+export const fileTypeSettingsFilledIcon: IconDrawing = {
+  name: "file-type-settings-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2849,8 +2849,8 @@ export const fileTypeSettingsSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeConfigSolidIcon: IconDrawing = {
-  name: "file-type-config-solid",
+export const fileTypeConfigFilledIcon: IconDrawing = {
+  name: "file-type-config-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2869,8 +2869,8 @@ export const fileTypeConfigSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeLockSolidIcon: IconDrawing = {
-  name: "file-type-lock-solid",
+export const fileTypeLockFilledIcon: IconDrawing = {
+  name: "file-type-lock-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2889,8 +2889,8 @@ export const fileTypeLockSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeKeySolidIcon: IconDrawing = {
-  name: "file-type-key-solid",
+export const fileTypeKeyFilledIcon: IconDrawing = {
+  name: "file-type-key-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2904,8 +2904,8 @@ export const fileTypeKeySolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeCertificateSolidIcon: IconDrawing = {
-  name: "file-type-certificate-solid",
+export const fileTypeCertificateFilledIcon: IconDrawing = {
+  name: "file-type-certificate-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2919,8 +2919,8 @@ export const fileTypeCertificateSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeLogSolidIcon: IconDrawing = {
-  name: "file-type-log-solid",
+export const fileTypeLogFilledIcon: IconDrawing = {
+  name: "file-type-log-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2939,8 +2939,8 @@ export const fileTypeLogSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeDiffSolidIcon: IconDrawing = {
-  name: "file-type-diff-solid",
+export const fileTypeDiffFilledIcon: IconDrawing = {
+  name: "file-type-diff-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2954,8 +2954,8 @@ export const fileTypeDiffSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeGitSolidIcon: IconDrawing = {
-  name: "file-type-git-solid",
+export const fileTypeGitFilledIcon: IconDrawing = {
+  name: "file-type-git-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2974,8 +2974,8 @@ export const fileTypeGitSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeContainerSolidIcon: IconDrawing = {
-  name: "file-type-container-solid",
+export const fileTypeContainerFilledIcon: IconDrawing = {
+  name: "file-type-container-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2989,8 +2989,8 @@ export const fileTypeContainerSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeKubernetesSolidIcon: IconDrawing = {
-  name: "file-type-kubernetes-solid",
+export const fileTypeKubernetesFilledIcon: IconDrawing = {
+  name: "file-type-kubernetes-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3004,8 +3004,8 @@ export const fileTypeKubernetesSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeTerraformSolidIcon: IconDrawing = {
-  name: "file-type-terraform-solid",
+export const fileTypeTerraformFilledIcon: IconDrawing = {
+  name: "file-type-terraform-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3019,8 +3019,8 @@ export const fileTypeTerraformSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeNodeSolidIcon: IconDrawing = {
-  name: "file-type-node-solid",
+export const fileTypeNodeFilledIcon: IconDrawing = {
+  name: "file-type-node-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3034,8 +3034,8 @@ export const fileTypeNodeSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePackageSolidIcon: IconDrawing = {
-  name: "file-type-package-solid",
+export const fileTypePackageFilledIcon: IconDrawing = {
+  name: "file-type-package-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3049,8 +3049,8 @@ export const fileTypePackageSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeViteSolidIcon: IconDrawing = {
-  name: "file-type-vite-solid",
+export const fileTypeViteFilledIcon: IconDrawing = {
+  name: "file-type-vite-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3064,8 +3064,8 @@ export const fileTypeViteSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeVitestSolidIcon: IconDrawing = {
-  name: "file-type-vitest-solid",
+export const fileTypeVitestFilledIcon: IconDrawing = {
+  name: "file-type-vitest-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3079,8 +3079,8 @@ export const fileTypeVitestSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeLintSolidIcon: IconDrawing = {
-  name: "file-type-lint-solid",
+export const fileTypeLintFilledIcon: IconDrawing = {
+  name: "file-type-lint-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3094,8 +3094,8 @@ export const fileTypeLintSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeFormatSolidIcon: IconDrawing = {
-  name: "file-type-format-solid",
+export const fileTypeFormatFilledIcon: IconDrawing = {
+  name: "file-type-format-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3109,8 +3109,8 @@ export const fileTypeFormatSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeStorybookSolidIcon: IconDrawing = {
-  name: "file-type-storybook-solid",
+export const fileTypeStorybookFilledIcon: IconDrawing = {
+  name: "file-type-storybook-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3124,8 +3124,8 @@ export const fileTypeStorybookSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeDesignSolidIcon: IconDrawing = {
-  name: "file-type-design-solid",
+export const fileTypeDesignFilledIcon: IconDrawing = {
+  name: "file-type-design-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3139,8 +3139,8 @@ export const fileTypeDesignSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeImageSolidIcon: IconDrawing = {
-  name: "file-type-image-solid",
+export const fileTypeImageFilledIcon: IconDrawing = {
+  name: "file-type-image-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3159,8 +3159,8 @@ export const fileTypeImageSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeVectorSolidIcon: IconDrawing = {
-  name: "file-type-vector-solid",
+export const fileTypeVectorFilledIcon: IconDrawing = {
+  name: "file-type-vector-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3179,8 +3179,8 @@ export const fileTypeVectorSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeFontSolidIcon: IconDrawing = {
-  name: "file-type-font-solid",
+export const fileTypeFontFilledIcon: IconDrawing = {
+  name: "file-type-font-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3194,8 +3194,8 @@ export const fileTypeFontSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeAudioSolidIcon: IconDrawing = {
-  name: "file-type-audio-solid",
+export const fileTypeAudioFilledIcon: IconDrawing = {
+  name: "file-type-audio-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3214,8 +3214,8 @@ export const fileTypeAudioSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeVideoSolidIcon: IconDrawing = {
-  name: "file-type-video-solid",
+export const fileTypeVideoFilledIcon: IconDrawing = {
+  name: "file-type-video-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3229,8 +3229,8 @@ export const fileTypeVideoSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePdfSolidIcon: IconDrawing = {
-  name: "file-type-pdf-solid",
+export const fileTypePdfFilledIcon: IconDrawing = {
+  name: "file-type-pdf-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3244,8 +3244,8 @@ export const fileTypePdfSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeWordSolidIcon: IconDrawing = {
-  name: "file-type-word-solid",
+export const fileTypeWordFilledIcon: IconDrawing = {
+  name: "file-type-word-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3259,8 +3259,8 @@ export const fileTypeWordSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypePresentationSolidIcon: IconDrawing = {
-  name: "file-type-presentation-solid",
+export const fileTypePresentationFilledIcon: IconDrawing = {
+  name: "file-type-presentation-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3274,8 +3274,8 @@ export const fileTypePresentationSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeSpreadsheetSolidIcon: IconDrawing = {
-  name: "file-type-spreadsheet-solid",
+export const fileTypeSpreadsheetFilledIcon: IconDrawing = {
+  name: "file-type-spreadsheet-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3289,8 +3289,8 @@ export const fileTypeSpreadsheetSolidIcon: IconDrawing = {
     },
   ],
 };
-export const fileTypeArchiveSolidIcon: IconDrawing = {
-  name: "file-type-archive-solid",
+export const fileTypeArchiveFilledIcon: IconDrawing = {
+  name: "file-type-archive-filled",
   paths: [
     {
       d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
