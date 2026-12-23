@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "GenerativeMarkdown",
-  category: "ai",
+  category: "agents",
   status: "beta",
   summary:
     "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",

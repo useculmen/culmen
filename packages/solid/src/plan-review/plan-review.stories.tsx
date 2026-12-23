@@ -93,7 +93,7 @@ const withData = (args: PlanReviewProps) => {
 };
 
 const meta = {
-  title: "Agentic/PlanReview",
+  title: "Components/Agents/PlanReview",
   component: PlanReview,
   parameters: { spec },
   args: { title: "Add a region to every order", versions, seen: 1, comments, onAnswer: fn() },

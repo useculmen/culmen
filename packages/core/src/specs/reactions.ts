@@ -8,7 +8,7 @@ const reaction = (text: string, name: string, pressed: boolean, count = "") =>
 
 export default defineSpec({
   name: "Reactions",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "Emoji under a message that say one thing each, such as OK, seen, in progress or done, set by people and by agents. Pressing one adds or removes your own.",

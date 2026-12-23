@@ -5,7 +5,7 @@ const iconButton = (part: string, label: string, name: string) =>
 
 export default defineSpec({
   name: "MemoryPanel",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lists what an agent remembers about a person or a project. The person can add to it, correct it, make the agent forget it, or stop it from remembering more.",

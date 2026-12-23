@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "ConversationWindow",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A Conversation for very long chats that keeps only the turns near the view in the page, sizing the rest from measurements and an estimate, while following new output like Conversation.",

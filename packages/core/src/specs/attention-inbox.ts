@@ -12,7 +12,7 @@ const row = (
 
 export default defineSpec({
   name: "AttentionInbox",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lists the approvals and questions that wait for a person across all agent runs, and opens the next one when the open one is gone.",

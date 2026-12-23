@@ -9,7 +9,7 @@ import { question, sources, summary } from "../story-support/retry-chat.ts";
 import { Sources } from "./sources.tsx";
 
 const meta = {
-  title: "AI/Sources",
+  title: "Components/Conversation/Sources",
   component: Sources,
   parameters: { spec },
   args: { sources: sources("sources") },

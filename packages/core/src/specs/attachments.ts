@@ -12,7 +12,7 @@ const item = (
 
 export default defineSpec({
   name: "Attachments",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A list of files attached to a prompt, each with its kind, name, size and upload state and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",

@@ -8,7 +8,7 @@ const file = (status: string, label: string, path: string, added: string, remove
 
 export default defineSpec({
   name: "FileChanges",
-  category: "agentic",
+  category: "data-display",
   status: "beta",
   summary:
     "Lists the files an agent added, changed, deleted or renamed, with the number of lines added and removed in each.",

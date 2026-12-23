@@ -26,7 +26,7 @@ const row = (title: string, agent: string, state: AgentStatusState, waiting: str
 
 export default defineSpec({
   name: "RunTree",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows agent runs nested under the run that started them, with the state of each and how many requests wait for a person.",

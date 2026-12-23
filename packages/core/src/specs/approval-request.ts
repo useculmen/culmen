@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "ApprovalRequest",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone.",

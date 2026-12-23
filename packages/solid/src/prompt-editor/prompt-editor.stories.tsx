@@ -49,7 +49,7 @@ const draft: PromptValue = [
 ];
 
 const meta = {
-  title: "AI/PromptEditor",
+  title: "Components/Conversation/PromptEditor",
   component: PromptEditor,
   parameters: { spec },
   args: {

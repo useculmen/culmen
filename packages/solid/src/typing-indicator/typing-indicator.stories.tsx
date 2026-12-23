@@ -6,7 +6,7 @@ import { Stack } from "../stack/stack.tsx";
 import { TypingIndicator } from "./typing-indicator.tsx";
 
 const meta = {
-  title: "AI/TypingIndicator",
+  title: "Components/Conversation/TypingIndicator",
   component: TypingIndicator,
   parameters: { spec },
   args: { names: ["Ada Reyes"] },

@@ -24,7 +24,7 @@ const older =
 
 export default defineSpec({
   name: "ArtifactPanel",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows what an agent made, such as a document, code, a picture or a page, beside the conversation, with its versions, its views and the app's own actions.",

@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ToolCall } from "./tool-call.tsx";
 
 const meta = {
-  title: "Agentic/ToolCall",
+  title: "Components/Agents/ToolCall",
   component: ToolCall,
   parameters: { spec },
   args: { tool: "search_docs", children: "query: streaming markdown" },

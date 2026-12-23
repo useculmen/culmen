@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "InlineCitation",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A small numbered link inside an answer that points to the source a sentence came from in the Sources list.",

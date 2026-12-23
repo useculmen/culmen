@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Question } from "./question.tsx";
 
 const meta = {
-  title: "Agentic/Question",
+  title: "Components/Agents/Question",
   component: Question,
   parameters: { spec },
   args: {

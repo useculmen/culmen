@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ApprovalRequest } from "./approval-request.tsx";
 
 const meta = {
-  title: "Agentic/ApprovalRequest",
+  title: "Components/Agents/ApprovalRequest",
   component: ApprovalRequest,
   parameters: { spec },
   args: {

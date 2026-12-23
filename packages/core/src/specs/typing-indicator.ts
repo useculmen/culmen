@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "TypingIndicator",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary: "Says who is writing a message right now, next to the field where people write theirs.",
   behavior: [

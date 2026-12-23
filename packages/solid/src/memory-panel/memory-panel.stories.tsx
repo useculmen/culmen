@@ -49,7 +49,7 @@ function Editable(props: MemoryPanelProps) {
 }
 
 const meta = {
-  title: "Agentic/MemoryPanel",
+  title: "Components/Agents/MemoryPanel",
   component: MemoryPanel,
   parameters: { spec },
   args: { items, onRememberingChange: fn() },

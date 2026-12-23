@@ -5,7 +5,7 @@ const agent = (state: string, name: string, y: number) =>
 
 export default defineSpec({
   name: "AgentPresence",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Draws a frame with the agent's name around the control an agent is using, so the person can see where it works.",

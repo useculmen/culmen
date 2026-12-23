@@ -11,7 +11,7 @@ import { question, reasoning, summary } from "../story-support/retry-chat.ts";
 import { Reasoning } from "./reasoning.tsx";
 
 const meta = {
-  title: "AI/Reasoning",
+  title: "Components/Conversation/Reasoning",
   component: Reasoning,
   parameters: { spec },
   args: { seconds: 4, children: reasoning },

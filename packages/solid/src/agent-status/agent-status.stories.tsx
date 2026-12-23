@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "./agent-status.tsx";
 
 const meta = {
-  title: "Agentic/AgentStatus",
+  title: "Components/Agents/AgentStatus",
   component: AgentStatus,
   parameters: { spec },
   args: { state: "working" },

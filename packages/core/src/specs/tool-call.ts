@@ -3,7 +3,7 @@ import { toolCallIcons, toolCallStates } from "../tool-call.ts";
 
 export default defineSpec({
   name: "ToolCall",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "One tool the assistant runs, with its state as an icon and in text and its input and output in a disclosure.",

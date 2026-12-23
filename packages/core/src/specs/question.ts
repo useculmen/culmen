@@ -14,7 +14,7 @@ const button = (part: string, type: string, variant: string, label: string) =>
 
 export default defineSpec({
   name: "Question",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lets an agent stop and ask the person to choose between a few options before it carries on.",

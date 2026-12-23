@@ -9,7 +9,7 @@ const choices =
 
 export default defineSpec({
   name: "PermissionRules",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lists what an agent may do by itself, what it has to ask for and what it may never do, and lets the person change each rule.",

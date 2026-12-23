@@ -35,7 +35,7 @@ const Turn = (props: { turn: Entry }) => (
 );
 
 const meta = {
-  title: "AI/ConversationWindow",
+  title: "Components/Conversation/ConversationWindow",
   component: ConversationWindow,
   parameters: { spec },
   args: {

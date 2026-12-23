@@ -21,11 +21,15 @@ export const categories = {
   },
   feedback: { label: "Feedback", group: "Components", test: "Reports status, progress or absence" },
   layout: { label: "Layout", group: "Components", test: "Arranges regions of a page" },
-  ai: { label: "AI", group: "AI", test: "Renders a conversation with a model" },
-  agentic: {
-    label: "Agentic",
-    group: "Agentic",
-    test: "Renders what an agent does: its actions, approvals, plans and results",
+  conversation: {
+    label: "Conversation",
+    group: "Components",
+    test: "Shows or writes the messages of a chat, between people, agents or both",
+  },
+  agents: {
+    label: "Agents",
+    group: "Components",
+    test: "Follows, answers or steers an agent's work, or shows what it made",
   },
 } as const satisfies Record<string, { label: string; group: string; test: string }>;
 

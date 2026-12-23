@@ -88,7 +88,7 @@ const helper = drawnRow({
 
 export default defineSpec({
   name: "RunTimeline",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows when each agent run and tool call worked, waited and failed, on one time axis. A person can move along it to any moment.",

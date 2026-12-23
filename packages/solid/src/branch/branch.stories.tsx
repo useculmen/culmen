@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Branch } from "./branch.tsx";
 
 const meta = {
-  title: "Agentic/Branch",
+  title: "Components/Conversation/Branch",
   component: Branch,
   parameters: { spec },
   args: { defaultValue: 2, total: 3 },

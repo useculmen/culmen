@@ -34,7 +34,7 @@ const lines = [
 
 export default defineSpec({
   name: "DiffView",
-  category: "agentic",
+  category: "data-display",
   status: "beta",
   summary:
     "Shows what changed in one file, in one column or side by side, with line numbers, code colors, added and removed lines marked by a sign as well as a color, and the totals in the header.",

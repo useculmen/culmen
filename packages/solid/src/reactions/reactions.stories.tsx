@@ -20,7 +20,7 @@ const change = (reactions: readonly Reaction[], { emoji, reacted }: ReactionChan
 };
 
 const meta = {
-  title: "AI/Reactions",
+  title: "Components/Conversation/Reactions",
   component: Reactions,
   parameters: { spec },
   args: {

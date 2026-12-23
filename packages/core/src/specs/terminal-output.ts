@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "TerminalOutput",
-  category: "agentic",
+  category: "data-display",
   status: "beta",
   summary:
     "Shows a command an agent ran, whether it is running, succeeded or failed, and what it printed, with terminal colors kept.",

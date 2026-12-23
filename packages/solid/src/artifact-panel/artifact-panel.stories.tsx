@@ -149,7 +149,7 @@ const Frame = (props: { size?: string; children: JSX.Element }) => (
 const wide = { screenshot: { width: 720, height: 480 } };
 
 const meta = {
-  title: "Agentic/ArtifactPanel",
+  title: "Components/Agents/ArtifactPanel",
   component: ArtifactPanel,
   parameters: { spec, ...wide },
   args: { items: artifacts, actions, children: render },

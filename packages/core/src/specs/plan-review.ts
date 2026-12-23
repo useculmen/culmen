@@ -31,7 +31,7 @@ const steps = [
 
 export default defineSpec({
   name: "PlanReview",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lets a person review the plan an agent proposes before it runs: see what changed since the last version, comment on any step, then approve it, ask for changes or reject it.",

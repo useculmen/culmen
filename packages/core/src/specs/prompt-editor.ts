@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "PromptEditor",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A prompt field for a chat with an assistant that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",

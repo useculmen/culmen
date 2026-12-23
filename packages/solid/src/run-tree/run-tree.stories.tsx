@@ -30,7 +30,7 @@ const runs: RunRow[] = [
 ];
 
 const meta = {
-  title: "Agentic/RunTree",
+  title: "Components/Agents/RunTree",
   component: RunTree,
   parameters: { spec },
   args: { items: runs, defaultValue: "tests" },

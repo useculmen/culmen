@@ -36,7 +36,7 @@ const failed: Attachment = {
 };
 
 const meta = {
-  title: "AI/Attachments",
+  title: "Components/Conversation/Attachments",
   component: Attachments,
   parameters: { spec },
   args: { attachments: ready, onRemove: fn() },

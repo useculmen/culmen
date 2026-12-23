@@ -10,7 +10,7 @@ import { Stack } from "../stack/stack.tsx";
 import { ActivityLog } from "./activity-log.tsx";
 
 const meta = {
-  title: "Agentic/ActivityLog",
+  title: "Components/Data display/ActivityLog",
   component: ActivityLog,
   parameters: { spec },
   args: {

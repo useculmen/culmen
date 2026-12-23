@@ -16,7 +16,7 @@ import { answer, question, summary } from "../story-support/retry-chat.ts";
 import { MessageActions, type MessageRating } from "./message-actions.tsx";
 
 const meta = {
-  title: "AI/MessageActions",
+  title: "Components/Conversation/MessageActions",
   component: MessageActions,
   parameters: { spec },
   args: {

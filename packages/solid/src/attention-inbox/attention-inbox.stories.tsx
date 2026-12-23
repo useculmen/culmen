@@ -36,7 +36,7 @@ const requests: AttentionRow[] = [
 ];
 
 const meta = {
-  title: "Agentic/AttentionInbox",
+  title: "Components/Agents/AttentionInbox",
   component: AttentionInbox,
   parameters: { spec },
   args: { items: requests, defaultValue: "migration" },

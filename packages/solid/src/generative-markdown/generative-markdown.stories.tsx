@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { GenerativeMarkdown } from "./generative-markdown.tsx";
 
 const meta = {
-  title: "AI/GenerativeMarkdown",
+  title: "Components/Agents/GenerativeMarkdown",
   component: GenerativeMarkdown,
   parameters: { spec },
   args: { children: generativeMarkdownFixture, defaultData: { seats: 3 } },

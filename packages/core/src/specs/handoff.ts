@@ -9,7 +9,7 @@ const button = (part: string, variant: string, label: string) =>
 
 export default defineSpec({
   name: "Handoff",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Passes work from an agent to a person or to another agent, with what the next one has to know, and shows who has it and when it comes back.",

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Suggestions",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "Offers short prompts the person can send with one click, such as follow-up questions after an answer or starting points in an empty conversation.",

@@ -25,7 +25,7 @@ import { culmenCatalogs } from "../a2ui-catalog/a2ui-catalog.tsx";
 import { A2uiSurface, a2uiCatalogs } from "./a2ui-surface.tsx";
 
 const meta = {
-  title: "AI/A2uiSurface",
+  title: "Components/Agents/A2uiSurface",
   component: A2uiSurface,
   parameters: { spec },
   args: { surface: a2uiSurfaceFixture },

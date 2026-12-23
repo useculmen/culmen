@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Checkpoint",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Marks a point in a conversation where the work was saved, with a button that takes the work back to that point.",

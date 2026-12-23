@@ -28,7 +28,7 @@ const change = (
 });
 
 const meta = {
-  title: "Agentic/ChangeReview",
+  title: "Components/Agents/ChangeReview",
   component: ChangeReview,
   parameters: { spec },
   args: {

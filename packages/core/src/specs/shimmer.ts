@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Shimmer",
-  category: "ai",
+  category: "feedback",
   status: "beta",
   summary:
     "Sweeps a highlight through a short line of text to show that a model is still working on it.",

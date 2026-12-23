@@ -3,7 +3,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "AgentStatus",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Says in a few words what an agent is doing right now, with an icon for the state, and announces each change.",

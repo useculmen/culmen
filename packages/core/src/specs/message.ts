@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Message",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "One turn in a conversation, from the person or the assistant, with its author named for assistive technology.",

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "UsageBudget",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows how much of a budget agents have used, and says in words how much is left or how far over it they are.",

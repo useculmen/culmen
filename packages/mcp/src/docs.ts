@@ -202,7 +202,7 @@ const intro = (skill: string) =>
   [
     "# Culmen",
     "",
-    "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional, AI and agentic apps.",
+    "> Accessible, themeable SolidJS 2 components with framework-free tokens, CSS and specs, for traditional apps and for apps where people work with agents.",
     "",
     "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens` and `@culmen/icons`. Import `@culmen/tokens/theme.css` once and the stylesheet of each component you use, give `<html>` the `culmen` class, import each icon you pass to a component from `@culmen/icons`, and import each component from `@culmen/solid/<name>`. Theme by overriding `--culmen-*` custom properties on the `.culmen` root. The theme loads Mona Sans, and overriding `--culmen-font-family-text` and `--culmen-font-family-heading` replaces it. Each component's spec is importable from `@culmen/core/specs/<name>`.",
     "",

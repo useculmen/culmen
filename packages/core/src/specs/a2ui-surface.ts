@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "A2uiSurface",
-  category: "ai",
+  category: "agents",
   status: "beta",
   summary:
     "Renders an interface that an agent describes with A2UI 1.0 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",

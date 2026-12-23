@@ -22,7 +22,7 @@ const comment = (
 
 export default defineSpec({
   name: "Annotations",
-  category: "agentic",
+  category: "data-display",
   status: "beta",
   summary:
     "Puts the comments of people and agents beside a piece of content, marks the passages they are about, and lets the person comment on what they select.",

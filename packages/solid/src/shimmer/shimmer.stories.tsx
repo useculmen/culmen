@@ -11,7 +11,7 @@ import { Text } from "../text/text.tsx";
 import { Shimmer } from "./shimmer.tsx";
 
 const meta = {
-  title: "AI/Shimmer",
+  title: "Components/Feedback/Shimmer",
   component: Shimmer,
   parameters: { spec },
   args: { children: "Reading upload.ts" },

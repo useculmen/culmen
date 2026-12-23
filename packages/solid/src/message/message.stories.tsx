@@ -17,7 +17,7 @@ import { answer, question, reasoning, sources, summary } from "../story-support/
 import { Message } from "./message.tsx";
 
 const meta = {
-  title: "AI/Message",
+  title: "Components/Conversation/Message",
   component: Message,
   parameters: { spec },
   args: { author: "Assistant", children: summary },

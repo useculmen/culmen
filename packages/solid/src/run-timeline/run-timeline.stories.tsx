@@ -65,7 +65,7 @@ const runs: RunTimelineRow[] = [
 ];
 
 const meta = {
-  title: "Agentic/RunTimeline",
+  title: "Components/Agents/RunTimeline",
   component: RunTimeline,
   parameters: { spec },
   args: { items: runs, end: at(24), defaultTime: at(15), defaultValue: "schema" },

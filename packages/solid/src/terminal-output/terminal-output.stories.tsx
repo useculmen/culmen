@@ -10,7 +10,7 @@ const escape = String.fromCharCode(27);
 const paint = (codes: string, text: string) => `${escape}[${codes}m${text}${escape}[0m`;
 
 const meta = {
-  title: "Agentic/TerminalOutput",
+  title: "Components/Data display/TerminalOutput",
   component: TerminalOutput,
   parameters: { spec },
   args: {

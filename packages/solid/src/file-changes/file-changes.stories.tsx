@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { FileChanges } from "./file-changes.tsx";
 
 const meta = {
-  title: "Agentic/FileChanges",
+  title: "Components/Data display/FileChanges",
   component: FileChanges,
   parameters: { spec },
   args: {

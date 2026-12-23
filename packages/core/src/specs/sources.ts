@@ -5,7 +5,7 @@ const item = (id: string, href: string, title: string, host: string, quote = "")
 
 export default defineSpec({
   name: "Sources",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "Lists the sources an answer drew on under a short summary, each with the passage that supports the answer when there is one.",

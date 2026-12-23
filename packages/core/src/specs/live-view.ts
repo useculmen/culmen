@@ -6,7 +6,7 @@ const icon = (name: string, className: string, size: string) =>
 
 export default defineSpec({
   name: "LiveView",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows the screen an agent works on, such as a browser or a desktop, while it works. The person can take over, and give it back.",

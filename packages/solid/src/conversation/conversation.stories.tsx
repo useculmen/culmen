@@ -41,7 +41,7 @@ const Turns = (props: { turns: readonly Turn[] }) => (
 const longChat = Array.from({ length: 8 }, () => turns).flat();
 
 const meta = {
-  title: "AI/Conversation",
+  title: "Components/Conversation/Conversation",
   component: Conversation,
   parameters: { spec },
   args: { "aria-label": "Conversation about retrying uploads" },

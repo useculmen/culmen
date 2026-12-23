@@ -10,7 +10,7 @@ import { TextField } from "../text-field/text-field.tsx";
 import { AgentPresence } from "./agent-presence.tsx";
 
 const meta = {
-  title: "Agentic/AgentPresence",
+  title: "Components/Agents/AgentPresence",
   component: AgentPresence,
   parameters: { spec },
   args: { agents: [] },

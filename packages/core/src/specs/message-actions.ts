@@ -5,7 +5,7 @@ const action = (part: string, label: string, icon: string, pressable = false) =>
 
 export default defineSpec({
   name: "MessageActions",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "The row of small icon buttons under a message: copy it, ask for another answer, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",

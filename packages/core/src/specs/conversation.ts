@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Conversation",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A scrolling log of messages that follows new output while the reader is at the end, and offers a jump back once they scroll away.",

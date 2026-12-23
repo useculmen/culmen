@@ -1,6 +1,6 @@
 # Culmen
 
-Culmen is an open source component library for SolidJS 2. It covers traditional, AI and agentic applications with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
+Culmen is an open source component library for SolidJS 2. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
 
 Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com).
 

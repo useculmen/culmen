@@ -10,7 +10,7 @@ import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
 
 const meta = {
-  title: "AI/Markdown",
+  title: "Components/Data display/Markdown",
   component: Markdown,
   parameters: { spec },
   args: { children: answer },
