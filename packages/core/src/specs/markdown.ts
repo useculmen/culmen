@@ -8,8 +8,8 @@ export default defineSpec({
     "Renders Markdown from an agent as it streams, re-parsing only the block still being written, with no raw HTML and only http and https links.",
   behavior: [
     "A link to the `mention:` scheme, such as `[@Ada](mention:ada)` or `[#launch](mention:launch)`, shows as a mention: its label, as written, in a span. It reads the text PromptEditor writes for a mention. Other token types, such as a command, show their label as text.",
-    "Pass `mention` to draw each one yourself, such as a link that opens a HoverCard. It gets `type`, which is `mention`, the `id` after the scheme and the `label`. The `id` is whatever the model wrote, so check it and encode it before it goes into an address. Give what you draw the class `culmen-markdown__mention` to keep the look.",
-    "A drawn mention stays the same element while more text streams, so it keeps focus and hover.",
+    "Pass `mention` to draw each one yourself, such as a link that opens a HoverCard. It gets `type`, which is `mention`, the `id` after the scheme and the `label`. The `id` is whatever the model wrote, so check it and encode it before it goes into an address. Give what you draw the class `culmen-markdown__mention` to keep the look. When it returns nothing, such as for a person the app does not know, the label shows in the span.",
+    "While a response streams, a mention that is half written shows its label and no brackets. A drawn mention stays the same element while more text streams, so it keeps focus and hover.",
   ],
   parts: { root: { element: "div" }, mention: { element: "span" } },
   props: {

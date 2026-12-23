@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMarkdownStream, parseMarkdown } from "./markdown.ts";
+import { createMarkdownStream, parseMarkdown, repairMarkdown } from "./markdown.ts";
 import { promptToText } from "./prompt.ts";
 
 const source =
@@ -134,5 +134,44 @@ describe("Markdown mentions", () => {
     const written = "[@Ada](mention:ada)";
     for (let end = 1; end < written.length; end += 1)
       expect(JSON.stringify(write(written.slice(0, end)))).not.toContain('"mention"');
+  });
+
+  it("reads a long text full of backslashes and brackets without a pause", () => {
+    const hard = [
+      `[#](mention:${"\\".repeat(50_000)}\n x`,
+      `[#${"\\[#".repeat(50_000)}\n x`,
+      `${"[@a](mention:b ".repeat(20_000)}\n x`,
+    ];
+    const start = performance.now();
+    for (const text of hard) repairMarkdown(text);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("leaves an escaped bracket and an ordinary link that is arriving alone", () => {
+    expect(repairMarkdown("Ask \\[@Ada")).toBe("Ask \\[@Ada");
+    expect(repairMarkdown("Ask [@Ada](https://exa")).toBe("Ask [@Ada](https://exa");
+    expect(repairMarkdown("- []")).toBe("- []");
+    expect(repairMarkdown("Write `[@Ada](men")).toBe("Write `[@Ada](men`");
+    expect(repairMarkdown("Ask [@Ada](men")).toBe("Ask @Ada");
+  });
+
+  it("never shows the brackets of a mention that is still arriving", () => {
+    const write = createMarkdownStream();
+    const start = "Ask [@Ada Lovelace](mention:people/ada) or [#launch](mention:launch) first, ";
+    const written = `${start}not \`[@x](mention:x)\`.`;
+    for (let end = 1; end <= written.length; end += 1) {
+      const { settled, pending } = write(written.slice(0, end));
+      const shown = JSON.stringify(
+        [...settled, ...pending].flatMap((block) =>
+          block.type === "paragraph"
+            ? block.children.map((node) =>
+                node.type === "mention" ? node.label : "text" in node ? node.text : "",
+              )
+            : [],
+        ),
+      ).slice(1, -1);
+      if (end <= start.length) expect(shown).not.toMatch(/[[\]()]/);
+      else expect(shown).toContain("Ask ");
+    }
   });
 });

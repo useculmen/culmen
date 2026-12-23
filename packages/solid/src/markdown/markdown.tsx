@@ -92,8 +92,11 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
     const drawn = createMemo(() => {
       const draw = drawing.mention();
       const mention: MarkdownMention = { type: "mention", id: id(), label: label() };
-      if (draw) return untrack(() => draw(mention));
-      return <span class="culmen-markdown__mention">{mention.label}</span>;
+      return (
+        untrack(() => draw?.(mention)) ?? (
+          <span class="culmen-markdown__mention">{mention.label}</span>
+        )
+      );
     });
     return <>{drawn()}</>;
   }) satisfies View<MarkdownMention>,

@@ -103,6 +103,11 @@ describe("Markdown mentions", () => {
     expect(container.textContent).toBe("Ask @Grace.");
   });
 
+  test("shows the label when the app draws nothing", () => {
+    const { container } = mount("Ask [@Ada](mention:ada).", () => undefined);
+    expect(container.querySelector(".culmen-markdown__mention")!.textContent).toBe("@Ada");
+  });
+
   test("leaves the alignment of what the app draws alone", () => {
     const { container } = mount("Ask [@Ada](mention:ada).", () => (
       <span data-align="center">Card</span>
