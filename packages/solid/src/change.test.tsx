@@ -39,6 +39,7 @@ import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
+import { DashboardGrid } from "./dashboard-grid/dashboard-grid.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
@@ -808,6 +809,25 @@ start();`)}
           { id: "call", title: "Call", start: "2027-03-22T09:00", end: "2027-03-22T10:00" },
         ]}
         onEventsChange={change}
+      />
+    )),
+  },
+  {
+    name: "DashboardGrid",
+    reason: "resize-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-dashboard-grid__menu")!.focus();
+      await userEvent.keyboard("{Alt>}{Shift>}{ArrowDown}{/Shift}{/Alt}");
+    },
+    shown: (container) =>
+      container
+        .querySelector<HTMLElement>("[data-tile]")!
+        .style.getPropertyValue("--culmen-dashboard-grid-height"),
+    ...view((change) => (
+      <DashboardGrid
+        defaultTiles={[{ id: "sales", label: "Sales", x: 0, y: 0, width: 4, height: 2 }]}
+        onTilesChange={change}
       />
     )),
   },

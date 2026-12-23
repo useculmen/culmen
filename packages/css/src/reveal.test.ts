@@ -15,6 +15,7 @@ const revealed = {
   board: [".culmen-board__card", ".culmen-board__move"],
   checkpoint: [".culmen-checkpoint", ".culmen-checkpoint__restore"],
   "code-block": [".culmen-code-block", ".culmen-code-block__copy"],
+  "dashboard-grid": [".culmen-dashboard-grid__tile", ".culmen-dashboard-grid__menu"],
   "flow-canvas": [".culmen-flow-canvas__node", ".culmen-flow-canvas__menu"],
   "inline-edit": [".culmen-inline-edit__value", ".culmen-inline-edit__icon"],
   "memory-panel": [".culmen-memory-panel__item", ".culmen-memory-panel__forget"],
