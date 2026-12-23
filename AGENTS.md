@@ -51,6 +51,8 @@ These rules apply to every contributor, human or agent.
 ## Solid 2
 
 - `pnpm install` links Solid's own agent skills into `.claude/skills`. Read `solid-2.0` before writing Solid code: Solid 2 differs from Solid 1 and from React.
+- Never key a list of objects by the object, because an app that refreshes its data passes new objects. Give `For` a `keyed` function that returns the item's id or value, or `keyed={false}` when it has none, and read the item as an accessor. In a live region, a list whose items have no id goes through `keepEqualItems` from `@culmen/core` and is keyed by the object instead, because by position every row changes when the first one leaves, and a screen reader reads them all again. Pass a value that is computed again on each change, such as parsed text, through `keepEqual` from `@culmen/core`. `packages/solid/src/same-data.test.tsx` gives every story an equal copy of its data and fails when an element is replaced.
+- Load a part that only some apps or some presses need, such as a menu, with `import()`, and keep a press or key that arrives while it loads.
 
 ## Commits
 

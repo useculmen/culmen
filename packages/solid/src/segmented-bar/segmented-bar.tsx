@@ -51,24 +51,24 @@ export function SegmentedBar(props: SegmentedBarProps) {
   return (
     <figure {...rest} class={["culmen-segmented-bar", merged.class]} data-size={merged.size}>
       <div class="culmen-segmented-bar__track" aria-hidden="true">
-        <For each={bar().parts}>
+        <For each={bar().parts} keyed={false}>
           {(part) => (
-            <Show when={part.share > 0}>
+            <Show when={part().share > 0}>
               <div
                 class="culmen-segmented-bar__segment"
-                data-series={part.series}
-                style={{ "inline-size": `${part.share}%` }}
+                data-series={part().series}
+                style={{ "inline-size": `${part().share}%` }}
               />
             </Show>
           )}
         </For>
       </div>
       <ul class="culmen-segmented-bar__legend" role="list">
-        <For each={bar().parts}>
+        <For each={bar().parts} keyed={false}>
           {(part) => (
-            <li class="culmen-segmented-bar__item" data-series={part.series}>
-              <span class="culmen-segmented-bar__label">{part.label}</span>
-              <span class="culmen-segmented-bar__value">{part.text}</span>
+            <li class="culmen-segmented-bar__item" data-series={part().series}>
+              <span class="culmen-segmented-bar__label">{part().label}</span>
+              <span class="culmen-segmented-bar__value">{part().text}</span>
             </li>
           )}
         </For>

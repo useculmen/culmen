@@ -1,6 +1,12 @@
 import { createMemo, createSignal, For, onFlush, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { foldedLength, lineNumberDigits, splitLines, type ChangeDetails } from "@culmen/core";
+import {
+  foldedLength,
+  keepEqual,
+  lineNumberDigits,
+  splitLines,
+  type ChangeDetails,
+} from "@culmen/core";
 import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 
@@ -30,7 +36,7 @@ export function createLines<T extends { text: string }>(
 ) {
   const split = () =>
     Boolean(props.lineNumbers || props.markedLines?.length || props.foldAfter !== undefined);
-  const all = createMemo(() => (split() ? splitLines(parts()) : []));
+  const all = createMemo<T[][]>((last) => keepEqual(last, split() ? splitLines(parts()) : []));
   const start = () => props.startLine ?? 1;
   const marked = createMemo(() => new Set(props.markedLines));
   const folded = () => foldedLength(all().length, props.foldAfter);

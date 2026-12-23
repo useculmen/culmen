@@ -39,6 +39,7 @@ import {
   checkAttachments,
   describeRejections,
   isPromptEmpty,
+  keepEqual,
   matchesPromptOption,
   pastePolicy,
   promptLength,
@@ -186,7 +187,9 @@ export function PromptEditor(props: PromptEditorProps) {
   const [spoken, setSpoken] = createSignal("");
   const [rejected, setRejected] = createSignal<readonly AttachmentRejection<File>[]>();
   const [trigger, setTrigger] = createSignal<string | null>(null);
-  const value = () => merged.value ?? draft() ?? merged.defaultValue;
+  const given = createMemo<PromptValue | undefined>((last) => keepEqual(last, merged.value));
+  const initial = createMemo<PromptValue>((last) => keepEqual(last, merged.defaultValue));
+  const value = () => given() ?? draft() ?? initial();
   const attachable = () => merged.onAttach !== undefined && !merged.disabled;
   const suggesting = () =>
     merged.suggestions !== undefined &&
@@ -449,17 +452,17 @@ export function PromptEditor(props: PromptEditorProps) {
               aria-label={t(trigger() === "/" ? "promptEditor.commands" : "promptEditor.mentions")}
             >
               {(state) => (
-                <For each={state.items as PromptOption[]}>
+                <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
                   {(option) => (
                     <TriggerMenuItem
                       class="culmen-prompt-editor__option"
-                      value={option.value}
-                      label={option.label}
+                      value={option().value}
+                      label={option().label}
                     >
-                      <span class="culmen-prompt-editor__option-label">{option.label}</span>
-                      <Show when={option.description}>
+                      <span class="culmen-prompt-editor__option-label">{option().label}</span>
+                      <Show when={option().description}>
                         <span class="culmen-prompt-editor__option-detail">
-                          {option.description}
+                          {option().description}
                         </span>
                       </Show>
                     </TriggerMenuItem>
@@ -515,10 +518,10 @@ export function PromptEditor(props: PromptEditorProps) {
               disabled={merged.disabled}
               onChange={changeModel}
             >
-              <For each={merged.models}>
+              <For each={merged.models} keyed={(entry) => entry.value}>
                 {(model) => (
-                  <option value={model.value} selected={model.value === merged.model}>
-                    {model.label}
+                  <option value={model().value} selected={model().value === merged.model}>
+                    {model().label}
                   </option>
                 )}
               </For>

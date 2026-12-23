@@ -1,6 +1,6 @@
-import { createUniqueId, For, merge, omit, onSettled, Show } from "solid-js";
+import { createMemo, createUniqueId, For, merge, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { errorSummaryMessages, type SpecProps } from "@culmen/core";
+import { errorSummaryMessages, keepEqualItems, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/error-summary";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -38,6 +38,9 @@ export function ErrorSummary(props: ErrorSummaryProps) {
   const { t } = useMessages(errorSummaryMessages);
   const merged = merge({ autoFocus: true } as const, props);
   const rest = omit(merged, "title", "errors", "autoFocus", "class");
+  const errors = createMemo<readonly ErrorSummaryError[]>((last) =>
+    keepEqualItems(last, merged.errors),
+  );
   const titleId = createUniqueId();
   let root: HTMLDivElement | undefined;
   onSettled(() => {
@@ -56,7 +59,7 @@ export function ErrorSummary(props: ErrorSummaryProps) {
         {merged.title ?? t("errorSummary.title")}
       </h2>
       <ul class="culmen-error-summary__list">
-        <For each={merged.errors}>
+        <For each={errors()}>
           {(error) => (
             <li class="culmen-error-summary__item">
               <Show when={error.field} fallback={error.message}>

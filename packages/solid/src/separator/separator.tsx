@@ -1,6 +1,5 @@
-import type { ComponentProps } from "solid-js";
-import { omit } from "solid-js";
-import { Separator as UiSeparator } from "@ui-sdk/solid/separator";
+import { merge, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/separator";
 
@@ -8,13 +7,23 @@ type SeparatorSpecProps = SpecProps<typeof spec>;
 
 export type SeparatorOrientation = NonNullable<SeparatorSpecProps["orientation"]>;
 
-export type SeparatorProps = Omit<
-  ComponentProps<typeof UiSeparator>,
-  "class" | keyof SeparatorSpecProps
-> &
-  SeparatorSpecProps & { class?: string };
+export interface SeparatorProps
+  extends
+    SeparatorSpecProps,
+    Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof SeparatorSpecProps | "children"> {
+  decorative?: boolean;
+}
 
 export function Separator(props: SeparatorProps) {
-  const rest = omit(props, "class");
-  return <UiSeparator {...rest} class={["culmen-separator", props.class]} />;
+  const merged = merge({ orientation: "horizontal", decorative: false } as const, props);
+  const rest = omit(merged, "orientation", "decorative", "class");
+  return (
+    <div
+      {...rest}
+      class={["culmen-separator", merged.class]}
+      role={merged.decorative ? "none" : "separator"}
+      aria-orientation={merged.decorative ? undefined : merged.orientation}
+      data-orientation={merged.orientation}
+    />
+  );
 }

@@ -4,6 +4,7 @@ import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/conversation-window";
+import type { Accessor } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
@@ -41,7 +42,7 @@ const meta = {
     "aria-label": "Conversation about retrying uploads",
     items: history,
     itemKey: (turn: Entry) => turn.id,
-    children: (turn: Entry) => <Turn turn={turn} />,
+    children: (turn: Accessor<Entry>) => <Turn turn={turn()} />,
   },
   render: (args) => (
     <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
@@ -64,13 +65,13 @@ export const StreamingAtTheEnd: Story = {
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
         <Stack style={{ "inline-size": "22rem", "block-size": "22rem" }}>
           <ConversationWindow {...args} items={latest}>
-            {(turn: Entry) =>
-              turn.id === "999" ? (
+            {(turn: Accessor<Entry>) =>
+              turn().id === "999" ? (
                 <Message author="Assistant" streaming={replay.streaming()}>
                   <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
                 </Message>
               ) : (
-                <Turn turn={turn} />
+                <Turn turn={turn()} />
               )
             }
           </ConversationWindow>

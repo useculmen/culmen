@@ -12,7 +12,7 @@ import {
   untrack,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { dataGridMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
+import { dataGridMessages, keepEqual, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
 import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
@@ -149,10 +149,10 @@ function Editor<T extends object>(props: {
             {text}
           </option>
         </Show>
-        <For each={columnOptions(props.column)}>
+        <For each={columnOptions(props.column)} keyed={({ value }) => value}>
           {(option) => (
-            <option value={option.value} selected={option.value === props.editor.text}>
-              {option.label}
+            <option value={option().value} selected={option().value === props.editor.text}>
+              {option().label}
             </option>
           )}
         </For>
@@ -164,9 +164,12 @@ function Editor<T extends object>(props: {
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const { t, locale } = useMessages(dataGridMessages);
   const id = createUniqueId();
+  const given = createMemo<readonly DataGridColumnProps<T>[]>((last) =>
+    keepEqual(last, deep(props.columns)),
+  );
   const settings = createMemo(() => ({
     source: props.source,
-    columns: deep(props.columns),
+    columns: given(),
     sorts: toSorts(props.sort),
     filters: props.filters && deep(props.filters),
     groupBy: props.groupBy,

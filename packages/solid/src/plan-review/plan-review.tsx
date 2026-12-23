@@ -391,24 +391,24 @@ export function PlanReview(props: PlanReviewProps) {
               </p>
             </Show>
             <div class="culmen-plan-review__choices">
-              <For each={choices()}>
+              <For each={choices()} keyed={false}>
                 {(choice) => (
                   <Button
                     class="culmen-plan-review__choice"
-                    variant={choice.lasting ? "outline" : variants[choice.decision]}
+                    variant={choice().lasting ? "outline" : variants[choice().decision]}
                     size="sm"
-                    aria-disabled={isBlocked(choice.decision) ? "true" : undefined}
+                    aria-disabled={isBlocked(choice().decision) ? "true" : undefined}
                     aria-describedby={
-                      choice.decision === "approve" && newer()
+                      choice().decision === "approve" && newer()
                         ? `${id}-newer`
-                        : choice.decision === "revise" && ready().length > 0
+                        : choice().decision === "revise" && ready().length > 0
                           ? `${id}-count`
                           : undefined
                     }
-                    onClick={(event) => answer(choice, event)}
+                    onClick={(event) => answer(choice(), event)}
                   >
-                    {choice.label ?? t(`planReview.${choice.decision}`)}
-                    <Show when={choice.lasting}>
+                    {choice().label ?? t(`planReview.${choice().decision}`)}
+                    <Show when={choice().lasting}>
                       {" "}
                       <span class="culmen-plan-review__lasting">{t("planReview.lasting")}</span>
                     </Show>

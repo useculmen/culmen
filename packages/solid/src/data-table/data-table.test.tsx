@@ -330,12 +330,27 @@ describe("DataTable state", () => {
     const headers = () => [...root.querySelectorAll("thead th")].map((cell) => cell.textContent);
     expect(headers()).toEqual(["Name"]);
     await userEvent.click(root.querySelector<HTMLElement>(".culmen-data-table__columns")!);
+    await expect.poll(() => items().length).toBeGreaterThan(0);
     expect(items()[0]!.getAttribute("aria-disabled")).toBe("true");
     await userEvent.click(items()[1]!);
     flush();
     expect(headers()).toEqual(["Name", "Role"]);
     expect(onHiddenColumnsChange).toHaveBeenLastCalledWith([], expect.anything());
     expect(items()[0]!.getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  test("opens the column menu at its first item with a key, and closes it from the button", async () => {
+    const root = mount({ columnChoice: true });
+    const button = root.querySelector<HTMLElement>(".culmen-data-table__columns")!;
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.activeElement).toBe(items()[0]);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(button);
+    await userEvent.click(button);
+    await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
+    await userEvent.click(button);
+    await expect.poll(() => button.getAttribute("aria-expanded")).toBe("false");
   });
 
   test("keeps a controlled page and page size that the handler applies at once", async () => {
@@ -385,6 +400,7 @@ describe("DataTable state", () => {
     await userEvent.click(sortButton(root, "Name"));
     await userEvent.selectOptions(root.querySelector("select")!, "5");
     await userEvent.click(root.querySelector<HTMLElement>(".culmen-data-table__columns")!);
+    await expect.poll(() => items().length).toBeGreaterThan(0);
     await userEvent.click(items().find((item) => item.getAttribute("aria-checked") === "false")!);
     flush();
     expect(refuse.mock.calls.map(([, details]) => details.reason)).toEqual([

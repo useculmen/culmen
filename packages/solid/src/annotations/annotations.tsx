@@ -317,16 +317,19 @@ export function Annotations(props: AnnotationsProps) {
             {props.children}
           </div>
           <div class="culmen-annotations__marks" aria-hidden="true">
-            <For each={marks().flatMap(({ id, boxes }) => boxes.map((box) => ({ id, box })))}>
-              {({ id, box }) => (
+            <For
+              each={marks().flatMap(({ id, boxes }) => boxes.map((box) => ({ id, box })))}
+              keyed={false}
+            >
+              {(mark) => (
                 <span
                   class="culmen-annotations__mark"
-                  data-current={id === undefined || id === current() ? "" : undefined}
+                  data-current={mark().id === undefined || mark().id === current() ? "" : undefined}
                   style={{
-                    left: `${box.x}px`,
-                    top: `${box.y}px`,
-                    width: `${box.width}px`,
-                    height: `${box.height}px`,
+                    left: `${mark().box.x}px`,
+                    top: `${mark().box.y}px`,
+                    width: `${mark().box.width}px`,
+                    height: `${mark().box.height}px`,
                   }}
                 />
               )}
