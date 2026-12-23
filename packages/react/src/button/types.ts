@@ -10,6 +10,9 @@ export type ButtonSize = NonNullable<ButtonSpecProps["size"]>;
 
 export type ButtonLook = Pick<ButtonSpecProps, "variant" | "danger" | "size">;
 
+export type ButtonPart<P> = ButtonLook &
+  Omit<P, "className" | "render" | "size"> & { className?: string | undefined };
+
 export interface ButtonProps
   extends
     ButtonSpecProps,

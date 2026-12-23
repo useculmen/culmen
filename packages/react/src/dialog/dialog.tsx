@@ -1,6 +1,7 @@
 "use client";
 
 import { attributeChange, dialogMessages } from "@culmen/core";
+import { closeIcon } from "@culmen/icons";
 import {
   Dialog as DialogRoot,
   DialogClose as DialogClosePart,
@@ -12,8 +13,7 @@ import {
 import { createContext, useContext, useEffect, useState } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
-import { closeIcon } from "@culmen/icons";
-import { Icon } from "../icon/icon.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type {
   DialogActionsProps,
@@ -56,19 +56,19 @@ export function Close({ variant, danger, size, className, ...rest }: DialogClose
 
 function Dismiss({ label }: { label: string | undefined }) {
   const { t } = useMessages(dialogMessages);
+  const name = label ?? t("dialog.close");
   return (
     <DialogClosePart
-      {...buttonLook({
-        variant: "ghost",
-        size: "sm",
-        className: "culmen-icon-button culmen-dialog__dismiss",
-      })}
-      aria-label={label ?? t("dialog.close")}
-    >
-      <span className="culmen-button__label">
-        <Icon icon={closeIcon} size="sm" decorative />
-      </span>
-    </DialogClosePart>
+      render={(attributes) => (
+        <IconButton
+          {...attributes}
+          className="culmen-dialog__dismiss"
+          icon={closeIcon}
+          size="sm"
+          aria-label={name}
+        />
+      )}
+    />
   );
 }
 

@@ -8,12 +8,9 @@ import type {
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ComponentPropsWithRef } from "react";
-import type { ButtonLook } from "../button/types.ts";
+import type { ButtonPart } from "../button/types.ts";
 
 type DialogSpecProps = SpecProps<typeof spec>;
-
-type ButtonPart<P> = ButtonLook &
-  Omit<P, "className" | "render" | "size"> & { className?: string | undefined };
 
 export type DialogSize = NonNullable<DialogSpecProps["size"]>;
 

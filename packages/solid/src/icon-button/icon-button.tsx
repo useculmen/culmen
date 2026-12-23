@@ -1,8 +1,8 @@
 import { Show, createSignal, flush, merge, omit, onCleanup } from "solid-js";
+import { watchHint } from "@culmen/core/controls";
 import type { IconSource } from "@culmen/icons";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { watchHint } from "./hint.ts";
 import type { IconTooltip } from "./icon-tooltip.tsx";
 
 export interface IconButtonProps extends Omit<
