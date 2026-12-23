@@ -9,6 +9,7 @@ export { default as "data-workspace" } from "./data-workspace.ts";
 export { default as "form" } from "./form.ts";
 export { default as "generative" } from "./generative.ts";
 export { default as "inbox" } from "./inbox.ts";
+export { default as "project-planner" } from "./project-planner.ts";
 export { default as "record-page" } from "./record-page.ts";
 export { default as "plan-review" } from "./plan-review.ts";
 export { default as "tracker" } from "./tracker.ts";
