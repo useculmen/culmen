@@ -170,7 +170,7 @@ export const FileTypeStyles: Story = {
     <div style={{ display: "grid", gap: "1rem" }}>
       <For each={fileTypeStyles}>
         {(style) => (
-          <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
+          <div style={{ display: "flex", "flex-wrap": "wrap", gap: "1rem", "font-size": "2rem" }}>
             <For each={["index.ts", "app.tsx", "package.json", "main.py", "hero.png", "guide.pdf"]}>
               {(file) => <Icon icon={fileTypeIcon(file, style)} label={`${file}, ${style}`} />}
             </For>
