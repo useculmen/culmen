@@ -26,7 +26,7 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       const { html } = await commands.renderStoryOnServer(path, name);
       const host = document.body.appendChild(document.createElement("div"));
       host.innerHTML = html;
-      const first = host.querySelector("[class^=culmen-]");
+      const first = host.firstElementChild;
       expect(first).not.toBeNull();
       const reports = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
       const recovered = vi.fn();
@@ -37,7 +37,7 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       vi.unstubAllGlobals();
       expect(reports.flatMap((spy) => spy.mock.calls.map(String))).toEqual([]);
       expect(recovered.mock.calls.map(String)).toEqual([]);
-      expect(host.querySelector("[class^=culmen-]")).toBe(first);
+      expect(host.firstElementChild).toBe(first);
     },
   );
 });
