@@ -1,7 +1,7 @@
 import { defineSpec } from "../index.ts";
 
 const input = (value: string, key: number) =>
-  `<input class="culmen-question__input" type="radio" name="answer" value="${value}" required aria-keyshortcuts="${key}">`;
+  `<input class="culmen-question__input" type="radio" name="answer" value="${value}" required aria-invalid="false" aria-keyshortcuts="${key}">`;
 
 const hint = (key: number) =>
   `<kbd class="culmen-kbd culmen-question__key" aria-hidden="true">${key}</kbd>`;
