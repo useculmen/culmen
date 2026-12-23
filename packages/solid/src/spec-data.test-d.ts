@@ -85,6 +85,7 @@ import type memoryPanel from "@culmen/core/specs/memory-panel";
 import type permissionRules from "@culmen/core/specs/permission-rules";
 import type liveView from "@culmen/core/specs/live-view";
 import type handoff from "@culmen/core/specs/handoff";
+import type question from "@culmen/core/specs/question";
 import type planReview from "@culmen/core/specs/plan-review";
 import type { TextFieldProps } from "./text-field/text-field.tsx";
 import type { TextAreaProps } from "./text-area/text-area.tsx";
@@ -156,6 +157,7 @@ import type { PermissionRulesProps } from "./permission-rules/permission-rules.t
 import type { LiveViewProps } from "./live-view/live-view.tsx";
 import type { HandoffProps } from "./handoff/handoff.tsx";
 import type { PlanReviewProps } from "./plan-review/plan-review.tsx";
+import type { QuestionProps } from "./question/question.tsx";
 import type highlightSpec from "@culmen/core/specs/highlight";
 import type avatarGroupSpec from "@culmen/core/specs/avatar-group";
 import type { AvatarGroupProps } from "./avatar-group/avatar-group.tsx";
@@ -248,4 +250,5 @@ export type SpecDataMatchesProps = AllMatch<{
   LiveView: Matches<typeof liveView, LiveViewProps>;
   Handoff: Matches<typeof handoff, HandoffProps>;
   PlanReview: Matches<typeof planReview, PlanReviewProps>;
+  Question: Matches<typeof question, QuestionProps>;
 }>;

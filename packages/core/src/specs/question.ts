@@ -44,6 +44,25 @@ export default defineSpec({
   props: {
     disabled: { type: "boolean", default: false },
   },
+  needsApp: true,
+  data: {
+    prompt: { type: "string", required: true, holds: "What the agent asks" },
+    options: {
+      type: "list",
+      required: true,
+      of: {
+        value: { type: "string", required: true, holds: "What the app gets when it is chosen" },
+        label: { type: "string", required: true, holds: "The answer" },
+        detail: { type: "string", holds: "What the answer means, in a few words" },
+      },
+      holds: "The answers to choose from, the likeliest first",
+    },
+    multiple: { type: "boolean", holds: "Whether the person can choose several answers" },
+    allowOther: { type: "boolean", holds: "Whether the person can type an answer of their own" },
+    allowNote: { type: "boolean", holds: "Whether the person can add a note" },
+    submitLabel: { type: "string", holds: "The text of the button that sends the answer" },
+    skipLabel: { type: "string", holds: "The text of the button that skips the question" },
+  },
   markup: {
     html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__prompt"></legend><div class="culmen-question__options">${option(1, "postgres", "Postgres", "Already runs in staging")}${option(2, "sqlite", "SQLite", "No server to manage")}${option(3, "later", "Decide later", "Keep the in-memory store for now")}<label class="culmen-question__option" data-other>${input("", 4)}<span class="culmen-question__label">Other</span>${hint(4)}</label><input class="culmen-text-field culmen-question__other" type="text" name="answer-other" pattern=".*\\S.*" aria-label="Your answer"></div><label class="culmen-question__note"><span class="culmen-question__note-label">Add a note</span><textarea class="culmen-text-area culmen-question__note-input" name="answer-note" rows="2"></textarea></label><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
     slots: { prompt: ".culmen-question__prompt" },
