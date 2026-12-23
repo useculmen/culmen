@@ -15,7 +15,12 @@ const meta = {
   component: Table.Root,
   parameters: { spec },
   render: (args) => (
-    <div style={{ "inline-size": "23rem" }}>
+    <div
+      role="region"
+      aria-label="Recent invoices"
+      tabindex="0"
+      style={{ "inline-size": "23rem", "overflow-x": "auto" }}
+    >
       <Table.Root {...args}>
         <Table.Caption>Recent invoices</Table.Caption>
         <Table.Head>

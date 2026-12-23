@@ -344,7 +344,7 @@ describe("DataTable state", () => {
     const button = root.querySelector<HTMLElement>(".culmen-data-table__columns")!;
     button.focus();
     await userEvent.keyboard("{Enter}");
-    await expect.poll(() => document.activeElement).toBe(items()[0]);
+    await expect.poll(() => items().indexOf(document.activeElement as HTMLElement)).toBe(0);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => document.activeElement).toBe(button);
     await userEvent.click(button);

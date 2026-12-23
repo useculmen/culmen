@@ -164,23 +164,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const OlderVersion: Story = { args: { defaultVersion: 2 } };
+export const OlderVersion: Story = {
+  parameters: { phoneHeight: 480 },
+  args: { defaultVersion: 2 },
+};
 
 export const NewestVersion: Story = {};
 
 export const CodeViews: Story = { args: { defaultValue: "retry", defaultView: "changes" } };
 
 export const OneArtifact: Story = { args: { items: [chart] } };
-
-export const Narrow: Story = {
-  parameters: { spec, screenshot: { width: 414, height: 480 } },
-  args: { defaultVersion: 2 },
-  render: (args) => (
-    <Frame size="18rem">
-      <ArtifactPanel {...args} />
-    </Frame>
-  ),
-};
 
 export const StillWriting: Story = {
   args: {

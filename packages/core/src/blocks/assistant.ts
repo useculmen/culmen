@@ -20,6 +20,7 @@ export default {
     "prompt-editor",
     "shortcut-list",
     "sidebar",
+    "split-view",
     "suggestions",
     "tool-call",
   ],

@@ -133,7 +133,7 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 const clip = { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } as const;
 
-function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
+function Inbox(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const [folderParam] = createUrlState("folder", urlText(initial.folder ?? "inbox"), source);
@@ -245,8 +245,6 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
     <AppShell.Root>
       <Sidebar.Provider
         style={{
-          "--culmen-sidebar-height": "45.5rem",
-          "inline-size": props.inlineSize ?? "78rem",
           "font-family": "var(--culmen-font-family-text)",
           color: "var(--culmen-color-fg-default)",
         }}
@@ -287,13 +285,14 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
           <Sidebar.Rail />
         </Sidebar.Root>
         <Sidebar.Inset id="main" tabindex="-1">
-          <SplitView.Root open={open() !== undefined} style={{ "block-size": "45.5rem" }}>
+          <SplitView.Root open={open() !== undefined} style={{ "block-size": "100dvh" }}>
             <SplitView.List>
               <section
                 aria-labelledby="folder-title"
                 style={{
                   display: "grid",
                   "grid-template-rows": "auto auto minmax(0, 1fr)",
+                  "grid-template-columns": "minmax(0, 1fr)",
                   "block-size": "100%",
                 }}
               >
@@ -421,6 +420,7 @@ function Inbox(props: { initial?: Partial<Place>; inlineSize?: string }) {
                     style={{
                       display: "grid",
                       "grid-template-rows": "auto minmax(0, 1fr) auto",
+                      "grid-template-columns": "minmax(0, 1fr)",
                       "block-size": "100%",
                     }}
                   >
@@ -556,27 +556,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const InboxReading: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => <Inbox initial={{ conversation: "launch-date" }} />,
 };
 
-export const InboxNothingOpen: Story = { render: () => <Inbox /> };
+export const InboxNothingOpen: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => <Inbox />,
+};
 
 export const InboxSearch: Story = {
   render: () => <Inbox initial={{ query: "review" }} />,
-};
-
-const phone = {
-  screenshot: { width: 392, height: 760 },
-  layout: "fullscreen",
-  docs: { story: { height: "48rem" } },
-};
-
-export const InboxPhoneList: Story = {
-  parameters: phone,
-  render: () => <Inbox inlineSize="22.5rem" />,
-};
-
-export const InboxPhoneReading: Story = {
-  parameters: phone,
-  render: () => <Inbox inlineSize="22.5rem" initial={{ conversation: "launch-date" }} />,
 };

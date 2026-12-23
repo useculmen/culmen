@@ -170,7 +170,7 @@ export const FileTypeStyles: Story = {
     <div style={{ display: "grid", gap: "1rem" }}>
       <For each={fileTypeStyles}>
         {(style) => (
-          <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
+          <div style={{ display: "flex", "flex-wrap": "wrap", gap: "1rem", "font-size": "2rem" }}>
             <For each={["index.ts", "app.tsx", "package.json", "main.py", "hero.png", "guide.pdf"]}>
               {(file) => <Icon icon={fileTypeIcon(file, style)} label={`${file}, ${style}`} />}
             </For>
@@ -192,7 +192,14 @@ function LiveApproval() {
     return () => viewer?.dispose();
   });
   return (
-    <div style={{ display: "grid", gap: "1rem", "justify-items": "center" }}>
+    <div
+      style={{
+        display: "grid",
+        "grid-template-columns": "minmax(0, 1fr)",
+        gap: "1rem",
+        "justify-items": "center",
+      }}
+    >
       <canvas ref={canvas} style={{ "inline-size": "16rem", "block-size": "16rem" }} />
       <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
         <Button size="sm" onClick={() => viewer?.play()}>

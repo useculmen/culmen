@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Shows a block of code with its language and a copy icon button that turns to a check once copied, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",
   behavior: [
+    "The copy button shows when the pointer or the focus is on the block. On a touch screen it always shows.",
     "A file name shows in the header, beside the language when both are given.",
     "Line numbers count from startLine and are not picked up when the code is selected. markedLines names lines by the number they would show, with or without numbers on screen, and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
     "foldAfter shows that many lines of longer code, with a button that gives the line count and opens the rest. Copy always copies the whole code.",

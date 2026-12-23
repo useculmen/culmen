@@ -110,7 +110,7 @@ export const ContextMenu: Story = {
 
 export const Submenu: Story = {
   render: (args) => (
-    <div style={{ "min-block-size": "12rem", "min-inline-size": "22rem" }}>
+    <div style={{ "min-block-size": "12rem", "inline-size": "22rem" }}>
       <Menu.Root defaultOpen>
         <Menu.Trigger variant="outline">Actions</Menu.Trigger>
         <Menu.Content {...args}>

@@ -6,6 +6,7 @@
     display: flex;
     align-items: center;
     gap: var(--culmen-item-gap);
+    box-sizing: border-box;
     padding: var(--culmen-item-padding);
     border: var(--culmen-border-width-hairline) solid transparent;
     border-radius: var(--culmen-radius-control);

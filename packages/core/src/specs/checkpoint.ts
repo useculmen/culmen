@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "Marks a point in a conversation where the work was saved, with a button that takes the work back to that point.",
+  behavior: [
+    "The restore button shows when the pointer or the focus is on the checkpoint. On a touch screen it always shows.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "span" },

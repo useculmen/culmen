@@ -20,8 +20,9 @@ const page = (children: JSX.Element) => (
     style={{
       display: "grid",
       "place-items": "center",
-      "inline-size": "60rem",
-      "block-size": "38rem",
+      padding: "1rem",
+      "box-sizing": "border-box",
+      "min-block-size": "100dvh",
       background: "var(--culmen-color-bg-canvas)",
       color: "var(--culmen-color-fg-default)",
       "font-family": "var(--culmen-font-family-text)",
@@ -78,7 +79,7 @@ type Story = StoryObj<typeof meta>;
 export const SignInCard: Story = {
   render: () =>
     page(
-      <Card.Root style={{ "inline-size": "24rem" }}>
+      <Card.Root style={{ "inline-size": "min(24rem, 100%)" }}>
         <Card.Header>
           <Card.Title>Sign in to Acme</Card.Title>
           <Card.Description>Use your work email.</Card.Description>
@@ -94,13 +95,13 @@ export const SignInCard: Story = {
 };
 
 export const SignUpSplit: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => (
     <div
       style={{
         display: "grid",
-        "grid-template-columns": "1fr 1fr",
-        "inline-size": "60rem",
-        "block-size": "38rem",
+        "grid-template-columns": "repeat(auto-fit, minmax(min(24rem, 100%), 1fr))",
+        "min-block-size": "100dvh",
         background: "var(--culmen-color-bg-canvas)",
         color: "var(--culmen-color-fg-default)",
         "font-family": "var(--culmen-font-family-text)",
@@ -110,7 +111,7 @@ export const SignUpSplit: Story = {
         style={{
           display: "grid",
           "align-content": "end",
-          padding: "2rem",
+          padding: "clamp(1rem, 4vw, 2rem)",
           background: "var(--culmen-color-accent-bg)",
           color: "var(--culmen-color-accent-fg)",
         }}
@@ -118,8 +119,8 @@ export const SignUpSplit: Story = {
         <strong>Acme</strong>
         <p>Plan, build and ship with your whole team in one place.</p>
       </div>
-      <div style={{ display: "grid", "place-items": "center", padding: "2rem" }}>
-        <div style={{ ...stack, "inline-size": "22rem" }}>
+      <div style={{ display: "grid", "place-items": "center", padding: "clamp(1rem, 4vw, 2rem)" }}>
+        <div style={{ ...stack, "inline-size": "min(22rem, 100%)" }}>
           <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
             Create your account
           </h1>

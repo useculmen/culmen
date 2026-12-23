@@ -61,9 +61,9 @@ export const StreamingAtTheEnd: Story = {
   render: (args) => {
     const replay = createReplay(answer);
     return (
-      <Stack align="start">
+      <Stack align="start" style={{ "inline-size": "22rem" }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
-        <Stack style={{ "inline-size": "22rem", "block-size": "22rem" }}>
+        <Stack style={{ "inline-size": "100%", "block-size": "22rem" }}>
           <ConversationWindow {...args} items={latest}>
             {(turn: Accessor<Entry>) =>
               turn().id === "999" ? (

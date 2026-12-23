@@ -19,12 +19,12 @@ const meta = {
     today: "2026-10-09",
     locale: "en-US",
   },
-  decorators: [
-    (Story) => (
-      <div style={{ "min-inline-size": "22rem", "inline-size": "min-content" }}>{Story()}</div>
-    ),
-    withIcons,
-  ],
+  decorators: [withIcons],
+  render: (args) => (
+    <div style={{ "inline-size": "22rem", "max-inline-size": "100%" }}>
+      <DateRangePicker {...args} />
+    </div>
+  ),
 } satisfies Meta<typeof DateRangePicker>;
 
 export default meta;
@@ -38,16 +38,14 @@ export const Open: Story = {
   parameters: { screenshot: { width: 720, height: 520 } },
   decorators: [
     (Story) => (
-      <div style={{ "inline-size": "38rem", "padding-block-end": "23rem" }}>
-        <div style={{ "inline-size": "22rem" }}>{Story()}</div>
-      </div>
+      <div style={{ "inline-size": "38rem", "padding-block-end": "23rem" }}>{Story()}</div>
     ),
   ],
 };
 
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div style={{ display: "grid", gap: "1rem", "inline-size": "22rem" }}>
       <For each={spec.props.size.type}>
         {(size) => <DateRangePicker {...args} size={size} label={size} />}
       </For>

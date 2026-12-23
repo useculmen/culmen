@@ -25,14 +25,12 @@ export const Chevron: Story = {};
 
 export const Slash: Story = { args: { separator: "slash" } };
 
-export const Narrow: Story = {
+export const LongNames: Story = {
   render: (args) => (
-    <div style={{ "inline-size": "14rem" }}>
-      <Breadcrumb.Root {...args}>
-        <Breadcrumb.Item href="#">Home</Breadcrumb.Item>
-        <Breadcrumb.Item href="#">Organization settings</Breadcrumb.Item>
-        <Breadcrumb.Item current>Members and permissions</Breadcrumb.Item>
-      </Breadcrumb.Root>
-    </div>
+    <Breadcrumb.Root {...args}>
+      <Breadcrumb.Item href="#">Home</Breadcrumb.Item>
+      <Breadcrumb.Item href="#">Organization settings</Breadcrumb.Item>
+      <Breadcrumb.Item current>Members and permissions for contractors</Breadcrumb.Item>
+    </Breadcrumb.Root>
   ),
 };

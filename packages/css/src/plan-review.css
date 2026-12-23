@@ -228,4 +228,10 @@
     color: var(--culmen-color-fg-muted);
     font-weight: var(--culmen-font-weight-regular);
   }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .culmen-plan-review__step:not(:hover, :focus-within) .culmen-plan-review__comment {
+      opacity: 0;
+    }
+  }
 }

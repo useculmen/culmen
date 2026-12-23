@@ -1,0 +1,53 @@
+import "@culmen/tokens/theme.css";
+import type { ComponentSpec } from "@culmen/core";
+import { renderMarkup } from "@culmen/conformance/markup";
+import { afterEach, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
+
+import.meta.glob("./*.css", { eager: true });
+
+const specs = import.meta.glob<ComponentSpec>("../../core/src/specs/*.ts", {
+  eager: true,
+  import: "default",
+});
+
+const revealed = {
+  board: [".culmen-board__card", ".culmen-board__move"],
+  checkpoint: [".culmen-checkpoint", ".culmen-checkpoint__restore"],
+  "code-block": [".culmen-code-block", ".culmen-code-block__copy"],
+  "plan-review": [".culmen-plan-review__step", ".culmen-plan-review__comment"],
+} as const;
+
+afterEach(async () => {
+  document.body.replaceChildren();
+  await userEvent.unhover(document.body);
+});
+
+test.each(Object.entries(revealed))(
+  "%s shows its quiet control on hover and on focus",
+  async (name, [area, control]) => {
+    document.body.classList.add("culmen");
+    const spec = specs[`../../core/src/specs/${name}.ts`]!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    renderMarkup(spec)(
+      Object.fromEntries(Object.keys(spec.markup.slots).map((slot) => [slot, "Text"])),
+      host,
+    );
+    const button = host.querySelector<HTMLElement>(control)!;
+    const opacity = () => getComputedStyle(button).opacity;
+    await expect.poll(opacity).toBe("0");
+    await userEvent.hover(host.querySelector(area)!);
+    await expect.poll(opacity).toBe("1");
+    await userEvent.unhover(host.querySelector(area)!);
+    await expect.poll(opacity).toBe("0");
+    button.focus();
+    await expect.poll(opacity).toBe("1");
+    button.blur();
+    await expect.poll(opacity).toBe("0");
+    if (button.ariaHasPopup) {
+      button.ariaExpanded = "true";
+      await expect.poll(opacity).toBe("1");
+    }
+  },
+);

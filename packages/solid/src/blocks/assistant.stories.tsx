@@ -15,13 +15,14 @@ import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/sidebar.css";
+import "@culmen/css/split-view.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import type { PromptValue } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
-import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
@@ -38,6 +39,7 @@ import { Message } from "../message/message.tsx";
 import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
+import { SplitView } from "../split-view/split-view.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
@@ -192,8 +194,13 @@ function Assistant(props: { initial?: Partial<Place> }) {
   const chat = createMemo(() => saved().find((entry) => entry.id === chatId()));
   const artifact = () => (place().artifact ? chat()?.artifact : undefined);
   const working = () => chat()?.turns.at(-1)?.from === "user";
-  const focusPrompt = () =>
-    composer?.querySelector<HTMLElement>(".culmen-prompt-editor__field")?.focus();
+  const promptField = () =>
+    composer?.querySelector<HTMLElement>(".culmen-prompt-editor__field") ?? undefined;
+  const focusPrompt = () => {
+    if (!promptField()?.checkVisibility()) go({ artifact: false });
+    flush();
+    promptField()?.focus();
+  };
 
   const start = () => {
     go({ chat: fresh, artifact: false });
@@ -229,8 +236,6 @@ function Assistant(props: { initial?: Partial<Place> }) {
     <AppShell.Root>
       <Sidebar.Provider
         style={{
-          "--culmen-sidebar-height": "45.5rem",
-          "inline-size": "78rem",
           "font-family": "var(--culmen-font-family-text)",
           color: "var(--culmen-color-fg-default)",
         }}
@@ -282,20 +287,24 @@ function Assistant(props: { initial?: Partial<Place> }) {
           style={{
             display: "grid",
             "grid-template-rows": "auto minmax(0, 1fr)",
-            "block-size": "45.5rem",
+            "grid-template-columns": "minmax(0, 1fr)",
+            "block-size": "100dvh",
           }}
         >
           <header
             style={{
               display: "flex",
+              "flex-wrap": "wrap",
               "align-items": "center",
-              gap: "0.75rem",
+              gap: "0.5rem 0.75rem",
               padding: "0.5rem 1rem",
               "border-block-end": border,
             }}
           >
             <Sidebar.Trigger />
-            <h1 style={{ margin: 0, flex: 1, "font-size": "var(--culmen-font-size-400)" }}>
+            <h1
+              style={{ margin: 0, flex: "1 1 12rem", "font-size": "var(--culmen-font-size-400)" }}
+            >
               {chat()?.title ?? "New chat"}
             </h1>
             <Show when={working()}>
@@ -331,99 +340,98 @@ function Assistant(props: { initial?: Partial<Place> }) {
               onClick={() => setHelp(true)}
             />
           </header>
-          <div
-            style={{
-              display: "grid",
-              "grid-template-columns": artifact() ? "minmax(0, 1fr) 30rem" : "minmax(0, 1fr)",
-              "min-block-size": 0,
-            }}
+          <SplitView.Root
+            open={artifact() !== undefined}
+            style={{ "--culmen-split-view-list-size": "max(50%, 100% - 30rem)" }}
           >
-            <div
-              style={{
-                display: "grid",
-                "grid-template-rows": "minmax(0, 1fr) auto",
-                "min-block-size": 0,
-                "max-inline-size": "48rem",
-                "inline-size": "100%",
-                "justify-self": "center",
-              }}
-            >
-              <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>
-                <Show
-                  when={chat()}
-                  fallback={
-                    <div
-                      style={{
-                        display: "grid",
-                        "place-content": "center",
-                        "text-align": "center",
-                        "block-size": "100%",
-                        gap: "0.5rem",
-                      }}
-                    >
-                      <h2 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
-                        What are you working on?
-                      </h2>
-                      <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>
-                        Press <Kbd>/</Kbd> to start writing.
-                      </p>
-                    </div>
-                  }
-                >
-                  {(current) => (
-                    <Conversation aria-label={current().title}>
-                      <For each={current().turns}>
-                        {(turn) => (
-                          <div style={{ display: "grid", gap: "0.5rem" }}>
-                            <Show when={turn.tool}>
-                              {(tool) => (
-                                <ToolCall tool={tool()} state="succeeded">
-                                  path: src/retry.ts
-                                </ToolCall>
-                              )}
-                            </Show>
-                            <Show
-                              when={turn.from === "assistant"}
-                              fallback={
-                                <Message from="user" author="You">
-                                  {turn.text}
-                                </Message>
-                              }
-                            >
-                              <Answer text={turn.text} />
-                            </Show>
-                          </div>
-                        )}
-                      </For>
-                    </Conversation>
-                  )}
-                </Show>
-              </div>
+            <SplitView.List>
               <div
-                ref={composer}
-                style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}
+                style={{
+                  display: "grid",
+                  "block-size": "100%",
+                  "grid-template-rows": "minmax(0, 1fr) auto",
+                  "grid-template-columns": "minmax(0, 48rem)",
+                  "justify-content": "center",
+                }}
               >
-                <Show when={chat() === undefined}>
-                  <Suggestions
-                    aria-label="Suggested prompts"
-                    items={["Draft a release note", "Explain this error", "Plan a migration"]}
-                    onSelect={send}
+                <div style={{ "min-block-size": 0, padding: "1rem 1.5rem" }}>
+                  <Show
+                    when={chat()}
+                    fallback={
+                      <div
+                        style={{
+                          display: "grid",
+                          "place-content": "center",
+                          "text-align": "center",
+                          "block-size": "100%",
+                          gap: "0.5rem",
+                        }}
+                      >
+                        <h2 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>
+                          What are you working on?
+                        </h2>
+                        <p style={{ margin: 0, color: "var(--culmen-color-fg-muted)" }}>
+                          Press <Kbd>/</Kbd> to start writing.
+                        </p>
+                      </div>
+                    }
+                  >
+                    {(current) => (
+                      <Conversation aria-label={current().title}>
+                        <For each={current().turns}>
+                          {(turn) => (
+                            <div style={{ display: "grid", gap: "0.5rem" }}>
+                              <Show when={turn.tool}>
+                                {(tool) => (
+                                  <ToolCall tool={tool()} state="succeeded">
+                                    path: src/retry.ts
+                                  </ToolCall>
+                                )}
+                              </Show>
+                              <Show
+                                when={turn.from === "assistant"}
+                                fallback={
+                                  <Message from="user" author="You">
+                                    {turn.text}
+                                  </Message>
+                                }
+                              >
+                                <Answer text={turn.text} />
+                              </Show>
+                            </div>
+                          )}
+                        </For>
+                      </Conversation>
+                    )}
+                  </Show>
+                </div>
+                <div
+                  ref={composer}
+                  style={{ display: "grid", gap: "0.75rem", padding: "0 1.5rem 1.5rem" }}
+                >
+                  <Show when={chat() === undefined}>
+                    <Suggestions
+                      aria-label="Suggested prompts"
+                      items={["Draft a release note", "Explain this error", "Plan a migration"]}
+                      onSelect={send}
+                    />
+                  </Show>
+                  <PromptEditor
+                    aria-label="Message the assistant"
+                    aria-keyshortcuts="/"
+                    placeholder="Ask anything, @ to mention a file, / for a command"
+                    mentions={files}
+                    commands={commands}
+                    onSubmit={(value) => send(display(value))}
                   />
-                </Show>
-                <PromptEditor
-                  aria-label="Message the assistant"
-                  aria-keyshortcuts="/"
-                  placeholder="Ask anything, @ to mention a file, / for a command"
-                  mentions={files}
-                  commands={commands}
-                  onSubmit={(value) => send(display(value))}
-                />
+                </div>
               </div>
-            </div>
+            </SplitView.List>
             <Show when={artifact()}>
               {(shown) => (
-                <aside
+                <SplitView.Detail
                   id="artifact"
+                  role="complementary"
                   aria-labelledby="artifact-title"
                   style={{
                     display: "grid",
@@ -431,8 +439,6 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     "grid-template-columns": "minmax(0, 1fr)",
                     gap: "0.75rem",
                     padding: "1rem",
-                    overflow: "auto",
-                    "border-inline-start": border,
                   }}
                 >
                   <header style={{ display: "flex", "align-items": "center", gap: "0.5rem" }}>
@@ -450,10 +456,10 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     />
                   </header>
                   <CodeBlock code={shown().code} language={shown().language} />
-                </aside>
+                </SplitView.Detail>
               )}
             </Show>
-          </div>
+          </SplitView.Root>
         </Sidebar.Inset>
         <CommandPalette
           shortcut="mod+k"
@@ -508,5 +514,6 @@ export const AssistantChatOpen: Story = {
 };
 
 export const AssistantArtifactOpen: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => <Assistant initial={{ chat: "retry-helper", artifact: true }} />,
 };

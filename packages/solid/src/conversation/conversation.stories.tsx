@@ -66,9 +66,9 @@ export const StreamingReply: Story = {
   render: (args) => {
     const replay = createReplay(answer);
     return (
-      <Stack align="start">
+      <Stack align="start" style={{ "inline-size": "22rem" }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
-        <Stack style={{ "inline-size": "22rem", "block-size": "22rem" }}>
+        <Stack style={{ "inline-size": "100%", "block-size": "22rem" }}>
           <Conversation {...args}>
             <Turns turns={turns.slice(2)} />
             <Message from="user" author="You">

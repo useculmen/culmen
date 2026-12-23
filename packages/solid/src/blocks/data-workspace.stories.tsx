@@ -227,7 +227,7 @@ const openOrders = () => {
 
 const edge = "var(--culmen-space-4)";
 
-function DataWorkspace(props: { initial?: Partial<Place>; inlineSize?: string }) {
+function DataWorkspace(props: { initial?: Partial<Place> }) {
   const url = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const { source, staged } = openOrders();
@@ -284,8 +284,7 @@ function DataWorkspace(props: { initial?: Partial<Place>; inlineSize?: string })
     <AppShell.Root>
       <div
         style={{
-          "inline-size": props.inlineSize ?? "min(78rem, 100vw)",
-          "block-size": "45.5rem",
+          "block-size": "100dvh",
           "box-sizing": "border-box",
           display: "grid",
           "grid-template-rows": "auto minmax(0, 1fr)",
@@ -404,13 +403,17 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const OrdersAll: Story = { render: () => <DataWorkspace /> };
+export const OrdersAll: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => <DataWorkspace />,
+};
 
 export const OrdersToShip: Story = {
   render: () => <DataWorkspace initial={{ view: "to-ship" }} />,
 };
 
 export const OrdersViewChanged: Story = {
+  parameters: { phoneHeight: 896 },
   render: () => (
     <DataWorkspace
       initial={{
@@ -430,23 +433,5 @@ export const OrdersNothingFound: Story = {
     <DataWorkspace
       initial={{ filters: [{ key: "shipBy", operator: "at-least", values: ["2027-01-01"] }] }}
     />
-  ),
-};
-
-const phone = {
-  screenshot: { width: 392, height: 760 },
-  layout: "fullscreen",
-  docs: { story: { height: "48rem" } },
-};
-
-export const OrdersPhone: Story = {
-  parameters: phone,
-  render: () => <DataWorkspace inlineSize="22.5rem" />,
-};
-
-export const OrdersPhoneViewChanged: Story = {
-  parameters: phone,
-  render: () => (
-    <DataWorkspace inlineSize="22.5rem" initial={{ view: "to-ship", groupBy: "packer" }} />
   ),
 };

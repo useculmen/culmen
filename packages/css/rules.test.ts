@@ -75,6 +75,16 @@ describe.each(sheets)("%s.css", (_, css) => {
     expect(hovers).toEqual([]);
   });
 
+  test.runIf(css.includes(":not(:hover"))(
+    "hides a control only where there is no touch screen, and never while it has focus",
+    () => {
+      expect(css.match(/:not\(:hover(?!, :focus-within\))/g)).toBeNull();
+      expect(unique(all(css, /@media ([^{]+) \{[^@]*?:not\(:hover/g))).toEqual([
+        "(hover: hover) and (not (any-pointer: coarse))",
+      ]);
+    },
+  );
+
   test.runIf(css.includes("::placeholder"))(
     "sets field text to at least 1rem on touch screens, so iOS does not zoom in",
     () => {

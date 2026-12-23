@@ -98,7 +98,7 @@ function Details(props: { title: string; children: JSX.Element }) {
   );
 }
 
-function RecordPage(props: { status?: Status; inlineSize?: string }) {
+function RecordPage(props: { status?: Status }) {
   const [status, setStatus] = createSignal<Status>(untrack(() => props.status ?? "Packed"));
   let title!: HTMLHeadingElement;
 
@@ -108,8 +108,10 @@ function RecordPage(props: { status?: Status; inlineSize?: string }) {
     <AppShell.Root>
       <div
         style={{
-          "inline-size": props.inlineSize ?? "min(78rem, 100vw)",
           "box-sizing": "border-box",
+          "inline-size": "100%",
+          "max-inline-size": "80rem",
+          "margin-inline": "auto",
           padding: "var(--culmen-space-4)",
         }}
       >
@@ -284,16 +286,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const RecordOrder: Story = { render: () => <RecordPage /> };
+export const RecordOrder: Story = {
+  parameters: { phoneHeight: 1540 },
+  render: () => <RecordPage />,
+};
 
 export const RecordOrderShipped: Story = { render: () => <RecordPage status="Shipped" /> };
 
 export const RecordOrderCancelled: Story = { render: () => <RecordPage status="Cancelled" /> };
-
-export const RecordPhone: Story = {
-  parameters: {
-    screenshot: { width: 392, height: 1540 },
-    docs: { story: { height: "48rem" } },
-  },
-  render: () => <RecordPage inlineSize="22.5rem" />,
-};
