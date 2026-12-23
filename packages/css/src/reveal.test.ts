@@ -18,6 +18,7 @@ const revealed = {
   "flow-canvas": [".culmen-flow-canvas__node", ".culmen-flow-canvas__menu"],
   "inline-edit": [".culmen-inline-edit__value", ".culmen-inline-edit__icon"],
   "memory-panel": [".culmen-memory-panel__item", ".culmen-memory-panel__forget"],
+  "permission-rules": [".culmen-permission-rules__item", ".culmen-permission-rules__remove"],
   "plan-review": [".culmen-plan-review__step", ".culmen-plan-review__comment"],
   reactions: [".culmen-reactions", ".culmen-reactions__add"],
 } as const;

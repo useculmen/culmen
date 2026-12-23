@@ -47,6 +47,7 @@ const freeText = {
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
   meter: ".culmen-meter__label",
+  "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
   plan: ".culmen-plan__title, .culmen-plan__label",
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
