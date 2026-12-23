@@ -254,12 +254,18 @@ const Gallery = (props: { icons: readonly IconSource[] }) => (
   </ul>
 );
 
-export const AllIcons: Story = { render: () => <Gallery icons={iconNames} /> };
+const wholeGallery = { screenshot: { width: 1024, height: 1760 } };
+
+export const AllIcons: Story = {
+  parameters: wholeGallery,
+  render: () => <Gallery icons={iconNames} />,
+};
 
 const filledByName = new Map<string, IconSource>(
   Object.values(filledIcons).map((icon) => [icon.name, icon]),
 );
 
 export const AllFilledIcons: Story = {
+  parameters: wholeGallery,
   render: () => <Gallery icons={iconNames.map((name) => filledByName.get(name)!)} />,
 };
