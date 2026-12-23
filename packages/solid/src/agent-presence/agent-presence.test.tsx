@@ -49,7 +49,8 @@ test("frames the control an agent uses, waits with it, follows it and then leave
   expect(frame().dataset["state"]).toBe("waiting");
   expect(offset()).toBeCloseTo(0);
   window.scrollBy(0, 60);
-  await expect.poll(offset).toBeCloseTo(0);
+  await new Promise(requestAnimationFrame);
+  expect(offset()).toBeCloseTo(0);
   resolve(true);
   expect((await act).ok).toBe(true);
   expect(frame().dataset["state"]).toBe("acting");
