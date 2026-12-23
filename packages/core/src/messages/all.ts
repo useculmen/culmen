@@ -32,6 +32,7 @@ export * from "./file-changes.ts";
 export * from "./file-upload.ts";
 export * from "./filter.ts";
 export * from "./filter-bar.ts";
+export * from "./image-cropper.ts";
 export * from "./inline-edit.ts";
 export * from "./flow-canvas.ts";
 export * from "./gantt.ts";

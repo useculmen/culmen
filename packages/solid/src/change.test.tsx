@@ -480,6 +480,8 @@ start();`)}
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
     )),
   },
+    )),
+  },
   {
     name: "Empty controlled RadioGroup",
     ...pressed,
