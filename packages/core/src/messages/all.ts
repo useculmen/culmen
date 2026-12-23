@@ -50,6 +50,7 @@ export * from "./reasoning.ts";
 export * from "./resizable.ts";
 export * from "./run-timeline.ts";
 export * from "./run-tree.ts";
+export * from "./scheduler.ts";
 export * from "./segmented-bar.ts";
 export * from "./select.ts";
 export * from "./sidebar.ts";

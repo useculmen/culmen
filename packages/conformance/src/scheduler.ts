@@ -1,0 +1,453 @@
+import "@culmen/tokens/theme.css";
+import { changedBy, type ComponentSpec } from "@culmen/core";
+import type {
+  ScheduleChangeDetails,
+  ScheduledEvent,
+  ScheduleView,
+} from "@culmen/core/engines/time";
+import spec from "@culmen/core/specs/scheduler";
+import axe from "axe-core";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { renderMarkup, structure, type Structure } from "./markup.ts";
+
+export const schedulerFixture = {
+  "aria-label": "Team calendar",
+  defaultDate: "2027-03-22",
+  now: "2027-03-23T10:20",
+  defaultEvents: [
+    { id: "offsite", title: "Offsite", start: "2027-03-25", end: "2027-03-26" },
+    { id: "standup", title: "Standup", start: "2027-03-22T09:00", end: "2027-03-22T09:30" },
+    { id: "review", title: "Review", start: "2027-03-22T09:15", end: "2027-03-22T11:00" },
+    { id: "lunch", title: "Lunch", start: "2027-03-23T12:00Z", end: "2027-03-23T13:00Z" },
+  ] as ScheduledEvent[],
+};
+
+export interface SchedulerContract {
+  class?: string;
+  defaultEvents?: ScheduledEvent[];
+  defaultView?: ScheduleView;
+  editable?: boolean;
+  onEventsChange?: (events: ScheduledEvent[], details: ScheduleChangeDetails) => void;
+  onSlotSelect?: (slot: { start: string; end: string }) => void;
+}
+
+export type Render = (props: SchedulerContract, container: HTMLElement) => () => void;
+
+const ignored = new Set(["data-slot", "style"]);
+
+const contract = (node: Structure): Structure => ({
+  ...node,
+  attributes: Object.fromEntries(
+    Object.entries(node.attributes).filter(([name]) => !ignored.has(name)),
+  ),
+  children: node.children.map(contract),
+});
+
+const watch = () => vi.fn<NonNullable<SchedulerContract["onEventsChange"]>>();
+
+const heard = () =>
+  [...document.querySelectorAll('[aria-live="assertive"], [role="alert"]')]
+    .map((region) => region.textContent)
+    .join(" ");
+
+const focused = () =>
+  document.activeElement?.querySelector(".culmen-scheduler__title")?.textContent;
+
+const dragBy = async (target: HTMLElement, x: number, y: number, touch = false) => {
+  const box = target.getBoundingClientRect();
+  const from = { x: box.x + box.width / 2, y: box.y + Math.min(box.height / 2, 14) };
+  const send = (type: string, part: number) =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        pointerType: touch ? "touch" : "mouse",
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX: from.x + x * part,
+        clientY: from.y + y * part,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  send("pointerdown", 0);
+  for (const part of [0.25, 0.5, 1]) send("pointermove", part);
+  send("pointerup", 1);
+};
+
+const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+
+export function describeScheduler(render: Render, { scripted = true } = {}) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = (props: SchedulerContract = {}) => {
+    const host = document.createElement("main");
+    host.style.cssText =
+      "inline-size: 64rem; block-size: 40rem; background: var(--culmen-color-bg-canvas)";
+    document.body.append(host);
+    disposers.push(render(props, host));
+    const root = host.querySelector<HTMLElement>(".culmen-scheduler")!;
+    const events = () => [...root.querySelectorAll<HTMLElement>(".culmen-scheduler__event")];
+    const event = (title: string) =>
+      events().find(
+        (entry) => entry.querySelector(".culmen-scheduler__title")!.textContent === title,
+      )!;
+    const press = (label: string) =>
+      userEvent.click(
+        [...root.querySelectorAll<HTMLElement>(".culmen-scheduler__toolbar button")].find(
+          (button) => (button.getAttribute("aria-label") ?? button.textContent) === label,
+        )!,
+      );
+    const period = () => root.querySelector(".culmen-scheduler__period")!.textContent;
+    return { root, event, events, press, period };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  test.each(["light", "dark"])("Scheduler passes axe in %s mode", async (mode) => {
+    document.body.dataset.mode = mode;
+    mount();
+    const { violations } = await axe.run(document.body);
+    expect(violations.map((violation) => violation.id)).toEqual([]);
+  });
+
+  describe("Scheduler spec conformance", () => {
+    test("renders the markup in the spec", () => {
+      const expected = document.createElement("div");
+      disposers.push(renderMarkup(spec as ComponentSpec)({}, expected));
+      expect(contract(structure(mount().root))).toEqual(
+        contract(structure(expected.firstElementChild!)),
+      );
+    });
+
+    test("every event says when it is, and one of them is a tab stop", () => {
+      const { events } = mount();
+      expect(events().map((entry) => entry.getAttribute("aria-label"))).toEqual([
+        "Offsite, Thu, Mar 25 – Fri, Mar 26",
+        "Standup 9:00 – 9:30 AM, Mon, Mar 22",
+        "Review 9:15 – 11:00 AM, Mon, Mar 22",
+        "Lunch 12:00 – 1:00 PM, Tue, Mar 23",
+      ]);
+      expect(events().filter((entry) => entry.tabIndex === 0)).toHaveLength(1);
+    });
+
+    test("defines every documented CSS variable and forwards class", () => {
+      const { root } = mount({ class: "app-calendar" });
+      const style = getComputedStyle(root);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+      expect(root.classList.contains("app-calendar")).toBe(true);
+    });
+  });
+
+  describe.runIf(scripted)("Scheduler behavior", () => {
+    test("events that overlap sit beside each other", () => {
+      const { event } = mount();
+      const [standup, review] = [event("Standup"), event("Review")].map((entry) =>
+        entry.getBoundingClientRect(),
+      );
+      expect(review!.left).toBeGreaterThanOrEqual(standup!.right);
+      expect(review!.height).toBeGreaterThan(standup!.height * 2);
+    });
+
+    test("shows a day, a week or a month and steps through them", async () => {
+      const { press, period, events } = mount();
+      expect(period()).toBe("March 22 – 28, 2027");
+      await press("Next");
+      expect(period()).toBe("March 29 – April 4, 2027");
+      expect(events()).toHaveLength(0);
+      await press("Today");
+      await press("Month");
+      expect(period()).toBe("March 2027");
+      expect(events()).toHaveLength(4);
+      await press("Day");
+      expect(period()).toBe("Tuesday, March 23, 2027");
+      expect(events()).toHaveLength(1);
+    });
+
+    test("the arrow keys go to the events beside", async () => {
+      const { event } = mount();
+      event("Standup").focus();
+      const visited: (string | null | undefined)[] = [];
+      for (const key of ["ArrowDown", "ArrowRight", "ArrowRight", "ArrowLeft", "ArrowUp"]) {
+        await userEvent.keyboard(`{${key}}`);
+        visited.push(focused());
+      }
+      expect(visited).toEqual(["Review", "Lunch", "Offsite", "Lunch", "Lunch"]);
+    });
+
+    test("the keyboard moves an event to another day and time in one change", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ onEventsChange });
+      event("Lunch").focus();
+      await userEvent.keyboard(" ");
+      await expect.poll(heard).toContain("Picked up Lunch, Tue, Mar 23, 12:00 – 1:00 PM.");
+      await userEvent.keyboard("{ArrowRight}{ArrowDown}{ArrowDown}");
+      await expect.poll(heard).toContain("Wed, Mar 24, 12:30 – 1:30 PM.");
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await userEvent.keyboard(" ");
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      const [events, details] = onEventsChange.mock.calls[0]!;
+      expect(events[3]).toMatchObject({ start: "2027-03-24T12:30Z", end: "2027-03-24T13:30Z" });
+      expect(details).toMatchObject({
+        reason: "move-key",
+        source: "keyboard",
+        move: { event: "lunch", to: { start: "2027-03-24T12:30Z" } },
+      });
+      expect(changedBy(details)).toBe("person");
+      expect(focused()).toBe("Lunch");
+    });
+
+    test("Shift with an arrow key changes when an event ends", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ onEventsChange });
+      event("Standup").focus();
+      await userEvent.keyboard(" {Shift>}{ArrowDown}{/Shift} ");
+      expect(onEventsChange.mock.calls[0]![1].move.to).toEqual({
+        start: "2027-03-22T09:00",
+        end: "2027-03-22T09:45",
+      });
+      event("Offsite").focus();
+      await userEvent.keyboard(" {Shift>}{ArrowRight}{/Shift} ");
+      expect(onEventsChange.mock.calls[1]![1].move.to.end).toBe("2027-03-27");
+    });
+
+    test("one pick up can move an event and change its length", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ onEventsChange });
+      event("Standup").focus();
+      await userEvent.keyboard(" {Shift>}{ArrowDown}{/Shift}{ArrowRight}{ArrowDown} ");
+      expect(onEventsChange.mock.calls[0]![1].move.to).toEqual({
+        start: "2027-03-23T09:15",
+        end: "2027-03-23T10:00",
+      });
+    });
+
+    test("an event past midnight moves as one, from either day", async () => {
+      const onEventsChange = watch();
+      const { root, events } = mount({
+        onEventsChange,
+        defaultEvents: [
+          { id: "night", title: "Night", start: "2027-03-22T22:00", end: "2027-03-23T06:00" },
+        ],
+      });
+      expect(events()).toHaveLength(2);
+      events()[1]!.focus();
+      await userEvent.keyboard(" {ArrowUp}{Shift>}{ArrowUp}{/Shift} ");
+      expect(onEventsChange.mock.calls[0]![1].move.to).toEqual({
+        start: "2027-03-22T21:45",
+        end: "2027-03-23T05:30",
+      });
+      const day = root.querySelector(".culmen-scheduler__times .culmen-scheduler__track")!;
+      await dragBy(events()[0]!, 0, day.getBoundingClientRect().height / 24);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(2);
+      expect(onEventsChange.mock.calls[1]![1].move.to.start).toBe("2027-03-22T22:45");
+    });
+
+    test("focus stays with an event that loses the part that had it", async () => {
+      const { events } = mount({
+        defaultEvents: [
+          { id: "night", title: "Night", start: "2027-03-22T22:00", end: "2027-03-23T00:15" },
+        ],
+      });
+      events()[1]!.focus();
+      await userEvent.keyboard(" {ArrowUp} ");
+      await expect.poll(() => events().length).toBe(1);
+      await expect.poll(focused).toBe("Night");
+    });
+
+    test("focus follows an event into a full day of the month", async () => {
+      const { root, event } = mount({
+        defaultView: "month",
+        defaultEvents: ["a", "b", "c", "d"].map((id) => ({
+          id,
+          title: id,
+          start: id === "d" ? "2027-03-09T18:00" : "2027-03-10T09:00",
+          end: id === "d" ? "2027-03-09T19:00" : "2027-03-10T10:00",
+        })),
+      });
+      event("d").focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+      const more = () => root.querySelector(".culmen-scheduler__more");
+      await expect.poll(more).not.toBeNull();
+      await expect.poll(() => document.activeElement).toBe(more());
+      await userEvent.keyboard(" ");
+      await expect.poll(focused).toBe("a");
+    });
+
+    test("Escape and a lost focus put the event back", async () => {
+      const onEventsChange = watch();
+      const { event, press } = mount({ onEventsChange });
+      event("Lunch").focus();
+      await userEvent.keyboard(" {ArrowDown}{Escape}");
+      expect(event("Lunch").hasAttribute("data-moving")).toBe(false);
+      await userEvent.keyboard(" {ArrowDown}");
+      await press("Today");
+      expect(event("Lunch").hasAttribute("data-moving")).toBe(false);
+      expect(onEventsChange).not.toHaveBeenCalled();
+    });
+
+    test("dragging moves an event, and its edge changes when it ends", async () => {
+      const onEventsChange = watch();
+      const { root, event } = mount({ onEventsChange });
+      const day = root.querySelector(".culmen-scheduler__times .culmen-scheduler__track")!;
+      const { width, height } = day.getBoundingClientRect();
+      await dragBy(event("Lunch"), width, height / 24);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(1);
+      expect(onEventsChange.mock.calls[0]![1]).toMatchObject({
+        reason: "drag",
+        move: { to: { start: "2027-03-24T13:00Z", end: "2027-03-24T14:00Z" } },
+      });
+      await dragBy(event("Review").querySelector('[data-span-edge="end"]')!, 0, height / 24);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(2);
+      expect(onEventsChange.mock.calls[1]![1].move.to).toEqual({
+        start: "2027-03-22T09:15",
+        end: "2027-03-22T12:00",
+      });
+    });
+
+    test("a drag in the month keeps the clock time, and a finger does not drag", async () => {
+      const onEventsChange = watch();
+      const { root, event } = mount({ onEventsChange, defaultView: "month" });
+      const { width, height } = root
+        .querySelector(".culmen-scheduler__track")!
+        .getBoundingClientRect();
+      await dragBy(event("Lunch"), width / 7, -height, true);
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await dragBy(event("Lunch"), width / 7, -height);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(1);
+      expect(onEventsChange.mock.calls[0]![1].move.to.start).toBe("2027-03-17T12:00Z");
+    });
+
+    test("an event opens with its times, which a form changes without dragging", async () => {
+      const onEventsChange = watch();
+      const { event } = mount({ onEventsChange });
+      event("Standup").focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(dialog).not.toBeNull();
+      expect(dialog()!.textContent).toContain("Mon, Mar 22, 9:00 – 9:30 AM");
+      const date = dialog()!.querySelector<HTMLInputElement>("input")!;
+      await userEvent.fill(date, "3/24/2027");
+      await userEvent.keyboard("{Enter}");
+      const save = [...dialog()!.querySelectorAll("button")].at(-1)!;
+      await userEvent.click(save);
+      await expect
+        .poll(() => dialog()!.textContent)
+        .toContain("The end has to be after the start.");
+      expect(onEventsChange).not.toHaveBeenCalled();
+      const end = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input")[1]!;
+      await userEvent.fill(end, "3/24/2027");
+      await userEvent.keyboard("{Tab}");
+      await userEvent.click(save);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(1);
+      expect(onEventsChange.mock.calls[0]![1]).toMatchObject({
+        reason: "submit",
+        move: { to: { start: "2027-03-24T09:00", end: "2027-03-24T09:30" } },
+      });
+      await expect.poll(dialog).toBeNull();
+      await expect.poll(focused).toBe("Standup");
+    });
+
+    test("a refused form stays open, and a press outside closes it", async () => {
+      const onEventsChange = watch().mockImplementation((_events, details) => details.cancel());
+      const { root, event } = mount({ onEventsChange });
+      await userEvent.click(event("Standup"));
+      await expect.poll(dialog).not.toBeNull();
+      const end = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input")[1]!;
+      await userEvent.fill(end, "3/24/2027");
+      await userEvent.keyboard("{Tab}");
+      await userEvent.click([...dialog()!.querySelectorAll("button")].at(-1)!);
+      await expect.poll(() => dialog()?.textContent).toContain("cannot move to these times");
+      await userEvent.click(root.querySelector(".culmen-scheduler__period")!);
+      await expect.poll(dialog).toBeNull();
+    });
+
+    test("a day with many events opens from the month", async () => {
+      const { root, period, events } = mount({
+        defaultView: "month",
+        defaultEvents: Array.from({ length: 5 }, (_, index) => ({
+          id: String(index),
+          title: `Call ${index}`,
+          start: `2027-03-10T${10 + index}:00`,
+          end: `2027-03-10T${10 + index}:30`,
+        })),
+      });
+      expect(events()).toHaveLength(3);
+      const more = root.querySelector<HTMLElement>(".culmen-scheduler__more")!;
+      expect(more.getAttribute("aria-label")).toBe("2 more on Wed, Mar 10");
+      await userEvent.click(more);
+      expect(period()).toBe("Wednesday, March 10, 2027");
+      expect(events()).toHaveLength(5);
+    });
+
+    test("a refused change leaves the event where it was", async () => {
+      const onEventsChange = watch().mockImplementation((_events, details) => details.cancel());
+      const { event } = mount({ onEventsChange });
+      const before = event("Lunch").getBoundingClientRect().top;
+      event("Lunch").focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+      expect(onEventsChange).toHaveBeenCalledOnce();
+      await expect.poll(heard).toContain("Put Lunch back");
+      await expect.poll(() => event("Lunch").getBoundingClientRect().top).toBe(before);
+    });
+
+    test("a calendar that is only read does not pick up events", async () => {
+      const { root, event } = mount({ editable: false });
+      event("Lunch").focus();
+      await userEvent.keyboard(" ");
+      expect(event("Lunch").hasAttribute("data-moving")).toBe(false);
+      expect(root.querySelector("[data-span-edge]")).toBeNull();
+      await expect.poll(dialog).not.toBeNull();
+    });
+
+    test("a press on empty time gives the app a slot", async () => {
+      const onSlotSelect = vi.fn<NonNullable<SchedulerContract["onSlotSelect"]>>();
+      const { root } = mount({ onSlotSelect });
+      const day = root.querySelectorAll<HTMLElement>(
+        ".culmen-scheduler__times .culmen-scheduler__track",
+      )[2]!;
+      const { height } = day.getBoundingClientRect();
+      await userEvent.click(day, { position: { x: 20, y: (height * 14) / 24 + 1 } });
+      expect(onSlotSelect.mock.calls[0]![0]).toEqual({
+        start: "2027-03-24T14:00",
+        end: "2027-03-24T14:15",
+      });
+      root.querySelector<HTMLElement>('[data-span-id="standup"]')!.click();
+      await expect.poll(dialog).not.toBeNull();
+      await userEvent.click(day, { position: { x: 20, y: (height * 18) / 24 + 1 } });
+      await expect.poll(dialog).toBeNull();
+      expect(onSlotSelect).toHaveBeenCalledOnce();
+    });
+
+    test("a held Space picks an event up once, and the month says when a length stays", async () => {
+      const onEventsChange = watch();
+      const { event, press } = mount({ onEventsChange });
+      await press("Month");
+      await expect.poll(() => event("Standup")).toBeTruthy();
+      event("Standup").focus();
+      await userEvent.keyboard("{ >4}");
+      expect(event("Standup").hasAttribute("data-moving")).toBe(true);
+      await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+      await expect.poll(heard).toContain("The length of Standup cannot change here.");
+      expect(onEventsChange).not.toHaveBeenCalled();
+    });
+
+    test("right-to-left turns the arrow keys around", async () => {
+      document.documentElement.dir = "rtl";
+      onTestFinished(() => document.documentElement.removeAttribute("dir"));
+      const onEventsChange = watch();
+      const { event } = mount({ onEventsChange });
+      event("Lunch").focus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(focused()).toBe("Offsite");
+      event("Lunch").focus();
+      await userEvent.keyboard(" {ArrowLeft} ");
+      expect(onEventsChange.mock.calls[0]![1].move.to.start).toBe("2027-03-24T12:00Z");
+    });
+  });
+}
