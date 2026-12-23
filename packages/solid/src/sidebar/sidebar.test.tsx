@@ -1,9 +1,16 @@
 import "@culmen/css/drawer.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/tooltip.css";
-import { describeSidebar, sidebarFixture } from "@culmen/conformance/sidebar";
+import {
+  describeSidebar,
+  describeSidebarSections,
+  sidebarFixture,
+  sidebarSectionsFixture,
+} from "@culmen/conformance/sidebar";
 import { render } from "@solidjs/web";
-import { flush, For, omit, Show } from "solid-js";
+import type { ChangeDetails } from "@culmen/core";
+import { createSignal, flush, For, omit, Show, untrack } from "solid-js";
+import { SidebarSections } from "./sections.tsx";
 import { Sidebar } from "./sidebar.tsx";
 
 describeSidebar((props, container) => {
@@ -61,6 +68,77 @@ describeSidebar((props, container) => {
     ),
     container,
   );
+  flush();
+  return dispose;
+});
+
+describeSidebarSections((props, container) => {
+  const dispose = render(() => {
+    const [order, setOrder] = createSignal<readonly string[]>(["pinned", "research"]);
+    const [chosen, setChosen] = createSignal<readonly string[]>([]);
+    const [selecting, setSelecting] = createSignal(untrack(() => props.selecting));
+    const change = (details: ChangeDetails, apply: () => void) => {
+      props.onChange?.(details);
+      if (!details.canceled) apply();
+    };
+    return (
+      <Sidebar.Provider defaultOpen={!props.collapsed}>
+        <Sidebar.Root aria-label="Chats" collapsible={props.collapsed ? "icon" : "offcanvas"}>
+          <Sidebar.Content>
+            <Sidebar.Selection
+              active={selecting()}
+              value={chosen()}
+              onValueChange={(value, details) => change(details, () => setChosen(value))}
+            >
+              <SidebarSections
+                sections={order().map((id) => sidebarSectionsFixture.find((one) => one.id === id)!)}
+                onOrderChange={(value, details) => change(details, () => setOrder(value))}
+              >
+                {(section) => (
+                  <Sidebar.Group
+                    label={section().label}
+                    collapsible
+                    defaultOpen={!props.collapsed}
+                    onOpenChange={(_open, details) => props.onChange?.(details)}
+                  >
+                    <Sidebar.Menu>
+                      <For each={section().chats} keyed={(chat) => chat.id}>
+                        {(chat) => (
+                          <Sidebar.MenuItem>
+                            <Sidebar.Select
+                              value={chat().id}
+                              aria-label={`Select ${chat().title}`}
+                            />
+                            <Sidebar.MenuLink href="#" icon="" unread={"unread" in chat()}>
+                              {chat().title}
+                            </Sidebar.MenuLink>
+                            <Sidebar.ItemActions>
+                              <Sidebar.ItemMenu
+                                aria-label={`Actions for ${chat().title}`}
+                                onKeyDown={() => props.onMenuKeyDown?.()}
+                                items={[
+                                  { id: "rename", label: "Rename", onSelect: props.onSelect },
+                                ]}
+                              />
+                            </Sidebar.ItemActions>
+                          </Sidebar.MenuItem>
+                        )}
+                      </For>
+                    </Sidebar.Menu>
+                  </Sidebar.Group>
+                )}
+              </SidebarSections>
+            </Sidebar.Selection>
+          </Sidebar.Content>
+        </Sidebar.Root>
+        <button
+          type="button"
+          aria-label="Select chats"
+          onClick={() => setSelecting((before) => !before)}
+        />
+      </Sidebar.Provider>
+    );
+  }, container);
   flush();
   return dispose;
 });

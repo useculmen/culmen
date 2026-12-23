@@ -1,5 +1,4 @@
-@import "./button.css";
-@import "./icon.css";
+@import "./icon-button.css";
 
 @layer culmen.components {
   .culmen-menu {

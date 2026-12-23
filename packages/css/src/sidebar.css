@@ -1,4 +1,6 @@
 @import "./drawer.css";
+@import "./icon-button.css";
+@import "./menu.css";
 @import "./tooltip.css";
 
 @layer culmen.components {
@@ -7,6 +9,7 @@
     --culmen-sidebar-width-icon: 3.25rem;
     --culmen-sidebar-height: 100dvh;
     --culmen-sidebar-breakpoint: 48rem;
+    --culmen-sidebar-actions-width: var(--culmen-size-control-sm);
     --culmen-sidebar-bg: var(--culmen-color-bg-surface);
     --culmen-sidebar-border: var(--culmen-color-border-default);
 
@@ -138,6 +141,245 @@
     white-space: nowrap;
   }
 
+  button.culmen-sidebar__group-label {
+    flex: 1;
+    gap: var(--culmen-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.35em;
+      block-size: 0.35em;
+      margin-inline: var(--culmen-space-1);
+      border-block-end: var(--culmen-border-width-hairline) solid currentColor;
+      border-inline-end: var(--culmen-border-width-hairline) solid currentColor;
+      rotate: 45deg;
+      transition: rotate var(--culmen-duration-fast) var(--culmen-easing-standard);
+    }
+
+    &[aria-expanded="false"]::after {
+      rotate: -45deg;
+    }
+
+    &[aria-expanded="false"]:dir(rtl)::after {
+      rotate: 135deg;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        transition: none;
+      }
+    }
+  }
+
+  .culmen-sidebar__group-header {
+    display: flex;
+    align-items: center;
+
+    & > .culmen-sidebar__group-label {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .culmen-sidebar__group-actions,
+  .culmen-sidebar__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .culmen-sidebar__handle {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .culmen-sidebar__section[data-dragging] {
+    position: relative;
+    z-index: 1;
+    translate: var(--drag-x, 0) var(--drag-y, 0);
+    background: var(--culmen-sidebar-bg);
+    box-shadow: var(--culmen-shadow-overlay);
+
+    & .culmen-sidebar__handle {
+      cursor: grabbing;
+    }
+  }
+
+  .culmen-sidebar__item {
+    position: relative;
+  }
+
+  .culmen-sidebar__actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--culmen-space-0-5);
+  }
+
+  .culmen-sidebar__entry:has(~ .culmen-sidebar__actions) {
+    @media (hover: none), (any-pointer: coarse) {
+      padding-inline-end: calc(var(--culmen-sidebar-actions-width) + var(--culmen-space-1));
+    }
+
+    @media (hover: hover) {
+      .culmen-sidebar__item:has(
+          > .culmen-sidebar__actions:is(:hover, :focus-within, :has([aria-expanded="true"]))
+        )
+        > &,
+      &:hover {
+        padding-inline-end: calc(var(--culmen-sidebar-actions-width) + var(--culmen-space-1));
+      }
+
+      .culmen-sidebar__item:has(> .culmen-sidebar__actions:hover) > &:not([data-current]) {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+  }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .culmen-sidebar__actions,
+    .culmen-sidebar__group-actions {
+      opacity: 0;
+    }
+
+    .culmen-sidebar__entry:is(:hover, :focus-visible) ~ .culmen-sidebar__actions,
+    .culmen-sidebar__group-header:hover > .culmen-sidebar__group-actions,
+    :is(.culmen-sidebar__actions, .culmen-sidebar__group-actions):is(
+      :hover,
+      :focus-within,
+      :has([aria-expanded="true"])
+    ) {
+      opacity: 1;
+    }
+  }
+
+  .culmen-sidebar__select {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--culmen-size-control-sm);
+    margin: 0;
+    padding-inline: var(--culmen-space-2);
+    border-radius: var(--culmen-radius-control);
+    cursor: pointer;
+    appearance: none;
+
+    &::before,
+    &::after {
+      content: "";
+      box-sizing: border-box;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    &::before {
+      border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+      border-radius: calc(var(--culmen-radius-control) / 2);
+      background: var(--culmen-color-bg-surface);
+    }
+
+    &:checked::before {
+      border-color: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-bg);
+    }
+
+    &:checked::after {
+      margin-inline-start: -0.8125rem;
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+      background: var(--culmen-color-accent-fg);
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+    }
+
+    @media (hover: hover) {
+      &:hover ~ .culmen-sidebar__entry {
+        background: var(--culmen-color-bg-hover);
+      }
+    }
+
+    &:checked ~ .culmen-sidebar__entry {
+      background: var(--culmen-color-accent-subtle);
+    }
+
+    & ~ .culmen-sidebar__entry {
+      padding-inline: calc(var(--culmen-space-2) * 2 + 1rem) var(--culmen-space-2);
+    }
+
+    &:not(:checked) ~ .culmen-sidebar__entry[data-current] {
+      background: transparent;
+    }
+
+    & ~ .culmen-sidebar__actions {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+
+    @media (forced-colors: active) {
+      &:checked::after {
+        background: ButtonText;
+      }
+    }
+  }
+
+  .culmen-sidebar__unread {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--culmen-color-accent-bg);
+
+    .culmen-sidebar__badge + & {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  .culmen-sidebar__entry[data-unread] {
+    font-weight: var(--culmen-font-weight-semibold);
+
+    & > .culmen-sidebar__badge {
+      background: var(--culmen-color-accent-bg);
+      color: var(--culmen-color-accent-fg);
+    }
+  }
+
   .culmen-sidebar__menu {
     display: flex;
     flex-direction: column;
@@ -226,6 +468,8 @@
 
   .culmen-sidebar[data-state="collapsed"][data-collapsible="icon"] {
     .culmen-sidebar__group-label,
+    .culmen-sidebar__group-header,
+    .culmen-sidebar__actions,
     .culmen-sidebar__badge,
     .culmen-sidebar__menu[data-sub] {
       display: none;
@@ -243,6 +487,15 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+
+    .culmen-sidebar__entry:has(.culmen-sidebar__icon) > .culmen-sidebar__unread {
+      position: absolute;
+      inset-block-start: calc(50% - 0.75rem);
+      inset-inline-start: calc(50% + 0.25rem);
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      clip-path: none;
     }
   }
 

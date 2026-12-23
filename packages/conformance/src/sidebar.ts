@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/sidebar";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -220,6 +220,228 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
       } finally {
         await commands.emulateForcedColors(false);
       }
+    });
+  });
+}
+
+export const sidebarSectionsFixture = [
+  {
+    id: "pinned",
+    label: "Pinned",
+    chats: [
+      { id: "launch", title: "Launch plan" },
+      { id: "names", title: "Names", unread: true },
+    ],
+  },
+  { id: "research", label: "Research", chats: [{ id: "prices", title: "Prices" }] },
+] as const;
+
+export interface SidebarSectionsContract {
+  selecting: boolean;
+  onSelect: () => void;
+  onMenuKeyDown?: () => void;
+  onChange?: (details: ChangeDetails) => void;
+  collapsed?: boolean;
+}
+
+export type RenderSections = (props: SidebarSectionsContract, container: HTMLElement) => () => void;
+
+const item = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (found) => found.textContent === name,
+  );
+
+const texts = (elements: readonly HTMLElement[]) => elements.map((element) => element.textContent);
+
+const pick = async (name: string) => {
+  await expect.poll(() => item(name)).toBeDefined();
+  await userEvent.click(item(name)!);
+};
+
+export function describeSidebarSections(render: RenderSections) {
+  let dispose: (() => void) | undefined;
+  document.body.classList.add("culmen");
+
+  afterEach(() => {
+    dispose?.();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  const mount = (props: Partial<SidebarSectionsContract> = {}) => {
+    const host = document.createElement("div");
+    host.style.cssText = "inline-size: 64rem; --culmen-sidebar-breakpoint: 20rem";
+    document.body.append(host);
+    dispose = render({ selecting: false, onSelect: () => {}, ...props }, host);
+    const named = (name: string) => host.querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
+    const labels = () => [...host.querySelectorAll<HTMLElement>(".culmen-sidebar__group-label")];
+    const chosen = () =>
+      [...host.querySelectorAll<HTMLInputElement>(":checked")].map((input) => input.value);
+    return { host, named, labels, chosen };
+  };
+
+  describe("Sidebar sections", () => {
+    test.each([
+      ["light", false],
+      ["dark", true],
+    ] as const)("pass axe in %s mode, selecting: %s", async (mode, selecting) => {
+      document.body.dataset.mode = mode;
+      mount({ selecting });
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
+    });
+
+    test("open and close from the label", async () => {
+      const { host, labels } = mount();
+      const [pinned] = labels();
+      expect(host.querySelectorAll("a")).toHaveLength(3);
+      await userEvent.click(pinned!);
+      expect(pinned!.getAttribute("aria-expanded")).toBe("false");
+      expect(host.querySelectorAll("a")).toHaveLength(1);
+      await userEvent.keyboard("{Enter}");
+      expect(host.querySelectorAll("a")).toHaveLength(3);
+    });
+
+    test("move from the menu of the handle, and keep focus on it", async () => {
+      const { named, labels } = mount();
+      const handle = named("Move Research");
+      handle.focus();
+      await userEvent.keyboard("{Enter}");
+      await pick("Move up");
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      await expect.poll(() => document.activeElement).toBe(handle);
+    });
+
+    test("move by dragging the handle, which does not open its menu", async () => {
+      const { named, labels } = mount();
+      await userEvent.dragAndDrop(named("Move Pinned"), named("Move Research"), {
+        force: true,
+        steps: 8,
+        targetPosition: { x: 8, y: 40 },
+      });
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      expect(named("Move Pinned").getAttribute("aria-expanded")).toBe("false");
+    });
+
+    test("name an unread link", () => {
+      const { host } = mount();
+      const unread = [...host.querySelectorAll("a")].filter((link) =>
+        link.querySelector('[aria-label="Unread"]'),
+      );
+      expect(texts(unread)).toEqual(["Names"]);
+    });
+
+    test("run an action from the menu of a row", async () => {
+      const onSelect = vi.fn();
+      const { named } = mount({ onSelect });
+      const button = named("Actions for Names");
+      button.focus();
+      await userEvent.keyboard("{Enter}");
+      await pick("Rename");
+      expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    test("run no action while Enter is held, and call the app's own key handler", async () => {
+      const onSelect = vi.fn();
+      const onMenuKeyDown = vi.fn();
+      const { named } = mount({ onSelect, onMenuKeyDown });
+      const button = named("Actions for Names");
+      button.focus();
+      await userEvent.hover(button);
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => item("Rename")).toBeDefined();
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => document.activeElement).toBe(button);
+      onMenuKeyDown.mockClear();
+      await userEvent.keyboard("{Enter>12/}");
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(onMenuKeyDown).toHaveBeenCalled();
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
+    test("stay as they are when the app refuses a change", async () => {
+      const reasons: string[] = [];
+      const { host, named, labels, chosen } = mount({
+        selecting: true,
+        onChange: (details) => {
+          reasons.push(details.reason);
+          if (reasons.length !== 3) details.cancel();
+        },
+      });
+      await userEvent.click(labels()[0]!);
+      expect(host.querySelectorAll("a")).toHaveLength(3);
+      await userEvent.click(named("Select Names"));
+      await expect.poll(chosen).toEqual([]);
+      await userEvent.keyboard("{Shift>}");
+      await userEvent.click(named("Select Prices"));
+      await userEvent.keyboard("{/Shift}");
+      await expect.poll(chosen).toEqual(["prices"]);
+      await userEvent.click(named("Move Research"));
+      await pick("Move up");
+      await expect.poll(() => reasons.length).toBe(4);
+      expect(reasons).toEqual(["trigger-press", "item-press", "item-press", "item-press"]);
+      expect(texts(labels())).toEqual(["Pinned", "Research"]);
+    });
+
+    test("keep every link and its place in a sidebar of icons", () => {
+      const { host } = mount({ collapsed: true });
+      const icons = [...host.querySelectorAll(".culmen-sidebar__icon")];
+      expect(icons).toHaveLength(3);
+      expect(new Set(icons.map((icon) => icon.getBoundingClientRect().left)).size).toBe(1);
+      const dot = host.querySelector(".culmen-sidebar__unread")!.getBoundingClientRect();
+      expect(dot.width).toBeGreaterThan(4);
+    });
+
+    test.runIf(server.browser === "chromium")("show the actions of a row when needed", async () => {
+      const { named, host } = mount();
+      const row = named("Actions for Names").closest<HTMLElement>(".culmen-sidebar__actions")!;
+      const opacity = () => getComputedStyle(row).opacity;
+      await commands.movePointerAway();
+      await expect.poll(opacity).toBe("0");
+      await userEvent.hover(host.querySelectorAll("a")[1]!);
+      await expect.poll(opacity).toBe("1");
+      await commands.movePointerAway();
+      await expect.poll(opacity).toBe("0");
+      named("Actions for Names").focus();
+      await expect.poll(opacity).toBe("1");
+    });
+
+    test("select rows, and every row since the last one with Shift", async () => {
+      const { named, chosen, host } = mount({ selecting: true });
+      await userEvent.click(host.querySelector("a")!, { force: true });
+      expect(chosen()).toEqual(["launch"]);
+      await userEvent.keyboard("{Shift>}");
+      await userEvent.click(named("Select Prices"));
+      await userEvent.keyboard("{/Shift}");
+      await expect.poll(chosen).toEqual(["launch", "names", "prices"]);
+      await userEvent.click(named("Select Names"));
+      await expect.poll(chosen).toEqual(["launch", "prices"]);
+    });
+
+    test("select every row since the last one with Shift and Space", async () => {
+      const { named, chosen } = mount({ selecting: true });
+      named("Select Launch plan").focus();
+      await userEvent.keyboard(" ");
+      await expect.poll(chosen).toEqual(["launch"]);
+      named("Select Prices").focus();
+      await userEvent.keyboard("{Shift>} {/Shift}");
+      await expect.poll(chosen).toEqual(["launch", "names", "prices"]);
+    });
+
+    test("forget the last row when selecting ends", async () => {
+      const { named, chosen } = mount({ selecting: true });
+      await userEvent.click(named("Select Launch plan"));
+      await userEvent.click(named("Select chats"));
+      await userEvent.click(named("Select chats"));
+      await userEvent.keyboard("{Shift>}");
+      await userEvent.click(named("Select Prices"));
+      await userEvent.keyboard("{/Shift}");
+      await expect.poll(chosen).toEqual(["launch", "prices"]);
+    });
+
+    test("have no checkbox until rows are being selected", () => {
+      expect(mount().host.querySelector("input")).toBeNull();
     });
   });
 }
