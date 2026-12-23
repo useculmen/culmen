@@ -1,0 +1,86 @@
+@import "./button.css";
+@import "./data-grid.css";
+@import "./icon-button.css";
+@import "./menu.css";
+
+@layer culmen.components {
+  .culmen-pivot-table {
+    --culmen-pivot-table-gap: var(--culmen-space-3);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-pivot-table-gap);
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+  }
+
+  .culmen-pivot-table__fields {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2) var(--culmen-space-5);
+  }
+
+  .culmen-pivot-table__zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1-5);
+    min-inline-size: 0;
+  }
+
+  .culmen-pivot-table__zone-label {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-pivot-table__list {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-pivot-table__item {
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .culmen-pivot-table__field.culmen-button {
+    min-inline-size: 0;
+    max-inline-size: 18rem;
+
+    .culmen-button__label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .culmen-pivot-table__grid.culmen-data-grid {
+    flex: 1 1 auto;
+    block-size: auto;
+  }
+
+  .culmen-pivot-table__notice {
+    flex: none;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-pivot-table__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -22,9 +22,11 @@ import {
   columnAlign,
   columnLayout,
   columnOptions,
+  columnTitle,
   columnType,
   createCellText,
   createGrid,
+  headerBands,
   headerRow,
   suggestionCount,
   rowAt,
@@ -60,6 +62,7 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps {
   collapsedGroups?: readonly string[];
   defaultCollapsedGroups?: readonly string[];
   staged?: StagedChanges;
+  isOutline?: boolean;
   empty?: JSX.Element;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
@@ -123,7 +126,7 @@ function Editor<T extends object>(props: {
   const text = untrack(() => props.editor.text);
   const common = () => ({
     class: "culmen-data-grid__editor",
-    "aria-label": props.column.header,
+    "aria-label": columnTitle(props.column),
     "aria-invalid": props.editor.problem === null ? undefined : ("true" as const),
     "aria-describedby": props.editor.problem === null ? undefined : props.message,
   });
@@ -192,6 +195,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   createEffect(settings, (next) => untrack(() => grid.update(next)), { defer: true });
 
   const columns = createMemo(() => state().columns);
+  const bands = createMemo(() => headerBands(columns()));
+  const firstRow = () => bands().length + 2;
   const layout = createMemo(() => columnLayout(columns()));
   const blocks = createMemo(() => state().blocks);
   const drafts = createMemo(() => state().drafts);
@@ -239,7 +244,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const cellElement = ({ row, key }: GridCell) => {
     const { columns: all, span: drawn } = grid.state();
-    const line = row === headerRow ? head.firstElementChild : rows.children[row - drawn.start];
+    const line = row === headerRow ? head.lastElementChild : rows.children[row - drawn.start];
     return (line?.children[all.findIndex((entry) => entry.key === key)] ??
       line?.firstElementChild ??
       undefined) as HTMLElement | undefined;
@@ -249,7 +254,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const target = event.target as Element;
     const cell = target.closest('[role="gridcell"], [role="columnheader"]');
     if (!cell || cell === over) return undefined;
-    const row = Number(cell.parentElement!.ariaRowIndex) - 2;
+    const row = Number(cell.parentElement!.ariaRowIndex) - untrack(firstRow);
+    if (row < headerRow) return undefined;
     const { active: at, columns: all } = grid.state();
     if (cell.ariaColSpan) return { row, key: at.key };
     const column = all[Number(cell.ariaColIndex) - 1];
@@ -269,7 +275,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   };
 
   const pinnedWidth = (side: "start" | "end") =>
-    [...head.querySelectorAll<HTMLElement>(`[data-pin="${side}"]`)].reduce(
+    [...head.lastElementChild!.querySelectorAll<HTMLElement>(`[data-pin="${side}"]`)].reduce(
       (sum, cell) => sum + cell.offsetWidth,
       0,
     );
@@ -449,7 +455,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const onClick = (event: MouseEvent) => {
     const cell = cellOf(event);
-    const group = cell && grid.state().lines.groupAt(cell.row);
+    const group = cell && (grid.state().lines.groupAt(cell.row) ?? grid.branchAt(cell));
     if (group && !event.shiftKey) {
       grid.toggleGroup(group, changeFrom("group-press", event));
       return;
@@ -462,8 +468,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     const { clientHeight } = viewport;
     hidden = clientHeight === 0;
     if (hidden) return;
-    const rowSize = parseFloat(getComputedStyle(head).height);
-    grid.measure({ size: Math.max(clientHeight - rowSize, rowSize), rowSize });
+    const rowSize = parseFloat(getComputedStyle(head.lastElementChild!).height);
+    const size = clientHeight - rowSize * head.childElementCount;
+    grid.measure({ size: Math.max(size, rowSize), rowSize });
     if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
   };
 
@@ -501,6 +508,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
 
   const Line = (line: { index: number }) => {
     const row = createMemo(() => rowAt(blocks(), lines().rowAt(line.index) ?? -1));
+    const outline = createMemo(() => row()?.outline);
+    const isOpen = createMemo(() => outline()?.isOpen);
     const rowDrafts = createMemo(() => {
       const found = row();
       return found && drafts().get(found.id);
@@ -540,7 +549,20 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     let element!: HTMLDivElement;
     createEffect(texts, (next, last) => writeTexts(element, next, last));
     return (
-      <div ref={element} class="culmen-data-grid__row" role="row" aria-rowindex={line.index + 2}>
+      <div
+        ref={element}
+        class="culmen-data-grid__row"
+        role="row"
+        aria-rowindex={line.index + firstRow()}
+        aria-level={outline()?.level}
+        aria-expanded={isOpen() === undefined ? undefined : isOpen() ? "true" : "false"}
+        data-total={outline()?.isTotal ? "" : undefined}
+        style={
+          outline()?.level === undefined
+            ? undefined
+            : { "--culmen-data-grid-level": String(outline()!.level) }
+        }
+      >
         <For each={columns()}>
           {(column, at) => {
             const status = () =>
@@ -585,14 +607,15 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       style={{
         "--culmen-data-grid-columns": layout().template,
         "--culmen-data-grid-width": layout().width,
+        "--culmen-data-grid-pinned": layout().pinned,
       }}
     >
       <div
         ref={viewport}
         class="culmen-data-grid__viewport"
-        role="grid"
+        role={props.isOutline ? "treegrid" : "grid"}
         aria-label={props["aria-label"]}
-        aria-rowcount={total() === null ? -1 : lines().count + 1}
+        aria-rowcount={total() === null ? -1 : lines().count + firstRow() - 1}
         aria-colcount={columns().length}
         aria-multiselectable="true"
         aria-busy={state().loading ? "true" : undefined}
@@ -609,7 +632,34 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         onDblClick={openAt}
       >
         <div ref={head} class="culmen-data-grid__head" role="rowgroup">
-          <div class="culmen-data-grid__row" role="row" aria-rowindex="1">
+          <For each={bands()} keyed={false}>
+            {(line, at) => (
+              <div
+                class="culmen-data-grid__row culmen-data-grid__bands"
+                role="row"
+                aria-rowindex={at + 1}
+              >
+                <For each={line()} keyed={false}>
+                  {(band) => (
+                    <div
+                      class="culmen-data-grid__band"
+                      role={band().label ? "columnheader" : "presentation"}
+                      aria-colindex={band().label ? band().start : undefined}
+                      aria-colspan={band().label ? band().count : undefined}
+                      data-pin={band().pin}
+                      style={{
+                        "grid-column": `${band().start} / span ${band().count}`,
+                        ...(band().pin && inset(columns()[band().start - 1]!)),
+                      }}
+                    >
+                      <span class="culmen-data-grid__band-label">{band().label}</span>
+                    </div>
+                  )}
+                </For>
+              </div>
+            )}
+          </For>
+          <div class="culmen-data-grid__row" role="row" aria-rowindex={firstRow() - 1}>
             <For each={columns()}>
               {(column, at) => (
                 <div
@@ -655,7 +705,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                       <div
                         class="culmen-data-grid__row culmen-data-grid__group"
                         role="row"
-                        aria-rowindex={index() + 2}
+                        aria-rowindex={index() + firstRow()}
                       >
                         <div
                           class="culmen-data-grid__group-label"
@@ -684,7 +734,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
               <div
                 class="culmen-data-grid__layer"
                 role="row"
-                aria-rowindex={at().row + 2}
+                aria-rowindex={at().row + firstRow()}
                 style={{ translate: `0 calc(${at().row} * var(--culmen-data-grid-row-size))` }}
               >
                 <div

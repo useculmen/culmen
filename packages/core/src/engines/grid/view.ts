@@ -3,6 +3,7 @@ import type { FilterField, GridFilter } from "../../filter.ts";
 
 export interface GridColumn<T extends object>
   extends DataTableColumn<T>, Pick<FilterField, "type" | "options"> {
+  bands?: readonly string[];
   width?: number;
   minWidth?: number;
   pin?: "start" | "end";

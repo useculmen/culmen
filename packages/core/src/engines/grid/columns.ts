@@ -27,9 +27,43 @@ export const arrangeColumns = <C extends { pin?: "start" | "end" }>(columns: rea
 const widthOf = <T extends object>({ width, minWidth }: GridColumn<T>) =>
   width === undefined ? (minWidth ?? defaultWidth) : Math.max(width, minWidth ?? 0);
 
+export const columnTitle = <T extends object>({ bands = [], header }: GridColumn<T>): string =>
+  [...bands, header].join(", ");
+
+export const headerRows = <T extends object>(columns: readonly GridColumn<T>[]): number =>
+  1 + Math.max(0, ...columns.map(({ bands = [] }) => bands.length));
+
+export interface HeaderBand {
+  label: string;
+  start: number;
+  count: number;
+  pin?: "start" | "end";
+}
+
+export const headerBands = <T extends object>(
+  columns: readonly GridColumn<T>[],
+): readonly (readonly HeaderBand[])[] =>
+  Array.from({ length: headerRows(columns) - 1 }, (_, level) => {
+    const line: HeaderBand[] = [];
+    let last: GridColumn<T> | undefined;
+    for (const [at, column] of columns.entries()) {
+      const { bands = [], pin } = column;
+      const continues =
+        last !== undefined &&
+        last.pin === pin &&
+        ((last.bands ?? [])[level] !== undefined) === (bands[level] !== undefined) &&
+        bands.slice(0, level + 1).every((label, depth) => label === last!.bands?.[depth]);
+      if (continues) line.at(-1)!.count += 1;
+      else line.push({ label: bands[level] ?? "", start: at + 1, count: 1, ...(pin && { pin }) });
+      last = column;
+    }
+    return line;
+  });
+
 export interface ColumnLayout {
   template: string;
   width: string;
+  pinned: string;
   insets: ReadonlyMap<string, string>;
 }
 
@@ -54,6 +88,7 @@ export const columnLayout = <T extends object>(columns: readonly GridColumn<T>[]
           : `${widthOf(column)}rem`,
       )
       .join(" "),
+    pinned: `${columns.reduce((sum, column) => sum + (column.pin === "start" ? widthOf(column) : 0), 0)}rem`,
     width: `${columns.reduce((sum, column) => sum + widthOf(column), 0)}rem`,
     insets,
   };

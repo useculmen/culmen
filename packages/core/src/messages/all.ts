@@ -36,6 +36,7 @@ export * from "./message-actions.ts";
 export * from "./number-field.ts";
 export * from "./pagination.ts";
 export * from "./password-field.ts";
+export * from "./pivot-table.ts";
 export * from "./plan-review.ts";
 export * from "./plan.ts";
 export * from "./prompt-editor.ts";
