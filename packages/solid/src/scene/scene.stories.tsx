@@ -31,6 +31,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const AllScenes: Story = {
+  parameters: { screenshot: { width: 800, height: 600 } },
   render: () => (
     <ul
       style={{
