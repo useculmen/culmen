@@ -1,6 +1,6 @@
 import type { ChangeDetails } from "@culmen/core";
 import { changeFrom, createTextRestore, type TextControl } from "@culmen/core/controls";
-import { useMemo, useRef, useState, type InputEvent, type Ref } from "react";
+import { useMemo, useRef, useState, type InputEvent, type Ref, type RefObject } from "react";
 import { mergeRefs } from "./refs.ts";
 
 interface TextChangeProps<Control extends TextControl> {
@@ -9,6 +9,7 @@ interface TextChangeProps<Control extends TextControl> {
   onValueChange: ((value: string, details: ChangeDetails) => void) | undefined;
   onInput: ((event: InputEvent<Control>) => void) | undefined;
   ref: Ref<Control> | undefined;
+  own?: RefObject<Control | null>;
 }
 
 export function useTextChange<Control extends TextControl>({
@@ -17,19 +18,20 @@ export function useTextChange<Control extends TextControl>({
   onValueChange,
   onInput,
   ref,
+  own,
 }: TextChangeProps<Control>) {
   const [text] = useState(createTextRestore);
   const last = useRef<string>(undefined);
   return {
     ref: useMemo(
       () =>
-        mergeRefs<Control>(ref, (control) => {
+        mergeRefs<Control>(ref, own, (control) => {
           if (!control) return;
           const remember = () => text.remember(control);
           control.addEventListener("beforeinput", remember);
           return () => control.removeEventListener("beforeinput", remember);
         }),
-      [ref, text],
+      [ref, own, text],
     ),
     onInput: (event: InputEvent<Control>) => {
       const control = event.currentTarget;

@@ -1,0 +1,277 @@
+import type { ChangeDetails } from "@culmen/core";
+import { act, type ReactNode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { Checkbox } from "./checkbox/checkbox.tsx";
+import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
+import { NativeSelect } from "./native-select/native-select.tsx";
+import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { mountWith } from "./story-support/mount.tsx";
+import { Switch } from "./switch/switch.tsx";
+import { TextArea } from "./text-area/text-area.tsx";
+
+let form: HTMLFormElement;
+
+beforeEach(() => {
+  form = document.body.appendChild(document.createElement("form"));
+  return () => form.remove();
+});
+
+const sent = () => new FormData(form).getAll("n");
+const own = { label: "Choice", name: "n" };
+
+const show = <T,>(first: T, view: (given: T) => ReactNode) => {
+  const { dispose, set } = mountWith(first, view, form);
+  onTestFinished(dispose);
+  return set;
+};
+
+const reset = async () => {
+  form.reset();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+};
+
+const box = (value: string) => form.querySelector<HTMLInputElement>(`[value="${value}"]`)!;
+
+const hydrate = async (view: (invalid: boolean) => ReactNode, enter: () => void) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  form.innerHTML = renderToString(view(false));
+  enter();
+  const root = await act(async () => hydrateRoot(form, view(false)));
+  await act(async () => root.render(view(true)));
+  onTestFinished(async () => {
+    await act(async () => root.unmount());
+    vi.unstubAllGlobals();
+  });
+};
+
+describe("what a person enters before React hydrates", () => {
+  test.each<[string, (invalid: boolean) => ReactNode, () => void]>([
+    [
+      "RadioGroup",
+      (invalid) => (
+        <RadioGroup {...own} items={["a", "b"]} defaultValue="a" invalid={invalid} required />
+      ),
+      () => box("b").click(),
+    ],
+    [
+      "CheckboxGroup",
+      (invalid) => <CheckboxGroup {...own} items={["a", "b"]} invalid={invalid} required />,
+      () => box("b").click(),
+    ],
+    [
+      "NativeSelect",
+      (invalid) => <NativeSelect {...own} items={["a", "b"]} invalid={invalid} />,
+      () => {
+        form.querySelector("select")!.value = "b";
+      },
+    ],
+  ])("stays in %s", async (_name, view, enter) => {
+    await hydrate(view, enter);
+    expect(sent()).toEqual(["b"]);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  test("counts in TextArea", async () => {
+    await hydrate(
+      (invalid) => <TextArea {...own} characterLimit={5} invalid={invalid} />,
+      () => {
+        form.querySelector("textarea")!.value = "abcdefgh";
+      },
+    );
+    expect(sent()).toEqual(["abcdefgh"]);
+    expect(form.checkValidity()).toBe(false);
+    expect(form.textContent).toContain("3 characters too many");
+  });
+});
+
+describe("NativeSelect items", () => {
+  test("keep what is chosen when one is added in front", () => {
+    const set = show(["a", "b"], (items) => <NativeSelect {...own} items={items} />);
+    set(["z", "a", "b"]);
+    expect(sent()).toEqual(["a"]);
+  });
+
+  test("do not bring back a choice that was gone", async () => {
+    const set = show(["a", "b"], (items) => <NativeSelect {...own} items={items} />);
+    await userEvent.selectOptions(form.querySelector("select")!, "b");
+    set(["a"]);
+    set(["a", "b"]);
+    expect(sent()).toEqual(["a"]);
+  });
+
+  test("have one to show after a reset when the default is gone", async () => {
+    const set = show(["a", "b"], (items) => (
+      <NativeSelect {...own} items={items} defaultValue="b" />
+    ));
+    set(["a", "c"]);
+    await reset();
+    expect(sent()).toEqual(["a"]);
+  });
+});
+
+test("an app's own onChange on NativeSelect sees the option that a refusal keeps", async () => {
+  const seen: string[] = [];
+  show(null, () => (
+    <NativeSelect
+      {...own}
+      items={["a", "b"]}
+      onValueChange={(_value, details) => details.cancel()}
+      onChange={(event) => seen.push(event.currentTarget.value)}
+    />
+  ));
+  await userEvent.selectOptions(form.querySelector("select")!, "b");
+  expect(seen).toEqual(["a"]);
+  expect(sent()).toEqual(["a"]);
+});
+
+test("CheckboxGroup keeps every pick that one handler makes", async () => {
+  const onValueChange = vi.fn();
+  show(null, () => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          for (const input of form.querySelectorAll("input")) input.click();
+        }}
+      >
+        All
+      </button>
+      <CheckboxGroup {...own} items={["a", "b", "c"]} onValueChange={onValueChange} />
+    </>
+  ));
+  await userEvent.click(form.querySelector("button")!);
+  expect(sent()).toEqual(["a", "b", "c"]);
+  expect(onValueChange.mock.lastCall![0]).toEqual(["a", "b", "c"]);
+});
+
+test.each([
+  ["too long", "ok", true, "3 characters left"],
+  ["", "too long text", false, "8 characters too many"],
+])(
+  "TextArea counts a new default after a reset, from '%s' to '%s'",
+  async (before, after, isValid, count) => {
+    const set = show(before, (text) => (
+      <TextArea {...own} defaultValue={text} characterLimit={5} />
+    ));
+    await userEvent.type(form.querySelector("textarea")!, "abc");
+    await reset();
+    set(after);
+    expect(sent()).toEqual([after]);
+    expect(form.checkValidity()).toBe(isValid);
+    expect(form.textContent).toContain(count);
+  },
+);
+
+test("TextArea without a limit leaves the app's own validity message alone", () => {
+  show(null, () => <TextArea {...own} ref={(area) => area?.setCustomValidity("Taken")} />);
+  expect(form.querySelector("textarea")!.validationMessage).toBe("Taken");
+});
+
+type OnChange = (value: unknown) => void;
+
+test.each<[string, (change: OnChange) => ReactNode]>([
+  [
+    "Checkbox",
+    (change) => (
+      <Checkbox name="n" value="a" onCheckedChange={change}>
+        On
+      </Checkbox>
+    ),
+  ],
+  [
+    "Switch",
+    (change) => (
+      <Switch name="n" value="a" onCheckedChange={change}>
+        On
+      </Switch>
+    ),
+  ],
+  [
+    "CheckboxGroup",
+    (change) => <CheckboxGroup {...own} items={["a", "b"]} required onValueChange={change} />,
+  ],
+])("%s reports the first press after a reset", async (_name, view) => {
+  const change = vi.fn();
+  show(null, () => view(change));
+  await userEvent.click(box("a"));
+  await reset();
+  await userEvent.click(box("a"));
+  expect(change).toHaveBeenCalledTimes(2);
+  expect(sent()).toEqual(["a"]);
+  expect(form.checkValidity()).toBe(true);
+});
+
+test.each<[string, (isOn: boolean) => ReactNode]>([
+  [
+    "Checkbox",
+    (isOn) => (
+      <Checkbox name="n" value="a" checked={isOn} onCheckedChange={vi.fn()}>
+        On
+      </Checkbox>
+    ),
+  ],
+  [
+    "Switch",
+    (isOn) => (
+      <Switch name="n" value="a" checked={isOn} onCheckedChange={vi.fn()}>
+        On
+      </Switch>
+    ),
+  ],
+])("%s keeps the value of the app through a reset", async (_name, view) => {
+  const set = show<boolean>(false, view);
+  set(true);
+  await reset();
+  expect(sent()).toEqual(["a"]);
+});
+
+const choose = (value: string) => {
+  const select = form.querySelector("select");
+  if (!select) return box(value).click();
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+test.each<[string, (refuse: (value: string, details: ChangeDetails) => void) => ReactNode]>([
+  [
+    "RadioGroup",
+    (refuse) => (
+      <RadioGroup {...own} items={["a", "b", "c"]} defaultValue="a" onValueChange={refuse} />
+    ),
+  ],
+  [
+    "NativeSelect",
+    (refuse) => <NativeSelect {...own} items={["a", "b", "c"]} onValueChange={refuse} />,
+  ],
+])(
+  "%s goes back to a choice made before hydration when the next is refused",
+  async (_name, view) => {
+    await hydrate(
+      () => view((_value, details) => details.cancel()),
+      () => choose("b"),
+    );
+    await act(async () => choose("c"));
+    expect(sent()).toEqual(["b"]);
+  },
+);
+
+test("NativeSelect does not go back to an option that was gone when a change is refused", async () => {
+  let isRefusing = false;
+  const set = show(["a", "b", "c"], (items) => (
+    <NativeSelect
+      {...own}
+      items={items}
+      onValueChange={(_value, details) => isRefusing && details.cancel()}
+    />
+  ));
+  const select = form.querySelector("select")!;
+  await userEvent.selectOptions(select, "b");
+  set(["a", "c"]);
+  set(["a", "b", "c"]);
+  isRefusing = true;
+  await userEvent.selectOptions(select, "c");
+  expect(sent()).toEqual(["a"]);
+});

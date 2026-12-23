@@ -2,10 +2,8 @@
 
 import { useId } from "react";
 import { classes } from "../classes.ts";
+import { present } from "../present.ts";
 import type { FieldProps } from "./types.ts";
-
-const present = (content: unknown) =>
-  content !== undefined && content !== null && content !== false;
 
 export function Field({
   required = false,

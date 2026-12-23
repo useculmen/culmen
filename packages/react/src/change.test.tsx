@@ -11,13 +11,19 @@ import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { AlertDialog } from "./alert-dialog/index.ts";
+import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { Menu } from "./menu/index.ts";
+import { NativeSelect } from "./native-select/native-select.tsx";
+import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
+import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
+import { Switch } from "./switch/switch.tsx";
+import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
@@ -44,7 +50,7 @@ function Controlled<T>({
   });
 }
 
-const { type, toggle, pickNext, pressLastButton } = changeActions;
+const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButton } = changeActions;
 const { value, checked } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
@@ -178,6 +184,69 @@ describeChanges([
         </Menu.Content>
       </Menu.Root>
     )),
+  },
+  {
+    name: "TextArea",
+    ...typed,
+    ...view((change) => <TextArea label="Notes" defaultValue="Ada" onValueChange={change} />),
+  },
+  {
+    name: "Switch",
+    ...pressed,
+    ...view((change) => <Switch onCheckedChange={change}>Alerts</Switch>),
+  },
+  {
+    name: "CheckboxGroup",
+    ...pressed,
+    ...view((change) => <CheckboxGroup label="Role" items={["Viewer"]} onValueChange={change} />),
+  },
+  {
+    name: "RadioGroup",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => (
+      <RadioGroup label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Empty controlled RadioGroup",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => (
+      <Controlled<string | null> start={null} onChange={change}>
+        {(role, setRole) => (
+          <RadioGroup label="Role" items={items} value={role} onValueChange={setRole} />
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    name: "NativeSelect",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickLast,
+    shown: value,
+    ...view((change) => (
+      <NativeSelect label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "NumberField",
+    ...typed,
+    reason: "step-key",
+    act: arrowUp,
+    ...view((change) => <NumberField label="Seats" defaultValue={2} onValueChange={change} />),
+  },
+  {
+    name: "NumberField button",
+    reason: "increment-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: value,
+    ...view((change) => <NumberField label="Seats" defaultValue={2} onValueChange={change} />),
   },
   {
     ...triggered,

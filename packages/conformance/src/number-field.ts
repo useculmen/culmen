@@ -85,7 +85,7 @@ export function describeNumberField(render: Render<NumberFieldContract>, { scrip
         format: { style: "currency", currency: "USD" },
         defaultValue: 1234.5,
       });
-      form.append(input.closest(".culmen-field")!);
+      form.append(input.closest("main")!);
       document.body.append(form);
       expect(input.value).toBe("$1,234.50");
       expect(new FormData(form).get("price")).toBe("1234.5");

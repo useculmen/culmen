@@ -124,7 +124,7 @@ export function describeTimeField(render: Render<TimeFieldContract>, { scripted 
     test("shows a 24-hour value on the locale's clock and submits it unchanged", () => {
       const form = document.createElement("form");
       const { root, segments } = mount({ name: "start", defaultValue: "14:30" });
-      form.append(root);
+      form.append(root.closest("main")!);
       document.body.append(form);
       expect(segments.map((segment) => segment.value)).toEqual(["02", "30", "PM"]);
       expect(new FormData(form).get("start")).toBe("14:30");
