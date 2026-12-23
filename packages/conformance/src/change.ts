@@ -58,7 +58,11 @@ export const shownState = {
   checked: (container: HTMLElement) =>
     [...container.querySelectorAll("input")].map((input) => input.checked),
   open: (container: HTMLElement) => find<HTMLDetailsElement>(container, "details").open,
-  text: (container: HTMLElement) => container.textContent,
+  text: (container: HTMLElement) => {
+    const read = container.cloneNode(true) as HTMLElement;
+    for (const hint of read.querySelectorAll(".culmen-tooltip")) hint.remove();
+    return read.textContent;
+  },
 };
 
 export function describeChanges(cases: readonly ChangeCase[]) {

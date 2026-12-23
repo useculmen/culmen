@@ -27,6 +27,9 @@ import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifac
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
+import { Gantt } from "./gantt/gantt.tsx";
+import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
+import { Scheduler } from "./scheduler/scheduler.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
@@ -712,6 +715,67 @@ start();`)}
           links: [],
         }}
         onFlowChange={change}
+      />
+    )),
+  },
+  {
+    name: "Gantt",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=gridcell][data-column=timeline]")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+    },
+    shown: (container) =>
+      container.querySelector("[role=gridcell][data-column=dates]")!.textContent,
+    ...view((change) => (
+      <Gantt
+        now="2027-03-22"
+        defaultTasks={[{ id: "copy", label: "Copy", start: "2027-03-22", end: "2027-03-23" }]}
+        onTasksChange={change}
+      />
+    )),
+  },
+  {
+    name: "Scheduler",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-scheduler__event")!.focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+    },
+    shown: (container) =>
+      container.querySelector(".culmen-scheduler__event")!.getAttribute("aria-label"),
+    ...view((change) => (
+      <Scheduler
+        defaultDate="2027-03-22"
+        now="2027-03-22T10:00"
+        defaultEvents={[
+          { id: "call", title: "Call", start: "2027-03-22T09:00", end: "2027-03-22T10:00" },
+        ]}
+        onEventsChange={change}
+      />
+    )),
+  },
+  {
+    name: "ResourceTimeline",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-scheduler__event")!.focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+    },
+    shown: (container) =>
+      container.querySelector(".culmen-scheduler__event")!.getAttribute("aria-label"),
+    ...view((change) => (
+      <ResourceTimeline
+        defaultDate="2027-03-22"
+        now="2027-03-22T10:00"
+        resources={[{ id: "ana", label: "Ana" }]}
+        defaultEvents={[
+          { id: "call", title: "Call", start: "2027-03-22T09:00", end: "2027-03-22T10:00" },
+        ]}
+        onEventsChange={change}
       />
     )),
   },

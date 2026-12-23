@@ -25,6 +25,8 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
     "says that rows are loading after mount, because a live region announces only changes",
+  ".culmen-gantt__ticks, .culmen-gantt__chart":
+    "shows the periods that fit the measured width of its container",
   ".culmen-navigation-menu": "moves the open panel into its viewport",
   ".culmen-pivot-table__fields": "offers to close every group once its rows have loaded",
   ".culmen-scroll-area": "shows a scrollbar only when its measured content overflows",

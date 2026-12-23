@@ -44,6 +44,9 @@ import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type board from "@culmen/core/specs/board";
 import type flowCanvas from "@culmen/core/specs/flow-canvas";
+import type gantt from "@culmen/core/specs/gantt";
+import type resourceTimeline from "@culmen/core/specs/resource-timeline";
+import type scheduler from "@culmen/core/specs/scheduler";
 import type timeline from "@culmen/core/specs/timeline";
 import type { ButtonProps } from "./button/button.tsx";
 import type { IconButtonProps } from "./icon-button/icon-button.tsx";
@@ -108,6 +111,12 @@ import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/flow-canvas.tsx";
+import type { GanttProps, GanttTask } from "./gantt/gantt.tsx";
+import type {
+  ResourceTimelineProps,
+  ScheduleResource,
+} from "./resource-timeline/resource-timeline.tsx";
+import type { ScheduledEvent, SchedulerProps } from "./scheduler/scheduler.tsx";
 import type { TimelineProps } from "./timeline/timeline.tsx";
 import type { AttentionInboxProps } from "./attention-inbox/attention-inbox.tsx";
 import type { ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
@@ -170,6 +179,12 @@ export type SpecDataMatchesProps = AllMatch<{
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
   FlowCanvas: Matches<typeof flowCanvas, FlowCanvasProps<FlowNode>>;
+  Gantt: Matches<typeof gantt, GanttProps<GanttTask>>;
+  ResourceTimeline: Matches<
+    typeof resourceTimeline,
+    ResourceTimelineProps<ScheduledEvent, ScheduleResource>
+  >;
+  Scheduler: Matches<typeof scheduler, SchedulerProps<ScheduledEvent>>;
   Timeline: Matches<typeof timeline, TimelineProps>;
   Alert: Matches<typeof alertSpec, AlertProps>;
   Avatar: Matches<typeof avatarSpec, AvatarProps>;
