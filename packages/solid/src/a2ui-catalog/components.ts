@@ -17,6 +17,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../checkbox-group/checkbox-group.tsx"),
       ]),
   },
+  Autocomplete: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/autocomplete"),
+        import("../autocomplete/autocomplete.tsx"),
+      ]),
+  },
   Combobox: {
     load: () =>
       Promise.all([import("@culmen/core/specs/combobox"), import("../combobox/combobox.tsx")]),
@@ -35,6 +42,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../date-range-picker/date-range-picker.tsx"),
       ]),
   },
+  InlineEdit: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/inline-edit"),
+        import("../inline-edit/inline-edit.tsx"),
+      ]),
+  },
   InputGroup: {
     slots: ["start", "end"],
     load: () =>
@@ -42,6 +56,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("@culmen/core/specs/input-group"),
         import("../input-group/input-group.tsx"),
       ]),
+  },
+  Listbox: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/listbox"), import("../listbox/listbox.tsx")]),
   },
   NativeSelect: {
     load: () =>
@@ -80,6 +98,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
       Promise.all([
         import("@culmen/core/specs/range-slider"),
         import("../range-slider/range-slider.tsx"),
+      ]),
+  },
+  SegmentedControl: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/segmented-control"),
+        import("../segmented-control/segmented-control.tsx"),
       ]),
   },
   Select: {

@@ -10,6 +10,7 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
@@ -73,6 +74,11 @@ test.each<
     (control) => userEvent.selectOptions(control, "Editor"),
   ],
   ["RadioGroup", (invalid) => <RadioGroup label="Role" items={items} invalid={invalid()} />, press],
+  [
+    "SegmentedControl",
+    (invalid) => <SegmentedControl label="Role" items={items} invalid={invalid()} />,
+    press,
+  ],
 ])(
   "%s keeps what the person entered when it turns invalid, until a reset",
   async (_, view, enter) => {
@@ -110,6 +116,7 @@ test.each<[string, (ref: (element: HTMLElement) => void) => JSX.Element]>([
   ["Switch", (ref) => <Switch ref={ref}>Alerts</Switch>],
   ["Slider", (ref) => <Slider label="Seats" ref={ref} />],
   ["RadioGroup", (ref) => <RadioGroup label="Role" items={items} ref={ref} />],
+  ["SegmentedControl", (ref) => <SegmentedControl label="Role" items={items} ref={ref} />],
   ["NativeSelect", (ref) => <NativeSelect label="Role" items={items} ref={ref} />],
 ])("%s gives its control to the caller's ref", (_, view) => {
   const refs: HTMLElement[] = [];
@@ -127,6 +134,7 @@ test.each<[string, () => JSX.Element]>([
   ["Switch", () => <Switch defaultChecked>Alerts</Switch>],
   ["Slider", () => <Slider label="Seats" defaultValue={20} />],
   ["RadioGroup", () => <RadioGroup label="Role" items={items} defaultValue="Editor" />],
+  ["SegmentedControl", () => <SegmentedControl label="Role" items={items} defaultValue="Editor" />],
   ["NativeSelect", () => <NativeSelect label="Role" items={items} defaultValue="Editor" />],
   [
     "NativeSelect with a placeholder",
@@ -249,6 +257,10 @@ const role = (value: string) => ({ value, label: value });
 test.each<[string, (given: () => ReturnType<typeof role>[]) => JSX.Element]>([
   ["NativeSelect", (given) => <NativeSelect label="Role" items={given()} defaultValue="Viewer" />],
   ["RadioGroup", (given) => <RadioGroup label="Role" items={given()} defaultValue="Viewer" />],
+  [
+    "SegmentedControl",
+    (given) => <SegmentedControl label="Role" items={given()} defaultValue="Viewer" />,
+  ],
 ])("%s keeps the choice when the app gives its items again", async (_, view) => {
   const [given, setGiven] = createSignal(items.map((value) => role(value)));
   const dispose = render(() => <>{view(given)}</>, document.body);

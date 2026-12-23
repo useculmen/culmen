@@ -22,6 +22,7 @@ import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
 import { Branch } from "./branch/branch.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
@@ -37,7 +38,9 @@ import { DiffView } from "./diff-view/diff-view.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { GenerativeMarkdown } from "./generative-markdown/generative-markdown.tsx";
+import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
+import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/menu.tsx";
 import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
@@ -54,6 +57,7 @@ import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
+import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
 import { Slider } from "./slider/slider.tsx";
@@ -375,6 +379,15 @@ start();`)}
     )),
   },
   {
+    name: "SegmentedControl",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => (
+      <SegmentedControl label="View" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
     name: "Empty controlled RadioGroup",
     ...pressed,
     reason: "item-press",
@@ -421,6 +434,48 @@ start();`)}
     shown: (container) => container.querySelector('[role="combobox"]')!.textContent,
     ...view((change) => (
       <Select label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Listbox",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) =>
+      userEvent.click([...container.querySelectorAll<HTMLElement>('[role="option"]')].at(-1)!),
+    shown: (container) => container.querySelector('[aria-selected="true"]')?.textContent,
+    ...view((change) => (
+      <Listbox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Autocomplete",
+    ...typed,
+    ...view((change) => (
+      <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit",
+    reason: "enter-key",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.click(container.querySelector("button")!);
+      await userEvent.keyboard("Atlas{Enter}");
+    },
+    shown: text,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit opening",
+    reason: "trigger-press",
+    source: "mouse",
+    act: (container) => userEvent.click(container.querySelector("button")!),
+    shown: (container) => container.querySelector("input") !== null,
+    press: pressTargets.button,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onEditingChange={change} />
     )),
   },
   {

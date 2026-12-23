@@ -1,0 +1,16 @@
+@import "./text-field.css";
+@import "./combobox.css";
+
+@layer culmen.components {
+  .culmen-autocomplete__text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    & > mark {
+      background: none;
+      color: inherit;
+      font-weight: var(--culmen-font-weight-medium);
+      text-decoration: underline;
+    }
+  }
+}
