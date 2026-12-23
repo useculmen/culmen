@@ -134,6 +134,8 @@ import type { LiveViewProps } from "./live-view/live-view.tsx";
 import type { HandoffProps } from "./handoff/handoff.tsx";
 import type { PlanReviewProps } from "./plan-review/plan-review.tsx";
 import type highlightSpec from "@culmen/core/specs/highlight";
+import type avatarGroupSpec from "@culmen/core/specs/avatar-group";
+import type { AvatarGroupProps } from "./avatar-group/avatar-group.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
@@ -171,6 +173,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Timeline: Matches<typeof timeline, TimelineProps>;
   Alert: Matches<typeof alertSpec, AlertProps>;
   Avatar: Matches<typeof avatarSpec, AvatarProps>;
+  AvatarGroup: Matches<typeof avatarGroupSpec, AvatarGroupProps>;
   Highlight: Matches<typeof highlightSpec, HighlightProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;
   Card: Matches<typeof cardSpec, CardProps>;

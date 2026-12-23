@@ -143,6 +143,8 @@ export * from "./sources.ts";
 export * from "./prompt.ts";
 export * from "./completion.ts";
 export * from "./attachments.ts";
+export * from "./reactions.ts";
+export * from "./typing.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
 export * from "./keep-equal.ts";

@@ -2,6 +2,7 @@
   .culmen-avatar {
     --culmen-avatar-size: 2.5rem;
     --culmen-avatar-bg: var(--culmen-color-accent-subtle);
+    --culmen-avatar-ring: var(--culmen-color-bg-canvas);
 
     position: relative;
     display: inline-flex;
@@ -10,7 +11,6 @@
     justify-content: center;
     inline-size: var(--culmen-avatar-size);
     block-size: var(--culmen-avatar-size);
-    overflow: hidden;
     border-radius: 50%;
     background: var(--culmen-avatar-bg);
     color: var(--culmen-color-accent-text);
@@ -33,12 +33,66 @@
   .culmen-avatar__image {
     inline-size: 100%;
     block-size: 100%;
+    border-radius: inherit;
     object-fit: cover;
+  }
+
+  .culmen-avatar__presence {
+    --culmen-avatar-presence-color: var(--culmen-color-fg-muted);
+    --culmen-avatar-presence-size: max(0.625rem, 0.28 * var(--culmen-avatar-size));
+
+    position: absolute;
+    inset-block-end: -2%;
+    inset-inline-end: -2%;
+    box-sizing: border-box;
+    inline-size: var(--culmen-avatar-presence-size);
+    block-size: var(--culmen-avatar-presence-size);
+    border: calc(0.2 * var(--culmen-avatar-presence-size)) solid var(--culmen-avatar-presence-color);
+    border-radius: 50%;
+    background: var(--culmen-avatar-ring);
+    box-shadow: 0 0 0 var(--culmen-focus-ring-width) var(--culmen-avatar-ring);
+
+    [data-presence="online"] > & {
+      --culmen-avatar-presence-color: var(--culmen-color-success-bg);
+
+      background: var(--culmen-avatar-presence-color);
+    }
+
+    [data-presence="away"] > & {
+      --culmen-avatar-presence-color: var(--culmen-color-warning-border);
+
+      background: linear-gradient(
+          to right,
+          var(--culmen-avatar-presence-color) 50%,
+          transparent 50%
+        )
+        var(--culmen-avatar-ring);
+    }
+
+    [data-presence="busy"] > & {
+      --culmen-avatar-presence-color: var(--culmen-color-danger-bg);
+
+      background: linear-gradient(
+        var(--culmen-avatar-presence-color) 30%,
+        var(--culmen-avatar-ring) 30% 70%,
+        var(--culmen-avatar-presence-color) 70%
+      );
+    }
   }
 
   @media (forced-colors: active) {
     .culmen-avatar {
       border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+
+    .culmen-avatar__presence {
+      --culmen-avatar-ring: Canvas;
+
+      forced-color-adjust: none;
+
+      [data-presence] > & {
+        --culmen-avatar-presence-color: CanvasText;
+      }
     }
   }
 }

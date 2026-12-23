@@ -304,4 +304,11 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/highlight"), import("../highlight/highlight.tsx")]),
   },
+  AvatarGroup: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/avatar-group"),
+        import("../avatar-group/avatar-group.tsx"),
+      ]),
+  },
 };

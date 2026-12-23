@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/message-actions";
 import { propCases, type SpecProps } from "@culmen/core";
+import { pinIcon, type IconSource } from "@culmen/icons";
 import axe from "axe-core";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -13,9 +14,10 @@ export interface MessageActionsContract extends SpecProps<typeof spec> {
   likeLabel: string;
   dislikeLabel: string;
   class?: string;
-  copyText?: string;
-  onRetry?: () => void;
-  onFeedback?: (rating: "like" | "dislike" | null) => void;
+  copyText?: string | undefined;
+  onRetry?: (() => void) | undefined;
+  onFeedback?: ((rating: "like" | "dislike" | null) => void) | undefined;
+  actions?: readonly { icon: IconSource; label: string; onSelect: () => void }[];
 }
 
 export type Render = (props: MessageActionsContract, container: HTMLElement) => () => void;
@@ -148,7 +150,42 @@ export function describeMessageActions(render: Render, { scripted = true } = {})
     });
   });
 
+  describe("MessageActions at rest", () => {
+    test.runIf(server.browser === "chromium")(
+      "appears for the pointer, for focus and once rated, and never moves the page",
+      async () => {
+        const { root, copy } = mount();
+        const opacity = () => getComputedStyle(root).opacity;
+        await commands.movePointerAway();
+        await expect.poll(opacity).toBe("0");
+        expect(root.offsetHeight).toBeGreaterThan(0);
+        await userEvent.hover(root.parentElement!);
+        await expect.poll(opacity).toBe("1");
+        await commands.movePointerAway();
+        await expect.poll(opacity).toBe("0");
+        copy.focus();
+        await expect.poll(opacity).toBe("1");
+        expect(getComputedStyle(mount({ liked: true }).root).opacity).toBe("1");
+        expect(getComputedStyle(mount({ visibility: "always" }).root).opacity).toBe("1");
+      },
+    );
+  });
+
   describe.runIf(scripted)("MessageActions behavior", () => {
+    test("shows only what the app handles, then the app's own actions", async () => {
+      const onSelect = vi.fn();
+      const { root } = mount({
+        copyText: undefined,
+        onRetry: undefined,
+        onFeedback: undefined,
+        actions: [{ icon: pinIcon, label: "Pin", onSelect }],
+      });
+      const buttons = [...root.querySelectorAll("button")];
+      expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual(["Pin"]);
+      await userEvent.click(buttons[0]!);
+      expect(onSelect).toHaveBeenCalledOnce();
+    });
+
     test("copies the message text and announces it", async () => {
       const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       const { copy, status } = mount({ copyText: "The answer" });

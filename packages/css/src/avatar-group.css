@@ -1,0 +1,41 @@
+@import "./avatar.css";
+
+@layer culmen.components {
+  .culmen-avatar-group {
+    --culmen-avatar-group-overlap: 0.25rem;
+    --culmen-avatar-group-ring: var(--culmen-color-bg-canvas);
+
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[data-size="sm"] {
+      --culmen-avatar-group-overlap: 0.125rem;
+    }
+
+    &[data-size="lg"] {
+      --culmen-avatar-group-overlap: 0.5rem;
+    }
+  }
+
+  .culmen-avatar-group__item {
+    position: relative;
+    display: flex;
+    border-radius: 50%;
+    background: var(--culmen-avatar-group-ring);
+    box-shadow: 0 0 0 var(--culmen-focus-ring-width) var(--culmen-avatar-group-ring);
+
+    & + & {
+      margin-inline-start: calc(-1 * var(--culmen-avatar-group-overlap));
+    }
+  }
+
+  .culmen-avatar.culmen-avatar-group__more {
+    --culmen-avatar-bg: var(--culmen-color-bg-hover);
+
+    color: var(--culmen-color-fg-default);
+    font-size: calc(0.3 * var(--culmen-avatar-size));
+    font-variant-numeric: tabular-nums;
+  }
+}

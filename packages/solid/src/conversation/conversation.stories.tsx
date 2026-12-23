@@ -115,6 +115,7 @@ export const AnsweredTurn: Story = {
             <MessageActions
               aria-label="Actions for this answer"
               copyText={answer}
+              visibility="always"
               liked={rating() === "like"}
               disliked={rating() === "dislike"}
               onRetry={() => replay.start()}
