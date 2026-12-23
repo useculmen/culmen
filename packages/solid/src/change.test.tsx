@@ -27,6 +27,7 @@ import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifac
 import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
+import { Gantt } from "./gantt/gantt.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { Scheduler } from "./scheduler/scheduler.tsx";
 import { Branch } from "./branch/branch.tsx";
@@ -714,6 +715,24 @@ start();`)}
           links: [],
         }}
         onFlowChange={change}
+      />
+    )),
+  },
+  {
+    name: "Gantt",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=gridcell][data-column=timeline]")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+    },
+    shown: (container) =>
+      container.querySelector("[role=gridcell][data-column=dates]")!.textContent,
+    ...view((change) => (
+      <Gantt
+        now="2027-03-22"
+        defaultTasks={[{ id: "copy", label: "Copy", start: "2027-03-22", end: "2027-03-23" }]}
+        onTasksChange={change}
       />
     )),
   },
