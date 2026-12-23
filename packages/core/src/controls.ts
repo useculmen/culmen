@@ -102,3 +102,34 @@ export function watchHint(button: HTMLElement, show: (shown: boolean) => void) {
     listeners.abort();
   };
 }
+
+let pixel: CanvasRenderingContext2D | null | undefined;
+
+const hexByte = (byte: number) => byte.toString(16).padStart(2, "0");
+
+export function toHexColor(text: string, { alpha = false } = {}): string | undefined {
+  const color = [text.trim(), `#${text.trim()}`].find(
+    (candidate) =>
+      CSS.supports("color", candidate) &&
+      !/^(?:current|inherit|initial|unset|revert|light-dark|var)/i.test(candidate),
+  );
+  if (color === undefined) return undefined;
+  pixel ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext(
+    "2d",
+    { willReadFrequently: true },
+  );
+  if (!pixel) return undefined;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = "#000";
+  pixel.fillStyle = color;
+  const read = pixel.fillStyle;
+  pixel.fillStyle = "#fff";
+  pixel.fillStyle = color;
+  if (pixel.fillStyle !== read) return undefined;
+  pixel.fillRect(0, 0, 1, 1);
+  const exact = /^rgba\((\d+), (\d+), (\d+), /.exec(String(pixel.fillStyle))?.slice(1).map(Number);
+  const [red = 0, green = 0, blue = 0, opacity = 255] = pixel.getImageData(0, 0, 1, 1).data;
+  if (!alpha && opacity === 0) return undefined;
+  const solid = `#${(exact ?? [red, green, blue]).map(hexByte).join("")}`;
+  return alpha && opacity < 255 ? `${solid}${hexByte(opacity)}` : solid;
+}

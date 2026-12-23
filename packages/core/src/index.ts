@@ -153,5 +153,6 @@ export * from "./matches.ts";
 export * from "./annotations.ts";
 export * from "./plan-review.ts";
 export * from "./choices.ts";
+export * from "./tags.ts";
 export * from "./conversation-window.ts";
 export * from "./blocks/index.ts";

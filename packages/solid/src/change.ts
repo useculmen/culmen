@@ -74,21 +74,19 @@ export function createTextChange(props: TextChangeProps) {
 }
 
 export const createResetEffect = (
-  element: () => { readonly form: HTMLFormElement | null },
+  element: () => { readonly form: HTMLFormElement | null } | undefined,
   follow: () => void,
+  redrawn: () => unknown = () => undefined,
 ) => {
   const followLater = (event: Event) =>
     setTimeout(() => {
       if (!event.defaultPrevented) follow();
     });
-  createEffect(
-    () => undefined,
-    () => {
-      const form = element()?.form;
-      form?.addEventListener("reset", followLater);
-      return () => form?.removeEventListener("reset", followLater);
-    },
-  );
+  createEffect(redrawn, () => {
+    const form = element()?.form;
+    form?.addEventListener("reset", followLater);
+    return () => form?.removeEventListener("reset", followLater);
+  });
 };
 
 export const createDefaultEffect = <T>(

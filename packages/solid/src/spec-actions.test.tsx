@@ -21,7 +21,10 @@ import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
+import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Select } from "./select/select.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -53,6 +56,9 @@ const views: Record<string, () => JSX.Element> = {
   switch: () => <Switch>Field</Switch>,
   "radio-group": () => <RadioGroup label="Field" items={items} />,
   "segmented-control": () => <SegmentedControl label="Field" items={items} />,
+  rating: () => <Rating label="Field" />,
+  "tags-input": () => <TagsInput label="Field" />,
+  "color-picker": () => <ColorPicker label="Field" />,
   "text-field": () => <TextField label="Field" />,
   "inline-edit": () => <InlineEdit label="Field" defaultEditing />,
   "text-area": () => <TextArea label="Field" />,
