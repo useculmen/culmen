@@ -35,7 +35,7 @@ import {
   type ChangeDetails,
   type SpecProps,
 } from "@culmen/core";
-import type { GridFilter } from "@culmen/core/filter";
+import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
 import { columnsIcon } from "@culmen/icons";
 import { attributed, changeFrom } from "../change.ts";
@@ -73,7 +73,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   manual?: boolean;
   rowCount?: number;
   totals?: Readonly<Record<string, JSX.Element>>;
-  filters?: readonly GridFilter[];
+  filters?: readonly FilterRule[];
   groupBy?: string | null;
   hiddenColumns?: readonly string[];
   defaultHiddenColumns?: readonly string[];

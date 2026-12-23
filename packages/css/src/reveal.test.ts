@@ -22,6 +22,7 @@ const revealed = {
   "permission-rules": [".culmen-permission-rules__item", ".culmen-permission-rules__remove"],
   "plan-review": [".culmen-plan-review__step", ".culmen-plan-review__comment"],
   reactions: [".culmen-reactions", ".culmen-reactions__add"],
+  "query-builder": [".culmen-query-builder__rule", ".culmen-query-builder__remove"],
 } as const;
 
 afterEach(async () => {

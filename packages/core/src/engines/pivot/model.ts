@@ -1,5 +1,5 @@
 import type { DataTableSort } from "../../data-table.ts";
-import type { GridFilter } from "../../filter.ts";
+import type { FilterRule } from "../../filter.ts";
 import type { GridPage, GridQuery, GridRow, RowSource } from "../grid/source.ts";
 import {
   arrangePivot,
@@ -19,7 +19,7 @@ export interface PivotSettings {
   source: PivotSource;
   fields: readonly PivotField[];
   layout: PivotLayout;
-  filters: readonly GridFilter[];
+  filters: readonly FilterRule[];
   sort: DataTableSort | null;
   locale: string | undefined;
 }

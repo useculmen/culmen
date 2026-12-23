@@ -1,6 +1,6 @@
 import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
-import type { GridFilter } from "../../filter.ts";
+import type { FilterRule } from "../../filter.ts";
 import type { StagedChange, StagedChanges } from "../operate/index.ts";
 import type { Actor } from "../runs/events.ts";
 import {
@@ -98,7 +98,7 @@ export interface CellProblem extends GridCell {
 export interface GridState<T extends object, C extends GridColumn<T> = GridColumn<T>> {
   columns: readonly C[];
   sorts: readonly DataTableSort[];
-  filters: readonly GridFilter[];
+  filters: readonly FilterRule[];
   order: GridOrder;
   groupBy: string | null;
   collapsedGroups: readonly string[];
@@ -121,7 +121,7 @@ export interface GridSettings<T extends object, C extends GridColumn<T> = GridCo
   source: RowSource<T>;
   columns: readonly C[];
   sorts?: readonly DataTableSort[] | undefined;
-  filters?: readonly GridFilter[] | undefined;
+  filters?: readonly FilterRule[] | undefined;
   groupBy?: string | null | undefined;
   collapsedGroups?: readonly string[] | undefined;
   staged?: StagedChanges | undefined;
@@ -131,7 +131,7 @@ export interface GridOptions {
   t: GridTranslate;
   locale: () => string | undefined;
   defaultSorts?: readonly DataTableSort[] | undefined;
-  defaultFilters?: readonly GridFilter[] | undefined;
+  defaultFilters?: readonly FilterRule[] | undefined;
   defaultCollapsedGroups?: readonly string[] | undefined;
   onSortChange?: (sorts: readonly DataTableSort[], details: ChangeDetails) => void;
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;

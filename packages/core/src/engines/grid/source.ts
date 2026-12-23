@@ -1,8 +1,8 @@
 import type { DataTableSort } from "../../data-table.ts";
-import type { GridFilter } from "../../filter.ts";
+import type { FilterRule } from "../../filter.ts";
 
 export interface GridQuery {
-  filters: readonly GridFilter[];
+  filters: readonly FilterRule[];
   sorts: readonly DataTableSort[];
   offset: number;
   limit: number;

@@ -14,7 +14,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { dataGridMessages, keepEqual, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
-import type { GridFilter } from "@culmen/core/filter";
+import type { FilterRule } from "@culmen/core/filter";
 import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
 import {
   cellStatus,
@@ -56,8 +56,8 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps {
   columns: readonly DataGridColumnProps<T>[];
   sort?: DataTableSort | null;
   defaultSort?: DataTableSort | null;
-  filters?: readonly GridFilter[];
-  defaultFilters?: readonly GridFilter[];
+  filters?: readonly FilterRule[];
+  defaultFilters?: readonly FilterRule[];
   groupBy?: string | null;
   collapsedGroups?: readonly string[];
   defaultCollapsedGroups?: readonly string[];

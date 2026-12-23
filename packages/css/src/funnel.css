@@ -1,0 +1,69 @@
+@layer culmen.components {
+  .culmen-funnel {
+    --culmen-funnel-gap: var(--culmen-space-4);
+    --culmen-funnel-height: var(--culmen-space-3);
+    --culmen-funnel-fill: var(--culmen-color-accent-bg);
+    --culmen-funnel-track: var(--culmen-color-bg-hover);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-funnel-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-funnel__step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--culmen-space-3);
+    row-gap: var(--culmen-space-1);
+  }
+
+  .culmen-funnel__label {
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-funnel__value {
+    font-weight: var(--culmen-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-funnel__track {
+    grid-column: 1 / -1;
+    block-size: var(--culmen-funnel-height);
+    overflow: hidden;
+    border-radius: var(--culmen-funnel-height);
+    background: var(--culmen-funnel-track);
+  }
+
+  .culmen-funnel__bar {
+    --culmen-funnel-share: 0%;
+
+    inline-size: var(--culmen-funnel-share);
+    block-size: 100%;
+    background: var(--culmen-funnel-fill);
+  }
+
+  .culmen-funnel__rate {
+    grid-column: 1 / -1;
+    color: var(--culmen-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .culmen-funnel__track {
+      border: var(--culmen-border-width-hairline) solid CanvasText;
+    }
+
+    .culmen-funnel__bar {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

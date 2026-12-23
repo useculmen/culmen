@@ -1,5 +1,5 @@
 import type { DataTableColumn, DataTableSort } from "../../data-table.ts";
-import type { FilterField, GridFilter } from "../../filter.ts";
+import type { FilterField, FilterRule } from "../../filter.ts";
 
 export interface GridColumn<T extends object>
   extends DataTableColumn<T>, Pick<FilterField, "type" | "options"> {
@@ -13,7 +13,7 @@ export interface GridColumn<T extends object>
 }
 
 export interface GridView {
-  filters: readonly GridFilter[];
+  filters: readonly FilterRule[];
   sorts: readonly DataTableSort[];
   groupBy: string | null;
   collapsedGroups: readonly string[];
