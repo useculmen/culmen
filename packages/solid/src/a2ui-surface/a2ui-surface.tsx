@@ -1,5 +1,5 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
-import { dynamic, type JSX } from "@solidjs/web";
+import { createMemo, createSignal, For, Show, type Component } from "solid-js";
+import { Dynamic, dynamic, type JSX } from "@solidjs/web";
 import { sourceLink, type ChangeDetails } from "@culmen/core";
 import { parseMarkdown } from "@culmen/core/markdown";
 import {
@@ -14,16 +14,17 @@ import {
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
-import { Dialog } from "../dialog/dialog.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { Link } from "../link/link.tsx";
 import { Inlines, Markdown } from "../markdown/markdown.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { Separator } from "../separator/separator.tsx";
 import { Slider } from "../slider/slider.tsx";
-import { Tabs } from "../tabs/tabs.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { loadA2uiRenderer } from "./load-renderer.tsx";
+import type { ModalDialogProps } from "./modal-dialog.tsx";
+import { accessibleName, record, records } from "./node.ts";
 import {
   number,
   Surface,
@@ -34,15 +35,6 @@ import {
 } from "./surface.tsx";
 
 export type { A2uiCatalog, A2uiCatalogs, A2uiRenderer, A2uiRendererProps } from "./surface.tsx";
-
-const record = (value: unknown): Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Readonly<Record<string, unknown>>)
-    : {};
-
-const records = (value: unknown) => (Array.isArray(value) ? value.map(record) : []);
-
-const accessibleName = (node: A2uiNode) => node.accessibility.label;
 
 const fieldLabel = (node: A2uiNode) => text(node.props["label"]) || accessibleName(node);
 
@@ -135,36 +127,63 @@ function Text(props: A2uiRendererProps) {
   );
 }
 
-function TabsView(props: A2uiRendererProps) {
-  const tabs = () => records(props.node.props["tabs"]);
-  return (
-    <Tabs.Root class="culmen-a2ui-surface__tabs" defaultValue="0">
-      <Tabs.List aria-label={accessibleName(props.node) ?? ""}>
-        <For each={tabs()} keyed={false}>
-          {(tab, index) => <Tabs.Tab value={String(index)}>{text(tab()["title"])}</Tabs.Tab>}
-        </For>
-      </Tabs.List>
-      <For each={tabs()} keyed={false}>
-        {(_, index) => (
-          <Tabs.Panel value={String(index)}>{props.slot(`tabs/${index}/child`)}</Tabs.Panel>
-        )}
-      </For>
-    </Tabs.Root>
-  );
-}
+let loadingDialog: Promise<Component<ModalDialogProps>> | undefined;
+
+const loadDialog = () =>
+  (loadingDialog ??= import("./modal-dialog.tsx").then(
+    ({ ModalDialog }) => ModalDialog,
+    (error: unknown) => {
+      loadingDialog = undefined;
+      throw error;
+    },
+  ));
+
+const prepareDialog = () => void loadDialog().catch(() => undefined);
 
 function Modal(props: A2uiRendererProps) {
   const [open, setOpen] = createSignal(false);
+  const [Loaded, setLoaded] = createSignal<Component<ModalDialogProps>>();
+  const show = () => {
+    setOpen(true);
+    loadDialog().then(
+      (dialog) => setLoaded(() => dialog),
+      (error: unknown) => {
+        setOpen(false);
+        reportError(error);
+      },
+    );
+  };
+  const cancel = () => {
+    if (!Loaded()) setOpen(false);
+  };
   return (
     <>
-      <span class="culmen-a2ui-surface__trigger" onClick={() => setOpen(true)}>
+      <span
+        class="culmen-a2ui-surface__trigger"
+        onPointerEnter={prepareDialog}
+        onFocusIn={prepareDialog}
+        onFocusOut={(event) => {
+          if (event.relatedTarget !== null) cancel();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") cancel();
+        }}
+        onClick={show}
+      >
         {props.slot("trigger")}
       </span>
-      <Dialog.Root open={open()} onOpenChange={(next) => setOpen(next)}>
-        <Dialog.Content aria-label={accessibleName(props.node)}>
-          {props.slot("content")}
-        </Dialog.Content>
-      </Dialog.Root>
+      <Show when={Loaded()}>
+        {(ready) => (
+          <Dynamic
+            component={ready()}
+            open={open()}
+            onOpenChange={setOpen}
+            label={accessibleName(props.node)}
+          >
+            {props.slot("content")}
+          </Dynamic>
+        )}
+      </Show>
     </>
   );
 }
@@ -403,7 +422,7 @@ const basicComponents: A2uiCatalog["components"] = {
       )}
     </Media>
   ),
-  Tabs: TabsView,
+  Tabs: loadA2uiRenderer(async () => (await import("./tabs-view.tsx")).TabsView),
   Modal,
   ChoicePicker,
   Slider: (props) => (

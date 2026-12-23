@@ -1,3 +1,4 @@
+export * from "./a2ui-surface.ts";
 export * from "./agent-presence.ts";
 export * from "./agent-status.ts";
 export * from "./annotations.ts";

@@ -2,13 +2,10 @@ import {
   createEffect,
   createMemo,
   createProjection,
-  createSignal,
   Errored,
   mapArray,
   merge,
-  onSettled,
   Show,
-  untrack,
   type Component,
 } from "solid-js";
 import { stateProps, type ChangeDetails, type ComponentSpec, type DataSpec } from "@culmen/core";
@@ -22,7 +19,7 @@ import type {
   A2uiRenderer,
   A2uiRendererProps,
 } from "../a2ui-surface/surface.tsx";
-import { Skeleton } from "../skeleton/skeleton.tsx";
+import { loadA2uiRenderer } from "../a2ui-surface/load-renderer.tsx";
 import { culmenComponents } from "./components.ts";
 
 function Failure(props: { error: unknown }) {
@@ -109,32 +106,6 @@ export const createA2uiRenderer =
       </Show>
     );
   };
-
-export const loadA2uiRenderer = (load: () => Promise<A2uiRenderer>): A2uiRenderer => {
-  let loading: Promise<A2uiRenderer> | undefined;
-  return (props) => {
-    const [state, setState] = createSignal<{ view?: A2uiRenderer }>();
-    onSettled(() => {
-      loading ??= load();
-      loading.then(
-        (view) => setState({ view }),
-        (error: unknown) => {
-          loading = undefined;
-          setState({});
-          reportError(error);
-        },
-      );
-    });
-    return (
-      <Show
-        when={state()}
-        fallback={<Skeleton class="culmen-a2ui-surface__pending" shape="text" />}
-      >
-        {(ready) => untrack(ready).view?.(props)}
-      </Show>
-    );
-  };
-};
 
 const components = Object.fromEntries(
   Object.entries(culmenComponents).map(([name, { load }]): [string, A2uiRenderer] => [

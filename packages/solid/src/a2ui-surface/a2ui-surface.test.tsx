@@ -100,6 +100,9 @@ test("renders a template child for each item and skips unknown components", () =
   dispose();
 });
 
+const dialog = () =>
+  document.querySelector(".culmen-dialog .culmen-a2ui-surface__text")?.textContent;
+
 test("shows the tab and modal content that components refer to by id", async () => {
   const { container, dispose } = mount({
     booking: {
@@ -124,13 +127,19 @@ test("shows the tab and modal content that components refer to by id", async () 
     },
   });
   const panel = () => container.querySelector(".culmen-tabs__panel:not([hidden])")?.textContent;
-  expect(panel()).toBe("Soup");
+  await expect.poll(panel).toBe("Soup");
   container.querySelectorAll<HTMLElement>(".culmen-tabs__tab")[1]!.click();
   flush();
   expect(panel()).toBe("Stew");
-  container.querySelector<HTMLButtonElement>(".culmen-button")!.click();
-  flush();
-  await expect.poll(() => document.querySelector(".culmen-dialog")?.textContent).toBe("Stew");
+  const trigger = container.querySelector<HTMLButtonElement>(".culmen-button")!;
+  for (const press of ["{Enter}", " "]) {
+    trigger.focus();
+    await userEvent.keyboard(press);
+    await expect.poll(dialog).toBe("Stew");
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(dialog).toBeUndefined();
+    await expect.poll(() => document.activeElement).toBe(trigger);
+  }
   dispose();
 });
 

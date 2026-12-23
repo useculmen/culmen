@@ -8,6 +8,7 @@ export default defineSpec({
     "Renders an interface that an agent describes with A2UI 1.0 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
   behavior: [
     "While streaming, a component that has not arrived yet shows as a placeholder.",
+    "Tabs load when a surface first shows them, with a placeholder until then. A dialog loads when its trigger is pointed at, focused or pressed.",
     "An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
     "Text can hold simple Markdown, such as a heading, emphasis or a list.",
     "culmenCatalogs from @culmen/solid/a2ui-catalog adds Culmen's own components, taken from their specs. Each one loads when a surface first shows it. createA2uiCatalog writes the definition to send to the agent.",
