@@ -38,9 +38,9 @@ const openMenu = () => document.querySelector('[role="menu"]');
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-const dragTile = async (tile: HTMLElement, by: number) => {
-  const title = tile.querySelector<HTMLElement>(".culmen-dashboard-grid__title")!;
-  const { x, y } = title.getBoundingClientRect();
+const dragTile = async (tile: HTMLElement, by: number, part: "title" | "corner" = "title") => {
+  const handle = tile.querySelector<HTMLElement>(`.culmen-dashboard-grid__${part}`)!;
+  const { x, y } = handle.getBoundingClientRect();
   const point = (type: string, down: number, target: EventTarget = document) =>
     target.dispatchEvent(
       new PointerEvent(type, {
@@ -54,9 +54,9 @@ const dragTile = async (tile: HTMLElement, by: number) => {
         clientY: y + 5 + down,
       }),
     );
-  point("pointerdown", 0, title);
-  point("pointermove", by / 2, title);
-  point("pointermove", by, title);
+  point("pointerdown", 0, handle);
+  point("pointermove", by / 2, handle);
+  point("pointermove", by, handle);
   await nextFrame();
   await nextFrame();
   return point;
@@ -175,28 +175,60 @@ test("a drag follows tiles that change, and ends when its tile goes", async () =
   expect(onTilesChange).not.toHaveBeenCalled();
 });
 
-test("a drag over another tile does not scroll what is in it", async () => {
+test("a resize that reaches over another tile does not scroll what is in it", async () => {
   const { tile } = renderGrid(() => (
     <DashboardGrid defaultTiles={dashboardFixture}>
       {(shown) => (
-        <div class="long" style={{ "block-size": "6rem", "overflow-y": "auto" }}>
-          <div style={{ "block-size": shown.id === "sales" ? "40rem" : "1rem" }} />
+        <div class="long" style={{ "block-size": "4rem", "overflow-y": "auto" }}>
+          <div style={{ "block-size": shown.id === "refunds" ? "40rem" : "1rem" }} />
         </div>
       )}
     </DashboardGrid>
   ));
-  const long = tile("sales").querySelector<HTMLElement>(".long")!;
-  const { bottom } = long.getBoundingClientRect();
-  const { y } = tile("orders")
-    .querySelector(".culmen-dashboard-grid__title")!
-    .getBoundingClientRect();
-  const point = await dragTile(tile("orders"), bottom - y - 10);
+  const long = tile("refunds").querySelector<HTMLElement>(".long")!;
+  const corner = tile("sales").querySelector(".culmen-dashboard-grid__corner")!;
+  const { x, y } = corner.getBoundingClientRect();
+  const by = long.getBoundingClientRect().bottom - y - 15;
+  const point = await dragTile(tile("sales"), by, "corner");
   for (let frames = 0; frames < 5; frames++) await nextFrame();
-  expect(document.elementsFromPoint(long.getBoundingClientRect().x + 5, bottom - 5)).toContain(
-    long,
-  );
+  expect(document.elementsFromPoint(x + 5, y + 5 + by)).toContain(long);
   expect(long.scrollTop).toBe(0);
-  point("pointerup", bottom - y - 10);
+  point("pointerup", by);
+});
+
+test("a drag near the edge scrolls the page, and the tile stays under the pointer", async () => {
+  const { host, tile } = renderGrid(() => <DashboardGrid defaultTiles={dashboardFixture} />);
+  Object.assign(host.style, { blockSize: "300px", overflowY: "auto" });
+  const { y } = tile("orders").getBoundingClientRect();
+  const by = host.getBoundingClientRect().bottom - y - 40;
+  const point = await dragTile(tile("orders"), by);
+  await expect.poll(() => host.scrollTop).toBeGreaterThan(40);
+  expect(Math.abs(tile("orders").getBoundingClientRect().y - y - by)).toBeLessThan(20);
+  point("pointerup", by);
+});
+
+test("a tile that a key moves out of view is scrolled back into it", async () => {
+  const { host, tile, menu } = renderGrid(() => <DashboardGrid defaultTiles={dashboardFixture} />);
+  Object.assign(host.style, { blockSize: "200px", overflowY: "auto" });
+  menu("orders").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+  await expect.poll(() => host.scrollTop).toBeGreaterThan(0);
+  const { top, bottom } = host.getBoundingClientRect();
+  const shown = tile("orders").getBoundingClientRect();
+  expect(shown.top).toBeGreaterThanOrEqual(top - 1);
+  expect(shown.bottom).toBeLessThanOrEqual(bottom + 1);
+});
+
+test("the keys of a screen reader and the browser change no tile", async () => {
+  const onTilesChange = vi.fn<(tiles: readonly DashboardTile[]) => void>();
+  const { menu } = renderGrid(() => (
+    <DashboardGrid defaultTiles={dashboardFixture} onTilesChange={onTilesChange as never} />
+  ));
+  menu("visitors").focus();
+  await userEvent.keyboard("{Control>}{Alt>}{ArrowRight}{/Alt}{/Control}");
+  await userEvent.keyboard("{Control>}{Delete}{/Control}");
+  await userEvent.keyboard("{Meta>}{Backspace}{/Meta}");
+  expect(onTilesChange).not.toHaveBeenCalled();
 });
 
 test("storing the tiles before a change undoes it", async () => {
@@ -274,6 +306,8 @@ test.each([true, false])(
     });
     flush();
     expect(order()).toEqual(["sales", "visitors", "orders", "refunds"]);
+    await nextFrame();
+    await nextFrame();
     await userEvent.keyboard("c{Backspace}d");
     expect(note().value).toBe("abd");
     expect(document.activeElement).toBe(note());
