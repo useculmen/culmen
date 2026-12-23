@@ -16,3 +16,4 @@ export { default as "team-calendar" } from "./team-calendar.ts";
 export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
 export { default as "run-replay" } from "./run-replay.ts";
+export { default as "workflow-builder" } from "./workflow-builder.ts";
