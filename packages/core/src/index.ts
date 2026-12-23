@@ -25,6 +25,7 @@ export * from "./handoff.ts";
 export * from "./run-tree.ts";
 export * from "./usage-budget.ts";
 export * from "./alert.ts";
+export * from "./initials.ts";
 export * from "./toast.ts";
 export * from "./ansi.ts";
 export * from "./diff.ts";

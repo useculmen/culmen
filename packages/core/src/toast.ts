@@ -17,6 +17,36 @@ export const toastIcons = {
   loading: loadingIcon,
 } as const satisfies Record<string, IconDrawing>;
 
+interface TimedToast {
+  id: string;
+  type: string;
+  action?: object | undefined;
+  duration: number;
+}
+
+interface TimedQueue {
+  toasts: () => readonly TimedToast[];
+  subscribe: (listener: () => void) => unknown;
+  update: (id: string, change: { duration: number }) => unknown;
+}
+
+export const untimed = Number.NaN;
+
+export const timeToasts = <Queue extends TimedQueue>(queue: Queue, usual = 5000): Queue => {
+  const defaulted = new Set<string>();
+  queue.subscribe(() => {
+    for (const { id, type, action, duration } of queue.toasts()) {
+      const stays = type === "error" || action !== undefined;
+      if (Number.isNaN(duration) || (stays && duration === usual && defaulted.has(id))) {
+        if (stays) defaulted.delete(id);
+        else defaulted.add(id);
+        queue.update(id, { duration: stays ? Infinity : usual });
+      }
+    }
+  });
+  return queue;
+};
+
 interface UndoQueue {
   toasts: () => readonly { id: string; order: number; action?: object | undefined }[];
   dismiss: (id: string) => void;

@@ -1,0 +1,40 @@
+import type { ChangeDetails, SpecProps } from "@culmen/core";
+import type spec from "@culmen/core/specs/date-picker";
+import type { DatePickerInput, DatePickerOptions } from "@ui-sdk/react/date-picker";
+import type { ComponentProps } from "react";
+import type { FieldText } from "../field/types.ts";
+
+type DatePickerSpecProps = SpecProps<typeof spec>;
+
+export type DatePickerSize = NonNullable<DatePickerSpecProps["size"]>;
+
+export interface DatePickerCalendarProps {
+  min?: string;
+  max?: string;
+  locale?: string;
+  weekStartsOn?: NonNullable<DatePickerOptions["weekStartsOn"]>;
+  today?: string;
+  defaultMonth?: string;
+  months?: number;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
+  month?: string;
+  onMonthChange?: (month: string, details: ChangeDetails) => void;
+}
+
+export interface DatePickerProps
+  extends
+    DatePickerSpecProps,
+    FieldText,
+    DatePickerCalendarProps,
+    Omit<
+      ComponentProps<typeof DatePickerInput>,
+      keyof DatePickerSpecProps | keyof DatePickerCalendarProps | "className" | "end"
+    > {
+  className?: string | undefined;
+  name?: string;
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+}

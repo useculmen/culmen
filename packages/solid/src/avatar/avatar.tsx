@@ -5,7 +5,7 @@ import {
   AvatarFallback as UiAvatarFallback,
   AvatarImage as UiAvatarImage,
 } from "@ui-sdk/solid/avatar";
-import { avatarMessages, type DataValues, type SpecProps } from "@culmen/core";
+import { avatarMessages, type DataValues, initials, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/avatar";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -45,14 +45,6 @@ export interface AvatarProps extends Omit<AvatarRootProps, "children"> {
   src?: string | undefined;
   presence?: AvatarPresence;
 }
-
-const initials = (name: string) => {
-  const words = name.split(/\s+/).filter(Boolean);
-  return [words[0], words.length > 1 ? words.at(-1) : undefined]
-    .map((word) => [...(word ?? "")][0] ?? "")
-    .join("")
-    .toUpperCase();
-};
 
 function WholeAvatar(props: AvatarProps) {
   const { t } = useMessages(avatarMessages);

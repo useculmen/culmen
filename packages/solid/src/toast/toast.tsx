@@ -4,6 +4,8 @@ import {
   toastIcons,
   listenForUndo,
   pressToastAction,
+  timeToasts,
+  untimed,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/toast";
@@ -28,22 +30,7 @@ type ToastSpecProps = SpecProps<typeof spec>;
 
 export const createToaster: typeof createQueue = <Content,>(
   options?: Parameters<typeof createQueue>[0],
-) => {
-  const timed = options?.duration ?? 5000;
-  const queue = createQueue<Content>({ ...options, duration: Number.NaN });
-  const defaulted = new Set<string>();
-  queue.subscribe(() => {
-    for (const { id, type, action, duration } of queue.toasts()) {
-      const stays = type === "error" || action !== undefined;
-      if (Number.isNaN(duration) || (stays && duration === timed && defaulted.has(id))) {
-        if (stays) defaulted.delete(id);
-        else defaulted.add(id);
-        queue.update(id, { duration: stays ? Infinity : timed });
-      }
-    }
-  });
-  return queue;
-};
+) => timeToasts(createQueue<Content>({ ...options, duration: untimed }), options?.duration);
 
 export const toast = createToaster();
 
