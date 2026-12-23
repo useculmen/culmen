@@ -1,6 +1,6 @@
 {
   "name": "@culmen/tokens",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Design tokens and theme stylesheet for Culmen",
   "license": "(MIT AND OFL-1.1)",
   "repository": {

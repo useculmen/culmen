@@ -1,6 +1,6 @@
 {
   "name": "@culmen/icons",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Culmen's own icons, one name per meaning, as single imports and SVG sprites",
   "license": "MIT",
   "repository": {

@@ -1,5 +1,210 @@
 # @culmen/mcp
 
+## 0.4.0
+
+### Minor Changes
+
+- 057d503: Combobox can pick several choices with `multiple`, shown as removable chips. A choice's `group` lists it under a heading, `search` loads choices from a server as the user types, and `onCreate` offers to create the typed text when no choice matches it.
+- df429d5: `serveRows` and `connectRows` let a worker hold, sort and filter the rows of a grid, so the page stays responsive.
+- e12bef7: DataGrid takes `groupBy` and shows rows in groups that people can open and close. `collapsedGroups` controls which ones are closed.
+- ecfd07a: People can select cells in DataGrid by dragging or with the keyboard, copy them to and from a spreadsheet, clear them, and undo their changes.
+- 42b7005: DataGrid takes `staged` and marks the cells an agent wants to change. People keep or undo one change, or all of them at once.
+- 0febcfd: A spec can set `needsApp` when what a person does in the component reaches only the app. The A2UI catalogue leaves such a component out, and its docs page says so.
+- c4c1d5c: The `search_icons` tool finds icons by what they mean, so "trash" finds `delete`, and gives the name to import.
+- 7be443f: Select can pick several choices with `multiple`, put a search field at the top of the list with `searchable`, and show a clear button with `clearable`. A choice's `group` lists it under a heading.
+- 1263c54: The `culmen` skill now says how much space to put between things and how to add motion, and `llms.txt` points to it.
+- 3420a9b: `Stat.Label` takes `href`, which makes the whole stat one link named by its label.
+- 426a014: DataTable has a `loading` prop: placeholder rows until the first rows arrive, then the rows stay while a line under the header pulses. The table is marked busy and the wait is announced.
+- f9ea98e: DataTable rows can expand: `rowDetail` renders detail in a full-width row under a row, `rowExpandable` leaves rows out, and `expanded`, `defaultExpanded` and `onExpandedChange` control which rows are open.
+- 88ba71c: With `selectAllRows`, DataTable offers to select every row once the page is selected. A `manual` table reports it with `onAllRowsSelectedChange`, controlled by `allRowsSelected` or `defaultAllRowsSelected`, and `bulkActions` gets it as a second argument.
+- a24f8a9: DataTable columns can take `total`, which adds a totals row over every row that passes the filters. A `manual` table shows the values passed in `totals` instead.
+
+### Patch Changes
+
+- 4016ea9: `createA2uiCatalog` in `@culmen/core/adapters/a2ui-catalog` writes an A2UI 1.0 catalog from component specs, so an agent can be told which Culmen components it may use. `readA2uiMessage` in `@culmen/core/adapters/a2ui-messages` checks an A2UI 1.0 message and says what is wrong with it. A spec's `data` now tells text (`content`) from places that hold other components (`component` and `components`).
+- a596df7: `A2uiSurface` renders A2UI 1.0, with function calls in both directions, several catalogs on one surface, `@index`, `formatString` with functions, Markdown text, live regions and component weights. It no longer renders 0.9.
+
+  To move over:
+
+  - Pass what the agent sends to `receiveA2uiMessage`, which returns the new surfaces and a `reply` to send when there is one.
+  - `onMessage` replaces `onAction` and gets every message for the agent. Set `agentFunctions` to let bindings and checks call the agent's functions and report their errors, which can both reveal what a person types before they submit it.
+  - `catalogs`, a record from catalog id to components and functions, replaces `catalog`, `functions` and `actions`. A function is now an object with `run`.
+  - `onDataChange` and `onMessage` pass `ChangeDetails`, and an edit can be refused.
+  - In core, `resolveA2uiSurface` replaces `resolveA2uiNode`, and `runA2uiAction` replaces `createA2uiAction` and `runA2uiLocalAction`.
+  - An action that an agent or the app presses no longer runs a function with `requiresUserActivation`, such as `openUrl`.
+
+- 9b894bd: The spec categories `ai` and `agentic` are now `conversation` and `agents`. Conversation holds every part of a chat, between people, agents or both. Agents holds what follows, answers or steers an agent's work, or shows what it made. Markdown, CodeBlock, DiffView, FileChanges, TerminalOutput and ActivityLog are now under Data display, and Shimmer is under Feedback. Only code that reads `category` from a spec has to change.
+- dbab76c: The specs of `Stat`, `Sparkline`, `Chart`, `Table`, `DataTable` and `FilterBar` list their `data`, so an agent can draw the first five. `getRowId` of `DataTable` is optional.
+- 1ce65a3: The docs describe a new block, Data workspace: saved views, filters and groups above an editable grid of orders, with an agent's staged changes.
+- 5c2d57f: Every icon also comes as a 3D picture, such as `@culmen/icons/3d/inbox.webp`, for empty states, onboarding and marketing. That one is straight, and `@culmen/icons/3d/inbox-tilted.webp` shows its side. Empty shows a picture in its media part at 8rem, without the tile behind it.
+- c7be878: Every component that takes an icon accepts a name or an icon imported from `@culmen/icons`. `Icon` takes it as `icon`, which replaces `name`. `twoTone` colors the part that carries the meaning, and `animated` plays the icon's motion once on hover and keyboard focus, over the new `duration.icon` token.
+- 7579984: An icon given by its name, such as `icon="search"`, draws with no setup, in `A2uiSurface` too. The first one that shows loads the drawings of every icon, and an app that only imports icons never downloads them. `@culmen/icons` exports `loadIcon` and `loadedIcon`.
+- 10f72b3: `@culmen/tokens/theme.css` now loads Mona Sans, the typeface the tokens name, so Culmen looks the same everywhere with no font setup. Large text is drawn tighter, italics and other widths download only when a page uses them, and text keeps its place while the font loads. OtpField tells a capital I from a small l.
+
+  To keep another typeface, override `--culmen-font-family-text` and `--culmen-font-family-heading`, and the browser downloads no Mona Sans file. A build that runs esbuild directly needs `--loader:.woff2=file`.
+
+- 43b11ce: The specs and docs use one word for each idea: an agent gives a response to a prompt, and a person gives an answer to a request. The AI workspace block is now called Agent workspace.
+- b19bc45: The docs describe a new block, Record page: one order with its status, actions, items, timeline and customer details.
+- 98f68ea: Component summaries are short, so the docs index and search results are quicker to read. A spec can list the finer points of how a component behaves in `behavior`, and its docs page shows them under Behavior.
+- fc3950f: Add `PivotTable`, which summarizes rows by the fields a person picks. Groups open and close, with subtotals and totals, and menus change what goes in rows, columns and values. The menus load when a person first points at the fields or moves the focus there.
+- 14aac47: `browserStorage` from `@culmen/core/url-state` keeps settings such as a collapsed sidebar in local storage, through `createUrlState`. A page rendered on a server hydrates with the defaults first, then takes the state from the URL or from storage. A custom source can say what the server read with `readOnServer`.
+- Updated dependencies [4016ea9]
+- Updated dependencies [a3a0a13]
+- Updated dependencies [a596df7]
+- Updated dependencies [cf19197]
+- Updated dependencies [4977994]
+- Updated dependencies [b72062c]
+- Updated dependencies [2ccf748]
+- Updated dependencies [d7467aa]
+- Updated dependencies [a81f072]
+- Updated dependencies [0139ab5]
+- Updated dependencies [7abb679]
+- Updated dependencies [be4ac30]
+- Updated dependencies [d0dd438]
+- Updated dependencies [057d503]
+- Updated dependencies [9b894bd]
+- Updated dependencies [9ef2030]
+- Updated dependencies [9e7f1b1]
+- Updated dependencies [876a188]
+- Updated dependencies [89dc3e1]
+- Updated dependencies [7a18009]
+- Updated dependencies [dd63936]
+- Updated dependencies [de22692]
+- Updated dependencies [4f6c99e]
+- Updated dependencies [888d31f]
+- Updated dependencies [d75a996]
+- Updated dependencies [923c5f0]
+- Updated dependencies [b5328d9]
+- Updated dependencies [1a53f78]
+- Updated dependencies [f8837f8]
+- Updated dependencies [4c815a9]
+- Updated dependencies [0198964]
+- Updated dependencies [750a376]
+- Updated dependencies [73078d2]
+- Updated dependencies [942b73e]
+- Updated dependencies [e35e0f9]
+- Updated dependencies [ab4bd5b]
+- Updated dependencies [b8897b4]
+- Updated dependencies [acdaffe]
+- Updated dependencies [d634330]
+- Updated dependencies [c8da9c9]
+- Updated dependencies [040aced]
+- Updated dependencies [42b7005]
+- Updated dependencies [d0d261b]
+- Updated dependencies [df429d5]
+- Updated dependencies [e084f65]
+- Updated dependencies [bd016f6]
+- Updated dependencies [59a7814]
+- Updated dependencies [379332f]
+- Updated dependencies [4c9ac75]
+- Updated dependencies [3304899]
+- Updated dependencies [808f320]
+- Updated dependencies [51e81f7]
+- Updated dependencies [382bc4b]
+- Updated dependencies [0a68613]
+- Updated dependencies [f92ed68]
+- Updated dependencies [fc3950f]
+- Updated dependencies [7f677e0]
+- Updated dependencies [9a1ad29]
+- Updated dependencies [c6cfb0b]
+- Updated dependencies [b8fec10]
+- Updated dependencies [9878f9c]
+- Updated dependencies [7d2bec5]
+- Updated dependencies [7a9ad62]
+- Updated dependencies [0ebc0de]
+- Updated dependencies [27ce450]
+- Updated dependencies [c5ad1bb]
+- Updated dependencies [3fcda49]
+- Updated dependencies [1f268ef]
+- Updated dependencies [a914721]
+- Updated dependencies [c07eb3c]
+- Updated dependencies [dd66548]
+- Updated dependencies [bf02505]
+- Updated dependencies [71e578c]
+- Updated dependencies [667c9ea]
+- Updated dependencies [c13c5af]
+- Updated dependencies [dbab76c]
+- Updated dependencies [3aa9685]
+- Updated dependencies [1ce65a3]
+- Updated dependencies [0223b67]
+- Updated dependencies [835956a]
+- Updated dependencies [10db628]
+- Updated dependencies [779d804]
+- Updated dependencies [a037504]
+- Updated dependencies [4a2bc15]
+- Updated dependencies [1987623]
+- Updated dependencies [78bc0ad]
+- Updated dependencies [03133c9]
+- Updated dependencies [1a28ac0]
+- Updated dependencies [efc9729]
+- Updated dependencies [ae9d91d]
+- Updated dependencies [d9c7aaa]
+- Updated dependencies [bde4b3f]
+- Updated dependencies [5c2d57f]
+- Updated dependencies [c7be878]
+- Updated dependencies [7579984]
+- Updated dependencies [b99956b]
+- Updated dependencies [93dc7ac]
+- Updated dependencies [363a51d]
+- Updated dependencies [350957f]
+- Updated dependencies [32a93df]
+- Updated dependencies [4d5a2d9]
+- Updated dependencies [57f8507]
+- Updated dependencies [902cd5f]
+- Updated dependencies [56f211e]
+- Updated dependencies [ff5584c]
+- Updated dependencies [c5a5b63]
+- Updated dependencies [10f72b3]
+- Updated dependencies [80e47a3]
+- Updated dependencies [2120636]
+- Updated dependencies [0febcfd]
+- Updated dependencies [2d411d1]
+- Updated dependencies [74eb2eb]
+- Updated dependencies [43b11ce]
+- Updated dependencies [128e77c]
+- Updated dependencies [e1bb1fd]
+- Updated dependencies [c199128]
+- Updated dependencies [bf97a1f]
+- Updated dependencies [2c342fc]
+- Updated dependencies [b19bc45]
+- Updated dependencies [9e884fb]
+- Updated dependencies [dbe2bc0]
+- Updated dependencies [6e580b3]
+- Updated dependencies [a3ba707]
+- Updated dependencies [81689e0]
+- Updated dependencies [b7051dc]
+- Updated dependencies [edf0fc0]
+- Updated dependencies [97ff1d9]
+- Updated dependencies [cf24176]
+- Updated dependencies [b0318f5]
+- Updated dependencies [ac78130]
+- Updated dependencies [a9e2dad]
+- Updated dependencies [9bfbe87]
+- Updated dependencies [7be443f]
+- Updated dependencies [98f68ea]
+- Updated dependencies [046076f]
+- Updated dependencies [d5e9bc3]
+- Updated dependencies [e051e84]
+- Updated dependencies [f0ceebd]
+- Updated dependencies [3420a9b]
+- Updated dependencies [14aac47]
+- Updated dependencies [426a014]
+- Updated dependencies [f9ea98e]
+- Updated dependencies [88ba71c]
+- Updated dependencies [5d90b61]
+- Updated dependencies [a24f8a9]
+- Updated dependencies [4045af3]
+- Updated dependencies [d7fef03]
+- Updated dependencies [7edfc8a]
+- Updated dependencies [29d40f4]
+- Updated dependencies [1579e13]
+- Updated dependencies [147fd99]
+- Updated dependencies [0ba0e97]
+- Updated dependencies [32feced]
+  - @culmen/core@0.4.0
+  - @culmen/icons@0.4.0
+  - @culmen/tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
