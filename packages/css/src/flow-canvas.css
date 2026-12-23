@@ -208,8 +208,9 @@
     position: relative;
     flex: none;
 
-    @media (hover: hover) {
-      .culmen-flow-canvas__node:not(:hover, :focus-within, [data-selected]) & {
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      .culmen-flow-canvas__node:not(:hover, :focus-within):not([data-selected])
+        &:not([aria-expanded="true"]) {
         opacity: 0;
       }
     }
@@ -375,7 +376,7 @@
     background: var(--culmen-color-bg-surface);
     transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
 
-    @media (hover: hover) {
+    @media (hover: hover) and (not (any-pointer: coarse)) {
       .culmen-flow-canvas:not(:hover, :focus-within) & {
         opacity: 0;
       }
