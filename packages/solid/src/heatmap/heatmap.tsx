@@ -1,7 +1,7 @@
 import { createMemo, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { heatmapLayout, heatmapLevels } from "@culmen/core/heatmap";
-import { useLocale } from "../locale/locale.tsx";
+import { useLocale } from "../locale/use-locale.ts";
 
 export interface HeatmapProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   caption: string;
