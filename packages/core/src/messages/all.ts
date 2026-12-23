@@ -63,6 +63,7 @@ export * from "./scheduler.ts";
 export * from "./segmented-bar.ts";
 export * from "./select.ts";
 export * from "./sidebar.ts";
+export * from "./signature-pad.ts";
 export * from "./sources.ts";
 export * from "./stepper.ts";
 export * from "./tags-input.ts";

@@ -1,0 +1,150 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-signature-pad {
+    --culmen-signature-pad-ink: var(--culmen-color-fg-default);
+    --culmen-signature-pad-border: var(--culmen-color-border-control);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-invalid] {
+      --culmen-signature-pad-border: var(--culmen-color-danger-border);
+    }
+  }
+
+  .culmen-signature-pad__label {
+    max-inline-size: 100%;
+    margin-block-end: var(--culmen-space-1-5);
+    padding: 0;
+    font-weight: var(--culmen-font-weight-medium);
+
+    .culmen-signature-pad[data-required] > &::after {
+      content: " *" / "";
+      color: var(--culmen-color-danger-text);
+    }
+
+    .culmen-signature-pad[data-disabled] > & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-signature-pad__description,
+  .culmen-signature-pad__error {
+    margin: 0;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-signature-pad__description {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-signature-pad__error {
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-signature-pad__surface {
+    position: relative;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 37.5rem;
+    aspect-ratio: 3;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-signature-pad-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+
+    .culmen-signature-pad[data-disabled] > & {
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-signature-pad__ink {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--culmen-signature-pad-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    cursor: crosshair;
+    touch-action: none;
+
+    .culmen-signature-pad[data-disabled] & {
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-signature-pad__prompt {
+    position: absolute;
+    inset-block-end: 20%;
+    inset-inline: 8%;
+    padding-block-start: var(--culmen-space-1);
+    border-block-start: var(--culmen-border-width-hairline) dashed
+      var(--culmen-signature-pad-border);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .culmen-signature-pad__text {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-inline: 8%;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--culmen-signature-pad-ink);
+    font-family: cursive;
+    font-size: clamp(1rem, 8cqi, 2.5rem);
+    outline: none;
+
+    &::placeholder {
+      color: var(--culmen-color-fg-muted);
+      font-family: var(--culmen-font-family-text);
+      font-size: 1rem;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-signature-pad__value {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: var(--culmen-border-width-hairline);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+  }
+
+  .culmen-signature-pad__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-1);
+    margin-inline-start: calc(-1 * var(--culmen-space-3));
+  }
+}

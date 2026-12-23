@@ -77,6 +77,7 @@ import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
+import { SignaturePad } from "./signature-pad/signature-pad.tsx";
 import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Select } from "./select/select.tsx";
 import { Sidebar } from "./sidebar/sidebar.tsx";
@@ -480,6 +481,21 @@ start();`)}
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
     )),
   },
+  {
+    name: "SignaturePad",
+    reason: "input-change",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLInputElement>(".culmen-signature-pad__text")!.focus();
+      await userEvent.keyboard("{End}!");
+    },
+    shown: value,
+    ...view((change) => (
+      <SignaturePad
+        label="Signature"
+        defaultValue={{ type: "typed", text: "Ada" }}
+        onValueChange={change}
+      />
     )),
   },
   {
