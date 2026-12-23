@@ -1,33 +1,45 @@
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, flush, For, onSettled, Show } from "solid-js";
 import {
   chartLayout,
   chartSummary,
   describeCategory,
   isRoundChart,
   nearestCategory,
+  nearestValue,
+  usesTwoAxes,
   type ChartRow,
   type ChartSeries,
+  type ChartTarget,
 } from "@culmen/core/chart";
-import { chartMessages, type SpecProps } from "@culmen/core";
+import { chartMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/chart";
+import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 
 type ChartSpecProps = SpecProps<typeof spec>;
 
 export type ChartKind = NonNullable<ChartSpecProps["kind"]>;
 
+export interface ChartPress {
+  index: number;
+  row: ChartRow;
+  series: string;
+}
+
 export interface ChartProps extends ChartSpecProps {
   "aria-label": string;
   data: readonly ChartRow[];
   x: string;
   series: readonly ChartSeries[];
+  targets?: readonly ChartTarget[];
+  onPointPress?: (point: ChartPress, details: ChangeDetails) => void;
   xLabel?: string;
   format?: (value: number) => string;
   dataLabel?: string;
   class?: string;
 }
 
-const keys: Record<string, (index: number, last: number) => number> = {
+const moves: Record<string, (index: number, last: number) => number> = {
   ArrowRight: (index, last) => Math.min(index + 1, last),
   ArrowLeft: (index) => Math.max(index - 1, 0),
   Home: () => 0,
@@ -38,6 +50,7 @@ export function Chart(props: ChartProps) {
   const { t } = useMessages(chartMessages);
   const [size, setSize] = createSignal({ width: 0, height: 0 });
   const [active, setActive] = createSignal<number | null>(null);
+  const [aimed, setAimed] = createSignal(0);
   const [status, setStatus] = createSignal("");
   let plot!: HTMLDivElement;
 
@@ -51,13 +64,14 @@ export function Chart(props: ChartProps) {
 
   const kind = () => props.kind ?? "bar";
   const round = () => isRoundChart(kind());
-  const traced = () => kind() !== "bar" && !round();
+  const pressable = () => props.onPointPress !== undefined;
   const layout = createMemo(() =>
     chartLayout({
       kind: kind(),
       data: props.data,
       x: props.x,
       series: props.series,
+      targets: props.targets ?? [],
       stacked: props.stacked ?? false,
       width: size().width,
       height: size().height,
@@ -73,22 +87,73 @@ export function Chart(props: ChartProps) {
       kind(),
       props.series,
       layout().categories.map((category) => category.label),
+      layout().targets,
     );
+  const isMixed = () =>
+    layout().series.some(({ line }) => line === null) && layout().series.some(({ line }) => line);
+  const isLine = (slot: number) =>
+    isMixed() && (props.series[slot - 1]?.kind ?? kind()) === "line" ? "" : undefined;
+  const names = () =>
+    props.series.map(({ label, axis }) =>
+      axis === "end" && kind() !== "radar" && usesTwoAxes(props.series)
+        ? t("chart.endAxis", { label })
+        : label,
+    );
+  const isAimed = (slot: number) => pressable() && aimed() === slot - 1;
 
-  const point = (event: PointerEvent) => {
-    if (round()) return;
+  const aim = (event: MouseEvent) => {
+    if (round() || layout().categories.length === 0) return;
     const { left, top } = plot.getBoundingClientRect();
-    setActive(nearestCategory(layout(), event.clientX - left, event.clientY - top));
+    const [x, y] = [event.clientX - left, event.clientY - top];
+    const next = nearestCategory(layout(), x, y);
+    setActive(next);
+    if (pressable()) setAimed(nearestValue(layout(), next, x, y));
+  };
+
+  const press = (index: number, at: number, event: Event) => {
+    const value = layout().categories[index]?.values[at];
+    const row = props.data[index];
+    if (!value?.text || !row) return;
+    props.onPointPress?.({ index, row, series: value.key }, changeFrom("point-press", event));
+  };
+
+  const click = (event: MouseEvent) => {
+    if (!pressable()) return;
+    if (round()) {
+      const slice = (event.target as Element).closest<SVGElement>(".culmen-chart__slice");
+      if (slice) press(Number(slice.dataset.series) - 1, 0, event);
+      return;
+    }
+    aim(event);
+    flush();
+    press(active() ?? -1, aimed(), event);
   };
 
   const key = (event: KeyboardEvent) => {
     if (event.key === "Escape") return setActive(null);
-    const move = keys[event.key];
-    if (!move) return;
+    const last = layout().categories.length - 1;
+    if (last < 0) return;
+    const index = active();
+    if (pressable() && index !== null && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      return press(index, round() ? 0 : aimed(), event);
+    }
+    const isAcross = pressable() && (event.key === "ArrowUp" || event.key === "ArrowDown");
+    const move = moves[event.key];
+    if (!move && !isAcross) return;
     event.preventDefault();
-    const next = move(active() ?? -1, layout().categories.length - 1);
+    const next = move ? move(index ?? -1, last) : (index ?? 0);
+    const { values } = layout().categories[next]!;
+    const step = event.key === "ArrowUp" ? -1 : 1;
+    const at =
+      isAcross && index !== null
+        ? Math.min(Math.max(aimed() + step, 0), values.length - 1)
+        : Math.min(aimed(), values.length - 1);
     setActive(next);
-    setStatus(describeCategory(layout().categories[next]!));
+    setAimed(at);
+    setStatus(
+      describeCategory(layout().categories[next]!, pressable() ? values[at]?.key : undefined),
+    );
   };
 
   return (
@@ -101,11 +166,13 @@ export function Chart(props: ChartProps) {
       <div
         ref={plot}
         class="culmen-chart__plot"
-        role="img"
+        role={pressable() ? "application" : "img"}
         tabindex="0"
         aria-label={summary()}
         data-active={active() === null ? undefined : ""}
-        onPointerMove={point}
+        data-pressable={pressable() ? "" : undefined}
+        onPointerMove={aim}
+        onClick={click}
         onPointerLeave={() => setActive(null)}
         onKeyDown={key}
         onBlur={() => setActive(null)}
@@ -152,6 +219,17 @@ export function Chart(props: ChartProps) {
                 )}
               </For>
             </g>
+            <Show when={layout().endTicks.length > 0}>
+              <g class="culmen-chart__axis" data-axis="end">
+                <For each={layout().endTicks} keyed={false}>
+                  {(tick) => (
+                    <text x={layout().plot.right + 8} y={tick().position}>
+                      {tick().label}
+                    </text>
+                  )}
+                </For>
+              </g>
+            </Show>
             <g class="culmen-chart__axis" data-axis="x">
               <For each={layout().xTicks} keyed={false}>
                 {(tick) => (
@@ -172,7 +250,11 @@ export function Chart(props: ChartProps) {
                 </For>
               </g>
             </Show>
-            <Show when={traced() && kind() !== "radar" && current()}>
+            <Show
+              when={
+                kind() !== "radar" && layout().series.some(({ line }) => line !== null) && current()
+              }
+            >
               {(category) => (
                 <line
                   class="culmen-chart__cursor"
@@ -189,6 +271,9 @@ export function Chart(props: ChartProps) {
                   <Show when={series().area}>
                     {(path) => <path class="culmen-chart__area" d={path()} />}
                   </Show>
+                  <Show when={isLine(series().slot) === "" && series().line}>
+                    {(path) => <path class="culmen-chart__casing" d={path()} />}
+                  </Show>
                   <Show when={series().line}>
                     {(path) => <path class="culmen-chart__line" d={path()} />}
                   </Show>
@@ -197,7 +282,11 @@ export function Chart(props: ChartProps) {
                       <path
                         class="culmen-chart__bar"
                         d={bar().path}
-                        data-active={active() === index ? "" : undefined}
+                        data-active={
+                          active() === index && (!pressable() || isAimed(series().slot))
+                            ? ""
+                            : undefined
+                        }
                       />
                     )}
                   </For>
@@ -206,14 +295,29 @@ export function Chart(props: ChartProps) {
                       <circle class="culmen-chart__marker" cx={dot().x} cy={dot().y} r="4" />
                     )}
                   </For>
-                  <Show when={traced() && current()?.values[series().slot - 1]?.text}>
+                  <Show when={series().line !== null && current()?.values[series().slot - 1]?.text}>
                     <circle
                       class="culmen-chart__marker"
                       cx={series().points[active()!]?.x}
                       cy={series().points[active()!]?.y}
-                      r="4"
+                      r={isAimed(series().slot) ? 6 : 4}
                     />
                   </Show>
+                </g>
+              )}
+            </For>
+            <For each={layout().targets} keyed={false}>
+              {(target) => (
+                <g class="culmen-chart__target">
+                  <line
+                    x1={layout().plot.left}
+                    x2={layout().plot.right}
+                    y1={target().position}
+                    y2={target().position}
+                  />
+                  <text x={target().labelX} y={target().labelY} text-anchor={target().anchor}>
+                    {target().label}
+                  </text>
                 </g>
               )}
             </For>
@@ -252,7 +356,14 @@ export function Chart(props: ChartProps) {
               <div class="culmen-chart__tooltip-label">{category().label}</div>
               <For each={category().values} keyed={false}>
                 {(value) => (
-                  <div class="culmen-chart__tooltip-row" data-series={value().slot}>
+                  <div
+                    class="culmen-chart__tooltip-row"
+                    data-series={value().slot}
+                    data-line={isLine(value().slot)}
+                    data-active={
+                      isAimed(value().slot) && category().values.length > 1 ? "" : undefined
+                    }
+                  >
                     <span>{value().label}</span>
                     <span>{value().text}</span>
                   </div>
@@ -264,10 +375,14 @@ export function Chart(props: ChartProps) {
       </div>
       <Show when={round() || props.series.length > 1}>
         <ul class="culmen-chart__legend">
-          <For each={round() ? layout().slices : props.series} keyed={false}>
-            {(entry, index) => (
-              <li class="culmen-chart__legend-item" data-series={index + 1}>
-                {entry().label}
+          <For each={round() ? layout().slices.map(({ label }) => label) : names()} keyed={false}>
+            {(label, index) => (
+              <li
+                class="culmen-chart__legend-item"
+                data-series={index + 1}
+                data-line={isLine(index + 1)}
+              >
+                {label()}
               </li>
             )}
           </For>
@@ -291,11 +406,24 @@ export function Chart(props: ChartProps) {
           </thead>
           <tbody>
             <For each={layout().categories} keyed={false}>
-              {(category) => (
+              {(category, index) => (
                 <tr>
                   <th scope="row">{category().label}</th>
                   <For each={category().values} keyed={false}>
-                    {(value) => <td>{value().text}</td>}
+                    {(value, at) => (
+                      <td>
+                        <Show when={pressable() && value().text} fallback={value().text}>
+                          <button
+                            type="button"
+                            class="culmen-chart__press"
+                            aria-label={describeCategory(category(), value().key)}
+                            onClick={(event) => press(index, at, event)}
+                          >
+                            {value().text}
+                          </button>
+                        </Show>
+                      </td>
+                    )}
                   </For>
                 </tr>
               )}
