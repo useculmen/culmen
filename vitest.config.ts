@@ -123,7 +123,7 @@ const threeModules = [
 
 const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
 
-const optimizeDeps = { include: storyModules, exclude: ["@ui-sdk/core"] };
+const optimizeDeps = { include: ["solid-js/internal", ...storyModules], exclude: ["@ui-sdk/core"] };
 
 const react = browser(renderReactStory);
 
