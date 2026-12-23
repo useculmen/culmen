@@ -114,10 +114,32 @@ export function describeRating(render: Render, { scripted = true } = {}) {
       expect(picked()).toBe("4");
     });
 
+    test("clears a given score with Space, and picks it again", async () => {
+      const onValueChange = vi.fn();
+      mount({ defaultValue: 4, onValueChange });
+      await userEvent.tab();
+      expect(document.activeElement).toBe(stars()[3]);
+      await userEvent.keyboard(" ");
+      expect(picked()).toBe(undefined);
+      await userEvent.keyboard(" ");
+      expect(picked()).toBe("4");
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(picked()).toBe("3");
+      await userEvent.keyboard(" ");
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([null, 4, 3, null]);
+    });
+
+    test("sets the score once with a double click", async () => {
+      mount({});
+      await userEvent.dblClick(stars()[2]!);
+      expect(picked()).toBe("3");
+    });
+
     test("keeps the score when it is required", async () => {
       const onValueChange = vi.fn();
       mount({ required: true, defaultValue: 2, onValueChange });
       await userEvent.click(stars()[1]!);
+      await userEvent.keyboard(" ");
       expect(picked()).toBe("2");
       expect(onValueChange).not.toHaveBeenCalled();
     });

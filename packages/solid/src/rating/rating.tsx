@@ -76,7 +76,9 @@ export function Rating(props: RatingProps) {
     () => root,
     () => merged.readOnly,
   );
-  const score = () => Math.min(Number(choice.current() ?? 0), merged.max);
+  const score = () => Math.max(0, Math.min(Number(choice.current() ?? 0), merged.max));
+  const canClear = (index: number) => !merged.required && choice.current() === String(index + 1);
+  let held: number | undefined;
   const Description = () => (
     <Show when={help.description() !== undefined}>
       <p class="culmen-rating__description" id={`${id}-description`}>
@@ -141,8 +143,18 @@ export function Rating(props: RatingProps) {
                 required={merged.required}
                 {...choice.given(String(index + 1))}
                 onClick={(event) => {
-                  if (event.isTrusted && !merged.required && choice.current() === String(index + 1))
+                  if (event.isTrusted && event.detail < 2 && canClear(index))
                     choice.pick(null, event);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === " " && !event.repeat)
+                    held = canClear(index) ? index : undefined;
+                }}
+                onKeyUp={(event) => {
+                  if (event.key !== " " || held !== index) return;
+                  held = undefined;
+                  event.preventDefault();
+                  if (canClear(index)) choice.pick(null, event);
                 }}
                 onChange={(event) => choice.pick(String(index + 1), event)}
               />
