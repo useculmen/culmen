@@ -3,7 +3,7 @@ import "@culmen/css/message.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-editor";
-import type { Attachment, PromptValue } from "@culmen/core";
+import type { Attachment, PromptValue, QueuedPrompt } from "@culmen/core";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { fn } from "storybook/test";
@@ -47,6 +47,9 @@ const draft: PromptValue = [
   { type: "mention", value: "alex", label: "Alex", status: "unresolved" },
   ".",
 ];
+
+const segmentText = (segment: PromptValue[number]) =>
+  typeof segment === "string" ? segment : segment.label;
 
 const meta = {
   title: "Components/Conversation/PromptEditor",
@@ -157,11 +160,50 @@ export const Disabled: Story = {
   },
 };
 
+export const QueuedMessages: Story = {
+  args: {
+    streaming: true,
+    onQueue: fn(),
+    onRemoveQueued: fn(),
+    defaultValue: ["Also check the timeout"],
+  },
+  render: (args) => {
+    const [queue, setQueue] = createSignal<readonly QueuedPrompt[]>([
+      { id: "tests", text: "Then write a test for the longest wait" },
+      { id: "notes", text: "Summarize the change for the release notes, in two sentences" },
+    ]);
+    let next = 0;
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <PromptEditor
+          {...args}
+          queue={queue()}
+          onQueue={(value, text) => {
+            setQueue((waiting) => [
+              ...waiting,
+              { id: `next-${next++}`, text: value.map(segmentText).join("") },
+            ]);
+            args.onQueue?.(value, text);
+          }}
+          onRemoveQueued={(id) => {
+            setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
+            args.onRemoveQueued?.(id);
+          }}
+        />
+      </Stack>
+    );
+  },
+};
+
 const german = {
   "promptInput.submit": "Senden",
   "promptInput.stop": "Stoppen",
   "promptInput.attach": "Dateien anhängen",
   "promptInput.model": "Modell",
+  "promptInput.addToQueue": "Nach dieser Antwort senden",
+  "promptInput.queue": "Nächste Nachrichten",
+  "promptInput.queued": { one: "{count} Nachricht wartet", other: "{count} Nachrichten warten" },
+  "promptInput.unqueue": "Aus der Warteschlange entfernen: {text}",
   "promptEditor.mentions": "Erwähnungen",
   "promptEditor.commands": "Befehle",
   "promptEditor.mention": "Erwähnung",

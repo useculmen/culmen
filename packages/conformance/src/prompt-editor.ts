@@ -8,6 +8,7 @@ import {
   type PromptOption,
   type ChangeDetails,
   type PromptValue,
+  type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import { drawnIcon, renderMarkup, structure, type Structure } from "./markup.ts";
@@ -31,6 +32,9 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onValueChange?: (value: PromptValue, details: ChangeDetails) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  queue?: readonly QueuedPrompt[];
+  onQueue?: (value: PromptValue, text: string) => void;
+  onRemoveQueued?: (id: string) => void;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: Source;
@@ -1008,6 +1012,46 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       root.requestSubmit();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(submit.disabled).toBe(true);
+    });
+
+    test("queues the next message while a response streams and takes one back", async () => {
+      const onQueue = vi.fn();
+      const onStop = vi.fn();
+      const onRemoveQueued = vi.fn();
+      const { root, field, update } = live({ streaming: true, onQueue, onStop, onRemoveQueued });
+      const status = () => root.querySelector(".culmen-prompt-input__queue-status")!.textContent;
+      const add = () => root.querySelector<HTMLElement>("[aria-label='Send after this response']");
+      expect(add()).toBeNull();
+      await typeInto(field, "Next question{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith(["Next question"], "Next question");
+      expect(shown(field)).toBe("");
+      expect(status()).toBe("");
+      update({
+        queue: [
+          { id: "one", text: "Next question" },
+          { id: "two", text: "A long message that waits ".repeat(9) },
+        ],
+      });
+      expect(status()).toBe("2 messages wait");
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      await typeInto(field, "And one more");
+      await userEvent.click(add()!);
+      expect(onQueue).toHaveBeenLastCalledWith(["And one more"], "And one more");
+      expect(document.activeElement).toBe(field);
+      await userEvent.click(
+        root.querySelector("[aria-label='Remove from the queue: Next question']")!,
+      );
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(document.activeElement).toBe(field);
+      await typeInto(field, "Not yet");
+      const sent = onQueue.mock.calls.length;
+      root
+        .querySelector<HTMLElement>("[aria-label='Remove from the queue: Next question']")!
+        .focus();
+      await userEvent.keyboard("{Enter>5/}");
+      expect(onQueue).toHaveBeenCalledTimes(sent);
+      expect(onStop).not.toHaveBeenCalled();
+      await expectNoViolations();
     });
 
     test("fits 320 CSS pixels with every control and long tokens", () => {

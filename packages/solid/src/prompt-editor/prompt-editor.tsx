@@ -49,6 +49,7 @@ import {
   type InlineCompletionProvider,
   type PromptOption,
   type PromptValue,
+  type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-editor";
@@ -57,6 +58,7 @@ import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
 import { changeFrom, createSelectChange } from "../change.ts";
@@ -90,6 +92,9 @@ export interface PromptEditorProps
   onValueChange?: (value: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  queue?: readonly QueuedPrompt[];
+  onQueue?: ((value: PromptValue, text: string) => void) | undefined;
+  onRemoveQueued?: ((id: string) => void) | undefined;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: PromptOptionSource;
@@ -140,6 +145,7 @@ export function PromptEditor(props: PromptEditorProps) {
       defaultValue: [],
       attachments: [],
       models: [],
+      queue: [],
     } as const,
     props,
   );
@@ -152,6 +158,9 @@ export function PromptEditor(props: PromptEditorProps) {
     "onValueChange",
     "onSubmit",
     "onStop",
+    "queue",
+    "onQueue",
+    "onRemoveQueued",
     "history",
     "suggestions",
     "mentions",
@@ -279,14 +288,21 @@ export function PromptEditor(props: PromptEditorProps) {
 
   const send = () => {
     const current = value();
-    const { attachments, streaming, disabled } = merged;
+    const { attachments, disabled } = merged;
+    const submit = merged.streaming ? merged.onQueue : merged.onSubmit;
+    const streaming = merged.streaming && !merged.onQueue;
     if (!canSubmitPrompt({ empty: isPromptEmpty(current), attachments, streaming, disabled }))
       return;
-    merged.onSubmit?.(current, promptToText(current));
+    submit?.(current, promptToText(current));
     setRejected(undefined);
     history.reset();
     report([], changeFrom("submit"));
   };
+
+  const queueing = () =>
+    merged.streaming &&
+    merged.onQueue !== undefined &&
+    (merged.attachments.length > 0 || !isPromptEmpty(value()));
 
   const label = (text: string) =>
     merged.completionLabel?.(text.trim()) ?? t("promptEditor.completion", { text: text.trim() });
@@ -386,6 +402,18 @@ export function PromptEditor(props: PromptEditorProps) {
           }}
         />
       </Show>
+      <Show when={merged.onQueue}>
+        <QueuedPrompts
+          queue={merged.queue}
+          onRemove={
+            merged.onRemoveQueued &&
+            ((id) => {
+              merged.onRemoveQueued?.(id);
+              controller.focus();
+            })
+          }
+        />
+      </Show>
       <Show when={merged.attachments.length > 0}>
         <Attachments
           class="culmen-prompt-input__attachments"
@@ -424,7 +452,9 @@ export function PromptEditor(props: PromptEditorProps) {
           latest = next;
           if (cause === "history") recalled = next;
         }}
-        onSubmit={send}
+        onSubmit={(_value, { event }) => {
+          if (!(event instanceof KeyboardEvent && event.repeat)) send();
+        }}
       >
         <TokenInputEditor
           {...rest}
@@ -528,6 +558,18 @@ export function PromptEditor(props: PromptEditorProps) {
             </select>
           </Show>
           {merged.end}
+          <Show when={queueing()}>
+            <IconButton
+              class="culmen-prompt-input__queue-add"
+              icon={arrowUpIcon}
+              aria-label={t("promptInput.addToQueue")}
+              disabled={merged.disabled}
+              onClick={() => {
+                send();
+                controller.focus();
+              }}
+            />
+          </Show>
           <IconButton
             class="culmen-prompt-input__submit"
             type="submit"

@@ -15,6 +15,7 @@ import {
   insertPromptOption,
   type PromptOption,
   type PromptTrigger,
+  type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-input";
@@ -22,6 +23,7 @@ import { Attachments } from "../attachments/attachments.tsx";
 import { arrowUpIcon, attachIcon, stopIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { QueuedPrompts } from "./queued-prompts.tsx";
 import { callHandler, changeFrom, createSelectChange, createTextRestore } from "../change.ts";
 
 const messages = { ...attachmentsMessages, ...promptInputMessages };
@@ -61,6 +63,9 @@ export interface PromptInputProps
   onSubmit?: (prompt: string, files: readonly File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onStop?: () => void;
+  queue?: readonly QueuedPrompt[];
+  onQueue?: ((prompt: string, files: readonly File[]) => void) | undefined;
+  onRemoveQueued?: ((id: string) => void) | undefined;
 }
 
 export function PromptInput(props: PromptInputProps) {
@@ -74,6 +79,7 @@ export function PromptInput(props: PromptInputProps) {
       commands: [],
       mentions: [],
       models: [],
+      queue: [],
     } as const,
     props,
   );
@@ -101,6 +107,9 @@ export function PromptInput(props: PromptInputProps) {
     "onSubmit",
     "onReject",
     "onStop",
+    "queue",
+    "onQueue",
+    "onRemoveQueued",
     "class",
   );
   const id = createUniqueId();
@@ -185,10 +194,12 @@ export function PromptInput(props: PromptInputProps) {
   const send = () => {
     const prompt = draft();
     const attachments = files().map((entry) => entry.attachment);
-    const { streaming, disabled } = merged;
+    const { disabled } = merged;
+    const submit = merged.streaming ? merged.onQueue : merged.onSubmit;
+    const streaming = merged.streaming && !merged.onQueue;
     if (!canSubmitPrompt({ empty: isPromptEmpty([prompt]), attachments, streaming, disabled }))
       return;
-    merged.onSubmit?.(
+    submit?.(
       prompt,
       files().map((entry) => entry.file),
     );
@@ -197,6 +208,11 @@ export function PromptInput(props: PromptInputProps) {
     setTrigger(null);
     write("", changeFrom("submit"));
   };
+
+  const queueing = () =>
+    merged.streaming &&
+    merged.onQueue !== undefined &&
+    (files().length > 0 || !isPromptEmpty([draft()]));
 
   const navigate = (event: KeyboardEvent) => {
     const count = options().length;
@@ -228,6 +244,18 @@ export function PromptInput(props: PromptInputProps) {
         attach(event.dataTransfer?.files ?? []);
       }}
     >
+      <Show when={merged.onQueue}>
+        <QueuedPrompts
+          queue={merged.queue}
+          onRemove={
+            merged.onRemoveQueued &&
+            ((removed) => {
+              merged.onRemoveQueued?.(removed);
+              field.focus();
+            })
+          }
+        />
+      </Show>
       <Show when={files().length > 0}>
         <Attachments
           class="culmen-prompt-input__attachments"
@@ -298,7 +326,7 @@ export function PromptInput(props: PromptInputProps) {
           if (open() && navigate(event)) return;
           if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
           event.preventDefault();
-          send();
+          if (!event.repeat) send();
         }}
       />
       <div class="culmen-prompt-input__actions">
@@ -339,6 +367,18 @@ export function PromptInput(props: PromptInputProps) {
               )}
             </For>
           </select>
+        </Show>
+        <Show when={queueing()}>
+          <IconButton
+            class="culmen-prompt-input__queue-add"
+            icon={arrowUpIcon}
+            aria-label={t("promptInput.addToQueue")}
+            disabled={merged.disabled}
+            onClick={() => {
+              send();
+              field.focus();
+            }}
+          />
         </Show>
         <IconButton
           class="culmen-prompt-input__submit"

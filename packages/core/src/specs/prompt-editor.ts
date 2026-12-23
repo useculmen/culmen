@@ -8,6 +8,7 @@ export default defineSpec({
     "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
     "The Send icon button becomes a Stop icon button while a response streams.",
+    "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
     "Commands open only at the start of a line.",
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
@@ -34,6 +35,12 @@ export default defineSpec({
     option: { element: "div" },
     optionLabel: { element: "span" },
     optionDetail: { element: "span" },
+    queue: { element: "ul" },
+    queued: { element: "li" },
+    queuedText: { element: "span" },
+    unqueue: { element: "button" },
+    queueAdd: { element: "button" },
+    queueStatus: { element: "span" },
     error: { element: "p" },
   },
   props: {
@@ -69,7 +76,7 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; nothing while a response streams or an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; while a response streams, add it to the queue when onQueue is given; nothing while an input method composes",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     "/": "open command options at the start of a line when they are given",
