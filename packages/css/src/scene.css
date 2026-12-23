@@ -1,0 +1,63 @@
+@layer culmen.components {
+  .culmen-scene {
+    --culmen-scene-size: 11rem;
+
+    display: block;
+    flex: none;
+    inline-size: var(--culmen-scene-size);
+    max-inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    fill: none;
+    stroke: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    [data-fill="surface"] {
+      fill: var(--culmen-color-bg-surface);
+    }
+
+    [data-fill="body"] {
+      fill: var(--culmen-color-accent-subtle);
+    }
+
+    [data-fill="quiet"],
+    [data-fill="ground"] {
+      fill: var(--culmen-color-bg-hover);
+    }
+
+    [data-fill="peak"] {
+      fill: var(--culmen-color-accent-bg);
+    }
+
+    [data-stroke="line"],
+    [data-stroke="faint"] {
+      stroke: var(--culmen-color-fg-default);
+    }
+
+    [data-stroke="faint"] {
+      stroke-opacity: 0.35;
+    }
+
+    [data-stroke="peak"] {
+      stroke: var(--culmen-color-accent-bg);
+    }
+
+    [data-stroke="mark"] {
+      stroke: var(--culmen-color-accent-fg);
+    }
+
+    @media (forced-colors: active) {
+      [data-fill] {
+        fill: Canvas;
+      }
+
+      [data-stroke],
+      [data-fill="peak"] {
+        stroke: CanvasText;
+        stroke-opacity: 1;
+      }
+    }
+  }
+}
