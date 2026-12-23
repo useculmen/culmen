@@ -16,6 +16,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A list of files attached to a prompt, each with its kind, name, size and upload state and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
+  behavior: [
+    "An attachment with a `preview`, an address or the image file itself, shows that picture instead of its icon. PromptInput gives the preview of the images a person adds.",
+  ],
   parts: {
     root: { element: "div" },
     list: { element: "ul" },

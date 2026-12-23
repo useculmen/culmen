@@ -11,6 +11,7 @@ export interface Attachment {
   status?: AttachmentStatus;
   progress?: number;
   error?: string;
+  preview?: string | Blob;
 }
 
 export interface AttachmentLimits {

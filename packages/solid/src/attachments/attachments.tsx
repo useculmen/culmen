@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { attachmentsMessages, formatFileSize, type Attachment, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/attachments";
 import { FileIcon } from "../file-icon/file-icon.tsx";
+import { FilePreview } from "../file-preview/file-preview.tsx";
 import { closeIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
@@ -95,7 +96,12 @@ export function Attachments(props: AttachmentsProps) {
               const nameId = createUniqueId();
               return (
                 <li class="culmen-attachments__item" data-status={attachment().status ?? "ready"}>
-                  <FileIcon name={attachment().name} size="lg" decorative />
+                  <Show
+                    when={attachment().preview}
+                    fallback={<FileIcon name={attachment().name} size="lg" decorative />}
+                  >
+                    {(preview) => <FilePreview name={attachment().name} src={preview()} />}
+                  </Show>
                   <span class="culmen-attachments__name" id={nameId}>
                     {attachment().name}
                   </span>

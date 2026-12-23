@@ -278,6 +278,14 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       expect(root.querySelector(".culmen-attachments")).toBeNull();
     });
 
+    test("shows the picture in an attached image, and an icon for any other file", async () => {
+      const { root } = mount(extras);
+      const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>';
+      attachFiles(root, [new File([drawing], "chart.svg", { type: "image/svg+xml" }), "a.txt"]);
+      await expect.poll(() => root.querySelectorAll(".culmen-attachments img").length).toBe(1);
+      expect(root.querySelectorAll(".culmen-attachments .culmen-file-icon")).toHaveLength(1);
+    });
+
     test("checks picked, dropped and pasted files, says why it turned some away and clears that on an edit or a send", async () => {
       const onReject = vi.fn();
       const { root, field } = mount({

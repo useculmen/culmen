@@ -12,6 +12,7 @@ import { Button } from "../button/button.tsx";
 import { FileIconProvider } from "../file-icon/file-icon.tsx";
 import { IconProvider } from "../icon/icon.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { chartPicture, landscapePicture } from "../story-support/pictures.ts";
 import { Attachments } from "./attachments.tsx";
 
 const ready: Attachment[] = [
@@ -62,6 +63,30 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {};
+
+export const Images: Story = {
+  args: {
+    attachments: [
+      {
+        id: "ridge",
+        name: "ridge-at-noon.jpg",
+        size: 1_240_000,
+        type: "image/jpeg",
+        preview: landscapePicture,
+      },
+      {
+        id: "chart",
+        name: "retries-by-day.png",
+        size: 84_000,
+        type: "image/png",
+        status: "uploading",
+        progress: 0.6,
+        preview: chartPicture,
+      },
+      ready[0]!,
+    ],
+  },
+};
 
 export const Uploading: Story = { args: { attachments: [uploading] } };
 
