@@ -10,12 +10,16 @@ export interface MessageContract extends SpecProps<typeof spec> {
   author: string;
   class?: string;
   title?: string;
+  time?: string;
+  edited?: boolean;
+  replies?: number;
+  onOpenReplies?: () => void;
   children: string;
 }
 
 export type Render = (props: MessageContract, container: HTMLElement) => () => void;
 
-export function describeMessage(render: Render) {
+export function describeMessage(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
@@ -68,7 +72,7 @@ export function describeMessage(render: Render) {
     });
 
     test("exposes every documented data attribute", () => {
-      const root = mount({ streaming: true });
+      const root = mount({ streaming: true, continued: true });
       for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
     });
 
@@ -104,6 +108,43 @@ export function describeMessage(render: Render) {
       expect(root.classList.contains("culmen-message")).toBe(true);
       expect(root.classList.contains("app-turn")).toBe(true);
       expect(root.title).toBe("First turn");
+    });
+  });
+
+  describe.runIf(scripted)("Message from people", () => {
+    test("shows who wrote it and when, and opens its replies", () => {
+      let opened = 0;
+      const root = mount({
+        from: "person",
+        author: "Ada",
+        time: "2026-10-14T09:05:00Z",
+        edited: true,
+        replies: 3,
+        onOpenReplies: () => (opened += 1),
+      });
+      expect(root.querySelector("time")!.dateTime).toBe("2026-10-14T09:05:00.000Z");
+      expect(root.querySelector(".culmen-message__edited")!.textContent).toBe("Edited");
+      expect(
+        root.querySelector(".culmen-message__author")!.getBoundingClientRect().width,
+      ).toBeGreaterThan(10);
+      const replies = root.querySelector("button")!;
+      expect(replies.textContent).toBe("3 replies");
+      replies.click();
+      expect(opened).toBe(1);
+    });
+
+    test("leaves out a time that is not a date, and a button that would do nothing", () => {
+      const root = mount({ from: "person", author: "Ada", time: "soon", replies: 1 });
+      expect(root.querySelector("time")).toBeNull();
+      expect(root.querySelector("button")).toBeNull();
+      expect(root.querySelector(".culmen-message__replies")!.textContent).toBe("1 reply");
+    });
+
+    test("keeps the author for assistive technology when a message goes on", () => {
+      const root = mount({ from: "person", author: "Ada", continued: true });
+      const author = root.querySelector(".culmen-message__author")!;
+      expect(author.textContent).toBe("Ada");
+      expect(author.getBoundingClientRect().width).toBeLessThanOrEqual(1);
     });
   });
 

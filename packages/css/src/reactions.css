@@ -108,6 +108,7 @@
       transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
 
       :hover > .culmen-reactions > &,
+      .culmen-message:hover &,
       .culmen-reactions:focus-within > &,
       &[aria-expanded="true"] {
         opacity: 1;
