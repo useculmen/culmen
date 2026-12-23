@@ -3,11 +3,9 @@ import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/icon-button";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import { For } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { IconProvider } from "../icon/icon.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { IconButton } from "./icon-button.tsx";
 
@@ -16,7 +14,6 @@ const meta = {
   component: IconButton,
   parameters: { spec },
   args: { icon: "close", "aria-label": "Close", onClick: fn() },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
 } satisfies Meta<typeof IconButton>;
 
 export default meta;

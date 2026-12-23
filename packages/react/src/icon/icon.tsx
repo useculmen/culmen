@@ -2,22 +2,14 @@
 
 import { loadedIcon, loadIcon, type IconDrawing } from "@culmen/icons";
 import {
-  createContext,
   useCallback,
-  useContext,
   useState,
   useSyncExternalStore,
   type AnimationEvent,
   type CSSProperties,
 } from "react";
 import { classes } from "../classes.ts";
-import type { IconProps, IconProviderProps } from "./types.ts";
-
-const Sprite = createContext<string | null>(null);
-
-export function IconProvider({ sprite, children }: IconProviderProps) {
-  return <Sprite value={sprite}>{children}</Sprite>;
-}
+import type { IconProps } from "./types.ts";
 
 const stay = () => {};
 
@@ -73,8 +65,7 @@ export function Icon({
   className,
   ...rest
 }: IconProps) {
-  const sprite = useContext(Sprite);
-  const name = sprite === null && typeof icon === "string" ? icon : undefined;
+  const name = typeof icon === "string" ? icon : undefined;
   const load = useCallback(
     (redraw: () => void) => {
       if (name) loadIcon(name).then(redraw, stay);
@@ -104,14 +95,6 @@ export function Icon({
       aria-hidden={decorative ? "true" : undefined}
     >
       {drawing && <Drawing drawing={drawing} entering={entering} />}
-      {sprite !== null && typeof icon === "string" && (
-        <use
-          key={icon}
-          href={`${sprite}#${icon}`}
-          data-enter={entering ? "grow" : undefined}
-          onAnimationEnd={settle}
-        />
-      )}
     </svg>
   );
 }

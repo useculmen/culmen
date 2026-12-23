@@ -3,7 +3,6 @@ import "@culmen/css/icon.css";
 import "@culmen/css/icon-button.css";
 import spec from "@culmen/core/specs/icon-button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { IconButton } from "./icon-button.tsx";
 
 const meta = {
@@ -11,7 +10,6 @@ const meta = {
   component: IconButton,
   parameters: { spec },
   args: { icon: "close", "aria-label": "Close" },
-  decorators: [withIcons],
 } satisfies Meta<typeof IconButton>;
 
 export default meta;

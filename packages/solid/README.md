@@ -27,16 +27,7 @@ import { Button } from "@culmen/solid/button";
 <Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
-When a name is known only at run time, such as in screens that an agent makes, give the name: `<Icon icon="approval" decorative />`. The first one that shows loads the drawings of every icon, about 26 kB with gzip. To have them there from the start, such as in a page rendered on the server, serve the sprite from your own origin and wrap the app in `IconProvider` once.
-
-```tsx
-import sprite from "@culmen/icons/sprite.svg?url";
-import { IconProvider } from "@culmen/solid/icon";
-
-<IconProvider sprite={sprite}>
-  <App />
-</IconProvider>;
-```
+When a name is known only at run time, such as in screens that an agent makes, give the name: `<Icon icon="approval" decorative />`. The first one that shows loads the drawings of every icon, about 26 kB with gzip, and the icon keeps its space until then. To load them ahead, call `loadIcon("approval")` when the app starts. A page rendered on the server shows imported icons at once and named ones after it loads.
 
 For a file's type, ask `fileTypeIcon` for the icon by the file's name or path. It draws a colored mark, and `"line"` or `"solid"` as the second argument puts the mark on a page.
 

@@ -11,7 +11,6 @@ import { Card } from "../card/card.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 import { PasswordField } from "../password-field/password-field.tsx";
 import { TextField } from "../text-field/text-field.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const stack = { display: "grid", gap: "1rem" };
 
@@ -64,7 +63,6 @@ const SignupForm = () => (
 
 const meta = {
   title: "Blocks/Sign in and sign up",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1024, height: 640 },
     layout: "fullscreen",

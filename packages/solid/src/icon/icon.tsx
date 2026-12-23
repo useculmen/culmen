@@ -1,15 +1,6 @@
-import {
-  For,
-  Show,
-  createContext,
-  createEffect,
-  createSignal,
-  merge,
-  omit,
-  untrack,
-  useContext,
-} from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, For, merge, omit, Show, untrack } from "solid-js";
+import { sharedConfig } from "solid-js/internal";
+import { isServer, type JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/icon";
 import { loadedIcon, loadIcon, type IconSource } from "@culmen/icons";
@@ -31,31 +22,20 @@ interface IconBaseProps
 export type IconProps = IconBaseProps &
   ({ label: string; decorative?: never } | { decorative: true; label?: never });
 
-export interface IconProviderProps {
-  sprite: string;
-  children: JSX.Element;
-}
-
-const Sprite = createContext<{ sprite: () => string } | null>(null);
-
-export function IconProvider(props: IconProviderProps) {
-  return <Sprite value={{ sprite: () => props.sprite }}>{props.children}</Sprite>;
-}
-
 const settle = (event: { currentTarget: Element }) =>
   event.currentTarget.removeAttribute("data-enter");
 
 export function Icon(props: IconProps) {
   const merged = merge({ size: "md", twoTone: false, animated: false } as const, props);
   const rest = omit(merged, "size", "twoTone", "animated", "icon", "label", "decorative", "class");
-  const sprite = useContext(Sprite);
+  const waits = isServer || sharedConfig.hydrating;
   const [loaded, setLoaded] = createSignal<string>();
   const drawing = () => {
     if (typeof merged.icon !== "string") return merged.icon;
-    return !sprite && loaded() !== undefined ? loadedIcon(merged.icon) : undefined;
+    return loaded() === undefined && waits ? undefined : loadedIcon(merged.icon);
   };
   createEffect(
-    () => (sprite || typeof merged.icon !== "string" ? undefined : merged.icon),
+    () => (typeof merged.icon === "string" ? merged.icon : undefined),
     (name) => {
       if (name)
         loadIcon(name).then(
@@ -66,7 +46,7 @@ export function Icon(props: IconProps) {
   );
   let settled = false;
   createEffect(
-    () => sprite !== null || drawing() !== undefined,
+    () => drawing() !== undefined,
     (drawn) => {
       settled ||= drawn;
     },
@@ -83,20 +63,7 @@ export function Icon(props: IconProps) {
       aria-label={merged.label}
       aria-hidden={merged.label === undefined ? "true" : undefined}
     >
-      <Show
-        when={drawing()}
-        fallback={
-          <Show when={sprite && (merged.icon as string)} keyed>
-            {(name) => (
-              <use
-                href={`${sprite!.sprite()}#${name}`}
-                data-enter={settled ? "grow" : undefined}
-                onAnimationEnd={settled ? settle : undefined}
-              />
-            )}
-          </Show>
-        }
-      >
+      <Show when={drawing()}>
         {(imported) => (
           <g style={imported().style}>
             <For each={imported().paths} keyed={(path) => path.d}>

@@ -4,13 +4,11 @@ import spec from "@culmen/core/specs/password-field";
 import { For } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { PasswordField } from "./password-field.tsx";
 
 const meta = {
   title: "Components/Forms/PasswordField",
   component: PasswordField,
-  decorators: [withIcons],
   parameters: { spec },
   args: { label: "Password", onValueChange: fn(), onVisibleChange: fn() },
 } satisfies Meta<typeof PasswordField>;

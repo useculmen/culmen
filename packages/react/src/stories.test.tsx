@@ -1,3 +1,4 @@
+import { loadIcon } from "@culmen/icons";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import axe from "axe-core";
 import type { ComponentType } from "react";
@@ -7,6 +8,8 @@ import preview from "../.storybook/preview.ts";
 import { mount } from "./story-support/mount.tsx";
 
 setProjectAnnotations(preview);
+
+await loadIcon("close");
 
 const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
   eager: true,

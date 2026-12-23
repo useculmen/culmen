@@ -1,7 +1,6 @@
 import "@culmen/css/button.css";
 import spec from "@culmen/core/specs/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { Button } from "./button.tsx";
 
 const meta = {
@@ -46,7 +45,6 @@ export const Loading: Story = { args: { loading: true } };
 export const Disabled: Story = { args: { disabled: true } };
 
 export const Danger: Story = {
-  decorators: [withIcons],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       {spec.props.variant.type.map((variant) => (
@@ -59,7 +57,6 @@ export const Danger: Story = {
 };
 
 export const WithIcons: Story = {
-  decorators: [withIcons],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
       <Button {...args} startIcon="add">

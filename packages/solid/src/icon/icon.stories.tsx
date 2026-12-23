@@ -8,6 +8,7 @@ import {
   fileTypeIcon,
   fileTypeStyles,
   iconNames,
+  type IconSource,
   lockIcon,
   microphoneIcon,
   microphoneOffIcon,
@@ -22,20 +23,17 @@ import {
   type FinishName,
   type IconViewer,
 } from "@culmen/icons/3d/viewer";
-import { approvalIcon as approvalSolidIcon } from "@culmen/icons/solid";
-import solidSprite from "@culmen/icons/solid.svg?url";
-import iconSprite from "@culmen/icons/sprite.svg?url";
+import * as solidIcons from "@culmen/icons/solid";
 import { createSignal, For, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
-import { Icon, IconProvider } from "./icon.tsx";
+import { Icon } from "./icon.tsx";
 
 const meta: Meta<typeof Icon> = {
   title: "Foundations/Icon",
   component: Icon,
   parameters: { spec },
   args: { icon: "search", label: "Search" },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
 };
 
 export default meta;
@@ -80,7 +78,7 @@ export const Imported: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
       <Icon icon={approvalIcon} decorative />
-      <Icon icon={approvalSolidIcon} twoTone decorative />
+      <Icon icon={solidIcons.approvalIcon} twoTone decorative />
     </div>
   ),
 };
@@ -230,35 +228,37 @@ export const Live3D: Story = {
   render: () => <LiveApproval />,
 };
 
-export const AllIcons: Story = {
-  parameters: { screenshot: { width: 1024, height: 1900 } },
-  render: () => (
-    <ul
-      style={{
-        display: "grid",
-        "inline-size": "60rem",
-        "max-inline-size": "100%",
-        "grid-template-columns": "repeat(auto-fill, minmax(9rem, 1fr))",
-        gap: "0.75rem",
-        padding: 0,
-        "list-style": "none",
-        "font-family": "var(--culmen-font-family-text)",
-        "font-size": "0.875rem",
-      }}
-    >
-      <For each={iconNames}>
-        {(name) => (
-          <li style={{ display: "flex", gap: "0.5rem", "align-items": "center" }}>
-            <Icon icon={name} decorative />
-            {name}
-          </li>
-        )}
-      </For>
-    </ul>
-  ),
-};
+const Gallery = (props: { icons: readonly IconSource[] }) => (
+  <ul
+    style={{
+      display: "grid",
+      "inline-size": "60rem",
+      "max-inline-size": "100%",
+      "grid-template-columns": "repeat(auto-fill, minmax(9rem, 1fr))",
+      gap: "0.75rem",
+      padding: 0,
+      "list-style": "none",
+      "font-family": "var(--culmen-font-family-text)",
+      "font-size": "0.875rem",
+    }}
+  >
+    <For each={props.icons}>
+      {(icon) => (
+        <li style={{ display: "flex", gap: "0.5rem", "align-items": "center" }}>
+          <Icon icon={icon} decorative />
+          {typeof icon === "string" ? icon : icon.name}
+        </li>
+      )}
+    </For>
+  </ul>
+);
+
+export const AllIcons: Story = { render: () => <Gallery icons={iconNames} /> };
+
+const solidByName = new Map<string, IconSource>(
+  Object.values(solidIcons).map((icon) => [icon.name, icon]),
+);
 
 export const AllSolidIcons: Story = {
-  ...AllIcons,
-  decorators: [(Story) => <IconProvider sprite={solidSprite}>{Story()}</IconProvider>],
+  render: () => <Gallery icons={iconNames.map((name) => solidByName.get(name)!)} />,
 };

@@ -3,10 +3,9 @@ import "@culmen/css/empty.css";
 import "@culmen/css/icon.css";
 import spec from "@culmen/core/specs/empty";
 import inbox from "@culmen/icons/3d/inbox.webp";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
-import { Icon, IconProvider } from "../icon/icon.tsx";
+import { Icon } from "../icon/icon.tsx";
 import { Empty } from "./empty.tsx";
 
 const meta = {
@@ -14,7 +13,6 @@ const meta = {
   component: Empty,
   parameters: { spec },
   args: { title: "No projects yet" },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
 } satisfies Meta<typeof Empty>;
 
 export default meta;

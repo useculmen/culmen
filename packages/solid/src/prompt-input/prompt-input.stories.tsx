@@ -4,13 +4,11 @@ import "@culmen/css/message.css";
 import "@culmen/css/prompt-input.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-input";
-import iconSprite from "@culmen/icons/sprite.svg?url";
 import { createSignal, For, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
-import { IconProvider } from "../icon/icon.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay } from "../story-support/replay.tsx";
@@ -49,7 +47,6 @@ const meta = {
     onModelChange: fn(),
     onReject: fn(),
   },
-  decorators: [(Story) => <IconProvider sprite={iconSprite}>{Story()}</IconProvider>],
   render: (args) => (
     <Stack style={{ "inline-size": "22rem" }}>
       <PromptInput {...args} />

@@ -37,7 +37,6 @@ import { Message } from "../message/message.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { RunTimeline } from "../run-timeline/run-timeline.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Text } from "../text/text.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
@@ -395,7 +394,6 @@ function RunReplayBlock(props: { minutes: number; run: string }) {
 
 const meta = {
   title: "Blocks/Run replay",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 800 },
     layout: "fullscreen",

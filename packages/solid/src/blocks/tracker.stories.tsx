@@ -75,7 +75,6 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
@@ -990,7 +989,6 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
 
 const meta = {
   title: "Blocks/Issue tracker",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

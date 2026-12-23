@@ -2,7 +2,6 @@ import "@culmen/css/button.css";
 import "@culmen/css/menu.css";
 import spec from "@culmen/core/specs/menu";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { Menu, type MenuContentProps } from "./menu.tsx";
 
 const Items = () => (
@@ -30,7 +29,6 @@ const meta = {
   title: "Components/Overlays/Menu",
   component: Menu.Content,
   parameters: { spec },
-  decorators: [withIcons],
   args: { side: "bottom", align: "start" },
   render: (args: MenuContentProps) => (
     <Menu.Root>

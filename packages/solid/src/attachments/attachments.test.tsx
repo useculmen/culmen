@@ -2,17 +2,12 @@ import "@culmen/css/attachments.css";
 import { attachmentsFixture, describeAttachments } from "@culmen/conformance/attachments";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { IconProvider } from "../icon/icon.tsx";
 import { Attachments } from "./attachments.tsx";
 
 describeAttachments(
   (props, container) => {
     const dispose = render(
-      () => (
-        <IconProvider sprite="">
-          <Attachments attachments={attachmentsFixture} {...props} />
-        </IconProvider>
-      ),
+      () => <Attachments attachments={attachmentsFixture} {...props} />,
       container,
     );
     flush();

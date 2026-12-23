@@ -5,13 +5,11 @@ import "@culmen/css/number-field.css";
 import { generativeMarkdownFixture } from "@culmen/conformance/generative-markdown-fixture";
 import spec from "@culmen/core/specs/generative-markdown";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { withIcons } from "../story-support/icons.tsx";
 import { GenerativeMarkdown } from "./generative-markdown.tsx";
 
 const meta = {
   title: "AI/GenerativeMarkdown",
   component: GenerativeMarkdown,
-  decorators: [withIcons],
   parameters: { spec },
   args: { children: generativeMarkdownFixture, defaultData: { seats: 3 } },
 } satisfies Meta<typeof GenerativeMarkdown>;

@@ -6,7 +6,6 @@ import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Card } from "../card/card.tsx";
 import { Grid } from "../grid/grid.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { Stat } from "./stat.tsx";
 
 const figures = [
@@ -37,7 +36,6 @@ const meta = {
   title: "Components/Data display/Stat",
   component: Stat,
   parameters: { spec },
-  decorators: [withIcons],
   args: {
     label: "Revenue",
     value: "$48,250",

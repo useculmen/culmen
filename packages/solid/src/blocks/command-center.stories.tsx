@@ -56,7 +56,6 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
-import { withIcons } from "../story-support/icons.tsx";
 
 type RunState = "working" | "waiting" | "paused" | "done" | "error";
 
@@ -587,7 +586,6 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
 
 const meta = {
   title: "Blocks/Agent command center",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

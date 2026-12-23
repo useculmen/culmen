@@ -1,3 +1,4 @@
+import { loadIcon } from "@culmen/icons";
 import axe from "axe-core";
 import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -7,6 +8,8 @@ import { commands, page } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 
 setProjectAnnotations(preview);
+
+await Promise.all([loadIcon("close"), loadIcon("file-type-other")]);
 
 const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.stories.tsx", {
   eager: true,

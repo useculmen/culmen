@@ -56,7 +56,6 @@ import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { clearHash, hashUrl } from "./hash-url.ts";
 
 const metrics = [
@@ -541,7 +540,6 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
 
 const meta = {
   title: "Blocks/Analytics dashboard",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

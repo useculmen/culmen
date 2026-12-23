@@ -5,13 +5,11 @@ import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Dialog } from "../dialog/dialog.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { ShortcutList } from "./shortcut-list.tsx";
 
 const meta = {
   title: "Components/Data display/ShortcutList",
   component: ShortcutList,
-  decorators: [withIcons],
   parameters: { spec },
   args: {
     shortcuts: [

@@ -25,7 +25,6 @@ import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 
 const answer = `Follow new output only while the reader is at the bottom.
 
@@ -143,7 +142,6 @@ const question = () => (
 
 const meta = {
   title: "Blocks/Agent chat",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 768, height: 680 },
     layout: "fullscreen",

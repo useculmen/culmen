@@ -32,7 +32,6 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
-import { withIcons } from "../story-support/icons.tsx";
 import { clearHash, hashUrl } from "./hash-url.ts";
 
 const statusVariant = {
@@ -391,7 +390,6 @@ function DataWorkspace(props: { initial?: Partial<Place> }) {
 
 const meta = {
   title: "Blocks/Data workspace",
-  decorators: [withIcons],
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",
