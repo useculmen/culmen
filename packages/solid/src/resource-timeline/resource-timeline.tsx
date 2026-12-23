@@ -284,9 +284,6 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     const place = createMemo(() => arrangement().places.get(item.part), { equals: sameFields });
     const handle = useSlot("span", () => ({ value: item.part }), {
       class: "culmen-scheduler__event",
-      get "aria-describedby"() {
-        return event() && canMove(event()!) ? `${id}-hint` : undefined;
-      },
     });
     const time = () => event() && format().clock(event()!, byHour());
     const label = () => {
@@ -431,7 +428,12 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
           >
             <For each={tracks()}>{(track) => <Name id={track} />}</For>
           </ul>
-          <div class="culmen-resource-timeline__area">
+          <div
+            class="culmen-resource-timeline__area"
+            role="application"
+            aria-label={t("scheduler.events")}
+            aria-describedby={events().some(canMove) ? `${id}-hint` : undefined}
+          >
             <For each={tracks()}>{(track) => <Track id={track} />}</For>
             <Show when={nowPlace() !== undefined}>
               <span

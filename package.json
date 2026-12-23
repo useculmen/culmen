@@ -16,7 +16,8 @@
     "test": "vitest run --project node --project '* (chromium)'",
     "screenshots": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble sh -c \"node_modules/.bin/vitest run --project 'solid (chromium)' stories --update && node_modules/.bin/vitest run --project 'react (chromium)' stories\"",
     "storybook": "pnpm --filter @culmen/solid storybook",
-    "test:engines": "vitest run"
+    "test:engines": "vitest run --project '!screen-reader'",
+    "test:screen-reader": "turbo run build:storybook && vitest run --project screen-reader"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",

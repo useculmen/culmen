@@ -127,6 +127,7 @@ export function Question(props: QuestionProps) {
                   name={merged.name}
                   value={option().value}
                   required={!merged.multiple}
+                  aria-invalid="false"
                   aria-keyshortcuts={answerKey(index())}
                 />
                 <span class="culmen-question__label">{option().label}</span>
@@ -146,6 +147,7 @@ export function Question(props: QuestionProps) {
                 name={merged.name}
                 value=""
                 required={!merged.multiple}
+                aria-invalid="false"
                 aria-keyshortcuts={answerKey(merged.options.length)}
               />
               <span class="culmen-question__label">{merged.otherLabel ?? t("question.other")}</span>

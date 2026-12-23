@@ -20,7 +20,10 @@ export function ActivityLog(props: ActivityLogProps) {
               <span class="culmen-activity-log__marker" aria-hidden="true" />
               <span class="culmen-activity-log__title">{entry.title}</span>
               <Show when={entry.time}>
-                <span class="culmen-activity-log__time">{entry.time}</span>
+                <span class="culmen-activity-log__time">
+                  {entry.time}
+                  <span class="culmen-activity-log__gap">{",\u00a0"}</span>
+                </span>
               </Show>
               <Show when={entry.detail}>
                 <span class="culmen-activity-log__detail">{entry.detail}</span>

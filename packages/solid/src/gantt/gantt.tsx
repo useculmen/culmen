@@ -889,12 +889,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                 )}
               </For>
             </div>
-            <div
-              {...cellProps("timeline")}
-              role="gridcell"
-              aria-describedby={`${id}-hint`}
-              onFocusOut={() => api.release()}
-            >
+            <div {...cellProps("timeline")} role="gridcell" onFocusOut={() => api.release()}>
               <span class="culmen-gantt__brief">{brief(shown())}</span>
               <span class="culmen-gantt__note">
                 {[
@@ -1032,6 +1027,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
           role="treegrid"
           aria-label={merged["aria-label"]}
           aria-labelledby={merged["aria-labelledby"]}
+          aria-describedby={`${id}-hint`}
           aria-rowcount={rowIds().length + 1}
           style={{
             "--culmen-gantt-days": range().end - range().start,

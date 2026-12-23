@@ -296,9 +296,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     });
     const handle = useSlot("span", () => ({ value: item.part }), {
       class: "culmen-scheduler__event",
-      get "aria-describedby"() {
-        return event() && canMove(event()!) ? `${id}-hint` : undefined;
-      },
     });
     const time = () => event() && format().clock(event()!, item.layer === "timed");
     const label = () => {
@@ -439,6 +436,9 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       </ScheduleToolbar>
       <div
         class="culmen-scheduler__viewport"
+        role="application"
+        aria-label={t("scheduler.events")}
+        aria-describedby={events().some(canMove) ? `${id}-hint` : undefined}
         style={{ "--culmen-scheduler-pinned-rows": view() === "month" ? 0 : arrangement().lanes }}
         onPointerDown={({ timeStamp }) => {
           pressedAt = timeStamp;
