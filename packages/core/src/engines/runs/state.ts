@@ -374,6 +374,8 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
         },
       };
     }
+    default:
+      return run;
   }
 };
 

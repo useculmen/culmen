@@ -446,3 +446,17 @@ test("ends a takeover with its run, and takes no control of an ended run", () =>
   expect(log.decide(ada, { ...again, runId: "unknown" })).toBeUndefined();
   expect(() => log.report(again as unknown as ReportedEvent)).toThrow("decide()");
 });
+
+test("a saved event of an unknown type leaves its run as it was", () => {
+  const events = createRunLog({ events: [] });
+  events.report(reported[0]!);
+  const saved = [
+    ...events.events(),
+    { id: "later", runId: "r", at: 2, seq: 2, type: "run.unknown" } as never,
+  ];
+  expect(createRunLog({ events: saved }).state().runs.get("r")).toMatchObject({
+    title: "Write the memo",
+    status: "running",
+    messages: [],
+  });
+});
