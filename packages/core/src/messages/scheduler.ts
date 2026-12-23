@@ -19,6 +19,8 @@ export const schedulerMessages = {
   "scheduler.drop": "{event}, {when}.",
   "scheduler.cancel": "Put {event} back, {when}.",
   "scheduler.sameLength": "The length of {event} cannot change here.",
+  "scheduler.resource": "Assigned to",
+  "scheduler.unassigned": "Not assigned",
   "scheduler.startDate": "Start date",
   "scheduler.startTime": "Start time",
   "scheduler.endDate": "End date",

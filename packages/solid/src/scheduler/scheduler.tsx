@@ -1,32 +1,24 @@
 import {
   createEffect,
   createMemo,
-  createSignal,
   createUniqueId,
   For,
   merge,
   omit,
-  onSettled,
   Show,
   untrack,
-  type Component,
 } from "solid-js";
-import { Dynamic, type JSX } from "@solidjs/web";
-import { attributeChange, createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
+import type { JSX } from "@solidjs/web";
+import { schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
   clockOf,
   dayMinutes,
-  formatEvents,
-  formatPeriod,
   layoutSchedule,
   moveEvent,
   readTime,
-  scheduleViews,
   shownWeeks,
-  stepDate,
   timeAtMinute,
   shiftEvent,
-  type EventMoveRequest,
   type ScheduleChangeDetails,
   type ScheduledEvent,
   type ScheduleView,
@@ -35,22 +27,26 @@ import {
 import {
   announce,
   arrangeSchedule,
-  keepFocus,
   moreId,
   timePrimitive,
   trackKey,
   type ScheduleArrangement,
   type SpanShift,
 } from "@culmen/core/engines/time-primitive";
-import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
-import { Button } from "../button/button.tsx";
-import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { createMoving } from "../moving.ts";
-import type { SchedulerEditorProps } from "./scheduler-editor.tsx";
+import {
+  createKeptFocus,
+  createSchedule,
+  EventButton,
+  press,
+  sameFields,
+  sameList,
+  ScheduleDetails,
+  ScheduleToolbar,
+  type ScheduleProps,
+} from "../schedule.tsx";
 
 export type { ScheduleChangeDetails, ScheduledEvent, ScheduleView };
 
@@ -59,43 +55,14 @@ export interface SchedulerSlot {
   end: string;
 }
 
-export interface SchedulerProps<T extends ScheduledEvent> extends Omit<
-  JSX.HTMLAttributes<HTMLDivElement>,
-  "children"
-> {
-  events?: readonly T[];
-  defaultEvents?: readonly T[];
-  onEventsChange?: (events: T[], details: ScheduleChangeDetails) => void;
-  view?: ScheduleView;
-  defaultView?: ScheduleView;
-  onViewChange?: (view: ScheduleView, details: ChangeDetails) => void;
-  date?: string;
-  defaultDate?: string;
-  onDateChange?: (date: string, details: ChangeDetails) => void;
-  views?: readonly ScheduleView[];
-  timeZone?: string;
+export interface SchedulerProps<T extends ScheduledEvent>
+  extends ScheduleProps<T>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   weekStartsOn?: Weekday;
   startHour?: number;
-  now?: string;
-  editable?: boolean | ((event: T) => boolean);
   onSlotSelect?: (slot: SchedulerSlot, details: ChangeDetails) => void;
-  toolbar?: JSX.Element;
-  children?: (event: T) => JSX.Element;
 }
 
-const sameFields = <T extends object>(one: T | undefined, other: T | undefined) =>
-  one === other ||
-  (one !== undefined &&
-    other !== undefined &&
-    (Object.keys(one) as (keyof T)[]).every((key) => one[key] === other[key]));
-
-const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
-  one.length === other.length && one.every((entry, index) => entry === other[index]);
-
 type Layer = "bars" | "timed";
-
-const press = (event: MouseEvent) =>
-  createChange("press", { source: event.detail === 0 ? "keyboard" : "mouse", event });
 
 const step = 15;
 const mostLanes = 3;
@@ -105,11 +72,8 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   const { t, locale } = useMessages(schedulerMessages);
   const merged = merge(
     {
-      views: scheduleViews as readonly ScheduleView[],
-      timeZone: "UTC",
       weekStartsOn: 1 as Weekday,
       startHour: 8,
-      editable: true,
     },
     props,
   );
@@ -136,33 +100,8 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "class",
   );
   const id = createUniqueId();
-  const zone = () => ({ timeZone: merged.timeZone });
-
-  const [clock, setClock] = createSignal<number | undefined>(undefined);
-  const now = () => (props.now === undefined ? clock() : readTime(props.now, zone()));
-  const today = createMemo(() => {
-    const time = now();
-    return time === undefined ? undefined : clockOf(time, zone()).date;
-  });
-  const [ownDate, setOwnDate] = createSignal(
-    untrack(
-      () =>
-        props.defaultDate ??
-        clockOf(readTime(props.now ?? Date.now(), zone()) ?? Date.now(), zone()).date,
-    ),
-  );
-  const [ownView, setOwnView] = createSignal<ScheduleView>(
-    untrack(() => props.defaultView ?? "week"),
-  );
-  const [ownEvents, setOwnEvents] = createSignal<readonly T[]>(
-    untrack(() => props.defaultEvents ?? []),
-  );
-  const date = () => props.date ?? ownDate();
-  const view = () => props.view ?? ownView();
-  const events = () => props.events ?? ownEvents();
-  const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
-  const canMove = (event: T) =>
-    typeof merged.editable === "function" ? merged.editable(event) : merged.editable;
+  const calendar = createSchedule(props);
+  const { zone, now, today, date, view, events, byId, format, canMove, change, opened } = calendar;
 
   const layoutOptions = () => ({ ...zone(), bars: view() === "month" });
   const weeks = createMemo(() => shownWeeks(view(), date(), merged.weekStartsOn));
@@ -171,8 +110,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   const parts = createMemo(
     () => new Map([...layout().bars, ...layout().timed].map((part) => [part.id, part])),
   );
-  const format = createMemo(() => formatEvents({ ...zone(), locale: locale() }));
-
   const partEvent = (part: string) => byId().get(parts().get(part)?.event ?? "");
   const layerOf = (part: string): Layer | undefined =>
     layout().timed.some(({ id: timed }) => timed === part)
@@ -199,24 +136,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     return request && (moveEvent([event], request, zone())?.events[0] ?? event);
   };
 
-  type Answer = "moved" | "same" | "refused";
-  const change = <D extends ChangeDetails>(
-    request: EventMoveRequest | undefined,
-    details: D,
-  ): Answer => {
-    const result = request && moveEvent(events(), request, zone());
-    if (!result) return "same";
-    const attributed = Object.defineProperty(attributeChange(details), "move", {
-      value: result.move,
-      enumerable: true,
-    }) as D & ScheduleChangeDetails;
-    props.onEventsChange?.(result.events, attributed);
-    if (details.canceled) return "refused";
-    setOwnEvents(result.events);
-    return "moved";
-  };
-
-  const [opened, setOpened] = createSignal<string | null>(null);
   let pressedAt = 0;
   let closedAt: number | undefined;
   const schedule = usePrimitive(timePrimitive, () => ({
@@ -249,19 +168,18 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     },
     shift: (part, shift, details): boolean =>
       change(requestShift(part, shift), details) === "moved",
-    draw:
-      props.onSlotSelect && opened() === null
-        ? ({ layer, track, start, end }, details) => {
-            if (closedAt === pressedAt) return;
-            const from = dates().indexOf(track);
-            props.onSlotSelect?.(
-              layer === "timed"
-                ? { start: timeAtMinute(track, start), end: timeAtMinute(track, end) }
-                : { start: dates()[from + start]!, end: dates()[from + end - 1]! },
-              details,
-            );
-          }
-        : undefined,
+    draw: props.onSlotSelect
+      ? ({ layer, track, start, end }, details) => {
+          if (closedAt === pressedAt) return;
+          const from = dates().indexOf(track);
+          props.onSlotSelect?.(
+            layer === "timed"
+              ? { start: timeAtMinute(track, start), end: timeAtMinute(track, end) }
+              : { start: dates()[from + start]!, end: dates()[from + end - 1]! },
+            details,
+          );
+        }
+      : undefined,
     beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
     message: (type, part, shift) => {
       const event = shiftedTo(part, shift);
@@ -321,31 +239,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   const timedIds = ids("timed");
   const moreDates = createMemo(() => [...arrangement().more.keys()], { equals: sameList });
 
-  const setDate = (next: string, details: ChangeDetails) => {
-    props.onDateChange?.(next, details);
-    if (!details.canceled) setOwnDate(next);
-  };
-  const setView = (next: ScheduleView, details: ChangeDetails) => {
-    props.onViewChange?.(next, details);
-    if (!details.canceled) setOwnView(next);
-  };
-  const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
-  const [Editor, setEditor] = createSignal<Component<SchedulerEditorProps> | null>(null);
-  let lastOpened: string | undefined;
-  const open = (event: string, from: HTMLElement) => {
-    lastOpened = event;
-    setAnchor(from);
-    setOpened(event);
-    if (untrack(Editor)) return;
-    void import("./scheduler-editor.tsx").then(
-      ({ SchedulerEditor }) => setEditor(() => SchedulerEditor),
-      (error: unknown) => {
-        setOpened(null);
-        throw error;
-      },
-    );
-  };
-
   let root: HTMLDivElement | undefined;
   let viewport: HTMLDivElement | undefined;
   createEffect(
@@ -363,7 +256,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     },
   );
 
-  let lastFocused: { part: string; event: string | undefined } | undefined;
   const focusTarget = (event: string | undefined) =>
     untrack(() => {
       const { bars, timed, more } = arrangement();
@@ -378,32 +270,11 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
         undefined
       );
     });
-  createEffect(
-    () => [barIds(), timedIds(), moreDates()],
-    () => {
-      if (!lastFocused || api.element(lastFocused.part)?.isConnected) return;
-      const { event } = lastFocused;
-      lastFocused = undefined;
-      keepFocus(() => focusTarget(event));
-    },
-  );
-  const noteFocus = (event: FocusEvent) => {
-    const part =
-      event.target instanceof Element
-        ? event.target.closest<HTMLElement>("[data-span-id]")?.dataset["spanId"]
-        : undefined;
-    lastFocused =
-      part === undefined ? undefined : { part, event: untrack(shownById).get(part)?.event };
-  };
-  const noteBlur = ({ target }: FocusEvent) =>
-    queueMicrotask(() => {
-      if (target instanceof Element && target.isConnected) lastFocused = undefined;
-    });
-  onSettled(() => {
-    if (props.now !== undefined) return;
-    setClock(Date.now());
-    const timer = setInterval(() => setClock(Date.now()), 60_000);
-    return () => clearInterval(timer);
+  const { noteFocus, noteBlur } = createKeptFocus({
+    ids: () => [barIds(), timedIds(), moreDates()],
+    element: api.element,
+    eventOf: (part) => untrack(shownById).get(part)?.event,
+    target: focusTarget,
   });
 
   const Item = (item: { part: string; layer: Layer }) => {
@@ -429,17 +300,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       const when = item.layer === "timed" ? format().day(shown) : format().when(shown);
       return `${[shown.title, time()].filter(Boolean).join(" ")}, ${when}`;
     };
-    const resizable = (edge: "start" | "end") => {
-      const shown = part();
-      const current = event();
-      return (
-        shown !== undefined &&
-        current !== undefined &&
-        canMove(current) &&
-        !(edge === "start" ? shown.startsBefore : shown.endsAfter) &&
-        (item.layer === "timed" || !current.start.includes("T"))
-      );
-    };
     return (
       <Show when={event()}>
         {(shown) => (
@@ -453,34 +313,20 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
               "--lanes": place()?.lanes,
             }}
           >
-            <button
-              type="button"
-              {...handle}
-              aria-label={label()}
-              aria-haspopup="dialog"
-              aria-expanded={opened() === shown().id ? "true" : "false"}
-              data-short={(place()?.size ?? 1) * dayMinutes <= shortest ? "" : undefined}
-              data-tone={shown().tone ?? "neutral"}
-              data-starts-before={part()?.startsBefore ? "" : undefined}
-              data-ends-after={part()?.endsAfter ? "" : undefined}
-              onClick={(pressed) => open(shown().id, pressed.currentTarget)}
-            >
-              <Show when={resizable("start")}>
-                <span class="culmen-scheduler__edge" data-span-edge="start" />
-              </Show>
-              <span class="culmen-scheduler__title">{shown().title}</span>
-              <Show when={time()}>
-                {(shownTime) => (
-                  <>
-                    {" "}
-                    <span class="culmen-scheduler__time">{shownTime()}</span>
-                  </>
-                )}
-              </Show>
-              <Show when={resizable("end")}>
-                <span class="culmen-scheduler__edge" data-span-edge="end" />
-              </Show>
-            </button>
+            <EventButton
+              handle={handle}
+              event={shown()}
+              label={label()}
+              time={time()}
+              opened={opened() === shown().id}
+              short={(place()?.size ?? 1) * dayMinutes <= shortest}
+              startsBefore={part()?.startsBefore}
+              endsAfter={part()?.endsAfter}
+              resizable={
+                canMove(shown()) && (item.layer === "timed" || !shown().start.includes("T"))
+              }
+              onOpen={(target) => calendar.open(shown().id, target)}
+            />
           </li>
         )}
       </Show>
@@ -508,8 +354,8 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
           })}
           onClick={(event) => {
             const details = press(event);
-            setView("day", details);
-            if (!details.canceled) setDate(more.date, press(event));
+            calendar.setView("day", details);
+            if (!details.canceled) calendar.setDate(more.date, press(event));
           }}
         >
           {t("scheduler.more", { count: count() })}
@@ -549,11 +395,6 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     );
   };
 
-  const eventDetails = (event: () => T) => {
-    const current = merge(event) as T;
-    return props.children?.(current);
-  };
-
   const weekday = createMemo(
     () => new Intl.DateTimeFormat(locale(), { weekday: "short", timeZone: "UTC" }),
   );
@@ -586,55 +427,9 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       <span class="culmen-scheduler__hint" id={`${id}-hint`}>
         {t("scheduler.hint")}
       </span>
-      <div class="culmen-scheduler__toolbar">
-        <div class="culmen-scheduler__period" aria-live="polite">
-          {formatPeriod(view(), date(), weeks()[0] ?? [date()], locale())}
-        </div>
-        <div class="culmen-scheduler__steps">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={(event) => setDate(today() ?? date(), press(event))}
-          >
-            {t("scheduler.today")}
-          </Button>
-          <IconButton
-            size="sm"
-            icon={chevronLeftIcon}
-            aria-label={t("scheduler.previous")}
-            tooltip={false}
-            onClick={(event) => setDate(stepDate(view(), date(), -1), press(event))}
-          />
-          <IconButton
-            size="sm"
-            icon={chevronRightIcon}
-            aria-label={t("scheduler.next")}
-            tooltip={false}
-            onClick={(event) => setDate(stepDate(view(), date(), 1), press(event))}
-          />
-        </div>
-        <Show when={merged.views.length > 1 || !merged.views.includes(view())}>
-          <ToggleGroup
-            class="culmen-scheduler__views"
-            aria-label={t("scheduler.view")}
-            value={[view()]}
-            onValueChange={(value, details) => {
-              const next = value.find((entry) => entry !== view());
-              if (next) setView(next as ScheduleView, details);
-              else details.cancel();
-            }}
-          >
-            <For each={merged.views}>
-              {(entry) => (
-                <Toggle value={entry} variant="outline" size="sm">
-                  {t(`scheduler.${entry}`)}
-                </Toggle>
-              )}
-            </For>
-          </ToggleGroup>
-        </Show>
+      <ScheduleToolbar schedule={calendar} days={weeks()[0] ?? [date()]}>
         {props.toolbar}
-      </div>
+      </ScheduleToolbar>
       <div
         class="culmen-scheduler__viewport"
         style={{ "--culmen-scheduler-pinned-rows": view() === "month" ? 0 : arrangement().lanes }}
@@ -732,32 +527,15 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
           </div>
         </Show>
       </div>
-      <Show when={Editor()}>
-        {(Loaded) => (
-          <Show when={byId().get(opened() ?? "")}>
-            {(event) => (
-              <Dynamic
-                component={Loaded()}
-                event={event()}
-                when={format().when(event())}
-                anchor={anchor()!}
-                returnTo={() => focusTarget(lastOpened)}
-                timeZone={merged.timeZone}
-                editable={canMove(event())}
-                onMove={(request: EventMoveRequest, submitted: Event) =>
-                  change(request, createChange("submit", { source: "keyboard", event: submitted }))
-                }
-                onClose={(cause) => {
-                  closedAt = cause?.timeStamp;
-                  setOpened(null);
-                }}
-              >
-                {eventDetails(event)}
-              </Dynamic>
-            )}
-          </Show>
-        )}
-      </Show>
+      <ScheduleDetails
+        schedule={calendar}
+        returnTo={focusTarget}
+        onClose={(cause) => {
+          closedAt = cause?.timeStamp;
+        }}
+      >
+        {props.children}
+      </ScheduleDetails>
     </div>
   );
 }

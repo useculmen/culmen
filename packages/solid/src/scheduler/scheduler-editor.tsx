@@ -6,6 +6,7 @@ import {
   timeAtMinute,
   type EventMoveRequest,
   type ScheduledEvent,
+  type ScheduleResource,
 } from "@culmen/core/engines/time";
 import { createPopoverController } from "@ui-sdk/core/popover";
 import type { JSX } from "@solidjs/web";
@@ -13,6 +14,7 @@ import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { Button } from "../button/button.tsx";
 import { DatePicker } from "../date-picker/date-picker.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
 
@@ -23,12 +25,14 @@ export interface SchedulerEditorProps {
   returnTo: () => HTMLElement | undefined;
   timeZone: string;
   editable: boolean;
+  resources?: readonly ScheduleResource[] | undefined;
+  resourceLabel?: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused";
   onClose: (event: Event | undefined) => void;
   children?: JSX.Element;
 }
 
-type FieldName = "start" | "startTime" | "end" | "endTime";
+type FieldName = "resource" | "start" | "startTime" | "end" | "endTime";
 
 export function SchedulerEditor(props: SchedulerEditorProps) {
   const { t, locale } = useMessages(schedulerMessages);
@@ -91,7 +95,13 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
       setProblem("order");
       return;
     }
-    if (props.onMove({ event: props.event.id, start, end }, event) === "refused") {
+    const request = {
+      event: props.event.id,
+      start,
+      end,
+      ...(changed.resource !== undefined && { resource: changed.resource }),
+    };
+    if (props.onMove(request, event) === "refused") {
       setProblem("refused");
       return;
     }
@@ -113,6 +123,21 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
         <Show when={props.editable && fields()}>
           {(shown) => (
             <form class="culmen-scheduler__form" onSubmit={submit}>
+              <Show when={props.resources}>
+                {(resources) => (
+                  <NativeSelect
+                    class="culmen-scheduler__resource"
+                    size="sm"
+                    label={props.resourceLabel ?? t("scheduler.resource")}
+                    items={resources().map(({ id, label }) => ({ value: id, label }))}
+                    {...(!resources().some(({ id }) => id === props.event.resource) && {
+                      placeholder: t("scheduler.unassigned"),
+                    })}
+                    value={edited().resource ?? props.event.resource ?? ""}
+                    onValueChange={set("resource")}
+                  />
+                )}
+              </Show>
               <DatePicker
                 size="sm"
                 label={t("scheduler.startDate")}

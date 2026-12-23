@@ -1,6 +1,12 @@
 import { createSignal, onCleanup, untrack } from "solid-js";
 import type { DrawnSpan, MovingSpan, TimeState } from "@culmen/core/engines/time-primitive";
 
+export const ignoreHeldPress = (event: KeyboardEvent) => {
+  if (!event.repeat) return;
+  const onButton = event.target instanceof HTMLButtonElement;
+  if (event.key === "Enter" || (event.key === " " && onButton)) event.preventDefault();
+};
+
 interface MovingStore {
   get: () => TimeState;
   subscribe: (listener: () => void) => () => void;
