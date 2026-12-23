@@ -9,15 +9,15 @@ const endings = { mark: "", line: "-line", solid: "-solid" } as const;
 
 export type FileTypeIconName = `file-type-${FileType}${(typeof endings)[FileTypeStyle]}`;
 
-const names: Record<string, FileType | undefined> = associations.names as never;
-const extensions: Record<string, FileType | undefined> = associations.extensions as never;
-const longestExtension = Math.max(...Object.keys(extensions).map((key) => key.split(".").length));
+const names = new Map(Object.entries(associations.names)) as Map<string, FileType>;
+const extensions = new Map(Object.entries(associations.extensions)) as Map<string, FileType>;
+const longestExtension = Math.max(...[...extensions.keys()].map((key) => key.split(".").length));
 
 function fileType(path: string): FileType {
   const name = path
     .slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1)
     .toLowerCase();
-  const exact = names[name];
+  const exact = names.get(name);
   if (exact) return exact;
   const dots: number[] = [];
   for (let dot = name.length; dots.length < longestExtension && dot > 0;) {
@@ -26,7 +26,7 @@ function fileType(path: string): FileType {
     dots.unshift(dot);
   }
   for (const dot of dots) {
-    const match = extensions[name.slice(dot + 1)];
+    const match = extensions.get(name.slice(dot + 1));
     if (match) return match;
   }
   return "other";

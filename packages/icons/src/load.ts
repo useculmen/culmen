@@ -8,8 +8,10 @@ let fileTypes: Record<FileTypeIconName, IconDrawing> | undefined;
 const isFileType = (name: IconName | FileTypeIconName): name is FileTypeIconName =>
   name.startsWith("file-type-");
 
-export const loadedIcon = (name: IconName | FileTypeIconName): IconDrawing | undefined =>
-  isFileType(name) ? fileTypes?.[name] : icons?.[name];
+export function loadedIcon(name: IconName | FileTypeIconName): IconDrawing | undefined {
+  const loaded: Record<string, IconDrawing> | undefined = isFileType(name) ? fileTypes : icons;
+  return loaded && Object.hasOwn(loaded, name) ? loaded[name] : undefined;
+}
 
 export async function loadIcon(
   name: IconName | FileTypeIconName,
