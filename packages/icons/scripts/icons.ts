@@ -60,8 +60,8 @@ writeFileSync(
 writeFileSync(
   new URL("models.ts", src),
   `import type { IconModel } from "./model.ts";\n\n${icons
-    .map(([name, { body, ring, line, detail, spots, peak, motion, origin, moves }]) => {
-      const shape = { body, ring, line, detail, spots, peak, motion, origin, moves };
+    .map(([name, { body, ring, line, detail, spots, peak, peakWidth, motion, origin, moves }]) => {
+      const shape = { body, ring, line, detail, spots, peak, peakWidth, motion, origin, moves };
       return `export const ${importName(name)}: IconModel = ${JSON.stringify({ name, ...shape })};\n`;
     })
     .join("")}`,

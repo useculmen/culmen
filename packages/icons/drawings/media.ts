@@ -142,9 +142,10 @@ export default {
     means: "Save the sound or video",
     words: ["capture"],
     body: ["M2.75 12a9.25 9.25 0 1 0 18.5 0 9.25 9.25 0 1 0-18.5 0z"],
-    spots: ["M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"],
+    spots: ["M7.4 12a4.6 4.6 0 1 0 9.2 0 4.6 4.6 0 1 0 -9.2 0z"],
     motion: "pop",
     origin: [12, 12],
+    filled: true,
   },
   "skip-next": {
     means: "Go to the next track",

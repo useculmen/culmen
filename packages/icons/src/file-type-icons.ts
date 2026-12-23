@@ -53,12 +53,12 @@ export const fileTypeTypescriptReactIcon: IconDrawing = {
   name: "file-type-typescript-react",
   paths: [
     {
-      d: "M5.01 6.52A8.88 3.52 38 1 0 18.99 17.48 8.88 3.52 38 1 0 5.01 6.52zM5.01 17.48A3.52 8.88 52 1 0 18.99 6.52 3.52 8.88 52 1 0 5.01 17.48z",
+      d: "M2.8 12A9.2 3.53 0 1 0 21.2 12 9.2 3.53 0 1 0 2.8 12zM7.4 4.03A9.2 3.53 60 1 0 16.6 19.97 9.2 3.53 60 1 0 7.4 4.03zM16.6 4.03A3.53 9.2 30 1 0 7.4 19.97 3.53 9.2 30 1 0 16.6 4.03z",
       stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
-      "stroke-width": "2.1",
+      "stroke-width": "1.6",
     },
     {
-      d: "M10.15 12a1.85 1.85 0 1 0 3.7 0 1.85 1.85 0 1 0-3.7 0z",
+      d: "M10.11 12a1.89 1.89 0 1 0 3.78 0 1.89 1.89 0 1 0-3.78 0z",
       fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       stroke: "none",
     },
@@ -88,12 +88,12 @@ export const fileTypeJavascriptReactIcon: IconDrawing = {
   name: "file-type-javascript-react",
   paths: [
     {
-      d: "M5.01 6.52A8.88 3.52 38 1 0 18.99 17.48 8.88 3.52 38 1 0 5.01 6.52zM5.01 17.48A3.52 8.88 52 1 0 18.99 6.52 3.52 8.88 52 1 0 5.01 17.48z",
+      d: "M2.8 12A9.2 3.53 0 1 0 21.2 12 9.2 3.53 0 1 0 2.8 12zM7.4 4.03A9.2 3.53 60 1 0 16.6 19.97 9.2 3.53 60 1 0 7.4 4.03zM16.6 4.03A3.53 9.2 30 1 0 7.4 19.97 3.53 9.2 30 1 0 16.6 4.03z",
       stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
-      "stroke-width": "2.1",
+      "stroke-width": "1.6",
     },
     {
-      d: "M10.15 12a1.85 1.85 0 1 0 3.7 0 1.85 1.85 0 1 0-3.7 0z",
+      d: "M10.11 12a1.89 1.89 0 1 0 3.78 0 1.89 1.89 0 1 0-3.78 0z",
       fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
       stroke: "none",
     },
@@ -198,9 +198,9 @@ export const fileTypeCssIcon: IconDrawing = {
   name: "file-type-css",
   paths: [
     {
-      d: "M9.59 6.27l-1.75 11.47M16.16 6.27l-1.76 11.47M4.97 9.59h14.61M4.41 14.41h14.62",
+      d: "M7.31 8.93a2.25 2.25 0 0 0-4.51 0.18v5.78a2.25 2.25 0 0 0 4.51 0.18M14.26 8.84a2.16 2.07 0 0 0-2.17-1.98c-1.35 0-2.16 0.99-2.16 2.34 0 3.07 4.33 2.44 4.33 5.6 0 1.44-0.91 2.34-2.17 2.34a2.16 2.07 0 0 1-2.16-1.98M21.2 8.84a2.16 2.07 0 0 0-2.16-1.98c-1.36 0-2.17 0.99-2.17 2.34 0 3.07 4.33 2.44 4.33 5.6 0 1.44-0.9 2.34-2.16 2.34a2.16 2.07 0 0 1-2.17-1.98",
       stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
-      "stroke-width": "2.1",
+      "stroke-width": "1.6",
     },
   ],
 };
@@ -693,7 +693,7 @@ export const fileTypeLintIcon: IconDrawing = {
   name: "file-type-lint",
   paths: [
     {
-      d: "M5.06 10.43a5.37 5.37 0 1 0 10.73 0 5.37 5.37 0 1 0-10.73 0zM14.5 14.5l4.44 4.44",
+      d: "M3.12 7.28h17.76M3.12 16.72l2.96-2.78 2.96 2.78 2.96-2.78 2.96 2.78 2.96-2.78 2.96 2.78",
       stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
       "stroke-width": "2.1",
     },
@@ -713,7 +713,7 @@ export const fileTypeStorybookIcon: IconDrawing = {
   name: "file-type-storybook",
   paths: [
     {
-      d: "M6.26 4.6h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.66-1.66v-3.15a1.67 1.67 0 0 1 1.66-1.66zM14.59 4.6h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.67-1.66v-3.15a1.67 1.67 0 0 1 1.67-1.66zM6.26 12.93h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.66-1.66v-3.15a1.67 1.67 0 0 1 1.66-1.66zM14.59 12.93h3.15a1.67 1.67 0 0 1 1.66 1.66v3.15a1.67 1.67 0 0 1-1.66 1.66h-3.15a1.67 1.67 0 0 1-1.67-1.66v-3.15a1.67 1.67 0 0 1 1.67-1.66z",
+      d: "M12 3.75l3.07 3.07-3.07 3.08-3.07-3.08zM12 14.1l3.07 3.08-3.07 3.07-3.07-3.07zM6.82 8.93l3.08 3.07-3.08 3.07-3.07-3.07zM17.18 8.93l3.07 3.07-3.07 3.07-3.08-3.07z",
       fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
       stroke: "none",
     },
@@ -798,9 +798,9 @@ export const fileTypePdfIcon: IconDrawing = {
   name: "file-type-pdf",
   paths: [
     {
-      d: "M8.9 17.27v-10.54h2.96a3.24 3.24 0 0 1 0 6.47h-2.96",
+      d: "M2.8 17.14v-10.28h1.62a2.89 2.89 0 0 1 0 5.77h-1.62M9.93 6.86h1.44a3.97 3.25 90 0 1 3.25 3.97v2.34a3.97 3.25 90 0 1-3.25 3.97h-1.44zM21.2 6.86h-3.97v10.28M17.23 12h3.25",
       stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
-      "stroke-width": "2.1",
+      "stroke-width": "1.6",
     },
   ],
 };
@@ -923,12 +923,12 @@ export const fileTypeTypescriptReactLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
     },
     {
-      d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+      d: "M6.4 14A5.6 2.15 0 1 0 17.6 14 5.6 2.15 0 1 0 6.4 14zM9.2 9.15A5.6 2.15 60 1 0 14.8 18.85 5.6 2.15 60 1 0 9.2 9.15zM14.8 9.15A5.6 2.15 120 1 0 9.2 18.85 5.6 2.15 120 1 0 14.8 9.15z",
       stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
-      "stroke-width": "1.55",
+      "stroke-width": "1.1",
     },
     {
-      d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+      d: "M10.85 14a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
       fill: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
       stroke: "none",
     },
@@ -973,12 +973,12 @@ export const fileTypeJavascriptReactLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
     },
     {
-      d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+      d: "M6.4 14A5.6 2.15 0 1 0 17.6 14 5.6 2.15 0 1 0 6.4 14zM9.2 9.15A5.6 2.15 60 1 0 14.8 18.85 5.6 2.15 60 1 0 9.2 9.15zM14.8 9.15A5.6 2.15 120 1 0 9.2 18.85 5.6 2.15 120 1 0 14.8 9.15z",
       stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
-      "stroke-width": "1.55",
+      "stroke-width": "1.1",
     },
     {
-      d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+      d: "M10.85 14a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
       fill: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
       stroke: "none",
     },
@@ -1133,9 +1133,9 @@ export const fileTypeCssLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
     },
     {
-      d: "M10.7 10.9l-0.95 6.2M14.25 10.9l-0.95 6.2M8.2 12.7h7.9M7.9 15.3h7.9",
+      d: "M9.4 12.3a1.25 1.25 0 0 0-2.5 0.1v3.2a1.25 1.25 0 0 0 2.5 0.1M13.25 12.25a1.2 1.15 0 0 0-1.2-1.1c-0.75 0-1.2 0.55-1.2 1.3 0 1.7 2.4 1.35 2.4 3.1 0 0.8-0.5 1.3-1.2 1.3a1.2 1.15 0 0 1-1.2-1.1M17.1 12.25a1.2 1.15 0 0 0-1.2-1.1c-0.75 0-1.2 0.55-1.2 1.3 0 1.7 2.4 1.35 2.4 3.1 0 0.8-0.5 1.3-1.2 1.3a1.2 1.15 0 0 1-1.2-1.1",
       stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
-      "stroke-width": "1.55",
+      "stroke-width": "1.1",
     },
   ],
 };
@@ -1858,7 +1858,7 @@ export const fileTypeLintLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
     },
     {
-      d: "M8.4 13.2a2.9 2.9 0 1 0 5.8 0 2.9 2.9 0 1 0 -5.8 0zM13.5 15.4l2.4 2.4",
+      d: "M7.2 11.4h9.6M7.2 16.5l1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5",
       stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
       "stroke-width": "1.55",
     },
@@ -1888,7 +1888,7 @@ export const fileTypeStorybookLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
     },
     {
-      d: "M8.9 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM8.9 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9z",
+      d: "M12 8.9l1.9 1.9-1.9 1.9-1.9-1.9zM12 15.3l1.9 1.9-1.9 1.9-1.9-1.9zM8.8 12.1l1.9 1.9-1.9 1.9-1.9-1.9zM15.2 12.1l1.9 1.9-1.9 1.9-1.9-1.9z",
       fill: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
       stroke: "none",
     },
@@ -2008,9 +2008,9 @@ export const fileTypePdfLineIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
     },
     {
-      d: "M10.33 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6",
+      d: "M6.9 16.85v-5.7h0.9a1.6 1.6 0 0 1 0 3.2h-0.9M10.85 11.15h0.8a1.8 2.2 0 0 1 1.8 2.2v1.3a1.8 2.2 0 0 1-1.8 2.2h-0.8zM17.1 11.15h-2.2v5.7M14.9 14h1.8",
       stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
-      "stroke-width": "1.55",
+      "stroke-width": "1.1",
     },
   ],
 };
@@ -2153,12 +2153,12 @@ export const fileTypeTypescriptReactSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#2563c9,#7fb0ff))",
     },
     {
-      d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+      d: "M6.4 14A5.6 2.15 0 1 0 17.6 14 5.6 2.15 0 1 0 6.4 14zM9.2 9.15A5.6 2.15 60 1 0 14.8 18.85 5.6 2.15 60 1 0 9.2 9.15zM14.8 9.15A5.6 2.15 120 1 0 9.2 18.85 5.6 2.15 120 1 0 14.8 9.15z",
       stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
-      "stroke-width": "1.6",
+      "stroke-width": "1.15",
     },
     {
-      d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+      d: "M10.85 14a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
       fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
       stroke: "none",
     },
@@ -2203,12 +2203,12 @@ export const fileTypeJavascriptReactSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#0a6f8c,#5fd4f0))",
     },
     {
-      d: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
+      d: "M6.4 14A5.6 2.15 0 1 0 17.6 14 5.6 2.15 0 1 0 6.4 14zM9.2 9.15A5.6 2.15 60 1 0 14.8 18.85 5.6 2.15 60 1 0 9.2 9.15zM14.8 9.15A5.6 2.15 120 1 0 9.2 18.85 5.6 2.15 120 1 0 14.8 9.15z",
       stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
-      "stroke-width": "1.6",
+      "stroke-width": "1.15",
     },
     {
-      d: "M11 14a1 1 0 1 0 2 0 1 1 0 1 0 -2 0z",
+      d: "M10.85 14a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0 -2.3 0z",
       fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
       stroke: "none",
     },
@@ -2363,9 +2363,9 @@ export const fileTypeCssSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#6d3fc9,#b99cff))",
     },
     {
-      d: "M10.7 10.9l-0.95 6.2M14.25 10.9l-0.95 6.2M8.2 12.7h7.9M7.9 15.3h7.9",
+      d: "M9.4 12.3a1.25 1.25 0 0 0-2.5 0.1v3.2a1.25 1.25 0 0 0 2.5 0.1M13.25 12.25a1.2 1.15 0 0 0-1.2-1.1c-0.75 0-1.2 0.55-1.2 1.3 0 1.7 2.4 1.35 2.4 3.1 0 0.8-0.5 1.3-1.2 1.3a1.2 1.15 0 0 1-1.2-1.1M17.1 12.25a1.2 1.15 0 0 0-1.2-1.1c-0.75 0-1.2 0.55-1.2 1.3 0 1.7 2.4 1.35 2.4 3.1 0 0.8-0.5 1.3-1.2 1.3a1.2 1.15 0 0 1-1.2-1.1",
       stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
-      "stroke-width": "1.6",
+      "stroke-width": "1.15",
     },
   ],
 };
@@ -3088,7 +3088,7 @@ export const fileTypeLintSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#4338ca,#a5a0ff))",
     },
     {
-      d: "M8.4 13.2a2.9 2.9 0 1 0 5.8 0 2.9 2.9 0 1 0 -5.8 0zM13.5 15.4l2.4 2.4",
+      d: "M7.2 11.4h9.6M7.2 16.5l1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5",
       stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
       "stroke-width": "1.6",
     },
@@ -3118,7 +3118,7 @@ export const fileTypeStorybookSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#b0316a,#ff94c0))",
     },
     {
-      d: "M8.9 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 10h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM8.9 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9zM13.4 14.5h1.7a0.9 0.9 0 0 1 0.9 0.9v1.7a0.9 0.9 0 0 1 -0.9 0.9h-1.7a0.9 0.9 0 0 1 -0.9 -0.9v-1.7a0.9 0.9 0 0 1 0.9 -0.9z",
+      d: "M12 8.9l1.9 1.9-1.9 1.9-1.9-1.9zM12 15.3l1.9 1.9-1.9 1.9-1.9-1.9zM8.8 12.1l1.9 1.9-1.9 1.9-1.9-1.9zM15.2 12.1l1.9 1.9-1.9 1.9-1.9-1.9z",
       fill: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
       stroke: "none",
     },
@@ -3238,9 +3238,9 @@ export const fileTypePdfSolidIcon: IconDrawing = {
       stroke: "var(--culmen-icon-file,light-dark(#c5221f,#ff8f87))",
     },
     {
-      d: "M10.33 16.85v-5.7h1.6a1.75 1.75 0 0 1 0 3.5h-1.6",
+      d: "M6.9 16.85v-5.7h0.9a1.6 1.6 0 0 1 0 3.2h-0.9M10.85 11.15h0.8a1.8 2.2 0 0 1 1.8 2.2v1.3a1.8 2.2 0 0 1-1.8 2.2h-0.8zM17.1 11.15h-2.2v5.7M14.9 14h1.8",
       stroke: "var(--culmen-icon-file-ink,light-dark(#fff,#0b0f1a))",
-      "stroke-width": "1.6",
+      "stroke-width": "1.15",
     },
   ],
 };

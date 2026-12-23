@@ -39,12 +39,14 @@ function drawFileType(style: FileTypeStyle, shape: FileTypeShape): IconPath[] {
   ];
   const drawn = [shape.line, spots].filter((path) => path !== undefined);
   if (style === "mark")
-    return drawn.length ? mark(enlarge(drawn), color, "2.1") : [{ d: PAGE, stroke: color }];
+    return drawn.length
+      ? mark(enlarge(drawn), color, shape.fine ? "1.6" : "2.1")
+      : [{ d: PAGE, stroke: color }];
   return style === "solid"
-    ? [{ d: PAGE, fill: color, stroke: color }, ...mark(still, INK, "1.6")]
+    ? [{ d: PAGE, fill: color, stroke: color }, ...mark(still, INK, shape.fine ? "1.15" : "1.6")]
     : [
         { d: PAGE, fill: `color-mix(in oklab,${color} 14%,transparent)`, stroke: color },
-        ...mark(still, color, "1.55"),
+        ...mark(still, color, shape.fine ? "1.1" : "1.55"),
       ];
 }
 

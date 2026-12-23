@@ -2,6 +2,7 @@ export interface FileTypeShape {
   color: readonly [light: string, dark: string];
   line?: string;
   spots?: readonly string[];
+  fine?: true;
   matches: readonly string[];
 }
 
@@ -73,6 +74,19 @@ const letters: Record<string, { width: number; path: string }> = {
   ">": { width: 2.2, path: "M0 0.45l2.2 2.4-2.2 2.4" },
 };
 
+const narrow: typeof letters = {
+  C: { width: 2.5, path: "M2.5 1.15a1.25 1.25 0 0 0-2.5 0.1v3.2a1.25 1.25 0 0 0 2.5 0.1" },
+  D: { width: 2.6, path: "M0 0h0.8a1.8 2.2 0 0 1 1.8 2.2v1.3a1.8 2.2 0 0 1-1.8 2.2h-0.8z" },
+  F: { width: 2.2, path: "M2.2 0h-2.2v5.7M0 2.85h1.8" },
+  P: { width: 2.5, path: "M0 5.7v-5.7h0.9a1.6 1.6 0 0 1 0 3.2h-0.9" },
+  S: {
+    width: 2.4,
+    path: "M2.4 1.1a1.2 1.15 0 0 0-1.2-1.1c-0.75 0-1.2 0.55-1.2 1.3 0 1.7 2.4 1.35 2.4 3.1 0 0.8-0.5 1.3-1.2 1.3a1.2 1.15 0 0 1-1.2-1.1",
+  },
+};
+
+const NARROW_GAP = 1.45;
+
 const at = (path: string, dx: number, dy: number) =>
   path.replace(
     /M(-?[\d.]+) (-?[\d.]+)/g,
@@ -80,8 +94,8 @@ const at = (path: string, dx: number, dy: number) =>
       `M${Math.round((+x + dx) * 100) / 100} ${Math.round((+y + dy) * 100) / 100}`,
   );
 
-function text(word: string, gap = LETTER_GAP) {
-  const shapes = [...word].map((letter) => letters[letter]!);
+function text(word: string, gap = LETTER_GAP, from = letters) {
+  const shapes = [...word].map((letter) => from[letter]!);
   let x = 12 - (shapes.reduce((sum, { width }) => sum + width + gap, 0) - gap) / 2;
   return shapes
     .map(({ width, path }) => {
@@ -120,9 +134,10 @@ const brown = ["#7a5b2e", "#dcb87c"] as const;
 const flask =
   "M10.7 10.6v2.5l-2.3 3.4a0.8 0.8 0 0 0 0.65 1.25h5.9a0.8 0.8 0 0 0 0.65-1.25l-2.3-3.4v-2.5M9.8 10.6h4.4";
 const atom = {
-  line: "M8.22 11.04A4.8 1.9 38 1 0 15.78 16.96 4.8 1.9 38 1 0 8.22 11.04zM8.22 16.96A4.8 1.9 -38 1 0 15.78 11.04 4.8 1.9 -38 1 0 8.22 16.96z",
-  spots: [dot(12, 14, 1)],
-};
+  line: "M6.4 14A5.6 2.15 0 1 0 17.6 14 5.6 2.15 0 1 0 6.4 14zM9.2 9.15A5.6 2.15 60 1 0 14.8 18.85 5.6 2.15 60 1 0 9.2 9.15zM14.8 9.15A5.6 2.15 120 1 0 9.2 18.85 5.6 2.15 120 1 0 14.8 9.15z",
+  spots: [dot(12, 14, 1.15)],
+  fine: true,
+} as const;
 const seal =
   "M9.4 12.6a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zM10.5 15.1l-0.7 3.1 2.2-1.1 2.2 1.1-0.7-3.1";
 const cube = "M12 10.2l3.4 1.95v3.7l-3.4 1.95-3.4-1.95v-3.7z";
@@ -175,11 +190,7 @@ export const fileTypes = {
     line: "M9.4 11.6l-2.2 2.4 2.2 2.4M14.6 11.6l2.2 2.4-2.2 2.4M12.7 11l-1.4 6",
     matches: ["html"],
   },
-  css: {
-    color: violet,
-    line: "M10.7 10.9l-0.95 6.2M14.25 10.9l-0.95 6.2M8.2 12.7h7.9M7.9 15.3h7.9",
-    matches: ["css"],
-  },
+  css: { color: violet, line: text("CSS", NARROW_GAP, narrow), fine: true, matches: ["css"] },
   sass: { color: pink, line: text("Sa"), matches: ["sass"] },
   tailwind: { color: cyan, line: text("tw"), matches: ["tailwindcss"] },
   vue: { color: green, line: text("Vu"), matches: ["vue"] },
@@ -311,7 +322,7 @@ export const fileTypes = {
   vitest: { color: leaf, line: "M8.2 14.3l2.5 2.5 5.1-5.4", matches: ["vitest"] },
   lint: {
     color: indigo,
-    line: `${dot(11.3, 13.2, 2.9)}M13.5 15.4l2.4 2.4`,
+    line: "M7.2 11.4h9.6M7.2 16.5l1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5 1.6-1.5 1.6 1.5",
     matches: ["eslint"],
   },
   format: {
@@ -322,10 +333,10 @@ export const fileTypes = {
   storybook: {
     color: pink,
     spots: [
-      box(8, 10, 3.5, 3.5, 0.9),
-      box(12.5, 10, 3.5, 3.5, 0.9),
-      box(8, 14.5, 3.5, 3.5, 0.9),
-      box(12.5, 14.5, 3.5, 3.5, 0.9),
+      "M12 8.9l1.9 1.9-1.9 1.9-1.9-1.9z",
+      "M12 15.3l1.9 1.9-1.9 1.9-1.9-1.9z",
+      "M8.8 12.1l1.9 1.9-1.9 1.9-1.9-1.9z",
+      "M15.2 12.1l1.9 1.9-1.9 1.9-1.9-1.9z",
     ],
     matches: ["storybook"],
   },
@@ -364,7 +375,7 @@ export const fileTypes = {
     ],
     matches: ["video"],
   },
-  pdf: { color: red, line: text("P"), matches: ["pdf"] },
+  pdf: { color: red, line: text("PDF", NARROW_GAP, narrow), fine: true, matches: ["pdf"] },
   word: { color: blue, line: text("W"), matches: ["word"] },
   presentation: {
     color: orange,

@@ -33,6 +33,7 @@ import { poses, type Pose } from "./motion.ts";
 const DEPTH = 5;
 const FRONT = DEPTH / 2;
 export const TURN = { down: 0.12, side: -0.24 };
+const PEAK_WIDTH = 2.4;
 const SMALLEST_BEVEL = 0.3;
 const EDGE_INSET = 1.9;
 const SHARPEST_BEND = 0.35;
@@ -258,7 +259,7 @@ function tube(path: string, radius: number, z: number, material: Material, edges
 }
 
 export function buildIcon(shape: IconShape, finish: Finish): Built {
-  const { body = [], ring = [], line, detail, spots = [], peak } = shape;
+  const { body = [], ring = [], line, detail, spots = [], peak, peakWidth = PEAK_WIDTH } = shape;
   const plain = !peak && !spots.length;
   const base = enamel(plain ? finish.peak : finish.base, finish, plain ? 1 : finish.opacity);
   const accent = enamel(finish.peak, finish);
@@ -283,7 +284,7 @@ export function buildIcon(shape: IconShape, finish: Finish): Built {
     );
     addTube("base", detail, 0.62, FRONT, enamel(finish.detail, finish), edges);
   }
-  if (peak) addTube("peak", peak, 1.2, raised ? FRONT + 0.35 : 0, accent);
+  if (peak) addTube("peak", peak, peakWidth / 2, raised ? FRONT + 0.35 : 0, accent);
   for (const [index, path] of spots.entries())
     add("peak", slab(path, 3.4, 1.05, raised ? FRONT + 0.6 : 0.6, accent), [], index);
 
