@@ -167,7 +167,7 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
 }
 
 const meta = {
-  title: "Blocks/Generative answers",
+  title: "Blocks/Interactive responses",
   component: GenerativeAnswers,
   parameters: {
     screenshot: { width: 768, height: 776 },

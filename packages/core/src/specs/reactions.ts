@@ -14,7 +14,7 @@ export default defineSpec({
     "Emoji under a message that say one thing each, such as OK, seen, in progress or done, set by people and by agents. Pressing one adds or removes your own.",
   behavior: [
     "Seven emoji have a meaning and a name: OK, no, thanks, question, seen, in progress and done. An app can offer others, each with a name.",
-    "An agent can mark a message as seen, then in progress, then done, which says how far it is without writing a reply.",
+    "An agent can mark a message as seen, then in progress, then done, which says how far it is without writing a response.",
     "Each reaction is named by its meaning, its count and who reacted. Pointing at it with a mouse or focusing it shows the same. A count of one is not shown.",
     "The button that adds a reaction appears while the pointer is over the element that holds the reactions, or while focus is inside. On a touch screen it is always shown.",
     "The app holds the reactions. Without `onReact` they are only shown and take no focus.",
@@ -44,11 +44,11 @@ export default defineSpec({
   },
   a11y: { role: "group", wcag: ["1.1.1", "1.4.1", "1.4.13", "2.1.1", "2.4.3", "2.5.8", "4.1.2"] },
   useWhen: [
-    "People or agents answer a message without writing one, such as OK or thanks",
+    "People or agents respond to a message without writing one, such as OK or thanks",
     "An agent shows that it has seen a message, is working on it or has finished",
   ],
   doNotUseWhen: [
-    "Rating an answer to improve the model: use MessageActions",
+    "Rating a response to improve the agent: use MessageActions",
     "Showing what an agent does right now, outside a message: use AgentStatus",
     "An answer that the agent needs before it carries on: use Question or ApprovalRequest",
   ],

@@ -115,7 +115,7 @@ describe("generated docs", () => {
     expect(index).toContain(
       "Composes AgentStatus, ApprovalRequest, Conversation, Markdown, Message, MessageActions, PromptEditor, Reasoning, Sources, Suggestions, ToolCall. Storybook: `?path=/docs/blocks-agent-chat--docs`.",
     );
-    expect(index).toContain("Storybook: `?path=/docs/blocks-ai-workspace--docs`.");
+    expect(index).toContain("Storybook: `?path=/docs/blocks-agent-workspace--docs`.");
   });
 
   test("name the category on a component's page", () => {

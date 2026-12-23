@@ -8,7 +8,7 @@ export default defineSpec({
   category: "conversation",
   status: "beta",
   summary:
-    "Steps between the versions of a message: the answers an agent gave to the same prompt, or the edits of a prompt. Shows which version is on screen and how many there are.",
+    "Steps between the versions of a message: the responses an agent gave to the same prompt, or the edits of a prompt. Shows which version is on screen and how many there are.",
   parts: {
     root: { element: "div" },
     previous: { element: "button" },

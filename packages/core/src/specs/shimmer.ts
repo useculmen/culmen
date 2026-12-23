@@ -5,7 +5,7 @@ export default defineSpec({
   category: "feedback",
   status: "beta",
   summary:
-    "Sweeps a highlight through a short line of text to show that a model is still working on it.",
+    "Sweeps a highlight through a short line of text to show that an agent is still working on it.",
   parts: { root: { element: "span" } },
   props: {},
   markup: {
@@ -18,7 +18,7 @@ export default defineSpec({
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.3", "2.2.2", "2.3.3"] },
   useWhen: [
-    "A short label names work a model is doing right now, such as Thinking or Searching the web",
+    "A short label names work an agent is doing right now, such as Thinking or Searching the web",
   ],
   doNotUseWhen: [
     "The content has not loaded and its shape is known: use Skeleton",

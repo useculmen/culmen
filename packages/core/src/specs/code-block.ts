@@ -74,7 +74,7 @@ export default defineSpec({
   },
   a11y: { role: "figure", wcag: ["1.1.1", "1.3.1", "1.4.10", "2.1.1", "2.5.8", "4.1.3"] },
   useWhen: [
-    "Showing code that the person will read or copy, such as a model's answer or a snippet",
+    "Showing code that the person will read or copy, such as an agent's response or a snippet",
   ],
   doNotUseWhen: [
     "A short identifier inside a sentence: use inline code",

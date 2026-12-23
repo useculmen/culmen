@@ -58,6 +58,6 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "The interface is known at build time: compose Culmen components directly",
-    "Showing the agent's text answer: use Message and Markdown",
+    "Showing the agent's text response: use Message and Markdown",
   ],
 });

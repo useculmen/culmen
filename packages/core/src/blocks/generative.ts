@@ -1,9 +1,9 @@
 import type { BlockSpec } from "./index.ts";
 
 export default {
-  name: "Generative answers",
+  name: "Interactive responses",
   summary:
-    "A conversation whose answers hold live components: plans side by side, a field that changes the next step, and an app from a tool's own server.",
+    "A conversation whose responses hold live components: plans side by side, a field that changes the next step, and an app from a tool's own server.",
   components: [
     "conversation",
     "generative-markdown",

@@ -198,7 +198,7 @@ export default defineSpec({
     "The agent keeps changing what it made, and a person needs its versions without losing their place",
   ],
   doNotUseWhen: [
-    "A short piece of code inside an answer: use CodeBlock",
+    "A short piece of code inside a response: use CodeBlock",
     "The list of files an agent changed: use FileChanges",
     "Views of a page that no agent made: use Tabs",
   ],

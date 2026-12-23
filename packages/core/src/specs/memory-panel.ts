@@ -73,7 +73,7 @@ export default defineSpec({
     "An agent keeps facts or preferences between conversations, and the person should see and control them",
   ],
   doNotUseWhen: [
-    "Showing which sources an answer used: use Sources",
+    "Showing which sources a response used: use Sources",
     "Deciding what the agent may do: use PermissionRules",
   ],
 });

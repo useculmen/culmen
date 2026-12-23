@@ -498,7 +498,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
 }
 
 const meta = {
-  title: "Blocks/AI workspace",
+  title: "Blocks/Agent workspace",
   parameters: {
     screenshot: { width: 1280, height: 760 },
     layout: "fullscreen",

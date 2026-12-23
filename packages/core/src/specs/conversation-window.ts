@@ -5,7 +5,7 @@ export default defineSpec({
   category: "conversation",
   status: "beta",
   summary:
-    "A Conversation for very long chats that keeps only the turns near the view in the page, sizing the rest from measurements and an estimate, while following new output like Conversation.",
+    "A Conversation for very long chats that keeps only the messages near the view in the page, sizing the rest from measurements and an estimate, while following new output like Conversation.",
   parts: {
     root: { element: "div" },
     viewport: { element: "div" },
@@ -29,8 +29,8 @@ export default defineSpec({
     End: "scroll to the newest message",
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
-  useWhen: ["A chat runs to thousands of turns and Conversation with virtual is still too slow"],
+  useWhen: ["A chat runs to thousands of messages and Conversation with virtual is still too slow"],
   doNotUseWhen: [
-    "Most chats: use Conversation, which keeps every turn in the page for find-in-page and screen readers",
+    "Most chats: use Conversation, which keeps every message in the page for find-in-page and screen readers",
   ],
 });
