@@ -112,6 +112,16 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(scripted)("DataTable behavior", () => {
+    test("takes focus on the frame only when the frame scrolls", async () => {
+      const frame = part(await mount(), "scroll")!;
+      expect(frame.tabIndex).toBe(0);
+      expect(frame.role).toBe("group");
+      const still = part(await mount({ stickyHeader: true }), "scroll")!;
+      expect(still.tabIndex).toBe(-1);
+      expect(still.role).toBeNull();
+      expect(still.ariaLabel).toBeNull();
+    });
+
     test("sorts by a column, reverses it and announces each change", async () => {
       const root = await mount();
       await userEvent.click(header(root, "Name").querySelector("button")!);

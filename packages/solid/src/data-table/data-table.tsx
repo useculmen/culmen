@@ -386,7 +386,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           </Show>
         </div>
       </Show>
-      <div class="culmen-data-table__scroll" role="group" aria-label={props.caption} tabindex="0">
+      <div
+        class="culmen-data-table__scroll"
+        role={props.stickyHeader ? undefined : "group"}
+        aria-label={props.stickyHeader ? undefined : props.caption}
+        tabindex={props.stickyHeader ? undefined : "0"}
+      >
         <Table.Root
           class="culmen-data-table__table"
           density={props.density ?? "comfortable"}
