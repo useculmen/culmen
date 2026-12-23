@@ -179,6 +179,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/markdown"), import("../markdown/markdown.tsx")]),
   },
+  AudioClip: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/audio-clip"),
+        import("../audio-clip/audio-clip.tsx"),
+      ]),
+  },
   LinkPreview: {
     load: () =>
       Promise.all([

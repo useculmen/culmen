@@ -1,0 +1,165 @@
+@import "./icon-button.css";
+
+@layer culmen.components {
+  .culmen-audio-clip {
+    --culmen-audio-clip-played: var(--culmen-color-accent-bg);
+    --culmen-audio-clip-rest: var(--culmen-color-border-control);
+    --culmen-audio-clip-percent: 0%;
+
+    display: grid;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    max-inline-size: 26rem;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-audio-clip__player {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+  }
+
+  .culmen-audio-clip__play {
+    flex: none;
+  }
+
+  .culmen-audio-clip__track {
+    position: relative;
+    flex: 1 1 auto;
+    inline-size: 15rem;
+    min-inline-size: 0;
+    block-size: 2rem;
+  }
+
+  .culmen-audio-clip__wave {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--culmen-audio-clip-rest);
+
+    &:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+
+  .culmen-audio-clip__played {
+    clip-path: inset(0 calc(100% - var(--culmen-audio-clip-percent)) 0 0);
+    fill: var(--culmen-audio-clip-played);
+    transform-box: view-box;
+  }
+
+  .culmen-audio-clip__position {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    border-radius: var(--culmen-radius-control);
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+
+    &:only-child {
+      background: linear-gradient(
+          to right,
+          var(--culmen-audio-clip-played) var(--culmen-audio-clip-percent),
+          var(--culmen-audio-clip-rest) var(--culmen-audio-clip-percent)
+        )
+        center / 100% 0.25rem no-repeat;
+
+      &:dir(rtl) {
+        background-image: linear-gradient(
+          to left,
+          var(--culmen-audio-clip-played) var(--culmen-audio-clip-percent),
+          var(--culmen-audio-clip-rest) var(--culmen-audio-clip-percent)
+        );
+      }
+    }
+
+    &::-webkit-slider-thumb {
+      inline-size: 0.25rem;
+      block-size: 2rem;
+      border-radius: var(--culmen-radius-control);
+      background: transparent;
+      appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 0.25rem;
+      block-size: 2rem;
+      border: 0;
+      background: transparent;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+
+      &::-webkit-slider-thumb {
+        background: var(--culmen-color-fg-default);
+      }
+
+      &::-moz-range-thumb {
+        background: var(--culmen-color-fg-default);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .culmen-audio-clip__time {
+    flex: none;
+    min-inline-size: 4ch;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .culmen-audio-clip__speed.culmen-button {
+    flex: none;
+    min-inline-size: 3rem;
+    padding-inline: var(--culmen-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-audio-clip__error {
+    margin: 0;
+    color: var(--culmen-color-danger-text);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-audio-clip__transcript {
+    font-size: var(--culmen-font-size-200);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-audio-clip__summary {
+    inline-size: fit-content;
+    border-radius: var(--culmen-radius-control);
+    color: var(--culmen-color-fg-muted);
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (any-pointer: coarse) {
+      padding-block: var(--culmen-space-2);
+    }
+  }
+}

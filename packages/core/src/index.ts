@@ -38,6 +38,7 @@ export * from "./prompt-format.ts";
 export * from "./prompt.ts";
 export * from "./completion.ts";
 export * from "./attachments.ts";
+export * from "./audio-clip.ts";
 export * from "./emoji-picker.ts";
 export * from "./models.ts";
 export * from "./reactions.ts";

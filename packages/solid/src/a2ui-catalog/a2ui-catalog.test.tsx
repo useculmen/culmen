@@ -111,6 +111,12 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Avatar: { name: "Seat" },
   AvatarGroup: { "aria-label": "Trip", people: [{ name: "Seat" }] },
   LinkPreview: { href: "https://example.com/guide", title: "Seat" },
+  AudioClip: {
+    "aria-label": "Trip",
+    src: "https://example.com/seat.mp3",
+    duration: 4,
+    transcript: "Seat",
+  },
   Highlight: { text: "Seat 12A", query: "seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
   Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },
