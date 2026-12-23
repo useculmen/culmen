@@ -8,6 +8,11 @@ type DatePickerSpecProps = SpecProps<typeof spec>;
 
 export type DatePickerSize = NonNullable<DatePickerSpecProps["size"]>;
 
+export interface DatePreset<Value> {
+  label: string;
+  value: Value;
+}
+
 export interface DatePickerCalendarProps {
   min?: string;
   max?: string;
@@ -16,6 +21,8 @@ export interface DatePickerCalendarProps {
   today?: string;
   defaultMonth?: string;
   months?: number;
+  monthMenus?: boolean;
+  clearable?: boolean;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
@@ -36,5 +43,6 @@ export interface DatePickerProps
   name?: string;
   value?: string | null;
   defaultValue?: string | null;
+  presets?: readonly DatePreset<string>[];
   onValueChange?: (value: string | null, details: ChangeDetails) => void;
 }

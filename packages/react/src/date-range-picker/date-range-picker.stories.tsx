@@ -2,6 +2,7 @@ import "@culmen/css/button.css";
 import "@culmen/css/field.css";
 import "@culmen/css/calendar.css";
 import "@culmen/css/date-range-picker.css";
+import { lastDays } from "@culmen/core";
 import spec from "@culmen/core/specs/date-range-picker";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DateRangePicker } from "./date-range-picker.tsx";
@@ -37,6 +38,30 @@ export const Open: Story = {
     (Story) => (
       <div style={{ inlineSize: "38rem", paddingBlockEnd: "23rem" }}>
         <Story />
+      </div>
+    ),
+  ],
+};
+
+export const Presets: Story = {
+  args: {
+    label: "Report period",
+    defaultValue: lastDays(7, "2026-10-09"),
+    presets: [
+      { label: "Today", value: lastDays(1, "2026-10-09") },
+      { label: "Last 7 days", value: lastDays(7, "2026-10-09") },
+      { label: "Last 30 days", value: lastDays(30, "2026-10-09") },
+    ],
+    clearable: true,
+    defaultOpen: true,
+  },
+  parameters: { screenshot: { width: 860, height: 520 } },
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: "min(48rem, 90vi)", paddingBlockEnd: "23rem" }}>
+        <div style={{ inlineSize: "min(22rem, 100%)" }}>
+          <Story />
+        </div>
       </div>
     ),
   ],

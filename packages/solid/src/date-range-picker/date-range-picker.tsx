@@ -1,11 +1,6 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import {
-  DatePicker as UiDatePicker,
-  DatePickerContent,
-  DatePickerInput,
-  DatePickerTrigger,
-} from "@ui-sdk/solid/date-picker";
+import { DatePicker as UiDatePicker, DatePickerInput } from "@ui-sdk/solid/date-picker";
 import {
   dateRangePickerMessages,
   attributeChange,
@@ -13,7 +8,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/date-range-picker";
-import { CalendarBody } from "../calendar/calendar.tsx";
+import { DatePopup, type DatePreset } from "../date-picker/date-popup.tsx";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { attributed } from "../change.ts";
@@ -55,6 +50,9 @@ export interface DateRangePickerProps
   today?: string;
   defaultMonth?: string;
   months?: number;
+  presets?: readonly DatePreset<DateRange>[];
+  monthMenus?: boolean;
+  clearable?: boolean;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
@@ -96,6 +94,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
     "today",
     "defaultMonth",
     "months",
+    "presets",
+    "monthMenus",
+    "clearable",
     "defaultOpen",
     "open",
     "onOpenChange",
@@ -169,16 +170,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
             aria-invalid={control["aria-invalid"]}
             placeholder={merged.endPlaceholder}
           />
-          <DatePickerTrigger
-            class="culmen-button culmen-date-picker__trigger"
-            data-variant="ghost"
-            data-size="sm"
+          <DatePopup
+            months={merged.months}
+            monthMenus={merged.monthMenus ?? false}
+            clearable={merged.clearable ?? false}
+            presets={merged.presets ?? []}
           />
-          <DatePickerContent class="culmen-date-picker__content">
-            <div class="culmen-calendar">
-              <CalendarBody months={merged.months} />
-            </div>
-          </DatePickerContent>
         </UiDatePicker>
       )}
     </Field>

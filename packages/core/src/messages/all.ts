@@ -25,6 +25,7 @@ export * from "./conversation.ts";
 export * from "./dashboard-grid.ts";
 export * from "./data-grid.ts";
 export * from "./data-table.ts";
+export * from "./date-picker.ts";
 export * from "./date-range-picker.ts";
 export * from "./dialog.ts";
 export * from "./drawer.ts";

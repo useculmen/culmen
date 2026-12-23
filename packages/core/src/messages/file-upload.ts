@@ -5,4 +5,8 @@ export const fileUploadMessages = {
   "fileUpload.browse": "Browse files",
   "fileUpload.files": "Files",
   "fileUpload.remove": "Remove {name}",
+  "fileUpload.saved": "Saved files",
+  "fileUpload.uploading": "Uploading {name}",
+  "fileUpload.retry": "Retry",
+  "fileUpload.retryFile": "Retry {name}",
 } as const satisfies MessageGroup;

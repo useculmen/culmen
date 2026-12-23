@@ -1,14 +1,9 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import {
-  DatePicker as UiDatePicker,
-  DatePickerContent,
-  DatePickerInput,
-  DatePickerTrigger,
-} from "@ui-sdk/solid/date-picker";
+import { DatePicker as UiDatePicker, DatePickerInput } from "@ui-sdk/solid/date-picker";
 import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/date-picker";
-import { CalendarBody } from "../calendar/calendar.tsx";
+import { DatePopup, type DatePreset } from "./date-popup.tsx";
 import { Field } from "../field/field.tsx";
 import { attributed } from "../change.ts";
 
@@ -47,6 +42,9 @@ export interface DatePickerProps
   today?: string;
   defaultMonth?: string;
   months?: number;
+  presets?: readonly DatePreset<string>[];
+  monthMenus?: boolean;
+  clearable?: boolean;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
@@ -80,6 +78,9 @@ export function DatePicker(props: DatePickerProps) {
     "today",
     "defaultMonth",
     "months",
+    "presets",
+    "monthMenus",
+    "clearable",
     "defaultOpen",
     "open",
     "onOpenChange",
@@ -128,16 +129,12 @@ export function DatePicker(props: DatePickerProps) {
           }
         >
           <DatePickerInput {...rest} {...control} class="culmen-date-picker__input" />
-          <DatePickerTrigger
-            class="culmen-button culmen-date-picker__trigger"
-            data-variant="ghost"
-            data-size="sm"
+          <DatePopup
+            months={merged.months}
+            monthMenus={merged.monthMenus ?? false}
+            clearable={merged.clearable ?? false}
+            presets={merged.presets ?? []}
           />
-          <DatePickerContent class="culmen-date-picker__content">
-            <div class="culmen-calendar">
-              <CalendarBody months={merged.months} />
-            </div>
-          </DatePickerContent>
         </UiDatePicker>
       )}
     </Field>

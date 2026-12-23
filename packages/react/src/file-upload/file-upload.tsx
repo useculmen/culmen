@@ -1,6 +1,7 @@
 "use client";
 
 import { attributeChange, fileUploadMessages } from "@culmen/core";
+import { changeFrom } from "@culmen/core/controls";
 import { fileTypeIcon, uploadIcon } from "@culmen/icons";
 import {
   FileInput,
@@ -10,13 +11,72 @@ import {
   FileInputList,
   FileInputTrigger,
   formatFileSize,
+  relativePath,
 } from "@ui-sdk/react/file-input";
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { buttonLook } from "../button/look.ts";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
+import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import type { FileUploadProps, FileUploadRejection } from "./types.ts";
+import type { FileUploadProps, FileUploadRejection, FileUploadStatus } from "./types.ts";
+
+const Cross = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </svg>
+);
+
+const Thumbnail = ({ name, src }: { name: string; src: string | File | undefined }) =>
+  src ? (
+    <FilePreview name={name} src={src} />
+  ) : (
+    <Icon icon={fileTypeIcon(name)} className="culmen-file-upload__file-icon" decorative />
+  );
+
+interface SendingProps {
+  name: string;
+  status: FileUploadStatus | undefined;
+  disabled: boolean;
+  onRetry: (() => void) | undefined;
+}
+
+function Sending({ name, status, disabled, onRetry }: SendingProps) {
+  const { t } = useMessages(fileUploadMessages);
+  const retry = (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const row = button.closest(".culmen-file-upload__item")!;
+    flushSync(() => onRetry?.());
+    if (!button.isConnected) row.querySelector<HTMLElement>(".culmen-file-upload__remove")?.focus();
+  };
+  if (status?.error)
+    return (
+      <span className="culmen-file-upload__problem">
+        <span role="alert">{status.error}</span>
+        {onRetry && (
+          <button
+            {...buttonLook({ variant: "ghost", size: "sm" })}
+            type="button"
+            disabled={disabled}
+            aria-label={t("fileUpload.retryFile", { name })}
+            onClick={retry}
+          >
+            {t("fileUpload.retry")}
+          </button>
+        )}
+      </span>
+    );
+  if (status?.progress === undefined || status.progress >= 1) return null;
+  return (
+    <progress
+      className="culmen-file-upload__progress"
+      value={status.progress}
+      aria-label={t("fileUpload.uploading", { name })}
+    />
+  );
+}
 
 export function FileUpload({
   required = false,
@@ -35,6 +95,11 @@ export function FileUpload({
   value,
   defaultValue,
   onValueChange,
+  directory,
+  status,
+  onRetry,
+  savedFiles = [],
+  onSavedFileRemove,
   onReject,
   prompt,
   browseLabel,
@@ -42,6 +107,16 @@ export function FileUpload({
   removeLabel,
 }: FileUploadProps) {
   const { t } = useMessages(fileUploadMessages);
+  const removeText = (file: string) =>
+    removeLabel?.(file) ?? t("fileUpload.remove", { name: file });
+  const removeSaved = (id: string, event: MouseEvent<HTMLButtonElement>) => {
+    const row = event.currentTarget.closest("li")!;
+    const root = row.closest(".culmen-file-upload")!;
+    const beside = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("button");
+    flushSync(() => onSavedFileRemove?.(id, changeFrom("remove-press", event.nativeEvent)));
+    if (row.isConnected) return;
+    (beside ?? root.querySelector<HTMLElement>(".culmen-file-upload__trigger"))?.focus();
+  };
   return (
     <Field
       className={className}
@@ -54,9 +129,19 @@ export function FileUpload({
     >
       {(control) => (
         <FileInput
-          {...defined({ name, accept, multiple, maxFiles, minSize, maxSize, value, defaultValue })}
+          {...defined({
+            name,
+            accept,
+            multiple,
+            directory,
+            maxFiles,
+            minSize,
+            maxSize,
+            value,
+            defaultValue,
+          })}
           className="culmen-file-upload"
-          required={required}
+          required={required && savedFiles.length === 0}
           disabled={disabled}
           onValueChange={(files, details) =>
             onValueChange?.(files as File[], attributeChange(details))
@@ -80,6 +165,36 @@ export function FileUpload({
               {browseLabel ?? t("fileUpload.browse")}
             </FileInputTrigger>
           </FileInputDropzone>
+          {savedFiles.length > 0 && (
+            <ul className="culmen-file-upload__list" aria-label={t("fileUpload.saved")}>
+              {savedFiles.map((saved) => (
+                <li key={saved.id} className="culmen-file-upload__item">
+                  <Thumbnail name={saved.name} src={saved.src} />
+                  {saved.href ? (
+                    <a className="culmen-file-upload__name" href={saved.href}>
+                      {saved.name}
+                    </a>
+                  ) : (
+                    <span className="culmen-file-upload__name">{saved.name}</span>
+                  )}
+                  {saved.size !== undefined && (
+                    <span className="culmen-file-upload__size">{formatFileSize(saved.size)}</span>
+                  )}
+                  {onSavedFileRemove && (
+                    <button
+                      className="culmen-file-upload__remove"
+                      type="button"
+                      disabled={disabled}
+                      aria-label={removeText(saved.name)}
+                      onClick={(event) => removeSaved(saved.id, event)}
+                    >
+                      <Cross />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <FileInputList
             className="culmen-file-upload__list"
             aria-label={filesLabel ?? t("fileUpload.files")}
@@ -87,23 +202,24 @@ export function FileUpload({
             <FileInputItem className="culmen-file-upload__item">
               {({ file }) => (
                 <>
-                  <Icon
-                    icon={fileTypeIcon(file.name)}
-                    className="culmen-file-upload__file-icon"
-                    decorative
+                  <Thumbnail
+                    name={file.name}
+                    src={file.type.startsWith("image/") ? file : undefined}
                   />
-                  <span className="culmen-file-upload__name">{file.name}</span>
+                  <span className="culmen-file-upload__name">{relativePath(file)}</span>
                   <span className="culmen-file-upload__size">{formatFileSize(file.size)}</span>
                   <FileInputItemRemove
                     className="culmen-file-upload__remove"
-                    aria-label={
-                      removeLabel?.(file.name) ?? t("fileUpload.remove", { name: file.name })
-                    }
+                    aria-label={removeText(relativePath(file))}
                   >
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M4 4l8 8M12 4l-8 8" />
-                    </svg>
+                    <Cross />
                   </FileInputItemRemove>
+                  <Sending
+                    name={relativePath(file)}
+                    status={status?.(file)}
+                    disabled={disabled}
+                    onRetry={onRetry && (() => onRetry(file))}
+                  />
                 </>
               )}
             </FileInputItem>

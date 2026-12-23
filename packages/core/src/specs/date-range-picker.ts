@@ -8,6 +8,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Two date text inputs inside a Field, one for the start and one for the end, with a button that opens a two-month Calendar in a popover. Submits each end as an ISO date.",
+  behavior: [
+    "Presets list quick choices, such as Last 7 days, beside the calendar. lastDays from @culmen/core gives the dates of one that ends today.",
+    "With monthMenus, the calendar jumps to a month and a year from menus. With clearable, a button empties the field while it holds a date.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },
@@ -15,7 +19,9 @@ export default defineSpec({
     input: { element: "input" },
     separator: { element: "span" },
     trigger: { element: "button" },
+    clear: { element: "button" },
     content: { element: "div" },
+    presets: { element: "div" },
     description: { element: "p" },
     error: { element: "p" },
   },

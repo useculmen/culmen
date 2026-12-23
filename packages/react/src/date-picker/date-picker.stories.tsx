@@ -43,6 +43,26 @@ export const Open: Story = {
   ],
 };
 
+export const BirthDate: Story = {
+  args: {
+    label: "Date of birth",
+    defaultValue: "1990-05-17",
+    defaultMonth: "1990-05",
+    min: "1920-01-01",
+    max: "2026-10-09",
+    monthMenus: true,
+    clearable: true,
+    defaultOpen: true,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ paddingBlockEnd: "22rem" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
