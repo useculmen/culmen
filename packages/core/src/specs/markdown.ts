@@ -10,6 +10,7 @@ export default defineSpec({
   props: {
     streaming: { type: "boolean", default: false },
   },
+  data: { children: { type: "content", required: true, holds: "The text, written in Markdown" } },
   markup: {
     html: '<div class="culmen-markdown"></div>',
     slots: { children: ".culmen-markdown" },

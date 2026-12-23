@@ -175,6 +175,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Link: {
     load: () => Promise.all([import("@culmen/core/specs/link"), import("../link/link.tsx")]),
   },
+  Markdown: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/markdown"), import("../markdown/markdown.tsx")]),
+  },
   Separator: {
     load: () =>
       Promise.all([import("@culmen/core/specs/separator"), import("../separator/separator.tsx")]),

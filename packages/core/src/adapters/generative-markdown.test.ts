@@ -185,9 +185,16 @@ test("the guide lists the components of the catalogue in a third of its size", (
   const catalog = createA2uiCatalog(specs);
   const guide = generativeMarkdownGuide(specs);
   expect(guide.match(/^- <\w+/gm)!.map((line) => line.slice(3))).toEqual(
-    Object.keys(catalog.components),
+    Object.keys(catalog.components).filter((name) => name !== "Markdown"),
   );
   expect(guide.length).toBeLessThan(JSON.stringify(catalog).length / 3);
+});
+
+test("a Markdown tag is no component, because the text around it is Markdown already", () => {
+  const source = "<Markdown>\n\n- Free\n- Team\n\n</Markdown>";
+  const { components } = parseGenerativeMarkdown(source, { names: new Set(["Markdown"]) });
+  expect(Object.values(components).map(({ component }) => component)).not.toContain("Markdown");
+  expect(JSON.stringify(components)).toContain("- Free\\n- Team");
 });
 
 test("the guide says what each attribute takes", () => {

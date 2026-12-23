@@ -12,6 +12,8 @@ export interface GenerativeMarkdown {
   readonly components: Readonly<Record<string, A2uiComponent>>;
 }
 
+const plainMarkdown = "Markdown";
+
 export interface GenerativeMarkdownOptions {
   readonly names: ReadonlySet<string>;
   readonly slots?: A2uiCatalogLogic["slots"] | undefined;
@@ -277,7 +279,7 @@ export const parseGenerativeMarkdown = (
 
   const known = (name: string) => {
     const [parent = "", part] = name.split(".");
-    if (part === undefined) return names.has(parent);
+    if (part === undefined) return parent !== plainMarkdown && names.has(parent);
     const owner = frames.at(-1);
     const key = part[0]!.toLowerCase() + part.slice(1);
     return (
@@ -419,5 +421,7 @@ export const generativeMarkdownGuide = (specs: readonly ComponentSpec[]): string
     'A row is an object with a text, number, boolean or null for each field, such as {"month": "May", "sales": 12}.',
     'Bind what the person can change to the data, such as value={{"@path": "/email"}}. An input without a path loses what the person enters.',
     "Plain text is the right answer to most questions. Do not wrap a whole answer in a component.",
-    ...specs.filter(isGenerative).map((spec) => `- ${signature(spec)}`),
+    ...specs
+      .filter((spec) => isGenerative(spec) && spec.name !== plainMarkdown)
+      .map((spec) => `- ${signature(spec)}`),
   ].join("\n");

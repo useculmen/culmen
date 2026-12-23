@@ -99,6 +99,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   TagsInput: { ...field, value: { "@path": "/values" } },
   ColorPicker: field,
   Select: choices,
+  Markdown: content,
   Text: content,
   Badge: content,
   Heading: { ...content, level: 3 },
