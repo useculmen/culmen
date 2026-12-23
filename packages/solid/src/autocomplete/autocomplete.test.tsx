@@ -67,3 +67,50 @@ test("searches for the text in the field when the suggestions open", async () =>
   await userEvent.keyboard("{Escape}{ArrowDown}");
   expect(document.querySelector("input")!.getAttribute("aria-expanded")).toBe("false");
 });
+
+const cities = (label: string) => [
+  { value: "a", label: "Berlin", group: "Germany" },
+  { value: "b", label, group: "Germany" },
+  { value: "c", label: "Bern", group: "Switzerland" },
+];
+
+test("draws no option again when the same suggestions arrive with one new label", async () => {
+  const [items, setItems] = createSignal(cities("Bonn"));
+  onTestFinished(render(() => <Autocomplete label="City" items={items()} />, document.body));
+  flush();
+  await userEvent.type(document.querySelector("input")!, "b");
+  await expect.poll(options).toEqual(["Berlin", "Bonn", "Bern"]);
+  const before = [...document.querySelectorAll('[role="option"]')];
+  setItems(cities("Bochum"));
+  flush();
+  await expect.poll(options).toEqual(["Berlin", "Bochum", "Bern"]);
+  expect([...document.querySelectorAll('[role="option"]')]).toEqual(before);
+  expect(before.every((option) => option.isConnected)).toBe(true);
+});
+
+test("shows no suggestions after a failed search", async () => {
+  let isDown = false;
+  onTestFinished(
+    render(
+      () => (
+        <Autocomplete
+          label="Street"
+          search={(text) =>
+            isDown ? Promise.reject(new Error("offline")) : Promise.resolve([`${text} Street`])
+          }
+        />
+      ),
+      document.body,
+    ),
+  );
+  flush();
+  const input = document.querySelector("input")!;
+  await userEvent.type(input, "High");
+  await expect.poll(options).toEqual(["High Street"]);
+  isDown = true;
+  await userEvent.type(input, " St");
+  await expect
+    .poll(() => document.querySelector(".culmen-combobox__empty")!.textContent)
+    .toContain("failed");
+  expect(options()).toEqual([]);
+});

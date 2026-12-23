@@ -1,4 +1,4 @@
-import { createMemo, For, merge, omit } from "solid-js";
+import { createMemo, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   Autocomplete as UiAutocomplete,
@@ -23,6 +23,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/autocomplete";
+import { ChoiceList } from "../choice-list.tsx";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -71,6 +72,17 @@ function Suggestion(props: { item: Choice }) {
         {props.item.label}
       </AutocompleteItemText>
     </AutocompleteItem>
+  );
+}
+
+function Group(props: { label: string; children: JSX.Element }) {
+  return (
+    <AutocompleteGroup class="culmen-combobox__group">
+      <AutocompleteGroupLabel class="culmen-combobox__group-label">
+        {props.label}
+      </AutocompleteGroupLabel>
+      {props.children}
+    </AutocompleteGroup>
   );
 }
 
@@ -160,20 +172,7 @@ export function Autocomplete(props: AutocompleteProps) {
           />
           <AutocompleteContent class="culmen-combobox__content">
             <AutocompleteList>
-              <For each={entries()}>
-                {(entry) =>
-                  "type" in entry ? (
-                    <AutocompleteGroup class="culmen-combobox__group">
-                      <AutocompleteGroupLabel class="culmen-combobox__group-label">
-                        {entry.label}
-                      </AutocompleteGroupLabel>
-                      <For each={entry.items}>{(item) => <Suggestion item={item} />}</For>
-                    </AutocompleteGroup>
-                  ) : (
-                    <Suggestion item={entry} />
-                  )
-                }
-              </For>
+              <ChoiceList entries={entries()} option={Suggestion} group={Group} />
             </AutocompleteList>
             <AutocompleteEmpty class="culmen-combobox__empty">
               {(list) => message(list.empty)}

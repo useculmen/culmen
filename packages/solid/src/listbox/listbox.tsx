@@ -2,7 +2,6 @@ import {
   createEffect,
   createMemo,
   createUniqueId,
-  For,
   merge,
   omit,
   Show,
@@ -21,11 +20,11 @@ import {
   groupChoices,
   type ChangeDetails,
   type Choice,
-  type ChoiceGroup,
   type Choices,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/listbox";
+import { ChoiceList } from "../choice-list.tsx";
 import { createHelp } from "../help.ts";
 
 type ListboxSpecProps = SpecProps<typeof spec>;
@@ -71,16 +70,14 @@ function Option(props: { item: Choice }) {
   );
 }
 
-function Options(props: { items: readonly Choice[] }) {
+function Group(props: { label: string; children: JSX.Element }) {
   return (
-    <For each={props.items} keyed={({ value }) => value}>
-      {(item) => <Option item={item()} />}
-    </For>
+    <ListboxGroup class="culmen-listbox__group">
+      <ListboxGroupLabel class="culmen-listbox__group-label">{props.label}</ListboxGroupLabel>
+      {props.children}
+    </ListboxGroup>
   );
 }
-
-const keyOf = (entry: Choice | ChoiceGroup) =>
-  "type" in entry ? `group ${entry.label}` : `choice ${entry.value}`;
 
 export function Listbox<Multiple extends boolean = false>(props: ListboxProps<Multiple>) {
   const merged = merge({ required: false, disabled: false, invalid: false } as const, props);
@@ -148,26 +145,7 @@ export function Listbox<Multiple extends boolean = false>(props: ListboxProps<Mu
           merged.onValueChange?.(value as ListboxValue<Multiple>, attributeChange(details))
         }
       >
-        <For each={entries()} keyed={keyOf}>
-          {(entry) => {
-            const group = () => {
-              const current = entry();
-              return "type" in current ? current : undefined;
-            };
-            return (
-              <Show when={group()} fallback={<Option item={entry() as Choice} />}>
-                {(shown) => (
-                  <ListboxGroup class="culmen-listbox__group">
-                    <ListboxGroupLabel class="culmen-listbox__group-label">
-                      {shown().label}
-                    </ListboxGroupLabel>
-                    <Options items={shown().items} />
-                  </ListboxGroup>
-                )}
-              </Show>
-            );
-          }}
-        </For>
+        <ChoiceList entries={entries()} option={Option} group={Group} />
       </UiListbox>
       <Show when={help.description() !== undefined}>
         <p class="culmen-field__description" id={`${id}-description`}>
