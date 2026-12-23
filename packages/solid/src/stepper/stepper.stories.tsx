@@ -1,7 +1,8 @@
 import "@culmen/css/stepper.css";
 import spec from "@culmen/core/specs/stepper";
+import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Stepper } from "./stepper.tsx";
+import { Stepper, type StepperProps } from "./stepper.tsx";
 
 const meta = {
   title: "Components/Navigation/Stepper",
@@ -21,5 +22,27 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const Vertical: Story = { args: { orientation: "vertical", current: 2 } };
+
+const detailed = [
+  { label: "Account", description: "Name and email" },
+  { label: "Address", description: "The postcode is missing", invalid: true },
+  { label: "Payment", description: "Card or bank transfer" },
+  { label: "Review" },
+];
+
+const Pressable = (props: StepperProps) => {
+  const [current, setCurrent] = createSignal(() => props.current);
+  return <Stepper {...props} current={current()} onCurrentChange={setCurrent} />;
+};
+
+export const GoBack: Story = {
+  args: { steps: detailed, current: 2 },
+  render: (args) => <Pressable {...args} />,
+};
+
+export const GoBackVertical: Story = {
+  args: { steps: detailed, current: 2, orientation: "vertical" },
+  render: (args) => <Pressable {...args} />,
+};
 
 export const AllComplete: Story = { args: { current: 4 } };
