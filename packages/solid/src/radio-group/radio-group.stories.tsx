@@ -42,5 +42,6 @@ export const Cards: Story = { args: { card: true, items: plans, defaultValue: "p
 
 export const CardsSideBySide: Story = {
   args: { card: true, orientation: "horizontal", items: plans, defaultValue: "free" },
+  parameters: { screenshot: { width: 800, height: 240 } },
   decorators: [(Story) => <div style={{ "inline-size": "min(44rem, 90vi)" }}>{Story()}</div>],
 };
