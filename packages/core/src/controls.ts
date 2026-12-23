@@ -1,6 +1,8 @@
 import { sourceOf } from "@ui-sdk/core";
 import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 
+export { closeTab } from "./tab-close.ts";
+
 if (typeof document !== "undefined") sourceOf();
 
 export const changeFrom = <const Reason extends string>(reason: Reason, event?: Event) =>

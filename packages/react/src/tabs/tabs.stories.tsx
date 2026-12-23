@@ -52,6 +52,29 @@ export const VerticalTabs: Story = { args: { orientation: "vertical" } };
 
 export const SecondTabSelected: Story = { args: { defaultValue: "code" } };
 
+const files = ["readme.md", "package.json", "button.tsx", "button.css", "button.test.tsx"];
+
+function ClosableFilesExample(props: TabsProps) {
+  const [open, setOpen] = useState(files);
+  return (
+    <div style={{ inlineSize: "22rem" }}>
+      <Tabs
+        {...props}
+        label="Open files"
+        items={open.map((file) => ({
+          value: file,
+          label: file,
+          content: `The text of ${file}.`,
+          closable: true,
+        }))}
+        onItemClose={(value) => setOpen((all) => all.filter((file) => file !== value))}
+      />
+    </div>
+  );
+}
+
+export const ClosableFiles: Story = { render: (args) => <ClosableFilesExample {...args} /> };
+
 function SettingsPanelsExample({ label: _label, items: _items, ...rest }: TabsProps) {
   const [tab, setTab] = useState<string | null>("profile");
   return (

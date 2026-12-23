@@ -7,11 +7,14 @@ export default defineSpec({
   summary: "Peer views that share one space, with one tab selected and only its panel shown.",
   behavior: [
     "Tabs draws whole tabs from its label and items. Compose the parts for any other layout.",
+    "Tabs that do not fit scroll sideways, and the edge fades where more are waiting. A tab that is selected scrolls into view.",
+    "A closable tab shows a close mark on hover, focus and touch screens. The app removes the tab when it hears onItemClose, and the tab beside it is selected in its place. A screen reader on a touch screen cannot reach the mark, so offer another way to close, such as a menu.",
   ],
   parts: {
     root: { element: "div" },
     list: { element: "div" },
     tab: { element: "button" },
+    close: { element: "span" },
     panel: { element: "div" },
   },
   props: {
@@ -54,6 +57,7 @@ export default defineSpec({
     Home: "first tab",
     End: "last tab",
     Enter: "select the focused tab when activation is manual",
+    Delete: "close the focused tab when it is closable",
     Space: "select the focused tab when activation is manual",
   },
   a11y: { role: "tablist", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
