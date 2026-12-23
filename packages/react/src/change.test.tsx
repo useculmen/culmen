@@ -17,6 +17,11 @@ import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { Menu } from "./menu/index.ts";
 import { NativeSelect } from "./native-select/native-select.tsx";
+import { InputGroup } from "./input-group/input-group.tsx";
+import { OtpField } from "./otp-field/otp-field.tsx";
+import { PasswordField } from "./password-field/password-field.tsx";
+import { RangeSlider } from "./range-slider/range-slider.tsx";
+import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
@@ -54,6 +59,7 @@ const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButto
 const { value, checked } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
+const stepped = { ...typed, act: arrowUp } as const;
 const pressed = {
   reason: "press",
   source: "mouse",
@@ -230,6 +236,44 @@ describeChanges([
     shown: value,
     ...view((change) => (
       <NativeSelect label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PasswordField",
+    ...typed,
+    ...view((change) => (
+      <PasswordField label="Password" defaultValue="Ada" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PasswordField visibility",
+    reason: "toggle-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("input")!.type,
+    ...view((change) => <PasswordField label="Password" onVisibleChange={change} />),
+  },
+  {
+    name: "InputGroup",
+    ...typed,
+    ...view((change) => <InputGroup label="Site" defaultValue="ada" onValueChange={change} />),
+  },
+  {
+    name: "OtpField",
+    ...typed,
+    ...view((change) => <OtpField label="Code" defaultValue="1" onValueChange={change} />),
+  },
+  {
+    name: "Slider",
+    ...stepped,
+    ...view((change) => <Slider label="Volume" defaultValue={20} onValueChange={change} />),
+  },
+  {
+    name: "RangeSlider",
+    ...stepped,
+    ...view((change) => (
+      <RangeSlider label="Price" defaultValue={[20, 80]} onValueChange={change} />
     )),
   },
   {

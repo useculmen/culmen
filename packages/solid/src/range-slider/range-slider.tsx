@@ -1,6 +1,7 @@
 import { children, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { rangeSliderMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
+import { valueOnTrack } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/range-slider";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
@@ -31,12 +32,6 @@ export interface RangeSliderProps
   defaultValue?: readonly [number, number];
   onValueChange?: (value: RangeSliderValue, details: ChangeDetails) => void;
 }
-
-const pixels = (length: string) =>
-  Number.parseFloat(length) *
-  (length.trim().endsWith("rem")
-    ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
-    : 1);
 
 export function RangeSlider(props: RangeSliderProps) {
   const { locale, t } = useMessages(rangeSliderMessages);
@@ -110,13 +105,7 @@ export function RangeSlider(props: RangeSliderProps) {
   const press = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
     const track = event.currentTarget;
     if (event.target !== track || merged.disabled || event.button !== 0) return;
-    const { left, width } = track.getBoundingClientRect();
-    const inset =
-      pixels(getComputedStyle(track).getPropertyValue("--culmen-range-slider-thumb-size")) / 2;
-    const fraction = Math.min(Math.max((event.clientX - left - inset) / (width - inset * 2), 0), 1);
-    const ratio = getComputedStyle(track).direction === "rtl" ? 1 - fraction : fraction;
-    const steps = Math.round((ratio * (merged.max - merged.min)) / merged.step);
-    const wanted = Math.min(merged.min + steps * merged.step, merged.max);
+    const wanted = valueOnTrack(track, event.clientX, "--culmen-range-slider-thumb-size", merged);
     const [start, end] = current();
     const index = wanted <= end && Math.abs(wanted - start) <= Math.abs(wanted - end) ? 0 : 1;
     event.preventDefault();

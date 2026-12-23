@@ -1,6 +1,7 @@
 import { createMemo, createUniqueId, For, merge, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { errorSummaryMessages, keepEqualItems, type SpecProps } from "@culmen/core";
+import { focusField } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/error-summary";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -19,20 +20,6 @@ export interface ErrorSummaryProps
   errors: readonly ErrorSummaryError[];
   autoFocus?: boolean;
 }
-
-const focusable = 'input:not([type="hidden"]), select, textarea, button, [tabindex]';
-
-const focusField = (link: HTMLElement, field: string) => {
-  const target =
-    document.getElementById(field) ??
-    (link.closest("form") ?? document).querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
-  const control = target?.matches(focusable)
-    ? target
-    : (target?.querySelector<HTMLElement>(focusable) ??
-      target?.parentElement?.querySelector<HTMLElement>(focusable));
-  control?.focus();
-  return control != null;
-};
 
 export function ErrorSummary(props: ErrorSummaryProps) {
   const { t } = useMessages(errorSummaryMessages);

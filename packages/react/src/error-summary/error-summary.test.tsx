@@ -1,0 +1,94 @@
+import "@culmen/css/error-summary.css";
+import { describeErrorSummary, errorSummaryFixture } from "@culmen/conformance/error-summary";
+import { afterEach, expect, test, vi } from "vitest";
+import { mount as show, mountWith } from "../story-support/mount.tsx";
+import { ErrorSummary } from "./error-summary.tsx";
+
+describeErrorSummary(({ class: className, ...props }, container) => {
+  return show(
+    <ErrorSummary
+      errors={errorSummaryFixture}
+      autoFocus={false}
+      {...props}
+      className={className}
+    />,
+    container,
+  );
+});
+
+let dispose = () => {};
+
+const mount = (autoFocus?: boolean) => {
+  dispose = show(
+    <ErrorSummary
+      errors={errorSummaryFixture}
+      {...(autoFocus === undefined ? {} : { autoFocus })}
+    />,
+    document.body,
+  );
+  return document.querySelector<HTMLElement>(".culmen-error-summary")!;
+};
+
+afterEach(() => {
+  dispose();
+  document.body.replaceChildren();
+});
+
+test("takes focus when it appears", async () => {
+  const root = mount();
+  await vi.waitFor(() => expect(document.activeElement).toBe(root));
+});
+
+test("leaves focus alone when told to", async () => {
+  const root = mount(false);
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.activeElement).not.toBe(root);
+});
+
+test("moves focus to the field, or to the first control inside it, when a link is pressed", () => {
+  const email = Object.assign(document.createElement("input"), { id: "email" });
+  const start = Object.assign(document.createElement("div"), { id: "start" });
+  const hour = document.createElement("input");
+  start.append(hour);
+  document.body.append(email, start);
+  const [first, second] = mount().querySelectorAll<HTMLAnchorElement>("a");
+  first!.click();
+  expect(document.activeElement).toBe(email);
+  second!.click();
+  expect(document.activeElement).toBe(hour);
+});
+
+test("finds a field by its name when no element has that id", () => {
+  const email = Object.assign(document.createElement("input"), { name: "email" });
+  const field = document.createElement("div");
+  const start = Object.assign(document.createElement("input"), { type: "hidden", name: "start" });
+  const visible = document.createElement("input");
+  field.append(visible, start);
+  document.body.append(email, field);
+  const [first, second] = mount().querySelectorAll<HTMLAnchorElement>("a");
+  first!.click();
+  expect(document.activeElement).toBe(email);
+  second!.click();
+  expect(document.activeElement).toBe(visible);
+});
+
+test("names itself with the default title", () => {
+  expect(mount().querySelector("h2")!.textContent).toBe("There is a problem");
+});
+
+const items = () => [...document.querySelectorAll("li")];
+
+test("keeps the other errors in place when the first is fixed, so they are not read again", () => {
+  const errors = ["Enter a name", "Enter a name", "Enter a date"].map((message) => ({ message }));
+  const view = mountWith(
+    errors,
+    (left) => <ErrorSummary errors={left} autoFocus={false} />,
+    document.body,
+  );
+  dispose = view.dispose;
+  const before = items();
+  view.set(structuredClone(errors));
+  expect(items().map((item) => before.indexOf(item))).toEqual([0, 1, 2]);
+  view.set(structuredClone(errors.slice(1)));
+  expect(items().map((item) => before.indexOf(item))).toEqual([0, 2]);
+});

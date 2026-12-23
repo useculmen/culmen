@@ -8,6 +8,8 @@ import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { RangeSlider } from "./range-slider/range-slider.tsx";
+import { Slider } from "./slider/slider.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
@@ -34,6 +36,11 @@ const reset = async () => {
 };
 
 const box = (value: string) => form.querySelector<HTMLInputElement>(`[value="${value}"]`)!;
+
+const enterValue = (input: HTMLInputElement, value: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+  input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+};
 
 const hydrate = async (view: (invalid: boolean) => ReactNode, enter: () => void) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -85,6 +92,64 @@ describe("what a person enters before React hydrates", () => {
     expect(form.checkValidity()).toBe(false);
     expect(form.textContent).toContain("3 characters too many");
   });
+});
+
+test("a Slider and a RangeSlider show what a person set before React hydrates", async () => {
+  await hydrate(
+    (invalid) => (
+      <>
+        <Slider {...own} locale="en-US" invalid={invalid} />
+        <RangeSlider {...own} locale="en-US" defaultValue={[20, 80]} invalid={invalid} />
+      </>
+    ),
+    () => {
+      const [volume, start] = form.querySelectorAll("input");
+      volume!.value = "10";
+      start!.value = "30";
+    },
+  );
+  expect(sent()).toEqual(["10", "30", "80"]);
+  expect([...form.querySelectorAll("output")].map((output) => output.textContent)).toEqual([
+    "10",
+    "30–80",
+  ]);
+});
+
+test("a RangeSlider goes back to its default on a reset and stays inside new limits", async () => {
+  const set = show(100, (max) => (
+    <RangeSlider {...own} locale="en-US" max={max} defaultValue={[20, 80]} />
+  ));
+  const output = form.querySelector("output")!;
+  form.querySelector("input")!.focus();
+  await userEvent.keyboard("{Home}");
+  expect(output.textContent).toBe("0–80");
+  await reset();
+  await expect.poll(() => output.textContent).toBe("20–80");
+  set(50);
+  expect(sent()).toEqual(["20", "50"]);
+  expect(output.textContent).toBe("20–50");
+});
+
+test("a RangeSlider keeps both changes that one handler makes", async () => {
+  const onValueChange = vi.fn();
+  show(null, () => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          const [start, end] = form.querySelectorAll("input");
+          enterValue(start!, "40");
+          enterValue(end!, "60");
+        }}
+      >
+        Middle
+      </button>
+      <RangeSlider {...own} defaultValue={[20, 80]} onValueChange={onValueChange} />
+    </>
+  ));
+  await userEvent.click(form.querySelector("button")!);
+  expect(sent()).toEqual(["40", "60"]);
+  expect(onValueChange.mock.lastCall![0]).toEqual([40, 60]);
 });
 
 describe("NativeSelect items", () => {
@@ -228,6 +293,16 @@ test.each<[string, (isOn: boolean) => ReactNode]>([
   expect(sent()).toEqual(["a"]);
 });
 
+test("a RangeSlider shows a new default that arrives after a reset", async () => {
+  const set = show<[number, number]>([20, 80], (range) => (
+    <RangeSlider {...own} locale="en-US" defaultValue={range} />
+  ));
+  await reset();
+  set([30, 60]);
+  expect(sent()).toEqual(["30", "60"]);
+  expect(form.querySelector("output")!.textContent).toBe("30–60");
+});
+
 const choose = (value: string) => {
   const select = form.querySelector("select");
   if (!select) return box(value).click();
@@ -274,4 +349,25 @@ test("NativeSelect does not go back to an option that was gone when a change is 
   isRefusing = true;
   await userEvent.selectOptions(select, "c");
   expect(sent()).toEqual(["a"]);
+});
+
+test("Slider goes back to the last accepted value when one handler makes two changes", async () => {
+  show(null, () => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          const input = form.querySelector("input")!;
+          enterValue(input, "30");
+          enterValue(input, "40");
+        }}
+      >
+        Set
+      </button>
+      <Slider {...own} onValueChange={(value, details) => value === 40 && details.cancel()} />
+    </>
+  ));
+  await userEvent.click(form.querySelector("button")!);
+  expect(sent()).toEqual(["30"]);
+  expect(form.querySelector("output")!.textContent).toBe("30");
 });

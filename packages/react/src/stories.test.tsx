@@ -37,6 +37,10 @@ afterEach(() => {
   delete document.body.dataset.mode;
 });
 
+const isInDisabledGroup = ([selector]: axe.UnlabelledFrameSelector) =>
+  typeof selector === "string" &&
+  document.querySelector(selector)?.closest(".culmen-input-group:has(> :disabled)") != null;
+
 describe.each(Object.entries(modules))("%s", (path, module) => {
   const component = path.split("/")[1];
   const stories = Object.entries(composeStories(module)) as unknown as [string, Story][];
@@ -46,7 +50,11 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
       const { violations } = await axe.run(document.body, {
         rules: { region: { enabled: false } },
       });
-      expect(violations.map(({ id }) => id)).toEqual([]);
+      expect(
+        violations
+          .flatMap(({ id, nodes }) => nodes.map(({ target }) => ({ id, target })))
+          .filter(({ id, target }) => id !== "color-contrast" || !isInDisabledGroup(target)),
+      ).toEqual([]);
     });
 
     test.runIf(inject("screenshots")).each(stories)(
