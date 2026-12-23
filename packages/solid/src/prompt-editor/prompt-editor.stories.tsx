@@ -195,6 +195,20 @@ export const QueuedMessages: Story = {
   },
 };
 
+export const Formatting: Story = {
+  args: {
+    "aria-label": "Message the uploads channel",
+    placeholder: "Message the uploads channel",
+    mentions,
+    formatting: "open",
+    defaultValue: [
+      "The retry is **ready to test**. ",
+      { type: "mention", value: "maya", label: "Maya Chen" },
+      " can you try `upload.ts`?",
+    ],
+  },
+};
+
 const german = {
   "promptInput.submit": "Senden",
   "promptInput.stop": "Stoppen",
@@ -204,6 +218,15 @@ const german = {
   "promptInput.queue": "Nächste Nachrichten",
   "promptInput.queued": { one: "{count} Nachricht wartet", other: "{count} Nachrichten warten" },
   "promptInput.unqueue": "Aus der Warteschlange entfernen: {text}",
+  "promptEditor.formatting": "Formatierung",
+  "promptEditor.bold": "Fett",
+  "promptEditor.italic": "Kursiv",
+  "promptEditor.strikethrough": "Durchgestrichen",
+  "promptEditor.code": "Code",
+  "promptEditor.link": "Link",
+  "promptEditor.list": "Aufzählung",
+  "promptEditor.list-numbers": "Nummerierte Liste",
+  "promptEditor.quote": "Zitat",
   "promptEditor.mentions": "Erwähnungen",
   "promptEditor.commands": "Befehle",
   "promptEditor.mention": "Erwähnung",

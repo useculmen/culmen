@@ -1,5 +1,6 @@
 @import "./prompt-input.css";
 @import "./suggestions.css";
+@import "./toolbar.css";
 
 @layer culmen.components {
   .culmen-prompt-editor {
@@ -18,6 +19,20 @@
   .culmen-prompt-editor__suggestions {
     flex-basis: 100%;
     min-inline-size: 0;
+  }
+
+  .culmen-toolbar.culmen-prompt-editor__formatting {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .culmen-prompt-editor__format.culmen-button {
+    inline-size: var(--culmen-button-height);
+    padding-inline: 0;
   }
 
   .culmen-prompt-editor__field {

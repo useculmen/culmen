@@ -35,6 +35,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
   onRemoveQueued?: (id: string) => void;
+  formatting?: boolean;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: Source;
@@ -1051,6 +1052,48 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.keyboard("{Enter>5/}");
       expect(onQueue).toHaveBeenCalledTimes(sent);
       expect(onStop).not.toHaveBeenCalled();
+      await expectNoViolations();
+    });
+
+    test("puts Markdown marks around the selection from the bar and the keyboard", async () => {
+      const { root, field } = live({
+        formatting: true,
+        defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada" }, " to look"],
+      });
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const appShortcut = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+      addEventListener("keydown", appShortcut);
+      disposers.push(() => removeEventListener("keydown", appShortcut));
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{Shift>}{ArrowLeft>4/}{/Shift}");
+      expect(String(getSelection())).toBe("look");
+      await userEvent.keyboard(`{${mod}>}b{/${mod}}`);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to **look**"));
+      expect(String(getSelection())).toBe("look");
+      expect(appShortcut).toHaveLastReturnedWith(true);
+      await userEvent.keyboard(`{${mod}>}z{/${mod}}`);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to look"));
+      const toggle = root.querySelector<HTMLElement>("[aria-label=Formatting]")!;
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      await userEvent.click(toggle);
+      const bar = await vi.waitFor(() => {
+        const found = root.querySelector<HTMLElement>("[role=toolbar]");
+        if (!found) throw new Error("no bar");
+        return found;
+      });
+      expect(toggle.getAttribute("aria-controls")).toBe(bar.id);
+      await typeInto(field, "{End}{Shift>}{ArrowLeft>4/}{/Shift}");
+      await userEvent.click(bar.querySelector("[aria-label=Italic]")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to _look_"));
+      expect(document.activeElement).toBe(field);
+      expect(String(getSelection())).toBe("look");
+      await frame();
+      bar.querySelector<HTMLElement>("[aria-label=Bold]")!.focus();
+      await userEvent.keyboard("{Enter}");
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to _**look**_"));
+      await userEvent.click(bar.querySelector("[aria-label=Quote]")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("> Ask Ada mention to _**look**_"));
+      expect(field.querySelectorAll("[data-token-type]")).toHaveLength(1);
       await expectNoViolations();
     });
 

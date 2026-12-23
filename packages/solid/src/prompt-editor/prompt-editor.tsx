@@ -8,7 +8,9 @@ import {
   merge,
   omit,
   Show,
+  type Component,
   type ComponentProps,
+  untrack,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
@@ -47,21 +49,24 @@ import {
   type Attachment,
   type AttachmentRejection,
   type InlineCompletionProvider,
+  type PromptFormat,
   type PromptOption,
+  type PromptRange,
   type PromptValue,
   type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-editor";
-import { arrowUpIcon, attachIcon, stopIcon } from "@culmen/icons";
+import { arrowUpIcon, attachIcon, stopIcon, typographyIcon } from "@culmen/icons";
 import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
+import type { FormattingBarProps } from "./formatting-bar.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
-import { changeFrom, createSelectChange } from "../change.ts";
+import { changeFrom, createSelectChange, hasCommandKey } from "../change.ts";
 
 const messages = { ...attachmentsMessages, ...promptEditorMessages, ...promptInputMessages };
 
@@ -95,6 +100,7 @@ export interface PromptEditorProps
   queue?: readonly QueuedPrompt[];
   onQueue?: ((value: PromptValue, text: string) => void) | undefined;
   onRemoveQueued?: ((id: string) => void) | undefined;
+  formatting?: boolean | "open";
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: PromptOptionSource;
@@ -125,6 +131,8 @@ export interface PromptEditorProps
 const shown = 8;
 const statusDelay = 350;
 
+const keyFormats: Readonly<Record<string, PromptFormat>> = { b: "bold", i: "italic", e: "code" };
+
 const rule = (char: string, type: string, source: PromptOptionSource): TriggerDefinition => ({
   char,
   type,
@@ -146,6 +154,7 @@ export function PromptEditor(props: PromptEditorProps) {
       attachments: [],
       models: [],
       queue: [],
+      formatting: false,
     } as const,
     props,
   );
@@ -161,6 +170,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "queue",
     "onQueue",
     "onRemoveQueued",
+    "formatting",
     "history",
     "suggestions",
     "mentions",
@@ -304,6 +314,40 @@ export function PromptEditor(props: PromptEditorProps) {
     merged.onQueue !== undefined &&
     (merged.attachments.length > 0 || !isPromptEmpty(value()));
 
+  const [barOpen, setBarOpen] = createSignal(untrack(() => merged.formatting === "open"));
+  const [Bar, setBar] = createSignal<Component<FormattingBarProps>>();
+  const barId = createUniqueId();
+  let selected: PromptRange | undefined;
+  createEffect(
+    () => Boolean(merged.formatting),
+    (formatting) =>
+      formatting
+        ? controller.editor.subscribe(() => {
+            selected = controller.editor.selection() ?? selected;
+          })
+        : undefined,
+  );
+  const format = async (wanted: PromptFormat) => {
+    const { applyFormat } = await import("./apply-format.ts");
+    const length = promptLength(latest);
+    const range = controller.editor.selection() ?? selected ?? { start: length, end: length };
+    const start = Math.min(range.start, length);
+    const end = Math.min(range.end, length);
+    applyFormat(controller, latest, { start, end }, wanted);
+  };
+  createEffect(barOpen, (open) => {
+    if (open)
+      void import("./formatting-bar.tsx").then(({ FormattingBar }) => setBar(() => FormattingBar));
+  });
+  const formatByKey = (event: KeyboardEvent) => {
+    if (!merged.formatting || merged.disabled || event.shiftKey || event.altKey) return;
+    if (event.isComposing || !hasCommandKey(event)) return;
+    const wanted = keyFormats[event.key.toLowerCase()];
+    if (!wanted) return;
+    event.preventDefault();
+    void format(wanted);
+  };
+
   const label = (text: string) =>
     merged.completionLabel?.(text.trim()) ?? t("promptEditor.completion", { text: text.trim() });
 
@@ -371,7 +415,9 @@ export function PromptEditor(props: PromptEditorProps) {
       class={["culmen-prompt-input culmen-prompt-editor", merged.class]}
       data-streaming={merged.streaming ? "" : undefined}
       onKeyDown={(event) => {
-        if (event.target === controller.editor.element) history.keydown(event);
+        if (event.target !== controller.editor.element) return;
+        formatByKey(event);
+        history.keydown(event);
       }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -413,6 +459,15 @@ export function PromptEditor(props: PromptEditorProps) {
             })
           }
         />
+      </Show>
+      <Show when={merged.formatting && barOpen() && Bar()} keyed>
+        {(FormattingBar) => (
+          <FormattingBar
+            id={barId}
+            disabled={merged.disabled}
+            onFormat={(wanted) => void format(wanted)}
+          />
+        )}
       </Show>
       <Show when={merged.attachments.length > 0}>
         <Attachments
@@ -537,6 +592,18 @@ export function PromptEditor(props: PromptEditorProps) {
             aria-label={merged.attachLabel ?? t("promptInput.attach")}
             disabled={merged.disabled}
             onClick={() => picker.click()}
+          />
+        </Show>
+        <Show when={merged.formatting}>
+          <IconButton
+            class="culmen-prompt-editor__formatting-toggle"
+            icon={typographyIcon}
+            aria-label={t("promptEditor.formatting")}
+            aria-expanded={barOpen() ? "true" : "false"}
+            aria-controls={barOpen() && Bar() ? barId : undefined}
+            disabled={merged.disabled}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => setBarOpen((open) => !open)}
           />
         </Show>
         {merged.start}

@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
+    "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
     "Commands open only at the start of a line.",
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
@@ -41,6 +42,9 @@ export default defineSpec({
     unqueue: { element: "button" },
     queueAdd: { element: "button" },
     queueStatus: { element: "span" },
+    formatting: { element: "div" },
+    format: { element: "button" },
+    formattingToggle: { element: "button" },
     error: { element: "p" },
   },
   props: {
@@ -89,6 +93,7 @@ export default defineSpec({
     "Control+Space": "open the options closed with Escape again",
     "Backspace / Delete": "remove the token next to the caret",
     "ArrowLeft / ArrowRight": "move the caret past a token in one step",
+    "Mod+B / Mod+I / Mod+E": "make the selection bold, italic or code when formatting is on",
     "Mod+Z / Shift+Mod+Z": "undo or redo an edit",
   },
   a11y: {
