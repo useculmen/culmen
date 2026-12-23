@@ -49,7 +49,7 @@ const parts = (root: Element, name: string) => [
 
 const statuses = {
   open: "",
-  pending: "Sending your answer.",
+  sending: "Sending your answer.",
   answered: "Answered",
   withdrawn: "Withdrawn. The agent no longer waits for this answer.",
   expired: "Expired. The agent no longer waits for this answer.",
@@ -57,12 +57,12 @@ const statuses = {
 
 const renderState = (props: PlanReviewContract, container: HTMLElement) => {
   const stop = renderMarkup(spec)(props, container);
-  const state = props.state ?? spec.props.state.default;
+  const status = props.status ?? spec.props.status.default;
   const root = container.lastElementChild!;
-  part(root, "status").textContent = statuses[state];
-  if (state === "pending")
+  part(root, "status").textContent = statuses[status];
+  if (status === "sending")
     for (const choice of parts(root, "choice")) choice.setAttribute("aria-disabled", "true");
-  else if (state !== "open") part(root, "answer").remove();
+  else if (status !== "open") part(root, "answer").remove();
   return stop;
 };
 
@@ -150,7 +150,7 @@ export function describePlanReview(render: Render, { scripted = true } = {}) {
 
     test("takes no answer while one is on its way", async () => {
       const onAnswer = vi.fn();
-      const root = mount({ state: "pending", onAnswer });
+      const root = mount({ status: "sending", onAnswer });
       for (const choice of parts(root, "choice")) choice.click();
       expect(onAnswer).not.toHaveBeenCalled();
     });

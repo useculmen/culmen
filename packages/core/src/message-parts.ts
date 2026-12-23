@@ -1,4 +1,4 @@
-import type { ToolCallState } from "./tool-call.ts";
+import type { ToolCallStatus } from "./tool-call.ts";
 
 export type MessagePart =
   | { type: "text"; id: string; text: string; streaming: boolean }
@@ -7,7 +7,7 @@ export type MessagePart =
       type: "tool-call";
       id: string;
       tool: string;
-      state: ToolCallState;
+      status: ToolCallStatus;
       input: string;
       output?: string;
       error?: string;

@@ -255,13 +255,13 @@ export function createOperator({
         const { promise: aborted, resolve } = Promise.withResolvers<boolean>();
         context.signal.addEventListener("abort", () => resolve(false), { once: true });
         const changesBefore = agentChanges;
-        const waiting = setTimeout(() => presence.setState(by.id, "waiting", call), waitTime);
+        const waiting = setTimeout(() => presence.setStatus(by.id, "waiting", call), waitTime);
         let answer = false;
         try {
           answer = await Promise.race([allow({ ...step, by }, context), aborted]);
         } finally {
           clearTimeout(waiting);
-          presence.setState(by.id, "acting", call);
+          presence.setStatus(by.id, "running", call);
           if (!call.isOver && !context.signal.aborted) await start(call);
         }
         if (!answer) return false;

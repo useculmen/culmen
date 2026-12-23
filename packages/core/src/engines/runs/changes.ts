@@ -22,7 +22,7 @@ const partChange = (messageId: string, before: MessagePart, part: MessagePart): 
   if (
     before.type === "tool-call" &&
     part.type === "tool-call" &&
-    part.state === before.state &&
+    part.status === before.status &&
     part.tool === before.tool &&
     part.output === before.output &&
     part.approval === before.approval &&

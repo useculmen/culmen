@@ -40,7 +40,7 @@ describe("fromTanStackMessages", () => {
             type: "tool-call",
             id: "t1",
             tool: "forecast",
-            state: "succeeded",
+            status: "done",
             input: '{"city":"Oslo"}',
             output: "-3 °C",
           },
@@ -95,13 +95,8 @@ describe("fromTanStackMessages", () => {
     );
     expect(
       message?.parts.map((part) =>
-        part.type === "tool-call" ? [part.state, part.approval ?? part.error] : part.streaming,
+        part.type === "tool-call" ? [part.status, part.approval ?? part.error] : part.streaming,
       ),
-    ).toEqual([
-      ["awaiting-approval", { id: "p1" }],
-      ["denied", undefined],
-      ["failed", "Timed out"],
-      true,
-    ]);
+    ).toEqual([["waiting", { id: "p1" }], ["denied", undefined], ["failed", "Timed out"], true]);
   });
 });

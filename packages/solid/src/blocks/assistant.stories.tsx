@@ -330,7 +330,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
               {chat()?.title ?? "New chat"}
             </h1>
             <Show when={working()}>
-              <AgentStatus state="working" />
+              <AgentStatus status="running" />
             </Show>
             <Show when={chat()?.artifact}>
               <ShortcutButton
@@ -405,7 +405,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
                             <div style={{ display: "grid", gap: "0.5rem" }}>
                               <Show when={turn.tool}>
                                 {(tool) => (
-                                  <ToolCall tool={tool()} state="succeeded">
+                                  <ToolCall tool={tool()} status="done">
                                     path: src/retry.ts
                                   </ToolCall>
                                 )}

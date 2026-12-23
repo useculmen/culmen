@@ -136,7 +136,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
         title: "Seat",
         status: "done",
         start: 0,
-        spans: [{ status: "working", start: 0, end: 1000 }],
+        spans: [{ status: "running", start: 0, end: 1000 }],
       },
     ],
   },
@@ -145,13 +145,13 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
       {
         id: "a",
         title: "Trip",
-        state: "waiting",
+        status: "waiting",
         children: [
           {
             id: "b",
             title: "Flight",
-            state: "working",
-            children: [{ id: "c", title: "Seat", state: "done" }],
+            status: "running",
+            children: [{ id: "c", title: "Seat", status: "done" }],
           },
         ],
       },

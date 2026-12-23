@@ -17,9 +17,9 @@ const events: ReportedEvent[] = [
   { id: "2", runId: "r", at: 110, type: "message", change: message },
   { id: "3", runId: "r", at: 120, type: "message", change: delta },
   { id: "4", runId: "r", at: 115, type: "message", change: delta },
-  { id: "5", runId: "r", at: 130, type: "run.state", state: "waiting" },
-  { id: "6", runId: "r", at: 9000, type: "run.state", state: "working" },
-  { id: "7", runId: "r", at: 9010, type: "run.state", state: "done" },
+  { id: "5", runId: "r", at: 130, type: "run.status", status: "waiting" },
+  { id: "6", runId: "r", at: 9000, type: "run.status", status: "running" },
+  { id: "7", runId: "r", at: 9010, type: "run.status", status: "done" },
 ];
 
 const recorded = () => {
@@ -40,7 +40,7 @@ test("follows a log that is still growing", () => {
   expect(replay.advance(5, 10)).toBe(5);
   for (const event of events) log.report(event);
   expect(replay.range()).toEqual({ start: 100, end: 9010 });
-  log.report({ id: "8", runId: "r", at: 9500, type: "run.state", state: "error" });
+  log.report({ id: "8", runId: "r", at: 9500, type: "run.status", status: "failed" });
   expect(replay.range()).toEqual({ start: 100, end: 9500 });
   expect(replay.stateAt(9400).runs.get("r")!.status).toBe("done");
   expect(replay.stateAt(9500)).toBe(log.state());
@@ -59,8 +59,8 @@ test("steps from change to change and passes over streamed text", () => {
 
 test("steps once over changes at the same time", () => {
   const { log, replay } = recorded();
-  log.report({ id: "8", runId: "r", at: 9500, type: "run.state", state: "working" });
-  log.report({ id: "9", runId: "r", at: 9500, type: "run.state", state: "done" });
+  log.report({ id: "8", runId: "r", at: 9500, type: "run.status", status: "running" });
+  log.report({ id: "9", runId: "r", at: 9500, type: "run.status", status: "done" });
   log.report({ id: "10", runId: "r", at: 9600, type: "run.titled", title: "Written" });
   expect(replay.step(9010, "next")).toBe(9500);
   expect(replay.step(9600, "previous")).toBe(9500);

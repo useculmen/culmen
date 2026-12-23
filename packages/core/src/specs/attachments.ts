@@ -15,7 +15,7 @@ export default defineSpec({
   category: "conversation",
   status: "beta",
   summary:
-    "A list of files attached to a prompt, each with its kind, name, size and upload state and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
+    "A list of files attached to a prompt, each with its kind, name, size and upload status and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
   behavior: [
     "An attachment with a `preview`, an address or the image file itself, shows that picture instead of its icon. PromptInput gives the preview of the images a person adds.",
   ],
@@ -32,7 +32,7 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
   },
   markup: {
-    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "error", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "failed", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
     slots: {},
     attributes: {
       disabled: { on: ".culmen-attachments__remove", name: "disabled" },

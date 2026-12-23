@@ -44,7 +44,7 @@ export function Plan(props: PlanProps) {
             <li
               class="culmen-plan__step"
               data-status={step().status}
-              aria-current={step().status === "active" ? "step" : undefined}
+              aria-current={step().status === "running" ? "step" : undefined}
             >
               <Icon
                 class="culmen-plan__marker"

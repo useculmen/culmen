@@ -140,7 +140,7 @@ test("keeps a thought and an answer that share an id, and a tool's earlier outpu
   expect(partsIn(log).slice(1)).toMatchObject([
     { type: "reasoning", text: "Hm" },
     { type: "text", text: "Yes" },
-    { type: "tool-call", state: "succeeded", output: "Found 3" },
+    { type: "tool-call", status: "done", output: "Found 3" },
   ]);
 });
 
@@ -368,7 +368,7 @@ test("does not show a session as working after a reload", async () => {
   const { log, client } = setup(() => new Promise(() => undefined));
   void client.prompt("t", "Go");
   setup(undefined, log);
-  expect(log.state().runs.get("t")!.status).toBe("working");
+  expect(log.state().runs.get("t")!.status).toBe("running");
   const saved = createRunLog({ events: log.events() });
   setup(undefined, saved);
   expect(saved.state().runs.get("t")!.status).toBe("idle");

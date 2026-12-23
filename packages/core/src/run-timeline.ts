@@ -1,8 +1,8 @@
-import type { AgentStatusState } from "./agent-progress.ts";
+import type { RunStatus } from "./agent-progress.ts";
 import type { TimeRange } from "./engines/time/scale.ts";
 
 export interface RunSpan {
-  status: AgentStatusState;
+  status: RunStatus;
   start: number;
   end?: number;
 }
@@ -11,7 +11,7 @@ export interface RunTimelineRow {
   id: string;
   title: string;
   kind?: "run" | "tool-call";
-  status: AgentStatusState;
+  status: RunStatus;
   start: number;
   spans: readonly RunSpan[];
   agent?: string;
@@ -154,8 +154,8 @@ export const lengthOfRunRow = ({ start, spans }: RunTimelineRow, now: () => numb
 export const timeInRunStatus = (
   { spans }: Pick<RunTimelineRow, "spans">,
   now: () => number,
-): [status: AgentStatusState, duration: number][] => {
-  const totals = new Map<AgentStatusState, number>();
+): [status: RunStatus, duration: number][] => {
+  const totals = new Map<RunStatus, number>();
   for (const span of spans)
     totals.set(span.status, (totals.get(span.status) ?? 0) + endOfRunSpan(span, now) - span.start);
   return [...totals].filter(([, duration]) => duration > 0);

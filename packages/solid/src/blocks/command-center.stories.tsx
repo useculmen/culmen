@@ -57,13 +57,13 @@ import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
 
-type RunState = "working" | "waiting" | "paused" | "done" | "error";
+type RunStatus = "running" | "waiting" | "paused" | "done" | "failed";
 
 interface Run {
   id: string;
   task: string;
   repository: string;
-  state: RunState;
+  status: RunStatus;
   started: string;
   steps: PlanStep[];
   log: ActivityEntry[];
@@ -75,12 +75,12 @@ const runs: Run[] = [
     id: "run-418",
     task: "Fix the upload retry loop",
     repository: "acme/web",
-    state: "waiting",
+    status: "waiting",
     started: "10:41",
     steps: [
       { label: "Reproduce the failure", status: "done" },
       { label: "Limit the retries", status: "done" },
-      { label: "Push the branch", status: "active" },
+      { label: "Push the branch", status: "running" },
     ],
     log: [
       { title: "Read the failing test", detail: "upload.test.ts", time: "10:41" },
@@ -96,11 +96,11 @@ const runs: Run[] = [
     id: "run-417",
     task: "Upgrade the date library",
     repository: "acme/web",
-    state: "working",
+    status: "running",
     started: "10:32",
     steps: [
       { label: "Update the dependency", status: "done" },
-      { label: "Fix the type errors", status: "active" },
+      { label: "Fix the type errors", status: "running" },
       { label: "Run the tests", status: "pending" },
     ],
     log: [
@@ -112,11 +112,11 @@ const runs: Run[] = [
     id: "run-416",
     task: "Rotate the staging keys",
     repository: "acme/infra",
-    state: "waiting",
+    status: "waiting",
     started: "10:20",
     steps: [
       { label: "Create the new keys", status: "done" },
-      { label: "Delete the old keys", status: "active" },
+      { label: "Delete the old keys", status: "running" },
     ],
     log: [
       { title: "Created two keys", time: "10:21", tone: "success" },
@@ -132,7 +132,7 @@ const runs: Run[] = [
     id: "run-415",
     task: "Write release notes for 2.4",
     repository: "acme/docs",
-    state: "done",
+    status: "done",
     started: "09:58",
     steps: [
       { label: "Read the merged changes", status: "done" },
@@ -144,7 +144,7 @@ const runs: Run[] = [
     id: "run-412",
     task: "Migrate the billing tables",
     repository: "acme/api",
-    state: "error",
+    status: "failed",
     started: "09:20",
     steps: [
       { label: "Write the migration", status: "done" },
@@ -155,9 +155,9 @@ const runs: Run[] = [
 ];
 
 const filters = [
-  { value: "all", label: "All", states: ["working", "waiting", "paused", "done", "error"] },
-  { value: "active", label: "Active", states: ["working", "waiting", "paused"] },
-  { value: "attention", label: "Needs you", states: ["waiting", "error"] },
+  { value: "all", label: "All", statuses: ["running", "waiting", "paused", "done", "failed"] },
+  { value: "active", label: "Active", statuses: ["running", "waiting", "paused"] },
+  { value: "attention", label: "Needs you", statuses: ["waiting", "failed"] },
 ] as const;
 
 type Filter = (typeof filters)[number]["value"];
@@ -200,9 +200,9 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
     () => filters.find((entry) => entry.value === filterParam())?.value ?? home.filter,
   );
   const shown = createMemo(() => {
-    const states: readonly string[] =
-      filters.find((entry) => entry.value === filter())?.states ?? [];
-    return fleet().filter((run) => states.includes(run.state));
+    const statuses: readonly string[] =
+      filters.find((entry) => entry.value === filter())?.statuses ?? [];
+    return fleet().filter((run) => statuses.includes(run.status));
   });
   const open = createMemo(() => fleet().find((run) => run.id === runId()));
   const requests = createMemo(() =>
@@ -234,23 +234,23 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
   };
 
   const canPause = () => {
-    const state = open()?.state;
-    return state === "working" || state === "paused";
+    const status = open()?.status;
+    return status === "running" || status === "paused";
   };
 
   const togglePause = () => {
     const current = open();
     if (current === undefined || !canPause()) return;
-    const before = current.state;
-    const after = before === "paused" ? "working" : "paused";
-    patch(current.id, { state: after });
+    const before = current.status;
+    const after = before === "paused" ? "running" : "paused";
+    patch(current.id, { status: after });
     setSaid(`${current.task} ${after === "paused" ? "paused" : "resumed"}`);
     toaster.success(after === "paused" ? "Run paused" : "Run resumed", {
       description: current.task,
       action: {
         label: "Undo",
         onAction: () => {
-          patch(current.id, { state: before });
+          patch(current.id, { status: before });
           setSaid(`${current.task} is ${before} again`);
         },
       },
@@ -260,7 +260,7 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
   const answer = (approved: boolean) => {
     const current = open();
     if (current?.approval === undefined) return;
-    const rest = { ...current, state: approved ? "working" : "paused" } satisfies Run;
+    const rest = { ...current, status: approved ? "running" : "paused" } satisfies Run;
     delete (rest as Run).approval;
     setFleet((list) => list.map((run) => (run.id === current.id ? rest : run)));
     setSaid(`${current.task} ${approved ? "approved" : "denied and paused"}`);
@@ -435,7 +435,7 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                               <Text weight="medium" truncate>
                                 {run().task}
                               </Text>
-                              <AgentStatus state={run().state} />
+                              <AgentStatus status={run().status} />
                             </Stack>
                             <Text size="sm" tone="muted">
                               {run().repository} · started {run().started}
@@ -484,15 +484,15 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                           {run().id} · {run().repository}
                         </Text>
                       </Stack>
-                      <AgentStatus state={run().state} />
+                      <AgentStatus status={run().status} />
                       <Show when={canPause()}>
                         <ShortcutButton
-                          startIcon={run().state === "paused" ? "play" : "pause"}
+                          startIcon={run().status === "paused" ? "play" : "pause"}
                           keys="p"
                           variant="outline"
                           onClick={togglePause}
                         >
-                          {run().state === "paused" ? "Resume" : "Pause"}
+                          {run().status === "paused" ? "Resume" : "Pause"}
                         </ShortcutButton>
                       </Show>
                       <IconButton

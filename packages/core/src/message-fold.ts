@@ -101,7 +101,7 @@ export const startToolCall = (
   return append(
     messages,
     index,
-    { type: "tool-call", id, tool, state: "input-streaming", input: "" },
+    { type: "tool-call", id, tool, status: "preparing", input: "" },
     { id: parent ?? id, from: "assistant" },
   );
 };
@@ -122,7 +122,7 @@ export const settle = (
   change: Partial<ToolCallPart>,
 ): readonly ChatMessage[] =>
   patch(messages, "tool-call", id, (part) =>
-    isToolCallSettled(part.state) ? part : { ...part, ...change },
+    isToolCallSettled(part.status) ? part : { ...part, ...change },
   );
 
 export const everyPart = (

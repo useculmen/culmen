@@ -55,7 +55,7 @@ describe("RunTree while runs change", () => {
     expect(item(leaf)).toBeDefined();
     show([
       runFixture[0]!,
-      { ...runFixture[1]!, children: [{ id: "new", title: "Read the changelog", state: "idle" }] },
+      { ...runFixture[1]!, children: [{ id: "new", title: "Read the changelog", status: "idle" }] },
     ]);
     expect(item("Read the changelog")).toBeDefined();
   });
@@ -71,7 +71,7 @@ describe("RunTree while runs change", () => {
       {
         ...release,
         waiting: 4,
-        children: [{ ...release.children![0]!, state: "waiting", waiting: 3 }],
+        children: [{ ...release.children![0]!, status: "waiting", waiting: 3 }],
       },
     ]);
     expect(item(branch)).toBe(focused);

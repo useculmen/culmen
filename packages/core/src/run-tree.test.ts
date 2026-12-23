@@ -6,7 +6,7 @@ import { runBranches, waitingIn, waitingOwn, type RunRow } from "./run-tree.ts";
 const run = (id: string, rest: Partial<RunRow> = {}): RunRow => ({
   id,
   title: id,
-  state: "working",
+  status: "running",
   ...rest,
 });
 
@@ -29,13 +29,13 @@ test("lists every run that has runs below it", () => {
   expect(runBranches([...runs, run("e", { children: [] })])).toEqual(["a", "b"]);
 });
 
-const nested = (state: string) => [
-  run("a", { children: [run("b", { children: [{ ...run("c"), state } as RunRow] })] }),
+const nested = (status: string) => [
+  run("a", { children: [run("b", { children: [{ ...run("c"), status } as RunRow] })] }),
 ];
 
 test("checks the data an agent fills in at every depth", () => {
   expect(checkData(spec.data, { items: nested("done") })).toEqual([]);
   expect(checkData(spec.data, { items: nested("lost") }).map(({ name }) => name)).toEqual([
-    "items[0].children[0].children[0].state",
+    "items[0].children[0].children[0].status",
   ]);
 });

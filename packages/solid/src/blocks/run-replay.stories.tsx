@@ -16,7 +16,7 @@ import {
   type ChatMessage,
   type MessagePart,
   type PlanStepStatus,
-  type ToolCallState,
+  type ToolCallStatus,
 } from "@culmen/core";
 import {
   createRunLog,
@@ -84,12 +84,12 @@ const recordRun = () => {
   };
   const call =
     (runId: string, messageId: string, id: string, tool: string, input: string) =>
-    (minutes: number, state: ToolCallState, output?: string) =>
+    (minutes: number, status: ToolCallStatus, output?: string) =>
       part(minutes, runId, messageId, {
         type: "tool-call",
         id,
         tool,
-        state,
+        status,
         input,
         ...(output === undefined ? {} : { output }),
       });
@@ -115,7 +115,7 @@ const recordRun = () => {
     streaming: false,
   });
   say(0.5, "billing", "start", "I will copy the invoices first, then compare the totals.");
-  plan(1.5, "active", "pending", "pending");
+  plan(1.5, "running", "pending", "pending");
 
   report(3, "schema", {
     type: "run.started",
@@ -126,11 +126,11 @@ const recordRun = () => {
   say(3, "schema", "read", "Reading the table before I copy it.");
   const read = call("schema", "read", "read-schema", "read_schema", "table: invoices");
   read(3.6, "running");
-  read(4.1, "succeeded", "14 columns, 48,210 rows");
+  read(4.1, "done", "14 columns, 48,210 rows");
   const copy = call("schema", "read", "copy-rows", "copy_rows", "rows: all");
   copy(4.4, "running");
   copy(8, "failed", "The connection closed after 31,000 rows");
-  report(8, "schema", { type: "run.state", state: "error", reason: "The connection closed" });
+  report(8, "schema", { type: "run.status", status: "failed", reason: "The connection closed" });
   report(8.8, "schema", {
     type: "run.started",
     parentId: "billing",
@@ -143,7 +143,7 @@ const recordRun = () => {
 
   say(9, "billing", "ask-first", "The new API needs a key for live data. May I create one?");
   const key = call("billing", "ask-first", "create-key", "create_api_key", "scope: billing");
-  key(9.5, "awaiting-approval");
+  key(9.5, "waiting");
   report(9.5, "billing", {
     type: "request",
     request: {
@@ -154,7 +154,7 @@ const recordRun = () => {
       toolCallId: "create-key",
     },
   });
-  report(9.5, "billing", { type: "run.state", state: "waiting" });
+  report(9.5, "billing", { type: "run.status", status: "waiting" });
   log.decide(maya, {
     ...base("billing", 12.2),
     type: "request.closed",
@@ -162,13 +162,13 @@ const recordRun = () => {
     how: "answered",
     answer: { kind: "approval", decision: "approve" },
   });
-  report(12.2, "billing", { type: "run.state", state: "working" });
+  report(12.2, "billing", { type: "run.status", status: "running" });
   key(12.2, "running");
-  key(12.6, "succeeded", "Created");
+  key(12.6, "done", "Created");
 
-  batches(14.6, "succeeded", "17,210 rows");
-  report(14.6, "schema", { type: "run.state", state: "done" });
-  plan(14.6, "done", "active", "pending");
+  batches(14.6, "done", "17,210 rows");
+  report(14.6, "schema", { type: "run.status", status: "done" });
+  plan(14.6, "done", "running", "pending");
   report(15, "tests", {
     type: "run.started",
     parentId: "billing",
@@ -178,13 +178,13 @@ const recordRun = () => {
   say(15, "tests", "compare", "I compare the totals of each month in both tables.");
   const compare = call("tests", "compare", "sum", "compare_totals", "months: 14");
   compare(15.6, "running");
-  compare(19.4, "succeeded", "All 14 months match");
-  report(19.4, "tests", { type: "run.state", state: "done" });
-  plan(19.4, "done", "done", "active");
+  compare(19.4, "done", "All 14 months match");
+  report(19.4, "tests", { type: "run.status", status: "done" });
+  plan(19.4, "done", "done", "running");
   say(19.8, "billing", "switch", "All totals match. I switch the reads to the new API.");
   plan(22, "done", "done", "done");
   say(22, "billing", "end", "Billing now reads from the new API. All 48,210 invoices are there.");
-  report(24, "billing", { type: "run.state", state: "done" });
+  report(24, "billing", { type: "run.status", status: "done" });
   return log;
 };
 
@@ -315,7 +315,7 @@ function RunReplayBlock(props: { minutes: number; run: string }) {
           <Heading level={2} size="md">
             {title()}
           </Heading>
-          <Show when={run()}>{(shown) => <AgentStatus state={shown().status} />}</Show>
+          <Show when={run()}>{(shown) => <AgentStatus status={shown().status} />}</Show>
         </Stack>
         <Show
           when={runId()}
@@ -349,7 +349,7 @@ function RunReplayBlock(props: { minutes: number; run: string }) {
                             return (
                               <Show when={tool()} fallback={<span>{text()}</span>}>
                                 {(called) => (
-                                  <ToolCall tool={called().tool} state={called().state}>
+                                  <ToolCall tool={called().tool} status={called().status}>
                                     {[called().input, called().output].filter(Boolean).join(" → ")}
                                   </ToolCall>
                                 )}

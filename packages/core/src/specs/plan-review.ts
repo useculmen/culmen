@@ -1,5 +1,5 @@
 import { defineSpec } from "../index.ts";
-import { planReviewStates } from "../plan-review.ts";
+import { planReviewStatuses } from "../plan-review.ts";
 
 const button = (part: string, variant: string, label: string, attributes = "") =>
   `<button class="culmen-button culmen-plan-review__${part}" data-variant="${variant}" data-size="sm" type="button"${attributes}><span class="culmen-button__label">${label}</span></button>`;
@@ -39,10 +39,10 @@ export default defineSpec({
     "The comment button of a step shows when the pointer or the focus is on that step. On a touch screen it always shows. The one for the whole plan always shows.",
     "Give every version in `versions`. The one the person sees stays when a newer one arrives: a notice says so and offers to show it, and what they write stays where it is. Until they press it, no answer that approves can be given.",
     "Steps are compared by `id` with the last version the person saw: `seen` at first, then the version they moved on from. A step is moved only when it changed its order, not when others were added or removed around it.",
-    "`onAnswer` gets the version on screen, the decision, the note, the option when the request has `options`, and with a request for changes the ids of the open comments that are saved. The answer can be refused, and the view follows `state` and `decision` only.",
+    "`onAnswer` gets the version on screen, the decision, the note, the option when the request has `options`, and with a request for changes the ids of the open comments that are saved. The answer can be refused, and the view follows `status` and `decision` only.",
     "A request for changes needs a note or an open comment. A note goes with any answer.",
     "A person can always reject. When `options` has no answer that denies, Reject is added without an option.",
-    "Set `state` to pending while the answer is on its way. The buttons then ignore a press and keep focus. The note stays until `state` is answered.",
+    "Set `status` to sending while the answer is on its way. The buttons then ignore a press and keep focus. The note stays until `status` is answered.",
     "Comments work as in Annotations. One on a step that is gone moves to the whole plan and shows its `quote`. `onAdd` gets the version the person was looking at when they started to write.",
     "`planReviewRow` from `@culmen/core/engines/runs` turns the state of the run log into these props. It gives withdrawn when the plan changed after the agent asked.",
   ],
@@ -72,7 +72,7 @@ export default defineSpec({
     choice: { element: "button" },
     lasting: { element: "span" },
   },
-  props: { state: { type: planReviewStates, default: "open" } },
+  props: { status: { type: planReviewStatuses, default: "open" } },
   needsApp: true,
   data: {
     title: { type: "string", required: true, holds: "What the plan is for" },
@@ -134,7 +134,7 @@ export default defineSpec({
     decision: {
       type: "option",
       options: ["approve", "deny", "revise"],
-      holds: "The answer that was given, once the state is answered",
+      holds: "The answer that was given, once the status is answered",
     },
     seen: {
       type: "number",
@@ -157,9 +157,9 @@ export default defineSpec({
   markup: {
     html: `<section class="culmen-plan-review" aria-labelledby="plan-review-title"><div class="culmen-plan-review__header"><p class="culmen-plan-review__title" id="plan-review-title">Add a region to every order</p><span class="culmen-plan-review__version">Version 2</span></div><p class="culmen-plan-review__status" role="status" tabindex="-1"></p><div class="culmen-plan-review__newer" role="status"></div><p class="culmen-plan-review__summary" tabindex="-1">Changes since version 1: 1 added, 1 removed, 1 reworded</p><ol class="culmen-plan-review__steps">${steps.join("")}</ol><div class="culmen-plan-review__whole"><div class="culmen-plan-review__row"><span class="culmen-plan-review__label">The whole plan</span>${button("comment", "ghost", "Comment", ' aria-label="Comment on the whole plan"')}</div>${threads(comment("Review agent", "Nothing tells the team when it fails.", byAgent))}</div><div class="culmen-plan-review__answer"><div class="culmen-field"><label class="culmen-field__label" id="plan-review-note-label" for="plan-review-note">Note to the agent</label><textarea class="culmen-text-area" data-size="sm" rows="2" id="plan-review-note" aria-labelledby="plan-review-note-label"></textarea></div><p class="culmen-plan-review__count" id="plan-review-count">2 open comments go with a request for changes.</p><div class="culmen-plan-review__choices">${button("choice", "solid", "Approve")}${button("choice", "outline", "Ask for changes", ' aria-describedby="plan-review-count"')}${button("choice", "ghost", "Reject")}</div></div></section>`,
     slots: {},
-    attributes: { state: "data-state" },
+    attributes: { status: "data-status" },
   },
-  dataAttributes: ["data-state", "data-changes", "data-shown"],
+  dataAttributes: ["data-status", "data-changes", "data-shown"],
   cssVars: [
     "--culmen-plan-review-bg",
     "--culmen-plan-review-border",

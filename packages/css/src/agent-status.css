@@ -14,19 +14,19 @@
     font-size: var(--culmen-font-size-200);
     line-height: var(--culmen-font-line-height-tight);
 
-    &[data-state="working"] {
+    &[data-status="running"] {
       --culmen-agent-status-icon-color: var(--culmen-color-accent-text);
     }
 
-    &[data-state="waiting"] {
+    &[data-status="waiting"] {
       --culmen-agent-status-icon-color: var(--culmen-color-warning-text);
     }
 
-    &[data-state="done"] {
+    &[data-status="done"] {
       --culmen-agent-status-icon-color: var(--culmen-color-success-text);
     }
 
-    &[data-state="error"] {
+    &[data-status="failed"] {
       --culmen-agent-status-icon-color: var(--culmen-color-danger-text);
     }
   }
@@ -40,7 +40,7 @@
 
     color: var(--culmen-agent-status-icon-color);
 
-    [data-state="working"] > & {
+    [data-status="running"] > & {
       @media (prefers-reduced-motion: no-preference) {
         animation: culmen-agent-status-spin var(--culmen-duration-loop) linear infinite;
       }

@@ -62,7 +62,7 @@ const worked = (start: number, end: number): RunTimelineRow => ({
   id: String(start),
   title: String(start),
   start,
-  spans: [{ status: "working", start, end }],
+  spans: [{ status: "running", start, end }],
   children: [],
 });
 
@@ -163,7 +163,7 @@ describe("RunTimeline while runs change", () => {
     const child = (id: string): RunTimelineRow => ({
       id,
       title: id,
-      status: "working",
+      status: "running",
       start,
       spans: [],
     });

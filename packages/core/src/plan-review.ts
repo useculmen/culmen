@@ -15,9 +15,9 @@ export interface PlanComment extends Annotation {
   stepId?: string;
 }
 
-export const planReviewStates = ["open", "pending", "answered", "withdrawn", "expired"] as const;
+export const planReviewStatuses = ["open", "sending", "answered", "withdrawn", "expired"] as const;
 
-export type PlanReviewState = (typeof planReviewStates)[number];
+export type PlanReviewStatus = (typeof planReviewStatuses)[number];
 
 export interface PlanAnswer {
   version: number;

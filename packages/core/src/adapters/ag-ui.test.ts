@@ -52,7 +52,7 @@ describe("applyAgUiEvent", () => {
             type: "tool-call",
             id: "t1",
             tool: "forecast",
-            state: "succeeded",
+            status: "done",
             input: '{"city":"Oslo"}',
             output: "-3 °C",
           },
@@ -74,7 +74,7 @@ describe("applyAgUiEvent", () => {
       },
     ]);
     expect(message?.parts[0]).toMatchObject({
-      state: "awaiting-approval",
+      status: "waiting",
       approval: { id: "i1", message: "Delete main?" },
     });
   });
@@ -92,7 +92,7 @@ describe("applyAgUiEvent", () => {
         type: "tool-call",
         id: "t1",
         tool: "search",
-        state: "failed",
+        status: "failed",
         input: "{",
         error: "Rate limited",
       },
@@ -131,7 +131,7 @@ describe("applyAgUiEvent", () => {
             type: "tool-call",
             id: "t1",
             tool: "ls",
-            state: "failed",
+            status: "failed",
             input: "{}",
             error: "Denied by policy",
           },

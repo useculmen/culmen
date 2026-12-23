@@ -1,6 +1,6 @@
 import { newestVersion, type ArtifactRow, type ArtifactVersionRow } from "../../artifact-panel.ts";
 import type { RequestRow } from "../../request-inbox.ts";
-import type { PlanComment, PlanReviewState, PlanVersion } from "../../plan-review.ts";
+import type { PlanComment, PlanReviewStatus, PlanVersion } from "../../plan-review.ts";
 import type { RunSpan, RunTimelineRow } from "../../run-timeline.ts";
 import type { RunRow } from "../../run-tree.ts";
 import type { ApprovalDecision, ApprovalOption, ArtifactRef } from "./events.ts";
@@ -55,7 +55,7 @@ export const requestRows = (
 const runRow = ({ run, children, openRequests }: RunNode): RunRow => ({
   id: run.id,
   title: run.title ?? run.id,
-  state: run.status,
+  status: run.status,
   waiting: openRequests,
   ...(run.agentId === undefined ? {} : { agent: run.agentId }),
   ...(children.length === 0 ? {} : { children: children.map(runRow) }),
@@ -66,7 +66,7 @@ export const runRows = (state: RunsState, now: number): RunRow[] => runTree(stat
 const spansOf = (statuses: readonly StatusChange[]): RunSpan[] =>
   statuses.flatMap(({ status, at }, index) => {
     if (status === "idle" || status === "done" || status === "canceled") return [];
-    const end = statuses[index + 1]?.at ?? (status === "error" ? at : undefined);
+    const end = statuses[index + 1]?.at ?? (status === "failed" ? at : undefined);
     return [{ status, start: at, ...(end === undefined ? {} : { end }) }];
   });
 
@@ -143,7 +143,7 @@ export interface PlanReviewRow {
   title: string;
   versions: PlanVersion[];
   comments: PlanComment[];
-  state: PlanReviewState;
+  status: PlanReviewStatus;
   decision?: ApprovalDecision;
   options?: readonly ApprovalOption[];
 }
@@ -195,7 +195,7 @@ export const planReviewRow = (
       steps: steps.map(({ id, label }) => ({ id, label })),
     })),
     comments: planComments(run, timeOf),
-    state: closed?.how ?? (isRequestOpen(entry, now) ? "open" : "expired"),
+    status: closed?.how ?? (isRequestOpen(entry, now) ? "open" : "expired"),
     ...(answer?.kind === "approval" && { decision: answer.decision }),
     ...(request.options && { options: request.options }),
   };

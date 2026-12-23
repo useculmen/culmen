@@ -14,6 +14,6 @@ export const reactionsMessages = {
   "reactions.thanks": "Thanks",
   "reactions.question": "Question",
   "reactions.seen": "Seen",
-  "reactions.working": "In progress",
+  "reactions.running": "In progress",
   "reactions.done": "Done",
 } as const satisfies MessageGroup;

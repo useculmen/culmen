@@ -228,7 +228,7 @@
     margin-block-start: calc((1lh - 1.125em) / 2);
     color: var(--culmen-color-fg-muted);
 
-    &[data-status="working"] {
+    &[data-status="running"] {
       color: var(--culmen-color-accent-text);
 
       @media (prefers-reduced-motion: no-preference) {
@@ -244,7 +244,7 @@
       color: var(--culmen-color-success-text);
     }
 
-    &[data-status="error"] {
+    &[data-status="failed"] {
       color: var(--culmen-color-danger-text);
     }
 
@@ -342,7 +342,7 @@
       background: var(--culmen-color-bg-surface);
     }
 
-    &[data-status="error"] {
+    &[data-status="failed"] {
       --culmen-run-timeline-span-size: calc(var(--culmen-run-timeline-bar-size) * 1.75);
 
       background: var(--culmen-color-danger-bg);
@@ -365,7 +365,7 @@
         background: Canvas;
       }
 
-      &[data-status="error"] {
+      &[data-status="failed"] {
         background: CanvasText;
       }
     }

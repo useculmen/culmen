@@ -84,10 +84,10 @@ const isSameStep = (target: object, { stepId }: About) =>
 
 export function PlanReview(props: PlanReviewProps) {
   const { t, locale } = useMessages(planReviewMessages);
-  const merged = merge({ state: "open" } as const, props);
+  const merged = merge({ status: "open" } as const, props);
   const rest = omit(
     merged,
-    "state",
+    "status",
     "title",
     "versions",
     "comments",
@@ -163,21 +163,21 @@ export function PlanReview(props: PlanReviewProps) {
   );
 
   const asks = createMemo(
-    () => props.onAnswer !== undefined && (merged.state === "open" || merged.state === "pending"),
+    () => props.onAnswer !== undefined && (merged.status === "open" || merged.status === "sending"),
   );
   const choices = createMemo(() => planChoices(props.options));
   const canRevise = () => choices().some(({ decision }) => decision === "revise");
   const isBlocked = (decision: ApprovalDecision) =>
-    merged.state === "pending" || (decision === "approve" && (newer() || newest() === 0));
+    merged.status === "sending" || (decision === "approve" && (newer() || newest() === 0));
 
   createEffect(
-    () => merged.state,
-    (state) => {
-      if (state === "answered") setNote("");
+    () => merged.status,
+    (next) => {
+      if (next === "answered") setNote("");
     },
   );
   createEffect(
-    () => merged.state === "answered" || ready().length > 0,
+    () => merged.status === "answered" || ready().length > 0,
     (isSettled) => {
       if (isSettled) setNeedsNote(false);
     },
@@ -244,9 +244,9 @@ export function PlanReview(props: PlanReviewProps) {
   };
 
   const stateText = () => {
-    if (merged.state === "answered")
+    if (merged.status === "answered")
       return t(props.decision ? decided[props.decision] : "planReview.answered");
-    return merged.state === "open" ? undefined : t(`planReview.${merged.state}`);
+    return merged.status === "open" ? undefined : t(`planReview.${merged.status}`);
   };
 
   const commentButton = (name: () => string, about: () => About) => (
@@ -281,7 +281,7 @@ export function PlanReview(props: PlanReviewProps) {
       {...rest}
       class={["culmen-plan-review", merged.class]}
       aria-labelledby={`${id}-title`}
-      data-state={merged.state}
+      data-status={merged.status}
     >
       <div class="culmen-plan-review__header">
         <p class="culmen-plan-review__title" id={`${id}-title`}>

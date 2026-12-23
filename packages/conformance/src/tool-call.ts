@@ -4,7 +4,7 @@ import {
   propCases,
   toolCallIcons,
   toolCallLabels,
-  toolCallStates,
+  toolCallStatuses,
   type SpecProps,
 } from "@culmen/core";
 import axe from "axe-core";
@@ -27,7 +27,7 @@ export const renderToolCallMarkup: Render = ({ open, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   container
     .querySelector(".culmen-tool-call__icon use")!
-    .setAttribute("href", `#${toolCallIcons[props.state ?? spec.props.state.default].name}`);
+    .setAttribute("href", `#${toolCallIcons[props.status ?? spec.props.status.default].name}`);
   if (open) container.querySelector("details")!.open = true;
   return dispose;
 };
@@ -40,10 +40,10 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
     const host = document.createElement("main");
     host.style.cssText = "inline-size: 24rem; background: var(--culmen-color-bg-canvas)";
     document.body.append(host);
-    const state = overrides.state ?? spec.props.state.default;
+    const status = overrides.status ?? spec.props.status.default;
     const given = { tool: "search_docs", children: '{ "query": "tabs" }', ...overrides };
     disposers.push(
-      render(scripted ? given : { statusLabel: toolCallLabels[state], ...given }, host),
+      render(scripted ? given : { statusLabel: toolCallLabels[status], ...given }, host),
     );
     return host.querySelector("details")!;
   };
@@ -77,7 +77,7 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
             {
               ...props,
               tool: "search_docs",
-              statusLabel: toolCallLabels[props.state!],
+              statusLabel: toolCallLabels[props.status!],
               children: '{ "query": "tabs" }',
             },
             expected,
@@ -90,7 +90,7 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
     test("renders the root part with its defaults", () => {
       const root = mount({});
       expect(root.localName).toBe(spec.parts.root.element);
-      expect(root.dataset.state).toBe(spec.props.state.default);
+      expect(root.dataset.status).toBe(spec.props.status.default);
       expect(root.open).toBe(false);
     });
 
@@ -106,22 +106,25 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
   });
 
   describe("ToolCall behavior", () => {
-    test.runIf(scripted).each(toolCallStates)("labels the %s state in text by default", (state) => {
-      expect(mount({ state }).querySelector('[role="status"]')!.textContent).toBe(
-        toolCallLabels[state],
-      );
-    });
+    test.runIf(scripted).each(toolCallStatuses)(
+      "labels the %s status in text by default",
+      (status) => {
+        expect(mount({ status }).querySelector('[role="status"]')!.textContent).toBe(
+          toolCallLabels[status],
+        );
+      },
+    );
 
-    test("announces state changes through a status live region in the summary", () => {
+    test("announces status changes through a status live region in the summary", () => {
       const status = mount({}).querySelector('[role="status"]')!;
       expect(status.closest("summary")).not.toBeNull();
     });
 
-    test("shows a different status icon for every settled or waiting state, so color is never the only cue", () => {
-      const icons = toolCallStates.map((state) => drawnIcon(mount({ state })));
-      expect(icons).toEqual(toolCallStates.map((state) => toolCallIcons[state].name));
+    test("shows a different status icon for every settled or waiting status, so color is never the only cue", () => {
+      const icons = toolCallStatuses.map((status) => drawnIcon(mount({ status })));
+      expect(icons).toEqual(toolCallStatuses.map((status) => toolCallIcons[status].name));
       const settled = new Set(icons.filter((_, index) => index !== 0));
-      expect(settled.size).toBe(toolCallStates.length - 1);
+      expect(settled.size).toBe(toolCallStatuses.length - 1);
     });
 
     test.runIf(server.browser === "chromium")(
@@ -129,9 +132,9 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
       async () => {
         await commands.emulateReducedMotion(true);
         try {
-          for (const state of toolCallStates)
+          for (const status of toolCallStatuses)
             expect(
-              getComputedStyle(mount({ state }).querySelector(".culmen-tool-call__icon")!)
+              getComputedStyle(mount({ status }).querySelector(".culmen-tool-call__icon")!)
                 .animationName,
             ).toBe("none");
         } finally {
@@ -141,16 +144,16 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
     );
 
     test("spins its icon only while the input streams or the tool runs", () => {
-      const moving = toolCallStates.filter(
-        (state) =>
-          getComputedStyle(mount({ state }).querySelector(".culmen-tool-call__icon")!)
+      const moving = toolCallStatuses.filter(
+        (status) =>
+          getComputedStyle(mount({ status }).querySelector(".culmen-tool-call__icon")!)
             .animationName !== "none",
       );
-      expect(moving).toEqual(["input-streaming", "running"]);
+      expect(moving).toEqual(["preparing", "running"]);
     });
 
     test.each(["{Enter}", " "])("toggles its input and output with %s", async (key) => {
-      const root = mount({ state: "succeeded" });
+      const root = mount({ status: "done" });
       root.querySelector("summary")!.focus();
       await userEvent.keyboard(key);
       expect(root.open).toBe(true);

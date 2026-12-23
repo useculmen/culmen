@@ -87,7 +87,7 @@ export const Following: Story = {
         <ReplayButton replay={replay}>Replay the output</ReplayButton>
         <TerminalOutput
           {...args}
-          status={replay.streaming() ? "running" : "succeeded"}
+          status={replay.streaming() ? "running" : "done"}
           output={replay.text()}
         />
       </Stack>

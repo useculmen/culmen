@@ -20,14 +20,14 @@ const setup = () => {
   let id = 0;
   const report = (runId: string, event: Omit<ReportedEvent, "id" | "runId">) =>
     log.report({ id: String((id += 1)), runId, ...event } as ReportedEvent);
-  const start = (runId: string, parentId?: string, state: RunStatus = "working") => {
+  const start = (runId: string, parentId?: string, status: RunStatus = "running") => {
     report(runId, {
       type: "run.started",
       agentId: runId,
       title: runId,
       ...(parentId === undefined ? {} : { parentId }),
     } as ReportedEvent);
-    report(runId, { type: "run.state", state } as ReportedEvent);
+    report(runId, { type: "run.status", status } as ReportedEvent);
   };
   const ask = (runId: string, requestId: string, at: number, expiresAt?: number) =>
     report(runId, {

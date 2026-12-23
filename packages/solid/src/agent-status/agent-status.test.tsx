@@ -20,9 +20,9 @@ test("names the state itself when no label is given, in the provider's words", (
   dispose = render(
     () => (
       <>
-        <AgentStatus state="waiting" />
+        <AgentStatus status="waiting" />
         <LocaleProvider locale="fr" messages={{ "agentStatus.done": "Terminé" }}>
-          <AgentStatus state="done" />
+          <AgentStatus status="done" />
         </LocaleProvider>
       </>
     ),

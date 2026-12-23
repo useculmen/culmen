@@ -255,7 +255,7 @@ export const WorkspaceWorking: Story = {
   parameters: { phoneHeight: 896 },
   render: () => (
     <Workspace
-      status={<AgentStatus state="working" label="Running the test suite" />}
+      status={<AgentStatus status="running" label="Running the test suite" />}
       terminal={
         <TerminalOutput
           command="pnpm test"
@@ -270,7 +270,7 @@ export const WorkspaceWorking: Story = {
             { label: "Reproduce the failure", status: "done" },
             { label: "Find the race in the retry loop", status: "done" },
             { label: "Write the fix", status: "done" },
-            { label: "Run the full suite", status: "active" },
+            { label: "Run the full suite", status: "running" },
           ]}
         />
       }
@@ -282,7 +282,7 @@ export const WorkspaceWorking: Story = {
 export const WorkspaceReadyForReview: Story = {
   render: () => (
     <Workspace
-      status={<AgentStatus state="done" />}
+      status={<AgentStatus status="done" />}
       terminal={
         <TerminalOutput
           command="pnpm test"

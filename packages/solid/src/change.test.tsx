@@ -10,7 +10,12 @@ import { Handoff } from "./handoff/handoff.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
-import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
+import {
+  diffHunks,
+  type Annotation,
+  type ChangeDetails,
+  type PlanReviewStatus,
+} from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
@@ -178,7 +183,7 @@ const runTimeline = (props: Partial<RunTimelineProps>) => (
         title: "Prepare the release",
         status: "done",
         start: 0,
-        spans: [{ status: "working", start: 0, end: 60_000 }],
+        spans: [{ status: "running", start: 0, end: 60_000 }],
         children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
       },
     ]}
@@ -195,8 +200,8 @@ const runTree = (props: Partial<RunTreeProps>) => (
       {
         id: "lead",
         title: "Prepare the release",
-        state: "working",
-        children: [{ id: "tests", title: "Run the tests", state: "done" }],
+        status: "running",
+        children: [{ id: "tests", title: "Run the tests", status: "done" }],
       },
     ]}
     {...props}
@@ -1209,18 +1214,18 @@ start();`)}
     act: (container: HTMLElement) => userEvent.click(planChoice(container, index)),
     press: (container: HTMLElement) => planChoice(container, index),
     shown: (container: HTMLElement) =>
-      container.querySelector(".culmen-plan-review")!.getAttribute("data-state"),
+      container.querySelector(".culmen-plan-review")!.getAttribute("data-status"),
     ...view((change) => {
-      const [state, setState] = createSignal<PlanReviewState>("open");
+      const [status, setStatus] = createSignal<PlanReviewStatus>("open");
       return (
         <PlanReview
           title="Plan"
           versions={[{ version: 1, steps: [{ id: "a", label: "Look" }] }]}
           comments={[comment]}
-          state={state()}
+          status={status()}
           onAnswer={(given, details) => {
             change(given, details);
-            if (!details.canceled) setState("answered");
+            if (!details.canceled) setStatus("answered");
           }}
         />
       );

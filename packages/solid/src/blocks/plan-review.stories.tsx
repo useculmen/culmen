@@ -117,7 +117,7 @@ const createOrders = (isApproved: boolean) => {
         about: { type: "plan", version },
       },
     });
-    report({ type: "run.state", state: "waiting" });
+    report({ type: "run.status", status: "waiting" });
   };
 
   const comment = (by: Actor, { body, version, stepId }: NewPlanComment) =>
@@ -140,10 +140,10 @@ const createOrders = (isApproved: boolean) => {
       how: "answered",
       answer: { kind: "approval", decision, ...(note !== undefined && { note }) },
     });
-    if (decision === "deny") return report({ type: "run.state", state: "canceled" });
-    report({ type: "run.state", state: "working" });
+    if (decision === "deny") return report({ type: "run.status", status: "canceled" });
+    report({ type: "run.status", status: "running" });
     if (decision === "approve")
-      return plan(version, (index) => (index === 0 ? "active" : "pending"));
+      return plan(version, (index) => (index === 0 ? "running" : "pending"));
     if (version < drafts.length) propose(version + 1);
   };
 
@@ -174,7 +174,7 @@ function PlanReviewBlock(props: { approved?: boolean }) {
     state();
     return log.events().flatMap(entryOf);
   });
-  const isRunning = () => run().status === "working" && review().decision === "approve";
+  const isRunning = () => run().status === "running" && review().decision === "approve";
   return (
     <main
       style={{
@@ -196,7 +196,7 @@ function PlanReviewBlock(props: { approved?: boolean }) {
               {run().agentId} · shop database
             </Text>
           </Stack>
-          <AgentStatus state={run().status} />
+          <AgentStatus status={run().status} />
         </Stack>
         <div style={{ display: "flex", "flex-wrap": "wrap", gap: "1.5rem" }}>
           <div style={{ flex: "3 1 18rem", "min-inline-size": 0 }}>
@@ -207,7 +207,7 @@ function PlanReviewBlock(props: { approved?: boolean }) {
                   title={review().title}
                   versions={review().versions}
                   comments={review().comments}
-                  state={review().state}
+                  status={review().status}
                   {...(review().decision && { decision: review().decision! })}
                   seen={seen()}
                   onAnswer={(given) => {

@@ -27,7 +27,7 @@ test("defaultOpen sets only the initial state and reports nothing", async () => 
   const onOpenChange = vi.fn();
   dispose = render(
     () => (
-      <ToolCall tool="search" state="succeeded" defaultOpen onOpenChange={onOpenChange}>
+      <ToolCall tool="search" status="done" defaultOpen onOpenChange={onOpenChange}>
         Result
       </ToolCall>
     ),
@@ -45,7 +45,7 @@ test("reports a user toggle through onOpenChange and still runs onToggle", async
   const onToggle = vi.fn();
   dispose = render(
     () => (
-      <ToolCall tool="search" state="succeeded" onOpenChange={onOpenChange} onToggle={onToggle}>
+      <ToolCall tool="search" status="done" onOpenChange={onOpenChange} onToggle={onToggle}>
         Result
       </ToolCall>
     ),
@@ -64,7 +64,7 @@ test("a controlled open returns to the prop after a toggle until the prop change
   const [open, setOpen] = createSignal(false);
   dispose = render(
     () => (
-      <ToolCall tool="search" state="succeeded" open={open()} onOpenChange={onOpenChange}>
+      <ToolCall tool="search" status="done" open={open()} onOpenChange={onOpenChange}>
         Result
       </ToolCall>
     ),

@@ -8,7 +8,7 @@ import { useMessages } from "../locale/locale.tsx";
 
 type ToolCallSpecProps = SpecProps<typeof spec>;
 
-export type ToolCallStateName = NonNullable<ToolCallSpecProps["state"]>;
+export type ToolCallStatusName = NonNullable<ToolCallSpecProps["status"]>;
 
 export interface ToolCallProps
   extends
@@ -25,15 +25,23 @@ export interface ToolCallProps
 
 export function ToolCall(props: ToolCallProps) {
   const { t } = useMessages(toolCallMessages);
-  const merged = merge({ state: "running" } as const, props);
-  const rest = omit(merged, "state", "tool", "statusLabel", "class", "children", ...disclosureKeys);
+  const merged = merge({ status: "running" } as const, props);
+  const rest = omit(
+    merged,
+    "status",
+    "tool",
+    "statusLabel",
+    "class",
+    "children",
+    ...disclosureKeys,
+  );
   const disclosure = createDisclosure(merged);
   const body = children(() => merged.children);
   return (
     <details
       {...rest}
       class={["culmen-tool-call", merged.class]}
-      data-state={merged.state}
+      data-status={merged.status}
       open={disclosure.open()}
       onToggle={disclosure.onToggle}
     >
@@ -41,12 +49,12 @@ export function ToolCall(props: ToolCallProps) {
         <span class="culmen-tool-call__tool">{merged.tool}</span>
         <Icon
           class="culmen-tool-call__icon"
-          icon={toolCallIcons[merged.state]}
+          icon={toolCallIcons[merged.status]}
           size="sm"
           decorative
         />
         <span class="culmen-tool-call__status" role="status">
-          {merged.statusLabel ?? t(`toolCall.${merged.state}`)}
+          {merged.statusLabel ?? t(`toolCall.${merged.status}`)}
         </span>
       </summary>
       <Show when={body() !== undefined}>

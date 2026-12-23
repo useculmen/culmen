@@ -14,8 +14,8 @@ export const runTimelineFixture: readonly RunTimelineRow[] = [
     status: "waiting",
     start: 0,
     spans: [
-      { status: "working", start: 0, end: 240_000 },
-      { status: "error", start: 240_000, end: 300_000 },
+      { status: "running", start: 0, end: 240_000 },
+      { status: "failed", start: 240_000, end: 300_000 },
       { status: "waiting", start: 300_000 },
     ],
     children: [
@@ -24,7 +24,7 @@ export const runTimelineFixture: readonly RunTimelineRow[] = [
         title: "Fix the upload test",
         status: "done",
         start: 60_000,
-        spans: [{ status: "working", start: 60_000, end: 180_000 }],
+        spans: [{ status: "running", start: 60_000, end: 180_000 }],
         children: [
           {
             id: "run",
@@ -32,7 +32,7 @@ export const runTimelineFixture: readonly RunTimelineRow[] = [
             kind: "tool-call",
             status: "done",
             start: 90_000,
-            spans: [{ status: "working", start: 90_000, end: 120_000 }],
+            spans: [{ status: "running", start: 90_000, end: 120_000 }],
           },
         ],
       },
@@ -160,7 +160,7 @@ export function describeRunTimeline(render: Render, { scripted = true } = {}) {
       async () => {
         const { row } = mount();
         const svg = row(lead).querySelector<SVGElement>("svg")!;
-        svg.dataset.status = "working";
+        svg.dataset.status = "running";
         const icon = getComputedStyle(svg);
         expect(icon.animationName).not.toBe("none");
         await commands.emulateReducedMotion(true);

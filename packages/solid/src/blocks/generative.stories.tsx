@@ -124,7 +124,7 @@ function GenerativeAnswers(props: { question?: string; length?: number }) {
                 </Message>
                 <div style={{ display: "grid", gap: "0.75rem" }}>
                   <Show when={turn().app}>
-                    <ToolCall tool="forecast" state="succeeded">
+                    <ToolCall tool="forecast" status="done">
                       city: Lisbon
                     </ToolCall>
                   </Show>

@@ -26,7 +26,7 @@ export function AgentPresence(props: AgentPresenceProps) {
   const nameOf = ({ agent }: AgentPosition) => agent.name ?? t("agentPresence.unnamed");
   const status = createMemo(() =>
     props.agents
-      .map((position) => t(`agentPresence.${position.state}`, { agent: nameOf(position) }))
+      .map((position) => t(`agentPresence.${position.status}`, { agent: nameOf(position) }))
       .join(". "),
   );
 
@@ -56,7 +56,7 @@ export function AgentPresence(props: AgentPresenceProps) {
         {(position) => (
           <div
             class="culmen-agent-presence__agent"
-            data-state={position().state}
+            data-status={position().status}
             aria-hidden="true"
           >
             <span class="culmen-agent-presence__name" dir="auto">

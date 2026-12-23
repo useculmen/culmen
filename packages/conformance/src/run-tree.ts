@@ -11,20 +11,20 @@ export const runFixture: readonly RunRow[] = [
     id: "release",
     title: "Prepare release 2.4",
     agent: "Release agent",
-    state: "waiting",
+    status: "waiting",
     waiting: 3,
     children: [
       {
         id: "tests",
         title: "Fix the flaky upload test",
         agent: "Test agent",
-        state: "working",
+        status: "running",
         waiting: 2,
-        children: [{ id: "patch", title: "Patch the retry loop", state: "waiting", waiting: 2 }],
+        children: [{ id: "patch", title: "Patch the retry loop", status: "waiting", waiting: 2 }],
       },
     ],
   },
-  { id: "deps", title: "Update dependencies", agent: "Upkeep agent", state: "canceled" },
+  { id: "deps", title: "Update dependencies", agent: "Upkeep agent", status: "canceled" },
 ];
 
 export interface RunTreeContract {
@@ -101,15 +101,15 @@ export function describeRunTree(render: Render, { scripted = true } = {}) {
       expect(mount({ class: "app-runs" }).root.classList.contains("app-runs")).toBe(true);
     });
 
-    test("shows each state as an icon and as a word for screen readers", () => {
+    test("shows each status as an icon and as a word for screen readers", () => {
       const { row } = mount();
       const shown = [lead, branch, leaf].map((title) => [
         structure(row(title).querySelector(".culmen-run-tree__icon")!).children[0]!.attributes.href,
-        row(title).querySelector(".culmen-run-tree__state")!.textContent,
+        row(title).querySelector(".culmen-run-tree__status")!.textContent,
       ]);
       expect(shown).toEqual([
         [`#${agentStatusIcons.waiting.name}`, "Waiting for you"],
-        [`#${agentStatusIcons.working.name}`, "Working"],
+        [`#${agentStatusIcons.running.name}`, "Working"],
         [`#${agentStatusIcons.canceled.name}`, "Canceled"],
       ]);
     });
@@ -135,7 +135,7 @@ export function describeRunTree(render: Render, { scripted = true } = {}) {
     });
 
     test.runIf(server.browser === "chromium")(
-      "draws state icons in the color of their row in forced colors",
+      "draws status icons in the color of their row in forced colors",
       async () => {
         await commands.emulateForcedColors(true);
         try {

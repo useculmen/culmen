@@ -7,7 +7,7 @@ export const voiceInputMessages = {
   "voiceInput.discard": "Discard",
   "voiceInput.preparing": "Waiting for the microphone",
   "voiceInput.running": "Listening",
-  "voiceInput.pending": "Writing it down",
+  "voiceInput.writing": "Writing it down",
   "voiceInput.denied": "Allow the microphone in your browser, then try again",
   "voiceInput.missing": "No microphone found",
   "voiceInput.unsupported": "This page cannot use a microphone",

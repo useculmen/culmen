@@ -22,12 +22,12 @@ const meta = {
         {
           agent: { kind: "agent", id: "planner", name: "Planner" },
           element: form.querySelector("input")!,
-          state: "acting",
+          status: "running",
         },
         {
           agent: { kind: "agent", id: "buyer", name: "Buyer" },
           element: form.querySelector("button")!,
-          state: "waiting",
+          status: "waiting",
         },
       ]);
     });

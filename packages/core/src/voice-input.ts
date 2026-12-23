@@ -1,4 +1,4 @@
-export const voiceInputStatuses = ["idle", "preparing", "running", "pending", "failed"] as const;
+export const voiceInputStatuses = ["idle", "preparing", "running", "writing", "failed"] as const;
 
 export type VoiceInputStatus = (typeof voiceInputStatuses)[number];
 

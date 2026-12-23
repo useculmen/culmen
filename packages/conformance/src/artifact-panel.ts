@@ -16,7 +16,7 @@ export const artifactFixture: readonly ArtifactRow[] = [
       { value: "source", label: "Source" },
     ],
   },
-  { id: "retry", title: "retry.ts", kind: "code", versions: [{ version: 1, state: "failed" }] },
+  { id: "retry", title: "retry.ts", kind: "code", versions: [{ version: 1, status: "failed" }] },
 ];
 
 export const artifactActionsFixture = [

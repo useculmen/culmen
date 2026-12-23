@@ -27,7 +27,7 @@ export const reactionPurposes = {
   thanks: "❤️",
   question: "❓",
   seen: "👀",
-  working: "⏳",
+  running: "⏳",
   done: "✅",
 } as const;
 

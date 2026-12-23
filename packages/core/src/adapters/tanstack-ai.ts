@@ -1,5 +1,5 @@
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
-import type { ToolCallState } from "../tool-call.ts";
+import type { ToolCallStatus } from "../tool-call.ts";
 
 type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
 
@@ -48,41 +48,39 @@ const textOf = (content: unknown): string =>
         ? ""
         : JSON.stringify(content);
 
-const callState = (part: TanStackPart, result: ToolResult | undefined): ToolCallState => {
+const callStatus = (part: TanStackPart, result: ToolResult | undefined): ToolCallStatus => {
   if (result?.outcome === "denied" || part.approval?.approved === false) return "denied";
   if (result?.state === "error" || part.state === "error") return "failed";
-  if (result?.state === "complete" || part.state === "complete") return "succeeded";
+  if (result?.state === "complete" || part.state === "complete") return "done";
   switch (part.state) {
     case "approval-requested":
-      return "awaiting-approval";
+      return "waiting";
     case "input-complete":
     case "approval-responded":
       return "running";
     default:
-      return "input-streaming";
+      return "preparing";
   }
 };
 
 const toolCall = (part: TanStackPart, result: ToolResult | undefined): ToolCallPart => {
-  const state = callState(part, result);
+  const status = callStatus(part, result);
   const output =
     result && result.state !== "error"
       ? textOf(result.content)
       : part.output === undefined
         ? undefined
         : textOf(part.output);
-  const error = result?.error ?? (state === "failed" ? "" : undefined);
+  const error = result?.error ?? (status === "failed" ? "" : undefined);
   return {
     type: "tool-call",
     id: part.id ?? "",
     tool: part.name ?? "",
-    state,
+    status,
     input: part.arguments ?? "",
-    ...(state === "succeeded" && output !== undefined ? { output } : {}),
+    ...(status === "done" && output !== undefined ? { output } : {}),
     ...(error === undefined ? {} : { error }),
-    ...(state === "awaiting-approval" && part.approval
-      ? { approval: { id: part.approval.id } }
-      : {}),
+    ...(status === "waiting" && part.approval ? { approval: { id: part.approval.id } } : {}),
   };
 };
 

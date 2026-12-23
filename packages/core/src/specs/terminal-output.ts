@@ -5,7 +5,7 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "Shows a command an agent ran, whether it is running, succeeded or failed, and what it printed, with terminal colors kept.",
+    "Shows a command an agent ran, whether it is running, done or failed, and what it printed, with terminal colors kept.",
   behavior: [
     "follow limits the height of the output and keeps the view at its end while output arrives. Scrolling up stops that and leaves the reader's place alone, with a button that jumps to the end. Scrolling back to the end, or pressing the button, starts it again.",
     "Line numbers count from startLine and are not picked up when the output is selected. markedLines names lines by the number they would show and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
@@ -24,7 +24,7 @@ export default defineSpec({
     fold: { element: "button" },
   },
   props: {
-    status: { type: ["running", "succeeded", "failed"], default: "succeeded" },
+    status: { type: ["running", "done", "failed"], default: "done" },
     wrap: { type: "boolean", default: false },
     lineNumbers: { type: "boolean", default: false },
     follow: { type: "boolean", default: false },

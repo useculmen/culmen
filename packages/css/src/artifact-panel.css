@@ -163,11 +163,11 @@
     overflow-wrap: anywhere;
   }
 
-  .culmen-artifact-panel__state {
+  .culmen-artifact-panel__status {
     color: var(--culmen-color-accent-text);
     font-weight: var(--culmen-font-weight-medium);
 
-    &[data-state="failed"] {
+    &[data-status="failed"] {
       color: var(--culmen-color-danger-text);
     }
   }

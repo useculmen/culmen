@@ -12,7 +12,7 @@ const meta = {
     steps: [
       { label: "Reproduce the failure", status: "done" },
       { label: "Find the race in the retry loop", status: "done" },
-      { label: "Write the fix", status: "active" },
+      { label: "Write the fix", status: "running" },
       { label: "Run the full suite", status: "pending" },
     ],
   },
@@ -34,7 +34,7 @@ export const EveryStatus: Story = {
     title: "Release checklist",
     steps: [
       { label: "Update the changelog", status: "done" },
-      { label: "Run the release build", status: "active" },
+      { label: "Run the release build", status: "running" },
       { label: "Publish the docs", status: "pending" },
       { label: "Sign the macOS build", status: "failed" },
       { label: "Post to the forum", status: "skipped" },

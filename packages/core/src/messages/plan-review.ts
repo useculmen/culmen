@@ -34,7 +34,7 @@ export const planReviewMessages = {
     one: "{count} comment you started is not added yet.",
     other: "{count} comments you started are not added yet.",
   },
-  "planReview.pending": "Sending your answer.",
+  "planReview.sending": "Sending your answer.",
   "planReview.answered": "Answered",
   "planReview.approved": "Approved",
   "planReview.revised": "Changes requested",

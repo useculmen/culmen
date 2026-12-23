@@ -1,4 +1,4 @@
-import { artifactStates } from "../artifact-panel.ts";
+import { artifactStatuses } from "../artifact-panel.ts";
 import { defineSpec } from "../index.ts";
 
 const icon = (name: string, className = "") =>
@@ -57,7 +57,7 @@ export default defineSpec({
     close: { element: "button" },
     meta: { element: "div" },
     kind: { element: "span" },
-    state: { element: "span" },
+    status: { element: "span" },
     versions: { element: "div" },
     step: { element: "button" },
     version: { element: "button" },
@@ -96,9 +96,9 @@ export default defineSpec({
           required: true,
           of: {
             version: { type: "number", required: true, holds: "Its number. The highest is newest" },
-            state: {
+            status: {
               type: "option",
-              options: artifactStates,
+              options: artifactStatuses,
               holds:
                 "Whether the agent still writes it, has finished it or gave up. ready when left out",
             },
@@ -161,7 +161,7 @@ export default defineSpec({
     slots: {},
     attributes: {},
   },
-  dataAttributes: ["data-state", "data-collapsible", "data-selected"],
+  dataAttributes: ["data-status", "data-collapsible", "data-selected"],
   cssVars: [
     "--culmen-artifact-panel-bg",
     "--culmen-artifact-panel-border",

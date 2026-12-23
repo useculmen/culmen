@@ -5,7 +5,7 @@ import { nameOf } from "./watch.ts";
 export interface AgentPosition {
   agent: Actor;
   element: HTMLElement;
-  state: "acting" | "waiting";
+  status: "running" | "waiting";
 }
 
 export interface OperatorPresence {
@@ -69,10 +69,10 @@ export const createPresence = () => {
   let current: readonly AgentPosition[] = [];
 
   const update = () => {
-    current = [...positions.values()].map(({ agent, element, state }) => ({
+    current = [...positions.values()].map(({ agent, element, status }) => ({
       agent,
       element,
-      state,
+      status,
     }));
     for (const listener of listeners) listener();
   };
@@ -85,20 +85,20 @@ export const createPresence = () => {
   return {
     show: (agent: Actor, step: Step, call: object) => {
       const held = positions.get(agent.id);
-      if (held?.state === "waiting" && held.call !== call) return;
+      if (held?.status === "waiting" && held.call !== call) return;
       const element = find(step);
       stay(agent.id);
       if (!element) {
         if (positions.delete(agent.id)) update();
         return;
       }
-      positions.set(agent.id, { agent, element, state: "acting", call });
+      positions.set(agent.id, { agent, element, status: "running", call });
       update();
     },
-    setState: (id: string, state: AgentPosition["state"], call: object) => {
+    setStatus: (id: string, status: AgentPosition["status"], call: object) => {
       const position = positions.get(id);
-      if (position?.call !== call || position.state === state) return;
-      positions.set(id, { ...position, state });
+      if (position?.call !== call || position.status === status) return;
+      positions.set(id, { ...position, status });
       update();
     },
     leave: (id: string, call: object) => {

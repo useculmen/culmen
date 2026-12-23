@@ -24,7 +24,7 @@
     line-height: var(--culmen-font-line-height-normal);
     overflow-wrap: anywhere;
 
-    &:is([data-state="answered"], [data-state="withdrawn"], [data-state="expired"]) {
+    &:is([data-status="answered"], [data-status="withdrawn"], [data-status="expired"]) {
       --culmen-plan-review-border: var(--culmen-color-border-default);
     }
   }

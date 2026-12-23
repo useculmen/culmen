@@ -178,7 +178,7 @@ export const OneArtifact: Story = { args: { items: [chart] } };
 export const StillWriting: Story = {
   args: {
     items: [
-      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, state: "writing" }] },
+      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "writing" }] },
       retryHelper,
     ],
     children: () => (
@@ -189,7 +189,7 @@ export const StillWriting: Story = {
 
 export const Failed: Story = {
   args: {
-    items: [{ ...releaseNotes, versions: [{ version: 1 }, { version: 2, state: "failed" }] }],
+    items: [{ ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "failed" }] }],
     children: () => <Markdown>{"# Release notes for 2.4\n\n- Uploads stop retry"}</Markdown>,
   },
 };

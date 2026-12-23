@@ -68,7 +68,7 @@ const filled = (snapshotEvery = 500) => {
 
 test("builds a run from its events", () => {
   const run = filled().state().runs.get("r")!;
-  expect(run).toMatchObject({ agentId: "writer", status: "working", updatedAt: 7 });
+  expect(run).toMatchObject({ agentId: "writer", status: "running", updatedAt: 7 });
   expect(run.messages[0]!.parts).toEqual([
     { type: "text", id: "t", text: "Hello", streaming: false },
   ]);
@@ -126,7 +126,7 @@ test("lets only the app say that a person decided", () => {
 test("asks for nothing once a request expires or its run ends", () => {
   const log = filled();
   expect(openRequests(log.state(), 100)).toEqual([]);
-  log.report({ id: "8", runId: "r", type: "run.state", state: "canceled" });
+  log.report({ id: "8", runId: "r", type: "run.status", status: "canceled" });
   expect(openRequests(log.state(), 50)).toEqual([]);
 });
 
@@ -181,17 +181,17 @@ test("does not change when the reported object does", () => {
 
 test("withdraws a request that arrives after its run ended", () => {
   const log = createRunLog();
-  log.report({ id: "1", runId: "r", at: 1, type: "run.state", state: "done" });
+  log.report({ id: "1", runId: "r", at: 1, type: "run.status", status: "done" });
   log.report({ ...reported[5]!, at: 2 });
   expect(openRequests(log.state(), 3)).toEqual([]);
 });
 
 test("starts an ended run again without its old reason", () => {
   const log = filled();
-  log.report({ id: "8", runId: "r", type: "run.state", state: "error", reason: "Rate limited" });
+  log.report({ id: "8", runId: "r", type: "run.status", status: "failed", reason: "Rate limited" });
   log.report({ id: "9", runId: "r", type: "run.started", agentId: "writer", title: "Again" });
   const run = log.state().runs.get("r")!;
-  expect(run.status).toBe("working");
+  expect(run.status).toBe("running");
   expect(run).not.toHaveProperty("reason");
 });
 
@@ -439,7 +439,7 @@ test("records who took over a run, until they give it back", () => {
 test("ends a takeover with its run, and takes no control of an ended run", () => {
   const log = filled();
   log.decide(ada, { id: "20", runId: "r", at: 20, type: "control.taken" });
-  log.report({ id: "21", runId: "r", at: 21, type: "run.state", state: "canceled" });
+  log.report({ id: "21", runId: "r", at: 21, type: "run.status", status: "canceled" });
   expect(log.state().runs.get("r")!.takeovers).toEqual([{ by: ada, at: 20, returned: { at: 21 } }]);
   const again = { id: "22", runId: "r", at: 22, type: "control.taken" } as const;
   expect(log.decide(ada, again)).toBeUndefined();

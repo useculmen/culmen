@@ -30,7 +30,7 @@ import {
 } from "../message-fold.ts";
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
 import type { PlanStepStatus } from "../plan.ts";
-import { isToolCallSettled, type ToolCallState } from "../tool-call.ts";
+import { isToolCallSettled, type ToolCallStatus } from "../tool-call.ts";
 
 type Nullable<T> = T | null | undefined;
 
@@ -124,14 +124,14 @@ interface AcpFields extends Omit<AcpToolCall, "toolCallId"> {
 
 const planStatus: Record<string, PlanStepStatus> = {
   pending: "pending",
-  in_progress: "active",
+  in_progress: "running",
   completed: "done",
 };
 
-const toolStates: Record<string, ToolCallState> = {
-  pending: "input-streaming",
+const toolStatuses: Record<string, ToolCallStatus> = {
+  pending: "preparing",
   in_progress: "running",
-  completed: "succeeded",
+  completed: "done",
   failed: "failed",
 };
 
@@ -170,11 +170,11 @@ const endState = (stopReason: Nullable<string>): RunStatus =>
     : stopReason === "end_turn"
       ? "done"
       : stopReason
-        ? "error"
+        ? "failed"
         : "idle";
 
 const endReason = ({ stopReason, error }: Pick<AcpState, "stopReason" | "error">) =>
-  endState(stopReason) === "error" ? (error?.message ?? stopReason ?? undefined) : undefined;
+  endState(stopReason) === "failed" ? (error?.message ?? stopReason ?? undefined) : undefined;
 
 const endAll = (messages: readonly ChatMessage[], except?: string) =>
   messages.some(({ parts }) =>
@@ -189,11 +189,11 @@ const withToolCall = (
   { title, name, status, content, rawInput, rawOutput }: Omit<AcpToolCall, "toolCallId">,
 ): readonly ChatMessage[] =>
   patch(startToolCall(messages, id, name ?? title ?? id, undefined), "tool-call", id, (part) => {
-    if (isToolCallSettled(part.state)) return part;
-    const wanted = toolStates[status ?? ""];
-    const state =
-      wanted === undefined || (wanted === "input-streaming" && part.state !== wanted)
-        ? part.state
+    if (isToolCallSettled(part.status)) return part;
+    const wanted = toolStatuses[status ?? ""];
+    const next =
+      wanted === undefined || (wanted === "preparing" && part.status !== wanted)
+        ? part.status
         : wanted;
     const { output, ...rest } = part;
     const said = textIn(content) || written(rawOutput) || output;
@@ -201,9 +201,9 @@ const withToolCall = (
       ...rest,
       tool: name ?? part.tool,
       input: written(rawInput) ?? part.input,
-      state,
-      ...(state !== "failed" && said !== undefined ? { output: said } : {}),
-      ...(state === "failed" ? { error: said ?? "" } : {}),
+      status: next,
+      ...(next !== "failed" && said !== undefined ? { output: said } : {}),
+      ...(next === "failed" ? { error: said ?? "" } : {}),
     };
   });
 
@@ -294,10 +294,10 @@ export const createAcpClient = (
       if (isWithdrawn(owner, requestId)) settle();
   };
 
-  const enter = (runId: string, state: RunStatus, reason?: string) => {
+  const enter = (runId: string, status: RunStatus, reason?: string) => {
     const run = runOf(runId);
-    if (run?.status !== state || run.reason !== reason)
-      report(runId, [{ type: "run.state", state, ...(reason === undefined ? {} : { reason }) }]);
+    if (run?.status !== status || run.reason !== reason)
+      report(runId, [{ type: "run.status", status, ...(reason === undefined ? {} : { reason }) }]);
   };
 
   const isWithdrawn = (runId: string, requestId: string) =>
@@ -320,7 +320,7 @@ export const createAcpClient = (
 
   const isActive = (runId: string) => {
     const status = runOf(runId)?.status;
-    return status === "working" || status === "waiting";
+    return status === "running" || status === "waiting";
   };
 
   const hear = (runId: string, { messageId, content, senderSessionId }: AcpFields) => {
@@ -394,7 +394,7 @@ export const createAcpClient = (
     if (capabilities?.cancel) cancelable.add(sessionId);
     else if (capabilities !== undefined) cancelable.delete(sessionId);
     if (state === undefined) return;
-    if (state?.state === "running") enter(sessionId, "working");
+    if (state?.state === "running") enter(sessionId, "running");
     else if (state?.state === "requires_action") enter(sessionId, "waiting");
     else finish(sessionId, state ?? {});
   };
@@ -412,7 +412,7 @@ export const createAcpClient = (
   const hasSucceeded = (runId: string, toolCallId: string) =>
     !!runOf(runId)?.messages.some(({ parts }) =>
       parts.some(
-        (part) => part.type === "tool-call" && part.id === toolCallId && part.state === "succeeded",
+        (part) => part.type === "tool-call" && part.id === toolCallId && part.status === "done",
       ),
     );
 
@@ -504,7 +504,7 @@ export const createAcpClient = (
         if (!answer && !isWithdrawn(runId, request.id))
           report(runId, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
         if (![...waiting.values()].some((other) => other.runId === runId))
-          if (runOf(runId)?.status === "waiting") enter(runId, "working");
+          if (runOf(runId)?.status === "waiting") enter(runId, "running");
         resolve(answer);
       },
     });
@@ -527,14 +527,14 @@ export const createAcpClient = (
     if (given.length > 0) edits.set(keyOf(sessionId, toolCallId), given);
     const known = shown.get(keyOf(sessionId, toolCallId))!;
     const id = newRequestId(sessionId, toolCallId);
-    const toolIs = (state: ToolCallState, extra: object = {}) =>
+    const toolIs = (status: ToolCallStatus, extra: object = {}) =>
       say(sessionId, (messages) =>
         patch(messages, "tool-call", toolCallId, (part) =>
-          isToolCallSettled(part.state) ? part : { ...part, state, ...extra },
+          isToolCallSettled(part.status) ? part : { ...part, status, ...extra },
         ),
       );
     say(sessionId, (messages) => withToolCall(endAll(messages), toolCallId, toolCall));
-    toolIs("awaiting-approval", {
+    toolIs("waiting", {
       approval: { id, ...(known.title ? { message: known.title } : {}) },
     });
     const plan = runOf(sessionId)?.plans.at(-1);
@@ -637,7 +637,7 @@ export const createAcpClient = (
     turns.add(sessionId);
     stopped.delete(sessionId);
     ensure(sessionId);
-    enter(sessionId, "working");
+    enter(sessionId, "running");
     say(sessionId, (messages) => {
       const id = `message-${log.state().seq + 1}`;
       return [

@@ -16,23 +16,23 @@ export interface AgentStatusProps
 
 export function AgentStatus(props: AgentStatusProps) {
   const { t } = useMessages(agentStatusMessages);
-  const merged = merge({ state: "idle" } as const, props);
-  const rest = omit(merged, "state", "label", "class");
+  const merged = merge({ status: "idle" } as const, props);
+  const rest = omit(merged, "status", "label", "class");
   return (
     <span
       {...rest}
       class={["culmen-agent-status", merged.class]}
       role="status"
-      data-state={merged.state}
+      data-status={merged.status}
     >
       <Icon
         class="culmen-agent-status__icon"
-        icon={agentStatusIcons[merged.state]}
+        icon={agentStatusIcons[merged.status]}
         size="sm"
         decorative
       />
       <span class="culmen-agent-status__label">
-        {merged.label ?? t(`agentStatus.${merged.state}`)}
+        {merged.label ?? t(`agentStatus.${merged.status}`)}
       </span>
     </span>
   );
