@@ -20,11 +20,12 @@
 
   .culmen-tabs__list {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--culmen-space-1);
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-tabs-rule);
 
     .culmen-tabs[data-orientation="vertical"] > & {
-      flex-direction: column;
+      flex-flow: column nowrap;
       border-block-end: none;
       border-inline-end: var(--culmen-border-width-hairline) solid var(--culmen-tabs-rule);
     }
