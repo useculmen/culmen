@@ -1,9 +1,9 @@
 import "@culmen/css/conversation.css";
-import "@culmen/css/conversation-window.css";
+import "@culmen/css/message-feed.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/stack.css";
-import spec from "@culmen/core/specs/conversation-window";
+import spec from "@culmen/core/specs/message-feed";
 import type { Accessor } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Markdown } from "../markdown/markdown.tsx";
@@ -11,7 +11,7 @@ import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question, turns, type Turn } from "../story-support/retry-chat.ts";
-import { ConversationWindow } from "./conversation-window.tsx";
+import { MessageFeed } from "./message-feed.tsx";
 
 interface Entry extends Turn {
   id: string;
@@ -35,8 +35,8 @@ const Turn = (props: { turn: Entry }) => (
 );
 
 const meta = {
-  title: "Components/Conversation/ConversationWindow",
-  component: ConversationWindow,
+  title: "Components/Conversation/MessageFeed",
+  component: MessageFeed,
   parameters: { spec },
   args: {
     "aria-label": "Conversation about retrying uploads",
@@ -46,10 +46,10 @@ const meta = {
   },
   render: (args) => (
     <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
-      <ConversationWindow {...args} />
+      <MessageFeed {...args} />
     </Stack>
   ),
-} satisfies Meta<typeof ConversationWindow<Entry>>;
+} satisfies Meta<typeof MessageFeed<Entry>>;
 
 export default meta;
 
@@ -64,7 +64,7 @@ export const StreamingAtTheEnd: Story = {
       <Stack align="start" style={{ "inline-size": "22rem" }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
         <Stack style={{ "inline-size": "100%", "block-size": "22rem" }}>
-          <ConversationWindow {...args} items={latest}>
+          <MessageFeed {...args} items={latest}>
             {(turn: Accessor<Entry>) =>
               turn().id === "999" ? (
                 <Message author="Assistant" streaming={replay.streaming()}>
@@ -74,7 +74,7 @@ export const StreamingAtTheEnd: Story = {
                 <Turn turn={turn()} />
               )
             }
-          </ConversationWindow>
+          </MessageFeed>
         </Stack>
       </Stack>
     );

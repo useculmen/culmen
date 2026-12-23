@@ -1,20 +1,20 @@
 import "@culmen/css/conversation.css";
-import "@culmen/css/conversation-window.css";
-import { describeConversationWindow } from "@culmen/conformance/conversation-window";
+import "@culmen/css/message-feed.css";
+import { describeMessageFeed } from "@culmen/conformance/message-feed";
 import { render } from "@solidjs/web";
 import { createSignal, flush, omit } from "solid-js";
-import { ConversationWindow } from "./conversation-window.tsx";
+import { MessageFeed } from "./message-feed.tsx";
 
-describeConversationWindow((props, container) => {
+describeMessageFeed((props, container) => {
   const [turns, setTurns] = createSignal(
     props.turns.map((text, index) => ({ id: String(index), text })),
   );
   const rest = omit(props, "turns");
   const dispose = render(
     () => (
-      <ConversationWindow {...rest} items={turns()} itemKey={(turn) => turn.id}>
+      <MessageFeed {...rest} items={turns()} itemKey={(turn) => turn.id}>
         {(turn) => <p style={{ margin: 0 }}>{turn().text}</p>}
-      </ConversationWindow>
+      </MessageFeed>
     ),
     container,
   );

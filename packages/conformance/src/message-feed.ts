@@ -1,10 +1,10 @@
 import "@culmen/tokens/theme.css";
-import spec from "@culmen/core/specs/conversation-window";
+import spec from "@culmen/core/specs/message-feed";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 
-export interface ConversationWindowContract {
+export interface MessageFeedContract {
   "aria-label": string;
   jumpLabel: string;
   class?: string;
@@ -12,7 +12,7 @@ export interface ConversationWindowContract {
 }
 
 export type Render = (
-  props: ConversationWindowContract,
+  props: MessageFeedContract,
   container: HTMLElement,
 ) => {
   append: (text: string) => Promise<void>;
@@ -34,12 +34,12 @@ const settle = async () => {
 
 const createTurn = (text: string) => {
   const item = document.createElement("div");
-  item.className = "culmen-conversation-window__item";
+  item.className = "culmen-message-feed__item";
   item.textContent = text;
   return item;
 };
 
-export const renderConversationWindowMarkup: Render = ({ turns: given, ...props }, container) => {
+export const renderMessageFeedMarkup: Render = ({ turns: given, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   const content = container.querySelector(".culmen-conversation__content")!;
   content.append(...given.map(createTurn));
@@ -50,11 +50,11 @@ export const renderConversationWindowMarkup: Render = ({ turns: given, ...props 
   };
 };
 
-export function describeConversationWindow(render: Render, { scripted = true } = {}) {
+export function describeMessageFeed(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
-  const mount = async (overrides: Partial<ConversationWindowContract> = {}) => {
+  const mount = async (overrides: Partial<MessageFeedContract> = {}) => {
     const element = document.createElement("main");
     element.style.cssText = "block-size: 12rem; inline-size: 20rem";
     document.body.append(element);
@@ -64,18 +64,18 @@ export function describeConversationWindow(render: Render, { scripted = true } =
     );
     disposers.push(handle.dispose);
     await settle();
-    const root = element.querySelector<HTMLElement>(".culmen-conversation-window")!;
+    const root = element.querySelector<HTMLElement>(".culmen-message-feed")!;
     const viewport = root.querySelector<HTMLElement>('[role="log"]')!;
     const items = () =>
-      [...root.querySelectorAll<HTMLElement>(".culmen-conversation-window__item")].map(
+      [...root.querySelectorAll<HTMLElement>(".culmen-message-feed__item")].map(
         (item) => item.textContent,
       );
     const atEnd = () => viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
     const place = () => {
       const { top } = viewport.getBoundingClientRect();
-      const first = [
-        ...root.querySelectorAll<HTMLElement>(".culmen-conversation-window__item"),
-      ].find((item) => item.getBoundingClientRect().bottom > top)!;
+      const first = [...root.querySelectorAll<HTMLElement>(".culmen-message-feed__item")].find(
+        (item) => item.getBoundingClientRect().bottom > top,
+      )!;
       return `${first.textContent} at ${Math.round(first.getBoundingClientRect().top - top)}`;
     };
     return { root, viewport, items, atEnd, place, append: handle.append, prepend: handle.prepend };
@@ -87,7 +87,7 @@ export function describeConversationWindow(render: Render, { scripted = true } =
     delete document.body.dataset.mode;
   });
 
-  describe.each(["light", "dark"])("ConversationWindow in %s mode", (mode) => {
+  describe.each(["light", "dark"])("MessageFeed in %s mode", (mode) => {
     test("passes axe", async () => {
       document.body.dataset.mode = mode;
       await mount();
@@ -96,12 +96,12 @@ export function describeConversationWindow(render: Render, { scripted = true } =
     });
   });
 
-  describe("ConversationWindow spec conformance", () => {
+  describe("MessageFeed spec conformance", () => {
     test("renders the markup in the spec around its turns", async () => {
       const { root } = await mount({ turns: [] });
       const expected = document.createElement("div");
       disposers.push(
-        renderConversationWindowMarkup(
+        renderMessageFeedMarkup(
           { "aria-label": "Conversation", jumpLabel: "Jump to latest", turns: [] },
           expected,
         ).dispose,
@@ -120,7 +120,7 @@ export function describeConversationWindow(render: Render, { scripted = true } =
     });
   });
 
-  describe.runIf(scripted)("ConversationWindow windowing", () => {
+  describe.runIf(scripted)("MessageFeed windowing", () => {
     test("starts at the newest turn and keeps only turns near the view in the page", async () => {
       const { items, atEnd } = await mount();
       expect(atEnd()).toBe(true);
@@ -182,7 +182,7 @@ export function describeConversationWindow(render: Render, { scripted = true } =
       viewport.scrollTop = 40_000;
       await settle();
       const offset = (text: string) =>
-        [...viewport.querySelectorAll<HTMLElement>(".culmen-conversation-window__item")]
+        [...viewport.querySelectorAll<HTMLElement>(".culmen-message-feed__item")]
           .find((item) => item.textContent === text)
           ?.getBoundingClientRect().top;
       for (let step = 0; step < 10; step += 1) {
@@ -200,9 +200,10 @@ export function describeConversationWindow(render: Render, { scripted = true } =
       await settle();
       const offsets = () =>
         new Map(
-          [...viewport.querySelectorAll<HTMLElement>(".culmen-conversation-window__item")].map(
-            (item) => [item.textContent, item.getBoundingClientRect().top],
-          ),
+          [...viewport.querySelectorAll<HTMLElement>(".culmen-message-feed__item")].map((item) => [
+            item.textContent,
+            item.getBoundingClientRect().top,
+          ]),
         );
       const scroll = { ended: false };
       viewport.addEventListener("scrollend", () => (scroll.ended = true), { once: true });

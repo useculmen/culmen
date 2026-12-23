@@ -1,7 +1,7 @@
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
-  name: "ConversationWindow",
+  name: "MessageFeed",
   category: "conversation",
   status: "beta",
   summary:
@@ -15,13 +15,13 @@ export default defineSpec({
   },
   props: {},
   markup: {
-    html: '<div class="culmen-conversation culmen-conversation-window"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
+    html: '<div class="culmen-conversation culmen-message-feed"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
     slots: { jumpLabel: ".culmen-conversation__jump" },
     attributes: {},
     forward: ".culmen-conversation__viewport",
   },
   dataAttributes: ["data-scrolled-away"],
-  cssVars: ["--culmen-conversation-window-before", "--culmen-conversation-window-after"],
+  cssVars: ["--culmen-message-feed-before", "--culmen-message-feed-after"],
   keyboard: {
     ArrowDown: "scroll the log when it has focus",
     ArrowUp: "scroll the log when it has focus",

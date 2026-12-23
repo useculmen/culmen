@@ -1,20 +1,20 @@
-export interface ConversationWindow {
+export interface MessageWindow {
   start: number;
   end: number;
   before: number;
   after: number;
 }
 
-export const turnOffset = (sizes: readonly number[], gap: number, index: number): number =>
+export const messageOffset = (sizes: readonly number[], gap: number, index: number): number =>
   sizes.slice(0, index).reduce((total, size) => total + size + gap, 0);
 
-export function windowConversation(
+export function windowMessages(
   sizes: readonly number[],
   gap: number,
   scrollTop: number,
   viewportSize: number,
   overscan: number,
-): ConversationWindow {
+): MessageWindow {
   const count = sizes.length;
   let offset = 0;
   let first = count;

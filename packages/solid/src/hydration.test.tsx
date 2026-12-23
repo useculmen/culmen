@@ -20,8 +20,7 @@ const changesAfterMount: Record<string, string> = {
   canvas: "is set up by the 3D icon viewer, which needs the browser to draw",
   ".culmen-carousel": "marks the current slide from its measured scroll position",
   ".culmen-chart": "draws its plot at its measured size",
-  ".culmen-conversation-window":
-    "shows the turns that fit its measured height, scrolled to the end",
+  ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
     "says that rows are loading after mount, because a live region announces only changes",

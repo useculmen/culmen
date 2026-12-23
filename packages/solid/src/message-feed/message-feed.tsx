@@ -15,12 +15,12 @@ import {
   conversationMessages,
   followScroll,
   scrollToEnd,
-  turnOffset,
-  windowConversation,
+  messageOffset,
+  windowMessages,
 } from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
 
-export interface ConversationWindowProps<T> extends Omit<
+export interface MessageFeedProps<T> extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   "role" | "children"
 > {
@@ -46,13 +46,13 @@ function Item(props: {
   let element!: HTMLDivElement;
   onSettled(() => props.observe(element));
   return (
-    <div ref={element} class="culmen-conversation-window__item" data-key={props.key}>
+    <div ref={element} class="culmen-message-feed__item" data-key={props.key}>
       {props.children}
     </div>
   );
 }
 
-export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
+export function MessageFeed<T>(props: MessageFeedProps<T>) {
   const { t } = useMessages(conversationMessages);
   const merged = merge({ estimateSize: 96, overscan: 4 } as const, props);
   const rest = omit(
@@ -84,10 +84,10 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
     const keys = merged.items.map(merged.itemKey);
     const sizes = keys.map((key) => known.get(key) ?? merged.estimateSize);
     const anchored = anchor ? keys.indexOf(anchor.key) : -1;
-    return windowConversation(
+    return windowMessages(
       sizes,
       gap,
-      anchored === -1 ? top : turnOffset(sizes, gap, anchored) - anchor!.offset,
+      anchored === -1 ? top : messageOffset(sizes, gap, anchored) - anchor!.offset,
       size,
       merged.overscan,
     );
@@ -211,7 +211,7 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
 
   return (
     <div
-      class={["culmen-conversation", "culmen-conversation-window", merged.class]}
+      class={["culmen-conversation", "culmen-message-feed", merged.class]}
       data-scrolled-away={away() ? "" : undefined}
     >
       <div {...rest} ref={viewport} class="culmen-conversation__viewport" role="log" tabindex="0">
@@ -221,8 +221,8 @@ export function ConversationWindow<T>(props: ConversationWindowProps<T>) {
           style={
             range().before + range().after > 0
               ? {
-                  "--culmen-conversation-window-before": `${range().before}px`,
-                  "--culmen-conversation-window-after": `${range().after}px`,
+                  "--culmen-message-feed-before": `${range().before}px`,
+                  "--culmen-message-feed-after": `${range().after}px`,
                 }
               : undefined
           }
