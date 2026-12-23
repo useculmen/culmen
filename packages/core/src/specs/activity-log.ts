@@ -1,7 +1,7 @@
 import { defineSpec } from "../index.ts";
 
 const entry = (tone: string, title: string, detail: string, time: string) =>
-  `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}</span><span class="culmen-activity-log__detail">${detail}</span></li>`;
+  `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}<span class="culmen-activity-log__gap">,\u00a0</span></span><span class="culmen-activity-log__detail">${detail}</span></li>`;
 
 export default defineSpec({
   name: "ActivityLog",
@@ -16,6 +16,7 @@ export default defineSpec({
     marker: { element: "span" },
     title: { element: "span" },
     time: { element: "span" },
+    gap: { element: "span" },
     detail: { element: "span" },
   },
   props: {},
