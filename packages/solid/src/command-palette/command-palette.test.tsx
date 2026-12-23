@@ -229,3 +229,111 @@ test("reports a command's own value when two groups list it", async () => {
   await userEvent.click(document.querySelectorAll('[role="option"]')[1]!);
   await expect.poll(() => onAction.mock.calls).toEqual([["open"]]);
 });
+
+const status = () => document.querySelector(".culmen-command-palette__status")!.textContent;
+
+test("adds a server's results after its own commands, and drops a slow old answer", async () => {
+  const answers = new Map<string, (labels: string[]) => void>();
+  const search = vi.fn(
+    (query: string) =>
+      new Promise<string[]>((resolve, reject) => {
+        answers.set(query, (labels) => {
+          if (labels.length > 0) resolve(labels);
+          else reject(new Error("offline"));
+        });
+      }),
+  );
+  const onAction = vi.fn();
+  dispose = render(
+    () => (
+      <CommandPalette
+        items={["Open project", "Log out"]}
+        search={search}
+        onAction={onAction}
+        defaultOpen
+      />
+    ),
+    document.body,
+  );
+  flush();
+  const input = document.querySelector<HTMLElement>('[role="combobox"]')!;
+  input.focus();
+  expect(search).not.toHaveBeenCalled();
+  await userEvent.keyboard("pro");
+  await expect.poll(() => answers.has("pro")).toBe(true);
+  expect(visible()).toEqual(["Open project"]);
+  await expect.poll(status).toBe("Searching");
+  await userEvent.keyboard("j");
+  await expect.poll(() => answers.has("proj")).toBe(true);
+  answers.get("proj")!(["Zeus", "Apollo"]);
+  await expect.poll(visible).toEqual(["Open project", "Zeus", "Apollo"]);
+  expect(document.querySelector("mark")!.textContent).toBe("proj");
+  answers.get("pro")!(["Old"]);
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  expect(visible()).toEqual(["Open project", "Zeus", "Apollo"]);
+  await userEvent.keyboard("e");
+  expect(answers.has("proje")).toBe(false);
+  expect([status(), ...visible()]).toEqual(["Searching", "Open project"]);
+  await expect.poll(() => answers.has("proje")).toBe(true);
+  answers.get("proje")!([]);
+  await expect.poll(status).toContain("failed");
+  expect(visible()).toEqual(["Open project"]);
+});
+
+const type = async (text: string) => {
+  const input = document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+  input.focus();
+  await userEvent.fill(input, text);
+};
+
+test("forgets the last search when it closes, and hides old results that do not match", async () => {
+  const search = vi.fn((query: string) =>
+    query === "zeus" ? new Promise<string[]>(() => {}) : Promise.resolve(["Apollo"]),
+  );
+  const [open, setOpen] = createSignal(true);
+  dispose = render(
+    () => (
+      <CommandPalette items={["Log out"]} search={search} open={open()} onOpenChange={setOpen} />
+    ),
+    document.body,
+  );
+  flush();
+  await type("moon");
+  await expect.poll(visible).toEqual(["Apollo"]);
+  await type("zeus");
+  expect(visible()).toEqual([]);
+  await type("moon");
+  await expect.poll(visible).toEqual(["Apollo"]);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.querySelector('[role="combobox"]')).toBe(null);
+  const calls = search.mock.calls.length;
+  setOpen(true);
+  flush();
+  await expect.poll(visible).toEqual(["Log out"]);
+  expect(search).toHaveBeenCalledTimes(calls);
+});
+
+const marks = () => [...document.querySelectorAll("mark")].map((mark) => mark.textContent);
+
+test("searches the server only from the first page", async () => {
+  const search = vi.fn(() => Promise.resolve(["Apollo"]));
+  dispose = render(
+    () => (
+      <CommandPalette
+        items={[{ value: "theme", label: "Change theme", items: ["Dark", "Light"] }]}
+        search={search}
+        defaultOpen
+      />
+    ),
+    document.body,
+  );
+  flush();
+  document.querySelector<HTMLElement>('[role="combobox"]')!.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(visible).toEqual(["Dark", "Light"]);
+  await userEvent.keyboard("ig");
+  await expect.poll(visible).toEqual(["Light"]);
+  expect(marks()).toEqual(["ig"]);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(search).not.toHaveBeenCalled();
+});

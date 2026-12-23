@@ -12,7 +12,8 @@ export default defineSpec({
   behavior: [
     "A command can lead with a decorative icon, and the other commands line up with it.",
     "It opens and closes with no animation, because people use it many times a day.",
-    "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them.",
+    "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them, and marks the text where a label holds it.",
+    "With search, the app can add results from a server. They come after the commands that match, in the order given, and a slow answer to an old query is dropped.",
   ],
   parts: {
     root: { element: "div" },
@@ -27,6 +28,7 @@ export default defineSpec({
     shortcut: { element: "span" },
     separator: { element: "div" },
     empty: { element: "div" },
+    status: { element: "div" },
   },
   props: {},
   state: {

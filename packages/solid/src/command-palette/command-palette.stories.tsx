@@ -53,4 +53,23 @@ export const Playground: Story = {
   ),
 };
 
+export const ServerSearch: Story = {
+  args: {
+    inline: true,
+    defaultOpen: true,
+    defaultQuery: "pro",
+    search: (query) =>
+      Promise.resolve([
+        {
+          type: "group",
+          label: "Projects",
+          items: ["Apollo", "Artemis"].map((name) => ({
+            value: name,
+            label: `${name}, matches ${query}`,
+          })),
+        },
+      ]),
+  },
+};
+
 export const Open: Story = { args: { inline: true, defaultOpen: true } };
