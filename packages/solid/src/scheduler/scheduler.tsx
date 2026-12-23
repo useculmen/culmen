@@ -103,7 +103,10 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
   const calendar = createSchedule(props);
   const { zone, now, today, date, view, events, byId, format, canMove, change, opened } = calendar;
 
-  const layoutOptions = () => ({ ...zone(), bars: view() === "month" });
+  const layoutOptions = () => ({
+    ...zone(),
+    show: view() === "month" ? ("bars" as const) : ("both" as const),
+  });
   const weeks = createMemo(() => shownWeeks(view(), date(), merged.weekStartsOn));
   const dates = createMemo(() => weeks().flat());
   const layout = createMemo(() => layoutSchedule(events(), weeks(), layoutOptions()));
@@ -145,6 +148,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
         tracks: weeks().map((week) => week[0]!),
         length: weeks()[0]?.length ?? 1,
         step: 1,
+        wraps: true,
       },
       timed: { axis: "y", tracks: dates(), length: dayMinutes, step },
     } as const,
@@ -168,18 +172,19 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     },
     shift: (part, shift, details): boolean =>
       change(requestShift(part, shift), details) === "moved",
-    draw: props.onSlotSelect
-      ? ({ layer, track, start, end }, details) => {
-          if (closedAt === pressedAt) return;
-          const from = dates().indexOf(track);
-          props.onSlotSelect?.(
-            layer === "timed"
-              ? { start: timeAtMinute(track, start), end: timeAtMinute(track, end) }
-              : { start: dates()[from + start]!, end: dates()[from + end - 1]! },
-            details,
-          );
-        }
-      : undefined,
+    draw:
+      props.onSlotSelect && opened() === null
+        ? ({ layer, track, start, end }, details) => {
+            if (closedAt === pressedAt) return;
+            const from = dates().indexOf(track);
+            props.onSlotSelect?.(
+              layer === "timed"
+                ? { start: timeAtMinute(track, start), end: timeAtMinute(track, end) }
+                : { start: dates()[from + start]!, end: dates()[from + end - 1]! },
+              details,
+            );
+          }
+        : undefined,
     beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
     message: (type, part, shift) => {
       const event = shiftedTo(part, shift);

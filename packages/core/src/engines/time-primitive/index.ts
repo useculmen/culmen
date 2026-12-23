@@ -10,6 +10,7 @@ import {
 } from "@ui-sdk/core";
 import { createChange, type ChangeDetails, type ChangeSource } from "../../change.ts";
 
+export * from "./arrange-resources.ts";
 export * from "./arrange.ts";
 export { announce, keepFocus } from "@ui-sdk/core";
 
@@ -18,6 +19,7 @@ export interface SpanLayer {
   tracks: readonly string[];
   length: number;
   step: number;
+  wraps?: boolean;
 }
 
 export interface SpanShift {
@@ -267,6 +269,14 @@ export const timePrimitive = definePrimitive({
         store.set({ moving: null });
         say("cancel", moving.id, still);
       },
+      cancel: () => {
+        const { moving } = store.get();
+        if (!moving || moving.dropped) return;
+        stopDrag?.();
+        stopDrag = undefined;
+        store.set({ moving: null });
+        say("cancel", moving.id, still);
+      },
       bindSpan: (el: HTMLElement, id: string) => {
         elements.set(id, el);
         return () => {
@@ -310,10 +320,10 @@ export const timePrimitive = definePrimitive({
             const moving = current();
             const to = pointIn(layer, x, y);
             if (!moving || !to || !from) return;
-            const { axis, length, step } = layerAt(layer);
+            const { wraps, length, step } = layerAt(layer);
             const along = Math.round((to.along - from.along) / step) * step;
             const across = to.track - from.track;
-            const by = along + (axis === "x" ? across * length : 0);
+            const by = along + (wraps ? across * length : 0);
             const shift =
               edge === "start"
                 ? { across: 0, start: by, end: 0 }

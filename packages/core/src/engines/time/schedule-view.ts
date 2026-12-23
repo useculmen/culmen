@@ -73,7 +73,7 @@ export const timeAtMinute = (date: string, minute: number): string => {
 export const layoutSchedule = (
   events: readonly ScheduledEvent[],
   weeks: readonly (readonly string[])[],
-  { timeZone, bars: onlyBars = false }: Zone & { bars?: boolean } = {},
+  { timeZone, show = "both" }: Zone & { show?: "both" | "bars" | "hours" } = {},
 ): ScheduleLayout => {
   const layout: ScheduleLayout = { bars: [], timed: [] };
   const ids = new Set(events.map(({ id }) => id));
@@ -91,7 +91,8 @@ export const layoutSchedule = (
       while (count > 1 && ids.has(`${event.id}@${count}`));
       return count === 1 ? event.id : `${event.id}@${count}`;
     };
-    const bar = onlyBars || span.allDay || span.end - span.start >= dayMinutes * 60_000;
+    const long = span.end - span.start >= dayMinutes * 60_000;
+    const bar = show === "bars" || span.allDay || (long && show === "both");
     for (const { first: start, length } of shown) {
       if (last < start || first >= start + length) continue;
       if (bar) {

@@ -7,3 +7,4 @@ export * from "./schedule.ts";
 export * from "./tasks.ts";
 export * from "./task-plan.ts";
 export * from "./schedule-view.ts";
+export * from "./resource-view.ts";

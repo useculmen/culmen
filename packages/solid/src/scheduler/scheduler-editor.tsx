@@ -14,6 +14,7 @@ import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { Button } from "../button/button.tsx";
 import { DatePicker } from "../date-picker/date-picker.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { ignoreHeldPress } from "../moving.ts";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
 import { TimeField } from "../time-field/time-field.tsx";
@@ -72,6 +73,10 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
     setProblem(null);
     setEdited((current) => ({ ...current, [name]: value }));
   };
+  const owner = () => {
+    const chosen = [edited().resource, props.event.resource];
+    return chosen.find((entry) => props.resources?.some(({ id }) => id === entry)) ?? "";
+  };
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     const next = fields();
@@ -99,7 +104,7 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
       event: props.event.id,
       start,
       end,
-      ...(changed.resource !== undefined && { resource: changed.resource }),
+      ...(owner() !== props.event.resource && owner() !== "" && { resource: owner() }),
     };
     if (props.onMove(request, event) === "refused") {
       setProblem("refused");
@@ -114,6 +119,7 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
     >
       <Popover.Content
         class="culmen-scheduler__editor"
+        onKeyDown={ignoreHeldPress}
         anchor={props.anchor}
         finalFocus={() => (props.anchor.isConnected ? props.anchor : (props.returnTo() ?? null))}
       >
@@ -130,10 +136,8 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
                     size="sm"
                     label={props.resourceLabel ?? t("scheduler.resource")}
                     items={resources().map(({ id, label }) => ({ value: id, label }))}
-                    {...(!resources().some(({ id }) => id === props.event.resource) && {
-                      placeholder: t("scheduler.unassigned"),
-                    })}
-                    value={edited().resource ?? props.event.resource ?? ""}
+                    {...(owner() === "" && { placeholder: t("scheduler.unassigned") })}
+                    value={owner()}
                     onValueChange={set("resource")}
                   />
                 )}

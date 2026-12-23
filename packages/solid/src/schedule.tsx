@@ -312,35 +312,36 @@ export function ScheduleDetails<T extends ScheduledEvent>(props: {
   return (
     <Show when={props.schedule.Editor()}>
       {(Loaded) => (
-        <Show when={props.schedule.byId().get(props.schedule.opened() ?? "")}>
-          {(event) => {
-            const opened = untrack(event).id;
-            return (
-              <Dynamic
-                component={Loaded()}
-                event={event()}
-                when={props.schedule.format().when(event())}
-                anchor={props.schedule.anchor()!}
-                returnTo={() => props.returnTo(opened)}
-                timeZone={props.schedule.timeZone()}
-                editable={props.schedule.canMove(event())}
-                resources={props.resources}
-                resourceLabel={props.resourceLabel}
-                onMove={(request: EventMoveRequest, submitted: Event) =>
-                  props.schedule.change(
-                    request,
-                    createChange("submit", { source: "keyboard", event: submitted }),
-                  )
-                }
-                onClose={(cause: Event | undefined) => {
-                  props.onClose?.(cause);
-                  props.schedule.setOpened(null);
-                }}
-              >
-                {content(event)}
-              </Dynamic>
-            );
-          }}
+        <Show when={props.schedule.opened()} keyed>
+          {(opened) => (
+            <Show when={props.schedule.byId().get(opened)}>
+              {(event) => (
+                <Dynamic
+                  component={Loaded()}
+                  event={event()}
+                  when={props.schedule.format().when(event())}
+                  anchor={props.schedule.anchor()!}
+                  returnTo={() => props.returnTo(opened)}
+                  timeZone={props.schedule.timeZone()}
+                  editable={props.schedule.canMove(event())}
+                  resources={props.resources}
+                  resourceLabel={props.resourceLabel}
+                  onMove={(request: EventMoveRequest, submitted: Event) =>
+                    props.schedule.change(
+                      request,
+                      createChange("submit", { source: "keyboard", event: submitted }),
+                    )
+                  }
+                  onClose={(cause: Event | undefined) => {
+                    props.onClose?.(cause);
+                    if (props.schedule.opened() === opened) props.schedule.setOpened(null);
+                  }}
+                >
+                  {content(event)}
+                </Dynamic>
+              )}
+            </Show>
+          )}
         </Show>
       )}
     </Show>

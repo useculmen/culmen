@@ -1,0 +1,218 @@
+@import "./scheduler.css";
+
+@layer culmen.components {
+  .culmen-resource-timeline {
+    --culmen-resource-timeline-tick-size: 5rem;
+    --culmen-resource-timeline-name-size: 11rem;
+    --culmen-resource-timeline-lane-size: 1.75rem;
+    --culmen-resource-timeline-gap: 0.75rem;
+    --culmen-resource-timeline-rule: var(--culmen-color-border-default);
+    --culmen-resource-timeline-bg: var(--culmen-color-bg-surface);
+    --culmen-resource-timeline-head-size: 2.25rem;
+    --culmen-resource-timeline-ticks: 7;
+    --culmen-resource-timeline-rows: 1;
+    --culmen-resource-timeline-lanes: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-space-3);
+    container-type: inline-size;
+    box-sizing: border-box;
+    position: relative;
+    block-size: 100%;
+    max-block-size: 100vb;
+    min-block-size: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+    font-variant-numeric: tabular-nums;
+
+    &[data-view="week"] {
+      --culmen-resource-timeline-tick-size: 7rem;
+    }
+  }
+
+  .culmen-resource-timeline__viewport {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: var(--culmen-resource-timeline-head-size);
+    scroll-padding-inline-start: var(--culmen-resource-timeline-name-size);
+    isolation: isolate;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-resource-timeline-rule);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-resource-timeline-bg);
+
+    @container (inline-size < 44rem) {
+      --culmen-resource-timeline-name-size: 7rem;
+    }
+  }
+
+  .culmen-resource-timeline__head,
+  .culmen-resource-timeline__body {
+    min-inline-size: calc(
+      var(--culmen-resource-timeline-name-size) + var(--culmen-resource-timeline-ticks) *
+        var(--culmen-resource-timeline-tick-size)
+    );
+  }
+
+  .culmen-resource-timeline__head {
+    display: grid;
+    grid-template-columns:
+      var(--culmen-resource-timeline-name-size)
+      repeat(var(--culmen-resource-timeline-ticks), minmax(0, 1fr));
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    block-size: var(--culmen-resource-timeline-head-size);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-resource-timeline-rule);
+    background: var(--culmen-resource-timeline-bg);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-resource-timeline__corner,
+  .culmen-resource-timeline__tick {
+    overflow: hidden;
+    padding: var(--culmen-space-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-resource-timeline__corner {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    padding-inline: var(--culmen-space-3);
+    background: var(--culmen-resource-timeline-bg);
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-resource-timeline__tick[data-today] {
+    color: var(--culmen-color-accent-text);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-resource-timeline__body {
+    display: grid;
+    grid-template-columns: var(--culmen-resource-timeline-name-size) minmax(0, 1fr);
+  }
+
+  .culmen-resource-timeline__names,
+  .culmen-resource-timeline__events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-resource-timeline__names {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    border-inline-end: var(--culmen-border-width-hairline) solid
+      var(--culmen-resource-timeline-rule);
+    background: var(--culmen-resource-timeline-bg);
+  }
+
+  .culmen-resource-timeline__name,
+  .culmen-resource-timeline__track {
+    box-sizing: border-box;
+    block-size: calc(
+      var(--lanes) * var(--culmen-resource-timeline-lane-size) + var(--culmen-resource-timeline-gap)
+    );
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-resource-timeline-rule);
+  }
+
+  .culmen-resource-timeline__name {
+    display: flex;
+    align-items: safe center;
+    gap: var(--culmen-space-2);
+    overflow: hidden;
+    padding-inline: var(--culmen-space-3);
+    overflow-wrap: anywhere;
+    font-weight: var(--culmen-font-weight-medium);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-resource-timeline__area {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .culmen-resource-timeline__track {
+    background-image: linear-gradient(
+      to right,
+      transparent calc(100% - var(--culmen-border-width-hairline)),
+      var(--culmen-resource-timeline-rule) 0
+    );
+    background-size: calc(100% / var(--culmen-resource-timeline-ticks)) 100%;
+  }
+
+  .culmen-resource-timeline__events {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .culmen-resource-timeline__item,
+  .culmen-resource-timeline__drawn {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: calc(
+      (var(--above) + var(--lane, 0)) * var(--culmen-resource-timeline-lane-size) +
+        (var(--row) + 0.5) * var(--culmen-resource-timeline-gap)
+    );
+    inset-inline-start: calc(var(--start) * 100%);
+    inline-size: calc(var(--size) * 100%);
+    block-size: var(--culmen-resource-timeline-lane-size);
+  }
+
+  .culmen-resource-timeline__item {
+    min-inline-size: 1.5rem;
+    padding: var(--culmen-border-width-hairline);
+
+    &:has(> [data-moving]) {
+      z-index: 1;
+    }
+
+    > .culmen-scheduler__event {
+      overflow: clip;
+
+      > .culmen-scheduler__title {
+        position: sticky;
+        inset-inline-start: calc(var(--culmen-resource-timeline-name-size) + var(--culmen-space-2));
+      }
+
+      > .culmen-scheduler__edge {
+        inset-block: 0;
+        inline-size: 0.375rem;
+        cursor: ew-resize;
+
+        &[data-span-edge="start"] {
+          inset-inline-start: 0;
+        }
+
+        &[data-span-edge="end"] {
+          inset-inline-end: 0;
+        }
+      }
+    }
+  }
+
+  .culmen-resource-timeline__drawn {
+    border-radius: calc(var(--culmen-radius-control) / 2);
+    background: var(--culmen-color-accent-subtle);
+    pointer-events: none;
+  }
+
+  .culmen-resource-timeline__now {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--start) * 100%);
+    border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-color-danger-text);
+    pointer-events: none;
+  }
+}

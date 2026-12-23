@@ -3,6 +3,7 @@
 @import "./toggle.css";
 @import "./popover.css";
 @import "./date-picker.css";
+@import "./native-select.css";
 @import "./time-field.css";
 
 @layer culmen.components {
@@ -447,6 +448,10 @@
 
     > .culmen-button {
       justify-self: start;
+    }
+
+    > .culmen-scheduler__resource {
+      grid-column: 1 / -1;
     }
   }
 }
