@@ -1,4 +1,4 @@
-import { createMemo, For, merge, omit, Show, type ComponentProps } from "solid-js";
+import { createMemo, merge, omit, Show, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   Select as UiSelect,
@@ -25,6 +25,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/select";
+import { ChoiceList } from "../choice-list.tsx";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -68,6 +69,15 @@ function Option(props: { item: Choice }) {
     >
       {props.item.label}
     </SelectItem>
+  );
+}
+
+function Group(props: { label: string; children: JSX.Element }) {
+  return (
+    <SelectGroup class="culmen-select__group">
+      <SelectGroupLabel class="culmen-select__group-label">{props.label}</SelectGroupLabel>
+      {props.children}
+    </SelectGroup>
   );
 }
 
@@ -138,22 +148,7 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
             />
           </SelectTrigger>
         );
-        const options = () => (
-          <For each={entries()}>
-            {(entry) =>
-              "type" in entry ? (
-                <SelectGroup class="culmen-select__group">
-                  <SelectGroupLabel class="culmen-select__group-label">
-                    {entry.label}
-                  </SelectGroupLabel>
-                  <For each={entry.items}>{(item) => <Option item={item} />}</For>
-                </SelectGroup>
-              ) : (
-                <Option item={entry} />
-              )
-            }
-          </For>
-        );
+        const options = () => <ChoiceList entries={entries()} option={Option} group={Group} />;
         return (
           <UiSelect<string, boolean>
             {...state()}
