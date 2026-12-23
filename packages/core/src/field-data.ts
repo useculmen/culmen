@@ -30,6 +30,16 @@ export const choicesData = {
   },
 } as const satisfies Record<string, DataSpec>;
 
+export const describedChoicesData = {
+  items: {
+    ...choicesData.items,
+    of: {
+      ...choiceFields,
+      description: { type: "string", holds: "A line of explanation under the label" },
+    },
+  },
+} as const satisfies Record<string, DataSpec>;
+
 export const searchableChoicesData = {
   items: {
     ...choicesData.items,

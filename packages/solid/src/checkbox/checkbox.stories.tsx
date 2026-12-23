@@ -32,3 +32,7 @@ export const Disabled: Story = {
     </div>
   ),
 };
+
+export const Card: Story = {
+  args: { card: true, description: "About one message each month.", defaultChecked: true },
+};

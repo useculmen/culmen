@@ -67,7 +67,7 @@ export function describeCheckbox(
     });
 
     test("exposes every documented data attribute", () => {
-      const { root } = mount({ disabled: true, invalid: true, children: "Agree" });
+      const { root } = mount({ card: true, disabled: true, invalid: true, children: "Agree" });
       for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
     });
 

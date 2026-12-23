@@ -8,6 +8,7 @@ import { present } from "./present.ts";
 export interface ChoiceItem {
   value: string;
   label: string;
+  description?: string;
   disabled?: boolean;
 }
 
@@ -17,6 +18,7 @@ export interface ChoiceGroupProps
   extends FieldText, Omit<ComponentPropsWithRef<"fieldset">, "children" | "disabled"> {
   block: string;
   orientation: string;
+  card: boolean;
   required: boolean;
   disabled: boolean;
   invalid: boolean;
@@ -29,6 +31,7 @@ export const choiceItems = (items: ChoiceItems) =>
 export function ChoiceGroup({
   block,
   orientation,
+  card,
   required,
   disabled,
   invalid,
@@ -51,6 +54,7 @@ export function ChoiceGroup({
       aria-describedby={classes(descriptionId, errorId) || undefined}
       disabled={disabled}
       data-orientation={orientation}
+      data-card={card ? "" : undefined}
       data-required={required ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       data-invalid={invalid ? "" : undefined}

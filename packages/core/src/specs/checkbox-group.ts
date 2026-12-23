@@ -1,5 +1,5 @@
 import { checkedAction } from "../action-data.ts";
-import { choicesData, fieldData, nameData } from "../field-data.ts";
+import { describedChoicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../index.ts";
 
 const checkbox = (value: string, label: string, disabled = false) =>
@@ -12,6 +12,7 @@ export default defineSpec({
   summary:
     "Picks any number of options from a short list of native checkboxes, with a group label, help text and an error message.",
   behavior: [
+    "With card, each option is drawn as a box that is one target, for options that need a line of explanation.",
     "With required, scripted bindings ask for at least one option: the boxes are required until one is on.",
     "A form sends one entry under the group's name for each option that is on.",
     "Agents turn each option on or off by its label.",
@@ -25,11 +26,12 @@ export default defineSpec({
   },
   props: {
     orientation: { type: ["vertical", "horizontal"], default: "vertical" },
+    card: { type: "boolean", default: false },
     required: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
-  data: { ...fieldData, ...nameData, ...choicesData },
+  data: { ...fieldData, ...nameData, ...describedChoicesData },
   state: {
     value: { type: "string[]", holds: "The values of the options that are on" },
   },
@@ -43,6 +45,7 @@ export default defineSpec({
     },
     attributes: {
       orientation: "data-orientation",
+      card: ["data-card", { on: ".culmen-checkbox", name: "data-card" }],
       required: ["data-required", { on: "input", name: "required" }],
       disabled: [
         "data-disabled",
@@ -58,7 +61,13 @@ export default defineSpec({
     },
     forward: "input",
   },
-  dataAttributes: ["data-orientation", "data-required", "data-disabled", "data-invalid"],
+  dataAttributes: [
+    "data-orientation",
+    "data-card",
+    "data-required",
+    "data-disabled",
+    "data-invalid",
+  ],
   cssVars: ["--culmen-checkbox-group-gap"],
   keyboard: { Tab: "move to the next checkbox", Space: "toggle the focused checkbox" },
   a11y: {

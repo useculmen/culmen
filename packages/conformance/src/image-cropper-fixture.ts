@@ -1,0 +1,1 @@
+export const cropperPicture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#8ecae6"/><circle cx="430" cy="110" r="50" fill="#ffb703"/><path d="M0 400V300L170 140l130 130 80-70 220 200z" fill="#219ebc"/></svg>')}`;

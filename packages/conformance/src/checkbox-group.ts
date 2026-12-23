@@ -79,7 +79,7 @@ export function describeCheckboxGroup(render: Render, { scripted = true } = {}) 
     );
 
     test("exposes every documented data attribute", () => {
-      const { root } = mount({ required: true, disabled: true, invalid: true });
+      const { root } = mount({ card: true, required: true, disabled: true, invalid: true });
       for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
     });
 

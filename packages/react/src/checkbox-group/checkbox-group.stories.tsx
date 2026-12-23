@@ -33,3 +33,15 @@ export const Invalid: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultValue: ["email"] } };
+
+export const Cards: Story = {
+  args: {
+    card: true,
+    items: [
+      { value: "mentions", label: "Mentions", description: "When someone writes your name." },
+      { value: "reviews", label: "Reviews", description: "When a change waits for you." },
+      { value: "digest", label: "Weekly digest", description: "Every Monday morning." },
+    ],
+    defaultValue: ["mentions"],
+  },
+};

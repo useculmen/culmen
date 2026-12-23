@@ -9,6 +9,7 @@ import type { RadioGroupProps } from "./types.ts";
 
 export function RadioGroup({
   orientation = "vertical",
+  card = false,
   required = false,
   disabled = false,
   invalid = false,
@@ -20,7 +21,7 @@ export function RadioGroup({
   ref,
   ...rest
 }: RadioGroupProps) {
-  const ownName = useId();
+  const id = useId();
   const root = useRef<HTMLFieldSetElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
   const last = useRef<string>(undefined);
@@ -54,11 +55,12 @@ export function RadioGroup({
       aria-required={required ? "true" : undefined}
       aria-invalid={invalid ? "true" : undefined}
       orientation={orientation}
+      card={card}
       required={required}
       disabled={disabled}
       invalid={invalid}
     >
-      {choiceItems(items).map((item) => (
+      {choiceItems(items).map((item, index) => (
         <label
           key={item.value}
           className="culmen-radio-group__item"
@@ -67,10 +69,14 @@ export function RadioGroup({
           <input
             className="culmen-radio-group__input"
             type="radio"
-            name={name ?? ownName}
+            name={name ?? id}
             value={item.value}
             required={required}
             disabled={item.disabled}
+            {...(item.description && {
+              "aria-labelledby": `${id}-text-${index}`,
+              "aria-describedby": `${id}-help-${index}`,
+            })}
             {...(value === undefined
               ? { defaultChecked: item.value === defaultValue }
               : { checked: item.value === value })}
@@ -81,7 +87,17 @@ export function RadioGroup({
               else last.current = item.value;
             }}
           />
-          <span className="culmen-radio-group__text">{item.label}</span>
+          <span
+            className="culmen-radio-group__text"
+            id={item.description ? `${id}-text-${index}` : undefined}
+          >
+            {item.label}
+          </span>
+          {item.description && (
+            <span className="culmen-radio-group__item-description" id={`${id}-help-${index}`}>
+              {item.description}
+            </span>
+          )}
         </label>
       ))}
     </ChoiceGroup>

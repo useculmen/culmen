@@ -15,6 +15,10 @@ const modules = import.meta.glob<Parameters<typeof composeStories>[0]>("./**/*.s
   eager: true,
 });
 
+type Story = ComponentType & {
+  parameters: { screenshot?: { width: number; height: number } };
+};
+
 let dispose: (() => void) | undefined;
 
 const show = (Story: ComponentType, mode: string) => {
@@ -35,7 +39,7 @@ afterEach(() => {
 
 describe.each(Object.entries(modules))("%s", (path, module) => {
   const component = path.split("/")[1];
-  const stories = Object.entries(composeStories(module)) as [string, ComponentType][];
+  const stories = Object.entries(composeStories(module)) as unknown as [string, Story][];
   describe.each(["light", "dark"])("in %s mode", (mode) => {
     test.each(stories)("%s passes axe", async (_name, Story) => {
       show(Story, mode);
@@ -48,7 +52,8 @@ describe.each(Object.entries(modules))("%s", (path, module) => {
     test.runIf(inject("screenshots")).each(stories)(
       "%s looks the same as in Solid",
       async (name, Story) => {
-        await page.viewport(416, 896);
+        const { width, height } = Story.parameters.screenshot ?? { width: 416, height: 896 };
+        await page.viewport(width, height);
         const host = show(Story, mode);
         await document.fonts.ready;
         await commands.movePointerAway();

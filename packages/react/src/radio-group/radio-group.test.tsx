@@ -43,3 +43,18 @@ test("keeps the choice when the default option leaves and comes back", async () 
   dispose();
   container.remove();
 });
+
+test("a card is one target and reads its description after its name", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const items = [
+    { value: "free", label: "Free", description: "One project." },
+    { value: "pro", label: "Pro", description: "Any number of projects." },
+  ];
+  const dispose = mount(<RadioGroup card label="Plan" items={items} />, container);
+  await userEvent.click(container.querySelectorAll(".culmen-radio-group__item-description")[1]!);
+  const input = container.querySelector<HTMLInputElement>("input:checked")!;
+  await expect.element(input).toHaveAccessibleName("Pro");
+  await expect.element(input).toHaveAccessibleDescription("Any number of projects.");
+  dispose();
+  container.remove();
+});
