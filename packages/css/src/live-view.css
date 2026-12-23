@@ -1,0 +1,141 @@
+@import "./button.css";
+@import "./icon.css";
+
+@layer culmen.components {
+  .culmen-live-view {
+    --culmen-live-view-ratio: 16 / 10;
+    --culmen-live-view-bg: var(--culmen-color-bg-canvas);
+    --culmen-live-view-border: var(--culmen-color-border-default);
+    --culmen-live-view-pointer: var(--culmen-color-accent-bg);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+
+    &[data-control="person"] {
+      --culmen-live-view-border: var(--culmen-color-accent-bg);
+    }
+
+    &[data-status="failed"] {
+      --culmen-live-view-border: var(--culmen-color-danger-border);
+    }
+  }
+
+  .culmen-live-view__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--culmen-space-3);
+    min-block-size: var(--culmen-size-control-sm);
+  }
+
+  .culmen-live-view__title,
+  .culmen-live-view__address,
+  .culmen-live-view__status {
+    margin: 0;
+  }
+
+  .culmen-live-view__title {
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-live-view__address {
+    grid-row: 2;
+    overflow: hidden;
+    color: var(--culmen-color-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-live-view__control {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .culmen-live-view__screen {
+    position: relative;
+    aspect-ratio: var(--culmen-live-view-ratio);
+    overflow: hidden;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-live-view-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-live-view-bg);
+
+    .culmen-live-view[data-control="person"] > & {
+      outline: var(--culmen-border-width-hairline) solid var(--culmen-live-view-border);
+    }
+  }
+
+  .culmen-live-view__content {
+    block-size: 100%;
+    overflow: auto;
+
+    > :is(img, video, canvas, iframe) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      border: 0;
+      object-fit: contain;
+    }
+
+    .culmen-live-view[data-control="agent"] > * > & {
+      user-select: none;
+    }
+
+    .culmen-live-view:is([data-status="preparing"], [data-status="done"], [data-status="failed"])
+      > *
+      > & {
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-live-view__pointer {
+    --culmen-live-view-x: 0;
+    --culmen-live-view-y: 0;
+
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    direction: ltr;
+    pointer-events: none;
+  }
+
+  .culmen-live-view__pointer > .culmen-live-view__cursor {
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--culmen-live-view-pointer);
+    filter: drop-shadow(0 0 1px var(--culmen-color-bg-surface));
+    rotate: -30deg;
+    transform-origin: 50% 15%;
+    translate: calc(var(--culmen-live-view-x) * 100cqw - 50%)
+      calc(var(--culmen-live-view-y) * 100cqh - 15%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 0.2s ease-out;
+    }
+  }
+
+  .culmen-live-view__status {
+    color: var(--culmen-color-fg-muted);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    .culmen-live-view[data-control="person"] > & {
+      color: var(--culmen-color-accent-text);
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+
+    .culmen-live-view[data-status="failed"] > & {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+}

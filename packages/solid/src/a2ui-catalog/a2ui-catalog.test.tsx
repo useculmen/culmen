@@ -125,6 +125,17 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   DataTable: { caption: "Seats", columns, data: rows },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
+  RunTimeline: {
+    items: [
+      {
+        id: "a",
+        title: "Seat",
+        status: "done",
+        start: 0,
+        spans: [{ status: "working", start: 0, end: 1000 }],
+      },
+    ],
+  },
   RunTree: {
     items: [
       {

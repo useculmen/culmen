@@ -105,7 +105,9 @@ type Decision =
   | { type: "request.closed"; requestId: string; how: "answered"; answer: Answer }
   | { type: "comment"; anchor: Anchor; body: string }
   | { type: "comment.resolved"; commentId: string }
-  | { type: "comment.reopened"; commentId: string };
+  | { type: "comment.reopened"; commentId: string }
+  | { type: "control.taken" }
+  | { type: "control.returned"; note?: string };
 
 interface Reported {
   id: string;
@@ -128,6 +130,7 @@ export type RunEvent = Logged & (Change | (Decision & { by: Actor }));
 
 export type RunCommand = { runId: string } & (
   | { type: "pause" | "resume" | "cancel" | "take-over" }
+  | { type: "give-back"; note?: string }
   | { type: "answer"; requestId: string; answer: Answer }
 );
 

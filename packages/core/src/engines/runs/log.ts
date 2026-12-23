@@ -1,5 +1,12 @@
 import type { Actor, Answer, DecidedEvent, ReportedEvent, RunEvent, RunRequest } from "./events.ts";
-import { applyRunEvent, isRequestOpen, noRuns, type RunsState } from "./state.ts";
+import {
+  applyRunEvent,
+  isRequestOpen,
+  isRunEnded,
+  noRuns,
+  openTakeover,
+  type RunsState,
+} from "./state.ts";
 
 export interface RunLogOptions {
   events?: readonly RunEvent[];
@@ -30,6 +37,8 @@ const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
 
 const keyOf = (event: { runId: string; id: string }) =>
   JSON.stringify([event.runId, event.id, "by" in event]);
+
+const isSameActor = (a: Actor, b: Actor) => a.kind === b.kind && a.id === b.id;
 
 const isAllowed = (request: RunRequest, answer: Answer) => {
   if (request.kind === "approval" && answer.kind === "approval") {
@@ -102,6 +111,13 @@ export function createRunLog({
           ?.requests.find(({ request }) => request.id === event.requestId);
         if (!entry || !isRequestOpen(entry, event.at ?? now())) return undefined;
         if (!isAllowed(entry.request, event.answer)) return undefined;
+      }
+      if (event.type === "control.taken" || event.type === "control.returned") {
+        const run = state.runs.get(event.runId);
+        if (!run) return undefined;
+        const holder = openTakeover(run)?.by;
+        const canTake = !isRunEnded(run.status) && !(holder && isSameActor(holder, by));
+        if (event.type === "control.taken" ? !canTake : !holder) return undefined;
       }
       return append({ ...event, by });
     },

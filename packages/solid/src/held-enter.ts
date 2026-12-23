@@ -1,0 +1,3 @@
+export const ignoreHeldEnter = (event: KeyboardEvent) => {
+  if (event.repeat && event.key === "Enter") event.preventDefault();
+};

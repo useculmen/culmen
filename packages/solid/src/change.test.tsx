@@ -6,6 +6,8 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { Handoff } from "./handoff/handoff.tsx";
+import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
@@ -56,6 +58,7 @@ import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Reasoning } from "./reasoning/reasoning.tsx";
+import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { Select } from "./select/select.tsx";
@@ -151,6 +154,25 @@ const treeItem = (container: HTMLElement) =>
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
 
+const timelineRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-timeline__title")!;
+const runTimeline = (props: Partial<RunTimelineProps>) => (
+  <RunTimeline
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "done",
+        start: 0,
+        spans: [{ status: "working", start: 0, end: 60_000 }],
+        children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
+      },
+    ]}
+    defaultTime={30_000}
+    {...props}
+  />
+);
+
 const runRow = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
 const runTree = (props: Partial<RunTreeProps>) => (
@@ -219,6 +241,8 @@ const panelPart = (selector: string) => (container: HTMLElement) =>
 const previousVersion = panelPart(".culmen-artifact-panel__step");
 const lastView = panelPart('[role="tab"]:last-of-type');
 const closePanel = panelPart(".culmen-artifact-panel__close");
+const liveControl = panelPart(".culmen-live-view__control");
+const handoffDecline = panelPart(".culmen-handoff__decline");
 
 describeChanges([
   {
@@ -822,6 +846,31 @@ start();`)}
     )),
   },
   {
+    name: "RunTimeline",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(timelineRow(container)),
+    press: timelineRow,
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-selected"),
+    ...view((change) => runTimeline({ onValueChange: change })),
+  },
+  {
+    name: "RunTimeline branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=row]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTimeline({ onExpandedChange: change })),
+  },
+  {
+    name: "RunTimeline moment",
+    ...stepped,
+    ...view((change) => runTimeline({ onTimeChange: change })),
+  },
+  {
     name: "RunTree",
     reason: "item-press",
     source: "mouse",
@@ -1034,6 +1083,24 @@ start();`)}
     press: closePanel,
     shown: text,
     ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
+  {
+    name: "LiveView control",
+    reason: "take-over-press",
+    source: "mouse",
+    act: (container) => userEvent.click(liveControl(container)),
+    press: liveControl,
+    shown: text,
+    ...view((change) => <LiveView title="Browser" onControlChange={change} />),
+  },
+  {
+    name: "Handoff status",
+    reason: "decline-press",
+    source: "mouse",
+    act: (container) => userEvent.click(handoffDecline(container)),
+    press: handoffDecline,
+    shown: text,
+    ...view((change) => <Handoff title="Sign in" from="Order agent" onStatusChange={change} />),
   },
 ]);
 
