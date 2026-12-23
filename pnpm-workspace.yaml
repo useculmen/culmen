@@ -40,6 +40,7 @@ catalog:
   "colorjs.io": 0.7.1
   "d3-scale": 4.0.3
   "d3-shape": 3.2.1
+  "emojibase-data": 18.0.0
   "eslint-plugin-solid": 0.20.1
   "fit-curve": 0.2.0
   "marked": 18.4.2
