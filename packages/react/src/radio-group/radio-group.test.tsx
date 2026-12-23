@@ -2,7 +2,7 @@ import "@culmen/css/radio-group.css";
 import { describeRadioGroup, radioGroupItems } from "@culmen/conformance/radio-group";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { mount } from "../story-support/mount.tsx";
+import { mount, mountWith } from "../story-support/mount.tsx";
 import { RadioGroup } from "./radio-group.tsx";
 
 describeRadioGroup(({ class: className, ...props }, container) =>
@@ -27,4 +27,19 @@ test.each([
   expect(plan()).toBe("value" in given ? "Pro" : "Free");
   dispose();
   form.remove();
+});
+
+test("keeps the choice when the default option leaves and comes back", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith(
+    ["Weekly", "Monthly"],
+    (items) => <RadioGroup label="Billing" defaultValue="Weekly" items={items} />,
+    container,
+  );
+  await userEvent.click(container.querySelector('input[value="Monthly"]')!);
+  set(["Monthly"]);
+  set(["Weekly", "Monthly"]);
+  expect(container.querySelector<HTMLInputElement>("input:checked")!.value).toBe("Monthly");
+  dispose();
+  container.remove();
 });

@@ -34,7 +34,12 @@ export function RadioGroup({
   const follow = () => {
     last.current = picked();
   };
-  useLayoutEffect(follow, [items, value, defaultValue]);
+  const keep = () => {
+    const isOffered = radios().some((radio) => radio.value === last.current);
+    if (value === undefined && isOffered) show(last.current);
+    follow();
+  };
+  useLayoutEffect(keep, [items, value, defaultValue]);
   useFormReset(root, () => {
     show(value === undefined ? picked() : value);
     follow();
