@@ -16,7 +16,13 @@
     box-sizing: border-box;
     inline-size: min(var(--culmen-toast-width) + 2 * var(--culmen-space-4), 100vi);
     margin: 0;
-    padding: var(--culmen-space-4);
+    padding-block: max(var(--culmen-space-4), env(safe-area-inset-top, 0px))
+      max(var(--culmen-space-4), env(safe-area-inset-bottom, 0px));
+    padding-inline: max(
+      var(--culmen-space-4),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
     overflow: visible;
     border: 0;
     background: transparent;

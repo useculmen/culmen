@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Offers a short list of actions and options from a button, chosen with the pointer or the keyboard.",
   behavior: [
+    "On a small touch screen the menu opens as a sheet from the bottom edge, and a submenu takes its place.",
     "Checkbox items toggle an option and radio items pick one of a group, both keeping the menu open.",
     "An item or a submenu trigger can lead with a decorative icon, and the other labels in that menu then line up with its label.",
   ],

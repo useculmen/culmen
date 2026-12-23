@@ -51,12 +51,53 @@
     }
   }
 
+  .culmen-menu[data-presentation="sheet"] {
+    --culmen-menu-item-space: var(--culmen-space-3);
+
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: calc(var(--available-height) - var(--culmen-space-12));
+    padding: var(--culmen-space-2);
+    padding-block-end: max(var(--culmen-space-2), env(safe-area-inset-bottom, 0px));
+    border-width: 0;
+    border-block-start-width: var(--culmen-border-width-hairline);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    font-size: 1rem;
+    transition: none;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 1;
+      scale: none;
+    }
+
+    &::before {
+      content: "";
+      display: block;
+      inline-size: var(--culmen-space-10);
+      block-size: var(--culmen-space-1);
+      margin-block-end: var(--culmen-space-2);
+      margin-inline: auto;
+      border-radius: var(--culmen-space-1);
+      background: var(--culmen-color-border-control);
+    }
+
+    & .culmen-menu__group-label {
+      padding-inline: var(--culmen-space-3);
+    }
+
+    & .culmen-menu__item {
+      min-block-size: 2.75rem;
+    }
+  }
+
   .culmen-menu__item {
     display: flex;
     align-items: center;
     gap: var(--culmen-space-2);
     min-block-size: var(--culmen-size-control-sm);
-    padding-inline: var(--culmen-space-2);
+    padding-inline: var(--culmen-menu-item-space, var(--culmen-space-2));
     border-radius: var(--culmen-radius-control);
     cursor: default;
     outline: none;
@@ -115,7 +156,9 @@
     & > .culmen-menu__item,
     & > .culmen-menu__group > .culmen-menu__item {
       &:not([aria-checked], :has(> .culmen-menu__icon)) {
-        padding-inline-start: calc(2 * var(--culmen-space-2) + 1em);
+        padding-inline-start: calc(
+          var(--culmen-menu-item-space, var(--culmen-space-2)) + var(--culmen-space-2) + 1em
+        );
       }
     }
   }
@@ -143,6 +186,29 @@
 
   .culmen-menu__context-trigger {
     -webkit-touch-callout: none;
+  }
+
+  .culmen-menu[data-presentation="sheet"] {
+    & > .culmen-menu {
+      max-block-size: none;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    & > .culmen-menu__sub-trigger[data-open] {
+      color: var(--culmen-color-fg-muted);
+
+      &::after {
+        order: -1;
+        margin-inline-start: 0;
+        rotate: 180deg;
+      }
+    }
   }
 
   .culmen-menu__group-label {

@@ -1,20 +1,23 @@
 "use client";
 
-import { attributeChange } from "@culmen/core";
+import { attributeChange, drawerMessages } from "@culmen/core";
 import {
   Drawer as DrawerRoot,
   DrawerBackdrop as DrawerBackdropPart,
   DrawerClose as DrawerClosePart,
   DrawerContent as DrawerContentPart,
   DrawerDescription as DrawerDescriptionPart,
+  DrawerHandle as DrawerHandlePart,
   DrawerTitle as DrawerTitlePart,
   DrawerTrigger as DrawerTriggerPart,
 } from "@ui-sdk/react/drawer";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { useMessages } from "../locale/locale.tsx";
 import type {
   DrawerCloseProps,
   DrawerContentProps,
+  DrawerHandleProps,
   DrawerRootProps,
   DrawerTextProps,
   DrawerTriggerProps,
@@ -50,6 +53,17 @@ export function Content({ className, ...rest }: DrawerContentProps) {
       <DrawerBackdropPart className="culmen-drawer__backdrop" />
       <DrawerContentPart {...rest} className={classes("culmen-drawer", className)} />
     </>
+  );
+}
+
+export function Handle({ className, ...rest }: DrawerHandleProps) {
+  const { t } = useMessages(drawerMessages);
+  return (
+    <DrawerHandlePart
+      aria-label={t("drawer.resize")}
+      {...rest}
+      className={classes("culmen-drawer__handle", className)}
+    />
   );
 }
 

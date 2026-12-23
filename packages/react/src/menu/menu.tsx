@@ -37,10 +37,11 @@ import type {
   MenuTriggerProps,
 } from "./types.ts";
 
-export function Root({ onOpenChange, ...rest }: MenuRootProps) {
+export function Root({ presentation = "auto", onOpenChange, ...rest }: MenuRootProps) {
   return (
     <MenuRoot
       {...rest}
+      presentation={presentation}
       onOpenChange={(open, details) => onOpenChange?.(open, attributeChange(details))}
     />
   );

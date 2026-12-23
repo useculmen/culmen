@@ -6,7 +6,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     min-block-size: 100%;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     background: var(--culmen-color-bg-canvas);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -46,7 +49,8 @@
     align-items: center;
     gap: var(--culmen-space-2);
     box-sizing: border-box;
-    min-block-size: var(--culmen-app-shell-header-height);
+    min-block-size: calc(var(--culmen-app-shell-header-height) + env(safe-area-inset-top, 0px));
+    padding-block-start: env(safe-area-inset-top, 0px);
     padding-inline: var(--culmen-space-4);
     border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
     background: var(--culmen-app-shell-header-bg);

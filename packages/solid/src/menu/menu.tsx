@@ -201,7 +201,8 @@ function Separator(props: MenuSeparatorProps) {
 }
 
 function Root(props: MenuRootProps) {
-  return <MenuRoot {...attributeChanges(props, "onOpenChange")} />;
+  const merged = merge({ presentation: "auto" } as const, props);
+  return <MenuRoot {...attributeChanges(merged, "onOpenChange")} />;
 }
 
 export const Menu = {

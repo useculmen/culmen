@@ -11,7 +11,7 @@ import {
   shape,
   visibleIn,
 } from "./overlay.ts";
-import { afterEach, beforeAll, describe, expect, test } from "vitest";
+import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
 export interface DrawerContract extends SpecProps<typeof spec> {
@@ -19,6 +19,8 @@ export interface DrawerContract extends SpecProps<typeof spec> {
   title: string;
   description: string;
   defaultOpen?: boolean;
+  snapPoints?: number[];
+  onSnapPointChange?: (point: unknown) => void;
 }
 
 export type Render = (props: DrawerContract, container: HTMLElement) => () => void;
@@ -39,6 +41,9 @@ export const renderDrawerMarkup: Render = (props, container) => {
 const sides = spec.props.side.type;
 
 const drawer = () => document.querySelector<HTMLElement>(".culmen-drawer");
+
+const heightInTenths = () =>
+  Math.round(10 * (1 - drawer()!.getBoundingClientRect().top / innerHeight));
 
 const open = () => isOpen(drawer()?.closest("[popover]") ?? null);
 
@@ -184,6 +189,19 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         expect(document.activeElement).toBe(trigger);
       },
     );
+  });
+
+  test.runIf(scripted)("rests at its set heights, moved by its handle and arrow keys", async () => {
+    const onSnapPointChange = vi.fn();
+    await mount({ defaultOpen: true, side: "bottom", snapPoints: [0.4, 0.8], onSnapPointChange });
+    await expect.poll(heightInTenths).toBe(4);
+    const handle = page.getByRole("button", { name: "Resize" });
+    await userEvent.click(handle);
+    await expect.poll(heightInTenths).toBe(8);
+    (handle.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(heightInTenths).toBe(4);
+    expect(onSnapPointChange.mock.calls.flat()).toEqual([0.8, 0.4]);
   });
 
   describe("Drawer in forced colors", () => {
