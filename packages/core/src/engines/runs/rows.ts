@@ -1,17 +1,26 @@
 import { newestVersion, type ArtifactRow, type ArtifactVersionRow } from "../../artifact-panel.ts";
 import type { AttentionRow } from "../../attention-inbox.ts";
 import type { PlanComment, PlanReviewState, PlanVersion } from "../../plan-review.ts";
+import type { RunSpan, RunTimelineRow } from "../../run-timeline.ts";
 import type { RunRow } from "../../run-tree.ts";
 import type { ApprovalDecision, ApprovalOption, ArtifactRef } from "./events.ts";
 import {
   anchorStatus,
   attentionItems,
+  childRuns,
   runTree,
   usageOf,
   type AttentionItem,
   type RunNode,
 } from "./selectors.ts";
-import { isRequestOpen, type RequestState, type RunsState, type RunState } from "./state.ts";
+import {
+  isRequestOpen,
+  isRunEnded,
+  type RequestState,
+  type RunsState,
+  type RunState,
+  type StatusChange,
+} from "./state.ts";
 
 export interface UsageRow {
   used: number;
@@ -53,6 +62,66 @@ const runRow = ({ run, children, openRequests }: RunNode): RunRow => ({
 });
 
 export const runRows = (state: RunsState, now: number): RunRow[] => runTree(state, now).map(runRow);
+
+const spansOf = (statuses: readonly StatusChange[]): RunSpan[] =>
+  statuses.flatMap(({ status, at }, index) => {
+    if (status === "idle" || status === "done" || status === "canceled") return [];
+    const end = statuses[index + 1]?.at ?? (status === "error" ? at : undefined);
+    return [{ status, start: at, ...(end === undefined ? {} : { end }) }];
+  });
+
+const endedWithRun = (call: readonly StatusChange[], run: RunState): readonly StatusChange[] => {
+  const last = call.at(-1)!;
+  if (isRunEnded(last.status)) return call;
+  const end =
+    run.statuses.find(({ status, at }) => isRunEnded(status) && at >= last.at) ??
+    (isRunEnded(run.status) ? last : undefined);
+  return end ? [...call, { status: "canceled", at: end.at }] : call;
+};
+
+const toolCallRows = (run: RunState): RunTimelineRow[] => {
+  const tools = new Map(
+    run.messages.flatMap(({ parts }) =>
+      parts.flatMap((part) => (part.type === "tool-call" ? [[part.id, part.tool] as const] : [])),
+    ),
+  );
+  return run.toolCalls.flatMap(({ id, statuses: own }) => {
+    const title = tools.get(id);
+    if (title === undefined) return [];
+    const statuses = endedWithRun(own, run);
+    return [
+      {
+        id: JSON.stringify([run.id, id]),
+        title,
+        kind: "tool-call",
+        status: statuses.at(-1)!.status,
+        start: statuses[0]!.at,
+        spans: spansOf(statuses),
+      },
+    ];
+  });
+};
+
+export const runTimelineRows = (state: RunsState): RunTimelineRow[] => {
+  const runsUnder = childRuns(state);
+  const rowsUnder = (parentId?: string): RunTimelineRow[] =>
+    runsUnder(parentId).map((run) => {
+      const children = [...toolCallRows(run), ...rowsUnder(run.id)].toSorted(
+        (a, b) => a.start - b.start,
+      );
+      return {
+        id: run.id,
+        title: run.title ?? run.id,
+        kind: "run",
+        status: run.status,
+        start: run.statuses[0]!.at,
+        spans: spansOf(run.statuses),
+        ...(run.agentId === undefined ? {} : { agent: run.agentId }),
+        ...(children.length === 0 ? {} : { children }),
+      };
+    });
+  return rowsUnder();
+};
 
 const currencyCode = /^[a-z]{3}$/i;
 

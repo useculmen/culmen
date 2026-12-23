@@ -34,7 +34,7 @@ export const ancestorsOf = ({ runs }: RunsState, id: string): string[] => {
   return [...seen].slice(1);
 };
 
-export const runTree = (state: RunsState, now: number): RunNode[] => {
+export const childRuns = (state: RunsState) => {
   const children = new Map<string | undefined, RunState[]>();
   for (const run of [...state.runs.values()].toSorted(byStart)) {
     const { parentId } = run;
@@ -45,8 +45,13 @@ export const runTree = (state: RunsState, now: number): RunNode[] => {
     const key = nested ? parentId : undefined;
     children.set(key, [...(children.get(key) ?? []), run]);
   }
-  const nodesUnder = (parentId: string | undefined): RunNode[] =>
-    (children.get(parentId) ?? []).map((run) => {
+  return (parentId?: string): readonly RunState[] => children.get(parentId) ?? [];
+};
+
+export const runTree = (state: RunsState, now: number): RunNode[] => {
+  const runsUnder = childRuns(state);
+  const nodesUnder = (parentId?: string): RunNode[] =>
+    runsUnder(parentId).map((run) => {
       const nodes = nodesUnder(run.id);
       return {
         run,
@@ -57,7 +62,7 @@ export const runTree = (state: RunsState, now: number): RunNode[] => {
         ),
       };
     });
-  return nodesUnder(undefined);
+  return nodesUnder();
 };
 
 export const attentionItems = (state: RunsState, now: number): AttentionItem[] => {

@@ -1,11 +1,15 @@
 import { expect, test } from "vitest";
 import {
   attentionItems,
+  attentionRows,
   createRunLog,
+  createRunReplay,
+  runTimelineRows,
   type Actor,
   type Answer,
   type PlanEntry,
   type RunLog,
+  type RunsState,
   type RunState,
 } from "../engines/runs/index.ts";
 import { createAcpClient, type AcpClientOptions } from "./acp.ts";
@@ -103,8 +107,7 @@ const approval = [
 
 const approve: Answer = { kind: "approval", decision: "approve", optionId: "yes" };
 
-const throughAgUi = async () => {
-  const log = createRunLog({ now: at });
+const throughAgUi = async (log = createRunLog({ now: at })) => {
   const receive = createAgUiStream(log, {
     ...options,
     readState,
@@ -131,8 +134,7 @@ const entries = (first: string, second: string) => ({
 });
 const text = (value: string) => ({ type: "text", text: value });
 
-const throughAcp = async () => {
-  const log = createRunLog({ now: at });
+const throughAcp = async (log = createRunLog({ now: at })) => {
   let waiting: string[] = [];
   let outcome: unknown;
   const update = (sessionId: string, sessionUpdate: string, fields: object) =>
@@ -214,6 +216,29 @@ test("gives the same runs through both protocols", async () => {
     "tool-call",
   ]);
   expect([agUi.waiting, acp.waiting]).toEqual([["c2"], ["c2"]]);
+});
+
+const view = (state: RunsState, time: number) => ({
+  state,
+  waiting: attentionRows(state, time),
+  timeline: runTimelineRows(state),
+});
+
+test.each([
+  ["AG-UI", throughAgUi],
+  ["Agent Client Protocol", throughAcp],
+])("replays a saved %s run to every moment as it was live", async (_name, run) => {
+  let clock = 0;
+  const log = createRunLog({ now: () => (clock += 0.5), snapshotEvery: 7 });
+  const seen = new Map<number, unknown>();
+  log.subscribe(({ at: time }) => seen.set(time, view(log.state(), time)));
+  await run(log);
+  const saved = JSON.parse(JSON.stringify(log.events()));
+  const replay = createRunReplay(createRunLog({ events: saved, snapshotEvery: 5 }));
+  expect(seen.size).toBeGreaterThan(20);
+  for (const [time, live] of [...seen].toReversed())
+    expect(view(replay.stateAt(time), time)).toEqual(live);
+  expect(replay.stateAt(0).runs.size).toBe(0);
 });
 
 test("reports the usage each protocol sends", async () => {

@@ -1,13 +1,18 @@
 import { expect, test } from "vitest";
+import type { ToolCallState } from "../../tool-call.ts";
 import {
   artifactRows,
   attentionRowId,
   attentionRows,
   createRunLog,
+  createRunReplay,
   planReviewRow,
   runRows,
+  runTimelineRows,
   usageRow,
+  type MessageChange,
   type ReportedEvent,
+  type RunStatus,
 } from "./index.ts";
 
 type Change<E = ReportedEvent> = E extends ReportedEvent ? Omit<E, "id" | "runId"> : never;
@@ -266,4 +271,201 @@ test("gathers the versions of each artifact of one run under its newest title an
   ]);
   expect(artifactRows(log.state(), "db")).toMatchObject([{ id: "sql" }]);
   expect(artifactRows(log.state(), "unknown")).toEqual([]);
+});
+
+test("shows when each run and tool call worked, waited and failed", () => {
+  const { log, report } = setup();
+  const start = (runId: string, at: number, parentId?: string) =>
+    report(runId, {
+      type: "run.started",
+      at,
+      agentId: `${runId}-agent`,
+      title: runId,
+      ...(parentId === undefined ? {} : { parentId }),
+    });
+  const state = (runId: string, at: number, next: RunStatus) =>
+    report(runId, { type: "run.state", at, state: next });
+  const call = (at: number, next: ToolCallState) =>
+    report("lead", {
+      type: "message",
+      at,
+      change: {
+        type: "message",
+        message: {
+          id: "m",
+          from: "assistant",
+          parts: [{ type: "tool-call", id: "c", tool: "deploy", state: next, input: "{}" }],
+        },
+      },
+    });
+  start("lead", 0);
+  start("helper", 10, "lead");
+  state("helper", 20, "error");
+  start("helper", 25, "lead");
+  call(30, "input-streaming");
+  call(32, "awaiting-approval");
+  state("lead", 32, "waiting");
+  state("helper", 35, "error");
+  call(40, "running");
+  state("lead", 40, "working");
+  call(45, "succeeded");
+  expect(runTimelineRows(log.state())).toEqual([
+    {
+      id: "lead",
+      title: "lead",
+      kind: "run",
+      agent: "lead-agent",
+      status: "working",
+      start: 0,
+      spans: [
+        { status: "working", start: 0, end: 32 },
+        { status: "waiting", start: 32, end: 40 },
+        { status: "working", start: 40 },
+      ],
+      children: [
+        {
+          id: "helper",
+          title: "helper",
+          kind: "run",
+          agent: "helper-agent",
+          status: "error",
+          start: 10,
+          spans: [
+            { status: "working", start: 10, end: 20 },
+            { status: "error", start: 20, end: 25 },
+            { status: "working", start: 25, end: 35 },
+            { status: "error", start: 35, end: 35 },
+          ],
+        },
+        {
+          id: JSON.stringify(["lead", "c"]),
+          title: "deploy",
+          kind: "tool-call",
+          status: "done",
+          start: 30,
+          spans: [
+            { status: "working", start: 30, end: 32 },
+            { status: "waiting", start: 32, end: 40 },
+            { status: "working", start: 40, end: 45 },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("times every run on the clock of the whole log", () => {
+  const { log, report } = setup();
+  report("lead", { type: "run.state", at: 100, state: "working" });
+  report("helper", { type: "run.state", at: 50, state: "working" });
+  report("lead", { type: "run.state", at: 120, state: "waiting" });
+  report("helper", { type: "run.state", at: 60, state: "done" });
+  const rows = runTimelineRows(log.state());
+  const helper = rows.find(({ id }) => id === "helper")!;
+  expect(helper).toMatchObject({ start: 100, spans: [{ start: 100, end: 120 }] });
+  const { start, end } = createRunReplay(log).range()!;
+  expect([start, end]).toEqual([100, 120]);
+});
+
+const calling = (at: number, messageId: string, state: ToolCallState): Change => ({
+  type: "message",
+  at,
+  change: {
+    type: "messages",
+    messages: [
+      {
+        id: messageId,
+        from: "assistant",
+        parts: [{ type: "tool-call", id: "c", tool: "read", state, input: "" }],
+      },
+    ],
+  },
+});
+
+test("keeps the times of a finished tool call when its messages are sent again", () => {
+  const { log, report } = setup();
+  report("r", { type: "run.state", at: 0, state: "working" });
+  report("r", calling(10, "first", "running"));
+  report("r", calling(60, "first", "succeeded"));
+  const before = runTimelineRows(log.state());
+  report("r", { type: "message", at: 500, change: { type: "messages", messages: [] } });
+  expect(runTimelineRows(log.state())[0]!.children).toBeUndefined();
+  report("r", calling(500, "second", "running"));
+  report("r", calling(510, "second", "succeeded"));
+  expect(runTimelineRows(log.state())).toEqual(before);
+});
+
+test("ends an open tool call with its run, until the call goes on", () => {
+  const { log, report } = setup();
+  report("r", { type: "run.state", at: 0, state: "working" });
+  report("r", calling(10, "m", "awaiting-approval"));
+  report("r", { type: "run.state", at: 60, state: "canceled" });
+  const call = () => runTimelineRows(log.state())[0]!.children![0]!;
+  expect(call()).toMatchObject({
+    status: "canceled",
+    spans: [{ status: "waiting", start: 10, end: 60 }],
+  });
+  report("r", { type: "run.state", at: 80, state: "working" });
+  report("r", calling(90, "m", "running"));
+  expect(call()).toMatchObject({
+    status: "working",
+    spans: [
+      { status: "waiting", start: 10, end: 90 },
+      { status: "working", start: 90 },
+    ],
+  });
+});
+
+test("leaves a finished tool call as it was when its run ends", () => {
+  const { log, report } = setup();
+  report("r", { type: "run.state", at: 0, state: "working" });
+  report("r", calling(10, "m", "running"));
+  report("r", calling(20, "m", "succeeded"));
+  report("r", { type: "run.state", at: 30, state: "canceled" });
+  expect(runTimelineRows(log.state())[0]!.children![0]).toMatchObject({
+    status: "done",
+    spans: [{ status: "working", start: 10, end: 20 }],
+  });
+});
+
+test("ends a tool call that is first reported after its run ended", () => {
+  const { log, report } = setup();
+  report("r", { type: "run.state", at: 0, state: "working" });
+  report("r", { type: "run.state", at: 30, state: "done" });
+  report("r", calling(40, "m", "running"));
+  expect(runTimelineRows(log.state())[0]!.children![0]).toMatchObject({
+    status: "canceled",
+    spans: [{ status: "working", start: 40, end: 40 }],
+  });
+});
+
+test("keeps only the last of several statuses at one time", () => {
+  const { log, report } = setup();
+  report("r", { type: "run.state", at: 10, state: "working" });
+  report("r", { type: "run.state", at: 20, state: "waiting" });
+  report("r", { type: "run.state", at: 20, state: "working" });
+  report("r", { type: "run.state", at: 30, state: "paused" });
+  report("r", { type: "run.state", at: 30, state: "waiting" });
+  expect(runTimelineRows(log.state())[0]!.spans).toEqual([
+    { status: "working", start: 10, end: 30 },
+    { status: "waiting", start: 30 },
+  ]);
+});
+
+test("keeps the times of tool calls while text streams in or a part has no message", () => {
+  const { log, report } = setup();
+  report("r", calling(10, "m", "running"));
+  const { toolCalls } = log.state().runs.get("r")!;
+  const input: MessageChange = { type: "delta", messageId: "m", partId: "c", delta: "{}" };
+  report("r", { type: "message", at: 20, change: input });
+  report("r", {
+    type: "message",
+    at: 30,
+    change: {
+      type: "part",
+      messageId: "none",
+      part: { type: "tool-call", id: "lost", tool: "read", state: "running", input: "" },
+    },
+  });
+  expect(log.state().runs.get("r")!.toolCalls).toBe(toolCalls);
 });

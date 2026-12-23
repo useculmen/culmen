@@ -1,4 +1,5 @@
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
+import type { ToolCallState } from "../../tool-call.ts";
 import type {
   Actor,
   Anchor,
@@ -40,6 +41,16 @@ export interface RunUsage {
   context?: ContextWindow;
 }
 
+export interface StatusChange {
+  status: RunStatus;
+  at: number;
+}
+
+export interface ToolCallTiming {
+  id: string;
+  statuses: readonly StatusChange[];
+}
+
 export interface RunState {
   id: string;
   parentId?: string;
@@ -55,23 +66,70 @@ export interface RunState {
   requests: readonly RequestState[];
   comments: readonly RunComment[];
   usage: RunUsage;
+  statuses: readonly StatusChange[];
+  toolCalls: readonly ToolCallTiming[];
 }
 
 export interface RunsState {
   seq: number;
+  time: number;
   runs: ReadonlyMap<string, RunState>;
 }
 
-export const noRuns: RunsState = { seq: 0, runs: new Map() };
+export const noRuns: RunsState = { seq: 0, time: 0, runs: new Map() };
 
 const ended: ReadonlySet<RunStatus> = new Set(["done", "error", "canceled"]);
 
 export const isRunEnded = (status: RunStatus) => ended.has(status);
 
+const toolCallStatus = {
+  "input-streaming": "working",
+  "awaiting-approval": "waiting",
+  running: "working",
+  succeeded: "done",
+  failed: "error",
+  denied: "canceled",
+} as const satisfies Record<ToolCallState, RunStatus>;
+
+const withStatus = (
+  statuses: readonly StatusChange[],
+  status: RunStatus,
+  at: number,
+): readonly StatusChange[] => {
+  const last = statuses.at(-1);
+  if (last?.status === status) return statuses;
+  const before = last?.at === at ? statuses.slice(0, -1) : statuses;
+  return before.at(-1)?.status === status ? before : [...before, { status, at }];
+};
+
 const put = <T>(list: readonly T[], item: T, same: (other: T) => boolean): readonly T[] => {
   const index = list.findIndex(same);
   return index === -1 ? [...list, item] : list.with(index, item);
 };
+
+const changedParts = (change: MessageChange): readonly MessagePart[] => {
+  if (change.type === "messages") return change.messages.flatMap(({ parts }) => parts);
+  if (change.type === "message") return change.message.parts;
+  return change.type === "part" ? [change.part] : [];
+};
+
+const timeToolCalls = (
+  known: readonly ToolCallTiming[],
+  parts: readonly MessagePart[],
+  at: number,
+): readonly ToolCallTiming[] =>
+  parts.reduce((timings, part) => {
+    if (part.type !== "tool-call") return timings;
+    const status = toolCallStatus[part.state];
+    const index = timings.findLastIndex(({ id }) => id === part.id);
+    const statuses = timings[index]?.statuses ?? [];
+    const last = statuses.at(-1);
+    if (last && isRunEnded(last.status) && !isRunEnded(status)) return timings;
+    const next = withStatus(statuses, status, at);
+    if (next === statuses) return timings;
+    const timing = { id: part.id, statuses: next };
+    return index === -1 ? [...timings, timing] : timings.with(index, timing);
+  }, known);
 
 const extend = (part: MessagePart, delta: string, done: boolean): MessagePart =>
   part.type === "tool-call"
@@ -155,7 +213,7 @@ const isAboutOlderPlan = ({ request }: RequestState, plans: readonly RunPlan[]) 
   return labelIn(asked, about.stepId) !== labelIn(latest, about.stepId);
 };
 
-const change = (run: RunState, event: RunEvent): RunState => {
+const change = (run: RunState, event: RunEvent, time: number): RunState => {
   switch (event.type) {
     case "run.started": {
       const { reason: _, ...rest } = run;
@@ -183,6 +241,10 @@ const change = (run: RunState, event: RunEvent): RunState => {
       return {
         ...run,
         messages,
+        toolCalls:
+          messages === run.messages
+            ? run.toolCalls
+            : timeToolCalls(run.toolCalls, changedParts(event.change), time),
         requests: withdrawOpen(
           run.requests,
           event.at,
@@ -294,14 +356,22 @@ const newRun = (id: string, at: number): RunState => ({
   requests: [],
   comments: [],
   usage: { tokens: 0, costs: {} },
+  statuses: [],
+  toolCalls: [],
 });
 
 export const applyRunEvent = (state: RunsState, event: RunEvent): RunsState => {
   if (event.seq <= state.seq) return state;
-  const run = state.runs.get(event.runId) ?? newRun(event.runId, event.at);
+  const time = Math.max(state.time, event.at);
+  const run = change(state.runs.get(event.runId) ?? newRun(event.runId, event.at), event, time);
   return {
     seq: event.seq,
-    runs: new Map(state.runs).set(event.runId, { ...change(run, event), updatedAt: event.at }),
+    time,
+    runs: new Map(state.runs).set(event.runId, {
+      ...run,
+      updatedAt: event.at,
+      statuses: withStatus(run.statuses, run.status, time),
+    }),
   };
 };
 
