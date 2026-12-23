@@ -121,6 +121,7 @@ export const FileTypes: Story = {
         gap: "0.5rem",
         padding: 0,
         "list-style": "none",
+        "font-family": "var(--culmen-font-family-text)",
         "font-size": "0.875rem",
       }}
     >
