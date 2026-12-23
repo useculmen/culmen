@@ -2,7 +2,7 @@
 "@culmen/icons": minor
 ---
 
-Culmen draws its own icons: 320 in one style, each as a line and a solid drawing. `@culmen/icons` exports every icon as an import, such as `approvalIcon`, and `@culmen/icons/solid` the solid ones, so an app ships only the icons it uses. `sprite.svg` holds the line drawings, `solid.svg` the solid ones, and `@culmen/icons/meanings` says what each icon means and the words people search for.
+Culmen draws its own icons: 320 in one style, each as a line and a filled drawing. `@culmen/icons` exports every icon as an import, such as `approvalIcon`, and `@culmen/icons/filled` the filled ones, so an app ships only the icons it uses. `sprite.svg` holds the line drawings, `filled.svg` the filled ones, and `@culmen/icons/meanings` says what each icon means and the words people search for.
 
 Names now say what an icon means. These changed:
 

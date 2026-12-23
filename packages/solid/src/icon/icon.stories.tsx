@@ -23,7 +23,7 @@ import {
   type FinishName,
   type IconViewer,
 } from "@culmen/icons/3d/viewer";
-import * as solidIcons from "@culmen/icons/solid";
+import * as filledIcons from "@culmen/icons/filled";
 import { createSignal, For, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
@@ -78,7 +78,7 @@ export const Imported: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "1rem", "font-size": "2rem" }}>
       <Icon icon={approvalIcon} decorative />
-      <Icon icon={solidIcons.approvalIcon} twoTone decorative />
+      <Icon icon={filledIcons.approvalIcon} twoTone decorative />
     </div>
   ),
 };
@@ -256,10 +256,10 @@ const Gallery = (props: { icons: readonly IconSource[] }) => (
 
 export const AllIcons: Story = { render: () => <Gallery icons={iconNames} /> };
 
-const solidByName = new Map<string, IconSource>(
-  Object.values(solidIcons).map((icon) => [icon.name, icon]),
+const filledByName = new Map<string, IconSource>(
+  Object.values(filledIcons).map((icon) => [icon.name, icon]),
 );
 
-export const AllSolidIcons: Story = {
-  render: () => <Gallery icons={iconNames.map((name) => solidByName.get(name)!)} />,
+export const AllFilledIcons: Story = {
+  render: () => <Gallery icons={iconNames.map((name) => filledByName.get(name)!)} />,
 };

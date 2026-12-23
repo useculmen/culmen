@@ -2076,8 +2076,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-other-solid": {
-    name: "file-type-other-solid",
+  "file-type-other-filled": {
+    name: "file-type-other-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2086,8 +2086,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-document-solid": {
-    name: "file-type-document-solid",
+  "file-type-document-filled": {
+    name: "file-type-document-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2101,8 +2101,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-typescript-solid": {
-    name: "file-type-typescript-solid",
+  "file-type-typescript-filled": {
+    name: "file-type-typescript-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2116,8 +2116,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-typescript-types-solid": {
-    name: "file-type-typescript-types-solid",
+  "file-type-typescript-types-filled": {
+    name: "file-type-typescript-types-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2131,8 +2131,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-typescript-test-solid": {
-    name: "file-type-typescript-test-solid",
+  "file-type-typescript-test-filled": {
+    name: "file-type-typescript-test-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2146,8 +2146,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-typescript-react-solid": {
-    name: "file-type-typescript-react-solid",
+  "file-type-typescript-react-filled": {
+    name: "file-type-typescript-react-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2166,8 +2166,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-javascript-solid": {
-    name: "file-type-javascript-solid",
+  "file-type-javascript-filled": {
+    name: "file-type-javascript-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2181,8 +2181,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-javascript-test-solid": {
-    name: "file-type-javascript-test-solid",
+  "file-type-javascript-test-filled": {
+    name: "file-type-javascript-test-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2196,8 +2196,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-javascript-react-solid": {
-    name: "file-type-javascript-react-solid",
+  "file-type-javascript-react-filled": {
+    name: "file-type-javascript-react-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2216,8 +2216,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-react-test-solid": {
-    name: "file-type-react-test-solid",
+  "file-type-react-test-filled": {
+    name: "file-type-react-test-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2231,8 +2231,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-json-solid": {
-    name: "file-type-json-solid",
+  "file-type-json-filled": {
+    name: "file-type-json-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2246,8 +2246,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-yaml-solid": {
-    name: "file-type-yaml-solid",
+  "file-type-yaml-filled": {
+    name: "file-type-yaml-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2266,8 +2266,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-xml-solid": {
-    name: "file-type-xml-solid",
+  "file-type-xml-filled": {
+    name: "file-type-xml-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2281,8 +2281,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-markdown-solid": {
-    name: "file-type-markdown-solid",
+  "file-type-markdown-filled": {
+    name: "file-type-markdown-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2296,8 +2296,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-readme-solid": {
-    name: "file-type-readme-solid",
+  "file-type-readme-filled": {
+    name: "file-type-readme-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2311,8 +2311,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-license-solid": {
-    name: "file-type-license-solid",
+  "file-type-license-filled": {
+    name: "file-type-license-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2326,8 +2326,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-changelog-solid": {
-    name: "file-type-changelog-solid",
+  "file-type-changelog-filled": {
+    name: "file-type-changelog-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2341,8 +2341,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-html-solid": {
-    name: "file-type-html-solid",
+  "file-type-html-filled": {
+    name: "file-type-html-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2356,8 +2356,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-css-solid": {
-    name: "file-type-css-solid",
+  "file-type-css-filled": {
+    name: "file-type-css-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2371,8 +2371,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-sass-solid": {
-    name: "file-type-sass-solid",
+  "file-type-sass-filled": {
+    name: "file-type-sass-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2386,8 +2386,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-tailwind-solid": {
-    name: "file-type-tailwind-solid",
+  "file-type-tailwind-filled": {
+    name: "file-type-tailwind-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2401,8 +2401,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-vue-solid": {
-    name: "file-type-vue-solid",
+  "file-type-vue-filled": {
+    name: "file-type-vue-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2416,8 +2416,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-svelte-solid": {
-    name: "file-type-svelte-solid",
+  "file-type-svelte-filled": {
+    name: "file-type-svelte-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2431,8 +2431,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-astro-solid": {
-    name: "file-type-astro-solid",
+  "file-type-astro-filled": {
+    name: "file-type-astro-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2446,8 +2446,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-python-solid": {
-    name: "file-type-python-solid",
+  "file-type-python-filled": {
+    name: "file-type-python-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2461,8 +2461,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-notebook-solid": {
-    name: "file-type-notebook-solid",
+  "file-type-notebook-filled": {
+    name: "file-type-notebook-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2481,8 +2481,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-go-solid": {
-    name: "file-type-go-solid",
+  "file-type-go-filled": {
+    name: "file-type-go-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2496,8 +2496,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-rust-solid": {
-    name: "file-type-rust-solid",
+  "file-type-rust-filled": {
+    name: "file-type-rust-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2511,8 +2511,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-java-solid": {
-    name: "file-type-java-solid",
+  "file-type-java-filled": {
+    name: "file-type-java-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2526,8 +2526,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-swift-solid": {
-    name: "file-type-swift-solid",
+  "file-type-swift-filled": {
+    name: "file-type-swift-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2541,8 +2541,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-c-solid": {
-    name: "file-type-c-solid",
+  "file-type-c-filled": {
+    name: "file-type-c-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2556,8 +2556,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-cpp-solid": {
-    name: "file-type-cpp-solid",
+  "file-type-cpp-filled": {
+    name: "file-type-cpp-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2571,8 +2571,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-csharp-solid": {
-    name: "file-type-csharp-solid",
+  "file-type-csharp-filled": {
+    name: "file-type-csharp-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2586,8 +2586,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-php-solid": {
-    name: "file-type-php-solid",
+  "file-type-php-filled": {
+    name: "file-type-php-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2601,8 +2601,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-ruby-solid": {
-    name: "file-type-ruby-solid",
+  "file-type-ruby-filled": {
+    name: "file-type-ruby-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2616,8 +2616,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-lua-solid": {
-    name: "file-type-lua-solid",
+  "file-type-lua-filled": {
+    name: "file-type-lua-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2631,8 +2631,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-dart-solid": {
-    name: "file-type-dart-solid",
+  "file-type-dart-filled": {
+    name: "file-type-dart-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2646,8 +2646,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-elixir-solid": {
-    name: "file-type-elixir-solid",
+  "file-type-elixir-filled": {
+    name: "file-type-elixir-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2661,8 +2661,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-haskell-solid": {
-    name: "file-type-haskell-solid",
+  "file-type-haskell-filled": {
+    name: "file-type-haskell-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2676,8 +2676,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-scala-solid": {
-    name: "file-type-scala-solid",
+  "file-type-scala-filled": {
+    name: "file-type-scala-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2691,8 +2691,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-r-solid": {
-    name: "file-type-r-solid",
+  "file-type-r-filled": {
+    name: "file-type-r-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2706,8 +2706,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-julia-solid": {
-    name: "file-type-julia-solid",
+  "file-type-julia-filled": {
+    name: "file-type-julia-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2721,8 +2721,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-zig-solid": {
-    name: "file-type-zig-solid",
+  "file-type-zig-filled": {
+    name: "file-type-zig-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2736,8 +2736,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-nix-solid": {
-    name: "file-type-nix-solid",
+  "file-type-nix-filled": {
+    name: "file-type-nix-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2751,8 +2751,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-shell-solid": {
-    name: "file-type-shell-solid",
+  "file-type-shell-filled": {
+    name: "file-type-shell-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2766,8 +2766,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-database-solid": {
-    name: "file-type-database-solid",
+  "file-type-database-filled": {
+    name: "file-type-database-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2781,8 +2781,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-graphql-solid": {
-    name: "file-type-graphql-solid",
+  "file-type-graphql-filled": {
+    name: "file-type-graphql-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2801,8 +2801,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-prisma-solid": {
-    name: "file-type-prisma-solid",
+  "file-type-prisma-filled": {
+    name: "file-type-prisma-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2816,8 +2816,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-http-solid": {
-    name: "file-type-http-solid",
+  "file-type-http-filled": {
+    name: "file-type-http-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2831,8 +2831,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-settings-solid": {
-    name: "file-type-settings-solid",
+  "file-type-settings-filled": {
+    name: "file-type-settings-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2851,8 +2851,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-config-solid": {
-    name: "file-type-config-solid",
+  "file-type-config-filled": {
+    name: "file-type-config-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2871,8 +2871,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-lock-solid": {
-    name: "file-type-lock-solid",
+  "file-type-lock-filled": {
+    name: "file-type-lock-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2891,8 +2891,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-key-solid": {
-    name: "file-type-key-solid",
+  "file-type-key-filled": {
+    name: "file-type-key-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2906,8 +2906,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-certificate-solid": {
-    name: "file-type-certificate-solid",
+  "file-type-certificate-filled": {
+    name: "file-type-certificate-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2921,8 +2921,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-log-solid": {
-    name: "file-type-log-solid",
+  "file-type-log-filled": {
+    name: "file-type-log-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2941,8 +2941,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-diff-solid": {
-    name: "file-type-diff-solid",
+  "file-type-diff-filled": {
+    name: "file-type-diff-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2956,8 +2956,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-git-solid": {
-    name: "file-type-git-solid",
+  "file-type-git-filled": {
+    name: "file-type-git-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2976,8 +2976,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-container-solid": {
-    name: "file-type-container-solid",
+  "file-type-container-filled": {
+    name: "file-type-container-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -2991,8 +2991,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-kubernetes-solid": {
-    name: "file-type-kubernetes-solid",
+  "file-type-kubernetes-filled": {
+    name: "file-type-kubernetes-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3006,8 +3006,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-terraform-solid": {
-    name: "file-type-terraform-solid",
+  "file-type-terraform-filled": {
+    name: "file-type-terraform-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3021,8 +3021,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-node-solid": {
-    name: "file-type-node-solid",
+  "file-type-node-filled": {
+    name: "file-type-node-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3036,8 +3036,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-package-solid": {
-    name: "file-type-package-solid",
+  "file-type-package-filled": {
+    name: "file-type-package-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3051,8 +3051,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-vite-solid": {
-    name: "file-type-vite-solid",
+  "file-type-vite-filled": {
+    name: "file-type-vite-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3066,8 +3066,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-vitest-solid": {
-    name: "file-type-vitest-solid",
+  "file-type-vitest-filled": {
+    name: "file-type-vitest-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3081,8 +3081,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-lint-solid": {
-    name: "file-type-lint-solid",
+  "file-type-lint-filled": {
+    name: "file-type-lint-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3096,8 +3096,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-format-solid": {
-    name: "file-type-format-solid",
+  "file-type-format-filled": {
+    name: "file-type-format-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3111,8 +3111,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-storybook-solid": {
-    name: "file-type-storybook-solid",
+  "file-type-storybook-filled": {
+    name: "file-type-storybook-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3126,8 +3126,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-design-solid": {
-    name: "file-type-design-solid",
+  "file-type-design-filled": {
+    name: "file-type-design-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3141,8 +3141,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-image-solid": {
-    name: "file-type-image-solid",
+  "file-type-image-filled": {
+    name: "file-type-image-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3161,8 +3161,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-vector-solid": {
-    name: "file-type-vector-solid",
+  "file-type-vector-filled": {
+    name: "file-type-vector-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3181,8 +3181,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-font-solid": {
-    name: "file-type-font-solid",
+  "file-type-font-filled": {
+    name: "file-type-font-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3196,8 +3196,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-audio-solid": {
-    name: "file-type-audio-solid",
+  "file-type-audio-filled": {
+    name: "file-type-audio-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3216,8 +3216,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-video-solid": {
-    name: "file-type-video-solid",
+  "file-type-video-filled": {
+    name: "file-type-video-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3231,8 +3231,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-pdf-solid": {
-    name: "file-type-pdf-solid",
+  "file-type-pdf-filled": {
+    name: "file-type-pdf-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3246,8 +3246,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-word-solid": {
-    name: "file-type-word-solid",
+  "file-type-word-filled": {
+    name: "file-type-word-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3261,8 +3261,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-presentation-solid": {
-    name: "file-type-presentation-solid",
+  "file-type-presentation-filled": {
+    name: "file-type-presentation-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3276,8 +3276,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-spreadsheet-solid": {
-    name: "file-type-spreadsheet-solid",
+  "file-type-spreadsheet-filled": {
+    name: "file-type-spreadsheet-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",
@@ -3291,8 +3291,8 @@ export const fileTypeDrawings: Record<FileTypeIconName, IconDrawing> = {
       },
     ],
   },
-  "file-type-archive-solid": {
-    name: "file-type-archive-solid",
+  "file-type-archive-filled": {
+    name: "file-type-archive-filled",
     paths: [
       {
         d: "M4.5 6.25a3.25 3.25 0 0 1 3.25-3.25h5.1a3 3 0 0 1 2.12 0.88l3.65 3.65a3 3 0 0 1 0.88 2.12v8.1a3.25 3.25 0 0 1-3.25 3.25h-8.5a3.25 3.25 0 0 1-3.25-3.25z",

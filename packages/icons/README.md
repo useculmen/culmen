@@ -1,6 +1,6 @@
 # @culmen/icons
 
-The icons of [Culmen](https://github.com/useculmen/culmen): 320 of its own drawings, one name for each meaning. Every icon comes as a line and a solid drawing, as a single import and in an SVG sprite.
+The icons of [Culmen](https://github.com/useculmen/culmen): 320 of its own drawings, one name for each meaning. Every icon comes as a line and a filled drawing, as a single import and in an SVG sprite.
 
 ```sh
 npm install @culmen/icons
@@ -15,7 +15,7 @@ import { Button } from "@culmen/solid/button";
 <Button startIcon={approvalIcon}>Allow</Button>;
 ```
 
-Each import is named after its icon and ends in `Icon`, so `git-branch` is `gitBranchIcon`. An app ships only the icons it imports. `@culmen/icons/solid` exports the solid drawings under the same names.
+Each import is named after its icon and ends in `Icon`, so `git-branch` is `gitBranchIcon`. An app ships only the icons it imports. `@culmen/icons/filled` exports the filled drawings under the same names.
 
 ## Use a name
 
@@ -26,7 +26,7 @@ import sprite from "@culmen/icons/sprite.svg?url";
 
 `loadIcon(name)` gives the line drawing of an icon. The first call loads those of every icon, as one file of about 26 kB with gzip. Culmen's `Icon` does this for you when it gets a name.
 
-To use the sprite instead, serve it from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `solid.svg` holds the solid drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
+To use the sprite instead, serve it from your own origin and preload it. Each symbol's id is its name, so `<use href="/sprite.svg#close">` draws the close icon. `filled.svg` holds the filled drawings under the same ids. The `culmen-icon` class in `@culmen/css/icon.css` sets the size and the stroke, and the icon takes its color from the text.
 
 ## Color and motion
 
@@ -90,20 +90,20 @@ iconMeanings.delete.words;
 import { fileTypeIcon } from "@culmen/icons";
 
 fileTypeIcon("src/app.test.ts");
-fileTypeIcon("src/app.test.ts", "solid");
+fileTypeIcon("src/app.test.ts", "filled");
 ```
 
-The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"solid"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. The first one that shows loads the drawings of every type, about 14 kB with gzip. `@culmen/icons/3d/file-type-<type>-line.webp` and `-solid.webp` are 3D pictures of the pages, and each has a `-tilted.webp` too.
+The first gives `file-type-typescript-test`, a mark on its own that stays clear in a list. `"line"` and `"filled"` put the mark on a page, for bigger places. Culmen's `Icon` draws the name, and both sprites hold it. The first one that shows loads the drawings of every type, about 14 kB with gzip. `@culmen/icons/3d/file-type-<type>-line.webp` and `-filled.webp` are 3D pictures of the pages, and each has a `-tilted.webp` too.
 
 When you know the type, import its icon, and the app ships that one alone:
 
 ```tsx
-import { fileTypePdfIcon, fileTypePdfSolidIcon } from "@culmen/icons/file-types";
+import { fileTypePdfIcon, fileTypePdfFilledIcon } from "@culmen/icons/file-types";
 
 <Icon icon={fileTypePdfIcon} decorative />;
 ```
 
-Each type has a color for light and dark mode. Set `--culmen-icon-file` to draw them all in one color, such as `currentColor`, and `--culmen-icon-file-ink` for the mark on a solid page.
+Each type has a color for light and dark mode. Set `--culmen-icon-file` to draw them all in one color, such as `currentColor`, and `--culmen-icon-file-ink` for the mark on a filled page.
 
 The drawings are Culmen's own. The list of which names and extensions belong to a type comes from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), whose MIT license ships as `dist/LICENSE-material-icon-theme`.
 

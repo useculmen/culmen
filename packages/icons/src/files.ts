@@ -1,11 +1,11 @@
 import associations from "./file-associations.json" with { type: "json" };
 import type { FileType } from "./file-types.ts";
 
-export const fileTypeStyles = ["mark", "line", "solid"] as const;
+export const fileTypeStyles = ["mark", "line", "filled"] as const;
 
 export type FileTypeStyle = (typeof fileTypeStyles)[number];
 
-const endings = { mark: "", line: "-line", solid: "-solid" } as const;
+const endings = { mark: "", line: "-line", filled: "-filled" } as const;
 
 export type FileTypeIconName = `file-type-${FileType}${(typeof endings)[FileTypeStyle]}`;
 

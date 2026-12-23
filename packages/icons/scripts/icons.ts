@@ -25,7 +25,7 @@ mkdirSync(dist, { recursive: true });
 
 for (const [style, sprite] of [
   ["line", "sprite.svg"],
-  ["solid", "solid.svg"],
+  ["filled", "filled.svg"],
 ] as const) {
   writeFileSync(
     new URL(`${style}.ts`, src),

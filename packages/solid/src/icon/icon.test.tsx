@@ -24,7 +24,7 @@ test("draws a file's type in its own color, or in one the app sets", async () =>
   const dispose = render(() => <Icon icon={icon()} label="Dockerfile" />, container);
   flush();
   await expect.poll(() => container.querySelector("path")).not.toBeNull();
-  setIcon(fileTypeIcon("app/Dockerfile", "solid"));
+  setIcon(fileTypeIcon("app/Dockerfile", "filled"));
   flush();
   await expect.poll(() => container.querySelectorAll("path").length).toBe(2);
   const page = () => getComputedStyle(container.querySelector("path")!).fill;

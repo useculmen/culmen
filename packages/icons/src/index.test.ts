@@ -8,13 +8,13 @@ import { fileTypes } from "./file-types.ts";
 import { fileTypeStyles, nameFileType } from "./files.ts";
 import { iconMeanings } from "./meanings.ts";
 import { iconNames } from "./names.ts";
-import * as solid from "./solid.ts";
+import * as filled from "./filled.ts";
 
 const distinct = (values: string[]) => new Set(values).size;
 
 test.each([
   ["sprite.svg", line],
-  ["solid.svg", solid],
+  ["filled.svg", filled],
 ])("%s and the imports draw every name with the same paths", (file, icons) => {
   const sprite = readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8");
   const symbols = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>(.*?)<\/symbol>/g)];

@@ -42,7 +42,7 @@ function drawFileType(style: FileTypeStyle, shape: FileTypeShape): IconPath[] {
     return drawn.length
       ? mark(enlarge(drawn), color, shape.fine ? "1.6" : "2.1")
       : [{ d: PAGE, stroke: color }];
-  return style === "solid"
+  return style === "filled"
     ? [{ d: PAGE, fill: color, stroke: color }, ...mark(still, INK, shape.fine ? "1.15" : "1.6")]
     : [
         { d: PAGE, fill: `color-mix(in oklab,${color} 14%,transparent)`, stroke: color },

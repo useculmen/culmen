@@ -16,13 +16,13 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./solid": "./src/solid.ts",
+    "./filled": "./src/filled.ts",
     "./file-types": "./src/file-type-icons.ts",
     "./meanings": "./src/meanings.ts",
     "./3d": "./src/models.ts",
     "./3d/viewer": "./src/viewer.ts",
     "./sprite.svg": "./dist/sprite.svg",
-    "./solid.svg": "./dist/solid.svg",
+    "./filled.svg": "./dist/filled.svg",
     "./3d/*.webp": "./pictures/*.webp"
   },
   "publishConfig": {
@@ -31,9 +31,9 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
-      "./solid": {
-        "types": "./dist/solid.d.ts",
-        "default": "./dist/solid.js"
+      "./filled": {
+        "types": "./dist/filled.d.ts",
+        "default": "./dist/filled.js"
       },
       "./file-types": {
         "types": "./dist/file-type-icons.d.ts",
@@ -52,7 +52,7 @@
         "default": "./dist/viewer.js"
       },
       "./sprite.svg": "./dist/sprite.svg",
-      "./solid.svg": "./dist/solid.svg",
+      "./filled.svg": "./dist/filled.svg",
       "./3d/*.webp": "./pictures/*.webp"
     },
     "access": "public",
