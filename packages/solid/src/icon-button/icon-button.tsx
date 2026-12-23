@@ -56,18 +56,15 @@ export function IconButton(props: IconButtonProps) {
       >
         <Icon icon={merged.icon} size={merged.size} decorative />
       </Button>
-      <Show when={merged.tooltip !== false && hint()}>
-        {(ready) => {
-          const { Tip, anchor } = ready();
-          return (
-            <Tip
-              anchor={anchor}
-              open={open()}
-              onClose={() => setOpen(false)}
-              text={merged.tooltip || merged["aria-label"]}
-            />
-          );
-        }}
+      <Show when={merged.tooltip !== false && hint()} keyed>
+        {({ Tip, anchor }) => (
+          <Tip
+            anchor={anchor}
+            open={open()}
+            onClose={() => setOpen(false)}
+            text={merged.tooltip || merged["aria-label"]}
+          />
+        )}
       </Show>
     </>
   );
