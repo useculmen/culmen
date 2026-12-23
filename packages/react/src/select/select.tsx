@@ -96,6 +96,7 @@ export function Select<Multiple extends boolean = false>({
         );
         return (
           <UiSelect<string, boolean>
+            presentation="auto"
             {...state}
             {...(name === undefined ? {} : { name })}
             multiple={multiple ?? false}

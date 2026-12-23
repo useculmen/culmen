@@ -1,7 +1,7 @@
 import spec from "@culmen/core/specs/select";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { animationsDone } from "./overlay.ts";
+import { animationsDone, expectSheet, usePhone } from "./overlay.ts";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
@@ -117,6 +117,19 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
         const { violations } = await axe.run(document.body);
         expect(violations.map((violation) => violation.id)).toEqual([]);
       });
+    });
+
+    test("opens as a sheet on a phone", async () => {
+      await usePhone();
+      const trigger = mount({});
+      await userEvent.click(trigger);
+      await expectSheet(
+        () => document.querySelector(".culmen-select__content"),
+        ".culmen-select__item",
+      );
+      await userEvent.click(options()[1]!);
+      expect(trigger.textContent).toBe("Editor");
+      await expect.poll(listbox).toBe(null);
     });
 
     test("opens with the keyboard, chooses with Enter and returns focus", async () => {

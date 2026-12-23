@@ -2,7 +2,15 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/menu";
 import { propCases, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, isOpen, settle, shape } from "./overlay.ts";
+import {
+  button,
+  expectNoAxeViolations,
+  expectSheet,
+  isOpen,
+  settle,
+  shape,
+  usePhone,
+} from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
@@ -149,6 +157,20 @@ export function describeMenu(render: Render, { scripted = true } = {}) {
   });
 
   describe.runIf(scripted)("Menu behavior", () => {
+    test("opens as a sheet on a phone, where a submenu takes its place", async () => {
+      await usePhone();
+      const onAction = vi.fn();
+      const { trigger, menu } = await mount({ onAction });
+      await userEvent.click(trigger);
+      await expectSheet(menu, ".culmen-menu__item");
+      await userEvent.click(page.getByRole("menuitem", { name: "Move to" }));
+      await expect.element(page.getByRole("menuitem", { name: "Archive" })).toBeVisible();
+      expect(page.getByRole("menuitem", { name: "Rename" }).query()).toBe(null);
+      await userEvent.click(page.getByRole("menuitem", { name: "Archive" }));
+      expect(onAction).toHaveBeenCalledOnce();
+      await expect.poll(menu).toBe(null);
+    });
+
     test("opens from the keyboard, moves with arrows and runs an item", async () => {
       const onAction = vi.fn();
       const { trigger, menu } = await mount({ onAction });

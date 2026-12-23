@@ -1,6 +1,7 @@
 import type { ComponentSpec } from "@culmen/core";
 import axe from "axe-core";
-import { expect } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
+import { page } from "vitest/browser";
 
 export interface Shape {
   tag: string;
@@ -54,7 +55,7 @@ const finiteAnimations = () =>
     .getAnimations()
     .filter(
       (animation) =>
-        animation.playState !== "finished" &&
+        animation.playState === "running" &&
         animation.effect?.getComputedTiming().endTime !== Infinity,
     );
 
@@ -86,4 +87,32 @@ export const scrollPast = (part: Element, scroller: HTMLElement, filler: HTMLEle
   filler.style.minBlockSize = "100rem";
   scroller.scrollTop = 400;
   return visibleIn(part, scroller);
+};
+
+export const usePhone = async () => {
+  const { matchMedia } = window;
+  const spy = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query) =>
+      matchMedia.call(window, query.replaceAll("(pointer: coarse)", "(min-width: 0px)")),
+    );
+  await page.viewport(390, 664);
+  onTestFinished(async () => {
+    spy.mockRestore();
+    await page.viewport(1280, 800);
+  });
+};
+
+export const expectSheet = async (sheet: () => HTMLElement | null, row: string) => {
+  await expect.poll(() => sheet()?.dataset.presentation).toBe("sheet");
+  await expect
+    .poll(() => {
+      const { left, bottom, width } = sheet()!.getBoundingClientRect();
+      return [left, Math.round(bottom), width];
+    })
+    .toEqual([0, innerHeight, innerWidth]);
+  expect(
+    Math.round(sheet()!.querySelector(row)!.getBoundingClientRect().height),
+  ).toBeGreaterThanOrEqual(44);
+  await expectNoAxeViolations();
 };

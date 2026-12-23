@@ -157,6 +157,7 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
         return (
           <UiSelect<string, boolean>
             {...state()}
+            presentation="auto"
             multiple={merged.multiple ?? false}
             items={entries()}
             placeholder={merged.placeholder ?? ""}
