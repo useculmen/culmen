@@ -52,6 +52,8 @@
   }
 
   .culmen-menu[data-presentation="sheet"] {
+    --culmen-menu-item-space: var(--culmen-space-3);
+
     inline-size: 100%;
     max-inline-size: none;
     max-block-size: calc(var(--available-height) - var(--culmen-space-12));
@@ -87,7 +89,6 @@
 
     & .culmen-menu__item {
       min-block-size: 2.75rem;
-      padding-inline: var(--culmen-space-3);
     }
   }
 
@@ -96,7 +97,7 @@
     align-items: center;
     gap: var(--culmen-space-2);
     min-block-size: var(--culmen-size-control-sm);
-    padding-inline: var(--culmen-space-2);
+    padding-inline: var(--culmen-menu-item-space, var(--culmen-space-2));
     border-radius: var(--culmen-radius-control);
     cursor: default;
     outline: none;
@@ -155,7 +156,9 @@
     & > .culmen-menu__item,
     & > .culmen-menu__group > .culmen-menu__item {
       &:not([aria-checked], :has(> .culmen-menu__icon)) {
-        padding-inline-start: calc(2 * var(--culmen-space-2) + 1em);
+        padding-inline-start: calc(
+          var(--culmen-menu-item-space, var(--culmen-space-2)) + var(--culmen-space-2) + 1em
+        );
       }
     }
   }

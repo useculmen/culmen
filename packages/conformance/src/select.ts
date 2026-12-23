@@ -122,7 +122,7 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
     test("opens as a sheet on a phone", async () => {
       await usePhone();
       const trigger = mount({});
-      await userEvent.click(trigger);
+      await userEvent.click(combobox());
       await expectSheet(
         () => document.querySelector(".culmen-select__content"),
         ".culmen-select__item",

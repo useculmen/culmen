@@ -113,5 +113,8 @@ test("leads an item and a submenu trigger with a decorative icon and lines up th
   expect(
     drawn.map((item) => item.querySelector(".culmen-menu__icon")?.getAttribute("aria-hidden")),
   ).toEqual(["true", undefined, undefined, "true"]);
-  for (const item of drawn) expect(labelStart(item)).toBeCloseTo(labelStart(drawn[0]!), 0);
+  for (const presentation of ["popover", "sheet"]) {
+    document.querySelector<HTMLElement>(".culmen-menu")!.dataset.presentation = presentation;
+    for (const item of drawn) expect(labelStart(item)).toBeCloseTo(labelStart(drawn[0]!), 0);
+  }
 });
