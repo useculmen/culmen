@@ -186,6 +186,33 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../audio-clip/audio-clip.tsx"),
       ]),
   },
+  Message: {
+    slots: ["avatar", "children"],
+    load: () =>
+      Promise.all([import("@culmen/core/specs/message"), import("../message/message.tsx")]),
+  },
+  Conversation: {
+    slots: ["children"],
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/conversation"),
+        import("../conversation/conversation.tsx"),
+      ]),
+  },
+  Attachments: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/attachments"),
+        import("../attachments/attachments.tsx"),
+      ]),
+  },
+  TypingIndicator: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/typing-indicator"),
+        import("../typing-indicator/typing-indicator.tsx"),
+      ]),
+  },
   MediaViewer: {
     load: () =>
       Promise.all([

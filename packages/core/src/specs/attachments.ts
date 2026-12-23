@@ -31,6 +31,27 @@ export default defineSpec({
   props: {
     disabled: { type: "boolean", default: false },
   },
+  data: {
+    attachments: {
+      type: "list",
+      required: true,
+      of: {
+        id: { type: "string", required: true, holds: "A stable id" },
+        name: { type: "string", required: true, holds: "The name of the file" },
+        size: { type: "number", required: true, holds: "The size in bytes" },
+        type: { type: "string", required: true, holds: "The media type, such as image/png" },
+        status: {
+          type: "option",
+          options: ["uploading", "ready", "failed"],
+          holds: "How far the upload is",
+        },
+        progress: { type: "number", holds: "How much has been sent, from 0 to 1" },
+        error: { type: "string", holds: "Why the upload failed" },
+        preview: { type: "url", loads: "image", holds: "The picture in the file" },
+      },
+      holds: "The files, in order",
+    },
+  },
   markup: {
     html: `<div class="culmen-attachments"><ul class="culmen-attachments__list" role="list" aria-label="Attachments">${item("name-1", "ready", "file-type-pdf", "design-brief.pdf", "184 kB")}${item("name-2", "uploading", "file-type-image", "retry-chart.png", "Uploading, 40%", "0.4")}${item("name-3", "failed", "file-type-log", "server.log", "Upload interrupted")}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
     slots: {},

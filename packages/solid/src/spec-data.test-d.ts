@@ -191,6 +191,20 @@ import type promptInputSpec from "@culmen/core/specs/prompt-input";
 import type { PromptInputProps } from "./prompt-input/prompt-input.tsx";
 import type promptEditorSpec from "@culmen/core/specs/prompt-editor";
 import type { PromptEditorProps } from "./prompt-editor/prompt-editor.tsx";
+import type messageSpec from "@culmen/core/specs/message";
+import type { MessageProps } from "./message/message.tsx";
+import type messageVersionsSpec from "@culmen/core/specs/message-versions";
+import type { MessageVersionsProps } from "./message-versions/message-versions.tsx";
+import type conversationSpec from "@culmen/core/specs/conversation";
+import type { ConversationProps } from "./conversation/conversation.tsx";
+import type messageFeedSpec from "@culmen/core/specs/message-feed";
+import type { MessageFeedProps } from "./message-feed/message-feed.tsx";
+import type attachmentsSpec from "@culmen/core/specs/attachments";
+import type { AttachmentsProps } from "./attachments/attachments.tsx";
+import type reactionsSpec from "@culmen/core/specs/reactions";
+import type { ReactionsProps } from "./reactions/reactions.tsx";
+import type typingIndicatorSpec from "@culmen/core/specs/typing-indicator";
+import type { TypingIndicatorProps } from "./typing-indicator/typing-indicator.tsx";
 import type mediaViewerSpec from "@culmen/core/specs/media-viewer";
 import type { MediaViewerProps } from "./media-viewer/media-viewer.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
@@ -264,6 +278,16 @@ export type SpecDataMatchesProps = AllMatch<{
   MessageActions: Matches<typeof messageActionsSpec, MessageActionsProps>;
   PromptInput: Matches<typeof promptInputSpec, PromptInputProps>;
   PromptEditor: Matches<typeof promptEditorSpec, PromptEditorProps>;
+  Message: Matches<typeof messageSpec, MessageProps>;
+  MessageVersions: Matches<typeof messageVersionsSpec, MessageVersionsProps>;
+  Conversation: Matches<typeof conversationSpec, ConversationProps>;
+  MessageFeed: Matches<
+    typeof messageFeedSpec,
+    Omit<MessageFeedProps<object>, "items" | "itemKey" | "children">
+  >;
+  Attachments: Matches<typeof attachmentsSpec, AttachmentsProps>;
+  Reactions: Matches<typeof reactionsSpec, ReactionsProps>;
+  TypingIndicator: Matches<typeof typingIndicatorSpec, TypingIndicatorProps>;
   MediaViewer: Matches<typeof mediaViewerSpec, MediaViewerProps>;
   Highlight: Matches<typeof highlightSpec, HighlightProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;

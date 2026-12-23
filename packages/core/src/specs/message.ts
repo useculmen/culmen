@@ -25,6 +25,13 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
     continued: { type: "boolean", default: false },
   },
+  data: {
+    author: { type: "string", required: true, holds: "Who wrote it" },
+    avatar: { type: "component", holds: "The picture of the author" },
+    time: { type: "string", holds: "When it was written, as an ISO date and time" },
+    edited: { type: "boolean", holds: "Whether it was changed later" },
+    children: { type: "components", holds: "What it says" },
+  },
   markup: {
     html: '<article class="culmen-message"><span class="culmen-message__author"></span><div class="culmen-message__content"></div></article>',
     slots: { author: ".culmen-message__author", children: ".culmen-message__content" },

@@ -29,6 +29,13 @@ export default defineSpec({
     jump: { element: "button" },
   },
   props: {},
+  data: {
+    "aria-label": { type: "string", required: true, holds: "What the messages are about" },
+    unreadFrom: { type: "string", holds: "The key of the first message the person has not read" },
+    jumpTo: { type: "string", holds: "The key of the message to bring into view" },
+    loading: { type: "boolean", holds: "Whether older messages are loading" },
+  },
+  needsApp: true,
   markup: {
     html: '<div class="culmen-conversation culmen-message-feed"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
     slots: { jumpLabel: ".culmen-conversation__jump" },
