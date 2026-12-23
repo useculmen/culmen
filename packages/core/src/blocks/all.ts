@@ -1,3 +1,4 @@
+export { default as "activity" } from "./activity.ts";
 export { default as "admin" } from "./admin.ts";
 export { default as "app-shell" } from "./app-shell.ts";
 export { default as "assistant" } from "./assistant.ts";
