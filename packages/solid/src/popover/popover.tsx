@@ -24,7 +24,7 @@ export interface PopoverContentProps
   extends
     PopoverSpecProps,
     Omit<ComponentProps<typeof PopoverContentPart>, "class" | "render" | "side" | "align"> {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLElement>["class"];
 }
 
 export type PopoverTriggerProps = ButtonLookProps<ComponentProps<typeof PopoverTriggerPart>>;

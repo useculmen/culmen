@@ -1,0 +1,165 @@
+import { createPopoverController } from "@ui-sdk/solid/popover";
+import { createEffect, createMemo, createSignal, flush, Show } from "solid-js";
+import { tourMessages } from "@culmen/core";
+import { Button } from "../button/button.tsx";
+import { useMessages } from "../locale/locale.tsx";
+import { Popover } from "../popover/popover.tsx";
+import type { TourStep } from "./tour.tsx";
+
+export interface TourCardProps {
+  class: string | undefined;
+  open: boolean;
+  step: TourStep;
+  index: number;
+  total: number;
+  onStep: (next: number, reason: string, event: Event) => void;
+  onClose: (reason: string, event: Event) => void;
+}
+
+const room = 4;
+const gap = 12;
+
+const find = (target: TourStep["target"]) =>
+  (typeof target === "string" ? document.querySelector<HTMLElement>(target) : target?.()) ??
+  undefined;
+
+const isInView = (element: HTMLElement) => {
+  const { top, left, bottom, right } = element.getBoundingClientRect();
+  return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth;
+};
+
+export function TourCard(props: TourCardProps) {
+  const { t } = useMessages(tourMessages);
+  const controller = createPopoverController();
+  const [target, setTarget] = createSignal<HTMLElement>();
+  const place = createMemo(() => ({ open: props.open, wanted: props.step.target }));
+  const isLast = () => props.index === props.total - 1;
+  let card: HTMLDivElement | undefined;
+  let next: HTMLButtonElement | undefined;
+  let spotlight: HTMLDivElement | undefined;
+  let before: Element | null = null;
+
+  const middle = {
+    getBoundingClientRect: () => ({
+      x: innerWidth / 2,
+      y: (innerHeight - (card?.offsetHeight ?? 0)) / 2 - gap,
+      width: 0,
+      height: 0,
+    }),
+  };
+
+  createEffect(place, ({ open, wanted }) => {
+    if (!open) return;
+    const element = find(wanted);
+    if (element && !isInView(element))
+      element.scrollIntoView({
+        block: "center",
+        inline: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    setTarget(element);
+    const light = () => {
+      if (!spotlight) return;
+      const box = element?.getBoundingClientRect();
+      const { style } = spotlight;
+      style.left = `${box ? box.left - room : innerWidth / 2}px`;
+      style.top = `${box ? box.top - room : innerHeight / 2}px`;
+      style.width = `${box ? box.width + 2 * room : 0}px`;
+      style.height = `${box ? box.height + 2 * room : 0}px`;
+    };
+    light();
+    const sizes = new ResizeObserver(light);
+    sizes.observe(document.body);
+    if (element) sizes.observe(element);
+    addEventListener("scroll", light, { capture: true, passive: true });
+    addEventListener("resize", light);
+    return () => {
+      sizes.disconnect();
+      removeEventListener("scroll", light, { capture: true });
+      removeEventListener("resize", light);
+    };
+  });
+
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) {
+        controller.close();
+        return;
+      }
+      before = document.activeElement;
+      spotlight?.showPopover();
+      void controller.open();
+    },
+  );
+
+  const go = (step: number, reason: string, event: Event) => {
+    props.onStep(step, reason, event);
+    flush();
+    if (card && !card.contains(document.activeElement)) next?.focus();
+  };
+
+  return (
+    <>
+      <Show when={props.open}>
+        <div ref={spotlight} class="culmen-tour__spotlight" popover="manual" aria-hidden="true" />
+      </Show>
+      <Popover.Root
+        controller={controller}
+        onOpenChange={(open, { reason, event, cancel }) => {
+          if (open || reason === "imperative") return;
+          if (reason === "escape-key" && event) props.onClose(reason, event);
+          cancel();
+        }}
+      >
+        <Popover.Content
+          ref={card}
+          class={["culmen-tour", props.class]}
+          anchor={target() ?? middle}
+          side={props.step.side ?? "bottom"}
+          sideOffset={gap}
+          initialFocus={() => next}
+          finalFocus={() => (before instanceof HTMLElement ? before : null)}
+        >
+          <div class="culmen-tour__text" aria-live="polite">
+            <Popover.Title>{props.step.title}</Popover.Title>
+            <Popover.Description>{props.step.description}</Popover.Description>
+          </div>
+          <div class="culmen-tour__footer">
+            <span class="culmen-tour__count">
+              {t("tour.count", { step: props.index + 1, total: props.total })}
+            </span>
+            <Show when={!isLast()}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(event) => props.onClose("skip-press", event)}
+              >
+                {t("tour.skip")}
+              </Button>
+            </Show>
+            <Show when={props.index > 0}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(event) => go(props.index - 1, "back-press", event)}
+              >
+                {t("tour.back")}
+              </Button>
+            </Show>
+            <Button
+              ref={next}
+              size="sm"
+              onClick={(event) => {
+                if (isLast()) props.onClose("done-press", event);
+                else go(props.index + 1, "next-press", event);
+              }}
+            >
+              {t(isLast() ? "tour.done" : "tour.next")}
+            </Button>
+          </div>
+        </Popover.Content>
+      </Popover.Root>
+    </>
+  );
+}
