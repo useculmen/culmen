@@ -12,7 +12,8 @@ export default defineSpec({
   behavior: [
     "A command can lead with a decorative icon, and the other commands line up with it.",
     "It opens and closes with no animation, because people use it many times a day.",
-    "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them.",
+    "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them, and marks the text where a label holds it.",
+    "With search, the app can add results from a server. They come after the commands that match, in the order given, and a slow answer to an old query is dropped.",
   ],
   parts: {
     root: { element: "div" },
@@ -27,8 +28,27 @@ export default defineSpec({
     shortcut: { element: "span" },
     separator: { element: "div" },
     empty: { element: "div" },
+    status: { element: "div" },
   },
   props: {},
+  data: {
+    items: {
+      type: "list",
+      required: true,
+      strings: true,
+      of: {
+        value: { type: "string", required: true, holds: "What onAction receives" },
+        label: { type: "string", required: true, holds: "What the command says" },
+        keywords: { type: "list", of: "string", holds: "More words the search matches" },
+        shortcut: { type: "string", holds: "The keys that run the command, such as Ctrl+H" },
+        disabled: { type: "boolean", holds: "Whether the command cannot be run" },
+      },
+      holds: "The commands, in order. A string stands for both value and label",
+    },
+    label: { type: "string", holds: "What the palette is for, for screen readers" },
+    placeholder: { type: "string", holds: "Shown while nothing is typed" },
+  },
+  needsApp: true,
   state: {
     open: { type: "boolean", holds: "Whether the palette is open" },
     query: { type: "string", holds: "The search text" },

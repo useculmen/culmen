@@ -95,6 +95,7 @@ export default (_path: string, module: StoryModule) => {
       }, host);
       flush();
       await settle();
+      await settle();
       const before = [...host.querySelectorAll("*")].filter(
         (element) => !element.matches(replaceable),
       );

@@ -30,6 +30,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/combobox";
+import { ChoiceList } from "../choice-list.tsx";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -80,6 +81,15 @@ function Option(props: { item: Choice }) {
     >
       {props.item.label}
     </ComboboxItem>
+  );
+}
+
+function Group(props: { label: string; children: JSX.Element }) {
+  return (
+    <ComboboxGroup class="culmen-combobox__group">
+      <ComboboxGroupLabel class="culmen-combobox__group-label">{props.label}</ComboboxGroupLabel>
+      {props.children}
+    </ComboboxGroup>
   );
 }
 
@@ -264,20 +274,7 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
             </Show>
             <ComboboxContent class="culmen-combobox__content">
               <ComboboxList>
-                <For each={entries()}>
-                  {(entry) =>
-                    "type" in entry ? (
-                      <ComboboxGroup class="culmen-combobox__group">
-                        <ComboboxGroupLabel class="culmen-combobox__group-label">
-                          {entry.label}
-                        </ComboboxGroupLabel>
-                        <For each={entry.items}>{(item) => <Option item={item} />}</For>
-                      </ComboboxGroup>
-                    ) : (
-                      <Option item={entry} />
-                    )
-                  }
-                </For>
+                <ChoiceList entries={entries()} option={Option} group={Group} />
                 <Show when={creatable()}>
                   <ComboboxCreate class="culmen-combobox__create" onCreate={create}>
                     {(created) => {

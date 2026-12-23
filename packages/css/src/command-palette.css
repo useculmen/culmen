@@ -1,3 +1,4 @@
+@import "./highlight.css";
 @import "./icon.css";
 
 @layer culmen.components {
@@ -158,6 +159,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .culmen-command-palette__item .culmen-highlight__mark {
+    background: transparent;
+    color: inherit;
+    font-weight: var(--culmen-font-weight-bold);
+  }
+
+  .culmen-command-palette__status,
   .culmen-command-palette__empty {
     padding: var(--culmen-space-6) var(--culmen-space-4);
     color: var(--culmen-color-fg-muted);

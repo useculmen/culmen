@@ -1,5 +1,5 @@
 import { commandPaletteMessages, createChange, type ChangeDetails } from "@culmen/core";
-import { createMemo, createSignal, For, merge, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, merge, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
 import {
@@ -12,11 +12,15 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
+  CommandStatus,
   type CommandData,
 } from "@ui-sdk/solid/command";
+import { fuzzyScore } from "@ui-sdk/core/text-match";
+import { useAsyncOptions } from "@ui-sdk/solid/async-options";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconSource } from "@culmen/icons";
 import { searchIcon } from "@culmen/icons";
+import { Highlight } from "../highlight/highlight.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
@@ -51,6 +55,7 @@ export type CommandPaletteData = readonly (
 export interface CommandPaletteProps {
   class?: string;
   items: CommandPaletteData;
+  search?: (query: string, context: { signal: AbortSignal }) => Promise<CommandPaletteData>;
   onAction?: (value: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
@@ -115,16 +120,30 @@ const toEntries = (items: CommandPaletteData, unique: (value: string) => string)
     return runs;
   });
 
-const toCommands = (items: CommandPaletteData) => {
+const toCommands = (items: CommandPaletteData, results: CommandPaletteData) => {
   const values = new Map<string, string>();
-  const entries = toEntries(items, (value) => {
+  const unique = (value: string) => {
     let key = value;
     for (let copy = 2; values.has(key); copy++) key = `${value} (${copy})`;
     values.set(key, value);
     return key;
-  });
-  return { entries, valueOf: (key: string) => values.get(key) ?? key };
+  };
+  const own = toEntries(items, unique);
+  const ownKeys = new Set(values.keys());
+  return {
+    entries: [...own, ...toEntries(results, unique)],
+    valueOf: (key: string) => values.get(key) ?? key,
+    isOwn: (key: string) => ownKeys.has(key),
+  };
 };
+
+const lowestScore = 0.001;
+
+const score = (item: { label: string; keywords?: string[] }, query: string) =>
+  Math.max(
+    fuzzyScore(item.label, query),
+    ...(item.keywords ?? []).map((keyword) => 0.9 * fuzzyScore(keyword, query)),
+  );
 
 type Row =
   | { type: "item"; key: string; command: Command; index: number }
@@ -164,7 +183,7 @@ const countCommands = (entries: readonly Entry[]) =>
     0,
   );
 
-function PaletteItem(props: { command: Command; index: number | undefined }) {
+function PaletteItem(props: { command: Command; index: number | undefined; query: string }) {
   return (
     <CommandItem
       class="culmen-command-palette__item"
@@ -182,7 +201,9 @@ function PaletteItem(props: { command: Command; index: number | undefined }) {
       <Show when={props.command.item.icon}>
         {(icon) => <Icon icon={icon()} class="culmen-command-palette__icon" decorative />}
       </Show>
-      {props.command.item.label}
+      <Show when={props.query} fallback={props.command.item.label}>
+        <Highlight text={props.command.item.label} query={props.query} />
+      </Show>
       <Show when={props.command.item.shortcut}>
         <CommandShortcut class="culmen-command-palette__shortcut" />
       </Show>
@@ -190,7 +211,7 @@ function PaletteItem(props: { command: Command; index: number | undefined }) {
   );
 }
 
-function Rows(props: { rows: readonly Row[]; partial: boolean }) {
+function Rows(props: { rows: readonly Row[]; partial: boolean; query: string }) {
   return (
     <For each={props.rows} keyed={(row) => row.key}>
       {(current) => {
@@ -211,11 +232,15 @@ function Rows(props: { rows: readonly Row[]; partial: boolean }) {
                   {group().label}
                 </CommandGroupLabel>
               </Show>
-              <Rows rows={group().rows} partial={props.partial} />
+              <Rows rows={group().rows} partial={props.partial} query={props.query} />
             </CommandGroup>
           );
         return (
-          <PaletteItem command={item().command} index={props.partial ? item().index : undefined} />
+          <PaletteItem
+            command={item().command}
+            index={props.partial ? item().index : undefined}
+            query={props.query}
+          />
         );
       }}
     </For>
@@ -227,36 +252,72 @@ export function CommandPalette(props: CommandPaletteProps) {
   const merged = merge({} as const, props);
   const [shown, setShown] = createSignal(merged.defaultOpen ?? false);
   const [limit, setLimit] = createSignal(step);
+  const [text, setText] = createSignal(merged.defaultQuery ?? "");
+  const [depth, setDepth] = createSignal(merged.defaultPages?.length ?? 0);
   const open = () => merged.open ?? shown();
   const change = (next: boolean, details: ChangeDetails) => {
     merged.onOpenChange?.(next, details);
     if (details.canceled) return;
     setShown(next);
     setLimit(step);
+    if (next) return;
+    setText(merged.defaultQuery ?? "");
+    setDepth(merged.defaultPages?.length ?? 0);
   };
-  const commands = createMemo(() => toCommands(merged.items));
+  const found = useAsyncOptions(
+    async (wanted: string, context: { signal: AbortSignal }) => [
+      ...((await merged.search?.(wanted, context)) ?? []),
+    ],
+    { minLength: 1 },
+  );
+  const query = () => merged.query ?? text();
+  const atTop = () => (merged.pages?.length ?? depth()) === 0;
+  const searching = () => merged.search !== undefined && atTop() && query().trim() !== "";
+  const status = () => {
+    if (!searching()) return "idle";
+    return found.query === query() ? found.status : "loading";
+  };
+  createEffect(
+    () => (merged.search !== undefined && open() ? (atTop() ? query() : "") : undefined),
+    (wanted, before) => {
+      if (wanted === undefined) return;
+      found.setQuery(wanted);
+      if (before === undefined) found.reload();
+    },
+  );
+  const commands = createMemo(() =>
+    toCommands(merged.items, searching() && status() !== "error" ? found.items : []),
+  );
   const publicValue = (key: string) => commands().valueOf(key);
-  const changePages = (keys: string[], details: ChangeDetails) =>
+  const changePages = (keys: string[], details: ChangeDetails) => {
     merged.onPagesChange?.(keys.map(publicValue), details);
-  const text = createTextRestore();
+    if (!details.canceled) setDepth(keys.length);
+  };
+  const restore = createTextRestore();
   let input!: HTMLInputElement;
-  const changeQuery = (query: string, details: ChangeDetails) => {
-    attributed(merged.onQueryChange)(query, details);
+  const changeQuery = (next: string, details: ChangeDetails) => {
+    attributed(merged.onQueryChange)(next, details);
     if (details.canceled && details.reason === "input-change")
-      text.restore(input, merged.query ?? "");
-    text.forget();
+      restore.restore(input, merged.query ?? "");
+    restore.forget();
+    if (!details.canceled) setText(next);
   };
   const commandState = () => ({
     ...(merged.query === undefined ? {} : { query: merged.query }),
     ...(merged.defaultQuery === undefined ? {} : { defaultQuery: merged.defaultQuery }),
-    ...(merged.onQueryChange === undefined ? {} : { onQueryChange: changeQuery }),
-    ...(merged.pages === undefined ? {} : { pages: merged.pages }),
-    ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
-    ...(merged.onPagesChange === undefined
+    onQueryChange: changeQuery,
+    ...(merged.search === undefined
       ? {}
       : {
-          onPagesChange: attributed(changePages),
+          status: status(),
+          filter: (item: { value: string; label: string; keywords?: string[] }, wanted: string) =>
+            commands().isOwn(item.value) || found.status !== "idle"
+              ? score(item, wanted)
+              : lowestScore,
         }),
+    ...(merged.pages === undefined ? {} : { pages: merged.pages }),
+    ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
+    onPagesChange: attributed(changePages),
   });
   useShortcut(
     () => merged.shortcut,
@@ -287,7 +348,7 @@ export function CommandPalette(props: CommandPaletteProps) {
               ref={(element: HTMLInputElement) => {
                 input = element;
               }}
-              onBeforeInput={() => text.remember(input)}
+              onBeforeInput={() => restore.remember(input)}
               class="culmen-command-palette__input"
               aria-label={merged.label ?? t("commandPalette.label")}
               placeholder={merged.placeholder ?? t("commandPalette.placeholder")}
@@ -309,13 +370,29 @@ export function CommandPalette(props: CommandPaletteProps) {
                 <Rows
                   rows={takeRows(items(), limit())}
                   partial={countCommands(items()) > limit()}
+                  query={query().trim()}
                 />
               );
             }}
           </CommandList>
           <CommandEmpty class="culmen-command-palette__empty">
-            {merged.emptyMessage ?? t("commandPalette.empty")}
+            {(state) =>
+              state.empty && status() === "idle"
+                ? (merged.emptyMessage ?? t("commandPalette.empty"))
+                : null
+            }
           </CommandEmpty>
+          <Show when={merged.search}>
+            <CommandStatus class="culmen-command-palette__status">
+              {(state) =>
+                state.status === "loading"
+                  ? t("commandPalette.loading")
+                  : state.status === "error"
+                    ? t("commandPalette.error")
+                    : null
+              }
+            </CommandStatus>
+          </Show>
         </Command>
       </DialogContent>
     </Dialog>

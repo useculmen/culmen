@@ -21,6 +21,18 @@ export default defineSpec({
     spotlight: { element: "div" },
   },
   props: {},
+  data: {
+    steps: {
+      type: "list",
+      required: true,
+      of: {
+        target: { type: "string", holds: "A CSS selector for the part the step points at" },
+        title: { type: "content", required: true, holds: "What the part is" },
+        description: { type: "content", required: true, holds: "What the part is for" },
+      },
+      holds: "The steps in order",
+    },
+  },
   state: {
     open: { type: "boolean", holds: "Whether the tour is showing" },
     step: { type: "number", holds: "The position of the current step, counted from 0" },

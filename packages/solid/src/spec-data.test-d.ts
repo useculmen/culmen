@@ -43,6 +43,9 @@ import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
+import type calendar from "@culmen/core/specs/calendar";
+import type commandPalette from "@culmen/core/specs/command-palette";
+import type tour from "@culmen/core/specs/tour";
 import type board from "@culmen/core/specs/board";
 import type dashboardGrid from "@culmen/core/specs/dashboard-grid";
 import type flowCanvas from "@culmen/core/specs/flow-canvas";
@@ -125,6 +128,9 @@ import type { InlineEditProps } from "./inline-edit/inline-edit.tsx";
 import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
+import type { CalendarProps } from "./calendar/calendar.tsx";
+import type { CommandPaletteProps } from "./command-palette/command-palette.tsx";
+import type { TourProps } from "./tour/tour.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/dashboard-grid.tsx";
@@ -214,6 +220,9 @@ export type SpecDataMatchesProps = AllMatch<{
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
+  Calendar: Matches<typeof calendar, CalendarProps>;
+  CommandPalette: Matches<typeof commandPalette, CommandPaletteProps>;
+  Tour: Matches<typeof tour, TourProps>;
   Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
   DashboardGrid: Matches<
     typeof dashboardGrid,

@@ -9,6 +9,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
+  behavior: [
+    "With onCurrentChange, the steps before the current one become buttons that go back, and focus stays on the step that was pressed. Set reachable on a step to open or shut it instead.",
+    "An invalid step shows a mark and says that it needs attention, wherever the person is.",
+  ],
   parts: {
     root: { element: "nav" },
     list: { element: "ol" },
@@ -16,6 +20,7 @@ export default defineSpec({
     marker: { element: "span" },
     label: { element: "span" },
     state: { element: "span" },
+    description: { element: "span" },
   },
   props: {
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
@@ -24,7 +29,11 @@ export default defineSpec({
     steps: {
       type: "list",
       required: true,
-      of: { label: { type: "string", required: true, holds: "The name of the step" } },
+      of: {
+        label: { type: "string", required: true, holds: "The name of the step" },
+        description: { type: "string", holds: "A few words under the name" },
+        invalid: { type: "boolean", holds: "Whether something in the step needs attention" },
+      },
       holds: "The steps in order",
     },
     current: {
@@ -38,14 +47,17 @@ export default defineSpec({
     slots: {},
     attributes: { orientation: "data-orientation" },
   },
-  dataAttributes: ["data-orientation", "data-state"],
+  dataAttributes: ["data-orientation", "data-state", "data-invalid"],
   cssVars: [
     "--culmen-stepper-marker-size",
     "--culmen-stepper-current",
     "--culmen-stepper-complete",
     "--culmen-stepper-line",
   ],
-  keyboard: {},
+  keyboard: {
+    Tab: "move between the steps that can be opened",
+    Enter: "open the focused step",
+  },
   a11y: { role: "navigation", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.4.8", "4.1.2"] },
   useWhen: [
     "A form or task is split into a few ordered pages and the user should see where they are",
