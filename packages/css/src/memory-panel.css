@@ -1,0 +1,104 @@
+@import "./button.css";
+@import "./icon-button.css";
+@import "./switch.css";
+@import "./text-area.css";
+
+@layer culmen.components {
+  .culmen-memory-panel {
+    --culmen-memory-panel-gap: var(--culmen-space-3);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-memory-panel-gap);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-memory-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-3);
+    min-block-size: var(--culmen-size-control-sm);
+  }
+
+  .culmen-memory-panel__title,
+  .culmen-memory-panel__text,
+  .culmen-memory-panel__meta,
+  .culmen-memory-panel__empty,
+  .culmen-memory-panel__problem {
+    margin: 0;
+  }
+
+  .culmen-memory-panel__title {
+    min-inline-size: 0;
+    font-weight: var(--culmen-font-weight-semibold);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-memory-panel__add {
+    flex: none;
+  }
+
+  .culmen-memory-panel__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-memory-panel__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--culmen-space-3);
+    align-items: start;
+    padding-block: var(--culmen-space-2);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+  }
+
+  .culmen-memory-panel__meta,
+  .culmen-memory-panel__empty {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-memory-panel__meta {
+    grid-column: 1;
+  }
+
+  .culmen-memory-panel__controls {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      .culmen-memory-panel__item:not(:hover, :focus-within) > & > * {
+        opacity: 0;
+      }
+    }
+  }
+
+  .culmen-memory-panel__editor {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-memory-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-memory-panel__problem {
+    color: var(--culmen-color-danger-text);
+    font-size: var(--culmen-font-size-200);
+  }
+}

@@ -21,12 +21,18 @@ export interface RunPlanStep extends PlanStep {
   id: string;
 }
 
+export interface TextChange {
+  oldText?: string;
+  newText: string;
+}
+
 export interface ArtifactRef {
   id: string;
   version: number;
   kind: string;
   title: string;
   uri?: string;
+  change?: TextChange;
 }
 
 export type Anchor =
