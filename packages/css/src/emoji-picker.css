@@ -1,0 +1,175 @@
+@import "./icon-button.css";
+@import "./popover.css";
+@import "./toggle.css";
+@import "./toggle-group.css";
+@import "./toolbar.css";
+
+@layer culmen.components {
+  .culmen-popover.culmen-emoji-picker__panel {
+    --culmen-popover-width: 21rem;
+    --culmen-emoji-picker-cell: 2.25rem;
+    --culmen-emoji-picker-columns: 8;
+    --culmen-emoji-picker-rows: 0;
+    --culmen-emoji-picker-place: 0;
+
+    padding: var(--culmen-space-2);
+
+    &:popover-open,
+    &[data-open] {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+    }
+
+    @media (any-pointer: coarse) {
+      --culmen-emoji-picker-cell: var(--culmen-size-target);
+    }
+  }
+
+  .culmen-emoji-picker__search {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--culmen-size-control-md);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-canvas);
+    color: var(--culmen-color-fg-default);
+    font: inherit;
+
+    &::placeholder {
+      color: var(--culmen-color-fg-muted);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    @media (pointer: coarse) {
+      block-size: var(--culmen-size-target);
+      font-size: 1rem;
+    }
+  }
+
+  .culmen-toolbar.culmen-emoji-picker__groups {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0;
+    overflow-x: auto;
+    border: 0;
+    background: transparent;
+    scrollbar-width: none;
+  }
+
+  .culmen-emoji-picker__group.culmen-button {
+    flex: 1 0 auto;
+    min-inline-size: 0;
+    padding-inline: var(--culmen-space-1);
+    font-size: var(--culmen-font-size-400);
+
+    &[aria-current="true"] {
+      background: var(--culmen-color-accent-subtle);
+    }
+  }
+
+  .culmen-emoji-picker__grid {
+    position: relative;
+    block-size: min(20rem, 45vb);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    line-height: var(--culmen-emoji-picker-cell);
+    scrollbar-width: thin;
+  }
+
+  .culmen-emoji-picker__space {
+    position: relative;
+    block-size: calc(var(--culmen-emoji-picker-rows) * var(--culmen-emoji-picker-cell));
+    overflow: clip;
+  }
+
+  .culmen-emoji-picker__row {
+    position: absolute;
+    inset-block-start: calc(var(--culmen-emoji-picker-place) * var(--culmen-emoji-picker-cell));
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--culmen-emoji-picker-columns), minmax(0, 1fr));
+    block-size: var(--culmen-emoji-picker-cell);
+  }
+
+  .culmen-emoji-picker__label {
+    grid-column: 1 / -1;
+    padding-inline: var(--culmen-space-1);
+    overflow: hidden;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-weight: var(--culmen-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .culmen-emoji-picker__cell {
+    display: grid;
+    place-items: center;
+    border-radius: var(--culmen-radius-control);
+    font-size: var(--culmen-font-size-600);
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      background: var(--culmen-color-accent-subtle);
+      outline: var(--culmen-border-width-hairline) solid var(--culmen-color-accent-text);
+      outline-offset: calc(-1 * var(--culmen-border-width-hairline));
+    }
+  }
+
+  .culmen-emoji-picker__image {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+    object-fit: contain;
+  }
+
+  .culmen-emoji-picker__empty {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    text-align: center;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .culmen-emoji-picker__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+  }
+
+  .culmen-emoji-picker__name {
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline: var(--culmen-space-1);
+    overflow: hidden;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media (any-pointer: coarse) {
+      display: none;
+    }
+  }
+
+  .culmen-emoji-picker__tones.culmen-toggle-group {
+    --culmen-toggle-group-gap: 0;
+  }
+
+  .culmen-emoji-picker__tone.culmen-toggle {
+    min-inline-size: 0;
+    padding-inline: var(--culmen-space-1);
+  }
+}

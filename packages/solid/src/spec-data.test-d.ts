@@ -177,6 +177,8 @@ import type modelPickerSpec from "@culmen/core/specs/model-picker";
 import type { ModelPickerProps } from "./model-picker/model-picker.tsx";
 import type responseCompareSpec from "@culmen/core/specs/response-compare";
 import type { ResponseCompareProps } from "./response-compare/response-compare.tsx";
+import type emojiPickerSpec from "@culmen/core/specs/emoji-picker";
+import type { EmojiPickerProps } from "./emoji-picker/emoji-picker.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
 import type heatmapSpec from "@culmen/core/specs/heatmap";
 import type { HeatmapProps } from "./heatmap/heatmap.tsx";
@@ -241,6 +243,7 @@ export type SpecDataMatchesProps = AllMatch<{
   AvatarGroup: Matches<typeof avatarGroupSpec, AvatarGroupProps>;
   ModelPicker: Matches<typeof modelPickerSpec, ModelPickerProps<boolean>>;
   ResponseCompare: Matches<typeof responseCompareSpec, Omit<ResponseCompareProps, "children">>;
+  EmojiPicker: Matches<typeof emojiPickerSpec, EmojiPickerProps>;
   Highlight: Matches<typeof highlightSpec, HighlightProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;
   Card: Matches<typeof cardSpec, CardProps>;

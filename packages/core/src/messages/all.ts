@@ -81,3 +81,4 @@ export * from "./voice-input.ts";
 export * from "./memory-panel.ts";
 export * from "./permission-rules.ts";
 export * from "./tour.ts";
+export * from "./emoji-picker.ts";
