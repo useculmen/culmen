@@ -65,8 +65,8 @@
     flex: none;
     color: var(--culmen-color-fg-muted);
 
-    @media (hover: hover) {
-      .culmen-inline-edit__value:not(:hover, :focus-visible) > & {
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      .culmen-inline-edit__value:not(:hover, :focus-within) > & {
         opacity: 0;
       }
     }

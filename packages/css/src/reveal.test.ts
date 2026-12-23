@@ -15,6 +15,7 @@ const revealed = {
   board: [".culmen-board__card", ".culmen-board__move"],
   checkpoint: [".culmen-checkpoint", ".culmen-checkpoint__restore"],
   "code-block": [".culmen-code-block", ".culmen-code-block__copy"],
+  "inline-edit": [".culmen-inline-edit__value", ".culmen-inline-edit__icon"],
   "plan-review": [".culmen-plan-review__step", ".culmen-plan-review__comment"],
 } as const;
 
@@ -34,8 +35,9 @@ test.each(Object.entries(revealed))(
       Object.fromEntries(Object.keys(spec.markup.slots).map((slot) => [slot, "Text"])),
       host,
     );
-    const button = host.querySelector<HTMLElement>(control)!;
-    const opacity = () => getComputedStyle(button).opacity;
+    const quiet = host.querySelector(control)!;
+    const button = quiet.closest("button")!;
+    const opacity = () => getComputedStyle(quiet).opacity;
     await expect.poll(opacity).toBe("0");
     await userEvent.hover(host.querySelector(area)!);
     await expect.poll(opacity).toBe("1");
