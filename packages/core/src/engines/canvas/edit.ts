@@ -5,7 +5,7 @@ import { flowLinkEnds, linkProblem, unusedFlowId, withoutLink, type LinkProblem 
 export type FlowProblem = LinkProblem | "missing-link" | "missing-kind" | "used-id" | "no-change";
 
 export type FlowEdit<N extends FlowNode = FlowNode> =
-  | { type: "add"; node: N; links?: readonly NewFlowLink[] }
+  | { type: "add"; node: N }
   | { type: "move"; nodes: readonly Pick<FlowNode, "id" | "x" | "y">[] }
   | { type: "connect"; link: NewFlowLink }
   | { type: "reconnect"; link: string; ends: FlowConnection }
@@ -56,20 +56,18 @@ const edited = <N extends FlowNode>(
     if (problem) return problem;
     const { output, input } = flowLinkEnds(flow, rules, ends)!;
     const { from, to } = ends;
-    const link = { ...flow.links[at]!, from, output: output.id, to, input: input.id };
+    const now = flow.links[at]!;
+    const were = flowLinkEnds(flow, rules, now);
+    if (from === now.from && to === now.to && were?.output === output && were.input === input)
+      return flow;
+    const link = { ...now, from, output: output.id, to, input: input.id };
     return { nodes: flow.nodes, links: flow.links.with(at, link) };
   }
   if (edit.type === "add") {
-    const { node, links = [] } = edit;
+    const { node } = edit;
     if (!rules.kinds.some(({ id }) => id === node.kind)) return "missing-kind";
     if (flow.nodes.some(({ id }) => id === node.id)) return "used-id";
-    let next: Flow<N> = { nodes: [...flow.nodes, node], links: flow.links };
-    for (const link of links) {
-      const linked = connect(next, rules, link);
-      if (typeof linked === "string") return linked;
-      next = linked;
-    }
-    return next;
+    return { nodes: [...flow.nodes, node], links: flow.links };
   }
   const known = new Set(flow.nodes.map(({ id }) => id));
   if (edit.type === "move") {
@@ -96,8 +94,13 @@ const edited = <N extends FlowNode>(
 export const editFlow = <N extends FlowNode>(
   flow: Flow<N>,
   rules: FlowRules,
-  edit: FlowEdit<N>,
+  edits: FlowEdit<N> | readonly FlowEdit<N>[],
 ): FlowEditResult<N> => {
-  const next = edited(flow, rules, edit);
-  return typeof next === "string" ? { problem: next } : flowEditResult(flow, rules, next);
+  let next = flow;
+  for (const edit of [edits].flat()) {
+    const result = edited(next, rules, edit as FlowEdit<N>);
+    if (typeof result === "string") return { problem: result };
+    next = result;
+  }
+  return flowEditResult(flow, rules, next);
 };

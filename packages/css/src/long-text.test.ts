@@ -35,6 +35,7 @@ const freeText = {
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
+  "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",
   handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__detail",
   heading: ".culmen-heading",
   highlight: ".culmen-highlight__mark",

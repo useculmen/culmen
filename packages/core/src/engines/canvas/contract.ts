@@ -114,6 +114,7 @@ export const flowActions = {
       after: { type: "string", holds: "The id of a node to connect it from" },
       output: { type: "string", holds: "The output of that node. The first one when left out" },
       input: { type: "string", holds: "Its own input to connect. The first one when left out" },
+      on: { type: "string", holds: "The id of a link to put it on, in place of after" },
       x: { type: "number", holds: "The place of its left side. A free place when left out" },
       y: { type: "number", holds: "The place of its top. A free place when left out" },
     },
