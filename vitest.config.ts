@@ -103,7 +103,7 @@ const browser = (renderStoryOnServer = renderSolidStory) => ({
   expect: {
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
-      comparatorOptions: { allowedMismatchedPixelRatio: 0.02 },
+      comparatorOptions: { allowedMismatchedPixelRatio: 0.002 },
       resolveScreenshotPath: screenshotPath,
     },
   },
