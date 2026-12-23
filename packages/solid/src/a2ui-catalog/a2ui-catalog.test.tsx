@@ -117,6 +117,10 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
     duration: 4,
     transcript: "Seat",
   },
+  MediaViewer: {
+    "aria-label": "Trip",
+    items: [{ id: "a", src: "https://example.com/seat.webp", alt: "Seat" }],
+  },
   Highlight: { text: "Seat 12A", query: "seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
   Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },

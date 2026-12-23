@@ -183,6 +183,8 @@ import type linkPreviewSpec from "@culmen/core/specs/link-preview";
 import type { LinkPreviewProps } from "./link-preview/link-preview.tsx";
 import type audioClipSpec from "@culmen/core/specs/audio-clip";
 import type { AudioClipProps } from "./audio-clip/audio-clip.tsx";
+import type mediaViewerSpec from "@culmen/core/specs/media-viewer";
+import type { MediaViewerProps } from "./media-viewer/media-viewer.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
 import type heatmapSpec from "@culmen/core/specs/heatmap";
 import type { HeatmapProps } from "./heatmap/heatmap.tsx";
@@ -250,6 +252,7 @@ export type SpecDataMatchesProps = AllMatch<{
   EmojiPicker: Matches<typeof emojiPickerSpec, EmojiPickerProps>;
   LinkPreview: Matches<typeof linkPreviewSpec, LinkPreviewProps>;
   AudioClip: Matches<typeof audioClipSpec, AudioClipProps>;
+  MediaViewer: Matches<typeof mediaViewerSpec, MediaViewerProps>;
   Highlight: Matches<typeof highlightSpec, HighlightProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;
   Card: Matches<typeof cardSpec, CardProps>;

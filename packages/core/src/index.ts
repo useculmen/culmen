@@ -40,6 +40,7 @@ export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./audio-clip.ts";
 export * from "./emoji-picker.ts";
+export * from "./media.ts";
 export * from "./models.ts";
 export * from "./reactions.ts";
 export * from "./responses.ts";

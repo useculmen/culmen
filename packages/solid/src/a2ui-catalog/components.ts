@@ -186,6 +186,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../audio-clip/audio-clip.tsx"),
       ]),
   },
+  MediaViewer: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/media-viewer"),
+        import("../media-viewer/media-viewer.tsx"),
+      ]),
+  },
   LinkPreview: {
     load: () =>
       Promise.all([
