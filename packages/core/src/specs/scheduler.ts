@@ -1,5 +1,5 @@
 import { scheduleActions, scheduleData } from "../engines/time/schedule.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 export default defineSpec({
   name: "Scheduler",

@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const input = (value: string, key: number) =>
   `<input class="culmen-question__input" type="radio" name="answer" value="${value}" required aria-invalid="false" aria-keyshortcuts="${key}">`;

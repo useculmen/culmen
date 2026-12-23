@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { toastIcons } from "../toast.ts";
 
 export default defineSpec({

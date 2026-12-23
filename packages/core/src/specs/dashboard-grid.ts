@@ -1,5 +1,5 @@
 import { dashboardActions, dashboardData } from "../engines/dashboard/contract.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const icon = (paths: string) =>
   `<svg viewBox="0 0 24 24" class="culmen-icon" data-size="sm" aria-hidden="true"><g>${paths}</g></svg>`;

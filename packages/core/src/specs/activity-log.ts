@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const entry = (tone: string, title: string, detail: string, time: string) =>
   `<li class="culmen-activity-log__entry" data-tone="${tone}"><span class="culmen-activity-log__marker" aria-hidden="true"></span><span class="culmen-activity-log__title">${title}</span><span class="culmen-activity-log__time">${time}<span class="culmen-activity-log__gap">,\u00a0</span></span><span class="culmen-activity-log__detail">${detail}</span></li>`;

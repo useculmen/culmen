@@ -1,6 +1,6 @@
 import { clearAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const segment = (type: string, label: string, min: number, max: number) =>
   `<input class="culmen-time-field__segment" role="spinbutton" type="text" data-type="${type}" aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuetext="Empty" placeholder="––" size="2">`;

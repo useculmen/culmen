@@ -1,5 +1,5 @@
 import { ganttActions, ganttData } from "../engines/time/tasks.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 export default defineSpec({
   name: "Gantt",

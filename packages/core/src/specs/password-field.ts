@@ -1,6 +1,6 @@
 import { clearAction, textAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const toggleIcon = (state: string) =>
   `<svg class="culmen-icon culmen-password-field__icon" data-icon="${state}" data-size="md" aria-hidden="true"><use href="#${state}"></use></svg>`;

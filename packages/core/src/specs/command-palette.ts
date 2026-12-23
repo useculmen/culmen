@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const item = (label: string, extra = "") =>
   `<div class="culmen-command-palette__item" role="option" aria-selected="false"${extra}>${label}</div>`;

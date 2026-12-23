@@ -1,6 +1,6 @@
 import { searchableTextActions } from "../action-data.ts";
 import { fieldData, nameData, placeholderData, searchableChoicesData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const { required: _, ...items } = searchableChoicesData.items;
 

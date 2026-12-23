@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const column = (label: string) =>
   `<th class="culmen-heatmap__column" scope="col"><span class="culmen-heatmap__label">${label}</span></th>`;

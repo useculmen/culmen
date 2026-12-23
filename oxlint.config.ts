@@ -5,6 +5,16 @@ export default defineConfig({
   jsPlugins: ["eslint-plugin-solid"],
   categories: { correctness: "error", suspicious: "error" },
   overrides: [
+    {
+      files: ["packages/core/src/specs/**", "packages/core/src/adapters/**"],
+      excludeFiles: ["**/*.test.ts"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          { paths: [{ name: "../index.ts", message: "Import the file that defines it." }] },
+        ],
+      },
+    },
     { files: ["packages/solid/**"], rules: solid.rules },
     {
       files: ["packages/react/**"],

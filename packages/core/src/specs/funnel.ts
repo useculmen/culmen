@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const step = (label: string, value: string, share: number, rate = "") =>
   `<li class="culmen-funnel__step"><span class="culmen-funnel__label">${label}</span><span class="culmen-funnel__value">${value}</span><div class="culmen-funnel__track" aria-hidden="true"><div class="culmen-funnel__bar" style="--culmen-funnel-share: ${share}%;"></div></div>${rate && `<span class="culmen-funnel__rate">${rate} continued</span>`}</li>`;

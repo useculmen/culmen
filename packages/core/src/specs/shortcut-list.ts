@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const item = (description: string, keys: string) =>
   `<div class="culmen-shortcut-list__item"><dt class="culmen-shortcut-list__description">${description}</dt><dd class="culmen-shortcut-list__keys"><kbd class="culmen-kbd">${keys}</kbd></dd></div>`;

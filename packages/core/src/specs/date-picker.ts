@@ -1,6 +1,6 @@
 import { calendarActions, dateAction } from "../action-data.ts";
 import { dateLimitsData, fieldData, nameData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 export default defineSpec({
   name: "DatePicker",

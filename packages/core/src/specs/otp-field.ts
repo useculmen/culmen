@@ -1,6 +1,6 @@
 import { clearAction, textAction } from "../action-data.ts";
 import { fieldData, nameData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const slots =
   '<div class="culmen-otp-field__group" aria-hidden="true"><div class="culmen-otp-field__slot" aria-hidden="true"></div><div class="culmen-otp-field__slot" aria-hidden="true"></div><div class="culmen-otp-field__slot" aria-hidden="true"></div></div>';

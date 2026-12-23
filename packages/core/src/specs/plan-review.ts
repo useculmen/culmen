@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { planReviewStatuses } from "../plan-review.ts";
 
 const button = (part: string, variant: string, label: string, attributes = "") =>

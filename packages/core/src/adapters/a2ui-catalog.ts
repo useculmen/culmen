@@ -1,5 +1,5 @@
 import type { DataSpec } from "../contract.ts";
-import type { ComponentSpec, PropSpec, StateSpec } from "../index.ts";
+import type { ComponentSpec, PropSpec, StateSpec } from "../spec.ts";
 import { a2uiVersion } from "./a2ui-messages.ts";
 
 export type A2uiSchema = Readonly<Record<string, unknown>>;

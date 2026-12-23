@@ -1,5 +1,5 @@
 import { artifactStatuses } from "../artifact-panel.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const icon = (name: string, className = "") =>
   `<svg class="culmen-icon${className}" data-size="sm" aria-hidden="true"><use href="#${name}"></use></svg>`;

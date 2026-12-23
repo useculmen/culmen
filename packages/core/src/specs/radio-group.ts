@@ -1,6 +1,6 @@
 import { choiceAction } from "../action-data.ts";
 import { describedChoicesData, fieldData, nameData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const radio = (value: string, label: string, disabled = false) =>
   `<label class="culmen-radio-group__item"${disabled ? " data-disabled" : ""}><input class="culmen-radio-group__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""}><span class="culmen-radio-group__text">${label}</span></label>`;

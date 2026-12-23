@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { liveViewStatuses } from "../live-view.ts";
 
 const icon = (name: string, className: string, size: string) =>

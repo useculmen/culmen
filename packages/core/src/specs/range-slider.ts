@@ -1,6 +1,6 @@
 import { numberAction } from "../action-data.ts";
 import { fieldData, nameData, rangeData } from "../field-data.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const thumb = (label: string) =>
   `<input class="culmen-range-slider__input" type="range" aria-label="${label}">`;

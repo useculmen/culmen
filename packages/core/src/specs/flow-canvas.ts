@@ -1,5 +1,5 @@
 import { flowActions, flowData } from "../engines/canvas/contract.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const icon = (paths: string, size = "sm", more = "") =>
   `<svg viewBox="0 0 24 24" class="culmen-icon${more}" data-size="${size}" aria-hidden="true"><g>${paths}</g></svg>`;

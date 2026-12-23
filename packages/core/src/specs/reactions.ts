@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const emoji = (text: string) =>
   `<span class="culmen-reactions__emoji" aria-hidden="true">${text}</span>`;

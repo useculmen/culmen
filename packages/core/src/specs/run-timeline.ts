@@ -1,5 +1,5 @@
 import { agentStatusIcons, runStatuses, type RunStatus } from "../agent-progress.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 import { agentStatusMessages } from "../messages/agent-status.ts";
 
 const row = {

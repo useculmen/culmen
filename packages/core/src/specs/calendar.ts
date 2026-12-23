@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const weekday = '<th class="culmen-calendar__weekday" scope="col" role="columnheader"></th>';
 const day = '<td class="culmen-calendar__day" role="gridcell"></td>';

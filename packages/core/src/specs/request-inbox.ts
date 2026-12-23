@@ -1,5 +1,5 @@
 import { requestKindIcons, requestKinds, type RequestKind } from "../request-inbox.ts";
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const row = (
   kind: RequestKind,

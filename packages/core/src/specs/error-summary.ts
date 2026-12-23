@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const item = (field: string, message: string) =>
   `<li class="culmen-error-summary__item"><a class="culmen-error-summary__link" href="#${field}">${message}</a></li>`;

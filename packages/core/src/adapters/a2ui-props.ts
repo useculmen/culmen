@@ -1,5 +1,5 @@
 import { dataType, isOverLimit, isRowValue, isSafeUrl, type DataSpec } from "../contract.ts";
-import { stateProps, type ComponentSpec, type StateSpec } from "../index.ts";
+import { stateProps, type ComponentSpec, type StateSpec } from "../spec.ts";
 import type { A2uiMediaKind, A2uiNode } from "./a2ui.ts";
 import { isRecord, own, toA2uiBoolean, toA2uiText, type A2uiFields } from "./a2ui-values.ts";
 

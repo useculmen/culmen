@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const step = (state: string, label: string) =>
   `<li class="culmen-stepper__step" data-state="${state}"${state === "current" ? ' aria-current="step"' : ""}><span class="culmen-stepper__marker" aria-hidden="true"></span><span class="culmen-stepper__label">${label}</span>${state === "complete" ? '<span class="culmen-stepper__state">Completed</span>' : ""}</li>`;

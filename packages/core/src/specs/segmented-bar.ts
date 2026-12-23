@@ -1,4 +1,4 @@
-import { defineSpec } from "../index.ts";
+import { defineSpec } from "../spec.ts";
 
 const segment = (series: number, share: number) =>
   `<div class="culmen-segmented-bar__segment" data-series="${series}" style="inline-size: ${share}%;"></div>`;
