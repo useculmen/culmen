@@ -3,12 +3,26 @@ import spec from "@culmen/core/specs/message-feed";
 import axe from "axe-core";
 import { renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 
 export interface MessageFeedContract {
   "aria-label": string;
   jumpLabel: string;
   class?: string;
   turns: readonly string[];
+  time?: (turn: Turn) => Date;
+  describe?: (turn: Turn) => string | undefined;
+  unreadFrom?: string;
+  jumpTo?: string;
+  onJump?: (key: string) => void;
+  onStartReached?: () => void;
+  loading?: boolean;
+  announce?: boolean;
+}
+
+export interface Turn {
+  id: string;
+  text: string;
 }
 
 export type Render = (
@@ -17,6 +31,9 @@ export type Render = (
 ) => {
   append: (text: string) => Promise<void>;
   prepend: (texts: readonly string[]) => Promise<void>;
+  jumpTo: (key: string | undefined) => Promise<void>;
+  rewriteLast: (text: string) => Promise<void>;
+  setLoading: (loading: boolean) => Promise<void>;
   dispose: () => void;
 };
 
@@ -47,8 +64,15 @@ export const renderMessageFeedMarkup: Render = ({ turns: given, ...props }, cont
     dispose,
     append: async (text) => content.append(createTurn(text)),
     prepend: async (texts) => content.prepend(...texts.map(createTurn)),
+    jumpTo: async () => {},
+    rewriteLast: async () => {},
+    setLoading: async () => {},
   };
 };
+
+const say = ({ text }: Turn) => `Ada: ${text}`;
+
+const focused = () => document.activeElement!.getAttribute("aria-label");
 
 export function describeMessageFeed(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -78,7 +102,7 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
       )!;
       return `${first.textContent} at ${Math.round(first.getBoundingClientRect().top - top)}`;
     };
-    return { root, viewport, items, atEnd, place, append: handle.append, prepend: handle.prepend };
+    return { ...handle, root, viewport, items, atEnd, place };
   };
 
   afterEach(() => {
@@ -232,6 +256,240 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
         await frame();
         expect(place()).toBe(before);
       }
+    });
+  });
+
+  describe.runIf(scripted)("MessageFeed with 10,000 messages of different heights", () => {
+    const many = Array.from(
+      { length: 10_000 },
+      (_turn, index) => `Message ${index} ${"that says a little more ".repeat((index * 7) % 13)}`,
+    );
+
+    test("keeps the reader's place while older messages load and new ones arrive", async () => {
+      const { viewport, place, prepend, append, items } = await mount({ turns: many });
+      viewport.scrollTop = viewport.scrollHeight / 2;
+      await settle();
+      const before = place();
+      for (let round = 0; round < 5; round += 1) {
+        await prepend(many.slice(0, 50).map((text) => `Older ${round} ${text}`));
+        await append(`Arrived ${round} ${"and wraps ".repeat(round * 6)}`);
+        await frame();
+        expect(place()).toBe(before);
+      }
+      expect(items().length).toBeLessThan(40);
+    });
+
+    test("counts what arrived below while the reader is away", async () => {
+      const { root, viewport, append } = await mount({ turns: many });
+      viewport.scrollTop = 40_000;
+      await settle();
+      const jump = root.querySelector<HTMLElement>(".culmen-conversation__jump")!;
+      expect(jump.textContent).toBe("Jump to latest");
+      await append("One");
+      await append("Two");
+      expect(jump.textContent).toBe("2 new messages");
+      jump.click();
+      await settle();
+      expect(jump.hidden).toBe(true);
+    });
+
+    test("jumps to a message far away, and stays there while heights settle", async () => {
+      const { viewport, jumpTo } = await mount({ turns: many });
+      for (const key of ["1200", "7431", "3"]) {
+        await jumpTo(key);
+        await settle();
+        await settle();
+        const item = viewport.querySelector<HTMLElement>("[data-target]")!;
+        expect(item.dataset["key"]).toBe(key);
+        const { top } = item.getBoundingClientRect();
+        const edge = viewport.getBoundingClientRect();
+        const wanted = key === "3" ? expect.any(Number) : Math.round(edge.height / 4);
+        expect(Math.round(top - edge.top)).toEqual(wanted);
+        expect(top).toBeGreaterThanOrEqual(edge.top);
+        expect(top).toBeLessThan(edge.bottom);
+      }
+    });
+  });
+
+  describe.runIf(scripted)("MessageFeed for people", () => {
+    const short = turns.slice(0, 60);
+
+    test("marks where a day and the unread messages start", async () => {
+      const { root } = await mount({
+        turns: ["Late", "Early", "Later"],
+        time: ({ id }) => new Date(2020, 0, id === "0" ? 1 : 2),
+        unreadFrom: "2",
+      });
+      expect(
+        [...root.querySelectorAll(".culmen-message-feed__divider")].map((line) => line.textContent),
+      ).toEqual(["Wednesday, January 1, 2020", "Thursday, January 2, 2020", "New"]);
+    });
+
+    test("asks for older messages once each time the reader nears the start", async () => {
+      let asked = 0;
+      const { viewport, prepend } = await mount({ onStartReached: () => (asked += 1) });
+      expect(asked).toBe(0);
+      viewport.scrollTop = 0;
+      await settle();
+      viewport.scrollTop = 20;
+      await settle();
+      expect(asked).toBe(1);
+      await prepend(turns.slice(0, 50));
+      await settle();
+      expect(asked).toBe(1);
+      viewport.scrollTop = 0;
+      await settle();
+      expect(asked).toBe(2);
+    });
+
+    test("moves between messages with the arrow keys from one tab stop", async () => {
+      const { viewport } = await mount({ turns: short, describe: say });
+      expect(viewport.querySelectorAll('[tabindex="0"]').length).toBe(1);
+      await userEvent.tab();
+      expect(focused()).toBe(say({ id: "", text: short.at(-1)! }));
+      await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+      expect(focused()).toBe(say({ id: "", text: short.at(-3)! }));
+      await userEvent.keyboard("{Home}");
+      expect(focused()).toBe(say({ id: "", text: short[0]! }));
+      const { top } = document.activeElement!.getBoundingClientRect();
+      expect(top).toBeGreaterThanOrEqual(viewport.getBoundingClientRect().top - 1);
+    });
+
+    test("moves the focus with a jump that starts inside the feed", async () => {
+      const { jumpTo } = await mount({ describe: say });
+      await userEvent.tab();
+      await jumpTo("12");
+      await settle();
+      expect(focused()).toBe(say({ id: "12", text: turns[12]! }));
+    });
+
+    test("keeps the message that has the focus in the page", async () => {
+      const { viewport, root } = await mount({ describe: say });
+      await userEvent.tab();
+      const element = document.activeElement!;
+      viewport.scrollTop = 4000;
+      await settle();
+      expect(document.activeElement).toBe(element);
+      expect(element.getBoundingClientRect().top).toBeGreaterThan(
+        root.getBoundingClientRect().bottom,
+      );
+    });
+
+    test("announces new messages only, and not older ones or those scrolled to", async () => {
+      const { root, viewport, append, prepend } = await mount({ describe: say });
+      const spoken = () => root.querySelector(".culmen-live-region")!.textContent;
+      viewport.scrollTop = 0;
+      await settle();
+      await prepend(["Old news"]);
+      expect(spoken()).toBe("");
+      await append("Deployed");
+      expect(spoken()).toBe("Ada: Deployed");
+      expect(viewport.getAttribute("aria-live")).toBe("off");
+    });
+
+    test("announces a response that streams once, when it is whole", async () => {
+      const { root, append, rewriteLast } = await mount({
+        describe: (turn) => (turn.text.endsWith("…") ? undefined : say(turn)),
+      });
+      const region = root.querySelector(".culmen-live-region")!;
+      const heard: (string | null)[] = [];
+      const observer = new MutationObserver(() => heard.push(region.textContent));
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      await append("It…");
+      for (const text of ["It works…", "It works now…", "It works now.", "It works now. Really."])
+        await rewriteLast(text);
+      await settle();
+      expect(heard).toEqual(["Ada: It works now."]);
+      await append("OK");
+      await append("OK");
+      await settle();
+      observer.disconnect();
+      expect(heard.slice(1)).toEqual(["Ada: OK", "Ada: OK"]);
+    });
+
+    test("waits for a response that streams before it announces what follows", async () => {
+      let streaming = true;
+      const { root, append } = await mount({
+        describe: (turn) => (streaming && turn.text === "It…" ? undefined : say(turn)),
+      });
+      const spoken = () => root.querySelector(".culmen-live-region")!.textContent;
+      await append("It…");
+      await append("Deployed");
+      expect(spoken()).toBe("");
+      streaming = false;
+      await append("Done");
+      expect(spoken()).toBe("Ada: It… Ada: Deployed Ada: Done");
+    });
+
+    test("announces how many messages arrived when there are more than three", async () => {
+      let streaming = true;
+      const { root, append } = await mount({
+        describe: (turn) => (streaming ? undefined : say(turn)),
+      });
+      for (const text of ["One", "Two", "Three"]) await append(text);
+      streaming = false;
+      await append("Four");
+      expect(root.querySelector(".culmen-live-region")!.textContent).toBe("4 new messages");
+    });
+
+    test("asks again for older messages when loading ends without any", async () => {
+      let asked = 0;
+      const { viewport, setLoading } = await mount({ onStartReached: () => (asked += 1) });
+      const nudge = async (top: number) => {
+        viewport.scrollTop = top;
+        await settle();
+      };
+      await nudge(0);
+      await setLoading(true);
+      await nudge(20);
+      expect(asked).toBe(1);
+      await setLoading(false);
+      await nudge(0);
+      expect(asked).toBe(2);
+    });
+
+    test("jumps to the same message again once the app has cleared the jump", async () => {
+      const done: string[] = [];
+      const { viewport, jumpTo, prepend } = await mount({ onJump: (key) => done.push(key) });
+      const inView = () => {
+        const item = viewport.querySelector('[data-key="900"]');
+        return item !== null && item.getBoundingClientRect().top < 200;
+      };
+      for (let round = 1; round <= 2; round += 1) {
+        await jumpTo("900");
+        await settle();
+        await settle();
+        expect(inView()).toBe(true);
+        expect(done.length).toBe(round);
+        await jumpTo(undefined);
+        viewport.scrollTop = 0;
+        await settle();
+        expect(inView()).toBe(false);
+      }
+      await jumpTo("2000 0");
+      await settle();
+      expect(done.length).toBe(2);
+      await prepend(["Found later"]);
+      await settle();
+      expect(done.at(-1)).toBe("2000 0");
+    });
+
+    test("stays quiet when announcements are off", async () => {
+      const { root, append } = await mount({ describe: say, announce: false });
+      await append("Deployed");
+      expect(root.querySelector(".culmen-live-region")!.textContent).toBe("");
+    });
+
+    test("passes axe with every part for people", async () => {
+      await mount({
+        turns: short,
+        describe: say,
+        loading: true,
+        time: () => new Date(2020, 0, 1),
+        unreadFrom: "59",
+      });
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
     });
   });
 }
