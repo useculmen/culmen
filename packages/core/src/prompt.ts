@@ -99,6 +99,11 @@ export const promptLength = (value: PromptValue): number =>
 export const isPromptEmpty = (value: PromptValue): boolean =>
   value.every((segment) => typeof segment === "string" && segment.trim() === "");
 
+export interface QueuedPrompt {
+  id: string;
+  text: string;
+}
+
 export interface PromptSubmitState {
   empty: boolean;
   attachments: readonly Pick<Attachment, "status">[];

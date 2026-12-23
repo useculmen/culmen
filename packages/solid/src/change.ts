@@ -24,6 +24,11 @@ export const callHandler = (handler: unknown, event: Event) => {
   else if (Array.isArray(handler)) handler[0](handler[1], event);
 };
 
+export const hasCommandKey = (event: KeyboardEvent) =>
+  /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+    ? event.metaKey && !event.ctrlKey
+    : event.ctrlKey && !event.metaKey;
+
 export const givenProp = <const Name extends "value" | "checked", V>(
   name: Name,
   value: V | undefined,

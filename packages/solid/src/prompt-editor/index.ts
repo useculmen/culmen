@@ -3,4 +3,5 @@ export type {
   PromptEditorChangeReason,
   PromptEditorProps,
   PromptOptionSource,
+  PromptSendOption,
 } from "./prompt-editor.tsx";

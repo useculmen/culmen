@@ -4,6 +4,7 @@ import {
   propCases,
   type AttachmentRejection,
   type PromptOption,
+  type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import axe from "axe-core";
@@ -29,6 +30,9 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   onSubmit?: (prompt: string, files: readonly File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onStop?: () => void;
+  queue?: readonly QueuedPrompt[];
+  onQueue?: (prompt: string, files: readonly File[]) => void;
+  onRemoveQueued?: (id: string) => void;
 }
 
 const extras = {
@@ -359,6 +363,48 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       expect(onSubmit).not.toHaveBeenCalled();
       await userEvent.type(field, "@{Escape}");
       expect(root.querySelector("[role=listbox]")).toBeNull();
+    });
+
+    test("queues the next message while a response streams and takes one back", async () => {
+      const onQueue = vi.fn();
+      const onStop = vi.fn();
+      const onSubmit = vi.fn();
+      const onRemoveQueued = vi.fn();
+      const { root, field, submit } = mount({
+        streaming: true,
+        queue: [{ id: "one", text: "Then run the tests" }],
+        onQueue,
+        onStop,
+        onSubmit,
+        onRemoveQueued,
+      });
+      const add = () => root.querySelector<HTMLElement>("[aria-label='Send after this response']");
+      expect(add()).toBeNull();
+      expect(root.querySelector("[role=status]")!.textContent).toBe("1 message waits");
+      await userEvent.type(field, "Next question{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith("Next question", []);
+      expect(field.value).toBe("");
+      await userEvent.type(field, "And one more");
+      await userEvent.click(add()!);
+      expect(onQueue).toHaveBeenLastCalledWith("And one more", []);
+      expect(document.activeElement).toBe(field);
+      await userEvent.click(
+        root.querySelector("[aria-label='Remove from the queue: Then run the tests']")!,
+      );
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(document.activeElement).toBe(field);
+      await userEvent.type(field, "Not yet");
+      const sent = onQueue.mock.calls.length;
+      root
+        .querySelector<HTMLElement>("[aria-label='Remove from the queue: Then run the tests']")!
+        .focus();
+      await userEvent.keyboard("{Enter>5/}");
+      expect(onQueue).toHaveBeenCalledTimes(sent);
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(onStop).not.toHaveBeenCalled();
+      await userEvent.click(submit);
+      expect(onStop).toHaveBeenCalledOnce();
+      expect((await axe.run(root)).violations).toEqual([]);
     });
 
     test("reports the chosen model", async () => {

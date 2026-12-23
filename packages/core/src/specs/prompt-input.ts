@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "The Send icon button becomes a Stop icon button while a response streams.",
     "It checks files against type, size and count limits and lists them with Attachments.",
+    "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
   ],
   parts: {
     root: { element: "form" },
@@ -23,6 +24,12 @@ export default defineSpec({
     option: { element: "li" },
     optionLabel: { element: "span" },
     optionDetail: { element: "span" },
+    queue: { element: "ul" },
+    queued: { element: "li" },
+    queuedText: { element: "span" },
+    unqueue: { element: "button" },
+    queueAdd: { element: "button" },
+    queueStatus: { element: "span" },
     error: { element: "p" },
   },
   props: {
@@ -48,7 +55,8 @@ export default defineSpec({
     "--culmen-prompt-input-max-height",
   ],
   keyboard: {
-    Enter: "send the prompt, or do nothing while a response streams",
+    Enter:
+      "send the prompt, or, while a response streams, add it to the queue when onQueue is given and do nothing when it is not",
     "Shift+Enter": "add a line",
     "/ or @": "open command or mention options when they are given",
     "ArrowDown / ArrowUp": "move through open options",

@@ -8,6 +8,7 @@ import {
   type PromptOption,
   type ChangeDetails,
   type PromptValue,
+  type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
 import { drawnIcon, renderMarkup, structure, type Structure } from "./markup.ts";
@@ -31,6 +32,15 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onValueChange?: (value: PromptValue, details: ChangeDetails) => void;
   onSubmit?: (value: PromptValue, text: string) => void;
   onStop?: () => void;
+  queue?: readonly QueuedPrompt[];
+  onQueue?: (value: PromptValue, text: string) => void;
+  onRemoveQueued?: (id: string) => void;
+  sendOptions?: readonly {
+    id: string;
+    label: string;
+    onSelect: (value: PromptValue, text: string) => void;
+  }[];
+  formatting?: boolean;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: Source;
@@ -1010,6 +1020,135 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(submit.disabled).toBe(true);
     });
 
+    test("queues the next message while a response streams and takes one back", async () => {
+      const onQueue = vi.fn();
+      const onStop = vi.fn();
+      const onRemoveQueued = vi.fn();
+      const { root, field, update } = live({ streaming: true, onQueue, onStop, onRemoveQueued });
+      const status = () => root.querySelector(".culmen-prompt-input__queue-status")!.textContent;
+      const add = () => root.querySelector<HTMLElement>("[aria-label='Send after this response']");
+      expect(add()).toBeNull();
+      await typeInto(field, "Next question{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith(["Next question"], "Next question");
+      expect(shown(field)).toBe("");
+      expect(status()).toBe("");
+      update({
+        queue: [
+          { id: "one", text: "Next question" },
+          { id: "two", text: "A long message that waits ".repeat(9) },
+        ],
+      });
+      expect(status()).toBe("2 messages wait");
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      await typeInto(field, "And one more");
+      await userEvent.click(add()!);
+      expect(onQueue).toHaveBeenLastCalledWith(["And one more"], "And one more");
+      expect(document.activeElement).toBe(field);
+      await userEvent.click(
+        root.querySelector("[aria-label='Remove from the queue: Next question']")!,
+      );
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(document.activeElement).toBe(field);
+      await typeInto(field, "Not yet");
+      const sent = onQueue.mock.calls.length;
+      root
+        .querySelector<HTMLElement>("[aria-label='Remove from the queue: Next question']")!
+        .focus();
+      await userEvent.keyboard("{Enter>5/}");
+      expect(onQueue).toHaveBeenCalledTimes(sent);
+      expect(onStop).not.toHaveBeenCalled();
+      await expectNoViolations();
+    });
+
+    test("puts Markdown marks around the selection from the bar and the keyboard", async () => {
+      const { root, field } = live({
+        formatting: true,
+        defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada" }, " to look"],
+      });
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const appShortcut = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+      addEventListener("keydown", appShortcut);
+      disposers.push(() => removeEventListener("keydown", appShortcut));
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{Shift>}{ArrowLeft>4/}{/Shift}");
+      expect(String(getSelection())).toBe("look");
+      await userEvent.keyboard(`{${mod}>}b{/${mod}}`);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to **look**"));
+      expect(String(getSelection())).toBe("look");
+      expect(appShortcut).toHaveLastReturnedWith(true);
+      await userEvent.keyboard(`{${mod}>}z{/${mod}}`);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to look"));
+      const toggle = root.querySelector<HTMLElement>("[aria-label=Formatting]")!;
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      await userEvent.click(toggle);
+      const bar = await vi.waitFor(() => {
+        const found = root.querySelector<HTMLElement>("[role=toolbar]");
+        if (!found) throw new Error("no bar");
+        return found;
+      });
+      expect(toggle.getAttribute("aria-controls")).toBe(bar.id);
+      await typeInto(field, "{End}{Shift>}{ArrowLeft>4/}{/Shift}");
+      await userEvent.click(bar.querySelector("[aria-label=Italic]")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to _look_"));
+      expect(document.activeElement).toBe(field);
+      expect(String(getSelection())).toBe("look");
+      await frame();
+      bar.querySelector<HTMLElement>("[aria-label=Bold]")!.focus();
+      await userEvent.keyboard("{Enter}");
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention to _**look**_"));
+      await userEvent.click(bar.querySelector("[aria-label=Quote]")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("> Ask Ada mention to _**look**_"));
+      expect(field.querySelectorAll("[data-token-type]")).toHaveLength(1);
+      await expectNoViolations();
+    });
+
+    test("offers other ways to send and keeps the draft", async () => {
+      const onSelect = vi.fn();
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({
+        defaultValue: ["Standup at ten"],
+        sendOptions: [{ id: "tomorrow", label: "Send tomorrow at 9:00", onSelect }],
+        onSubmit,
+      });
+      const more = () => root.querySelector<HTMLElement>("[aria-label='More ways to send']");
+      await userEvent.click(more()!);
+      const item = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=menuitem]");
+        if (!found) throw new Error("no menu");
+        return found;
+      });
+      await userEvent.click(item);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(["Standup at ten"], "Standup at ten");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(shown(field)).toBe("Standup at ten");
+      update({ streaming: true });
+      expect(more()).toBeNull();
+    });
+
+    test("offers other ways to send only when Send would send", async () => {
+      const onSelect = vi.fn();
+      const { root, update } = live({
+        sendOptions: [{ id: "tomorrow", label: "Send tomorrow at 9:00", onSelect }],
+      });
+      await userEvent.click(root.querySelector("[aria-label='More ways to send']")!);
+      const option = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=menuitem]");
+        if (!found) throw new Error("no menu");
+        return found;
+      });
+      const isDisabled = () => option.getAttribute("aria-disabled") === "true";
+      expect(isDisabled()).toBe(true);
+      option.click();
+      update({ attachments: [{ ...ready("a.txt"), status: "uploading" }] });
+      expect(isDisabled()).toBe(true);
+      option.click();
+      expect(onSelect).not.toHaveBeenCalled();
+      update({ attachments: [ready("a.txt")] });
+      expect(isDisabled()).toBe(false);
+      option.click();
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([], "");
+    });
+
     test("fits 320 CSS pixels with every control and long tokens", () => {
       const { root } = live(
         {
@@ -1043,7 +1182,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("shows a completion once typing pauses and describes it to screen readers", async () => {
       const complete = completes(" world");
-      const { field, status } = live({ complete, completionDelay: delay });
+      const { field, status } = live({ complete, completionDelay: 500 });
       await typeInto(field, "Hello");
       expect(complete).not.toHaveBeenCalled();
       await ghostShows(" world");
@@ -1260,8 +1399,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         complete: completes(" one\ntwo\nthree"),
         completionDelay: delay,
       });
-      await typeInto(field, "Count");
       const height = field.getBoundingClientRect().height;
+      await typeInto(field, "Count");
       await ghostShows(" one\ntwo\nthree");
       const last = textRects(ghost()!).at(-1)!;
       expect(last.y - textRects(field)[0]!.y).toBeCloseTo(

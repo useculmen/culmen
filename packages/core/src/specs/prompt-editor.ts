@@ -8,6 +8,9 @@ export default defineSpec({
     "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
     "The Send icon button becomes a Stop icon button while a response streams.",
+    "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
+    "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
+    "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
@@ -34,6 +37,16 @@ export default defineSpec({
     option: { element: "div" },
     optionLabel: { element: "span" },
     optionDetail: { element: "span" },
+    queue: { element: "ul" },
+    queued: { element: "li" },
+    queuedText: { element: "span" },
+    unqueue: { element: "button" },
+    queueAdd: { element: "button" },
+    queueStatus: { element: "span" },
+    formatting: { element: "div" },
+    format: { element: "button" },
+    formattingToggle: { element: "button" },
+    sendOptions: { element: "button" },
     error: { element: "p" },
   },
   props: {
@@ -69,7 +82,7 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; nothing while a response streams or an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; while a response streams, add it to the queue when onQueue is given; nothing while an input method composes",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     "/": "open command options at the start of a line when they are given",
@@ -82,6 +95,7 @@ export default defineSpec({
     "Control+Space": "open the options closed with Escape again",
     "Backspace / Delete": "remove the token next to the caret",
     "ArrowLeft / ArrowRight": "move the caret past a token in one step",
+    "Mod+B / Mod+I / Mod+E": "make the selection bold, italic or code when formatting is on",
     "Mod+Z / Shift+Mod+Z": "undo or redo an edit",
   },
   a11y: {

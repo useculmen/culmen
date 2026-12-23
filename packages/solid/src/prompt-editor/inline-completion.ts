@@ -4,6 +4,7 @@ import {
   type InlineCompletionProvider,
   type PromptValue,
 } from "@culmen/core";
+import { hasCommandKey } from "../change.ts";
 import type { TokenInputController } from "@ui-sdk/solid/token-input";
 import type { TriggerMenuController } from "@ui-sdk/solid/trigger-menu";
 
@@ -40,12 +41,7 @@ const copied = [
 ];
 
 const wordKey = (event: KeyboardEvent) =>
-  event.key === "ArrowRight" &&
-  !event.shiftKey &&
-  !event.altKey &&
-  (/Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? event.metaKey && !event.ctrlKey
-    : event.ctrlKey && !event.metaKey);
+  event.key === "ArrowRight" && !event.shiftKey && !event.altKey && hasCommandKey(event);
 
 export function attachInlineCompletion(host: InlineCompletionHost) {
   const { form, editor, controller } = host;
