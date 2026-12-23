@@ -1,0 +1,108 @@
+@import "./icon-button.css";
+
+@layer culmen.components {
+  .culmen-link-preview {
+    --culmen-link-preview-bg: var(--culmen-color-bg-surface);
+    --culmen-link-preview-border: var(--culmen-color-border-default);
+
+    position: relative;
+    display: flex;
+    align-items: start;
+    gap: var(--culmen-space-3);
+    box-sizing: border-box;
+    max-inline-size: 28rem;
+    padding: var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-link-preview-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-link-preview-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-tight);
+
+    @media (hover: hover) {
+      &:has(a.culmen-link-preview__title:hover) {
+        --culmen-link-preview-border: var(--culmen-color-border-control);
+      }
+    }
+  }
+
+  .culmen-link-preview__body {
+    display: grid;
+    flex: 1;
+    gap: var(--culmen-space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-link-preview__site,
+  .culmen-link-preview__description {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-link-preview__title,
+  .culmen-link-preview__description {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .culmen-link-preview__title {
+    color: inherit;
+    font-weight: var(--culmen-font-weight-medium);
+    text-decoration-line: none;
+
+    &:is(a) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--culmen-radius-control);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration-line: underline;
+        }
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+          outline-offset: var(--culmen-focus-ring-offset);
+        }
+      }
+    }
+  }
+
+  .culmen-link-preview__image {
+    flex: none;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-hover);
+    object-fit: cover;
+  }
+
+  .culmen-link-preview__remove.culmen-button {
+    position: absolute;
+    inset-block-start: var(--culmen-space-1);
+    inset-inline-end: var(--culmen-space-1);
+    z-index: 1;
+    background: var(--culmen-link-preview-bg);
+
+    @media (hover: hover) and (not (any-pointer: coarse)) {
+      opacity: 0;
+
+      .culmen-link-preview:hover > &,
+      &:focus-visible {
+        opacity: 1;
+      }
+    }
+  }
+}
