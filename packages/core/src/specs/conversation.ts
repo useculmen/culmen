@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Conversation",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A scrolling log of messages that follows new output while the reader is at the end, and offers a jump back once they scroll away.",
@@ -35,11 +35,11 @@ export default defineSpec({
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
   useWhen: [
-    "Showing the turns of a chat between a person and an assistant, newest at the end",
-    "Set virtual for long chats: the browser skips layout and paint of turns out of view, which stay in the page for search and screen readers",
+    "Showing the messages of a chat between a person and an agent, newest at the end",
+    "Set virtual for long chats: the browser skips layout and paint of messages out of view, which stay in the page for search and screen readers",
   ],
   doNotUseWhen: [
     "Showing an audit trail of agent actions: use ActivityLog",
-    "Showing a single answer without a thread: use Message or Markdown on their own",
+    "Showing a single response without a conversation: use Message or Markdown on their own",
   ],
 });

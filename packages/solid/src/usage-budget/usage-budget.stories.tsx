@@ -7,7 +7,7 @@ import { UsageBudget } from "./usage-budget.tsx";
 const dollars: Intl.NumberFormatOptions = { style: "currency", currency: "USD" };
 
 const meta = {
-  title: "Agentic/UsageBudget",
+  title: "Components/Agents/UsageBudget",
   component: UsageBudget,
   parameters: { spec },
   args: { label: "Spent today", used: 18.4, limit: 50, format: dollars },

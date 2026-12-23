@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "TypingIndicator",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary: "Says who is writing a message right now, next to the field where people write theirs.",
   behavior: [
@@ -25,9 +25,9 @@ export default defineSpec({
   cssVars: ["--culmen-typing-indicator-dot-size"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.3", "2.2.2", "4.1.3"] },
-  useWhen: ["Several people write in the same chat, and a reply may be on its way"],
+  useWhen: ["Several people write in the same chat, and a message may be on its way"],
   doNotUseWhen: [
-    "An agent is working on an answer: use AgentStatus, or a Message that is streaming",
+    "An agent is working on a response: use AgentStatus, or a Message that is streaming",
     "Showing who is online: use the presence of Avatar",
   ],
 });

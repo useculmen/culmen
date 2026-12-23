@@ -8,55 +8,55 @@ import {
 } from "@culmen/icons";
 import { toolCallMessages as messages } from "./messages/tool-call.ts";
 
-export const toolCallStates = [
-  "input-streaming",
-  "awaiting-approval",
+export const toolCallStatuses = [
+  "preparing",
+  "waiting",
   "running",
-  "succeeded",
+  "done",
   "failed",
   "denied",
 ] as const;
 
-export type ToolCallState = (typeof toolCallStates)[number];
+export type ToolCallStatus = (typeof toolCallStatuses)[number];
 
 export const toolCallTransitions = {
-  "input-streaming": ["awaiting-approval", "running", "failed"],
-  "awaiting-approval": ["running", "denied"],
-  running: ["succeeded", "failed"],
-  succeeded: [],
+  preparing: ["waiting", "running", "failed"],
+  waiting: ["running", "denied"],
+  running: ["done", "failed"],
+  done: [],
   failed: [],
   denied: [],
-} as const satisfies Record<ToolCallState, readonly ToolCallState[]>;
+} as const satisfies Record<ToolCallStatus, readonly ToolCallStatus[]>;
 
-export type ToolCallNextState<S extends ToolCallState> = (typeof toolCallTransitions)[S][number];
+export type ToolCallNextStatus<S extends ToolCallStatus> = (typeof toolCallTransitions)[S][number];
 
-export const toolCallLabels: Record<ToolCallState, string> = {
-  "input-streaming": messages["toolCall.input-streaming"],
-  "awaiting-approval": messages["toolCall.awaiting-approval"],
+export const toolCallLabels: Record<ToolCallStatus, string> = {
+  preparing: messages["toolCall.preparing"],
+  waiting: messages["toolCall.waiting"],
   running: messages["toolCall.running"],
-  succeeded: messages["toolCall.succeeded"],
+  done: messages["toolCall.done"],
   failed: messages["toolCall.failed"],
   denied: messages["toolCall.denied"],
 };
 
 export const toolCallIcons = {
-  "input-streaming": loadingIcon,
-  "awaiting-approval": pendingIcon,
+  preparing: loadingIcon,
+  waiting: pendingIcon,
   running: loadingIcon,
-  succeeded: successIcon,
+  done: successIcon,
   failed: errorIcon,
   denied: blockedIcon,
-} as const satisfies Record<ToolCallState, IconDrawing>;
+} as const satisfies Record<ToolCallStatus, IconDrawing>;
 
-export const isToolCallSettled = (state: ToolCallState): boolean =>
-  toolCallTransitions[state].length === 0;
+export const isToolCallSettled = (status: ToolCallStatus): boolean =>
+  toolCallTransitions[status].length === 0;
 
-export function advanceToolCall<S extends ToolCallState>(
+export function advanceToolCall<S extends ToolCallStatus>(
   from: S,
-  to: ToolCallNextState<S>,
-): ToolCallNextState<S>;
-export function advanceToolCall(from: ToolCallState, to: ToolCallState): ToolCallState {
-  const allowed: readonly ToolCallState[] = toolCallTransitions[from];
+  to: ToolCallNextStatus<S>,
+): ToolCallNextStatus<S>;
+export function advanceToolCall(from: ToolCallStatus, to: ToolCallStatus): ToolCallStatus {
+  const allowed: readonly ToolCallStatus[] = toolCallTransitions[from];
   if (!allowed.includes(to))
     throw new Error(
       `A tool call cannot move from "${from}" to "${to}". From "${from}" it can move to: ${allowed.join(", ") || "nothing, it is settled"}.`,

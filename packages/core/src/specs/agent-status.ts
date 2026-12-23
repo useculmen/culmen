@@ -1,14 +1,14 @@
-import { agentStatusIcons, agentStatusStates } from "../agent-progress.ts";
+import { agentStatusIcons, runStatuses } from "../agent-progress.ts";
 import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "AgentStatus",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
-    "Says in a few words what an agent is doing right now, with an icon for the state, and announces each change.",
+    "Says in a few words what an agent is doing right now, with an icon for the status, and announces each change.",
   behavior: [
-    "The icon is a circle when idle, a spinner while working, a pending ring while waiting, a check when done, an alert on error, a pause sign when paused and a stop sign when canceled.",
+    "The icon is a circle when idle, a spinner while running, a pending ring while waiting, a check when done, an alert when failed, a pause sign when paused and a stop sign when canceled.",
   ],
   parts: {
     root: { element: "span" },
@@ -16,14 +16,14 @@ export default defineSpec({
     label: { element: "span" },
   },
   props: {
-    state: { type: agentStatusStates, default: "idle" },
+    status: { type: runStatuses, default: "idle" },
   },
   markup: {
     html: `<span class="culmen-agent-status" role="status"><svg class="culmen-icon culmen-agent-status__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons.idle.name}"></use></svg><span class="culmen-agent-status__label"></span></span>`,
     slots: { label: ".culmen-agent-status__label" },
-    attributes: { state: "data-state" },
+    attributes: { status: "data-status" },
   },
-  dataAttributes: ["data-state"],
+  dataAttributes: ["data-status"],
   cssVars: ["--culmen-agent-status-icon-size", "--culmen-agent-status-icon-color"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.3.3", "4.1.3"] },

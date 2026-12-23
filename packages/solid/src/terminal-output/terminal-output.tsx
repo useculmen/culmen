@@ -49,7 +49,7 @@ const ansiSegment = (segment: () => AnsiSegment) => (
 
 export function TerminalOutput(props: TerminalOutputProps) {
   const { t } = useMessages(terminalOutputMessages);
-  const merged = merge({ status: "succeeded", wrap: false, follow: false } as const, props);
+  const merged = merge({ status: "done", wrap: false, follow: false } as const, props);
   const rest = omit(
     merged,
     "status",

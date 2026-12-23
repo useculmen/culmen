@@ -26,7 +26,7 @@ export interface RunLog {
 const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
   "run.started",
   "run.titled",
-  "run.state",
+  "run.status",
   "message",
   "plan",
   "artifact",

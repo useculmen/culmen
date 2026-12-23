@@ -10,7 +10,12 @@ import { Handoff } from "./handoff/handoff.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
-import { diffHunks, type Annotation, type ChangeDetails, type PlanReviewState } from "@culmen/core";
+import {
+  diffHunks,
+  type Annotation,
+  type ChangeDetails,
+  type PlanReviewStatus,
+} from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createMemoryRows } from "@culmen/core/engines/grid";
@@ -24,13 +29,13 @@ import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
-import { AttentionInbox } from "./attention-inbox/attention-inbox.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Board } from "./board/board.tsx";
 import { Gantt } from "./gantt/gantt.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { Scheduler } from "./scheduler/scheduler.tsx";
-import { Branch } from "./branch/branch.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CodeBlock } from "./code-block/code-block.tsx";
@@ -178,7 +183,7 @@ const runTimeline = (props: Partial<RunTimelineProps>) => (
         title: "Prepare the release",
         status: "done",
         start: 0,
-        spans: [{ status: "working", start: 0, end: 60_000 }],
+        spans: [{ status: "running", start: 0, end: 60_000 }],
         children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
       },
     ]}
@@ -195,8 +200,8 @@ const runTree = (props: Partial<RunTreeProps>) => (
       {
         id: "lead",
         title: "Prepare the release",
-        state: "working",
-        children: [{ id: "tests", title: "Run the tests", state: "done" }],
+        status: "running",
+        children: [{ id: "tests", title: "Run the tests", status: "done" }],
       },
     ]}
     {...props}
@@ -585,13 +590,13 @@ start();`)}
     ...view((change) => <Reasoning onOpenChange={change}>Because</Reasoning>),
   },
   {
-    name: "Branch",
+    name: "MessageVersions",
     reason: "next-press",
     source: "mouse",
     act: pressLastButton,
     press: pressTargets.button,
     shown: text,
-    ...view((change) => <Branch total={5} onValueChange={change} />),
+    ...view((change) => <MessageVersions total={5} onValueChange={change} />),
   },
   {
     name: "FilterBar",
@@ -1018,7 +1023,7 @@ start();`)}
     )),
   },
   {
-    name: "AttentionInbox",
+    name: "RequestInbox",
     reason: "item-press",
     source: "mouse",
     act: pressLastButton,
@@ -1026,7 +1031,7 @@ start();`)}
     shown: (container) =>
       [...container.querySelectorAll("button")].map((row) => row.getAttribute("aria-current")),
     ...view((change) => (
-      <AttentionInbox
+      <RequestInbox
         items={items.map((title) => ({ id: title, title, kind: "approval" }))}
         defaultValue="Viewer"
         onValueChange={change}
@@ -1209,18 +1214,18 @@ start();`)}
     act: (container: HTMLElement) => userEvent.click(planChoice(container, index)),
     press: (container: HTMLElement) => planChoice(container, index),
     shown: (container: HTMLElement) =>
-      container.querySelector(".culmen-plan-review")!.getAttribute("data-state"),
+      container.querySelector(".culmen-plan-review")!.getAttribute("data-status"),
     ...view((change) => {
-      const [state, setState] = createSignal<PlanReviewState>("open");
+      const [status, setStatus] = createSignal<PlanReviewStatus>("open");
       return (
         <PlanReview
           title="Plan"
           versions={[{ version: 1, steps: [{ id: "a", label: "Look" }] }]}
           comments={[comment]}
-          state={state()}
+          status={status()}
           onAnswer={(given, details) => {
             change(given, details);
-            if (!details.canceled) setState("answered");
+            if (!details.canceled) setStatus("answered");
           }}
         />
       );

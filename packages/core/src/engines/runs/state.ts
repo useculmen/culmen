@@ -1,5 +1,5 @@
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
-import type { ToolCallState } from "../../tool-call.ts";
+import type { ToolCallStatus } from "../../tool-call.ts";
 import type {
   Actor,
   Anchor,
@@ -85,18 +85,18 @@ export interface RunsState {
 
 export const noRuns: RunsState = { seq: 0, time: 0, runs: new Map() };
 
-const ended: ReadonlySet<RunStatus> = new Set(["done", "error", "canceled"]);
+const ended: ReadonlySet<RunStatus> = new Set(["done", "failed", "canceled"]);
 
 export const isRunEnded = (status: RunStatus) => ended.has(status);
 
-const toolCallStatus = {
-  "input-streaming": "working",
-  "awaiting-approval": "waiting",
-  running: "working",
-  succeeded: "done",
-  failed: "error",
+const runStatusOf = {
+  preparing: "running",
+  waiting: "waiting",
+  running: "running",
+  done: "done",
+  failed: "failed",
   denied: "canceled",
-} as const satisfies Record<ToolCallState, RunStatus>;
+} as const satisfies Record<ToolCallStatus, RunStatus>;
 
 const withStatus = (
   statuses: readonly StatusChange[],
@@ -127,7 +127,7 @@ const timeToolCalls = (
 ): readonly ToolCallTiming[] =>
   parts.reduce((timings, part) => {
     if (part.type !== "tool-call") return timings;
-    const status = toolCallStatus[part.state];
+    const status = runStatusOf[part.status];
     const index = timings.findLastIndex(({ id }) => id === part.id);
     const statuses = timings[index]?.statuses ?? [];
     const last = statuses.at(-1);
@@ -241,20 +241,20 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
         ...rest,
         agentId: event.agentId,
         title: event.title,
-        status: "working",
+        status: "running",
         ...(event.parentId === undefined ? {} : { parentId: event.parentId }),
       };
     }
     case "run.titled":
       return { ...run, title: event.title };
-    case "run.state": {
+    case "run.status": {
       const { reason: _, ...rest } = run;
       return {
         ...rest,
-        status: event.state,
+        status: event.status,
         ...(event.reason === undefined ? {} : { reason: event.reason }),
-        requests: isRunEnded(event.state) ? withdrawOpen(run.requests, event.at) : run.requests,
-        takeovers: isRunEnded(event.state) ? endTakeover(run, { at: event.at }) : run.takeovers,
+        requests: isRunEnded(event.status) ? withdrawOpen(run.requests, event.at) : run.requests,
+        takeovers: isRunEnded(event.status) ? endTakeover(run, { at: event.at }) : run.takeovers,
       };
     }
     case "message": {
@@ -374,6 +374,8 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
         },
       };
     }
+    default:
+      return run;
   }
 };
 

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import {
-  attentionItems,
-  attentionRows,
+  requestItems,
+  requestRows,
   createRunLog,
   createRunReplay,
   runTimelineRows,
@@ -58,7 +58,7 @@ const firstRun: AgUiRunEvent[] = [
   { type: "REASONING_MESSAGE_START", messageId: "r1" },
   { type: "REASONING_MESSAGE_CONTENT", messageId: "r1", delta: "Two steps" },
   { type: "REASONING_MESSAGE_END", messageId: "r1" },
-  { type: "STATE_SNAPSHOT", snapshot: { plan: planOf("active", "pending") } },
+  { type: "STATE_SNAPSHOT", snapshot: { plan: planOf("running", "pending") } },
   { type: "TEXT_MESSAGE_START", messageId: "a1", role: "assistant" },
   { type: "TEXT_MESSAGE_CONTENT", messageId: "a1", delta: "Reading " },
   { type: "TEXT_MESSAGE_CONTENT", messageId: "a1", delta: "first." },
@@ -72,7 +72,7 @@ const firstRun: AgUiRunEvent[] = [
   { type: "SUBAGENT_FINISHED", subagentRunId: "child" },
   {
     type: "STATE_DELTA",
-    delta: [{ op: "replace", path: "/plan", value: planOf("done", "active") }],
+    delta: [{ op: "replace", path: "/plan", value: planOf("done", "running") }],
   },
   { type: "TOOL_CALL_START", toolCallId: "c2", toolCallName: "move" },
   { type: "TOOL_CALL_ARGS", toolCallId: "c2", delta: "{}" },
@@ -121,7 +121,7 @@ const throughAgUi = async (log = createRunLog({ now: at })) => {
     },
   });
   for (const event of firstRun) receive(event);
-  const waiting = attentionItems(log.state(), 1).map(({ request }) => request.id);
+  const waiting = requestItems(log.state(), 1).map(({ request }) => request.id);
   await port.send(decide(log, "t", "c2", approve));
   return { log, waiting, resumed };
 };
@@ -172,7 +172,7 @@ const throughAcp = async (log = createRunLog({ now: at })) => {
         { optionId: "always", name: "Always allow", kind: "allow_always" },
       ],
     });
-    waiting = attentionItems(log.state(), 1).map(({ request }) => request.id);
+    waiting = requestItems(log.state(), 1).map(({ request }) => request.id);
     void client.port.send(decide(log, "t", "c2", approve));
     outcome = await asked;
     update("t", "tool_call_update", { toolCallId: "c2", status: "completed", rawOutput: "Moved" });
@@ -220,7 +220,7 @@ test("gives the same runs through both protocols", async () => {
 
 const view = (state: RunsState, time: number) => ({
   state,
-  waiting: attentionRows(state, time),
+  waiting: requestRows(state, time),
   timeline: runTimelineRows(state),
 });
 
@@ -315,7 +315,7 @@ test("ends an AG-UI run as canceled or failed", () => {
   expect(log.state().runs.get("t")!.status).toBe("canceled");
   receive({ type: "RUN_STARTED", threadId: "t", runId: "run-2" });
   receive({ type: "RUN_ERROR", message: "Rate limited" });
-  expect(log.state().runs.get("t")).toMatchObject({ status: "error", reason: "Rate limited" });
+  expect(log.state().runs.get("t")).toMatchObject({ status: "failed", reason: "Rate limited" });
 });
 
 test("turns a request for changes into a refusal and a next prompt over Agent Client Protocol", async () => {
@@ -342,7 +342,7 @@ test("turns a request for changes into a refusal and a next prompt over Agent Cl
   });
   const done = client.prompt("t", "Clean up");
   await settled();
-  const { request } = attentionItems(log.state(), 1)[0]!;
+  const { request } = requestItems(log.state(), 1)[0]!;
   expect(request).toMatchObject({ about: { type: "plan", version: 1 } });
   log.decide(ada, {
     id: "comment",
@@ -377,7 +377,7 @@ test("asks a question, and withdraws it when the agent stops", async () => {
   });
   const done = client.prompt("t", "Go");
   await settled();
-  const { id } = attentionItems(log.state(), 1)[0]!.request;
+  const { id } = requestItems(log.state(), 1)[0]!.request;
   await client.port.send(decide(log, "t", id, { kind: "question", values: ["move"] }));
   await done;
   await settled();
@@ -385,7 +385,7 @@ test("asks a question, and withdraws it when the agent stops", async () => {
     { action: "accept", content: { strategy: "move" } },
     { action: "cancel" },
   ]);
-  expect(attentionItems(log.state(), 1)).toEqual([]);
+  expect(requestItems(log.state(), 1)).toEqual([]);
   expect(log.state().runs.get("t")!.status).toBe("canceled");
 });
 
@@ -425,7 +425,7 @@ test("withdraws an approval when the tool call it asks about changes", async () 
         toolCall: { ...toolCall, rawInput: "ls" },
         options: [{ optionId: "yes", name: "Allow", kind: "allow_once" }],
       });
-      expect(attentionItems(log.state(), 1)).toHaveLength(1);
+      expect(requestItems(log.state(), 1)).toHaveLength(1);
       client.update({
         sessionId: "t",
         update: { sessionUpdate: "tool_call_update", ...toolCall, rawInput: "rm" },

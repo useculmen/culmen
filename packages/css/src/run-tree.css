@@ -33,19 +33,19 @@
     gap: var(--culmen-space-2);
     min-inline-size: 0;
 
-    &[data-state="working"] {
+    &[data-status="running"] {
       --culmen-run-tree-icon-color: var(--culmen-color-accent-text);
     }
 
-    &[data-state="waiting"] {
+    &[data-status="waiting"] {
       --culmen-run-tree-icon-color: var(--culmen-color-warning-text);
     }
 
-    &[data-state="done"] {
+    &[data-status="done"] {
       --culmen-run-tree-icon-color: var(--culmen-color-success-text);
     }
 
-    &[data-state="error"] {
+    &[data-status="failed"] {
       --culmen-run-tree-icon-color: var(--culmen-color-danger-text);
     }
   }
@@ -60,7 +60,7 @@
       color: inherit;
     }
 
-    [data-state="working"] > & {
+    [data-status="running"] > & {
       @media (prefers-reduced-motion: no-preference) {
         animation: culmen-run-tree-spin var(--culmen-duration-loop) linear infinite;
       }
@@ -84,7 +84,7 @@
     }
   }
 
-  .culmen-run-tree__state {
+  .culmen-run-tree__status {
     position: absolute;
     inline-size: var(--culmen-border-width-hairline);
     block-size: var(--culmen-border-width-hairline);

@@ -17,15 +17,15 @@ const calls = (run: number): RunTimelineRow[] =>
     kind: "tool-call",
     status: "done",
     start: call * 1000,
-    spans: [{ status: "working", start: call * 1000, end: call * 1000 + 900 }],
+    spans: [{ status: "running", start: call * 1000, end: call * 1000 + 900 }],
   }));
 
 const items: RunTimelineRow[] = Array.from({ length: 10 }, (_, run) => ({
   id: String(run),
   title: `Run ${run}`,
-  status: "working",
+  status: "running",
   start: 0,
-  spans: [{ status: "working", start: 0 }],
+  spans: [{ status: "running", start: 0 }],
   children: calls(run),
 }));
 
@@ -81,7 +81,7 @@ test.for([
       }),
     );
   const finish = await changeFirst(([call, ...rest], index) => [
-    { ...call!, spans: [{ status: "working", start: 0, end: 900 + index }] },
+    { ...call!, spans: [{ status: "running", start: 0, end: 900 + index }] },
     ...rest,
   ]);
   const add = await changeFirst((made, index) => [...made, { ...made[0]!, id: `new-${index}` }]);

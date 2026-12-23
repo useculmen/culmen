@@ -193,7 +193,7 @@ export const ChatAnswered: Story = {
             The person wants the list to follow new output without pulling a reader away from older
             messages.
           </Reasoning>
-          <ToolCall tool="search_docs" state="succeeded">
+          <ToolCall tool="search_docs" status="done">
             query: scroll follow
           </ToolCall>
           <Message author="Assistant">
@@ -215,7 +215,7 @@ export const ChatWaitingForApproval: Story = {
           Open a pull request that adds the jump button to our chat page.
         </Message>
         <div style={turn}>
-          <ToolCall tool="read_file" state="succeeded">
+          <ToolCall tool="read_file" status="done">
             path: src/chat/page.tsx
           </ToolCall>
           <Message author="Assistant">
@@ -232,6 +232,6 @@ export const ChatWaitingForApproval: Story = {
         </div>
       </Conversation>,
       prompt(true),
-      <AgentStatus state="waiting" />,
+      <AgentStatus status="waiting" />,
     ),
 };

@@ -49,7 +49,7 @@ const draft: PromptValue = [
 ];
 
 const meta = {
-  title: "AI/PromptEditor",
+  title: "Components/Conversation/PromptEditor",
   component: PromptEditor,
   parameters: { spec },
   args: {
@@ -102,7 +102,7 @@ const uploads: Attachment[] = [
     name: "screen-recording.mov",
     size: 84_000_000,
     type: "video/quicktime",
-    status: "error",
+    status: "failed",
     error: "Larger than the 50 MB limit",
   },
 ];

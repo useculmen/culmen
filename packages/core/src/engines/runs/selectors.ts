@@ -16,7 +16,7 @@ export interface RunNode {
   openRequests: number;
 }
 
-export interface AttentionItem extends OpenRequest {
+export interface RequestItem extends OpenRequest {
   blocks: readonly string[];
 }
 
@@ -65,7 +65,7 @@ export const runTree = (state: RunsState, now: number): RunNode[] => {
   return nodesUnder();
 };
 
-export const attentionItems = (state: RunsState, now: number): AttentionItem[] => {
+export const requestItems = (state: RunsState, now: number): RequestItem[] => {
   const open = openRequests(state, now);
   const asking = new Set(open.map(({ runId }) => runId));
   const stuck = [...state.runs.values()].filter(

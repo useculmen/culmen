@@ -225,19 +225,19 @@ describe("PlanReview while the agent works on", () => {
     const { set } = mount();
     await userEvent.fill(fields()[0]!, "Slower");
     all("choice")[1]!.focus();
-    await set({ state: "pending" });
+    await set({ status: "sending" });
     expect(document.activeElement).toBe(all("choice")[1]);
-    await set({ state: "open" });
-    await set({ state: "withdrawn" });
+    await set({ status: "open" });
+    await set({ status: "withdrawn" });
     expect(fields()[0]!.value).toBe("Slower");
     expect(all("choice")).toHaveLength(0);
-    await set({ state: "open" });
+    await set({ status: "open" });
     all("choice")[1]!.focus();
-    await set({ state: "answered", decision: "revise" });
+    await set({ status: "answered", decision: "revise" });
     expect(text("status")).toEqual(["Changes requested"]);
     expect(document.activeElement).toBe(all("status")[0]);
     expect(fields()).toEqual([]);
-    await set({ state: "open" });
+    await set({ status: "open" });
     expect(fields()[0]!.value).toBe("");
   });
 
@@ -290,7 +290,7 @@ describe("PlanReview while the agent works on", () => {
     });
     press(all("choice")[0]);
     expect(planReviewRow(log.state(), "r", 1)).toMatchObject({
-      state: "answered",
+      status: "answered",
       decision: "approve",
     });
   });

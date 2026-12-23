@@ -46,14 +46,14 @@ test("frames the control an agent uses, waits with it, follows it and then leave
   await expect.element(status).toBeInTheDocument();
   const button = document.querySelector("button")!;
   const offset = () => frame().getBoundingClientRect().y - button.getBoundingClientRect().y;
-  expect(frame().dataset["state"]).toBe("waiting");
+  expect(frame().dataset["status"]).toBe("waiting");
   expect(offset()).toBeCloseTo(0);
   window.scrollBy(0, 60);
   await new Promise(requestAnimationFrame);
   expect(offset()).toBeCloseTo(0);
   resolve(true);
   expect((await act).ok).toBe(true);
-  expect(frame().dataset["state"]).toBe("acting");
+  expect(frame().dataset["status"]).toBe("running");
   await new Promise((done) => setTimeout(done, 600));
   expect(frame()).not.toBeNull();
   await expect.poll(frame, { timeout: 3000 }).toBeNull();
@@ -95,7 +95,7 @@ test("frames the button in an open dialog, and a second call by the same agent l
     .agent(by)
     .act({ steps: [{ ref: "Delete Atlas?", action: "press", args: ["Delete"] }] });
   const held = () =>
-    operator.presence.current().map(({ element, state }) => [element.textContent, state]);
+    operator.presence.current().map(({ element, status }) => [element.textContent, status]);
   await expect.poll(held).toEqual([["Delete", "waiting"]]);
   await operator.agent(by).query({});
   await new Promise((done) => setTimeout(done, 1300));
@@ -129,7 +129,7 @@ const waitingFor = async (ui: () => JSX.Element, steps: readonly AgentStep[]) =>
   flush();
   const by = { id: "planner" };
   const act = operator.agent(by).act({ steps: [...steps] });
-  const held = () => operator.presence.current().map(({ element, state }) => [element.id, state]);
+  const held = () => operator.presence.current().map(({ element, status }) => [element.id, status]);
   return {
     held,
     actAgain: (step: AgentStep) => operator.agent(by).act({ steps: [step] }),

@@ -32,24 +32,24 @@ export interface ActivityEntry {
   tone?: ActivityTone;
 }
 
-export const agentStatusStates = [
+export const runStatuses = [
   "idle",
-  "working",
+  "running",
   "waiting",
   "done",
-  "error",
+  "failed",
   "paused",
   "canceled",
 ] as const;
 
-export type AgentStatusState = (typeof agentStatusStates)[number];
+export type RunStatus = (typeof runStatuses)[number];
 
 export const agentStatusIcons = {
   idle: circleIcon,
-  working: loadingIcon,
+  running: loadingIcon,
   waiting: pendingIcon,
   done: successIcon,
-  error: errorIcon,
+  failed: errorIcon,
   paused: pauseIcon,
   canceled: stopIcon,
-} as const satisfies Record<AgentStatusState, IconDrawing>;
+} as const satisfies Record<RunStatus, IconDrawing>;

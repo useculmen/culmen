@@ -11,10 +11,10 @@ export type Render = (props: AgentStatusContract, container: HTMLElement) => () 
 
 export const renderAgentStatusMarkup: Render = (props, container) => {
   const dispose = renderMarkup(spec)(props, container);
-  const state = props.state ?? spec.props.state.default;
+  const status = props.status ?? spec.props.status.default;
   container
     .querySelector(".culmen-agent-status__icon use")!
-    .setAttribute("href", `#${agentStatusIcons[state].name}`);
+    .setAttribute("href", `#${agentStatusIcons[status].name}`);
   return dispose;
 };
 
@@ -23,18 +23,18 @@ const icon = (root: HTMLElement) => root.querySelector<SVGElement>(".culmen-agen
 export function describeAgentStatus(render: Render) {
   const mount = describeStatic(spec, render, { label: "Working" }, renderAgentStatusMarkup);
 
-  describe("AgentStatus states", () => {
+  describe("AgentStatus statuses", () => {
     test("announces its label as a status and hides the icon from assistive technology", () => {
-      const root = mount({ state: "working" });
+      const root = mount({ status: "running" });
       expect(root.getAttribute("role")).toBe("status");
       expect(root.textContent).toBe("Working");
       expect(icon(root).getAttribute("aria-hidden")).toBe("true");
     });
 
-    test("gives every state its own icon, so color is not the only signal", () => {
-      const glyphs = spec.props.state.type.map((state) => drawnIcon(icon(mount({ state }))));
-      expect(glyphs).toEqual(spec.props.state.type.map((state) => agentStatusIcons[state].name));
-      expect(new Set(glyphs).size).toBe(spec.props.state.type.length);
+    test("gives every status its own icon, so color is not the only signal", () => {
+      const glyphs = spec.props.status.type.map((status) => drawnIcon(icon(mount({ status }))));
+      expect(glyphs).toEqual(spec.props.status.type.map((status) => agentStatusIcons[status].name));
+      expect(new Set(glyphs).size).toBe(spec.props.status.type.length);
     });
 
     test.runIf(server.browser === "chromium")(
@@ -42,18 +42,18 @@ export function describeAgentStatus(render: Render) {
       async () => {
         await commands.emulateReducedMotion(true);
         try {
-          expect(getComputedStyle(icon(mount({ state: "working" }))).animationName).toBe("none");
+          expect(getComputedStyle(icon(mount({ status: "running" }))).animationName).toBe("none");
         } finally {
           await commands.emulateReducedMotion(false);
         }
       },
     );
 
-    test("moves only while working", () => {
-      const moving = spec.props.state.type.filter(
-        (state) => getComputedStyle(icon(mount({ state }))).animationName !== "none",
+    test("moves only while running", () => {
+      const moving = spec.props.status.type.filter(
+        (status) => getComputedStyle(icon(mount({ status }))).animationName !== "none",
       );
-      expect(moving).toEqual(["working"]);
+      expect(moving).toEqual(["running"]);
     });
   });
 }

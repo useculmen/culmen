@@ -8,7 +8,7 @@ const file = (status: string, label: string, path: string, added: string, remove
 
 export default defineSpec({
   name: "FileChanges",
-  category: "agentic",
+  category: "data-display",
   status: "beta",
   summary:
     "Lists the files an agent added, changed, deleted or renamed, with the number of lines added and removed in each.",
@@ -36,10 +36,10 @@ export default defineSpec({
     Enter: "open the focused file",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "4.1.2"] },
-  useWhen: ["Summarizing which files an agent touched in a turn or a whole task"],
+  useWhen: ["Summarizing which files an agent touched for one response or in a whole run"],
   doNotUseWhen: [
     "Showing the changed lines of one file: use DiffView",
     "Browsing a folder: use Tree",
-    "Listing the sources an answer drew on: use Sources",
+    "Listing the sources a response drew on: use Sources",
   ],
 });

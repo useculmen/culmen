@@ -22,7 +22,7 @@ const freeText = {
     ".culmen-board__column:first-of-type .culmen-board__heading, .culmen-board__column:first-of-type .culmen-board__handle",
   "artifact-panel":
     ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
-  "attention-inbox": ".culmen-attention-inbox__title",
+  "request-inbox": ".culmen-request-inbox__title",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",

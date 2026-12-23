@@ -16,9 +16,9 @@ const runs: RunTimelineRow[] = [
     status: "waiting",
     start: at(0),
     spans: [
-      { status: "working", start: at(0), end: at(9) },
+      { status: "running", start: at(0), end: at(9) },
       { status: "waiting", start: at(9), end: at(11.2) },
-      { status: "working", start: at(11.2), end: at(17.4) },
+      { status: "running", start: at(11.2), end: at(17.4) },
       { status: "waiting", start: at(17.4) },
     ],
     children: [
@@ -29,9 +29,9 @@ const runs: RunTimelineRow[] = [
         status: "done",
         start: at(3),
         spans: [
-          { status: "working", start: at(3), end: at(8) },
-          { status: "error", start: at(8), end: at(8.8) },
-          { status: "working", start: at(8.8), end: at(14.6) },
+          { status: "running", start: at(3), end: at(8) },
+          { status: "failed", start: at(8), end: at(8.8) },
+          { status: "running", start: at(8.8), end: at(14.6) },
         ],
         children: [
           {
@@ -40,7 +40,7 @@ const runs: RunTimelineRow[] = [
             kind: "tool-call",
             status: "done",
             start: at(3.4),
-            spans: [{ status: "working", start: at(3.4), end: at(4) }],
+            spans: [{ status: "running", start: at(3.4), end: at(4) }],
           },
           {
             id: "schema-copy",
@@ -48,7 +48,7 @@ const runs: RunTimelineRow[] = [
             kind: "tool-call",
             status: "done",
             start: at(9),
-            spans: [{ status: "working", start: at(9), end: at(14.2) }],
+            spans: [{ status: "running", start: at(9), end: at(14.2) }],
           },
         ],
       },
@@ -58,14 +58,14 @@ const runs: RunTimelineRow[] = [
         agent: "Test helper",
         status: "done",
         start: at(12),
-        spans: [{ status: "working", start: at(12), end: at(19.4) }],
+        spans: [{ status: "running", start: at(12), end: at(19.4) }],
       },
     ],
   },
 ];
 
 const meta = {
-  title: "Agentic/RunTimeline",
+  title: "Components/Agents/RunTimeline",
   component: RunTimeline,
   parameters: { spec },
   args: { items: runs, end: at(24), defaultTime: at(15), defaultValue: "schema" },
@@ -95,11 +95,11 @@ export const EveryStatus: Story = {
     items: [
       { id: "idle", title: "Not started", status: "idle", start: at(0), spans: [] },
       {
-        id: "working",
+        id: "running",
         title: "Still working",
-        status: "working",
+        status: "running",
         start: at(1),
-        spans: [{ status: "working", start: at(1) }],
+        spans: [{ status: "running", start: at(1) }],
       },
       {
         id: "waiting",
@@ -114,18 +114,18 @@ export const EveryStatus: Story = {
         status: "paused",
         start: at(1),
         spans: [
-          { status: "working", start: at(1), end: at(4) },
+          { status: "running", start: at(1), end: at(4) },
           { status: "paused", start: at(4) },
         ],
       },
       {
-        id: "error",
+        id: "failed",
         title: "Failed at the end",
-        status: "error",
+        status: "failed",
         start: at(1),
         spans: [
-          { status: "working", start: at(1), end: at(6) },
-          { status: "error", start: at(6), end: at(6) },
+          { status: "running", start: at(1), end: at(6) },
+          { status: "failed", start: at(6), end: at(6) },
         ],
       },
       {
@@ -133,7 +133,7 @@ export const EveryStatus: Story = {
         title: "Canceled",
         status: "canceled",
         start: at(3),
-        spans: [{ status: "working", start: at(3), end: at(5) }],
+        spans: [{ status: "running", start: at(3), end: at(5) }],
       },
     ],
     end: at(8),
@@ -148,9 +148,9 @@ export const LongText: Story = {
         id: "long",
         title: "Replace the retry loop in packages/upload/src/resumable-multipart-upload.ts",
         agent: "Refactoring agent for the upload service",
-        status: "working",
+        status: "running",
         start: at(0),
-        spans: [{ status: "working", start: at(0) }],
+        spans: [{ status: "running", start: at(0) }],
       },
     ],
     end: at(60 * 30),

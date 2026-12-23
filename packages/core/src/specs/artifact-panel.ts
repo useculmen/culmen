@@ -1,4 +1,4 @@
-import { artifactStates } from "../artifact-panel.ts";
+import { artifactStatuses } from "../artifact-panel.ts";
 import { defineSpec } from "../index.ts";
 
 const icon = (name: string, className = "") =>
@@ -24,7 +24,7 @@ const older =
 
 export default defineSpec({
   name: "ArtifactPanel",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows what an agent made, such as a document, code, a picture or a page, beside the conversation, with its versions, its views and the app's own actions.",
@@ -57,7 +57,7 @@ export default defineSpec({
     close: { element: "button" },
     meta: { element: "div" },
     kind: { element: "span" },
-    state: { element: "span" },
+    status: { element: "span" },
     versions: { element: "div" },
     step: { element: "button" },
     version: { element: "button" },
@@ -96,9 +96,9 @@ export default defineSpec({
           required: true,
           of: {
             version: { type: "number", required: true, holds: "Its number. The highest is newest" },
-            state: {
+            status: {
               type: "option",
-              options: artifactStates,
+              options: artifactStatuses,
               holds:
                 "Whether the agent still writes it, has finished it or gave up. ready when left out",
             },
@@ -161,7 +161,7 @@ export default defineSpec({
     slots: {},
     attributes: {},
   },
-  dataAttributes: ["data-state", "data-collapsible", "data-selected"],
+  dataAttributes: ["data-status", "data-collapsible", "data-selected"],
   cssVars: [
     "--culmen-artifact-panel-bg",
     "--culmen-artifact-panel-border",
@@ -198,7 +198,7 @@ export default defineSpec({
     "The agent keeps changing what it made, and a person needs its versions without losing their place",
   ],
   doNotUseWhen: [
-    "A short piece of code inside an answer: use CodeBlock",
+    "A short piece of code inside a response: use CodeBlock",
     "The list of files an agent changed: use FileChanges",
     "Views of a page that no agent made: use Tabs",
   ],

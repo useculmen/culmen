@@ -1,11 +1,11 @@
 import { defineSpec } from "../index.ts";
 
-const agent = (state: string, name: string, y: number) =>
-  `<div class="culmen-agent-presence__agent" data-state="${state}" aria-hidden="true" style="translate: 24px ${y}px; inline-size: 160px; block-size: 36px;"><span class="culmen-agent-presence__name" dir="auto">${name}</span></div>`;
+const agent = (status: string, name: string, y: number) =>
+  `<div class="culmen-agent-presence__agent" data-status="${status}" aria-hidden="true" style="translate: 24px ${y}px; inline-size: 160px; block-size: 36px;"><span class="culmen-agent-presence__name" dir="auto">${name}</span></div>`;
 
 export default defineSpec({
   name: "AgentPresence",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Draws a frame with the agent's name around the control an agent is using, so the person can see where it works.",
@@ -23,11 +23,11 @@ export default defineSpec({
   },
   props: {},
   markup: {
-    html: `<div class="culmen-agent-presence" popover="manual"><p class="culmen-agent-presence__status" role="status">Planner is using this page. Buyer is waiting for you</p>${agent("acting", "Planner", 48)}${agent("waiting", "Buyer", 120)}</div>`,
+    html: `<div class="culmen-agent-presence" popover="manual"><p class="culmen-agent-presence__status" role="status">Planner is using this page. Buyer is waiting for you</p>${agent("running", "Planner", 48)}${agent("waiting", "Buyer", 120)}</div>`,
     slots: {},
     attributes: {},
   },
-  dataAttributes: ["data-state", "data-below"],
+  dataAttributes: ["data-status", "data-below"],
   cssVars: ["--culmen-agent-presence-color", "--culmen-agent-presence-fg"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.4.1", "1.4.3", "1.4.11", "4.1.3"] },

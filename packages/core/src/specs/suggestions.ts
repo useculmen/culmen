@@ -2,10 +2,10 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Suggestions",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
-    "Offers short prompts the person can send with one click, such as follow-up questions after an answer or starting points in an empty conversation.",
+    "Offers short prompts the person can send with one click, such as follow-up questions after a response or starting points in an empty conversation.",
   parts: {
     root: { element: "div" },
     item: { element: "button" },
@@ -23,7 +23,7 @@ export default defineSpec({
   keyboard: { Tab: "move to the next suggestion", Enter: "send the focused suggestion" },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.6", "2.5.8"] },
   useWhen: [
-    "Offering likely next prompts after an answer",
+    "Offering likely next prompts after a response",
     "Giving an empty conversation a few starting points",
   ],
   doNotUseWhen: [

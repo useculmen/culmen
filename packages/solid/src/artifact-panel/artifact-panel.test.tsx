@@ -5,7 +5,7 @@ import {
   artifactFixture,
   describeArtifactPanel,
 } from "@culmen/conformance/artifact-panel";
-import type { ArtifactRow, ArtifactShown, ArtifactState, ChangeDetails } from "@culmen/core";
+import type { ArtifactRow, ArtifactShown, ArtifactStatus, ChangeDetails } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush, onSettled, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -34,14 +34,14 @@ const row = (
   id: string,
   count: number,
   rest: Partial<ArtifactRow> = {},
-  state?: ArtifactState,
+  status?: ArtifactStatus,
 ): ArtifactRow => ({
   id,
   title: `Artifact ${id}`,
   kind: "document",
   versions: Array.from({ length: count }, (_, index) => ({
     version: index + 1,
-    ...(state && index === count - 1 ? { state } : {}),
+    ...(status && index === count - 1 ? { status } : {}),
   })),
   ...rest,
 });
@@ -220,7 +220,7 @@ describe("ArtifactPanel when a new version arrives", () => {
     await show(row("a", 2, {}, "writing"));
     expect(shown()).toContain("a2");
     expect(said()).toBe("");
-    expect(part("state").textContent).toBe("Writing");
+    expect(part("status").textContent).toBe("Writing");
     expect(part("viewport").getAttribute("aria-busy")).toBe("true");
     await show(row("a", 2, {}, "failed"));
     expect(said()).toBe("Version 2 of Artifact a could not be finished");

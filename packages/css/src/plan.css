@@ -39,7 +39,7 @@
     align-items: flex-start;
     gap: var(--culmen-space-2);
 
-    &[data-status="active"] {
+    &[data-status="running"] {
       font-weight: var(--culmen-font-weight-semibold);
     }
 
@@ -63,7 +63,7 @@
     margin-block-start: calc((1lh - var(--culmen-plan-marker-size)) / 2);
     color: var(--culmen-color-fg-muted);
 
-    [data-status="active"] > & {
+    [data-status="running"] > & {
       color: var(--culmen-plan-active);
       @media (prefers-reduced-motion: no-preference) {
         animation: culmen-plan-spin var(--culmen-duration-loop) linear infinite;
@@ -82,7 +82,7 @@
       forced-color-adjust: none;
       color: CanvasText;
 
-      [data-status="active"] > & {
+      [data-status="running"] > & {
         color: Highlight;
       }
     }

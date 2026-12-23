@@ -1,4 +1,4 @@
-import { agentStatusIcons, agentStatusStates, type AgentStatusState } from "../agent-progress.ts";
+import { agentStatusIcons, runStatuses, type RunStatus } from "../agent-progress.ts";
 import { defineSpec } from "../index.ts";
 import { agentStatusMessages } from "../messages/agent-status.ts";
 
@@ -12,7 +12,7 @@ const row = {
   },
   status: {
     type: "option",
-    options: agentStatusStates,
+    options: runStatuses,
     required: true,
     holds: "What it is doing at the end of the timeline",
   },
@@ -23,7 +23,7 @@ const row = {
     of: {
       status: {
         type: "option",
-        options: agentStatusStates,
+        options: runStatuses,
         required: true,
         holds: "What it was doing",
       },
@@ -40,7 +40,7 @@ const row = {
 
 const inside = "The runs and tool calls it started, with the same fields";
 
-const span = (status: AgentStatusState, at: number, length: number) =>
+const span = (status: RunStatus, at: number, length: number) =>
   `<span class="culmen-run-timeline__span" data-status="${status}" style="--culmen-run-timeline-at:${at};--culmen-run-timeline-length:${length}"></span>`;
 
 const tick = (label: string, at: number) =>
@@ -49,7 +49,7 @@ const tick = (label: string, at: number) =>
 interface Drawn {
   title: string;
   agent?: string;
-  status: AgentStatusState;
+  status: RunStatus;
   duration: string;
   label: string;
   spans: string;
@@ -65,10 +65,10 @@ const lead = drawnRow({
   agent: "Release agent",
   status: "waiting",
   duration: "10m",
-  label: `Starts 0 seconds into the run, lasts 10 minutes. ${agentStatusMessages["agentStatus.working"]}: 4 minutes. ${agentStatusMessages["agentStatus.error"]}: 1 minute. ${agentStatusMessages["agentStatus.waiting"]}: 5 minutes`,
+  label: `Starts 0 seconds into the run, lasts 10 minutes. ${agentStatusMessages["agentStatus.running"]}: 4 minutes. ${agentStatusMessages["agentStatus.failed"]}: 1 minute. ${agentStatusMessages["agentStatus.waiting"]}: 5 minutes`,
   spans:
-    span("working", 0, 240_000) +
-    span("error", 240_000, 60_000) +
+    span("running", 0, 240_000) +
+    span("failed", 240_000, 60_000) +
     span("waiting", 300_000, 300_000),
   attributes:
     'tabindex="0" aria-level="1" aria-posinset="1" aria-setsize="1" aria-expanded="true" aria-selected="true" style="--waterfall-level:1"',
@@ -80,7 +80,7 @@ const helper = drawnRow({
   status: "done",
   duration: "2m",
   label: "Starts 1 minute into the run, lasts 2 minutes. Working: 2 minutes",
-  spans: span("working", 60_000, 120_000),
+  spans: span("running", 60_000, 120_000),
   attributes:
     'tabindex="-1" aria-level="2" aria-posinset="1" aria-setsize="1" aria-expanded="false" style="--waterfall-level:2"',
   data: 'data-level="2" data-branch',
@@ -88,7 +88,7 @@ const helper = drawnRow({
 
 export default defineSpec({
   name: "RunTimeline",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows when each agent run and tool call worked, waited and failed, on one time axis. A person can move along it to any moment.",

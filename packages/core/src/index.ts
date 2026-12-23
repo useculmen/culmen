@@ -21,11 +21,15 @@ export const categories = {
   },
   feedback: { label: "Feedback", group: "Components", test: "Reports status, progress or absence" },
   layout: { label: "Layout", group: "Components", test: "Arranges regions of a page" },
-  ai: { label: "AI", group: "AI", test: "Renders a conversation with a model" },
-  agentic: {
-    label: "Agentic",
-    group: "Agentic",
-    test: "Renders what an agent does: its actions, approvals, plans and results",
+  conversation: {
+    label: "Conversation",
+    group: "Components",
+    test: "Shows or writes the messages of a chat, between people, agents or both",
+  },
+  agents: {
+    label: "Agents",
+    group: "Components",
+    test: "Follows, answers or steers an agent's work, or shows what it made",
   },
 } as const satisfies Record<string, { label: string; group: string; test: string }>;
 
@@ -123,7 +127,7 @@ export type * from "./message-parts.ts";
 export * from "./plan.ts";
 export * from "./question.ts";
 export * from "./agent-progress.ts";
-export * from "./attention-inbox.ts";
+export * from "./request-inbox.ts";
 export * from "./artifact-panel.ts";
 export * from "./scroll-places.ts";
 export * from "./run-timeline.ts";
@@ -157,5 +161,5 @@ export * from "./annotations.ts";
 export * from "./plan-review.ts";
 export * from "./choices.ts";
 export * from "./tags.ts";
-export * from "./conversation-window.ts";
+export * from "./message-feed.ts";
 export * from "./blocks/index.ts";

@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "McpAppFrame",
-  category: "ai",
+  category: "agents",
   status: "beta",
   summary:
     "Shows an interface that an MCP server sends as HTML, an MCP App, in a sandbox, and carries messages between the app and the host.",

@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { DiffView } from "./diff-view.tsx";
 
 const meta = {
-  title: "Agentic/DiffView",
+  title: "Components/Data display/DiffView",
   component: DiffView,
   parameters: { spec },
   args: {

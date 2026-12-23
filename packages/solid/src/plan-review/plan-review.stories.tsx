@@ -1,6 +1,6 @@
 import "@culmen/css/plan-review.css";
 import spec from "@culmen/core/specs/plan-review";
-import type { PlanAnswer, PlanComment, PlanReviewState, PlanVersion } from "@culmen/core";
+import type { PlanAnswer, PlanComment, PlanReviewStatus, PlanVersion } from "@culmen/core";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -93,7 +93,7 @@ const withData = (args: PlanReviewProps) => {
 };
 
 const meta = {
-  title: "Agentic/PlanReview",
+  title: "Components/Agents/PlanReview",
   component: PlanReview,
   parameters: { spec },
   args: { title: "Add a region to every order", versions, seen: 1, comments, onAnswer: fn() },
@@ -129,13 +129,13 @@ export const OwnOptions: Story = {
   },
 };
 
-export const Pending: Story = { ...tall, args: { state: "pending" } };
+export const Sending: Story = { ...tall, args: { status: "sending" } };
 
-export const Answered: Story = { ...tall, args: { state: "answered", decision: "approve" } };
+export const Answered: Story = { ...tall, args: { status: "answered", decision: "approve" } };
 
-export const Withdrawn: Story = { ...tall, args: { state: "withdrawn" } };
+export const Withdrawn: Story = { ...tall, args: { status: "withdrawn" } };
 
-export const Expired: Story = { ...tall, args: { state: "expired" } };
+export const Expired: Story = { ...tall, args: { status: "expired" } };
 
 export const LongText: Story = {
   args: {
@@ -162,12 +162,12 @@ export const LongText: Story = {
 
 const AskAndAnswer = () => {
   const [plans, setPlans] = createSignal<readonly PlanVersion[]>(versions.slice(0, 1));
-  const [state, setState] = createSignal<PlanReviewState>("open");
+  const [status, setStatus] = createSignal<PlanReviewStatus>("open");
   const [answer, setAnswer] = createSignal<PlanAnswer>();
   const [notes, setNotes] = createSignal<readonly PlanComment[]>([]);
   const next = () => {
     setPlans((all) => [...versions, third].slice(0, all.length + 1));
-    setState("open");
+    setStatus("open");
   };
   const settle = (resolved: boolean) => (id: string) =>
     setNotes((all) => all.map((item) => (item.id === id ? { ...item, resolved } : item)));
@@ -188,12 +188,12 @@ const AskAndAnswer = () => {
         style={{ "inline-size": "100%", "box-sizing": "border-box" }}
         title="Add a region to every order"
         versions={plans()}
-        state={state()}
+        status={status()}
         comments={notes()}
         {...(answer() && { decision: answer()!.decision })}
         onAnswer={(given) => {
           setAnswer(given);
-          setState("answered");
+          setStatus("answered");
         }}
         onAdd={({ body, stepId }) =>
           setNotes((all) => [

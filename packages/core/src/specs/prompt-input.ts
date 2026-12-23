@@ -2,12 +2,12 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "PromptInput",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
     "A multi-line prompt that sends on Enter and adds a line on Shift+Enter, and can take a model choice, slash commands, mentions and file attachments.",
   behavior: [
-    "The Send icon button becomes a Stop icon button while a reply streams.",
+    "The Send icon button becomes a Stop icon button while a response streams.",
     "It checks files against type, size and count limits and lists them with Attachments.",
   ],
   parts: {
@@ -48,7 +48,7 @@ export default defineSpec({
     "--culmen-prompt-input-max-height",
   ],
   keyboard: {
-    Enter: "send the prompt, or do nothing while a reply streams",
+    Enter: "send the prompt, or do nothing while a response streams",
     "Shift+Enter": "add a line",
     "/ or @": "open command or mention options when they are given",
     "ArrowDown / ArrowUp": "move through open options",
@@ -70,7 +70,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
-  useWhen: ["Taking the person's next prompt in a chat with an assistant"],
+  useWhen: ["Taking the person's next prompt in a chat with an agent"],
   doNotUseWhen: [
     "Collecting a single-line value such as a name: use TextField",
     "Collecting long text in a form that is not a chat: use TextArea",

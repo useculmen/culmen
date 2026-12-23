@@ -12,7 +12,7 @@ import { followUps, question, summary } from "../story-support/retry-chat.ts";
 import { Suggestions } from "./suggestions.tsx";
 
 const meta = {
-  title: "AI/Suggestions",
+  title: "Components/Conversation/Suggestions",
   component: Suggestions,
   parameters: { spec },
   args: {

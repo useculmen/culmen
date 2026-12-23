@@ -78,7 +78,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Entering one short line: use TextField",
-    "Writing a prompt for a model: use PromptInput",
+    "Writing a prompt for an agent: use PromptInput",
     "Using placeholder text as the only label",
   ],
 });

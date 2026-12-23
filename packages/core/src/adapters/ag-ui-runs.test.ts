@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  attentionItems,
+  requestItems,
   createRunLog,
   type Actor,
   type Answer,
@@ -55,7 +55,7 @@ const runIn = (log: RunLog, id = "t") => log.state().runs.get(id)!;
 const textIn = (log: RunLog) =>
   runIn(log)
     .messages.flatMap(({ parts }) => parts)
-    .map((part) => (part.type === "tool-call" ? part.state : part.text));
+    .map((part) => (part.type === "tool-call" ? part.status : part.text));
 
 const approve: Answer = { kind: "approval", decision: "approve" };
 
@@ -89,7 +89,7 @@ test("asks again when a later run uses the same interrupt id", async () => {
   await answer("t", "i", approve);
   receive(start("2"));
   receive(ask);
-  const [item] = attentionItems(log.state(), 1);
+  const [item] = requestItems(log.state(), 1);
   await answer("t", item!.request.id, deny);
   expect(resumed).toEqual([
     [{ interruptId: "i", status: "resolved", payload: { approved: true } }],
@@ -152,7 +152,7 @@ test("finds the subagent that made a call when the result does not name it", () 
   receive({ type: "TOOL_CALL_END", subagentRunId: "s", toolCallId: "c" });
   receive({ type: "TOOL_CALL_RESULT", toolCallId: "c", content: "2 rows" });
   expect(runIn(log, "s").messages[0]!.parts[0]).toMatchObject({
-    state: "succeeded",
+    status: "done",
     output: "2 rows",
   });
   expect(runIn(log).messages).toEqual([]);
@@ -167,9 +167,9 @@ test("closes the subagents of a run that fails, but not a run of its own", () =>
   receive({ type: "RUN_ERROR", message: "Rate limited" });
   expect(runIn(log, "u").parentId).toBe("t");
   expect(["t", "s", "u"].map((id) => runIn(log, id).status)).toEqual([
-    "error",
+    "failed",
     "canceled",
-    "working",
+    "running",
   ]);
 });
 

@@ -31,12 +31,12 @@ const failed: Attachment = {
   name: "screen-recording.mov",
   size: 84_000_000,
   type: "video/quicktime",
-  status: "error",
+  status: "failed",
   error: "Larger than the 50 MB limit",
 };
 
 const meta = {
-  title: "AI/Attachments",
+  title: "Components/Conversation/Attachments",
   component: Attachments,
   parameters: { spec },
   args: { attachments: ready, onRemove: fn() },
@@ -130,14 +130,14 @@ export const Disabled: Story = { args: { disabled: true } };
 export const FinishAnUpload: Story = {
   render: (args) => {
     const [files, setFiles] = createSignal<readonly Attachment[]>([ready[0]!, uploading]);
-    const finish = (status: "ready" | "error") =>
+    const finish = (status: "ready" | "failed") =>
       setFiles((current) =>
         current.map((file) =>
           file.status === "uploading"
             ? {
                 ...file,
                 status,
-                ...(status === "error" ? { error: "The connection dropped" } : {}),
+                ...(status === "failed" ? { error: "The connection dropped" } : {}),
               }
             : file,
         ),
@@ -148,7 +148,7 @@ export const FinishAnUpload: Story = {
           <Button variant="outline" size="sm" onClick={() => finish("ready")}>
             Finish the upload
           </Button>
-          <Button variant="outline" size="sm" onClick={() => finish("error")}>
+          <Button variant="outline" size="sm" onClick={() => finish("failed")}>
             Fail the upload
           </Button>
         </Stack>

@@ -16,9 +16,13 @@ export const agentPresenceFixture = (): readonly AgentPosition[] => [
   {
     agent: { kind: "agent", id: "planner", name: "Planner" },
     element: control(48),
-    state: "acting",
+    status: "running",
   },
-  { agent: { kind: "agent", id: "buyer", name: "Buyer" }, element: control(120), state: "waiting" },
+  {
+    agent: { kind: "agent", id: "buyer", name: "Buyer" },
+    element: control(120),
+    status: "waiting",
+  },
 ];
 
 export function describeAgentPresence(render: Render) {
@@ -38,10 +42,10 @@ export function describeAgentPresence(render: Render) {
     });
 
     test("marks a waiting agent by the shape of its frame, not only a color", () => {
-      const [acting, waiting] = [...mount().querySelectorAll(".culmen-agent-presence__agent")].map(
+      const [running, waiting] = [...mount().querySelectorAll(".culmen-agent-presence__agent")].map(
         (frame) => getComputedStyle(frame).outlineStyle,
       );
-      expect(acting).not.toBe(waiting);
+      expect(running).not.toBe(waiting);
     });
   });
 }

@@ -16,7 +16,7 @@ const cited = sources("citation");
 const inMessage = sources("citation-message");
 
 const meta = {
-  title: "AI/InlineCitation",
+  title: "Components/Conversation/InlineCitation",
   component: InlineCitation,
   parameters: { spec },
   args: {

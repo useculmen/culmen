@@ -71,7 +71,7 @@ import type { SeparatorProps } from "./separator/separator.tsx";
 import type { StackProps } from "./stack/stack.tsx";
 import type { TabsProps } from "./tabs/tabs.tsx";
 import type { TextProps } from "./text/text.tsx";
-import type attentionInbox from "@culmen/core/specs/attention-inbox";
+import type requestInbox from "@culmen/core/specs/request-inbox";
 import type artifactPanel from "@culmen/core/specs/artifact-panel";
 import type runTimeline from "@culmen/core/specs/run-timeline";
 import type runTree from "@culmen/core/specs/run-tree";
@@ -129,7 +129,7 @@ import type {
 } from "./resource-timeline/resource-timeline.tsx";
 import type { ScheduledEvent, SchedulerProps } from "./scheduler/scheduler.tsx";
 import type { TimelineProps } from "./timeline/timeline.tsx";
-import type { AttentionInboxProps } from "./attention-inbox/attention-inbox.tsx";
+import type { RequestInboxProps } from "./request-inbox/request-inbox.tsx";
 import type { ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import type { RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import type { RunTreeProps } from "./run-tree/run-tree.tsx";
@@ -220,7 +220,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Stack: Matches<typeof stackSpec, StackProps>;
   Tabs: Matches<typeof tabsSpec, TabsProps>;
   Text: Matches<typeof textSpec, TextProps>;
-  AttentionInbox: Matches<typeof attentionInbox, AttentionInboxProps>;
+  RequestInbox: Matches<typeof requestInbox, RequestInboxProps>;
   ArtifactPanel: Matches<typeof artifactPanel, ArtifactPanelProps>;
   RunTimeline: Matches<typeof runTimeline, RunTimelineProps>;
   RunTree: Matches<typeof runTree, RunTreeProps>;

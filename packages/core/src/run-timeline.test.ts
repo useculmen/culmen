@@ -13,12 +13,12 @@ const minute = 60_000;
 const row: RunTimelineRow = {
   id: "a",
   title: "A",
-  status: "working",
+  status: "running",
   start: 100,
   spans: [
-    { status: "working", start: 100, end: 200 },
+    { status: "running", start: 100, end: 200 },
     { status: "waiting", start: 200, end: 300 },
-    { status: "working", start: 300 },
+    { status: "running", start: 300 },
   ],
 };
 
@@ -43,7 +43,7 @@ test("takes the range from the rows, and an open span to its end", () => {
   const now = () => range.end;
   expect(lengthOfRunRow(row, now)).toBe(400);
   expect(timeInRunStatus(row, now)).toEqual([
-    ["working", 300],
+    ["running", 300],
     ["waiting", 100],
   ]);
 });

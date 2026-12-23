@@ -18,7 +18,7 @@ const change = (
 
 export default defineSpec({
   name: "ChangeReview",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lists the values an agent changed, each with the value before and after, so the person can keep or undo them one by one or all at once.",

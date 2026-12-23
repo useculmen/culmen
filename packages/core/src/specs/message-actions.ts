@@ -5,13 +5,13 @@ const action = (part: string, label: string, icon: string, pressable = false) =>
 
 export default defineSpec({
   name: "MessageActions",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
-    "The row of small icon buttons under a message: copy it, ask for another answer, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",
+    "The row of small icon buttons under a message: copy it, ask for another response, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",
   behavior: [
     "Each action shows only when the app handles it: `copyText`, `onRetry`, `onFeedback` and its own `actions`.",
-    "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a touch screen it is always shown. Keep it shown under the newest answer with `visibility`.",
+    "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a touch screen it is always shown. Keep it shown under the newest response with `visibility`.",
     "Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
   ],
   parts: {
@@ -46,6 +46,6 @@ export default defineSpec({
     "More than three actions of your own: put the rest in a Menu",
     "Answering a message with an emoji: use Reactions",
     "Actions that apply to the whole conversation: put them in a toolbar or menu",
-    "Asking why an answer was unhelpful: follow up with a form after dislike",
+    "Asking why a response was unhelpful: follow up with a form after dislike",
   ],
 });

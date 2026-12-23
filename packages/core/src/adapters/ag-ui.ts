@@ -71,7 +71,7 @@ const fromSnapshot = (snapshot: readonly AgUiMessage[]): readonly ChatMessage[] 
           next = patch(next, "tool-call", call.id, (part) => ({
             ...part,
             input: call.function.arguments,
-            state: "running",
+            status: "running",
           }));
         }
         return next;
@@ -83,8 +83,8 @@ const fromSnapshot = (snapshot: readonly AgUiMessage[]): readonly ChatMessage[] 
               messages,
               message.toolCallId,
               message.error === undefined
-                ? { state: "succeeded", output: textOf(message.content) }
-                : { state: "failed", error: message.error },
+                ? { status: "done", output: textOf(message.content) }
+                : { status: "failed", error: message.error },
             );
       case "reasoning":
         return finish(
@@ -154,12 +154,12 @@ export const applyAgUiEvent = (
       return toolCallId === undefined
         ? messages
         : patch(messages, "tool-call", toolCallId, (part) =>
-            part.state === "input-streaming" ? { ...part, state: "running" } : part,
+            part.status === "preparing" ? { ...part, status: "running" } : part,
           );
     case "TOOL_CALL_RESULT":
       return toolCallId === undefined
         ? messages
-        : settle(messages, toolCallId, { state: "succeeded", output: textOf(event.content) });
+        : settle(messages, toolCallId, { status: "done", output: textOf(event.content) });
     case "MESSAGES_SNAPSHOT":
       return fromSnapshot(event.messages ?? []);
     case "RUN_FINISHED":
@@ -168,7 +168,7 @@ export const applyAgUiEvent = (
           call === undefined
             ? next
             : settle(next, call, {
-                state: "awaiting-approval",
+                status: "waiting",
                 approval: message === undefined ? { id } : { id, message },
               }),
         everyPart(messages, endStreaming),
@@ -177,9 +177,9 @@ export const applyAgUiEvent = (
       return everyPart(messages, (part) =>
         part.type !== "tool-call"
           ? endStreaming(part)
-          : isToolCallSettled(part.state)
+          : isToolCallSettled(part.status)
             ? part
-            : { ...part, state: "failed", error: event.message ?? "" },
+            : { ...part, status: "failed", error: event.message ?? "" },
       );
     default:
       return messages;

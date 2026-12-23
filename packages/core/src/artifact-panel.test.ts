@@ -6,15 +6,15 @@ import {
   versionBeside,
   versionToShow,
   type ArtifactRow,
-  type ArtifactState,
+  type ArtifactStatus,
 } from "./artifact-panel.ts";
 
-const row = (id: string, ...versions: (number | [number, ArtifactState])[]): ArtifactRow => ({
+const row = (id: string, ...versions: (number | [number, ArtifactStatus])[]): ArtifactRow => ({
   id,
   title: `Title ${id}`,
   kind: "code",
   versions: versions.map((entry) =>
-    typeof entry === "number" ? { version: entry } : { version: entry[0], state: entry[1] },
+    typeof entry === "number" ? { version: entry } : { version: entry[0], status: entry[1] },
   ),
 });
 
@@ -54,15 +54,15 @@ test("reports a version once, when the agent has finished it or gave up", () => 
   const writing = [row("a", 1, [2, "writing"])];
   expect(artifactNews(before, writing)).toEqual([]);
   expect(artifactNews(writing, [row("a", 1, [2, "ready"])])).toEqual([
-    { id: "a", title: "Title a", version: 2, versions: 2, state: "ready" },
+    { id: "a", title: "Title a", version: 2, versions: 2, status: "ready" },
   ]);
-  expect(artifactNews(writing, [row("a", 1, [2, "failed"])])).toMatchObject([{ state: "failed" }]);
+  expect(artifactNews(writing, [row("a", 1, [2, "failed"])])).toMatchObject([{ status: "failed" }]);
   expect(artifactNews([row("a", 1, 2)], [row("a", 1, [2, "ready"])])).toEqual([]);
 });
 
 test("reports a new artifact, but no older version that is added later", () => {
   expect(artifactNews([row("a", 3)], [row("a", 1, 2, 3), row("b", 1)])).toMatchObject([
-    { id: "b", version: 1, state: "ready" },
+    { id: "b", version: 1, status: "ready" },
   ]);
   expect(artifactNews([row("a", 1)], [])).toEqual([]);
 });

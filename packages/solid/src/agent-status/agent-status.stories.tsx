@@ -5,10 +5,10 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "./agent-status.tsx";
 
 const meta = {
-  title: "Agentic/AgentStatus",
+  title: "Components/Agents/AgentStatus",
   component: AgentStatus,
   parameters: { spec },
-  args: { state: "working" },
+  args: { status: "running" },
 } satisfies Meta<typeof AgentStatus>;
 
 export default meta;
@@ -20,11 +20,11 @@ export const Playground: Story = {};
 export const EveryState: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "start" }}>
-      <For each={spec.props.state.type}>{(state) => <AgentStatus state={state} />}</For>
+      <For each={spec.props.status.type}>{(status) => <AgentStatus status={status} />}</For>
     </div>
   ),
 };
 
 export const OwnLabel: Story = {
-  args: { state: "working", label: "Running the test suite" },
+  args: { status: "running", label: "Running the test suite" },
 };

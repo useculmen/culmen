@@ -10,7 +10,7 @@ const escape = String.fromCharCode(27);
 const paint = (codes: string, text: string) => `${escape}[${codes}m${text}${escape}[0m`;
 
 const meta = {
-  title: "Agentic/TerminalOutput",
+  title: "Components/Data display/TerminalOutput",
   component: TerminalOutput,
   parameters: { spec },
   args: {
@@ -87,7 +87,7 @@ export const Following: Story = {
         <ReplayButton replay={replay}>Replay the output</ReplayButton>
         <TerminalOutput
           {...args}
-          status={replay.streaming() ? "running" : "succeeded"}
+          status={replay.streaming() ? "running" : "done"}
           output={replay.text()}
         />
       </Stack>

@@ -81,7 +81,7 @@ const withData = (args: AnnotationsProps) => {
 };
 
 const meta = {
-  title: "Agentic/Annotations",
+  title: "Components/Data display/Annotations",
   component: Annotations,
   parameters: { spec },
   args: { items: comments, children: null },

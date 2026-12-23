@@ -35,7 +35,7 @@ const models = [
 ];
 
 const meta = {
-  title: "AI/PromptInput",
+  title: "Components/Conversation/PromptInput",
   component: PromptInput,
   parameters: { spec },
   args: {

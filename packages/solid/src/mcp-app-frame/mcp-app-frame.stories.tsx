@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { McpAppFrame } from "./mcp-app-frame.tsx";
 
 const meta = {
-  title: "AI/McpAppFrame",
+  title: "Components/Agents/McpAppFrame",
   component: McpAppFrame,
   parameters: { spec },
   args: {

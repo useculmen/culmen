@@ -14,7 +14,7 @@ describePlan((props, container) => {
 test("keeps the elements of its steps when a new plan changes one", () => {
   const host = document.createElement("div");
   const [steps, setSteps] = createSignal<PlanProps["steps"]>([
-    { label: "Copy", status: "active" },
+    { label: "Copy", status: "running" },
     { label: "Compare", status: "pending" },
   ]);
   const dispose = render(() => <Plan title="Plan" steps={steps()} />, host);
@@ -22,11 +22,11 @@ test("keeps the elements of its steps when a new plan changes one", () => {
   const before = [...host.querySelectorAll("li")];
   setSteps([
     { label: "Copy", status: "done" },
-    { label: "Compare", status: "active" },
+    { label: "Compare", status: "running" },
   ]);
   flush();
   const after = [...host.querySelectorAll("li")];
-  expect(after.map((step) => step.dataset.status)).toEqual(["done", "active"]);
+  expect(after.map((step) => step.dataset.status)).toEqual(["done", "running"]);
   for (const [index, step] of after.entries()) expect(step).toBe(before[index]);
   dispose();
 });

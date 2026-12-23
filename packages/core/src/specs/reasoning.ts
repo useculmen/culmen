@@ -2,10 +2,10 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "Reasoning",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
-    "The assistant's reasoning for a reply, collapsed by default, with how long it took in the summary.",
+    "The agent's reasoning for a response, collapsed by default, with how long it took in the summary.",
   parts: {
     root: { element: "details" },
     summary: { element: "summary" },
@@ -29,9 +29,11 @@ export default defineSpec({
   cssVars: ["--culmen-reasoning-fg", "--culmen-reasoning-rule"],
   keyboard: { Enter: "toggle the reasoning", Space: "toggle the reasoning" },
   a11y: { role: "group", wcag: ["1.4.3", "2.1.1", "2.2.2", "4.1.2"] },
-  useWhen: ["Showing the reasoning a model produced before its reply, inside that reply's Message"],
+  useWhen: [
+    "Showing the reasoning a model produced before its response, inside that response's Message",
+  ],
   doNotUseWhen: [
-    "Showing a tool the assistant ran: use ToolCall",
+    "Showing a tool the agent ran: use ToolCall",
     "Showing the steps the agent plans to take: use Plan",
   ],
 });

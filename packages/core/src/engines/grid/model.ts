@@ -60,12 +60,7 @@ import {
 } from "./range.ts";
 import { isSame } from "./same.ts";
 import type { CellEdit, EditResult, GridGroup, GridRow, RowSource } from "./source.ts";
-import {
-  noSuggestions,
-  suggestionCount,
-  updateSuggestions,
-  type GridSuggestions,
-} from "./suggestions.ts";
+import { noStagedCells, stagedCount, updateStagedCells, type StagedCells } from "./staged-cells.ts";
 import type { GridColumn } from "./view.ts";
 
 const overscan = 4;
@@ -93,7 +88,7 @@ export interface GridEditor<T> extends GridCell {
   problem: string | null;
 }
 
-export type CellStatus = "saving" | "unsaved" | "rejected" | "conflict" | "suggested";
+export type CellStatus = "saving" | "unsaved" | "rejected" | "conflict" | "staged";
 
 export interface CellProblem extends GridCell {
   status: Exclude<CellStatus, "saving">;
@@ -114,7 +109,7 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
   failure: { cause: unknown } | null;
   span: RowSpan;
   drafts: GridDrafts;
-  suggestions: GridSuggestions;
+  stagedCells: StagedCells;
   active: GridCell;
   range: { anchor: GridCell; end: GridCell } | null;
   editor: GridEditor<T> | null;
@@ -175,10 +170,10 @@ const replaces = (key: GridKey) =>
 export const cellStatus = (
   row: ReadonlyMap<string, CellDraft> | undefined,
   key: string,
-  suggestion?: StagedChange,
+  proposed?: StagedChange,
 ): CellStatus | undefined => {
   const status = row?.get(key)?.status;
-  if (status === undefined && suggestion) return suggestion.saving ? "saving" : "suggested";
+  if (status === undefined && proposed) return proposed.saving ? "saving" : "staged";
   return status === "unsaved" && [...row!.values()].some((draft) => draft.status === "saving")
     ? "saving"
     : status;
@@ -222,7 +217,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     failure: null,
     span: { start: 0, count: 0 },
     drafts: noDrafts,
-    suggestions: noSuggestions,
+    stagedCells: noStagedCells,
     active: { row: 0, key: columns[0]?.key ?? "" },
     range: null,
     editor: null,
@@ -363,8 +358,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const shownValue = (column: C, { id, data }: { id: string; data: T }) => {
     const draft = draftAt(state.drafts, { rowId: id, key: column.key });
     if (draft) return draft.value;
-    const suggestion = state.suggestions.get(id)?.get(column.key);
-    return suggestion ? suggestion.after : cellValue(column, data);
+    const proposed = state.stagedCells.get(id)?.get(column.key);
+    return proposed ? proposed.after : cellValue(column, data);
   };
 
   const isEditable = (column: C, row: T) =>
@@ -506,9 +501,9 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const refused = new Map(
       made.flatMap((entry) => {
         const { rowId, key, value, before } = entry.change;
-        const suggestion = state.suggestions.get(rowId)?.get(key);
-        const isRefusal = suggestion && !suggestion.applied && isSame(value, before);
-        return isRefusal ? [[entry, suggestion.id] as const] : [];
+        const proposed = state.stagedCells.get(rowId)?.get(key);
+        const isRefusal = proposed && !proposed.applied && isSame(value, before);
+        return isRefusal ? [[entry, proposed.id] as const] : [];
       }),
     );
     const kept = made.filter(
@@ -605,7 +600,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const from = book;
     if (!staged) return;
     const asked = new Set(ids);
-    const written = [...state.suggestions.values()].flatMap((row) =>
+    const written = [...state.stagedCells.values()].flatMap((row) =>
       [...row.values()].filter(({ id, applied }) => asked.has(id) && applied === (kind === "undo")),
     );
     const names = written.map(({ target, key }) => cellId({ rowId: target, key }));
@@ -625,20 +620,20 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const showStaged = (staged: StagedChanges, cells: readonly { target: string; key: string }[]) => {
-    const count = suggestionCount(state.suggestions);
+    const count = stagedCount(state.stagedCells);
     const shown = cells.filter(
       ({ target, key }) =>
         !held.has(cellId({ rowId: target, key })) || staged.waitingAt(target, key) !== undefined,
     );
-    const suggestions = updateSuggestions(state.suggestions, staged, shown);
-    const next = suggestionCount(suggestions);
+    const stagedCells = updateStagedCells(state.stagedCells, staged, shown);
+    const next = stagedCount(stagedCells);
     update({
-      suggestions,
-      ...(next > count && { announcement: t("dataGrid.suggestions", { count: next }) }),
+      stagedCells,
+      ...(next > count && { announcement: t("dataGrid.stagedCount", { count: next }) }),
     });
   };
 
-  const suggestionText = (
+  const stagedText = (
     key: string,
     row: { id: string; data: T },
     { by, before, applied, problem }: StagedChange,
@@ -653,8 +648,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     const name = by.name ?? t("dataGrid.agent");
     const value = textOf(column, applied ? before : cellValue(column, row.data), row.data);
     return value === ""
-      ? t("dataGrid.suggestedEmpty", { name })
-      : t("dataGrid.suggested", { name, value });
+      ? t("dataGrid.stagedEmpty", { name })
+      : t("dataGrid.staged", { name, value });
   };
 
   const listenToStaged = () => {
@@ -662,7 +657,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     stopListening = undefined;
     held.clear();
     const { staged } = controlled;
-    state = { ...state, suggestions: noSuggestions };
+    state = { ...state, stagedCells: noStagedCells };
     if (!staged) return;
     stopListening = staged.subscribe((cells) => showStaged(staged, cells));
     showStaged(staged, staged.changes());
@@ -1108,23 +1103,23 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const problem = (): CellProblem | null => {
     const { active } = state;
     const row = rowOf(active);
-    const suggestion = row && state.suggestions.get(row.id)?.get(active.key);
-    const status = row && cellStatus(state.drafts.get(row.id), active.key, suggestion);
+    const proposed = row && state.stagedCells.get(row.id)?.get(active.key);
+    const status = row && cellStatus(state.drafts.get(row.id), active.key, proposed);
     if (!row || status === undefined || status === "saving") return null;
-    if (status === "suggested")
-      return { ...active, status, message: suggestionText(active.key, row, suggestion!) };
+    if (status === "staged")
+      return { ...active, status, message: stagedText(active.key, row, proposed!) };
     const draft = draftAt(state.drafts, { rowId: row.id, key: active.key })!;
     return { ...active, status, message: problemOf(active.key, row, draft) };
   };
 
-  const settleSuggestion = (kind: "keep" | "undo") => {
+  const settleChange = (kind: "keep" | "undo") => {
     const row = rowOf(state.active);
-    const suggestion = row && state.suggestions.get(row.id)?.get(state.active.key);
-    if (suggestion) void settle(kind, [suggestion.id]);
+    const proposed = row && state.stagedCells.get(row.id)?.get(state.active.key);
+    if (proposed) void settle(kind, [proposed.id]);
   };
 
-  const settleSuggestions = (kind: "keep" | "undo") => {
-    const ids = [...state.suggestions.values()].flatMap((row) =>
+  const settleChanges = (kind: "keep" | "undo") => {
+    const ids = [...state.stagedCells.values()].flatMap((row) =>
       [...row.values()].map(({ id }) => id),
     );
     if (ids.length > 0) void settle(kind, ids);
@@ -1258,10 +1253,10 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       return text || t("dataGrid.groupEmpty");
     },
     problem,
-    keepSuggestion: () => settleSuggestion("keep"),
-    undoSuggestion: () => settleSuggestion("undo"),
-    keepSuggestions: () => settleSuggestions("keep"),
-    undoSuggestions: () => settleSuggestions("undo"),
+    keepChange: () => settleChange("keep"),
+    undoChange: () => settleChange("undo"),
+    keepChanges: () => settleChanges("keep"),
+    undoChanges: () => settleChanges("undo"),
     keepMine: () => settleActive(keepDrafts),
     discard: () => settleActive(dropDrafts),
     tryAgain: () => {

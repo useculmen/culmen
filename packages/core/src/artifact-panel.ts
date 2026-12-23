@@ -1,6 +1,6 @@
-export const artifactStates = ["writing", "ready", "failed"] as const;
+export const artifactStatuses = ["writing", "ready", "failed"] as const;
 
-export type ArtifactState = (typeof artifactStates)[number];
+export type ArtifactStatus = (typeof artifactStatuses)[number];
 
 export const artifactKinds = ["document", "code", "image", "page"] as const;
 
@@ -8,7 +8,7 @@ export type ArtifactKind = (typeof artifactKinds)[number];
 
 export interface ArtifactVersionRow {
   version: number;
-  state?: ArtifactState;
+  status?: ArtifactStatus;
   note?: string;
 }
 
@@ -42,7 +42,7 @@ export interface ArtifactNews {
   title: string;
   version: number;
   versions: number;
-  state: Exclude<ArtifactState, "writing">;
+  status: Exclude<ArtifactStatus, "writing">;
 }
 
 type Versioned = Pick<ArtifactRow, "versions">;
@@ -86,9 +86,9 @@ export const artifactNews = (
   const known = new Map(before.map((row) => [row.id, newestVersion(row)]));
   return after.flatMap((row) => {
     const newest = newestVersion(row);
-    if (!newest || newest.state === "writing") return [];
+    if (!newest || newest.status === "writing") return [];
     const last = known.get(row.id);
-    if (last && last.state !== "writing" && last.version >= newest.version) return [];
+    if (last && last.status !== "writing" && last.version >= newest.version) return [];
     const { id, title, versions } = row;
     return [
       {
@@ -96,7 +96,7 @@ export const artifactNews = (
         title,
         version: newest.version,
         versions: versions.length,
-        state: newest.state ?? "ready",
+        status: newest.status ?? "ready",
       },
     ];
   });

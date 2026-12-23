@@ -76,7 +76,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
       expect(isRecording(stream)).toBe(false);
       expect(words(root)).toBe("Writing it down");
       await userEvent.click(toggle, { force: true });
-      expect(root.dataset.status).toBe("pending");
+      expect(root.dataset.status).toBe("writing");
       written();
       await expect.poll(() => root.dataset.status).toBe("idle");
       expect(document.activeElement).toBe(toggle);

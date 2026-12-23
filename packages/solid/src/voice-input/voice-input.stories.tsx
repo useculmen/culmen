@@ -8,7 +8,7 @@ import { TextArea } from "../text-area/text-area.tsx";
 import { VoiceInput } from "./voice-input.tsx";
 
 const meta = {
-  title: "Agentic/VoiceInput",
+  title: "Components/Conversation/VoiceInput",
   component: VoiceInput,
   parameters: { spec },
   args: { onRecord: fn() },

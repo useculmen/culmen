@@ -33,7 +33,7 @@ export const attachmentsFixture: readonly Attachment[] = [
     name: "server.log",
     size: 2_400_000,
     type: "text/plain",
-    status: "error",
+    status: "failed",
     error: "Upload interrupted",
   },
 ];
@@ -99,7 +99,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       ).toEqual([
         ["ready", "184 kB"],
         ["uploading", "Uploading, 40%"],
-        ["error", "Upload interrupted"],
+        ["failed", "Upload interrupted"],
       ]);
     });
 
@@ -223,7 +223,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       expect(text()).toEqual(["a.txt uploaded"]);
       update([
         { ...uploading("a", "a.txt"), status: "ready" },
-        { ...uploading("b", "b.txt"), status: "error", error: "Too many requests" },
+        { ...uploading("b", "b.txt"), status: "failed", error: "Too many requests" },
       ]);
       expect(text()).toEqual(["b.txt failed: Too many requests"]);
       const nodes = [...region.childNodes];
@@ -231,7 +231,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       expect([...region.childNodes]).toEqual(nodes);
       update([uploading("c", "c.txt"), uploading("d", "d.txt")]);
       update([
-        { ...uploading("c", "c.txt"), status: "error" },
+        { ...uploading("c", "c.txt"), status: "failed" },
         { ...uploading("d", "d.txt"), status: "ready" },
       ]);
       expect(text()).toEqual(["c.txt failed", "d.txt uploaded"]);

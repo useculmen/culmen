@@ -262,7 +262,7 @@ test("undo returns the last edit even when an agent suggests a value there", asy
   expect(saved.map(({ data }) => data.title)).toEqual(["First", "Task 1"]);
 });
 
-test("a kept suggestion never falls back to the old value on its way", async () => {
+test("a kept change never falls back to the old value on its way", async () => {
   const rows = server(5);
   const staged = createStagedChanges({ write: writeToRows(rows.source) });
   const { grid } = await open(rows.source, { staged });
@@ -280,14 +280,14 @@ test("a kept suggestion never falls back to the old value on its way", async () 
   ]);
   const seen = new Set<unknown>();
   grid.subscribe(() => {
-    const { suggestions, blocks } = grid.state();
-    seen.add(suggestions.get("t0")?.get("title")?.after ?? rowAt(blocks, 0)!.data.title);
+    const { stagedCells, blocks } = grid.state();
+    seen.add(stagedCells.get("t0")?.get("title")?.after ?? rowAt(blocks, 0)!.data.title);
   });
-  grid.keepSuggestion();
+  grid.keepChange();
   await settled();
   expect([...seen]).toEqual(["Agent"]);
   expect(rows.title("t0")).toBe("Agent");
-  expect(grid.state().suggestions.size).toBe(0);
+  expect(grid.state().stagedCells.size).toBe(0);
 });
 
 test("undo of a row out of view leaves what someone else saved, without a conflict", async () => {

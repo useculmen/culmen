@@ -1,12 +1,12 @@
 import "@culmen/css/tool-call.css";
-import { toolCallStates } from "@culmen/core";
+import { toolCallStatuses } from "@culmen/core";
 import spec from "@culmen/core/specs/tool-call";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ToolCall } from "./tool-call.tsx";
 
 const meta = {
-  title: "Agentic/ToolCall",
+  title: "Components/Agents/ToolCall",
   component: ToolCall,
   parameters: { spec },
   args: { tool: "search_docs", children: "query: streaming markdown" },
@@ -26,13 +26,13 @@ export const RunningTool: Story = {};
 export const ToolStates: Story = {
   render: (args) => (
     <div style={{ "inline-size": "22rem", display: "grid", gap: "0.5rem" }}>
-      <For each={toolCallStates}>{(state) => <ToolCall {...args} state={state} />}</For>
+      <For each={toolCallStatuses}>{(status) => <ToolCall {...args} status={status} />}</For>
     </div>
   ),
 };
 
 export const ToolOutput: Story = {
-  args: { state: "succeeded", open: true },
+  args: { status: "done", open: true },
   render: (args) => (
     <div style={{ "inline-size": "22rem" }}>
       <ToolCall {...args}>

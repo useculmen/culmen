@@ -1,9 +1,9 @@
-import type { AgentStatusState } from "./agent-progress.ts";
+import type { RunStatus } from "./agent-progress.ts";
 
 export interface RunRow {
   id: string;
   title: string;
-  state: AgentStatusState;
+  status: RunStatus;
   agent?: string;
   waiting?: number;
   children?: readonly RunRow[];

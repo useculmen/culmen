@@ -86,7 +86,7 @@ export function VoiceInput(props: VoiceInputProps) {
     const last = release()!;
     const mine = attempt;
     if (root.contains(document.activeElement)) toggle.focus();
-    setStatus("pending");
+    setStatus("writing");
     try {
       await merged.onRecord?.(await last.stop(), duration);
       if (mine === attempt) setStatus("idle");
@@ -105,7 +105,7 @@ export function VoiceInput(props: VoiceInputProps) {
     if (event.detail > 1) return;
     if (status() === "running") void finish();
     else if (status() === "preparing") discard();
-    else if (status() !== "pending") void start();
+    else if (status() !== "writing") void start();
   };
 
   const statusText = () => {
@@ -144,7 +144,7 @@ export function VoiceInput(props: VoiceInputProps) {
               ? t("voiceInput.discard")
               : t("voiceInput.start")
         }
-        aria-disabled={status() === "pending" ? "true" : undefined}
+        aria-disabled={status() === "writing" ? "true" : undefined}
         disabled={merged.disabled && !isOpen()}
         onClick={press}
         onKeyDown={ignoreHeldEnter}

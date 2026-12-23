@@ -2,14 +2,14 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "PromptEditor",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
-    "A prompt field for a chat with an assistant that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
+    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
-    "The Send icon button becomes a Stop icon button while a reply streams.",
+    "The Send icon button becomes a Stop icon button while a response streams.",
     "Commands open only at the start of a line.",
-    "Suggestions show as buttons above the field while nothing is typed or attached and no reply streams. Choosing one fills the field without sending and puts the caret at its end.",
+    "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
     "It checks files against type, size and count limits and lists them with Attachments while the app uploads them.",
     "Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens. Given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once.",
@@ -69,7 +69,7 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; nothing while a reply streams or an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; nothing while a response streams or an input method composes",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     "/": "open command options at the start of a line when they are given",
@@ -102,7 +102,7 @@ export default defineSpec({
     ],
   },
   useWhen: [
-    "Taking the person's next prompt in a chat with an assistant, when the prompt can mention people, files or other items, or start with a command",
+    "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, or start with a command",
   ],
   doNotUseWhen: [
     "A plain prompt with no tokens, or one where @ and / should stay text: use PromptInput, a native textarea with less code",

@@ -46,7 +46,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "A list of up to about a hundred rows: render them all, so find in page and printing work",
-    "A chat: use ConversationWindow",
+    "A chat: use MessageFeed",
     "Records with columns to compare, sort or select: use DataTable",
     "Picking one option from many: use Combobox",
   ],

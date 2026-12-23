@@ -381,7 +381,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "   {Enter}");
       await userEvent.click(submit);
       expect(onSubmit).not.toHaveBeenCalled();
-      update({ attachments: [{ ...ready("a.txt"), status: "error" }] });
+      update({ attachments: [{ ...ready("a.txt"), status: "failed" }] });
       await typeInto(field, "{Enter}");
       expect(onSubmit).not.toHaveBeenCalled();
       update({ attachments: [ready("a.txt")] });

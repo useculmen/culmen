@@ -25,7 +25,7 @@ function OrderForm() {
 }
 
 const meta = {
-  title: "Agentic/LiveView",
+  title: "Components/Agents/LiveView",
   component: LiveView,
   parameters: { spec },
   args: {

@@ -22,7 +22,7 @@ export type Render = (props: PlanContract, container: HTMLElement) => () => void
 
 export const planFixture: readonly PlanStep[] = [
   { label: "Read the issue", status: "done" },
-  { label: "Write the fix", status: "active" },
+  { label: "Write the fix", status: "running" },
   { label: "Run the tests", status: "pending" },
 ];
 

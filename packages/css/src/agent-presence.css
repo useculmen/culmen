@@ -40,7 +40,7 @@
     outline-offset: var(--culmen-focus-ring-offset);
     border-radius: var(--culmen-radius-control);
 
-    &[data-state="waiting"] {
+    &[data-status="waiting"] {
       outline-style: dashed;
     }
   }

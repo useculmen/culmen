@@ -1,0 +1,30 @@
+import { approvalIcon, helpIcon, type IconDrawing } from "@culmen/icons";
+
+export const requestKinds = ["approval", "question"] as const;
+
+export type RequestKind = (typeof requestKinds)[number];
+
+export const requestKindIcons = {
+  approval: approvalIcon,
+  question: helpIcon,
+} as const satisfies Record<RequestKind, IconDrawing>;
+
+export interface RequestRow {
+  id: string;
+  title: string;
+  kind: RequestKind;
+  agent?: string;
+  detail?: string;
+  note?: string;
+  blocks?: number;
+}
+
+export const rowInPlaceOf = (
+  id: string,
+  before: readonly string[],
+  after: readonly string[],
+): string | null => {
+  const index = before.indexOf(id);
+  const next = before.slice(index + 1).find((other) => after.includes(other));
+  return next ?? after[Math.min(index, after.length - 1)] ?? null;
+};

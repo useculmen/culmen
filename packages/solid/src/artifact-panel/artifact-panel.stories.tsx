@@ -149,7 +149,7 @@ const Frame = (props: { size?: string; children: JSX.Element }) => (
 const wide = { screenshot: { width: 720, height: 480 } };
 
 const meta = {
-  title: "Agentic/ArtifactPanel",
+  title: "Components/Agents/ArtifactPanel",
   component: ArtifactPanel,
   parameters: { spec, ...wide },
   args: { items: artifacts, actions, children: render },
@@ -178,7 +178,7 @@ export const OneArtifact: Story = { args: { items: [chart] } };
 export const StillWriting: Story = {
   args: {
     items: [
-      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, state: "writing" }] },
+      { ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "writing" }] },
       retryHelper,
     ],
     children: () => (
@@ -189,7 +189,7 @@ export const StillWriting: Story = {
 
 export const Failed: Story = {
   args: {
-    items: [{ ...releaseNotes, versions: [{ version: 1 }, { version: 2, state: "failed" }] }],
+    items: [{ ...releaseNotes, versions: [{ version: 1 }, { version: 2, status: "failed" }] }],
     children: () => <Markdown>{"# Release notes for 2.4\n\n- Uploads stop retry"}</Markdown>,
   },
 };

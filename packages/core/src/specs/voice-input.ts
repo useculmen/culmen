@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "VoiceInput",
-  category: "agentic",
+  category: "conversation",
   status: "beta",
   summary:
     "Lets a person speak instead of type: one button records, a second press hands the sound to the app, which turns it into text.",

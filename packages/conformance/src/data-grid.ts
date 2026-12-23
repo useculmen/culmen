@@ -801,7 +801,7 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       await settle();
       expect(said()).toBe("Suggested changes: 4");
       expect(cell(1, 2).textContent).toBe("First");
-      expect(cell(1, 2).dataset.status).toBe("suggested");
+      expect(cell(1, 2).dataset.status).toBe("staged");
       await click(cell(1, 3));
       await press("{ArrowLeft}");
       expect(problem()!.textContent).toContain("Triage suggested this. It was Task 1.");
@@ -819,10 +819,10 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(cell(3, 2).textContent).toBe("Mine");
       expect(cell(3, 2).dataset.status).toBeUndefined();
 
-      const all = [...root.querySelectorAll(".culmen-data-grid__suggestions button")];
+      const all = [...root.querySelectorAll(".culmen-data-grid__staged button")];
       await click(all.find(({ textContent }) => textContent === "Keep all")!);
       expect(cell(4, 2).textContent).toBe("Fourth");
-      expect(root.querySelector(".culmen-data-grid__suggestions")).toBeNull();
+      expect(root.querySelector(".culmen-data-grid__staged")).toBeNull();
       const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
       expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
     });

@@ -1,12 +1,12 @@
 import { defineSpec } from "../index.ts";
 import { planStepIcons, type PlanStepStatus } from "../plan.ts";
 
-const step = (status: PlanStepStatus, label: string, state: string) =>
-  `<li class="culmen-plan__step" data-status="${status}"${status === "active" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status].name}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${state}</span></li>`;
+const step = (status: PlanStepStatus, label: string, text: string) =>
+  `<li class="culmen-plan__step" data-status="${status}"${status === "running" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status].name}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${text}</span></li>`;
 
 export default defineSpec({
   name: "Plan",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
@@ -26,7 +26,7 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
   },
   markup: {
-    html: `<section class="culmen-plan" aria-labelledby="plan-title"><p class="culmen-plan__title" id="plan-title"></p><ol class="culmen-plan__steps">${step("done", "Read the issue", "Done")}${step("active", "Write the fix", "In progress")}${step("pending", "Run the tests", "Not started")}</ol></section>`,
+    html: `<section class="culmen-plan" aria-labelledby="plan-title"><p class="culmen-plan__title" id="plan-title"></p><ol class="culmen-plan__steps">${step("done", "Read the issue", "Done")}${step("running", "Write the fix", "In progress")}${step("pending", "Run the tests", "Not started")}</ol></section>`,
     slots: { title: ".culmen-plan__title" },
     attributes: { streaming: ["data-streaming", "aria-busy"] },
   },

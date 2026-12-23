@@ -128,7 +128,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Table: { caption: "Seats", columns, rows },
   DataTable: { caption: "Seats", columns, data: rows },
   Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
-  AttentionInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
+  RequestInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
   RunTimeline: {
     items: [
       {
@@ -136,7 +136,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
         title: "Seat",
         status: "done",
         start: 0,
-        spans: [{ status: "working", start: 0, end: 1000 }],
+        spans: [{ status: "running", start: 0, end: 1000 }],
       },
     ],
   },
@@ -145,13 +145,13 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
       {
         id: "a",
         title: "Trip",
-        state: "waiting",
+        status: "waiting",
         children: [
           {
             id: "b",
             title: "Flight",
-            state: "working",
-            children: [{ id: "c", title: "Seat", state: "done" }],
+            status: "running",
+            children: [{ id: "c", title: "Seat", status: "done" }],
           },
         ],
       },

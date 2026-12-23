@@ -1,13 +1,13 @@
-import { agentStatusIcons, agentStatusStates, type AgentStatusState } from "../agent-progress.ts";
+import { agentStatusIcons, runStatuses, type RunStatus } from "../agent-progress.ts";
 import { defineSpec } from "../index.ts";
 import { agentStatusMessages } from "../messages/agent-status.ts";
 
 const run = {
   id: { type: "string", required: true, holds: "What tells the run apart from every other" },
   title: { type: "string", required: true, holds: "What the run works on" },
-  state: {
+  status: {
     type: "option",
-    options: agentStatusStates,
+    options: runStatuses,
     required: true,
     holds: "What the run is doing",
   },
@@ -21,15 +21,15 @@ const run = {
 
 const startedRuns = "The runs it started, with the same fields";
 
-const row = (title: string, agent: string, state: AgentStatusState, waiting: string) =>
-  `<span class="culmen-run-tree__run" data-state="${state}"><svg class="culmen-icon culmen-run-tree__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons[state].name}"></use></svg><span class="culmen-run-tree__text"><span class="culmen-run-tree__title">${title}</span><span class="culmen-run-tree__agent">${agent}</span></span><span class="culmen-run-tree__state">${agentStatusMessages[`agentStatus.${state}`]}</span>${waiting && `<span class="culmen-run-tree__waiting">${waiting}</span>`}</span>`;
+const row = (title: string, agent: string, status: RunStatus, waiting: string) =>
+  `<span class="culmen-run-tree__run" data-status="${status}"><svg class="culmen-icon culmen-run-tree__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons[status].name}"></use></svg><span class="culmen-run-tree__text"><span class="culmen-run-tree__title">${title}</span><span class="culmen-run-tree__agent">${agent}</span></span><span class="culmen-run-tree__status">${agentStatusMessages[`agentStatus.${status}`]}</span>${waiting && `<span class="culmen-run-tree__waiting">${waiting}</span>`}</span>`;
 
 export default defineSpec({
   name: "RunTree",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
-    "Shows agent runs nested under the run that started them, with the state of each and how many requests wait for a person.",
+    "Shows agent runs nested under the run that started them, with the status of each and how many requests wait for a person.",
   behavior: [
     "Every branch starts open, also one that appears later. `defaultExpanded` closes the other branches that are there at the start.",
     "Pressing a run selects it. The arrow beside it, or ArrowRight and ArrowLeft, opens and closes its branch.",
@@ -44,7 +44,7 @@ export default defineSpec({
     text: { element: "span" },
     title: { element: "span" },
     agent: { element: "span" },
-    state: { element: "span" },
+    status: { element: "span" },
     waiting: { element: "span" },
   },
   props: {},
@@ -87,12 +87,12 @@ export default defineSpec({
     },
   },
   markup: {
-    html: `<div aria-label="Runs" class="culmen-tree culmen-run-tree" role="tree"><div class="culmen-tree__item" role="treeitem" id="item-release" tabindex="0" aria-labelledby="label-release" aria-level="1" aria-posinset="1" aria-setsize="2" aria-expanded="true" aria-selected="true" data-level="1" data-branch data-expanded data-selected style="--tree-level:1"><span class="culmen-tree__label" id="label-release" data-level="1" data-branch data-expanded data-selected><span class="culmen-tree__indicator" aria-hidden="true" data-level="1" data-branch data-expanded data-selected></span>${row("Prepare release 2.4", "Release agent", "waiting", "1 to answer")}</span><div class="culmen-tree__group" role="group" id="group-release" data-open><div class="culmen-tree__item" role="treeitem" id="item-tests" tabindex="-1" aria-labelledby="label-tests" aria-level="2" aria-posinset="1" aria-setsize="1" aria-expanded="false" aria-selected="false" data-level="2" data-branch style="--tree-level:2"><span class="culmen-tree__label" id="label-tests" data-level="2" data-branch><span class="culmen-tree__indicator" aria-hidden="true" data-level="2" data-branch></span>${row("Fix the flaky upload test", "Test agent", "working", "2 to answer")}</span></div></div></div><div class="culmen-tree__item" role="treeitem" id="item-deps" tabindex="-1" aria-labelledby="label-deps" aria-level="1" aria-posinset="2" aria-setsize="2" aria-selected="false" data-level="1" style="--tree-level:1"><span class="culmen-tree__label" id="label-deps" data-level="1">${row("Update dependencies", "Upkeep agent", "canceled", "")}</span></div></div>`,
+    html: `<div aria-label="Runs" class="culmen-tree culmen-run-tree" role="tree"><div class="culmen-tree__item" role="treeitem" id="item-release" tabindex="0" aria-labelledby="label-release" aria-level="1" aria-posinset="1" aria-setsize="2" aria-expanded="true" aria-selected="true" data-level="1" data-branch data-expanded data-selected style="--tree-level:1"><span class="culmen-tree__label" id="label-release" data-level="1" data-branch data-expanded data-selected><span class="culmen-tree__indicator" aria-hidden="true" data-level="1" data-branch data-expanded data-selected></span>${row("Prepare release 2.4", "Release agent", "waiting", "1 to answer")}</span><div class="culmen-tree__group" role="group" id="group-release" data-open><div class="culmen-tree__item" role="treeitem" id="item-tests" tabindex="-1" aria-labelledby="label-tests" aria-level="2" aria-posinset="1" aria-setsize="1" aria-expanded="false" aria-selected="false" data-level="2" data-branch style="--tree-level:2"><span class="culmen-tree__label" id="label-tests" data-level="2" data-branch><span class="culmen-tree__indicator" aria-hidden="true" data-level="2" data-branch></span>${row("Fix the flaky upload test", "Test agent", "running", "2 to answer")}</span></div></div></div><div class="culmen-tree__item" role="treeitem" id="item-deps" tabindex="-1" aria-labelledby="label-deps" aria-level="1" aria-posinset="2" aria-setsize="2" aria-selected="false" data-level="1" style="--tree-level:1"><span class="culmen-tree__label" id="label-deps" data-level="1">${row("Update dependencies", "Upkeep agent", "canceled", "")}</span></div></div>`,
     slots: {},
     attributes: {},
   },
   dataAttributes: [
-    "data-state",
+    "data-status",
     "data-level",
     "data-branch",
     "data-expanded",
@@ -127,7 +127,7 @@ export default defineSpec({
     "Picking the run whose conversation, plan or files show beside the tree",
   ],
   doNotUseWhen: [
-    "A list of everything that waits for a person: use AttentionInbox",
+    "A list of everything that waits for a person: use RequestInbox",
     "The steps one agent works through: use Plan",
     "Files, pages or categories: use Tree",
   ],

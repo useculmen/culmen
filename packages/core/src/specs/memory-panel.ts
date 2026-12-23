@@ -5,7 +5,7 @@ const iconButton = (part: string, label: string, name: string) =>
 
 export default defineSpec({
   name: "MemoryPanel",
-  category: "agentic",
+  category: "agents",
   status: "beta",
   summary:
     "Lists what an agent remembers about a person or a project. The person can add to it, correct it, make the agent forget it, or stop it from remembering more.",
@@ -73,7 +73,7 @@ export default defineSpec({
     "An agent keeps facts or preferences between conversations, and the person should see and control them",
   ],
   doNotUseWhen: [
-    "Showing which sources an answer used: use Sources",
+    "Showing which sources a response used: use Sources",
     "Deciding what the agent may do: use PermissionRules",
   ],
 });

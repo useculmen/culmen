@@ -132,11 +132,11 @@ const withDecisions = (
     parts: message.parts.map((part) => {
       const known = part.type === "tool-call" ? asked.get(part.id) : undefined;
       if (!known?.approval || part.type !== "tool-call") return part;
-      if (known.state === "denied") return known;
+      if (known.status === "denied") return known;
       return {
         ...part,
         approval: known.approval,
-        state: part.state === "running" ? known.state : part.state,
+        status: part.status === "running" ? known.status : part.status,
       };
     }),
   }));
@@ -187,7 +187,7 @@ export const createAgUiStream = (
     kept = keptBefore.get(runId) ?? kept;
     keptBefore.set(runId, kept);
     const logged = loggedIn(runId);
-    isOver = logged.some(({ type, runId: id }) => type === "run.state" && id === threadId);
+    isOver = logged.some(({ type, runId: id }) => type === "run.status" && id === threadId);
     prefix = `${runId}/${logged.filter(({ id }) => id.endsWith(".start")).length}`;
     count = 0;
     return isOver ? undefined : logged[0];
@@ -256,8 +256,8 @@ export const createAgUiStream = (
       const messages = runOf(target)?.messages ?? [];
       report(target, messageChanges(messages, applyAgUiEvent(messages, change)));
     };
-    const enter = (target: string, state: RunStatus, reason?: string) =>
-      report(target, [{ type: "run.state", state, ...(reason === undefined ? {} : { reason }) }]);
+    const enter = (target: string, status: RunStatus, reason?: string) =>
+      report(target, [{ type: "run.status", status, ...(reason === undefined ? {} : { reason }) }]);
     const show = (target: string, { plan, artifacts = [] }: AgUiShared) => {
       if (plan) report(target, planChanges(runOf(target), plan));
       const known = runOf(target)?.artifacts ?? [];
@@ -282,25 +282,25 @@ export const createAgUiStream = (
           report(run.id, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
         const toolCallId = request.kind === "approval" ? request.toolCallId : undefined;
         if (toolCallId === undefined || closed?.answer?.kind !== "approval") continue;
-        const state = closed.answer.decision === "approve" ? "running" : "denied";
+        const status = closed.answer.decision === "approve" ? "running" : "denied";
         const messages = runOf(run.id)!.messages;
         report(
           run.id,
           messageChanges(
             messages,
             patch(messages, "tool-call", toolCallId, (call) =>
-              call.state === "awaiting-approval" ? { ...call, state } : call,
+              call.status === "waiting" ? { ...call, status } : call,
             ),
           ),
         );
       }
     };
 
-    const close = (state: RunStatus, change: AgUiEvent) => {
+    const close = (status: RunStatus, change: AgUiEvent) => {
       for (const id of subagentsOf(root)) {
         if (isRunEnded(runOf(id)!.status)) continue;
         say(id, change);
-        enter(id, state);
+        enter(id, status);
       }
     };
 
@@ -314,7 +314,7 @@ export const createAgUiStream = (
             : loggedIn(event.parentRunId).find(({ id }) => id.endsWith(".start"))?.runId;
         for (const run of log.state().runs.values()) resolve(run);
         for (const id of subagentsOf(root))
-          if (runOf(id)!.status === "waiting") enter(id, "working");
+          if (runOf(id)!.status === "waiting") enter(id, "running");
         report(root, [
           {
             type: "run.started",
@@ -343,12 +343,12 @@ export const createAgUiStream = (
         return;
       case "SUBAGENT_ERROR":
         say(target, { type: "RUN_ERROR", message: event.message ?? "" });
-        enter(target, "error", event.message);
+        enter(target, "failed", event.message);
         return;
       case "RUN_FINISHED": {
         spend();
         const interrupts = event.outcome?.interrupts ?? [];
-        const state =
+        const status =
           interrupts.length > 0
             ? "waiting"
             : event.outcome?.type === "cancelled"
@@ -368,9 +368,9 @@ export const createAgUiStream = (
               interrupts: own.map(({ interrupt, requestId }) => ({ ...interrupt, id: requestId })),
             },
           });
-          enter(id, state);
+          enter(id, status);
         }
-        if (state !== "waiting") close(state, { type: "RUN_FINISHED" });
+        if (status !== "waiting") close(status, { type: "RUN_FINISHED" });
         const together = asked.map(({ id, requestId }) => [id, requestId]);
         for (const { id, requestId, interrupt } of asked) {
           const expiresAt = Date.parse(interrupt.expiresAt ?? "");
@@ -388,7 +388,7 @@ export const createAgUiStream = (
       case "RUN_ERROR":
         spend();
         say(root, event);
-        enter(root, "error", event.message);
+        enter(root, "failed", event.message);
         close("canceled", event);
         return;
       case "MESSAGES_SNAPSHOT": {
@@ -506,8 +506,8 @@ export const createAgUiPort = (
         log.report({
           id: `resume/${log.state().seq + 1}`,
           runId: threadId,
-          type: "run.state",
-          state: "error",
+          type: "run.status",
+          status: "failed",
           reason: error instanceof Error ? error.message : String(error),
         });
       });

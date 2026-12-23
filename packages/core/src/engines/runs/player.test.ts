@@ -17,10 +17,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 const setup = (longestGap?: number) => {
   const log = createRunLog();
-  const state = (id: string, at: number, next: "working" | "done") =>
-    log.report({ id, runId: "r", at, type: "run.state", state: next });
-  state("1", 0, "working");
-  state("2", 100, "working");
+  const state = (id: string, at: number, next: "running" | "done") =>
+    log.report({ id, runId: "r", at, type: "run.status", status: next });
+  state("1", 0, "running");
+  state("2", 100, "running");
   state("3", 10_000, "done");
   let time = 0;
   let speed = 1;

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import {
   anchorStatus,
-  attentionItems,
+  requestItems,
   commentsOn,
   createRunLog,
   runTree,
@@ -20,14 +20,14 @@ const setup = () => {
   let id = 0;
   const report = (runId: string, event: Omit<ReportedEvent, "id" | "runId">) =>
     log.report({ id: String((id += 1)), runId, ...event } as ReportedEvent);
-  const start = (runId: string, parentId?: string, state: RunStatus = "working") => {
+  const start = (runId: string, parentId?: string, status: RunStatus = "running") => {
     report(runId, {
       type: "run.started",
       agentId: runId,
       title: runId,
       ...(parentId === undefined ? {} : { parentId }),
     } as ReportedEvent);
-    report(runId, { type: "run.state", state } as ReportedEvent);
+    report(runId, { type: "run.status", status } as ReportedEvent);
   };
   const ask = (runId: string, requestId: string, at: number, expiresAt?: number) =>
     report(runId, {
@@ -90,9 +90,7 @@ test("puts first the request that blocks the most runs, then the one that expire
   ask("alone", "expires", 3, 90);
   ask("alone", "expired", 3, 40);
   ask("lead", "plan", 4);
-  expect(
-    attentionItems(log.state(), 50).map(({ request, blocks }) => [request.id, blocks]),
-  ).toEqual([
+  expect(requestItems(log.state(), 50).map(({ request, blocks }) => [request.id, blocks])).toEqual([
     ["plan", ["tests", "docs"]],
     ["expires", []],
     ["oldest", []],
@@ -106,12 +104,10 @@ test("counts a waiting run above as blocked, but not one with a request of its o
   start("unit", "tests", "waiting");
   ask("tests", "mine", 2);
   ask("unit", "deep", 3);
-  expect(attentionItems(log.state(), 4).map(({ request, blocks }) => [request.id, blocks])).toEqual(
-    [
-      ["mine", ["lead"]],
-      ["deep", ["lead"]],
-    ],
-  );
+  expect(requestItems(log.state(), 4).map(({ request, blocks }) => [request.id, blocks])).toEqual([
+    ["mine", ["lead"]],
+    ["deep", ["lead"]],
+  ]);
 });
 
 test("adds up what a run and the runs below it used", () => {

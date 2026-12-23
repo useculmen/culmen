@@ -2,7 +2,7 @@ import { defineSpec } from "../index.ts";
 
 export default defineSpec({
   name: "GenerativeMarkdown",
-  category: "ai",
+  category: "agents",
   status: "beta",
   summary:
     "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",
@@ -14,7 +14,7 @@ export default defineSpec({
     'An input whose value is bound, as in `value={{"@path": "/email"}}`, writes to `data`. Without a `data` prop the component keeps the data itself, from `defaultData` on.',
     'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
     "Images, video and audio load only as far as `media` allows, as in A2uiSurface.",
-    "The components load when an answer first uses them. Import the stylesheet of each component that the catalog lists.",
+    "The components load when a response first uses them. Import the stylesheet of each component that the catalog lists.",
   ],
   parts: { root: { element: "div" } },
   props: {
@@ -37,10 +37,10 @@ export default defineSpec({
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.3.2", "1.4.3", "1.4.10", "2.4.3", "4.1.2", "4.1.3"] },
   useWhen: [
-    "Showing an answer that is mostly text and gains from a component here and there, such as a comparison in cards or a short form",
+    "Showing a response that is mostly text and gains from a component here and there, such as a comparison in cards or a short form",
   ],
   doNotUseWhen: [
-    "The answer is only text: use Markdown, which is much smaller",
+    "The response is only text: use Markdown, which is much smaller",
     "The agent speaks A2UI, or updates one surface with many messages: use A2uiSurface",
     "Showing HTML from an MCP server: use McpAppFrame",
   ],

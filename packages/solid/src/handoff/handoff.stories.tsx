@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Handoff } from "./handoff.tsx";
 
 const meta = {
-  title: "Agentic/Handoff",
+  title: "Components/Agents/Handoff",
   component: Handoff,
   parameters: { spec },
   args: {

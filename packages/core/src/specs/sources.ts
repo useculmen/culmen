@@ -5,10 +5,10 @@ const item = (id: string, href: string, title: string, host: string, quote = "")
 
 export default defineSpec({
   name: "Sources",
-  category: "ai",
+  category: "conversation",
   status: "beta",
   summary:
-    "Lists the sources an answer drew on under a short summary, each with the passage that supports the answer when there is one.",
+    "Lists the sources a response drew on under a short summary, each with the passage that supports the response when there is one.",
   behavior: ["The list is open until the person collapses it."],
   parts: {
     root: { element: "details" },
@@ -36,10 +36,10 @@ export default defineSpec({
   keyboard: { Enter: "toggle the list, or open the focused source", Space: "toggle the list" },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.4", "4.1.2"] },
   useWhen: [
-    "Showing the documents or pages an answer was based on, under that answer. Start it closed with defaultOpen when an answer has more than about five",
+    "Showing the documents or pages a response was based on, under that response. Start it closed with defaultOpen when a response has more than about five",
   ],
   doNotUseWhen: [
-    "Pointing at the source of one sentence inside the answer: use InlineCitation",
+    "Pointing at the source of one sentence inside the response: use InlineCitation",
     "Listing files the agent changed: use FileChanges",
   ],
 });

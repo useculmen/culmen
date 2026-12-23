@@ -12,7 +12,7 @@ import { code, intro, question } from "../story-support/retry-chat.ts";
 import { CodeBlock } from "./code-block.tsx";
 
 const meta = {
-  title: "AI/CodeBlock",
+  title: "Components/Data display/CodeBlock",
   component: CodeBlock,
   parameters: { spec },
   args: { language: "ts", code },

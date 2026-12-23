@@ -1,0 +1,21 @@
+@import "./conversation.css";
+
+@layer culmen.components {
+  .culmen-message-feed {
+    --culmen-message-feed-before: 0rem;
+    --culmen-message-feed-after: 0rem;
+
+    & .culmen-conversation__viewport {
+      overflow-anchor: none;
+    }
+
+    & .culmen-conversation__content {
+      padding-block: calc(var(--culmen-conversation-padding) + var(--culmen-message-feed-before))
+        calc(var(--culmen-conversation-padding) + var(--culmen-message-feed-after));
+    }
+  }
+
+  .culmen-message-feed__item {
+    display: flow-root;
+  }
+}

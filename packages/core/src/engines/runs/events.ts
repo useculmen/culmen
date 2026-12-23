@@ -1,9 +1,9 @@
-import type { AgentStatusState, QuestionAnswer, QuestionOption } from "../../agent-progress.ts";
+import type { QuestionAnswer, QuestionOption, RunStatus } from "../../agent-progress.ts";
 import type { ActionEffect } from "../../contract.ts";
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
 import type { PlanStep } from "../../plan.ts";
 
-export type RunStatus = AgentStatusState;
+export type { RunStatus };
 
 export interface Actor {
   kind: "person" | "agent" | "app";
@@ -93,7 +93,7 @@ export interface ContextWindow {
 type Change =
   | { type: "run.started"; parentId?: string; agentId: string; title: string }
   | { type: "run.titled"; title: string }
-  | { type: "run.state"; state: RunStatus; reason?: string }
+  | { type: "run.status"; status: RunStatus; reason?: string }
   | { type: "message"; change: MessageChange }
   | { type: "plan"; version: number; steps: readonly RunPlanStep[] }
   | { type: "artifact"; artifact: ArtifactRef }

@@ -10,7 +10,7 @@ import { TextField } from "../text-field/text-field.tsx";
 import { AgentPresence } from "./agent-presence.tsx";
 
 const meta = {
-  title: "Agentic/AgentPresence",
+  title: "Components/Agents/AgentPresence",
   component: AgentPresence,
   parameters: { spec },
   args: { agents: [] },
@@ -22,12 +22,12 @@ const meta = {
         {
           agent: { kind: "agent", id: "planner", name: "Planner" },
           element: form.querySelector("input")!,
-          state: "acting",
+          status: "running",
         },
         {
           agent: { kind: "agent", id: "buyer", name: "Buyer" },
           element: form.querySelector("button")!,
-          state: "waiting",
+          status: "waiting",
         },
       ]);
     });

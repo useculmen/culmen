@@ -31,14 +31,14 @@ export function Attachments(props: AttachmentsProps) {
   let removing: { id: string; neighbors: (string | undefined)[] } | undefined;
 
   const outcome = (attachment: Attachment) =>
-    attachment.status === "error"
+    attachment.status === "failed"
       ? attachment.error
         ? t("attachments.failed", { name: attachment.name, reason: attachment.error })
         : t("attachments.failedWithoutReason", { name: attachment.name })
       : t("attachments.uploaded", { name: attachment.name });
 
   const meta = (attachment: Attachment) => {
-    if (attachment.status === "error") return attachment.error || t("attachments.error");
+    if (attachment.status === "failed") return attachment.error || t("attachments.error");
     if (attachment.status !== "uploading") return formatFileSize(attachment.size, locale());
     if (attachment.progress === undefined) return t("attachments.uploadingIndeterminate");
     const percent = new Intl.NumberFormat(locale(), { style: "percent" });

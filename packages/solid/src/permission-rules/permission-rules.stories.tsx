@@ -31,7 +31,7 @@ function Editable(props: PermissionRulesProps) {
 }
 
 const meta = {
-  title: "Agentic/PermissionRules",
+  title: "Components/Agents/PermissionRules",
   component: PermissionRules,
   parameters: { spec },
   args: { items },

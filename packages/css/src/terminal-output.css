@@ -57,7 +57,7 @@
     font-family: var(--culmen-font-family-text);
     font-size: var(--culmen-font-size-100);
 
-    [data-status="succeeded"] > * > & {
+    [data-status="done"] > * > & {
       color: var(--culmen-color-success-text);
     }
 

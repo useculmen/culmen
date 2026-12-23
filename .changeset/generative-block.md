@@ -2,4 +2,4 @@
 "@culmen/core": minor
 ---
 
-Describe the Generative answers block.
+Describe the Interactive responses block.

@@ -235,11 +235,11 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../toggle-group/toggle-group.tsx"),
       ]),
   },
-  AttentionInbox: {
+  RequestInbox: {
     load: () =>
       Promise.all([
-        import("@culmen/core/specs/attention-inbox"),
-        import("../attention-inbox/attention-inbox.tsx"),
+        import("@culmen/core/specs/request-inbox"),
+        import("../request-inbox/request-inbox.tsx"),
       ]),
   },
   RunTimeline: {

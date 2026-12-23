@@ -79,7 +79,7 @@ describe("canSubmitPrompt", () => {
     expect(canSubmitPrompt({ ...ready, empty: true, attachments: [{}] })).toBe(true);
     expect(canSubmitPrompt({ ...ready, attachments: [{ status: "ready" }, {}] })).toBe(true);
     expect(canSubmitPrompt({ ...ready, attachments: [{}, { status: "uploading" }] })).toBe(false);
-    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "error" }] })).toBe(false);
+    expect(canSubmitPrompt({ ...ready, attachments: [{ status: "failed" }] })).toBe(false);
   });
 
   it("never sends while a reply streams or the prompt is disabled", () => {

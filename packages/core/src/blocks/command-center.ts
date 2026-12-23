@@ -10,7 +10,7 @@ export default {
     "alert",
     "app-shell",
     "approval-request",
-    "attention-inbox",
+    "request-inbox",
     "button",
     "command-palette",
     "dialog",

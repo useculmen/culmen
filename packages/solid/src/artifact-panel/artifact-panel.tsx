@@ -27,7 +27,7 @@ import {
   type ArtifactPlace,
   type ArtifactRow,
   type ArtifactShown,
-  type ArtifactState,
+  type ArtifactStatus,
   type ArtifactVersionRow,
   type ChangeDetails,
 } from "@culmen/core";
@@ -195,8 +195,8 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
     },
     { equals: (a, b) => a === b || (!!a && !!b && artifactKey(a) === artifactKey(b)) },
   );
-  const state = (): ArtifactState =>
-    row()?.versions.find((entry) => entry.version === version())?.state ?? "ready";
+  const status = (): ArtifactStatus =>
+    row()?.versions.find((entry) => entry.version === version())?.status ?? "ready";
   const older = () => version() !== newest();
 
   const showVersion = (next: number, details: Change) => {
@@ -290,11 +290,11 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
   const kindOf = ({ kind }: ArtifactRow) =>
     isArtifactKind(kind) ? t(`artifactPanel.${kind}`) : kind;
   const stateOf = (entry: ArtifactVersionRow | undefined) =>
-    entry?.state && entry.state !== "ready" ? t(`artifactPanel.${entry.state}`) : undefined;
+    entry?.status && entry.status !== "ready" ? t(`artifactPanel.${entry.status}`) : undefined;
   const announcement = (found: readonly ArtifactNews[]) => {
     const [only] = found;
     if (!only) return "";
-    const { title, state: result, version: number, versions } = only;
+    const { title, status: result, version: number, versions } = only;
     if (found.length > 1) return t("artifactPanel.severalNew", { count: found.length });
     if (versions > 1)
       return t(result === "ready" ? "artifactPanel.versionReady" : "artifactPanel.versionFailed", {
@@ -355,7 +355,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
         aria-labelledby={
           hasViews() ? `${viewId}-${views().findIndex(({ value }) => value === view())}` : titleId
         }
-        aria-busy={state() === "writing" ? "true" : undefined}
+        aria-busy={status() === "writing" ? "true" : undefined}
         tabindex="0"
       >
         <div ref={content} class="culmen-artifact-panel__content">
@@ -513,9 +513,9 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
             {(item) => (
               <div class="culmen-artifact-panel__meta">
                 <span class="culmen-artifact-panel__kind">{kindOf(item())}</span>
-                <Show when={state() !== "ready"}>
-                  <span class="culmen-artifact-panel__state" data-state={state()}>
-                    {t(state() === "failed" ? "artifactPanel.failed" : "artifactPanel.writing")}
+                <Show when={status() !== "ready"}>
+                  <span class="culmen-artifact-panel__status" data-status={status()}>
+                    {t(status() === "failed" ? "artifactPanel.failed" : "artifactPanel.writing")}
                   </span>
                 </Show>
                 <Show when={version() !== null}>
@@ -639,7 +639,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
         >
           <Content />
         </Show>
-        <Show when={row() && state() === "failed"}>
+        <Show when={row() && status() === "failed"}>
           <p class="culmen-artifact-panel__problem">{t("artifactPanel.problem")}</p>
         </Show>
         <Show when={older()}>

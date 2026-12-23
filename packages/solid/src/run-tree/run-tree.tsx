@@ -58,10 +58,10 @@ function Rows(props: { runs: readonly RunRow[]; expanded: ReadonlySet<string> })
               <Show when={isRunBranch(run())}>
                 <Tree.Indicator />
               </Show>
-              <span class="culmen-run-tree__run" data-state={run().state}>
+              <span class="culmen-run-tree__run" data-status={run().status}>
                 <Icon
                   class="culmen-run-tree__icon"
-                  icon={agentStatusIcons[run().state]}
+                  icon={agentStatusIcons[run().status]}
                   size="sm"
                   decorative
                 />
@@ -71,7 +71,7 @@ function Rows(props: { runs: readonly RunRow[]; expanded: ReadonlySet<string> })
                     <span class="culmen-run-tree__agent">{run().agent}</span>
                   </Show>
                 </span>
-                <span class="culmen-run-tree__state">{status(`agentStatus.${run().state}`)}</span>
+                <span class="culmen-run-tree__status">{status(`agentStatus.${run().status}`)}</span>
                 <Show when={waiting() > 0}>
                   <span class="culmen-run-tree__waiting">
                     {t("runTree.waiting", { count: waiting() })}
