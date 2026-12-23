@@ -20,19 +20,21 @@ const ink = () => document.querySelector<SVGSVGElement>(".culmen-signature-pad__
 const strokes = () => ink().querySelector("path")!.getAttribute("d")?.match(/M/g)?.length ?? 0;
 const button = (name: string) => page.getByRole("button", { name });
 
-const draw = (from: number, to: number) => {
+const send = (type: string, at: number, pointerId = 1) => {
   ink().setPointerCapture = () => {};
   const box = ink().getBoundingClientRect();
-  const send = (type: string, at: number) =>
-    ink().dispatchEvent(
-      new PointerEvent(type, {
-        pointerId: 1,
-        isPrimary: true,
-        bubbles: true,
-        clientX: box.left + box.width * at,
-        clientY: box.top + box.height / 2,
-      }),
-    );
+  ink().dispatchEvent(
+    new PointerEvent(type, {
+      pointerId,
+      isPrimary: pointerId === 1,
+      bubbles: true,
+      clientX: box.left + box.width * at,
+      clientY: box.top + box.height / 2,
+    }),
+  );
+};
+
+const draw = (from: number, to: number) => {
   send("pointerdown", from);
   send("pointermove", (from + to) / 2);
   send("pointermove", to);
@@ -89,10 +91,33 @@ export function describeSignaturePad(render: Render, { scripted = true } = {}) {
       await expect.poll(strokes).toBe(0);
     });
 
-    test("stays as given while controlled or disabled", () => {
+    test("stays as given while controlled", () => {
       mount({ value: { type: "drawn", path: "M1 1L9 9" } });
       draw(0.2, 0.4);
       expect(strokes()).toBe(1);
+    });
+
+    test("draws nothing while disabled", () => {
+      const onValueChange = vi.fn();
+      mount({ disabled: true, onValueChange });
+      draw(0.2, 0.4);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    test("follows one finger, and drops a stroke the browser takes over", () => {
+      const onValueChange = vi.fn();
+      mount({ onValueChange });
+      send("pointerdown", 0.25);
+      send("pointerdown", 0.9, 2);
+      send("pointermove", 0.95, 2);
+      send("pointerup", 0.95, 2);
+      expect(onValueChange).not.toHaveBeenCalled();
+      send("pointermove", 0.5);
+      send("pointercancel", 0.5);
+      send("pointerup", 0.5);
+      expect(onValueChange).not.toHaveBeenCalled();
+      draw(0.25, 0.5);
+      expect(onValueChange.mock.lastCall![0].path).toMatch(/^M150 100[^M]*L300 100$/);
     });
   });
 }

@@ -11,6 +11,7 @@ export default defineSpec({
     "A typed name is always offered, because drawing cannot be done with a keyboard.",
     "Undo and clear appear once there is something to remove.",
     "A drawn signature is kept as strokes, so it stays sharp at any size. signatureSvg from @culmen/core turns the value into an SVG picture, and a form submits that picture.",
+    "An app that holds the value stores it as soon as it changes, because each stroke is added to the value given last.",
     "It records what the person drew. Whether that counts as a legal signature is for the app to settle.",
   ],
   parts: {

@@ -14,6 +14,7 @@ import {
 import type spec from "@culmen/core/specs/signature-pad";
 import { Button } from "../button/button.tsx";
 import { changeFrom, createResetEffect } from "../change.ts";
+import { ignoreHeldEnter } from "../held-enter.ts";
 import { createHelp } from "../help.ts";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -193,10 +194,15 @@ export function SignaturePad(props: SignaturePadProps) {
             aria-label={t("signaturePad.name")}
             aria-invalid={merged.invalid ? "true" : undefined}
             value={typed()}
+            onKeyDown={ignoreHeldEnter}
             onInput={(event) => {
               const next = event.currentTarget.value;
               setMode("typed");
-              change(next === "" ? null : { type: "typed", text: next }, "input-change", event);
+              change(
+                next.trim() === "" ? null : { type: "typed", text: next },
+                "input-change",
+                event,
+              );
               flush();
               if (event.currentTarget.value !== typed()) event.currentTarget.value = typed();
             }}
@@ -214,7 +220,7 @@ export function SignaturePad(props: SignaturePadProps) {
           onFocus={focusField}
         />
       </div>
-      <div class="culmen-signature-pad__actions">
+      <div class="culmen-signature-pad__actions" onKeyDown={ignoreHeldEnter}>
         <Button
           variant="ghost"
           size="sm"
