@@ -40,6 +40,20 @@ Each icon has one part that carries its meaning, the peak, on a quieter base. Cu
 
 In `@culmen/css`, `data-two-tone` on the icon colors both parts from the theme, and `data-animated` plays the motion once on hover and on keyboard focus. Nothing moves for people who ask for reduced motion.
 
+## Scenes for empty screens
+
+A scene is a flat drawing of one situation, and the default picture for an empty screen. `@culmen/icons/scenes` exports `nothingYetScene`, `noResultsScene`, `allDoneScene` and `offlineScene`. Import one and put it in the media of `Empty`:
+
+```tsx
+import { noResultsScene } from "@culmen/icons/scenes";
+import { Empty } from "@culmen/solid/empty";
+import { Scene } from "@culmen/solid/scene";
+
+<Empty media={<Scene scene={noResultsScene} />} title="Nothing matches" />;
+```
+
+An app ships only the scenes it imports. They hold no colors: `@culmen/css/scene.css` draws them in the colors of your theme, in light and dark mode. Keep the 3D pictures for onboarding and marketing.
+
 ## 3D pictures
 
 Every icon also comes as a 3D picture, 256 px wide on a clear background. Use it from 48 px up. `inbox.webp` faces the reader and lines up with the text and icons around it, so it fits most screens. `inbox-tilted.webp` shows its side, for bigger moments such as onboarding and marketing.

@@ -27,7 +27,7 @@
     background: var(--culmen-color-bg-hover);
     color: var(--culmen-color-fg-muted);
 
-    & > svg {
+    & > svg:not(.culmen-scene) {
       inline-size: calc(var(--culmen-empty-media-size) / 2);
       block-size: calc(var(--culmen-empty-media-size) / 2);
     }
@@ -35,6 +35,12 @@
     &:has(> img) {
       --culmen-empty-media-size: 8rem;
 
+      background: none;
+    }
+
+    &:has(> .culmen-scene) {
+      inline-size: auto;
+      block-size: auto;
       background: none;
     }
 

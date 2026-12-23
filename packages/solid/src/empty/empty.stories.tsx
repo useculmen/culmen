@@ -1,11 +1,14 @@
 import "@culmen/css/button.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/icon.css";
+import "@culmen/css/scene.css";
 import spec from "@culmen/core/specs/empty";
 import inbox from "@culmen/icons/3d/inbox.webp";
+import { nothingYetScene } from "@culmen/icons/scenes";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
+import { Scene } from "../scene/scene.tsx";
 import { Empty } from "./empty.tsx";
 
 const meta = {
@@ -46,6 +49,19 @@ export const NoResults: Story = {
       title="No results"
       description="Nothing matches “quarterly”. Try a shorter search."
       actions={<Button variant="ghost">Clear search</Button>}
+    />
+  ),
+};
+
+export const WithScene: Story = {
+  render: (args) => (
+    <Empty
+      {...args}
+      style={{ "inline-size": "22rem" }}
+      media={<Scene scene={nothingYetScene} />}
+      title="No projects yet"
+      description="Create a project to start tracking work."
+      actions={<Button>Create project</Button>}
     />
   ),
 };

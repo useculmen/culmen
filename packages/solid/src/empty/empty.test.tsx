@@ -1,8 +1,11 @@
 import "@culmen/css/empty.css";
+import "@culmen/css/scene.css";
 import { describeEmpty, emptyFixture } from "@culmen/conformance/empty";
+import { nothingYetScene } from "@culmen/icons/scenes";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { describe, expect, test } from "vitest";
+import { Scene } from "../scene/scene.tsx";
 import { Empty } from "./empty.tsx";
 
 describe("parts", () => {
@@ -80,6 +83,22 @@ test("draws only the parts that its props give", () => {
     "culmen-empty",
     "culmen-empty__title",
   ]);
+  dispose();
+  container.remove();
+});
+
+test("shows a scene at its own size, without the tile", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => <Empty title="No projects yet" media={<Scene scene={nothingYetScene} />} />,
+    container,
+  );
+  flush();
+  const media = container.querySelector(".culmen-empty__media")!;
+  const scene = media.querySelector(".culmen-scene")!.getBoundingClientRect();
+  expect(getComputedStyle(media).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect([scene.width, scene.height]).toEqual([176, 132]);
+  expect(media.getBoundingClientRect().height).toBe(scene.height);
   dispose();
   container.remove();
 });
