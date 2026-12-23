@@ -59,5 +59,9 @@ test("reads see-through colors exactly", () => {
   expect(toHexColor("#0ea5e91a", { alpha: true })).toBe("#0ea5e91a");
   expect(toHexColor("#ffffff00", { alpha: true })).toBe("#ffffff00");
   expect(toHexColor("transparent")).toBe(undefined);
+  expect(toHexColor("env(x)")).toBe(undefined);
+  expect(toHexColor("color-mix(in srgb, var(--a), blue)")).toBe(undefined);
+  expect(toHexColor("white")).toBe("#ffffff");
+  expect(toHexColor("black")).toBe("#000000");
   expect(toHexColor("#ff000080")).toBe("#ff0000");
 });

@@ -120,7 +120,12 @@ export function toHexColor(text: string, { alpha = false } = {}): string | undef
   );
   if (!pixel) return undefined;
   pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = "#000";
   pixel.fillStyle = color;
+  const read = pixel.fillStyle;
+  pixel.fillStyle = "#fff";
+  pixel.fillStyle = color;
+  if (pixel.fillStyle !== read) return undefined;
   pixel.fillRect(0, 0, 1, 1);
   const exact = /^rgba\((\d+), (\d+), (\d+), /.exec(String(pixel.fillStyle))?.slice(1).map(Number);
   const [red = 0, green = 0, blue = 0, opacity = 255] = pixel.getImageData(0, 0, 1, 1).data;
