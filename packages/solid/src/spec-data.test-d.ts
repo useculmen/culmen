@@ -43,6 +43,7 @@ import type dateRangePicker from "@culmen/core/specs/date-range-picker";
 import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type board from "@culmen/core/specs/board";
+import type dashboardGrid from "@culmen/core/specs/dashboard-grid";
 import type flowCanvas from "@culmen/core/specs/flow-canvas";
 import type gantt from "@culmen/core/specs/gantt";
 import type resourceTimeline from "@culmen/core/specs/resource-timeline";
@@ -119,6 +120,7 @@ import type { DateRangePickerProps } from "./date-range-picker/date-range-picker
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
+import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/dashboard-grid.tsx";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/flow-canvas.tsx";
 import type { GanttProps, GanttTask } from "./gantt/gantt.tsx";
 import type {
@@ -193,6 +195,10 @@ export type SpecDataMatchesProps = AllMatch<{
   TimeField: Matches<typeof timeField, TimeFieldProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  DashboardGrid: Matches<
+    typeof dashboardGrid,
+    DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }
+  >;
   FlowCanvas: Matches<typeof flowCanvas, FlowCanvasProps<FlowNode>>;
   Gantt: Matches<typeof gantt, GanttProps<GanttTask>>;
   ResourceTimeline: Matches<
