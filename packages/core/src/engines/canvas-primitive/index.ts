@@ -22,6 +22,7 @@ import {
   addEdits,
   boxAround,
   boxOf,
+  changedPart,
   createFlowHistory,
   editFlow,
   expectedLayout,
@@ -41,6 +42,7 @@ import {
   type FlowChange,
   type FlowConnection,
   type FlowEdit,
+  type FlowEditResult,
   type FlowKind,
   type FlowLink,
   type FlowNode,
@@ -48,6 +50,7 @@ import {
   type FlowRules,
   type NodeLayout,
 } from "../canvas/index.ts";
+import { createPendingEdits } from "../../pending-edits.ts";
 
 export type FlowView = Viewport;
 
@@ -241,12 +244,9 @@ export const canvasPrimitive = definePrimitive({
     const say = (announcement: FlowAnnouncement) =>
       announce(options().message(announcement), { priority: "assertive" });
 
-    let waiting: { from: Flow; flow: Flow } | undefined;
-    const flowNow = (): Flow => {
-      const { flow } = options();
-      if (waiting?.from !== flow) waiting = undefined;
-      return waiting?.flow ?? flow;
-    };
+    const pending = createPendingEdits((): Flow => options().flow);
+    const flowNow = pending.value;
+    context.onDestroy(store.subscribe(() => void flowNow()));
     const nodeOf = (id: string) => flowNow().nodes.find((node) => node.id === id);
     const labelOf = (id: string) => nodeOf(id)?.label ?? id;
     const portLabel = (key: string) => {
@@ -268,15 +268,26 @@ export const canvasPrimitive = definePrimitive({
       store.set({ undoable: history.has("undo"), redoable: history.has("redo") });
 
     let isPlaced = false;
-    const write = (next: Flow, made: FlowChange, reason: string, event?: Event) => {
-      const from = options().flow;
+    const write = (
+      next: Flow,
+      made: FlowChange,
+      replay: (flow: Flow) => FlowEditResult,
+      reason: string,
+      event?: Event,
+    ) => {
       const accepted = change("flow", next, {
         reason: reason as never,
         event,
         change: made,
       });
       if (accepted) {
-        waiting = { from, flow: next };
+        pending.add(next, {
+          replay: (flow) => {
+            const result = replay(flow);
+            return "problem" in result ? undefined : result.flow;
+          },
+          part: (flow) => changedPart(flow, made),
+        });
         isPlaced = true;
       }
       return accepted;
@@ -290,8 +301,10 @@ export const canvasPrimitive = definePrimitive({
     ) => {
       if (!canEdit()) return false;
       const before = flowNow();
-      const result = editFlow(before, rules(), edits);
-      if ("problem" in result || !write(result.flow, result.change, reason, event)) return false;
+      const make = (flow: Flow) => editFlow(flow, rules(), edits);
+      const result = make(before);
+      if ("problem" in result || !write(result.flow, result.change, make, reason, event))
+        return false;
       history.record(before, result.flow, result.change, series);
       showHistory();
       return true;
@@ -299,7 +312,9 @@ export const canvasPrimitive = definePrimitive({
 
     const travel = (way: "undo" | "redo", event?: Event) => {
       if (!canEdit()) return false;
-      const done = history.step(way, flowNow(), (next, made) => write(next, made, way, event));
+      const done = history.step(way, flowNow(), (next, made, replay) =>
+        write(next, made, replay, way, event),
+      );
       showHistory();
       if (done) say({ type: way === "undo" ? "undone" : "redone" });
       return done;
@@ -832,7 +847,7 @@ export const canvasPrimitive = definePrimitive({
           const isPlain = !event.ctrlKey && !event.metaKey && !event.altKey;
           if (event.key === "Delete" || event.key === "Backspace") {
             event.preventDefault();
-            api.removeNodes(api.group(key), event);
+            if (!event.repeat) api.removeNodes(api.group(key), event);
           } else if (event.key.toLowerCase() === "c" && isPlain && !event.shiftKey) {
             event.preventDefault();
             api.startFrom(key);

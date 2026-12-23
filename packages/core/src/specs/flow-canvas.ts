@@ -108,7 +108,7 @@ export default defineSpec({
   behavior: [
     "The canvas fills its container, so give the container a height.",
     "kinds says which nodes people can add and which ports each has. An output connects to an input when the types of both allow it, neither is full and the link makes no loop, unless loops is set.",
-    "Every way to edit makes one change, whose details say what was added, removed and changed. The app refuses it by calling cancel on the details, and otherwise stores it. The next change builds on it even before it is stored.",
+    "Every way to edit makes one change, whose details say what was added, removed and changed. The app refuses it by calling cancel on the details, and otherwise stores it. The next change builds on it even before it is stored, for up to ten seconds, and also when other data arrives in between. The app keeps the ids of the nodes and links it stores.",
     "Undo and redo go through the changes made on the canvas, by people and by agents. Undoing keeps what the app or someone else changed since.",
     "Adding after an output that takes no more links puts the new node on its link, and makes room for it.",
     "A line dropped on the empty canvas asks what to add there. A press on a port starts a line without dragging, and a press on another ends it.",

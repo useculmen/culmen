@@ -62,6 +62,53 @@ test("a second change keeps the first one when the app stores changes late", asy
   expect(untrack(flow).nodes.map(({ y }) => y)).toEqual([112, 80, 32, 160]);
 });
 
+test("a second change keeps the first one when other data arrives before it is stored", async () => {
+  const [flow, setFlow] = createSignal<Flow>(flowFixture.flow);
+  const onFlowChange = vi.fn<(flow: Flow) => void>();
+  const { handle } = renderFlow(() => (
+    <FlowCanvas kinds={kinds} flow={flow()} onFlowChange={onFlowChange as never} />
+  ));
+  handle("new").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+  setFlow(({ nodes, links }) => ({
+    nodes: nodes.map((node) => ({ ...node, label: `${node.label} (live)` })),
+    links,
+  }));
+  flush();
+  handle("team").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}{Control>}z{/Control}");
+  expect(onFlowChange).toHaveBeenCalledTimes(3);
+  const [, second, undone] = onFlowChange.mock.calls.map(([next]) => next.nodes);
+  expect(second!.map(({ y }) => y)).toEqual([96, 80, 32, 160]);
+  expect(undone!.map(({ y }) => y)).toEqual([96, 80, 16, 160]);
+  expect(undone!.every(({ label }) => label.endsWith("(live)"))).toBe(true);
+});
+
+test("a change that the app stored and then took back stays back", async () => {
+  const [flow, setFlow] = createSignal<Flow>(flowFixture.flow);
+  const { handle } = renderFlow(() => (
+    <FlowCanvas kinds={kinds} flow={flow()} onFlowChange={(next) => setFlow(next)} />
+  ));
+  handle("new").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+  setFlow(structuredClone(flowFixture.flow));
+  flush();
+  handle("team").focus();
+  await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+  flush();
+  expect(untrack(flow).nodes.map(({ y }) => y)).toEqual([80, 80, 32, 160]);
+});
+
+test("holding Delete removes one node", async () => {
+  const { host, handle } = renderFlow(() => (
+    <FlowCanvas kinds={kinds} defaultFlow={flowFixture.flow} />
+  ));
+  const count = host.querySelectorAll("[data-node]").length;
+  handle("team").focus();
+  await userEvent.keyboard("{Delete>4/}");
+  await expect.poll(() => host.querySelectorAll("[data-node]").length).toBe(count - 1);
+});
+
 test("a move updates what a node shows in place, and no other node", async () => {
   const [flow, setFlow] = createSignal<Flow>(flowFixture.flow);
   const drawn = vi.fn<(id: string) => void>();

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { checkAction, checkData, type DataValues } from "../../contract.ts";
 import {
+  changedPart,
   compareFlows,
   editFlow,
   flowActions,
@@ -396,4 +397,16 @@ describe("the canvas contract", () => {
       { name: "y" },
     ]);
   });
+});
+
+test("the part a change touched holds both sides of a place, and no other field", () => {
+  const step = { id: "a", kind: "step", label: "A", x: 0, y: 0 };
+  const flowOf = (change: Partial<FlowNode>): Flow => ({
+    nodes: [{ ...step, ...change }],
+    links: [],
+  });
+  const { nodes } = compareFlows({ kinds }, flowOf({}), flowOf({ y: 16 }));
+  const part = (change: Partial<FlowNode>) => changedPart(flowOf(change), { nodes, links: [] });
+  expect(part({ label: "Running" })).toEqual(part({}));
+  expect(part({ x: 100 })).not.toEqual(part({}));
 });

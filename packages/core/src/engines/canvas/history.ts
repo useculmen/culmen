@@ -1,5 +1,6 @@
 import { compareFlows, type FlowChange } from "./change.ts";
 import type { Flow, FlowNode, FlowRules } from "./contract.ts";
+import type { FlowEditResult } from "./edit.ts";
 import { undoFlowChange } from "./undo.ts";
 import { sameValue } from "../../same-value.ts";
 
@@ -16,7 +17,11 @@ export interface FlowHistory<N extends FlowNode> {
   step: (
     way: "undo" | "redo",
     flow: Flow<N>,
-    apply: (next: Flow<N>, change: FlowChange<N>) => boolean,
+    apply: (
+      next: Flow<N>,
+      change: FlowChange<N>,
+      replay: (flow: Flow<N>) => FlowEditResult<N>,
+    ) => boolean,
   ) => boolean;
   has: (way: "undo" | "redo") => boolean;
 }
@@ -53,12 +58,14 @@ export const createFlowHistory = <N extends FlowNode>(
       const from = stacks[way];
       const to = stacks[way === "undo" ? "redo" : "undo"];
       for (let entry = from.at(-1); entry; entry = from.at(-1)) {
-        const result = undoFlowChange(flow, rules(), entry.change);
+        const { change } = entry;
+        const replay = (current: Flow<N>) => undoFlowChange(current, rules(), change);
+        const result = replay(flow);
         if ("problem" in result) {
           from.pop();
           continue;
         }
-        if (!apply(result.flow, result.change)) return false;
+        if (!apply(result.flow, result.change, replay)) return false;
         from.pop();
         to.push({ change: result.change, at: now() });
         return true;
