@@ -192,7 +192,14 @@ function LiveApproval() {
     return () => viewer?.dispose();
   });
   return (
-    <div style={{ display: "grid", gap: "1rem", "justify-items": "center" }}>
+    <div
+      style={{
+        display: "grid",
+        "grid-template-columns": "minmax(0, 1fr)",
+        gap: "1rem",
+        "justify-items": "center",
+      }}
+    >
       <canvas ref={canvas} style={{ "inline-size": "16rem", "block-size": "16rem" }} />
       <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
         <Button size="sm" onClick={() => viewer?.play()}>
