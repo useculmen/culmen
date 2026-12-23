@@ -2,6 +2,7 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: false
+  ffmpeg-static: false
   workerd: false
 permissions:
   "@solidjs/web":
@@ -12,6 +13,8 @@ catalogMode: strict
 minimumReleaseAge: 1440
 catalog:
   "@changesets/cli": 3.2.0
+  "@guidepup/guidepup": 0.41.1
+  "@guidepup/setup": 0.30.0
   "@modelcontextprotocol/server": 2.6.0
   "@solidjs/vite-plugin": 3.0.1
   "@solidjs/web": 2.0.5

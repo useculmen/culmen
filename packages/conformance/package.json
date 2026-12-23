@@ -19,5 +19,9 @@
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
     "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "@guidepup/guidepup": "catalog:",
+    "@guidepup/setup": "catalog:"
   }
 }

@@ -138,6 +138,16 @@ export default defineConfig({
         },
       },
       {
+        test: {
+          name: "screen-reader",
+          include: ["packages/conformance/screen-reader/*.test.ts"],
+          fileParallelism: false,
+          testTimeout: 180_000,
+          hookTimeout: 180_000,
+          retry: 1,
+        },
+      },
+      {
         root: "packages/icons",
         optimizeDeps: { include: threeModules },
         test: { name: "icons", include: ["src/**/*.browser.test.ts"], browser: browser() },
