@@ -16,6 +16,9 @@ export default defineSpec({
     label: { element: "span" },
   },
   props: {},
+  data: {
+    names: { type: "list", required: true, of: "string", holds: "Who is typing" },
+  },
   markup: {
     html: '<div class="culmen-typing-indicator"><span class="culmen-typing-indicator__dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="culmen-typing-indicator__label">Ada Reyes is typing</span><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>',
     slots: {},

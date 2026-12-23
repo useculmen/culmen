@@ -1,3 +1,4 @@
+export { default as "activity" } from "./activity.ts";
 export { default as "admin" } from "./admin.ts";
 export { default as "app-shell" } from "./app-shell.ts";
 export { default as "assistant" } from "./assistant.ts";
@@ -15,6 +16,7 @@ export { default as "multi-model-chat" } from "./multi-model-chat.ts";
 export { default as "record-page" } from "./record-page.ts";
 export { default as "plan-review" } from "./plan-review.ts";
 export { default as "team-calendar" } from "./team-calendar.ts";
+export { default as "team-channel" } from "./team-channel.ts";
 export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
 export { default as "run-replay" } from "./run-replay.ts";

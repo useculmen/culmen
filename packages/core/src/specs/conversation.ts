@@ -15,6 +15,10 @@ export default defineSpec({
   props: {
     virtual: { type: "boolean", default: false },
   },
+  data: {
+    "aria-label": { type: "string", required: true, holds: "What the conversation is about" },
+    children: { type: "components", holds: "The messages, oldest first" },
+  },
   markup: {
     html: '<div class="culmen-conversation"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
     slots: { jumpLabel: ".culmen-conversation__jump" },

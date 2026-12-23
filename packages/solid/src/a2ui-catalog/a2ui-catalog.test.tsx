@@ -117,6 +117,10 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
     duration: 4,
     transcript: "Seat",
   },
+  Message: { author: "Seat" },
+  Conversation: { "aria-label": "Trip", children: ["seat"] },
+  Attachments: { attachments: [{ id: "a", name: "Seat", size: 1, type: "image/png" }] },
+  TypingIndicator: { names: ["Seat"] },
   MediaViewer: {
     "aria-label": "Trip",
     items: [{ id: "a", src: "https://example.com/seat.webp", alt: "Seat" }],

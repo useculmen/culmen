@@ -18,7 +18,7 @@ import {
 import type spec from "@culmen/core/specs/generative-markdown";
 import { culmenCatalog } from "../a2ui-catalog/a2ui-catalog.tsx";
 import { Surface, type A2uiCatalog } from "../a2ui-surface/surface.tsx";
-import { Markdown } from "../markdown/markdown.tsx";
+import { Markdown, type MarkdownProps } from "../markdown/markdown.tsx";
 
 type GenerativeMarkdownSpecProps = SpecProps<typeof spec>;
 
@@ -33,13 +33,23 @@ export interface GenerativeMarkdownProps
   onDataChange?: (data: A2uiValue, details: ChangeDetails, path: string) => void;
   onMessage?: (message: A2uiRendererMessage, details: ChangeDetails) => void;
   media?: A2uiMediaPolicy;
+  mention?: MarkdownProps["mention"];
 }
 
 const catalogId = "generative-markdown";
 
 export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
   const merged = merge({ streaming: false, catalog: culmenCatalog } as const, props);
-  const rest = omit(merged, "children", "catalog", "data", "defaultData", "onDataChange", "class");
+  const rest = omit(
+    merged,
+    "children",
+    "catalog",
+    "data",
+    "defaultData",
+    "onDataChange",
+    "mention",
+    "class",
+  );
   const [entered, setEntered] = createSignal<A2uiValue>(untrack(() => props.defaultData) ?? {});
   const data = () => props.data ?? entered();
   const catalog = createMemo(() => merged.catalog);
@@ -51,7 +61,10 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
         ...catalog().components,
         [generativeRoot]: (root) => <>{root.slot("children")}</>,
         [generativeText]: (text) => (
-          <Markdown streaming={toA2uiBoolean(text.node.props["streaming"])}>
+          <Markdown
+            streaming={toA2uiBoolean(text.node.props["streaming"])}
+            mention={merged.mention}
+          >
             {toA2uiText(text.node.props["text"])}
           </Markdown>
         ),

@@ -1,7 +1,14 @@
-import { Lexer, type Links, type Token, type Tokens } from "marked";
+import { Lexer, Marked, type Links, type Token, type Tokens } from "marked";
 import { keepEqual } from "./keep-equal.ts";
 
+export interface MarkdownMention {
+  type: "mention";
+  id: string;
+  label: string;
+}
+
 export type MarkdownInline =
+  | MarkdownMention
   | { type: "text"; text: string }
   | { type: "strong" | "emphasis" | "delete"; children: MarkdownInline[] }
   | { type: "code"; text: string }
@@ -53,6 +60,10 @@ const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
         return [{ type: "code", text: (token as Tokens.Codespan).text }];
       case "br":
         return [{ type: "break" }];
+      case "mention": {
+        const { id, label } = token as Tokens.Generic;
+        return [{ type: "mention", id, label }];
+      }
       case "link": {
         const link = token as Tokens.Link;
         return [{ type: "link", href: safeHref(link.href), children: inline(link.tokens) }];
@@ -158,7 +169,30 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
 
 const emphasisLimit = 500;
 
+const mentionPattern = /^\[((?:\\[\s\S]|[^\\[\]])*)\]\(mention:((?:\\[\s\S]|[^\\()])*)\)/;
+
+const unescape = (text: string) => text.replace(/\\([\s\S])/g, "$1");
+
+const { defaults } = new Marked({
+  extensions: [
+    {
+      name: "mention",
+      level: "inline",
+      tokenizer(source) {
+        const match = mentionPattern.exec(source);
+        if (!match) return undefined;
+        const [raw, label = "", id = ""] = match;
+        return { type: "mention", raw, id: unescape(id), label: unescape(label) };
+      },
+    },
+  ],
+});
+
 class BoundedLexer extends Lexer {
+  constructor() {
+    super(defaults);
+  }
+
   override inlineTokens(source: string, tokens: Token[] = []): Token[] {
     if ((source.match(/\*+|_+/g)?.length ?? 0) <= emphasisLimit)
       return super.inlineTokens(source, tokens);
@@ -183,8 +217,50 @@ export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lex(sou
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
+const endOfTarget = (source: string, from: number) => {
+  let at = from;
+  while (at < source.length && !"()\n".includes(source[at]!)) at += source[at] === "\\" ? 2 : 1;
+  return at;
+};
+
+const findOpenMention = (source: string): { start: number; label: string } | undefined => {
+  let start = -1;
+  let at = 0;
+  while (at < source.length) {
+    const character = source[at];
+    if (character === "\\" && at + 1 < source.length && source[at + 1] !== "\n") {
+      at += 2;
+      continue;
+    }
+    if (character === "[") start = at;
+    else if (character === "\n") start = -1;
+    else if (character === "]" && start >= 0) {
+      const label = source.slice(start + 1, at);
+      if (at + 1 === source.length) return { start, label };
+      if (source[at + 1] === "(") {
+        const end = endOfTarget(source, at + 2);
+        if (end >= source.length)
+          return /^(?:mention:|[a-z]*$)/.test(source.slice(at + 2)) ? { start, label } : undefined;
+        at = end;
+      }
+      start = -1;
+      if (source[at] === "\n") continue;
+    }
+    at += 1;
+  }
+  return start < 0 ? undefined : { start, label: source.slice(start + 1).replace(/\\$/, "") };
+};
+
+const showOpenMention = (source: string) => {
+  const open = findOpenMention(source);
+  const isMention = open && (/^[@#]/.test(open.label) || open.start === source.length - 1);
+  if (!isMention) return source;
+  const isInCode = (source.slice(0, open.start).match(/`/g)?.length ?? 0) % 2 === 1;
+  return isInCode ? source : source.slice(0, open.start) + unescape(open.label);
+};
+
 export const repairMarkdown = (source: string): string => {
-  let repaired = source;
+  let repaired = showOpenMention(source);
   if ((repaired.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
   const outsideCode = repaired.replace(/`[^`]*`/g, "");
   for (const marker of ["**", "~~", "__"])

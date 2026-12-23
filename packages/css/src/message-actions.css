@@ -15,6 +15,7 @@
         transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
 
         :hover > &,
+        .culmen-message:hover &,
         &:focus-within,
         &:has([aria-pressed="true"]) {
           opacity: 1;

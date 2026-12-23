@@ -30,6 +30,26 @@ export default defineSpec({
     choice: { element: "button" },
   },
   props: {},
+  data: {
+    reactions: {
+      type: "list",
+      required: true,
+      of: {
+        emoji: { type: "string", required: true, holds: "The emoji" },
+        label: { type: "string", holds: "What it means, in a word" },
+        by: {
+          type: "list",
+          of: "string",
+          required: true,
+          holds: "The names of the others who gave it",
+        },
+        mine: { type: "boolean", holds: "Whether the person gave it too" },
+        count: { type: "number", holds: "How many gave it, when not everyone is named" },
+      },
+      holds: "The reactions, in order",
+    },
+  },
+  needsApp: true,
   markup: {
     html: `<div class="culmen-reactions" role="group" aria-label="Reactions">${reaction("👍", "OK, 3: You, Ada Reyes, and Ben Ito", true, "3")}${reaction("👀", "Seen, 1: Docs assistant", false)}<button class="culmen-button culmen-icon-button culmen-reactions__add" type="button" aria-label="Add a reaction" aria-expanded="false" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#emoji-add"></use></svg></span></button></div>`,
     slots: {},

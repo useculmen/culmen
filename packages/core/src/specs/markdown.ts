@@ -6,7 +6,12 @@ export default defineSpec({
   status: "beta",
   summary:
     "Renders Markdown from an agent as it streams, re-parsing only the block still being written, with no raw HTML and only http and https links.",
-  parts: { root: { element: "div" } },
+  behavior: [
+    "A link to the `mention:` scheme, such as `[@Ada](mention:ada)` or `[#launch](mention:launch)`, shows as a mention: its label, as written, in a span. It reads the text PromptEditor writes for a mention. Other token types, such as a command, show their label as text.",
+    "Pass `mention` to draw each one yourself, such as a link that opens a HoverCard. It gets `type`, which is `mention`, the `id` after the scheme and the `label`. The `id` is whatever the model wrote, so check it and encode it before it goes into an address. Give what you draw the class `culmen-markdown__mention` to keep the look. When it returns nothing, such as for a person the app does not know, the label shows in the span.",
+    "While a response streams, a mention that is half written shows its label and no brackets. A drawn mention stays the same element while more text streams, so it keeps focus and hover.",
+  ],
+  parts: { root: { element: "div" }, mention: { element: "span" } },
   props: {
     streaming: { type: "boolean", default: false },
   },
@@ -17,7 +22,13 @@ export default defineSpec({
     attributes: { streaming: ["data-streaming", "aria-busy"] },
   },
   dataAttributes: ["data-streaming"],
-  cssVars: ["--culmen-markdown-code-bg", "--culmen-markdown-rule", "--culmen-markdown-link"],
+  cssVars: [
+    "--culmen-markdown-code-bg",
+    "--culmen-markdown-rule",
+    "--culmen-markdown-link",
+    "--culmen-markdown-mention-bg",
+    "--culmen-markdown-mention-fg",
+  ],
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.4.3", "1.4.10", "1.4.12", "2.4.4", "4.1.3"] },
   useWhen: ["Showing a response that may hold Markdown, whether it is still streaming or complete"],

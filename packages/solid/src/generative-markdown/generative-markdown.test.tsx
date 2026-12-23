@@ -7,13 +7,15 @@ import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { GenerativeMarkdown } from "./generative-markdown.tsx";
+import { GenerativeMarkdown, type GenerativeMarkdownProps } from "./generative-markdown.tsx";
 
 describeGenerativeMarkdown((props, container) => {
   const dispose = render(() => <GenerativeMarkdown {...props} />, container);
   flush();
   return dispose;
 });
+
+type Props = GenerativeMarkdownContract & Pick<GenerativeMarkdownProps, "mention">;
 
 describe("GenerativeMarkdown", () => {
   let dispose: (() => void) | undefined;
@@ -23,14 +25,14 @@ describe("GenerativeMarkdown", () => {
     document.body.replaceChildren();
   });
 
-  const mount = (props: GenerativeMarkdownContract) => {
+  const mount = (props: Props) => {
     const [state, setState] = createSignal(props);
     const container = document.body.appendChild(document.createElement("main"));
     dispose = render(() => <GenerativeMarkdown {...state()} />, container);
     flush();
     return {
       container,
-      update: (next: Partial<GenerativeMarkdownContract>) => {
+      update: (next: Partial<Props>) => {
         setState((before) => ({ ...before, ...next }));
         flush();
       },
@@ -100,5 +102,23 @@ describe("GenerativeMarkdown", () => {
     await expect.poll(() => container.querySelector(".culmen-link")).not.toBeNull();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("[href]")).toBeNull();
+  });
+
+  test("draws mentions with the app's element and keeps focus while the rest arrives", async () => {
+    const answer = '<Card title="Team">\n  Ask [@Ada](mention:ada) first.\n</Card>\n\nThen ship.';
+    const end = answer.indexOf(" first");
+    const { container, update } = mount({
+      children: answer.slice(0, end),
+      streaming: true,
+      mention: (mention) => <a href={`#${mention.id}`}>{mention.label}</a>,
+    });
+    await expect.poll(() => container.querySelector("a")).not.toBeNull();
+    const mention = container.querySelector("a")!;
+    mention.focus();
+    for (let at = end; at <= answer.length; at += 1) update({ children: answer.slice(0, at) });
+    update({ streaming: false });
+    expect(container.querySelector("a")).toBe(mention);
+    expect(document.activeElement).toBe(mention);
+    expect(container.textContent).toContain("Then ship.");
   });
 });

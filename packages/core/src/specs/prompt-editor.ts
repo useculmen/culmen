@@ -53,6 +53,34 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
+  data: {
+    "aria-label": {
+      type: "string",
+      required: true,
+      holds: "What to write, such as Message the assistant",
+    },
+    placeholder: { type: "string", holds: "Shown while the prompt is empty" },
+    suggestions: { type: "list", of: "string", holds: "Prompts to offer while it is empty" },
+    formatting: { type: "boolean", holds: "Whether people can open a bar for Markdown formatting" },
+    models: {
+      type: "list",
+      of: {
+        value: { type: "string", required: true, holds: "The value the model stands for" },
+        label: { type: "string", required: true, holds: "The name of the model" },
+      },
+      holds: "The models to choose from",
+    },
+    model: { type: "string", holds: "The value of the chosen model" },
+    queue: {
+      type: "list",
+      of: {
+        id: { type: "string", required: true, holds: "A stable id" },
+        text: { type: "string", required: true, holds: "The text of the message" },
+      },
+      holds: "The messages that wait until the response is done, in order",
+    },
+  },
+  needsApp: true,
   markup: {
     html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></form>',
     slots: {},

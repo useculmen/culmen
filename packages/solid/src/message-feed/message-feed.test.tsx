@@ -9,10 +9,18 @@ describeMessageFeed((props, container) => {
   const [turns, setTurns] = createSignal(
     props.turns.map((text, index) => ({ id: String(index), text })),
   );
-  const rest = omit(props, "turns");
+  const [jumpTo, setJumpTo] = createSignal(props.jumpTo);
+  const [loading, setLoading] = createSignal(props.loading ?? false);
+  const rest = omit(props, "turns", "jumpTo", "loading");
   const dispose = render(
     () => (
-      <MessageFeed {...rest} items={turns()} itemKey={(turn) => turn.id}>
+      <MessageFeed
+        {...rest}
+        items={turns()}
+        itemKey={(turn) => turn.id}
+        jumpTo={jumpTo()}
+        loading={loading()}
+      >
         {(turn) => <p style={{ margin: 0 }}>{turn().text}</p>}
       </MessageFeed>
     ),
@@ -30,6 +38,18 @@ describeMessageFeed((props, container) => {
         ...texts.map((text, index) => ({ id: `${current.length} ${index}`, text })),
         ...current,
       ]);
+      flush();
+    },
+    rewriteLast: async (text) => {
+      setTurns((current) => [...current.slice(0, -1), { ...current.at(-1)!, text }]);
+      flush();
+    },
+    setLoading: async (next) => {
+      setLoading(next);
+      flush();
+    },
+    jumpTo: async (key) => {
+      setJumpTo(key);
       flush();
     },
   };

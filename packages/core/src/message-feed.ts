@@ -1,3 +1,5 @@
+export type MessageTime = Date | number | string;
+
 export interface MessageWindow {
   start: number;
   end: number;
@@ -38,3 +40,35 @@ export function windowMessages(
   };
   return { start, end, before: span(0, start), after: span(end, count) };
 }
+
+export const readTime = (time: MessageTime | null | undefined): Date | undefined => {
+  const date = new Date(time ?? NaN);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const startOfDay = (time: Date) => new Date(time).setHours(0, 0, 0, 0);
+
+const dayLength = 86_400_000;
+
+export const isSameDay = (one: MessageTime, other: MessageTime): boolean =>
+  startOfDay(new Date(one)) === startOfDay(new Date(other));
+
+export const formatDay = (
+  time: MessageTime,
+  locale: string | undefined,
+  now: MessageTime = Date.now(),
+) => {
+  const day = new Date(time);
+  const today = new Date(now);
+  const distance = Math.round((startOfDay(day) - startOfDay(today)) / dayLength);
+  if (distance === 0 || distance === -1) {
+    const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(distance, "day");
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  }
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    ...(day.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
+  }).format(day);
+};

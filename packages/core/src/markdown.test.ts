@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createMarkdownStream, parseMarkdown } from "./markdown.ts";
+import { createMarkdownStream, parseMarkdown, repairMarkdown } from "./markdown.ts";
+import { promptToText } from "./prompt.ts";
 
 const source =
   "See [the guide][docs] first.\n\nThen ship it.\n\n[docs]: https://example.com/guide\n";
@@ -72,5 +73,105 @@ describe("Markdown with very many emphasis marks", () => {
     const [paragraph] = parseMarkdown("a **b** ".repeat(200));
     expect(paragraph).toMatchObject({ type: "paragraph" });
     expect(JSON.stringify(paragraph).match(/strong/g)).toHaveLength(200);
+  });
+});
+
+const inline = (written: string) => {
+  const [paragraph] = parseMarkdown(written);
+  return paragraph?.type === "paragraph" ? paragraph.children : [];
+};
+
+describe("Markdown mentions", () => {
+  it("reads a link to the mention scheme, whatever its label starts with", () => {
+    expect(inline("[@Ada](mention:ada) [#launch](mention:launch)")).toEqual([
+      { type: "mention", id: "ada", label: "@Ada" },
+      { type: "text", text: " " },
+      { type: "mention", id: "launch", label: "#launch" },
+    ]);
+  });
+
+  it.each([
+    { label: "Ada Lovelace", value: "ada" },
+    { label: "[draft] a\\b", value: "notes (old)\\a(1).ts" },
+    { label: "snake_case **name** `x`", value: "release notes" },
+    { label: "", value: "a|b__c" },
+  ])("reads what PromptEditor writes for $label", ({ label, value }) => {
+    const written = promptToText([
+      "Ask ",
+      { type: "mention", value, label },
+      " about [@x](mention:y) and C:\\",
+      { type: "mention", value: "c", label: "C" },
+    ]);
+    expect(inline(written)).toEqual([
+      { type: "text", text: "Ask " },
+      { type: "mention", id: value, label: `@${label}` },
+      { type: "text", text: " about " },
+      { type: "text", text: "[" },
+      { type: "text", text: "@x](mention:y) and C:" },
+      { type: "text", text: "\\" },
+      { type: "mention", id: "c", label: "@C" },
+    ]);
+  });
+
+  it("leaves other schemes, links and code as they were", () => {
+    expect(inline(promptToText([{ type: "command", value: "sum", label: "sum" }]))).toEqual([
+      { type: "link", href: null, children: [{ type: "text", text: "@sum" }] },
+    ]);
+    expect(inline("[@Ada](https://example.com/ada)")).toEqual([
+      {
+        type: "link",
+        href: "https://example.com/ada",
+        children: [{ type: "text", text: "@Ada" }],
+      },
+    ]);
+    expect(inline("`[@Ada](mention:ada)`")).toEqual([
+      { type: "code", text: "[@Ada](mention:ada)" },
+    ]);
+  });
+
+  it("shows a mention that is still arriving as its text", () => {
+    const write = createMarkdownStream();
+    const written = "[@Ada](mention:ada)";
+    for (let end = 1; end < written.length; end += 1)
+      expect(JSON.stringify(write(written.slice(0, end)))).not.toContain('"mention"');
+  });
+
+  it("reads a long text full of backslashes and brackets without a pause", () => {
+    const hard = [
+      `[#](mention:${"\\".repeat(50_000)}\n x`,
+      `[#${"\\[#".repeat(50_000)}\n x`,
+      `${"[@a](mention:b ".repeat(20_000)}\n x`,
+    ];
+    const start = performance.now();
+    for (const text of hard) repairMarkdown(text);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("leaves an escaped bracket and an ordinary link that is arriving alone", () => {
+    expect(repairMarkdown("Ask \\[@Ada")).toBe("Ask \\[@Ada");
+    expect(repairMarkdown("Ask [@Ada](https://exa")).toBe("Ask [@Ada](https://exa");
+    expect(repairMarkdown("- []")).toBe("- []");
+    expect(repairMarkdown("Write `[@Ada](men")).toBe("Write `[@Ada](men`");
+    expect(repairMarkdown("Ask [@Ada](men")).toBe("Ask @Ada");
+  });
+
+  it("never shows the brackets of a mention that is still arriving", () => {
+    const write = createMarkdownStream();
+    const start = "Ask [@Ada Lovelace](mention:people/ada) or [#launch](mention:launch) first, ";
+    const written = `${start}not \`[@x](mention:x)\`.`;
+    for (let end = 1; end <= written.length; end += 1) {
+      const { settled, pending } = write(written.slice(0, end));
+      const shown = JSON.stringify(
+        [...settled, ...pending].flatMap((block) =>
+          block.type === "paragraph"
+            ? block.children.map((node) =>
+                node.type === "mention" ? node.label : "text" in node ? node.text : "",
+              )
+            : [],
+        ),
+      ).slice(1, -1);
+      if (end <= start.length) expect(shown).not.toMatch(/[[\]()]/);
+      else expect(shown).toContain("Ask ");
+    }
   });
 });

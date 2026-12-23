@@ -13,6 +13,11 @@ export default defineSpec({
   props: {
     layout: { type: ["wrap", "scroll"], default: "wrap" },
   },
+  data: {
+    "aria-label": { type: "string", required: true, holds: "What the suggestions are for" },
+    items: { type: "list", required: true, of: "string", holds: "The prompts to offer, in order" },
+  },
+  needsApp: true,
   markup: {
     html: '<div class="culmen-suggestions" role="group"><button class="culmen-button culmen-suggestions__item" type="button" data-variant="outline" data-size="sm"><span class="culmen-button__label">Summarize this thread</span></button><button class="culmen-button culmen-suggestions__item" type="button" data-variant="outline" data-size="sm"><span class="culmen-button__label">Draft a reply</span></button></div>',
     slots: {},

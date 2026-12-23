@@ -8,7 +8,7 @@ export function followScroll(
   viewport: HTMLElement,
   content: HTMLElement,
   onFollowingChange: (following: boolean) => void,
-  { appendOnly = false } = {},
+  { appendOnly = false, isReleased = (): boolean => false } = {},
 ): () => void {
   let following = true;
   const update = (next: boolean) => {
@@ -26,12 +26,14 @@ export function followScroll(
     const grown = viewport.scrollHeight - height;
     const pushed = appendOnly ? Math.max(-grown, 0) : Math.abs(grown);
     const reflowed = grown !== 0 && viewport.scrollTop >= top - pushed;
-    if (isScrolledToEnd(viewport)) update(true);
+    if (isReleased()) update(isScrolledToEnd(viewport));
+    else if (isScrolledToEnd(viewport)) update(true);
     else if (following && reflowed) scrollToEnd(viewport);
     else update(false);
     settle();
   };
   const observer = new ResizeObserver(() => {
+    if (isReleased()) return settle();
     const { clientHeight, scrollHeight } = viewport;
     if (clientHeight > 0 && scrollHeight <= clientHeight) update(true);
     if (following) scrollToEnd(viewport);

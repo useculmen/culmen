@@ -1,8 +1,10 @@
 import {
   For,
+  Show,
   createEffect,
   createMemo,
   createSignal,
+  flush,
   merge,
   omit,
   onCleanup,
@@ -12,13 +14,20 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
-  conversationMessages,
   followScroll,
-  scrollToEnd,
+  formatDay,
+  isSameDay,
+  messageFeedMessages,
   messageOffset,
+  readTime,
+  scrollToEnd,
   windowMessages,
+  type MessageTime,
 } from "@culmen/core";
+import { callHandler } from "../change.ts";
+import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { Spinner } from "../spinner/spinner.tsx";
 
 export interface MessageFeedProps<T> extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -27,7 +36,15 @@ export interface MessageFeedProps<T> extends Omit<
   "aria-label": string;
   items: readonly T[];
   itemKey: (item: T) => string;
-  children: (item: Accessor<T>) => JSX.Element;
+  children: (item: Accessor<T>, previous: Accessor<T | undefined>) => JSX.Element;
+  time?: ((item: T) => MessageTime) | undefined;
+  unreadFrom?: string | undefined;
+  jumpTo?: string | undefined;
+  onJump?: ((key: string) => void) | undefined;
+  onStartReached?: (() => void) | undefined;
+  loading?: boolean;
+  describe?: ((item: T) => string | undefined) | undefined;
+  announce?: boolean;
   estimateSize?: number;
   overscan?: number;
   jumpLabel?: string;
@@ -38,62 +55,146 @@ interface Anchor {
   offset: number;
 }
 
+const itemClass = "culmen-message-feed__item";
+
+const spokenAtOnce = 3;
+
+const targetDuration = 2000;
+
+const framesToSettle = 4;
+
 function Item(props: {
   key: string;
   observe: (element: HTMLElement) => () => void;
+  label: string | undefined;
+  tabIndex: number | undefined;
+  target: boolean;
+  offset: number | undefined;
+  divider: string | undefined;
+  unread: string | undefined;
   children: JSX.Element;
 }) {
   let element!: HTMLDivElement;
   onSettled(() => props.observe(element));
   return (
-    <div ref={element} class="culmen-message-feed__item" data-key={props.key}>
+    <div
+      ref={element}
+      class={itemClass}
+      data-key={props.key}
+      data-target={props.target ? "" : undefined}
+      data-kept={props.offset === undefined ? undefined : ""}
+      role={props.tabIndex === undefined ? undefined : "group"}
+      aria-label={props.tabIndex === undefined ? undefined : props.label}
+      tabindex={props.tabIndex}
+      style={
+        props.offset === undefined
+          ? undefined
+          : { "--culmen-message-feed-offset": `${props.offset}px` }
+      }
+    >
+      <Show when={props.divider ?? props.unread}>
+        <p
+          class="culmen-message-feed__divider"
+          data-unread={props.unread === undefined ? undefined : ""}
+        >
+          <Show when={props.divider}>
+            <span class="culmen-message-feed__day">{props.divider}</span>
+          </Show>
+          <Show when={props.unread}>
+            <span class="culmen-message-feed__unread">{props.unread}</span>
+          </Show>
+        </p>
+      </Show>
       {props.children}
     </div>
   );
 }
 
 export function MessageFeed<T>(props: MessageFeedProps<T>) {
-  const { t } = useMessages(conversationMessages);
-  const merged = merge({ estimateSize: 96, overscan: 4 } as const, props);
+  const { t, locale } = useMessages(messageFeedMessages);
+  const merged = merge(
+    { estimateSize: 96, overscan: 4, loading: false, announce: true } as const,
+    props,
+  );
   const rest = omit(
     merged,
     "items",
     "itemKey",
     "children",
+    "time",
+    "unreadFrom",
+    "jumpTo",
+    "onJump",
+    "onStartReached",
+    "loading",
+    "describe",
+    "announce",
     "estimateSize",
     "overscan",
     "jumpLabel",
     "class",
+    "onKeyDown",
+    "onFocusIn",
+    "onFocusOut",
   );
   const [away, setAway] = createSignal(false);
+  const [leftAt, setLeftAt] = createSignal<string>();
   const [view, setView] = createSignal<{
     top: number;
     size: number;
     gap: number;
     anchor: Anchor | undefined;
   }>({ top: 0, size: 0, gap: 0, anchor: undefined });
-  const [measured, setMeasured] = createSignal<ReadonlyMap<string, number>>(new Map());
+  const known = new Map<string, number>();
+  const [measures, setMeasures] = createSignal(0);
+  const [target, setTarget] = createSignal<string>();
+  const [active, setActive] = createSignal<string>();
+  const [kept, setKept] = createSignal<string>();
+  const [spoken, setSpoken] = createSignal<{ text: string }>();
   let viewport!: HTMLDivElement;
   let content!: HTMLDivElement;
   let scrolling = false;
   let shift = 0;
+  let jump: Anchor | undefined;
+  let jumpFrame = 0;
+  let targetTimer: ReturnType<typeof setTimeout> | undefined;
 
+  const keys = createMemo(() => merged.items.map(merged.itemKey));
+  const places = createMemo(() => new Map(keys().map((key, index) => [key, index])));
+  const sizes = createMemo(() => {
+    measures();
+    return keys().map((key) => known.get(key) ?? merged.estimateSize);
+  });
   const range = createMemo(() => {
-    const known = measured();
     const { top, size, gap, anchor } = view();
-    const keys = merged.items.map(merged.itemKey);
-    const sizes = keys.map((key) => known.get(key) ?? merged.estimateSize);
-    const anchored = anchor ? keys.indexOf(anchor.key) : -1;
+    const anchored = anchor && places().get(anchor.key);
     return windowMessages(
-      sizes,
+      sizes(),
       gap,
-      anchored === -1 ? top : messageOffset(sizes, gap, anchored) - anchor!.offset,
+      anchored === undefined ? top : messageOffset(sizes(), gap, anchored) - anchor!.offset,
       size,
       merged.overscan,
     );
   });
-  const visible = createMemo(() => merged.items.slice(range().start, range().end));
+  const keptPlace = createMemo(() => {
+    const key = kept();
+    const index = key === undefined ? undefined : places().get(key);
+    if (index === undefined || (index >= range().start && index < range().end)) return undefined;
+    return index;
+  });
+  const visible = createMemo(() => {
+    const { start, end } = range();
+    const items = merged.items.slice(start, end);
+    const outside = keptPlace();
+    if (outside === undefined) return items;
+    const item = merged.items[outside]!;
+    return outside < start ? [item, ...items] : [...items, item];
+  });
 
+  const elementOf = (key: string) =>
+    [...content.children].find(
+      (item): item is HTMLElement => (item as HTMLElement).dataset["key"] === key,
+    );
   const offsetInView = (element: Element) =>
     element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
   const firstInView = (): Anchor | undefined => {
@@ -104,13 +205,33 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     });
     return element && { key: element.dataset["key"]!, offset: offsetInView(element) };
   };
-  const read = () =>
+  const read = () => {
+    const size = viewport.clientHeight;
     setView({
       top: viewport.scrollTop + shift,
-      size: viewport.clientHeight,
+      size,
       gap: parseFloat(getComputedStyle(content).rowGap) || 0,
-      anchor: firstInView(),
+      anchor: jump ?? firstInView(),
     });
+    if (viewport.scrollTop + shift < size) reachStart();
+  };
+
+  let reached: string | undefined;
+  const reachStart = () => {
+    const first = untrack(keys)[0];
+    const ask = untrack(() => (merged.loading ? undefined : merged.onStartReached));
+    if (first === undefined || first === reached || !ask) return;
+    reached = first;
+    ask();
+  };
+
+  createEffect(
+    () => merged.loading,
+    (loading) => {
+      if (!loading) reached = undefined;
+    },
+    { defer: true },
+  );
 
   const shiftContent = (next: number) => {
     shift = next;
@@ -129,7 +250,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
 
   const holdPlace = (scrolledTo: number) => {
     const { top, anchor } = untrack(view);
-    if (!untrack(away)) {
+    if (!jump && !untrack(away)) {
       if (scrolledTo < top) return;
       shiftContent(0);
       scrollToEnd(viewport);
@@ -139,27 +260,55 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
       if (firstInView()) read();
       return;
     }
-    const element = [...content.children].find(
-      (item) => (item as HTMLElement).dataset["key"] === anchor.key,
-    );
+    const element = elementOf(anchor.key);
     if (!element) return;
     const moved = offsetInView(element) - (anchor.offset - (scrolledTo - top));
     if (Math.abs(moved) < 1) return;
     moveBy(moved);
+    if (jump) jump = { key: jump.key, offset: offsetInView(element) };
     read();
   };
+
+  const endJump = () => {
+    if (!jump) return;
+    jump = undefined;
+    cancelAnimationFrame(jumpFrame);
+    read();
+  };
+  const goTo = (key: string, offset = viewport.clientHeight / 4) => {
+    cancelAnimationFrame(jumpFrame);
+    scrolling = false;
+    applyShift();
+    jump = { key, offset };
+    read();
+    let frames = framesToSettle;
+    const wait = () => {
+      frames -= 1;
+      if (frames === 0) endJump();
+      else jumpFrame = requestAnimationFrame(wait);
+    };
+    jumpFrame = requestAnimationFrame(wait);
+  };
+  const finishJump = () => {
+    flush();
+    holdPlace(viewport.scrollTop);
+  };
+  onCleanup(() => {
+    if (jumpFrame) cancelAnimationFrame(jumpFrame);
+    clearTimeout(targetTimer);
+  });
 
   const pending = new Map<string, number>();
   let scheduled = 0;
   const commit = () => {
     scheduled = 0;
-    const updates = [...pending];
+    for (const [key, size] of pending) known.set(key, size);
     pending.clear();
-    setMeasured((current) => new Map([...current, ...updates]));
+    setMeasures((count) => count + 1);
   };
-  let sizes: ResizeObserver | undefined;
+  let resizes: ResizeObserver | undefined;
   const observe = (element: HTMLElement) => {
-    sizes ??= new ResizeObserver((entries) => {
+    resizes ??= new ResizeObserver((entries) => {
       for (const entry of entries)
         pending.set(
           (entry.target as HTMLElement).dataset["key"]!,
@@ -168,12 +317,12 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
       holdPlace(viewport.scrollTop + shift);
       scheduled ||= requestAnimationFrame(commit);
     });
-    const observer = sizes;
+    const observer = resizes;
     observer.observe(element);
     return () => observer.unobserve(element);
   };
   onCleanup(() => {
-    sizes?.disconnect();
+    resizes?.disconnect();
     if (scheduled) cancelAnimationFrame(scheduled);
   });
 
@@ -183,7 +332,15 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
   }, holdPlace);
 
   onSettled(() => {
-    const stop = followScroll(viewport, content, (following) => setAway(!following));
+    const stop = followScroll(
+      viewport,
+      content,
+      (following) => {
+        setLeftAt(following ? undefined : untrack(keys).at(-1));
+        setAway(!following);
+      },
+      { isReleased: () => jump !== undefined },
+    );
     const box = new ResizeObserver(() => {
       holdPlace(viewport.scrollTop + shift);
       read();
@@ -191,7 +348,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     box.observe(viewport);
     read();
     const onScroll = () => {
-      scrolling = "onscrollend" in viewport;
+      scrolling = !jump && "onscrollend" in viewport;
       read();
     };
     const onScrollEnd = () => {
@@ -201,20 +358,159 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     };
     viewport.addEventListener("scroll", onScroll, { passive: true });
     viewport.addEventListener("scrollend", onScrollEnd);
+    viewport.addEventListener("wheel", endJump, { passive: true });
+    viewport.addEventListener("pointerdown", endJump);
     return () => {
       stop();
       box.disconnect();
       viewport.removeEventListener("scroll", onScroll);
       viewport.removeEventListener("scrollend", onScrollEnd);
+      viewport.removeEventListener("wheel", endJump);
+      viewport.removeEventListener("pointerdown", endJump);
     };
   });
+
+  const focusItem = (key: string) => {
+    if (!elementOf(key)) {
+      goTo(key);
+      finishJump();
+    }
+    const element = elementOf(key);
+    if (!element) return;
+    element.focus({ preventScroll: true });
+    const { top, bottom } = element.getBoundingClientRect();
+    const edge = viewport.getBoundingClientRect();
+    if (top < edge.top || bottom - top > edge.height) viewport.scrollTop += top - edge.top;
+    else if (bottom > edge.bottom) viewport.scrollTop += bottom - edge.bottom;
+  };
+
+  createEffect(
+    () => {
+      const key = merged.jumpTo;
+      return key !== undefined && places().has(key) ? key : undefined;
+    },
+    (key) => {
+      if (key === undefined) return;
+      const inside = viewport.contains(document.activeElement);
+      goTo(key);
+      setTarget(key);
+      setActive(key);
+      clearTimeout(targetTimer);
+      targetTimer = setTimeout(() => setTarget(undefined), targetDuration);
+      queueMicrotask(() => {
+        finishJump();
+        untrack(() => merged.onJump)?.(key);
+        if (inside && untrack(() => merged.describe))
+          elementOf(key)?.focus({ preventScroll: true });
+      });
+    },
+  );
+
+  let last = untrack(() => keys().at(-1));
+  createEffect(
+    () => {
+      const all = keys();
+      const from = last === undefined ? undefined : places().get(last);
+      const texts: string[] = [];
+      if (merged.describe && from !== undefined)
+        for (const item of merged.items.slice(from + 1)) {
+          const text = merged.describe(item);
+          if (text === undefined) break;
+          texts.push(text);
+        }
+      return {
+        texts,
+        next: merged.describe && from !== undefined ? all[from + texts.length] : all.at(-1),
+      };
+    },
+    ({ texts, next }) => {
+      last = next;
+      if (texts.length === 0 || !merged.announce) return;
+      setSpoken({
+        text:
+          texts.length > spokenAtOnce
+            ? t("messageFeed.newMessages", { count: texts.length })
+            : texts.join(" "),
+      });
+    },
+  );
+
+  const stop = createMemo(() => {
+    const shown = visible().map(merged.itemKey);
+    const key = active();
+    return key !== undefined && shown.includes(key) ? key : shown.at(-1);
+  });
+  const arrived = createMemo(() => {
+    const from = leftAt();
+    const place = from === undefined ? undefined : places().get(from);
+    return place === undefined ? 0 : keys().length - 1 - place;
+  });
+  const jumpText = () =>
+    arrived() > 0
+      ? t("messageFeed.newMessages", { count: arrived() })
+      : (merged.jumpLabel ?? t("messageFeed.jump"));
+  const previousOf = (item: T) => merged.items[places().get(merged.itemKey(item))! - 1];
+  const dayOf = (item: T) => {
+    if (!merged.time) return undefined;
+    const time = readTime(merged.time(item));
+    if (!time) return undefined;
+    const previous = previousOf(item);
+    return previous !== undefined && isSameDay(merged.time(previous), time)
+      ? undefined
+      : formatDay(time, locale());
+  };
 
   return (
     <div
       class={["culmen-conversation", "culmen-message-feed", merged.class]}
       data-scrolled-away={away() ? "" : undefined}
     >
-      <div {...rest} ref={viewport} class="culmen-conversation__viewport" role="log" tabindex="0">
+      <div
+        {...rest}
+        ref={viewport}
+        class="culmen-conversation__viewport"
+        role="log"
+        aria-live={merged.describe ? "off" : undefined}
+        aria-busy={merged.loading ? "true" : undefined}
+        tabindex={merged.describe ? "-1" : "0"}
+        onFocusIn={(event) => {
+          callHandler(merged.onFocusIn, event);
+          const key = (event.target as Element).closest<HTMLElement>(`.${itemClass}`)?.dataset[
+            "key"
+          ];
+          if (key !== undefined) setActive(key);
+          setKept(key);
+        }}
+        onFocusOut={(event) => {
+          callHandler(merged.onFocusOut, event);
+          setKept(undefined);
+        }}
+        onKeyDown={(event) => {
+          callHandler(merged.onKeyDown, event);
+          if (!merged.describe || event.defaultPrevented) return;
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const element = (event.target as Element).closest<HTMLElement>(`.${itemClass}`);
+          if (!element) return;
+          if (event.target !== element) {
+            if (event.key === "Escape") element.focus({ preventScroll: true });
+            return;
+          }
+          const place = places().get(element.dataset["key"]!)!;
+          const next = {
+            ArrowDown: place + 1,
+            ArrowUp: place - 1,
+            Home: 0,
+            End: keys().length - 1,
+          }[event.key];
+          if (next === undefined || keys()[next] === undefined) return;
+          const { top, bottom } = element.getBoundingClientRect();
+          const edge = viewport.getBoundingClientRect();
+          if (event.key === "ArrowDown" && bottom > edge.bottom + 1) return;
+          if (event.key === "ArrowUp" && top < edge.top - 1) return;
+          event.preventDefault();
+          focusItem(keys()[next]!);
+        }}
+      >
         <div
           ref={content}
           class="culmen-conversation__content"
@@ -229,24 +525,55 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
         >
           <For each={visible()} keyed={(item) => merged.itemKey(item)}>
             {(item) => (
-              <Item key={merged.itemKey(item())} observe={observe}>
-                {merged.children(item)}
+              <Item
+                key={merged.itemKey(item())}
+                observe={observe}
+                label={merged.describe?.(item())}
+                tabIndex={
+                  merged.describe ? (stop() === merged.itemKey(item()) ? 0 : -1) : undefined
+                }
+                target={target() === merged.itemKey(item())}
+                offset={
+                  keptPlace() !== undefined && kept() === merged.itemKey(item())
+                    ? messageOffset(sizes(), view().gap, keptPlace()!)
+                    : undefined
+                }
+                divider={dayOf(item())}
+                unread={
+                  merged.unreadFrom === merged.itemKey(item()) ? t("messageFeed.unread") : undefined
+                }
+              >
+                {merged.children(item, () => previousOf(item()))}
               </Item>
             )}
           </For>
         </div>
       </div>
+      <Show when={merged.loading}>
+        <div class="culmen-message-feed__loading">
+          <Spinner size="sm" label={t("messageFeed.loading")} />
+        </div>
+      </Show>
       <button
         class="culmen-conversation__jump"
         type="button"
         hidden={!away()}
         onClick={() => {
           scrollToEnd(viewport);
-          viewport.focus({ preventScroll: true });
+          const end = keys().at(-1);
+          if (merged.describe && end !== undefined) focusItem(end);
+          else viewport.focus({ preventScroll: true });
         }}
       >
-        {merged.jumpLabel ?? t("conversation.jump")}
+        {jumpText()}
       </button>
+      <Show when={merged.describe}>
+        <LiveRegion>
+          <Show when={spoken()} keyed>
+            {(message) => <span>{message.text}</span>}
+          </Show>
+        </LiveRegion>
+      </Show>
     </div>
   );
 }
