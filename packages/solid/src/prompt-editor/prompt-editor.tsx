@@ -57,11 +57,19 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/prompt-editor";
-import { arrowUpIcon, attachIcon, stopIcon, typographyIcon } from "@culmen/icons";
+import {
+  arrowUpIcon,
+  attachIcon,
+  chevronDownIcon,
+  stopIcon,
+  typographyIcon,
+  type IconSource,
+} from "@culmen/icons";
 import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import type { PromptModel } from "../prompt-input/prompt-input.tsx";
 import type { FormattingBarProps } from "./formatting-bar.tsx";
@@ -83,6 +91,14 @@ export type PromptEditorChangeReason =
   | "history"
   | "suggestion";
 
+export interface PromptSendOption {
+  id: string;
+  label: string;
+  icon?: IconSource;
+  disabled?: boolean;
+  onSelect: (value: PromptValue, text: string) => void;
+}
+
 export interface PromptEditorProps
   extends
     PromptEditorSpecProps,
@@ -100,6 +116,7 @@ export interface PromptEditorProps
   queue?: readonly QueuedPrompt[];
   onQueue?: ((value: PromptValue, text: string) => void) | undefined;
   onRemoveQueued?: ((id: string) => void) | undefined;
+  sendOptions?: readonly PromptSendOption[];
   formatting?: boolean | "open";
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
@@ -154,6 +171,7 @@ export function PromptEditor(props: PromptEditorProps) {
       attachments: [],
       models: [],
       queue: [],
+      sendOptions: [],
       formatting: false,
     } as const,
     props,
@@ -170,6 +188,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "queue",
     "onQueue",
     "onRemoveQueued",
+    "sendOptions",
     "formatting",
     "history",
     "suggestions",
@@ -296,19 +315,26 @@ export function PromptEditor(props: PromptEditorProps) {
     },
   });
 
+  const canSend = createMemo(() =>
+    canSubmitPrompt({
+      empty: isPromptEmpty(value()),
+      attachments: merged.attachments,
+      streaming: merged.streaming && !merged.onQueue,
+      disabled: merged.disabled,
+    }),
+  );
+
   const send = () => {
+    if (!canSend()) return;
     const current = value();
-    const { attachments, disabled } = merged;
     const submit = merged.streaming ? merged.onQueue : merged.onSubmit;
-    const streaming = merged.streaming && !merged.onQueue;
-    if (!canSubmitPrompt({ empty: isPromptEmpty(current), attachments, streaming, disabled }))
-      return;
     submit?.(current, promptToText(current));
     setRejected(undefined);
     history.reset();
     report([], changeFrom("submit"));
   };
 
+  const sendOptions = (): readonly PromptSendOption[] => merged.sendOptions;
   const queueing = () =>
     merged.streaming &&
     merged.onQueue !== undefined &&
@@ -625,6 +651,20 @@ export function PromptEditor(props: PromptEditorProps) {
             </select>
           </Show>
           {merged.end}
+          <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
+            <ActionMenu
+              class="culmen-prompt-editor__send-options"
+              icon={chevronDownIcon}
+              size="md"
+              aria-label={t("promptEditor.sendOptions")}
+              disabled={merged.disabled}
+              items={sendOptions().map(({ onSelect, ...option }) => ({
+                ...option,
+                disabled: option.disabled || !canSend(),
+                onSelect: () => onSelect(value(), promptToText(value())),
+              }))}
+            />
+          </Show>
           <Show when={queueing()}>
             <IconButton
               class="culmen-prompt-input__queue-add"

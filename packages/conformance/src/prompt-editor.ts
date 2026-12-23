@@ -35,6 +35,11 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
   onRemoveQueued?: (id: string) => void;
+  sendOptions?: readonly {
+    id: string;
+    label: string;
+    onSelect: (value: PromptValue, text: string) => void;
+  }[];
   formatting?: boolean;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
@@ -1095,6 +1100,53 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await vi.waitFor(() => expect(shown(field)).toBe("> Ask Ada mention to _**look**_"));
       expect(field.querySelectorAll("[data-token-type]")).toHaveLength(1);
       await expectNoViolations();
+    });
+
+    test("offers other ways to send and keeps the draft", async () => {
+      const onSelect = vi.fn();
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({
+        defaultValue: ["Standup at ten"],
+        sendOptions: [{ id: "tomorrow", label: "Send tomorrow at 9:00", onSelect }],
+        onSubmit,
+      });
+      const more = () => root.querySelector<HTMLElement>("[aria-label='More ways to send']");
+      await userEvent.click(more()!);
+      const item = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=menuitem]");
+        if (!found) throw new Error("no menu");
+        return found;
+      });
+      await userEvent.click(item);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(["Standup at ten"], "Standup at ten");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(shown(field)).toBe("Standup at ten");
+      update({ streaming: true });
+      expect(more()).toBeNull();
+    });
+
+    test("offers other ways to send only when Send would send", async () => {
+      const onSelect = vi.fn();
+      const { root, update } = live({
+        sendOptions: [{ id: "tomorrow", label: "Send tomorrow at 9:00", onSelect }],
+      });
+      await userEvent.click(root.querySelector("[aria-label='More ways to send']")!);
+      const option = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=menuitem]");
+        if (!found) throw new Error("no menu");
+        return found;
+      });
+      const isDisabled = () => option.getAttribute("aria-disabled") === "true";
+      expect(isDisabled()).toBe(true);
+      option.click();
+      update({ attachments: [{ ...ready("a.txt"), status: "uploading" }] });
+      expect(isDisabled()).toBe(true);
+      option.click();
+      expect(onSelect).not.toHaveBeenCalled();
+      update({ attachments: [ready("a.txt")] });
+      expect(isDisabled()).toBe(false);
+      option.click();
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([], "");
     });
 
     test("fits 320 CSS pixels with every control and long tokens", () => {

@@ -1,5 +1,6 @@
 @import "./prompt-input.css";
 @import "./suggestions.css";
+@import "./menu.css";
 @import "./toolbar.css";
 
 @layer culmen.components {

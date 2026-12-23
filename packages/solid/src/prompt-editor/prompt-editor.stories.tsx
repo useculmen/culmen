@@ -4,6 +4,7 @@ import "@culmen/css/prompt-editor.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-editor";
 import type { Attachment, PromptValue, QueuedPrompt } from "@culmen/core";
+import { clockIcon } from "@culmen/icons";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { fn } from "storybook/test";
@@ -195,12 +196,16 @@ export const QueuedMessages: Story = {
   },
 };
 
-export const Formatting: Story = {
+export const FormattingAndSendLater: Story = {
   args: {
     "aria-label": "Message the uploads channel",
     placeholder: "Message the uploads channel",
     mentions,
     formatting: "open",
+    sendOptions: [
+      { id: "tomorrow", label: "Tomorrow at 9:00", icon: clockIcon, onSelect: fn() },
+      { id: "monday", label: "Monday at 9:00", icon: clockIcon, onSelect: fn() },
+    ],
     defaultValue: [
       "The retry is **ready to test**. ",
       { type: "mention", value: "maya", label: "Maya Chen" },
@@ -227,6 +232,7 @@ const german = {
   "promptEditor.list": "Aufzählung",
   "promptEditor.list-numbers": "Nummerierte Liste",
   "promptEditor.quote": "Zitat",
+  "promptEditor.sendOptions": "Weitere Sendeoptionen",
   "promptEditor.mentions": "Erwähnungen",
   "promptEditor.commands": "Befehle",
   "promptEditor.mention": "Erwähnung",

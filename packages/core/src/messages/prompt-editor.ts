@@ -25,5 +25,6 @@ export const promptEditorMessages = {
   "promptEditor.list": "Bulleted list",
   "promptEditor.list-numbers": "Numbered list",
   "promptEditor.quote": "Quote",
+  "promptEditor.sendOptions": "More ways to send",
   "promptEditor.pastedAsFile": "The pasted text was attached as {name}",
 } as const satisfies MessageGroup;

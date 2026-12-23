@@ -10,6 +10,7 @@ export default defineSpec({
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
+    "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
@@ -45,6 +46,7 @@ export default defineSpec({
     formatting: { element: "div" },
     format: { element: "button" },
     formattingToggle: { element: "button" },
+    sendOptions: { element: "button" },
     error: { element: "p" },
   },
   props: {
