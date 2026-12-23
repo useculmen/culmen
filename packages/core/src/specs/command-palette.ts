@@ -31,6 +31,24 @@ export default defineSpec({
     status: { element: "div" },
   },
   props: {},
+  data: {
+    items: {
+      type: "list",
+      required: true,
+      strings: true,
+      of: {
+        value: { type: "string", required: true, holds: "What onAction receives" },
+        label: { type: "string", required: true, holds: "What the command says" },
+        keywords: { type: "list", of: "string", holds: "More words the search matches" },
+        shortcut: { type: "string", holds: "The keys that run the command, such as Ctrl+H" },
+        disabled: { type: "boolean", holds: "Whether the command cannot be run" },
+      },
+      holds: "The commands, in order. A string stands for both value and label",
+    },
+    label: { type: "string", holds: "What the palette is for, for screen readers" },
+    placeholder: { type: "string", holds: "Shown while nothing is typed" },
+  },
+  needsApp: true,
   state: {
     open: { type: "boolean", holds: "Whether the palette is open" },
     query: { type: "string", holds: "The search text" },

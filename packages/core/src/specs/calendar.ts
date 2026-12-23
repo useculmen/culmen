@@ -1,3 +1,4 @@
+import { dateLimitsData } from "../field-data.ts";
 import { defineSpec } from "../spec.ts";
 
 const weekday = '<th class="culmen-calendar__weekday" scope="col" role="columnheader"></th>';
@@ -24,6 +25,8 @@ export default defineSpec({
   props: {
     mode: { type: ["single", "range", "multiple"], default: "single" },
   },
+  data: dateLimitsData,
+  needsApp: true,
   state: {
     value: {
       type: "string | string[] | null",
