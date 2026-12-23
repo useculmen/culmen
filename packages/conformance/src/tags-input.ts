@@ -69,9 +69,9 @@ export function describeTagsInput(render: Render<TagsInputContract>, { scripted 
       const clipboardData = new DataTransfer();
       clipboardData.setData("text/plain", "CSS\na11y\tforms, tokens");
       input.focus();
-      input.dispatchEvent(
-        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
-      );
+      const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, "clipboardData", { value: clipboardData });
+      input.dispatchEvent(paste);
       await expect.poll(tags).toEqual(["css", "a11y", "forms", "tokens"]);
       await userEvent.type(input, "Forms{Enter}");
       expect(status()).toBe("Forms is already in the list");
