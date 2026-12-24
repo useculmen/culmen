@@ -9,7 +9,7 @@ export default defineSpec({
     "The author is always named for assistive technology. It shows on the page when the message is from `person`, which stands for anyone in a chat between several people, agents included.",
     "Every message can carry a time, an edited mark, and the number of replies, which is a button that opens their thread when the app gives `onOpenReplies`. A time that is not a date is left out.",
     "A message that goes on from the one before it, by the same author and shortly after, sets `continued`. Its picture, name and time are then hidden from view, and assistive technology still gets them.",
-    "MessageActions in a message from `person` float over its top corner, so they take no room. On a touch screen they sit under the text.",
+    "MessageActions in a message from `person` float over its top corner, so they take no room. On a phone or a tablet they sit under the text.",
   ],
   parts: {
     root: { element: "article" },

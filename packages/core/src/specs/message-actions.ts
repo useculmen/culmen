@@ -11,7 +11,7 @@ export default defineSpec({
     "The row of small icon buttons under a message: copy it, ask for another response, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",
   behavior: [
     "Each action shows only when the app handles it: `copyText`, `onRetry`, `onFeedback` and its own `actions`.",
-    "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a touch screen it is always shown. Keep it shown under the newest response with `visibility`.",
+    "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a phone or a tablet it is always shown. On a laptop with a touch screen a tap on the message shows it. Keep it shown under the newest response with `visibility`.",
     "Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
   ],
   parts: {
