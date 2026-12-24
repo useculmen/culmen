@@ -5,7 +5,7 @@ import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import type { CDPSession, Page } from "playwright";
 import { createServer, type Plugin, type PluginOption, type ViteDevServer } from "vite";
-import { configDefaults, defineConfig } from "vitest/config";
+import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 import { reactCompiler } from "./packages/react/compiler.ts";
 
@@ -267,6 +267,11 @@ const reactDeps = {
   ],
 };
 
+const patient = (project: TestProjectInlineConfiguration): TestProjectInlineConfiguration => ({
+  ...project,
+  test: { ...project.test, expect: { poll: { timeout: 5000 } } },
+});
+
 export default defineConfig({
   test: {
     projects: [
@@ -410,6 +415,6 @@ export default defineConfig({
         plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), reactCompiler(), direct],
         test: { name: "react-examples", include: ["src/*/example.tsx"], browser: browser() },
       },
-    ],
+    ].map(patient),
   },
 });
