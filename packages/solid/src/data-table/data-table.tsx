@@ -578,8 +578,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                                 align={entry.align ?? "start"}
                                 data-nowrap={entry.nowrap ? "" : undefined}
                               >
-                                {entry.cell?.(record()) ??
-                                  String(columnValue(record(), entry.key, entry) ?? "")}
+                                {entry.cell
+                                  ? entry.cell(record())
+                                  : String(columnValue(record(), entry.key, entry) ?? "")}
                               </Table.Cell>
                             )}
                           </For>

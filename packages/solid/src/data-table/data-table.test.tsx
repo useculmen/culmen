@@ -1058,7 +1058,7 @@ describe("DataTable state", () => {
   });
 });
 
-test("a column can keep its text on one line", () => {
+test("a column can keep its text on one line, and draw nothing for a value", () => {
   const container = document.body.appendChild(document.createElement("div"));
   container.style.inlineSize = "8rem";
   const dispose = render(
@@ -1068,17 +1068,18 @@ test("a column can keep its text on one line", () => {
         data={[{ id: "ORD 10 48 2026", late: false }]}
         columns={[
           { key: "id", header: "Order number", nowrap: true },
-          { key: "late", header: "Late" },
+          { key: "late", header: "Late", cell: ({ late }) => (late ? "Late" : null) },
         ]}
       />
     ),
     container,
   );
   flush();
-  const id = container.querySelector("td");
+  const [id, late] = container.querySelectorAll("td");
   const lines = document.createRange();
   lines.selectNodeContents(id!);
   expect(lines.getClientRects()).toHaveLength(1);
+  expect(late!.textContent).toBe("");
   dispose();
   container.remove();
 });
