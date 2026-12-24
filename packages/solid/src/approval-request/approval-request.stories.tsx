@@ -3,6 +3,7 @@ import spec from "@culmen/core/specs/approval-request";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ApprovalRequest } from "./approval-request.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Agents/ApprovalRequest",
@@ -17,7 +18,7 @@ const meta = {
     onAlwaysAllow: fn(),
   },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <div style={{ "inline-size": chatWidth }}>
       <ApprovalRequest {...args} />
     </div>
   ),

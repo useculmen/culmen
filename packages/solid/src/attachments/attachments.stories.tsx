@@ -10,6 +10,7 @@ import { Button } from "../button/button.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { chartPicture, landscapePicture } from "../story-support/pictures.ts";
 import { Attachments } from "./attachments.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const ready: Attachment[] = [
   { id: "trace", name: "upload-trace.log", size: 48_200, type: "text/plain" },
@@ -41,7 +42,7 @@ const meta = {
   parameters: { spec },
   args: { attachments: ready, onRemove: fn() },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Attachments {...args} />
     </Stack>
   ),
@@ -119,7 +120,7 @@ export const ManyFiles: Story = {
 
 export const WithoutRemove: Story = {
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Attachments attachments={args.attachments} />
     </Stack>
   ),
@@ -143,7 +144,7 @@ export const FinishAnUpload: Story = {
         ),
       );
     return (
-      <Stack gap="3" align="start" style={{ "inline-size": "22rem" }}>
+      <Stack gap="3" align="start" style={{ "inline-size": chatWidth }}>
         <Stack direction="row" gap="2">
           <Button variant="outline" size="sm" onClick={() => finish("ready")}>
             Finish the upload

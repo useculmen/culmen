@@ -19,6 +19,7 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question, reasoning, sources, summary } from "../story-support/retry-chat.ts";
 import { Message } from "./message.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Conversation/Message",
@@ -26,7 +27,7 @@ const meta = {
   parameters: { spec },
   args: { author: "Assistant", children: summary },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Message {...args} />
     </Stack>
   ),
@@ -42,7 +43,7 @@ export const FromUser: Story = { args: { from: "user", author: "You", children: 
 
 export const Exchange: Story = {
   render: () => (
-    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
       <Message from="user" author="You">
         {question}
       </Message>
@@ -57,7 +58,7 @@ export const StreamingReply: Story = {
   render: () => {
     const replay = createReplay(answer);
     return (
-      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" align="start" style={{ "inline-size": chatWidth }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
         <Message author="Assistant" streaming={replay.streaming()}>
           <Markdown streaming={replay.streaming()}>{replay.text()}</Markdown>
@@ -82,7 +83,7 @@ export const AnswerWithReasoningAndSources: Story = {
     const replay = createReplay(answer);
     const [rating, setRating] = createSignal<MessageRating>(null);
     return (
-      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
         <Message from="user" author="You">
           {question}
         </Message>

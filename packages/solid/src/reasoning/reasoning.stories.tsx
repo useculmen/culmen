@@ -9,6 +9,7 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { question, reasoning, summary } from "../story-support/retry-chat.ts";
 import { Reasoning } from "./reasoning.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Conversation/Reasoning",
@@ -16,7 +17,7 @@ const meta = {
   parameters: { spec },
   args: { seconds: 4, children: reasoning },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Reasoning {...args} />
     </Stack>
   ),
@@ -46,7 +47,7 @@ export const LiveStream: Story = {
   render: (args) => {
     const replay = createReplay(reasoning, 90);
     return (
-      <Stack gap="4" align="start" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" align="start" style={{ "inline-size": chatWidth }}>
         <ReplayButton replay={replay}>Stream the reasoning</ReplayButton>
         <Reasoning {...args} defaultOpen streaming={replay.streaming()}>
           {replay.text()}
@@ -60,7 +61,7 @@ export const BeforeTheAnswer: Story = {
   render: (args) => {
     const replay = createReplay(reasoning, 90);
     return (
-      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
         <Stack align="start">
           <ReplayButton replay={replay}>Ask again</ReplayButton>
         </Stack>

@@ -7,6 +7,7 @@ import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { question, sources, summary } from "../story-support/retry-chat.ts";
 import { Sources } from "./sources.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Conversation/Sources",
@@ -14,7 +15,7 @@ const meta = {
   parameters: { spec },
   args: { sources: sources("sources") },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Sources {...args} />
     </Stack>
   ),
@@ -49,7 +50,7 @@ export const UnsafeUrlIsNotLinked: Story = {
 
 export const UnderTheAnswer: Story = {
   render: () => (
-    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
       <Message from="user" author="You">
         {question}
       </Message>

@@ -11,6 +11,7 @@ import { Stack } from "../stack/stack.tsx";
 import { question, sources } from "../story-support/retry-chat.ts";
 import { Text } from "../text/text.tsx";
 import { InlineCitation } from "./inline-citation.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const cited = sources("citation");
 const inMessage = sources("citation-message");
@@ -26,7 +27,7 @@ const meta = {
     source: cited[0]!,
   },
   render: (args) => (
-    <Stack gap="2" style={{ "inline-size": "22rem" }}>
+    <Stack gap="2" style={{ "inline-size": chatWidth }}>
       <Text as="p">
         Doubling the wait after each failure spreads retries out
         <InlineCitation {...args} />, and a little random jitter stops many clients from retrying at
@@ -45,7 +46,7 @@ export const InAnswer: Story = {};
 
 export const SeveralInOneMessage: Story = {
   render: () => (
-    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
       <Message from="user" author="You">
         {question}
       </Message>
