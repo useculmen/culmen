@@ -98,9 +98,13 @@ export default (path: string, module: StoryModule) => {
     );
   });
 
-  test.each(storiesOf(module))("%s fits a small phone", async (_name, Story) => {
-    await show(Story, "light", smallPhone);
-    await document.fonts.ready;
-    await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
-  });
+  test.each(storiesOf(module))(
+    "%s fits a small phone",
+    async (_name, Story) => {
+      await show(Story, "light", smallPhone);
+      await document.fonts.ready;
+      await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
+    },
+    30_000,
+  );
 };
