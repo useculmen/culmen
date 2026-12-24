@@ -17,6 +17,7 @@ export interface ShownFeed {
   view: FeedView;
   keys: readonly string[];
   loading: boolean;
+  loadFailed: boolean;
   focusable: boolean;
   onStartReached: (() => void) | undefined;
   onJump: ((key: string) => void) | undefined;
@@ -79,7 +80,8 @@ export function createFeedView({ onView, onMeasure, onAway, onTarget, onFocused 
 
   const reachStart = () => {
     const first = shown.keys[0];
-    if (first === undefined || first === reached || shown.loading || !shown.onStartReached) return;
+    if (first === undefined || first === reached || !shown.onStartReached) return;
+    if (shown.loading || shown.loadFailed) return;
     reached = first;
     shown.onStartReached();
   };
@@ -171,6 +173,15 @@ export function createFeedView({ onView, onMeasure, onAway, onTarget, onFocused 
     show: (next: ShownFeed) => {
       if (shown?.loading && !next.loading) reached = undefined;
       shown = next;
+    },
+    retry: () => {
+      reached = shown.keys[0];
+      shown.onStartReached?.();
+    },
+    leaveRetry: (button: HTMLButtonElement) => () => {
+      if (button.ownerDocument.activeElement !== button) return;
+      const stop = content.querySelector<HTMLElement>(`:scope > .${itemClass}[tabindex="0"]`);
+      (stop ?? viewport).focus({ preventScroll: true });
     },
     rememberTop: () => {
       topBefore = scrolledTo();

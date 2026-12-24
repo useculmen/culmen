@@ -59,6 +59,10 @@ type Story = StoryObj<typeof meta>;
 
 export const ThousandTurns: Story = {};
 
+export const EarlierMessagesDidNotLoad: Story = {
+  args: { items: history.slice(0, 3), loadFailed: true, onStartReached: () => {} },
+};
+
 export const StreamingAtTheEnd: Story = {
   render: (args) => {
     const replay = createReplay(answer);

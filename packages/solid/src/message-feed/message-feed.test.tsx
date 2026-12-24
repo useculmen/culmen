@@ -11,7 +11,9 @@ describeMessageFeed((props, container) => {
   );
   const [jumpTo, setJumpTo] = createSignal(props.jumpTo);
   const [loading, setLoading] = createSignal(props.loading ?? false);
-  const rest = omit(props, "turns", "jumpTo", "loading");
+  const [loadFailed, setLoadFailed] = createSignal(props.loadFailed ?? false);
+  const rest = omit(props, "turns", "jumpTo", "loading", "loadFailed", "onStartReached");
+  const [ask, setAsk] = createSignal(true);
   const dispose = render(
     () => (
       <MessageFeed
@@ -20,6 +22,8 @@ describeMessageFeed((props, container) => {
         itemKey={(turn) => turn.id}
         jumpTo={jumpTo()}
         loading={loading()}
+        loadFailed={loadFailed()}
+        onStartReached={ask() ? props.onStartReached : undefined}
       >
         {(turn) => <p style={{ margin: 0 }}>{turn().text}</p>}
       </MessageFeed>
@@ -44,8 +48,13 @@ describeMessageFeed((props, container) => {
       setTurns((current) => [...current.slice(0, -1), { ...current.at(-1)!, text }]);
       flush();
     },
-    setLoading: async (next) => {
+    setLoading: async (next, failed = false) => {
       setLoading(next);
+      setLoadFailed(failed);
+      flush();
+    },
+    stopAsking: async () => {
+      setAsk(false);
       flush();
     },
     jumpTo: async (key) => {

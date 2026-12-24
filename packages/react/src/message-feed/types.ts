@@ -16,6 +16,7 @@ export interface MessageFeedProps<T> extends Omit<
   onJump?: ((key: string) => void) | undefined;
   onStartReached?: (() => void) | undefined;
   loading?: boolean | undefined;
+  loadFailed?: boolean | undefined;
   describe?: ((item: T) => string | undefined) | undefined;
   announce?: boolean | undefined;
   estimateSize?: number | undefined;

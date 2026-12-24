@@ -1,3 +1,4 @@
+@import "./button.css";
 @import "./conversation.css";
 @import "./live-region.css";
 @import "./spinner.css";
@@ -87,6 +88,32 @@
 
   .culmen-message-feed__unread {
     color: var(--culmen-color-accent-text);
+  }
+
+  .culmen-message-feed__problem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--culmen-space-2) var(--culmen-space-3);
+    padding: var(--culmen-space-2) var(--culmen-space-4);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+
+    & ~ .culmen-conversation__connection {
+      position: static;
+      order: -1;
+      align-self: center;
+      margin-block: var(--culmen-space-2);
+      translate: none;
+    }
+  }
+
+  .culmen-message-feed__reason {
+    margin: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
   }
 
   .culmen-message-feed__loading {

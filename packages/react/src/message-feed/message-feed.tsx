@@ -21,6 +21,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
 import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -28,6 +29,7 @@ import { useHydrated } from "../hydrated.ts";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
+import { useNotice } from "../speak.ts";
 import { Spinner } from "../spinner/spinner.tsx";
 import { createFeedView, firstView, itemClass, keyOf } from "./feed-view.ts";
 import type { MessageFeedProps } from "./types.ts";
@@ -106,6 +108,38 @@ function FeedItem<T>({
 
 const Item = memo(FeedItem) as typeof FeedItem;
 
+function LoadProblem({
+  loading,
+  onRetry,
+  onRetryGone,
+}: {
+  loading: boolean;
+  onRetry: (() => void) | undefined;
+  onRetryGone: (button: HTMLButtonElement) => () => void;
+}) {
+  const { t } = useMessages(messageFeedMessages);
+  const reason = useNotice<HTMLParagraphElement>();
+  return (
+    <div className="culmen-message-feed__problem">
+      <p className="culmen-message-feed__reason" role="status" ref={reason}>
+        {t(loading ? "messageFeed.loading" : "messageFeed.loadFailed")}
+      </p>
+      {onRetry && (
+        <Button
+          ref={onRetryGone}
+          className="culmen-message-feed__retry"
+          variant="outline"
+          size="sm"
+          loading={loading}
+          onClick={onRetry}
+        >
+          {t("messageFeed.tryAgain")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function MessageFeed<T>({
   items,
   itemKey,
@@ -116,6 +150,7 @@ export function MessageFeed<T>({
   onJump,
   onStartReached,
   loading = false,
+  loadFailed = false,
   describe,
   announce = true,
   estimateSize = 96,
@@ -141,6 +176,9 @@ export function MessageFeed<T>({
   const [target, setTarget] = useState<string>();
   const [active, setActive] = useState<string>();
   const [kept, setKept] = useState<string>();
+  const [hadProblem, setHadProblem] = useState(loadFailed);
+  const hasProblem = loadFailed || (hadProblem && loading);
+  if (hasProblem !== hadProblem) setHadProblem(hasProblem);
   const [feed] = useState(() =>
     createFeedView({
       onView: setView,
@@ -228,7 +266,15 @@ export function MessageFeed<T>({
   };
 
   useLayoutEffect(() => {
-    feed.show({ view, keys, loading, focusable: describe !== undefined, onStartReached, onJump });
+    feed.show({
+      view,
+      keys,
+      loading,
+      loadFailed,
+      focusable: describe !== undefined,
+      onStartReached,
+      onJump,
+    });
   });
   useLayoutEffect(() => feed.attach(viewport.current!, content.current!), [feed]);
   useLayoutEffect(() => feed.holdAfterChange(range), [feed, range]);
@@ -261,6 +307,13 @@ export function MessageFeed<T>({
       className={classes("culmen-conversation culmen-message-feed", className)}
       data-scrolled-away={away ? "" : undefined}
     >
+      {hasProblem && (
+        <LoadProblem
+          loading={loading}
+          onRetry={onStartReached && feed.retry}
+          onRetryGone={feed.leaveRetry}
+        />
+      )}
       <div
         {...rest}
         ref={attach}
@@ -322,7 +375,7 @@ export function MessageFeed<T>({
           })}
         </div>
       </div>
-      {loading && (
+      {loading && !hasProblem && (
         <div className="culmen-message-feed__loading">
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>
