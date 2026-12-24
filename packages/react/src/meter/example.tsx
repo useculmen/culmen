@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/meter.css";
 import { Meter } from "./index.ts";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/segmented-bar.css";
 import { SegmentedBar } from "./segmented-bar.tsx";
 

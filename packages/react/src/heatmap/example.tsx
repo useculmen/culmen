@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/heatmap.css";
 import { Heatmap } from "./heatmap.tsx";
 

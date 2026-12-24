@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/item.css";
 import "@culmen/css/virtual-list.css";
 import { Item } from "../item/index.ts";

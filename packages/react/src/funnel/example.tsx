@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/funnel.css";
 import { Funnel } from "./funnel.tsx";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/stepper.css";
 import { useState } from "react";
 import { Stepper } from "./index.ts";
