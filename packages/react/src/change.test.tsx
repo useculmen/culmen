@@ -52,6 +52,9 @@ import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { diffHunks } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
+import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
+import { Handoff } from "./handoff/handoff.tsx";
+import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { Tree } from "./tree/index.ts";
 import { Toggle } from "./toggle/toggle.tsx";
 
@@ -213,7 +216,43 @@ const AnswerableDiff = ({
   );
 };
 
+const handoffDecline = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
+
 describeChanges([
+  {
+    name: "McpAppFrame",
+    reason: "app-request",
+    source: "programmatic",
+    act: async (container) => {
+      await expect
+        .poll(() => container.firstElementChild!.getAttribute("data-state"))
+        .toBe("ready");
+      container
+        .querySelector("iframe")!
+        .contentWindow!.postMessage({ jsonrpc: "2.0", method: "leave" }, "*");
+    },
+    shown: (container) => container.querySelector("iframe") !== null,
+    ...view((change) => (
+      <McpAppFrame
+        label="Forecast"
+        host={mcpAppFixture.host}
+        html={mcpAppProbe(`heard.leave = () => notify("ui/notifications/request-teardown");
+heard["ui/resource-teardown"] = (_, { id }) => send({ id, result: {} });
+start();`)}
+        onOpenChange={change}
+      />
+    )),
+  },
+  {
+    name: "Handoff status",
+    reason: "decline-press",
+    source: "mouse",
+    act: (container) => userEvent.click(handoffDecline(container)),
+    press: handoffDecline,
+    shown: text,
+    ...view((change) => <Handoff title="Sign in" from="Order agent" onStatusChange={change} />),
+  },
   {
     name: "DiffView fold",
     reason: "trigger-press",
