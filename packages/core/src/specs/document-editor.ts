@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "The value is Markdown and stays as it was written. An edit rewrites the lines it touches, and every other line keeps its own spacing, list marks and line endings. A paragraph over several lines that strikes text through with one tilde is written again as a whole when it is edited, and a line whose list or quote is indented in an unusual way can get the usual spaces.",
     "HTML, footnotes and front matter show as their source and stay unchanged. Images show as a label and are not loaded.",
+    "Each of changes has an id, before, after, by, which is the agent that made it, and an optional label that says why.",
     "Each change replaces the exact Markdown in before, which must occur once in the document, with after. To add text, give the text beside it in before and repeat it in after. An empty before fits only an empty document.",
     "The words a change removes are struck through and the words it adds are underlined, without changing the value. Keep puts the change into the document, reports the new value and calls onKeep. Undo only calls onUndo. The app then takes the change out of changes.",
     "A person can type while changes wait. When they edit the text that a change replaces, their text stays, and the change says that it can only be undone.",
@@ -55,20 +56,6 @@ export default defineSpec({
     },
     placeholder: { type: "string", holds: "Shown while the document is empty" },
     readOnly: { type: "boolean", holds: "Whether the text cannot be edited" },
-    changes: {
-      type: "list",
-      of: {
-        id: { type: "string", required: true, holds: "A stable id" },
-        before: {
-          type: "string",
-          required: true,
-          holds: "The exact Markdown to replace, which occurs once in the document",
-        },
-        after: { type: "string", required: true, holds: "The Markdown to put in its place" },
-        label: { type: "string", holds: "Why, in a few words" },
-      },
-      holds: "The changes that wait for a person",
-    },
   },
   needsApp: true,
   markup: {
