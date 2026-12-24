@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/toast";
 import { propCases, toastIcons, type SpecProps } from "@culmen/core";
 import { drawnIcon, renderMarkup } from "./markup.ts";
-import { button, expectNoAxeViolations, settle, shape } from "./overlay.ts";
+import { animationsDone, button, expectNoAxeViolations, settle, shape } from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
@@ -120,6 +120,19 @@ export function describeToast(render: Render, { scripted = true } = {}) {
       const inline = align === "end" ? innerWidth - box.right : box.left;
       expect(edge).toBeLessThanOrEqual(32);
       expect(inline).toBeLessThanOrEqual(32);
+    });
+
+    test("keeps clear of what the app has at the bottom of the screen", async () => {
+      const { region, toast } = await mount();
+      await expect.poll(toast).not.toBeNull();
+      const box = document.body.appendChild(document.createElement("div"));
+      box.style.cssText =
+        "position: fixed; inset: auto 0 0; block-size: 120px; anchor-name: --prompt";
+      for (const inset of ["120px", "anchor-size(--prompt block)"]) {
+        region()!.style.setProperty("--culmen-toast-inset", inset);
+        await animationsDone();
+        expect(toast()!.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight - 120);
+      }
     });
 
     test.runIf(scripted)("exposes every documented data attribute", async () => {

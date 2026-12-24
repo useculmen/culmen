@@ -10,6 +10,7 @@ export default defineSpec({
   behavior: [
     "A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading.",
     "Toasts at the bottom of the screen move above the footer of an open Drawer, so they never cover its buttons.",
+    "Set `--culmen-toast-inset` on the region to keep toasts clear of something else at the bottom of the screen, such as a prompt box on a phone. It takes a length, or `anchor-size(--name block)` to follow the height of an element with that `anchor-name`.",
     "Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration.",
     "Scripted bindings run the newest action made with undoAction when the person presses the undo keys outside a text field.",
     "Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. Without them the toasts show as a list.",
@@ -57,6 +58,7 @@ export default defineSpec({
   dataAttributes: ["data-side", "data-align"],
   cssVars: [
     "--culmen-toast-width",
+    "--culmen-toast-inset",
     "--culmen-toast-bg",
     "--culmen-toast-fg",
     "--culmen-toast-border",
