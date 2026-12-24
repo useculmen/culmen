@@ -2,6 +2,7 @@ import { createSignal, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { memoryPanelMessages, type ChangeDetails } from "@culmen/core";
 import { Button } from "../button/button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 import { TextArea } from "../text-area/text-area.tsx";
 
 export type Saving = void | Promise<void>;
@@ -78,7 +79,7 @@ export function Editor(props: EditorProps) {
         onValueChange={setText}
       />
       <Show when={hasFailed()}>
-        <p class="culmen-memory-panel__problem" role="alert">
+        <p class="culmen-memory-panel__problem" role="status" ref={createNotice()}>
           {t("memoryPanel.failed")}
         </p>
       </Show>

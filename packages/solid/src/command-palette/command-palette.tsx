@@ -23,6 +23,7 @@ import { searchIcon } from "@culmen/icons";
 import { Highlight } from "../highlight/highlight.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
 
 export interface CommandPaletteItem {
@@ -383,7 +384,10 @@ export function CommandPalette(props: CommandPaletteProps) {
             }
           </CommandEmpty>
           <Show when={merged.search}>
-            <CommandStatus class="culmen-command-palette__status">
+            <CommandStatus
+              class="culmen-command-palette__status"
+              ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+            >
               {(state) =>
                 state.status === "loading"
                   ? t("commandPalette.loading")

@@ -303,7 +303,7 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       const error = () => root.querySelector(".culmen-prompt-input__error");
       attachFiles(root, ["a.txt", "run.exe"]);
       await vi.waitFor(() => expect(names(root)).toEqual(["a.txt"]));
-      expect(error()!.getAttribute("role")).toBe("alert");
+      expect(error()!.getAttribute("role")).toBe("status");
       expect(error()!.textContent).toBe("run.exe is not a file type that can be attached.");
       expect(
         onReject.mock.calls[0]![0].map(({ file, reason }: AttachmentRejection<File>) => [

@@ -14,6 +14,13 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
   },
+  spoken: {
+    "It has been on the page long enough to be seen": {
+      says: { holds: "The label" },
+      priority: "whenever",
+      level: "brief",
+    },
+  },
   markup: {
     html: '<span class="culmen-spinner" role="status"><span class="culmen-spinner__label"></span></span>',
     slots: { label: ".culmen-spinner__label" },

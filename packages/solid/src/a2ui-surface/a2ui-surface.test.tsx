@@ -337,7 +337,7 @@ test("gives a component its accessible name, live region and share of the row", 
   expect(button.getAttribute("aria-label")).toBe("Close");
   expect(button.getAttribute("aria-description")).toBe("Closes the order");
   const item = container.querySelector<HTMLElement>(".culmen-a2ui-surface__item")!;
-  expect(item.getAttribute("aria-live")).toBe("polite");
+  expect(item.getAttribute("aria-live")).toBe("off");
   expect(item.style.flexGrow).toBe("2");
   dispose();
 });

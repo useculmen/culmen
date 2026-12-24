@@ -6,6 +6,7 @@ import { editIcon } from "@culmen/icons";
 import { changeFrom } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 
 type InlineEditSpecProps = SpecProps<typeof spec>;
 
@@ -171,7 +172,12 @@ export function InlineEdit(props: InlineEditProps) {
         />
         <Show when={problem()}>
           {(text) => (
-            <span class="culmen-inline-edit__error" id={`${id}-error`} role="alert">
+            <span
+              class="culmen-inline-edit__error"
+              id={`${id}-error`}
+              role="status"
+              ref={createNotice()}
+            >
               {text()}
             </span>
           )}

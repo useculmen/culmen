@@ -122,6 +122,18 @@ export default defineSpec({
     },
   },
   needsApp: true,
+  spoken: {
+    "Options open, or something happens to the text": {
+      says: { holds: "The number of options, or what happened" },
+      priority: "next",
+      level: "quiet",
+    },
+    "Files are not accepted": {
+      says: { holds: "Which files, and why" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<form class="culmen-prompt-input culmen-prompt-editor" data-layout="compact"><div class="culmen-prompt-editor__box"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" aria-disabled="true" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></div></form>',
     slots: {},

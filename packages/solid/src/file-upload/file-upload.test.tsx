@@ -54,7 +54,9 @@ test("shows how each upload goes, retries one, and removes a saved file", async 
   setStatus({ progress: 0.5, error: "The connection was lost." });
   flush();
   expect(bar()).toBe(null);
-  expect(main.querySelector("[role=alert]")!.textContent).toBe("The connection was lost.");
+  expect(main.querySelector(".culmen-file-upload__problem [role=status]")!.textContent).toBe(
+    "The connection was lost.",
+  );
   expect(await violations()).toEqual([]);
   await userEvent.click(page.getByRole("button", { name: "Retry lease.pdf" }));
   expect(onRetry).toHaveBeenCalledExactlyOnceWith(file);

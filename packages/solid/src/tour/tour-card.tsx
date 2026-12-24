@@ -4,6 +4,7 @@ import { tourMessages } from "@culmen/core";
 import { Button } from "../button/button.tsx";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 import { Popover } from "../popover/popover.tsx";
 import type { TourStep } from "./tour.tsx";
 
@@ -146,7 +147,11 @@ export function TourCard(props: TourCardProps) {
           initialFocus={() => next}
           finalFocus={() => (before instanceof HTMLElement ? before : null)}
         >
-          <div class="culmen-tour__text" aria-live="polite">
+          <div
+            class="culmen-tour__text"
+            aria-live="polite"
+            ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+          >
             <Popover.Title>{props.step.title}</Popover.Title>
             <Popover.Description>{props.step.description}</Popover.Description>
           </div>

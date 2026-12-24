@@ -156,7 +156,9 @@ describe("Annotations while data changes", () => {
     await show(note("a"));
     expect(fields()[0]!.value).toBe("Try this");
     expect(document.activeElement).toBe(fields()[0]);
-    expect(document.querySelector("[role=alert]")!.textContent).toContain("Not saved");
+    expect(document.querySelector(".culmen-annotations__problem")!.textContent).toContain(
+      "Not saved",
+    );
     await userEvent.keyboard("{Control>}{Enter}{/Control}");
     await show(note("a"), note("saved", "Try this"));
     expect(fields()).toEqual([]);

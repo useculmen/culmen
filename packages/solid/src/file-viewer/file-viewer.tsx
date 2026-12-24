@@ -1,4 +1,12 @@
-import { createEffect, createMemo, createSignal, omit, Show, type Component } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  Show,
+  untrack,
+  type Component,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   fileKind,
@@ -18,6 +26,7 @@ import { fileTypeIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
 import { Link } from "../link/link.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 
 export interface FileViewerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   name: string;
@@ -206,7 +215,15 @@ export function FileViewer(props: FileViewerProps) {
         fallback={
           <div class="culmen-file-viewer__notice">
             <Icon icon={fileTypeIcon(props.name)} size="lg" decorative />
-            <p class="culmen-file-viewer__message" role="status">
+            <p
+              class="culmen-file-viewer__message"
+              role="status"
+              ref={createNotice(undefined, () =>
+                untrack(state) === "loading"
+                  ? ""
+                  : t(`fileViewer.${untrack(state) as "failed"}`, { name: props.name }),
+              )}
+            >
               {t(`fileViewer.${state() as "loading"}`, { name: props.name })}
             </p>
             <Show when={opened()?.url}>

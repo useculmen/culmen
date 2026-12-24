@@ -12,6 +12,7 @@ import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 import { TextArea } from "../text-area/text-area.tsx";
 import type { Drafts } from "./drafts.ts";
 
@@ -176,7 +177,7 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
         onValueChange={(body) => props.drafts.write(draft().key, body)}
       />
       <Show when={draft().hasFailed}>
-        <p class="culmen-annotations__problem" role="alert">
+        <p class="culmen-annotations__problem" role="status" ref={createNotice()}>
           {t("annotations.failed")}
         </p>
       </Show>

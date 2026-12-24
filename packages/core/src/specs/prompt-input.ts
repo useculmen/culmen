@@ -83,6 +83,11 @@ export default defineSpec({
   },
   needsApp: true,
   spoken: {
+    "Files are not accepted": {
+      says: { holds: "Which files, and why" },
+      priority: "next",
+      level: "quiet",
+    },
     "The queue grows, shrinks or changes its order": {
       says: { holds: "How many messages wait, and where one moved to" },
       priority: "next",
