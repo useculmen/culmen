@@ -19,6 +19,7 @@ export const sectionNames = [
   "data",
   "state",
   "actions",
+  "references",
   "parts",
   "keyboard",
   "speech",
@@ -131,6 +132,19 @@ const body = (
     }),
   ),
   actions: spec.actions && Object.entries(spec.actions).map(actionText).join("\n\n"),
+  references:
+    spec.references &&
+    [
+      `Pass a ${code("surface")} name, ${code("onRefer")} to let a person refer to a part, and ${code("references")} from ${code("createReferences()")} to show one.`,
+      table(
+        ["Kind", "Holds", "Outdated when this changes"],
+        Object.entries(spec.references).map(([kind, { holds, version }]) => [
+          code(kind),
+          holds,
+          version,
+        ]),
+      ),
+    ].join("\n\n"),
   parts: table(
     ["Part", "Element"],
     Object.entries(spec.parts).map(([name, part]) => [code(name), code(`<${part.element}>`)]),
@@ -175,6 +189,7 @@ const headings: Record<SectionName, string> = {
   data: "Data",
   state: "State",
   actions: "Actions",
+  references: "References",
   parts: "Parts",
   keyboard: "Keyboard",
   speech: "Speech",
