@@ -8,6 +8,15 @@ import "@culmen/css/resizable.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tabs.css";
 import { documentChanges, documentText } from "@culmen/conformance/samples/document";
+import {
+  countOf,
+  firstMessages,
+  fits,
+  outside,
+  plannerDelay,
+  type Sent,
+  type Suggested,
+} from "@culmen/conformance/samples/document-screen";
 import { blocks } from "@culmen/core";
 import { createOperator, defineAction } from "@culmen/core/engines/bridge";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
@@ -24,31 +33,6 @@ import { Resizable } from "../resizable/resizable.tsx";
 import { createNarrow } from "../story-support/narrow.ts";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { Tabs } from "../tabs/tabs.tsx";
-
-interface Sent {
-  id: string;
-  from: "user" | "assistant";
-  text: string;
-}
-
-type Suggested = Omit<DocumentChange, "id">;
-
-const plannerDelay = 600;
-const outside = { kind: "agent", id: "outside", name: "Another agent" } as const;
-
-const fits = (text: string, { before }: Pick<DocumentChange, "before">) =>
-  before === "" ? text.trim() === "" : text.split(before).length === 2;
-
-const countOf = (count: number) => (count === 1 ? "1 change" : `${count} changes`);
-
-const firstMessages: readonly Sent[] = [
-  { id: "ask", from: "user", text: "Make the rollout safer. Use what we learned in the pilot." },
-  {
-    id: "answer",
-    from: "assistant",
-    text: "I suggest 3 changes: more time after step 2, a week at half of the customers, and the stricter limit from the pilot.",
-  },
-];
 
 const border = "1px solid var(--culmen-color-border-default)";
 

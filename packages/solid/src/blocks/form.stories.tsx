@@ -12,6 +12,16 @@ import "@culmen/css/native-select.css";
 import "@culmen/css/stepper.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import {
+  answers,
+  fields,
+  problemWith,
+  questions,
+  questionsOf,
+  steps,
+  teams,
+  type Answer,
+} from "@culmen/conformance/samples/form";
 import { blocks } from "@culmen/core";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import {
@@ -36,8 +46,6 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { Stepper } from "../stepper/stepper.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
-
-const steps = [{ label: "Your details" }, { label: "Dates" }, { label: "Review" }];
 
 const stack = { display: "grid", gap: "1.25rem" };
 
@@ -90,14 +98,6 @@ const page = (current: number, title: string, children: JSX.Element) => (
   </Page>
 );
 
-const answers = [
-  ["Name", "Ada Okafor"],
-  ["Team", "Platform"],
-  ["Dates", "October 14 to October 22, 2026"],
-  ["Cover", "Grace will cover the on-call rota."],
-  ["Documents", "travel-booking.pdf"],
-];
-
 const meta = {
   title: "Blocks/Multi-step form",
   parameters: {
@@ -126,13 +126,7 @@ export const FormFirstStep: Story = {
           description="We send the decision here."
           required
         />
-        <NativeSelect
-          label="Team"
-          name="team"
-          placeholder="Choose a team"
-          items={["Design", "Platform", "Support"]}
-          required
-        />
+        <NativeSelect label="Team" name="team" placeholder="Choose a team" items={teams} required />
         {actions(
           <>
             <span />
@@ -224,35 +218,6 @@ export const FormReview: Story = {
         )}
       </>,
     ),
-};
-
-const teams = ["Design", "Platform", "Support"] as const;
-
-const questions = {
-  name: "Full name",
-  email: "Work email",
-  team: "Team",
-  firstDay: "First day",
-  lastDay: "Last day",
-  cover: "Cover",
-} as const;
-
-type Answer = keyof typeof questions;
-
-const fields = Object.keys(questions) as Answer[];
-
-const questionsOf: readonly (readonly Answer[])[] = [
-  ["name", "email", "team"],
-  ["firstDay", "lastDay", "cover"],
-  [],
-];
-
-const problemWith = (given: Record<Answer, string>, field: Answer) => {
-  const value = given[field].trim();
-  if (value === "") return `${questions[field]} is missing`;
-  if (field === "email" && !/^\S+@\S+$/.test(value)) return "Work email needs an @";
-  if (field === "lastDay" && value < given.firstDay) return "Last day is before the first day";
-  return undefined;
 };
 
 interface Request {

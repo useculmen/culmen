@@ -10,7 +10,16 @@ import "@culmen/css/tabs.css";
 import "@culmen/css/terminal-output.css";
 import "@culmen/css/tree.css";
 import { fileTypeIcon } from "@culmen/icons";
-import { parseDiff, type FileChange } from "@culmen/core";
+import {
+  changedFiles,
+  doneOutput,
+  doneSteps,
+  files,
+  patches,
+  planTitle,
+  workingOutput,
+  workingSteps,
+} from "@culmen/conformance/samples/workspace";
 import type { JSX } from "@solidjs/web";
 import { createSignal, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -27,78 +36,12 @@ import { TerminalOutput } from "../terminal-output/terminal-output.tsx";
 import { Tree, type TreeItemData } from "../tree/tree.tsx";
 import { createNarrow } from "../story-support/narrow.ts";
 
-const file = (path: string): TreeItemData => ({
-  value: path,
-  label: path.slice(path.lastIndexOf("/") + 1),
-});
-
 const fileLabel = (item: TreeItemData) => (
   <span style={{ display: "flex", gap: "0.5rem", "align-items": "center" }}>
     {item.children === undefined && <Icon icon={fileTypeIcon(item.value)} decorative />}
     {item.label}
   </span>
 );
-
-const files: TreeItemData[] = [
-  {
-    value: "src",
-    label: "src",
-    children: [file("src/retry.ts"), file("src/retry.test.ts"), file("src/upload.ts")],
-  },
-  { value: "docs", label: "docs", children: [file("docs/retries.md")] },
-  file("package.json"),
-  file("README.md"),
-];
-
-const patches: Record<string, { status: FileChange["status"]; patch: string }> = {
-  "src/retry.ts": {
-    status: "modified",
-    patch: `@@ -10,6 +10,9 @@ import { wait } from "./wait.ts";
- export async function retry(run, attempts = 3) {
-   for (let attempt = 0; attempt < attempts; attempt++) {
--    await run();
-+    const result = await run();
-+    if (result.ok) return result;
-+    await wait(2 ** attempt * 100);
-   }
-+  throw new Error("The request failed after every attempt.");
- }
-`,
-  },
-  "src/retry.test.ts": {
-    status: "added",
-    patch: `@@ -0,0 +1,9 @@
-+import { expect, test } from "vitest";
-+import { retry } from "./retry.ts";
-+
-+test("stops after the first answer that is ok", async () => {
-+  const answers = [{ ok: false }, { ok: true }, { ok: true }];
-+  let calls = 0;
-+  await retry(async () => answers[calls++]);
-+  expect(calls).toBe(2);
-+});
-`,
-  },
-  "docs/retries.md": {
-    status: "modified",
-    patch: `@@ -4,4 +4,4 @@ # Retries
- 
--Each upload is tried three times without a pause.
-+Each upload is tried three times, with a longer pause each time.
- 
--A failed upload is dropped.
-+An upload that fails every time throws an error.
-`,
-  },
-};
-
-const changedFiles = Object.entries(patches).map(([path, { status, patch }]): FileChange => {
-  const { additions, deletions } = parseDiff(patch);
-  return { path, status, additions, deletions };
-});
-
-const escape = String.fromCharCode(27);
-const paint = (codes: string, text: string) => `${escape}[${codes}m${text}${escape}[0m`;
 
 const rule = "var(--culmen-border-width-hairline) solid var(--culmen-color-border-default)";
 
@@ -256,24 +199,8 @@ export const WorkspaceWorking: Story = {
   render: () => (
     <Workspace
       status={<AgentStatus status="running" label="Running the test suite" />}
-      terminal={
-        <TerminalOutput
-          command="pnpm test"
-          status="running"
-          output={`${paint("1;32", "PASS")} src/retry.test.ts ${paint("2", "(41 ms)")}`}
-        />
-      }
-      plan={
-        <Plan
-          title="Fix the flaky upload test"
-          steps={[
-            { label: "Reproduce the failure", status: "done" },
-            { label: "Find the race in the retry loop", status: "done" },
-            { label: "Write the fix", status: "done" },
-            { label: "Run the full suite", status: "running" },
-          ]}
-        />
-      }
+      terminal={<TerminalOutput command="pnpm test" status="running" output={workingOutput} />}
+      plan={<Plan title={planTitle} steps={workingSteps} />}
       checkpoint={<Checkpoint label="Before the fix" time="10:42" disabled onRestore={() => {}} />}
     />
   ),
@@ -283,28 +210,8 @@ export const WorkspaceReadyForReview: Story = {
   render: () => (
     <Workspace
       status={<AgentStatus status="done" />}
-      terminal={
-        <TerminalOutput
-          command="pnpm test"
-          output={[
-            `${paint("1;32", "PASS")} src/retry.test.ts ${paint("2", "(41 ms)")}`,
-            `${paint("1;32", "PASS")} src/upload.test.ts ${paint("2", "(212 ms)")}`,
-            "",
-            `Tests  ${paint("32", "128 passed")} (128)`,
-          ].join("\n")}
-        />
-      }
-      plan={
-        <Plan
-          title="Fix the flaky upload test"
-          steps={[
-            { label: "Reproduce the failure", status: "done" },
-            { label: "Find the race in the retry loop", status: "done" },
-            { label: "Write the fix", status: "done" },
-            { label: "Run the full suite", status: "done" },
-          ]}
-        />
-      }
+      terminal={<TerminalOutput command="pnpm test" output={doneOutput} />}
+      plan={<Plan title={planTitle} steps={doneSteps} />}
       checkpoint={<Checkpoint label="Before the fix" time="10:42" onRestore={() => {}} />}
     />
   ),

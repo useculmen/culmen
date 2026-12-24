@@ -13,6 +13,7 @@ import "@culmen/css/suggestions.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/tool-call.css";
 import type { Attachment } from "@culmen/core";
+import { answer, pages, sources, type PromptVersion } from "@culmen/conformance/samples/chat";
 import { editIcon } from "@culmen/icons";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush, Show } from "solid-js";
@@ -31,19 +32,6 @@ import { Sources } from "../sources/sources.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
-
-const answer = `Follow new output only while the reader is at the bottom.
-
-- Keep the scroll position when they scroll up to read.
-- Show a **Jump to latest** button once they are away from the end.`;
-
-const sources = [
-  {
-    title: "Scroll anchoring",
-    url: "https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-anchor",
-  },
-  { title: "Feed pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/feed/" },
-];
 
 const turn = { display: "grid", gap: "0.5rem" };
 
@@ -101,11 +89,6 @@ function AnswerActions() {
     />
   );
 }
-
-const pages = [
-  { value: "conversation", label: "Conversation", description: "Components" },
-  { value: "streaming", label: "Streaming replies", description: "Guides" },
-];
 
 const prompt = (streaming = false) => {
   const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
@@ -241,11 +224,6 @@ export const ChatWaitingForApproval: Story = {
       <AgentStatus status="waiting" />,
     ),
 };
-
-interface PromptVersion {
-  prompt: string;
-  response: string;
-}
 
 function EditablePrompt(props: {
   text: string;

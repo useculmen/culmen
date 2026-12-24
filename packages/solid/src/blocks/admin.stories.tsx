@@ -15,7 +15,13 @@ import "@culmen/css/tabs.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
 import "@culmen/css/visually-hidden.css";
-import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
+import {
+  memberFields,
+  members,
+  statusVariant,
+  type Member,
+} from "@culmen/conformance/samples/admin";
+import { matchesFilters, type GridFilter } from "@culmen/core/filter";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -32,25 +38,6 @@ import { Tabs } from "../tabs/tabs.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
-
-interface Member {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  status: "Active" | "Invited" | "Suspended";
-}
-
-const members: Member[] = [
-  { id: "ada", name: "Ada Okafor", email: "ada@acme.io", role: "Owner", status: "Active" },
-  { id: "grace", name: "Grace Lin", email: "grace@acme.io", role: "Admin", status: "Active" },
-  { id: "omar", name: "Omar Haddad", email: "omar@acme.io", role: "Editor", status: "Invited" },
-  { id: "lena", name: "Lena Fischer", email: "lena@acme.io", role: "Editor", status: "Active" },
-  { id: "silas", name: "Silas Reed", email: "silas@acme.io", role: "Viewer", status: "Suspended" },
-  { id: "mona", name: "Mona Castillo", email: "mona@acme.io", role: "Viewer", status: "Active" },
-];
-
-const statusVariant = { Active: "success", Invited: "accent", Suspended: "danger" } as const;
 
 const stack = { display: "grid", gap: "1.25rem" };
 
@@ -98,11 +85,6 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
-
-const memberFields: FilterField[] = [
-  { key: "role", label: "Role", options: ["Owner", "Admin", "Editor", "Viewer"] },
-  { key: "status", label: "Status", options: ["Active", "Invited", "Suspended"] },
-];
 
 function Members(props: {
   filters?: readonly GridFilter[];

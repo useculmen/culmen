@@ -34,12 +34,11 @@ import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import type { ActivityEntry, Scope } from "@culmen/core";
+import type { ActivityEntry } from "@culmen/core";
 import { isFocusLost } from "@culmen/core/controls";
-import type { IconName } from "@culmen/icons";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { matchesFilters, type FilterField, type GridFilter } from "@culmen/core/filter";
+import { matchesFilters } from "@culmen/core/filter";
 import { browserStorage, urlFilters, urlFlag, urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -78,139 +77,33 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
-import { listClosed } from "./list-closed.ts";
-
-const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
-const priorities = ["Urgent", "High", "Medium", "Low"] as const;
-const people = ["Ada Okafor", "Grace Lin", "Omar Haddad", "Lena Fischer"] as const;
-
-const filterFields: FilterField[] = [
-  { key: "priority", label: "Priority", options: [...priorities] },
-  { key: "assignee", label: "Assignee", options: [...people] },
-];
-
-interface Issue {
-  id: string;
-  title: string;
-  status: (typeof statuses)[number];
-  priority: (typeof priorities)[number];
-  assignee: (typeof people)[number];
-  summary: string;
-}
-
-const firstIssues: Issue[] = [
-  {
-    id: "CUL-142",
-    title: "Uploads retry forever after a 500",
-    status: "In progress",
-    priority: "Urgent",
-    assignee: "Ada Okafor",
-    summary:
-      "A failed upload is retried with no limit and no delay. Stop after three attempts, wait longer before each one, and show the error when the last attempt fails.",
-  },
-  {
-    id: "CUL-139",
-    title: "Date range picker ignores the minimum stay",
-    status: "In progress",
-    priority: "High",
-    assignee: "Grace Lin",
-    summary: "A range shorter than the minimum can still be picked with the keyboard.",
-  },
-  {
-    id: "CUL-137",
-    title: "Add retry settings to the workspace page",
-    status: "Todo",
-    priority: "Medium",
-    assignee: "Omar Haddad",
-    summary: "Admins need to set how many times a failed upload is retried.",
-  },
-  {
-    id: "CUL-131",
-    title: "Sidebar loses focus when it collapses",
-    status: "Todo",
-    priority: "High",
-    assignee: "Lena Fischer",
-    summary: "Focus moves to the page body when the sidebar collapses to icons.",
-  },
-  {
-    id: "CUL-128",
-    title: "Export the audit log as CSV",
-    status: "Backlog",
-    priority: "Low",
-    assignee: "Omar Haddad",
-    summary: "Compliance asked for a monthly export of every admin action.",
-  },
-  {
-    id: "CUL-120",
-    title: "Announce toast messages to screen readers",
-    status: "Done",
-    priority: "Medium",
-    assignee: "Ada Okafor",
-    summary: "Toasts are now announced politely, and errors assertively.",
-  },
-];
-
-const meridianIssues: Issue[] = [
-  {
-    id: "MER-24",
-    title: "Map tiles load twice on a slow connection",
-    status: "In progress",
-    priority: "High",
-    assignee: "Lena Fischer",
-    summary: "The second request starts before the first one ends. Reuse the first.",
-  },
-  {
-    id: "MER-21",
-    title: "Remember the last route",
-    status: "Todo",
-    priority: "Medium",
-    assignee: "Grace Lin",
-    summary: "Drivers plan the same route each morning and enter it again.",
-  },
-];
-
-const projects: readonly Scope[] = [
-  { value: "CUL", label: "Culmen", description: "Design system" },
-  { value: "MER", label: "Meridian", description: "Maps and routes" },
-];
-
-const fields = {
-  status: { label: "Status", options: statuses, key: "s" },
-  priority: { label: "Priority", options: priorities, key: "p" },
-  assignee: { label: "Assignee", options: people, key: "a" },
-} as const;
-
-type Field = keyof typeof fields;
-
-const fieldNames = Object.keys(fields) as Field[];
-
-const stages = ["Backlog", "Todo", "In progress", "Done"] as const satisfies Issue["status"][];
-
-const views = [
-  { value: "active", label: "Active", icon: "circle-dot", statuses: ["In progress", "Todo"] },
-  { value: "backlog", label: "Backlog", icon: "circle-dashed", statuses: ["Backlog"] },
-  { value: "all", label: "All issues", icon: "list", statuses: [...statuses] },
-] as const;
-
-type ViewName = (typeof views)[number]["value"];
-
-type Layout = "list" | "board";
-
-interface Place {
-  view: ViewName;
-  layout: Layout;
-  issue: string | null;
-  query: string;
-  filters: readonly GridFilter[];
-}
-
-const statusIcon: Record<Issue["status"], { name: IconName; color: string }> = {
-  "In progress": { name: "circle-dot", color: "var(--culmen-color-warning-text)" },
-  Todo: { name: "circle", color: "var(--culmen-color-fg-muted)" },
-  Backlog: { name: "circle-dashed", color: "var(--culmen-color-fg-muted)" },
-  Done: { name: "success", color: "var(--culmen-color-success-text)" },
-};
+import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
+import { initials } from "@culmen/conformance/samples/initials";
+import { listClosed } from "@culmen/conformance/samples/list-closed";
+import {
+  fieldLabel,
+  fieldNames,
+  fields,
+  filterFields,
+  firstIssues,
+  groupId,
+  meridianIssues,
+  people,
+  priorities,
+  priorityVariant,
+  projects,
+  rowId,
+  stages,
+  statuses,
+  statusIcon,
+  thousandIssues,
+  views,
+  type Field,
+  type Issue,
+  type Layout,
+  type Load,
+  type Place,
+} from "@culmen/conformance/samples/tracker";
 
 function StatusIcon(props: { status: Issue["status"] }) {
   return (
@@ -223,33 +116,11 @@ function StatusIcon(props: { status: Issue["status"] }) {
   );
 }
 
-const priorityVariant = {
-  Urgent: "danger",
-  High: "warning",
-  Medium: "accent",
-  Low: "neutral",
-} as const;
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("");
-
-const fieldLabel = (issue: Issue, field: Field) =>
-  `${fields[field].label} of ${issue.id}: ${issue[field]}`;
-
-const groupId = (status: Issue["status"]) => `group-${status.replace(" ", "-")}`;
-
-const rowId = (id: string) => `issue-${id}`;
-
 const muted = { color: "var(--culmen-color-fg-muted)" };
 
 const border = "1px solid var(--culmen-color-border-default)";
 
 const settings = { source: browserStorage("tracker-example") };
-
-type Load = "ready" | "loading" | "failed";
 
 function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
   const given = untrack(() => props.issues ?? [...firstIssues, ...meridianIssues]);
@@ -1070,17 +941,6 @@ export const TrackerIssueOpen: Story = {
   parameters: { phoneHeight: 896 },
   render: () => <Tracker initial={{ issue: "CUL-142" }} />,
 };
-
-const thousandIssues: Issue[] = Array.from({ length: 1000 }, (_, index) => {
-  const from = firstIssues[index % firstIssues.length]!;
-  return {
-    ...from,
-    id: `CUL-${2000 - index}`,
-    status: statuses[index % statuses.length]!,
-    priority: priorities[(index >> 2) % priorities.length]!,
-    assignee: people[(index >> 4) % people.length]!,
-  };
-});
 
 export const TrackerThousandIssues: Story = {
   render: () => <Tracker issues={thousandIssues} initial={{ view: "all" }} />,

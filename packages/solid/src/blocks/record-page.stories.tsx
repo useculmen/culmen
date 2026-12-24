@@ -11,7 +11,19 @@ import "@culmen/css/link.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/table.css";
 import "@culmen/css/text.css";
-import type { ActivityEntry } from "@culmen/core";
+import {
+  deliveryPrice,
+  history,
+  items,
+  itemsCount,
+  itemsTotal,
+  latest,
+  paid,
+  statusVariant,
+  tax,
+  usd,
+  type Status,
+} from "@culmen/conformance/samples/record-page";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -28,58 +40,6 @@ import { Link } from "../link/link.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Table } from "../table/table.tsx";
 import { Text } from "../text/text.tsx";
-
-const statusVariant = { Packed: "accent", Shipped: "success", Cancelled: "danger" } as const;
-
-type Status = keyof typeof statusVariant;
-
-interface Item {
-  sku: string;
-  name: string;
-  quantity: number;
-  price: number;
-}
-
-const items: Item[] = [
-  { sku: "TP-30-GRN", name: "Trail pack 30 L, green", quantity: 1, price: 45 },
-  { sku: "RT-2", name: "Ridge tent, two person", quantity: 1, price: 90 },
-  { sku: "CB-1L", name: "Canyon bottle 1 L", quantity: 2, price: 15 },
-  { sku: "SS-1", name: "Summit stove", quantity: 1, price: 35 },
-];
-
-const deliveryPrice = 8;
-const tax = 16.64;
-const itemsCount = items.reduce((sum, { quantity }) => sum + quantity, 0);
-const itemsTotal = items.reduce((sum, { quantity, price }) => sum + quantity * price, 0);
-
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const paid = usd.format(itemsTotal + deliveryPrice + tax);
-
-const history: ActivityEntry[] = [
-  { title: "Mona Castillo placed the order", time: "Mar 9, 10:42" },
-  { title: "Payment received", detail: `${paid} by card`, time: "Mar 9, 10:43", tone: "success" },
-  {
-    title: "Omar Haddad changed the address",
-    detail: "The customer asked for delivery to their office.",
-    time: "Mar 10, 09:15",
-  },
-  { title: "Ada Okafor packed 5 items", detail: "One parcel, 6.4 kg", time: "Mar 11, 14:20" },
-];
-
-const shippedEntry: ActivityEntry = {
-  title: "You marked the order as shipped",
-  time: "Mar 12, 11:05",
-  tone: "success",
-};
-
-const cancelledEntry: ActivityEntry = {
-  title: "You cancelled the order",
-  detail: `The refund of ${paid} has started.`,
-  time: "Mar 12, 11:05",
-  tone: "danger",
-};
-
-const latest = { Packed: [], Shipped: [shippedEntry], Cancelled: [cancelledEntry] };
 
 const fields = {
   "--culmen-description-list-term-size": "5rem",

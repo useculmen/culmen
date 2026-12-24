@@ -10,7 +10,20 @@ import "@culmen/css/sidebar.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tooltip.css";
-import type { Scope } from "@culmen/core";
+import {
+  dollars,
+  iconPaths,
+  main,
+  nameOf,
+  organizations,
+  projects,
+  revenue,
+  rows,
+  sectionPages,
+  sections,
+  stats,
+  teams,
+} from "@culmen/conformance/samples/app-shell";
 import { createSignal, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -24,7 +37,7 @@ import { Sidebar, type SidebarRootProps } from "../sidebar/sidebar.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
 
-const icon = (...paths: string[]) => (
+const icon = (paths: readonly string[]) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -36,72 +49,6 @@ const icon = (...paths: string[]) => (
     <For each={paths}>{(d) => <path d={d} />}</For>
   </svg>
 );
-
-const icons = {
-  home: () => icon("M5 12h-2l9 -9l9 9h-2", "M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"),
-  inbox: () =>
-    icon(
-      "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
-      "M4 13h3l3 3h4l3 -3h3",
-    ),
-  folder: () =>
-    icon("M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"),
-  chart: () => icon("M4 20v-6", "M10 20v-12", "M16 20v-8", "M22 20h-20"),
-  team: () =>
-    icon(
-      "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
-      "M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2",
-      "M16 3.13a4 4 0 0 1 0 7.75",
-    ),
-  settings: () =>
-    icon(
-      "M4 6h8",
-      "M16 6h4",
-      "M4 12h2",
-      "M10 12h10",
-      "M4 18h11",
-      "M19 18h1",
-      "M14 4v4",
-      "M8 10v4",
-      "M17 16v4",
-    ),
-};
-
-const main: { label: string; icon: () => JSX.Element; badge?: string }[] = [
-  { label: "Home", icon: icons.home },
-  { label: "Inbox", icon: icons.inbox, badge: "12" },
-  { label: "Reports", icon: icons.chart },
-  { label: "Team", icon: icons.team },
-];
-
-const organizations: readonly Scope[] = [
-  { value: "acme", label: "Acme Inc", description: "Enterprise plan" },
-  { value: "northwind", label: "Northwind", description: "Team plan" },
-];
-
-const teams: Readonly<Record<string, readonly [Scope, ...Scope[]]>> = {
-  acme: [
-    { value: "design", label: "Design", description: "8 members" },
-    { value: "platform", label: "Platform", description: "14 members" },
-  ],
-  northwind: [{ value: "orders", label: "Orders", description: "5 members" }],
-};
-
-const projects: Readonly<Record<string, readonly [Scope, ...Scope[]]>> = {
-  design: [
-    { value: "culmen", label: "Culmen" },
-    { value: "meridian", label: "Meridian" },
-    { value: "atlas", label: "Atlas" },
-  ],
-  platform: [
-    { value: "gateway", label: "Gateway" },
-    { value: "billing", label: "Billing" },
-  ],
-  orders: [{ value: "tracking", label: "Order tracking" }],
-};
-
-const nameOf = (scopes: readonly Scope[], value: string) =>
-  scopes.find((scope) => scope.value === value)?.label;
 
 const createPlace = () => {
   const [organization, setOrganization] = createSignal("acme");
@@ -153,7 +100,7 @@ const Account = () => (
   <Sidebar.Footer>
     <Sidebar.Menu>
       <Sidebar.MenuItem>
-        <Sidebar.MenuLink href="#" icon={icons.settings()}>
+        <Sidebar.MenuLink href="#" icon={icon(iconPaths.settings)}>
           Settings
         </Sidebar.MenuLink>
       </Sidebar.MenuItem>
@@ -169,7 +116,7 @@ const MainGroup = (props: { atHome: boolean }) => (
           <Sidebar.MenuItem>
             <Sidebar.MenuLink
               href="#"
-              icon={item.icon()}
+              icon={icon(iconPaths[item.icon])}
               current={props.atHome && index() === 0}
               {...(item.badge ? { badge: item.badge } : {})}
             >
@@ -190,7 +137,7 @@ const ProjectsGroup = (props: { place: Place; atHome: boolean }) => (
           <Sidebar.MenuItem>
             <Sidebar.MenuLink
               href="#"
-              icon={icons.folder()}
+              icon={icon(iconPaths.folder)}
               current={!props.atHome && project().value === props.place.project()}
             >
               {project().label}
@@ -322,7 +269,7 @@ function SectionsLayout() {
       <Sidebar.Root>
         <Organization place={place} />
         <Sidebar.Content>
-          <For each={["Getting started", "Components", "Blocks"]}>
+          <For each={sections}>
             {(section, index) => (
               <Collapsible.Root defaultOpen={index() < 2}>
                 <Sidebar.Group>
@@ -331,7 +278,7 @@ function SectionsLayout() {
                   </Collapsible.Trigger>
                   <Collapsible.Panel>
                     <Sidebar.SubMenu>
-                      <For each={["Overview", "Installation", "Theming"]}>
+                      <For each={sectionPages}>
                         {(page, at) => (
                           <Sidebar.MenuItem>
                             <Sidebar.MenuLink href="#" current={index() === 0 && at() === 1}>
@@ -371,40 +318,6 @@ export const InsetWithBreadcrumb: Story = {
 };
 
 export const EndSide: Story = { render: () => <Layout side="end" /> };
-
-const rows = [
-  { name: "Checkout redesign", owner: "Priya", status: "In review", points: 8 },
-  { name: "Sidebar keyboard", owner: "Sam", status: "Done", points: 3 },
-  { name: "Billing export", owner: "Lee", status: "In progress", points: 5 },
-  { name: "Audit log", owner: "Ana", status: "Planned", points: 13 },
-];
-
-const stats = [
-  {
-    label: "Revenue",
-    value: "$45,231",
-    note: "+20.1% from last month",
-    tone: "positive",
-    trend: "up",
-  },
-  { label: "Active users", value: "2,350", note: "+180 this week", tone: "positive", trend: "up" },
-  { label: "Open issues", value: "12", note: "4 need review", tone: "neutral", trend: undefined },
-] as const;
-
-const revenue = [
-  { month: "Jan", value: 29400 },
-  { month: "Feb", value: 31800 },
-  { month: "Mar", value: 30600 },
-  { month: "Apr", value: 36200 },
-  { month: "May", value: 37650 },
-  { month: "Jun", value: 45231 },
-];
-
-const dollars = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
 
 export const Dashboard: Story = {
   parameters: { screenshot: { width: 1024, height: 820 }, phoneHeight: 1300 },
