@@ -1,6 +1,6 @@
 {
   "name": "@culmen/react",
-  "version": "0.0.0",
+  "version": "0.6.0",
   "description": "Styled, accessible React components for Culmen",
   "keywords": [
     "accessibility",

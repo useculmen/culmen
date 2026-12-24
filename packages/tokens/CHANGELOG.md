@@ -1,5 +1,13 @@
 # @culmen/tokens
 
+## 0.6.0
+
+### Minor Changes
+
+- fde038d: The letters of large headings sit slightly closer together in Heading, Prose, Markdown and A2uiSurface. New tokens, `--culmen-font-letter-spacing-600`, `-700` and `-800`, go with the three font sizes of the same name.
+- 91ff13b: Add `defineTheme` in `@culmen/tokens/define-theme`, which works out a readable theme for light and dark mode from a brand color.
+- 1e9825f: Add `--culmen-color-raised-*` for popups, which are lighter than a card in dark mode, and `--culmen-color-accent-border` for edges, lines and dots in the accent color. The focus ring follows it. In dark mode `--culmen-color-bg-pressed` is a little darker, so a border on it shows.
+
 ## 0.5.0
 
 ### Minor Changes
