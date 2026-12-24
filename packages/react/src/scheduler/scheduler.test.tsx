@@ -244,3 +244,62 @@ test("an event goes back when the app takes a move but never stores it", async (
   expect(label()).toContain("Mar 24");
   await expect.poll(label, { timeout: 3000 }).toContain("Mar 23");
 });
+
+const { timeZone: _, ...ownFixture } = schedulerFixture;
+
+const showFixture = (
+  props: Partial<SchedulerProps<ScheduledEvent>>,
+  fixture: SchedulerProps<ScheduledEvent> = schedulerFixture,
+) => {
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = mount(<Scheduler {...fixture} {...props} />, host);
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  return (id: string) => host.querySelector<HTMLElement>(`[data-span-id="${id}"]`)!;
+};
+
+test("times are on the clock of the browser unless the app names a zone", () => {
+  const zone = vi
+    .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+    .mockReturnValue({ timeZone: "Asia/Kolkata" } as Intl.ResolvedDateTimeFormatOptions);
+  onTestFinished(() => zone.mockRestore());
+  expect(showFixture({}, ownFixture)("lunch").textContent).toContain("5:30");
+  expect(showFixture({})("lunch").textContent).toContain("12:00");
+});
+
+test("a drop says the times that the app gave the event", async () => {
+  const { part, setEvents } = show(defaultEvents, (events) =>
+    setEvents(
+      events.map((event) =>
+        event.id === "standup"
+          ? { ...event, start: "2027-03-22T14:00", end: "2027-03-22T14:30" }
+          : event,
+      ),
+    ),
+  );
+  part("standup").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect
+    .poll(() => document.querySelector('[data-ui-sdk-announcer="assertive"]')?.textContent)
+    .toContain("2:00 – 2:30 PM");
+});
+
+const dialog = () => document.querySelector('[role="dialog"]');
+
+test("the app can show an event in its own way, or close what it added", async () => {
+  const part = showFixture({
+    onEventPress: (event, details) => {
+      if (event.id === "lunch") details.cancel();
+    },
+    children: (event, { close }) => <button onClick={close}>Leave {event.title}</button>,
+  });
+  await userEvent.click(part("standup"));
+  await expect.poll(dialog).not.toBeNull();
+  await userEvent.click(dialog()!.querySelector("button")!);
+  await expect.poll(dialog).toBeNull();
+  await userEvent.click(part("lunch"));
+  expect(dialog()).toBeNull();
+});

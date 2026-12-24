@@ -5,9 +5,11 @@ import {
   changeEvents,
   formatEvents,
   formatPeriod,
+  landedEvent,
   pressChange,
   scheduleViews,
   stepDate,
+  type EventMove,
   type EventMoveRequest,
   type ScheduledEvent,
   type ScheduleResource,
@@ -29,7 +31,7 @@ import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
 import { useMoving, type MovingStore } from "./moving.ts";
 import { Part } from "./part.tsx";
-import { todayOf } from "./schedule-clock.ts";
+import { todayOf, useFirstDate, useTimeZone } from "./schedule-clock.ts";
 import type { ScheduleProps } from "./schedule-types.ts";
 import { useSpeaker } from "./speak.ts";
 import { useStableActions } from "./stable-actions.ts";
@@ -42,6 +44,21 @@ type LoadedEditor = Awaited<ReturnType<typeof loadEditor>>;
 
 export type TimeHandle = PrimitiveHandle<typeof timePrimitive>;
 
+const createLanding = <T extends ScheduledEvent>() => {
+  let last: EventMove | undefined;
+  return {
+    note: (move: EventMove | undefined) => {
+      last = move;
+    },
+    find: (events: readonly T[]) =>
+      last &&
+      landedEvent(
+        events.find(({ id }) => id === last!.event),
+        last,
+      ),
+  };
+};
+
 export function useSchedule<T extends ScheduledEvent>({
   events: givenEvents,
   defaultEvents,
@@ -52,22 +69,24 @@ export function useSchedule<T extends ScheduledEvent>({
   date: givenDate,
   defaultDate,
   onDateChange,
-  timeZone = "UTC",
+  timeZone: givenTimeZone,
   now,
   editable = true,
+  onEventPress,
 }: ScheduleProps<T>) {
   const { t, locale } = useMessages(schedulerMessages);
   const isHydrated = useHydrated();
   const [ownEvents, setOwnEvents] = useState<readonly T[]>(() => defaultEvents ?? []);
   const [ownView, setOwnView] = useState(defaultView);
-  const [ownDate, setOwnDate] = useState(
-    () => defaultDate ?? todayOf({ now, timeZone }) ?? todayOf({ now: undefined, timeZone })!,
-  );
+  const timeZone = useTimeZone(givenTimeZone);
+  const firstDate = useFirstDate({ now, timeZone });
+  const [ownDate, setOwnDate] = useState(defaultDate);
+  const [landing] = useState(createLanding<T>);
   const [Editor, setEditor] = useState<LoadedEditor>();
   const [opened, setOpened] = useState<{ event: string; anchor: HTMLElement } | null>(null);
   const isWaiting = !isHydrated && (givenDate ?? defaultDate ?? now) === undefined;
   const events = givenEvents ?? ownEvents;
-  const date = isWaiting ? "" : (givenDate ?? ownDate);
+  const date = isWaiting ? "" : (givenDate ?? ownDate ?? firstDate);
   const format = useMemo(() => formatEvents({ timeZone, locale }), [timeZone, locale]);
 
   const actions = useStableActions({
@@ -79,7 +98,13 @@ export function useSchedule<T extends ScheduledEvent>({
       onViewChange?.(next, details);
       if (!details.canceled) setOwnView(next);
     },
-    open: (event: string, anchor: HTMLElement) => {
+    open: (event: string, anchor: HTMLElement, pressed: globalThis.MouseEvent) => {
+      const details = pressChange(pressed);
+      onEventPress?.(
+        events.find(({ id }) => id === event)!,
+        details,
+      );
+      if (details.canceled) return;
       setOpened({ event, anchor });
       if (Editor) return;
       void loadEditor().then(setEditor, (error: unknown) => {
@@ -101,9 +126,11 @@ export function useSchedule<T extends ScheduledEvent>({
     canMove: (event: T) => (typeof editable === "function" ? editable(event) : editable),
     change: (request: EventMoveRequest | undefined, details: ChangeDetails) => {
       const result = changeEvents(events, request, details, { timeZone }, onEventsChange);
+      landing.note(result.move);
       if (result.answer === "moved") setOwnEvents(result.events);
       return result.answer;
     },
+    landed: () => landing.find(events),
     Editor,
     opened,
     close: (event: string) => setOpened((last) => (last?.event === event ? null : last)),
@@ -219,7 +246,7 @@ export function EventButton({
       data-tone={tone}
       data-starts-before={startsBefore ? "" : undefined}
       data-ends-after={endsAfter ? "" : undefined}
-      onClick={({ currentTarget }) => actions.open(event, currentTarget)}
+      onClick={({ currentTarget, nativeEvent }) => actions.open(event, currentTarget, nativeEvent)}
     >
       {isResizable && !startsBefore && (
         <span className="culmen-scheduler__edge" data-span-edge="start" />
@@ -339,7 +366,7 @@ export function ScheduleDetails<T extends ScheduledEvent>({
   resourceLabel?: string | undefined;
   returnTo: (event: string) => HTMLElement | undefined;
   onClose: (cause: Event | undefined) => void;
-  children: ((event: T) => ReactNode) | undefined;
+  children: ScheduleProps<T>["children"];
 }) {
   const event = opened && events.find(({ id }) => id === opened.event);
   if (!Editor || !event) return null;
@@ -362,7 +389,7 @@ export function ScheduleDetails<T extends ScheduledEvent>({
         close(event.id);
       }}
     >
-      {children?.(event)}
+      {(closeEditor) => children?.(event, { close: closeEditor })}
     </Editor.SchedulerEditor>
   );
 }

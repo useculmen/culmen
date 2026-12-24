@@ -33,7 +33,7 @@ export interface SchedulerEditorProps {
   resourceLabel: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => EventChangeAnswer;
   onClose: (event: Event | undefined) => void;
-  children?: ReactNode;
+  children?: (close: () => void) => ReactNode;
 }
 
 export function SchedulerEditor({
@@ -64,6 +64,10 @@ export function SchedulerEditor({
   const [problem, setProblem] = useState<"order" | "refused" | null>(null);
   const fields = isEditable ? eventFields(event, edits, { timeZone }) : undefined;
   const owner = eventOwner(event, edits, resources);
+  const refusal = {
+    invalid: problem !== null,
+    error: problem ? t(`scheduler.${problem}`) : undefined,
+  };
   const language = locale === undefined ? {} : { locale };
   const set = (name: EventField) => (value: string | null) => {
     if (value === null) return;
@@ -91,7 +95,7 @@ export function SchedulerEditor({
       >
         <Title>{event.title}</Title>
         <Description>{when}</Description>
-        {children}
+        {children?.(() => void controller.close())}
         {fields && (
           <form className="culmen-scheduler__form" onSubmit={submit}>
             {resources && (
@@ -110,6 +114,7 @@ export function SchedulerEditor({
               label={t("scheduler.startDate")}
               {...language}
               value={fields.start}
+              {...(event.keepsLength && refusal)}
               onValueChange={set("start")}
             />
             {!fields.allDay && (
@@ -120,23 +125,26 @@ export function SchedulerEditor({
                 onValueChange={set("startTime")}
               />
             )}
-            <DatePicker
-              size="sm"
-              label={t("scheduler.endDate")}
-              {...language}
-              value={fields.end}
-              invalid={problem !== null}
-              error={problem ? t(`scheduler.${problem}`) : undefined}
-              onValueChange={set("end")}
-            />
-            {!fields.allDay && (
-              <TimeField
-                size="sm"
-                label={t("scheduler.endTime")}
-                value={fields.endTime}
-                invalid={problem !== null}
-                onValueChange={set("endTime")}
-              />
+            {!event.keepsLength && (
+              <>
+                <DatePicker
+                  size="sm"
+                  label={t("scheduler.endDate")}
+                  {...language}
+                  value={fields.end}
+                  {...refusal}
+                  onValueChange={set("end")}
+                />
+                {!fields.allDay && (
+                  <TimeField
+                    size="sm"
+                    label={t("scheduler.endTime")}
+                    value={fields.endTime}
+                    invalid={problem !== null}
+                    onValueChange={set("endTime")}
+                  />
+                )}
+              </>
             )}
             <Button type="submit" size="sm">
               {t("scheduler.save")}

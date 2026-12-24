@@ -21,5 +21,6 @@ export interface ScheduleProps<T extends ScheduledEvent> {
   now?: string | undefined;
   editable?: boolean | ((event: T) => boolean) | undefined;
   toolbar?: ReactNode;
-  children?: ((event: T) => ReactNode) | undefined;
+  onEventPress?: ((event: T, details: ChangeDetails) => void) | undefined;
+  children?: ((event: T, popover: { close: () => void }) => ReactNode) | undefined;
 }

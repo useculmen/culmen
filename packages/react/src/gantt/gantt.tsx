@@ -100,6 +100,7 @@ export function Gantt<T extends GanttTask>({
   editable = true,
   critical = false,
   toolbar,
+  onTaskPress,
   children,
   className,
   ref,
@@ -209,7 +210,9 @@ export function Gantt<T extends GanttTask>({
     setCell(task, column);
     queueMicrotask(() => focusGanttCell(root.current, task, column));
   };
-  const open = (task: string, anchor: HTMLElement) => {
+  const open = (task: string, anchor: HTMLElement, details: ChangeDetails) => {
+    onTaskPress?.(plan.row(task)!.task, details);
+    if (details.canceled) return;
     store.set({ opened: { task, anchor } });
     if (store.get().editor) return;
     void loadEditor().then(
@@ -247,7 +250,8 @@ export function Gantt<T extends GanttTask>({
     isCollapsed: (task: string) => collapsed.has(task),
     toggle: (task: string, event: globalThis.KeyboardEvent) =>
       toggle(task, createChange("toggle-key", { source: "keyboard", event })),
-    open,
+    open: (task: string, target: HTMLElement, event: globalThis.KeyboardEvent) =>
+      open(task, target, createChange("press", { source: "keyboard", event })),
     focus: focusCell,
   });
   const [keys] = useState(() => createGanttKeys(host));
@@ -260,14 +264,14 @@ export function Gantt<T extends GanttTask>({
     enter: setCell,
     leaveTimeline: () => engine.api.release(),
     pressToggle: (task: string, event: MouseEvent) => toggle(task, pressed(event, "toggle-press")),
-    pressName: (task: string) => {
+    pressName: (task: string, event: MouseEvent) => {
       const cell = ganttCell(root.current, task, "task");
-      if (cell) open(task, cell);
+      if (cell) open(task, cell, pressed(event, "press"));
     },
-    pressBar: (task: string) => {
+    pressBar: (task: string, event: MouseEvent) => {
       const cell = ganttCell(root.current, task, "timeline");
       setCell(task, "timeline");
-      if (cell) open(task, cell);
+      if (cell) open(task, cell, pressed(event, "press"));
     },
     goTo: keys.goTo,
     keepScroll: (rows: string) => {

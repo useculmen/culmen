@@ -13,7 +13,7 @@ export interface GanttActions {
   leaveTimeline: () => void;
   pressToggle: (task: string, event: MouseEvent) => void;
   pressName: (task: string, event: MouseEvent) => void;
-  pressBar: (task: string) => void;
+  pressBar: (task: string, event: MouseEvent) => void;
   goTo: (task: string, from: string) => void;
 }
 

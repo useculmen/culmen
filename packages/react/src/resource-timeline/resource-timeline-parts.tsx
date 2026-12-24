@@ -126,7 +126,9 @@ export function Events<T extends ScheduledEvent>({
             owner={nameOf(event.resource)}
             byHour={byHour}
             isOpened={opened === event.id}
-            isResizable={canMove(event) && byHour === event.start.includes("T")}
+            isResizable={
+              canMove(event) && !event.keepsLength && byHour === event.start.includes("T")
+            }
             startsBefore={part.startsBefore}
             endsAfter={part.endsAfter}
             row={place.row}

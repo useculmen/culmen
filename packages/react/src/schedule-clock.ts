@@ -1,5 +1,5 @@
 import { clockOf, readTime } from "@culmen/core/engines/time";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 export interface ClockProps {
   now: string | undefined;
@@ -16,6 +16,19 @@ const everyMinute = (listener: () => void) => {
 const never = () => () => {};
 
 const startOfMinute = () => Math.floor(Date.now() / minute) * minute;
+
+const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+export const useTimeZone = (given: string | undefined) => {
+  const own = useSyncExternalStore(never, localZone, () => "UTC");
+  return given ?? own;
+};
+
+export const useFirstDate = ({ now, timeZone }: ClockProps) => {
+  const [first] = useState(() => ({ now, time: Date.now() }));
+  const time = first.now === undefined ? undefined : readTime(first.now, { timeZone });
+  return clockOf(time ?? first.time, { timeZone }).date;
+};
 
 export const todayOf = ({ now, timeZone }: ClockProps) => {
   const time = now === undefined ? Date.now() : readTime(now, { timeZone });

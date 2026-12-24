@@ -36,7 +36,7 @@ export function GanttBar({ handle, actions, task, bar }: GanttBarProps) {
       data-tone={bar.isDanger ? "danger" : undefined}
       data-critical={bar.isCritical ? "" : undefined}
       data-changed={bar.isChanged ? "" : undefined}
-      onClick={() => actions.pressBar(task)}
+      onClick={(event) => actions.pressBar(task, event)}
     >
       {bar.progress > 0 && (
         <span

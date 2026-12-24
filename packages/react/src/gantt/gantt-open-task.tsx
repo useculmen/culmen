@@ -8,15 +8,16 @@ import {
   type GanttTask,
   type TaskMoveRequest,
 } from "@culmen/core/engines/time";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { useMessages } from "../locale/locale.tsx";
 import { useGanttState, type GanttChart, type GanttPlanView } from "./gantt-state.ts";
+import type { GanttProps } from "./types.ts";
 
 interface OpenTaskProps<T extends GanttTask> {
   chart: GanttChart;
   view: GanttPlanView<T>;
   editable: boolean | ((task: T) => boolean);
-  content: ((task: T) => ReactNode) | undefined;
+  content: GanttProps<T>["children"];
   onVisit: (task: string, from: string) => void;
   onMove: (request: TaskMoveRequest, event: Event) => string | undefined;
   returnTo: () => HTMLElement | undefined;
@@ -62,7 +63,7 @@ export function GanttOpenTask<T extends GanttTask>({
         if (store.get().opened?.task === task.id) store.set({ opened: null });
       }}
     >
-      {content?.(task)}
+      {(close) => content?.(task, { close })}
     </editor.GanttEditor>
   );
 }

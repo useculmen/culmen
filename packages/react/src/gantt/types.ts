@@ -26,5 +26,6 @@ export interface GanttProps<T extends GanttTask> extends Omit<ComponentProps<"di
   editable?: boolean | ((task: T) => boolean) | undefined;
   critical?: boolean | undefined;
   toolbar?: ReactNode;
-  children?: ((task: T) => ReactNode) | undefined;
+  onTaskPress?: ((task: T, details: ChangeDetails) => void) | undefined;
+  children?: ((task: T, popover: { close: () => void }) => ReactNode) | undefined;
 }

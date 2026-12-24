@@ -54,6 +54,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
   startHour = 8,
   now,
   editable,
+  onEventPress,
   onSlotSelect,
   toolbar,
   children,
@@ -74,6 +75,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     timeZone: givenTimeZone,
     now,
     editable,
+    onEventPress,
   });
   const { t, locale, timeZone, clock, events, date, view, format, canMove, opened, actions } =
     calendar;
@@ -97,6 +99,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
       events,
       canMove,
       change: calendar.change,
+      landed: calendar.landed,
       beside: (part, key) => plan.show(store.get().moving).arrangement.beside(part, key),
       draw:
         onSlotSelect && !opened

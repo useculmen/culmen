@@ -116,6 +116,7 @@ export function Scheduler<T extends ScheduledEvent>({
   startHour = 8,
   now,
   editable,
+  onEventPress,
   onSlotSelect,
   toolbar,
   children,
@@ -137,6 +138,7 @@ export function Scheduler<T extends ScheduledEvent>({
     timeZone: givenTimeZone,
     now,
     editable,
+    onEventPress,
   });
   const { t, locale, timeZone, clock, events, date, view, format, canMove, opened, actions } =
     calendar;
@@ -156,6 +158,7 @@ export function Scheduler<T extends ScheduledEvent>({
       events,
       canMove,
       change: calendar.change,
+      landed: calendar.landed,
       beside: (part, key) => plan.show(store.get().moving).arrangement.beside(part, key),
       draw:
         onSlotSelect && !opened
