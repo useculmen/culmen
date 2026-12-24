@@ -15,7 +15,8 @@ describeGenerativeMarkdown((props, container) => {
   return dispose;
 });
 
-type Props = GenerativeMarkdownContract & Pick<GenerativeMarkdownProps, "mention">;
+type Props = GenerativeMarkdownContract &
+  Pick<GenerativeMarkdownProps, "mention" | "math" | "diagram">;
 
 describe("GenerativeMarkdown", () => {
   let dispose: (() => void) | undefined;
@@ -120,5 +121,15 @@ describe("GenerativeMarkdown", () => {
     expect(container.querySelector("a")).toBe(mention);
     expect(document.activeElement).toBe(mention);
     expect(container.textContent).toContain("Then ship.");
+  });
+
+  test("draws math and diagrams with the libraries the app passes", async () => {
+    const { container } = mount({
+      children: 'Take $x^2$\n\n<Badge>New</Badge>\n\n```mermaid\npie\n  "a" : 1\n```',
+      math: () => import("temml"),
+      diagram: () => import("mermaid"),
+    });
+    await expect.poll(() => container.querySelector("math msup")).not.toBeNull();
+    await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
   });
 });

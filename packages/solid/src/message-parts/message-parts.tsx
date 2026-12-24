@@ -24,7 +24,10 @@ import { Sources } from "../sources/sources.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { ToolCallGroup } from "../tool-call-group/tool-call-group.tsx";
 
-type MarkdownOptions = Pick<MarkdownProps, "highlight" | "mention" | "citation">;
+type MarkdownOptions = Pick<
+  MarkdownProps,
+  "highlight" | "mention" | "citation" | "math" | "diagram"
+>;
 
 export type { ToolCallPart };
 
@@ -190,6 +193,8 @@ export function MessageParts(props: MessagePartsProps) {
     "highlight",
     "mention",
     "citation",
+    "math",
+    "diagram",
     "toolCall",
     "toolCallSeconds",
     "onOpenFile",
@@ -203,6 +208,8 @@ export function MessageParts(props: MessagePartsProps) {
       mention={merged.mention}
       citation={merged.citation}
       highlight={merged.highlight}
+      math={merged.math}
+      diagram={merged.diagram}
     >
       {part().text}
     </Markdown>

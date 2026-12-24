@@ -199,3 +199,13 @@ test("opens a picture and a file through the app", () => {
   for (const button of buttons) button.click();
   expect(onOpenFile.mock.calls).toEqual([["a"], ["b"]]);
 });
+
+test("draws math and diagrams with the libraries the app passes", async () => {
+  const container = mount({
+    parts: [text('Take $x^2$\n\n```mermaid\npie\n  "a" : 1\n```', false)],
+    math: () => import("temml"),
+    diagram: () => import("mermaid"),
+  });
+  await expect.poll(() => container.querySelector("math msup")).not.toBeNull();
+  await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
+});
