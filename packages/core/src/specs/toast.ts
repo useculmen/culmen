@@ -47,7 +47,6 @@ export default defineSpec({
     "--culmen-toast-bg",
     "--culmen-toast-fg",
     "--culmen-toast-border",
-    "--culmen-toast-accent",
     "--culmen-toast-shadow",
   ],
   keyboard: {
