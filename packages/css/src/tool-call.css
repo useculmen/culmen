@@ -35,6 +35,7 @@
   }
 
   .culmen-tool-call__summary {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--culmen-space-3);
@@ -100,6 +101,16 @@
   .culmen-tool-call__status {
     margin-inline-start: calc(var(--culmen-space-1-5) - var(--culmen-space-3));
     color: var(--culmen-tool-call-status-fg);
+
+    .culmen-tool-call[data-quiet] & {
+      position: absolute;
+      inline-size: var(--culmen-border-width-hairline);
+      block-size: var(--culmen-border-width-hairline);
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .culmen-tool-call__body {

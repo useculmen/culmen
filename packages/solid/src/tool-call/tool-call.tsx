@@ -54,6 +54,7 @@ export function ToolCall(props: ToolCallProps) {
       {...rest}
       class={["culmen-tool-call", merged.class]}
       data-status={merged.status}
+      data-quiet={merged.status === "done" && merged.statusLabel === undefined ? "" : undefined}
       open={disclosure.open()}
       onToggle={disclosure.onToggle}
     >

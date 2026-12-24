@@ -28,6 +28,9 @@ export const renderToolCallMarkup: Render = ({ open, ...props }, container) => {
   container
     .querySelector(".culmen-tool-call__icon use")!
     .setAttribute("href", `#${toolCallIcons[props.status ?? spec.props.status.default].name}`);
+  const isQuiet =
+    props.status === "done" && [undefined, toolCallLabels.done].includes(props.statusLabel);
+  container.querySelector("details")!.toggleAttribute("data-quiet", isQuiet);
   if (open) container.querySelector("details")!.open = true;
   return dispose;
 };
@@ -95,7 +98,7 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
     });
 
     test("exposes every documented data attribute", () => {
-      const root = mount({});
+      const root = mount({ status: "done" });
       for (const attribute of spec.dataAttributes) expect(root.hasAttribute(attribute)).toBe(true);
     });
 
@@ -114,6 +117,22 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
         );
       },
     );
+
+    test("shows a done call by its check alone and keeps the word for a screen reader", () => {
+      for (const status of toolCallStatuses) {
+        const word = mount({ status }).querySelector('[role="status"]')!;
+        expect(word.checkVisibility({ visibilityProperty: true })).toBe(true);
+        expect(word.textContent).toBe(toolCallLabels[status]);
+        expect(word.getBoundingClientRect().width > 1).toBe(status !== "done");
+      }
+    });
+
+    test("always shows words that the app gives for a done call", () => {
+      const word = mount({ status: "done", statusLabel: "3 results" }).querySelector(
+        '[role="status"]',
+      )!;
+      expect(word.getBoundingClientRect().width).toBeGreaterThan(24);
+    });
 
     test("announces status changes through a status live region in the summary", () => {
       const status = mount({}).querySelector('[role="status"]')!;

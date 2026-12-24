@@ -6,9 +6,10 @@ export default defineSpec({
   category: "agents",
   status: "beta",
   summary:
-    "One tool the agent runs, with its status as an icon and in text and its input and output in a disclosure.",
+    "One tool the agent runs, with its status as an icon and in words and its input and output in a disclosure.",
   behavior: [
     "The icon spins while the input streams or the tool runs, and shows pending, success, error, blocked or stop once it waits for approval, succeeds, fails, is denied or is canceled.",
+    "A call that is done shows only the check. The word stays for a screen reader, and `data-quiet` marks that it is hidden. A `statusLabel` of your own always shows.",
   ],
   parts: {
     root: { element: "details" },
@@ -45,7 +46,7 @@ export default defineSpec({
     },
     attributes: { status: "data-status" },
   },
-  dataAttributes: ["data-status"],
+  dataAttributes: ["data-status", "data-quiet"],
   cssVars: ["--culmen-tool-call-bg", "--culmen-tool-call-border", "--culmen-tool-call-status-fg"],
   keyboard: { Enter: "toggle the input and output", Space: "toggle the input and output" },
   a11y: { role: "group", wcag: ["1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.3.3", "4.1.2", "4.1.3"] },
