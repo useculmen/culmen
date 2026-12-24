@@ -2,19 +2,45 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [packages/core/package.json]
+  workflow_dispatch:
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
-  release:
+  version:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: version
+        run: |
+          tag="v$(jq -r .version packages/core/package.json)"
+          released=$(git ls-remote --tags origin "refs/tags/$tag")
+          if [ -n "$released" ]; then
+            echo "$tag is already released"
+          elif compgen -G ".changeset/*.md" > /dev/null; then
+            echo "::error::$tag is not released, and main holds changesets it does not list. Merge a new version pull request."
+            exit 1
+          else
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
@@ -27,9 +53,10 @@ jobs:
           cache: pnpm
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: git config --global user.name "github-actions[bot]" && git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./packages/core/package.json").version')"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
       - run: pnpm exec changeset publish
-      - run: git push --no-verify origin --tags
+      - run: git tag "$TAG" && git push --no-verify origin --tags
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
