@@ -25,7 +25,7 @@ function Editing(props: DocumentEditorProps) {
 const meta = {
   title: "Components/Data display/DocumentEditor",
   component: DocumentEditor,
-  parameters: { spec, phoneHeight: 700 },
+  parameters: { spec, screenshot: { width: 900, height: 820 }, phoneHeight: 920 },
   args: { "aria-label": "Launch plan", placeholder: "Write the plan" },
   render: (args) => <Editing {...args} />,
 } satisfies Meta<typeof DocumentEditor>;
