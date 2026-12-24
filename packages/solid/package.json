@@ -57,17 +57,27 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@tanstack/form-core": "catalog:",
+    "mermaid": "catalog:",
     "solid-js": "catalog:",
     "storybook": "catalog:",
-    "storybook-solidjs-vite": "catalog:"
+    "storybook-solidjs-vite": "catalog:",
+    "temml": "catalog:"
   },
   "peerDependencies": {
     "@solidjs/web": "catalog:peers",
     "@tanstack/form-core": "catalog:peers",
-    "solid-js": "catalog:peers"
+    "mermaid": "catalog:peers",
+    "solid-js": "catalog:peers",
+    "temml": "catalog:peers"
   },
   "peerDependenciesMeta": {
     "@tanstack/form-core": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    },
+    "temml": {
       "optional": true
     }
   }

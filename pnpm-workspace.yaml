@@ -45,6 +45,7 @@ catalog:
   "fit-curve": 0.2.0
   "marked": 18.4.2
   "material-icon-theme": 5.41.0
+  "mermaid": 13.0.0
   "oxfmt": 0.83.0
   "oxlint": 1.98.0
   "pathkit-wasm": 1.0.0
@@ -57,6 +58,7 @@ catalog:
   "storybook-solidjs-vite": 11.0.2
   "svgpath": 2.7.3
   "tailwindcss": 4.3.5
+  "temml": 0.14.1
   "three": 0.187.0
   "turbo": 2.11.17
   "typescript": 7.1.2
@@ -68,7 +70,9 @@ catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
     "@tanstack/form-core": "^1.33.6"
+    "mermaid": "^13.0.0"
     "react": "^19.0.0"
     "react-dom": "^19.0.0"
     "solid-js": "^2.0.0"
+    "temml": ">=0.14.0"
     "three": ">=0.187.0"

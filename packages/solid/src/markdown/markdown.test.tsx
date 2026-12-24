@@ -1,5 +1,5 @@
 import "@culmen/css/markdown.css";
-import { describeMarkdown } from "@culmen/conformance/markdown";
+import { describeDrawnMarkdown, describeMarkdown } from "@culmen/conformance/markdown";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -29,6 +29,31 @@ describeMarkdown(
     };
   },
 );
+
+describeDrawnMarkdown((container) => {
+  const [source, setSource] = createSignal("");
+  const [streaming, setStreaming] = createSignal(true);
+  const dispose = render(
+    () => (
+      <Markdown
+        streaming={streaming()}
+        math={() => import("temml")}
+        diagram={() => import("mermaid")}
+      >
+        {source()}
+      </Markdown>
+    ),
+    container,
+  );
+  return {
+    dispose,
+    write: async (next, done) => {
+      setSource(next);
+      setStreaming(!done);
+      flush();
+    },
+  };
+});
 
 const link: MarkdownProps["mention"] = (mention) => (
   <a href={`#${encodeURIComponent(mention.id)}`} data-type={mention.type}>
@@ -126,5 +151,106 @@ describe("Markdown mentions", () => {
       <span data-align="center">Card</span>
     ));
     expect(getComputedStyle(container.querySelector("[data-align]")!).textAlign).toBe("start");
+  });
+});
+
+const settle = async () => {
+  await new Promise((resolve) => setTimeout(resolve));
+  flush();
+};
+
+const renderToString = (tex: string) => `<math><mi>${tex}</mi></math>`;
+
+const wrong = async () => ({}) as never;
+
+describe("Markdown loaders", () => {
+  let dispose: (() => void) | undefined;
+
+  afterEach(() => {
+    dispose?.();
+    document.body.replaceChildren();
+  });
+
+  const mount = (first: string, props: Partial<MarkdownProps>) => {
+    const [source, setSource] = createSignal(first);
+    const container = document.body.appendChild(document.createElement("main"));
+    dispose = render(() => <Markdown {...props}>{source()}</Markdown>, container);
+    flush();
+    return {
+      container,
+      write: (next: string) => {
+        setSource(next);
+        flush();
+      },
+    };
+  };
+
+  test("loads each library once, and only when the text needs it", async () => {
+    const math = vi.fn(async () => ({ default: { renderToString } }));
+    const diagram = vi.fn(async () => ({ createMermaid: () => ({ render: vi.fn() }) }));
+    const { container, write } = mount("It costs $5 or $10.\n\n```ts\nx\n```", { math, diagram });
+    await settle();
+    expect(math).not.toHaveBeenCalled();
+    expect(diagram).not.toHaveBeenCalled();
+    write("Take $a$ and $b$");
+    await settle();
+    write("Take $a$ and $b$ and $c$");
+    await settle();
+    expect(math).toHaveBeenCalledOnce();
+    expect(diagram).not.toHaveBeenCalled();
+    expect(container.querySelectorAll("math")).toHaveLength(3);
+  });
+
+  test("reads math and diagrams as plain Markdown without a loader", () => {
+    const { container } = mount("Take $a$\n\n```mermaid\npie\n```", {});
+    expect(container.querySelector(".culmen-markdown__formula, figure")).toBeNull();
+    expect(container.querySelector("code")!.dataset.language).toBe("mermaid");
+  });
+
+  test("keeps the source when a library does not load, and tries again for the next one", async () => {
+    const math = vi
+      .fn<() => Promise<{ default: { renderToString: typeof renderToString } }>>()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue({ default: { renderToString } });
+    const { container, write } = mount("Take $a$", { math });
+    await settle();
+    expect(container.textContent).toBe("Take $a$");
+    write("Take $a$ and $b$");
+    await settle();
+    expect(container.querySelectorAll("math")).toHaveLength(2);
+  });
+
+  test("shows the source when a loader gives something else than the library", async () => {
+    const { container } = mount("Take $a$\n\n```mermaid\npie\n```", {
+      math: wrong,
+      diagram: wrong,
+    });
+    await settle();
+    expect(container.textContent).toBe("Take $a$pie");
+  });
+
+  test("never shows a late picture of old text", async () => {
+    const waiting = new Map<string, (width: number) => void>();
+    const draw = (_id: string, source: string) =>
+      new Promise<{ svg: string; width: number; height: number }>((resolve) => {
+        waiting.set(source, (width) =>
+          resolve({ svg: '<svg xmlns="http://www.w3.org/2000/svg"/>', width, height: 10 }),
+        );
+      });
+    const { container, write } = mount("```mermaid\nold\n```", {
+      diagram: async () => ({ createMermaid: () => ({ render: draw }) }),
+    });
+    await settle();
+    write("```mermaid\nnew\n```");
+    await settle();
+    waiting.get("new")!(200);
+    await settle();
+    expect(container.querySelector("img")!.width).toBe(200);
+    waiting.get("old")!(100);
+    await settle();
+    expect(container.querySelector("img")!.width).toBe(200);
+    write("```mermaid\nnewer\n```");
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("pre")!.textContent).toBe("newer");
   });
 });

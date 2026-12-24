@@ -14,6 +14,8 @@ import {
   markdownMessages,
   highlightCode,
   type CodeHighlighter,
+  type DiagramLoader,
+  type MathLoader,
   type SpecProps,
 } from "@culmen/core";
 import {
@@ -22,11 +24,15 @@ import {
   type MarkdownBlock,
   type MarkdownCitation,
   type MarkdownInline,
+  type MarkdownMath,
   type MarkdownMention,
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { Diagram } from "./diagram.tsx";
+import { Formula } from "./formula.tsx";
+import { createLoader, type Loader } from "./loader.ts";
 
 type MarkdownSpecProps = SpecProps<typeof spec>;
 
@@ -36,16 +42,22 @@ export interface MarkdownProps
   highlight?: CodeHighlighter | null;
   mention?: ((mention: MarkdownMention) => JSX.Element) | undefined;
   citation?: ((citation: MarkdownCitation) => JSX.Element) | undefined;
+  math?: MathLoader | null | undefined;
+  diagram?: DiagramLoader | null | undefined;
 }
 
 const Drawing = createContext<{
   highlight: () => CodeHighlighter | null;
   mention: () => MarkdownProps["mention"];
   citation: () => MarkdownProps["citation"];
+  math: Loader<MathLoader>;
+  diagram: Loader<DiagramLoader>;
 }>({
   highlight: () => highlightCode,
   mention: () => undefined,
   citation: () => undefined,
+  math: createLoader(() => undefined),
+  diagram: createLoader(() => undefined),
 });
 
 type View<T> = Component<{ node: T }>;
@@ -115,6 +127,9 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
     });
     return <>{drawn()}</>;
   }) satisfies View<MarkdownCitation>,
+  math: ((props) => (
+    <Formula node={props.node} math={useContext(Drawing).math} />
+  )) satisfies View<MarkdownMath>,
 };
 
 function Blocks(props: { nodes: readonly MarkdownBlock[] }) {
@@ -162,6 +177,12 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
       </code>
     </pre>
   )) satisfies View<Of<"code">>,
+  diagram: ((props) => (
+    <Diagram node={props.node} diagram={useContext(Drawing).diagram} />
+  )) satisfies View<Of<"diagram">>,
+  math: ((props) => (
+    <Formula node={props.node} math={useContext(Drawing).math} block />
+  )) satisfies View<MarkdownMath>,
   quote: ((props) => (
     <blockquote>
       <Blocks nodes={props.node.children} />
@@ -224,11 +245,17 @@ export function Markdown(props: MarkdownProps) {
     "highlight",
     "mention",
     "citation",
+    "math",
+    "diagram",
   );
-  const read = createMarkdownStream();
-  const snapshot = createMemo(() => read(merged.children, !merged.streaming));
+  const hasMath = createMemo(() => Boolean(merged.math));
+  const hasDiagrams = createMemo(() => Boolean(merged.diagram));
+  const read = createMemo(() => createMarkdownStream({ math: hasMath(), diagrams: hasDiagrams() }));
+  const snapshot = createMemo(() => read()(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
   const citation = createMemo(() => merged.citation);
+  const math = createLoader(() => merged.math);
+  const diagram = createLoader(() => merged.diagram);
   return (
     <div
       {...rest}
@@ -237,7 +264,7 @@ export function Markdown(props: MarkdownProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <Drawing value={{ highlight: () => merged.highlight, mention, citation }}>
+      <Drawing value={{ highlight: () => merged.highlight, mention, citation, math, diagram }}>
         <Blocks nodes={[...snapshot().settled, ...snapshot().pending]} />
       </Drawing>
     </div>
