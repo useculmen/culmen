@@ -60,7 +60,7 @@ const source = (count: number) =>
       key === "total" && Number(value) < 0 ? "A total cannot be negative." : undefined,
   });
 
-const id: GridColumn<Invoice> = { key: "id", header: "Invoice", width: 7, sortable: true };
+const id: DataGridColumnProps<Invoice> = { key: "id", header: "Invoice", width: 7, sortable: true };
 const customer: GridColumn<Invoice> = {
   key: "customer",
   header: "Customer",
@@ -121,6 +121,12 @@ type Story = StoryObj<typeof meta>;
 export const EditableCells: Story = {};
 
 export const CompactDensity: Story = { args: { density: "compact" } };
+
+export const RowLinks: Story = {
+  args: {
+    columns: [{ ...id, href: (row) => `#${row.id}` }, customer, total, due, status],
+  },
+};
 
 export const PinnedColumns: Story = {
   args: {

@@ -1,3 +1,4 @@
+import { createChange } from "../../change.ts";
 import { sameValue } from "../../same-value.ts";
 import type { Actor } from "../runs/events.ts";
 
@@ -39,6 +40,7 @@ export interface ChangeWrite extends ChangeCell {
   expected: unknown;
   version?: string;
   reason: "keep" | "undo";
+  by: Actor;
 }
 
 export type WriteResult =
@@ -91,6 +93,13 @@ interface Job {
 }
 
 const attempts = 3;
+
+const undoneBy = (): Actor => {
+  const { source, agentId } = createChange("undo");
+  return source === "agent"
+    ? { kind: "agent", id: agentId ?? "agent" }
+    : { kind: "person", id: "me" };
+};
 
 export const changedElsewhere: Actor = { kind: "app", id: "changed-elsewhere" };
 
@@ -299,7 +308,12 @@ export function createStagedChanges({
     }
   };
 
-  const plan = (cell: Cell, asked: ReadonlySet<string>, reason: ChangeWrite["reason"]) => {
+  const plan = (
+    cell: Cell,
+    asked: ReadonlySet<string>,
+    reason: ChangeWrite["reason"],
+    undoer: Actor,
+  ) => {
     const { target, key, version } = cell;
     const ids = new Set(cell.entries.map(idOf).filter((id) => asked.has(id)));
     const entries = settled(cell.entries, { ids, reason });
@@ -313,7 +327,8 @@ export function createStagedChanges({
     }
     const writing: Writing = { ids, value, reason, since: count, lost: false };
     cell.writing = writing;
-    const sent = { target, key, value, expected: lost ? lost.value : expected, reason };
+    const by = reason === "keep" ? entries.findLast(({ applied }) => applied)!.by : undoer;
+    const sent = { target, key, value, expected: lost ? lost.value : expected, reason, by };
     return [{ cell, writing, write: version === undefined ? sent : { ...sent, version } }];
   };
 
@@ -324,6 +339,7 @@ export function createStagedChanges({
   };
 
   const settle = async (ids: readonly string[], reason: ChangeWrite["reason"]) => {
+    const undoer = undoneBy();
     const asked = new Set(ids);
     const isAsked = (entry: Entry) => asked.has(idOf(entry));
     const found = [...cells.values()].filter(({ entries }) => entries.some(isAsked));
@@ -342,7 +358,7 @@ export function createStagedChanges({
       notify(found);
       await Promise.all(earlier);
       const inOrder = reason === "undo" ? latestFirst(asked, found) : found;
-      jobs = inOrder.flatMap((cell) => plan(cell, asked, reason));
+      jobs = inOrder.flatMap((cell) => plan(cell, asked, reason, undoer));
       await send(jobs);
     } finally {
       mark(-1);

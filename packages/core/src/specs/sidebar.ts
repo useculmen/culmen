@@ -13,6 +13,7 @@ export default defineSpec({
     "`Sidebar.ItemActions` holds the buttons of a row, and `Sidebar.ItemMenu` is a menu button for it. They appear while the pointer is over the row or focus is inside, and always on a touch screen. The menu loads when the pointer or focus first reaches its button.",
     "Inside `Sidebar.Selection`, each `Sidebar.Select` shows a checkbox over its whole row while `active` is set. Holding Shift selects every row since the last one.",
     "The app holds the order and the selected rows.",
+    "In the drawer of a narrow screen, a press on `Sidebar.MenuLink` or `Sidebar.MenuButton` closes the drawer, except on a button with `aria-expanded` or `aria-haspopup`, or when the app prevents the default. The focus goes back to what opened the drawer. To send it elsewhere, such as to a new prompt, call `useSidebar().setOpenNarrow(false, () => element)` in the press.",
   ],
   parts: {
     provider: { element: "div" },

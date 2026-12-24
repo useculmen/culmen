@@ -77,10 +77,14 @@ const memory = (count = 1000) =>
       key === "points" && Number(value) < 0 ? "Points cannot be negative." : undefined,
   });
 
+interface LinkedColumn extends GridColumn<GridTask> {
+  href?: (row: GridTask) => string | undefined;
+}
+
 export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps {
   class?: string;
   source: RowSource<GridTask>;
-  columns?: readonly GridColumn<GridTask>[];
+  columns?: readonly LinkedColumn[];
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   staged?: StagedChanges;
@@ -172,6 +176,11 @@ const referenceSurface = () => {
   };
 };
 
+const linked = (href: LinkedColumn["href"]) =>
+  dataGridColumns.map((column) =>
+    column.key === "title" ? Object.assign({ ...column }, { href }) : column,
+  );
+
 export function describeDataGrid(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
@@ -219,6 +228,19 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
     };
   };
 
+  const watchLinks = () => {
+    const followed: string[] = [];
+    const follow = (event: Event) => {
+      const link = (event.target as Element).closest("a");
+      if (!link) return;
+      event.preventDefault();
+      followed.push(link.getAttribute("href")!);
+    };
+    window.addEventListener("click", follow);
+    disposers.push(() => window.removeEventListener("click", follow));
+    return followed;
+  };
+
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
     document.body.replaceChildren();
@@ -233,6 +255,39 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       document.body.dataset.mode = mode;
       await mount(props);
       await expectNoAxeViolations();
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid links", () => {
+    test("opens a row with Enter, still edits with F2, and adds no tab stop", async () => {
+      const followed = watchLinks();
+      const { cell, field, press, click, root } = await mount({
+        columns: linked(({ id }) => `/tasks/${id}`),
+      });
+      await click(cell(1, 1));
+      await press("{ArrowRight}{Enter}");
+      expect(followed).toEqual(["/tasks/T-1"]);
+      expect(field()).toBeNull();
+      expect(root.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      await press("{F2}");
+      expect(field()!.value).toBe("Task 1");
+      await expectNoAxeViolations();
+    });
+
+    test("keeps the keyboard in the grid after a click on a link", async () => {
+      const followed = watchLinks();
+      const { cell, click, press } = await mount({ columns: linked(({ id }) => `/tasks/${id}`) });
+      await click(cell(2, 2).querySelector("a")!);
+      expect(followed).toEqual(["/tasks/T-2"]);
+      expect(document.activeElement).toBe(cell(2, 2));
+      await press("{ArrowDown}{Enter}");
+      expect(followed).toEqual(["/tasks/T-2", "/tasks/T-3"]);
+    });
+
+    test("shows an unsafe address as text", async () => {
+      const { cell } = await mount({ columns: linked(() => "javascript:alert(1)") });
+      expect(cell(1, 2).querySelector("a")).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Task 1");
     });
   });
 

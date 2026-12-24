@@ -450,7 +450,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const recordSaved = (from: Book, edits: readonly CellEdit[], results: readonly EditResult[]) => {
     const staged = from === book ? controlled.staged : undefined;
     staged?.record(
-      edits.flatMap(({ rowId, key, value }, at) => {
+      edits.flatMap(({ rowId, key, value, by }, at) => {
         const result = results[at];
         const draft = draftAt(from.drafts, { rowId, key });
         return result?.status === "saved" && draft
@@ -460,7 +460,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
               label: titleOf(key),
               before: draft.before,
               after: value,
-              by: agents.get(cellId({ rowId, key })) ?? person,
+              by: by ?? person,
               version: result.version,
             }
           : [];
@@ -469,7 +469,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const save = (from = book) => {
-    const { drafts, edits } = startSaving(from.drafts);
+    const { drafts, edits: started } = startSaving(from.drafts);
+    const edits = started.map((edit) => ({ ...edit, by: agents.get(cellId(edit)) ?? person }));
     if (edits.length === 0) return;
     setDrafts(from, drafts);
     update({});
