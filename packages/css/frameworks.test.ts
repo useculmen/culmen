@@ -28,9 +28,7 @@ const notInReact = new Set([
   "link-list",
   "live-view",
   "media-viewer",
-  "memory-panel",
   "pagination",
-  "permission-rules",
   "pivot-table",
   "plan-review",
   "prompt-editor",
@@ -44,8 +42,6 @@ const notInReact = new Set([
   "sidebar",
   "split-view",
   "table",
-  "terminal-output",
-  "usage-budget",
   "voice-session",
 ]);
 
