@@ -20,7 +20,7 @@ const overrides = packages.map(pack).join("");
 
 cpSync(join(root, "apps"), join(packed, "apps"), {
   recursive: true,
-  filter: (path) => !/^(node_modules|dist|\.turbo|.+\.test\.tsx)$/.test(basename(path)),
+  filter: (path) => !/^(node_modules|dist|\.turbo|.+\.test\.tsx?)$/.test(basename(path)),
 });
 const { packageManager } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 writeFileSync(join(packed, "package.json"), JSON.stringify({ private: true, packageManager }));
