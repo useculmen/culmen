@@ -479,6 +479,7 @@ function Channel(props: { workspace: Workspace; thread?: string | undefined }) {
               placeholder={`Message #${channel()}`}
               mentions={options}
               formatting
+              emoji
               onAttach={() => {}}
               onSubmit={(_, text) => send(text)}
             />

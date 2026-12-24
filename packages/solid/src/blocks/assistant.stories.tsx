@@ -23,6 +23,7 @@ import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import type { ArtifactRow, PromptValue, Scope } from "@culmen/core";
+import { globeIcon, terminalIcon } from "@culmen/icons";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -62,6 +63,11 @@ const files = [
   { value: "retry.ts", label: "retry.ts", description: "src/retry.ts" },
   { value: "upload.ts", label: "upload.ts", description: "src/upload.ts" },
   { value: "sidebar.tsx", label: "sidebar.tsx", description: "src/sidebar.tsx" },
+];
+
+const tools = [
+  { id: "web", label: "Web search", icon: globeIcon, description: "Read pages on the web" },
+  { id: "tests", label: "Run tests", icon: terminalIcon, description: "Run the project's tests" },
 ];
 
 const commands = [
@@ -489,6 +495,9 @@ function Assistant(props: { initial?: Partial<Place> }) {
                     placeholder="Ask anything, @ to mention a file, / for a command"
                     mentions={files}
                     commands={commands}
+                    onAttach={() => {}}
+                    tools={tools}
+                    defaultActiveTools={["web"]}
                     onSubmit={(value) => send(display(value))}
                   />
                 </div>

@@ -35,12 +35,22 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
   onRemoveQueued?: (id: string) => void;
+  onEditQueued?: (id: string) => void;
+  onSendQueued?: (id: string) => void;
+  onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
+  onSteer?: (value: PromptValue, text: string) => void;
+  whileStreaming?: "queue" | "steer";
+  tools?: readonly { id: string; label: string; description?: string; disabled?: boolean }[];
+  activeTools?: readonly string[];
+  defaultActiveTools?: readonly string[];
+  onActiveToolsChange?: (ids: string[], details: ChangeDetails) => void;
   sendOptions?: readonly {
     id: string;
     label: string;
     onSelect: (value: PromptValue, text: string) => void;
   }[];
   formatting?: boolean;
+  emoji?: boolean;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: Source;
@@ -68,6 +78,8 @@ export type Render = (props: PromptEditorContract, container: HTMLElement) => ()
 export const renderPromptEditorMarkup: Render = ({ submitLabel, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   markSubmit(container, submitLabel, props.streaming);
+  if (props.streaming)
+    container.querySelector(".culmen-prompt-input__submit")!.removeAttribute("aria-disabled");
   return dispose;
 };
 
@@ -152,6 +164,7 @@ const host = (width = "24rem") => {
 
 const parts = (root: HTMLFormElement) => ({
   root,
+  box: root.querySelector<HTMLElement>(".culmen-prompt-editor__box")!,
   field: root.querySelector<HTMLElement>(".culmen-prompt-editor__field")!,
   submit: root.querySelector<HTMLButtonElement>(".culmen-prompt-input__submit")!,
   status: root.querySelector<HTMLElement>(".culmen-prompt-editor__status"),
@@ -214,6 +227,26 @@ const ghostStart = () => {
   range.setStart(ghost()!.firstChild!, 0);
   return range.getBoundingClientRect();
 };
+
+const middle = (element: Element) => {
+  const { top, height } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+const inOneRow = ({ field, submit }: { field: HTMLElement; submit: HTMLElement }) =>
+  Math.abs(middle(field) - middle(submit)) < 2;
+
+const menuItem = (name: string) =>
+  vi.waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>("[role^=menuitem]")].find((item) =>
+      item.textContent!.startsWith(name),
+    );
+    if (!found) throw new Error(`no ${name}`);
+    return found;
+  });
+
+const menuOf = (root: HTMLElement, text: string) =>
+  root.querySelector<HTMLElement>(`[aria-label='Change or remove: ${text}']`)!;
 
 const textRects = (element: Element) => {
   const range = document.createRange();
@@ -300,8 +333,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       async () => {
         await browserCommands.emulateForcedColors(true);
         try {
-          const { root, submit } = mount();
-          for (const element of [root, submit]) {
+          const { box, submit } = mount();
+          for (const element of [box, submit]) {
             const style = getComputedStyle(element);
             expect(style.borderTopStyle).toBe("solid");
             expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
@@ -389,7 +422,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         attachments: [{ ...ready("a.txt"), status: "uploading", progress: 0.5 }],
       });
       await typeInto(field, "   {Enter}");
-      await userEvent.click(submit);
+      submit.click();
       expect(onSubmit).not.toHaveBeenCalled();
       update({ attachments: [{ ...ready("a.txt"), status: "failed" }] });
       await typeInto(field, "{Enter}");
@@ -991,13 +1024,25 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("reports the chosen model and places extra controls around it", async () => {
       const onModelChange = vi.fn();
       const { root } = live({ models, model: "fast", onModelChange, start: "Tools", end: "Voice" });
-      const select = root.querySelector("select")!;
-      expect(select.value).toBe("fast");
-      await userEvent.selectOptions(select, "deep");
-      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
+      const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
+      expect(model.getAttribute("aria-label")).toBe("Model: Fast");
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
-      expect(actions.textContent).toBe("ToolsFastDeepVoice");
+      expect(actions.textContent).toBe("ToolsFastVoice");
+      await userEvent.click(model);
+      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await userEvent.click(options()[1]!);
+      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
       expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
+    });
+
+    test("starts on the first model and keeps the pick when the app names none", async () => {
+      const { root } = live({ models });
+      const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
+      expect(model.getAttribute("aria-label")).toBe("Model: Fast");
+      await userEvent.click(model);
+      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await userEvent.click(options()[1]!);
+      expect(model.getAttribute("aria-label")).toBe("Model: Deep");
     });
 
     test("disables the field and every control", () => {
@@ -1011,10 +1056,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       });
       expect(field.getAttribute("contenteditable")).not.toBe("true");
       expect(field.getAttribute("aria-disabled")).toBe("true");
-      for (const control of root.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
-        "button, select",
-      ))
-        expect(control.disabled).toBe(true);
+      for (const control of root.querySelectorAll("button")) expect(control.disabled).toBe(true);
       root.requestSubmit();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(submit.disabled).toBe(true);
@@ -1171,9 +1213,322 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
       const edge = root.getBoundingClientRect().right + 0.5;
       for (const element of root.querySelectorAll(
-        "[data-token-type], button, select, .culmen-attachments__item, .culmen-prompt-editor__field",
+        "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor tools", () => {
+    const tools = [
+      { id: "web", label: "Web search", description: "Read pages on the web" },
+      { id: "image", label: "Create an image" },
+      { id: "code", label: "Run code", disabled: true },
+    ];
+
+    test("turns tools on in the menu and off from their button", async () => {
+      const onActiveToolsChange = vi.fn();
+      const { root, field } = live({ tools, onAttach: () => {}, onActiveToolsChange });
+      expect(root.querySelector(".culmen-prompt-input__attach")).toBeNull();
+      const add = root.querySelector<HTMLElement>("[aria-label='Add files and tools']")!;
+      const picker = root.querySelector<HTMLInputElement>(".culmen-prompt-input__picker")!;
+      const pick = vi.spyOn(picker, "click").mockImplementation(() => {});
+      await userEvent.click(add);
+      await userEvent.click(await menuItem("Attach files"));
+      expect(pick).toHaveBeenCalledOnce();
+      await userEvent.click(add);
+      const web = await menuItem("Web search");
+      expect(web.getAttribute("aria-checked")).toBe("false");
+      expect((await menuItem("Run code")).getAttribute("aria-disabled")).toBe("true");
+      await expectNoViolations();
+      await userEvent.click(web);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith(["web"], expect.anything());
+      const on = root.querySelector<HTMLElement>("[aria-label='Turn off Web search']")!;
+      expect(on.textContent).toContain("Web search");
+      await expectNoViolations();
+      await userEvent.click(on);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith([], expect.anything());
+      expect(root.querySelector("[aria-label='Turn off Web search']")).toBeNull();
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("cuts a long name short, and keeps ids it does not know", async () => {
+      const onActiveToolsChange = vi.fn();
+      const { root } = live({
+        tools: [{ id: "long", label: "a".repeat(120) }],
+        defaultActiveTools: ["later", "long"],
+        onActiveToolsChange,
+      });
+      root.style.inlineSize = "18rem";
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      await userEvent.click(root.querySelector("[aria-label^='Turn off']")!);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith(["later"], expect.anything());
+    });
+
+    test("keeps the tools the app gives", async () => {
+      const { root } = live({ tools, activeTools: ["image"] });
+      await userEvent.click(root.querySelector("[aria-label='Turn off Create an image']")!);
+      expect(root.querySelector("[aria-label='Turn off Create an image']")).not.toBeNull();
+    });
+  });
+
+  describe("PromptEditor queue", () => {
+    const queue: QueuedPrompt[] = [
+      { id: "one", text: "First" },
+      {
+        id: "two",
+        text: "Ask Ada",
+        value: ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }],
+      },
+      { id: "three", text: "Third" },
+    ];
+
+    test("edits a queued message with its tokens, and undo brings the draft back", async () => {
+      const onEditQueued = vi.fn();
+      const { root, field } = live({
+        streaming: true,
+        onQueue: () => {},
+        onEditQueued,
+        queue,
+        defaultValue: ["Draft"],
+      });
+      await userEvent.click(menuOf(root, "Ask Ada"));
+      await userEvent.click(await menuItem("Edit"));
+      expect(onEditQueued).toHaveBeenCalledExactlyOnceWith("two");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention");
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("Draft");
+    });
+
+    test("leaves a message in the queue when the app refuses the edit or it is disabled", async () => {
+      const onEditQueued = vi.fn();
+      const { root, field, update } = live({
+        streaming: true,
+        onSteer: () => {},
+        onEditQueued,
+        queue,
+        onValueChange: (_, details) => details.cancel(),
+      });
+      await userEvent.click(menuOf(root, "First"));
+      await userEvent.click(await menuItem("Edit"));
+      expect(shown(field)).toBe("");
+      expect(onEditQueued).not.toHaveBeenCalled();
+      update({ disabled: true });
+      expect((menuOf(root, "First") as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    test("has no menu for one message that can only move", () => {
+      const { root } = live({
+        streaming: true,
+        onQueue: () => {},
+        onQueueOrderChange: () => {},
+        queue: queue.slice(0, 1),
+      });
+      expect(menuOf(root, "First")).toBeNull();
+    });
+
+    test("steers with the command key while an emoji name is looked up", async () => {
+      const onSteer = vi.fn();
+      const onQueue = vi.fn();
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const { field } = live({ streaming: true, onQueue, onSteer, emoji: true });
+      await typeInto(field, `ok :zzq{${mod}>}{Enter}{/${mod}}`);
+      expect(onSteer).toHaveBeenCalledOnce();
+      expect(onQueue).not.toHaveBeenCalled();
+    });
+
+    test("takes back the last one with ArrowUp in an empty prompt only", async () => {
+      const onEditQueued = vi.fn();
+      const { field } = live({ streaming: true, onQueue: () => {}, onEditQueued, queue });
+      await typeInto(field, "{ArrowUp}");
+      expect(onEditQueued).toHaveBeenCalledExactlyOnceWith("three");
+      expect(shown(field)).toBe("Third");
+      await typeInto(field, "{ArrowUp}");
+      expect(onEditQueued).toHaveBeenCalledOnce();
+    });
+
+    test("moves a message, says where it is and keeps focus on it", async () => {
+      const onQueueOrderChange = vi.fn((order: string[]) =>
+        handle.update({ queue: order.map((id) => queue.find((each) => each.id === id)!) }),
+      );
+      const handle = live({ streaming: true, onQueue: () => {}, onQueueOrderChange, queue });
+      const { root } = handle;
+      await userEvent.click(menuOf(root, "First"));
+      expect((await menuItem("Move up")).getAttribute("aria-disabled")).toBe("true");
+      await userEvent.click(await menuItem("Move down"));
+      expect(onQueueOrderChange).toHaveBeenLastCalledWith(
+        ["two", "one", "three"],
+        expect.anything(),
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(menuOf(root, "First")));
+      expect(root.querySelector(".culmen-prompt-input__queue-status")!.textContent).toBe(
+        "3 messages wait Moved to 2 of 3.",
+      );
+    });
+
+    test("sends a queued message now", async () => {
+      const onSendQueued = vi.fn();
+      const { root, field } = live({ streaming: true, onQueue: () => {}, onSendQueued, queue });
+      await userEvent.click(root.querySelector("[aria-label='Send now: Third']")!);
+      expect(onSendQueued).toHaveBeenCalledExactlyOnceWith("three");
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("queues with Enter and steers with the command key, or the reverse", async () => {
+      const onQueue = vi.fn();
+      const onSteer = vi.fn();
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const { root, field, update } = live({ streaming: true, onQueue, onSteer });
+      await typeInto(field, "a{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith(["a"], "a");
+      await typeInto(field, `b{${mod}>}{Enter}{/${mod}}`);
+      expect(onSteer).toHaveBeenLastCalledWith(["b"], "b");
+      update({ whileStreaming: "steer" });
+      await typeInto(field, "c{Enter}");
+      expect(onSteer).toHaveBeenLastCalledWith(["c"], "c");
+      await typeInto(field, `d{${mod}>}{Enter}{/${mod}}`);
+      expect(onQueue).toHaveBeenLastCalledWith(["d"], "d");
+      await typeInto(field, "e");
+      await userEvent.click(root.querySelector("[aria-label='Choose when to send']")!);
+      await userEvent.click(await menuItem("Send after this response"));
+      expect(onQueue).toHaveBeenLastCalledWith(["e"], "e");
+      expect(onQueue).toHaveBeenCalledTimes(3);
+      expect(onSteer).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("PromptEditor layout", () => {
+    test("keeps one row until the draft wraps, and again once it is empty", async () => {
+      const editor = live({ onAttach: () => {} });
+      const { root, field } = editor;
+      const attach = root.querySelector(".culmen-prompt-input__attach")!;
+      expect(inOneRow(editor)).toBe(true);
+      expect(attach.getBoundingClientRect().right).toBeLessThanOrEqual(
+        field.getBoundingClientRect().left,
+      );
+      await typeInto(field, "Short");
+      expect(inOneRow(editor)).toBe(true);
+      await typeInto(field, " and now long enough to need a second line");
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(false));
+      await typeInto(field, "{Backspace>38/}");
+      expect(root.hasAttribute("data-multiline")).toBe(true);
+      await typeInto(field, "{Control>}a{/Control}{Backspace}");
+      expect(inOneRow(editor)).toBe(true);
+      await typeInto(field, "One{Shift>}{Enter}{/Shift}");
+      await typeInto(field, "Two");
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(false));
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("gives the field its own row when stacked or when the controls leave little room", async () => {
+      expect(inOneRow(live({ layout: "stacked" }))).toBe(false);
+      const wide = live({ models, model: "fast", onAttach: () => {} }, "30rem");
+      expect(inOneRow(wide)).toBe(true);
+      wide.root.parentElement!.style.inlineSize = "17rem";
+      await vi.waitFor(() => expect(inOneRow(wide)).toBe(false));
+      wide.root.parentElement!.style.inlineSize = "30rem";
+      await vi.waitFor(() => expect(inOneRow(wide)).toBe(true));
+    });
+
+    test("shows Send as unavailable until there is something to send, and moves focus to the field", async () => {
+      const onSubmit = vi.fn();
+      const { field, submit, update } = live({ onSubmit });
+      expect(submit.getAttribute("aria-disabled")).toBe("true");
+      expect(submit.disabled).toBe(false);
+      submit.focus();
+      await userEvent.keyboard("{Enter}");
+      expect(document.activeElement).toBe(field);
+      expect(onSubmit).not.toHaveBeenCalled();
+      await typeInto(field, "Hi");
+      expect(submit.hasAttribute("aria-disabled")).toBe(false);
+      update({ attachments: [{ ...ready("a.txt"), status: "uploading" }] });
+      expect(submit.getAttribute("aria-disabled")).toBe("true");
+      update({ streaming: true });
+      expect(submit.hasAttribute("aria-disabled")).toBe(false);
+    });
+
+    test("shows where dragged files land, and nothing for other content", async () => {
+      const { root, field } = live({ onAttach: () => {} });
+      const drag = (type: string, data: DataTransfer, relatedTarget: Element | null = null) =>
+        field.dispatchEvent(
+          new DragEvent(type, {
+            dataTransfer: data,
+            relatedTarget,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      const words = new DataTransfer();
+      words.setData("text/plain", "words");
+      const marked = async () => {
+        await frame();
+        return root.hasAttribute("data-dragging");
+      };
+      const files = transfer(["a.txt"]);
+      drag("dragover", words);
+      expect(await marked()).toBe(false);
+      drag("dragover", files);
+      expect(await marked()).toBe(true);
+      expect(root.querySelector(".culmen-prompt-editor__drop")!.textContent).toBe("Drop to attach");
+      drag("dragleave", files, root.querySelector(".culmen-prompt-input__attach"));
+      expect(await marked()).toBe(true);
+      drag("dragleave", files, document.body);
+      expect(await marked()).toBe(false);
+      drag("dragover", files);
+      drag("drop", files);
+      expect(await marked()).toBe(false);
+    });
+  });
+
+  describe("PromptEditor emoji", () => {
+    test("offers emoji by name after a colon and two letters and inserts the character", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ emoji: true, onValueChange });
+      await typeInto(field, "Ship it :r");
+      expect(options()).toHaveLength(0);
+      await userEvent.keyboard("ocket");
+      await vi.waitFor(() => expect(optionLabels()[0]).toBe("rocket"));
+      expect(listbox()!.getAttribute("aria-label")).toBe("Emoji");
+      await expectNoViolations();
+      await typeInto(field, "{Enter}");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["Ship it 🚀"]);
+      await closed();
+      await typeInto(field, " at 10:30 :)");
+      expect(listbox()).toBeNull();
+      expect(shown(field)).toBe("Ship it 🚀 at 10:30 :)");
+    });
+
+    test("sends on Enter right after a colon that names no emoji", async () => {
+      const onSubmit = vi.fn();
+      const { field } = live({ emoji: true, onSubmit });
+      for (const text of ["haha :p", "list :", "ok :zq"]) {
+        await typeInto(field, `${text}{Enter}`);
+        expect(onSubmit).toHaveBeenLastCalledWith([text], text);
+        expect(shown(field)).toBe("");
+      }
+    });
+
+    test("inserts a picked emoji at the caret as one undo step", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({ emoji: true, onValueChange });
+      await typeInto(field, "Thanks all{ArrowLeft>4/}");
+      await userEvent.click(root.querySelector(".culmen-prompt-editor__emoji")!);
+      const search = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=dialog] input");
+        if (!found) throw new Error("no picker");
+        return found;
+      });
+      await userEvent.type(search, "rocket{Enter}");
+      await vi.waitFor(() =>
+        expect(onValueChange).toHaveBeenLastCalledWith(
+          ["Thanks🚀 all"],
+          expect.objectContaining({ reason: "emoji" }),
+        ),
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      await typeInto(field, "!");
+      expect(shown(field)).toBe("Thanks🚀! all");
     });
   });
 
@@ -1356,7 +1711,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("starts at the caret after a token and wraps like the accepted text", async () => {
       const completion = " and then a long run of words that has to wrap onto further lines";
-      const { field } = live(
+      const { root, field } = live(
         {
           complete: completes(completion),
           completionDelay: delay,
@@ -1367,6 +1722,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.click(field);
       await typeInto(field, "{Control>}{End}{/Control}");
       await ghostShows(completion);
+      await vi.waitFor(() => expect(root.hasAttribute("data-multiline")).toBe(true));
+      await frame();
       const caret = caretRect();
       const start = ghostStart();
       expect(Math.abs(start.x - caret.x)).toBeLessThan(1);
