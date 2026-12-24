@@ -2,6 +2,7 @@ import type { CommentThread, FileChange, RunRow, RunTimelineRow } from "@culmen/
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
 import { FileChanges } from "./file-changes/file-changes.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
@@ -232,6 +233,7 @@ test("Timeline draws only the event that changed", async () => {
 });
 
 test("ColorPicker draws its open panel for a new color and not the popup around it", async () => {
+  await loadPanel();
   const set = await show("#0ea5e9", (value) => (
     <ColorPicker label="Color" value={value} onValueChange={() => {}} />
   ));
