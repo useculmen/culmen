@@ -11,6 +11,7 @@ export default defineSpec({
     "An attribute is text in quotes or a JSON value in braces. The agent's output never runs as code, so an expression such as `{1 + 1}` leaves the tag as text.",
     "A tag counts only at the start of a line or right after another tag, and only when the catalog has its component. In a sentence, a list or code it stays text, and so does a tag inside 40 others.",
     "While `streaming`, a tag that is not complete shows a placeholder, and a component that is still open shows what it holds so far. A person can use a field before the rest arrives.",
+    "When a person stops the response inside a tag, the tag is left out once `streaming` is false, and what came before it stays.",
     'An input whose value is bound, as in `value={{"@path": "/email"}}`, writes to `data`. Without a `data` prop the component keeps the data itself, from `defaultData` on.',
     'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
     "A link to the `mention:` scheme shows as a mention, and `mention` draws it, as in Markdown. `citation` draws a link to the `cite:` scheme, and `math` and `diagram` take the libraries that draw formulas and diagrams.",

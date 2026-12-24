@@ -497,6 +497,7 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
         currentComment: "call",
       });
       expect(marked(field)).toEqual(["day: Tuesday", "call: Tuesday"]);
+      expect(field.querySelector("mark")!.getAttribute("aria-roledescription")).toBe("commented");
       expect(field.querySelector("[data-comment][data-current]")!.parentElement!.textContent).toBe(
         "Tom calls on Tuesday too.",
       );

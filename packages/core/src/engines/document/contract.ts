@@ -79,6 +79,7 @@ export interface DocumentEditorOptions {
   value: string;
   readOnly: boolean;
   taskLabel: (checked: boolean) => string;
+  commentLabel: () => string;
   onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onState: (state: DocumentState) => void;
   onChangePress: (id: string, event: MouseEvent) => void;

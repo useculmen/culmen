@@ -74,6 +74,33 @@ export const removeTile = <T extends DashboardTile>(
     ),
   );
 
+export const returnTile = <T extends DashboardTile>(
+  given: readonly T[],
+  columns: number,
+  { tile: id, before }: Pick<DashboardChange<T>, "tile" | "before">,
+): readonly T[] => {
+  const count = columnCount(columns);
+  const tiles = settleTiles(given, count);
+  const order = readingOrder(before);
+  const at = order.findIndex((tile) => tile.id === id);
+  const old = order[at];
+  if (!old) return tiles;
+  const now = tiles.find((tile) => tile.id === id);
+  const { x, y, width, height } = old;
+  const next = fitted(now ? { ...now, x, y, width, height } : old, count);
+  const wasBefore = (tile: T) => {
+    const place = order.findIndex((entry) => entry.id === tile.id);
+    return place < 0 ? tile.y + tile.height / 2 < y : place < at;
+  };
+  const others = readingOrder(tiles.filter((tile) => tile !== now));
+  const sequence = [
+    ...others.filter(wasBefore),
+    next,
+    ...others.filter((tile) => !wasBefore(tile)),
+  ];
+  return inListOrder(now ? tiles : [...tiles, next], stackDown(sequence, count));
+};
+
 const inTurn = <T extends DashboardTile>(sequence: readonly T[], columns: number): T[] => {
   const skyline = createSkyline(columns);
   let last: TilePlace = { x: -1, y: 0, width: 0, height: 0 };

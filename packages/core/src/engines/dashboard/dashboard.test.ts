@@ -7,6 +7,7 @@ import {
   removeTile,
   repeatTileEdit,
   resizeTile,
+  returnTile,
   settleTiles,
   stackedTops,
   stepTile,
@@ -301,4 +302,35 @@ test("no edit of any layout makes an overlap, a gap or a tile outside the grid",
     const added = [...tiles, { ...place, id: "new", label: "new" }];
     expect(settleTiles(added, columns)).toBe(added);
   }
+});
+
+describe("undoing one change", () => {
+  const before = [tile("a", 0, 0, 6, 4), tile("b", 0, 4, 6, 2), tile("c", 6, 0, 6, 3)];
+
+  test.each([
+    ["a move down", "a", moveTile(before, 12, { tile: "a", x: 0, y: 4 })],
+    ["a move up", "b", moveTile(before, 12, { tile: "b", x: 0, y: 0 })],
+    ["a move aside", "a", moveTile(before, 12, { tile: "a", x: 6, y: 0 })],
+    ["a resize", "a", resizeTile(before, 12, { tile: "a", width: 12, height: 5 })],
+    ["a removal", "a", removeTile(before, 12, { tile: "a" })],
+  ])("puts everything back after %s", (_, id, after) => {
+    expect(drawn(after)).not.toEqual(drawn(before));
+    expect(drawn(returnTile(after, 12, { tile: id, before }))).toEqual(drawn(before));
+  });
+
+  test("keeps what changed since", () => {
+    const removed = removeTile(before, 12, { tile: "a" });
+    const since = resizeTile(removed, 12, { tile: "c", width: 6, height: 5 }).map((entry) => ({
+      ...entry,
+      label: "New",
+    }));
+    const undone = returnTile([...since, tile("d", 0, 9, 6, 1)], 12, { tile: "a", before });
+    expect(drawn(undone)).toEqual({
+      a: [0, 0, 6, 4],
+      b: [0, 4, 6, 2],
+      c: [6, 0, 6, 5],
+      d: [0, 6, 6, 1],
+    });
+    expect(undone.find(({ id }) => id === "c")!.label).toBe("New");
+  });
 });
