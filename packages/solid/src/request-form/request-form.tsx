@@ -1,0 +1,230 @@
+import { createSignal, flush, For, Match, merge, omit, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import {
+  announce,
+  describeFormProblem,
+  formChoice,
+  formInputName,
+  formInputValue,
+  formProblems,
+  formValues,
+  requestFormMessages,
+  type FormField,
+  type FormFieldType,
+  type FormProblem,
+  type FormValues,
+  type SpecProps,
+} from "@culmen/core";
+import type spec from "@culmen/core/specs/request-form";
+import { Button } from "../button/button.tsx";
+import { callHandler } from "../change.ts";
+import { CheckboxGroup } from "../checkbox-group/checkbox-group.tsx";
+import { Checkbox } from "../checkbox/checkbox.tsx";
+import { useMessages } from "../locale/locale.tsx";
+import { NativeSelect } from "../native-select/native-select.tsx";
+import { RadioGroup } from "../radio-group/radio-group.tsx";
+import { TextArea } from "../text-area/text-area.tsx";
+import { TextField } from "../text-field/text-field.tsx";
+
+type RequestFormSpecProps = SpecProps<typeof spec>;
+
+export interface RequestFormProps
+  extends
+    RequestFormSpecProps,
+    Omit<
+      JSX.FormHTMLAttributes<HTMLFormElement>,
+      keyof RequestFormSpecProps | "children" | "onSubmit" | "title"
+    > {
+  title: string;
+  fields: readonly FormField[];
+  detail?: string | undefined;
+  submitLabel?: string | undefined;
+  skipLabel?: string | undefined;
+  onAnswer?: ((values: FormValues) => void) | undefined;
+  onSkip?: (() => void) | undefined;
+}
+
+const mostRadios = 6;
+
+const inputs: Partial<Record<FormFieldType, { type: string; step?: string }>> = {
+  email: { type: "email" },
+  url: { type: "url" },
+  date: { type: "date" },
+  "date-time": { type: "datetime-local" },
+  number: { type: "number", step: "any" },
+  integer: { type: "number", step: "1" },
+};
+
+function FormControl(props: { field: FormField; name: string; error: string | undefined }) {
+  const { t } = useMessages(requestFormMessages);
+  const shared = () => ({
+    label: props.field.label,
+    description: props.field.detail,
+    name: props.name,
+    required:
+      props.field.required === true && (props.field.type !== "choices" || !!props.field.min),
+    invalid: props.error !== undefined,
+    error: props.error,
+  });
+  const started = () => {
+    const defaultValue = formInputValue(props.field);
+    return defaultValue === undefined ? {} : { defaultValue };
+  };
+  const items = () =>
+    (props.field.options ?? []).map(({ label, detail }, index) => ({
+      value: String(index),
+      label,
+      ...(detail === undefined ? {} : { description: detail }),
+    }));
+  const choices = () =>
+    props.field.required ? items() : [...items(), { value: "", label: t("requestForm.none") }];
+  const chosen = () => formChoice(props.field, props.field.value);
+  const isLong = () =>
+    items().length > mostRadios && !props.field.options?.some(({ detail }) => detail !== undefined);
+  const startsChosen = () =>
+    typeof props.field.value === "object"
+      ? props.field.value.flatMap((value) => formChoice(props.field, value) ?? [])
+      : [];
+  return (
+    <Switch
+      fallback={
+        <TextField
+          {...shared()}
+          {...(inputs[props.field.type] ?? { type: "text" })}
+          {...started()}
+        />
+      }
+    >
+      <Match when={props.field.type === "text" && String(props.field.value).includes("\n")}>
+        <TextArea {...shared()} {...started()} rows={4} />
+      </Match>
+      <Match when={props.field.type === "boolean"}>
+        <Checkbox
+          name={props.name}
+          description={props.field.detail}
+          defaultChecked={props.field.value === true}
+        >
+          {props.field.label}
+        </Checkbox>
+      </Match>
+      <Match when={props.field.type === "choices"}>
+        <CheckboxGroup {...shared()} items={items()} defaultValue={startsChosen()} />
+      </Match>
+      <Match when={props.field.type === "choice" && isLong()}>
+        <NativeSelect
+          {...shared()}
+          items={choices()}
+          placeholder={t("requestForm.choose")}
+          defaultValue={chosen() ?? ""}
+        />
+      </Match>
+      <Match when={props.field.type === "choice"}>
+        <RadioGroup
+          {...shared()}
+          items={choices()}
+          defaultValue={chosen() ?? (props.field.required ? null : "")}
+        />
+      </Match>
+    </Switch>
+  );
+}
+
+const unreadable = (form: HTMLFormElement, fields: readonly FormField[]) =>
+  fields.flatMap(({ name, type }, index): [string, FormProblem][] => {
+    const input = form.elements.namedItem(formInputName(index));
+    return input instanceof HTMLInputElement && input.validity.badInput
+      ? [[name, { message: `requestForm.problem.${type as "number"}` }]]
+      : [];
+  });
+
+export function RequestForm(props: RequestFormProps) {
+  const { t } = useMessages(requestFormMessages);
+  const merged = merge({ disabled: false } as const, props);
+  const [problems, setProblems] = createSignal<ReadonlyMap<string, FormProblem>>(new Map());
+  const rest = omit(
+    merged,
+    "disabled",
+    "title",
+    "fields",
+    "detail",
+    "submitLabel",
+    "skipLabel",
+    "onAnswer",
+    "onSkip",
+    "onInput",
+    "class",
+  );
+  const submit = (form: HTMLFormElement) => {
+    const values = formValues(merged.fields, new FormData(form));
+    const found = new Map([
+      ...formProblems(merged.fields, values),
+      ...unreadable(form, merged.fields),
+    ]);
+    setProblems(found);
+    if (found.size === 0) return merged.onAnswer?.(values);
+    flush();
+    const first = merged.fields.findIndex(({ name }) => found.has(name));
+    const input = form.querySelector<HTMLElement>(`[name="${formInputName(first)}"]`);
+    if (input !== document.activeElement) return input?.focus();
+    announce(describeFormProblem(found.get(merged.fields[first]!.name)!, t), {
+      priority: "now",
+      from: form,
+    });
+  };
+  return (
+    <form
+      {...rest}
+      class={["culmen-request-form", merged.class]}
+      novalidate
+      onInput={(event) => {
+        callHandler(merged.onInput, event);
+        const input = event.target.getAttribute("name");
+        const name = merged.fields.find((_, index) => formInputName(index) === input)?.name;
+        if (name === undefined || !problems().has(name)) return;
+        setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit(event.currentTarget);
+      }}
+    >
+      <fieldset class="culmen-request-form__group" disabled={merged.disabled}>
+        <legend class="culmen-request-form__title">{merged.title}</legend>
+        <Show when={merged.detail}>
+          <p class="culmen-request-form__detail">{merged.detail}</p>
+        </Show>
+        <div class="culmen-request-form__fields">
+          <For each={merged.fields} keyed={({ name }) => name}>
+            {(field, index) => (
+              <FormControl
+                field={field()}
+                name={formInputName(index())}
+                error={(() => {
+                  const problem = problems().get(field().name);
+                  return problem && describeFormProblem(problem, t);
+                })()}
+              />
+            )}
+          </For>
+        </div>
+        <div class="culmen-request-form__actions">
+          <Button class="culmen-request-form__submit" type="submit" size="sm">
+            {merged.submitLabel ?? t("requestForm.submit")}
+          </Button>
+          <Show when={merged.onSkip}>
+            {(onSkip) => (
+              <Button
+                class="culmen-request-form__skip"
+                variant="ghost"
+                size="sm"
+                onClick={() => onSkip()()}
+              >
+                {merged.skipLabel ?? t("requestForm.skip")}
+              </Button>
+            )}
+          </Show>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
