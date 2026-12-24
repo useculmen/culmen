@@ -31,7 +31,7 @@ test("shows how each upload goes, retries one, and removes a saved file", async 
         status={() => status()}
         onRetry={onRetry}
         savedFiles={saved()}
-        onSavedFileRemove={(id) => setSaved((all) => all.filter((entry) => entry.id !== id))}
+        onRemoveSavedFile={(id) => setSaved((all) => all.filter((entry) => entry.id !== id))}
       />
     ),
     main,

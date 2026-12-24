@@ -37,7 +37,7 @@ export interface FileUploadProps extends FileUploadSpecProps, FieldText {
   status?: (file: File) => FileUploadStatus | undefined;
   onRetry?: (file: File) => void;
   savedFiles?: readonly SavedFile[];
-  onSavedFileRemove?: (id: string, details: ChangeDetails) => void;
+  onRemoveSavedFile?: (id: string, details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
   prompt?: string;
   browseLabel?: string;
