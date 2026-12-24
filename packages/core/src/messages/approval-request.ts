@@ -13,5 +13,7 @@ export const approvalRequestMessages = {
   "approvalRequest.unknown": "What this is about can't be checked here. It may have changed.",
   "approvalRequest.undoPossible": "This can be undone.",
   "approvalRequest.undoImpossible": "This cannot be undone.",
+  "approvalRequest.hidden":
+    "This has characters that are normally invisible. They show here as codes, such as U+200B.",
   "approvalRequest.alwaysAllow": "Always allow",
 } as const satisfies MessageGroup;

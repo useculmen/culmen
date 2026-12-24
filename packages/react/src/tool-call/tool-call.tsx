@@ -3,6 +3,7 @@
 import { toolCallIcons, toolCallMessages } from "@culmen/core";
 import { classes } from "../classes.ts";
 import { useDisclosure } from "../disclosure.ts";
+import { ExactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { useSpeaker } from "../speak.ts";
@@ -34,7 +35,9 @@ export function ToolCall({
       data-status={status}
     >
       <summary {...disclosure.summary} className="culmen-tool-call__summary">
-        <span className="culmen-tool-call__tool">{tool}</span>
+        <span className="culmen-tool-call__tool">
+          <ExactText text={tool} />
+        </span>
         <Icon
           className="culmen-tool-call__icon"
           icon={toolCallIcons[status]}

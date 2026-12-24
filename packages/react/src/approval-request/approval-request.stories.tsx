@@ -64,3 +64,14 @@ export const TargetNotChecked: Story = {
     children: "Sets the price of order 1042 to 45.00 EUR.",
   },
 };
+
+export const HiddenCharacters: Story = {
+  args: {
+    risk: "high",
+    undo: "impossible",
+    title: "Allow run_command to run?",
+    children: "Removes the build cache of this project.",
+    action: 'rm -rf ./cache "$HOME\u200B/work"\u202E # only old files',
+    actionLanguage: "sh",
+  },
+};

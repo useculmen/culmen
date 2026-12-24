@@ -7,6 +7,8 @@ export default defineSpec({
   summary:
     "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone.",
   behavior: [
+    "Pass what will run as action: the command, the arguments or the text, exactly. It shows as a CodeBlock, and actionLanguage picks its colors. The details explain it in words.",
+    "Invisible characters, characters that change the direction of text and unusual spaces in the title or the action show as codes, such as U+202E. A line under the action says so, and the request cannot be allowed always.",
     "The person can also send the agent back to change its approach.",
     "Scripted bindings ask for a second press before they allow a high-risk action or one whose target they cannot check, and set data-confirming while they wait for it. The wait ends when focus leaves the button or the request changes.",
     "A high-risk request lists what the agent read from outside the app since the person's last prompt. The list says where the content came from and not whether the request is safe, because an agent reads something from outside before most of its requests.",
@@ -19,6 +21,8 @@ export default defineSpec({
     icon: { element: "svg" },
     title: { element: "p" },
     details: { element: "div" },
+    action: { element: "figure" },
+    hidden: { element: "p" },
     outside: { element: "p" },
     target: { element: "p" },
     undo: { element: "p" },

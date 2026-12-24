@@ -8,6 +8,8 @@ import { commands, server, userEvent } from "vitest/browser";
 
 export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   title: string;
+  action?: string;
+  actionLanguage?: string;
   approveLabel: string;
   denyLabel: string;
   undoLabel?: string;
@@ -281,6 +283,35 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
       await userEvent.click(approve);
       expect(onApprove).toHaveBeenCalledOnce();
+    });
+
+    test("shows the exact action, and writes out what a person cannot see", async () => {
+      const action = "rm -rf ./cache\u202E # \u2066only old files";
+      const { root, approve, always } = mount({
+        action,
+        actionLanguage: "sh",
+        title: "Allow r\u200Bun to run?",
+        alwaysAllowLabel: "Always allow",
+      });
+      const code = root.querySelector(".culmen-approval-request__action code")!;
+      expect(code.textContent).toBe(action);
+      const shown = [...root.querySelectorAll<HTMLElement>("[data-code]")];
+      expect(shown.map(({ dataset }) => dataset.code)).toEqual(["U+200B", "U+202E", "U+2066"]);
+      for (const mark of shown) {
+        expect(getComputedStyle(mark, "::before").content).toBe(`"${mark.dataset.code}"`);
+        expect(getComputedStyle(mark).unicodeBidi).toBe("isolate");
+      }
+      const note = root.querySelector(".culmen-approval-request__hidden")!;
+      expect(note.textContent).toContain("normally invisible");
+      expect(approve.getAttribute("aria-describedby")).toBe(note.id);
+      expect(always).toBeNull();
+      expect((await axe.run(root)).violations).toEqual([]);
+    });
+
+    test("says nothing of hidden characters for ordinary text", () => {
+      const { root, always } = mount({ action: "pnpm test", alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector(".culmen-approval-request__hidden")).toBeNull();
+      expect(always).not.toBeNull();
     });
 
     test("reaches allow before deny with Tab", async () => {

@@ -51,3 +51,30 @@ test.each([
   expect(onApprove).toHaveBeenCalledOnce();
   dispose();
 });
+
+test("asks again when the action changes before the second press", async () => {
+  const onApprove = vi.fn();
+  const [action, setAction] = createSignal("ls");
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => (
+      <ApprovalRequest
+        risk="high"
+        title="Allow run_command to run?"
+        action={action()}
+        onApprove={onApprove}
+        onDeny={() => {}}
+      />
+    ),
+    container,
+  );
+  flush();
+  const approve = container.querySelector<HTMLButtonElement>(".culmen-approval-request__approve")!;
+  await userEvent.click(approve);
+  setAction("rm -rf /");
+  flush();
+  await userEvent.click(approve);
+  expect(onApprove).not.toHaveBeenCalled();
+  dispose();
+  container.remove();
+});

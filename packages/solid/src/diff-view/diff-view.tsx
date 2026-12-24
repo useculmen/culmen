@@ -20,6 +20,7 @@ import {
 } from "@culmen/core";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import type spec from "@culmen/core/specs/diff-view";
+import { exactText } from "../hidden-text.tsx";
 import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
@@ -67,11 +68,11 @@ const textOf = ({ line, side }: Cell, parts: DiffParts): JSX.Element =>
     if (changed)
       return (
         <mark class="culmen-diff-view__word" data-token={kind ?? undefined}>
-          {text}
+          {exactText(() => text)}
         </mark>
       );
-    return kind ? <span data-token={kind}>{text}</span> : text;
-  }) ?? line.text;
+    return kind ? <span data-token={kind}>{exactText(() => text)}</span> : exactText(() => text);
+  }) ?? exactText(() => line.text);
 
 const lineOf = (cell: Cell, parts: DiffParts) => {
   const { kind, oldNumber, newNumber } = cell.line;

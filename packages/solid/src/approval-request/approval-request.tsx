@@ -1,8 +1,26 @@
-import { createEffect, createSignal, createUniqueId, merge, omit, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  merge,
+  omit,
+  onSettled,
+  Show,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { announce, approvalRequestMessages, muteLiveRegion, type SpecProps } from "@culmen/core";
+import {
+  announce,
+  approvalRequestMessages,
+  hasHidden,
+  muteLiveRegion,
+  writeHidden,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
 import { warningIcon } from "@culmen/icons";
+import { CodeBlock } from "../code-block/code-block.tsx";
+import { exactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -17,6 +35,8 @@ export interface ApprovalRequestProps
     ApprovalRequestSpecProps,
     Omit<JSX.HTMLAttributes<HTMLElement>, keyof ApprovalRequestSpecProps | "title"> {
   title: string;
+  action?: string;
+  actionLanguage?: string;
   approveLabel?: string;
   denyLabel?: string;
   undoLabel?: string;
@@ -52,6 +72,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "reviseLabel",
     "onRevise",
     "title",
+    "action",
+    "actionLanguage",
     "approveLabel",
     "denyLabel",
     "alwaysAllowLabel",
@@ -63,6 +85,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   );
   const titleId = createUniqueId();
   const targetId = createUniqueId();
+  const hiddenId = createUniqueId();
+  const hidden = createMemo(() => hasHidden(`${merged.title}${merged.action ?? ""}`));
   const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal(false);
@@ -74,14 +98,21 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     setConfirming(false);
   };
   createEffect(
-    () => [merged.title, merged.risk, merged.undo, merged.targetStatus, merged.onApprove],
+    () => [
+      merged.title,
+      merged.action,
+      merged.risk,
+      merged.undo,
+      merged.targetStatus,
+      merged.onApprove,
+    ],
     disarm,
   );
   onSettled(() => muteLiveRegion(title));
   createEffect(
     () => merged.title,
     (text) =>
-      announce(text, {
+      announce(writeHidden(text), {
         priority: "now",
         level: "quiet",
         topic: `request:${text}`,
@@ -125,7 +156,9 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     return sources.length === 0
       ? undefined
       : t("approvalRequest.outside", {
-          sources: new Intl.ListFormat(locale(), { type: "conjunction" }).format(sources),
+          sources: new Intl.ListFormat(locale(), { type: "conjunction" }).format(
+            sources.map(writeHidden),
+          ),
         });
   };
   const approve = (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
@@ -153,7 +186,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     >
       <Icon class="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p class="culmen-approval-request__title" id={titleId} role="status" ref={title}>
-        {merged.title}
+        {exactText(() => merged.title)}
         <Show when={armed()}>
           {" "}
           <span class="culmen-approval-request__prompt">{t("approvalRequest.confirmPrompt")}</span>
@@ -162,6 +195,19 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       <div class="culmen-approval-request__details" ref={details}>
         {merged.children}
       </div>
+      <Show when={merged.action !== undefined}>
+        <CodeBlock
+          class="culmen-approval-request__action"
+          code={merged.action!}
+          {...(merged.actionLanguage === undefined ? {} : { language: merged.actionLanguage })}
+          wrap
+        />
+      </Show>
+      <Show when={hidden()}>
+        <p class="culmen-approval-request__hidden" id={hiddenId}>
+          {t("approvalRequest.hidden")}
+        </p>
+      </Show>
       <Show when={outside()}>
         {(label) => <p class="culmen-approval-request__outside">{label()}</p>}
       </Show>
@@ -179,7 +225,9 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
         <button
           class="culmen-approval-request__approve"
           type="button"
-          aria-describedby={targetLabel() ? targetId : undefined}
+          aria-describedby={
+            [hidden() && hiddenId, targetLabel() && targetId].filter(Boolean).join(" ") || undefined
+          }
           aria-disabled={refused() ? "true" : undefined}
           onClick={approve}
           onKeyDown={(event) => {
@@ -211,7 +259,12 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           )}
         </Show>
         <Show
-          when={merged.risk === "low" && merged.targetStatus === "current" && merged.onAlwaysAllow}
+          when={
+            merged.risk === "low" &&
+            merged.targetStatus === "current" &&
+            !hidden() &&
+            merged.onAlwaysAllow
+          }
         >
           {(onAlwaysAllow) => (
             <button

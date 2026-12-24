@@ -13,6 +13,8 @@ export interface ApprovalRequestProps
     ApprovalRequestSpecProps,
     Omit<ComponentPropsWithRef<"section">, keyof ApprovalRequestSpecProps | "title"> {
   title: string;
+  action?: string | undefined;
+  actionLanguage?: string | undefined;
   approveLabel?: string | undefined;
   denyLabel?: string | undefined;
   undoLabel?: string | undefined;

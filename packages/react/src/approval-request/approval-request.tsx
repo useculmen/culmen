@@ -1,10 +1,18 @@
 "use client";
 
-import { announce, approvalRequestMessages, muteLiveRegion } from "@culmen/core";
+import {
+  announce,
+  approvalRequestMessages,
+  hasHidden,
+  muteLiveRegion,
+  writeHidden,
+} from "@culmen/core";
 import { warningIcon } from "@culmen/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { classes } from "../classes.ts";
+import { CodeBlock } from "../code-block/code-block.tsx";
+import { ExactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ignoreHeldEnter } from "../menu/held-enter.ts";
@@ -15,6 +23,8 @@ export function ApprovalRequest({
   undo = "unknown",
   targetStatus = "current",
   title,
+  action,
+  actionLanguage,
   approveLabel,
   denyLabel,
   undoLabel,
@@ -33,8 +43,10 @@ export function ApprovalRequest({
   const { locale, t } = useMessages(approvalRequestMessages);
   const titleId = useId();
   const targetId = useId();
+  const hiddenId = useId();
+  const hidden = hasHidden(`${title}${action ?? ""}`);
   const [confirming, setConfirming] = useState(false);
-  const request = JSON.stringify([title, risk, undo, targetStatus]);
+  const request = JSON.stringify([title, action, risk, undo, targetStatus]);
   const [asked, setAsked] = useState(request);
   if (asked !== request) {
     setAsked(request);
@@ -61,7 +73,7 @@ export function ApprovalRequest({
 
   useEffect(() => {
     muteLiveRegion(titleLine.current!);
-    return announce(title, {
+    return announce(writeHidden(title), {
       priority: "now",
       level: "quiet",
       topic: `request:${title}`,
@@ -114,7 +126,7 @@ export function ApprovalRequest({
     >
       <Icon className="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p className="culmen-approval-request__title" id={titleId} role="status" ref={titleLine}>
-        {title}
+        <ExactText text={title} />
         {armed && (
           <>
             {" "}
@@ -125,10 +137,25 @@ export function ApprovalRequest({
       <div className="culmen-approval-request__details" ref={details}>
         {children}
       </div>
+      {action !== undefined && (
+        <CodeBlock
+          className="culmen-approval-request__action"
+          code={action}
+          language={actionLanguage}
+          wrap
+        />
+      )}
+      {hidden && (
+        <p className="culmen-approval-request__hidden" id={hiddenId}>
+          {t("approvalRequest.hidden")}
+        </p>
+      )}
       {risk === "high" && outsideContent.length > 0 && (
         <p className="culmen-approval-request__outside">
           {t("approvalRequest.outside", {
-            sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(outsideContent),
+            sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+              outsideContent.map(writeHidden),
+            ),
           })}
         </p>
       )}
@@ -142,7 +169,9 @@ export function ApprovalRequest({
         <button
           className="culmen-approval-request__approve"
           type="button"
-          aria-describedby={targetText ? targetId : undefined}
+          aria-describedby={
+            [hidden && hiddenId, targetText && targetId].filter(Boolean).join(" ") || undefined
+          }
           aria-disabled={refused ? "true" : undefined}
           onClick={approve}
           onKeyDown={ignoreHeldEnter}
@@ -169,7 +198,7 @@ export function ApprovalRequest({
             {reviseLabel ?? t("approvalRequest.revise")}
           </button>
         )}
-        {risk === "low" && targetStatus === "current" && onAlwaysAllow && (
+        {risk === "low" && targetStatus === "current" && !hidden && onAlwaysAllow && (
           <button
             className="culmen-approval-request__always"
             type="button"
