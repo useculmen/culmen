@@ -158,8 +158,11 @@ const toRowSelection = (ids: readonly string[]): RowSelectionState =>
 const selectedIds = (selection: RowSelectionState) =>
   Object.keys(selection).filter((id) => selection[id]);
 
-const sameIds = (a: readonly string[], b: readonly string[]) =>
-  a.length === b.length && a.every((id) => b.includes(id));
+const sameIds = (a: readonly string[], b: readonly string[]) => {
+  if (a === b) return true;
+  const known = new Set(b);
+  return a.length === b.length && a.every((id) => known.has(id));
+};
 
 export const ariaSort = (sorted: false | "asc" | "desc") =>
   sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none";

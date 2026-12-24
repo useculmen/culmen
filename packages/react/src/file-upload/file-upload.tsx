@@ -21,6 +21,7 @@ import { Field } from "../field/field.tsx";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { useNotice } from "../speak.ts";
 import type { FileUploadProps, FileUploadRejection, FileUploadStatus } from "./types.ts";
 
 const Cross = () => (
@@ -35,6 +36,14 @@ const Thumbnail = ({ name, src }: { name: string; src: string | File | undefined
   ) : (
     <Icon icon={fileTypeIcon(name)} className="culmen-file-upload__file-icon" decorative />
   );
+
+function Problem({ name, children }: { name: string; children: string }) {
+  return (
+    <span role="status" ref={useNotice(() => `${name}: ${children}`)}>
+      {children}
+    </span>
+  );
+}
 
 interface SendingProps {
   name: string;
@@ -54,7 +63,7 @@ function Sending({ name, status, disabled, onRetry }: SendingProps) {
   if (status?.error)
     return (
       <span className="culmen-file-upload__problem">
-        <span role="alert">{status.error}</span>
+        <Problem name={name}>{status.error}</Problem>
         {onRetry && (
           <button
             {...buttonLook({ variant: "ghost", size: "sm" })}

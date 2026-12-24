@@ -83,9 +83,14 @@ export const urlFilters: UrlCodec<GridFilter[]> = {
 
 export type UrlHistory = "push" | "replace";
 
+export type LinkPress = Pick<
+  MouseEvent,
+  "defaultPrevented" | "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "preventDefault"
+>;
+
 export interface UrlLink {
   href: string;
-  onClick: (event: MouseEvent) => void;
+  onClick: (event: LinkPress) => void;
 }
 
 export interface UrlSource {
@@ -181,7 +186,7 @@ export const writeUrlParam = <T>(
   if (next !== new URLSearchParams(search).toString()) source.write(next, history);
 };
 
-export const opensHere = (event: MouseEvent): boolean =>
+export const opensHere = (event: LinkPress): boolean =>
   !event.defaultPrevented &&
   event.button === 0 &&
   !event.metaKey &&

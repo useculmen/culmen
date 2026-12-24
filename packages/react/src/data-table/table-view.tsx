@@ -1,0 +1,373 @@
+"use client";
+
+import { announce, dataTableMessages } from "@culmen/core";
+import { changeFrom } from "@culmen/core/controls";
+import { ariaSort, columnValue } from "@culmen/core/data-table";
+import { columnsIcon } from "@culmen/icons";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, type MouseEvent } from "react";
+import { Button } from "../button/button.tsx";
+import { classes } from "../classes.ts";
+import { Icon } from "../icon/icon.tsx";
+import { useLazyMenu } from "../lazy-menu.ts";
+import { useMessages } from "../locale/locale.tsx";
+import { List, Root as Pages } from "../pagination/pagination.tsx";
+import { present } from "../present.ts";
+import { Skeleton } from "../skeleton/skeleton.tsx";
+import { useSpeaker } from "../speak.ts";
+import { Body, Caption, Cell, Foot, Head, Header, Root, Row } from "../table/table.tsx";
+import { sameProps } from "../use-kept.ts";
+import { DataRow } from "./data-row.tsx";
+import type { TableEngine, TableShown } from "./table-engine.ts";
+import type { DataTableColumnProps } from "./types.ts";
+
+const KeptRow = memo(DataRow, sameProps) as typeof DataRow;
+
+const count = (length: number) => Array.from({ length }, (_, index) => index);
+
+const loadColumnMenu = () => import("./column-menu.tsx");
+
+export function TableView<T extends object>({
+  shown,
+  engine,
+}: {
+  shown: TableShown<T>;
+  engine: TableEngine<T>;
+}) {
+  const { t } = useMessages(dataTableMessages);
+  const { props, ids, sort, isEveryRow, rows, total } = shown;
+  const { selectable = false, stickyHeader = false, loading = false, manual = false } = props;
+  const { bulkActions, rowDetail, totals = {}, groupBy } = props;
+
+  const said = useRef("");
+  const status = useSpeaker<HTMLDivElement>(
+    () => ({ level: "quiet" }),
+    () => {
+      if (shown.status === said.current) return "";
+      said.current = shown.status;
+      return shown.status;
+    },
+  );
+  const loadingText = t("dataTable.loading");
+  useLayoutEffect(() => {
+    if (loading) announce(loadingText, { level: "quiet", topic: engine });
+  }, [engine, loading, loadingText]);
+
+  const columnsButton = useRef<HTMLButtonElement>(null);
+  const columnMenu = useLazyMenu(columnsButton, loadColumnMenu);
+  const { hidden } = shown;
+  const columns = useMemo(
+    () => props.columns.filter(({ hideable, key }) => hideable === false || !hidden.includes(key)),
+    [props.columns, hidden],
+  );
+  const selected = new Set(ids);
+  const leading = (rowDetail ? 1 : 0) + (selectable ? 1 : 0);
+  const width = columns.length + leading;
+
+  const hasTotal = ({ key, total: sum }: DataTableColumnProps<T>) =>
+    key in totals || (!manual && sum !== undefined);
+  const totalOf = ({ key, total: sum }: DataTableColumnProps<T>) =>
+    key in totals ? totals[key] : manual ? undefined : sum?.(rows);
+  const firstTotal = columns.findIndex(hasTotal);
+  const labelled = Math.max(firstTotal, 1);
+
+  const pageBox = useRef<HTMLInputElement>(null);
+  const clear = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (pageBox.current) pageBox.current.indeterminate = shown.isMixed;
+  });
+  const bulk = useCallback(
+    (bar: HTMLDivElement) => () => {
+      if (!bar.contains(document.activeElement)) return;
+      queueMicrotask(() => {
+        if (document.activeElement === document.body) pageBox.current?.focus();
+      });
+    },
+    [],
+  );
+
+  const selectAll = ({ nativeEvent }: MouseEvent) => {
+    const { offersAllRows } = engine.selectAll(changeFrom("select-all-rows-press", nativeEvent));
+    if (!offersAllRows) clear.current?.focus();
+  };
+  const selectAllButton = shown.offersAllRows && (
+    <Button
+      className="culmen-data-table__select-all-rows"
+      variant="ghost"
+      size="sm"
+      onClick={selectAll}
+    >
+      {t("dataTable.selectAllRows", { count: total })}
+    </Button>
+  );
+
+  const groupLabel = (row: T | undefined) => {
+    if (!groupBy || !row) return null;
+    const column = props.columns.find(({ key }) => key === groupBy);
+    const value = columnValue(row, groupBy, column);
+    if (value === null || value === undefined || value === "") return t("dataTable.noGroup");
+    return column?.cell?.(row) ?? String(value);
+  };
+
+  const selectedCount = isEveryRow ? (props.rowCount ?? ids.length) : ids.length;
+  const hasToolbar = present(props.toolbar);
+
+  const pageSizes = [...new Set([...(props.pageSizes ?? []), shown.pageSize])].toSorted(
+    (a, b) => a - b,
+  );
+
+  return (
+    <div
+      className={classes("culmen-data-table", props.className)}
+      data-selectable={selectable ? "" : undefined}
+    >
+      {(hasToolbar || props.columnChoice) && (
+        <div className="culmen-data-table__toolbar">
+          <div className="culmen-data-table__tools">{props.toolbar}</div>
+          {props.columnChoice && (
+            <>
+              <button
+                {...columnMenu.trigger}
+                ref={columnsButton}
+                className="culmen-button culmen-data-table__columns"
+                type="button"
+                data-variant="outline"
+                data-size="sm"
+              >
+                <Icon icon={columnsIcon} size="sm" decorative />
+                {t("dataTable.columns")}
+              </button>
+              {columnMenu.loaded && (
+                <columnMenu.loaded.ColumnMenu
+                  anchor={columnMenu.loaded.anchor}
+                  focus={columnMenu.open}
+                  onClose={columnMenu.close}
+                  label={t("dataTable.columns")}
+                  columns={props.columns.filter(({ hideable }) => hideable !== false)}
+                  shown={columns.map(({ key }) => key)}
+                  onShow={engine.showColumn}
+                />
+              )}
+            </>
+          )}
+        </div>
+      )}
+      <div
+        className="culmen-data-table__scroll"
+        {...(stickyHeader ? {} : { role: "group", "aria-label": props.caption, tabIndex: 0 })}
+      >
+        <Root
+          className="culmen-data-table__table"
+          density={props.density ?? "comfortable"}
+          stickyHeader={stickyHeader}
+          aria-busy={loading || undefined}
+        >
+          <Caption>{props.caption}</Caption>
+          <Head>
+            <Row>
+              {rowDetail && (
+                <Header className="culmen-data-table__expand-column">
+                  <span className="culmen-visually-hidden">{t("dataTable.details")}</span>
+                </Header>
+              )}
+              {selectable && (
+                <Header>
+                  <input
+                    ref={pageBox}
+                    className="culmen-checkbox__input culmen-data-table__select"
+                    type="checkbox"
+                    aria-label={t("dataTable.selectAll")}
+                    checked={shown.isPageSelected}
+                    onChange={({ currentTarget, nativeEvent }) => {
+                      const { isMixed } = engine.togglePage(
+                        currentTarget.checked,
+                        changeFrom("select-all-press", nativeEvent),
+                      );
+                      currentTarget.indeterminate = isMixed;
+                    }}
+                  />
+                </Header>
+              )}
+              {columns.map(({ key, header, align, nowrap, sortable }) => {
+                const direction = sort?.key === key ? sort.direction : undefined;
+                return (
+                  <Header
+                    key={key}
+                    align={align}
+                    data-nowrap={nowrap ? "" : undefined}
+                    aria-sort={sortable ? (direction ?? ariaSort(false)) : undefined}
+                  >
+                    {sortable ? (
+                      <button
+                        className="culmen-data-table__sort"
+                        type="button"
+                        data-direction={direction}
+                        onClick={({ nativeEvent }) =>
+                          engine.sort(key, changeFrom("sort-press", nativeEvent))
+                        }
+                      >
+                        {header}
+                      </button>
+                    ) : (
+                      header
+                    )}
+                  </Header>
+                );
+              })}
+            </Row>
+          </Head>
+          {shown.groups.map((group) => (
+            <Body key={group.key}>
+              {groupBy && group.rows.length > 0 && (
+                <Row className="culmen-data-table__group">
+                  <Header scope="rowgroup" colSpan={width}>
+                    {groupLabel(group.rows[0]?.original)}
+                    {group.count !== null && (
+                      <span className="culmen-data-table__group-count">{group.count}</span>
+                    )}
+                  </Header>
+                </Row>
+              )}
+              {group.rows.map(({ id, original }) => (
+                <KeptRow
+                  key={id}
+                  id={id}
+                  row={original}
+                  labelKey={props.columns[0]!.key}
+                  width={width}
+                  columns={columns}
+                  rowLabel={props.rowLabel}
+                  rowDetail={rowDetail}
+                  rowExpandable={props.rowExpandable}
+                  selectable={selectable}
+                  isSelected={isEveryRow || selected.has(id)}
+                  isOpen={shown.expanded.includes(id)}
+                  engine={engine}
+                />
+              ))}
+              {group.rows.length === 0 &&
+                (loading ? (
+                  count(shown.pageSize).map((index) => (
+                    <Row key={index} className="culmen-data-table__skeleton-row" aria-hidden="true">
+                      {count(leading).map((place) => (
+                        <Cell key={place} />
+                      ))}
+                      {columns.map(({ key, align }) => (
+                        <Cell key={key} align={align}>
+                          <Skeleton shape="text" />
+                        </Cell>
+                      ))}
+                    </Row>
+                  ))
+                ) : (
+                  <Row>
+                    <Cell className="culmen-data-table__empty" colSpan={width}>
+                      {props.empty ?? t("dataTable.empty")}
+                    </Cell>
+                  </Row>
+                ))}
+            </Body>
+          ))}
+          {firstTotal >= 0 && rows.length > 0 && (
+            <Foot>
+              <Row className="culmen-data-table__totals">
+                <Header scope="row" colSpan={leading + labelled}>
+                  {t("dataTable.total")}
+                  {firstTotal === 0 && (
+                    <>
+                      {" "}
+                      <span className="culmen-data-table__total-value">{totalOf(columns[0]!)}</span>
+                    </>
+                  )}
+                </Header>
+                {columns.slice(labelled).map((column) => (
+                  <Cell key={column.key} align={column.align}>
+                    {totalOf(column)}
+                  </Cell>
+                ))}
+              </Row>
+            </Foot>
+          )}
+        </Root>
+      </div>
+      {selectable && bulkActions && (ids.length > 0 || isEveryRow) && (
+        <div
+          ref={bulk}
+          className="culmen-data-table__bulk"
+          role="group"
+          aria-label={t("dataTable.bulk")}
+        >
+          <span className="culmen-data-table__bulk-count">
+            {shown.notShown === 0
+              ? t("dataTable.selectedCount", { count: selectedCount })
+              : t("dataTable.selectedHidden", { count: selectedCount, hidden: shown.notShown })}
+          </span>
+          {selectAllButton}
+          {bulkActions(ids, isEveryRow)}
+          <Button
+            ref={clear}
+            className="culmen-data-table__bulk-clear"
+            variant="ghost"
+            size="sm"
+            onClick={({ nativeEvent }) => engine.clear(changeFrom("clear-press", nativeEvent))}
+          >
+            {t("dataTable.clearSelection")}
+          </Button>
+        </div>
+      )}
+      <div className="culmen-data-table__footer">
+        {selectable && (
+          <>
+            <span className="culmen-data-table__count">
+              {t("dataTable.selected", {
+                count: isEveryRow ? total : ids.length - shown.notShown,
+                total,
+              })}
+            </span>
+            {!bulkActions && selectAllButton}
+            {!bulkActions && props.selectAllRows && shown.hasAllRows && (
+              <Button
+                ref={clear}
+                className="culmen-data-table__count-clear"
+                variant="ghost"
+                size="sm"
+                onClick={({ nativeEvent }) => {
+                  const { hasAllRows } = engine.clear(changeFrom("clear-press", nativeEvent));
+                  if (!hasAllRows) pageBox.current?.focus();
+                }}
+              >
+                {t("dataTable.clearSelection")}
+              </Button>
+            )}
+          </>
+        )}
+        {props.pageSizes && (
+          <label className="culmen-data-table__page-size">
+            {t("dataTable.rowsPerPage")}
+            <span className="culmen-native-select" data-size="sm">
+              <select
+                className="culmen-native-select__input"
+                value={shown.pageSize}
+                onChange={({ currentTarget, nativeEvent }) =>
+                  engine.resize(Number(currentTarget.value), changeFrom("item-press", nativeEvent))
+                }
+              >
+                {pageSizes.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </label>
+        )}
+        <Pages page={shown.page} pageCount={shown.pageCount} onPageChange={engine.goTo}>
+          <List />
+        </Pages>
+      </div>
+      <div className="culmen-data-table__status" aria-live="polite" ref={status}>
+        {shown.status}
+        {loading && <span>{loadingText}</span>}
+      </div>
+    </div>
+  );
+}

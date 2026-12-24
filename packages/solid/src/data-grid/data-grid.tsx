@@ -19,6 +19,7 @@ import {
   dataGridMessages,
   isSafeUrl,
   keepEqual,
+  takesText,
   type ChangeDetails,
   type Reference,
   type ReferenceProps,
@@ -559,7 +560,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     focusActive();
   };
 
-  const isOnCell = (event: Event) => !over?.contains(event.target as Node);
+  const isOnCell = ({ target }: Event) =>
+    viewport.contains(target as Node) && !over?.contains(target as Node) && !takesText(target);
 
   const onCopy = (event: ClipboardEvent) => {
     if (!isOnCell(event)) return;
