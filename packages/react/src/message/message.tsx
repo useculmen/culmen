@@ -1,6 +1,6 @@
 "use client";
 
-import { messageMessages, readTime } from "@culmen/core";
+import { dateFormat, messageMessages, readTime } from "@culmen/core";
 import { classes } from "../classes.ts";
 import { useHydrated } from "../hydrated.ts";
 import { useMessages } from "../locale/locale.tsx";
@@ -9,8 +9,7 @@ import type { MessageProps } from "./types.ts";
 
 function Time({ value, locale }: { value: Date; locale: string | undefined }) {
   const isHydrated = useHydrated();
-  const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, options).format(value);
+  const format = (options: Intl.DateTimeFormatOptions) => dateFormat(locale, options).format(value);
   return (
     <time
       key={String(isHydrated)}
