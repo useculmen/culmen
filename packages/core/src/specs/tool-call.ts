@@ -10,6 +10,7 @@ export default defineSpec({
   behavior: [
     "The icon spins while the input streams or the tool runs, and shows pending, success, error, blocked or stop once it waits for approval, succeeds, fails, is denied or is canceled.",
     "A call that is done shows only the check. The word stays for a screen reader, and `data-quiet` marks that it is hidden. A `statusLabel` of your own always shows.",
+    "Put two or more calls in a row in a ToolCallGroup, as MessageParts does, so that they fold into one line.",
   ],
   parts: {
     root: { element: "details" },
@@ -55,6 +56,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Asking the person to allow a tool before it runs: use ApprovalRequest, which ToolCall shows while its status is waiting",
+    "Showing several calls in a row: put them in a ToolCallGroup",
     "Showing the agent's reasoning: use Reasoning",
   ],
 });

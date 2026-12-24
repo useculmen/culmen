@@ -8,6 +8,7 @@ export * from "./translate.ts";
 export * from "./theme.ts";
 export * from "./loading.ts";
 export * from "./tool-call.ts";
+export * from "./tool-call-group.ts";
 export * from "./reasoning.ts";
 export * from "./scroll-follow.ts";
 export type * from "./message-parts.ts";
