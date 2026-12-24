@@ -1,7 +1,7 @@
 import { basename, dirname } from "node:path";
 import { expect, test } from "vitest";
 
-const notInReact = new Set(["file-viewer", "question", "request-form", "request-inbox"]);
+const notInReact = new Set(["question", "request-form", "request-inbox"]);
 
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
   "approval-request": ["asks again when the action changes before the second press"],
