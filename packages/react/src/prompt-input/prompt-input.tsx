@@ -30,6 +30,7 @@ import {
 import { Attachments } from "../attachments/attachments.tsx";
 import { classes } from "../classes.ts";
 import { useFormReset } from "../form-reset.ts";
+import { textKeptByHydration } from "../hydrated.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
@@ -304,7 +305,7 @@ export function PromptInput({
         name="prompt"
         rows={1}
         disabled={disabled}
-        defaultValue={firstText}
+        defaultValue={textKeptByHydration(firstText)}
         aria-autocomplete={commands.length + mentions.length > 0 ? "list" : undefined}
         aria-controls={open ? `${id}-options` : undefined}
         aria-activedescendant={open ? optionId(active) : undefined}

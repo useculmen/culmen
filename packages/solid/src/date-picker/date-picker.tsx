@@ -58,7 +58,10 @@ export function DatePicker(props: DatePickerProps) {
     { size: "md", required: false, disabled: false, invalid: false, months: 1 } as const,
     props,
   );
-  const problem = createDateProblem(() => merged.error);
+  const problem = createDateProblem(
+    () => merged.error,
+    () => (merged.value === undefined ? merged.defaultValue : merged.value) ?? null,
+  );
   const rest = omit(
     merged,
     "size",
@@ -94,8 +97,12 @@ export function DatePicker(props: DatePickerProps) {
       ? { defaultValue: merged.defaultValue ?? null }
       : { value: merged.value }),
     ...(merged.name === undefined ? {} : { name: merged.name }),
-    ...(merged.min === undefined ? {} : { min: merged.min }),
-    ...(merged.max === undefined ? {} : { max: merged.max }),
+    ...(problem.isUnlimited()
+      ? {}
+      : {
+          ...(merged.min === undefined ? {} : { min: merged.min }),
+          ...(merged.max === undefined ? {} : { max: merged.max }),
+        }),
     ...(merged.locale === undefined ? {} : { locale: merged.locale }),
     ...(merged.weekStartsOn === undefined ? {} : { weekStartsOn: merged.weekStartsOn }),
     ...(merged.today === undefined ? {} : { today: merged.today }),
@@ -122,14 +129,16 @@ export function DatePicker(props: DatePickerProps) {
       {(control) => (
         <UiDatePicker
           ref={problem.watch}
+          controller={problem.controller}
           {...options()}
           class="culmen-date-picker"
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value, details) =>
-            merged.onValueChange?.(value as string | null, attributeChange(details))
-          }
+          onValueChange={(value, details) => {
+            if (!problem.isResetting())
+              merged.onValueChange?.(value as string | null, attributeChange(details));
+          }}
         >
           <DatePickerInput {...rest} {...control} class="culmen-date-picker__input" />
           <DatePopup

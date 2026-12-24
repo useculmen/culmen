@@ -41,6 +41,21 @@ test("keeps equal items when the first one leaves and another joins", () => {
   expect(kept.map((item) => entries.indexOf(item))).toEqual([1, 2, 3, -1]);
 });
 
+test("compares only items that look alike when a long list is replaced", () => {
+  let reads = 0;
+  const row = (title: string) => ({
+    title,
+    get detail() {
+      reads++;
+      return "";
+    },
+  });
+  const rows = (name: string) => Array.from({ length: 500 }, (_, at) => row(`${name} ${at}`));
+  const next = rows("new");
+  expect(keepEqualItems(rows("old"), next)).toEqual(next);
+  expect(reads).toBeLessThan(5000);
+});
+
 test("adds an item that is equal to one the list still holds", () => {
   const added = { title: "c" };
   expect(keepEqualItems(entries, [...entries, added]).at(-1)).toBe(added);

@@ -92,7 +92,9 @@ function Ink({ path, label, onStroke }: InkProps) {
         line.removeAttribute("d");
         drop();
       }}
-      onPointerCancel={drop}
+      onPointerCancel={(event) => {
+        if (event.pointerId === pointer.current) drop();
+      }}
     >
       <path d={path || undefined} />
       <path ref={live} />

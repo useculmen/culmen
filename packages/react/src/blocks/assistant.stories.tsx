@@ -378,7 +378,13 @@ function ArtifactPane({ assistant }: AssistantPart) {
   );
 }
 
-function ChatSearch({ assistant, start }: AssistantPart & { start: () => void }) {
+interface ChatSearchProps extends AssistantPart {
+  start: () => void;
+  findPrompt: () => HTMLElement | null | undefined;
+}
+
+function ChatSearch({ assistant, start, findPrompt }: ChatSearchProps) {
+  const startsChat = useRef(false);
   const entries = useScreen(assistant, assistant.entries);
   const isOpen = useScreen(assistant, () => assistant.get().palette);
   return (
@@ -387,9 +393,16 @@ function ChatSearch({ assistant, start }: AssistantPart & { start: () => void })
       open={isOpen}
       onOpenChange={(palette) => assistant.set({ palette })}
       label="Search chats"
-      onAction={(value) =>
-        value === fresh ? start() : assistant.go({ chat: value, artifact: false })
-      }
+      onAction={(value) => {
+        startsChat.current = value === fresh;
+        if (startsChat.current) start();
+        else assistant.go({ chat: value, artifact: false });
+      }}
+      finalFocus={() => {
+        const next = startsChat.current ? findPrompt() : undefined;
+        startsChat.current = false;
+        return next;
+      }}
       items={[
         { value: fresh, label: "Start a new chat", shortcut: "mod+shift+o" },
         {
@@ -539,7 +552,11 @@ function Assistant({ initial = {} }: { initial?: Partial<Place> }) {
             <ArtifactPane assistant={assistant} />
           </Panes>
         </Sidebar.Inset>
-        <ChatSearch assistant={assistant} start={start} />
+        <ChatSearch
+          assistant={assistant}
+          start={start}
+          findPrompt={() => promptField(composer.current)}
+        />
         <Help assistant={assistant} />
       </Sidebar.Provider>
     </AppShell.Root>

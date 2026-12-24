@@ -366,7 +366,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const TeamCalendarWeek: Story = {
-  parameters: { phoneHeight: 720 },
+  parameters: { phoneHeight: 720, screenshot: { width: 1280, height: 812 } },
   render: () => <TeamCalendar layout="Calendar" />,
 };
 

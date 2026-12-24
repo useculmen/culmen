@@ -7,6 +7,7 @@ import { userEvent } from "vitest/browser";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Slider } from "./slider/slider.tsx";
@@ -42,11 +43,15 @@ const enterValue = (input: HTMLInputElement, value: string) => {
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
 };
 
-const hydrate = async (view: (invalid: boolean) => ReactNode, enter: () => void) => {
+const hydrate = async (
+  view: (invalid: boolean) => ReactNode,
+  enter: () => void,
+  host: HTMLElement = form,
+) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  form.innerHTML = renderToString(view(false));
+  host.innerHTML = renderToString(view(false));
   enter();
-  const root = await act(async () => hydrateRoot(form, view(false)));
+  const root = await act(async () => hydrateRoot(host, view(false)));
   await act(async () => root.render(view(true)));
   onTestFinished(async () => {
     await act(async () => root.unmount());
@@ -55,6 +60,25 @@ const hydrate = async (view: (invalid: boolean) => ReactNode, enter: () => void)
 };
 
 describe("what a person enters before React hydrates", () => {
+  test("stays in PromptInput, and is sent", async () => {
+    const host = document.createElement("div");
+    form.replaceWith(host);
+    onTestFinished(() => host.remove());
+    const field = () => host.querySelector("textarea")!;
+    const onSubmit = vi.fn();
+    await hydrate(
+      () => <PromptInput aria-label="Message" defaultValue="a" onSubmit={onSubmit} />,
+      () => {
+        field().value = "b";
+      },
+      host,
+    );
+    expect(field().value).toBe("b");
+    field().focus();
+    await act(async () => userEvent.keyboard("{Enter}"));
+    expect(onSubmit.mock.lastCall![0]).toBe("b");
+  });
+
   test.each<[string, (invalid: boolean) => ReactNode, () => void]>([
     [
       "RadioGroup",
@@ -73,6 +97,13 @@ describe("what a person enters before React hydrates", () => {
       (invalid) => <NativeSelect {...own} items={["a", "b"]} invalid={invalid} />,
       () => {
         form.querySelector("select")!.value = "b";
+      },
+    ],
+    [
+      "TextArea",
+      (invalid) => <TextArea {...own} defaultValue="a" invalid={invalid} />,
+      () => {
+        form.querySelector("textarea")!.value = "b";
       },
     ],
   ])("stays in %s", async (_name, view, enter) => {
@@ -229,6 +260,12 @@ test.each([
     expect(form.textContent).toContain(count);
   },
 );
+
+test("TextArea keeps an empty first line in the page a server sends", () => {
+  const page = document.createElement("div");
+  page.innerHTML = renderToString(<TextArea {...own} defaultValue={"\nHi"} />);
+  expect(page.querySelector("textarea")!.value).toBe("\nHi");
+});
 
 test("TextArea without a limit leaves the app's own validity message alone", () => {
   show(null, () => <TextArea {...own} ref={(area) => area?.setCustomValidity("Taken")} />);

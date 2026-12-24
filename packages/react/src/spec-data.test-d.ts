@@ -322,6 +322,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Markdown: Matches<typeof markdownSpec, MarkdownProps>;
   Conversation: Matches<typeof conversationSpec, ConversationProps>;
   MessageVersions: Matches<typeof messageVersionsSpec, MessageVersionsProps>;
+  Pagination: Matches<typeof paginationSpec, PaginationRootProps>;
   ResponseCompare: Matches<typeof responseCompareSpec, Omit<ResponseCompareProps, "children">>;
   ModelPicker: Matches<typeof modelPickerSpec, ModelPickerProps<boolean>>;
   EmojiPicker: Matches<typeof emojiPickerSpec, EmojiPickerProps>;

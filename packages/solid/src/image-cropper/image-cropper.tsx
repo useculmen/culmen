@@ -19,6 +19,8 @@ import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createNotice } from "../speaker.ts";
 
+type UiShape = NonNullable<ComponentProps<typeof UiImageCropper>["shape"]>;
+
 type ImageCropperSpecProps = SpecProps<typeof spec>;
 
 export type ImageCropperShape = NonNullable<ImageCropperSpecProps["shape"]>;
@@ -54,8 +56,7 @@ export function ImageCropper(props: ImageCropperProps) {
       class={["culmen-image-cropper", merged.class]}
       aria-label={merged.label}
       mode={mode()}
-      shape={isCircle() ? "circle" : "rectangle"}
-      data-shape={merged.shape}
+      shape={merged.shape as UiShape}
       onCropChange={attributed(merged.onCropChange)}
     >
       {(state) => (

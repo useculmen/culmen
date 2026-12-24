@@ -47,3 +47,14 @@ test.each([
   expect(document.body.textContent).not.toContain(before);
   await expect.poll(() => document.activeElement?.className).toContain("culmen-scope-switcher");
 });
+
+test("a new chat from the palette starts in its prompt", async () => {
+  await page.viewport(1280, 760);
+  const Story = composed["AssistantChatOpen"]!;
+  dispose = mount(<Story />, document.body);
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await page.getByRole("option", { name: "Start a new chat" }).click();
+  await expect
+    .poll(() => document.activeElement?.classList.contains("culmen-prompt-editor__field"))
+    .toBe(true);
+});

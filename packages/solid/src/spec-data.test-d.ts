@@ -206,7 +206,9 @@ import type { PromptEditorProps } from "./prompt-editor/prompt-editor.tsx";
 import type messageSpec from "@culmen/core/specs/message";
 import type { MessageProps } from "./message/message.tsx";
 import type messageVersionsSpec from "@culmen/core/specs/message-versions";
+import type paginationSpec from "@culmen/core/specs/pagination";
 import type { MessageVersionsProps } from "./message-versions/message-versions.tsx";
+import type { PaginationRootProps } from "./pagination/pagination.tsx";
 import type conversationSpec from "@culmen/core/specs/conversation";
 import type { ConversationProps } from "./conversation/conversation.tsx";
 import type messageFeedSpec from "@culmen/core/specs/message-feed";
@@ -297,6 +299,7 @@ export type SpecDataMatchesProps = AllMatch<{
   PromptEditor: Matches<typeof promptEditorSpec, PromptEditorProps>;
   Message: Matches<typeof messageSpec, MessageProps>;
   MessageVersions: Matches<typeof messageVersionsSpec, MessageVersionsProps>;
+  Pagination: Matches<typeof paginationSpec, PaginationRootProps>;
   Conversation: Matches<typeof conversationSpec, ConversationProps>;
   MessageFeed: Matches<
     typeof messageFeedSpec,

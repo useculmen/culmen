@@ -20,7 +20,7 @@ const meta = {
         type: "group",
         label: "Navigation",
         items: [
-          { value: "home", label: "Go home", icon: "home", shortcut: "mod+h" },
+          { value: "home", label: "Go home", icon: "home", shortcut: "mod+e" },
           { value: "projects", label: "Open projects", icon: "folder", keywords: ["work"] },
           { value: "settings", label: "Open settings", icon: "settings", shortcut: "mod+," },
         ],

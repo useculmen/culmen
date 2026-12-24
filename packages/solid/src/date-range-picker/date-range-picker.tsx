@@ -67,7 +67,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
     { size: "md", required: false, disabled: false, invalid: false, months: 2 } as const,
     props,
   );
-  const problem = createDateProblem(() => merged.error);
+  const problem = createDateProblem(
+    () => merged.error,
+    () => (merged.value === undefined ? merged.defaultValue : merged.value) ?? null,
+  );
   const rest = omit(
     merged,
     "size",
@@ -111,10 +114,14 @@ export function DateRangePicker(props: DateRangePickerProps) {
       : { value: merged.value }),
     ...(merged.startName === undefined ? {} : { startName: merged.startName }),
     ...(merged.endName === undefined ? {} : { endName: merged.endName }),
-    ...(merged.min === undefined ? {} : { min: merged.min }),
-    ...(merged.max === undefined ? {} : { max: merged.max }),
-    ...(merged.minDays === undefined ? {} : { minDays: merged.minDays }),
-    ...(merged.maxDays === undefined ? {} : { maxDays: merged.maxDays }),
+    ...(problem.isUnlimited()
+      ? {}
+      : {
+          ...(merged.min === undefined ? {} : { min: merged.min }),
+          ...(merged.max === undefined ? {} : { max: merged.max }),
+          ...(merged.minDays === undefined ? {} : { minDays: merged.minDays }),
+          ...(merged.maxDays === undefined ? {} : { maxDays: merged.maxDays }),
+        }),
     ...(merged.locale === undefined ? {} : { locale: merged.locale }),
     ...(merged.weekStartsOn === undefined ? {} : { weekStartsOn: merged.weekStartsOn }),
     ...(merged.today === undefined ? {} : { today: merged.today }),
@@ -141,6 +148,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       {(control) => (
         <UiDatePicker
           ref={problem.watch}
+          controller={problem.controller}
           {...(options() as PickerOptions)}
           mode="range"
           class="culmen-date-picker culmen-date-range-picker"
@@ -149,9 +157,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
           data-size={merged.size}
           required={merged.required}
           disabled={merged.disabled}
-          onValueChange={(value, details) =>
-            merged.onValueChange?.(value as DateRange | null, attributeChange(details))
-          }
+          onValueChange={(value, details) => {
+            if (!problem.isResetting())
+              merged.onValueChange?.(value as DateRange | null, attributeChange(details));
+          }}
         >
           <DatePickerInput
             {...rest}

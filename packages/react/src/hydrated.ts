@@ -8,3 +8,6 @@ export const useHydrated = () =>
     () => true,
     () => false,
   );
+
+export const textKeptByHydration = (text: string): string | readonly string[] =>
+  text.startsWith("\n") ? text : [text];

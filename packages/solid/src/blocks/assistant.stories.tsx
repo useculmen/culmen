@@ -130,6 +130,7 @@ function Assistant(props: { initial?: Partial<Place> }) {
     promptField()?.focus();
   };
 
+  let startsChat = false;
   const start = () => {
     go({ chat: fresh, artifact: false });
     focusPrompt();
@@ -391,7 +392,16 @@ function Assistant(props: { initial?: Partial<Place> }) {
           open={palette()}
           onOpenChange={setPalette}
           label="Search chats"
-          onAction={(value) => (value === fresh ? start() : go({ chat: value, artifact: false }))}
+          onAction={(value) => {
+            startsChat = value === fresh;
+            if (startsChat) start();
+            else go({ chat: value, artifact: false });
+          }}
+          finalFocus={() => {
+            const next = startsChat ? promptField() : undefined;
+            startsChat = false;
+            return next;
+          }}
           items={[
             { value: fresh, label: "Start a new chat", shortcut: "mod+shift+o" },
             {

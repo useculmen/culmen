@@ -12,6 +12,7 @@
   "exclude": [
     "src/**/*.test.tsx",
     "src/**/*.test-d.ts",
+    "src/**/*.perf.worker.*",
     "src/**/*.stories.tsx",
     "src/*/example.tsx",
     "src/story-support"

@@ -338,6 +338,24 @@ test("a link put back where it was is no change, even when it did not name its p
   expect(problemOf({ type: "reconnect", link: "a", ends })).toBe("no-change");
 });
 
+test("a removed node stays away while its name is in use", () => {
+  const { flow: next, change } = edit({ type: "remove", nodes: ["email"] });
+  const reused = edit({ type: "add", node: node("email", "send", 9) }, next).flow;
+  expect(undo(reused, change).nodes).toEqual(reused.nodes);
+});
+
+test("an added link stays once it is edited", () => {
+  const { flow: next, change } = edit({
+    type: "connect",
+    link: { from: "check", output: "no", to: "email", input: "file" },
+  });
+  const edited = {
+    ...next,
+    links: next.links.map((link, at) => (at === 2 ? { ...link, label: "Later" } : link)),
+  };
+  expect(undoFlowChange(edited, rules, change)).toEqual({ problem: "no-change" });
+});
+
 test("a removed link comes back under another name when its own is in use", () => {
   const { flow: next, change } = edit({ type: "remove", links: ["b"] });
   const ends = { from: "check", output: "no", to: "email", input: "file" };

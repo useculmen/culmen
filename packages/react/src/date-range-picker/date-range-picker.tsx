@@ -50,7 +50,7 @@ export function DateRangePicker({
   onMonthChange,
   ...rest
 }: DateRangePickerProps) {
-  const problem = useDateProblem(error);
+  const problem = useDateProblem(error, value === undefined ? defaultValue : value);
   const { t } = useMessages(dateRangePickerMessages);
   return (
     <Field
@@ -65,13 +65,11 @@ export function DateRangePicker({
       {(control) => (
         <UiDatePicker
           ref={problem.watch}
+          controller={problem.controller}
           {...defined({
             startName,
             endName,
-            min,
-            max,
-            minDays,
-            maxDays,
+            ...(problem.isUnlimited ? {} : { min, max, minDays, maxDays }),
             locale,
             weekStartsOn,
             today,
@@ -93,9 +91,10 @@ export function DateRangePicker({
           disabled={disabled}
           onOpenChange={(next, details) => onOpenChange?.(next, attributeChange(details))}
           onMonthChange={(next, details) => onMonthChange?.(next, attributeChange(details))}
-          onValueChange={(next, details) =>
-            onValueChange?.(next as DateRange | null, attributeChange(details))
-          }
+          onValueChange={(next, details) => {
+            if (!problem.isResetting())
+              onValueChange?.(next as DateRange | null, attributeChange(details));
+          }}
         >
           <DatePickerInput
             {...rest}

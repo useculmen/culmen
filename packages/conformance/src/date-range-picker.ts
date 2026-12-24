@@ -11,6 +11,8 @@ type Range = readonly [start: string, end: string];
 export interface DateRangePickerContract extends FieldContract, SpecProps<typeof spec> {
   startName?: string;
   endName?: string;
+  min?: string;
+  maxDays?: number;
   defaultValue?: Range | null;
   onValueChange?: (value: Range | null) => void;
 }
@@ -123,6 +125,28 @@ export function describeDateRangePicker(
       await expect
         .poll(() => document.querySelector(".culmen-field__error")?.textContent)
         .toBe("Enter a valid date.");
+    });
+
+    test("a form reset goes back to first dates that are now too far apart", async () => {
+      const form = document.body.appendChild(document.createElement("form"));
+      const { start, end } = mount(
+        { defaultValue: ["2026-10-01", "2026-10-20"], min: "2026-10-09", maxDays: 5 },
+        form,
+      );
+      form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect([start.value, end.value]).toEqual(["10/01/2026", "10/20/2026"]);
+    });
+
+    test("a form reset takes away an end that cannot be read", async () => {
+      const form = document.body.appendChild(document.createElement("form"));
+      const { start, end } = mount({ defaultValue: ["2026-10-14", "2026-10-18"] }, form);
+      await userEvent.fill(end, "later");
+      await userEvent.tab();
+      await expect.poll(() => form.textContent).toContain("Enter a valid date.");
+      form.reset();
+      await expect.poll(() => [start.value, end.value]).toEqual(["10/14/2026", "10/18/2026"]);
+      await expect.poll(() => form.textContent).not.toContain("Enter a valid date.");
     });
 
     test("submits each end as an ISO date under its name and blocks submission when required and empty", async () => {

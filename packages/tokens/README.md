@@ -110,4 +110,4 @@ Tailwind's own spacing scale and palette stay available. Primitive colors and th
 
 ## License
 
-[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE), except the files in `fonts`. Those are unmodified from [github/mona-sans](https://github.com/github/mona-sans) at commit `4bc6ba8`, under the [SIL Open Font License 1.1](https://github.com/useculmen/culmen/blob/main/packages/tokens/fonts/LICENSE), which reserves the name Mona Sans.
+[MIT](https://github.com/useculmen/culmen/blob/main/LICENSE), except the files in `fonts`. Those are unmodified from [github/mona-sans](https://github.com/github/mona-sans) at commit `4bc6ba8`, under the [SIL Open Font License 1.1](https://github.com/useculmen/culmen/blob/main/packages/tokens/fonts/OFL.txt), which reserves the name Mona Sans.

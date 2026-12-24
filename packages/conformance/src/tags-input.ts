@@ -121,6 +121,13 @@ export function describeTagsInput(render: Render<TagsInputContract>, { scripted 
       expect(tags()).toEqual(["css"]);
     });
 
+    test("shows its remove buttons when it has a name, unless it is disabled", () => {
+      mount({ name: "tag", defaultValue: ["on"] });
+      mount({ name: "tag", defaultValue: ["off"], disabled: true });
+      expect(removeButton("on").checkVisibility()).toBe(true);
+      expect(removeButton("off").checkVisibility()).toBe(false);
+    });
+
     test("submits each tag, asks for one when required, and resets", async () => {
       const { host, input } = mount({ name: "tag", required: true }, "form");
       const form = host as unknown as HTMLFormElement;

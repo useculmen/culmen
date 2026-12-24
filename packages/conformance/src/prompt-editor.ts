@@ -2164,11 +2164,11 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("asks nothing while an input method composes", async () => {
       const complete = completes(" world");
-      const { field } = live({ complete, completionDelay: delay });
+      const { field } = live({ complete, completionDelay: 500 });
       await typeInto(field, "Hello");
       field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
       complete.mockClear();
-      await pause(delay * 3);
+      await pause(800);
       expect(complete).not.toHaveBeenCalled();
       expect(ghost()).toBeNull();
       field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "" }));
