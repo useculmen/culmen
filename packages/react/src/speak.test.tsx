@@ -1,5 +1,5 @@
 import { sharedAnnouncer } from "@culmen/core";
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, Suspense, use, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
@@ -60,4 +60,26 @@ test.each<[string, (status: "running" | "failed") => ReactNode, string]>([
   const before = heard().length;
   changing.set("failed");
   await expect.poll(() => heard().slice(before), { timeout: 5000 }).toEqual([words]);
+});
+
+test("a status that changes while its boundary waits is spoken when it returns", async () => {
+  const later = Promise.withResolvers<string>();
+  const Later = () => use(later.promise);
+  const changing = mountWith(
+    false,
+    (failed) => (
+      <Suspense>
+        <AgentStatus status={failed ? "failed" : "running"} />
+        {failed && <Later />}
+      </Suspense>
+    ),
+    document.body,
+  );
+  dispose = changing.dispose;
+  const before = heard().length;
+  changing.set(true);
+  later.resolve("Report");
+  await expect
+    .poll(() => heard().slice(before), { timeout: 5000 })
+    .toEqual(["Stopped on an error"]);
 });
