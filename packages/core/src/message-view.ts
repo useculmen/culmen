@@ -53,7 +53,7 @@ export const sourcesIn = (parts: readonly MessagePart[]): readonly Source[] => {
   });
 };
 
-const tokens = /"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g;
+const tokens = /"(?:[^"\\]|\\(?:[^]|$))*"?|[{}[\],:]|[^\s{}[\],:"]+/g;
 
 const readableString = (token: string) => {
   const plain = JSON.stringify(JSON.parse(token));
