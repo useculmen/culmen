@@ -117,7 +117,7 @@
       calc(var(--culmen-live-view-y) * 100cqh - 15%);
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: translate 0.2s ease-out;
+      transition: translate var(--culmen-duration-normal) var(--culmen-easing-standard);
     }
   }
 

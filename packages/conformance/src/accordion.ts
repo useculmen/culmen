@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/accordion";
 import axe from "axe-core";
+import { heightsAfter } from "./heights.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -104,6 +105,33 @@ export function describeAccordion(render: Render, { scripted = true } = {}) {
       await userEvent.click(triggers(root)[1]!);
       expect(expanded(root)).toEqual(["true", "true", "false"]);
     });
+
+    test("opens and closes through the heights in between", async () => {
+      const root = mount({ defaultValue: [] });
+      const press = () => userEvent.click(triggers(root)[0]!);
+      const opening = await heightsAfter(root, press);
+      const closing = await heightsAfter(root, press);
+      expect(opening.length).toBeGreaterThan(2);
+      expect(opening.every((height, index) => !(height <= opening[index - 1]! - 1))).toBe(true);
+      expect(closing.length).toBeGreaterThan(2);
+      expect(closing.every((height, index) => !(height >= closing[index - 1]! + 1))).toBe(true);
+      expect(closing.at(-1)).toBe(opening[0]);
+    });
+
+    test.runIf(server.browser === "chromium")(
+      "opens and closes at once with reduced motion",
+      async () => {
+        await commands.emulateReducedMotion(true);
+        try {
+          const root = mount({ defaultValue: [] });
+          const press = () => userEvent.click(triggers(root)[0]!);
+          expect(await heightsAfter(root, press)).toHaveLength(2);
+          expect(await heightsAfter(root, press)).toHaveLength(2);
+        } finally {
+          await commands.emulateReducedMotion(false);
+        }
+      },
+    );
 
     test("toggles the focused section with Enter", async () => {
       const root = mount();

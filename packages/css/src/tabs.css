@@ -67,6 +67,7 @@
     transition:
       color var(--culmen-duration-fast) var(--culmen-easing-standard),
       border-color var(--culmen-duration-fast) var(--culmen-easing-standard);
+    -webkit-tap-highlight-color: transparent;
 
     .culmen-tabs[data-orientation="vertical"] & {
       justify-content: flex-start;
@@ -81,6 +82,10 @@
         background: var(--culmen-color-bg-hover);
         color: var(--culmen-color-fg-default);
       }
+    }
+
+    &:active:not([data-disabled]) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[data-selected] {
@@ -117,6 +122,10 @@
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
   }
 

@@ -46,6 +46,10 @@
       }
     }
 
+    &:active {
+      background: var(--culmen-color-bg-pressed);
+    }
+
     &[aria-current] {
       font-weight: var(--culmen-font-weight-medium);
     }

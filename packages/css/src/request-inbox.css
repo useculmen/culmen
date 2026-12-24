@@ -41,11 +41,16 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover:not([aria-current]) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not([aria-current]) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[aria-current] {

@@ -3,6 +3,7 @@
 @layer culmen.components {
   .culmen-model-picker {
     --culmen-model-picker-height: var(--culmen-size-control-md);
+    -webkit-tap-highlight-color: transparent;
 
     display: inline-flex;
     align-items: center;
@@ -39,6 +40,10 @@
       &:hover:not(:disabled) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[aria-expanded="true"] {

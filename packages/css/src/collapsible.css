@@ -27,6 +27,7 @@
     font-weight: var(--culmen-font-weight-medium);
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     &::after {
       content: "";
@@ -51,6 +52,10 @@
       }
     }
 
+    &:active:not([data-disabled]) {
+      background: var(--culmen-color-bg-pressed);
+    }
+
     &[data-disabled] {
       cursor: not-allowed;
       opacity: 0.5;
@@ -64,6 +69,30 @@
 
   .culmen-collapsible__panel {
     padding-inline: var(--culmen-space-3);
+
+    @media (prefers-reduced-motion: no-preference) {
+      block-size: var(--collapsible-panel-height, auto);
+      transition:
+        block-size var(--culmen-duration-normal) var(--culmen-easing-standard),
+        margin-block-start var(--culmen-duration-normal) var(--culmen-easing-standard),
+        opacity var(--culmen-duration-normal) var(--culmen-easing-standard),
+        overflow var(--culmen-duration-normal) step-end allow-discrete;
+
+      &[data-starting-style],
+      &[data-ending-style] {
+        block-size: 0;
+        margin-block-start: calc(-1 * var(--culmen-collapsible-gap));
+        overflow: clip;
+        opacity: 0;
+      }
+
+      &[data-ending-style] {
+        transition-duration: var(--culmen-duration-popup-exit);
+        transition-timing-function:
+          var(--culmen-easing-exit), var(--culmen-easing-exit), var(--culmen-easing-exit),
+          step-start;
+      }
+    }
   }
 
   @media (forced-colors: active) {

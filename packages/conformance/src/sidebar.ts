@@ -302,6 +302,16 @@ export function describeSidebarSections(render: RenderSections) {
       expect(host.querySelectorAll("a")).toHaveLength(3);
     });
 
+    test("keep the distance of a drag to the section, so its chats are not styled again", () => {
+      const { host } = mount();
+      const section = host.querySelector<HTMLElement>(".culmen-sidebar__section")!;
+      section.dataset.dragging = "";
+      section.style.setProperty("--drag-y", "20px");
+      expect(getComputedStyle(section).translate).toBe("0px 20px");
+      const chat = section.querySelector("a")!;
+      expect(getComputedStyle(chat).getPropertyValue("--drag-y")).toBe("");
+    });
+
     test("move from the menu of the handle, and keep focus on it", async () => {
       const { named, labels } = mount();
       const handle = named("Move Research");

@@ -124,6 +124,7 @@
     cursor: pointer;
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--culmen-size-control-sm);
+    -webkit-tap-highlight-color: transparent;
 
     @container (inline-size < 40rem) {
       grid-template-columns: minmax(0, 1fr);
@@ -134,6 +135,10 @@
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[data-selected] {

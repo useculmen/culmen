@@ -154,6 +154,7 @@
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-control);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-color-bg-surface);
+    -webkit-tap-highlight-color: transparent;
 
     &:has(:checked) {
       border-color: var(--culmen-color-accent-bg);
@@ -173,6 +174,10 @@
       &:hover:not(:has(:disabled)) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not(:has(:disabled)) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     .culmen-radio-group[data-invalid] & {

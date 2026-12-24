@@ -143,6 +143,7 @@
     background: transparent;
     color: var(--culmen-color-fg-muted);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     vertical-align: middle;
 
     &::before {
@@ -168,6 +169,10 @@
         background: var(--culmen-color-bg-hover);
         color: var(--culmen-color-fg-default);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {
@@ -198,6 +203,7 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     th[data-align="end"] > & {
       flex-direction: row-reverse;
@@ -228,6 +234,10 @@
         background: var(--culmen-color-bg-hover);
         color: var(--culmen-color-fg-default);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {

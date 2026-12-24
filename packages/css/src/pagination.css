@@ -45,11 +45,16 @@
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover:not([data-disabled]) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not([data-disabled]) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {

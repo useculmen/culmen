@@ -27,6 +27,10 @@
     line-height: var(--culmen-font-line-height-tight);
     white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     transition: background-color var(--culmen-duration-fast) var(--culmen-easing-standard);
 
     @media (hover: hover) {

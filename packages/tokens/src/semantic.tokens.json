@@ -28,6 +28,15 @@
             "dark": "{color.neutral.850}"
           }
         }
+      },
+      "pressed": {
+        "$value": "{color.neutral.150}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.150}",
+            "dark": "{color.neutral.800}"
+          }
+        }
       }
     },
     "fg": {

@@ -69,6 +69,7 @@
     font: inherit;
     font-weight: var(--culmen-font-weight-semibold);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     & option {
       background: var(--culmen-color-bg-surface);
@@ -79,6 +80,10 @@
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     @media (pointer: coarse) {
@@ -112,6 +117,7 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     cursor: default;
+    -webkit-tap-highlight-color: transparent;
     outline: none;
     user-select: none;
 
@@ -119,6 +125,10 @@
       &:not([data-disabled], [data-selected]):hover {
         background: var(--culmen-calendar-day-bg-hover);
       }
+    }
+
+    &:not([data-disabled], [data-selected]):active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {
