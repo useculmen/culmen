@@ -3,7 +3,7 @@
 Styled, accessible [SolidJS 2](https://www.solidjs.com) components from [Culmen](https://github.com/useculmen/culmen).
 
 ```sh
-npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons solid-js @solidjs/web
+npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons @culmen/core solid-js @solidjs/web
 ```
 
 ```tsx
