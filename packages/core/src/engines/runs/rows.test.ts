@@ -9,6 +9,7 @@ import {
   planReviewRow,
   runRows,
   runTimelineRows,
+  toolCallSeconds,
   usageRow,
   type MessageChange,
   type ReportedEvent,
@@ -467,4 +468,29 @@ test("keeps the times of tool calls while text streams in or a part has no messa
     },
   });
   expect(log.state().runs.get("r")!.toolCalls).toBe(toolCalls);
+});
+
+const timing = (id: string, ...statuses: [RunStatus, number][]) => ({
+  id,
+  statuses: statuses.map(([status, at]) => ({ status, at })),
+});
+
+test("adds up the time in which tool calls ran, without the waits and without counting twice", () => {
+  const toolCalls = [
+    timing("a", ["running", 0], ["done", 4000]),
+    timing("b", ["running", 2000], ["done", 6000]),
+    timing("c", ["running", 7000], ["waiting", 8000], ["running", 60_000], ["failed", 61_000]),
+    timing("going", ["running", 1000]),
+    timing("seen-late", ["done", 9000]),
+  ];
+  const seconds = (...ids: string[]) =>
+    toolCallSeconds(
+      { toolCalls },
+      ids.map((id) => ({ id })),
+    );
+  expect(seconds("a", "b", "c")).toBe(8);
+  expect(seconds("a", "going")).toBeUndefined();
+  expect(seconds("a", "seen-late")).toBeUndefined();
+  expect(seconds("a", "unknown")).toBeUndefined();
+  expect(seconds()).toBeUndefined();
 });
