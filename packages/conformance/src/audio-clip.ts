@@ -112,7 +112,7 @@ export function describeAudioClip(render: Render, { scripted = true } = {}) {
       const { play } = parts(root);
       await userEvent.click(play);
       await expect
-        .poll(() => root.querySelector("[role=alert]")?.textContent)
+        .poll(() => root.querySelector(".culmen-audio-clip__error")?.textContent)
         .toBe("This recording does not play here");
       expect(root.querySelector("details")!.textContent).toContain("Hello from Lisbon");
     });
@@ -123,10 +123,10 @@ export function describeAudioClip(render: Render, { scripted = true } = {}) {
       position.focus();
       await userEvent.keyboard("{ArrowRight}");
       audio.dispatchEvent(new Event("error"));
-      await expect.poll(() => root.querySelector("[role=alert]")).not.toBeNull();
+      await expect.poll(() => root.querySelector(".culmen-audio-clip__error")).not.toBeNull();
       await userEvent.click(play);
       await expect.poll(() => audio.paused).toBe(false);
-      await expect.poll(() => root.querySelector("[role=alert]")).toBeNull();
+      await expect.poll(() => root.querySelector(".culmen-audio-clip__error")).toBeNull();
       await expect.poll(() => audio.currentTime).toBeGreaterThanOrEqual(5);
       audio.pause();
     });

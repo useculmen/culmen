@@ -6,6 +6,7 @@ import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
+import { FileUpload } from "./file-upload/file-upload.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { AgentPresence } from "./agent-presence/agent-presence.tsx";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
@@ -354,4 +355,28 @@ test("a table counts the selected rows after each choice", async () => {
   ));
   const box = document.querySelector<HTMLElement>("tbody input")!;
   expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
+});
+
+test("an error that appears is read once, and not when it is gone before its turn", async () => {
+  const [error, setError] = createSignal<string>();
+  const file = new File(["a"], "lease.pdf");
+  show(() => (
+    <FileUpload
+      label="Files"
+      value={[file]}
+      status={() => (error() ? { error: error()! } : undefined)}
+    />
+  ));
+  expect(await hear(() => setError("The connection was lost."))).toEqual([
+    "next: lease.pdf: The connection was lost.",
+  ]);
+  setError(undefined);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setError("The connection was lost.");
+    flush();
+    await Promise.resolve();
+    setError(undefined);
+  });
+  expect(words.slice(1)).toEqual(["now: Allow bash?"]);
 });

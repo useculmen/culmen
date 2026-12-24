@@ -36,6 +36,13 @@ export default defineSpec({
     peaks: { type: "list", of: "number", holds: "Loudness from 0 to 1, evenly spaced over time" },
     transcript: { type: "content", holds: "What is said" },
   },
+  spoken: {
+    "The sound cannot be played": {
+      says: "audioClip.failed",
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-audio-clip" role="group" aria-label="Voice message" style="--culmen-audio-clip-percent: 0%;"><audio src="/voice-message.mp3" preload="none"></audio><div class="culmen-audio-clip__player"><button class="culmen-button culmen-icon-button culmen-audio-clip__play" type="button" aria-label="Play" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#play"></use></svg></span></button><div class="culmen-audio-clip__track"><input class="culmen-audio-clip__position" type="range" min="0" max="42" step="any" aria-label="Position" aria-valuetext="0:00 of 0:42"></div><span class="culmen-audio-clip__time">0:42</span><button class="culmen-button culmen-audio-clip__speed" type="button" aria-label="Speed, 1×" data-variant="ghost" data-size="sm"><span class="culmen-button__label">1×</span></button></div><details class="culmen-audio-clip__transcript"><summary class="culmen-audio-clip__summary">Transcript</summary>The second wait is still too short.</details></div>',
     slots: {},

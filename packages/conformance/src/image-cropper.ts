@@ -113,7 +113,7 @@ export function describeImageCropper(render: Render, { scripted = true } = {}) {
       const host = document.body.appendChild(document.createElement("main"));
       disposers.push(render({ label: "Photo", src: "data:image/png,x", alt: "Broken" }, host));
       await expect
-        .poll(() => host.querySelector('[role="alert"]')?.textContent)
+        .poll(() => host.querySelector(".culmen-image-cropper__error")?.textContent)
         .toBe("The image did not load");
     });
   });

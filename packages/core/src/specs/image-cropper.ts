@@ -37,6 +37,13 @@ export default defineSpec({
     crop: { type: "ImageCrop | null", holds: "The part to keep, in the picture's own pixels" },
   },
   needsApp: true,
+  spoken: {
+    "The picture cannot be read": {
+      says: "imageCropper.failed",
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-image-cropper" role="group" aria-label="Photo"><div class="culmen-image-cropper__viewport"><img class="culmen-image-cropper__image" alt=""></div></div>',
     slots: {},

@@ -36,6 +36,13 @@ export default defineSpec({
     value: { type: "string", holds: "The saved text" },
   },
   actions: textAction,
+  spoken: {
+    "The text is not saved": {
+      says: { holds: "The problem" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<span class="culmen-inline-edit"><button class="culmen-inline-edit__value" type="button" aria-describedby="hint"><span class="culmen-inline-edit__text"></span><svg class="culmen-icon culmen-inline-edit__icon" data-size="sm" aria-hidden="true"><use href="#edit"></use></svg></button><span class="culmen-inline-edit__hint" id="hint" hidden>Edit project name</span></span>',
     slots: { value: ".culmen-inline-edit__text" },
