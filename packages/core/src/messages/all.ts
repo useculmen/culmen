@@ -22,6 +22,7 @@ export * from "./code-block.ts";
 export * from "./color-picker.ts";
 export * from "./combobox.ts";
 export * from "./command-palette.ts";
+export * from "./comments.ts";
 export * from "./conversation.ts";
 export * from "./dashboard-grid.ts";
 export * from "./data-grid.ts";
