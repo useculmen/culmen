@@ -20,6 +20,7 @@ import {
 import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/operate";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
+import type { UrlLink } from "@culmen/core/url-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderMarkup, structure } from "./markup.ts";
@@ -77,13 +78,18 @@ const memory = (count = 1000) =>
       key === "points" && Number(value) < 0 ? "Points cannot be negative." : undefined,
   });
 
+interface LinkedColumn extends GridColumn<GridTask> {
+  href?: (row: GridTask) => string | UrlLink | undefined;
+}
+
 export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps {
   class?: string;
   source: RowSource<GridTask>;
-  columns?: readonly GridColumn<GridTask>[];
+  columns?: readonly LinkedColumn[];
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   staged?: StagedChanges;
+  defaultCollapsedGroups?: readonly string[];
   groupBy?: string | null;
   collapsedGroups?: readonly string[];
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
@@ -136,6 +142,17 @@ const pointAt = (target: Element) => {
   return { clientX: box.left + 8, clientY: box.top + 8, bubbles: true };
 };
 
+const suggestAs = (rowId: string, key: string, before: unknown, after: unknown) => ({
+  target: rowId,
+  key,
+  label: key,
+  before,
+  after,
+  by: { kind: "agent", id: "a1", name: "Triage" } as const,
+});
+
+const focusedText = () => document.activeElement!.textContent;
+
 const inView = (cell: Element, grid: Element) => {
   const box = cell.getBoundingClientRect();
   const edges = grid.getBoundingClientRect();
@@ -171,6 +188,11 @@ const referenceSurface = () => {
     },
   };
 };
+
+const linked = (href: LinkedColumn["href"]) =>
+  dataGridColumns.map((column) =>
+    column.key === "title" ? Object.assign({ ...column }, { href }) : column,
+  );
 
 export function describeDataGrid(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -219,6 +241,19 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
     };
   };
 
+  const watchLinks = () => {
+    const followed: string[] = [];
+    const follow = (event: Event) => {
+      const link = (event.target as Element).closest("a");
+      if (!link) return;
+      event.preventDefault();
+      followed.push(link.getAttribute("href")!);
+    };
+    window.addEventListener("click", follow);
+    disposers.push(() => window.removeEventListener("click", follow));
+    return followed;
+  };
+
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
     document.body.replaceChildren();
@@ -233,6 +268,57 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       document.body.dataset.mode = mode;
       await mount(props);
       await expectNoAxeViolations();
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid links", () => {
+    test("opens a row with Enter, still edits with F2, and adds no tab stop", async () => {
+      const followed = watchLinks();
+      const { cell, field, press, click, root } = await mount({
+        columns: linked(({ id }) => `/tasks/${id}`),
+      });
+      await click(cell(1, 1));
+      await press("{ArrowRight}{Enter}");
+      expect(followed).toEqual(["/tasks/T-1"]);
+      expect(field()).toBeNull();
+      expect(root.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      await press("{F2}");
+      expect(field()!.value).toBe("Task 1");
+      await expectNoAxeViolations();
+    });
+
+    test("keeps the keyboard in the grid after a click on a link", async () => {
+      const followed = watchLinks();
+      const { cell, click, press } = await mount({ columns: linked(({ id }) => `/tasks/${id}`) });
+      await click(cell(2, 2).querySelector("a")!);
+      expect(followed).toEqual(["/tasks/T-2"]);
+      expect(document.activeElement).toBe(cell(2, 2));
+      await press("{ArrowDown}{Enter}");
+      expect(followed).toEqual(["/tasks/T-2", "/tasks/T-3"]);
+    });
+
+    test("lets the app change the page itself, by mouse and keyboard", async () => {
+      const opened: string[] = [];
+      const linkTo = (id: string): UrlLink => ({
+        href: `?task=${id}`,
+        onClick: (event) => {
+          event.preventDefault();
+          opened.push(id);
+        },
+      });
+      const { cell, click, press } = await mount({ columns: linked(({ id }) => linkTo(id)) });
+      const link = cell(2, 2).querySelector("a")!;
+      expect(link.getAttribute("href")).toBe("?task=T-2");
+      await click(link);
+      expect(document.activeElement).toBe(cell(2, 2));
+      await press("{ArrowDown}{Enter}");
+      expect(opened).toEqual(["T-2", "T-3"]);
+    });
+
+    test("shows an unsafe address as text", async () => {
+      const { cell } = await mount({ columns: linked(() => "javascript:alert(1)") });
+      expect(cell(1, 2).querySelector("a")).toBeNull();
+      expect(cell(1, 2).textContent).toBe("Task 1");
     });
   });
 
@@ -855,6 +941,64 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(root.querySelector(".culmen-data-grid__staged")).toBeNull();
       const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
       expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
+    });
+
+    test("goes to the next suggested change, also out of view, in a closed group or filtered out", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { click, choice, problem, said, setProps } = await mount({
+        source,
+        staged,
+        groupBy: "status",
+        defaultCollapsedGroups: ["todo"],
+      });
+      const showNext = () => click(choice("Show next"));
+      staged.stage([suggestAs("T-901", "title", "Task 901", "Far away")]);
+      await settle();
+      await showNext();
+      await expect.poll(focusedText).toBe("Far away");
+      expect(problem()!.textContent).toContain("Triage suggested this. It was Task 901.");
+
+      staged.stage([
+        suggestAs("T-3", "points", 1, 3),
+        suggestAs("T-3", "title", "Task 3", "Third"),
+      ]);
+      await settle();
+      await showNext();
+      await expect.poll(focusedText).toBe("Third");
+      await showNext();
+      expect(focusedText()).toBe("3");
+      await showNext();
+      await expect.poll(focusedText).toBe("Far away");
+
+      setProps({ filters: [{ key: "title", operator: "is", values: ["Task 2"] }] });
+      await settle();
+      await showNext();
+      await expect
+        .poll(said)
+        .toBe("The suggested changes are in rows or columns that are not shown.");
+    });
+
+    test("opens a closed group for the next suggested change, also with one in view", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { click, choice } = await mount({
+        source,
+        staged,
+        groupBy: "status",
+        defaultCollapsedGroups: ["todo"],
+      });
+      staged.stage([
+        suggestAs("T-2", "title", "Task 2", "In view"),
+        suggestAs("T-901", "title", "Task 901", "In a closed group"),
+      ]);
+      await settle();
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In view");
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In a closed group");
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In view");
     });
 
     test("puts rows in groups that open and close where they are", async () => {

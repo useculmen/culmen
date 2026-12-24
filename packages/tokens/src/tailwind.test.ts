@@ -37,6 +37,7 @@ const utilities: [candidate: string, declaration: string][] = [
   ["text-300", "font-size: var(--culmen-font-size-300)"],
   ["font-semibold", "font-weight: var(--culmen-font-weight-semibold)"],
   ["leading-tight", "line-height: var(--culmen-font-line-height-tight)"],
+  ["tracking-600", "letter-spacing: var(--culmen-font-letter-spacing-600)"],
   ["shadow-overlay", "--tw-shadow: var(--culmen-shadow-overlay)"],
   ["duration-fast", "transition-duration: var(--culmen-duration-fast)"],
   ["ease-standard", "transition-timing-function: var(--culmen-easing-standard)"],

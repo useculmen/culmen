@@ -38,6 +38,13 @@ export default defineSpec({
     step: { type: "number", holds: "The position of the current step, counted from 0" },
   },
   needsApp: true,
+  spoken: {
+    "The step changes": {
+      says: { holds: "The title and the description of the step" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-popover culmen-tour" id="tour" role="dialog" popover="manual" aria-labelledby="tour-title" aria-describedby="tour-description"><div class="culmen-tour__text" aria-live="polite"><h2 class="culmen-popover__title" id="tour-title"></h2><p class="culmen-popover__description" id="tour-description"></p></div><div class="culmen-tour__footer"><span class="culmen-tour__count">1 of 3</span><button class="culmen-button" type="button" data-variant="ghost" data-size="sm"><span class="culmen-button__label">Skip</span></button><button class="culmen-button" type="button" data-size="sm"><span class="culmen-button__label">Next</span></button></div></div>',
     slots: { title: ".culmen-popover__title", description: ".culmen-popover__description" },

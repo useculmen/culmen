@@ -10,7 +10,9 @@
     "directory": "packages/react"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
@@ -22,6 +24,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build && node ../mcp/scripts/agent-files.ts",
+    "postpack": "node ../mcp/scripts/agent-files.ts --clean",
     "storybook": "storybook dev --port 6007",
     "build:storybook": "storybook build --output-dir storybook-static"
   },
@@ -34,6 +38,7 @@
   },
   "devDependencies": {
     "@culmen/conformance": "workspace:*",
+    "@culmen/mcp": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",

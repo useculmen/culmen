@@ -6,6 +6,7 @@ import { classes } from "../classes.ts";
 import { Field } from "../field/field.tsx";
 import { useFormReset } from "../form-reset.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { speakQuietly } from "../speak.ts";
 import { useTextChange } from "../text-change.ts";
 import type { TextAreaProps } from "./types.ts";
 
@@ -130,7 +131,7 @@ export function TextArea({
               >
                 {count}
               </p>
-              <p className="culmen-text-area__status" role="status">
+              <p className="culmen-text-area__status" role="status" ref={speakQuietly}>
                 {announced}
               </p>
             </>

@@ -25,7 +25,8 @@ import {
   ComboboxTrigger,
   createComboboxController,
 } from "@ui-sdk/react/combobox";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ChoiceList } from "../choice-list.tsx";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -52,6 +53,15 @@ function Option({ item }: { item: Choice }) {
     >
       {item.label}
     </ComboboxItem>
+  );
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ComboboxGroup className="culmen-combobox__group">
+      <ComboboxGroupLabel className="culmen-combobox__group-label">{label}</ComboboxGroupLabel>
+      {children}
+    </ComboboxGroup>
   );
 }
 
@@ -135,24 +145,6 @@ export function Combobox<Multiple extends boolean = false>({
     if (status === "error") return t("combobox.error");
     return isEmpty ? (empty ?? t("combobox.empty")) : null;
   };
-  const options = useMemo(
-    () =>
-      entries.map((entry) =>
-        "type" in entry ? (
-          <ComboboxGroup key={`group ${entry.label}`} className="culmen-combobox__group">
-            <ComboboxGroupLabel className="culmen-combobox__group-label">
-              {entry.label}
-            </ComboboxGroupLabel>
-            {entry.items.map((item) => (
-              <Option key={item.value} item={item} />
-            ))}
-          </ComboboxGroup>
-        ) : (
-          <Option key={`item ${entry.value}`} item={entry} />
-        ),
-      ),
-    [entries],
-  );
   return (
     <Field
       className={className}
@@ -217,7 +209,7 @@ export function Combobox<Multiple extends boolean = false>({
             )}
             <ComboboxContent className="culmen-combobox__content">
               <ComboboxList>
-                {options}
+                <ChoiceList entries={entries} option={Option} group={Group} />
                 {canCreate && (
                   <ComboboxCreate className="culmen-combobox__create" onCreate={create}>
                     {({ pending, error: problem, query: text }) => {

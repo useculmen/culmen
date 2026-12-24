@@ -15,7 +15,7 @@ export interface RunReplay {
   advance: (time: number, by: number, options?: { longestGap?: number }) => number;
 }
 
-const isStep = (event: RunEvent) => event.type !== "message" || event.change.type !== "delta";
+const isDelta = (event: RunEvent) => event.type === "message" && event.change.type === "delta";
 
 const countUpTo = (times: readonly number[], time: number) => {
   let low = 0;
@@ -28,7 +28,14 @@ const countUpTo = (times: readonly number[], time: number) => {
   return low;
 };
 
-export function createRunReplay(log: Pick<RunLog, "events" | "stateAt">): RunReplay {
+export interface RunReplayOptions {
+  isStep?: (event: RunEvent) => boolean;
+}
+
+export function createRunReplay(
+  log: Pick<RunLog, "events" | "stateAt">,
+  { isStep = () => true }: RunReplayOptions = {},
+): RunReplay {
   const times: number[] = [];
   const steps: number[] = [];
   let first: RunEvent | undefined;
@@ -44,7 +51,7 @@ export function createRunReplay(log: Pick<RunLog, "events" | "stateAt">): RunRep
       const event = events[index]!;
       const time = Math.max(event.at, times.at(-1) ?? 0);
       times.push(time);
-      if (isStep(event)) steps.push(time);
+      if (!isDelta(event) && isStep(event)) steps.push(time);
     }
     first = events[0];
     last = events.at(-1);

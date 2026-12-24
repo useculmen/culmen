@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Shows a block of code with its language and a copy icon button that turns to a check once copied, colors its tokens for common languages, and scrolls sideways for long lines unless wrapping is on.",
   behavior: [
+    "Characters that a person cannot see, or that change the order of the text around them, show as a code such as U+202E. Copying gives the original text.",
     "The copy button shows when the pointer or the focus is on the block. On a touch screen it always shows.",
     "A file name shows in the header, beside the language when both are given.",
     "Line numbers count from startLine and are not picked up when the code is selected. markedLines names lines by the number they would show, with or without numbers on screen, and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
@@ -23,6 +24,7 @@ export default defineSpec({
     code: { element: "code" },
     line: { element: "span" },
     token: { element: "span" },
+    hidden: { element: "span" },
     fold: { element: "button" },
     status: { element: "span" },
   },
@@ -64,7 +66,7 @@ export default defineSpec({
     },
     attributes: { wrap: "data-wrap", lineNumbers: "data-line-numbers" },
   },
-  dataAttributes: ["data-wrap", "data-line-numbers", "data-line", "data-token"],
+  dataAttributes: ["data-wrap", "data-line-numbers", "data-line", "data-token", "data-code"],
   cssVars: [
     "--culmen-code-block-bg",
     "--culmen-code-block-border",

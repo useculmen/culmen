@@ -70,6 +70,7 @@ export function describeVoiceSession(render: Render, { scripted = true } = {}) {
       expect(part(root, "status").textContent).toBe("Connected. You can speak now");
       expect(toggle.textContent).toBe("End");
       expect(document.activeElement).toBe(toggle);
+      await Promise.all(toggle.getAnimations().map(({ finished }) => finished));
       const { violations } = await axe.run(document.body);
       expect(violations.map(({ id }) => id)).toEqual([]);
       const closeSound = vi.spyOn(AudioContext.prototype, "close");

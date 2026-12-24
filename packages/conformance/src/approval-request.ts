@@ -1,4 +1,5 @@
 import "@culmen/tokens/theme.css";
+import type { ApprovalDecision, ApprovalOption } from "@culmen/core/engines/runs";
 import spec from "@culmen/core/specs/approval-request";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
@@ -8,6 +9,8 @@ import { commands, server, userEvent } from "vitest/browser";
 
 export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   title: string;
+  action?: string;
+  actionLanguage?: string;
   approveLabel: string;
   denyLabel: string;
   undoLabel?: string;
@@ -15,11 +18,17 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
+  neverAllowLabel?: string;
+  rule?: string;
   class?: string;
-  onApprove?: () => void;
-  onDeny?: () => void;
-  onRevise?: () => void;
+  options?: readonly ApprovalOption[];
+  decision?: ApprovalDecision;
+  onApprove?: (action: string | undefined, optionId?: string) => void;
+  onDeny?: (optionId?: string) => void;
+  onRevise?: (optionId?: string) => void;
   onAlwaysAllow?: () => void;
+  onNeverAllow?: () => void;
+  onRetry?: () => void;
   children: string;
 }
 
@@ -38,6 +47,9 @@ const box = (element: Element) => {
   return { x, y, width, height };
 };
 
+const partOf = (root: Element, part: string) =>
+  root.querySelector<HTMLElement>(`.culmen-approval-request__${part}`);
+
 const outsideText = (root: Element) =>
   root.querySelector(".culmen-approval-request__outside")?.textContent;
 
@@ -46,6 +58,12 @@ const targetLabels = {
     "You can't allow this, because what it is about has changed. Ask the agent to check it again.",
   missing: "You can't allow this, because what it is about is gone.",
   unknown: "What this is about can't be checked here. It may have changed.",
+};
+
+const statusLabels = {
+  open: undefined,
+  sending: "Sending your answer.",
+  failed: "The agent did not get your answer.",
 };
 
 const defaults = (given: Partial<ApprovalRequestContract>): ApprovalRequestContract => ({
@@ -110,9 +128,18 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       (_, props) => {
         const { root } = mount(props);
         const expected = document.createElement("div");
-        disposers.push(renderMarkup(spec)(defaults(props), expected));
+        disposers.push(
+          renderMarkup(spec)(
+            {
+              ...defaults(props),
+              statusLabel: scripted ? statusLabels[props.status ?? "open"] : undefined,
+            },
+            expected,
+          ),
+        );
         root.querySelector(".culmen-approval-request__reserve")?.remove();
-        root.querySelector(".culmen-approval-request__approve")!.removeAttribute("aria-disabled");
+        for (const button of root.querySelectorAll("button"))
+          button.removeAttribute("aria-disabled");
         expect(structure(root)).toEqual(structure(expected.firstElementChild!));
       },
     );
@@ -281,6 +308,219 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
       await userEvent.click(approve);
       expect(onApprove).toHaveBeenCalledOnce();
+    });
+
+    test("shows the exact action, and writes out what a person cannot see", async () => {
+      const action = "rm -rf ./cache\u202E # \u2066only old files";
+      const { root, approve, always } = mount({
+        action,
+        actionLanguage: "sh",
+        title: "Allow r\u200Bun to run?",
+        alwaysAllowLabel: "Always allow",
+      });
+      const code = root.querySelector(".culmen-approval-request__action code")!;
+      expect(code.textContent).toBe(action);
+      const shown = [...root.querySelectorAll<HTMLElement>("[data-code]")];
+      expect(shown.map(({ dataset }) => dataset.code)).toEqual(["U+200B", "U+202E", "U+2066"]);
+      for (const mark of shown) {
+        expect(getComputedStyle(mark, "::before").content).toBe(`"${mark.dataset.code}"`);
+        expect(getComputedStyle(mark).unicodeBidi).toBe("isolate");
+      }
+      const note = root.querySelector(".culmen-approval-request__hidden")!;
+      expect(note.textContent).toContain("normally invisible");
+      expect(approve.getAttribute("aria-describedby")).toBe(note.id);
+      expect(always).toBeNull();
+      expect((await axe.run(root)).violations).toEqual([]);
+    });
+
+    test("offers a lasting choice with the rule it covers", async () => {
+      const onNeverAllow = vi.fn();
+      const given = {
+        rule: "git push to any branch",
+        alwaysAllowLabel: "Always allow",
+        onNeverAllow,
+      };
+      const { root, always } = mount(given);
+      const rule = partOf(root, "rule")!;
+      expect(rule.textContent).toBe("A lasting choice applies to: git push to any branch");
+      expect(always.getAttribute("aria-describedby")).toBe(rule.id);
+      expect(partOf(root, "never")!.getAttribute("aria-describedby")).toBe(rule.id);
+      await userEvent.click(partOf(root, "never")!);
+      expect(onNeverAllow).toHaveBeenCalledOnce();
+      const risky = mount({ ...given, risk: "high" });
+      expect(risky.always).toBeNull();
+      expect(partOf(risky.root, "never")).not.toBeNull();
+      const { onNeverAllow: _, ...withoutNever } = given;
+      expect(partOf(mount({ ...withoutNever, risk: "high" }).root, "rule")).toBeNull();
+    });
+
+    test("lets the person change the action, and shows it exactly before it is allowed", async () => {
+      const onApprove = vi.fn();
+      const { root, approve } = mount({
+        action: "rm -rf ./build",
+        editable: true,
+        alwaysAllowLabel: "Always allow",
+        onApprove,
+      });
+      const press = async (name: string) => {
+        const buttons = [...root.querySelectorAll("button")];
+        await userEvent.click(buttons.find(({ textContent }) => textContent === name)!);
+      };
+      await press("Edit");
+      const field = root.querySelector("textarea")!;
+      expect(document.activeElement).toBe(field);
+      await userEvent.fill(field, "rm -rf ./build/cache\u200B");
+      expect((await axe.run(root)).violations).toEqual([]);
+      expect(approve.getAttribute("aria-disabled")).toBe("true");
+      approve.click();
+      expect(onApprove).not.toHaveBeenCalled();
+      await press("Done");
+      await expect.poll(() => root.querySelector("textarea")).toBeNull();
+      expect(document.activeElement!.textContent).toBe("Edit");
+      expect(root.textContent).toContain("You changed this.");
+      expect(root.querySelector("[data-code]")!.getAttribute("data-code")).toBe("U+200B");
+      expect(partOf(root, "always")).toBeNull();
+      await press("Allow");
+      expect(onApprove.mock.lastCall![0]).toBe("rm -rf ./build/cache\u200B");
+      await press("Use the original");
+      await press("Allow");
+      expect(onApprove.mock.lastCall![0]).toBe("rm -rf ./build");
+    });
+
+    test("offers the agent's own answers, and says which one was pressed", async () => {
+      const onApprove = vi.fn();
+      const onDeny = vi.fn();
+      const onRevise = vi.fn();
+      const { root } = mount({
+        action: "git push",
+        rule: "git push to any branch",
+        options: [
+          { id: "always", label: "Always push", decision: "approve", lasting: true },
+          { id: "main", label: "Push to main", decision: "approve" },
+          { id: "branch", label: "Push to a branch", decision: "approve" },
+          { id: "ask", label: "Change it", decision: "revise" },
+          { id: "never", label: "Never push", decision: "deny", lasting: true },
+        ],
+        onApprove,
+        onDeny,
+        onRevise,
+      });
+      const buttons = [
+        ...root.querySelectorAll<HTMLButtonElement>(".culmen-approval-request__actions button"),
+      ];
+      expect(buttons.map((button) => button.textContent)).toEqual([
+        "Push to main",
+        "Push to a branch",
+        "Deny",
+        "Change it",
+        "Always push",
+        "Never push",
+      ]);
+      for (const button of buttons) await userEvent.click(button);
+      expect(onApprove.mock.calls).toEqual([
+        ["git push", "main"],
+        ["git push", "branch"],
+        ["git push", "always"],
+      ]);
+      expect(onDeny.mock.calls.map(([id]) => id)).toEqual([undefined, "never"]);
+      expect(onRevise.mock.calls).toEqual([["ask"]]);
+    });
+
+    test("confirms only the answer that was pressed first, and hides a lasting one", async () => {
+      const onApprove = vi.fn();
+      const { root } = mount({
+        risk: "high",
+        options: [
+          { id: "main", label: "Push to main", decision: "approve" },
+          { id: "branch", label: "Push to a branch", decision: "approve" },
+          { id: "always", label: "Always push", decision: "approve", lasting: true },
+        ],
+        onApprove,
+      });
+      const [main, branch] = root.querySelectorAll<HTMLButtonElement>(
+        ".culmen-approval-request__approve",
+      );
+      expect(partOf(root, "always")).toBeNull();
+      await userEvent.click(main!);
+      await expect.poll(() => main!.textContent).toBe("Confirm: Push to main");
+      await userEvent.click(branch!);
+      await expect.poll(() => branch!.textContent).toBe("Confirm: Push to a branch");
+      expect(main!.textContent).toBe("Push to main");
+      expect(onApprove).not.toHaveBeenCalled();
+      await userEvent.click(branch!);
+      expect(onApprove.mock.calls.map(([, id]) => id)).toEqual(["branch"]);
+    });
+
+    test("takes no second answer while the first is on its way", () => {
+      const onApprove = vi.fn();
+      const onDeny = vi.fn();
+      const { root, approve, deny } = mount({ status: "sending", onApprove, onDeny });
+      approve.click();
+      deny.click();
+      expect(partOf(root, "status")!.textContent).toBe("Sending your answer.");
+      expect([onApprove.mock.calls, onDeny.mock.calls]).toEqual([[], []]);
+    });
+
+    test("sends an answer again that did not arrive, and no other", async () => {
+      const onApprove = vi.fn();
+      const onDeny = vi.fn();
+      const onRetry = vi.fn();
+      const { root, approve, deny } = mount({
+        status: "failed",
+        decision: "deny",
+        onApprove,
+        onDeny,
+        onRetry,
+      });
+      expect(partOf(root, "status")!.textContent).toBe(
+        "You denied this, but the agent did not get your answer.",
+      );
+      approve.click();
+      deny.click();
+      expect([onApprove.mock.calls, onDeny.mock.calls]).toEqual([[], []]);
+      await userEvent.click(partOf(root, "retry")!);
+      expect(onRetry).toHaveBeenCalledOnce();
+      expect(document.activeElement).toBe(partOf(root, "status"));
+    });
+
+    test("an action cannot be edited while its answer can be sent again", () => {
+      const failed = {
+        status: "failed",
+        decision: "approve",
+        action: "rm a",
+        editable: true,
+      } as const;
+      const { root } = mount({ ...failed, onRetry: () => {} });
+      expect(partOf(root, "edit")).toBeNull();
+      expect(partOf(mount({ ...failed, status: "sending" }).root, "edit")).toBeNull();
+      expect(partOf(mount(failed).root, "edit")).not.toBeNull();
+    });
+
+    test("without a way to send it again, the person answers again", async () => {
+      const onDeny = vi.fn();
+      const { root, deny } = mount({ status: "failed", onDeny });
+      expect(partOf(root, "retry")).toBeNull();
+      await userEvent.click(deny);
+      expect(onDeny).toHaveBeenCalledOnce();
+    });
+
+    test("does not send an approval again when its target changed", () => {
+      const failed = { status: "failed", decision: "approve", onRetry: () => {} } as const;
+      expect(partOf(mount(failed).root, "retry")).not.toBeNull();
+      expect(partOf(mount({ ...failed, targetStatus: "outdated" }).root, "retry")).toBeNull();
+    });
+
+    test("leaves the spaces of a sentence alone in the title", () => {
+      const title = "1.250,00\u00A0€ an Mona zahlen?";
+      const { root, always } = mount({ title, alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector("[data-code]")).toBeNull();
+      expect(always).not.toBeNull();
+    });
+
+    test("says nothing of hidden characters for ordinary text", () => {
+      const { root, always } = mount({ action: "pnpm test", alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector(".culmen-approval-request__hidden")).toBeNull();
+      expect(always).not.toBeNull();
     });
 
     test("reaches allow before deny with Tab", async () => {

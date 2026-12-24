@@ -64,3 +64,56 @@ export const TargetNotChecked: Story = {
     children: "Sets the price of order 1042 to 45.00 EUR.",
   },
 };
+
+export const HiddenCharacters: Story = {
+  args: {
+    risk: "high",
+    undo: "impossible",
+    title: "Allow run_command to run?",
+    children: "Removes the build cache of this project.",
+    action: 'rm -rf ./cache "$HOME\u200B/work"\u202E # only old files',
+    actionLanguage: "sh",
+  },
+};
+
+export const LastingChoice: Story = {
+  args: {
+    title: "Allow run_command to run?",
+    children: "Runs the tests of this project.",
+    action: "pnpm test",
+    actionLanguage: "sh",
+    rule: "pnpm test in this project",
+    onNeverAllow: fn(),
+  },
+};
+
+export const Editable: Story = {
+  args: {
+    risk: "high",
+    title: "Allow run_command to run?",
+    children: "Removes the build output of this project.",
+    action: "rm -rf ./dist",
+    actionLanguage: "sh",
+    editable: true,
+  },
+};
+
+export const AgentAnswers: Story = {
+  args: {
+    title: "Allow git_push to run?",
+    children: "Sends 2 commits to the shared repository.",
+    action: "git push",
+    actionLanguage: "sh",
+    rule: "git push in this project",
+    options: [
+      { id: "main", label: "Push to main", decision: "approve" },
+      { id: "branch", label: "Push to a branch", decision: "approve" },
+      { id: "always", label: "Always push", decision: "approve", lasting: true },
+      { id: "deny", label: "Don't push", decision: "deny" },
+    ],
+  },
+};
+
+export const NotSent: Story = {
+  args: { status: "failed", decision: "approve", onRetry: fn() },
+};

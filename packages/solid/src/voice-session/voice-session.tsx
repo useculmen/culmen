@@ -22,6 +22,7 @@ import { callHandler, changeFrom } from "../change.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type VoiceSessionSpecProps = SpecProps<typeof spec>;
 
@@ -219,7 +220,11 @@ export function VoiceSession(props: VoiceSessionProps) {
             />
           </div>
         </Show>
-        <span class="culmen-voice-session__status" role="status">
+        <span
+          class="culmen-voice-session__status"
+          role="status"
+          ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+        >
           {statusText()}
         </span>
       </div>

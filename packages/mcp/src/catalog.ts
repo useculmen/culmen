@@ -1,22 +1,33 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import type { ComponentSpec } from "@culmen/core";
+
+export const frameworks = ["solid", "react"] as const;
+
+export type Framework = (typeof frameworks)[number];
 
 export interface Entry {
   id: string;
   spec: ComponentSpec;
-  example: string;
+  examples: { solid: string; react?: string };
 }
 
-export const exampleFile = (id: string) =>
+export const exampleFile = (id: string, framework: Framework) =>
   import.meta.url.endsWith(".ts")
-    ? new URL(`../../solid/src/${id}/example.tsx`, import.meta.url)
-    : new URL(`examples/${id}.tsx`, import.meta.url);
+    ? new URL(`../../${framework}/src/${id}/example.tsx`, import.meta.url)
+    : new URL(`examples/${framework}/${id}.tsx`, import.meta.url);
 
-const withPackageImports = (id: string, source: string) =>
-  source
-    .replaceAll(/ from "\.\.\/([a-z0-9-]+)\/[a-z0-9-]+\.tsx";/g, ' from "@culmen/solid/$1";')
-    .replaceAll(/ from "\.\/[a-z0-9-]+\.tsx";/g, ` from "@culmen/solid/${id}";`)
+const readExample = async (id: string, framework: Framework) =>
+  (await readFile(exampleFile(id, framework), "utf8"))
+    .replaceAll(
+      / from "\.\.\/([a-z0-9-]+)\/[a-z0-9-]+\.tsx?";/g,
+      ` from "@culmen/${framework}/$1";`,
+    )
+    .replaceAll(/ from "\.\/[a-z0-9-]+\.tsx?";/g, ` from "@culmen/${framework}/${id}";`)
     .trim();
+
+export const inFramework = (catalog: readonly Entry[], framework: Framework) =>
+  catalog.filter(({ examples }) => examples[framework] !== undefined);
 
 export const loadCatalog = async (): Promise<Entry[]> => {
   const sample = new URL(import.meta.resolve("@culmen/core/specs/button"));
@@ -26,11 +37,12 @@ export const loadCatalog = async (): Promise<Entry[]> => {
     .toSorted();
   return Promise.all(
     ids.map(async (id) => {
-      const [module, example] = await Promise.all([
+      const [module, solid, react] = await Promise.all([
         import(new URL(`${id}${extension}`, sample).href) as Promise<{ default: ComponentSpec }>,
-        readFile(exampleFile(id), "utf8"),
+        readExample(id, "solid"),
+        existsSync(exampleFile(id, "react")) ? readExample(id, "react") : undefined,
       ]);
-      return { id, spec: module.default, example: withPackageImports(id, example) };
+      return { id, spec: module.default, examples: { solid, ...(react && { react }) } };
     }),
   );
 };

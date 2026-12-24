@@ -41,6 +41,13 @@ export default defineSpec({
     },
   },
   state: { value: { type: "string", holds: "The id of the item that shows" } },
+  spoken: {
+    "A person moves to another item": {
+      says: { holds: "The name and the position" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-media-viewer" role="group" aria-label="Photos"><div class="culmen-media-viewer__bar"><p class="culmen-media-viewer__caption" role="status"><span class="culmen-media-viewer__name">Launch chart</span><span class="culmen-media-viewer__position">1 of 2</span></p><div class="culmen-media-viewer__actions"><button class="culmen-button culmen-icon-button" type="button" aria-label="Zoom in" aria-pressed="false" data-variant="ghost" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#zoom-in"></use></svg></span></button></div></div><div class="culmen-media-viewer__stage"><img class="culmen-media-viewer__media" src="/launch-chart.webp" alt="Uploads rise after the launch"></div><button class="culmen-button culmen-icon-button culmen-media-viewer__previous" type="button" aria-label="Previous" disabled data-variant="outline" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#chevron-left"></use></svg></span></button><button class="culmen-button culmen-icon-button culmen-media-viewer__next" type="button" aria-label="Next" data-variant="outline" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#chevron-right"></use></svg></span></button></div>',
     slots: {},

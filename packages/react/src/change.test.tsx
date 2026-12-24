@@ -10,23 +10,36 @@ import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
+import { Collapsible } from "./collapsible/index.ts";
 import { Combobox } from "./combobox/combobox.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
+import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
+import { NavigationMenu } from "./navigation-menu/index.ts";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
+import { Rating } from "./rating/rating.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { Reactions } from "./reactions/reactions.tsx";
+import { RunTimeline } from "./run-timeline/run-timeline.tsx";
+import type { RunTimelineProps } from "./run-timeline/types.ts";
+import { RunTree } from "./run-tree/run-tree.tsx";
+import type { RunTreeProps } from "./run-tree/types.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -34,6 +47,15 @@ import { Tabs } from "./tabs/index.ts";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
+import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
+import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
+import { DiffView } from "./diff-view/diff-view.tsx";
+import { diffHunks } from "@culmen/core";
+import type { StagedChange } from "@culmen/core/engines/operate";
+import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
+import { Handoff } from "./handoff/handoff.tsx";
+import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
+import { Tree } from "./tree/index.ts";
 import { Toggle } from "./toggle/toggle.tsx";
 
 type OnChange = (value: unknown, details: ChangeDetails) => void;
@@ -59,7 +81,7 @@ function Controlled<T>({
 }
 
 const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButton } = changeActions;
-const { value, checked } = shownState;
+const { value, checked, text } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
 const stepped = { ...typed, act: arrowUp } as const;
@@ -91,7 +113,197 @@ const popupShown = () => document.querySelector('[role="dialog"], [role="alertdi
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
 
+const reactionIn = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-reactions__reaction")!;
+
+const treeItem = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-tree__label")!;
+const timelineRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-timeline__title")!;
+const runTimeline = (props: Partial<RunTimelineProps>) => (
+  <RunTimeline
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "done",
+        start: 0,
+        spans: [{ status: "running", start: 0, end: 60_000 }],
+        children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
+      },
+    ]}
+    defaultTime={30_000}
+    {...props}
+  />
+);
+
+const runRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
+const runTree = (props: Partial<RunTreeProps>) => (
+  <RunTree
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "running",
+        children: [{ id: "tests", title: "Run the tests", status: "done" }],
+      },
+    ]}
+    {...props}
+  />
+);
+const artifactPanel = (props: Partial<ArtifactPanelProps>) => (
+  <ArtifactPanel
+    items={[
+      {
+        id: "a",
+        title: "Notes",
+        kind: "document",
+        versions: [{ version: 1 }, { version: 2 }, { version: 3 }],
+        views: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" },
+          { value: "changes", label: "Changes" },
+        ],
+      },
+    ]}
+    {...props}
+  >
+    {(now) => `${now.version} ${now.view}`}
+  </ArtifactPanel>
+);
+const panelPart = (selector: string) => (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(selector)!;
+const previousVersion = panelPart(".culmen-artifact-panel__step");
+const lastView = panelPart('[role="tab"]:last-of-type');
+const closePanel = panelPart(".culmen-artifact-panel__close");
+const twoLines = "@@ -9 +9 @@\n-one\n+two";
+const stagedLine: StagedChange = {
+  id: "change-1",
+  target: "a.txt",
+  key: diffHunks(twoLines)[0]!.key,
+  label: "Count further",
+  before: "one",
+  after: "two",
+  by: { kind: "agent", id: "a1" },
+  at: 0,
+  status: "open",
+  applied: false,
+  covered: false,
+  saving: false,
+};
+const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
+  container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
+
+const AnswerableDiff = ({
+  change,
+}: {
+  change: (ids: readonly string[], details: ChangeDetails) => void;
+}) => {
+  const [status, setStatus] = useState<StagedChange["status"]>("open");
+  const settle =
+    (next: StagedChange["status"]) => (ids: readonly string[], details: ChangeDetails) => {
+      change(ids, details);
+      if (!details.canceled) setStatus(next);
+    };
+  return (
+    <DiffView
+      patch={twoLines}
+      changes={[{ ...stagedLine, status }]}
+      onKeep={settle("kept")}
+      onUndo={settle("undone")}
+    />
+  );
+};
+
+const handoffDecline = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
+
 describeChanges([
+  {
+    name: "McpAppFrame",
+    reason: "app-request",
+    source: "programmatic",
+    act: async (container) => {
+      await expect
+        .poll(() => container.firstElementChild!.getAttribute("data-state"))
+        .toBe("ready");
+      container
+        .querySelector("iframe")!
+        .contentWindow!.postMessage({ jsonrpc: "2.0", method: "leave" }, "*");
+    },
+    shown: (container) => container.querySelector("iframe") !== null,
+    ...view((change) => (
+      <McpAppFrame
+        label="Forecast"
+        host={mcpAppFixture.host}
+        html={mcpAppProbe(`heard.leave = () => notify("ui/notifications/request-teardown");
+heard["ui/resource-teardown"] = (_, { id }) => send({ id, result: {} });
+start();`)}
+        onOpenChange={change}
+      />
+    )),
+  },
+  {
+    name: "Handoff status",
+    reason: "decline-press",
+    source: "mouse",
+    act: (container) => userEvent.click(handoffDecline(container)),
+    press: handoffDecline,
+    shown: text,
+    ...view((change) => <Handoff title="Sign in" from="Order agent" onStatusChange={change} />),
+  },
+  {
+    name: "DiffView fold",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <DiffView
+        patch={twoLines}
+        newText={`${"same\n".repeat(8)}two\n`}
+        onOpenFoldsChange={change}
+      />
+    )),
+  },
+  ...(["keep", "undo"] as const).map((answer) => ({
+    name: `DiffView ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(answerButton(container, answer)),
+    press: (container: HTMLElement) => answerButton(container, answer),
+    shown: text,
+    ...view((change) => <AnswerableDiff change={change} />),
+  })),
+  {
+    name: "ArtifactPanel version",
+    reason: "previous-press",
+    source: "mouse",
+    act: (container) => userEvent.click(previousVersion(container)),
+    press: previousVersion,
+    shown: text,
+    ...view((change) => artifactPanel({ onVersionChange: change })),
+  },
+  {
+    name: "ArtifactPanel view",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(lastView(container)),
+    press: lastView,
+    shown: text,
+    ...view((change) => artifactPanel({ onViewChange: change })),
+  },
+  {
+    name: "ArtifactPanel open",
+    reason: "close-press",
+    source: "mouse",
+    act: (container) => userEvent.click(closePanel(container)),
+    press: closePanel,
+    shown: text,
+    ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
   {
     name: "TextField",
     ...typed,
@@ -104,6 +316,13 @@ describeChanges([
       <Controlled start="Ada" onChange={change}>
         {(name, setName) => <TextField label="Name" value={name} onValueChange={setName} />}
       </Controlled>
+    )),
+  },
+  {
+    name: "PromptInput",
+    ...typed,
+    ...view((change) => (
+      <PromptInput aria-label="Prompt" defaultValue="Ada" onValueChange={change} />
     )),
   },
   {
@@ -186,6 +405,54 @@ describeChanges([
   {
     ...triggered,
     shown: expanded,
+    name: "Collapsible",
+    ...view((change) => (
+      <Collapsible.Root onOpenChange={change}>
+        <Collapsible.Trigger>More</Collapsible.Trigger>
+        <Collapsible.Panel>Details</Collapsible.Panel>
+      </Collapsible.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Controlled Collapsible",
+    ...view((change) => (
+      <Controlled start={false} onChange={change}>
+        {(open, onOpenChange) => (
+          <Collapsible.Root open={open} onOpenChange={onOpenChange}>
+            <Collapsible.Trigger>More</Collapsible.Trigger>
+            <Collapsible.Panel>Details</Collapsible.Panel>
+          </Collapsible.Root>
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Accordion",
+    ...view((change) => (
+      <Accordion
+        items={[{ value: "a", label: "Billing", content: "Invoices" }]}
+        onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "Listbox",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) =>
+      userEvent.click([...container.querySelectorAll<HTMLElement>('[role="option"]')].at(-1)!),
+    shown: (container) => container.querySelector('[aria-selected="true"]')?.textContent,
+    ...view((change) => (
+      <Listbox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
     name: "Menu",
     ...view((change) => (
       <Menu.Root onOpenChange={change}>
@@ -234,6 +501,26 @@ describeChanges([
     )),
   },
   {
+    ...triggered,
+    shown: expanded,
+    name: "NavigationMenu",
+    source: "keyboard",
+    act: async (container) => {
+      pressTargets.button(container).focus();
+      await userEvent.keyboard("{Enter}");
+    },
+    ...view((change) => (
+      <NavigationMenu.Root aria-label="Main" onValueChange={change}>
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="a">
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Content>Icons</NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+    )),
+  },
+  {
     name: "NativeSelect",
     reason: "item-press",
     source: "keyboard",
@@ -279,6 +566,13 @@ describeChanges([
     ...stepped,
     ...view((change) => (
       <RangeSlider label="Price" defaultValue={[20, 80]} onValueChange={change} />
+    )),
+  },
+  {
+    name: "Autocomplete",
+    ...typed,
+    ...view((change) => (
+      <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
     )),
   },
   {
@@ -336,6 +630,98 @@ describeChanges([
     )),
   },
   {
+    name: "Tree",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(treeItem(container)),
+    press: treeItem,
+    shown: (container) => container.querySelector('[role="treeitem"]')!.ariaSelected,
+    ...view((change) => (
+      <Tree.Root
+        aria-label="Files"
+        items={[{ value: "a", label: "a.ts" }]}
+        onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "RunTimeline",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(timelineRow(container)),
+    press: timelineRow,
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-selected"),
+    ...view((change) => runTimeline({ onValueChange: change })),
+  },
+  {
+    name: "RunTimeline branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=row]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTimeline({ onExpandedChange: change })),
+  },
+  {
+    name: "RunTimeline moment",
+    ...stepped,
+    ...view((change) => runTimeline({ onTimeChange: change })),
+  },
+  {
+    name: "RunTree",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(runRow(container)),
+    press: runRow,
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-selected"),
+    ...view((change) => runTree({ onValueChange: change })),
+  },
+  {
+    name: "RunTree branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=treeitem]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTree({ onExpandedChange: change })),
+  },
+  {
+    name: "Rating",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => <Rating label="Score" defaultValue={2} onValueChange={change} />),
+  },
+  {
+    ...triggered,
+    name: "Reactions",
+    reason: "item-press",
+    act: (container) => userEvent.click(reactionIn(container)),
+    press: reactionIn,
+    shown: (container) => reactionIn(container).getAttribute("aria-pressed"),
+    ...view((change) => (
+      <Controlled start={false} onChange={change}>
+        {(mine, setMine) => (
+          <Reactions
+            reactions={[{ emoji: "👍", by: ["Ada"], mine }]}
+            onReact={({ reacted }, details) => setMine(reacted, details)}
+          />
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    ...triggered,
+    name: "MessageVersions",
+    reason: "next-press",
+    shown: text,
+    ...view((change) => <MessageVersions total={5} onValueChange={change} />),
+  },
+  {
     ...triggered,
     name: "Toggle",
     reason: "press",
@@ -358,6 +744,12 @@ describeChanges([
 describeTextRefusal(
   "TextField",
   view((change) => <TextField label="Code" onValueChange={change} defaultValue="1234" />).render,
+);
+
+describeTextRefusal(
+  "PromptInput",
+  view((change) => <PromptInput aria-label="Prompt" defaultValue="1234" onValueChange={change} />)
+    .render,
 );
 
 describeTextRefusal(

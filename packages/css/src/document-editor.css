@@ -1,0 +1,320 @@
+@import "./icon-button.css";
+@import "./markdown.css";
+@import "./menu.css";
+@import "./popover.css";
+@import "./text-field.css";
+@import "./toolbar.css";
+@import "./visually-hidden.css";
+
+@layer culmen.components {
+  .culmen-document-editor {
+    --culmen-document-editor-bg: var(--culmen-color-bg-surface);
+    --culmen-document-editor-border: var(--culmen-color-border-default);
+    --culmen-document-editor-measure: 44rem;
+    --culmen-document-editor-min-height: 12rem;
+    --culmen-document-editor-added: var(--culmen-color-success-subtle);
+    --culmen-document-editor-removed: var(--culmen-color-danger-subtle);
+    --culmen-document-editor-comment: var(--culmen-color-warning-border);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    box-sizing: border-box;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-document-editor-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-document-editor-bg);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &:has(> .culmen-document-editor__field:focus-visible) {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-document-editor__bars {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    min-inline-size: 0;
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-document-editor-border);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    background: var(--culmen-document-editor-bg);
+  }
+
+  .culmen-document-editor__toolbar.culmen-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    border: 0;
+    background: transparent;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    & > * {
+      flex: none;
+    }
+
+    & .culmen-button:focus-visible {
+      outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+    }
+  }
+
+  .culmen-document-editor__tool.culmen-button {
+    inline-size: var(--culmen-size-control-sm);
+    padding-inline: 0;
+  }
+
+  .culmen-document-editor__reading {
+    padding: var(--culmen-space-1);
+  }
+
+  .culmen-document-editor__review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1) var(--culmen-space-3);
+    padding: var(--culmen-space-1) var(--culmen-space-1) var(--culmen-space-1) var(--culmen-space-3);
+    font-size: var(--culmen-font-size-200);
+
+    .culmen-document-editor__toolbar + & {
+      border-block-start: var(--culmen-border-width-hairline) solid
+        var(--culmen-document-editor-border);
+    }
+  }
+
+  .culmen-document-editor__change {
+    display: flex;
+    flex: 1 1 10rem;
+    flex-wrap: wrap;
+    gap: 0 var(--culmen-space-2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-document-editor__position {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-document-editor__label {
+    font-weight: var(--culmen-font-weight-medium);
+  }
+
+  .culmen-document-editor__position,
+  .culmen-document-editor__by {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-document-editor__problem {
+    flex: 1 1 100%;
+    color: var(--culmen-color-warning-text);
+  }
+
+  .culmen-document-editor__steps,
+  .culmen-document-editor__decisions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-document-editor__decisions .culmen-button {
+    padding-inline: var(--culmen-space-2);
+  }
+
+  .culmen-document-editor__selection {
+    background: var(--culmen-color-accent-subtle);
+  }
+
+  .culmen-document-editor__field {
+    position: relative;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--culmen-document-editor-min-height);
+    padding-block: var(--culmen-space-6);
+    padding-inline: max(var(--culmen-space-4), (100% - var(--culmen-document-editor-measure)) / 2);
+    outline: none;
+    overflow-wrap: anywhere;
+
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+
+    &[contenteditable] {
+      font-variant-ligatures: none;
+      white-space: break-spaces;
+    }
+
+    &[data-empty]::before {
+      content: attr(aria-placeholder);
+      float: inline-start;
+      block-size: 0;
+      color: var(--culmen-color-fg-muted);
+      pointer-events: none;
+    }
+
+    & pre {
+      white-space: pre;
+    }
+
+    & li {
+      position: relative;
+
+      & > p:first-child,
+      & > div > p:first-child {
+        margin-block-start: 0;
+      }
+    }
+
+    & li:has(> input[type="checkbox"]) {
+      display: flex;
+      gap: var(--culmen-space-2);
+
+      & > input[type="checkbox"] {
+        flex: none;
+        block-size: 1lh;
+        margin: 0;
+        font: inherit;
+      }
+
+      & > div {
+        flex: 1 1 0;
+        min-inline-size: 0;
+      }
+    }
+
+    & :is(th, td) {
+      min-inline-size: var(--culmen-space-12);
+    }
+
+    & [class~="selectedCell"] {
+      background: var(--culmen-color-accent-subtle);
+
+      @media (forced-colors: active) {
+        outline: var(--culmen-focus-ring-width) solid Highlight;
+        outline-offset: calc(-1 * var(--culmen-focus-ring-width));
+      }
+    }
+
+    & [class~="ProseMirror-selectednode"] {
+      border-radius: var(--culmen-radius-control);
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+  }
+
+  .culmen-document-editor__image,
+  .culmen-document-editor__html {
+    padding: 0.1em 0.3em;
+    border: var(--culmen-border-width-hairline) dashed var(--culmen-document-editor-border);
+    border-radius: var(--culmen-radius-control);
+    color: var(--culmen-color-fg-muted);
+    font-size: 0.9em;
+  }
+
+  .culmen-document-editor__image[data-loaded] {
+    padding: 0;
+    border: 0;
+
+    & > img {
+      max-inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--culmen-radius-control);
+      vertical-align: middle;
+    }
+  }
+
+  .culmen-document-editor__html {
+    font-family: var(--culmen-font-family-code);
+  }
+
+  .culmen-document-editor__field pre[data-raw] {
+    border-style: dashed;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-document-editor__field [data-added],
+  .culmen-document-editor__field [data-removed] {
+    cursor: pointer;
+
+    &[data-current] {
+      outline: var(--culmen-border-width-hairline) solid currentColor;
+    }
+
+    @media (forced-colors: active) {
+      &[data-current] {
+        outline: var(--culmen-focus-ring-width) solid Highlight;
+      }
+    }
+  }
+
+  .culmen-document-editor__field [data-added] {
+    background: var(--culmen-document-editor-added);
+    color: var(--culmen-color-success-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &[data-block] {
+      display: block;
+      margin-block-start: var(--culmen-space-3);
+
+      & > * {
+        margin-block: 0;
+      }
+    }
+
+    &:is(li)[data-block] {
+      display: list-item;
+      margin-block-start: var(--culmen-space-1);
+    }
+
+    &:is(tr)[data-block] {
+      display: table-row;
+    }
+  }
+
+  .culmen-document-editor__field [data-removed] {
+    background: var(--culmen-document-editor-removed);
+    color: var(--culmen-color-danger-text);
+    text-decoration: line-through;
+  }
+
+  .culmen-document-editor__field [data-comment] {
+    border-block-end: var(--culmen-focus-ring-width) dotted var(--culmen-document-editor-comment);
+    background: color-mix(in oklab, var(--culmen-document-editor-comment) 12%, transparent);
+    cursor: pointer;
+
+    &[data-current] {
+      border-block-end-style: solid;
+      background: color-mix(in oklab, var(--culmen-document-editor-comment) 28%, transparent);
+    }
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
+
+  .culmen-document-editor__menu.culmen-menu {
+    max-block-size: min(var(--available-height), 20rem);
+  }
+
+  .culmen-document-editor__file {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-document-editor__form {
+    display: grid;
+    gap: var(--culmen-space-3);
+    inline-size: 100%;
+  }
+
+  .culmen-document-editor__form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--culmen-space-2);
+  }
+}

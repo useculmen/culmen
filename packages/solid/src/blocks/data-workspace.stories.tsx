@@ -54,6 +54,7 @@ import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { clearHash, hashUrl } from "./hash-url.ts";
@@ -279,8 +280,7 @@ const showChange = (value: unknown, { target }: StagedChange) =>
 
 function AgentChanges(props: { operator: Operator }) {
   const { changes } = untrack(() => props.operator);
-  const [open, setOpen] = createSignal<readonly StagedChange[]>([]);
-  onSettled(() => changes.subscribe(() => setOpen(changes.changes().filter(isWaiting))));
+  const open = createStoreSignal(changes.subscribe, () => changes.changes().filter(isWaiting));
   return (
     <Show when={open().length > 0}>
       <ChangeReview
@@ -468,18 +468,16 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
           }}
         >
           <Stack direction="row" align="start" gap="3" wrap>
-            <div style={{ "margin-block-start": "calc(-1 * var(--culmen-space-1-5))" }}>
-              <NativeSelect
-                label={<VisuallyHidden>Groups</VisuallyHidden>}
-                size="sm"
-                value={shown().groupBy ?? ""}
-                items={groupings}
-                onValueChange={(key) => {
-                  setGroup(key);
-                  setSaid("");
-                }}
-              />
-            </div>
+            <NativeSelect
+              label={<VisuallyHidden>Groups</VisuallyHidden>}
+              size="sm"
+              value={shown().groupBy ?? ""}
+              items={groupings}
+              onValueChange={(key) => {
+                setGroup(key);
+                setSaid("");
+              }}
+            />
             <FilterBar
               aria-label="Order filters"
               fields={filterFields}

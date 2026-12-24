@@ -450,7 +450,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const recordSaved = (from: Book, edits: readonly CellEdit[], results: readonly EditResult[]) => {
     const staged = from === book ? controlled.staged : undefined;
     staged?.record(
-      edits.flatMap(({ rowId, key, value }, at) => {
+      edits.flatMap(({ rowId, key, value, by }, at) => {
         const result = results[at];
         const draft = draftAt(from.drafts, { rowId, key });
         return result?.status === "saved" && draft
@@ -460,7 +460,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
               label: titleOf(key),
               before: draft.before,
               after: value,
-              by: agents.get(cellId({ rowId, key })) ?? person,
+              by: by ?? person,
               version: result.version,
             }
           : [];
@@ -469,7 +469,8 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   };
 
   const save = (from = book) => {
-    const { drafts, edits } = startSaving(from.drafts);
+    const { drafts, edits: started } = startSaving(from.drafts);
+    const edits = started.map((edit) => ({ ...edit, by: agents.get(cellId(edit)) ?? person }));
     if (edits.length === 0) return;
     setDrafts(from, drafts);
     update({});
@@ -1097,6 +1098,42 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return hideReferred("unloaded", t("dataGrid.referredUnloaded", { label }));
   };
 
+  const stagedPlaces = async (signal: AbortSignal) => {
+    const ids = [...state.stagedCells.keys()].slice(0, mostReferred);
+    const places = (await placesOf(ids, signal)) ?? [];
+    signal.throwIfAborted();
+    const cells = places.flatMap((found, at) => {
+      const changed = state.stagedCells.get(ids[at]!);
+      return found && "index" in found && changed
+        ? state.columns.flatMap(({ key }, column) =>
+            changed.has(key) ? [{ row: state.lines.lineOf(found.index), key, column }] : [],
+          )
+        : [];
+    });
+    return {
+      cells: cells.toSorted((a, b) => a.row - b.row || a.column - b.column),
+      closedIn: places.flatMap((found) => (found && "closedIn" in found ? found.closedIn : [])),
+    };
+  };
+
+  const nextStaged = async (details: ChangeDetails, signal: AbortSignal): Promise<boolean> => {
+    for (let tries = 0; tries < revealAttempts; tries += 1) {
+      await loaded(signal);
+      const { cells, closedIn } = await stagedPlaces(signal);
+      const { row, key } = state.active;
+      const from = state.columns.findIndex((column) => column.key === key);
+      const after = cells.find(
+        (cell) => cell.row > row || (cell.row === row && cell.column > from),
+      );
+      if (!after && tries < revealAttempts - 1 && (await openGroup(closedIn))) continue;
+      const next = after ?? cells[0];
+      if (!next) break;
+      return activate({ row: next.row, key: next.key }, details);
+    }
+    if (state.stagedCells.size > 0) say(t("dataGrid.stagedHidden"));
+    return false;
+  };
+
   const saySelected = () => {
     const area = range();
     if (!area) return;
@@ -1424,6 +1461,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     problem,
     keepChange: () => settleChange("keep"),
     undoChange: () => settleChange("undo"),
+    nextStaged,
     keepChanges: () => settleChanges("keep"),
     undoChanges: () => settleChanges("undo"),
     keepMine: () => settleActive(keepDrafts),

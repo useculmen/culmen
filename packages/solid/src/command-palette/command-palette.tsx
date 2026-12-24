@@ -1,5 +1,23 @@
-import { commandPaletteMessages, createChange, type ChangeDetails } from "@culmen/core";
-import { createEffect, createMemo, createSignal, For, merge, Show, untrack } from "solid-js";
+import {
+  changingTools,
+  checkCalls,
+  commandPaletteMessages,
+  createChange,
+  type ChangeDetails,
+  type ToolCall,
+  type WantedActions,
+} from "@culmen/core";
+import type { AgentTool, ToolResult } from "@culmen/core/engines/bridge";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  merge,
+  onCleanup,
+  Show,
+  untrack,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dialog, DialogContent } from "@ui-sdk/solid/dialog";
 import {
@@ -19,10 +37,11 @@ import { fuzzyScore } from "@ui-sdk/core/text-match";
 import { useAsyncOptions } from "@ui-sdk/solid/async-options";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import type { IconSource } from "@culmen/icons";
-import { searchIcon } from "@culmen/icons";
+import { searchIcon, generateIcon } from "@culmen/icons";
 import { Highlight } from "../highlight/highlight.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
 
 export interface CommandPaletteItem {
@@ -52,10 +71,20 @@ export type CommandPaletteData = readonly (
   | CommandPaletteSeparator
 )[];
 
+export interface CommandPaletteModel {
+  tools: () => readonly AgentTool[];
+  choose: (
+    words: string,
+    context: { tools: readonly AgentTool[]; signal: AbortSignal },
+  ) => Promise<readonly ToolCall[]>;
+  onResults?: (results: readonly ToolResult[]) => void;
+}
+
 export interface CommandPaletteProps {
   class?: string;
   items: CommandPaletteData;
   search?: (query: string, context: { signal: AbortSignal }) => Promise<CommandPaletteData>;
+  model?: CommandPaletteModel;
   onAction?: (value: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
@@ -71,6 +100,7 @@ export interface CommandPaletteProps {
   label?: string;
   placeholder?: string;
   empty?: JSX.Element;
+  finalFocus?: () => HTMLElement | null | undefined;
 }
 
 const step = 50;
@@ -83,6 +113,7 @@ interface Command {
   shortcut?: string;
   items?: Entry[];
   item: CommandPaletteItem;
+  isPlain?: boolean;
 }
 
 interface CommandGroupEntry {
@@ -134,10 +165,22 @@ const toCommands = (items: CommandPaletteData, results: CommandPaletteData) => {
     entries: [...own, ...toEntries(results, unique)],
     valueOf: (key: string) => values.get(key) ?? key,
     isOwn: (key: string) => ownKeys.has(key),
+    askKey: unique(askKey),
   };
 };
 
 const lowestScore = 0.001;
+
+const askKey = "culmen-ask";
+
+const readingTime = 500;
+
+interface Asked {
+  words: string;
+  status: "loading" | "unknown" | "error" | "found";
+  wanted?: WantedActions;
+  at: number;
+}
 
 const score = (item: { label: string; keywords?: string[] }, query: string) =>
   Math.max(
@@ -201,7 +244,7 @@ function PaletteItem(props: { command: Command; index: number | undefined; query
       <Show when={props.command.item.icon}>
         {(icon) => <Icon icon={icon()} class="culmen-command-palette__icon" decorative />}
       </Show>
-      <Show when={props.query} fallback={props.command.item.label}>
+      <Show when={props.query !== "" && !props.command.isPlain} fallback={props.command.item.label}>
         <Highlight text={props.command.item.label} query={props.query} />
       </Show>
       <Show when={props.command.item.shortcut}>
@@ -273,9 +316,15 @@ export function CommandPalette(props: CommandPaletteProps) {
   const query = () => merged.query ?? text();
   const atTop = () => (merged.pages?.length ?? depth()) === 0;
   const searching = () => merged.search !== undefined && atTop() && query().trim() !== "";
+  const settled = createMemo<Pick<typeof found, "query" | "items" | "status">>((before) => {
+    const { query: wanted, items, status: now } = found;
+    return before && now === "loading" && wanted !== before.query
+      ? before
+      : { query: wanted, items, status: now };
+  });
   const status = () => {
     if (!searching()) return "idle";
-    return found.query === query() ? found.status : "loading";
+    return settled().query === query() ? settled().status : "loading";
   };
   createEffect(
     () => (merged.search !== undefined && open() ? (atTop() ? query() : "") : undefined),
@@ -286,12 +335,82 @@ export function CommandPalette(props: CommandPaletteProps) {
     },
   );
   const commands = createMemo(() =>
-    toCommands(merged.items, searching() && status() !== "error" ? found.items : []),
+    toCommands(merged.items, searching() && status() !== "error" ? settled().items : []),
   );
+  const [asked, setAsked] = createSignal<Asked>();
+  let asking: AbortController | undefined;
+  const words = () => (merged.model !== undefined && atTop() ? query().trim() : "");
+  const answer = () => (asked()?.words === words() ? asked() : undefined);
+  const stopAsking = () => {
+    asking?.abort();
+    asking = undefined;
+  };
+  const ask = async (model: CommandPaletteModel, wantedWords: string) => {
+    stopAsking();
+    const { signal } = (asking = new AbortController());
+    const settle = (next: Omit<Asked, "words" | "at">) => {
+      if (!signal.aborted) setAsked({ ...next, words: wantedWords, at: performance.now() });
+    };
+    settle({ status: "loading" });
+    try {
+      const tools = changingTools(model.tools());
+      const wanted = checkCalls(tools, await model.choose(wantedWords, { tools, signal }));
+      const isFit = wanted.text !== "" && wanted.problems.length === 0;
+      settle(isFit ? { status: "found", wanted } : { status: "unknown" });
+    } catch {
+      settle({ status: "error" });
+    }
+  };
+  createEffect(
+    () => (open() ? words() : ""),
+    (_, before) => {
+      if (before === undefined) return;
+      stopAsking();
+      setAsked(undefined);
+    },
+  );
+  onCleanup(stopAsking);
+  const entries = createMemo((): Entry[] => {
+    if (words() === "") return commands().entries;
+    const { askKey: value } = commands();
+    const label = answer()?.wanted?.text ?? t("commandPalette.ask", { words: words() });
+    return [
+      ...commands().entries,
+      { value, label, item: { value, label, icon: generateIcon }, isPlain: true },
+    ];
+  });
+  const pressAsk = (event: Event | undefined) => {
+    const model = merged.model!;
+    const { status: state, wanted, at = 0 } = answer() ?? {};
+    if (state === "loading") return false;
+    if (!wanted) {
+      void ask(model, words());
+      return false;
+    }
+    const isSamePress =
+      (event instanceof KeyboardEvent && event.repeat) ||
+      (event instanceof MouseEvent && event.detail > 1);
+    const isUnread = (event?.timeStamp ?? performance.now()) - at < readingTime;
+    if (isSamePress || isUnread) return false;
+    setTimeout(async () => model.onResults?.(await wanted.run()));
+    return true;
+  };
   const publicValue = (key: string) => commands().valueOf(key);
   const changePages = (keys: string[], details: ChangeDetails) => {
     merged.onPagesChange?.(keys.map(publicValue), details);
     if (!details.canceled) setDepth(keys.length);
+  };
+  const answerText = () => {
+    const { status: state, wanted } = answer()!;
+    if (state === "found")
+      return (
+        <>
+          <span class="culmen-command-palette__chosen">{wanted!.text}. </span>
+          {t("commandPalette.found")}
+        </>
+      );
+    if (state === "loading") return t("commandPalette.asking");
+    return t(state === "unknown" ? "commandPalette.unknown" : "commandPalette.error");
   };
   const restore = createTextRestore();
   let input!: HTMLInputElement;
@@ -306,14 +425,16 @@ export function CommandPalette(props: CommandPaletteProps) {
     ...(merged.query === undefined ? {} : { query: merged.query }),
     ...(merged.defaultQuery === undefined ? {} : { defaultQuery: merged.defaultQuery }),
     onQueryChange: changeQuery,
-    ...(merged.search === undefined
+    ...(merged.search === undefined && merged.model === undefined
       ? {}
       : {
-          status: status(),
+          status: answer()?.status === "loading" ? "loading" : status(),
           filter: (item: { value: string; label: string; keywords?: string[] }, wanted: string) =>
-            commands().isOwn(item.value) || found.status !== "idle"
-              ? score(item, wanted)
-              : lowestScore,
+            item.value === commands().askKey
+              ? lowestScore / 2
+              : commands().isOwn(item.value) || status() !== "idle"
+                ? score(item, wanted)
+                : lowestScore,
         }),
     ...(merged.pages === undefined ? {} : { pages: merged.pages }),
     ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
@@ -329,16 +450,19 @@ export function CommandPalette(props: CommandPaletteProps) {
         class={["culmen-command-palette", merged.class]}
         aria-label={merged.label ?? t("commandPalette.label")}
         inline={merged.inline ?? false}
+        {...(merged.finalFocus === undefined ? {} : { finalFocus: merged.finalFocus })}
       >
         <Command
           {...commandState()}
           class="culmen-command-palette__command"
-          items={commands().entries as CommandData}
+          items={entries() as CommandData}
           onValueChange={(_value, { index }) => {
             if (index > limit() - step / 2) setLimit(index + step);
           }}
           onAction={(value: string, { source, event }) => {
-            merged.onAction?.(publicValue(value));
+            if (value === commands().askKey) {
+              if (!pressAsk(event)) return;
+            } else merged.onAction?.(publicValue(value));
             change(false, createChange("item-press", { source, event }));
           }}
         >
@@ -382,14 +506,19 @@ export function CommandPalette(props: CommandPaletteProps) {
                 : null
             }
           </CommandEmpty>
-          <Show when={merged.search}>
-            <CommandStatus class="culmen-command-palette__status">
+          <Show when={merged.search ?? merged.model}>
+            <CommandStatus
+              class="culmen-command-palette__status"
+              ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+            >
               {(state) =>
-                state.status === "loading"
-                  ? t("commandPalette.loading")
-                  : state.status === "error"
-                    ? t("commandPalette.error")
-                    : null
+                answer()
+                  ? answerText()
+                  : state.status === "loading"
+                    ? t("commandPalette.loading")
+                    : state.status === "error"
+                      ? t("commandPalette.error")
+                      : null
               }
             </CommandStatus>
           </Show>

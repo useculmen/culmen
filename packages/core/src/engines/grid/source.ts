@@ -1,5 +1,6 @@
 import type { DataTableSort } from "../../data-table.ts";
 import type { FilterRule } from "../../filter.ts";
+import type { Actor } from "../runs/events.ts";
 
 export interface GridQuery {
   filters: readonly FilterRule[];
@@ -40,6 +41,7 @@ export interface CellEdit {
   key: string;
   value: unknown;
   version: string;
+  by?: Actor;
 }
 
 export type EditResult =

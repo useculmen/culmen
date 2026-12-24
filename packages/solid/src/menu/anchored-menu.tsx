@@ -11,11 +11,12 @@ export interface AnchoredMenuProps extends Omit<
   anchor: HTMLElement;
   open: MenuFocus | null;
   onClose: () => void;
+  finalFocus?: () => HTMLElement | null | undefined;
   onCheckedChange?: NonNullable<MenuRootProps["onCheckedChange"]>;
 }
 
 export function AnchoredMenu(props: AnchoredMenuProps) {
-  const rest = omit(props, "open", "onClose", "onCheckedChange");
+  const rest = omit(props, "open", "onClose", "onCheckedChange", "finalFocus");
   const controller = createMenuController();
   createEffect(
     () => props.open,
@@ -30,7 +31,11 @@ export function AnchoredMenu(props: AnchoredMenuProps) {
       onOpenChange={(open) => !open && props.onClose()}
       onCheckedChange={(checked, details) => props.onCheckedChange?.(checked, details)}
     >
-      <Menu.Content {...rest} onKeyDown={ignoreHeldEnter} finalFocus={() => props.anchor} />
+      <Menu.Content
+        {...rest}
+        onKeyDown={ignoreHeldEnter}
+        finalFocus={() => props.finalFocus?.() ?? props.anchor}
+      />
     </Menu.Root>
   );
 }

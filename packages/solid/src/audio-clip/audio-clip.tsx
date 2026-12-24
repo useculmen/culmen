@@ -12,6 +12,7 @@ import { pauseIcon, playIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 
 export interface AudioClipProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -159,7 +160,7 @@ export function AudioClip(props: AudioClipProps) {
         </Button>
       </div>
       <Show when={failed()}>
-        <p class="culmen-audio-clip__error" role="alert">
+        <p class="culmen-audio-clip__error" role="status" ref={createNotice()}>
           {t("audioClip.failed")}
         </p>
       </Show>

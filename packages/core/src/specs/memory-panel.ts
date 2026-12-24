@@ -56,6 +56,13 @@ export default defineSpec({
   state: {
     remembering: { type: "boolean", holds: "Whether the agent may remember new things" },
   },
+  spoken: {
+    "A memory is not saved": {
+      says: "memoryPanel.failed",
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: `<section class="culmen-memory-panel" aria-labelledby="title"><div class="culmen-memory-panel__header"><p class="culmen-memory-panel__title" id="title" tabindex="-1">What the agent remembers</p><button type="button" class="culmen-button culmen-memory-panel__add" data-variant="outline" data-size="sm"><span class="culmen-button__label">Add</span></button></div><ul class="culmen-memory-panel__list" role="list"><li class="culmen-memory-panel__item"><p class="culmen-memory-panel__text">Prices are always without tax.</p><p class="culmen-memory-panel__meta">Invoice review · 12 March</p><div class="culmen-memory-panel__controls">${iconButton("edit", "Change: Prices are always without tax.", "edit")}${iconButton("forget", "Forget: Prices are always without tax.", "delete")}</div></li></ul></section>`,
     slots: {},

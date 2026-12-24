@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { announceChanges, toolCallMessages, toolCallIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
+import { exactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -58,7 +59,7 @@ export function ToolCall(props: ToolCallProps) {
       onToggle={disclosure.onToggle}
     >
       <summary onClick={disclosure.onPress} class="culmen-tool-call__summary">
-        <span class="culmen-tool-call__tool">{merged.tool}</span>
+        <span class="culmen-tool-call__tool">{exactText(() => merged.tool)}</span>
         <Icon
           class="culmen-tool-call__icon"
           icon={toolCallIcons[merged.status]}

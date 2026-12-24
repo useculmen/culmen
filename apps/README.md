@@ -1,0 +1,29 @@
+# Example apps
+
+Three whole apps built with Culmen, to run, read and copy from. They use sample data and need no server.
+
+| App                                  | What it shows                                                                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`operations-desk`](operations-desk) | Orders and customers in a data grid with saved views, filters and groups. An assistant arranges the list, suggests changes that a person keeps or undoes, and asks before it emails anyone.         |
+| [`ai-chat`](ai-chat)                 | Chats with one model or several at once, with prompts that can be edited into new versions, attachments, a prompt queue, search and saved chats.                                                    |
+| [`mission-control`](mission-control) | A team of coding agents. Requests wait in one inbox, with the one that holds up other agents first. A person comments on a plan, answers, pauses or cancels a run, and replays it moment by moment. |
+
+Run one from the root of the repository:
+
+```sh
+pnpm install
+pnpm build
+pnpm --filter operations-desk dev
+```
+
+## Use your own data and models
+
+- The operations desk reads its orders from `src/desk/sample.ts`, and `src/assistant/sample-agent.ts` stands in for the agent. A real agent gets the same tools from the same operator.
+- The AI chat asks its models through `AskModel` in `src/models/models.ts`. Pass `App` your own `ask` in `src/main.tsx`, a function that streams message parts from your server. A prompt's files arrive as `file` parts whose `url` works only until the page reloads, so upload them in `src/chats/composer.tsx` and use the address your server returns.
+- Mission control keeps every run in one event log. `src/fleet/sample-agents.ts` stands in for the agents. Pass `App` your own `connect` in `src/main.tsx`, a function that reports your agents' events to the log and sends them each answer, pause, resume and cancel. When `send` rejects, the person can send it again. Comments on a plan are events in the log, so read them there with `log.subscribe`.
+
+To start an app outside this repository, copy its folder without `src/app.test.tsx`, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
+
+## Check them as a customer gets them
+
+`pnpm build:packed-apps` packs the Culmen packages, installs the packed files into a copy of these apps in a temporary folder, and type-checks and builds them there. It finds what the workspace hides, such as a file missing from a package. Run it before a release.

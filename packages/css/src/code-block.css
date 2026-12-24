@@ -98,6 +98,26 @@
     }
   }
 
+  .culmen-code-block__hidden {
+    unicode-bidi: isolate;
+    margin-inline: var(--culmen-border-width-hairline);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-danger-bg);
+    color: var(--culmen-color-danger-fg);
+    font-family: var(--culmen-font-family-code);
+    font-style: normal;
+    white-space: nowrap;
+
+    &::before {
+      content: attr(data-code);
+      padding-inline: var(--culmen-space-1);
+    }
+
+    @media (forced-colors: active) {
+      outline: var(--culmen-border-width-hairline) solid;
+    }
+  }
+
   :has(> .culmen-code-block__line) {
     display: block;
     inline-size: max-content;

@@ -489,7 +489,12 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
         }}
         onFocusOut={(event) => {
           callHandler(merged.onFocusOut, event);
-          setKept(undefined);
+          const left = event.target as Element;
+          const message = left.closest(`.${itemClass}`);
+          const isInMessage =
+            event.relatedTarget instanceof Node && message?.contains(event.relatedTarget);
+          const hasLeft = left.ownerDocument.activeElement !== left;
+          if (hasLeft && !isInMessage) setKept(undefined);
         }}
         onKeyDown={(event) => {
           callHandler(merged.onKeyDown, event);

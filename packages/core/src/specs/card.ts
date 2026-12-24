@@ -7,6 +7,7 @@ export default defineSpec({
   summary: "A bordered surface that groups one subject's title, description, content and actions.",
   behavior: [
     "Card draws a whole card from its title, description, children and footer. Compose the parts for any other layout.",
+    "The title is a level 3 heading. Set headingLevel to fit it under the heading before it.",
   ],
   parts: {
     root: { element: "div" },

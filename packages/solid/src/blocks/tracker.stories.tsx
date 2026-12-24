@@ -600,7 +600,6 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
               ref={filter}
               style={{
                 flex: "0 1 16rem",
-                "margin-block-start": "calc(-1 * var(--culmen-space-1-5))",
               }}
             >
               <InputGroup

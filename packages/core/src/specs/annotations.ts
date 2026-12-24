@@ -136,6 +136,13 @@ export default defineSpec({
       effect: "change",
     },
   },
+  spoken: {
+    "A comment is not saved": {
+      says: "annotations.failed",
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: `<div class="culmen-annotations"><div class="culmen-annotations__layout"><div class="culmen-annotations__stage"><div class="culmen-annotations__content" role="group" aria-label="Text with comments" aria-describedby="annotations-hint" tabindex="0"><p>The job adds a column to 2 million rows.</p><p>If a batch fails, the job stops.</p></div><div class="culmen-annotations__marks" aria-hidden="true"></div><p class="culmen-annotations__hint" id="annotations-hint">Press Shift and an arrow key to select text, then Enter to comment on it.</p></div><section class="culmen-annotations__panel" aria-label="Comments"><div class="culmen-annotations__header"><p class="culmen-annotations__title">Comments</p><button class="culmen-button" data-variant="outline" data-size="sm" type="button"><span class="culmen-button__label">Comment on all</span></button></div><div class="culmen-annotations__threads" tabindex="-1"><ol class="culmen-annotations__list">${comment("Maya", { time: "10:24", quote: "2 million rows", body: "Can we do this at night?", open: true })}${comment("Review agent", { agent: true, time: "10:26", quote: "the job stops", body: "Nothing tells the team." })}</ol><details class="culmen-annotations__resolved"><summary class="culmen-annotations__count">1 resolved comment</summary><ol class="culmen-annotations__list">${comment("Tom", { time: "09:50", quote: "a batch", body: "How large is it?", settle: "Reopen" })}</ol></details></div></section></div></div>`,
     slots: {},

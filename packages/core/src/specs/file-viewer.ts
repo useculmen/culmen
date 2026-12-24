@@ -29,6 +29,13 @@ export default defineSpec({
     message: { element: "p" },
   },
   props: {},
+  spoken: {
+    "The file cannot be shown": {
+      says: { holds: "What went wrong" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-file-viewer" data-kind="other" data-state="unsupported"><div class="culmen-file-viewer__notice"><svg class="culmen-icon" data-size="lg" aria-hidden="true"><use href="#file-type-word"></use></svg><p class="culmen-file-viewer__message" role="status">report.docx has no preview.</p><a class="culmen-link" data-tone="accent" data-underline="always" href="https://example.com/report.docx" download="report.docx" target="_blank" rel="noopener noreferrer">Download</a></div></div>',
     slots: {},

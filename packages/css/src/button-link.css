@@ -1,0 +1,8 @@
+@import "./button.css";
+
+@layer culmen.components {
+  .culmen-button.culmen-button-link {
+    box-sizing: border-box;
+    text-decoration-line: none;
+  }
+}

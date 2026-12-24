@@ -15,6 +15,10 @@
     font-size: var(--culmen-font-size-300);
     font-weight: var(--culmen-font-weight-medium);
 
+    .culmen-field:not([data-required]) > &:has(> .culmen-visually-hidden:only-child) {
+      display: contents;
+    }
+
     .culmen-field[data-required] > &::after {
       content: " *" / "";
       color: var(--culmen-field-error-fg);

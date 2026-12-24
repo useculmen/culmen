@@ -381,6 +381,31 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
       );
     });
 
+    test("moves from one control to the next in a message that is out of view", async () => {
+      const { viewport, root } = await mount();
+      viewport.scrollTop = 0;
+      await settle();
+      const message = root.querySelector(".culmen-message-feed__item")!;
+      const [first, second] = ["Copy", "Retry"].map((text) => {
+        const button = document.createElement("button");
+        button.textContent = text;
+        message.append(button);
+        return button;
+      });
+      first!.focus();
+      viewport.scrollTop = 4000;
+      await settle();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(second);
+      second!.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      await settle();
+      expect(document.activeElement).toBe(second);
+      second!.blur();
+      viewport.scrollTop = 8000;
+      await settle();
+      expect(message.isConnected).toBe(false);
+    });
+
     test("announces new messages only, and not older ones or those scrolled to", async () => {
       const { root, viewport, append, prepend } = await mount({ describe: say });
       const spoken = () => root.querySelector(".culmen-live-region")!.textContent;

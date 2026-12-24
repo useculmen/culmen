@@ -1,19 +1,20 @@
 # Culmen
 
-Culmen is an open source component library for SolidJS 2. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
+Culmen is an open source component library for SolidJS 2, with a React version in preview. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
 
 Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com). The React components, which are not on npm yet, are at [ui.veksh.com/react](https://ui.veksh.com/react/).
 
 ## Packages
 
-| Package                             | What it holds                                         |
-| ----------------------------------- | ----------------------------------------------------- |
-| [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components               |
-| [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML |
-| [`@culmen/tokens`](packages/tokens) | Design tokens, the theme stylesheet and Mona Sans     |
-| [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic       |
-| [`@culmen/icons`](packages/icons)   | 320 icons, as single imports and SVG sprites          |
-| [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents    |
+| Package                             | What it holds                                          |
+| ----------------------------------- | ------------------------------------------------------ |
+| [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components                |
+| [`@culmen/react`](packages/react)   | The React components, a preview that is not on npm yet |
+| [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML  |
+| [`@culmen/tokens`](packages/tokens) | Design tokens, the theme stylesheet and Mona Sans      |
+| [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic        |
+| [`@culmen/icons`](packages/icons)   | 320 icons, as single imports and SVG sprites           |
+| [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents     |
 
 ## Quick start
 
@@ -32,6 +33,10 @@ export const Save = () => <Button variant="outline">Save</Button>;
 Render components inside an element with the `culmen` class, best on `<html>`. Each component has its own entry point and its own stylesheet.
 
 Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
+
+## Example apps
+
+[`apps`](apps) holds three whole apps to run, read and copy from: an operations desk, an AI chat and a mission control for coding agents.
 
 ## Development
 
@@ -54,6 +59,7 @@ pnpm check
 | `pnpm storybook`         | Opens the Solid Storybook with every component                               |
 | `pnpm test:engines`      | Runs the browser tests in Chromium, Firefox and WebKit                       |
 | `pnpm screenshots`       | Retakes changed story screenshots in the Playwright container (needs Docker) |
+| `pnpm build:packed-apps` | Builds the example apps against packed packages, as a customer would         |
 | `pnpm format`            | Formats every file with Oxfmt                                                |
 | `pnpm changeset`         | Records a change to a package for its next release                           |
 

@@ -139,8 +139,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       onSelectionChange: (ids, details) => {
         props.onSelectionChange?.(ids, details);
         if (details.canceled) return;
-        if (props.bulkActions || props.selectAllRows)
-          setStatus(t("dataTable.selectedCount", { count: ids.length }));
+        setStatus(t("dataTable.selectedCount", { count: ids.length }));
       },
       onPaginationChange: ({ page, pageSize }, details) => {
         if (page !== undefined) props.onPageChange?.(page, details);
@@ -448,6 +447,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 {(item) => (
                   <Table.Header
                     align={item().entry.align ?? "start"}
+                    data-nowrap={item().entry.nowrap ? "" : undefined}
                     aria-sort={
                       item().entry.sortable
                         ? ariaSort(
@@ -574,9 +574,13 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                           </Show>
                           <For each={shownColumns()}>
                             {(entry) => (
-                              <Table.Cell align={entry.align ?? "start"}>
-                                {entry.cell?.(record()) ??
-                                  String(columnValue(record(), entry.key, entry) ?? "")}
+                              <Table.Cell
+                                align={entry.align ?? "start"}
+                                data-nowrap={entry.nowrap ? "" : undefined}
+                              >
+                                {entry.cell
+                                  ? entry.cell(record())
+                                  : String(columnValue(record(), entry.key, entry) ?? "")}
                               </Table.Cell>
                             )}
                           </For>

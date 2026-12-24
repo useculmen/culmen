@@ -11,9 +11,11 @@ export default defineSpec({
     "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one.",
   behavior: [
     "A command can lead with a decorative icon, and the other commands line up with it.",
+    "Focus goes back to where it was when the palette closes. When an action opens another page, name the place to go to in finalFocus. It runs on every close, so give nothing when no action moved the person.",
     "It opens and closes with no animation, because people use it many times a day.",
     "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them, and marks the text where a label holds it.",
     "With search, the app can add results from a server. They come after the commands that match, in the order given, and a slow answer to an old query is dropped.",
+    "With model, the last row asks the app's model for actions that fit the words. The model gets the actions the app offers with operator.offer, and its answer is checked against them. The row then says what will happen, from the summaries of the actions and not from the words of the model, and nothing runs until the person chooses it. A press in the first half second after the answer shows does nothing, because it was meant for the row before it. The palette closes first, so an action with consequences can still ask for an approval. Every change can be undone in operator.changes.",
   ],
   parts: {
     root: { element: "div" },
@@ -29,6 +31,7 @@ export default defineSpec({
     separator: { element: "div" },
     empty: { element: "div" },
     status: { element: "div" },
+    chosen: { element: "span" },
   },
   props: {},
   data: {
@@ -53,6 +56,13 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the palette is open" },
     query: { type: "string", holds: "The search text" },
     pages: { type: "string[]", holds: "The values of the open sub-pages, first opened first" },
+  },
+  spoken: {
+    "A search by the app is slow or fails": {
+      says: { holds: "That it loads, or that it failed" },
+      priority: "next",
+      level: "quiet",
+    },
   },
   markup: {
     html: `<div class="culmen-command-palette" id="palette" role="dialog" popover="manual" aria-modal="true" aria-label="Command palette"><div class="culmen-command-palette__command"><div class="culmen-command-palette__search"><svg class="culmen-icon culmen-command-palette__icon" data-size="md" aria-hidden="true"><use href="#search"></use></svg><input class="culmen-command-palette__input" role="combobox" type="text" aria-label="Command palette" placeholder="Search commands" aria-expanded="true" aria-autocomplete="list" aria-controls="list"></div><div class="culmen-command-palette__list" role="listbox" id="list" aria-label="Command palette"><div class="culmen-command-palette__group" role="group" aria-labelledby="navigation"><div class="culmen-command-palette__group-label" id="navigation">Navigation</div><div class="culmen-command-palette__item" role="option" aria-selected="true" aria-keyshortcuts="Control+H" data-highlighted>Go home<span class="culmen-command-palette__shortcut" aria-hidden="true">Ctrl+H</span></div>${item("Open settings")}</div><div class="culmen-command-palette__separator" role="none" aria-hidden="true"></div>${item("Change theme", " data-page")}${item("Delete project", ' aria-disabled="true" data-disabled')}</div><div class="culmen-command-palette__empty" role="status" aria-live="polite" aria-atomic="true"></div></div></div>`,

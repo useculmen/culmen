@@ -7,6 +7,7 @@ import { classes } from "../classes.ts";
 import { useCopy } from "../copy.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { speakQuietly } from "../speak.ts";
 import { Token } from "./code-tokens.tsx";
 import { FoldButton, LineList, useLines } from "./lines.tsx";
 import type { CodeBlockProps } from "./types.ts";
@@ -75,7 +76,7 @@ export function CodeBlock({
       <FoldButton lines={lines}>
         {lines.expanded ? t("codeBlock.showLess") : t("codeBlock.showAll", { count: lines.total })}
       </FoldButton>
-      <span className="culmen-code-block__status" role="status">
+      <span className="culmen-code-block__status" role="status" ref={speakQuietly}>
         {status}
       </span>
     </figure>

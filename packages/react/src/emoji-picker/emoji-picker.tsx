@@ -1,0 +1,94 @@
+"use client";
+
+import { emojiPickerMessages, type EmojiTone } from "@culmen/core";
+import { emojiAddIcon } from "@culmen/icons";
+import { useMemo, useRef, useState } from "react";
+import { classes } from "../classes.ts";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { useLazyMenu } from "../lazy-menu.ts";
+import { useMessages } from "../locale/locale.tsx";
+import { ignoreHeldEnter } from "../menu/held-enter.ts";
+import { mergeRefs } from "../refs.ts";
+import { loadEmojiPanel } from "./load.ts";
+import type { EmojiPickerProps } from "./types.ts";
+
+export function EmojiPicker({
+  size = "md",
+  disabled = false,
+  "aria-label": givenLabel,
+  icon = emojiAddIcon,
+  load,
+  custom,
+  recent,
+  tone,
+  defaultTone = 0,
+  onToneChange,
+  onSelect,
+  className,
+  ref,
+  onPointerEnter,
+  onFocus,
+  onBlur,
+  onClick,
+  onKeyDown,
+  ...rest
+}: EmojiPickerProps) {
+  const { t } = useMessages(emojiPickerMessages);
+  const [ownTone, setOwnTone] = useState<EmojiTone>(defaultTone);
+  const button = useRef<HTMLButtonElement>(null);
+  const { open, loaded, close, trigger } = useLazyMenu(button, () => loadEmojiPanel(load));
+  const attach = useMemo(() => mergeRefs(button, ref), [ref]);
+  const label = givenLabel ?? t("emojiPicker.label");
+  return (
+    <>
+      <IconButton
+        {...rest}
+        ref={attach}
+        className={classes("culmen-emoji-picker", className)}
+        icon={icon}
+        size={size}
+        disabled={disabled}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={trigger["aria-expanded"]}
+        onPointerEnter={(event) => {
+          onPointerEnter?.(event);
+          trigger.onPointerEnter();
+        }}
+        onFocus={(event) => {
+          onFocus?.(event);
+          trigger.onFocus();
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          trigger.onBlur();
+        }}
+        onClick={(event) => {
+          onClick?.(event);
+          trigger.onClick(event);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          ignoreHeldEnter(event);
+        }}
+      />
+      {loaded && (
+        <loaded.EmojiPanel
+          anchor={loaded.anchor}
+          label={label}
+          groups={loaded.groups}
+          custom={custom}
+          recent={recent}
+          tone={tone ?? ownTone}
+          open={open !== null}
+          onClose={close}
+          onToneChange={(next, details) => {
+            onToneChange?.(next, details);
+            if (tone === undefined && !details.canceled) setOwnTone(next);
+          }}
+          onSelect={(emoji, details) => onSelect?.(emoji, details)}
+        />
+      )}
+    </>
+  );
+}

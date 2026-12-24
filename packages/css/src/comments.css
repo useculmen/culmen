@@ -1,0 +1,273 @@
+@import "./avatar.css";
+@import "./badge.css";
+@import "./icon.css";
+@import "./markdown.css";
+@import "./prompt-editor.css";
+@import "./reactions.css";
+@import "./segmented-control.css";
+@import "./typing-indicator.css";
+
+@layer culmen.components {
+  .culmen-comments {
+    --culmen-comments-gap: var(--culmen-space-3);
+    --culmen-comments-bg: var(--culmen-color-bg-canvas);
+    --culmen-comments-current-bg: var(--culmen-color-bg-surface);
+    --culmen-comments-border: var(--culmen-color-border-default);
+    --culmen-comments-mark: var(--culmen-color-warning-border);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--culmen-comments-gap);
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-comments__view {
+    position: relative;
+    z-index: 2;
+    justify-self: start;
+  }
+
+  .culmen-comments__empty {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-comments__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-comments-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+
+    &[data-beside] {
+      position: relative;
+      display: block;
+    }
+
+    &[data-clipped] {
+      overflow-block: clip;
+    }
+  }
+
+  .culmen-comments__item {
+    box-sizing: border-box;
+    padding: var(--culmen-space-3);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-comments-border);
+    border-radius: calc(var(--culmen-radius-control) * 2);
+    background: var(--culmen-comments-bg);
+
+    &:not([data-current]) {
+      cursor: pointer;
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--culmen-color-bg-hover);
+        }
+      }
+
+      &:active {
+        background: var(--culmen-color-bg-pressed);
+      }
+    }
+
+    &[data-current] {
+      z-index: 1;
+      border-color: var(--culmen-comments-mark);
+      background: var(--culmen-comments-current-bg);
+      box-shadow: var(--culmen-shadow-overlay);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+
+    .culmen-comments__list[data-beside] > & {
+      position: absolute;
+      inset-inline: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .culmen-comments__list[data-animated] > & {
+        transition: inset-block-start var(--culmen-duration-normal) var(--culmen-easing-standard);
+      }
+    }
+  }
+
+  .culmen-comments__thread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-comments__header {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-comments__about {
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--culmen-space-6);
+    margin: 0;
+    padding-block: var(--culmen-space-0-5);
+    padding-inline: var(--culmen-space-2);
+    border: 0;
+    border-inline-start: var(--culmen-focus-ring-width) solid var(--culmen-comments-mark);
+    background: transparent;
+    color: var(--culmen-color-fg-muted);
+    font: inherit;
+    font-size: var(--culmen-font-size-200);
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  button.culmen-comments__about {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--culmen-color-fg-default);
+      }
+    }
+
+    @media (pointer: coarse) {
+      min-block-size: var(--culmen-size-target);
+    }
+  }
+
+  .culmen-comments__settle {
+    flex: none;
+  }
+
+  .culmen-comments__menu {
+    grid-area: 1 / 3;
+  }
+
+  .culmen-comments__outdated,
+  .culmen-comments__problem,
+  .culmen-comments__more {
+    margin: 0;
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-comments__outdated {
+    color: var(--culmen-color-warning-text);
+  }
+
+  .culmen-comments__problem {
+    color: var(--culmen-color-danger-text);
+  }
+
+  .culmen-comments__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-comments__comments {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-comments__comment {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--culmen-space-2);
+  }
+
+  .culmen-comments__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--culmen-space-2);
+    align-content: center;
+    min-inline-size: 0;
+    min-block-size: var(--culmen-size-control-sm);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-comments__author {
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-default);
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-comments__agent {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-comments__content {
+    display: contents;
+
+    & > * {
+      grid-column: 1 / -1;
+      margin-block-start: var(--culmen-space-2);
+    }
+
+    & > .culmen-comments__body {
+      margin-block-start: var(--culmen-space-1);
+    }
+
+    & > .culmen-reactions:not(:has(.culmen-reactions__reaction)) {
+      grid-area: 1 / 4;
+      margin-block-start: 0;
+    }
+  }
+
+  .culmen-comments__body {
+    .culmen-comments__item:not([data-current]) & {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+  }
+
+  .culmen-comments__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-comments__field-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+}

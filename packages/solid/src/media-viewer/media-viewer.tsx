@@ -11,6 +11,7 @@ import { chevronLeftIcon, chevronRightIcon, zoomInIcon, zoomOutIcon } from "@cul
 import { callHandler, changeFrom } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface MediaViewerProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -150,7 +151,11 @@ export function MediaViewer(props: MediaViewerProps) {
       }}
     >
       <div class="culmen-media-viewer__bar">
-        <p class="culmen-media-viewer__caption" role="status">
+        <p
+          class="culmen-media-viewer__caption"
+          role="status"
+          ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+        >
           <Show when={item()}>
             {(shown) => <span class="culmen-media-viewer__name">{nameOf(shown())}</span>}
           </Show>

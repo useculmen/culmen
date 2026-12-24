@@ -1,22 +1,26 @@
 import { readFile } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { find, type Entry } from "./catalog.ts";
+import { find, frameworks, inFramework, type Entry } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
-import { checkPlan, compare, search, type PlanNode } from "./query.ts";
+import { checkPlan, compare, notInReact, search, type PlanNode } from "./query.ts";
+import { exportSurface } from "./surface.ts";
 import { filterTokens, type Token } from "./tokens.ts";
 
 const instructions = [
-  "Culmen is a SolidJS 2 component library. Work in this order:",
+  "Culmen is a component library for SolidJS 2, with a React version in preview that has fewer components and is not on npm yet. Work in this order:",
   "1. search_components with one query for each part of the screen.",
   "2. compare_components when two or more results could fit.",
   "3. get_component without sections for the outline, then with only the sections you need.",
   "4. check_plan on the planned tree before writing code, and fix every error.",
   "5. search_icons with one query for each icon, by what it means.",
   "6. get_tokens for the custom properties to style and theme with.",
-  "Read the culmen skill resource once for the setup steps and the rules.",
+  "In a React app, set framework to react in steps 1 to 4.",
+  "Read the culmen skill resource once for the rules, and the file it names for your framework for the setup steps.",
 ].join("\n");
+
+const appFramework = z.enum(frameworks).default("solid").describe("The framework of the app");
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
 
@@ -47,13 +51,19 @@ export const createServer = (
       title: "Search components",
       description:
         "Find components for each part of a screen. Send up to 8 queries at once, such as ['date input', 'confirm delete'].",
-      inputSchema: z.object({ queries: z.array(z.string().min(1)).min(1).max(8) }),
+      inputSchema: z.object({
+        queries: z.array(z.string().min(1)).min(1).max(8),
+        framework: appFramework,
+      }),
       annotations: { readOnlyHint: true },
     },
-    ({ queries }) =>
+    ({ queries, framework }) =>
       text(
         JSON.stringify(
-          queries.map((query) => ({ query, results: search(catalog, query) })),
+          queries.map((query) => ({
+            query,
+            results: search(inFramework(catalog, framework), query),
+          })),
           null,
           2,
         ),
@@ -68,16 +78,18 @@ export const createServer = (
       inputSchema: z.object({
         name: z.string(),
         sections: z.array(z.enum(sectionNames)).optional(),
+        framework: appFramework,
       }),
       annotations: { readOnlyHint: true },
     },
-    ({ name, sections }) => {
+    ({ name, sections, framework }) => {
       const entry = find(catalog, name);
       if (!entry) return missing([name]);
+      if (entry.examples[framework] === undefined) return text(notInReact(entry));
       return text(
         sections
-          ? page(catalog, entry, sections)
-          : JSON.stringify(outline(catalog, entry), null, 2),
+          ? page(catalog, entry, sections, framework)
+          : JSON.stringify(outline(catalog, entry, framework), null, 2),
       );
     },
   );
@@ -88,15 +100,15 @@ export const createServer = (
       title: "Compare components",
       description:
         "Explain when to use each of 2 to 4 components that could fit the same need, such as Dialog, Drawer and Popover.",
-      inputSchema: z.object({ names: z.array(z.string()).min(2).max(4) }),
+      inputSchema: z.object({ names: z.array(z.string()).min(2).max(4), framework: appFramework }),
       annotations: { readOnlyHint: true },
     },
-    ({ names }) => {
-      const entries = names.map((name) => find(catalog, name));
-      const unknown = names.filter((_, index) => !entries[index]);
-      return unknown.length > 0
-        ? missing(unknown)
-        : text(compare(entries.filter((entry) => entry !== undefined)));
+    ({ names, framework }) => {
+      const unknown = names.filter((name) => !find(catalog, name));
+      if (unknown.length > 0) return missing(unknown);
+      const entries = names.flatMap((name) => find(catalog, name) ?? []);
+      const lacking = entries.filter(({ examples }) => examples[framework] === undefined);
+      return text([...lacking.map(notInReact), compare(entries)].join("\n\n"));
     },
   );
 
@@ -106,11 +118,11 @@ export const createServer = (
       title: "Check a plan",
       description:
         "Check a planned tree of components and prop values against the specs before writing code. Returns errors to fix and notes.",
-      inputSchema: z.object({ plan: z.array(planNode).min(1) }),
+      inputSchema: z.object({ plan: z.array(planNode).min(1), framework: appFramework }),
       annotations: { readOnlyHint: true },
     },
-    ({ plan }) => {
-      const findings = plan.flatMap((node) => checkPlan(catalog, node));
+    ({ plan, framework }) => {
+      const findings = plan.flatMap((node) => checkPlan(catalog, node, undefined, framework));
       return text(
         findings.length === 0 ? "The plan matches the specs." : JSON.stringify(findings, null, 2),
       );
@@ -155,27 +167,79 @@ export const createServer = (
     },
   );
 
-  server.registerResource(
-    "llms",
-    "culmen://llms.txt",
-    { title: "Culmen docs index", mimeType: "text/markdown" },
-    (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: llmsTxt(catalog) }] }),
+  server.registerTool(
+    "export_surface",
+    {
+      title: "Turn an A2UI surface into a page",
+      description:
+        "Turn an interface that an agent made with A2UI 1.0 into the source of one Solid or React component, with its imports, stylesheets, typed data, a callback for each press and its checks. Send the messages that built the surface, in order. Returns the source and what the page leaves out. It writes no file.",
+      inputSchema: z.object({
+        messages: z.array(z.record(z.string(), z.unknown())).min(1),
+        framework: z.enum(["solid", "react"]).default("solid"),
+        surfaceId: z
+          .string()
+          .optional()
+          .describe("Needed when the messages build several surfaces"),
+        name: z.string().optional().describe("Name of the component, such as BookingPage"),
+        media: z
+          .array(z.string())
+          .optional()
+          .describe(
+            "Origins that pictures and media may load from, such as https://cdn.example.com",
+          ),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    (input) => {
+      const {
+        problem,
+        code = "",
+        notes = [],
+      } = exportSurface(
+        catalog.map(({ spec }) => spec),
+        input,
+      );
+      if (problem !== undefined) return { ...text(problem), isError: true };
+      const list = notes.map((note) => `- ${note}`).join("\n");
+      return {
+        content: [code, ...(list ? [`What differs from the surface:\n${list}`] : [])].flatMap(
+          (part) => text(part).content,
+        ),
+      };
+    },
   );
 
-  server.registerResource(
-    "skill",
-    "culmen://skill/SKILL.md",
-    { title: "Culmen skill", mimeType: "text/markdown" },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          mimeType: "text/markdown",
-          text: await readFile(new URL("../skills/culmen/SKILL.md", import.meta.url), "utf8"),
-        },
-      ],
-    }),
-  );
+  for (const framework of frameworks)
+    server.registerResource(
+      framework === "solid" ? "llms" : `${framework}-llms`,
+      framework === "solid" ? "culmen://llms.txt" : `culmen://${framework}/llms.txt`,
+      { title: `Culmen docs index for ${framework}`, mimeType: "text/markdown" },
+      (uri) => ({
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "text/markdown",
+            text: llmsTxt(catalog, "culmen://skill/SKILL.md", framework),
+          },
+        ],
+      }),
+    );
+
+  for (const file of ["SKILL.md", ...frameworks.map((framework) => `${framework}.md`)])
+    server.registerResource(
+      file === "SKILL.md" ? "skill" : `skill-${file}`,
+      `culmen://skill/${file}`,
+      { title: `Culmen skill, ${file}`, mimeType: "text/markdown" },
+      async (uri) => ({
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "text/markdown",
+            text: await readFile(new URL(`../skills/culmen/${file}`, import.meta.url), "utf8"),
+          },
+        ],
+      }),
+    );
 
   return server;
 };

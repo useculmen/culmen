@@ -101,6 +101,7 @@ export interface DataTableColumn<T extends object> {
   sortable?: boolean;
   hideable?: boolean;
   align?: "start" | "end";
+  nowrap?: boolean;
   value?: (row: T) => unknown;
 }
 

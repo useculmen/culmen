@@ -1,10 +1,10 @@
 "use client";
 
-import { announceChanges, type SpeechOptions } from "@culmen/core";
-import { useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { classes } from "../classes.ts";
 import { useHydrated } from "../hydrated.ts";
 import { mergeRefs } from "../refs.ts";
+import { useSpeaker } from "../speak.ts";
 import type { LiveRegionProps } from "./types.ts";
 
 export function LiveRegion({
@@ -15,15 +15,13 @@ export function LiveRegion({
   ref,
   ...rest
 }: LiveRegionProps) {
-  const own = useRef<HTMLDivElement>(null);
-  const attach = useMemo(() => mergeRefs(own, ref), [ref]);
-  const isMuted = useHydrated();
-  const options = useEffectEvent((): SpeechOptions => ({
+  const own = useSpeaker<HTMLDivElement>(() => ({
     priority: politeness === "assertive" ? "now" : "next",
     level,
     topic,
   }));
-  useLayoutEffect(() => announceChanges(own.current!, () => options()), []);
+  const attach = useMemo(() => mergeRefs(own, ref), [own, ref]);
+  const isMuted = useHydrated();
   return (
     <div
       {...rest}

@@ -291,20 +291,68 @@ export const readableText = (node: Node, skip = "[aria-hidden='true'], [hidden]"
   return getComputedStyle(node).display === "inline" ? text : ` ${text} `;
 };
 
-export const announceChanges = (
+export interface RegionOptions extends SpeechOptions {
+  lasting?: boolean;
+}
+
+const createFollower = (
   element: HTMLElement,
-  options: () => SpeechOptions = () => ({}),
-  text: () => string = () => readableText(element),
+  options: () => RegionOptions,
+  text: () => string | undefined,
 ) => {
   muteLiveRegion(element);
-  let last: { topic: unknown; withdraw: () => void } | undefined;
-  const observer = new MutationObserver(() => {
-    const next = { topic: element, from: element, ...options() };
-    if (last && last.topic !== next.topic) last.withdraw();
+  let last: { topic: unknown; lasting: boolean | undefined; withdraw: () => void } | undefined;
+  const say = () => {
     const words = element.checkVisibility() ? text() : "";
-    if (words.trim() === "" && next.topic !== undefined && next.level !== "quiet") last?.withdraw();
-    last = { topic: next.topic, withdraw: words ? announce(words, next) : () => {} };
-  });
+    if (words === undefined) return;
+    const { lasting, ...given } = options();
+    const next = { topic: element, from: element, ...given };
+    if (last && last.topic !== next.topic) last.withdraw();
+    const isLasting = lasting ?? (next.topic !== undefined && next.level !== "quiet");
+    if (words.trim() === "" && isLasting) last?.withdraw();
+    last = { topic: next.topic, lasting, withdraw: words ? announce(words, next) : () => {} };
+  };
+  const observer = new MutationObserver(say);
   observer.observe(element, { characterData: true, childList: true, subtree: true });
-  return () => observer.disconnect();
+  return {
+    say,
+    stop: () => {
+      observer.disconnect();
+      if (last?.lasting) last.withdraw();
+    },
+  };
+};
+
+export const announceChanges = (
+  element: HTMLElement,
+  options: () => RegionOptions = () => ({}),
+  text: () => string | undefined = () => readableText(element),
+) => createFollower(element, options, text).stop;
+
+export const announceContents = (
+  element: HTMLElement,
+  options: () => RegionOptions = () => ({}),
+  text: () => string | undefined = () => readableText(element),
+) => {
+  const follower = createFollower(element, () => ({ lasting: true, ...options() }), text);
+  follower.say();
+  return follower.stop;
+};
+
+export const announceNews = (element: HTMLElement, level: SpeechLevel = "brief") => {
+  const read = () =>
+    [...element.childNodes]
+      .map((node) => readableText(node, "[aria-hidden='true'], [hidden], [aria-live='off']"))
+      .join("");
+  let before = read();
+  return announceChanges(
+    element,
+    () => ({ level, lasting: true }),
+    () => {
+      const text = read();
+      if (text === before) return;
+      before = text;
+      return text;
+    },
+  );
 };

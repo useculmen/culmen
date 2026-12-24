@@ -48,6 +48,8 @@ export const dataGridMessages = {
   "dataGrid.staged": "{name} suggested this. It was {value}.",
   "dataGrid.stagedEmpty": "{name} suggested this. The cell was empty.",
   "dataGrid.stagedCount": "Suggested changes: {count}",
+  "dataGrid.stagedHidden": "The suggested changes are in rows or columns that are not shown.",
+  "dataGrid.showNext": "Show next",
   "dataGrid.takeTheirs": "Take theirs",
   "dataGrid.tooMany": "Select fewer cells. The most at a time is {count}.",
   "dataGrid.tryAgain": "Try again",

@@ -97,7 +97,7 @@ const withdraw = operator.offer({
 - `operator.changes` holds what the agents changed. `undo(ids)` puts values back and leaves alone what the person changed since. Passwords and one-time codes are never recorded, so they cannot be undone.
 - Submitting or resetting a form and pressing a danger button wait for `allow`. Without it they are refused. An approval no longer counts when the wording of the control changes, or when another agent changes the same form, while the person decides. While `allow` runs, read the page with `planner.snapshot()`: `query` and `act` wait until the step is decided. Mark any other control that needs the person with `data-agent-confirm="What it does"`.
 - `AgentPresence` draws a frame around the control each agent is using. Subscribe to `operator.presence` and pass it `operator.presence.current()`.
-- `ChangeReview` lists the changes for the person to keep or undo. Subscribe to `operator.changes` and pass it `operator.changes.changes()`.
+- `ChangeReview` lists the changes for the person to keep or undo. Read them with `createStoreSignal(operator.changes.subscribe, () => operator.changes.changes())` from `@culmen/solid/store-signal`.
 - `ApprovalRequest`, `ChangeReview` and `Question` are hidden from agents, so an agent cannot answer for the person. Put `data-agent-hidden` on any approval UI of your own.
 
 With Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }` to the config, so the page loads one copy of it.
@@ -130,6 +130,16 @@ import { ThemeProvider, useTheme } from "@culmen/solid/theme";
 
 const { mode, resolvedMode, setMode } = useTheme();
 ```
+
+## Content security policy
+
+The behavior layer adds a few style rules to the page. A policy without `'unsafe-inline'` in `style-src` blocks them, so tell it how to add them with one tag in `<head>`:
+
+```html
+<meta property="csp-nonce" />
+```
+
+The rules then arrive as constructed style sheets, which no policy blocks. If your policy has a nonce for styles, put it in the tag: `<meta property="csp-nonce" nonce="…" />`. Some components need `style-src-attr 'unsafe-inline'` too when a server renders them, such as Slider, Avatar and Tree, because their HTML carries `style` attributes until the page hydrates.
 
 ## License
 

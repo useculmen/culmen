@@ -81,4 +81,19 @@ describe("checkPlan", () => {
       checkPlan(catalog, { component: "Button", props: { children: "Save", tone: "info" } }),
     ).toEqual([expect.objectContaining({ severity: "note" })]);
   });
+
+  test("names a component that React does not have yet", () => {
+    const solidOnly = catalog.map((entry) =>
+      entry.id === "card" ? { ...entry, examples: { solid: entry.examples.solid } } : entry,
+    );
+    const plan = { component: "Stack", children: [{ component: "Card" }] };
+    expect(checkPlan(solidOnly, plan)).toEqual([]);
+    expect(checkPlan(solidOnly, plan, undefined, "react")).toEqual([
+      {
+        path: "Stack > Card[0]",
+        severity: "error",
+        message: "Card has no React version yet. Only Solid has it.",
+      },
+    ]);
+  });
 });

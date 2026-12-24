@@ -21,3 +21,4 @@ export { default as "tracker" } from "./tracker.ts";
 export { default as "workspace" } from "./workspace.ts";
 export { default as "run-replay" } from "./run-replay.ts";
 export { default as "workflow-builder" } from "./workflow-builder.ts";
+export { default as document } from "./document.ts";
