@@ -17,18 +17,24 @@ const pairsOf = <T>(
     pairs.push([start, start]);
     start += 1;
   }
-  const width = replayed.length - start + 1;
-  const lengths = new Uint32Array((known.length - start + 1) * width);
+  let end = known.length;
+  let replayedEnd = replayed.length;
+  while (end > start && replayedEnd > start && compare(end - 1, replayedEnd - 1) === "same") {
+    end -= 1;
+    replayedEnd -= 1;
+  }
+  const width = replayedEnd - start + 1;
+  const lengths = new Uint32Array((end - start + 1) * width);
   const cell = (at: number, position: number) => (at - start) * width + position - start;
-  for (let at = known.length - 1; at >= start; at -= 1)
-    for (let position = replayed.length - 1; position >= start; position -= 1)
+  for (let at = end - 1; at >= start; at -= 1)
+    for (let position = replayedEnd - 1; position >= start; position -= 1)
       lengths[cell(at, position)] =
         compare(at, position) === "same"
           ? lengths[cell(at + 1, position + 1)]! + 1
           : Math.max(lengths[cell(at + 1, position)]!, lengths[cell(at, position + 1)]!);
   let at = start;
   let position = start;
-  while (at < known.length && position < replayed.length) {
+  while (at < end && position < replayedEnd) {
     if (compare(at, position) === "same") {
       pairs.push([at, position]);
       at += 1;
@@ -36,6 +42,8 @@ const pairsOf = <T>(
     } else if (lengths[cell(at + 1, position)]! >= lengths[cell(at, position + 1)]!) at += 1;
     else position += 1;
   }
+  for (let index = end; index < known.length; index += 1)
+    pairs.push([index, index - end + replayedEnd]);
   const all: (readonly [number, number])[] = [];
   let next = 0;
   let nextReplayed = 0;
@@ -112,21 +120,33 @@ const joinPart = (before: MessagePart, after: MessagePart): MessagePart => {
     : after;
 };
 
-const matchMessage = (before: ChatMessage, after: ChatMessage, isLast: boolean): Match => {
-  if (before.from !== after.from) return undefined;
-  if (before.id === after.id) return "same";
-  const matches = new Set(
-    before.parts.flatMap((part, index) =>
-      after.parts.map((other) =>
-        matchPart(
-          part,
-          other,
-          isLast && before.from === "assistant" && index === before.parts.length - 1,
-        ),
-      ),
-    ),
-  );
-  return matches.has("same") ? "same" : matches.has("grown") ? "grown" : undefined;
+const matchPartsOf = (before: ChatMessage, after: ChatMessage, isLast: boolean): Match => {
+  let found: Match;
+  for (const [index, part] of before.parts.entries())
+    for (const other of after.parts) {
+      const isOpen = isLast && before.from === "assistant" && index === before.parts.length - 1;
+      const match = matchPart(part, other, isOpen);
+      if (match === "same") return match;
+      found ??= match;
+    }
+  return found;
+};
+
+const callsIn = ({ parts }: ChatMessage) =>
+  parts.flatMap(({ type, id }) => (type === "tool-call" ? [id] : []));
+
+const messageMatcher = (known: readonly ChatMessage[], replayed: readonly ChatMessage[]) => {
+  const calls = new Map([...known, ...replayed].map((message) => [message, callsIn(message)]));
+  const knownCalls = new Set(known.flatMap((message) => calls.get(message)!));
+  return (before: ChatMessage, after: ChatMessage, isLast: boolean): Match => {
+    if (before.from !== after.from) return undefined;
+    if (before.id === after.id) return "same";
+    const own = calls.get(before)!;
+    const others = calls.get(after)!;
+    if (own.some((id) => others.includes(id))) return "same";
+    if (own.length > 0 || others.some((id) => knownCalls.has(id))) return undefined;
+    return matchPartsOf(before, after, isLast);
+  };
 };
 
 const joinMessage = (before: ChatMessage, after: ChatMessage): ChatMessage => ({
@@ -138,5 +158,5 @@ export const joinReplay = (
   known: readonly ChatMessage[],
   replayed: readonly ChatMessage[],
 ): readonly ChatMessage[] =>
-  joinInOrder(known, replayed, matchMessage, joinMessage) ??
+  joinInOrder(known, replayed, messageMatcher(known, replayed), joinMessage) ??
   (replayed.length > known.length ? replayed : known);

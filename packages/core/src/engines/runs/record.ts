@@ -23,6 +23,7 @@ const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
   "request",
   "request.closed",
   "request.delivered",
+  "request.undelivered",
   "usage",
 ]);
 

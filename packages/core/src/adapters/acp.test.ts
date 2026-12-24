@@ -519,17 +519,18 @@ test.each([
   });
 });
 
+const question = {
+  mode: "form",
+  message: "Which one?",
+  sessionId: "t",
+  requestedSchema: {
+    type: "object",
+    properties: { pick: { type: "string", enum: ["a", "b"] } },
+    required: ["pick"],
+  },
+};
+
 test("gives a question the answer from while the connection was lost, once", async () => {
-  const question = {
-    mode: "form",
-    message: "Which one?",
-    sessionId: "t",
-    requestedSchema: {
-      type: "object",
-      properties: { pick: { type: "string", enum: ["a", "b"] } },
-      required: ["pick"],
-    },
-  };
   const { again } = await loseConnection(async (agent) => {
     await agent.elicit(question);
     return "end_turn";
@@ -547,6 +548,79 @@ test("gives a question the answer from while the connection was lost, once", asy
   expect(await client.elicit(question)).toEqual({ action: "accept", content: { pick: "a" } });
   void client.elicit(question);
   expect(requestItems(log.state(), 2)).toHaveLength(1);
+});
+
+const kinds: Record<
+  "approval" | "question",
+  { ask: (client: AcpClient) => Promise<unknown>; given: Answer }
+> = {
+  approval: {
+    ask: (client: AcpClient) => client.requestPermission(permission()),
+    given: { kind: "approval", decision: "approve", optionId: "yes" },
+  },
+  question: {
+    ask: (client: AcpClient) => client.elicit(question),
+    given: { kind: "question", values: ["a"] },
+  },
+};
+
+const laterTurns: Record<string, (client: AcpClient, log: RunLog) => Promise<AcpClient>> = {
+  "the turn has ended": async (client) => {
+    await client.resume("t", async () => state(client, "idle", { stopReason: "end_turn" }));
+    return client;
+  },
+  "the agent no longer works": async (client) => {
+    await client.resume("t", async () => undefined);
+    return client;
+  },
+  "a new prompt": async (client) => {
+    await client.prompt("t", "Again");
+    return client;
+  },
+  "a replay with a new prompt": async (client) => {
+    await client.load("t", async () => {
+      update(client, "t", "user_message_chunk", { messageId: "u1", ...text("Go") });
+      update(client, "t", "user_message_chunk", { messageId: "u2", ...text("Again") });
+      state(client, "requires_action");
+    });
+    return client;
+  },
+  "the turn has ended and the connection is lost again": async (client, log) => {
+    await client.resume("t", async () => state(client, "idle", { stopReason: "end_turn" }));
+    return reconnectTo(log);
+  },
+};
+
+const reconnectTo = (log: RunLog) =>
+  createAcpClient(log, {
+    agentId: "a",
+    title: "t",
+    prompt: async () => ({ stopReason: "end_turn" }),
+  });
+
+test.each(
+  Object.keys(laterTurns).flatMap((when) =>
+    (["approval", "question"] as const).map((kind) => [kind, when] as const),
+  ),
+)("asks again instead of reusing the answer to an old %s after %s", async (kind, when) => {
+  const { ask, given } = kinds[kind];
+  const { again } = await loseConnection(async (agent) => {
+    await ask(agent);
+    return "end_turn";
+  });
+  const { log } = again;
+  const [open] = requestItems(log.state(), 2);
+  log.decide(ada, {
+    runId: "t",
+    type: "request.closed",
+    requestId: open!.request.id,
+    how: "answered",
+    answer: given,
+  });
+  const client = await laterTurns[when]!(again.client, log);
+  void ask(client);
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+  expect(log.state().runs.get("t")!.requests[0]!.closed).toMatchObject({ delivered: false });
 });
 
 test("gives the answer after a replay too", async () => {

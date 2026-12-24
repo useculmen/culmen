@@ -335,11 +335,17 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
         ),
       };
     case "request.delivered":
+    case "request.undelivered":
       return {
         ...run,
         requests: run.requests.map((entry) =>
-          entry.request.id === event.requestId && entry.closed?.how === "answered"
-            ? { ...entry, closed: { ...entry.closed, delivered: true } }
+          entry.request.id === event.requestId &&
+          entry.closed?.how === "answered" &&
+          entry.closed.delivered === undefined
+            ? {
+                ...entry,
+                closed: { ...entry.closed, delivered: event.type === "request.delivered" },
+              }
             : entry,
         ),
       };

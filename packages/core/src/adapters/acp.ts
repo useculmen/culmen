@@ -296,6 +296,9 @@ interface Feedback {
   comments: readonly string[];
 }
 
+const countPrompts = (messages: readonly ChatMessage[]) =>
+  messages.reduce((count, { from }) => (from === "user" ? count + 1 : count), 0);
+
 const keyOf = (runId: string, requestId: string) => JSON.stringify([runId, requestId]);
 
 interface Replay {
@@ -355,12 +358,27 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     if (!turns.has(runId)) enter(runId, "idle");
   };
 
+  const isUndelivered = (runId: string, { request, closed }: RequestState) =>
+    closed?.how === "answered" &&
+    closed.delivered === undefined &&
+    !waiting.has(keyOf(runId, request.id));
+
+  const dropAnswers = (runId: string) => {
+    for (const entry of runOf(runId)?.requests ?? [])
+      if (isUndelivered(runId, entry))
+        report(runId, [{ type: "request.undelivered", requestId: entry.request.id }]);
+    for (const { id, parentId } of log.state().runs.values())
+      if (parentId === runId) dropAnswers(id);
+  };
+
   const say = (
     runId: string,
     change: (messages: readonly ChatMessage[]) => readonly ChatMessage[],
   ) => {
     const messages = runOf(runId)?.messages ?? [];
-    report(runId, messageChanges(messages, change(messages)));
+    const changed = change(messages);
+    if (countPrompts(changed) > countPrompts(messages)) dropAnswers(runId);
+    report(runId, messageChanges(messages, changed));
   };
 
   const isActive = (runId: string) => {
@@ -426,8 +444,14 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     for (const { runId: owner, settle } of waiting.values()) if (owner === runId) settle();
   };
 
+  const endTurn = (runId: string) => {
+    withdrawUnasked(runId);
+    dropAnswers(runId);
+  };
+
   const finish = (runId: string, state: Pick<AcpState, "stopReason" | "error">) => {
     settleAll(runId);
+    endTurn(runId);
     say(runId, (messages) => endAll(messages));
     enter(runId, endState(state.stopReason), endReason(state));
   };
@@ -444,7 +468,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     for (const { id, parentId: parent } of log.state().runs.values()) {
       if (parent !== parentId) continue;
       if (!reported.has(id) && !isAsking(id)) {
-        withdrawUnasked(id);
+        endTurn(id);
         if (isActive(id)) finish(id, {});
       }
       settleChildren(id);
@@ -464,6 +488,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     if (state.state !== "running" && state.state !== "idle") return;
     withdrawUnasked(runId);
     if (state.state === "running") return enter(runId, "running");
+    dropAnswers(runId);
     const { status } = runOf(runId)!;
     if (!isRunEnded(status) && status !== "idle") finish(runId, state);
     if (resumed.delete(runId)) void deliverNotes(runId, state.stopReason).catch(() => undefined);
@@ -600,7 +625,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
       ({ request: before, closed }) =>
         !waiting.has(keyOf(runId, before.id)) &&
         sameValue({ ...before, id: "" }, { ...request, id: "" }) &&
-        (!closed || (closed.how === "answered" && !closed.delivered)),
+        (!closed || (closed.how === "answered" && closed.delivered === undefined)),
     );
 
   const markDelivered = (runId: string, requestId: string) =>
@@ -775,7 +800,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     resumed.delete(sessionId);
     stopped.delete(sessionId);
     ensure(sessionId);
-    withdrawUnasked(sessionId);
+    endTurn(sessionId);
     enter(sessionId, "running");
     say(sessionId, (messages) => {
       const id = newId();
@@ -814,6 +839,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
         resumed.delete(sessionId);
         finish(sessionId, {});
       }
+      if (!isActive(sessionId)) dropAnswers(sessionId);
     }
     if (!isActive(sessionId)) settleChildren(sessionId);
   };
@@ -825,6 +851,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
         report(id, [{ type: "run.titled", title: replayed.title }]);
       if (id !== sessionId && !isAsking(id) && !reported.has(id)) {
         if (replayed.status !== "waiting") withdrawUnasked(id);
+        if (replayed.status !== "waiting" && replayed.status !== "running") dropAnswers(id);
         enter(id, replayed.status, replayed.reason);
       }
     } else {
