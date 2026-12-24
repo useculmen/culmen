@@ -22,14 +22,14 @@ export function Example() {
     <SplitView.Root open={thread() !== undefined}>
       <SplitView.List>
         <LinkList.Root aria-label="Conversations">
-          <For each={threads}>
+          <For each={threads} keyed={(entry) => entry.id}>
             {(entry) => (
               <LinkList.Item
-                href={`#${entry.id}`}
-                current={openId() === entry.id}
-                onClick={() => setOpenId(entry.id)}
+                href={`#${entry().id}`}
+                current={openId() === entry().id}
+                onClick={() => setOpenId(entry().id)}
               >
-                {entry.subject}
+                {entry().subject}
               </LinkList.Item>
             )}
           </For>

@@ -1,9 +1,13 @@
 import "@culmen/css/listbox.css";
+import { createSignal } from "solid-js";
 import { Listbox } from "./listbox.tsx";
 
 export function Example() {
+  const [zone, setZone] = createSignal<string | null>("utc");
   return (
     <Listbox
+      value={zone()}
+      onValueChange={setZone}
       label="Time zone"
       description="Used for reminders and due dates."
       items={[

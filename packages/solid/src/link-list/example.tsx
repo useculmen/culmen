@@ -10,10 +10,10 @@ const issues = [
 export function Example() {
   return (
     <LinkList.Root aria-label="Issues">
-      <For each={issues}>
+      <For each={issues} keyed={(issue) => issue.id}>
         {(issue) => (
-          <LinkList.Item href={`/issues/${issue.id}`} current={issue.id === "142"}>
-            {issue.title}
+          <LinkList.Item href={`/issues/${issue().id}`} current={issue().id === "142"}>
+            {issue().title}
           </LinkList.Item>
         )}
       </For>

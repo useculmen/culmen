@@ -8,7 +8,7 @@ export function Example() {
   const [name, setName] = createSignal("Atlas");
   const [draft, setDraft] = createSignal("Atlas");
   return (
-    <Dialog.Root>
+    <Dialog.Root onOpenChange={(open) => open && setDraft(name())}>
       <Dialog.Trigger variant="outline">Rename {name()}</Dialog.Trigger>
       <Dialog.Content size="md">
         <Dialog.Title>Rename project</Dialog.Title>

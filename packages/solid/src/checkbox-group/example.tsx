@@ -5,6 +5,7 @@ export function Example() {
   return (
     <CheckboxGroup
       label="Reach me by"
+      name="contact"
       description="We only write about your orders."
       items={[
         { value: "email", label: "Email" },
