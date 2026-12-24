@@ -8,6 +8,8 @@ import type planReview from "@culmen/core/specs/plan-review";
 import type { PlanReviewProps } from "./plan-review/types.ts";
 import type segmentedControl from "@culmen/core/specs/segmented-control";
 import type { SegmentedControlProps } from "./segmented-control/types.ts";
+import type commentLayerSpec from "@culmen/core/specs/comment-layer";
+import type { CommentLayerProps } from "./comment-layer/types.ts";
 import type commentsSpec from "@culmen/core/specs/comments";
 import type { CommentsProps } from "./comments/types.ts";
 import type documentEditorSpec from "@culmen/core/specs/document-editor";
@@ -251,6 +253,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Checkbox: Matches<typeof checkbox, CheckboxProps>;
   ButtonLink: Matches<typeof buttonLink, ButtonLinkProps>;
   ColorPicker: Matches<typeof colorPickerSpec, ColorPickerProps>;
+  CommentLayer: Matches<typeof commentLayerSpec, CommentLayerProps>;
   Comments: Matches<typeof commentsSpec, CommentsProps>;
   DocumentEditor: Matches<typeof documentEditorSpec, DocumentEditorProps>;
   Funnel: Matches<typeof funnelSpec, FunnelProps>;
@@ -374,6 +377,7 @@ export type SpecStateMatchesProps = AllMatch<{
   CodeBlock: Controls<typeof codeBlock, CodeBlockProps>;
   ColorPicker: Controls<typeof colorPickerSpec, ColorPickerProps>;
   Pagination: Controls<typeof paginationSpec, PaginationRootProps>;
+  CommentLayer: Controls<typeof commentLayerSpec, CommentLayerProps>;
   Comments: Controls<typeof commentsSpec, CommentsProps>;
   MediaViewer: Controls<typeof mediaViewer, MediaViewerProps>;
   Dialog: Controls<typeof dialog, DialogRootProps>;

@@ -103,7 +103,10 @@ export function Comments(props: CommentsProps) {
   const [moves, setMoves] = createSignal(0);
   let root!: HTMLElement;
   let list!: HTMLOListElement;
-  const cards = createCommentCards(() => setMoves((last) => last + 1));
+  const cards = createCommentCards(
+    () => setMoves((last) => last + 1),
+    () => [...props.threads, props.newThread],
+  );
   const drafts = createReplyDrafts((id) => {
     if (root.isConnected)
       announce(t("comments.failed"), { level: "quiet", topic: `reply:${id}`, from: root });

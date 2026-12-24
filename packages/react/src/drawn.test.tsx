@@ -1,3 +1,4 @@
+import { commentTarget } from "@culmen/core";
 import { groupedCalls } from "@culmen/conformance/samples/tool-call-group";
 import type {
   CommentThread,
@@ -17,6 +18,7 @@ import { FileChanges } from "./file-changes/file-changes.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableColumnProps } from "./data-table/types.ts";
+import { CommentLayer } from "./comment-layer/comment-layer.tsx";
 import { Comments } from "./comments/comments.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
@@ -401,6 +403,25 @@ test("Comments draws the thread that changed", async () => {
   expect(await set(threads("One"))).toEqual(["Changing", "Comments"]);
   const changed = await set(threads("Two"));
   expect(timesDrawn(changed, "Thread")).toEqual([1]);
+});
+
+const targets = ten.map((id) => <p key={id} {...commentTarget(`${id}`, `Part ${id}`)} />);
+
+const pinned = (first: string) =>
+  ten.map((id) => ({
+    id: `${id}`,
+    target: `${id}`,
+    comments: [{ author: id === 0 ? first : "Maya" }],
+  }));
+
+test("CommentLayer draws the pin that changed, and no target to pick", async () => {
+  const set = await show(pinned("Maya"), (given) => (
+    <CommentLayer threads={given} defaultPicking>
+      {targets}
+    </CommentLayer>
+  ));
+  expect(await set(pinned("Maya"))).toEqual(["Changing", "CommentLayer"]);
+  expect(timesDrawn(await set(pinned("Ben")), "Mark", "Pick")).toEqual([1, 0]);
 });
 
 const fileChanges = (additions: number): FileChange[] =>

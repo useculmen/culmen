@@ -184,6 +184,21 @@ export function describeComments(render: Render, { scripted = true } = {}) {
       expect(first!.getBoundingClientRect().bottom).toBeLessThan(300);
     });
 
+    test("scrolls to what a thread is about when the thread opens", async () => {
+      const reveal = vi.fn();
+      const threads = ["late", "chart"].map((id) => ({
+        id,
+        target: `${id}-target`,
+        about: id,
+        comments: [{ id: `${id}-comment`, author: "Maya Chen", body: "Look at this" }],
+      }));
+      const places = { ...placesAt({ late: 90, chart: 420 }, -100), reveal };
+      const root = mount({ threads, places });
+      await expect.poll(() => topsOf(root)[1]).toBe(420);
+      await userEvent.click(parts(root, "body")[1]!);
+      expect(reveal).toHaveBeenLastCalledWith("chart", "chart-target");
+    });
+
     test("is a plain list when it is not beside the things", async () => {
       const root = mount({ places: placesAt({ late: 420, chart: 90 }, 20) });
       await expect.poll(() => part(root, "about").textContent).toContain("Chart");

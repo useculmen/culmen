@@ -8,6 +8,7 @@ import {
   type commentsMessages,
   type CommentPlaces,
   type CommentThread,
+  type NewCommentThread,
   type ReactionChange,
   type ChangeDetails,
   type TranslateGroup,
@@ -35,6 +36,7 @@ export interface PanelView extends Pick<
   | "onViewChange"
 > {
   threads: readonly CommentThread[];
+  newThread: NewCommentThread | undefined;
   places: CommentPlaces | undefined;
   current: string | null;
   shown: string | null;
@@ -61,7 +63,10 @@ export function createPanel(first: PanelView) {
     for (const listener of listeners) listener();
   };
 
-  const cards = createCommentCards((next) => flushSync(() => setOrder(next)));
+  const cards = createCommentCards(
+    (next) => flushSync(() => setOrder(next)),
+    () => [...view.threads, view.newThread],
+  );
 
   const drafts = createReplyDrafts((id) => {
     if (root?.isConnected)

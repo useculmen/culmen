@@ -31,6 +31,7 @@ const freeText = {
   "checkbox-group": ".culmen-checkbox-group__label, .culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",
   "code-block": ".culmen-code-block__file",
+  "comment-layer": ".culmen-comment-layer__label",
   comments: ".culmen-comments__author, .culmen-comments__about, .culmen-comments__body p",
   "dashboard-grid": ".culmen-dashboard-grid__tile:first-of-type .culmen-dashboard-grid__title",
   "description-list": ".culmen-description-list__term, .culmen-description-list__details",

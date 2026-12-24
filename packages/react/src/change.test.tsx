@@ -26,6 +26,7 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import type { Annotation, PlanReviewStatus } from "@culmen/core";
+import { CommentLayer } from "./comment-layer/comment-layer.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { PlanReview } from "./plan-review/plan-review.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
@@ -82,7 +83,7 @@ import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
 import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
 import { DiffView } from "./diff-view/diff-view.tsx";
-import { diffHunks } from "@culmen/core";
+import { commentTarget, diffHunks } from "@culmen/core";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot } from "@culmen/core/engines/pivot";
 import type { StagedChange } from "@culmen/core/engines/operate";
@@ -300,6 +301,7 @@ const AgentForm = ({
 const handoffDecline = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
 
+const pinButton = panelPart(".culmen-comment-layer__pin");
 const quoteButton = panelPart(".culmen-annotations__quote");
 const settleButton = panelPart(".culmen-annotations__settle");
 const planChoice = (container: HTMLElement, index: number) =>
@@ -503,6 +505,22 @@ start();`)}
       vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(openMicrophone);
       return <VoiceSession {...props} onCaptionsChange={change} />;
     }),
+  },
+  {
+    name: "CommentLayer",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(pinButton(container)),
+    press: pinButton,
+    shown: (container) => pinButton(container).getAttribute("aria-pressed"),
+    ...view((change) => (
+      <CommentLayer
+        threads={[{ id: "a", target: "late", comments: [{ author: "Maya" }] }]}
+        onCurrentChange={change}
+      >
+        <p {...commentTarget("late", "Late figure")}>Late: $5,400</p>
+      </CommentLayer>
+    )),
   },
   {
     name: "Annotations",
