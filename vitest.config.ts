@@ -199,7 +199,8 @@ const filesAsTests = (pattern: RegExp, ...tests: string[]): Plugin => ({
   name: "files-as-tests",
   enforce: "pre",
   async resolveId(source, importer) {
-    if (!importer || !pattern.test(source)) return null;
+    const isEntry = !importer || importer === resolve(this.environment.config.root, "index.html");
+    if (isEntry || !pattern.test(source)) return null;
     const file = await this.resolve(source, importer, { skipSelf: true });
     return file && `${file.id}?tested`;
   },
@@ -273,7 +274,11 @@ export default defineConfig({
         plugins: [direct],
         test: {
           name: "node",
-          include: ["packages/{tokens,core,icons,mcp}/src/**/*.test.ts", "packages/css/*.test.ts"],
+          include: [
+            "packages/{tokens,core,icons,mcp}/src/**/*.test.ts",
+            "packages/css/*.test.ts",
+            "*.test.ts",
+          ],
           exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
       },
