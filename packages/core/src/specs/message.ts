@@ -8,6 +8,7 @@ export default defineSpec({
   behavior: [
     "The author is always named for assistive technology. It shows on the page when the message is from `person`, which stands for anyone in a chat between several people, agents included.",
     "Every message can carry a time, an edited mark, and the number of replies, which is a button that opens their thread when the app gives `onOpenReplies`. A time that is not a date is left out.",
+    "A message on its way sets `status` to `sending`, and one that did not arrive sets it to `failed`. Both are said in words under the message, with the reason in `error` when the app knows one. A failed message has a button to try again when the app gives `onRetry`. Leave `status` out once the message has arrived.",
     "A message that goes on from the one before it, by the same author and shortly after, sets `continued`. Its picture, name and time are then hidden from view, and assistive technology still gets them.",
     "MessageActions in a message from `person` float over its top corner, so they take no room. On a phone or a tablet they sit under the text.",
   ],
@@ -19,6 +20,8 @@ export default defineSpec({
     edited: { element: "span" },
     content: { element: "div" },
     replies: { element: "button" },
+    status: { element: "div" },
+    retry: { element: "button" },
   },
   props: {
     from: { type: ["assistant", "user", "person"], default: "assistant" },

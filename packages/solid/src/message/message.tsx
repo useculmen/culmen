@@ -1,4 +1,4 @@
-import { merge, omit, Show } from "solid-js";
+import { createEffect, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { messageMessages, readTime, type MessageTime, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message";
@@ -16,6 +16,9 @@ export interface MessageProps
   edited?: boolean | undefined;
   replies?: number | undefined;
   onOpenReplies?: (() => void) | undefined;
+  status?: "sending" | "failed" | undefined;
+  error?: string | undefined;
+  onRetry?: (() => void) | undefined;
   children?: JSX.Element;
 }
 
@@ -47,8 +50,28 @@ export function Message(props: MessageProps) {
     "edited",
     "replies",
     "onOpenReplies",
+    "status",
+    "error",
+    "onRetry",
     "class",
     "children",
+  );
+  let content: HTMLDivElement | undefined;
+  createEffect(
+    () => {
+      void [merged.status, merged.onRetry];
+      const message = content?.parentElement;
+      const focused = message?.ownerDocument.activeElement;
+      return focused && message.contains(focused) && focused.closest(".culmen-message__retry")
+        ? focused
+        : null;
+    },
+    (focused) => {
+      const message = content?.parentElement;
+      if (!focused || focused.isConnected || !message) return;
+      if (!message.hasAttribute("tabindex")) message.tabIndex = -1;
+      message.focus();
+    },
   );
   return (
     <article
@@ -71,7 +94,9 @@ export function Message(props: MessageProps) {
       <Show when={merged.edited}>
         <span class="culmen-message__edited">{t("message.edited")}</span>
       </Show>
-      <div class="culmen-message__content">{merged.children}</div>
+      <div ref={content} class="culmen-message__content">
+        {merged.children}
+      </div>
       <Show when={merged.replies}>
         {(count) => (
           <Show
@@ -90,6 +115,22 @@ export function Message(props: MessageProps) {
               {t("message.replies", { count: count() })}
             </button>
           </Show>
+        )}
+      </Show>
+      <Show when={merged.status}>
+        {(status) => (
+          <div class="culmen-message__status" data-status={status()}>
+            {status() === "sending" ? t("message.sending") : (merged.error ?? t("message.failed"))}
+            <Show when={status() === "failed" && merged.onRetry}>
+              <button
+                class="culmen-message__retry"
+                type="button"
+                onClick={() => merged.onRetry?.()}
+              >
+                {t("message.retry")}
+              </button>
+            </Show>
+          </div>
         )}
       </Show>
     </article>

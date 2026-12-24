@@ -41,6 +41,33 @@ export const FromAssistant: Story = {};
 
 export const FromUser: Story = { args: { from: "user", author: "You", children: question } };
 
+export const Sending: Story = {
+  args: { from: "user", author: "You", children: question, status: "sending" },
+};
+
+export const Failed: Story = {
+  render: () => {
+    const [status, setStatus] = createSignal<"sending" | "failed" | undefined>("failed");
+    const retry = () => {
+      setStatus("sending");
+      setTimeout(() => setStatus(undefined), 1500);
+    };
+    return (
+      <Stack style={{ "inline-size": "22rem" }}>
+        <Message
+          from="user"
+          author="You"
+          status={status()}
+          error="Not sent. You are offline."
+          onRetry={retry}
+        >
+          {question}
+        </Message>
+      </Stack>
+    );
+  },
+};
+
 export const Exchange: Story = {
   render: () => (
     <Stack gap="4" style={{ "inline-size": chatWidth }}>
