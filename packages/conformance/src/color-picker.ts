@@ -113,6 +113,23 @@ export function describeColorPicker(render: Render<ColorPickerContract>, { scrip
       await expectNoAxeViolations();
     });
 
+    test("centers each thumb on its color", async () => {
+      await open({ defaultValue: "#ff0000" });
+      const thumbs = document.querySelectorAll<HTMLElement>(".culmen-color-picker__thumb");
+      const offsets = [
+        [1, 0],
+        [0, 0.5],
+      ].flatMap(([across, down], index) => {
+        const thumb = thumbs[index]!.getBoundingClientRect();
+        const track = thumbs[index]!.parentElement!.getBoundingClientRect();
+        return [
+          thumb.x + thumb.width / 2 - (track.x + track.width * across!),
+          thumb.y + thumb.height / 2 - (track.y + track.height * down!),
+        ].map(Math.abs);
+      });
+      expect(Math.max(...offsets)).toBeLessThan(1);
+    });
+
     test("moves the hue by keyboard and shows it in the text", async () => {
       const onValueChange = vi.fn();
       const { input, trigger } = await open({ defaultValue: "#ff0000", onValueChange });
