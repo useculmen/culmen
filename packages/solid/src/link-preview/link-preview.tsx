@@ -1,7 +1,8 @@
 import { createMemo, createSignal, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { isSafeUrl, linkPreviewMessages } from "@culmen/core";
+import { isSafeUrl, linkPreviewMessages, type ChangeDetails } from "@culmen/core";
 import { closeIcon } from "@culmen/icons";
+import { changeFrom } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -16,7 +17,7 @@ export interface LinkPreviewProps extends Omit<
   image?: string | undefined;
   target?: string | undefined;
   rel?: string | undefined;
-  onRemove?: ((event: MouseEvent) => void) | undefined;
+  onRemove?: ((details: ChangeDetails<"remove-press">) => void) | undefined;
 }
 
 const hostOf = (href: string) =>
@@ -91,7 +92,7 @@ export function LinkPreview(props: LinkPreviewProps) {
           size="sm"
           tooltip={false}
           aria-label={t("linkPreview.remove", { title: props.title })}
-          onClick={(event) => props.onRemove?.(event)}
+          onClick={(event) => props.onRemove?.(changeFrom("remove-press", event))}
         />
       </Show>
     </div>

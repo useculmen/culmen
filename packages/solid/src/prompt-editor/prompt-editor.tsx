@@ -127,7 +127,7 @@ export interface PromptEditorProps
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
   onQueue?: ((value: PromptValue, text: string) => void) | undefined;
-  onRemoveQueued?: ((id: string) => void) | undefined;
+  onRemoveQueued?: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
   onEditQueued?: ((id: string) => void) | undefined;
   onSendQueued?: ((id: string) => void) | undefined;
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
@@ -150,7 +150,7 @@ export interface PromptEditorProps
   maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
-  onRemoveAttachment?: (id: string) => void;
+  onRemoveAttachment?: (id: string, details: ChangeDetails<"remove-press">) => void;
   emoji?: boolean | (() => Promise<readonly EmojiGroup[]>);
   models?: readonly Model[];
   model?: string;
@@ -677,8 +677,8 @@ export function PromptEditor(props: PromptEditorProps) {
           queue={merged.queue}
           onRemove={
             merged.onRemoveQueued &&
-            ((id) => {
-              merged.onRemoveQueued?.(id);
+            ((id, details) => {
+              merged.onRemoveQueued?.(id, details);
               controller.focus();
             })
           }
@@ -718,9 +718,10 @@ export function PromptEditor(props: PromptEditorProps) {
             removeLabel={merged.removeFileLabel}
             onRemove={
               merged.onRemoveAttachment &&
-              ((id) => {
+              ((id, details) => {
                 refocus = merged.attachments.length === 1;
-                merged.onRemoveAttachment?.(id);
+                merged.onRemoveAttachment?.(id, details);
+                if (details.canceled) refocus = false;
               })
             }
           />

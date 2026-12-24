@@ -1,3 +1,4 @@
+import type { ChangeDetails } from "@culmen/core";
 import spec from "@culmen/core/specs/link-preview";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -10,7 +11,7 @@ export interface LinkPreviewContract extends StaticContract<typeof spec> {
   description?: string;
   site?: string;
   image?: string;
-  onRemove?: () => void;
+  onRemove?: (details: ChangeDetails) => void;
 }
 
 export type Render = (props: LinkPreviewContract, container: HTMLElement) => () => void;
@@ -72,7 +73,9 @@ export function describeLinkPreview(render: Render, { scripted = true } = {}) {
       const card = mount({ onRemove });
       card.querySelector("a")!.addEventListener("click", followed);
       await userEvent.click(card.querySelector("button")!);
-      expect(onRemove).toHaveBeenCalledOnce();
+      expect(onRemove).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ reason: "remove-press", source: "mouse" }),
+      );
       expect(followed).not.toHaveBeenCalled();
       expect(card.querySelector("button")!.getAttribute("aria-label")).toBe(
         "Remove the preview of Retry uploads safely",
