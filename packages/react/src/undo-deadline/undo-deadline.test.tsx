@@ -1,6 +1,6 @@
 import "@culmen/css/undo-deadline.css";
 import { describeUndoDeadline } from "@culmen/conformance/undo-deadline";
-import { sharedAnnouncer, type UndoState } from "@culmen/core";
+import { sharedAnnouncer, type UndoState, type UndoStatus } from "@culmen/core";
 import { expect, test, vi } from "vitest";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { UndoDeadline } from "./undo-deadline.tsx";
@@ -40,5 +40,32 @@ test("keeps the focus on More time when the action is undone elsewhere", () => {
   expect(document.activeElement).toBe(extend);
   extend.blur();
   expect(extend.checkVisibility()).toBe(false);
+  dispose();
+});
+
+test("says the result of a request without the focus, also when one item was too late", async () => {
+  const now = Date.now();
+  const late = { id: "a", until: now - 1000 };
+  const both = (status: UndoStatus) => [
+    late,
+    { id: "b", status, until: now + 90_000 },
+    { id: "c", status, until: now + 90_000 },
+  ];
+  const { dispose, set } = mountWith(
+    both("idle"),
+    (items) => <UndoDeadline items={items} now={() => now} />,
+    document.body,
+  );
+  const say = vi.spyOn(sharedAnnouncer(), "say");
+  const said = () => say.mock.calls.map(([text]) => text).filter(Boolean);
+  set(both("running"));
+  await expect.poll(said).toEqual([expect.stringContaining("Undoing")]);
+  set(both("done"));
+  await expect
+    .poll(said)
+    .toEqual([
+      expect.stringContaining("Undoing"),
+      expect.stringMatching(/2 of 3 undone · Too late/),
+    ]);
   dispose();
 });

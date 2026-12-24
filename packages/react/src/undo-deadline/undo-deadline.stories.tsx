@@ -2,7 +2,7 @@ import "@culmen/css/stack.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/undo-deadline.css";
 import { chatWidth } from "@culmen/conformance/samples/chat-width";
-import { undoNow, undoSamples } from "@culmen/conformance/samples/undo-deadline";
+import { undoGroups, undoNow, undoSamples } from "@culmen/conformance/samples/undo-deadline";
 import spec from "@culmen/core/specs/undo-deadline";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -51,6 +51,16 @@ export const AfterToolCall: Story = {
         order: 1042, amount: $42.00
       </ToolCall>
       <UndoDeadline {...args} />
+    </Stack>
+  ),
+};
+
+export const SeveralAtOnce: Story = {
+  render: () => (
+    <Stack gap="3" style={{ inlineSize: chatWidth }}>
+      {undoGroups.map((group, index) => (
+        <UndoDeadline key={index} aria-label="Emails to 3 customers" {...group} now={now} />
+      ))}
     </Stack>
   ),
 };

@@ -2,12 +2,16 @@ import type { JSX } from "@solidjs/web";
 import { isServer } from "@solidjs/web";
 import {
   canUndo,
+  keepEqual,
   speakUndo,
   undoDeadlineMessages,
+  undoItem,
   undoRefresh,
+  undoSum,
   undoText,
   undoTime,
   type ChangeDetails,
+  type UndoItem,
   type UndoState,
 } from "@culmen/core";
 import {
@@ -28,10 +32,11 @@ import { useMessages } from "../locale/locale.tsx";
 
 export interface UndoDeadlineProps
   extends UndoState, Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
+  items?: readonly UndoItem[];
   label?: string;
   now?: (() => number) | undefined;
-  onUndo?: (details: ChangeDetails<"undo-press">) => void;
-  onExtend?: ((details: ChangeDetails<"extend-press">) => void) | undefined;
+  onUndo?: (ids: readonly string[], details: ChangeDetails<"undo-press">) => void;
+  onExtend?: ((ids: readonly string[], details: ChangeDetails<"extend-press">) => void) | undefined;
 }
 
 export function UndoDeadline(props: UndoDeadlineProps) {
@@ -39,6 +44,7 @@ export function UndoDeadline(props: UndoDeadlineProps) {
   const merged = merge({ status: "idle" } as const, props);
   const rest = omit(
     merged,
+    "items",
     "status",
     "until",
     "detail",
@@ -55,18 +61,21 @@ export function UndoDeadline(props: UndoDeadlineProps) {
   const [clock, setClock] = createSignal(
     sharedConfig.hydrating || isServer ? undefined : untrack(now),
   );
-  const moment = createMemo(() => ({ status: merged.status, until: merged.until, now: clock() }));
+  const items = createMemo<readonly UndoItem[]>((last) =>
+    keepEqual(last, merged.items ?? undoItem(merged.status, merged.until)),
+  );
+  const moment = createMemo(() => undoSum(items(), clock()));
   const isOpen = () => canUndo(moment());
 
   onSettled(() => speakUndo(root, line));
   createEffect(
-    () => ({ status: merged.status, until: merged.until, read: merged.now ?? Date.now }),
-    ({ status, until, read }) => {
+    () => ({ all: items(), read: merged.now ?? Date.now }),
+    ({ all, read }) => {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const wait = () => {
         const time = read();
         setClock(time);
-        const refresh = undoRefresh({ status, until, now: time });
+        const refresh = undoRefresh(undoSum(all, time));
         if (refresh !== undefined) timer = setTimeout(wait, refresh);
       };
       wait();
@@ -74,10 +83,10 @@ export function UndoDeadline(props: UndoDeadlineProps) {
     },
   );
 
-  const isPressable = () => {
+  const pressed = () => {
     const time = now();
     setClock(time);
-    return canUndo({ status: merged.status, until: merged.until, now: time });
+    return undoSum(items(), time);
   };
 
   return (
@@ -86,8 +95,9 @@ export function UndoDeadline(props: UndoDeadlineProps) {
       ref={[merged.ref, (element) => (root = element)]}
       class={["culmen-undo-deadline", merged.class]}
       role="group"
-      data-status={merged.status}
+      data-status={moment().status}
       data-time={undoTime(moment())}
+      data-open={merged.items && String(moment().ids.length)}
     >
       <Button
         class="culmen-undo-deadline__undo"
@@ -96,7 +106,9 @@ export function UndoDeadline(props: UndoDeadlineProps) {
         aria-describedby={lineId}
         aria-disabled={isOpen() ? undefined : "true"}
         onClick={(event) => {
-          if (isPressable()) merged.onUndo?.(changeFrom("undo-press", event));
+          const sum = pressed();
+          if (canUndo(sum))
+            merged.onUndo?.(merged.items ? sum.ids : [], changeFrom("undo-press", event));
         }}
       >
         {merged.label ?? t("undoDeadline.undo")}
@@ -106,10 +118,11 @@ export function UndoDeadline(props: UndoDeadlineProps) {
           class="culmen-undo-deadline__extend"
           variant="ghost"
           size="sm"
-          aria-disabled={isOpen() && merged.until !== undefined ? undefined : "true"}
+          aria-disabled={isOpen() && moment().until !== undefined ? undefined : "true"}
           onClick={(event) => {
-            if (isPressable() && merged.until !== undefined)
-              merged.onExtend?.(changeFrom("extend-press", event));
+            const sum = pressed();
+            if (canUndo(sum) && sum.until !== undefined)
+              merged.onExtend?.(merged.items ? sum.ids : [], changeFrom("extend-press", event));
           }}
         >
           {t("undoDeadline.extend")}

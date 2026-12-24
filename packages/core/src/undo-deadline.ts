@@ -16,10 +16,22 @@ export interface UndoState {
   detail?: string;
 }
 
+export interface UndoItem {
+  id: string;
+  status?: UndoStatus;
+  until?: number;
+}
+
 interface UndoMoment {
   status: UndoStatus;
   until: number | undefined;
   now: number | undefined;
+}
+
+export interface UndoSum extends UndoMoment {
+  count: number;
+  done: number;
+  ids: readonly string[];
 }
 
 const second = 1000;
@@ -44,6 +56,38 @@ export const undoRefresh = (moment: UndoMoment): number | undefined => {
   return time === "soon" ? left % second || second : (left % minute) + 1;
 };
 
+export const undoItem = (
+  status: UndoStatus | undefined,
+  until: number | undefined,
+): readonly UndoItem[] => [
+  { id: "", ...(status !== undefined && { status }), ...(until !== undefined && { until }) },
+];
+
+export const undoSum = (items: readonly UndoItem[], now: number | undefined): UndoSum => {
+  const moments = items.map(({ id, status = "idle", until }) => ({ id, status, until, now }));
+  const has = (status: UndoStatus) => moments.some((moment) => moment.status === status);
+  const deadlines = (time: (moment: UndoMoment) => boolean) =>
+    moments.filter(time).flatMap(({ until }) => until ?? []);
+  const open = moments.filter(canUndo);
+  const passed = deadlines((moment) => undoTime(moment) === "closed");
+  const done = moments.filter(({ status }) => status === "done").length;
+  const sumStatus = (): UndoStatus => {
+    if (has("running") && open.length === 0) return "running";
+    if (has("failed")) return "failed";
+    if (open.length > 0 || passed.length > 0) return "idle";
+    return done > 0 && done === items.length ? "done" : "impossible";
+  };
+  const until = open.length > 0 ? Math.min(...deadlines(canUndo)) : Math.max(...passed);
+  return {
+    status: sumStatus(),
+    until: Number.isFinite(until) ? until : undefined,
+    now,
+    count: items.length,
+    done,
+    ids: open.map(({ id }) => id),
+  };
+};
+
 const formatTime = (time: number, now: number, locale: string | undefined) =>
   dateFormat(locale, {
     hour: "numeric",
@@ -52,15 +96,27 @@ const formatTime = (time: number, now: number, locale: string | undefined) =>
   }).format(time);
 
 export const undoText = (
-  moment: UndoMoment,
+  sum: UndoSum,
   t: TranslateGroup<typeof undoDeadlineMessages>,
   locale: string | undefined,
 ): string => {
-  const { status, until, now } = moment;
-  if (!isOffered(status)) return t(`undoDeadline.${status as "running" | "done" | "impossible"}`);
-  const time = undoTime(moment);
+  const { status, until, now, count, done, ids } = sum;
+  const time = undoTime(sum);
+  const result = () => {
+    if (done > 0 && (status === "failed" || ids.length === 0))
+      return t("undoDeadline.part", { done, count });
+    return status === "failed" && t("undoDeadline.failed");
+  };
+  const offer = () => {
+    if (ids.length === 0) return undefined;
+    if (count > 1)
+      return ids.length === count
+        ? t("undoDeadline.all", { count })
+        : t("undoDeadline.some", { open: ids.length, count });
+    return status === "idle" && time === undefined && t("undoDeadline.possible");
+  };
   const deadline = () => {
-    if (time === undefined) return status === "failed" ? "" : t("undoDeadline.possible");
+    if (time === undefined) return undefined;
     const left = until! - now!;
     if (time === "closed")
       return t("undoDeadline.closed", { time: formatTime(until!, now!, locale) });
@@ -68,8 +124,9 @@ export const undoText = (
     if (left < hour) return t("undoDeadline.minutes", { count: Math.floor(left / minute) });
     return t("undoDeadline.until", { time: formatTime(until!, now!, locale) });
   };
-  if (status !== "failed") return deadline();
-  return [t("undoDeadline.failed"), deadline()].filter(Boolean).join(" · ");
+  if (status === "running" || status === "done") return t(`undoDeadline.${status}`);
+  if (status === "impossible" && done === 0) return t("undoDeadline.impossible");
+  return [result(), offer(), deadline()].filter(Boolean).join(" · ");
 };
 
 export const speakUndo = (root: HTMLElement, line: HTMLElement) => {
@@ -79,7 +136,9 @@ export const speakUndo = (root: HTMLElement, line: HTMLElement) => {
     if (time === "soon" && root.querySelector(".culmen-undo-deadline__extend")) return time;
     return undefined;
   };
+  const openCount = () => Number(root.dataset.open ?? 0);
   let lastStatus = root.dataset.status;
+  let lastOpen = openCount();
   let lastTime = timeNews();
   return announceChanges(
     line,
@@ -87,10 +146,14 @@ export const speakUndo = (root: HTMLElement, line: HTMLElement) => {
     () => {
       const { status } = root.dataset;
       const time = timeNews();
+      const open = openCount();
       const isNews =
-        (status !== lastStatus && status !== "idle") || (time !== lastTime && time !== undefined);
+        (status !== lastStatus && (status !== "idle" || lastStatus === "running")) ||
+        (time !== lastTime && time !== undefined) ||
+        (open < lastOpen && root.contains(document.activeElement));
       lastStatus = status;
       lastTime = time;
+      lastOpen = open;
       return isNews ? readableText(line) : undefined;
     },
   );

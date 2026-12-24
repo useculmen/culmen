@@ -77,8 +77,10 @@ export function ActivityLog(props: ActivityLogProps) {
                       aria-labelledby={titleId}
                       {...undo()}
                       now={props.now}
-                      onUndo={(details) => props.onUndo?.(entry(), details)}
-                      onExtend={props.onExtend && ((details) => props.onExtend?.(entry(), details))}
+                      onUndo={(_, details) => props.onUndo?.(entry(), details)}
+                      onExtend={
+                        props.onExtend && ((_, details) => props.onExtend?.(entry(), details))
+                      }
                     />
                   )}
                 </Show>

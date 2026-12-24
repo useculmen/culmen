@@ -2,7 +2,7 @@ import "@culmen/css/stack.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/undo-deadline.css";
 import { chatWidth } from "@culmen/conformance/samples/chat-width";
-import { undoNow, undoSamples } from "@culmen/conformance/samples/undo-deadline";
+import { undoGroups, undoNow, undoSamples } from "@culmen/conformance/samples/undo-deadline";
 import spec from "@culmen/core/specs/undo-deadline";
 import { For } from "solid-js";
 import { fn } from "storybook/test";
@@ -52,6 +52,16 @@ export const AfterToolCall: Story = {
         order: 1042, amount: $42.00
       </ToolCall>
       <UndoDeadline {...args} />
+    </Stack>
+  ),
+};
+
+export const SeveralAtOnce: Story = {
+  render: () => (
+    <Stack gap="3" style={{ "inline-size": chatWidth }}>
+      <For each={undoGroups}>
+        {(group) => <UndoDeadline aria-label="Emails to 3 customers" {...group} now={now} />}
+      </For>
     </Stack>
   ),
 };

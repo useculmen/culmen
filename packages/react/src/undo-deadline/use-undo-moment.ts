@@ -1,27 +1,28 @@
-import { undoRefresh, undoTime, type UndoStatus } from "@culmen/core";
+import { undoRefresh, undoSum, undoTime, type UndoItem } from "@culmen/core";
 import { useCallback, useSyncExternalStore } from "react";
 import { useKeptCallback } from "../use-kept.ts";
 
 const second = 1000;
 const minute = 60 * second;
 
-const shownClock = (status: UndoStatus, until: number | undefined, now: number) => {
-  const time = undoTime({ status, until, now });
-  if (time === undefined) return undefined;
-  if (time === "closed") return Math.max(until!, new Date(now).setHours(0, 0, 0, 0));
-  const left = until! - now;
-  return (
-    until! - (time === "soon" ? Math.ceil(left / second) * second : left - (left % minute) + 1)
-  );
+const shownClock = (items: readonly UndoItem[], now: number) => {
+  const sum = undoSum(items, now);
+  const time = undoTime(sum);
+  const passed = items.flatMap(({ until }) => (until !== undefined && until <= now ? until : []));
+  if (time === undefined) return passed.length > 0 ? Math.max(...passed) : undefined;
+  if (time === "closed") return Math.max(...passed, new Date(now).setHours(0, 0, 0, 0));
+  const left = sum.until! - now;
+  const rounded = time === "soon" ? Math.ceil(left / second) * second : left - (left % minute) + 1;
+  return Math.max(...passed, sum.until! - rounded);
 };
 
-export function useUndoMoment(status: UndoStatus, until: number | undefined, now: () => number) {
+export function useUndoMoment(items: readonly UndoItem[], now: () => number) {
   const readNow = useKeptCallback(now);
   const subscribe = useCallback(
     (listener: () => void) => {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const wait = () => {
-        const refresh = undoRefresh({ status, until, now: readNow() });
+        const refresh = undoRefresh(undoSum(items, readNow()));
         if (refresh === undefined) return;
         timer = setTimeout(() => {
           listener();
@@ -31,12 +32,12 @@ export function useUndoMoment(status: UndoStatus, until: number | undefined, now
       wait();
       return () => clearTimeout(timer);
     },
-    [status, until, readNow],
+    [items, readNow],
   );
   const clock = useSyncExternalStore(
     subscribe,
-    () => shownClock(status, until, now()),
+    () => shownClock(items, now()),
     () => undefined,
   );
-  return { status, until, now: clock };
+  return undoSum(items, clock);
 }
