@@ -9,6 +9,7 @@ export default defineSpec({
   summary:
     "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date.",
   behavior: [
+    "Text that is no date, or a date outside min and max, stays in the input, the value does not change and the field says so. An error from the app is shown instead when it has one.",
     "Presets list quick choices, such as Today, beside the calendar. Each has a label and an ISO date.",
     "With monthMenus, the calendar jumps to a month and a year from menus. With clearable, a button empties the field while it holds a date.",
   ],

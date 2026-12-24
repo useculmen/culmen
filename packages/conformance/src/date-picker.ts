@@ -118,6 +118,23 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
       expect(onValueChange).toHaveBeenLastCalledWith("2026-11-03", expect.anything());
     });
 
+    test("says that it cannot read the text, until the text is a date", async () => {
+      const { input } = mount();
+      const message = () =>
+        (input.getAttribute("aria-describedby") ?? "")
+          .split(" ")
+          .map((id) => document.getElementById(id)?.textContent)
+          .includes("Enter a valid date.");
+      expect(message()).toBe(false);
+      await userEvent.type(input, "someday{Enter}");
+      await expect.poll(message).toBe(true);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      await userEvent.clear(input);
+      await userEvent.type(input, "10/14/2026{Enter}");
+      await expect.poll(message).toBe(false);
+      expect(input.hasAttribute("aria-invalid")).toBe(false);
+    });
+
     test("closes with Escape without choosing and returns focus", async () => {
       const onValueChange = vi.fn();
       const { trigger } = mount({ onValueChange });

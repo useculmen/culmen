@@ -4,6 +4,7 @@ import { attributeChange } from "@culmen/core";
 import { DatePicker as UiDatePicker, DatePickerInput } from "@ui-sdk/react/date-picker";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
+import { useDateProblem } from "./date-problem.ts";
 import { CalendarPopup } from "./calendar-popup.tsx";
 import type { DatePickerProps } from "./types.ts";
 
@@ -37,18 +38,20 @@ export function DatePicker({
   onMonthChange,
   ...rest
 }: DatePickerProps) {
+  const problem = useDateProblem(error);
   return (
     <Field
       className={className}
       label={label}
       description={description}
-      error={error}
+      error={problem.error}
       required={required}
       disabled={disabled}
-      invalid={invalid}
+      invalid={invalid || problem.isFound}
     >
       {(control) => (
         <UiDatePicker
+          ref={problem.watch}
           {...defined({
             name,
             min,
