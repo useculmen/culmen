@@ -5,6 +5,7 @@ import { chevronDownIcon, chevronUpIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface ReviewBarProps {
   change: DocumentChange;
@@ -31,7 +32,11 @@ export function ReviewBar(props: ReviewBarProps) {
       role="group"
       aria-label={t("documentEditor.review")}
     >
-      <div class="culmen-document-editor__change" role="status">
+      <div
+        class="culmen-document-editor__change"
+        role="status"
+        ref={createSpeaker(() => ({ level: "quiet" }))}
+      >
         <span class="culmen-document-editor__position">{position()}</span>
         <Show when={props.change.label}>
           {(text) => <span class="culmen-document-editor__label">{text()}</span>}
