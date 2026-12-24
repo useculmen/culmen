@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { QuestionAnswer } from "../../agent-progress.ts";
 import {
+  applyRunEvent,
   createRunLog,
   openRequests,
   openTakeover,
@@ -114,7 +115,7 @@ test("lets only the app say that a person decided", () => {
     } as unknown as ReportedEvent),
   ).toThrow("decide()");
   expect(openRequests(log.state(), 50)).toHaveLength(1);
-  log.decide(ada, { id: "10", at: 50, ...answer });
+  log.decide(ada, { at: 50, ...answer });
   expect(openRequests(log.state(), 50)).toEqual([]);
   log.report({ id: "11", runId: "r", type: "request.closed", requestId: "q", how: "expired" });
   expect(log.state().runs.get("r")!.requests[0]!.closed).toMatchObject({
@@ -152,7 +153,6 @@ test("records no answer to a request that is closed, expired or unknown", () => 
   const log = filled();
   const answer = (requestId: string, at: number) =>
     log.decide(ada, {
-      id: `${requestId}-${at}`,
       at,
       runId: "r",
       type: "request.closed",
@@ -313,7 +313,6 @@ test.each<
     request: { kind: "question", id: "q", title: "Which?", ...asked },
   });
   const event = log.decide(ada, {
-    id: "2",
     runId: "r",
     type: "request.closed",
     requestId: "q",
@@ -332,7 +331,6 @@ test("records a refusal even when the agent offers none", () => {
     request: { kind: "approval", id: "q", title: "Send it", effect: "change", options: [] },
   });
   log.decide(ada, {
-    id: "2",
     runId: "r",
     type: "request.closed",
     requestId: "q",
@@ -361,7 +359,6 @@ test("records only an answer the agent offered", () => {
   });
   const decide = (answer: Answer) =>
     log.decide(ada, {
-      id: "1",
       runId: "r",
       type: "request.closed",
       requestId: "q",
@@ -459,4 +456,12 @@ test("a saved event of an unknown type leaves its run as it was", () => {
     status: "running",
     messages: [],
   });
+});
+
+test("keeps a comment once when it is applied again", () => {
+  const log = filled();
+  const anchor = { type: "message", messageId: "m" } as const;
+  const event = log.decide(ada, { id: "c", runId: "r", type: "comment", anchor, body: "Good" })!;
+  const again = applyRunEvent(log.state(), { ...event, seq: event.seq + 1 });
+  expect(again.runs.get("r")!.comments).toHaveLength(1);
 });

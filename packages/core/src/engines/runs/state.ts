@@ -150,7 +150,7 @@ const changeMessages = (
   if (change.type === "messages") return change.messages;
   if (change.type === "message")
     return put(messages, change.message, ({ id }) => id === change.message.id);
-  const index = messages.findIndex(({ id }) => id === change.messageId);
+  const index = messages.findLastIndex(({ id }) => id === change.messageId);
   const message = messages[index];
   if (!message) return messages;
   const parts =
@@ -328,7 +328,10 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
       };
     case "comment": {
       const { id, at, anchor, body, by } = event;
-      return { ...run, comments: [...run.comments, { id, at, anchor, body, by }] };
+      const comment = { id, at, anchor, body, by };
+      return run.comments.some((known) => known.id === id)
+        ? run
+        : { ...run, comments: [...run.comments, comment] };
     }
     case "comment.resolved":
       return {

@@ -48,7 +48,6 @@ const answer = (log: RunLog, client: AcpClient, given: Partial<Answer>) => {
   const { runId, request } = requestItems(log.state(), 1)[0]!;
   const full = { kind: "approval", decision: "approve", optionId: "yes", ...given } as Answer;
   log.decide(ada, {
-    id: `${request.id}-${log.state().seq}`,
     runId,
     type: "request.closed",
     requestId: request.id,
@@ -108,8 +107,8 @@ test("sends every note of a turn together", async () => {
 
 test("takes an answer given from inside a subscriber", async () => {
   const { log, client } = setup();
-  log.subscribe((event) => {
-    if (event.type === "request") void answer(log, client, {});
+  log.subscribe(([event]) => {
+    if (event?.type === "request") void answer(log, client, {});
   });
   expect(await client.requestPermission(permission())).toEqual({
     outcome: { outcome: "selected", optionId: "yes" },
