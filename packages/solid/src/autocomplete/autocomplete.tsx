@@ -128,9 +128,10 @@ export function Autocomplete(props: AutocompleteProps) {
     ...(merged.name === undefined ? {} : { name: merged.name }),
   });
   let input: HTMLInputElement | undefined;
-  const onOpenChange = (open: boolean, details: { cancel: () => void }) => {
+  const onOpenChange = (open: boolean, details: { reason: string; cancel: () => void }) => {
     if (!open || !merged.search || !input) return;
-    if (input.value !== found.query) found.setQuery(input.value);
+    if (details.reason !== "input-change" && input.value !== found.query)
+      found.setQuery(input.value);
     if (input.value.trim() === "" && !merged.items?.length) details.cancel();
   };
   const message = (empty: boolean) => {
