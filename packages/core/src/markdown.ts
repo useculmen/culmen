@@ -10,12 +10,12 @@ import {
 } from "marked";
 import { keepEqual } from "./keep-equal.ts";
 import {
-  blockMathStart,
-  findBlockMath,
   findInlineMath,
   mathEnd,
   maskMath,
+  readBlockMath,
   scanMath,
+  type BlockMath,
   type FoundMath,
   type MarkdownMath,
 } from "./markdown-math.ts";
@@ -249,22 +249,29 @@ const inlineMath: TokenizerExtension = {
   name: "inlineMath",
   level: "inline",
   start: (source) => source.indexOf("$"),
-  tokenizer(source, tokens) {
-    const math = findInlineMath(source, tokens.at(-1)?.raw);
+  tokenizer(source) {
+    const { inlineSource } = this.lexer as BoundedLexer;
+    const math = findInlineMath(source, inlineSource.at(-source.length - 1));
     return math && mathToken(math, source);
   },
 };
 
-const mayBeOpen = (lexer: Lexer) => lexer instanceof BoundedLexer && lexer.isOpen;
+const blockMathIn = (lexer: Lexer, rest: string) => {
+  const { blockSource, blockMath } = lexer as BoundedLexer;
+  return { at: blockSource.length - rest.length, ...blockMath };
+};
 
 const blockMath: TokenizerExtension = {
   name: "blockMath",
   level: "block",
   start(source) {
-    return blockMathStart(source, mayBeOpen(this.lexer));
+    const { at, nextStart } = blockMathIn(this.lexer, source);
+    const start = nextStart(at);
+    return start === undefined ? undefined : start - at;
   },
   tokenizer(source) {
-    const math = findBlockMath(source, mayBeOpen(this.lexer));
+    const { at, find } = blockMathIn(this.lexer, source);
+    const math = find(at);
     return math && mathToken(math, source);
   },
 };
@@ -291,6 +298,8 @@ const drawnFence = (language: string | null, text: string, options: MarkdownOpti
 
 class BoundedLexer extends Lexer {
   inlineSource = "";
+  blockSource = "";
+  blockMath: BlockMath = readBlockMath("", false);
   readonly drawing: MarkdownOptions;
   readonly isOpen: boolean;
 
@@ -306,8 +315,11 @@ class BoundedLexer extends Lexer {
 
   override inlineTokens(source: string, tokens: Token[] = []): Token[] {
     if (!hasManyMarks(source, this.drawing.math)) {
+      const outer = this.inlineSource;
       this.inlineSource = source;
-      return super.inlineTokens(source, tokens);
+      super.inlineTokens(source, tokens);
+      this.inlineSource = outer;
+      return tokens;
     }
     tokens.push({ type: "text", raw: source, text: source });
     return tokens;
@@ -316,7 +328,12 @@ class BoundedLexer extends Lexer {
   override blockTokens(source: string, tokens?: Token[], clipped?: boolean): Token[];
   override blockTokens(source: string, tokens?: TokensList, clipped?: boolean): TokensList;
   override blockTokens(source: string, tokens: Token[] = [], clipped?: boolean): Token[] {
+    const { blockSource, blockMath: outer } = this;
+    this.blockSource = source;
+    this.blockMath = readBlockMath(source, this.isOpen);
     super.blockTokens(source, tokens, clipped);
+    this.blockSource = blockSource;
+    this.blockMath = outer;
     for (const token of tokens) {
       if (token.type !== "code") continue;
       const fence = drawnFence(fenceLanguage(token["lang"]), token["text"], this.drawing);

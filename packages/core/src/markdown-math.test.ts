@@ -217,10 +217,37 @@ describe("streaming math and diagrams", () => {
 });
 
 describe("hostile text", () => {
-  it.each(["$", "\\(", "\\[", "$$", "\n$$ a", "\n\\[a", "`$", "$a ", "**$a"])(
-    "reads very many %j in good time",
-    (marks) => {
-      const source = marks.repeat(Math.ceil(50_000 / marks.length));
+  const codeRuns = Array.from({ length: 300 }, (_, index) => `a${"`".repeat(index + 1)}`).join("");
+
+  it.each([
+    ["$"],
+    ["\\("],
+    ["\\["],
+    ["$$"],
+    ["\n$$ a"],
+    ["\n\\[a"],
+    ["`$"],
+    ["$a "],
+    ["**$a"],
+    [`a${"`".repeat(50_000)}`],
+    ["\\[ a\n\n", "\\]"],
+    ["\\[ a\n", "\n\n\\]"],
+    ["\\[\na\n\n", "\\]"],
+    ["\\[\na\n\n", "\\] a"],
+    ["\\[\na\n\n", `\\]${" ".repeat(20_000)}a`],
+    ["$$ a\n\n"],
+    ["a\n$$ a\n\n", "$$"],
+    ["a\n$$\na\n\n", "$$ a"],
+    ["\\[ a\n\n$$ a\n\n", "$$ a \\]"],
+    ["a\n\\[ a\n# a\n", "\n\\]"],
+    ["\\( a\n\n", "\\)"],
+    ["- \\[ a\n\n", "\\]"],
+    ["> \\[ a\n>\n", "> \\]"],
+    [codeRuns],
+  ])(
+    "reads very many %j before %j in good time",
+    (marks, end = "") => {
+      const source = marks.repeat(Math.ceil(50_000 / marks.length)) + end;
       const start = performance.now();
       parseMarkdown(source, drawing);
       createMarkdownStream(drawing)(source);
