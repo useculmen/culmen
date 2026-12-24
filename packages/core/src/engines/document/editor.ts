@@ -4,6 +4,7 @@ import { DOMSerializer, Fragment, Slice, type Node } from "prosemirror-model";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { isInTable, tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
+import type { EditorChange, TextEditorAdapter } from "@ui-sdk/core/trigger-menu";
 import { changeFrom } from "../../controls.ts";
 import type { ChangeDetails } from "../../change.ts";
 import { htmlToMarkdown } from "../paste/index.ts";
@@ -320,6 +321,25 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     return changeFrom(press?.reason ?? kind ?? "input-change", press ? press.event : lastEvent);
   };
 
+  const listeners = new Set<(change: EditorChange) => void>();
+  let unheard: EditorChange | undefined;
+  const tell = (change: EditorChange) => {
+    unheard = listeners.size === 0 && change.type === "input" && change.user ? change : undefined;
+    for (const listener of listeners) listener(change);
+  };
+  const tellEdit = (before: Node, after: Node, user: boolean) => {
+    const start = before.content.findDiffStart(after.content);
+    if (start === null) return;
+    const { a, b } = before.content.findDiffEnd(after.content)!;
+    const overlap = Math.max(0, start - Math.min(a, b));
+    tell({
+      type: "input",
+      inserted: after.textBetween(start, b + overlap, "\n", "\uFFFC"),
+      range: { start, end: a + overlap },
+      user,
+    });
+  };
+
   let accepting: ((details: ChangeDetails<DocumentChangeReason>) => void) | undefined;
 
   const dispatch = (tr: Transaction) => {
@@ -341,6 +361,9 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     }
     view.updateState(next);
     options.onState(stateOf(next));
+    if (next.doc !== before.doc)
+      tellEdit(before.doc, next.doc, !tr.getMeta(givenMeta) && !tr.getMeta(pressMeta));
+    else if (!next.selection.eq(before.selection)) tell({ type: "selection" });
   };
 
   const keys = keydownHandler({
@@ -427,6 +450,10 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
           ? format.writeBlocks(content.content)
           : content.textBetween(0, content.size, "\n");
       },
+      handleDOMEvents: {
+        compositionstart: () => tell({ type: "compositionstart" }),
+        compositionend: () => void setTimeout(() => tell({ type: "compositionend" })),
+      },
       handleDrop: (editor, event) => {
         if (!event.dataTransfer?.types.includes("Files")) return false;
         const images = imagesIn(event.dataTransfer);
@@ -496,6 +523,40 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
 
   options.onState(stateOf(view.state));
 
+  const editor: TextEditorAdapter = {
+    get element() {
+      return view.isDestroyed ? undefined : view.dom;
+    },
+    textBefore: (length) => {
+      const { empty, $from } = view.state.selection;
+      if (!empty || !$from.parent.isTextblock || $from.parent.type.spec.code) return null;
+      const all = `\n${$from.parent.textBetween(0, $from.parentOffset, "\n", "\uFFFC")}`;
+      const text = all.slice(-length);
+      return { text, offset: $from.pos - text.length };
+    },
+    selection: () => {
+      const { from, to } = view.state.selection;
+      return view.hasFocus() ? { start: from, end: to } : null;
+    },
+    rectAt: (offset) => {
+      const { left, top, bottom } = view.coordsAtPos(Math.min(offset, view.state.doc.content.size));
+      return { x: left, y: top, width: 0, height: bottom - top };
+    },
+    replace: ({ start, end }, content) => {
+      const { tr } = view.state;
+      tr.insertText(typeof content === "string" ? content : content.label, start, end);
+      press("input-change", undefined)(tr.scrollIntoView());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      queueMicrotask(() => {
+        if (unheard) tell(unheard);
+      });
+      return () => listeners.delete(listener);
+    },
+    composing: () => view.composing,
+  };
+
   return {
     value: () => sourceOf(view.state.doc).source,
     setValue: (value) => {
@@ -515,6 +576,19 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       view.dispatch(view.state.tr.setMeta(changesKey, { changes, current }));
     },
     run: (command, event) => commandFor(command)(view.state, press("format-press", event), view),
+    runInstead: ({ start, end }, command, event) => {
+      const tr = closeHistory(view.state.tr).delete(start, end);
+      if (command)
+        commandFor(command)(
+          EditorState.create({ doc: tr.doc, selection: tr.selection }),
+          (next) => {
+            for (const step of next.steps) tr.step(step);
+            tr.setSelection(Selection.fromJSON(tr.doc, next.selection.toJSON()));
+          },
+        );
+      press("format-press", event)(tr.scrollIntoView());
+    },
+    editor,
     can: (command) => !readOnly && commandFor(command)(view.state, undefined, view),
     insert: (markdown, event) => {
       if (readOnly) return false;

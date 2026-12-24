@@ -71,6 +71,9 @@ const pasteFile = (field: HTMLElement, name: string) => {
 
 const dot = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
+const options = () =>
+  [...document.querySelectorAll("[role=option]")].map(({ textContent }) => textContent);
+
 const wordItem = (level: number, name: string) =>
   `<p style="mso-list:l0 level${level} lfo1"><span style="mso-list:Ignore">·</span>${name}</p>`;
 
@@ -294,6 +297,31 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       const { field, text } = await live({ value: "- [ ] Call Tom\n- [x] Write" });
       await userEvent.click(field.querySelector("input")!);
       expect(text()).toBe("- [x] Call Tom\n- [x] Write");
+    });
+
+    test("adds a table from the menu that / opens, in one undo step", async () => {
+      const { field: page, text } = await live();
+      await userEvent.click(page);
+      await userEvent.keyboard("/");
+      await vi.waitFor(() => expect(options()).toContain("Heading 2"));
+      await userEvent.keyboard("tab");
+      await vi.waitFor(() => expect(options()).toEqual(["Table"]));
+      await userEvent.keyboard("{Enter}");
+      expect(page.querySelectorAll("th")).toHaveLength(3);
+      expect(text()).not.toContain("/");
+      await userEvent.keyboard(withMod("z"));
+      expect(text()).toBe("/tab");
+    });
+
+    test("leaves / alone inside a line and in code", async () => {
+      const { field: page } = await live({ value: "this and\n\n```\ncode\n```\n" });
+      await userEvent.click(page);
+      caretAfter(page, "and");
+      await userEvent.keyboard("/or");
+      caretAfter(page, "code");
+      await userEvent.keyboard("{Enter}/");
+      await settled();
+      expect(options()).toEqual([]);
     });
 
     test("adds an image with its description, and refuses an address it cannot show", async () => {

@@ -1,3 +1,4 @@
+import type { TextEditorAdapter, TextRange } from "@ui-sdk/core/trigger-menu";
 import type { ChangeDetails } from "../../change.ts";
 import type { Actor } from "../runs/events.ts";
 
@@ -87,7 +88,9 @@ export interface DocumentEditorHandle {
   setReadOnly: (readOnly: boolean) => void;
   setChanges: (changes: readonly DocumentChange[], current: string | null) => void;
   run: (command: DocumentCommand, event?: Event) => boolean;
+  runInstead: (range: TextRange, command: DocumentCommand | null, event?: Event) => void;
   can: (command: DocumentCommand) => boolean;
+  editor: TextEditorAdapter;
   insert: (markdown: string, event?: Event) => boolean;
   keep: (
     ids: readonly string[],

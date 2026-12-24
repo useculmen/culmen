@@ -4,6 +4,7 @@
 @import "./popover.css";
 @import "./text-field.css";
 @import "./toolbar.css";
+@import "./visually-hidden.css";
 
 @layer culmen.components {
   .culmen-document-editor {
@@ -273,6 +274,10 @@
     background: var(--culmen-document-editor-removed);
     color: var(--culmen-color-danger-text);
     text-decoration: line-through;
+  }
+
+  .culmen-document-editor__menu.culmen-menu {
+    max-block-size: min(var(--available-height), 20rem);
   }
 
   .culmen-document-editor__file {

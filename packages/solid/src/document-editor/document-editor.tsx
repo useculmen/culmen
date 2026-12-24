@@ -13,6 +13,7 @@ import { Markdown } from "../markdown/markdown.tsx";
 import { DocumentField } from "./document-field.tsx";
 import { EditorToolbar } from "./editor-toolbar.tsx";
 import type { ImagePanel } from "./image-panel.tsx";
+import type { InsertMenu } from "./insert-menu.tsx";
 import type { LinkPanel } from "./link-panel.tsx";
 import { ReviewBar } from "./review-bar.tsx";
 
@@ -65,6 +66,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
   const [imagePanel, setImagePanel] = createSignal<typeof ImagePanel>();
   const [placing, setPlacing] = createSignal<HTMLElement>();
   const [files, setFiles] = createSignal<readonly File[]>([]);
+  const [insertMenu, setInsertMenu] = createSignal<typeof InsertMenu>();
   const waiting: ((ready: DocumentEditorHandle) => void)[] = [];
   let root!: HTMLDivElement;
   let linkButton!: HTMLButtonElement;
@@ -121,6 +123,10 @@ export function DocumentEditor(props: DocumentEditorProps) {
       if (root.contains(document.activeElement)) return;
       ready.focus();
     });
+  const loadInsertMenu = () => {
+    if (props.readOnly || insertMenu()) return;
+    void import("./insert-menu.tsx").then(({ InsertMenu: Menu }) => setInsertMenu(() => Menu));
+  };
   const caretPart = () => {
     const { anchorNode } = getSelection() ?? {};
     const text = anchorNode?.parentElement?.closest<HTMLElement>(
@@ -165,7 +171,12 @@ export function DocumentEditor(props: DocumentEditorProps) {
   });
 
   return (
-    <div {...rest} ref={root} class={["culmen-document-editor", props.class]}>
+    <div
+      {...rest}
+      ref={root}
+      class={["culmen-document-editor", props.class]}
+      onFocusIn={loadInsertMenu}
+    >
       <Show when={!props.readOnly || current()}>
         <div class="culmen-document-editor__bars">
           <Show when={!props.readOnly}>
@@ -245,6 +256,19 @@ export function DocumentEditor(props: DocumentEditorProps) {
               return first !== null;
             }}
           />
+        )}
+      </Show>
+      <Show when={!props.readOnly && insertMenu()} keyed>
+        {(Menu) => (
+          <Show when={handle()} keyed>
+            {(ready) => (
+              <Menu
+                handle={ready}
+                isTable={state()?.isTable ?? false}
+                onImage={() => openImage()}
+              />
+            )}
+          </Show>
         )}
       </Show>
       <Show when={imagePanel()} keyed>
