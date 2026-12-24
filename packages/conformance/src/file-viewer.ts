@@ -23,6 +23,11 @@ export const renderFileViewerMarkup: Render = ({ class: name }, container) =>
 
 const frameOf = (root: HTMLElement) => root.querySelector("iframe")!;
 
+const policyOf = async (root: HTMLElement) => {
+  const page = await (await fetch(frameOf(root).src)).text();
+  return /Content-Security-Policy" content="([^"]*)"/.exec(page)![1]!;
+};
+
 const heard = (type: string) =>
   new Promise<unknown>((resolve) => {
     const listen = ({ data }: MessageEvent<{ type?: string; value?: unknown }>) => {
@@ -134,6 +139,14 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
         )}`,
       });
       expect(await news).toBe(true);
+    });
+
+    test("lets a page load only from the addresses the app names", async () => {
+      const page = { name: "page.html", text: "One" };
+      expect(await policyOf(await open(page))).toContain("connect-src 'none';");
+      const named = await policyOf(await open({ ...page, domains: ["https://cdn.example.com"] }));
+      expect(named).toContain("connect-src https://cdn.example.com;");
+      expect(named).toContain("img-src data: blob: https://cdn.example.com;");
     });
 
     test("fetches text from an address, and offers the file when that fails", async () => {

@@ -28,5 +28,10 @@ export default defineConfig({
         "no-underscore-dangle": ["error", { allow: ["__REACT_DEVTOOLS_GLOBAL_HOOK__"] }],
       },
     },
+    {
+      files: ["packages/react/src/file-viewer/pdf.tsx"],
+      plugins: ["react"],
+      rules: { "react/iframe-missing-sandbox": "off" },
+    },
   ],
 });

@@ -33,6 +33,7 @@ import { FileUpload } from "./file-upload/file-upload.tsx";
 import { Spinner } from "./spinner/spinner.tsx";
 import { documentChanges, documentText } from "@culmen/conformance/samples/document";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
+import { FileViewer } from "./file-viewer/file-viewer.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { MediaViewer } from "./media-viewer/media-viewer.tsx";
 import { mountWith } from "./story-support/mount.tsx";
@@ -543,6 +544,16 @@ test("the next picture is read with its place", async () => {
     <MediaViewer aria-label="Pictures" items={items} value={value} />
   ));
   expect(await hear(() => set("2"))).toEqual(["next: Porto 2 of 2"]);
+});
+
+test("a file that cannot be shown is said after one that can", async () => {
+  const set = show("notes.txt", (name) => <FileViewer name={name} src="data:text/plain,Hello" />);
+  await vi.waitFor(() =>
+    expect(document.querySelector(".culmen-file-viewer")!.getAttribute("data-state")).toBe("ready"),
+  );
+  expect(await hear(() => set("lease.docx"))).toEqual([
+    expect.stringMatching(/^next: .*lease\.docx/),
+  ]);
 });
 
 test("the review bar of a document says the change that a person moves to", async () => {
