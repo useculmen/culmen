@@ -62,6 +62,7 @@ const freeText = {
   progress: ".culmen-progress__label",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
+  prose: ".culmen-prose",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
   "run-timeline": ".culmen-run-timeline__title, .culmen-run-timeline__agent",
