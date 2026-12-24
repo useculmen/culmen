@@ -12,13 +12,12 @@ import { useContext } from "solid-js";
 import { StatusBadge } from "../desk/columns.tsx";
 import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
-import { addressOf } from "../desk/route.ts";
 import type { Customer } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
 import { PageTitle } from "./title.tsx";
 
 export function CustomerPage(props: { customer: Customer }) {
-  const { orders } = useContext(DeskContext);
+  const { orders, linkTo } = useContext(DeskContext);
   const theirs = () => orders.all().filter(({ customerId }) => customerId === props.customer.id);
   const spent = () =>
     theirs()
@@ -42,7 +41,7 @@ export function CustomerPage(props: { customer: Customer }) {
                 header: "Order",
                 sortable: true,
                 cell: (order) => (
-                  <Link href={addressOf({ page: "order", id: order.id })}>{order.id}</Link>
+                  <Link {...linkTo({ page: "order", id: order.id })}>{order.id}</Link>
                 ),
               },
               {

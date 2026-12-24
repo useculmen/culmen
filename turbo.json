@@ -10,7 +10,7 @@
         "!**/__screenshots__/**",
         "!.storybook/**"
       ],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", "src/routeTree.gen.ts"]
     },
     "@culmen/mcp#build": {
       "dependsOn": ["^build"],

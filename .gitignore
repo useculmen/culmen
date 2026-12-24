@@ -8,3 +8,5 @@ packages/solid/skills
 packages/solid/docs
 packages/react/skills
 packages/react/docs
+routeTree.gen.ts
+.output

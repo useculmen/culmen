@@ -23,7 +23,12 @@ import { filterFields, groupings, savedViews } from "../desk/views.ts";
 import { PageTitle } from "./title.tsx";
 
 export function OrdersPage() {
-  const { orders, view } = useContext(DeskContext);
+  const { orders, view, linkTo } = useContext(DeskContext);
+  const linkedColumns = columns.map((column) =>
+    column.key === "id"
+      ? { ...column, href: ({ id }: Order) => linkTo({ page: "order", id }) }
+      : column,
+  );
   const found = () =>
     orders
       .all()
@@ -75,7 +80,7 @@ export function OrdersPage() {
       <DataGrid
         aria-label={`Orders, ${view.saved().label}`}
         source={orders.source}
-        columns={columns}
+        columns={linkedColumns}
         staged={orders.staged}
         filters={view.shown().filters}
         sort={view.shown().sorts[0] ?? null}

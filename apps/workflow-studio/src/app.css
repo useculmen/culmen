@@ -1,0 +1,89 @@
+body {
+  margin: 0;
+}
+
+.page {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--culmen-space-2) var(--culmen-space-4);
+  padding: var(--culmen-space-2) var(--culmen-space-4);
+}
+
+.bar h1 {
+  flex: 1 0 12rem;
+}
+
+.push {
+  margin-inline-end: auto;
+}
+
+.main,
+.panel {
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+.build,
+.scroll {
+  box-sizing: border-box;
+  block-size: 100%;
+  padding: var(--culmen-space-2) var(--culmen-space-4) var(--culmen-space-4);
+  overflow: auto;
+}
+
+.build {
+  display: flex;
+  flex-direction: column;
+  gap: var(--culmen-space-3);
+}
+
+.canvas-and-settings {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--culmen-space-4);
+}
+
+.canvas {
+  flex: 999 1 min(100%, 34rem);
+  min-block-size: 24rem;
+}
+
+.settings {
+  flex: 1 1 min(100%, 18rem);
+  align-self: start;
+}
+
+.result {
+  padding: var(--culmen-space-3);
+  border-radius: var(--culmen-radius-control);
+  background: var(--culmen-color-bg-hover);
+}
+
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--culmen-space-3);
+}
+
+.answers {
+  max-block-size: 60dvh;
+}
+
+@media (max-width: 56rem) {
+  .canvas-and-settings {
+    align-content: start;
+  }
+
+  .canvas {
+    block-size: 45dvh;
+    min-block-size: 16rem;
+  }
+}

@@ -2,14 +2,13 @@ import "@culmen/css/diff-view.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/tool-call.css";
-import type { MessagePart } from "@culmen/core";
+import { createPatch, type MessagePart } from "@culmen/core";
 import type { RunState } from "@culmen/core/engines/runs";
 import { DiffView } from "@culmen/solid/diff-view";
 import { Markdown } from "@culmen/solid/markdown";
 import { Message } from "@culmen/solid/message";
 import { ToolCall } from "@culmen/solid/tool-call";
 import { For, Match, Show, Switch } from "solid-js";
-import { patchOf } from "./patch.ts";
 
 const asText = (part: MessagePart) => (part.type === "text" ? part : undefined);
 const asToolCall = (part: MessagePart) => (part.type === "tool-call" ? part : undefined);
@@ -45,7 +44,12 @@ export function Work(props: { run: RunState }) {
       <For each={props.run.artifacts} keyed={(artifact) => `${artifact.id}/${artifact.version}`}>
         {(artifact) => (
           <Show when={artifact().change}>
-            {(change) => <DiffView fileName={artifact().title} patch={patchOf(change())} />}
+            {(change) => (
+              <DiffView
+                fileName={artifact().title}
+                patch={createPatch(change().oldText ?? "", change().newText)}
+              />
+            )}
           </Show>
         )}
       </For>

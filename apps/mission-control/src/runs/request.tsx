@@ -6,8 +6,6 @@ import {
   planReviewRow,
   type Answer,
   type ApprovalDecision,
-  type ApprovalOption,
-  type ApprovalRequest as ApprovalRequestData,
   type RunRequest,
   type RunState,
 } from "@culmen/core/engines/runs";
@@ -21,22 +19,6 @@ import { FleetContext } from "../fleet/fleet.ts";
 export const openRequest = (run: RunState, chosen: string | null): RunRequest | undefined => {
   const open = run.requests.filter((entry) => isRequestOpen(entry, Date.now()));
   return (open.find(({ request }) => request.id === chosen) ?? open[0])?.request;
-};
-
-const choicesOf = ({ options }: ApprovalRequestData) => {
-  const find = (decision: ApprovalDecision, isLasting?: boolean) =>
-    options?.find(
-      (option) =>
-        option.decision === decision &&
-        (isLasting === undefined || Boolean(option.lasting) === isLasting),
-    );
-  const once = find("approve", false);
-  return {
-    approve: once ?? find("approve"),
-    always: once && find("approve", true),
-    revise: find("revise"),
-    deny: find("deny"),
-  };
 };
 
 export const isPlan = (request: RunRequest | undefined) =>
@@ -60,8 +42,8 @@ export function OpenRequest(props: { run: RunState; request: RunRequest; onAnswe
   const answer = (given: Answer) => {
     if (fleet.answer(props.run.id, props.request.id, given)) props.onAnswered();
   };
-  const decide = (decision: ApprovalDecision, option?: ApprovalOption) =>
-    answer({ kind: "approval", decision, ...(option && { optionId: option.id }) });
+  const decide = (decision: ApprovalDecision, optionId?: string) =>
+    answer({ kind: "approval", decision, ...(optionId && { optionId }) });
   return (
     <Switch>
       <Match when={review()}>
@@ -79,35 +61,20 @@ export function OpenRequest(props: { run: RunState; request: RunRequest; onAnswe
         )}
       </Match>
       <Match when={approval()}>
-        {(open) => {
-          const choices = createMemo(() => choicesOf(open()));
-          const more = createMemo(() => {
-            const { approve, always, revise, deny } = choices();
-            return {
-              ...(approve && { approveLabel: approve.label }),
-              ...(deny && { denyLabel: deny.label }),
-              ...(always && {
-                alwaysAllowLabel: always.label,
-                onAlwaysAllow: () => decide("approve", choices().always),
-              }),
-              ...(revise && {
-                reviseLabel: revise.label,
-                onRevise: () => decide("revise", choices().revise),
-              }),
-            };
-          });
-          return (
-            <ApprovalRequest
-              {...more()}
-              title={`${open().title}?`}
-              risk={open().effect === "consequential" ? "high" : "low"}
-              onApprove={() => decide("approve", choices().approve)}
-              onDeny={() => decide("deny", choices().deny)}
-            >
-              {open().detail}
-            </ApprovalRequest>
-          );
-        }}
+        {(open) => (
+          <ApprovalRequest
+            {...(open().options && {
+              options: open().options!,
+              onRevise: (optionId?: string) => decide("revise", optionId),
+            })}
+            title={`${open().title}?`}
+            risk={open().effect === "consequential" ? "high" : "low"}
+            onApprove={(_, optionId) => decide("approve", optionId)}
+            onDeny={(optionId) => decide("deny", optionId)}
+          >
+            {open().detail}
+          </ApprovalRequest>
+        )}
       </Match>
       <Match when={question()}>
         {(open) => (
