@@ -1,3 +1,4 @@
+import { errorIcon } from "@culmen/icons";
 import { defineSpec } from "../spec.ts";
 
 const item = (field: string, message: string) =>
@@ -11,6 +12,7 @@ export default defineSpec({
     "Lists every error in a form at the top of it after a failed submit. Each error links to its field, and the summary takes focus when it appears so the errors are read out.",
   parts: {
     root: { element: "div" },
+    icon: { element: "svg" },
     title: { element: "h2" },
     list: { element: "ul" },
     item: { element: "li" },
@@ -18,7 +20,7 @@ export default defineSpec({
   },
   props: {},
   markup: {
-    html: `<div class="culmen-error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title"><h2 class="culmen-error-summary__title" id="error-summary-title"></h2><ul class="culmen-error-summary__list">${item("email", "Enter an email address, like name@example.com")}${item("start", "Enter a start time")}<li class="culmen-error-summary__item">Your session ran out, so sign in again</li></ul></div>`,
+    html: `<div class="culmen-error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title"><svg class="culmen-icon culmen-error-summary__icon" data-size="md" aria-hidden="true"><use href="#${errorIcon.name}"></use></svg><h2 class="culmen-error-summary__title" id="error-summary-title"></h2><ul class="culmen-error-summary__list">${item("email", "Enter an email address, like name@example.com")}${item("start", "Enter a start time")}<li class="culmen-error-summary__item">Your session ran out, so sign in again</li></ul></div>`,
     slots: { title: ".culmen-error-summary__title" },
     attributes: {},
   },
@@ -26,7 +28,7 @@ export default defineSpec({
   cssVars: [
     "--culmen-error-summary-bg",
     "--culmen-error-summary-border",
-    "--culmen-error-summary-title",
+    "--culmen-error-summary-icon",
   ],
   keyboard: {
     Tab: "move through the links",

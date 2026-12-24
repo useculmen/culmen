@@ -2,8 +2,10 @@
 
 import { errorSummaryMessages } from "@culmen/core";
 import { focusField } from "@culmen/core/controls";
+import { errorIcon } from "@culmen/icons";
 import { useEffect, useId, useMemo, useRef } from "react";
 import { classes } from "../classes.ts";
+import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import type { ErrorSummaryError, ErrorSummaryProps } from "./types.ts";
@@ -44,6 +46,7 @@ export function ErrorSummary({
       tabIndex={-1}
       aria-labelledby={titleId}
     >
+      <Icon className="culmen-error-summary__icon" icon={errorIcon} decorative />
       <h2 className="culmen-error-summary__title" id={titleId}>
         {title ?? t("errorSummary.title")}
       </h2>
