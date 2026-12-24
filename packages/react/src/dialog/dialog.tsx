@@ -10,7 +10,7 @@ import {
   DialogTitle as DialogTitlePart,
   DialogTrigger as DialogTriggerPart,
 } from "@ui-sdk/react/dialog";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, use, useEffect, useState } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -43,7 +43,7 @@ export function Root({ closeOnOutsidePress, onOpenChange, ...rest }: DialogRootP
 }
 
 function StartUnchanged() {
-  const setChanged = useContext(Changed);
+  const setChanged = use(Changed);
   useEffect(() => setChanged(false), [setChanged]);
   return null;
 }
@@ -82,7 +82,7 @@ export function Content({
   onInput,
   ...rest
 }: DialogContentProps) {
-  const setChanged = useContext(Changed);
+  const setChanged = use(Changed);
   return (
     <DialogContentPart
       {...rest}

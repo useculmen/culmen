@@ -11,6 +11,8 @@ import type { ChosenModels, ModelPickerProps } from "./types.ts";
 const toList = (value: string | readonly string[] | null | undefined): readonly string[] =>
   typeof value === "string" ? [value] : (value ?? []);
 
+const loadList = () => import("./model-list.tsx");
+
 export function ModelPicker<Multiple extends boolean = false>({
   size = "md",
   disabled = false,
@@ -32,7 +34,7 @@ export function ModelPicker<Multiple extends boolean = false>({
   const { locale, t } = useMessages(modelPickerMessages);
   const [own, setOwn] = useState(() => toList(defaultValue));
   const button = useRef<HTMLButtonElement>(null);
-  const { open, loaded, close, trigger } = useLazyMenu(button, () => import("./model-list.tsx"));
+  const { open, loaded, close, trigger } = useLazyMenu(button, loadList);
   const attach = useMemo(() => mergeRefs(button, ref), [ref]);
   const chosen = value === undefined ? own : toList(value);
   const labels = chosen.map((id) => models.find((model) => model.value === id)?.label ?? id);

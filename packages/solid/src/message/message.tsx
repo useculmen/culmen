@@ -1,6 +1,12 @@
 import { createEffect, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { messageMessages, readTime, type MessageTime, type SpecProps } from "@culmen/core";
+import {
+  dateFormat,
+  messageMessages,
+  readTime,
+  type MessageTime,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/message";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -24,7 +30,7 @@ export interface MessageProps
 
 function Time(props: { value: Date; locale: string | undefined }) {
   const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(props.locale, options).format(props.value);
+    dateFormat(props.locale, options).format(props.value);
   return (
     <time
       class="culmen-message__time"

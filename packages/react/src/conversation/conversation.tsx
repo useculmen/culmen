@@ -2,7 +2,7 @@
 
 import { announceMessages, conversationMessages, followScroll, scrollToEnd } from "@culmen/core";
 import { arrowDownIcon } from "@culmen/icons";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { classes } from "../classes.ts";
 import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -20,14 +20,12 @@ export function Conversation({
   ...rest
 }: ConversationProps) {
   const words = useMessages(conversationMessages);
-  const latest = useRef(words);
   const [away, setAway] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(viewport, ref), [ref]);
-  useLayoutEffect(() => {
-    latest.current = words;
-  });
+  const translate = useEffectEvent((...given: Parameters<typeof words.t>) => words.t(...given));
+  const localeNow = useEffectEvent(() => words.locale);
   useLayoutEffect(() => {
     const stopFollowing = followScroll(viewport.current!, content.current!, (following) =>
       setAway(!following),
@@ -37,15 +35,7 @@ export function Conversation({
       setAway(false);
     };
   }, []);
-  useEffect(
-    () =>
-      announceMessages(
-        content.current!,
-        ((key, ...values) => latest.current.t(key, ...values)) as typeof words.t,
-        () => latest.current.locale,
-      ),
-    [],
-  );
+  useEffect(() => announceMessages(content.current!, translate as typeof words.t, localeNow), []);
   return (
     <div
       className={classes("culmen-conversation", className)}

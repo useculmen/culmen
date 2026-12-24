@@ -13,6 +13,7 @@ permissions:
 catalogMode: strict
 minimumReleaseAge: 1440
 catalog:
+  "@babel/core": 7.29.21
   "@changesets/cli": 3.2.0
   "@guidepup/guidepup": 0.41.1
   "@guidepup/setup": 0.30.0
@@ -27,6 +28,7 @@ catalog:
   "@terrazzo/cli": 2.11.0
   "@terrazzo/plugin-css": 2.11.0
   "@terrazzo/token-tools": 2.11.0
+  "@types/babel__core": 7.20.5
   "@types/d3-scale": 4.0.9
   "@types/d3-shape": 3.2.0
   "@types/node": 26.6.12
@@ -38,6 +40,7 @@ catalog:
   "@ui-sdk/solid": 0.1.0-beta.26
   "@vitest/browser-playwright": 5.1.2
   "axe-core": 4.14.1
+  "babel-plugin-react-compiler": 1.0.0
   "colorjs.io": 0.7.1
   "d3-scale": 4.0.3
   "d3-shape": 3.2.1
@@ -82,8 +85,8 @@ catalogs:
     "@solidjs/web": "^2.0.0"
     "@tanstack/form-core": "^1.33.6"
     "mermaid": "^13.0.0"
-    "react": "^19.0.0"
-    "react-dom": "^19.0.0"
+    "react": "^19.3.0"
+    "react-dom": "^19.3.0"
     "solid-js": "^2.0.0"
     "temml": ">=0.14.0"
     "three": ">=0.187.0"

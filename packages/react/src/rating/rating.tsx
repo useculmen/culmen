@@ -225,15 +225,14 @@ export function Rating({
     const score = Number((value === undefined ? chosen : value) ?? 0);
     return <Score {...part} value={score} onReset={() => setKept(undefined)} />;
   }
+  const describedBy = classes(
+    isDescribed ? `${id}-description` : undefined,
+    present(error) ? `${id}-error` : undefined,
+  );
   return (
     <Stars
       {...part}
-      describedBy={
-        classes(
-          isDescribed ? `${id}-description` : undefined,
-          present(error) ? `${id}-error` : undefined,
-        ) || undefined
-      }
+      describedBy={describedBy || undefined}
       error={error}
       required={required}
       disabled={disabled}
