@@ -22,7 +22,9 @@ export const Indeterminate: Story = {
   args: { indeterminate: true, children: "All notifications" },
 };
 
-export const Invalid: Story = { args: { invalid: true, required: true } };
+export const Invalid: Story = {
+  args: { invalid: true, required: true, error: "Choose this to go on." },
+};
 
 export const Disabled: Story = {
   render: (args) => (

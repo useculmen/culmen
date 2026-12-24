@@ -18,6 +18,7 @@ export interface CheckboxProps
   indeterminate?: boolean;
   onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
   description?: JSX.Element;
+  error?: JSX.Element;
   children: JSX.Element;
 }
 
@@ -46,10 +47,17 @@ export function Checkbox(props: CheckboxProps) {
     "class",
     "children",
     "description",
+    "error",
   );
   const id = createUniqueId();
   const description = children(() => merged.description);
+  const error = children(() => merged.error);
   const hasDescription = () => description() !== undefined;
+  const hasError = () => error() !== undefined;
+  const detailIds = () =>
+    [hasDescription() && `${id}-description`, hasError() && `${id}-error`]
+      .filter(Boolean)
+      .join(" ");
   let input!: HTMLInputElement;
   createEffect(
     () => merged.indeterminate,
@@ -72,8 +80,8 @@ export function Checkbox(props: CheckboxProps) {
         class="culmen-checkbox__input"
         required={merged.required}
         disabled={merged.disabled}
-        {...(hasDescription()
-          ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-description` }
+        {...(detailIds()
+          ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds() }
           : {})}
         aria-invalid={merged.invalid ? "true" : undefined}
         onChange={(event) => {
@@ -86,12 +94,17 @@ export function Checkbox(props: CheckboxProps) {
           if (typeof merged.onChange === "function") merged.onChange(event);
         }}
       />
-      <span class="culmen-checkbox__label" id={hasDescription() ? `${id}-label` : undefined}>
+      <span class="culmen-checkbox__label" id={detailIds() ? `${id}-label` : undefined}>
         {merged.children}
       </span>
       <Show when={hasDescription()}>
         <span class="culmen-checkbox__description" id={`${id}-description`}>
           {description()}
+        </span>
+      </Show>
+      <Show when={hasError()}>
+        <span class="culmen-checkbox__error" id={`${id}-error`}>
+          {error()}
         </span>
       </Show>
     </label>

@@ -17,11 +17,16 @@ export function Checkbox({
   onChange,
   className,
   description,
+  error,
   children,
   ...rest
 }: CheckboxProps) {
   const id = useId();
   const hasDescription = present(description);
+  const hasError = present(error);
+  const detailIds = [hasDescription && `${id}-description`, hasError && `${id}-error`]
+    .filter(Boolean)
+    .join(" ");
   const own = useRef<HTMLInputElement>(null);
   const attach = useMemo(() => mergeRefs(own, ref), [ref]);
   useLayoutEffect(() => {
@@ -43,9 +48,7 @@ export function Checkbox({
         ref={attach}
         type="checkbox"
         className="culmen-checkbox__input"
-        {...(hasDescription
-          ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-description` }
-          : {})}
+        {...(detailIds ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds } : {})}
         aria-invalid={invalid ? "true" : undefined}
         onChange={(event) => {
           const input = event.currentTarget;
@@ -57,12 +60,17 @@ export function Checkbox({
           onChange?.(event);
         }}
       />
-      <span className="culmen-checkbox__label" id={hasDescription ? `${id}-label` : undefined}>
+      <span className="culmen-checkbox__label" id={detailIds ? `${id}-label` : undefined}>
         {children}
       </span>
       {hasDescription && (
         <span className="culmen-checkbox__description" id={`${id}-description`}>
           {description}
+        </span>
+      )}
+      {hasError && (
+        <span className="culmen-checkbox__error" id={`${id}-error`}>
+          {error}
         </span>
       )}
     </label>
