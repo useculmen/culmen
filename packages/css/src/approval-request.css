@@ -9,7 +9,7 @@
     --culmen-approval-request-icon: var(--culmen-color-accent-border);
     --culmen-approval-request-border: color-mix(
       in oklab,
-      var(--culmen-approval-request-icon) 30%,
+      var(--culmen-approval-request-icon) calc(100% * var(--culmen-edge-strength)),
       var(--culmen-approval-request-bg)
     );
     --culmen-approval-request-approve-bg: var(--culmen-color-accent-bg);

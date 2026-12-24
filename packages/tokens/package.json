@@ -18,6 +18,7 @@
     "*.css"
   ],
   "exports": {
+    "./contrast.css": "./dist/contrast.css",
     "./define-theme": "./src/define-theme.ts",
     "./fonts/*.woff2": "./fonts/*.woff2",
     "./tailwind.css": "./src/tailwind.css",
@@ -26,6 +27,7 @@
   },
   "publishConfig": {
     "exports": {
+      "./contrast.css": "./dist/contrast.css",
       "./define-theme": {
         "types": "./dist/define-theme.d.ts",
         "default": "./dist/define-theme.js"

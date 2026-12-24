@@ -1,6 +1,6 @@
 @layer culmen.components {
   .culmen-range-slider {
-    --culmen-range-slider-fill: var(--culmen-color-accent-border);
+    --culmen-range-slider-fill: var(--culmen-color-accent-filled);
     --culmen-range-slider-track: var(--culmen-color-border-default);
     --culmen-range-slider-thumb-size: 1.25rem;
 
@@ -16,7 +16,7 @@
     line-height: var(--culmen-font-line-height-normal);
 
     &[data-invalid] {
-      --culmen-range-slider-fill: var(--culmen-color-danger-border);
+      --culmen-range-slider-fill: var(--culmen-color-danger-filled);
     }
   }
 
