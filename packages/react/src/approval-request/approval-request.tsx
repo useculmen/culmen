@@ -69,7 +69,11 @@ export function ApprovalRequest({
     setEditing(false);
   }
   const [answered, setAnswered] = useState({ status, request: received });
-  if (answered.status !== status) setAnswered({ status, request: received });
+  if (answered.status !== status)
+    setAnswered({
+      status,
+      request: answered.status === "sending" && status === "failed" ? answered.request : received,
+    });
   const hasFailed = status === "failed" && answered.request === received;
   const refused = targetStatus === "outdated" || targetStatus === "missing";
   const retry = hasFailed && !(refused && decision === "approve") ? onRetry : undefined;

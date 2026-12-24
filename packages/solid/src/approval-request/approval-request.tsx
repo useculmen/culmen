@@ -142,7 +142,13 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const [confirming, setConfirming] = createSignal<string>();
   const armed = () => (careful() ? confirming() : undefined);
   const answered = createMemo<{ status: ApprovalStatus; request: string }>((last) =>
-    last?.status === merged.status ? last : { status: merged.status, request: request() },
+    last?.status === merged.status
+      ? last
+      : {
+          status: merged.status,
+          request:
+            last?.status === "sending" && merged.status === "failed" ? last.request : request(),
+        },
   );
   const hasFailed = () => merged.status === "failed" && answered().request === request();
   const retry = () =>

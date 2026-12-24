@@ -144,13 +144,14 @@ test("an answer that got a new label needs both presses again", async () => {
 
 test("does not send an answer again for an action that changed since", () => {
   const [action, setAction] = createSignal("rm a");
+  const [status, setStatus] = createSignal<"sending" | "failed">("sending");
   const container = document.body.appendChild(document.createElement("div"));
   const dispose = render(
     () => (
       <ApprovalRequest
         title="Allow run_command to run?"
         action={action()}
-        status="failed"
+        status={status()}
         decision="approve"
         onApprove={() => {}}
         onDeny={() => {}}
@@ -161,8 +162,17 @@ test("does not send an answer again for an action that changed since", () => {
   );
   flush();
   const part = (name: string) => container.querySelector(`.culmen-approval-request__${name}`);
+  setStatus("failed");
+  flush();
   expect(part("retry")).not.toBeNull();
   setAction("rm b");
+  flush();
+  expect([part("retry"), part("status")]).toEqual([null, null]);
+  setStatus("sending");
+  flush();
+  setAction("rm c");
+  flush();
+  setStatus("failed");
   flush();
   expect([part("retry"), part("status")]).toEqual([null, null]);
   expect(part("approve")!.hasAttribute("aria-disabled")).toBe(false);

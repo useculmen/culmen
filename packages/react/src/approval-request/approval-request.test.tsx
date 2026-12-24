@@ -132,12 +132,11 @@ const part = (name: string) => document.querySelector(`.culmen-approval-request_
 
 test("does not send an answer again for an action that changed since", () => {
   const { dispose, set } = mountWith(
-    "rm a",
-    (action) => (
+    { action: "rm a", status: "sending" as "sending" | "failed" },
+    (request) => (
       <ApprovalRequest
         title="Allow run_command to run?"
-        action={action}
-        status="failed"
+        {...request}
         decision="approve"
         onApprove={() => {}}
         onDeny={() => {}}
@@ -146,8 +145,13 @@ test("does not send an answer again for an action that changed since", () => {
     ),
     document.body,
   );
+  set({ action: "rm a", status: "failed" });
   expect(part("retry")).not.toBeNull();
-  set("rm b");
+  set({ action: "rm b", status: "failed" });
+  expect([part("retry"), part("status")]).toEqual([null, null]);
+  set({ action: "rm b", status: "sending" });
+  set({ action: "rm c", status: "sending" });
+  set({ action: "rm c", status: "failed" });
   expect([part("retry"), part("status")]).toEqual([null, null]);
   expect(part("approve")!.hasAttribute("aria-disabled")).toBe(false);
   dispose();
