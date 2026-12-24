@@ -388,6 +388,21 @@ export function describePivotTable(render: Render, { scripted = true } = {}) {
       expect(headers()[0]).toBe("Group");
     });
 
+    test("offers no step past the first or the last place", async () => {
+      const { field, press } = await mount();
+      for (const [at, off, on] of [
+        [0, "Move earlier", "Move later"],
+        [1, "Move later", "Move earlier"],
+      ] as const) {
+        await userEvent.click(field("rows", at));
+        await vi.waitFor(() => expect(openMenu()).not.toBe(null));
+        expect(choice(off).ariaDisabled).toBe("true");
+        expect(choice(on).ariaDisabled).not.toBe("true");
+        await press("{Escape}");
+        await vi.waitFor(() => expect(openMenu()).toBe(null));
+      }
+    });
+
     test("does it all from the keyboard", async () => {
       const { field, fields, press } = await mount();
       field("rows", 0).focus();

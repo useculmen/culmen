@@ -1,4 +1,5 @@
 import type { CommentThread, FileChange, RunRow, RunTimelineRow } from "@culmen/core";
+import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
@@ -16,6 +17,7 @@ import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { Message } from "./message/message.tsx";
 import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
+import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
@@ -347,4 +349,27 @@ test("FileChanges draws only the file that changed", async () => {
   ));
   expect(timesDrawn(await set(fileChanges(1)), "File")).toEqual([0]);
   expect(timesDrawn(await set(fileChanges(2)), "File")).toEqual([1]);
+});
+
+const pivotFields = () => [
+  { key: "shop", label: "Shop" },
+  { key: "sold", label: "Sold", type: "number" as const },
+];
+
+test("PivotTable draws only itself for equal fields in new objects", async () => {
+  const source = createMemoryPivot({ rows: ten.map((sold) => ({ shop: `Shop ${sold}`, sold })) });
+  const layout: PivotLayout = {
+    rows: ["shop"],
+    columns: [],
+    measures: [{ key: "sold", summary: "sum" }],
+  };
+  const set = await show(pivotFields(), (given) => (
+    <PivotTable aria-label="Sales" source={source} fields={given} layout={layout} />
+  ));
+  await expect.poll(() => host.textContent).toContain("Shop 9");
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await set(pivotFields());
+  expect(timesDrawn(drawn, "PivotTable", "PivotFields", "GridHead", "CellView")).toEqual([
+    1, 0, 0, 0,
+  ]);
 });
