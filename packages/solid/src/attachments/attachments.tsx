@@ -155,7 +155,7 @@ export function Attachments(props: AttachmentsProps) {
           </For>
         </ul>
       </Show>
-      <LiveRegion topic={announcement()}>
+      <LiveRegion>
         <Show when={announcement()} keyed>
           {(messages) => <For each={messages}>{(message) => <p>{message}</p>}</For>}
         </Show>
