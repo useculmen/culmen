@@ -42,6 +42,7 @@ const notInReact = new Set([
   "prompt-editor",
   "query-builder",
   "question",
+  "request-form",
   "request-inbox",
   "resource-timeline",
   "scheduler",
