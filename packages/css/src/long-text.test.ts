@@ -66,6 +66,7 @@ const freeText = {
   "response-compare": ".culmen-response-compare__name, .culmen-response-compare__body",
   "run-tree": ".culmen-run-tree__title",
   rating: ".culmen-rating__label, .culmen-rating__description",
+  "scope-switcher": ".culmen-scope-switcher__name",
   "segmented-control": ".culmen-segmented-control__label, .culmen-segmented-control__text",
   "segmented-bar": ".culmen-segmented-bar__label",
   "shortcut-list": ".culmen-shortcut-list__description",

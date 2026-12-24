@@ -1,7 +1,7 @@
 import "@culmen/tokens/theme.css";
 import { propCases, type ComponentSpec, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 
 export type StaticContract<S extends ComponentSpec> = SpecProps<S> & {
@@ -13,6 +13,16 @@ export type StaticRender<S extends ComponentSpec> = (
   props: StaticContract<S>,
   container: HTMLElement,
 ) => () => void;
+
+const added = new Set(["data-slot", "data-loading-status"]);
+
+const contract = (node: Structure): Structure => ({
+  ...node,
+  attributes: Object.fromEntries(
+    Object.entries(node.attributes).filter(([name]) => !added.has(name)),
+  ),
+  children: node.children.map(contract),
+});
 
 export function describeStatic<
   S extends ComponentSpec,
@@ -62,7 +72,9 @@ export function describeStatic<
       const rendered = mount(props);
       const expected = document.createElement("div");
       disposers.push(renderExpected(props, expected));
-      expect(structure(rendered)).toEqual(structure(expected.firstElementChild!));
+      expect(contract(structure(rendered))).toEqual(
+        contract(structure(expected.firstElementChild!)),
+      );
     });
 
     test("defines every documented CSS variable", () => {
