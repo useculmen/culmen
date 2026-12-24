@@ -7,12 +7,14 @@ description: Build SolidJS 2 interfaces with Culmen components, tokens and CSS. 
 
 ## Setup
 
-1. Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `solid-js` and `@solidjs/web`.
+1. Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `@culmen/core`, `solid-js` and `@solidjs/web`.
 2. Import `@culmen/tokens/theme.css` once, at the app entry. It loads Mona Sans, so add no font. To use another typeface, override `--culmen-font-family-text` and `--culmen-font-family-heading` on the `.culmen` root.
 3. Import the stylesheet of each component you use: `@culmen/css/<name>.css`. A stylesheet already imports those of the components it renders.
 4. Put the `culmen` class on `<html>`. It follows the system color scheme. Set `data-mode="light"` or `data-mode="dark"` on it to fix the mode. On any other element, the page behind it stays white in dark mode and has to be colored by hand.
 5. Components draw their own icons with no setup. Where a component takes an icon, import it: `import { approvalIcon } from "@culmen/icons"`. Pick icons by meaning: `@culmen/icons/meanings` gives each name's meaning and search words. For an empty screen, put a scene in the media of `Empty`: `<Scene scene={noResultsScene} />`, with the scene from `@culmen/icons/scenes`. For onboarding, `@culmen/icons/3d/<name>.webp` is a 3D picture of the same icon, for 48 px and up. When a name is known only at run time, pass the name, such as `icon="approval"`: the first one that shows loads the drawings of every icon. For a file's type, use `icon={fileTypeIcon("src/app.tsx")}`, with `fileTypeIcon` from `@culmen/icons`.
 6. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
+7. To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/solid/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice.
+8. To use TanStack Form, install `@tanstack/form-core` and take `createForm`, `createField` and `useStore` from `@culmen/solid/tanstack-form`. `fieldProps(field())` from `@culmen/core/adapters/tanstack-form` gives a component its value, name and error, `checkedProps(field())` gives a Checkbox or Switch its name and state, and `formErrors` gives the errors of an ErrorSummary.
 
 ## Find the right component
 
