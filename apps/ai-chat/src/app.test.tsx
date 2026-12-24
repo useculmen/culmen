@@ -159,3 +159,16 @@ test("a chat can be renamed and deleted on a phone", async () => {
   await sidebar.click();
   await expect.element(page.getByRole("link", { name: "New chat" })).toBeVisible();
 });
+
+test("a prompt that starts like a file address is saved whole", async () => {
+  open();
+  await send("blob: what does it mean?");
+  await expect.element(page.getByText(/^This is a sample response/)).toBeVisible();
+  open(location.search);
+  await expect
+    .element(page.getByRole("heading", { level: 1, name: "blob: what does it mean?" }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("article").getByText("blob: what does it mean?"))
+    .toBeVisible();
+});

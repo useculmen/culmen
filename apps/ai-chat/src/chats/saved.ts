@@ -75,8 +75,8 @@ const read = (): Chat[] => {
   }
 };
 
-const withoutFileContents = (_: string, value: unknown) =>
-  typeof value === "string" && value.startsWith("blob:") ? undefined : value;
+const withoutFileContents = (name: string, value: unknown) =>
+  ["url", "preview"].includes(name) && String(value).startsWith("blob:") ? undefined : value;
 
 const change = (update: (chats: Chat[]) => Chat[]) => {
   try {
