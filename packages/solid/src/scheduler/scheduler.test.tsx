@@ -9,7 +9,7 @@ import { render } from "@solidjs/web";
 import { createSignal, flush, onCleanup } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { Scheduler, type ScheduledEvent } from "./scheduler.tsx";
+import { Scheduler, type ScheduledEvent, type SchedulerProps } from "./scheduler.tsx";
 
 describeScheduler((props, container) => {
   const dispose = render(() => <Scheduler {...schedulerFixture} {...props} />, container);
@@ -126,4 +126,31 @@ test("an event can be picked up while the app still saves another", async () => 
   drag("lunch", "none");
   flush();
   expect(part("lunch").hasAttribute("data-moving")).toBe(true);
+});
+
+const { timeZone: _, ...ownFixture } = schedulerFixture;
+
+const show = (
+  props: Partial<SchedulerProps<ScheduledEvent>>,
+  fixture: SchedulerProps<ScheduledEvent> = schedulerFixture,
+) => {
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = render(() => <Scheduler {...fixture} {...props} />, host);
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  const part = (id: string) => host.querySelector<HTMLElement>(`[data-span-id="${id}"]`)!;
+  return { host, part };
+};
+
+test("times are on the clock of the browser unless the app names a zone", () => {
+  const zone = vi
+    .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+    .mockReturnValue({ timeZone: "Asia/Kolkata" } as Intl.ResolvedDateTimeFormatOptions);
+  onTestFinished(() => zone.mockRestore());
+  expect(show({}, ownFixture).part("lunch").textContent).toContain("5:30");
+  expect(show({}).part("lunch").textContent).toContain("12:00");
 });

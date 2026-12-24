@@ -10,7 +10,7 @@ export default defineSpec({
   behavior: [
     "It fills its container and scrolls inside it, so give the container a height",
     "An event takes whole days when its start and end are dates, and its end is then the last day. Such events, and events of 24 hours or more, show above the hours",
-    "Times without an offset are on the clock of timeZone, which is UTC unless it is set. A move writes the new times the way the event had them",
+    "Times without an offset are on the clock of timeZone, which is the time zone of the browser unless it is set. On the server it is UTC, so set it when the page is drawn there. A move writes the new times the way the event had them",
     "Every way to move an event makes one change, which says where it was and where it goes. The app can refuse it, or call ask on the change when it has a question first, and make the change itself once that is answered. editable turns moving off, for all events or for some",
     "Pressing an event opens it with its times and a form to change them. Return more content, such as a link to its page, from children",
     "A finger scrolls the calendar instead of dragging an event, so on a touch screen an event moves with its form",

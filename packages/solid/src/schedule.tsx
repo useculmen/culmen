@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { Dynamic, isServer, type JSX } from "@solidjs/web";
 import { attributeChange, createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
   clockOf,
@@ -28,6 +28,7 @@ import {
   type Component,
 } from "solid-js";
 import { Button } from "./button/button.tsx";
+import { sharedConfig } from "solid-js/internal";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
 import type { SchedulerEditorProps } from "./scheduler/scheduler-editor.tsx";
@@ -67,7 +68,12 @@ export const press = (event: MouseEvent) =>
 
 export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
   const { locale } = useMessages(schedulerMessages);
-  const timeZone = () => props.timeZone ?? "UTC";
+const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const [ownZone, setOwnZone] = createSignal(
+    sharedConfig.hydrating || isServer ? "UTC" : localZone(),
+  );
+  const timeZone = () => props.timeZone ?? ownZone();
   const zone = () => ({ timeZone: timeZone() });
 
   const [clock, setClock] = createSignal<number | undefined>(undefined);
@@ -76,13 +82,11 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     const time = now();
     return time === undefined ? undefined : clockOf(time, zone()).date;
   });
-  const [ownDate, setOwnDate] = createSignal(
-    untrack(
-      () =>
-        props.defaultDate ??
-        clockOf(readTime(props.now ?? Date.now(), zone()) ?? Date.now(), zone()).date,
-    ),
-  );
+  const [ownDate, setOwnDate] = createSignal<string | undefined>(untrack(() => props.defaultDate));
+  const firstDate = createMemo(() => {
+    const time = untrack(() => (props.now === undefined ? undefined : readTime(props.now, zone())));
+    return clockOf(time ?? Date.now(), zone()).date;
+  });
   const [ownView, setOwnView] = createSignal<ScheduleView>(
     untrack(() => props.defaultView ?? "week"),
   );
@@ -93,6 +97,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
   onSettled(() => {
     if (props.now !== undefined) return;
     setClock(Date.now());
+    setOwnZone(localZone());
     const timer = setInterval(() => setClock(Date.now()), 60_000);
     return () => clearInterval(timer);
   });
@@ -110,7 +115,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     now,
     today,
     events,
-    date: () => props.date ?? ownDate(),
+    date: () => props.date ?? ownDate() ?? firstDate(),
     view: () => props.view ?? ownView(),
     views: () => props.views ?? scheduleViews,
     byId,

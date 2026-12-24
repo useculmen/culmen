@@ -13,6 +13,7 @@ import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export const schedulerFixture = {
   "aria-label": "Team calendar",
+  timeZone: "UTC",
   defaultDate: "2027-03-22",
   now: "2027-03-23T10:20",
   defaultEvents: [
