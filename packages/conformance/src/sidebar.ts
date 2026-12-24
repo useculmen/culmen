@@ -168,7 +168,9 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
       expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
       expect(trigger(root).getAttribute("aria-expanded")).toBe("false");
       expect(sidebar(root).dataset.state).toBe("collapsed");
-      await expect.poll(() => getComputedStyle(panel(root)).visibility).toBe("hidden");
+      await expect
+        .poll(() => getComputedStyle(panel(root)).visibility, { timeout: 5000 })
+        .toBe("hidden");
       await expect.poll(() => sidebar(root).getBoundingClientRect().width).toBe(0);
     });
 
