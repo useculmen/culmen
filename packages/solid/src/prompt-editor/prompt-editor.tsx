@@ -60,6 +60,7 @@ import {
   type PromptFormat,
   type PromptOption,
   type PromptRange,
+  type PromptChoices,
   type PromptValue,
   type QueuedPrompt,
   type SpecProps,
@@ -138,15 +139,15 @@ export interface PromptEditorProps
   value?: PromptValue;
   defaultValue?: PromptValue;
   onValueChange?: (value: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => void;
-  onSubmit?: (value: PromptValue, text: string) => void;
+  onSubmit?: (value: PromptValue, text: string, choices: PromptChoices) => void;
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
-  onQueue?: ((value: PromptValue, text: string) => void) | undefined;
+  onQueue?: ((value: PromptValue, text: string, choices: PromptChoices) => void) | undefined;
   onRemoveQueued?: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
   onEditQueued?: ((id: string) => void) | undefined;
   onSendQueued?: ((id: string) => void) | undefined;
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
-  onSteer?: ((value: PromptValue, text: string) => void) | undefined;
+  onSteer?: ((value: PromptValue, text: string, choices: PromptChoices) => void) | undefined;
   whileStreaming?: "queue" | "steer";
   transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
   dictate?:
@@ -561,7 +562,12 @@ export function PromptEditor(props: PromptEditorProps) {
       : wanted === "steer"
         ? merged.onSteer
         : merged.onQueue;
-    submit?.(current, promptToText(current));
+    const model = chosenModel();
+    submit?.(current, promptToText(current), {
+      attachments: merged.attachments,
+      tools: activeTools().filter((id) => merged.tools.some((tool) => tool.id === id)),
+      ...(model === undefined ? {} : { model }),
+    });
     improvement.end();
     listening?.abort();
     setRejected(undefined);
@@ -678,6 +684,8 @@ export function PromptEditor(props: PromptEditorProps) {
 
   const [ownTools, setOwnTools] = createSignal<readonly string[]>();
   const activeTools = () => merged.activeTools ?? ownTools() ?? merged.defaultActiveTools ?? [];
+  const [ownModel, setOwnModel] = createSignal<string>();
+  const chosenModel = () => merged.model ?? ownModel() ?? merged.models[0]?.value;
   const toggleTool = (id: string, on: boolean, event?: Event) => {
     const others = activeTools().filter((each) => each !== id);
     const ids = on ? [...others, id] : others;
@@ -1123,8 +1131,9 @@ export function PromptEditor(props: PromptEditorProps) {
                 value={merged.model}
                 defaultValue={merged.models[0]!.value}
                 onValueChange={(model, details) => {
-                  if (model === null) details.cancel();
-                  else merged.onModelChange?.(model, details);
+                  if (model === null) return details.cancel();
+                  merged.onModelChange?.(model, details);
+                  if (!details.canceled) setOwnModel(model);
                 }}
               />
             </Show>

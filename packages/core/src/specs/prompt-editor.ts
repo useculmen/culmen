@@ -13,6 +13,7 @@ export default defineSpec({
     "Given emoji, a button opens an EmojiPicker that inserts at the caret, and typing a colon and two letters, such as :ro, offers emoji by name. Both insert the character as text. The emoji load when they are first needed.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
+    "Sending, queueing and steering pass the files, the active tools and the chosen model with the message, so an app can keep them with a message that waits.",
     "A queued message can also be edited, moved and sent now, given onEditQueued, onQueueOrderChange and onSendQueued. Editing puts it in the field in one undo step, and the app takes it out of the queue. Sending now is for the app to do, with or without stopping the response.",
     "Given onSteer, a message can go into the response that streams. With onQueue as well, whileStreaming says what Enter does, Enter with Control or Command does the other, and a menu beside Stop offers both.",
     "Given tools, a plus button opens a menu with Attach files and the tools, each turned on or off. A tool that is on shows as a button beside it that turns it off.",
