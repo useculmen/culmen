@@ -1,6 +1,8 @@
+import "@culmen/css/approval-request.css";
 import "@culmen/css/button.css";
 import "@culmen/css/calendar.css";
 import "@culmen/css/card.css";
+import "@culmen/css/change-review.css";
 import "@culmen/css/date-range-picker.css";
 import "@culmen/css/description-list.css";
 import "@culmen/css/error-summary.css";
@@ -10,11 +12,22 @@ import "@culmen/css/native-select.css";
 import "@culmen/css/stepper.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
+import { blocks } from "@culmen/core";
+import { connectWebMcp } from "@culmen/core/adapters/webmcp";
+import {
+  createOperator,
+  defineAction,
+  type AppState,
+  type Operator,
+} from "@culmen/core/engines/bridge";
+import { isWaiting, type StagedChange } from "@culmen/core/engines/operate";
 import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
+import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { ApprovalRequest } from "../approval-request/approval-request.tsx";
 import { Button } from "../button/button.tsx";
 import { Card } from "../card/card.tsx";
+import { ChangeReview } from "../change-review/change-review.tsx";
 import { DateRangePicker } from "../date-range-picker/date-range-picker.tsx";
 import { DescriptionList } from "../description-list/description-list.tsx";
 import { ErrorSummary } from "../error-summary/error-summary.tsx";
@@ -34,27 +47,47 @@ const actions = (children: JSX.Element) => (
   </div>
 );
 
+function Page(props: {
+  current: number;
+  title: string;
+  onSubmit?: () => void;
+  children: JSX.Element;
+}) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        "grid-template-columns": "minmax(0, 32rem)",
+        "justify-content": "center",
+        "align-content": "start",
+        "min-block-size": "100dvh",
+        padding: "clamp(1rem, 4vw, 2rem)",
+        "box-sizing": "border-box",
+        background: "var(--culmen-color-bg-canvas)",
+        color: "var(--culmen-color-fg-default)",
+        "font-family": "var(--culmen-font-family-text)",
+      }}
+    >
+      <form
+        novalidate
+        style={stack}
+        onSubmit={(event) => {
+          event.preventDefault();
+          props.onSubmit?.();
+        }}
+      >
+        <Stepper steps={steps} current={props.current} aria-label="Leave request" />
+        <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>{props.title}</h1>
+        {props.children}
+      </form>
+    </div>
+  );
+}
+
 const page = (current: number, title: string, children: JSX.Element) => (
-  <div
-    style={{
-      display: "grid",
-      "grid-template-columns": "minmax(0, 32rem)",
-      "justify-content": "center",
-      "align-content": "start",
-      "min-block-size": "100dvh",
-      padding: "clamp(1rem, 4vw, 2rem)",
-      "box-sizing": "border-box",
-      background: "var(--culmen-color-bg-canvas)",
-      color: "var(--culmen-color-fg-default)",
-      "font-family": "var(--culmen-font-family-text)",
-    }}
-  >
-    <form novalidate style={stack} onSubmit={(event) => event.preventDefault()}>
-      <Stepper steps={steps} current={current} aria-label="Leave request" />
-      <h1 style={{ margin: 0, "font-size": "var(--culmen-font-size-600)" }}>{title}</h1>
-      {children}
-    </form>
-  </div>
+  <Page current={current} title={title}>
+    {children}
+  </Page>
 );
 
 const answers = [
@@ -191,4 +224,252 @@ export const FormReview: Story = {
         )}
       </>,
     ),
+};
+
+const teams = ["Design", "Platform", "Support"] as const;
+
+const questions = {
+  name: "Full name",
+  email: "Work email",
+  team: "Team",
+  firstDay: "First day",
+  lastDay: "Last day",
+  cover: "Cover",
+} as const;
+
+type Answer = keyof typeof questions;
+
+const fields = Object.keys(questions) as Answer[];
+
+const questionsOf: readonly (readonly Answer[])[] = [
+  ["name", "email", "team"],
+  ["firstDay", "lastDay", "cover"],
+  [],
+];
+
+const problemWith = (given: Record<Answer, string>, field: Answer) => {
+  const value = given[field].trim();
+  if (value === "") return `${questions[field]} is missing`;
+  if (field === "email" && !/^\S+@\S+$/.test(value)) return "Work email needs an @";
+  if (field === "lastDay" && value < given.firstDay) return "Last day is before the first day";
+  return undefined;
+};
+
+interface Request {
+  text: string;
+  answer: (ok: boolean) => void;
+}
+
+function RequestForAgents() {
+  const [given, setGiven] = createSignal<Record<Answer, string>>({
+    name: "",
+    email: "",
+    team: "",
+    firstDay: "",
+    lastDay: "",
+    cover: "",
+  });
+  const [current, setCurrent] = createSignal(0);
+  const [errors, setErrors] = createSignal<{ field: string; message: string }[]>([]);
+  const [sent, setSent] = createSignal(false);
+  const [asked, setAsked] = createSignal<readonly Request[]>([]);
+  const [open, setOpen] = createSignal<readonly StagedChange[]>([]);
+
+  const answer = (field: Answer, value: string) => setGiven((all) => ({ ...all, [field]: value }));
+  const problems = (among: readonly Answer[]) =>
+    among.flatMap((field) => {
+      const message = problemWith(given(), field);
+      return message ? [{ field, message }] : [];
+    });
+  const advance = () => {
+    const found = problems(current() === 2 ? fields : questionsOf[current()]!);
+    setErrors(found);
+    if (found.length > 0) return;
+    if (current() === 2) setSent(true);
+    else setCurrent(current() + 1);
+  };
+  const back = () => {
+    setErrors([]);
+    setCurrent(current() - 1);
+  };
+
+  const ask = (text: string, signal: AbortSignal) => {
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+    const request: Request = {
+      text,
+      answer: (ok) => {
+        setAsked((all) => all.filter((entry) => entry !== request));
+        resolve(ok);
+      },
+    };
+    setAsked((all) => [...all, request]);
+    signal.addEventListener("abort", () => queueMicrotask(() => request.answer(false)), {
+      once: true,
+    });
+    return promise;
+  };
+  const [operator, setOperator] = createSignal<Operator>();
+  const { readRequest, fillRequest, sendRequest } = blocks.form.actions;
+  const stateOf = (field: Answer): AppState<string> => ({
+    key: field,
+    label: questions[field],
+    read: () => given()[field],
+    write: (value) => answer(field, value),
+  });
+  onSettled(() => {
+    const made = createOperator({
+      allow: ({ confirm }, { signal }) => confirm === undefined || ask(confirm, signal),
+    });
+    const { changes, offer, destroy } = made;
+    setOperator(() => made);
+    changes.subscribe(() => setOpen(changes.changes().filter(isWaiting)));
+    offer({
+      readRequest: defineAction(readRequest, () => ({
+        answers: given(),
+        step: steps[current()]!.label,
+        missing: problems(fields).map(({ message }) => message),
+        sent: sent(),
+      })),
+      fillRequest: defineAction(
+        {
+          ...fillRequest,
+          inputs: {
+            ...fillRequest.inputs,
+            team: { ...fillRequest.inputs.team, type: "option", options: teams },
+          },
+        },
+        async (inputs, { change }) => {
+          for (const field of fields) {
+            const value = inputs[field];
+            if (value !== undefined) await change(stateOf(field), value);
+          }
+          return { missing: problems(fields).map(({ message }) => message) };
+        },
+      ),
+      sendRequest: defineAction(sendRequest, () => {
+        const found = problems(fields);
+        if (found.length > 0) throw new Error(found.map(({ message }) => message).join(". "));
+        setSent(true);
+      }),
+    });
+    connectWebMcp(made);
+    return destroy;
+  });
+
+  const range = () => {
+    const { firstDay: start, lastDay: end } = given();
+    return start && end ? ([start, end] as const) : null;
+  };
+
+  return (
+    <Page
+      current={current()}
+      title={sent() ? "Request sent" : ["Your details", "Dates", "Check your answers"][current()]!}
+      onSubmit={advance}
+    >
+      <Show when={asked()[0]}>
+        {(request) => (
+          <ApprovalRequest
+            title={request().text}
+            onApprove={() => request().answer(true)}
+            onDeny={() => request().answer(false)}
+          >
+            An agent asks for this. Check the answers first.
+          </ApprovalRequest>
+        )}
+      </Show>
+      <Show when={open().length > 0}>
+        <ChangeReview
+          changes={open()}
+          onKeep={(ids) => void operator()!.changes.keep(ids)}
+          onUndo={(ids) => void operator()!.changes.undo(ids)}
+        />
+      </Show>
+      <Show when={errors().length > 0}>
+        <ErrorSummary errors={errors()} />
+      </Show>
+      <Show when={!sent()} fallback={<p>We send the decision to {given().email}.</p>}>
+        <Switch>
+          <Match when={current() === 0}>
+            <TextField
+              label={questions.name}
+              name="name"
+              autocomplete="name"
+              value={given().name}
+              onValueChange={(value) => answer("name", value)}
+              required
+            />
+            <TextField
+              label={questions.email}
+              type="email"
+              name="email"
+              autocomplete="email"
+              description="We send the decision here."
+              value={given().email}
+              onValueChange={(value) => answer("email", value)}
+              required
+            />
+            <NativeSelect
+              label={questions.team}
+              name="team"
+              placeholder="Choose a team"
+              items={teams}
+              value={given().team}
+              onValueChange={(value) => answer("team", value)}
+              required
+            />
+          </Match>
+          <Match when={current() === 1}>
+            <DateRangePicker
+              label="Leave dates"
+              startName="firstDay"
+              endName="lastDay"
+              locale="en-US"
+              today="2026-10-09"
+              defaultMonth="2026-10"
+              value={range()}
+              onValueChange={(value) => {
+                answer("firstDay", value?.[0] ?? "");
+                answer("lastDay", value?.[1] ?? "");
+              }}
+              required
+            />
+            <TextArea
+              label={questions.cover}
+              name="cover"
+              description="Who picks up your work while you are away?"
+              value={given().cover}
+              onValueChange={(value) => answer("cover", value)}
+              required
+            />
+          </Match>
+          <Match when={current() === 2}>
+            <DescriptionList.Root>
+              <For each={fields}>
+                {(field) => (
+                  <DescriptionList.Item term={questions[field]}>
+                    {given()[field]}
+                  </DescriptionList.Item>
+                )}
+              </For>
+            </DescriptionList.Root>
+          </Match>
+        </Switch>
+        {actions(
+          <>
+            <Show when={current() > 0} fallback={<span />}>
+              <Button type="button" variant="outline" startIcon="arrow-left" onClick={back}>
+                Back
+              </Button>
+            </Show>
+            <Button type="submit">{current() === 2 ? "Send request" : "Continue"}</Button>
+          </>,
+        )}
+      </Show>
+    </Page>
+  );
+}
+
+export const FormForAgents: Story = {
+  render: () => <RequestForAgents />,
 };
