@@ -67,6 +67,13 @@ test("steps once over changes at the same time", () => {
   expect(replay.step(9500, "previous")).toBe(9010);
 });
 
+test("steps only over the changes that the app shows", () => {
+  const { log } = recorded();
+  const replay = createRunReplay(log, { isStep: (event) => event.type === "run.status" });
+  expect(replay.step(100, "next")).toBe(130);
+  expect(replay.range()).toEqual({ start: 100, end: 9010 });
+});
+
 test("plays on, cuts long waits short and stops at the end", () => {
   const { replay } = recorded();
   expect(replay.advance(100, 25)).toBe(125);

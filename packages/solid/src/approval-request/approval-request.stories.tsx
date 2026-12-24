@@ -97,3 +97,23 @@ export const Editable: Story = {
     editable: true,
   },
 };
+
+export const AgentAnswers: Story = {
+  args: {
+    title: "Allow git_push to run?",
+    children: "Sends 2 commits to the shared repository.",
+    action: "git push",
+    actionLanguage: "sh",
+    rule: "git push in this project",
+    options: [
+      { id: "main", label: "Push to main", decision: "approve" },
+      { id: "branch", label: "Push to a branch", decision: "approve" },
+      { id: "always", label: "Always push", decision: "approve", lasting: true },
+      { id: "deny", label: "Don't push", decision: "deny" },
+    ],
+  },
+};
+
+export const NotSent: Story = {
+  args: { status: "failed", decision: "approve", onRetry: fn() },
+};

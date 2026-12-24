@@ -21,7 +21,13 @@ export const approvalRequestMessages = {
   "approvalRequest.restore": "Use the original",
   "approvalRequest.hidden":
     "This has characters that are normally invisible. They show here as codes, such as U+200B.",
-  "approvalRequest.alwaysAllow": "Always allow",
-  "approvalRequest.neverAllow": "Never allow",
+  "approvalRequest.always": "Always allow",
+  "approvalRequest.never": "Never allow",
+  "approvalRequest.sending": "Sending your answer.",
+  "approvalRequest.failed": "The agent did not get your answer.",
+  "approvalRequest.approveFailed": "You allowed this, but the agent did not get your answer.",
+  "approvalRequest.denyFailed": "You denied this, but the agent did not get your answer.",
+  "approvalRequest.reviseFailed": "You asked for changes, but the agent did not get your answer.",
+  "approvalRequest.retry": "Send again",
   "approvalRequest.rule": "A lasting choice applies to: {rule}",
 } as const satisfies MessageGroup;

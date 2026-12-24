@@ -100,6 +100,59 @@ test("keeps an edit when the app passes an equal request, and drops it for anoth
   await press("Done");
   set({ title: "Allow another command to run?", action: "ls" });
   await press("Allow");
-  expect(onApprove).toHaveBeenLastCalledWith("ls");
+  expect(onApprove.mock.lastCall![0]).toBe("ls");
+  dispose();
+});
+
+test("an answer that got a new label needs both presses again", async () => {
+  const onApprove = vi.fn();
+  const { dispose, set } = mountWith(
+    "Push to a branch",
+    (label) => (
+      <ApprovalRequest
+        risk="high"
+        title="Allow git_push to run?"
+        options={[{ id: "push", label, decision: "approve" }]}
+        onApprove={onApprove}
+        onDeny={() => {}}
+      />
+    ),
+    document.body,
+  );
+  const approve = document.querySelector<HTMLButtonElement>(".culmen-approval-request__approve")!;
+  await userEvent.click(approve);
+  set("Push to main");
+  await userEvent.click(approve);
+  expect(approve.textContent).toBe("Confirm: Push to main");
+  expect(onApprove).not.toHaveBeenCalled();
+  dispose();
+});
+
+const part = (name: string) => document.querySelector(`.culmen-approval-request__${name}`);
+
+test("does not send an answer again for an action that changed since", () => {
+  const { dispose, set } = mountWith(
+    { action: "rm a", status: "sending" as "sending" | "failed" },
+    (request) => (
+      <ApprovalRequest
+        title="Allow run_command to run?"
+        {...request}
+        decision="approve"
+        onApprove={() => {}}
+        onDeny={() => {}}
+        onRetry={() => {}}
+      />
+    ),
+    document.body,
+  );
+  set({ action: "rm a", status: "failed" });
+  expect(part("retry")).not.toBeNull();
+  set({ action: "rm b", status: "failed" });
+  expect([part("retry"), part("status")]).toEqual([null, null]);
+  set({ action: "rm b", status: "sending" });
+  set({ action: "rm c", status: "sending" });
+  set({ action: "rm c", status: "failed" });
+  expect([part("retry"), part("status")]).toEqual([null, null]);
+  expect(part("approve")!.hasAttribute("aria-disabled")).toBe(false);
   dispose();
 });

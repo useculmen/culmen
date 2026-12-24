@@ -100,6 +100,7 @@ export interface CommandPaletteProps {
   label?: string;
   placeholder?: string;
   empty?: JSX.Element;
+  finalFocus?: () => HTMLElement | null | undefined;
 }
 
 const step = 50;
@@ -449,6 +450,7 @@ export function CommandPalette(props: CommandPaletteProps) {
         class={["culmen-command-palette", merged.class]}
         aria-label={merged.label ?? t("commandPalette.label")}
         inline={merged.inline ?? false}
+        {...(merged.finalFocus === undefined ? {} : { finalFocus: merged.finalFocus })}
       >
         <Command
           {...commandState()}

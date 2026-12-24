@@ -69,6 +69,10 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
+  .culmen-plan-review__retry {
+    justify-self: start;
+  }
+
   .culmen-plan-review__summary {
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);

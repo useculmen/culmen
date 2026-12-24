@@ -44,6 +44,7 @@ const budget = { limit: 5, currency: "USD" };
 
 const names: Record<RunCommand["type"], string> = {
   answer: "your answer",
+  comment: "your comment",
   pause: "the pause",
   resume: "the resume",
   cancel: "the cancel",

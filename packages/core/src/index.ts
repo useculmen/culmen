@@ -31,6 +31,8 @@ export * from "./alert.ts";
 export * from "./initials.ts";
 export * from "./toast.ts";
 export * from "./ansi.ts";
+export * from "./approval-choices.ts";
+export * from "./create-patch.ts";
 export * from "./diff.ts";
 export * from "./diff-words.ts";
 export * from "./diff-sections.ts";

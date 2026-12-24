@@ -50,6 +50,7 @@ const parts = (root: Element, name: string) => [
 const statuses = {
   open: "",
   sending: "Sending your answer.",
+  failed: "The agent did not get your answer.",
   answered: "Answered",
   withdrawn: "Withdrawn. The agent no longer waits for this answer.",
   expired: "Expired. The agent no longer waits for this answer.",
@@ -62,7 +63,7 @@ const renderState = (props: PlanReviewContract, container: HTMLElement) => {
   part(root, "status").textContent = statuses[status];
   if (status === "sending")
     for (const choice of parts(root, "choice")) choice.setAttribute("aria-disabled", "true");
-  else if (status !== "open") part(root, "answer").remove();
+  else if (status !== "open" && status !== "failed") part(root, "answer").remove();
   return stop;
 };
 

@@ -146,6 +146,7 @@ export type RunCommand = { runId: string } & (
   | { type: "pause" | "resume" | "cancel" | "take-over" }
   | { type: "give-back"; note?: string }
   | { type: "answer"; requestId: string; answer: Answer }
+  | { type: "comment"; commentId: string; anchor: Anchor; body: string }
 );
 
 export interface RunPort {
