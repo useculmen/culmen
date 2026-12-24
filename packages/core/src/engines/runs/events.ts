@@ -101,6 +101,7 @@ type Change =
   | { type: "artifact"; artifact: ArtifactRef }
   | { type: "request"; request: RunRequest; expiresAt?: number }
   | { type: "request.closed"; requestId: string; how: "expired" | "withdrawn" }
+  | { type: "request.delivered"; requestId: string }
   | {
       type: "usage";
       tokens?: number;

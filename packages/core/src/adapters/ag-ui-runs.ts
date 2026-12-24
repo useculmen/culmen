@@ -499,8 +499,17 @@ export const createAgUiPort = (
     if (asked.length < together.length) return;
     const now = Date.now();
     const open = asked.filter((entry) => isRequestOpen(entry, now));
-    if (open.length === 0)
+    if (open.length === 0) {
+      for (const [index, { closed, request }] of asked.entries())
+        if (closed?.how === "answered" && !closed.delivered)
+          log.report({
+            id: `resume/${newId()}`,
+            runId: together[index]![0],
+            type: "request.delivered",
+            requestId: request.id,
+          });
       return resume({ threadId, resume: asked.map((entry) => resumeOf(entry, payload)) });
+    }
     const last = Math.max(...open.map(({ expiresAt = Infinity }) => expiresAt));
     if (last === Infinity) return;
     const again = () =>

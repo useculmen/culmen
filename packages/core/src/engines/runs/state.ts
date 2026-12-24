@@ -23,7 +23,13 @@ export interface RequestState {
   request: RunRequest;
   at: number;
   expiresAt?: number;
-  closed?: { how: "answered" | "expired" | "withdrawn"; at: number; answer?: Answer; by?: Actor };
+  closed?: {
+    how: "answered" | "expired" | "withdrawn";
+    at: number;
+    answer?: Answer;
+    by?: Actor;
+    delivered?: boolean;
+  };
 }
 
 export interface RunComment {
@@ -326,6 +332,15 @@ const change = (run: RunState, event: RunEvent, time: number): RunState => {
                       : { how: "expired", at: event.at }
                     : { how: event.how, at: event.at },
               },
+        ),
+      };
+    case "request.delivered":
+      return {
+        ...run,
+        requests: run.requests.map((entry) =>
+          entry.request.id === event.requestId && entry.closed?.how === "answered"
+            ? { ...entry, closed: { ...entry.closed, delivered: true } }
+            : entry,
         ),
       };
     case "comment": {

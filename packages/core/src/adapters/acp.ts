@@ -17,6 +17,7 @@ import {
   type RunLog,
   type RunPort,
   type RunRequest,
+  type RequestState,
   type RunState,
   type RunStatus,
   type TextChange,
@@ -323,6 +324,8 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
   const cancelable = new Set<string>();
   const replays = new Set<Replay>();
   const synchronized = new Set<string>();
+  const resumed = new Set<string>();
+  const reported = new Set<string>();
 
   const isLost = () => connection?.aborted ?? false;
 
@@ -435,6 +438,26 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
         report(runId, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
   };
 
+  const isAsking = (runId: string) => [...waiting.values()].some((entry) => entry.runId === runId);
+
+  const settleChildren = (parentId: string) => {
+    for (const { id, parentId: parent } of log.state().runs.values()) {
+      if (parent !== parentId) continue;
+      if (!reported.has(id) && !isAsking(id)) {
+        withdrawUnasked(id);
+        if (isActive(id)) finish(id, {});
+      }
+      settleChildren(id);
+    }
+  };
+
+  const deliverNotes = async (sessionId: string, stopReason: Nullable<string>) => {
+    const told = notes.get(sessionId) ?? [];
+    notes.delete(sessionId);
+    if (told.length > 0 && stopReason !== "cancelled" && !stopped.has(sessionId))
+      await deliver(sessionId, told);
+  };
+
   const synchronize = (runId: string, state: AcpState) => {
     synchronized.add(runId);
     if (state.state === "requires_action") return enter(runId, "waiting");
@@ -443,12 +466,14 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     if (state.state === "running") return enter(runId, "running");
     const { status } = runOf(runId)!;
     if (!isRunEnded(status) && status !== "idle") finish(runId, state);
+    if (resumed.delete(runId)) void deliverNotes(runId, state.stopReason).catch(() => undefined);
   };
 
   const announce = (parentId: string, fields: AcpFields) => {
     const { sessionId, title: name, description, capabilities } = fields;
     if (sessionId === undefined || typeof fields.state === "string") return;
     const { state } = fields;
+    reported.add(sessionId);
     ensure(parentId);
     const known = runOf(sessionId);
     if (!known) {
@@ -508,8 +533,13 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     const fields = given as AcpFields;
     if (isLost()) return;
     const replay = [...replays].find((entry) => entry.log.state().runs.has(sessionId));
-    if (replay && !currentUpdates.has(given.sessionUpdate))
+    if (replay && !currentUpdates.has(given.sessionUpdate)) {
+      if (fields.toolCallId !== undefined && given.sessionUpdate.startsWith("tool_call")) {
+        const key = keyOf(sessionId, fields.toolCallId);
+        shown.set(key, shownBy(shown.get(key), fields));
+      }
       return replay.client.update({ sessionId, update: given });
+    }
     if (given.sessionUpdate === "subagent_update") return announce(sessionId, fields);
     ensure(sessionId);
     switch (given.sessionUpdate) {
@@ -565,21 +595,23 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     }
   };
 
-  const isUndelivered = (runId: string, requestId: string) =>
-    !!runOf(runId)?.messages.some(({ parts }) =>
-      parts.some(
-        (part) =>
-          part.type === "tool-call" && part.status === "waiting" && part.approval?.id === requestId,
-      ),
-    );
-
   const askedBefore = (runId: string, request: RunRequest) =>
     runOf(runId)?.requests.findLast(
       ({ request: before, closed }) =>
         !waiting.has(keyOf(runId, before.id)) &&
         sameValue({ ...before, id: "" }, { ...request, id: "" }) &&
-        (!closed || (closed.how === "answered" && isUndelivered(runId, before.id))),
+        (!closed || (closed.how === "answered" && !closed.delivered)),
     );
+
+  const markDelivered = (runId: string, requestId: string) =>
+    report(runId, [{ type: "request.delivered", requestId }]);
+
+  const askOnce = async (runId: string, request: RunRequest, before: RequestState | undefined) => {
+    const answer = before?.closed?.answer;
+    if (!answer) return ask(runId, request);
+    markDelivered(runId, request.id);
+    return answer;
+  };
 
   const ask = (runId: string, request: RunRequest) => {
     const { promise, resolve } = Promise.withResolvers<Answer | undefined>();
@@ -594,6 +626,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
           report(runId, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
         if (![...waiting.values()].some((other) => other.runId === runId))
           if (runOf(runId)?.status === "waiting") enter(runId, "running");
+        if (answer) markDelivered(runId, request.id);
         resolve(answer);
       },
     });
@@ -609,6 +642,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
   const requestPermission = async (asked: AcpPermissionRequest): Promise<AcpPermissionResponse> => {
     const { sessionId, toolCall, options: offered } = asked;
     const { toolCallId } = toolCall;
+    if (isLost()) return { outcome: { outcome: "cancelled" } };
     ensure(sessionId);
     show(sessionId, toolCall);
     const given = editsIn(toolCall.content);
@@ -641,9 +675,18 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
           : []),
       ],
       ...describe?.(asked),
-      source,
+      source: { ...source, shown: JSON.stringify([known.kind, known.content, known.rawInput]) },
     };
     const before = askedBefore(sessionId, request);
+    for (const { request: other, closed } of runOf(sessionId)?.requests ?? [])
+      if (
+        !closed &&
+        other.id !== before?.request.id &&
+        other.kind === "approval" &&
+        other.toolCallId === toolCallId &&
+        !waiting.has(keyOf(sessionId, other.id))
+      )
+        report(sessionId, [{ type: "request.closed", requestId: other.id, how: "withdrawn" }]);
     const id = before?.request.id ?? request.id;
     const toolIs = (status: ToolCallStatus, extra: object = {}) =>
       say(sessionId, (messages) =>
@@ -654,7 +697,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     toolIs("waiting", {
       approval: { id, ...(known.title ? { message: known.title } : {}) },
     });
-    const answer = before?.closed?.answer ?? (await ask(sessionId, { ...request, id }));
+    const answer = await askOnce(sessionId, { ...request, id }, before);
     if (answer?.kind !== "approval") {
       toolIs("denied");
       return { outcome: { outcome: "cancelled" } };
@@ -681,7 +724,8 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
 
   const tell = (sessionId: string, told: Feedback) => {
     if (!told.text) return;
-    if (turns.has(sessionId)) notes.set(sessionId, [...(notes.get(sessionId) ?? []), told]);
+    if (turns.has(sessionId) || resumed.has(sessionId))
+      notes.set(sessionId, [...(notes.get(sessionId) ?? []), told]);
     else void deliver(sessionId, [told]).catch(() => undefined);
   };
 
@@ -707,6 +751,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     const { mode, message, sessionId, requestedSchema } = asked;
     const question = mode === "form" ? questionFrom(requestedSchema) : undefined;
     if (!question || !sessionId) return options.elicit?.(asked) ?? { action: "cancel" };
+    if (isLost()) return { action: "cancel" };
     ensure(sessionId);
     const request: QuestionRequest = {
       kind: "question",
@@ -715,8 +760,9 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
       ...question,
       source: { ...question.source, ...source },
     };
-    const id = askedBefore(sessionId, request)?.request.id ?? request.id;
-    const answer = await ask(sessionId, { ...request, id });
+    const before = askedBefore(sessionId, request);
+    const id = before?.request.id ?? request.id;
+    const answer = await askOnce(sessionId, { ...request, id }, before);
     if (answer?.kind !== "question") return { action: "cancel" };
     const content = answerValue(request, answer);
     return content === undefined
@@ -726,6 +772,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
 
   const send = async (sessionId: string, text: string): Promise<void> => {
     turns.add(sessionId);
+    resumed.delete(sessionId);
     stopped.delete(sessionId);
     ensure(sessionId);
     withdrawUnasked(sessionId);
@@ -740,6 +787,7 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     let stopReason: string;
     try {
       ({ stopReason } = await prompt({ sessionId, prompt: [{ type: "text", text }] }));
+      if (isLost()) return;
       finish(sessionId, { stopReason });
     } catch (error) {
       if (isLost()) throw error;
@@ -752,26 +800,33 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
     } finally {
       turns.delete(sessionId);
     }
-    const told = notes.get(sessionId) ?? [];
-    notes.delete(sessionId);
-    if (told.length > 0 && stopReason !== "cancelled" && !stopped.has(sessionId))
-      await deliver(sessionId, told);
+    await deliverNotes(sessionId, stopReason);
   };
 
   const synchronizeAfter = async (sessionId: string, run: () => Promise<unknown>) => {
     synchronized.delete(sessionId);
+    if (isActive(sessionId) && !turns.has(sessionId)) resumed.add(sessionId);
     await run();
-    if (isLost() || synchronized.has(sessionId) || turns.has(sessionId)) return;
-    if (!runOf(sessionId)) return;
-    withdrawUnasked(sessionId);
-    if (isActive(sessionId)) finish(sessionId, {});
+    if (isLost() || turns.has(sessionId) || !runOf(sessionId)) return;
+    if (!synchronized.has(sessionId)) {
+      withdrawUnasked(sessionId);
+      if (isActive(sessionId) && !isAsking(sessionId)) {
+        resumed.delete(sessionId);
+        finish(sessionId, {});
+      }
+    }
+    if (!isActive(sessionId)) settleChildren(sessionId);
   };
 
-  const keepReplay = (replayed: RunState) => {
+  const keepReplay = (replayed: RunState, sessionId: string) => {
     const { id, parentId, agentId: name, messages, plans, artifacts } = replayed;
     if (runOf(id)) {
       if (replayed.title && replayed.title !== title && replayed.title !== runOf(id)!.title)
         report(id, [{ type: "run.titled", title: replayed.title }]);
+      if (id !== sessionId && !isAsking(id) && !reported.has(id)) {
+        if (replayed.status !== "waiting") withdrawUnasked(id);
+        enter(id, replayed.status, replayed.reason);
+      }
     } else {
       report(id, [
         {
@@ -781,8 +836,9 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
           ...(parentId === undefined ? {} : { parentId }),
         },
       ]);
-      enter(id, replayed.status);
+      enter(id, replayed.status, replayed.reason);
     }
+    if (id !== sessionId) reported.add(id);
     say(id, (known) => joinReplay(known, messages));
     const plan = plans.at(-1);
     if (plan)
@@ -822,7 +878,8 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
       } finally {
         replays.delete(replay);
       }
-      if (!isLost()) for (const replayed of replayLog.state().runs.values()) keepReplay(replayed);
+      if (!isLost())
+        for (const replayed of replayLog.state().runs.values()) keepReplay(replayed, sessionId);
     });
 
   connection?.addEventListener("abort", () => waiting.clear(), { once: true });

@@ -471,6 +471,183 @@ test("adds only what was missed when the agent replays a conversation", async ()
   ).toEqual(["user", "assistant", "assistant", "user"]);
 });
 
+const reconnect = (log: RunLog) =>
+  setup(
+    undefined,
+    createRunLog({ events: JSON.parse(JSON.stringify(log.events())), now: () => 3 }),
+  );
+
+test("keeps a request that the agent asks again before the resume has ended", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  let asked: ReturnType<AcpClient["requestPermission"]> | undefined;
+  await client.resume("t", async () => {
+    asked = client.requestPermission(permission());
+  });
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+  await answer(log, client, {});
+  expect(await asked).toEqual({ outcome: { outcome: "selected", optionId: "yes" } });
+});
+
+const permissionWith = (fields: object) => {
+  const asked = permission();
+  return { ...asked, toolCall: { ...asked.toolCall, ...fields } };
+};
+
+test.each([
+  ["input", { rawInput: { cmd: "ls" } }, { rawInput: { cmd: "rm -rf /" } }],
+  [
+    "file change",
+    { content: [{ type: "diff", path: "a", newText: "1" }] },
+    { content: [{ type: "diff", path: "a", newText: "2" }] },
+  ],
+])("does not give an answer to a request with another %s", async (_, before, after) => {
+  const { again } = await loseConnection(async (agent) => {
+    await agent.requestPermission(permissionWith(before));
+    return "end_turn";
+  });
+  await answer(again.log, again.client, {}).catch(() => undefined);
+  void again.client.requestPermission(permissionWith(after));
+  expect(requestItems(again.log.state(), 2)).toHaveLength(1);
+  const same = await loseConnection(async (agent) => {
+    await agent.requestPermission(permissionWith(before));
+    return "end_turn";
+  });
+  await answer(same.again.log, same.again.client, {}).catch(() => undefined);
+  expect(await same.again.client.requestPermission(permissionWith(before))).toMatchObject({
+    outcome: { optionId: "yes" },
+  });
+});
+
+test("gives a question the answer from while the connection was lost, once", async () => {
+  const question = {
+    mode: "form",
+    message: "Which one?",
+    sessionId: "t",
+    requestedSchema: {
+      type: "object",
+      properties: { pick: { type: "string", enum: ["a", "b"] } },
+      required: ["pick"],
+    },
+  };
+  const { again } = await loseConnection(async (agent) => {
+    await agent.elicit(question);
+    return "end_turn";
+  });
+  const { log, client } = again;
+  const [open] = requestItems(log.state(), 2);
+  log.decide(ada, {
+    runId: "t",
+    type: "request.closed",
+    requestId: open!.request.id,
+    how: "answered",
+    answer: { kind: "question", values: ["a"] },
+  });
+  await client.resume("t", async () => state(client, "requires_action"));
+  expect(await client.elicit(question)).toEqual({ action: "accept", content: { pick: "a" } });
+  void client.elicit(question);
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+});
+
+test("gives the answer after a replay too", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  await answer(log, client, {}).catch(() => undefined);
+  await client.load("t", async () => {
+    update(client, "t", "user_message_chunk", text("Go"));
+    update(client, "t", "agent_message_chunk", text("One moment"));
+    update(client, "t", "tool_call", { ...permission().toolCall, status: "pending" });
+    state(client, "requires_action");
+  });
+  expect(await client.requestPermission(permission())).toMatchObject({
+    outcome: { optionId: "yes" },
+  });
+});
+
+const words = (log: RunLog) => partsIn(log).map((part) => ("text" in part ? part.text : part.id));
+
+const say = (client: AcpClient, messageId: string, value: string) =>
+  update(client, "t", messageId.startsWith("u") ? "user_message_chunk" : "agent_message_chunk", {
+    messageId,
+    ...text(value),
+  });
+
+test("puts what two breaks missed in its place", async () => {
+  const { log, client } = setup();
+  say(client, "u1", "Go");
+  say(client, "a1", "One");
+  const second = reconnect(log);
+  await second.client.resume("t", async () => undefined);
+  say(second.client, "u3", "Later");
+  say(second.client, "a3", "Three");
+  const third = reconnect(second.log);
+  const all = ["u1", "a1", "u2", "a2", "u3", "a3"];
+  const texts = ["Go", "One", "Middle", "Two", "Later", "Three"];
+  for (let time = 0; time < 2; time += 1)
+    await third.client.load("t", async () => {
+      for (const [index, id] of all.entries()) say(third.client, id, texts[index]!);
+    });
+  expect(words(third.log)).toEqual(texts);
+});
+
+test("fills a gap inside a message that has no id", async () => {
+  const { again } = await loseConnection(async (agent) => {
+    update(agent, "t", "agent_message_chunk", text("One "));
+    return new Promise(() => undefined);
+  });
+  await again.client.resume("t", async () => state(again.client, "running"));
+  update(again.client, "t", "agent_message_chunk", text("three"));
+  expect(words(again.log)).toEqual(["Go", "One three"]);
+  const last = reconnect(again.log);
+  await last.client.load("t", async () => {
+    update(last.client, "t", "user_message_chunk", text("Go"));
+    update(last.client, "t", "agent_message_chunk", text("One two three"));
+  });
+  expect(words(last.log)).toEqual(["Go", "One two three"]);
+});
+
+test.each(["load", "resume"] as const)("ends a subagent that stopped before a %s", async (way) => {
+  const { again } = await loseConnection(async (agent) => {
+    update(agent, "t", "subagent_update", { sessionId: "child", title: "Child" });
+    await agent.requestPermission(permission("child"));
+    return "end_turn";
+  });
+  const { log, client } = again;
+  await client[way]("t", async () => {
+    if (way === "resume") return;
+    update(client, "t", "user_message_chunk", text("Go"));
+    update(client, "t", "subagent_update", {
+      sessionId: "child",
+      state: { state: "idle", stopReason: "end_turn" },
+    });
+  });
+  expect(log.state().runs.get("child")!.status).toBe(way === "load" ? "done" : "idle");
+  expect(requestItems(log.state(), 2)).toEqual([]);
+});
+
+test("sends a note after the resumed turn, and not in the middle of it", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client, sent } = again;
+  await client.resume("t", async () => state(client, "requires_action"));
+  const asked = client.requestPermission(permission());
+  await answer(log, client, revise);
+  await asked;
+  await settled();
+  expect(sent).toEqual([]);
+  state(client, "idle", { stopReason: "end_turn" });
+  await settled();
+  expect(sent).toEqual(["Smaller"]);
+});
+
+test("adds nothing once its connection is lost", async () => {
+  const { client, log } = await loseConnection(async () => new Promise(() => undefined));
+  const count = log.events().length;
+  expect(await client.requestPermission(permission())).toEqual({
+    outcome: { outcome: "cancelled" },
+  });
+  expect(log.events()).toHaveLength(count);
+});
+
 test("sends a comment on a step that has left the plan, with the step's words", async () => {
   const { log, client, sent } = setup();
   const plan = (content: string) =>
