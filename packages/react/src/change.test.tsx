@@ -10,9 +10,11 @@ import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
+import { Collapsible } from "./collapsible/index.ts";
 import { Combobox } from "./combobox/combobox.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
@@ -181,6 +183,43 @@ describeChanges([
           <Popover.Title>Share</Popover.Title>
         </Popover.Content>
       </Popover.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Collapsible",
+    ...view((change) => (
+      <Collapsible.Root onOpenChange={change}>
+        <Collapsible.Trigger>More</Collapsible.Trigger>
+        <Collapsible.Panel>Details</Collapsible.Panel>
+      </Collapsible.Root>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Controlled Collapsible",
+    ...view((change) => (
+      <Controlled start={false} onChange={change}>
+        {(open, onOpenChange) => (
+          <Collapsible.Root open={open} onOpenChange={onOpenChange}>
+            <Collapsible.Trigger>More</Collapsible.Trigger>
+            <Collapsible.Panel>Details</Collapsible.Panel>
+          </Collapsible.Root>
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    ...triggered,
+    shown: expanded,
+    name: "Accordion",
+    ...view((change) => (
+      <Accordion
+        items={[{ value: "a", label: "Billing", content: "Invoices" }]}
+        onValueChange={change}
+      />
     )),
   },
   {
