@@ -30,6 +30,7 @@ export default defineSpec({
     "Shows what an agent made, such as a document, code, a picture or a page, beside the conversation, with its versions, its views and the app's own actions.",
   behavior: [
     "The app renders the content: children is a function that gets the id, version and view shown and runs again when one of them changes. The panel draws no HTML from an agent and takes no address to load.",
+    "For a file, return a FileViewer with the view shown. It draws Markdown, HTML, PDF, CSV, code, images, video and audio, and keeps HTML from an agent away from the page.",
     "To add comments or marks, the function returns the content inside another component. It scrolls inside the panel with the content.",
     "It fills the space its parent gives it. Put it in Resizable or SplitView beside a conversation, or in a Drawer on a phone. It is a region and never traps focus.",
     "With several artifacts, the title is a button that opens a list of them. A new artifact joins the list and is announced, but never opens by itself or takes focus.",
