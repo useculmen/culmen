@@ -3,7 +3,7 @@ import type { BlockSpec } from "./index.ts";
 export default {
   name: "Issue tracker",
   summary:
-    "An issue list grouped by status or a board with a column for each status, where the status, priority and assignee change from the row, the keyboard and the palette, with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with loading, failed, empty and phone layouts.",
+    "An issue list grouped by status or a board with a column for each status, where the status, priority and assignee change from the row, the keyboard and the palette, with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with a switch between projects, and loading, failed, empty and phone layouts.",
   components: [
     "activity-log",
     "alert",
@@ -25,6 +25,7 @@ export default {
     "live-region",
     "menu",
     "native-select",
+    "scope-switcher",
     "shortcut-list",
     "sidebar",
     "skeleton",

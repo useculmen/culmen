@@ -18,6 +18,7 @@ import "@culmen/css/icon-button.css";
 import "@culmen/css/input-group.css";
 import "@culmen/css/kbd.css";
 import "@culmen/css/link-list.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/menu.css";
@@ -33,7 +34,7 @@ import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
-import type { ActivityEntry } from "@culmen/core";
+import type { ActivityEntry, Scope } from "@culmen/core";
 import type { IconName } from "@culmen/icons";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
@@ -59,6 +60,7 @@ import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Menu } from "../menu/menu.tsx";
@@ -147,6 +149,30 @@ const firstIssues: Issue[] = [
   },
 ];
 
+const meridianIssues: Issue[] = [
+  {
+    id: "MER-24",
+    title: "Map tiles load twice on a slow connection",
+    status: "In progress",
+    priority: "High",
+    assignee: "Lena Fischer",
+    summary: "The second request starts before the first one ends. Reuse the first.",
+  },
+  {
+    id: "MER-21",
+    title: "Remember the last route",
+    status: "Todo",
+    priority: "Medium",
+    assignee: "Grace Lin",
+    summary: "Drivers plan the same route each morning and enter it again.",
+  },
+];
+
+const projects: readonly Scope[] = [
+  { value: "CUL", label: "Culmen", description: "Design system" },
+  { value: "MER", label: "Meridian", description: "Maps and routes" },
+];
+
 const fields = {
   status: { label: "Status", options: statuses, key: "s" },
   priority: { label: "Priority", options: priorities, key: "p" },
@@ -223,12 +249,15 @@ const settings = { source: browserStorage("tracker-example") };
 
 type Load = "ready" | "loading" | "failed";
 
+const listClosed = () => !document.activeElement?.closest('[role="menu"], [role="listbox"]');
+
 function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
-  const given = untrack(() => props.issues ?? firstIssues);
+  const given = untrack(() => props.issues ?? [...firstIssues, ...meridianIssues]);
   const original = new Map(given.map((issue) => [issue.id, issue]));
-  const [issues, setIssues] = createSignal<readonly Issue[]>(given);
+  const [everyIssue, setIssues] = createSignal<readonly Issue[]>(given);
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
+  const [projectParam] = createUrlState("project", urlText("CUL"), source);
   const [viewParam, setView] = createUrlState("view", urlText(initial.view ?? "active"), source);
   const [layoutParam, setLayout] = createUrlState(
     "layout",
@@ -262,8 +291,9 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
   let filter: HTMLDivElement | undefined;
 
   const query = () => queryParam() ?? "";
-  const link = (next: Pick<Place, "issue">) =>
+  const link = (next: Pick<Place, "issue"> & { project?: string }) =>
     hashLink({
+      project: project(),
       view: viewName(),
       layout: layout(),
       q: query(),
@@ -273,6 +303,14 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
 
   onCleanup(clearHash);
 
+  const project = () =>
+    projects.find((entry) => entry.value === projectParam())?.value ?? projects[0]!.value;
+  const issues = createMemo(() =>
+    everyIssue().filter((issue) => issue.id.startsWith(`${project()}-`)),
+  );
+  const openProject = (next: string) => {
+    hashUrl.write(link({ issue: null, project: next }).slice(1), "push");
+  };
   const view = () => views.find((entry) => entry.value === viewParam()) ?? views[0];
   const viewName = () => view().value;
   const layout = (): Layout => (layoutParam() === "board" ? "board" : "list");
@@ -340,18 +378,30 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
     (row ?? (next && elementOf(next.id)) ?? document.getElementById("main"))?.focus();
   };
 
-  useShortcut("j", () => move(1), { repeat: true, description: "Open the next issue" });
-  useShortcut("k", () => move(-1), { repeat: true, description: "Open the previous issue" });
+  useShortcut("j", () => move(1), {
+    repeat: true,
+    when: listClosed,
+    description: "Open the next issue",
+  });
+  useShortcut("k", () => move(-1), {
+    repeat: true,
+    when: listClosed,
+    description: "Open the previous issue",
+  });
   useShortcut("/", () => filter?.querySelector("input")?.focus(), {
+    when: listClosed,
     description: "Filter issues",
   });
-  useShortcut("c", () => setCreating(true), { description: "Create an issue" });
+  useShortcut("c", () => setCreating(true), { when: listClosed, description: "Create an issue" });
   for (const field of fieldNames)
     useShortcut(fields[field].key, () => openPalette(field), {
-      when: () => focusedIssue() !== null && !document.activeElement?.closest('[role="menu"]'),
+      when: () => focusedIssue() !== null && listClosed(),
       description: `Change the ${field} of the issue`,
     });
-  useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
+  useShortcut("?", () => setHelp(true), {
+    when: listClosed,
+    description: "Show keyboard shortcuts",
+  });
   useShortcut(
     "escape",
     () => {
@@ -426,7 +476,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
     const data = new FormData(form);
     const last = Math.max(100, ...issues().map((issue) => Number(issue.id.slice(4))));
     const issue: Issue = {
-      id: `CUL-${last + 1}`,
+      id: `${project()}-${last + 1}`,
       title: String(data.get("title")).trim(),
       status: "Todo",
       priority: data.get("priority") as Issue["priority"],
@@ -493,7 +543,12 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       >
         <Sidebar.Root collapsible="icon">
           <Sidebar.Header>
-            <strong style={{ padding: "0.25rem 0.5rem" }}>Culmen</strong>
+            <ScopeSwitcher
+              label="Project"
+              scopes={projects}
+              value={project()}
+              onValueChange={openProject}
+            />
           </Sidebar.Header>
           <Sidebar.Content>
             <Sidebar.Group label="Issues">
@@ -502,7 +557,11 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                   {(entry) => (
                     <Sidebar.MenuItem>
                       <Sidebar.MenuLink
-                        href={hashLink({ view: entry.value, layout: layout() })}
+                        href={hashLink({
+                          project: project(),
+                          view: entry.value,
+                          layout: layout(),
+                        })}
                         current={viewName() === entry.value}
                         icon={<Icon icon={entry.icon} decorative />}
                       >
