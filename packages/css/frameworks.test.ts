@@ -81,7 +81,10 @@ const specs = Object.keys(import.meta.glob("../core/src/specs/*.ts")).map((file)
 );
 
 const titles = (source: string) =>
-  Array.from(source.matchAll(/^ *test\(\s*"(.*)",/gm), ([, title]) => title!);
+  Array.from(
+    source.matchAll(/^ *test(?:\.(?:runIf|skipIf)\(.*?\))?\(\s*"(.*)",/gm),
+    ([, title]) => title!,
+  );
 
 test("every component has a React version", () => {
   expect(specs.filter((name) => !react.has(name))).toEqual([]);

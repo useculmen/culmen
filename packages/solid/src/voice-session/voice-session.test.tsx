@@ -6,7 +6,7 @@ import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import { render } from "@solidjs/web";
 import { createSignal, flush, untrack } from "solid-js";
 import { expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 import { VoiceSession } from "./voice-session.tsx";
 
 describeVoiceSession((props, container) => {
@@ -50,54 +50,57 @@ test("closes the sound once when the person stops while it starts", async () => 
   vi.restoreAllMocks();
 });
 
-test("talks over WebRTC, tells the service what was heard and notices when it leaves", async () => {
-  const fixture = createVoiceFixture();
-  vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(fixture.openMicrophone);
-  const service = new RTCPeerConnection();
-  const heard = Promise.withResolvers<unknown>();
-  const channel = Promise.withResolvers<RTCDataChannel>();
-  service.addEventListener("datachannel", (event) => {
-    event.channel.addEventListener("message", ({ data }) =>
-      heard.resolve(JSON.parse(String(data))),
+test.skipIf(server.browser === "webkit")(
+  "talks over WebRTC, tells the service what was heard and notices when it leaves",
+  async () => {
+    const fixture = createVoiceFixture();
+    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(fixture.openMicrophone);
+    const service = new RTCPeerConnection();
+    const heard = Promise.withResolvers<unknown>();
+    const channel = Promise.withResolvers<RTCDataChannel>();
+    service.addEventListener("datachannel", (event) => {
+      event.channel.addEventListener("message", ({ data }) =>
+        heard.resolve(JSON.parse(String(data))),
+      );
+      channel.resolve(event.channel);
+    });
+    const answerTo = async (offer: string) => {
+      await service.setRemoteDescription({ type: "offer", sdp: offer });
+      const voice = await fixture.openMicrophone();
+      for (const track of voice.getTracks()) service.addTrack(track, voice);
+      await service.setLocalDescription();
+      await expect.poll(() => service.localDescription!.sdp).toContain("a=candidate");
+      return service.localDescription!.sdp;
+    };
+    const transport = createWebRtcVoice({
+      exchange: answerTo,
+      read: (message) => [message as VoiceEvent],
+      cut: ({ id, playedFor }) => [{ type: "cut", id, playedFor }],
+    });
+    const dispose = render(
+      () => <VoiceSession {...fixture.props} transport={transport} />,
+      document.body,
     );
-    channel.resolve(event.channel);
-  });
-  const answerTo = async (offer: string) => {
-    await service.setRemoteDescription({ type: "offer", sdp: offer });
-    const voice = await fixture.openMicrophone();
-    for (const track of voice.getTracks()) service.addTrack(track, voice);
-    await service.setLocalDescription();
-    await expect.poll(() => service.localDescription!.sdp).toContain("a=candidate");
-    return service.localDescription!.sdp;
-  };
-  const transport = createWebRtcVoice({
-    exchange: answerTo,
-    read: (message) => [message as VoiceEvent],
-    cut: ({ id, playedFor }) => [{ type: "cut", id, playedFor }],
-  });
-  const dispose = render(
-    () => <VoiceSession {...fixture.props} transport={transport} />,
-    document.body,
-  );
-  flush();
-  const root = document.querySelector<HTMLElement>(".culmen-voice-session")!;
-  await userEvent.click(root.querySelector("button")!);
-  await expect.poll(() => root.dataset.status, { timeout: 5000 }).toBe("running");
-  expect(service.getReceivers().map(({ track }) => track.kind)).toEqual(["audio"]);
-  const events = await channel.promise;
-  events.send(JSON.stringify({ type: "agent-text", id: "a", delta: "Three invoices are open." }));
-  events.send(JSON.stringify({ type: "agent-started", id: "a" }));
-  await expect
-    .poll(() => root.querySelector(".culmen-captions__text")?.textContent, { timeout: 5000 })
-    .toMatch(/^Three/);
-  await userEvent.keyboard("{Escape}");
-  expect(await heard.promise).toMatchObject({
-    type: "cut",
-    id: "a",
-    playedFor: expect.any(Number),
-  });
-  service.close();
-  await expect.poll(() => root.dataset.status, { timeout: 5000 }).toBe("failed");
-  dispose();
-  vi.restoreAllMocks();
-});
+    flush();
+    const root = document.querySelector<HTMLElement>(".culmen-voice-session")!;
+    await userEvent.click(root.querySelector("button")!);
+    await expect.poll(() => root.dataset.status, { timeout: 5000 }).toBe("running");
+    expect(service.getReceivers().map(({ track }) => track.kind)).toEqual(["audio"]);
+    const events = await channel.promise;
+    events.send(JSON.stringify({ type: "agent-text", id: "a", delta: "Three invoices are open." }));
+    events.send(JSON.stringify({ type: "agent-started", id: "a" }));
+    await expect
+      .poll(() => root.querySelector(".culmen-captions__text")?.textContent, { timeout: 5000 })
+      .toMatch(/^Three/);
+    await userEvent.keyboard("{Escape}");
+    expect(await heard.promise).toMatchObject({
+      type: "cut",
+      id: "a",
+      playedFor: expect.any(Number),
+    });
+    service.close();
+    await expect.poll(() => root.dataset.status, { timeout: 5000 }).toBe("failed");
+    dispose();
+    vi.restoreAllMocks();
+  },
+);

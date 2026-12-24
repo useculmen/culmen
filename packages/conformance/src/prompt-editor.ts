@@ -18,7 +18,7 @@ import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
-import { pressToSpeak, startListening } from "./voice-input.ts";
+import { canRecord, pressToSpeak, startListening } from "./voice-input.ts";
 import { markSubmit } from "./prompt-input.ts";
 
 type Source =
@@ -1383,7 +1383,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
   });
 
-  describe("PromptEditor voice", () => {
+  describe.runIf(canRecord)("PromptEditor voice", () => {
     afterEach(() => {
       vi.restoreAllMocks();
     });
@@ -1615,27 +1615,30 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       vi.restoreAllMocks();
     });
 
-    test("puts speech after what was last written while the focus is elsewhere", async () => {
-      const said = ["first", "second"];
-      const { root, field } = live({
-        defaultValue: ["draft"],
-        improve: async () => "A longer and better draft",
-        transcribe: async () => said.shift()!,
-      });
-      await userEvent.click(field);
-      await userEvent.click(improveButton(root));
-      await vi.waitFor(() => expect(shown(field)).toBe("A longer and better draft"));
-      const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
-      const speakAndRead = async (text: string) => {
-        await startListening(voice);
-        await userEvent.click(voice.querySelector("button")!);
-        (document.activeElement as HTMLElement).blur();
-        await vi.waitFor(() => expect(shown(field)).toBe(text));
-        await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
-      };
-      await speakAndRead("A longer and better draft first");
-      await speakAndRead("A longer and better draft first second");
-    });
+    test.runIf(canRecord)(
+      "puts speech after what was last written while the focus is elsewhere",
+      async () => {
+        const said = ["first", "second"];
+        const { root, field } = live({
+          defaultValue: ["draft"],
+          improve: async () => "A longer and better draft",
+          transcribe: async () => said.shift()!,
+        });
+        await userEvent.click(field);
+        await userEvent.click(improveButton(root));
+        await vi.waitFor(() => expect(shown(field)).toBe("A longer and better draft"));
+        const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
+        const speakAndRead = async (text: string) => {
+          await startListening(voice);
+          await userEvent.click(voice.querySelector("button")!);
+          (document.activeElement as HTMLElement).blur();
+          await vi.waitFor(() => expect(shown(field)).toBe(text));
+          await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+        };
+        await speakAndRead("A longer and better draft first");
+        await speakAndRead("A longer and better draft first second");
+      },
+    );
 
     test("says when there is nothing to improve", async () => {
       const onValueChange = vi.fn();

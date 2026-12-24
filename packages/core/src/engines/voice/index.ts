@@ -24,6 +24,7 @@ export const voiceProblem = (error: unknown): VoiceProblem =>
   (error instanceof DOMException ? problems[error.name] : undefined) ?? "failed";
 
 const partLength = 250;
+const longestStart = 1000;
 
 const loudest = 0.25;
 
@@ -68,17 +69,21 @@ export async function recordVoice({
     const recorder = new MediaRecorder(stream);
     const parts: Blob[] = [];
     let another = Promise.withResolvers<boolean>();
-    const finished = new Promise<Blob>((resolve) => {
-      recorder.addEventListener("dataavailable", ({ data }) => {
-        if (data.size === 0) return;
-        parts.push(data);
-        another.resolve(true);
-        another = Promise.withResolvers();
-      });
-      recorder.addEventListener("stop", () => {
-        another.resolve(false);
-        resolve(new Blob(parts, { type: recorder.mimeType }));
-      });
+    const { promise: finished, resolve } = Promise.withResolvers<Blob>();
+    const finish = () => {
+      another.resolve(false);
+      resolve(new Blob(parts, { type: recorder.mimeType }));
+    };
+    recorder.addEventListener("dataavailable", ({ data }) => {
+      if (data.size === 0) return;
+      parts.push(data);
+      another.resolve(true);
+      another = Promise.withResolvers();
+    });
+    let isOver = false;
+    recorder.addEventListener("stop", () => {
+      finish();
+      if (!isOver) onEnded?.();
     });
     const sound = {
       async *[Symbol.asyncIterator]() {
@@ -86,12 +91,14 @@ export async function recordVoice({
           yield parts[next]!;
       },
     };
-    if (onEnded) for (const track of stream.getTracks()) track.addEventListener("ended", onEnded);
     recorder.start(live ? partLength : undefined);
+    const startedAt = performance.now();
     const unwatch = onLevel ? watchLevel(stream, onLevel) : undefined;
     const end = () => {
+      isOver = true;
       unwatch?.();
       if (recorder.state !== "inactive") recorder.stop();
+      if (performance.now() - startedAt < longestStart) setTimeout(finish, longestStart);
       release();
     };
     return {

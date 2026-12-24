@@ -18,6 +18,8 @@ const part = (root: Element, name: string) =>
 
 const words = (root: Element) => part(root, "status").textContent;
 
+export const canRecord = typeof MediaRecorder !== "undefined";
+
 const createMicrophone = () => {
   const context = new AudioContext();
   const tone = context.createOscillator();
@@ -59,7 +61,7 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
     });
   });
 
-  describe.runIf(scripted)("VoiceInput behavior", () => {
+  describe.runIf(scripted && canRecord)("VoiceInput behavior", () => {
     afterEach(() => {
       vi.restoreAllMocks();
     });
@@ -118,7 +120,6 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
       const { stream } = await listen({ onRecord });
       const [track] = stream.getTracks();
       track!.stop();
-      track!.dispatchEvent(new Event("ended"));
       await expect.poll(() => onRecord.mock.calls.length).toBe(1);
     });
 
