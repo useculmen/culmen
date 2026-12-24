@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { emptyReply, isReplyWaiting, sendReply, settleReplies, stackBeside } from "./comments.ts";
+import {
+  emptyReply,
+  failReply,
+  isReplyWaiting,
+  sendReply,
+  settleReplies,
+  stackBeside,
+} from "./comments.ts";
 
 const comment = (id: string, body: string, saving = false) => ({ id, body, saving });
 const draft = (...value: string[]) => ({ ...emptyReply, value });
@@ -52,6 +59,21 @@ describe("settleReplies", () => {
   test("keeps text typed after sending", () => {
     const typing = { ...sent, value: ["Yes, and"] };
     expect(settleReplies(typing, [comment("b", "Yes")])).toEqual(draft("Yes, and"));
+  });
+
+  test("takes the person's own new comment when the app changed its text", () => {
+    const changed = { ...comment("b", "Yes."), mine: true };
+    expect(settleReplies(sent, [comment("a", "Yes"), changed])).toEqual(emptyReply);
+    expect(settleReplies(sent, [comment("b", "Yes.")])).toBe(sent);
+    const shown = settleReplies(sent, [{ ...changed, saving: true }]);
+    expect(settleReplies(shown, [comment("b", "Yes!")])).toEqual(emptyReply);
+  });
+
+  test("gives the text back when the app says that it was not saved", () => {
+    const [reply] = sent.sent;
+    expect(failReply(sent, reply!)).toEqual({ value: ["Yes"], sent: [], hasFailed: true });
+    const settled = settleReplies(sent, [comment("b", "Yes")]);
+    expect(failReply(settled, reply!)).toBe(settled);
   });
 
   test("matches two replies with the same words to two comments", () => {

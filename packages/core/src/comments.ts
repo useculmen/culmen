@@ -72,23 +72,34 @@ const giveBack = (value: PromptValue, failed: PromptValue): PromptValue =>
 
 export const settleReplies = (
   draft: ReplyDraft,
-  comments: readonly Pick<ThreadComment, "id" | "body" | "saving">[],
+  comments: readonly Pick<ThreadComment, "id" | "body" | "saving" | "mine">[],
 ): ReplyDraft => {
   if (draft.sent.length === 0) return draft;
+  const found = new Map<SentReply, (typeof comments)[number]>();
   const claimed = new Set<string>();
+  const claim = (fits: (comment: (typeof comments)[number], reply: SentReply) => boolean) => {
+    for (const reply of draft.sent) {
+      if (found.has(reply)) continue;
+      const comment = comments.find(
+        (one) => !reply.seen.has(one.id) && !claimed.has(one.id) && fits(one, reply),
+      );
+      if (!comment) continue;
+      found.set(reply, comment);
+      claimed.add(comment.id);
+    }
+  };
+  claim(({ id }, reply) => id === reply.shown);
+  claim(({ body }, reply) => body.trim() === textOf(reply.value));
+  claim(({ mine }) => mine === true);
   let { value, hasFailed } = draft;
   const sent = draft.sent.flatMap((reply): SentReply[] => {
-    const comment = comments.find(
-      ({ id, body }) =>
-        !reply.seen.has(id) && !claimed.has(id) && body.trim() === textOf(reply.value),
-    );
+    const comment = found.get(reply);
     if (!comment) {
       if (reply.shown === undefined) return [reply];
       value = giveBack(value, reply.value);
       hasFailed = true;
       return [];
     }
-    claimed.add(comment.id);
     if (reply.shown === undefined && isSameText(value, reply.value)) value = [];
     if (!comment.saving) return [];
     return [reply.shown === comment.id ? reply : { ...reply, shown: comment.id }];
@@ -97,6 +108,15 @@ export const settleReplies = (
     if (sent.every((reply, index) => reply === draft.sent[index])) return draft;
   return { value, sent, ...(hasFailed && { hasFailed }) };
 };
+
+export const failReply = (draft: ReplyDraft, reply: SentReply): ReplyDraft =>
+  draft.sent.includes(reply)
+    ? {
+        value: giveBack(draft.value, reply.value),
+        sent: draft.sent.filter((other) => other !== reply),
+        hasFailed: true,
+      }
+    : draft;
 
 export const stackBeside = (
   cards: readonly { place: number; height: number }[],
@@ -116,6 +136,9 @@ export const stackBeside = (
   });
 };
 
+const isElsewhere = ({ target }: MutationRecord) =>
+  !(target instanceof Element ? target : target.parentElement)?.closest(".culmen-comments");
+
 export const createElementPlaces = (
   root: () => Element | undefined,
   find: (threadId: string) => Element | null | undefined,
@@ -130,8 +153,15 @@ export const createElementPlaces = (
     if (!element) return () => {};
     const sizes = new ResizeObserver(moved);
     sizes.observe(element);
-    const changes = new MutationObserver(moved);
-    changes.observe(element, { characterData: true, childList: true, subtree: true });
+    const changes = new MutationObserver((records) => {
+      if (records.some(isElsewhere)) moved();
+    });
+    changes.observe(element, {
+      attributeFilter: ["class", "style"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
     const page = element.ownerDocument;
     page.addEventListener("scroll", moved, { capture: true, passive: true });
     return () => {
