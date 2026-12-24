@@ -6,6 +6,7 @@ import { ApprovalRequest } from "./approval-request/approval-request.tsx";
 import type { ApprovalTargetStatus } from "./approval-request/types.ts";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Message } from "./message/message.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 
@@ -182,4 +183,28 @@ test("a message from someone else is read, and the person's own is not", async (
   expect(await hear(() => set([own]))).toEqual([]);
   expect(await hear(() => set([own, other]))).toEqual(["next: Ada: On it"]);
   expect(await hear(() => set([older, own, other]))).toEqual(["next: Ada: On it"]);
+});
+
+const attach = (...names: string[]) => {
+  const files = new DataTransfer();
+  for (const name of names) files.items.add(new File(["a"], name));
+  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  input.files = files.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+test("a refused file is read once, and not when the notice goes before its turn", async () => {
+  show(null, () => (
+    <PromptInput aria-label="Prompt" accept=".txt" attachable onSubmit={() => {}} />
+  ));
+  const refusal = "next: run.exe is not a file type that can be attached.";
+  expect(await hear(() => attach("run.exe"))).toEqual([refusal]);
+  await hear(() => attach("a.txt"));
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    attach("run.exe");
+    await Promise.resolve();
+    attach("b.txt");
+  });
+  expect(words).toEqual([refusal, "now: Allow bash?"]);
 });

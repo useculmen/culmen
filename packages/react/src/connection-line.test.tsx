@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Conversation } from "./conversation/conversation.tsx";
+import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 
 const line = () => document.querySelector("[data-connection]")?.textContent;
@@ -44,6 +45,16 @@ const parts: Record<string, (connection: RunConnection) => ReactNode> = {
     <Conversation aria-label="Chat" connection={connection}>
       <p>Hello</p>
     </Conversation>
+  ),
+  MessageFeed: (connection) => (
+    <MessageFeed
+      aria-label="Chat"
+      connection={connection}
+      items={["Hello"]}
+      itemKey={(item) => item}
+    >
+      {(item) => <p>{item}</p>}
+    </MessageFeed>
   ),
 };
 

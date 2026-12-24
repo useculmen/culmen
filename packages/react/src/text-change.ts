@@ -3,6 +3,15 @@ import { changeFrom, createTextRestore, type TextControl } from "@culmen/core/co
 import { useMemo, useRef, useState, type InputEvent, type Ref, type RefObject } from "react";
 import { mergeRefs } from "./refs.ts";
 
+type TextRestore = ReturnType<typeof createTextRestore>;
+
+export const rememberText = (text: TextRestore) => (control: TextControl | null) => {
+  if (!control) return;
+  const remember = () => text.remember(control);
+  control.addEventListener("beforeinput", remember);
+  return () => control.removeEventListener("beforeinput", remember);
+};
+
 interface TextChangeProps<Control extends TextControl> {
   value: string | undefined;
   defaultValue: string | undefined;
@@ -23,16 +32,7 @@ export function useTextChange<Control extends TextControl>({
   const [text] = useState(createTextRestore);
   const last = useRef<string>(undefined);
   return {
-    ref: useMemo(
-      () =>
-        mergeRefs<Control>(ref, own, (control) => {
-          if (!control) return;
-          const remember = () => text.remember(control);
-          control.addEventListener("beforeinput", remember);
-          return () => control.removeEventListener("beforeinput", remember);
-        }),
-      [ref, own, text],
-    ),
+    ref: useMemo(() => mergeRefs<Control>(ref, own, rememberText(text)), [ref, own, text]),
     onInput: (event: InputEvent<Control>) => {
       const control = event.currentTarget;
       const details = changeFrom("input-change", event.nativeEvent);

@@ -42,6 +42,12 @@ import type messageSpec from "@culmen/core/specs/message";
 import type modelPickerSpec from "@culmen/core/specs/model-picker";
 import type emojiPickerSpec from "@culmen/core/specs/emoji-picker";
 import type reactionsSpec from "@culmen/core/specs/reactions";
+import type promptInputSpec from "@culmen/core/specs/prompt-input";
+import type voiceInputSpec from "@culmen/core/specs/voice-input";
+import type runTimelineSpec from "@culmen/core/specs/run-timeline";
+import type treeSpec from "@culmen/core/specs/tree";
+import type runTreeSpec from "@culmen/core/specs/run-tree";
+import type messageFeedSpec from "@culmen/core/specs/message-feed";
 import type conversationSpec from "@culmen/core/specs/conversation";
 import type messageVersionsSpec from "@culmen/core/specs/message-versions";
 import type responseCompareSpec from "@culmen/core/specs/response-compare";
@@ -108,6 +114,12 @@ import type { ResponseCompareProps } from "./response-compare/types.ts";
 import type { ModelPickerProps } from "./model-picker/types.ts";
 import type { EmojiPickerProps } from "./emoji-picker/types.ts";
 import type { ReactionsProps } from "./reactions/types.ts";
+import type { PromptInputProps } from "./prompt-input/types.ts";
+import type { VoiceInputProps } from "./voice-input/types.ts";
+import type { RunTimelineProps } from "./run-timeline/types.ts";
+import type { TreeRootProps } from "./tree/types.ts";
+import type { RunTreeProps } from "./run-tree/types.ts";
+import type { MessageFeedProps } from "./message-feed/types.ts";
 import type { ReasoningProps } from "./reasoning/types.ts";
 import type { SourcesProps } from "./sources/types.ts";
 import type { AvatarGroupProps } from "./avatar-group/types.ts";
@@ -165,7 +177,15 @@ export type SpecDataMatchesProps = AllMatch<{
   ResponseCompare: Matches<typeof responseCompareSpec, Omit<ResponseCompareProps, "children">>;
   ModelPicker: Matches<typeof modelPickerSpec, ModelPickerProps<boolean>>;
   EmojiPicker: Matches<typeof emojiPickerSpec, EmojiPickerProps>;
+  VoiceInput: Matches<typeof voiceInputSpec, VoiceInputProps>;
+  RunTimeline: Matches<typeof runTimelineSpec, RunTimelineProps>;
+  RunTree: Matches<typeof runTreeSpec, RunTreeProps>;
+  MessageFeed: Matches<
+    typeof messageFeedSpec,
+    Omit<MessageFeedProps<object>, "items" | "itemKey" | "children">
+  >;
   Reactions: Matches<typeof reactionsSpec, ReactionsProps>;
+  PromptInput: Matches<typeof promptInputSpec, PromptInputProps>;
   Message: Matches<typeof messageSpec, MessageProps>;
   MessageActions: Matches<typeof messageActionsSpec, MessageActionsProps>;
   Stack: Matches<typeof stackSpec, StackProps>;
@@ -201,6 +221,8 @@ export type SpecStateMatchesProps = AllMatch<{
   NativeSelect: Controls<typeof nativeSelect, NativeSelectProps>;
   NumberField: Controls<typeof numberField, NumberFieldProps>;
   RadioGroup: Controls<typeof radioGroup, RadioGroupProps>;
+  RunTree: Controls<typeof runTreeSpec, RunTreeProps>;
+  Tree: Controls<typeof treeSpec, TreeRootProps>;
   Sources: Controls<typeof sourcesSpec, SourcesProps>;
   Switch: Controls<typeof switchSpec, SwitchProps>;
   TextArea: Controls<typeof textArea, TextAreaProps>;
