@@ -13,6 +13,7 @@ export const requestFormMessages = {
   "requestForm.problem.date-time": "Enter a date and a time",
   "requestForm.problem.number": "Enter a number",
   "requestForm.problem.integer": "Enter a whole number",
+  "requestForm.problem.pattern": "Enter the answer in the format asked for",
   "requestForm.problem.tooSmall": { other: "Enter {count} or more" },
   "requestForm.problem.tooLarge": { other: "Enter {count} or less" },
   "requestForm.problem.tooShort": {

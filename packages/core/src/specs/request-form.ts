@@ -17,8 +17,8 @@ export default defineSpec({
     "The answer holds each value under the name of its field, as text, a number, true or false, or a list. A date is text such as 2027-01-15, and a date with a time is text in UTC. An optional field left empty is not in the answer. When the person clears a text or the choices that the agent filled in, the answer has an empty text or an empty list. When the limits of the field do not allow that, the field is not in the answer.",
     "A field starts from its `value`, which the agent can suggest. A text of several lines gets a larger field.",
     "Submit checks every field. When one is wrong, the form says so under the field, moves focus to the first one and sends nothing. When focus is already there, a screen reader hears the problem. The message goes away when the person changes that field.",
-    "`min` and `max` limit a number, how many characters a text has, or how many choices are taken. A whole number past 9007199254740991 is refused, because it would change on the way.",
-    "`formFrom` from `@culmen/core/engines/runs` reads the fields from a JSON Schema. It returns nothing when a required field cannot be drawn, such as an object. The AG-UI adapter does this for an agent that asks for several values. The run log refuses an answer that does not fit the fields.",
+    "`min` and `max` limit a number, how many characters a text has, or how many choices are taken. A text can also have a `pattern`, so say in `detail` what fits it. A whole number past 9007199254740991 is refused, because it would change on the way.",
+    "`formFrom` from `@culmen/core/engines/runs` reads the fields from a JSON Schema. It leaves out a field that it cannot draw, such as an object, or whose limits it cannot check, such as `multipleOf` or `exclusiveMinimum` on a number with decimals. When such a field is required, it returns nothing. The AG-UI adapter does this for an agent that asks for several values. The run log refuses an answer that does not fit the fields.",
     "Disable a form that has been answered.",
   ],
   parts: {
@@ -70,6 +70,7 @@ export default defineSpec({
         },
         min: { type: "number", holds: "The least number, characters or choices" },
         max: { type: "number", holds: "The most of them" },
+        pattern: { type: "string", holds: "The regular expression that a text has to match" },
       },
       holds: "The fields, in the order the person fills them in",
     },

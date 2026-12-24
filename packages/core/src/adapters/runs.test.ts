@@ -572,3 +572,66 @@ test("asks for one date with a form and not as free text", () => {
     fields: [{ name: "when", type: "date" }],
   });
 });
+
+const fieldOf = (property: Record<string, unknown>) =>
+  formFrom({ type: "object", properties: { x: property }, required: ["x"] })?.[0];
+
+test.each<[Record<string, unknown>, Record<string, unknown>]>([
+  [
+    { type: "string", pattern: "^[a-z]+$" },
+    { type: "text", pattern: "^[a-z]+$" },
+  ],
+  [
+    { type: "string", format: "email", pattern: "@example\\.com$" },
+    { type: "email", pattern: "@example\\.com$" },
+  ],
+  [
+    { type: "string", format: "date", minLength: 1 },
+    { type: "date", min: 1 },
+  ],
+  [{ type: "integer", minimum: 1, exclusiveMinimum: 4, multipleOf: 1 }, { min: 5 }],
+  [{ type: "integer", maximum: 9, exclusiveMaximum: 4 }, { max: 3 }],
+  [{ type: "string", const: "eu" }, { options: [{ value: "eu", label: "eu" }] }],
+  [{ enum: ["eu", null] }, { options: [{ value: "eu", label: "eu" }] }],
+])("reads the limits in %o", (property, field) => {
+  expect(fieldOf(property)).toMatchObject(field);
+});
+
+test.each<Record<string, unknown>>([
+  { type: "number", exclusiveMinimum: 0 },
+  { type: "number", exclusiveMaximum: 1 },
+  { type: "integer", minimum: 0, exclusiveMinimum: true },
+  { type: "integer", multipleOf: 5 },
+  { type: "number", multipleOf: 0.01 },
+  { type: "string", pattern: "(" },
+  { type: "string", not: { const: "main" } },
+  { type: "string", allOf: [{ minLength: 3 }] },
+  { type: "integer", const: 3 },
+  { type: "boolean", const: true },
+  { enum: ["eu", 1] },
+  { oneOf: [{ const: "eu" }, { const: 1 }] },
+  { anyOf: [{ const: "eu" }, { type: "string", minLength: 5 }] },
+  { type: "array", items: { enum: ["eu", 1] } },
+  { type: "array", items: { enum: ["eu", "us"] }, contains: { const: "eu" } },
+])("does not draw a field for %o, which it cannot check", (property) => {
+  expect(fieldOf(property)).toBeUndefined();
+});
+
+test.each<[Record<string, unknown>, string]>([
+  [{ type: "string", minLength: 1 }, "question"],
+  [{ type: "string", maxLength: 8 }, "form"],
+  [{ type: "string", pattern: "^v" }, "form"],
+  [{ type: "array", items: { enum: ["a", "b", "c"] }, minItems: 2 }, "form"],
+  [{ type: "string", not: { const: "main" } }, "approval"],
+  [{ type: "string", oneOf: [{ minLength: 2 }, { const: "a" }] }, "approval"],
+])("asks for the one value %o with a %s", (property, kind) => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, options);
+  const responseSchema = { type: "object", properties: { x: property } };
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({
+    type: "RUN_FINISHED",
+    outcome: { type: "interrupt", interrupts: [{ id: "a", responseSchema }] },
+  });
+  expect(log.state().runs.get("t")!.requests[0]!.request.kind).toBe(kind);
+});

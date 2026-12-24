@@ -30,6 +30,7 @@ export interface FormField {
   options?: readonly QuestionOption[];
   min?: number;
   max?: number;
+  pattern?: string;
   value?: FormValue;
 }
 
@@ -118,12 +119,16 @@ export const formProblem = (
   }
   if (typeof value !== "string") return { message: "requestForm.problem.missing" };
   if (formats[type]?.(value) === false) return { message: `requestForm.problem.${type as "url"}` };
-  return outside(
+  const wrongLength = outside(
     field,
     [...value].length,
     "requestForm.problem.tooShort",
     "requestForm.problem.tooLong",
   );
+  if (wrongLength) return wrongLength;
+  return field.pattern === undefined || new RegExp(field.pattern, "u").test(value)
+    ? undefined
+    : { message: "requestForm.problem.pattern" };
 };
 
 export const formProblems = (

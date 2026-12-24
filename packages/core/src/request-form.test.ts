@@ -38,6 +38,9 @@ test.each<[Partial<FormField> & Pick<FormField, "type">, FormValue | undefined, 
   [{ type: "integer" }, Number("9007199254740993"), "tooLarge"],
   [{ type: "integer", min: -1e20, max: 1e20 }, Number("-9007199254740993"), "tooSmall"],
   [{ type: "number" }, 1e20],
+  [{ type: "text", pattern: "^[A-Z]{2}$" }, "DE"],
+  [{ type: "text", pattern: "^[A-Z]{2}$" }, "de", "pattern"],
+  [{ type: "text", min: 2, pattern: "^[A-Z]{2}$" }, "D", "tooShort"],
   [{ type: "boolean", required: true }, false],
   [{ type: "choice", options }, "a"],
   [{ type: "choice", options }, "c", "choose"],
@@ -61,6 +64,7 @@ test.each<[Partial<FormField>, Record<string, FormValue>]>([
   [{}, { x: "" }],
   [{ min: 0 }, { x: "" }],
   [{ min: 2 }, {}],
+  [{ pattern: "^a" }, {}],
   [{ required: true }, {}],
 ])("a cleared text with %o answers %o", (limits, answer) => {
   const field: FormField = { name: "x", label: "X", type: "text", value: "abc", ...limits };

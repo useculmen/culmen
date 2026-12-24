@@ -76,8 +76,12 @@ const approvalField = ({ reason, responseSchema }: AgUiInterrupt): string | true
     : undefined;
 };
 
-const hasFormat = ([field]: readonly FormField[]) =>
-  field !== undefined && !["text", "choice", "choices"].includes(field.type);
+const needsForm = ([field]: readonly FormField[]) =>
+  field !== undefined &&
+  (!["text", "choice", "choices"].includes(field.type) ||
+    (field.min ?? 0) > 1 ||
+    field.max !== undefined ||
+    field.pattern !== undefined);
 
 const requestFrom = (
   id: string,
@@ -94,7 +98,7 @@ const requestFrom = (
   const approves = approvalField(interrupt);
   const fields = approves === undefined ? formFrom(responseSchema) : undefined;
   const question =
-    approves === undefined && (!fields || !hasFormat(fields))
+    approves === undefined && (!fields || !needsForm(fields))
       ? questionFrom(responseSchema)
       : undefined;
   const call = toolCallId === undefined ? {} : { toolCallId };

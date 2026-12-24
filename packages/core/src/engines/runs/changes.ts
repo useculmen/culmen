@@ -118,32 +118,48 @@ type Schema = Readonly<Record<string, unknown>>;
 const isSchema = (value: unknown): value is Schema =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const optionsOf = ({ enum: values, oneOf, anyOf }: Schema): QuestionRequest["options"] => {
-  const titled = Array.isArray(oneOf) ? oneOf : Array.isArray(anyOf) ? anyOf : undefined;
-  if (titled)
-    return titled.flatMap((option: unknown) =>
-      isSchema(option) && typeof option.const === "string"
-        ? [
-            {
-              value: option.const,
-              label: typeof option.title === "string" ? option.title : option.const,
-              ...(typeof option.description === "string" ? { detail: option.description } : {}),
-            },
-          ]
-        : [],
-    );
-  return Array.isArray(values)
-    ? values.filter((value) => typeof value === "string").map((value) => ({ value, label: value }))
-    : [];
+const isNull = (schema: unknown) => isSchema(schema) && schema.type === "null";
+
+const listIn = ({ enum: values, oneOf, anyOf, const: only }: Schema): unknown[] | undefined => {
+  const titled = [oneOf, anyOf].find(Array.isArray);
+  if (titled) return titled.filter((option) => !isNull(option));
+  if (Array.isArray(values))
+    return values.filter((value) => value !== null).map((value) => ({ const: value }));
+  return only === undefined ? undefined : [{ const: only }];
 };
+
+const optionsOf = (schema: Schema): QuestionRequest["options"] => {
+  const listed = listIn(schema) ?? [];
+  const options = listed.flatMap((option) =>
+    isSchema(option) && typeof option.const === "string"
+      ? [
+          {
+            value: option.const,
+            label: typeof option.title === "string" ? option.title : option.const,
+            ...(typeof option.description === "string" ? { detail: option.description } : {}),
+          },
+        ]
+      : [],
+  );
+  return options.length === listed.length ? options : [];
+};
+
+const isUnchecked = (schema: Schema) =>
+  ["allOf", "not", "if", "contains"].some((key) => schema[key] !== undefined) ||
+  (schema.multipleOf !== undefined && (schema.type !== "integer" || schema.multipleOf !== 1)) ||
+  ["exclusiveMinimum", "exclusiveMaximum"].some(
+    (key) =>
+      schema[key] !== undefined && (schema.type !== "integer" || typeof schema[key] !== "number"),
+  );
 
 export const questionFrom = (
   schema: unknown,
 ): Pick<QuestionRequest, "options" | "multiple" | "other" | "source"> | undefined => {
-  if (!isSchema(schema)) return undefined;
+  if (!isSchema(schema) || isUnchecked(schema)) return undefined;
   if (schema.type === "string") {
     const options = optionsOf(schema);
-    return options.length > 0 ? { options } : { options, other: true };
+    if (options.length > 0) return { options };
+    return listIn(schema) ? undefined : { options, other: true };
   }
   if (schema.type === "array" && isSchema(schema.items)) {
     const options = optionsOf(schema.items);
@@ -164,8 +180,6 @@ const formats: Readonly<Record<string, FormFieldType>> = {
 };
 
 const mostReferences = 8;
-
-const isNull = (schema: unknown) => isSchema(schema) && schema.type === "null";
 
 const resolved = (schema: unknown, root: Schema, depth = 0): Schema | undefined => {
   if (!isSchema(schema) || depth > mostReferences) return undefined;
@@ -197,12 +211,11 @@ const fieldTypeOf = (
   schema: Schema,
   options: QuestionRequest["options"],
 ): FormFieldType | undefined => {
-  const isListed = [schema.enum, schema.oneOf, schema.anyOf].some(Array.isArray);
   if (options.length > 0) {
     if (schema.type === "array") return "choices";
     return schema.type === "string" || schema.type === undefined ? "choice" : undefined;
   }
-  if (isListed) return undefined;
+  if (listIn(schema)) return undefined;
   switch (schema.type) {
     case "string":
       return formats[String(schema.format)] ?? "text";
@@ -219,6 +232,8 @@ const limitsOf: Partial<Record<FormFieldType, readonly [min: string, max: string
   text: ["minLength", "maxLength"],
   email: ["minLength", "maxLength"],
   url: ["minLength", "maxLength"],
+  date: ["minLength", "maxLength"],
+  "date-time": ["minLength", "maxLength"],
   number: ["minimum", "maximum"],
   integer: ["minimum", "maximum"],
   choices: ["minItems", "maxItems"],
@@ -232,16 +247,26 @@ const defaultIn = (value: unknown): FormValue | undefined =>
     ? value
     : undefined;
 
-const limitIn = (schema: Schema, key: string | undefined, step: number) => {
-  if (key === undefined) return undefined;
-  const limit = schema[key];
-  if (typeof limit === "number") return limit;
-  const exclusive = schema[step > 0 ? "exclusiveMinimum" : "exclusiveMaximum"];
-  return schema.type === "integer" && typeof exclusive === "number"
-    ? step > 0
-      ? Math.floor(exclusive) + 1
-      : Math.ceil(exclusive) - 1
-    : undefined;
+const least = (schema: Schema, key: string): number | undefined => {
+  const { [key]: limit, exclusiveMinimum: above } = schema;
+  const limits = [limit, typeof above === "number" ? Math.floor(above) + 1 : undefined];
+  const given = limits.filter((one) => typeof one === "number");
+  return given.length > 0 ? Math.max(...given) : undefined;
+};
+
+const most = (schema: Schema, key: string): number | undefined => {
+  const { [key]: limit, exclusiveMaximum: below } = schema;
+  const limits = [limit, typeof below === "number" ? Math.ceil(below) - 1 : undefined];
+  const given = limits.filter((one) => typeof one === "number");
+  return given.length > 0 ? Math.min(...given) : undefined;
+};
+
+const isPattern = (pattern: unknown): pattern is string => {
+  try {
+    return typeof pattern === "string" && !!new RegExp(pattern, "u");
+  } catch {
+    return false;
+  }
 };
 
 const fieldFrom = (
@@ -251,15 +276,18 @@ const fieldFrom = (
   root: Schema,
 ): FormField | undefined => {
   const schema = resolved(property, root);
-  if (!schema) return undefined;
+  if (!schema || isUnchecked(schema)) return undefined;
   const options = optionsOf(
     schema.type === "array" ? (resolved(schema.items, root) ?? {}) : schema,
   );
   const type = fieldTypeOf(schema, options);
   if (type === undefined) return undefined;
-  const [least, most] = limitsOf[type] ?? [];
-  const min = limitIn(schema, least, 1);
-  const max = limitIn(schema, most, -1);
+  const { pattern } = schema;
+  const isText = schema.type === "string" && options.length === 0;
+  if (isText && pattern !== undefined && !isPattern(pattern)) return undefined;
+  const limits = limitsOf[type];
+  const min = limits && least(schema, limits[0]);
+  const max = limits && most(schema, limits[1]);
   const value = defaultIn(schema.default);
   return {
     name,
@@ -270,12 +298,13 @@ const fieldFrom = (
     ...(options.length > 0 ? { options } : {}),
     ...(min !== undefined ? { min } : {}),
     ...(max !== undefined ? { max } : {}),
+    ...(isText && isPattern(pattern) ? { pattern } : {}),
     ...(value === undefined ? {} : { value }),
   };
 };
 
 export const formFrom = (schema: unknown): readonly FormField[] | undefined => {
-  if (!isSchema(schema) || !isSchema(schema.properties)) return undefined;
+  if (!isSchema(schema) || !isSchema(schema.properties) || isUnchecked(schema)) return undefined;
   const required = new Set(Array.isArray(schema.required) ? schema.required : []);
   const fields: FormField[] = [];
   for (const [name, property] of Object.entries(schema.properties)) {
