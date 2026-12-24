@@ -11,21 +11,41 @@ setProjectAnnotations(preview);
 
 await loadIcon("close");
 
+interface Size {
+  width: number;
+  height: number;
+}
+
 type Story = ComponentType & {
-  parameters: { screenshot?: { width: number; height: number } };
+  parameters: { layout?: string; screenshot?: Size; phoneHeight?: number };
 };
+
+const frame = { width: 416, height: 896 };
+const smallPhone = { width: 320, height: 640 };
+
+const panes =
+  ".culmen-app-shell__main, .culmen-sidebar-inset, .culmen-split-view > *, .culmen-tabs__panel";
 
 let dispose: (() => void) | undefined;
 
-const show = (Story: ComponentType, mode: string) => {
+const show = async (Story: Story, mode: string, size: Size) => {
+  await page.viewport(size.width, size.height);
   document.body.dataset.mode = mode;
   const host = document.body.appendChild(document.createElement("div"));
   host.id = "storybook-root";
-  host.style.cssText =
-    "display: inline-block; padding: 1rem; background: var(--culmen-color-bg-canvas)";
+  host.style.background = "var(--culmen-color-bg-canvas)";
+  if (Story.parameters.layout !== "fullscreen") {
+    host.style.display = "inline-block";
+    host.style.padding = "1rem";
+  }
   dispose = mount(<Story />, host);
   return host;
 };
+
+const tooWide = () =>
+  [document.documentElement, ...document.querySelectorAll(panes)]
+    .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
+    .map(({ className, localName }) => className || localName);
 
 afterEach(() => {
   dispose?.();
@@ -36,18 +56,25 @@ afterEach(() => {
 export default (path: string, module: Parameters<typeof composeStories>[0]) => {
   const component = path.split("/")[1];
   const stories = Object.entries(composeStories(module)) as unknown as [string, Story][];
+  const screens = stories.flatMap(([name, Story]) => {
+    const { screenshot = frame, phoneHeight } = Story.parameters;
+    return [
+      { name, Story, size: screenshot },
+      ...(phoneHeight
+        ? [{ name: `${name}-phone`, Story, size: { ...frame, height: phoneHeight } }]
+        : []),
+    ];
+  });
   describe.each(["light", "dark"])("in %s mode", (mode) => {
-    test.each(stories)("%s passes axe", async (_name, Story) => {
-      show(Story, mode);
+    test.each(screens)("$name passes axe", async ({ Story, size }) => {
+      await show(Story, mode, size);
       expect(await axeViolations()).toEqual([]);
     });
 
-    test.runIf(inject("screenshots")).each(stories)(
-      "%s looks the same as in Solid",
-      async (name, Story) => {
-        const { width, height } = Story.parameters.screenshot ?? { width: 416, height: 896 };
-        await page.viewport(width, height);
-        const host = show(Story, mode);
+    test.runIf(inject("screenshots")).each(screens)(
+      "$name looks the same as in Solid",
+      async ({ name, Story, size }) => {
+        const host = await show(Story, mode, size);
         await document.fonts.ready;
         await commands.movePointerAway();
         await expect
@@ -55,5 +82,11 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
           .toMatchScreenshot(`${component}-${name}-${mode}`);
       },
     );
+  });
+
+  test.each(stories)("%s fits a small phone", async (_name, Story) => {
+    await show(Story, "light", smallPhone);
+    await document.fonts.ready;
+    await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
   });
 };
