@@ -76,11 +76,14 @@ export function Root({
   const [own, setOwn] = useState(defaultExpanded);
   const isExpanded = expanded ?? own;
   const isTouch = useRef(false);
+  const [restingPoint, setRestingPoint] = useState<SnapPoint>();
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) setOwn(defaultExpanded);
+    else setRestingPoint(undefined);
   }
+  const startPoint = restingPoint ?? defaultSnapPoint;
   const snaps = isExpanded && snapPoints ? [1] : snapPoints;
   const panel: Panel = {
     size: isExpanded ? "full" : size,
@@ -102,7 +105,7 @@ export function Root({
         {...(open !== undefined && { open })}
         {...(snaps && { snapPoints: snaps })}
         {...(snapPoint !== undefined && { snapPoint: isExpanded ? 1 : snapPoint })}
-        {...(defaultSnapPoint !== undefined && { defaultSnapPoint })}
+        {...(startPoint !== undefined && { defaultSnapPoint: startPoint })}
         onOpenChange={(next, details) => {
           if (
             details.reason === "outside-press" &&
@@ -110,13 +113,18 @@ export function Root({
           )
             details.cancel();
           else onOpenChange?.(next, attributeChange(details));
-          if (!next || details.canceled) return;
+          if (details.canceled) return;
+          if (!next) {
+            setRestingPoint(undefined);
+            return;
+          }
           isTouch.current = details.source === "touch";
           setOwn(defaultExpanded);
         }}
         onSnapPointChange={(point, details) => {
           if (isExpanded) return;
           onSnapPointChange?.(point, attributeChange(details));
+          if (!details.canceled) setRestingPoint(point);
         }}
       />
     </PanelContext>

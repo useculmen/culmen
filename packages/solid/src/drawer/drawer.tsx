@@ -99,6 +99,7 @@ function Root(props: DrawerRootProps) {
   const rest = omit(merged, "size", "expanded", "defaultExpanded", "onExpandedChange");
   const [own, setOwn] = createSignal(untrack(() => props.defaultExpanded ?? false));
   const expanded = () => props.expanded ?? own();
+  let restingPoint: SnapPoint | undefined;
   const startAtSize = () => {
     setOwn(props.defaultExpanded ?? false);
   };
@@ -106,6 +107,7 @@ function Root(props: DrawerRootProps) {
     () => props.open,
     (open) => {
       if (open) startAtSize();
+      else restingPoint = undefined;
     },
   );
   const snaps = () => (expanded() && props.snapPoints ? [1] : props.snapPoints);
@@ -127,18 +129,27 @@ function Root(props: DrawerRootProps) {
     get snapPoints() {
       return snaps();
     },
+    get defaultSnapPoint() {
+      void expanded();
+      return restingPoint ?? props.defaultSnapPoint;
+    },
     get snapPoint() {
       return expanded() && props.snapPoint !== undefined ? 1 : props.snapPoint;
     },
     onSnapPointChange: ((point, details) => {
       if (untrack(expanded)) return;
       attributed.onSnapPointChange?.(point, details);
+      if (!details.canceled) restingPoint = point;
     }) satisfies DrawerRootProps["onSnapPointChange"],
     onOpenChange: ((open, details) => {
       if (details.reason === "outside-press" && pressesDrawerGap(panel.element, details.event))
         details.cancel();
       else attributed.onOpenChange?.(open, details);
-      if (!open || details.canceled) return;
+      if (details.canceled) return;
+      if (!open) {
+        restingPoint = undefined;
+        return;
+      }
       panel.isTouch = details.source === "touch";
       startAtSize();
     }) satisfies DrawerRootProps["onOpenChange"],

@@ -370,7 +370,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       await userEvent.click(shownAction("Expand"));
       await expect.poll(heightInTenths).toBe(10);
       await userEvent.click(shownAction("Exit full screen"));
-      await expect.poll(heightInTenths).toBeLessThan(10);
+      await expect.poll(heightInTenths).toBe(8);
       await animationsDone();
       await expect.poll(footerEnd).toBe(innerHeight);
     },
