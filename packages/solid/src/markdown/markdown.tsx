@@ -23,6 +23,7 @@ import {
   type MarkdownAlign,
   type MarkdownBlock,
   type MarkdownCitation,
+  type MarkdownCode,
   type MarkdownInline,
   type MarkdownMath,
   type MarkdownMention,
@@ -43,6 +44,7 @@ export interface MarkdownProps
   highlight?: CodeHighlighter | null;
   mention?: ((mention: MarkdownMention) => JSX.Element) | undefined;
   citation?: ((citation: MarkdownCitation) => JSX.Element) | undefined;
+  code?: ((code: MarkdownCode) => JSX.Element) | undefined;
   math?: MathLoader | null | undefined;
   diagram?: DiagramLoader | null | undefined;
 }
@@ -51,12 +53,14 @@ const Drawing = createContext<{
   highlight: () => CodeHighlighter | null;
   mention: () => MarkdownProps["mention"];
   citation: () => MarkdownProps["citation"];
+  code: () => MarkdownProps["code"];
   math: Loader<MathLoader>;
   diagram: Loader<DiagramLoader>;
 }>({
   highlight: () => highlightCode,
   mention: () => undefined,
   citation: () => undefined,
+  code: () => undefined,
   math: createLoader(() => undefined),
   diagram: createLoader(() => undefined),
 });
@@ -169,17 +173,33 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
     </p>
   )) satisfies View<Parent>,
   text: ((props) => <Inlines nodes={props.node.children} />) satisfies View<Parent>,
-  code: ((props) => (
-    <pre tabindex="0">
-      <code data-language={props.node.language ?? undefined}>
-        <CodeTokens
-          code={props.node.text}
-          language={props.node.language}
-          highlight={useContext(Drawing).highlight()}
-        />
-      </code>
-    </pre>
-  )) satisfies View<Of<"code">>,
+  code: ((props) => {
+    const drawing = useContext(Drawing);
+    const language = createMemo(() => props.node.language ?? undefined);
+    const drawn = createMemo(() => {
+      const draw = drawing.code();
+      const block: MarkdownCode = {
+        get code() {
+          return props.node.text;
+        },
+        language: language(),
+      };
+      return (
+        untrack(() => draw?.(block)) ?? (
+          <pre tabindex="0">
+            <code data-language={block.language}>
+              <CodeTokens
+                code={block.code}
+                language={block.language}
+                highlight={drawing.highlight()}
+              />
+            </code>
+          </pre>
+        )
+      );
+    });
+    return <>{drawn()}</>;
+  }) satisfies View<Of<"code">>,
   diagram: ((props) => (
     <Diagram node={props.node} diagram={useContext(Drawing).diagram} />
   )) satisfies View<Of<"diagram">>,
@@ -248,6 +268,7 @@ export function Markdown(props: MarkdownProps) {
     "highlight",
     "mention",
     "citation",
+    "code",
     "math",
     "diagram",
   );
@@ -257,6 +278,7 @@ export function Markdown(props: MarkdownProps) {
   const snapshot = createMemo(() => read()(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
   const citation = createMemo(() => merged.citation);
+  const code = createMemo(() => merged.code);
   const math = createLoader(() => merged.math);
   const diagram = createLoader(() => merged.diagram);
   return (
@@ -267,7 +289,9 @@ export function Markdown(props: MarkdownProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <Drawing value={{ highlight: () => merged.highlight, mention, citation, math, diagram }}>
+      <Drawing
+        value={{ highlight: () => merged.highlight, mention, citation, code, math, diagram }}
+      >
         <Blocks nodes={[...snapshot().settled, ...snapshot().pending]} />
       </Drawing>
     </div>

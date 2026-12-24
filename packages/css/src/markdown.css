@@ -108,6 +108,11 @@
       }
     }
 
+    & li > .culmen-code-block,
+    & blockquote > * + .culmen-code-block {
+      margin-block-start: var(--culmen-prose-gap);
+    }
+
     & figure > details {
       margin-block-start: var(--culmen-space-2);
       color: var(--culmen-color-fg-muted);

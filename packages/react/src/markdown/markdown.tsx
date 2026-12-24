@@ -17,10 +17,10 @@ import type { MarkdownProps } from "./types.ts";
 type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 
 const Drawing = createContext<
-  Pick<MarkdownProps, "mention" | "citation"> & {
+  Pick<MarkdownProps, "mention" | "citation" | "code"> & {
     highlight: NonNullable<MarkdownProps["highlight"]> | null;
   }
->({ highlight: highlightCode, mention: undefined, citation: undefined });
+>({ highlight: highlightCode, mention: undefined, citation: undefined, code: undefined });
 
 const Reference = memo(function Reference({
   type,
@@ -74,13 +74,22 @@ export function Inlines({ nodes }: { nodes: readonly MarkdownInline[] }) {
 
 const KeptInlines = memo(Inlines);
 
-const Code = ({ text, language }: { text: string; language: string | null }) => (
+const Source = ({ text, language }: { text: string; language: string | null }) => (
   <pre tabIndex={0}>
     <code data-language={language ?? undefined}>
       <CodeTokens code={text} language={language} highlight={use(Drawing).highlight} />
     </code>
   </pre>
 );
+
+function Code({ text, language }: { text: string; language: string | null }) {
+  const { code } = use(Drawing);
+  return (
+    code?.({ code: text, language: language ?? undefined }) ?? (
+      <Source text={text} language={language} />
+    )
+  );
+}
 
 function List({ node }: { node: Of<"list"> }) {
   const { t } = useMessages(markdownMessages);
@@ -138,8 +147,8 @@ const Row = memo(function Row({
 
 const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
   if (node.type === "code") return <Code text={node.text} language={node.language} />;
-  if (node.type === "math") return <Code text={node.source} language="math" />;
-  if (node.type === "diagram") return <Code text={node.text} language="mermaid" />;
+  if (node.type === "math") return <Source text={node.source} language="math" />;
+  if (node.type === "diagram") return <Source text={node.text} language="mermaid" />;
   if (node.type === "list") return <List node={node} />;
   if (node.type === "table") return <Table node={node} />;
   if (node.type === "rule") return <hr />;
@@ -173,6 +182,7 @@ export function Markdown({
   highlight = highlightCode,
   mention,
   citation,
+  code,
   className,
   children,
   ...rest
@@ -182,7 +192,10 @@ export function Markdown({
     () => read(children, !streaming),
     [read, children, streaming],
   );
-  const drawing = useMemo(() => ({ highlight, mention, citation }), [highlight, mention, citation]);
+  const drawing = useMemo(
+    () => ({ highlight, mention, citation, code }),
+    [highlight, mention, citation, code],
+  );
   return (
     <div
       {...rest}

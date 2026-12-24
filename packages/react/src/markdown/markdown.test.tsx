@@ -2,6 +2,7 @@ import "@culmen/css/markdown.css";
 import { describeMarkdown } from "@culmen/conformance/markdown";
 import { promptToText } from "@culmen/core";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { CodeBlock } from "../code-block/index.ts";
 import { mount as mountElement, mountWith } from "../story-support/mount.tsx";
 import { Markdown } from "./markdown.tsx";
 import type { MarkdownProps } from "./types.ts";
@@ -97,5 +98,53 @@ describe("Markdown mentions", () => {
     });
     expect(container.querySelector("a")!.getAttribute("href")).toBe("#guide");
     expect(container.textContent).toBe("Waits grow 1, then stop [2].");
+  });
+});
+
+describe("Markdown code", () => {
+  let dispose: (() => void) | undefined;
+
+  afterEach(() => {
+    dispose?.();
+    document.body.replaceChildren();
+  });
+
+  const mount = (first: string, code: MarkdownProps["code"]) => {
+    const container = document.body.appendChild(document.createElement("main"));
+    const view = written(first, { code }, container);
+    dispose = view.dispose;
+    return { container, write: view.write };
+  };
+
+  test("keeps the block an app draws, and its focus, while the code streams", () => {
+    const start = "Run this:\n\n```sh\npnpm";
+    const { container, write } = mount(start, (block) => <CodeBlock {...block} />);
+    const copy = container.querySelector("button")!;
+    copy.focus();
+    write(`${start} add`);
+    write(`${start} add culmen\n\`\`\`\n\nThen build.`, true);
+    expect(container.querySelector("button")).toBe(copy);
+    expect(document.activeElement).toBe(copy);
+    expect(container.querySelector("pre")!.textContent).toBe("pnpm add culmen");
+    expect(container.querySelector("figcaption")!.textContent).toBe("sh");
+  });
+
+  test("lets an app choose by a language that is still being written", () => {
+    const { container, write } = mount("```", ({ language, code }) =>
+      language === "json" ? <b>{code}</b> : undefined,
+    );
+    for (const next of ["j", "js", "jso", "json", "json\n", "json\n[1", "json\n[1]"])
+      write(`\`\`\`${next}`);
+    const drawn = container.querySelector("b")!;
+    write("```json\n[1]\n```\n\nDone.", true);
+    expect(container.querySelector("b")).toBe(drawn);
+    expect(drawn.textContent).toBe("[1]");
+    expect(container.querySelector("pre")).toBeNull();
+  });
+
+  test("shows plain code when the app draws nothing", () => {
+    const { container } = mount("```ts\nlet x\n```", () => undefined);
+    expect(container.querySelector<HTMLElement>("pre code")!.dataset.language).toBe("ts");
+    expect(container.textContent).toBe("let x");
   });
 });
