@@ -23,6 +23,10 @@ export interface AgentTool {
   description: string;
   inputSchema: JsonSchema;
   effect: ActionEffect;
+  offered?: {
+    summary: string;
+    check: (input: Record<string, unknown>) => readonly string[];
+  };
   run: (input: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<ToolResult>;
 }
 
@@ -223,6 +227,10 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
         description: `${action.spec.summary}. ${dataNote}`,
         inputSchema: actionSchema(action.spec),
         effect: action.spec.effect,
+        offered: {
+          summary: action.spec.summary,
+          check: (input) => checkData(action.spec.inputs, input).map(({ message }) => message),
+        },
         run: async (given, { signal = ended } = {}) => {
           const changed: { label: string; before: unknown; after: unknown }[] = [];
           const waiting: { label: string; before: unknown; after: unknown }[] = [];
