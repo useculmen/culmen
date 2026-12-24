@@ -4,6 +4,7 @@
 @import "./menu.css";
 @import "./model-picker.css";
 @import "./toolbar.css";
+@import "./voice-input.css";
 
 @layer culmen.components {
   .culmen-prompt-editor {
@@ -96,6 +97,32 @@
     display: grid;
     min-inline-size: 0;
     max-inline-size: 18rem;
+  }
+
+  .culmen-prompt-editor__improvement {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-inline: var(--culmen-space-2);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-prompt-editor__improvement-text {
+    min-inline-size: 0;
+    max-block-size: var(--culmen-prompt-editor-max-height);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .culmen-prompt-editor__improve[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.5;
   }
 
   .culmen-prompt-editor__drop {

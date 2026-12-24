@@ -221,6 +221,24 @@ export const Tools: Story = {
   },
 };
 
+const better =
+  "Rewrite the upload retry so that it waits longer after each failure, stops after five tries, and tells the person when it gives up.";
+
+export const SpeakOrImprove: Story = {
+  args: {
+    defaultValue: ["make upload retry better"],
+    maxPasteLength: 2000,
+    formatting: true,
+    transcribe: async () => "and add a test for the longest wait",
+    improve: async function* () {
+      for (const word of better.split(/(?<= )/)) {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        yield word;
+      }
+    },
+  },
+};
+
 export const ChangeTheQueue: Story = {
   args: { streaming: true, onQueue: fn(), onSteer: fn(), onSendQueued: fn() },
   render: (args) => {

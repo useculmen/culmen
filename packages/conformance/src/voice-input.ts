@@ -33,7 +33,7 @@ const giveMicrophone = (stream: () => Promise<MediaStream>) =>
 const isRecording = (stream: MediaStream) =>
   stream.getTracks().some((track) => track.readyState === "live");
 
-const startListening = async (root: HTMLElement) => {
+export const startListening = async (root: HTMLElement) => {
   let stream!: MediaStream;
   giveMicrophone(async () => (stream = createMicrophone()));
   await userEvent.click(part(root, "toggle"));

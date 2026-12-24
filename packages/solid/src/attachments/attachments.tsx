@@ -8,7 +8,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/attachments";
-import { closeIcon, fileTypeIcon } from "@culmen/icons";
+import { closeIcon, fileTypeIcon, textFieldIcon } from "@culmen/icons";
 import { changeFrom } from "../change.ts";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -24,6 +24,7 @@ export interface AttachmentsProps
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AttachmentsSpecProps | "children"> {
   attachments: readonly Attachment[];
   onOpen?: ((id: string) => void) | undefined;
+  showText?: ((attachment: Attachment) => ((event: MouseEvent) => void) | undefined) | undefined;
   onRemove?: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
   label?: string | undefined;
   removeLabel?: ((name: string) => string) | undefined;
@@ -37,6 +38,7 @@ export function Attachments(props: AttachmentsProps) {
     "attachments",
     "onOpen",
     "onRemove",
+    "showText",
     "label",
     "removeLabel",
     "disabled",
@@ -144,6 +146,19 @@ export function Attachments(props: AttachmentsProps) {
                       aria-labelledby={nameId}
                       value={attachment().progress}
                     />
+                  </Show>
+                  <Show when={merged.showText?.(attachment())}>
+                    {(show) => (
+                      <IconButton
+                        class="culmen-attachments__show-text"
+                        icon={textFieldIcon}
+                        size="sm"
+                        tooltip={t("attachments.showText")}
+                        aria-label={t("attachments.showTextOf", { name: attachment().name })}
+                        disabled={merged.disabled}
+                        onClick={(event) => show()(event)}
+                      />
+                    )}
                   </Show>
                   <Show when={merged.onRemove}>
                     <IconButton
