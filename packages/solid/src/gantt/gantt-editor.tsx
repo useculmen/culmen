@@ -27,7 +27,7 @@ export interface GanttEditorProps {
   editable: boolean;
   onMove: (request: TaskMoveRequest, event: Event) => string | undefined;
   onClose: () => void;
-  children?: JSX.Element;
+  children?: (close: () => void) => JSX.Element;
 }
 
 export function GanttEditor(props: GanttEditorProps) {
@@ -99,7 +99,7 @@ export function GanttEditor(props: GanttEditorProps) {
             </For>
           </div>
         </Show>
-        {props.children}
+        {props.children?.(() => void controller.close())}
         <Show when={props.editable && props.row.span}>
           <form class="culmen-gantt__form" onSubmit={submit}>
             <DatePicker

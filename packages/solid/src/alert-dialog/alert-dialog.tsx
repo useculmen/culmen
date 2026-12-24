@@ -1,5 +1,6 @@
 import { omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import {
   AlertDialog as AlertDialogRoot,
@@ -45,7 +46,13 @@ const Close: (props: AlertDialogCloseProps) => JSX.Element = withButtonLook(Aler
 
 function Content(props: AlertDialogContentProps) {
   const rest = omit(props, "class");
-  return <AlertDialogContentPart {...rest} class={["culmen-alert-dialog", props.class]} />;
+  return (
+    <AlertDialogContentPart
+      {...rest}
+      ref={[ignoreEarlierEnter, props.ref]}
+      class={["culmen-alert-dialog", props.class]}
+    />
+  );
 }
 
 function Title(props: AlertDialogTextProps) {

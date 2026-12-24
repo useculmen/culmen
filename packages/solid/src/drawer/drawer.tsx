@@ -12,7 +12,12 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { drawerMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
-import { drawerFocus, drawerHeights, pressesDrawerGap } from "@culmen/core/controls";
+import {
+  drawerFocus,
+  drawerHeights,
+  ignoreEarlierEnter,
+  pressesDrawerGap,
+} from "@culmen/core/controls";
 import { closeIcon, maximizeIcon, minimizeIcon, type IconSource } from "@culmen/icons";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/drawer";
@@ -191,6 +196,7 @@ function Content(props: DrawerContentProps) {
       <DrawerContentPart
         {...rest}
         ref={[
+          ignoreEarlierEnter,
           props.ref,
           (element: HTMLElement) => {
             panel.element = element;

@@ -16,7 +16,7 @@ export default defineSpec({
     "Every way to move a task makes one change, which lists each task that moved and its old and new dates. The app can refuse it. editable turns moving off, for all tasks or for some. A task it turns off still moves when a task it waits for pushes it",
     "calendar sets the workdays and holidays. A task keeps its number of workdays when it moves",
     "A row says how many days a task can slip before the end of the plan moves. critical marks the tasks that cannot slip",
-    "Pressing a task opens it with its dates and a form to change them. Return more content, such as a link to its page, from children",
+    "Pressing a task opens it with its dates and a form to change them. Return more content, such as a link to its page, from children, which also gets a way to close it. onTaskPress hears the press first, and canceling it keeps the app free to show something else",
     "A finger scrolls the chart instead of dragging a task, so on a touch screen a task moves with its form",
     "In a narrow container the columns for dates and links are hidden. An open task shows both, and the timeline says both to a screen reader",
     "Only the rows in view are drawn, so a plan can have thousands of tasks",

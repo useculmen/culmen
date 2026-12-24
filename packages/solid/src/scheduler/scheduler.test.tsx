@@ -9,7 +9,7 @@ import { render } from "@solidjs/web";
 import { createSignal, flush, onCleanup } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { Scheduler, type ScheduledEvent } from "./scheduler.tsx";
+import { Scheduler, type ScheduledEvent, type SchedulerProps } from "./scheduler.tsx";
 
 describeScheduler((props, container) => {
   const dispose = render(() => <Scheduler {...schedulerFixture} {...props} />, container);
@@ -126,4 +126,80 @@ test("an event can be picked up while the app still saves another", async () => 
   drag("lunch", "none");
   flush();
   expect(part("lunch").hasAttribute("data-moving")).toBe(true);
+});
+
+const { timeZone: _, ...ownFixture } = schedulerFixture;
+
+const show = (
+  props: Partial<SchedulerProps<ScheduledEvent>>,
+  fixture: SchedulerProps<ScheduledEvent> = schedulerFixture,
+) => {
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = render(() => <Scheduler {...fixture} {...props} />, host);
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  const part = (id: string) => host.querySelector<HTMLElement>(`[data-span-id="${id}"]`)!;
+  return { host, part };
+};
+
+test("times are on the clock of the browser unless the app names a zone", () => {
+  const zone = vi
+    .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+    .mockReturnValue({ timeZone: "Asia/Kolkata" } as Intl.ResolvedDateTimeFormatOptions);
+  onTestFinished(() => zone.mockRestore());
+  expect(show({}, ownFixture).part("lunch").textContent).toContain("5:30");
+  expect(show({}).part("lunch").textContent).toContain("12:00");
+});
+
+test("a drop says the times that the app gave the event", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(defaultEvents);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = render(
+    () => (
+      <Scheduler
+        {...schedulerFixture}
+        events={events()}
+        onEventsChange={(next) =>
+          setEvents(
+            next.map((event) =>
+              event.id === "standup"
+                ? { ...event, start: "2027-03-22T14:00", end: "2027-03-22T14:30" }
+                : event,
+            ),
+          )
+        }
+      />
+    ),
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  host.querySelector<HTMLElement>('[data-span-id="standup"]')!.focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect
+    .poll(() => document.querySelector('[data-ui-sdk-announcer="assertive"]')?.textContent)
+    .toContain("2:00 – 2:30 PM");
+});
+
+const dialog = () => document.querySelector('[role="dialog"]');
+
+test("the app can show an event in its own way, or close what it added", async () => {
+  const { part } = show({
+    onEventPress: (event, details) => event.id === "lunch" && details.cancel(),
+    children: (event, { close }) => <button onClick={close}>Leave {event.title}</button>,
+  });
+  await userEvent.click(part("standup"));
+  await expect.poll(dialog).not.toBeNull();
+  await userEvent.click(dialog()!.querySelector("button")!);
+  await expect.poll(dialog).toBeNull();
+  await userEvent.click(part("lunch"));
+  expect(dialog()).toBeNull();
 });

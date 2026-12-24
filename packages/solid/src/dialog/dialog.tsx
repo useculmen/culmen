@@ -9,6 +9,7 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { dialogMessages, type SpecProps } from "@culmen/core";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import { closeIcon } from "@culmen/icons";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/dialog";
@@ -89,6 +90,7 @@ function Content(props: DialogContentProps) {
   return (
     <DialogContentPart
       {...rest}
+      ref={[ignoreEarlierEnter, props.ref]}
       class={["culmen-dialog", merged.class]}
       data-size={merged.size}
       onInput={(event: InputEvent) => {

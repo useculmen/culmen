@@ -20,6 +20,7 @@ export interface ScheduledEvent {
   end: string;
   resource?: string;
   tone?: ActivityTone;
+  keepsLength?: boolean;
 }
 
 export interface ScheduleResource {
@@ -74,6 +75,10 @@ export const scheduleData = {
         holds: "The id of the person, room or machine it belongs to",
       },
       tone: { type: "option", options: activityTones, holds: "The color that sets it apart" },
+      keepsLength: {
+        type: "boolean",
+        holds: "Whether it can move but not change its length, such as a milestone",
+      },
     },
     holds: "The events, in any order",
   },

@@ -56,6 +56,7 @@ export interface TimePrimitiveOptions {
   draw?: ((drawn: DrawnSpan, details: ChangeDetails) => void) | undefined;
   beside?: ((id: string, key: string) => string | undefined) | undefined;
   message: (type: "grab" | "move" | "drop" | "cancel", id: string, shift: SpanShift) => string;
+  landed?: (() => string | undefined) | undefined;
   settled: unknown;
 }
 
@@ -99,6 +100,7 @@ export const timePrimitive = definePrimitive({
     draw: "value",
     beside: "value",
     message: "value",
+    landed: "value",
     settled: "value",
   },
   controlled: ["settled"],
@@ -161,7 +163,9 @@ export const timePrimitive = definePrimitive({
         if (answer === false) say("cancel", id, still);
         return;
       }
-      announce(dropped, { priority: "assertive" });
+      queueMicrotask(() =>
+        announce(context.options().landed?.() ?? dropped, { priority: "assertive" }),
+      );
       const waiting = { ...moving, dropped: true };
       stopWaiting?.();
       store.set({ moving: waiting });

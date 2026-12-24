@@ -158,6 +158,20 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
       await expect.poll(() => isOpen(dialog())).toBe(false);
     });
 
+    test("is not answered by the Enter that opened it from a field", async () => {
+      const { trigger, dialog } = await mount();
+      const field = document.createElement("input");
+      field.setAttribute("aria-label", "Date");
+      field.addEventListener("keydown", ({ key }) => key === "Enter" && trigger.click());
+      trigger.before(field);
+      field.focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(isOpen(dialog())).toBe(true);
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => isOpen(dialog())).toBe(false);
+    });
+
     test("stays open when the page behind it is pressed", async () => {
       const { dialog } = await mount({ defaultOpen: true });
       await userEvent.click(document.documentElement, {
