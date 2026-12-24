@@ -5,6 +5,14 @@ import {
   createChange,
   type ChangeDetails,
   type ToolCall,
+  countPaletteCommands,
+  paletteCommands,
+  paletteFilter,
+  takePaletteRows,
+  type CommandPaletteData,
+  type PaletteCommand,
+  type PaletteEntry,
+  type PaletteRow,
   type WantedActions,
 } from "@culmen/core";
 import type { AgentTool, ToolResult } from "@culmen/core/engines/bridge";
@@ -33,10 +41,8 @@ import {
   CommandStatus,
   type CommandData,
 } from "@ui-sdk/solid/command";
-import { fuzzyScore } from "@ui-sdk/core/text-match";
 import { useAsyncOptions } from "@ui-sdk/solid/async-options";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import type { IconSource } from "@culmen/icons";
 import { searchIcon, generateIcon } from "@culmen/icons";
 import { Highlight } from "../highlight/highlight.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -44,32 +50,12 @@ import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
 import { attributed, changeFrom, createTextRestore } from "../change.ts";
 
-export interface CommandPaletteItem {
-  value: string;
-  label: string;
-  keywords?: string[];
-  shortcut?: string;
-  icon?: IconSource;
-  disabled?: boolean;
-  items?: CommandPaletteData;
-}
-
-export interface CommandPaletteGroup {
-  type: "group";
-  label: string;
-  items: CommandPaletteData;
-}
-
-export interface CommandPaletteSeparator {
-  type: "separator";
-}
-
-export type CommandPaletteData = readonly (
-  | string
-  | CommandPaletteItem
-  | CommandPaletteGroup
-  | CommandPaletteSeparator
-)[];
+export type {
+  CommandPaletteData,
+  CommandPaletteGroup,
+  CommandPaletteItem,
+  CommandPaletteSeparator,
+} from "@culmen/core";
 
 export interface CommandPaletteModel {
   tools: () => readonly AgentTool[];
@@ -105,74 +91,6 @@ export interface CommandPaletteProps {
 
 const step = 50;
 
-interface Command {
-  value: string;
-  label: string;
-  keywords?: string[];
-  disabled?: boolean;
-  shortcut?: string;
-  items?: Entry[];
-  item: CommandPaletteItem;
-  isPlain?: boolean;
-}
-
-interface CommandGroupEntry {
-  type: "group";
-  label: string;
-  items: Command[];
-}
-
-type Entry = Command | CommandGroupEntry | CommandPaletteSeparator;
-
-const toEntries = (items: CommandPaletteData, unique: (value: string) => string): Entry[] =>
-  items.flatMap((entry): Entry[] => {
-    if (typeof entry === "string")
-      return [{ value: unique(entry), label: entry, item: { value: entry, label: entry } }];
-    if (!("type" in entry)) {
-      const { value, items: page, icon: _icon, ...rest } = entry;
-      return [
-        {
-          ...rest,
-          value: unique(value),
-          item: entry,
-          ...(page === undefined ? {} : { items: toEntries(page, unique) }),
-        },
-      ];
-    }
-    if (entry.type === "separator") return [entry];
-    const runs: Entry[] = [];
-    for (const child of toEntries(entry.items, unique)) {
-      const last = runs.at(-1);
-      if ("type" in child) runs.push(child);
-      else if (last && "type" in last && last.type === "group" && last.label === entry.label)
-        last.items.push(child);
-      else runs.push({ type: "group", label: entry.label, items: [child] });
-    }
-    return runs;
-  });
-
-const toCommands = (items: CommandPaletteData, results: CommandPaletteData) => {
-  const values = new Map<string, string>();
-  const unique = (value: string) => {
-    let key = value;
-    for (let copy = 2; values.has(key); copy++) key = `${value} (${copy})`;
-    values.set(key, value);
-    return key;
-  };
-  const own = toEntries(items, unique);
-  const ownKeys = new Set(values.keys());
-  return {
-    entries: [...own, ...toEntries(results, unique)],
-    valueOf: (key: string) => values.get(key) ?? key,
-    isOwn: (key: string) => ownKeys.has(key),
-    askKey: unique(askKey),
-  };
-};
-
-const lowestScore = 0.001;
-
-const askKey = "culmen-ask";
-
 const readingTime = 500;
 
 interface Asked {
@@ -182,51 +100,7 @@ interface Asked {
   at: number;
 }
 
-const score = (item: { label: string; keywords?: string[] }, query: string) =>
-  Math.max(
-    fuzzyScore(item.label, query),
-    ...(item.keywords ?? []).map((keyword) => 0.9 * fuzzyScore(keyword, query)),
-  );
-
-type Row =
-  | { type: "item"; key: string; command: Command; index: number }
-  | { type: "group"; key: string; label: string; heading: boolean; rows: Row[] }
-  | { type: "separator"; key: string };
-
-const takeRows = (entries: readonly Entry[], limit: number, taken = { count: 0 }): Row[] => {
-  const rows: Row[] = [];
-  let heading: string | undefined;
-  for (const [at, entry] of entries.entries()) {
-    if (taken.count >= limit) break;
-    if (!("type" in entry)) {
-      rows.push({ type: "item", key: `item-${entry.value}`, command: entry, index: taken.count++ });
-      continue;
-    }
-    const key = `${entry.type}-${at}`;
-    if (entry.type === "separator") {
-      rows.push({ type: "separator", key });
-      continue;
-    }
-    rows.push({
-      type: "group",
-      key,
-      label: entry.label,
-      heading: entry.label !== heading,
-      rows: takeRows(entry.items, limit, taken),
-    });
-    heading = entry.label;
-  }
-  return rows;
-};
-
-const countCommands = (entries: readonly Entry[]) =>
-  entries.reduce(
-    (count, entry) =>
-      count + ("type" in entry ? (entry.type === "group" ? entry.items.length : 0) : 1),
-    0,
-  );
-
-function PaletteItem(props: { command: Command; index: number | undefined; query: string }) {
+function PaletteItem(props: { command: PaletteCommand; index: number | undefined; query: string }) {
   return (
     <CommandItem
       class="culmen-command-palette__item"
@@ -254,13 +128,13 @@ function PaletteItem(props: { command: Command; index: number | undefined; query
   );
 }
 
-function Rows(props: { rows: readonly Row[]; partial: boolean; query: string }) {
+function Rows(props: { rows: readonly PaletteRow[]; partial: boolean; query: string }) {
   return (
     <For each={props.rows} keyed={(row) => row.key}>
       {(current) => {
         const row = () => current();
-        const item = () => row() as Extract<Row, { type: "item" }>;
-        const group = () => row() as Extract<Row, { type: "group" }>;
+        const item = () => row() as Extract<PaletteRow, { type: "item" }>;
+        const group = () => row() as Extract<PaletteRow, { type: "group" }>;
         const { type } = untrack(row);
         if (type === "separator")
           return <CommandSeparator class="culmen-command-palette__separator" />;
@@ -336,7 +210,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     },
   );
   const commands = createMemo(() =>
-    toCommands(merged.items, searching() && status() !== "error" ? settled().items : []),
+    paletteCommands(merged.items, searching() && status() !== "error" ? settled().items : []),
   );
   const [asked, setAsked] = createSignal<Asked>();
   let asking: AbortController | undefined;
@@ -371,7 +245,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     },
   );
   onCleanup(stopAsking);
-  const entries = createMemo((): Entry[] => {
+  const entries = createMemo((): PaletteEntry[] => {
     if (words() === "") return commands().entries;
     const { askKey: value } = commands();
     const label = answer()?.wanted?.text ?? t("commandPalette.ask", { words: words() });
@@ -431,11 +305,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       : {
           status: answer()?.status === "loading" ? "loading" : status(),
           filter: (item: { value: string; label: string; keywords?: string[] }, wanted: string) =>
-            item.value === commands().askKey
-              ? lowestScore / 2
-              : commands().isOwn(item.value) || status() !== "idle"
-                ? score(item, wanted)
-                : lowestScore,
+            paletteFilter(commands(), status() === "idle")(item, wanted),
         }),
     ...(merged.pages === undefined ? {} : { pages: merged.pages }),
     ...(merged.defaultPages === undefined ? {} : { defaultPages: merged.defaultPages }),
@@ -495,11 +365,11 @@ export function CommandPalette(props: CommandPaletteProps) {
             }}
           >
             {(state) => {
-              const items = () => state.items as Entry[];
+              const items = () => state.items as PaletteEntry[];
               return (
                 <Rows
-                  rows={takeRows(items(), limit())}
-                  partial={countCommands(items()) > limit()}
+                  rows={takePaletteRows(items(), limit())}
+                  partial={countPaletteCommands(items()) > limit()}
                   query={query().trim()}
                 />
               );

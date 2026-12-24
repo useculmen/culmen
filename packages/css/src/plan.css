@@ -39,12 +39,14 @@
     align-items: flex-start;
     gap: var(--culmen-space-2);
 
-    &[data-status="running"] {
+    &[data-status="running"],
+    &[data-status="waiting"] {
       font-weight: var(--culmen-font-weight-semibold);
     }
 
     &[data-status="done"],
-    &[data-status="skipped"] {
+    &[data-status="skipped"],
+    &[data-status="canceled"] {
       color: var(--culmen-color-fg-muted);
     }
 
@@ -68,6 +70,10 @@
       @media (prefers-reduced-motion: no-preference) {
         animation: culmen-plan-spin var(--culmen-duration-loop) linear infinite;
       }
+    }
+
+    [data-status="waiting"] > & {
+      color: var(--culmen-color-warning-text);
     }
 
     [data-status="done"] > & {

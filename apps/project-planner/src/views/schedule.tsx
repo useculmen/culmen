@@ -25,16 +25,15 @@ interface ScheduleViewProps {
   onAdd: (task: NewTask) => void;
 }
 
-const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-
 const useSchedule = (props: ScheduleViewProps) => {
   const planner = useContext(PlannerContext);
   const events = createMemo(() =>
-    planner.tasks().map(({ id, label, start, end = start, owner, status }): ScheduledEvent => ({
+    planner.tasks().map(({ id, label, start, end, owner, status }): ScheduledEvent => ({
       id,
       title: label,
       start,
-      end,
+      end: end ?? start,
+      keepsLength: end === undefined,
       resource: owner,
       tone: tones[status],
     })),
@@ -43,11 +42,6 @@ const useSchedule = (props: ScheduleViewProps) => {
     const { event, from, to } = details.move;
     const isResized = details.reason === "submit" || from.start === to.start || from.end === to.end;
     const isMilestone = planner.find(event)?.end === undefined;
-    if (isMilestone && to.start !== to.end) {
-      planner.refuse(`${planner.labelOf(event)} is a milestone, so it has one day.`);
-      details.cancel();
-      return;
-    }
     const isDated = from.start !== to.start || from.end !== to.end;
     const answer = planner.move({
       task: event,
@@ -72,7 +66,6 @@ export function CalendarView(props: ScheduleViewProps) {
     <Scheduler
       class="fill"
       aria-label="Tasks by day"
-      timeZone={timeZone}
       defaultView="month"
       views={views}
       events={schedule.events()}
@@ -90,7 +83,6 @@ export function PeopleView(props: ScheduleViewProps) {
     <ResourceTimeline
       class="fill"
       aria-label="Tasks by person"
-      timeZone={timeZone}
       defaultView="month"
       views={peopleViews}
       resources={people}

@@ -8,7 +8,7 @@ import "@culmen/css/request-inbox.css";
 import "@culmen/css/run-tree.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/stack.css";
-import { requestRowId, requestRows, runRows } from "@culmen/core/engines/runs";
+import { requestFromRowId, requestRowId, requestRows, runRows } from "@culmen/core/engines/runs";
 import { urlFlag, urlText } from "@culmen/core/url-state";
 import { moonIcon, searchIcon, sunIcon } from "@culmen/icons";
 import { AppShell } from "@culmen/solid/app-shell";
@@ -52,6 +52,7 @@ function MissionControl(props: { connect: Connect }) {
   const [chosen, setChosen] = createSignal<string | null>(null);
   let list!: HTMLDivElement;
   let lastFocus: Element | undefined;
+  let hasChosen = false;
 
   const run = createMemo(() => fleet.find(openId()));
   const requests = createMemo(() => requestRows(fleet.state(), Date.now()));
@@ -107,7 +108,10 @@ function MissionControl(props: { connect: Connect }) {
               icon={searchIcon}
               variant="ghost"
               aria-label="Go to a run"
-              onClick={() => setSearching(true)}
+              onClick={() => {
+                hasChosen = false;
+                setSearching(true);
+              }}
             />
             <ThemeButton />
           </header>
@@ -127,7 +131,7 @@ function MissionControl(props: { connect: Connect }) {
                       value={openRow()}
                       onValueChange={(id) => {
                         if (!id) return;
-                        const [runId, requestId] = JSON.parse(id) as [string, string];
+                        const { runId, requestId } = requestFromRowId(id);
                         setChosen(requestId);
                         open(runId);
                       }}
@@ -187,7 +191,10 @@ function MissionControl(props: { connect: Connect }) {
         </div>
         <CommandPalette
           open={isSearching()}
-          onOpenChange={setSearching}
+          onOpenChange={(isOpen) => {
+            if (isOpen) hasChosen = false;
+            setSearching(isOpen);
+          }}
           shortcut="mod+k"
           label="Go to a run"
           items={[...fleet.state().runs.values()].map(({ id, title, agentId }) => ({
@@ -195,9 +202,10 @@ function MissionControl(props: { connect: Connect }) {
             label: title ?? id,
             keywords: agentId ? [agentId] : [],
           }))}
+          finalFocus={() => (hasChosen ? document.getElementById(runHeading) : undefined)}
           onAction={(id) => {
+            hasChosen = true;
             open(id);
-            requestAnimationFrame(focusRun);
           }}
         />
       </AppShell.Root>

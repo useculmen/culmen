@@ -270,6 +270,8 @@ const reactDeps = {
     "@culmen/core > d3-shape",
     "@culmen/core > marked",
     "@culmen/core > qr",
+    "@culmen/core > @tanstack/table-core",
+    "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
     "@culmen/conformance > qr/decode.js",
   ],
 };
@@ -277,6 +279,27 @@ const reactDeps = {
 const patient = (project: TestProjectInlineConfiguration): TestProjectInlineConfiguration => ({
   ...project,
   test: { ...project.test, expect: { poll: { timeout: 5000 } } },
+});
+
+const shippedReactDeps = {
+  ...reactDeps,
+  rolldownOptions: {
+    transform: { define: { "process.env.NODE_ENV": JSON.stringify("production") } },
+  },
+};
+
+const perfProject = (name: string) => ({
+  name,
+  include: ["src/**/*.perf.test.tsx"],
+  sequence: { groupOrder: 1 },
+  retry: 2,
+  browser: {
+    ...browser(),
+    provider: playwright({
+      launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] },
+    }),
+    instances: [{ browser: "chromium" as const }],
+  },
 });
 
 export default defineConfig({
@@ -290,6 +313,7 @@ export default defineConfig({
             "packages/{tokens,core,icons,mcp}/src/**/*.test.ts",
             "packages/css/*.test.ts",
             "*.test.ts",
+            "apps/*/src/*.test.ts",
           ],
           exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
@@ -319,19 +343,7 @@ export default defineConfig({
         root: "packages/solid",
         optimizeDeps,
         plugins: [solid(), direct],
-        test: {
-          name: "perf",
-          include: ["src/**/*.perf.test.tsx"],
-          sequence: { groupOrder: 1 },
-          retry: 2,
-          browser: {
-            ...browser(),
-            provider: playwright({
-              launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] },
-            }),
-            instances: [{ browser: "chromium" as const }],
-          },
-        },
+        test: perfProject("perf"),
       },
       {
         root: "packages/solid",
@@ -394,9 +406,17 @@ export default defineConfig({
           name: "react",
           setupFiles: ["src/story-support/drawn.ts"],
           include: ["src/**/*.test.tsx"],
+          exclude: [...configDefaults.exclude, "src/**/*.perf.test.tsx"],
           browser: browser(renderReactStory),
           provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
         },
+      },
+      {
+        root: "packages/react",
+        optimizeDeps: shippedReactDeps,
+        oxc: { jsx: { development: false } },
+        plugins: [direct],
+        test: perfProject("react-perf"),
       },
       {
         root: "packages/react",

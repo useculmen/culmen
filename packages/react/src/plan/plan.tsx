@@ -1,6 +1,6 @@
 "use client";
 
-import { planMessages, planStepIcons } from "@culmen/core";
+import { isCurrentStep, planMessages, planStepIcons } from "@culmen/core";
 import { useId } from "react";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
@@ -34,7 +34,7 @@ export function Plan({
             key={index}
             className="culmen-plan__step"
             data-status={status}
-            aria-current={status === "running" ? "step" : undefined}
+            aria-current={isCurrentStep(status) ? "step" : undefined}
           >
             <Icon
               className="culmen-plan__marker"
