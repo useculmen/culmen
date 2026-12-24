@@ -1,6 +1,6 @@
 "use client";
 
-import { mcpAppFrameMessages } from "@culmen/core";
+import { mcpAppFrameMessages, watchTheme } from "@culmen/core";
 import { mcpAppPolicy } from "@culmen/core/adapters/mcp-app";
 import {
   useEffect,
@@ -107,18 +107,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
       setLoaded(({ visit }) => ({ visit: visit + 1, isOpen: latest.current !== "" }));
     });
   }, [loader, wanted]);
-  useEffect(() => {
-    const dark = matchMedia("(prefers-color-scheme: dark)");
-    const observer = new MutationObserver(loader.restyle);
-    const themed = [document.documentElement, document.body, root.current!.closest(".culmen")];
-    for (const element of themed)
-      if (element) observer.observe(element, { attributeFilter: ["class", "data-mode", "style"] });
-    dark.addEventListener("change", loader.restyle);
-    return () => {
-      dark.removeEventListener("change", loader.restyle);
-      observer.disconnect();
-    };
-  }, [loader]);
+  useEffect(() => watchTheme(root.current!, loader.restyle), [loader]);
 
   return (
     <div
