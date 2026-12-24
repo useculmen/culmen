@@ -155,3 +155,29 @@ test("keeps a comment with its step when the plan changes, and says when the ste
     commentsOn(run, { type: "plan-step", version: 2, stepId: "b" }).map(({ body }) => body),
   ).toEqual(["b"]);
 });
+
+const cell = (version: string, row = "INV-1") =>
+  ({
+    type: "reference",
+    reference: {
+      surface: "invoices",
+      kind: "cells",
+      rows: [row],
+      columns: ["due"],
+      label: `Due date of ${row}`,
+      version,
+    },
+  }) as const;
+
+test("keeps a comment on part of a screen, and asks the screen if it is still there", () => {
+  const { log, plan } = setup();
+  plan(1, [step("a", "Read")]);
+  log.decide(ada, { id: "c", runId: "r", type: "comment", anchor: cell("1"), body: "Too soon" });
+  const run = log.state().runs.get("r")!;
+  expect(commentsOn(run, cell("2")).map(({ body }) => body)).toEqual(["Too soon"]);
+  expect(commentsOn(run, cell("1", "INV-2"))).toEqual([]);
+  expect(anchorStatus(run, cell("1"))).toBe("missing");
+  expect(
+    anchorStatus(run, cell("1"), ({ version }) => (version === "1" ? "outdated" : "current")),
+  ).toBe("outdated");
+});

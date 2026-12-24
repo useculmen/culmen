@@ -36,6 +36,7 @@ export * from "./file-changes.ts";
 export * from "./sources.ts";
 export * from "./prompt-format.ts";
 export * from "./prompt.ts";
+export * from "./reference.ts";
 export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./audio-clip.ts";
