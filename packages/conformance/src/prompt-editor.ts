@@ -876,12 +876,16 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const signals: AbortSignal[] = [];
       const load = vi.fn((query: string, signal: AbortSignal) => {
         signals.push(signal);
-        return Promise.resolve(
-          mentions.filter((mention) => mention.label.toLowerCase().includes(query)),
-        );
+        return new Promise<readonly PromptOption[]>((resolve) => {
+          if (query === "gr")
+            resolve(mentions.filter(({ label: name }) => name.toLowerCase().includes(query)));
+        });
       });
       const { field } = live({ mentions: load });
-      await typeInto(field, "@gr");
+      await typeInto(field, "@g");
+      await vi.waitFor(() => expect(load).toHaveBeenLastCalledWith("g", expect.any(AbortSignal)));
+      expect(signals.at(-1)!.aborted).toBe(false);
+      await typeInto(field, "r");
       await vi.waitFor(() => expect(optionLabels()).toEqual(["Grace Hopper"]));
       expect(load).toHaveBeenLastCalledWith("gr", expect.any(AbortSignal));
       expect(signals.slice(0, -1).every((signal) => signal.aborted)).toBe(true);
