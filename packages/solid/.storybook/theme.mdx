@@ -1,0 +1,103 @@
+import "@culmen/css/button.css";
+import "@culmen/css/card.css";
+import "@culmen/css/checkbox.css";
+import { defineTheme } from "@culmen/tokens/define-theme";
+import { Meta, Source, Unstyled } from "@storybook/addon-docs/blocks";
+import { useState } from "react";
+
+<Meta title="Foundations/Theme" />
+
+export const themeOf = (options) => {
+  try {
+    return defineTheme(options);
+  } catch (error) {
+    return { css: "", notes: [], problem: error.message };
+  }
+};
+
+export const Preview = ({ mode, css }) => (
+  <div
+    className={`culmen theme-${mode}`}
+    data-mode={mode}
+    style={{ flex: "1 1 18rem", padding: "1rem", background: "var(--culmen-color-bg-canvas)" }}
+  >
+    <style>{css.replace(".culmen", `.theme-${mode}`)}</style>
+    <div className="culmen-card">
+      <div className="culmen-card__header">
+        <h3 className="culmen-card__title">Invite a person</h3>
+        <div className="culmen-card__description">They get an email with a link.</div>
+      </div>
+      <label className="culmen-checkbox">
+        <input className="culmen-checkbox__input" type="checkbox" defaultChecked />
+        <span className="culmen-checkbox__label">Can edit</span>
+      </label>
+      <div style={{ display: "flex", gap: "0.75rem" }}>
+        <button className="culmen-button" type="button">
+          Send invite
+        </button>
+        <button className="culmen-button" type="button" data-variant="outline">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+export const TryTheme = () => {
+  const [accent, setAccent] = useState("#0f766e");
+  const [ground, setGround] = useState("#faf7f2");
+  const { css, notes, problem } = themeOf({ accent, ground });
+  return (
+    <>
+      <Unstyled style={{ fontFamily: "var(--culmen-font-family-text)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", marginBlock: "1rem" }}>
+          <label>
+            Accent{" "}
+            <input
+              type="color"
+              value={accent}
+              onChange={(event) => setAccent(event.target.value)}
+            />
+          </label>
+          <label>
+            Ground{" "}
+            <input
+              type="color"
+              value={ground}
+              onChange={(event) => setGround(event.target.value)}
+            />
+          </label>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap" }}>
+          <Preview mode="light" css={css} />
+          <Preview mode="dark" css={css} />
+        </div>
+        <div role="status">
+          {[problem, ...notes].filter(Boolean).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      </Unstyled>
+      <Source language="css" code={css} />
+    </>
+  );
+};
+
+# Theme
+
+`defineTheme` turns a brand color into a whole theme, in light and dark mode, that people can read. Pick an accent and a ground to try it:
+
+<TryTheme />
+
+Write the CSS to a file when you build the app, and import it after `@culmen/tokens/theme.css`:
+
+```ts
+import { writeFileSync } from "node:fs";
+import { defineTheme } from "@culmen/tokens/define-theme";
+
+const { css, notes } = defineTheme({ accent: "#0f766e", ground: "#faf7f2", ink: "#1c1917" });
+writeFileSync("src/theme.css", css);
+for (const note of notes) console.warn(note);
+```
+
+The README of `@culmen/tokens` lists every option.

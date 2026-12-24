@@ -42,11 +42,12 @@ Bundlers that read the `solid` export condition, such as Vite with `@solidjs/vit
 
 ## Theme
 
-Override `--culmen-*` custom properties on the `.culmen` root. Declarations on `:root` do not reach inside it. The Design tokens page lists every property.
+`defineTheme` from `@culmen/tokens/define-theme` works out a readable theme for light and dark mode from a brand color. The Theme page lets you try one.
+
+To change a single value, override its `--culmen-*` custom property on the `.culmen` root. Declarations on `:root` do not reach inside it. The Design tokens page lists every property.
 
 ```css
 .culmen {
-  --culmen-color-accent-bg: oklch(55% 0.2 150);
   --culmen-radius-control: 0.25rem;
 }
 ```

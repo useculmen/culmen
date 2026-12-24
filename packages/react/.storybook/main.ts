@@ -10,6 +10,7 @@ export default {
   stories: [
     "./getting-started.mdx",
     "../../solid/.storybook/tokens.mdx",
+    "../../solid/.storybook/theme.mdx",
     "../src/**/*.stories.tsx",
   ],
   previewAnnotations,

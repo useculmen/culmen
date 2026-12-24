@@ -7,7 +7,7 @@ const groups = Map.groupBy(Object.values(categories), ({ group }) => group);
 
 export default {
   framework: "storybook-solidjs-vite",
-  stories: ["./getting-started.mdx", "./tokens.mdx", "../src/**/*.stories.tsx"],
+  stories: ["./getting-started.mdx", "./tokens.mdx", "./theme.mdx", "../src/**/*.stories.tsx"],
   previewAnnotations: (entries = []) => [
     ...entries,
     fileURLToPath(new URL("./spec-docs.mdx", import.meta.url)),
