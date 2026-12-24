@@ -7,6 +7,16 @@
     --culmen-message-feed-before: 0rem;
     --culmen-message-feed-after: 0rem;
 
+    & > .culmen-conversation__jump[data-count] {
+      inline-size: auto;
+      padding-inline: var(--culmen-space-3);
+
+      &::after {
+        content: attr(data-count);
+        font-size: var(--culmen-font-size-200);
+      }
+    }
+
     & .culmen-conversation__viewport {
       overflow-anchor: none;
     }

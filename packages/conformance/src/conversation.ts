@@ -2,7 +2,7 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/conversation";
 import { propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
-import { renderMarkup, structure } from "./markup.ts";
+import { drawnIcon, renderMarkup, structure } from "./markup.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 
@@ -20,8 +20,9 @@ export type RenderLive = (
   container: HTMLElement,
 ) => { append: (text: string) => Promise<void>; dispose: () => void };
 
-export const renderConversationMarkup: Render = ({ children, ...props }, container) => {
+export const renderConversationMarkup: Render = ({ children, jumpLabel, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
+  container.querySelector(".culmen-conversation__jump")!.setAttribute("aria-label", jumpLabel);
   container.querySelector(".culmen-conversation__content")!.append(
     ...children.map((text) => {
       const paragraph = document.createElement("p");
@@ -176,6 +177,9 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
         expect(viewport.scrollTop).toBe(0);
         expect(jump.hidden).toBe(false);
         expect(root.hasAttribute("data-scrolled-away")).toBe(true);
+        expect(jump.getAttribute("aria-label")).toBe("Jump to latest");
+        expect(jump.textContent).toBe("");
+        expect(drawnIcon(jump)).toBe("arrow-down");
         await userEvent.click(jump);
         await frame();
         expect(atEnd()).toBe(true);

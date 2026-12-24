@@ -2,6 +2,8 @@ import { createSignal, merge, omit, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { conversationMessages, followScroll, scrollToEnd, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/conversation";
+import { arrowDownIcon } from "@culmen/icons";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 export interface ConversationProps
@@ -30,17 +32,18 @@ export function Conversation(props: ConversationProps) {
           {merged.children}
         </div>
       </div>
-      <button
+      <IconButton
         class="culmen-conversation__jump"
-        type="button"
+        icon={arrowDownIcon}
+        aria-label={merged.jumpLabel ?? t("conversation.jump")}
+        variant="outline"
+        size="sm"
         hidden={!away()}
         onClick={() => {
           scrollToEnd(viewport);
           viewport.focus({ preventScroll: true });
         }}
-      >
-        {merged.jumpLabel ?? t("conversation.jump")}
-      </button>
+      />
     </div>
   );
 }

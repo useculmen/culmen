@@ -56,8 +56,12 @@ const createTurn = (text: string) => {
   return item;
 };
 
-export const renderMessageFeedMarkup: Render = ({ turns: given, ...props }, container) => {
+export const renderMessageFeedMarkup: Render = (
+  { turns: given, jumpLabel, ...props },
+  container,
+) => {
   const dispose = renderMarkup(spec)(props, container);
+  container.querySelector(".culmen-conversation__jump")!.setAttribute("aria-label", jumpLabel);
   const content = container.querySelector(".culmen-conversation__content")!;
   content.append(...given.map(createTurn));
   return {
@@ -284,10 +288,12 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
       viewport.scrollTop = 40_000;
       await settle();
       const jump = root.querySelector<HTMLElement>(".culmen-conversation__jump")!;
-      expect(jump.textContent).toBe("Jump to latest");
+      expect(jump.getAttribute("aria-label")).toBe("Jump to latest");
+      expect(jump.hasAttribute("data-count")).toBe(false);
       await append("One");
       await append("Two");
-      expect(jump.textContent).toBe("2 new messages");
+      expect(jump.getAttribute("aria-label")).toBe("2 new messages");
+      expect(jump.dataset["count"]).toBe("2");
       jump.click();
       await settle();
       expect(jump.hidden).toBe(true);
