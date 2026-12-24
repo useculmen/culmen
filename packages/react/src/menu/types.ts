@@ -20,6 +20,7 @@ import type {
 import type { ComponentProps } from "react";
 import type { ButtonPart } from "../button/types.ts";
 import type { Classed } from "../classes.ts";
+import type { IconButtonProps } from "../icon-button/types.ts";
 
 type MenuSpecProps = SpecProps<typeof spec>;
 
@@ -52,3 +53,23 @@ export type MenuSubContentProps = Classed<ComponentProps<typeof MenuSubContent>>
 export type MenuGroupProps = Classed<ComponentProps<typeof MenuGroup>>;
 export type MenuGroupLabelProps = Classed<ComponentProps<typeof MenuGroupLabel>>;
 export type MenuSeparatorProps = Classed<ComponentProps<typeof MenuSeparator>>;
+
+export interface MenuAction {
+  id: string;
+  label: string;
+  icon?: IconSource | undefined;
+  disabled?: boolean | undefined;
+  onSelect: (event: Event, button: HTMLButtonElement) => void;
+}
+
+export type ActionMenuProps = Omit<IconButtonProps, "icon" | "onClick" | "ref"> & {
+  items: readonly MenuAction[];
+};
+
+export interface ActionListProps {
+  anchor: HTMLButtonElement;
+  label: string;
+  items: readonly MenuAction[];
+  focus: "first" | "last" | "popup" | null;
+  onClose: () => void;
+}
