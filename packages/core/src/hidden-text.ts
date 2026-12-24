@@ -3,20 +3,42 @@ export interface TextPart {
   code: string | null;
 }
 
-const hidden =
-  /[[\p{Cc}\p{Zl}\p{Zp}\p{Zs}\p{Default_Ignorable_Code_Point}\u2800\uFFF9-\uFFFB]--[ \t\n\r]]|\r(?!\n)/v;
+export type TextKind = "code" | "prose";
 
-const emojiOrHidden = new RegExp(`(\\p{RGI_Emoji})|${hidden.source}`, "gv");
+const invisible =
+  "[\\p{Cc}\\p{Zl}\\p{Zp}\\p{Default_Ignorable_Code_Point}\\u2800\\uFFF9-\\uFFFB]--[ \\t\\n\\r]";
+
+const joiningScripts = "Arab Beng Deva Gujr Guru Khmr Knda Mlym Mong Mymr Orya Sinh Syrc Taml Telu"
+  .split(" ")
+  .map((script) => `\\p{Script_Extensions=${script}}`)
+  .join("");
+
+const joiner = `(?<=[${joiningScripts}])[\\u200C\\u200D]`;
+
+const patterns: Record<TextKind, string> = {
+  code: `[[${invisible}][\\p{Zs}--[ ]]]|\\r(?!\\n)`,
+  prose: `(?!${joiner})[${invisible}]|\\r(?!\\n)`,
+};
+
+const hidden = {
+  code: new RegExp(patterns.code, "v"),
+  prose: new RegExp(patterns.prose, "v"),
+};
+
+const emojiOrHidden = {
+  code: new RegExp(`(\\p{RGI_Emoji})|${patterns.code}`, "gv"),
+  prose: new RegExp(`(\\p{RGI_Emoji})|${patterns.prose}`, "gv"),
+};
 
 const codeOf = (character: string) =>
   `U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
 
-const split = (text: string): TextPart[] => {
+const split = (text: string, kind: TextKind): TextPart[] => {
   const parts: TextPart[] = [];
   let from = 0;
   let last = "";
   let count = 0;
-  for (const { 0: found, 1: emoji, index } of text.matchAll(emojiOrHidden)) {
+  for (const { 0: found, 1: emoji, index } of text.matchAll(emojiOrHidden[kind])) {
     if (emoji) continue;
     if (index > from) parts.push({ text: text.slice(from, index), code: null });
     const before = parts.at(-1);
@@ -35,13 +57,13 @@ const split = (text: string): TextPart[] => {
   return parts;
 };
 
-export const splitHidden = (text: string): readonly TextPart[] =>
-  hidden.test(text) ? split(text) : [{ text, code: null }];
+export const splitHidden = (text: string, kind: TextKind = "code"): readonly TextPart[] =>
+  hidden[kind].test(text) ? split(text, kind) : [{ text, code: null }];
 
-export const hasHidden = (text: string): boolean =>
-  hidden.test(text) && split(text).some(({ code }) => code !== null);
+export const hasHidden = (text: string, kind: TextKind = "code"): boolean =>
+  hidden[kind].test(text) && split(text, kind).some(({ code }) => code !== null);
 
-export const writeHidden = (text: string): string =>
-  splitHidden(text)
+export const writeHidden = (text: string, kind: TextKind = "code"): string =>
+  splitHidden(text, kind)
     .map((part) => (part.code === null ? part.text : `[${part.code}]`))
     .join("");

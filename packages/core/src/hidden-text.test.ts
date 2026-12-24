@@ -27,3 +27,22 @@ test.each(["const a = 1;\n\treturn a;\r\n", "Ship it ❤️ 👩‍👩‍👧 �
     expect(hasHidden(text)).toBe(false);
   },
 );
+
+test.each([
+  "1.250,00\u00A0€ an Mona zahlen?",
+  "Supprimer\u202F? Oui\u00A0!",
+  "削除しますか\u3000はい",
+  "می\u200Cخواهم",
+  "क्\u200Dष",
+])("leaves the spaces and joiners of a sentence alone, and shows them in code: %s", (text) => {
+  expect(hasHidden(text, "prose")).toBe(false);
+  expect(hasHidden(text)).toBe(true);
+});
+
+test.each([
+  ["pay\u200Cpal", "pay[U+200C]pal"],
+  ["Pay \u202E100", "Pay [U+202E]100"],
+  ["می\u200C\u200Cخواهم", "می\u200C[U+200C]خواهم"],
+])("still shows what hides or reorders the text of a sentence: %s", (text, shown) => {
+  expect(writeHidden(text, "prose")).toBe(shown);
+});

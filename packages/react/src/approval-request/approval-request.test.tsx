@@ -78,3 +78,28 @@ test("keeps the first press when the app renders the same request again", async 
   expect(onApprove).toHaveBeenCalledOnce();
   dispose();
 });
+
+const field = () => document.querySelector("textarea");
+
+const press = (name: string) =>
+  userEvent.click(
+    [...document.querySelectorAll("button")].find(({ textContent }) => textContent === name)!,
+  );
+
+test("keeps an edit when the app passes an equal request, and drops it for another one", async () => {
+  const onApprove = vi.fn();
+  const { dispose, set } = mountWith(
+    { title: "Allow run_command to run?", action: "ls" },
+    (request) => <ApprovalRequest {...request} editable onApprove={onApprove} onDeny={() => {}} />,
+    document.body,
+  );
+  await press("Edit");
+  await userEvent.fill(field()!, "ls -a");
+  set({ title: "Allow run_command to run?", action: "ls" });
+  expect(field()!.value).toBe("ls -a");
+  await press("Done");
+  set({ title: "Allow another command to run?", action: "ls" });
+  await press("Allow");
+  expect(onApprove).toHaveBeenLastCalledWith("ls");
+  dispose();
+});

@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js";
-import { hasHidden, splitHidden } from "@culmen/core";
+import { hasHidden, splitHidden, type TextKind } from "@culmen/core";
 
-export const exactText = (text: () => string) => (
-  <Show when={hasHidden(text())} fallback={text()}>
-    <For each={splitHidden(text())} keyed={false}>
+export const exactText = (text: () => string, kind: TextKind = "code") => (
+  <Show when={hasHidden(text(), kind)} fallback={text()}>
+    <For each={splitHidden(text(), kind)} keyed={false}>
       {(part) => (
         <Show when={part().code} fallback={part().text}>
           {(code) => (

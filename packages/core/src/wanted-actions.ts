@@ -22,7 +22,7 @@ const showFields = (fields: object): string =>
     .map(([name, value]) => `${wordsOf(name)} ${showValue(value)}`)
     .join(", ");
 
-const showText = (text: string) => `“${writeHidden(text.replaceAll(/[“”]/g, '"'))}”`;
+const showText = (text: string) => `“${writeHidden(text.replaceAll(/[“”]/g, '"'), "prose")}”`;
 
 const showValue = (value: unknown): string => {
   if (typeof value === "string") return showText(value);

@@ -368,6 +368,13 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       expect(onApprove).toHaveBeenLastCalledWith("rm -rf ./build");
     });
 
+    test("leaves the spaces of a sentence alone in the title", () => {
+      const title = "1.250,00\u00A0€ an Mona zahlen?";
+      const { root, always } = mount({ title, alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector("[data-code]")).toBeNull();
+      expect(always).not.toBeNull();
+    });
+
     test("says nothing of hidden characters for ordinary text", () => {
       const { root, always } = mount({ action: "pnpm test", alwaysAllowLabel: "Always allow" });
       expect(root.querySelector(".culmen-approval-request__hidden")).toBeNull();

@@ -63,8 +63,11 @@ const cellsOf = (lines: readonly DiffLine[], layout: DiffLayout): Cell[] =>
         ...(next ? [{ line: next, side: "new" } as const] : []),
       ]);
 
+const withoutReturn = (text: string) => text.replace(/\r$/, "");
+
 const textOf = ({ line, side }: Cell, parts: DiffParts): JSX.Element =>
-  parts[side].get(line)?.map(({ text, kind, changed }) => {
+  parts[side].get(line)?.map(({ text: whole, kind, changed }, index, all) => {
+    const text = index === all.length - 1 ? withoutReturn(whole) : whole;
     if (changed)
       return (
         <mark class="culmen-diff-view__word" data-token={kind ?? undefined}>
@@ -72,7 +75,7 @@ const textOf = ({ line, side }: Cell, parts: DiffParts): JSX.Element =>
         </mark>
       );
     return kind ? <span data-token={kind}>{exactText(() => text)}</span> : exactText(() => text);
-  }) ?? exactText(() => line.text);
+  }) ?? exactText(() => withoutReturn(line.text));
 
 const lineOf = (cell: Cell, parts: DiffParts) => {
   const { kind, oldNumber, newNumber } = cell.line;

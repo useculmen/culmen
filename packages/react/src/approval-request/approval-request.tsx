@@ -54,9 +54,10 @@ export function ApprovalRequest({
   const editedId = useId();
   const [draft, setDraft] = useState<string>();
   const [editing, setEditing] = useState(false);
-  const [sent, setSent] = useState(given);
-  if (sent !== given) {
-    setSent(given);
+  const received = JSON.stringify([title, given]);
+  const [sent, setSent] = useState(received);
+  if (sent !== received) {
+    setSent(received);
     setDraft(undefined);
     setEditing(false);
   }
@@ -65,14 +66,17 @@ export function ApprovalRequest({
   const editButton = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const edit = (open: boolean) => {
-    flushSync(() => setEditing(open));
+    flushSync(() => {
+      if (!open && draft?.trim() === "") setDraft(undefined);
+      setEditing(open);
+    });
     (open ? field : editButton).current?.focus();
   };
   const restore = () => {
     flushSync(() => setDraft(undefined));
     editButton.current?.focus();
   };
-  const hidden = hasHidden([title, action, rule].join(" "));
+  const hidden = hasHidden(action ?? "") || hasHidden([title, rule].join(" "), "prose");
   const [confirming, setConfirming] = useState(false);
   const request = JSON.stringify([title, action, risk, undo, targetStatus]);
   const [asked, setAsked] = useState(request);
@@ -104,7 +108,7 @@ export function ApprovalRequest({
 
   useEffect(() => {
     muteLiveRegion(titleLine.current!);
-    return announce(writeHidden(title), {
+    return announce(writeHidden(title, "prose"), {
       priority: "now",
       level: "quiet",
       topic: `request:${title}`,
@@ -157,7 +161,7 @@ export function ApprovalRequest({
     >
       <Icon className="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p className="culmen-approval-request__title" id={titleId} role="status" ref={titleLine}>
-        <ExactText text={title} />
+        <ExactText text={title} kind="prose" />
         {armed && (
           <>
             {" "}
@@ -211,7 +215,7 @@ export function ApprovalRequest({
         <p className="culmen-approval-request__outside">
           {t("approvalRequest.outside", {
             sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(
-              outsideContent.map(writeHidden),
+              outsideContent.map((source) => writeHidden(source, "prose")),
             ),
           })}
         </p>
@@ -224,7 +228,7 @@ export function ApprovalRequest({
       {undoText && <p className="culmen-approval-request__undo">{undoText}</p>}
       {ruleShown && (
         <p className="culmen-approval-request__rule" id={ruleId}>
-          <ExactText text={t("approvalRequest.rule", { rule })} />
+          <ExactText text={t("approvalRequest.rule", { rule })} kind="prose" />
         </p>
       )}
       <div className="culmen-approval-request__actions">

@@ -98,6 +98,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const hiddenId = createUniqueId();
   const ruleId = createUniqueId();
   const editedId = createUniqueId();
+  const request = createMemo(() => JSON.stringify([merged.title, merged.action]));
   const [draft, setDraft] = createSignal<string>();
   const [editing, setEditing] = createSignal(false);
   const action = () => draft() ?? merged.action;
@@ -105,6 +106,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   let editButton: HTMLButtonElement | undefined;
   let field: HTMLTextAreaElement | undefined;
   const edit = (open: boolean) => {
+    if (!open && draft()?.trim() === "") setDraft(undefined);
     setEditing(open);
     flush();
     (open ? field : editButton)?.focus();
@@ -114,7 +116,9 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     flush();
     editButton?.focus();
   };
-  const hidden = createMemo(() => hasHidden([merged.title, action(), merged.rule].join(" ")));
+  const hidden = createMemo(
+    () => hasHidden(action() ?? "") || hasHidden([merged.title, merged.rule].join(" "), "prose"),
+  );
   const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal(false);
@@ -130,7 +134,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     disarm,
   );
   createEffect(
-    () => merged.action,
+    request,
     () => {
       setDraft(undefined);
       setEditing(false);
@@ -141,7 +145,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   createEffect(
     () => merged.title,
     (text) =>
-      announce(writeHidden(text), {
+      announce(writeHidden(text, "prose"), {
         priority: "now",
         level: "quiet",
         topic: `request:${text}`,
@@ -195,7 +199,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       ? undefined
       : t("approvalRequest.outside", {
           sources: new Intl.ListFormat(locale(), { type: "conjunction" }).format(
-            sources.map(writeHidden),
+            sources.map((source) => writeHidden(source, "prose")),
           ),
         });
   };
@@ -224,7 +228,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     >
       <Icon class="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p class="culmen-approval-request__title" id={titleId} role="status" ref={title}>
-        {exactText(() => merged.title)}
+        {exactText(() => merged.title, "prose")}
         <Show when={armed()}>
           {" "}
           <span class="culmen-approval-request__prompt">{t("approvalRequest.confirmPrompt")}</span>
@@ -299,7 +303,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       <Show when={rule()}>
         {(text) => (
           <p class="culmen-approval-request__rule" id={ruleId}>
-            {exactText(() => t("approvalRequest.rule", { rule: text() }))}
+            {exactText(() => t("approvalRequest.rule", { rule: text() }), "prose")}
           </p>
         )}
       </Show>

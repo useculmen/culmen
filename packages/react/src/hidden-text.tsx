@@ -1,7 +1,7 @@
-import { splitHidden } from "@culmen/core";
+import { splitHidden, type TextKind } from "@culmen/core";
 
-export const ExactText = ({ text }: { text: string }) =>
-  splitHidden(text).map((part, index) =>
+export const ExactText = ({ text, kind = "code" }: { text: string; kind?: TextKind }) =>
+  splitHidden(text, kind).map((part, index) =>
     part.code === null ? (
       part.text
     ) : (
