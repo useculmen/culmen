@@ -1,5 +1,5 @@
 import { dashboardGridMessages } from "@culmen/core";
-import type { TileStep } from "@culmen/core/engines/dashboard";
+import { tileSteps, type TileStep } from "@culmen/core/engines/dashboard";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { createEffect, For, untrack } from "solid-js";
 import { useMessages } from "../locale/locale.tsx";
@@ -21,20 +21,6 @@ export interface DashboardGridMenuProps {
   finalFocus: () => HTMLElement | null;
 }
 
-const moves = [
-  ["dashboardGrid.moveUp", 0, -1],
-  ["dashboardGrid.moveDown", 0, 1],
-  ["dashboardGrid.moveLeft", -1, 0],
-  ["dashboardGrid.moveRight", 1, 0],
-] as const;
-
-const sizes = [
-  ["dashboardGrid.wider", 1, 0],
-  ["dashboardGrid.narrower", -1, 0],
-  ["dashboardGrid.taller", 0, 1],
-  ["dashboardGrid.shorter", 0, -1],
-] as const;
-
 export function DashboardGridMenu(props: DashboardGridMenuProps) {
   const { t } = useMessages(dashboardGridMessages);
   const controller = createMenuController();
@@ -53,14 +39,13 @@ export function DashboardGridMenu(props: DashboardGridMenuProps) {
   );
 
   const Steps = (steps: {
-    title: "dashboardGrid.move" | "dashboardGrid.size";
-    steps: typeof moves | typeof sizes;
+    type: "move" | "size";
     onStep: (across: TileStep, down: TileStep, event: Event) => void;
   }) => (
     <Menu.Sub>
-      <Menu.SubTrigger>{t(steps.title)}</Menu.SubTrigger>
+      <Menu.SubTrigger>{t(`dashboardGrid.${steps.type}`)}</Menu.SubTrigger>
       <Menu.SubContent>
-        <For each={steps.steps.filter(([, across]) => across === 0 || !props.place.isStacked)}>
+        <For each={tileSteps(steps.type, props.place.isStacked)}>
           {([label, across, down]) => (
             <Menu.Item
               closeOnSelect={false}
@@ -77,16 +62,8 @@ export function DashboardGridMenu(props: DashboardGridMenuProps) {
   return (
     <Menu.Root controller={controller} onOpenChange={(open) => !open && props.onClose()}>
       <Menu.Content anchor={props.place.anchor} align="end" finalFocus={() => props.finalFocus()}>
-        <Steps
-          title="dashboardGrid.move"
-          steps={moves}
-          onStep={(x, y, event) => props.onMove(x, y, event)}
-        />
-        <Steps
-          title="dashboardGrid.size"
-          steps={sizes}
-          onStep={(width, height, event) => props.onSize(width, height, event)}
-        />
+        <Steps type="move" onStep={(x, y, event) => props.onMove(x, y, event)} />
+        <Steps type="size" onStep={(width, height, event) => props.onSize(width, height, event)} />
         <Menu.Separator />
         <Menu.Item destructive onSelect={(event) => props.onRemove(event)}>
           {t("dashboardGrid.remove")}
