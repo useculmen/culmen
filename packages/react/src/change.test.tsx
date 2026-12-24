@@ -20,6 +20,7 @@ import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { Menu } from "./menu/index.ts";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
@@ -29,6 +30,7 @@ import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
+import { Reactions } from "./reactions/reactions.tsx";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -61,7 +63,7 @@ function Controlled<T>({
 }
 
 const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButton } = changeActions;
-const { value, checked } = shownState;
+const { value, checked, text } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
 const stepped = { ...typed, act: arrowUp } as const;
@@ -92,6 +94,9 @@ const expanded = (container: HTMLElement) =>
 const popupShown = () => document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 const lastPressed = (container: HTMLElement) =>
   pressTargets.button(container).getAttribute("aria-pressed");
+
+const reactionIn = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-reactions__reaction")!;
 
 describeChanges([
   {
@@ -373,6 +378,31 @@ describeChanges([
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
     )),
+  },
+  {
+    ...triggered,
+    name: "Reactions",
+    reason: "item-press",
+    act: (container) => userEvent.click(reactionIn(container)),
+    press: reactionIn,
+    shown: (container) => reactionIn(container).getAttribute("aria-pressed"),
+    ...view((change) => (
+      <Controlled start={false} onChange={change}>
+        {(mine, setMine) => (
+          <Reactions
+            reactions={[{ emoji: "👍", by: ["Ada"], mine }]}
+            onReact={({ reacted }, details) => setMine(reacted, details)}
+          />
+        )}
+      </Controlled>
+    )),
+  },
+  {
+    ...triggered,
+    name: "MessageVersions",
+    reason: "next-press",
+    shown: text,
+    ...view((change) => <MessageVersions total={5} onValueChange={change} />),
   },
   {
     ...triggered,
