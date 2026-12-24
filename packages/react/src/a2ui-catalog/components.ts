@@ -124,6 +124,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Avatar: {
     load: () => Promise.all([import("@culmen/core/specs/avatar"), import("../avatar/index.ts")]),
   },
+  AiLabel: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/ai-label"), import("../ai-label/index.ts")]),
+  },
   Badge: {
     load: () => Promise.all([import("@culmen/core/specs/badge"), import("../badge/index.ts")]),
   },
