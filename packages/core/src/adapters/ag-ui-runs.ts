@@ -24,6 +24,7 @@ import { patch } from "../message-fold.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
+import { createNewIds } from "../new-ids.ts";
 
 export interface AgUiRunEvent extends AgUiEvent {
   readonly timestamp?: number;
@@ -469,6 +470,7 @@ export const createAgUiPort = (
   log: RunLog,
   { resume, cancel, payload = payloadOf }: AgUiPortOptions,
 ): RunPort => {
+  const newId = createNewIds();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   const entryOf = (runId: string, requestId: string) =>
@@ -497,14 +499,23 @@ export const createAgUiPort = (
     if (asked.length < together.length) return;
     const now = Date.now();
     const open = asked.filter((entry) => isRequestOpen(entry, now));
-    if (open.length === 0)
+    if (open.length === 0) {
+      for (const [index, { closed, request }] of asked.entries())
+        if (closed?.how === "answered" && !closed.delivered)
+          log.report({
+            id: `resume/${newId()}`,
+            runId: together[index]![0],
+            type: "request.delivered",
+            requestId: request.id,
+          });
       return resume({ threadId, resume: asked.map((entry) => resumeOf(entry, payload)) });
+    }
     const last = Math.max(...open.map(({ expiresAt = Infinity }) => expiresAt));
     if (last === Infinity) return;
     const again = () =>
       flush(threadId, runId, requestId).catch((error: unknown) => {
         log.report({
-          id: `resume/${log.state().seq + 1}`,
+          id: `resume/${newId()}`,
           runId: threadId,
           type: "run.status",
           status: "failed",

@@ -22,6 +22,8 @@ const reportable: ReadonlySet<string> = new Set<ReportedEvent["type"]>([
   "artifact",
   "request",
   "request.closed",
+  "request.delivered",
+  "request.undelivered",
   "usage",
 ]);
 
