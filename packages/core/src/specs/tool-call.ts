@@ -8,7 +8,7 @@ export default defineSpec({
   summary:
     "One tool the agent runs, with its status as an icon and in text and its input and output in a disclosure.",
   behavior: [
-    "The icon spins while the input streams or the tool runs, and shows pending, success, error or blocked once it waits for approval, succeeds, fails or is denied.",
+    "The icon spins while the input streams or the tool runs, and shows pending, success, error, blocked or stop once it waits for approval, succeeds, fails, is denied or is canceled.",
   ],
   parts: {
     root: { element: "details" },

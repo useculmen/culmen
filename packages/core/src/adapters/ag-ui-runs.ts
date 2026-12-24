@@ -20,7 +20,7 @@ import {
   type RunState,
   type RunStatus,
 } from "../engines/runs/index.ts";
-import { patch } from "../message-fold.ts";
+import { cancelCall, everyPart, patch } from "../message-fold.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
@@ -256,8 +256,12 @@ export const createAgUiStream = (
       const messages = runOf(target)?.messages ?? [];
       report(target, messageChanges(messages, applyAgUiEvent(messages, change)));
     };
-    const enter = (target: string, status: RunStatus, reason?: string) =>
+    const enter = (target: string, status: RunStatus, reason?: string) => {
+      const messages = runOf(target)?.messages ?? [];
+      if (status === "canceled")
+        report(target, messageChanges(messages, everyPart(messages, cancelCall)));
       report(target, [{ type: "run.status", status, ...(reason === undefined ? {} : { reason }) }]);
+    };
     const show = (target: string, { plan, artifacts = [] }: AgUiShared) => {
       if (plan) report(target, planChanges(runOf(target), plan));
       const known = runOf(target)?.artifacts ?? [];

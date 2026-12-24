@@ -8,6 +8,7 @@ import {
 } from "../engines/runs/index.ts";
 import { keepEqual } from "../keep-equal.ts";
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
+import { cancelCall, everyPart } from "../message-fold.ts";
 import { isToolCallSettled } from "../tool-call.ts";
 
 type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
@@ -89,7 +90,8 @@ export const createChatRun = (
                 : "idle";
     if (!isRunEnded(next)) enter(next);
     const logged = run()!.messages;
-    report(messageChanges(logged, keepEqual(logged, messages)));
+    const shown = next === "canceled" ? everyPart(messages, cancelCall) : messages;
+    report(messageChanges(logged, keepEqual(logged, shown)));
     const asked = new Set(waiting.flatMap(({ approval }) => approval?.id ?? []));
     for (const { request, closed } of run()?.requests ?? [])
       if (!closed && !asked.has(request.id))

@@ -23,6 +23,7 @@ import {
 } from "../engines/runs/index.ts";
 import {
   addFile,
+  cancelCall,
   everyPart,
   endStreaming,
   grow,
@@ -451,8 +452,12 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
   const finish = (runId: string, state: Pick<AcpState, "stopReason" | "error">) => {
     settleAll(runId);
     endTurn(runId);
-    say(runId, (messages) => endAll(messages));
-    enter(runId, endState(state.stopReason), endReason(state));
+    const status = endState(state.stopReason);
+    say(runId, (messages) => {
+      const settled = endAll(messages);
+      return status === "canceled" ? everyPart(settled, cancelCall) : settled;
+    });
+    enter(runId, status, endReason(state));
   };
 
   const withdrawUnasked = (runId: string) => {

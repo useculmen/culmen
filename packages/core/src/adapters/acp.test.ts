@@ -94,6 +94,19 @@ test("does not start again after the person cancels", async () => {
   expect(log.state().runs.get("t")!.status).toBe("canceled");
 });
 
+test("marks the tool calls that a stop cut short, and leaves the finished ones", async () => {
+  const { log, client } = setup(async (agent) => {
+    update(agent, "t", "tool_call", { toolCallId: "a", title: "Read", status: "completed" });
+    update(agent, "t", "tool_call", { toolCallId: "b", title: "Test", status: "in_progress" });
+    return "cancelled";
+  });
+  await client.prompt("t", "Go");
+  expect(partsIn(log).slice(1)).toMatchObject([
+    { id: "a", status: "done" },
+    { id: "b", status: "canceled" },
+  ]);
+});
+
 test("sends every note of a turn together", async () => {
   const { log, client, sent } = setup(async (agent, prompted) => {
     if (prompted !== "Go") return "end_turn";

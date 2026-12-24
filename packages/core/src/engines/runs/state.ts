@@ -102,6 +102,7 @@ const runStatusOf = {
   done: "done",
   failed: "failed",
   denied: "canceled",
+  canceled: "canceled",
 } as const satisfies Record<ToolCallStatus, RunStatus>;
 
 const withStatus = (

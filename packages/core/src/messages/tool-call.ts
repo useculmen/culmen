@@ -7,4 +7,5 @@ export const toolCallMessages = {
   "toolCall.done": "Done",
   "toolCall.failed": "Failed",
   "toolCall.denied": "Denied",
+  "toolCall.canceled": "Canceled",
 } as const satisfies MessageGroup;

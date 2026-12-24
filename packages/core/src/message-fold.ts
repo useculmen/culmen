@@ -150,5 +150,10 @@ export const everyPart = (
 ): readonly ChatMessage[] =>
   messages.map((message) => ({ ...message, parts: message.parts.map(change) }));
 
+export const cancelCall = (part: MessagePart): MessagePart =>
+  part.type !== "tool-call" || isToolCallSettled(part.status)
+    ? part
+    : { ...part, status: "canceled" };
+
 export const endStreaming = (part: MessagePart): MessagePart =>
   !("streaming" in part) || !part.streaming ? part : { ...part, streaming: false };

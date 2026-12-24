@@ -146,6 +146,7 @@ test("cancels a run that is busy or waits for a person, and starts it again", as
   expect(run()).toMatchObject({
     status: "canceled",
     requests: [{ closed: { how: "withdrawn" } }],
+    messages: [{ parts: [{ id: "c1", status: "canceled" }] }],
   });
   show("streaming", say("Pay"));
   expect(run().status).toBe("running");
