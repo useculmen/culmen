@@ -1,3 +1,4 @@
+import { isSameReference, type Reference, type ReferenceStatus } from "../../reference.ts";
 import type { Anchor } from "./events.ts";
 import {
   addCosts,
@@ -19,8 +20,6 @@ export interface RunNode {
 export interface RequestItem extends OpenRequest {
   blocks: readonly string[];
 }
-
-export type AnchorStatus = "current" | "outdated" | "missing";
 
 const byStart = (a: RunState, b: RunState) => a.startedAt - b.startedAt;
 
@@ -108,8 +107,14 @@ export const usageOf = (state: RunsState, runId: string): RunUsage => {
 const stepLabel = (run: RunState, version: number | undefined, stepId: string) =>
   run.plans.find((plan) => plan.version === version)?.steps.find(({ id }) => id === stepId)?.label;
 
-export const anchorStatus = (run: RunState, anchor: Anchor): AnchorStatus => {
+export const anchorStatus = (
+  run: RunState,
+  anchor: Anchor,
+  statusOf: (reference: Reference) => ReferenceStatus = () => "missing",
+): ReferenceStatus => {
   switch (anchor.type) {
+    case "reference":
+      return statusOf(anchor.reference);
     case "plan":
       return run.plans.at(-1)?.version === anchor.version
         ? "current"
@@ -146,6 +151,8 @@ const isSameTarget = (a: Anchor, b: Anchor): boolean => {
   if (a.type === "plan-step") return b.type === "plan-step" && a.stepId === b.stepId;
   if (a.type === "message")
     return b.type === "message" && a.messageId === b.messageId && a.partId === b.partId;
+  if (a.type === "reference")
+    return b.type === "reference" && isSameReference(a.reference, b.reference);
   return b.type === "artifact" && a.artifactId === b.artifactId;
 };
 

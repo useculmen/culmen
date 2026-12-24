@@ -1,3 +1,4 @@
+import type { Reference } from "../../reference.ts";
 import type { QuestionAnswer, QuestionOption, RunStatus } from "../../agent-progress.ts";
 import type { ActionEffect } from "../../contract.ts";
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
@@ -39,7 +40,8 @@ export type Anchor =
   | { type: "plan"; version: number }
   | { type: "plan-step"; version: number; stepId: string }
   | { type: "message"; messageId: string; partId?: string }
-  | { type: "artifact"; artifactId: string; version: number; start?: number; end?: number };
+  | { type: "artifact"; artifactId: string; version: number; start?: number; end?: number }
+  | { type: "reference"; reference: Reference };
 
 export type ApprovalDecision = "approve" | "deny" | "revise";
 
