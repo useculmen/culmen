@@ -1,0 +1,200 @@
+"use client";
+
+import {
+  announce,
+  describeFormProblem,
+  formChoice,
+  formInputName,
+  formInputValue,
+  formProblems,
+  formValues,
+  requestFormMessages,
+  type FormField,
+  type FormFieldType,
+  type FormProblem,
+} from "@culmen/core";
+import { memo, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Button } from "../button/button.tsx";
+import { CheckboxGroup } from "../checkbox-group/checkbox-group.tsx";
+import { Checkbox } from "../checkbox/checkbox.tsx";
+import { classes } from "../classes.ts";
+import { useMessages } from "../locale/locale.tsx";
+import { NativeSelect } from "../native-select/native-select.tsx";
+import { RadioGroup } from "../radio-group/radio-group.tsx";
+import { TextArea } from "../text-area/text-area.tsx";
+import { TextField } from "../text-field/text-field.tsx";
+import { useKept } from "../use-kept.ts";
+import type { RequestFormProps } from "./types.ts";
+
+const mostRadios = 6;
+
+const inputs: Partial<Record<FormFieldType, { type: string; step?: string }>> = {
+  email: { type: "email" },
+  url: { type: "url" },
+  date: { type: "date" },
+  "date-time": { type: "datetime-local" },
+  number: { type: "number", step: "any" },
+  integer: { type: "number", step: "1" },
+};
+
+interface FormControlProps {
+  field: FormField;
+  name: string;
+  problem: FormProblem | undefined;
+}
+
+const FormControl = memo(function FormControl({ field, name, problem }: FormControlProps) {
+  const { t } = useMessages(requestFormMessages);
+  const { type, label, detail, required = false, options = [], value } = field;
+  const defaultValue = formInputValue(field);
+  const input = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (type === "date-time" && input.current && defaultValue !== undefined)
+      input.current.defaultValue = defaultValue;
+  }, [type, defaultValue]);
+  const shared = {
+    label,
+    ...(detail === undefined ? {} : { description: detail }),
+    name,
+    required: required && (type !== "choices" || !!field.min),
+    invalid: problem !== undefined,
+    ...(problem ? { error: describeFormProblem(problem, t) } : {}),
+  };
+  const started = defaultValue === undefined ? {} : { defaultValue };
+  const items = options.map((option, index) => ({
+    value: String(index),
+    label: option.label,
+    ...(option.detail === undefined ? {} : { description: option.detail }),
+  }));
+
+  if (type === "boolean")
+    return (
+      <Checkbox name={name} description={detail} defaultChecked={value === true}>
+        {label}
+      </Checkbox>
+    );
+  if (type === "choices")
+    return (
+      <CheckboxGroup
+        {...shared}
+        items={items}
+        defaultValue={
+          typeof value === "object" ? value.flatMap((one) => formChoice(field, one) ?? []) : []
+        }
+      />
+    );
+  if (type === "choice") {
+    const chosen = formChoice(field, value);
+    const choices = required ? items : [...items, { value: "", label: t("requestForm.none") }];
+    const isLong =
+      items.length > mostRadios && options.every((option) => option.detail === undefined);
+    return isLong ? (
+      <NativeSelect
+        {...shared}
+        items={choices}
+        placeholder={t("requestForm.choose")}
+        defaultValue={chosen ?? ""}
+      />
+    ) : (
+      <RadioGroup {...shared} items={choices} defaultValue={chosen ?? (required ? null : "")} />
+    );
+  }
+  if (type === "text" && String(value).includes("\n"))
+    return <TextArea {...shared} {...started} rows={4} />;
+  return <TextField {...shared} {...(inputs[type] ?? { type: "text" })} {...started} ref={input} />;
+});
+
+const unreadable = (form: HTMLFormElement, fields: readonly FormField[]) =>
+  fields.flatMap(({ name, type }, index): [string, FormProblem][] => {
+    const input = form.elements.namedItem(formInputName(index));
+    return input instanceof HTMLInputElement && input.validity.badInput
+      ? [[name, { message: `requestForm.problem.${type as "number"}` }]]
+      : [];
+  });
+
+const noProblems: ReadonlyMap<string, FormProblem> = new Map();
+
+export function RequestForm({
+  disabled = false,
+  title,
+  fields,
+  detail,
+  submitLabel,
+  skipLabel,
+  onAnswer,
+  onSkip,
+  onInput,
+  className,
+  ...rest
+}: RequestFormProps) {
+  const { t } = useMessages(requestFormMessages);
+  const request = useKept({ title, detail, fields });
+  const [asked, setAsked] = useState({ request, turn: 0 });
+  const [problems, setProblems] = useState(noProblems);
+  if (asked.request !== request) {
+    setAsked({ request, turn: asked.turn + 1 });
+    setProblems(noProblems);
+  }
+  const submit = (form: HTMLFormElement) => {
+    const values = formValues(fields, new FormData(form));
+    const found = new Map([...formProblems(fields, values), ...unreadable(form, fields)]);
+    flushSync(() => setProblems(found));
+    if (found.size === 0) return onAnswer?.(values);
+    const first = fields.findIndex(({ name }) => found.has(name));
+    const input = form.querySelector<HTMLElement>(`[name="${formInputName(first)}"]`);
+    if (input !== document.activeElement) return input?.focus();
+    announce(describeFormProblem(found.get(fields[first]!.name)!, t), {
+      priority: "now",
+      from: form,
+    });
+  };
+  return (
+    <form
+      {...rest}
+      className={classes("culmen-request-form", className)}
+      noValidate
+      onInput={(event) => {
+        onInput?.(event);
+        const input = (event.target as Element).getAttribute("name");
+        const name = fields.find((_, index) => formInputName(index) === input)?.name;
+        if (name === undefined || !problems.has(name)) return;
+        setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit(event.currentTarget);
+      }}
+    >
+      <fieldset className="culmen-request-form__group" disabled={disabled}>
+        <legend className="culmen-request-form__title">{title}</legend>
+        {detail && <p className="culmen-request-form__detail">{detail}</p>}
+        <div className="culmen-request-form__fields" key={asked.turn}>
+          {request.fields.map((field, index) => (
+            <FormControl
+              key={field.name}
+              field={field}
+              name={formInputName(index)}
+              problem={problems.get(field.name)}
+            />
+          ))}
+        </div>
+        <div className="culmen-request-form__actions">
+          <Button className="culmen-request-form__submit" type="submit" size="sm">
+            {submitLabel ?? t("requestForm.submit")}
+          </Button>
+          {onSkip && (
+            <Button
+              className="culmen-request-form__skip"
+              variant="ghost"
+              size="sm"
+              onClick={() => onSkip()}
+            >
+              {skipLabel ?? t("requestForm.skip")}
+            </Button>
+          )}
+        </div>
+      </fieldset>
+    </form>
+  );
+}
