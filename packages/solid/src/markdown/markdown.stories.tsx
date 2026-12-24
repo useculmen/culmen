@@ -142,7 +142,10 @@ export const MathFormulas: Story = {
 };
 
 export const Diagrams: Story = {
-  parameters: { ready: "figure:nth-of-type(2) img" },
+  parameters: {
+    ready: "figure:nth-of-type(2) img",
+    screenshot: { width: 416, height: 1024 },
+  },
   render: () => {
     const replay = createReplay(diagramAnswer);
     return (
