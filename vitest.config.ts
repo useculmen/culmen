@@ -165,29 +165,29 @@ const directImports = async (): Promise<Plugin> => {
 
 const direct = await directImports();
 
-const storyFile = /\.stories\.tsx$/;
-
-const storiesAsTests = (...tests: string[]): Plugin => ({
-  name: "stories-as-tests",
+const filesAsTests = (pattern: RegExp, ...tests: string[]): Plugin => ({
+  name: "files-as-tests",
   enforce: "pre",
   async resolveId(source, importer) {
-    if (!importer || !storyFile.test(source)) return null;
-    const story = await this.resolve(source, importer, { skipSelf: true });
-    return story && `${story.id}?story`;
+    if (!importer || !pattern.test(source)) return null;
+    const file = await this.resolve(source, importer, { skipSelf: true });
+    return file && `${file.id}?tested`;
   },
   transform(_, id) {
     const file = id.split("?")[0]!;
-    if (!storyFile.test(file) || id.includes("?story")) return null;
+    if (!pattern.test(file) || id.includes("?tested")) return null;
     const path = JSON.stringify(file.replace(resolve(this.environment.config.root, "src"), "."));
     return [
-      `import * as stories from "${file}";`,
+      `import * as tested from "${file}";`,
       ...tests.flatMap((test, index) => [
         `import test${index} from "/src/story-support/${test}.tsx";`,
-        `test${index}(${path}, stories);`,
+        `test${index}(${path}, tested);`,
       ]),
     ].join("\n");
   },
 });
+
+const storiesAsTests = (...tests: string[]) => filesAsTests(/\.stories\.tsx$/, ...tests);
 
 const storyProject = {
   include: ["src/**/*.stories.tsx"],
@@ -303,6 +303,15 @@ export default defineConfig({
         optimizeDeps: { ...optimizeDeps, entries: storyEntries },
         plugins: [storiesAsTests("test-hydration"), solid({ solid: { hydratable: true } }), direct],
         test: { ...storyProject, name: "story-hydration", browser: browser() },
+      },
+      {
+        root: "packages/solid",
+        optimizeDeps: {
+          ...optimizeDeps,
+          entries: ["src/*/example.tsx", "src/story-support/test-example.tsx"],
+        },
+        plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), solid(), direct],
+        test: { name: "examples", include: ["src/*/example.tsx"], browser: browser() },
       },
       {
         root: "packages/solid",

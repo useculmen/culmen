@@ -1,9 +1,9 @@
 import { loadIcon } from "@culmen/icons";
-import axe from "axe-core";
 import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, describe, expect, inject, test } from "vitest";
+import { axeViolations } from "./axe-violations.ts";
 import { commands, page } from "vitest/browser";
 import preview from "../../.storybook/preview.ts";
 
@@ -71,14 +71,6 @@ afterEach(() => {
   delete document.body.dataset.mode;
 });
 
-const matches = (target: unknown, selector: string) =>
-  Boolean(document.querySelector(String(target))?.closest(selector));
-
-const exempt: Record<string, string> = {
-  "color-contrast": ".culmen-input-group:has(> :disabled)",
-  "label-content-name-mismatch": '[role="treeitem"]',
-};
-
 export default (path: string, module: StoryModule) => {
   const component = path.split("/")[1];
   const screens = screensOf(module);
@@ -100,23 +92,7 @@ export default (path: string, module: StoryModule) => {
       "$name passes axe",
       async ({ Story, size }) => {
         await show(Story, mode, size);
-        const { violations } = await axe.run(document.body, {
-          rules: { region: { enabled: false } },
-        });
-        expect(
-          violations
-            .map((violation) => {
-              const selector = exempt[violation.id];
-              return selector === undefined
-                ? violation
-                : {
-                    ...violation,
-                    nodes: violation.nodes.filter(({ target }) => !matches(target, selector)),
-                  };
-            })
-            .filter(({ nodes }) => nodes.length > 0)
-            .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(", ")}`),
-        ).toEqual([]);
+        expect(await axeViolations()).toEqual([]);
       },
       30_000,
     );

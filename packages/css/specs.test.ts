@@ -10,6 +10,12 @@ const specs = Object.entries(
   import.meta.glob<ComponentSpec>("../core/src/specs/*.ts", { eager: true, import: "default" }),
 ).map(([file, spec]) => [basename(file, ".ts"), spec] as const);
 
+const examples = import.meta.glob<string>("../solid/src/*/example.tsx", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
 const sheet = (name: string) => {
   const file = join(packages, "css/src", `${name}.css`);
   return existsSync(file) ? readFileSync(file, "utf8") : undefined;
@@ -31,7 +37,7 @@ test("every stylesheet has a spec", () => {
 test("components import the icons they draw, so none needs a provider", () => {
   const components = globSync("{solid,react}/src/*/*.tsx", {
     cwd: packages,
-    exclude: ["**/*.{test,stories}.tsx", "**/story-support/**"],
+    exclude: ["**/{*.test,*.stories,example}.tsx", "**/story-support/**"],
   });
   expect(components.length).toBeGreaterThan(0);
   expect(
@@ -48,11 +54,27 @@ describe.each(specs)("%s spec", (name, spec) => {
     expect(kebab(spec.name).replace(/^a2-ui/, "a2ui")).toBe(name);
   });
 
-  test("has a stylesheet, a conformance suite and a Solid folder", () => {
+  test("has a stylesheet, a conformance suite, a Solid folder, a story and an example", () => {
     expect(sheet(name)).toBeDefined();
     expect(existsSync(join(packages, "conformance/src", `${name}.ts`))).toBe(true);
     expect(existsSync(join(packages, "solid/src", name, "index.ts"))).toBe(true);
     expect(existsSync(join(packages, "solid/src", name, `${name}.stories.tsx`))).toBe(true);
+    expect(examples[`../solid/src/${name}/example.tsx`]).toBeDefined();
+  });
+
+  test("has an example that imports the stylesheet of each component it uses", () => {
+    const example = examples[`../solid/src/${name}/example.tsx`]!;
+    const used = Array.from(example.matchAll(/ from "\.\.\/([a-z0-9-]+)\//g), ([, id]) => id!);
+    const loaded = new Set<string>();
+    const load = (id: string) => {
+      if (loaded.has(id)) return;
+      loaded.add(id);
+      for (const [, next] of sheet(id)?.matchAll(/@import "\.\/([a-z0-9-]+)\.css"/g) ?? [])
+        load(next!);
+    };
+    for (const [, id] of example.matchAll(/^import "@culmen\/css\/([a-z0-9-]+)\.css";$/gm))
+      load(id!);
+    expect([name, ...used].filter((id) => sheet(id) !== undefined && !loaded.has(id))).toEqual([]);
   });
 
   test("titles its story after its category", () => {
