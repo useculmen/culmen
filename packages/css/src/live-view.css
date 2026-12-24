@@ -94,6 +94,58 @@
     }
   }
 
+  .culmen-live-view__tree {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    direction: ltr;
+    pointer-events: none;
+    outline: none;
+  }
+
+  .culmen-live-view__node {
+    --culmen-live-view-node-x: 0;
+    --culmen-live-view-node-y: 0;
+    --culmen-live-view-node-width: 0.01;
+    --culmen-live-view-node-height: 0.01;
+
+    position: absolute;
+    inset-block-start: calc(var(--culmen-live-view-node-y) * 100%);
+    inset-inline-start: calc(var(--culmen-live-view-node-x) * 100%);
+    inline-size: calc(var(--culmen-live-view-node-width) * 100%);
+    block-size: calc(var(--culmen-live-view-node-height) * 100%);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    appearance: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font: inherit;
+    white-space: nowrap;
+    forced-color-adjust: none;
+
+    .culmen-live-view[data-control="person"] &:is(button, input, select, textarea) {
+      pointer-events: auto;
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: calc(var(--culmen-focus-ring-width) * -1);
+    }
+
+    &::selection {
+      background: transparent;
+    }
+
+    option {
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+
   .culmen-live-view__pointer {
     --culmen-live-view-x: 0;
     --culmen-live-view-y: 0;

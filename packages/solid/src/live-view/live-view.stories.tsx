@@ -5,6 +5,7 @@ import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { createRemotePage, RemotePicture } from "../story-support/remote-page.tsx";
 import { LiveView } from "./live-view.tsx";
 
 function OrderForm() {
@@ -52,5 +53,25 @@ export const AgentWorks: Story = {
 };
 
 export const PersonInControl: Story = { args: { defaultControl: "person" } };
+
+export const PageToRead: Story = {
+  args: { activity: "Looking for the number of pieces" },
+  render: (args) => {
+    const page = createRemotePage();
+    return (
+      <div style={{ "inline-size": "min(40rem, 100vw - 2rem)" }}>
+        <LiveView
+          {...args}
+          tree={page.tree()}
+          focused={page.focused()}
+          onScreenInput={page.send}
+          onControlChange={(control) => page.run(control === "person")}
+        >
+          <RemotePicture tree={page.tree()} />
+        </LiveView>
+      </div>
+    );
+  },
+};
 
 export const Failed: Story = { args: { status: "failed", onRetry: fn() } };

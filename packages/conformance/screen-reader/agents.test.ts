@@ -57,8 +57,8 @@ test("PlanReview reads a button with the step it belongs to", async () => {
 
 test("ActivityLog reads out only the entry that is new", async () => {
   await open("components-data-display-activitylog--adds-entries", "button", "Run the next step");
-  await press("Enter", "Fixed the retry loop", "10:43, 2 files changed");
-  await press("Enter", "Test run failed", "10:44, 3 of 128 tests failed");
+  await press("Enter", "Fixed the retry loop, 2 files changed");
+  await press("Enter", "Test run failed, 3 of 128 tests failed");
 });
 
 test("Question does not call a choice invalid before an answer", async () => {

@@ -15,6 +15,9 @@ export default defineSpec({
     "While the agent has control, the screen takes no pointer, key or focus from the person. After Take over it does, so the app sends the person's input on and stops the agent.",
     "A picture, a video or a canvas as the child fits inside the screen without being cut. Set `--culmen-live-view-ratio` to the ratio of the real screen.",
     "`pointer` marks where the agent points, from 0 to 1 across and down. It moves without a new layout, and hides while the person has control.",
+    "A picture says nothing to a screen reader. Give `tree` the names, roles, values and places of what the screen shows, such as the accessibility tree of a remote browser, and the view draws them as real controls over the picture. A person can then read the screen at any time, and use it by keyboard after Take over.",
+    "What the person does in the tree goes out through `onScreenInput`, and the screen answers with a new `tree`. A field keeps what the person types until a second after the last key, and then shows what the tree says. `focused` is the id of the element that has focus on the real screen.",
+    "Give each node the same `id` for as long as it is the same element, so focus and reading position stay when the tree changes. A dialog in the tree makes the rest of it inert, and is read out unless focus moves into it. Never put a password in `value`: set `secret`. A secret field keeps what the person typed, until the tree gives it an empty `value`.",
     "`control` works alone or controlled. A press can be refused with `details.cancel()`, for example until the agent has stopped.",
     "Only the person takes over and gives back. An agent has no action for either, so it cannot end the person's control halfway through a sign-in.",
     "Take over and Give back are the same button, so focus stays on it. A second press of a double click does nothing.",
@@ -30,6 +33,8 @@ export default defineSpec({
     control: { element: "button" },
     screen: { element: "div" },
     content: { element: "div" },
+    tree: { element: "div" },
+    node: { element: "div" },
     pointer: { element: "div" },
     cursor: { element: "svg" },
     status: { element: "p" },
@@ -46,6 +51,28 @@ export default defineSpec({
   state: {
     control: { type: '"agent" | "person"', holds: "Who works on the screen" },
   },
+  spoken: {
+    "Control changes, or the session pauses, ends or fails": {
+      says: { holds: "The status line" },
+      priority: "next",
+      level: "brief",
+    },
+    "The agent does something else": {
+      says: { holds: "The activity" },
+      priority: "whenever",
+      level: "brief",
+    },
+    "A dialog opens or an alert changes in the tree": {
+      says: { holds: "Its name or text" },
+      priority: "next",
+      level: "brief",
+    },
+    "A status changes in the tree": {
+      says: { holds: "Its text" },
+      priority: "next",
+      level: "full",
+    },
+  },
   markup: {
     html: `<section class="culmen-live-view" aria-labelledby="title" data-status="running" data-control="agent"><div class="culmen-live-view__bar"><p class="culmen-live-view__title" id="title">Browser</p><p class="culmen-live-view__address">portal.example.com/orders</p><button type="button" class="culmen-button culmen-live-view__control" data-variant="outline" data-size="sm">${icon("takeover", "culmen-button__icon", "md")}<span class="culmen-button__label">Take over</span></button></div><div class="culmen-live-view__screen"><div class="culmen-live-view__content" inert><img alt="The order form"></div><div class="culmen-live-view__pointer" aria-hidden="true" style="--culmen-live-view-x: 0; --culmen-live-view-y: 0;">${icon("navigation", "culmen-live-view__cursor", "sm")}</div></div><p class="culmen-live-view__status" role="status" tabindex="-1">Filling in the order form</p></section>`,
     slots: {},
@@ -59,8 +86,9 @@ export default defineSpec({
     "--culmen-live-view-pointer",
   ],
   keyboard: {
-    Tab: "reach Take over, and the screen while the person has control",
-    Enter: "take over or give back",
+    Tab: "reach Take over, and the screen or its tree while the person has control",
+    Enter: "take over or give back; in a field of the tree, send Enter to the screen",
+    Escape: "in the tree, send Escape to the screen",
   },
   a11y: {
     role: "region",

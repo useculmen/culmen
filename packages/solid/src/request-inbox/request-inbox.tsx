@@ -172,7 +172,11 @@ export function RequestInbox(props: RequestInboxProps) {
           </For>
         </ul>
       </Show>
-      <LiveRegion>
+      <LiveRegion
+        politeness="assertive"
+        level="quiet"
+        topic={arrived()?.count === 1 ? `request:${arrived()!.title}` : undefined}
+      >
         <Show when={arrived()} keyed>
           {({ count, title }) => (
             <span>

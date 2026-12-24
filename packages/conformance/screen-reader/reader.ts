@@ -82,5 +82,15 @@ export function useScreenReader() {
     },
     press: async (key: string, ...words: string[]) =>
       expectWords(key, await listen(key, () => nvda.press(key)), words),
+    hear: async (key: string, seconds: number) => {
+      const heard = await listen(`${key}, then ${seconds} seconds`, async () => {
+        await nvda.capture(async () => {
+          await page.keyboard.press(key);
+          await wait(seconds * 1000);
+        });
+      });
+      report(`\n${heard.split(/\s+/).length} words`);
+      return heard;
+    },
   };
 }

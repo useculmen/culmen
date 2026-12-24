@@ -23,6 +23,16 @@ export default defineSpec({
     "aria-label": { type: "string", required: true, holds: "What the conversation is about" },
     children: { type: "components", holds: "The messages, oldest first" },
   },
+  spoken: {
+    "A message is added or finishes streaming, unless it is from `user`": {
+      says: {
+        holds:
+          "The author and the first sentences, then how many words are left. Buttons, tool calls and code are left out. At the level `full`, all of it",
+      },
+      priority: "next",
+      level: "brief",
+    },
+  },
   markup: {
     html: '<div class="culmen-conversation"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-button culmen-icon-button culmen-conversation__jump" type="button" hidden aria-label="Jump to latest" data-variant="outline" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#arrow-down"></use></svg></span></button></div>',
     slots: {},
