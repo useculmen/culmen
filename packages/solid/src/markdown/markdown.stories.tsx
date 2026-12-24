@@ -42,6 +42,8 @@ type Story = StoryObj<typeof meta>;
 
 export const CompleteAnswer: Story = {};
 
+export const ReadingSize: Story = { args: { size: "lg" } };
+
 export const StreamingInsideCode: Story = {
   args: { streaming: true, children: answer.slice(0, answer.indexOf("    try {")) },
 };

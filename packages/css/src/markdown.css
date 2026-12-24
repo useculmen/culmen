@@ -1,112 +1,10 @@
 @import "./code-block.css";
+@import "./prose.css";
 
 @layer culmen.components {
   .culmen-markdown {
-    --culmen-markdown-code-bg: var(--culmen-color-bg-surface);
-    --culmen-markdown-rule: var(--culmen-color-border-default);
-    --culmen-markdown-link: var(--culmen-color-accent-text);
     --culmen-markdown-mention-bg: var(--culmen-color-accent-subtle);
     --culmen-markdown-mention-fg: var(--culmen-color-accent-text);
-
-    color: var(--culmen-color-fg-default);
-    font-family: var(--culmen-font-family-text);
-    font-size: var(--culmen-font-size-300);
-    line-height: var(--culmen-font-line-height-normal);
-    overflow-wrap: anywhere;
-
-    & > * {
-      margin-block: 0;
-    }
-
-    & > * + * {
-      margin-block-start: var(--culmen-space-3);
-    }
-
-    & :is(blockquote, li) > :is(p, ul, ol, pre, blockquote, table, hr) {
-      margin-block: var(--culmen-space-3) 0;
-
-      &:first-child {
-        margin-block-start: 0;
-      }
-    }
-
-    & :is(h1, h2, h3, h4, h5, h6) {
-      margin-block: var(--culmen-space-4) 0;
-      font-family: var(--culmen-font-family-heading);
-      font-weight: var(--culmen-font-weight-semibold);
-      line-height: var(--culmen-font-line-height-tight);
-
-      &:first-child {
-        margin-block-start: 0;
-      }
-    }
-
-    & h1 {
-      font-size: var(--culmen-font-size-600);
-    }
-
-    & h2 {
-      font-size: var(--culmen-font-size-500);
-    }
-
-    & h3 {
-      font-size: var(--culmen-font-size-400);
-    }
-
-    & :is(h4, h5, h6) {
-      font-size: var(--culmen-font-size-300);
-    }
-
-    & :is(ul, ol) {
-      padding-inline-start: var(--culmen-space-6);
-
-      & :is(ul, ol, p) {
-        margin-block: var(--culmen-space-1) 0;
-      }
-    }
-
-    & ul {
-      list-style: disc;
-
-      & ul {
-        list-style: circle;
-
-        & ul {
-          list-style: square;
-        }
-      }
-    }
-
-    & ol {
-      list-style: decimal;
-    }
-
-    & li + li {
-      margin-block-start: var(--culmen-space-1);
-    }
-
-    & li:has(> input[type="checkbox"]) {
-      list-style: none;
-      margin-inline-start: calc(-1 * var(--culmen-space-6));
-
-      & > input {
-        margin-block: 0;
-        margin-inline: 0 var(--culmen-space-2);
-        vertical-align: middle;
-      }
-    }
-
-    & a:not(.culmen-citation) {
-      color: var(--culmen-markdown-link);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-
-      &:focus-visible {
-        border-radius: var(--culmen-radius-control);
-        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
-        outline-offset: var(--culmen-focus-ring-offset);
-      }
-    }
 
     & .culmen-markdown__mention {
       padding-inline: var(--culmen-space-1);
@@ -116,6 +14,12 @@
       color: var(--culmen-markdown-mention-fg);
       font-weight: var(--culmen-font-weight-medium);
       text-decoration: none;
+      text-underline-offset: 0.2em;
+
+      &:focus-visible {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-offset);
+      }
     }
 
     @media (hover: hover) {
@@ -124,32 +28,7 @@
       }
     }
 
-    & code {
-      padding: 0.1em 0.3em;
-      border: var(--culmen-border-width-hairline) solid var(--culmen-markdown-rule);
-      border-radius: var(--culmen-radius-control);
-      background: var(--culmen-markdown-code-bg);
-      font-family: var(--culmen-font-family-code);
-      font-size: 0.9em;
-    }
-
     & pre {
-      padding: var(--culmen-space-3) var(--culmen-space-4);
-      border: var(--culmen-border-width-hairline) solid var(--culmen-markdown-rule);
-      border-radius: var(--culmen-radius-control);
-      background: var(--culmen-markdown-code-bg);
-      overflow-x: auto;
-      overflow-wrap: normal;
-      font-size: var(--culmen-font-size-200);
-      line-height: var(--culmen-font-line-height-normal);
-
-      & code {
-        padding: 0;
-        border: none;
-        background: none;
-        font-size: inherit;
-      }
-
       & [data-token="comment"] {
         color: var(--culmen-color-fg-muted);
         font-style: italic;
@@ -176,37 +55,6 @@
       }
     }
 
-    & blockquote {
-      margin-inline: 0;
-      padding-inline-start: var(--culmen-space-3);
-      border-inline-start: var(--culmen-focus-ring-width) solid var(--culmen-markdown-rule);
-      color: var(--culmen-color-fg-muted);
-    }
-
-    & hr {
-      border: none;
-      border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-markdown-rule);
-    }
-
-    & table {
-      display: block;
-      max-inline-size: fit-content;
-      overflow-x: auto;
-      border-collapse: collapse;
-      font-size: var(--culmen-font-size-200);
-    }
-
-    & :is(th, td) {
-      padding: var(--culmen-space-1-5) var(--culmen-space-3);
-      border: var(--culmen-border-width-hairline) solid var(--culmen-markdown-rule);
-      text-align: start;
-    }
-
-    & th {
-      background: var(--culmen-markdown-code-bg);
-      font-weight: var(--culmen-font-weight-semibold);
-    }
-
     & :is(th, td)[data-align="center"] {
       text-align: center;
     }
@@ -217,7 +65,7 @@
 
     &[data-streaming]
       :is(p, h1, h2, h3, h4, h5, h6, li, td, pre):last-child:not(
-        :has(> :is(p, ul, ol, pre, blockquote, table)),
+        :has(> :is(p, h1, h2, h3, h4, h5, h6, ul, ol, pre, blockquote, table, hr)),
         .culmen-markdown :not(:last-child) *
       )::after {
       content: "";

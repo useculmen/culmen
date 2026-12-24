@@ -214,8 +214,17 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
 };
 
 export function Markdown(props: MarkdownProps) {
-  const merged = merge({ streaming: false, highlight: highlightCode } as const, props);
-  const rest = omit(merged, "streaming", "class", "children", "highlight", "mention", "citation");
+  const merged = merge({ size: "md", streaming: false, highlight: highlightCode } as const, props);
+  const rest = omit(
+    merged,
+    "size",
+    "streaming",
+    "class",
+    "children",
+    "highlight",
+    "mention",
+    "citation",
+  );
   const read = createMarkdownStream();
   const snapshot = createMemo(() => read(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
@@ -223,7 +232,8 @@ export function Markdown(props: MarkdownProps) {
   return (
     <div
       {...rest}
-      class={["culmen-markdown", merged.class]}
+      class={["culmen-prose culmen-markdown", merged.class]}
+      data-size={merged.size}
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >

@@ -6,5 +6,9 @@
     --culmen-generative-markdown-gap: var(--culmen-space-4);
 
     gap: var(--culmen-generative-markdown-gap);
+
+    &[data-size="lg"] {
+      --culmen-generative-markdown-gap: var(--culmen-space-5);
+    }
   }
 }

@@ -40,7 +40,7 @@ export interface GenerativeMarkdownProps
 const catalogId = "generative-markdown";
 
 export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
-  const merged = merge({ streaming: false, catalog: culmenCatalog } as const, props);
+  const merged = merge({ size: "md", streaming: false, catalog: culmenCatalog } as const, props);
   const rest = omit(
     merged,
     "children",
@@ -50,6 +50,7 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
     "onDataChange",
     "mention",
     "citation",
+    "size",
     "class",
   );
   const [entered, setEntered] = createSignal<A2uiValue>(untrack(() => props.defaultData) ?? {});
@@ -64,6 +65,7 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
         [generativeRoot]: (root) => <>{root.slot("children")}</>,
         [generativeText]: (text) => (
           <Markdown
+            size={merged.size}
             streaming={toA2uiBoolean(text.node.props["streaming"])}
             mention={merged.mention}
             citation={merged.citation}
@@ -93,6 +95,7 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
     <Surface
       {...rest}
       class={["culmen-generative-markdown", merged.class]}
+      data-size={merged.size}
       surface={surface()}
       catalogs={catalogs()}
       onDataChange={(path, value, details) => {

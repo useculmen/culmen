@@ -83,6 +83,12 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
     return element.querySelector<HTMLElement>(".culmen-markdown")!;
   };
 
+  const layout = (html: string) => {
+    const root = mount();
+    root.innerHTML = html;
+    return root;
+  };
+
   const expected = (props: Partial<MarkdownContract> = {}) => {
     const element = document.createElement("div");
     disposers.push(renderMarkdownMarkup({ ...props, children: markdownFixture.source }, element));
@@ -144,12 +150,6 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
   });
 
   describe("Markdown layout", () => {
-    const layout = (html: string, props: Partial<MarkdownContract> = {}) => {
-      const root = mount(props);
-      root.innerHTML = html;
-      return root;
-    };
-
     test("keeps bullets and numbers in an app that resets lists", () => {
       const reset = document.createElement("style");
       reset.textContent = "@layer base { ul, ol { list-style: none; } }";
@@ -166,6 +166,7 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       ["heading", "<h2>One</h2>", "h2"],
       ["list", "<ul><li>One</li><li>Two</li></ul>", "li:last-child"],
       ["nested list", "<ul><li>One<ul><li>Two</li></ul></li></ul>", "li li"],
+      ["heading in a list", "<ul><li><h2>One</h2></li></ul>", "h2"],
       ["quote", "<blockquote><p>One</p><p>Two</p></blockquote>", "p:last-child"],
       ["code block", "<pre><code>One</code></pre>", "pre"],
       [
