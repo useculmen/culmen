@@ -157,6 +157,7 @@ interface Frame {
 const openTag = /[ \t]*<([A-Z]\w*(?:\.[A-Z]\w*)?)(?=[\s/>]|$)/y;
 const closeTag = /(`+)[^`]*\1|<\/([A-Z][\w.]*)\s*>/g;
 const fenceLine = /^\s*(`{3,}|~{3,})/;
+const blankLine = /\n\s*\n/;
 const unfinishedTag = /^<\/?(?:[A-Z][\w.]*)?$/;
 
 const dropUnfinished = (text: string) => {
@@ -298,9 +299,10 @@ export const parseGenerativeMarkdown = (
           continue;
         } catch (error) {
           if (!(error instanceof Malformed)) throw error;
-          if (error.at >= source.length && streaming) {
+          const isCutOff = error.at >= source.length;
+          if (isCutOff && (streaming || !blankLine.test(source.slice(at)))) {
             flush();
-            place(idIn(holder()?.id ?? ""));
+            if (streaming) place(idIn(holder()?.id ?? ""));
             return finish();
           }
           text += source.slice(at, error.at);
