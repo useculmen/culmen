@@ -377,6 +377,43 @@ export function describeFlowCanvas(render: Render, { scripted = true } = {}) {
       expect(onFlowChange.mock.calls[0]![1]).toMatchObject({ reason: "drag", source: "mouse" });
     });
 
+    test("a line keeps to its node when the node grows while it moves", async () => {
+      const { root, handle, dot } = mount();
+      const node = handle("Is it urgent?").closest<HTMLElement>("[data-node]")!;
+      const line = root.querySelector<SVGPathElement>('[data-link="1"] .culmen-flow-canvas__line')!;
+      const apart = () => {
+        const { x, y } = line.getPointAtLength(line.getTotalLength());
+        const end = new DOMPoint(x, y).matrixTransform(line.getScreenCTM()!);
+        const { top, height } = dot("Is it urgent?").getBoundingClientRect();
+        return Math.abs(end.y - top - height / 2);
+      };
+      const { x, y } = handle("Is it urgent?").getBoundingClientRect();
+      const send = (type: string, by: number) =>
+        handle("Is it urgent?").dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            button: type === "pointermove" ? -1 : 0,
+            buttons: type === "pointerup" ? 0 : 1,
+            clientX: x + 5,
+            clientY: y + 5 + by,
+          }),
+        );
+      const before = node.getBoundingClientRect().top;
+      send("pointerdown", 0);
+      send("pointermove", 40);
+      await expect.poll(() => node.getBoundingClientRect().top).toBeGreaterThan(before + 20);
+      const size = node.offsetHeight;
+      node.querySelector<HTMLElement>(".culmen-flow-canvas__title")!.style.marginBlockEnd = "2rem";
+      expect(node.offsetHeight).toBeGreaterThan(size);
+      await expect.poll(apart).toBeLessThan(1.5);
+      send("pointerup", 40);
+      await expect.poll(apart).toBeLessThan(1.5);
+    });
+
     test("dragging from an output to an input connects them", async () => {
       const { dot, lines } = mount();
       await userEvent.dragAndDrop(dot("Send a reply", 1), dot("Tell the team"), {

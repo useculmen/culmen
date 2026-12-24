@@ -337,15 +337,19 @@ test("moving a node draws that node once, and no line, by pointer and by key", a
   ));
   await nextFrame();
   const line = host.querySelector('[data-link="1"] .culmen-flow-canvas__line')!;
-  const lineEnd = () => line.getAttribute("d")!.split(" ").slice(-2).join(" ");
+  const lineEnd = () => Number(line.getAttribute("d")!.split(" ").at(-1));
+  const box = node("urgent").getBoundingClientRect();
+  const port = node("urgent").querySelector("[data-port]")!.getBoundingClientRect();
+  const scale = box.height / node("urgent").offsetHeight;
+  const portAt = 80 + (port.top + port.height / 2 - box.top) / scale;
   const { x, y } = handle("urgent").getBoundingClientRect();
   handle("urgent").dispatchEvent(point("pointerdown", x + 5, y + 5));
   handle("urgent").dispatchEvent(point("pointermove", x + 5, y + 25));
-  await expect.poll(lineEnd).toBe("320 160");
+  await expect.poll(lineEnd).toBeCloseTo(portAt + 20, 0);
   for (const mock of [commits, nodes]) mock.mockClear();
   for (const by of [40, 60, 80]) {
     handle("urgent").dispatchEvent(point("pointermove", x + 5, y + 5 + by));
-    await expect.poll(lineEnd).toBe(`320 ${140 + by}`);
+    await expect.poll(lineEnd).toBeCloseTo(portAt + by, 0);
   }
   expect(commits).not.toHaveBeenCalled();
   const dropped = await componentsDrawn(() =>

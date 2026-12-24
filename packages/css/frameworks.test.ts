@@ -4,7 +4,6 @@ import { expect, test } from "vitest";
 const notInReact = new Set([
   "file-viewer",
   "message-parts",
-  "pivot-table",
   "question",
   "request-form",
   "request-inbox",

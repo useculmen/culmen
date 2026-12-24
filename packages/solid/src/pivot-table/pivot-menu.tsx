@@ -1,25 +1,14 @@
 import type { ChangeOrigin } from "@culmen/core";
 import { isFocusLost } from "@culmen/core/controls";
+import type { PivotMenu as Steps, PivotStep } from "@culmen/core/engines/pivot";
 import { createMenuController } from "@ui-sdk/solid/menu";
 import { createEffect, For, Show } from "solid-js";
 import { Menu } from "../menu/menu.tsx";
 
-export interface PivotChoice {
-  label: string;
-  isDisabled?: boolean;
-  act: (origin: ChangeOrigin) => void;
-}
-
-export interface PivotMenuPlace {
-  anchor: HTMLElement;
-  label: string;
-  summaries: readonly PivotChoice[];
-  summary: number;
-  choices: readonly PivotChoice[];
-}
-
 export interface PivotMenuProps {
-  place: PivotMenuPlace;
+  anchor: HTMLElement;
+  menu: Steps;
+  onStep: (step: PivotStep, origin: ChangeOrigin) => void;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
 }
@@ -27,7 +16,7 @@ export interface PivotMenuProps {
 export function PivotMenu(props: PivotMenuProps) {
   const controller = createMenuController();
   createEffect(
-    () => props.place,
+    () => props.menu,
     () => {
       void controller.open({ focus: "first" });
     },
@@ -41,19 +30,19 @@ export function PivotMenu(props: PivotMenuProps) {
       }}
     >
       <Menu.Content
-        anchor={props.place.anchor}
-        aria-label={props.place.label}
+        anchor={props.anchor}
+        aria-label={props.menu.label}
         finalFocus={() => props.finalFocus()}
       >
-        <Show when={props.place.summaries.length > 1}>
+        <Show when={props.menu.summaries.length > 1}>
           <Menu.RadioGroup
-            aria-label={props.place.label}
-            value={String(props.place.summary)}
+            aria-label={props.menu.label}
+            value={String(props.menu.summary)}
             onValueChange={(at, { source, event }) =>
-              props.place.summaries[Number(at)]!.act({ source, event })
+              props.onStep(props.menu.summaries[Number(at)]!, { source, event })
             }
           >
-            <For each={props.place.summaries}>
+            <For each={props.menu.summaries}>
               {(summary, at) => (
                 <Menu.RadioItem
                   value={String(at())}
@@ -68,13 +57,13 @@ export function PivotMenu(props: PivotMenuProps) {
           </Menu.RadioGroup>
           <Menu.Separator />
         </Show>
-        <For each={props.place.choices}>
-          {(choice) => (
+        <For each={props.menu.steps}>
+          {(step) => (
             <Menu.Item
-              disabled={choice.isDisabled ?? false}
-              onSelect={(event, { source }) => choice.act({ source, event })}
+              disabled={step.isDisabled ?? false}
+              onSelect={(event, { source }) => props.onStep(step, { source, event })}
             >
-              {choice.label}
+              {step.label}
             </Menu.Item>
           )}
         </For>
