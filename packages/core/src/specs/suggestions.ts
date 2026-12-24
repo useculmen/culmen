@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "Offers short prompts the person can send with one click, such as follow-up questions after a response or starting points in an empty conversation.",
+  behavior: [
+    "An app usually takes the suggestions away once one is sent. Move the focus to the prompt box then, because it is lost with the button that had it.",
+  ],
   parts: {
     root: { element: "div" },
     item: { element: "button" },

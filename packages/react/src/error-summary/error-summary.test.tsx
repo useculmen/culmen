@@ -102,3 +102,19 @@ test("keeps the other errors in place when the first is fixed, so they are not r
   view.set(structuredClone(errors.slice(1)));
   expect(items().map((item) => before.indexOf(item))).toEqual([0, 2]);
 });
+
+test("gives the app its element, to focus it after another failed submit", () => {
+  let given: HTMLDivElement | null = null;
+  dispose = show(
+    <ErrorSummary
+      ref={(element) => {
+        given = element;
+      }}
+      errors={errorSummaryFixture}
+      autoFocus={false}
+    />,
+    document.body,
+  );
+  given!.focus();
+  expect(document.activeElement).toBe(document.querySelector(".culmen-error-summary"));
+});
