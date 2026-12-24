@@ -110,7 +110,7 @@ const stepLabel = (run: RunState, version: number | undefined, stepId: string) =
 export const anchorStatus = (
   run: RunState,
   anchor: Anchor,
-  statusOf: (reference: Reference) => ReferenceStatus = () => "missing",
+  statusOf: (reference: Reference) => ReferenceStatus = () => "unknown",
 ): ReferenceStatus => {
   switch (anchor.type) {
     case "reference":

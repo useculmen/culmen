@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import {
   createReferences,
+  isSameReference,
   referenceToken,
   referenceToUri,
   tokenReference,
@@ -44,6 +45,18 @@ describe("a reference as an address", () => {
   });
 });
 
+test("an address fits in a Markdown link when the surface name has brackets", () => {
+  const uri = referenceToUri({ surface: "Q1 (draft)", kind: "surface", label: "(a)" });
+  expect(uri).not.toMatch(/[()\s]/);
+  expect(uriToReference(uri)?.surface).toBe("Q1 (draft)");
+});
+
+test("the same cells in another order are the same reference", () => {
+  const turned: Reference = { ...cells, rows: ["a&row=b", "INV-1"], label: "Other words" };
+  expect(isSameReference(cells, turned)).toBe(true);
+  expect(isSameReference(cells, { ...turned, columns: ["total"] })).toBe(false);
+});
+
 describe("the surfaces on screen", () => {
   test("answer for their own references until they leave", async () => {
     const references = createReferences();
@@ -52,7 +65,7 @@ describe("the surfaces on screen", () => {
     expect(await references.reveal(cells)).toBe("outdated");
     expect(reveal).toHaveBeenCalledExactlyOnceWith(cells);
     remove();
-    expect(await references.reveal(cells)).toBe("missing");
+    expect(await references.reveal(cells)).toBe("unknown");
     expect(reveal).toHaveBeenCalledTimes(1);
   });
 

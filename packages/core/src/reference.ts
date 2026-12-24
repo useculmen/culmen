@@ -18,7 +18,7 @@ export type Reference = ReferenceBase &
 
 export type ReferenceKind = Reference["kind"];
 
-export type ReferenceStatus = "current" | "outdated" | "missing";
+export type ReferenceStatus = "current" | "outdated" | "missing" | "unknown";
 
 const scheme = "culmen-reference:";
 
@@ -53,15 +53,23 @@ const fieldsOf = (reference: Reference): [string, string][] => {
   }
 };
 
+const sortedFields = (reference: Reference) =>
+  fieldsOf(reference)
+    .map((field) => JSON.stringify(field))
+    .toSorted();
+
 export const isSameReference = (a: Reference, b: Reference): boolean =>
-  a.surface === b.surface && a.kind === b.kind && sameValue(fieldsOf(a), fieldsOf(b));
+  a.surface === b.surface && a.kind === b.kind && sameValue(sortedFields(a), sortedFields(b));
+
+const encode = (text: string) =>
+  encodeURIComponent(text).replace(/[()]/g, (bracket) => (bracket === "(" ? "%28" : "%29"));
 
 export const referenceToUri = (reference: Reference): string => {
   const { surface, kind, label, version } = reference;
   const fields = new URLSearchParams(fieldsOf(reference));
   fields.append("label", label);
   if (version !== undefined) fields.append("version", version);
-  return `${scheme}${encodeURIComponent(surface)}/${kind}?${fields}`;
+  return `${scheme}${encode(surface)}/${kind}?${fields}`;
 };
 
 const placeIn = (text: string | null): number | undefined =>
@@ -145,7 +153,7 @@ export interface References {
 export const createReferences = (): References => {
   const surfaces = new Map<string, ReferenceSurface>();
   const statusOf = (reference: Reference) =>
-    surfaces.get(reference.surface)?.statusOf(reference) ?? "missing";
+    surfaces.get(reference.surface)?.statusOf(reference) ?? "unknown";
   return {
     add: (name, surface) => {
       if (surfaces.has(name)) throw new Error(`Two surfaces are named "${name}".`);
@@ -157,7 +165,7 @@ export const createReferences = (): References => {
     statusOf,
     reveal: async (reference) => {
       const status = statusOf(reference);
-      if (status !== "missing") await surfaces.get(reference.surface)!.reveal(reference);
+      if (status !== "missing") await surfaces.get(reference.surface)?.reveal(reference);
       return status;
     },
   };

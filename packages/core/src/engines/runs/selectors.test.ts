@@ -176,7 +176,7 @@ test("keeps a comment on part of a screen, and asks the screen if it is still th
   const run = log.state().runs.get("r")!;
   expect(commentsOn(run, cell("2")).map(({ body }) => body)).toEqual(["Too soon"]);
   expect(commentsOn(run, cell("1", "INV-2"))).toEqual([]);
-  expect(anchorStatus(run, cell("1"))).toBe("missing");
+  expect(anchorStatus(run, cell("1"))).toBe("unknown");
   expect(
     anchorStatus(run, cell("1"), ({ version }) => (version === "1" ? "outdated" : "current")),
   ).toBe("outdated");
