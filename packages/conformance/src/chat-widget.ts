@@ -319,7 +319,7 @@ export function describeChatWidget(render: Render, { scripted = true } = {}) {
       }
     });
 
-    test("stays above the on-screen keyboard of a phone", async () => {
+    test("stays above the on-screen keyboard of a phone, and keeps its size on zoom", async () => {
       await usePhone();
       const root = mount();
       const { visualViewport } = window;
@@ -330,6 +330,8 @@ export function describeChatWidget(render: Render, { scripted = true } = {}) {
       expect(await panelBox(root)).toMatchObject({ top: 0, bottom: 364 });
       shown.height = 664;
       shown.dispatchEvent(new Event("resize"));
+      expect(await panelBox(root)).toMatchObject({ top: 0, bottom: 664 });
+      Object.assign(shown, { height: 332, scale: 2 }).dispatchEvent(new Event("resize"));
       expect(await panelBox(root)).toMatchObject({ top: 0, bottom: 664 });
       spy.mockRestore();
       expect(window.visualViewport).toBe(visualViewport);
