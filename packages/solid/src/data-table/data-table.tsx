@@ -46,6 +46,7 @@ import { Pagination } from "../pagination/pagination.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Table } from "../table/table.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -111,6 +112,7 @@ const placeOfRow = (_: object, index: number) => String(index);
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [status, setStatus] = createSignal("");
   const { table, control, update, change, selected } = untrack(() =>
     createDataTable<T>({
@@ -724,7 +726,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           <Pagination.List />
         </Pagination.Root>
       </div>
-      <div class="culmen-data-table__status" aria-live="polite">
+      <div class="culmen-data-table__status" aria-live="polite" ref={speaker}>
         {status()}
         <Show when={announceLoading()}>
           <span>{t("dataTable.loading")}</span>

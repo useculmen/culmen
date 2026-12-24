@@ -91,6 +91,13 @@ export default defineSpec({
     },
     hiddenColumns: { type: "readonly string[]", holds: "The keys of the columns not shown" },
   },
+  spoken: {
+    "A person sorts, selects or changes the page, or rows load": {
+      says: { holds: "The sorting, the number selected, the page, or that rows load" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-data-table"><div class="culmen-data-table__scroll" role="group" aria-label="Team members" tabindex="0"><table class="culmen-table culmen-data-table__table"><caption class="culmen-table__caption">Team members</caption><thead class="culmen-table__head"><tr class="culmen-table__row"><th class="culmen-table__header" scope="col" aria-sort="none"><button class="culmen-data-table__sort" type="button">Name</button></th><th class="culmen-table__header" scope="col">Role</th><th class="culmen-table__header" scope="col" aria-sort="none" data-align="end"><button class="culmen-data-table__sort" type="button">Age</button></th></tr></thead><tbody class="culmen-table__body"><tr class="culmen-table__row"><td class="culmen-table__cell">Ada Lovelace</td><td class="culmen-table__cell">Engineer</td><td class="culmen-table__cell" data-align="end">36</td></tr><tr class="culmen-table__row"><td class="culmen-table__cell">Grace Hopper</td><td class="culmen-table__cell">Admiral</td><td class="culmen-table__cell" data-align="end">85</td></tr><tr class="culmen-table__row"><td class="culmen-table__cell">Alan Turing</td><td class="culmen-table__cell">Researcher</td><td class="culmen-table__cell" data-align="end">41</td></tr></tbody></table></div><div class="culmen-data-table__footer"><nav class="culmen-pagination" aria-label="Pagination"><ul class="culmen-pagination__list"><li class="culmen-pagination__item"><a class="culmen-pagination__step" role="link" tabindex="-1" aria-disabled="true" data-step="previous" data-disabled>Previous</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__link" href="?page=1" aria-label="Page 1" aria-current="page" data-current>1</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__link" href="?page=2" aria-label="Page 2">2</a></li><li class="culmen-pagination__item"><a class="culmen-pagination__step" href="?page=2" data-step="next">Next</a></li></ul></nav></div><div class="culmen-data-table__status" aria-live="polite"></div></div>',
     slots: {},

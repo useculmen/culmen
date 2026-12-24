@@ -131,14 +131,17 @@ export const structure = (root: Element): Structure => {
           : value;
   const walk = (element: Element): Structure => {
     const icon = importedIcon(element);
-    const spoken = element.matches(".culmen-live-region");
+    const isLiveByRole = element.matches("[role='status'], [role='alert'], [role='log']");
     return {
       tag: element.localName,
       attributes: Object.fromEntries(
         [...element.attributes]
           .filter(({ name }) => icon === undefined || name !== "viewBox")
-          .filter(({ name, value }) => name !== "aria-live" || !(value === "off" || spoken))
-          .map(({ name, value }) => [name, normalize(element.localName, name, value)]),
+          .filter(({ name }) => name !== "aria-live" || !isLiveByRole)
+          .map(({ name, value }) => [
+            name,
+            name === "aria-live" ? "live" : normalize(element.localName, name, value),
+          ]),
       ),
       children: icon === undefined ? [...element.children].map(walk) : [namedUse(icon)],
       text: element.children.length === 0 ? element.textContent : null,

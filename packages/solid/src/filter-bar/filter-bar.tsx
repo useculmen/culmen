@@ -24,6 +24,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 const messages = { ...filterMessages, ...filterBarMessages };
 
@@ -181,6 +182,7 @@ function FieldFilter(props: FieldFilterProps) {
 
 export function FilterBar(props: FilterBarProps) {
   const { t } = useMessages(messages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge(
     {
       get "aria-label"() {
@@ -244,7 +246,7 @@ export function FilterBar(props: FilterBarProps) {
         </Button>
       </Show>
       <Show when={props.resultCount !== undefined}>
-        <span class="culmen-filter-bar__count" role="status">
+        <span class="culmen-filter-bar__count" role="status" ref={speaker}>
           {t("filterBar.results", { count: props.resultCount ?? 0 })}
         </span>
       </Show>

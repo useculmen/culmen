@@ -30,6 +30,7 @@ import { Popover } from "../popover/popover.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface EmojiPanelProps {
   anchor: HTMLElement;
@@ -74,6 +75,7 @@ function Drawn(props: { emoji: Emoji; tone: EmojiTone }) {
 
 function PanelContent(props: EmojiPanelProps) {
   const { t } = useMessages(emojiPickerMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const id = createUniqueId();
   const [query, setQuery] = createSignal("");
   const [active, setActive] = createSignal(-1);
@@ -294,7 +296,7 @@ function PanelContent(props: EmojiPanelProps) {
           </For>
         </div>
       </div>
-      <p class="culmen-emoji-picker__empty" role="status">
+      <p class="culmen-emoji-picker__empty" role="status" ref={speaker}>
         {searching() && grid().count === 0 ? t("emojiPicker.empty") : ""}
       </p>
       <div class="culmen-emoji-picker__footer">

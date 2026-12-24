@@ -65,7 +65,11 @@ const choose = async (label: string) => {
 const highlighted = () => document.activeElement!.textContent;
 
 const heard = () =>
-  [...document.querySelectorAll('[aria-live="assertive"], [role="alert"]')]
+  [
+    ...document.querySelectorAll(
+      '[aria-live="assertive"], [role="alert"], [data-ui-sdk-announcer="assertive"]',
+    ),
+  ]
     .map((region) => region.textContent)
     .join(" ");
 

@@ -5,6 +5,7 @@ import type spec from "@culmen/core/specs/tags-input";
 import { changeFrom, createResetEffect } from "../change.ts";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type TagsInputSpecProps = SpecProps<typeof spec>;
 
@@ -40,6 +41,7 @@ export interface TagsInputProps
 
 export function TagsInput(props: TagsInputProps) {
   const { t } = useMessages(tagsInputMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false } as const,
     props,
@@ -211,7 +213,7 @@ export function TagsInput(props: TagsInputProps) {
                 add(input.value, "focus-out", event);
             }}
           />
-          <span class="culmen-tags-input__status" role="status">
+          <span class="culmen-tags-input__status" role="status" ref={speaker}>
             {status()}
           </span>
         </div>

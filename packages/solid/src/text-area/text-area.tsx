@@ -5,6 +5,7 @@ import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type TextAreaSpecProps = SpecProps<typeof spec>;
 
@@ -61,6 +62,7 @@ export function TextArea(props: TextAreaProps) {
   );
   const text = createTextChange(merged);
   const { t } = useMessages(textAreaMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [typed, setTyped] = createSignal<string>();
   const [announced, setAnnounced] = createSignal("");
   let area!: HTMLTextAreaElement;
@@ -147,7 +149,7 @@ export function TextArea(props: TextAreaProps) {
             >
               {countOf(left()!)}
             </p>
-            <p class="culmen-text-area__status" role="status">
+            <p class="culmen-text-area__status" role="status" ref={speaker}>
               {announced()}
             </p>
           </Show>
