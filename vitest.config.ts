@@ -263,6 +263,8 @@ const reactDeps = {
     "@culmen/core > d3-shape",
     "@culmen/core > marked",
     "@culmen/core > qr",
+    "@culmen/core > @tanstack/table-core",
+    "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
     "@culmen/conformance > qr/decode.js",
   ],
 };

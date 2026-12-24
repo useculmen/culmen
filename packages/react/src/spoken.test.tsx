@@ -18,6 +18,7 @@ import { MessageVersions } from "./message-versions/message-versions.tsx";
 
 import { createRunLog } from "@culmen/core/engines/runs";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -341,4 +342,32 @@ test("a canceled call does not say that it connects", async () => {
     flushSync(pressCall);
   });
   expect(words).toEqual(["now: Allow bash?"]);
+test("a table says that it loads, and nothing old when it has loaded", async () => {
+  const set = show(false, (loading) => (
+    <DataTable
+      caption="People"
+      data={[{ name: "Ada" }]}
+      columns={[{ key: "name", header: "Name", sortable: true }]}
+      loading={loading}
+    />
+  ));
+  await hear(() => document.querySelector<HTMLElement>("th button")!.click());
+  await hear(() => set(true));
+  const words = await hear(() => set(false));
+  expect(words).toHaveLength(2);
+  expect(words[0]).toMatch(/^next: .*Name/);
+  expect(words[1]).toBe("next: Loading rows");
+});
+
+test("a table counts the selected rows after each choice", async () => {
+  show(null, () => (
+    <DataTable
+      caption="People"
+      data={[{ name: "Ada" }]}
+      columns={[{ key: "name", header: "Name" }]}
+      selectable
+    />
+  ));
+  const box = document.querySelector<HTMLElement>("tbody input")!;
+  expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
 });

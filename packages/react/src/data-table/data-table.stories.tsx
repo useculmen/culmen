@@ -1,0 +1,166 @@
+import "@culmen/css/badge.css";
+import "@culmen/css/table.css";
+import "@culmen/css/skeleton.css";
+import "@culmen/css/checkbox.css";
+import "@culmen/css/pagination.css";
+import "@culmen/css/native-select.css";
+import "@culmen/css/data-table.css";
+import spec from "@culmen/core/specs/data-table";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Badge } from "../badge/badge.tsx";
+import type { BadgeVariant } from "../badge/types.ts";
+import { Button } from "../button/button.tsx";
+import { DataTable } from "./data-table.tsx";
+
+interface Payment {
+  id: string;
+  email: string;
+  status: string;
+  amount: number;
+}
+
+const payments: Payment[] = [
+  { id: "m5gr84i9", email: "ken@acme.io", status: "Success", amount: 316 },
+  { id: "3u1reuv4", email: "abe@acme.io", status: "Success", amount: 242 },
+  { id: "derv1ws0", email: "mona@acme.io", status: "Processing", amount: 837 },
+  { id: "5kma53ae", email: "silas@acme.io", status: "Success", amount: 874 },
+  { id: "bhqecj4p", email: "carla@acme.io", status: "Failed", amount: 721 },
+  { id: "p0r8sd2x", email: "lena@acme.io", status: "Pending", amount: 129 },
+  { id: "q8w7e6r5", email: "omar@acme.io", status: "Success", amount: 455 },
+];
+
+const statuses: Record<string, BadgeVariant> = {
+  Success: "success",
+  Processing: "accent",
+  Pending: "warning",
+  Failed: "danger",
+};
+
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+const meta = {
+  title: "Components/Data display/DataTable",
+  component: DataTable<Payment>,
+  parameters: { spec },
+  args: {
+    caption: "Recent payments",
+    data: payments,
+    getRowId: (payment: Payment) => payment.id,
+    defaultPageSize: 5,
+    columns: [
+      { key: "email", header: "Email", sortable: true },
+      {
+        key: "status",
+        header: "Status",
+        cell: (payment: Payment) => (
+          <Badge variant={statuses[payment.status]!}>{payment.status}</Badge>
+        ),
+      },
+      {
+        key: "amount",
+        header: "Amount",
+        sortable: true,
+        align: "end",
+        cell: (payment: Payment) => money.format(payment.amount),
+      },
+    ],
+  },
+  render: (args) => (
+    <div style={{ inlineSize: "24rem" }}>
+      <DataTable {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof DataTable<Payment>>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const SortableColumns: Story = {};
+
+export const SortedByAmount: Story = {
+  args: { defaultSort: { key: "amount", direction: "descending" } },
+};
+
+export const SelectableRows: Story = { args: { selectable: true } };
+
+export const CompactDensity: Story = { args: { density: "compact" } };
+
+export const RowsPerPage: Story = { args: { selectable: true, pageSizes: [5, 10, 20] } };
+
+export const NoResults: Story = { args: { data: [] } };
+
+export const ExpandableRows: Story = {
+  args: {
+    selectable: true,
+    defaultExpanded: ["3u1reuv4"],
+    rowDetail: (payment: Payment) => `Payment ${payment.id} from ${payment.email}`,
+    rowExpandable: (payment: Payment) => payment.status !== "Processing",
+  },
+};
+
+export const LoadingFirstRows: Story = { args: { data: [], loading: true, selectable: true } };
+
+export const LoadingMoreRows: Story = { args: { loading: true } };
+
+export const TotalsRow: Story = {
+  args: {
+    selectable: true,
+    columns: [
+      { key: "email", header: "Email", sortable: true },
+      { key: "status", header: "Status" },
+      {
+        key: "amount",
+        header: "Amount",
+        align: "end",
+        cell: (payment: Payment) => money.format(payment.amount),
+        total: (rows: readonly Payment[]) =>
+          money.format(rows.reduce((sum, payment) => sum + payment.amount, 0)),
+      },
+    ],
+  },
+};
+
+export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
+
+export const ColumnChoice: Story = {
+  args: { columnChoice: true, defaultHiddenColumns: ["status"] },
+};
+
+const exportRows = (ids: readonly string[]) => (
+  <Button variant="outline" size="sm">
+    Export {ids.length}
+  </Button>
+);
+
+export const BulkActions: Story = {
+  args: {
+    selectable: true,
+    defaultSelection: ["m5gr84i9", "derv1ws0"],
+    bulkActions: exportRows,
+  },
+};
+
+export const OffersAllRows: Story = {
+  args: {
+    selectable: true,
+    selectAllRows: true,
+    defaultSelection: ["m5gr84i9", "3u1reuv4", "derv1ws0", "5kma53ae", "bhqecj4p"],
+  },
+};
+
+export const AllRowsSelectedOnServer: Story = {
+  args: {
+    manual: true,
+    rowCount: 240,
+    selectable: true,
+    selectAllRows: true,
+    defaultAllRowsSelected: true,
+    data: payments.slice(0, 5),
+    bulkActions: (_, allRows) => (
+      <Button variant="outline" size="sm">
+        {allRows ? "Export everything" : "Export"}
+      </Button>
+    ),
+  },
+};

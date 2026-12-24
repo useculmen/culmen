@@ -27,6 +27,8 @@ import { PlanReview } from "./plan-review/plan-review.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
+import type { DataTableProps } from "./data-table/types.ts";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { ImageCropper } from "./image-cropper/image-cropper.tsx";
@@ -95,7 +97,26 @@ function Controlled<T>({
 }
 
 const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButton } = changeActions;
+
 const { value, checked, text } = shownState;
+
+const people = ["Ada", "Alan", "Grace", "Edsger"].map((name) => ({ name }));
+const roster = (props: Partial<DataTableProps<{ name: string }>>) => (
+  <DataTable
+    caption="People"
+    data={people}
+    columns={[{ key: "name", header: "Name", sortable: true }]}
+    getRowId={(person) => person.name}
+    defaultPageSize={2}
+    {...props}
+  />
+);
+const sortButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-data-table__sort")!;
+const pressSort = (container: HTMLElement) => userEvent.click(sortButton(container));
+const clearButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-data-table__bulk-clear")!;
+const table = { source: "mouse", shown: text } as const;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
 const stepped = { ...typed, act: arrowUp } as const;
@@ -888,6 +909,65 @@ start();`)}
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
     )),
+  },
+  {
+    ...table,
+    name: "DataTable sort",
+    reason: "sort-press",
+    act: pressSort,
+    press: sortButton,
+    shown: (container) => container.querySelector("th")!.ariaSort,
+    ...view((change) => roster({ onSortChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable row",
+    reason: "row-press",
+    act: pickLastRadio,
+    press: pressTargets.input,
+    shown: checked,
+    ...view((change) => roster({ selectable: true, onSelectionChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable select all",
+    reason: "select-all-press",
+    act: toggle,
+    press: (container) => container.querySelector("input")!,
+    shown: checked,
+    ...view((change) => roster({ selectable: true, onSelectionChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable clear selection",
+    reason: "clear-press",
+    act: (container) => userEvent.click(clearButton(container)),
+    press: clearButton,
+    shown: checked,
+    ...view((change) =>
+      roster({
+        selectable: true,
+        defaultSelection: ["Ada"],
+        bulkActions: () => <span>Actions</span>,
+        onSelectionChange: change,
+      }),
+    ),
+  },
+  {
+    ...table,
+    name: "DataTable page",
+    reason: "next-press",
+    act: pressLastButton,
+    press: pressTargets.button,
+    ...view((change) => roster({ onPageChange: change })),
+  },
+  {
+    ...table,
+    name: "DataTable page size",
+    reason: "item-press",
+    source: "keyboard",
+    act: pickLast,
+    ...view((change) => roster({ pageSizes: [2, 4], onPageSizeChange: change })),
   },
   {
     name: "Tree",
