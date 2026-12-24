@@ -6,7 +6,7 @@
     --culmen-live-view-ratio: 16 / 10;
     --culmen-live-view-bg: var(--culmen-color-bg-canvas);
     --culmen-live-view-border: var(--culmen-color-border-default);
-    --culmen-live-view-pointer: var(--culmen-color-accent-bg);
+    --culmen-live-view-pointer: var(--culmen-color-accent-border);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -18,7 +18,7 @@
     overflow-wrap: anywhere;
 
     &[data-control="person"] {
-      --culmen-live-view-border: var(--culmen-color-accent-bg);
+      --culmen-live-view-border: var(--culmen-color-accent-border);
     }
 
     &[data-status="failed"] {

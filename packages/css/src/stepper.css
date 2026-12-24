@@ -1,8 +1,8 @@
 @layer culmen.components {
   .culmen-stepper {
     --culmen-stepper-marker-size: 1.5rem;
-    --culmen-stepper-current: var(--culmen-color-accent-bg);
-    --culmen-stepper-complete: var(--culmen-color-accent-bg);
+    --culmen-stepper-current: var(--culmen-color-accent-border);
+    --culmen-stepper-complete: var(--culmen-color-accent-border);
     --culmen-stepper-line: var(--culmen-color-border-default);
 
     color: var(--culmen-color-fg-default);

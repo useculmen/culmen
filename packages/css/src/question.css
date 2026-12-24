@@ -6,7 +6,7 @@
 @layer culmen.components {
   .culmen-question {
     --culmen-question-border: var(--culmen-color-border-default);
-    --culmen-question-selected: var(--culmen-color-accent-bg);
+    --culmen-question-selected: var(--culmen-color-accent-border);
 
     padding: var(--culmen-space-3) var(--culmen-space-4);
     border: var(--culmen-border-width-hairline) solid var(--culmen-question-border);

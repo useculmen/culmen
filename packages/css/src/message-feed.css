@@ -81,7 +81,7 @@
 
     &[data-unread]::before,
     &[data-unread]::after {
-      border-color: var(--culmen-color-accent-bg);
+      border-color: var(--culmen-color-accent-border);
     }
   }
 

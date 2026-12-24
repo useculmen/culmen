@@ -6,13 +6,14 @@
 @layer culmen.components {
   .culmen-approval-request {
     --culmen-approval-request-bg: var(--culmen-color-bg-surface);
-    --culmen-approval-request-icon: var(--culmen-color-accent-bg);
+    --culmen-approval-request-icon: var(--culmen-color-accent-border);
     --culmen-approval-request-border: color-mix(
       in oklab,
       var(--culmen-approval-request-icon) 30%,
       var(--culmen-approval-request-bg)
     );
     --culmen-approval-request-approve-bg: var(--culmen-color-accent-bg);
+    --culmen-approval-request-approve-border: var(--culmen-color-accent-border);
     --culmen-approval-request-approve-fg: var(--culmen-color-accent-fg);
 
     display: grid;
@@ -34,6 +35,7 @@
       );
       --culmen-approval-request-icon: var(--culmen-color-danger-border);
       --culmen-approval-request-approve-bg: var(--culmen-color-danger-bg);
+      --culmen-approval-request-approve-border: var(--culmen-color-danger-bg);
       --culmen-approval-request-approve-fg: var(--culmen-color-danger-fg);
 
       grid-template-columns: auto minmax(0, 1fr);
@@ -198,7 +200,7 @@
   }
 
   .culmen-approval-request__approve {
-    border-color: var(--culmen-approval-request-approve-bg);
+    border-color: var(--culmen-approval-request-approve-border);
     background: var(--culmen-approval-request-approve-bg);
     color: var(--culmen-approval-request-approve-fg);
 

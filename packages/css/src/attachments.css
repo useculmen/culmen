@@ -150,13 +150,13 @@
 
     &::-webkit-progress-value {
       border-radius: inherit;
-      background: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-border);
       transition: inline-size var(--culmen-duration-normal) var(--culmen-easing-standard);
     }
 
     &::-moz-progress-bar {
       border-radius: inherit;
-      background: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-border);
     }
 
     &:indeterminate {

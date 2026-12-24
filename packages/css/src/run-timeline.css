@@ -332,7 +332,7 @@
     inline-size: max(var(--culmen-run-timeline-share), 0.1875rem);
     block-size: var(--culmen-run-timeline-span-size);
     border-radius: 0.125rem;
-    background: var(--culmen-color-accent-bg);
+    background: var(--culmen-color-accent-border);
 
     &[data-status="waiting"] {
       background: repeating-linear-gradient(

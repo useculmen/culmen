@@ -3,7 +3,7 @@
 @layer culmen.components {
   .culmen-checkpoint {
     --culmen-checkpoint-rule: var(--culmen-color-border-default);
-    --culmen-checkpoint-marker: var(--culmen-color-accent-bg);
+    --culmen-checkpoint-marker: var(--culmen-color-accent-border);
 
     display: flex;
     align-items: center;

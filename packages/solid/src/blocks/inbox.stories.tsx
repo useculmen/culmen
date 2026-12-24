@@ -316,7 +316,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                               "block-size": "0.5rem",
                               "border-radius": "50%",
                               background: entry().unread
-                                ? "var(--culmen-color-accent-bg)"
+                                ? "var(--culmen-color-accent-border)"
                                 : "transparent",
                             }}
                           />

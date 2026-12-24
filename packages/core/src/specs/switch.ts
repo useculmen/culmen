@@ -36,7 +36,12 @@ export default defineSpec({
     forward: "input",
   },
   dataAttributes: ["data-disabled", "data-invalid"],
-  cssVars: ["--culmen-switch-width", "--culmen-switch-height", "--culmen-switch-on-bg"],
+  cssVars: [
+    "--culmen-switch-width",
+    "--culmen-switch-height",
+    "--culmen-switch-on-bg",
+    "--culmen-switch-on-border",
+  ],
   keyboard: { Space: "toggle" },
   a11y: {
     role: "switch",

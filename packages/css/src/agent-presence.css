@@ -1,6 +1,6 @@
 @layer culmen.components {
   .culmen-agent-presence {
-    --culmen-agent-presence-color: var(--culmen-color-accent-bg);
+    --culmen-agent-presence-color: var(--culmen-color-accent-border);
     --culmen-agent-presence-fg: var(--culmen-color-accent-fg);
 
     display: block;

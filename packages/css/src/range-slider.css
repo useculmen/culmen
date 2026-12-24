@@ -1,6 +1,6 @@
 @layer culmen.components {
   .culmen-range-slider {
-    --culmen-range-slider-fill: var(--culmen-color-accent-bg);
+    --culmen-range-slider-fill: var(--culmen-color-accent-border);
     --culmen-range-slider-track: var(--culmen-color-border-default);
     --culmen-range-slider-thumb-size: 1.25rem;
 

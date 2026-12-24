@@ -37,7 +37,7 @@
 
     &[data-dragging] {
       border-style: solid;
-      border-color: var(--culmen-color-accent-bg);
+      border-color: var(--culmen-color-accent-border);
       background: var(--culmen-color-accent-subtle);
     }
 
@@ -118,18 +118,18 @@
     border: 0;
     border-radius: var(--culmen-space-1);
     background: var(--culmen-color-bg-hover);
-    accent-color: var(--culmen-color-accent-bg);
+    accent-color: var(--culmen-color-accent-border);
 
     &::-webkit-progress-bar {
       background: var(--culmen-color-bg-hover);
     }
 
     &::-webkit-progress-value {
-      background: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-border);
     }
 
     &::-moz-progress-bar {
-      background: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-border);
     }
   }
 

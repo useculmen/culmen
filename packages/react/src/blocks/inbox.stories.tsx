@@ -315,7 +315,7 @@ const ConversationRow = memo(function ConversationRow({
           inlineSize: "0.5rem",
           blockSize: "0.5rem",
           borderRadius: "50%",
-          background: unread ? "var(--culmen-color-accent-bg)" : "transparent",
+          background: unread ? "var(--culmen-color-accent-border)" : "transparent",
         }}
       />
       <span

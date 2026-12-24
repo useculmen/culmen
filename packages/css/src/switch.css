@@ -3,6 +3,7 @@
     --culmen-switch-width: 2.25em;
     --culmen-switch-height: 1.25em;
     --culmen-switch-on-bg: var(--culmen-color-accent-bg);
+    --culmen-switch-on-border: var(--culmen-color-accent-border);
 
     display: inline-flex;
     align-items: center;
@@ -52,7 +53,7 @@
     }
 
     &:checked {
-      border-color: var(--culmen-switch-on-bg);
+      border-color: var(--culmen-switch-on-border);
       background: var(--culmen-switch-on-bg);
 
       &::before {

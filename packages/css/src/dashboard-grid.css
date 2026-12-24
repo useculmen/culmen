@@ -122,7 +122,7 @@
 
   .culmen-dashboard-grid__landing {
     border: 2px dashed var(--culmen-color-accent-text);
-    background: color-mix(in oklab, var(--culmen-color-accent-bg) 12%, transparent);
+    background: color-mix(in oklab, var(--culmen-color-accent-border) 12%, transparent);
   }
 
   .culmen-dashboard-grid__header {

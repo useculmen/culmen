@@ -16,7 +16,7 @@
     line-height: var(--culmen-font-line-height-normal);
 
     &[data-status="waiting"] {
-      --culmen-tool-call-border: var(--culmen-color-accent-bg);
+      --culmen-tool-call-border: var(--culmen-color-accent-border);
       --culmen-tool-call-status-fg: var(--culmen-color-accent-text);
     }
 

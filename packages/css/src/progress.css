@@ -2,7 +2,7 @@
   .culmen-progress {
     --culmen-progress-height: var(--culmen-space-2);
     --culmen-progress-track: var(--culmen-color-bg-hover);
-    --culmen-progress-indicator: var(--culmen-color-accent-bg);
+    --culmen-progress-indicator: var(--culmen-color-accent-border);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

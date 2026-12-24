@@ -2,7 +2,7 @@
 
 @layer culmen.components {
   .culmen-tabs {
-    --culmen-tabs-indicator: var(--culmen-color-accent-bg);
+    --culmen-tabs-indicator: var(--culmen-color-accent-border);
     --culmen-tabs-rule: var(--culmen-color-border-default);
     --culmen-tabs-height: var(--culmen-size-control-md);
 

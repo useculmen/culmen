@@ -124,6 +124,15 @@
             "dark": "{color.blue.200}"
           }
         }
+      },
+      "border": {
+        "$value": "{color.accent.bg}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.accent.bg}",
+            "dark": "{color.accent.bg}"
+          }
+        }
       }
     },
     "danger": {
@@ -334,11 +343,11 @@
     },
     "focus": {
       "ring": {
-        "$value": "{color.blue.600}",
+        "$value": "{color.accent.border}",
         "$extensions": {
           "mode": {
-            "light": "{color.blue.600}",
-            "dark": "{color.blue.400}"
+            "light": "{color.accent.border}",
+            "dark": "{color.accent.border}"
           }
         }
       }

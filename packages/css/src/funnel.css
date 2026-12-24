@@ -2,7 +2,7 @@
   .culmen-funnel {
     --culmen-funnel-gap: var(--culmen-space-4);
     --culmen-funnel-height: var(--culmen-space-3);
-    --culmen-funnel-fill: var(--culmen-color-accent-bg);
+    --culmen-funnel-fill: var(--culmen-color-accent-border);
     --culmen-funnel-track: var(--culmen-color-bg-hover);
 
     display: grid;

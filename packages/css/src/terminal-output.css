@@ -4,7 +4,7 @@
   .culmen-terminal-output {
     --culmen-terminal-output-bg: var(--culmen-color-bg-surface);
     --culmen-terminal-output-border: var(--culmen-color-border-default);
-    --culmen-terminal-output-mark: var(--culmen-color-accent-bg);
+    --culmen-terminal-output-mark: var(--culmen-color-accent-border);
     --culmen-terminal-output-mark-bg: var(--culmen-color-accent-subtle);
     --culmen-terminal-output-max-block-size: 20rem;
     --culmen-code-block-mark: var(--culmen-terminal-output-mark);

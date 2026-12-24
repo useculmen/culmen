@@ -50,6 +50,16 @@ describe.each(sheets)("%s.css", (sheet, css) => {
     expect(all(css, literalColor)).toEqual([]);
   });
 
+  test("puts the accent fill only under the text and marks drawn on it", () => {
+    const lines = css.split("\n").map((line) => line.trim());
+    const misplaced = lines.filter(
+      (line) =>
+        line.includes("var(--culmen-color-accent-bg)") &&
+        !/^(?:background|fill|--[a-z-]+-bg):/.test(line),
+    );
+    expect(misplaced).toEqual([]);
+  });
+
   test("uses logical properties for spacing, position and size", () => {
     expect(all(css, physical)).toEqual([]);
   });
