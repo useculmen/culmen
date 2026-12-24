@@ -35,15 +35,6 @@ main.center {
   grid-row: 2;
 }
 
-.problem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--culmen-space-2);
-  margin: 0;
-  padding: var(--culmen-space-2) var(--culmen-space-4);
-}
-
 .messages {
   --culmen-conversation-gap: var(--culmen-space-3);
 }

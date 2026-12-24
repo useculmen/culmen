@@ -378,3 +378,20 @@ test("a message counts as unread once, and one that is seen is marked as read", 
   await expect.element(messages("Messages in design").getByText("seen")).toBeVisible();
   expect(read).toEqual(["design"]);
 });
+
+test("a conversation that never loaded still offers to try again after a message is sent", async () => {
+  let isOffline = true;
+  const service = createSampleService({ pace: 0.02 });
+  open("support", {
+    ...service,
+    load: (place, before) => (isOffline ? refuse() : service.load(place, before)),
+  });
+  await expect.element(page.getByText("The messages did not load")).toBeVisible();
+  await write("Message support", "Hello there");
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect.element(retry).toBeVisible();
+  isOffline = false;
+  await retry.click();
+  await expect.element(retry).not.toBeInTheDocument();
+  expect(messages("Messages in support").element().contains(document.activeElement)).toBe(true);
+});

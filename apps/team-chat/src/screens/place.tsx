@@ -85,7 +85,7 @@ export function useTryAgain(place: string) {
 function Channel({ place }: { place: string }) {
   const chat = useChat();
   const [{ thread, message }] = useWhere();
-  const { entries, hasOlder, status } =
+  const { entries, hasOlder, isLoaded, status } =
     useChatState(({ messages }) => messages[place]) ?? nothingYet;
   const connection = useChatState((state) => state.connection);
   const name = useChatState(({ places }) => places.find(({ id }) => id === place)!.name);
@@ -127,14 +127,6 @@ function Channel({ place }: { place: string }) {
         </div>
       ) : (
         <div className="feed">
-          {status === "failed" && (
-            <p className="problem" role="status">
-              Earlier messages did not load.
-              <Button size="sm" variant="outline" onClick={tryAgain}>
-                Try again
-              </Button>
-            </p>
-          )}
           <MessageFeed
             className="messages"
             aria-label={`Messages in ${name}`}
@@ -147,7 +139,8 @@ function Channel({ place }: { place: string }) {
             jumpTo={jumpTo}
             onJump={() => setJumpTo(undefined)}
             loading={status === "loading"}
-            onStartReached={hasOlder ? () => chat.load(place) : undefined}
+            loadFailed={status === "failed"}
+            onStartReached={hasOlder || !isLoaded ? () => chat.load(place) : undefined}
             connection={connection}
           >
             {row}
