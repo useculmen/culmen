@@ -34,7 +34,10 @@ export default defineSpec({
       level: "brief",
     },
     "Another tool runs, or every call is over": {
-      says: { holds: "How many steps there are, and the tool that runs or the time" },
+      says: {
+        holds:
+          "How many steps there are, and the tool that runs, or the time and how many calls were canceled",
+      },
       priority: "next",
       level: "full",
     },

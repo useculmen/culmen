@@ -70,6 +70,9 @@ export const summarizeToolCalls = (
     const count = having(status).length;
     return count === 0 ? [] : [{ status, label: t(`toolCallGroup.${status}`, { count }) }];
   });
+  const canceled = outcomes.flatMap((outcome) =>
+    outcome.status === "canceled" ? [outcome.label] : [],
+  );
   const problems = calls.filter(({ status }) => status === "failed" || status === "denied");
   const [first] = problems;
   return {
@@ -87,7 +90,11 @@ export const summarizeToolCalls = (
                 .filter(({ status }) => status === "failed" || status === "denied")
                 .map((outcome) => outcome.label),
             ),
-      progress: isSettled ? label("long") : activity ? list([label("long"), activity]) : "",
+      progress: isSettled
+        ? list([label("long"), ...canceled])
+        : activity
+          ? list([label("long"), activity])
+          : "",
     },
   };
 };

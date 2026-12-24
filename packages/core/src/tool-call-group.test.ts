@@ -55,3 +55,8 @@ test("speaks of one problem by its tool and of several by their number", () => {
   expect(spoken("done", "running").progress).toBe("2 steps, Running tool_1");
   expect(spoken("done", "waiting").progress).toBe("");
 });
+
+test("says at the end how many calls were canceled", () => {
+  expect(spoken("done", "canceled").progress).toBe("2 steps, 1 canceled");
+  expect(spoken("canceled", "running").progress).toBe("2 steps, Running tool_1");
+});
