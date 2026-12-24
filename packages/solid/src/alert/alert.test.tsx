@@ -6,12 +6,18 @@ import { describe, expect, test } from "vitest";
 import { Alert } from "./alert.tsx";
 
 describe("parts", () => {
-  describeAlert((props, container) => {
+  describeAlert(({ actions, onClose, ...props }, container) => {
     const dispose = render(
       () => (
         <Alert.Root {...props}>
           <Alert.Title>{alertFixture.title}</Alert.Title>
           <Alert.Description>{alertFixture.description}</Alert.Description>
+          {actions && (
+            <Alert.Actions>
+              <button type="button">{actions}</button>
+            </Alert.Actions>
+          )}
+          {onClose && <Alert.Close onClick={() => onClose()} />}
         </Alert.Root>
       ),
       container,
@@ -22,9 +28,17 @@ describe("parts", () => {
 });
 
 describe("whole", () => {
-  describeAlert((props, container) => {
+  describeAlert(({ actions, onClose, ...props }, container) => {
     const dispose = render(
-      () => <Alert {...props} title={alertFixture.title} description={alertFixture.description} />,
+      () => (
+        <Alert
+          {...props}
+          title={alertFixture.title}
+          description={alertFixture.description}
+          actions={actions && <button type="button">{actions}</button>}
+          {...(onClose && { onClose })}
+        />
+      ),
       container,
     );
     flush();

@@ -1,8 +1,10 @@
 import "@culmen/css/alert.css";
+import "@culmen/css/button.css";
 import "@culmen/css/link.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/alert";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "../button/button.tsx";
 import { Link } from "../link/link.tsx";
 import { Alert } from "./index.ts";
 
@@ -56,6 +58,29 @@ export const AnnouncedWithAction: Story = {
           Your card was declined. <Link href="#billing">Update your card</Link> to keep your plan.
         </Alert.Description>
       </Alert.Root>
+    </div>
+  ),
+};
+
+export const WithActions: Story = {
+  render: () => (
+    <div style={{ inlineSize: "22rem" }}>
+      <Alert
+        variant="danger"
+        title={copy.danger[0]}
+        description={copy.danger[1]}
+        actions={
+          <>
+            <Button size="sm" danger>
+              Update card
+            </Button>
+            <Button size="sm" variant="ghost">
+              Remind me later
+            </Button>
+          </>
+        }
+        onClose={() => {}}
+      />
     </div>
   ),
 };

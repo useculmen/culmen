@@ -3,6 +3,8 @@ import type { JSX } from "@solidjs/web";
 import { errorSummaryMessages, keepEqualItems, type SpecProps } from "@culmen/core";
 import { focusField } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/error-summary";
+import { errorIcon } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type ErrorSummarySpecProps = SpecProps<typeof spec>;
@@ -42,6 +44,7 @@ export function ErrorSummary(props: ErrorSummaryProps) {
       tabindex="-1"
       aria-labelledby={titleId}
     >
+      <Icon class="culmen-error-summary__icon" icon={errorIcon} decorative />
       <h2 class="culmen-error-summary__title" id={titleId}>
         {merged.title ?? t("errorSummary.title")}
       </h2>

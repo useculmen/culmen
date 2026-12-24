@@ -1,17 +1,26 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-error-summary {
-    --culmen-error-summary-bg: var(--culmen-color-danger-subtle);
-    --culmen-error-summary-border: var(--culmen-color-danger-border);
-    --culmen-error-summary-title: var(--culmen-color-danger-text);
+    --culmen-error-summary-bg: light-dark(
+      var(--culmen-color-danger-subtle),
+      color-mix(in oklab, var(--culmen-color-danger-subtle) 72%, var(--culmen-color-bg-surface))
+    );
+    --culmen-error-summary-icon: var(--culmen-color-danger-border);
+    --culmen-error-summary-border: color-mix(
+      in oklab,
+      var(--culmen-error-summary-icon) 30%,
+      var(--culmen-error-summary-bg)
+    );
 
-    display: flex;
-    flex-direction: column;
-    gap: var(--culmen-space-2);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--culmen-space-3);
+    row-gap: var(--culmen-space-1);
     padding-block: var(--culmen-space-3);
     padding-inline: var(--culmen-space-4);
     border: var(--culmen-border-width-hairline) solid var(--culmen-error-summary-border);
-    border-inline-start-width: var(--culmen-space-1);
-    border-radius: var(--culmen-radius-control);
+    border-radius: calc(2 * var(--culmen-radius-control));
     background: var(--culmen-error-summary-bg);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -24,14 +33,27 @@
     }
   }
 
+  .culmen-error-summary > .culmen-error-summary__icon {
+    --culmen-icon-size: calc(1.25 * var(--culmen-space-4));
+    --culmen-icon-body: currentColor;
+    --culmen-icon-peak: var(--culmen-error-summary-bg);
+
+    block-size: 1lh;
+    color: var(--culmen-error-summary-icon);
+
+    @media (forced-colors: active) {
+      --culmen-icon-peak: Canvas;
+    }
+  }
+
   .culmen-error-summary__title {
     margin: 0;
-    color: var(--culmen-error-summary-title);
     font-size: inherit;
     font-weight: var(--culmen-font-weight-semibold);
   }
 
   .culmen-error-summary__list {
+    grid-column: 2;
     display: flex;
     flex-direction: column;
     gap: var(--culmen-space-1);
@@ -43,8 +65,9 @@
     max-inline-size: 100%;
     display: inline-block;
     min-block-size: 1.5rem;
+    vertical-align: top;
     border-radius: calc(var(--culmen-radius-control) / 2);
-    color: var(--culmen-error-summary-title);
+    color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.2em;
 
