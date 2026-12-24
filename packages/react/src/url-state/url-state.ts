@@ -2,12 +2,15 @@
 
 import {
   browserUrl,
+  opensHere,
+  withUrlParam,
   writeUrlParam,
   type UrlCodec,
   type UrlHistory,
+  type UrlLink,
   type UrlSource,
 } from "@culmen/core/url-state";
-import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useInsertionEffect, useMemo, useSyncExternalStore } from "react";
 
 export interface UrlStateOptions {
   source?: UrlSource | undefined;
@@ -76,6 +79,29 @@ export function useUrlState<T>(
     () => state.read(codec),
     () => state.read(codec, source.readOnServer),
   );
-  useLayoutEffect(() => state.writeWith({ codec, history }));
+  useInsertionEffect(() => state.writeWith({ codec, history }));
   return [value, state.write];
+}
+
+export function useUrlLink<T>(
+  key: string,
+  codec: UrlCodec<T>,
+  { source = browserUrl, history = "replace" }: UrlStateOptions = {},
+): (value: T) => UrlLink {
+  const search = useSyncExternalStore(
+    source.subscribe,
+    source.read,
+    source.readOnServer ?? source.read,
+  );
+  return useCallback(
+    (value) => ({
+      href: `?${withUrlParam(search, key, codec, value)}`,
+      onClick: (event) => {
+        if (!opensHere(event)) return;
+        event.preventDefault();
+        writeUrlParam(source, key, codec, value, history);
+      },
+    }),
+    [search, key, codec, source, history],
+  );
 }

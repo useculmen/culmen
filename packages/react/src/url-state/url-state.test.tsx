@@ -1,12 +1,19 @@
 import "@culmen/css/tabs.css";
-import { browserStorage, urlList, urlText, type UrlHistory } from "@culmen/core/url-state";
-import { useEffect } from "react";
+import {
+  browserStorage,
+  browserUrl,
+  urlList,
+  urlText,
+  writeUrlParam,
+  type UrlHistory,
+} from "@culmen/core/url-state";
+import { useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { Tabs } from "../tabs/index.ts";
-import { useUrlState } from "./index.ts";
+import { useUrlLink, useUrlState } from "./index.ts";
 
 const initial = location.href;
 
@@ -123,4 +130,65 @@ test("keeps a setting that the browser refuses to store", () => {
   onTestFinished(mount(<Size />, document.body));
   flushSync(() => button().click());
   expect(button().textContent).toBe("large");
+});
+
+const pageCodec = urlText("home");
+
+function Pages() {
+  const [page] = useUrlState("page", pageCodec);
+  const linkTo = useUrlLink("page", pageCodec, { history: "push" });
+  return (
+    <>
+      <a {...linkTo("team")}>Team</a>
+      <a {...linkTo("home")}>Home</a>
+      <output>{page}</output>
+    </>
+  );
+}
+
+const shown = () => document.querySelector("output")!.textContent;
+
+test("a link changes the page in place, and keeps the browser's own ways to open it", async () => {
+  start("?q=shoes");
+  onTestFinished(mount(<Pages />, document.body));
+  const [team, home] = document.querySelectorAll("a");
+  expect(team!.getAttribute("href")).toBe("?q=shoes&page=team");
+  await userEvent.click(team!);
+  expect(shown()).toBe("team");
+  expect(location.search).toBe("?q=shoes&page=team");
+  flushSync(() => writeUrlParam(browserUrl, "q", urlText(), "hats"));
+  expect(home!.getAttribute("href")).toBe("?q=hats");
+  let leftToBrowser = false;
+  document.addEventListener(
+    "click",
+    (event) => {
+      leftToBrowser = !event.defaultPrevented;
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  home!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+  expect(leftToBrowser).toBe(true);
+  expect(shown()).toBe("team");
+});
+
+function ChooseTeam({ write }: { write: (value: string) => void }) {
+  useLayoutEffect(() => write("team"), [write]);
+  return null;
+}
+
+test("takes a value that a child writes in its first layout effect", () => {
+  const codec = urlText("account");
+  function App() {
+    const [value, setValue] = useUrlState("tab", codec);
+    return (
+      <p>
+        {value}
+        <ChooseTeam write={setValue} />
+      </p>
+    );
+  }
+  onTestFinished(mount(<App />, document.body));
+  expect(document.querySelector("p")!.textContent).toBe("team");
+  expect(new URLSearchParams(location.search).get("tab")).toBe("team");
 });
