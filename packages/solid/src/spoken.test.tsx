@@ -341,3 +341,17 @@ test("an agent that stopped waiting is not read", async () => {
   });
   expect(words).toEqual(["now: Allow bash?"]);
 });
+
+test("a table counts the selected rows after each choice", async () => {
+  show(() => (
+    <DataTable
+      caption="People"
+      data={people}
+      getRowId={({ name }) => name}
+      columns={[{ key: "name", header: "Name" }]}
+      selectable
+    />
+  ));
+  const box = document.querySelector<HTMLElement>("tbody input")!;
+  expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
+});
