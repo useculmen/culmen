@@ -20,7 +20,7 @@ import {
   metricIcon,
   tableIcon,
 } from "@culmen/icons";
-import { findTilePlace } from "@culmen/core/engines/dashboard";
+import { findTilePlace, returnTile } from "@culmen/core/engines/dashboard";
 import { createMemo, createSignal, For, Match, Show, Switch, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
@@ -242,7 +242,7 @@ function DashboardBuilder(props: { editing?: boolean }) {
       action: undoAction({
         label: "Undo",
         onAction: () => {
-          setDraft((now) => (now === next ? made.before : [removed, ...(now ?? [])]));
+          setDraft((now) => returnTile(now ?? next, 12, made));
           focusOn(`[data-tile="${removed.id}"] button`);
         },
       }),
