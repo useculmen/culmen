@@ -979,6 +979,28 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
         .toBe("The suggested changes are in rows or columns that are not shown.");
     });
 
+    test("opens a closed group for the next suggested change, also with one in view", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { click, choice } = await mount({
+        source,
+        staged,
+        groupBy: "status",
+        defaultCollapsedGroups: ["todo"],
+      });
+      staged.stage([
+        suggestAs("T-2", "title", "Task 2", "In view"),
+        suggestAs("T-901", "title", "Task 901", "In a closed group"),
+      ]);
+      await settle();
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In view");
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In a closed group");
+      await click(choice("Show next"));
+      await expect.poll(focusedText).toBe("In view");
+    });
+
     test("puts rows in groups that open and close where they are", async () => {
       const onCollapsedGroupsChange = vi.fn();
       const { root, grid, cell, click, press, setProps } = await mount({

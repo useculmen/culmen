@@ -1122,11 +1122,13 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
       const { cells, closedIn } = await stagedPlaces(signal);
       const { row, key } = state.active;
       const from = state.columns.findIndex((column) => column.key === key);
-      const next =
-        cells.find((cell) => cell.row > row || (cell.row === row && cell.column > from)) ??
-        cells[0];
-      if (next) return activate({ row: next.row, key: next.key }, details);
-      if (!(await openGroup(closedIn))) break;
+      const after = cells.find(
+        (cell) => cell.row > row || (cell.row === row && cell.column > from),
+      );
+      if (!after && tries < revealAttempts - 1 && (await openGroup(closedIn))) continue;
+      const next = after ?? cells[0];
+      if (!next) break;
+      return activate({ row: next.row, key: next.key }, details);
     }
     if (state.stagedCells.size > 0) say(t("dataGrid.stagedHidden"));
     return false;
