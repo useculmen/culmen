@@ -94,7 +94,11 @@ export interface DocumentEditorOptions {
 
 export interface DocumentEditorHandle {
   value: () => string;
-  setValue: (value: string) => void;
+  setContent: (
+    value: string,
+    comments: readonly DocumentComment[],
+    currentComment: string | null,
+  ) => void;
   setReadOnly: (readOnly: boolean) => void;
   setChanges: (changes: readonly DocumentChange[], current: string | null) => void;
   run: (command: DocumentCommand, event?: Event) => boolean;
@@ -108,7 +112,6 @@ export interface DocumentEditorHandle {
     accept: (applied: readonly string[], details: ChangeDetails<DocumentChangeReason>) => void,
   ) => boolean;
   showChange: (id: string) => void;
-  setComments: (comments: readonly DocumentComment[], current: string | null) => void;
   passage: () => QuotedPassage | null;
   focus: () => void;
   destroy: () => void;

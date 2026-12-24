@@ -77,36 +77,71 @@ const placeAll = (
   return { comments: next.every((one, at) => one === comments[at]) ? comments : next, places };
 };
 
+const readAgain = (
+  doc: Node,
+  { comments, places }: Pick<CommentsState, "comments" | "places">,
+): readonly DocumentComment[] => {
+  const next = comments.map((comment) => {
+    const place = places.get(comment.id);
+    const passage = place && passageAt(doc, place);
+    return !passage || isSamePassage(comment, passage) ? comment : { ...comment, ...passage };
+  });
+  return next.every((one, at) => one === comments[at]) ? comments : next;
+};
+
+export interface OfferedPassage {
+  passage: QuotedPassage;
+  place: Span;
+}
+
+const move = ({ from, to }: Span, { mapping }: Transaction): Span => ({
+  from: mapping.map(from, 1),
+  to: mapping.map(to, -1),
+});
+
+export const followOffer = (offer: OfferedPassage, tr: Transaction): OfferedPassage | undefined => {
+  const place = move(offer.place, tr);
+  return place.from < place.to ? { ...offer, place } : undefined;
+};
+
 export const setComments = (
   { places }: CommentsState,
   doc: Node,
   comments: readonly DocumentComment[],
   current: string | null,
-): CommentsState => ({ ...placeAll(doc, comments, (id) => places.get(id)), current });
+  offer: OfferedPassage | undefined,
+  hasNewText: boolean,
+): CommentsState => {
+  const offered =
+    offer &&
+    comments.find((comment) => !places.has(comment.id) && isSamePassage(comment, offer.passage));
+  const placed = placeAll(
+    doc,
+    comments,
+    (id) => places.get(id) ?? (id === offered?.id ? offer?.place : undefined),
+  );
+  return {
+    ...placed,
+    comments: hasNewText ? readAgain(doc, placed) : placed.comments,
+    current,
+  };
+};
 
 export const followComments = (state: CommentsState, tr: Transaction): CommentsState => {
   if (!tr.docChanged || state.comments.length === 0) return state;
   const moved = new Map<string, Span>();
-  for (const [id, { from, to }] of state.places) {
-    const place = { from: tr.mapping.map(from, 1), to: tr.mapping.map(to, -1) };
+  for (const [id, last] of state.places) {
+    const place = move(last, tr);
     if (place.from < place.to && passageAt(tr.doc, place).quote !== "") moved.set(id, place);
   }
-  const { comments, places } = placeAll(tr.doc, state.comments, (id) => moved.get(id));
-  const next = comments.map((comment) => {
-    const place = places.get(comment.id);
-    const passage = place && passageAt(tr.doc, place);
-    return !passage || isSamePassage(comment, passage) ? comment : { ...comment, ...passage };
-  });
-  return {
-    ...state,
-    places,
-    comments: next.every((one, at) => one === state.comments[at]) ? state.comments : next,
-  };
+  const placed = placeAll(tr.doc, state.comments, (id) => moved.get(id));
+  return { ...state, places: placed.places, comments: readAgain(tr.doc, placed) };
 };
 
-export const passageToComment = ({ doc, selection }: EditorState): QuotedPassage | null => {
+export const passageToComment = ({ doc, selection }: EditorState): OfferedPassage | null => {
   const { empty, from, to, $from } = selection;
   if (empty && !$from.parent.isTextblock) return null;
-  const passage = passageAt(doc, empty ? { from: $from.start(), to: $from.end() } : { from, to });
-  return passage.quote === "" ? null : passage;
+  const place = empty ? { from: $from.start(), to: $from.end() } : { from, to };
+  const passage = passageAt(doc, place);
+  return passage.quote === "" ? null : { passage, place };
 };

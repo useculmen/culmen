@@ -58,7 +58,7 @@ export function DocumentField(props: DocumentFieldProps) {
       onCommentsChange: (comments) => props.onCommentsChange(comments),
     });
     made.setChanges(props.changes, props.current);
-    made.setComments(props.comments, props.currentComment);
+    made.setContent(props.value, props.comments, props.currentComment);
     handle = made;
     props.onReady(made);
     return () => {
@@ -68,8 +68,8 @@ export function DocumentField(props: DocumentFieldProps) {
     };
   });
   createEffect(
-    () => props.value,
-    (value) => handle?.setValue(value),
+    () => ({ value: props.value, comments: props.comments, comment: props.currentComment }),
+    ({ value, comments, comment }) => handle?.setContent(value, comments, comment),
   );
   createEffect(
     () => props.readOnly,
@@ -78,10 +78,6 @@ export function DocumentField(props: DocumentFieldProps) {
   createEffect(
     () => ({ changes: props.changes, current: props.current }),
     ({ changes, current }) => handle?.setChanges(changes, current),
-  );
-  createEffect(
-    () => ({ comments: props.comments, current: props.currentComment }),
-    ({ comments, current }) => handle?.setComments(comments, current),
   );
 
   return (

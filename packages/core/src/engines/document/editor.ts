@@ -30,10 +30,12 @@ import type {
 } from "./contract.ts";
 import {
   followComments,
+  followOffer,
   noComments,
   passageToComment,
   setComments,
   type CommentsState,
+  type OfferedPassage,
 } from "./comments.ts";
 import { createDocumentFormat, type DocumentText } from "./format.ts";
 import { documentSchema as schema, safeAddress } from "./schema.ts";
@@ -316,7 +318,12 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     }
     return marked.set;
   };
+  let given: readonly DocumentComment[] = [];
+  let givenValue = options.value;
+  let isSetting = false;
+  let offer: OfferedPassage | undefined;
   const tellComments = (before: readonly DocumentComment[]) => {
+    if (isSetting) return;
     const { comments } = commentsKey.getState(view.state)!;
     if (comments !== before) options.onCommentsChange(comments);
   };
@@ -390,6 +397,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       }
     }
     view.updateState(next);
+    offer &&= followOffer(offer, tr);
     options.onState(stateOf(next));
     if (next.doc !== before.doc) tellComments(commentsKey.getState(before)!.comments);
     if (next.doc !== before.doc)
@@ -601,12 +609,31 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
 
   return {
     value: () => sourceOf(view.state.doc).source,
-    setValue: (value) => {
-      if (view.composing) waiting = value;
-      else {
-        waiting = undefined;
-        apply(value);
+    setContent: (value, comments, currentComment) => {
+      const { doc } = view.state;
+      const before = commentsKey.getState(view.state)!.comments;
+      isSetting = true;
+      if (value !== givenValue) {
+        givenValue = value;
+        waiting = view.composing ? value : undefined;
+        if (waiting === undefined) apply(value);
       }
+      isSetting = false;
+      const state = commentsKey.getState(view.state)!;
+      const isNew = comments !== given;
+      given = comments;
+      if (isNew || state.current !== currentComment) {
+        const next = setComments(
+          state,
+          view.state.doc,
+          isNew ? comments : state.comments,
+          currentComment,
+          offer,
+          view.state.doc !== doc,
+        );
+        view.dispatch(view.state.tr.setMeta(commentsKey, next));
+      }
+      tellComments(isNew ? comments : before);
     },
     setReadOnly: (next) => {
       readOnly = next;
@@ -669,14 +696,10 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       const [first] = view.dom.querySelectorAll(`[data-change="${CSS.escape(id)}"]`);
       first?.scrollIntoView({ block: "nearest" });
     },
-    setComments: (comments, current) => {
-      const old = commentsKey.getState(view.state)!;
-      if (old.comments === comments && old.current === current) return;
-      const next = setComments(old, view.state.doc, comments, current);
-      view.dispatch(view.state.tr.setMeta(commentsKey, next));
-      tellComments(comments);
+    passage: () => {
+      offer = passageToComment(view.state) ?? undefined;
+      return offer?.passage ?? null;
     },
-    passage: () => passageToComment(view.state),
     focus: () => view.focus(),
     destroy: () => {
       listening.abort();

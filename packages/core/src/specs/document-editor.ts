@@ -21,7 +21,7 @@ export default defineSpec({
     "An image is added from its address, with a description. Given uploadImage, a person can also choose, paste or drop image files, and the function returns the address of each one.",
     "Given onComment, the toolbar has a Comment button. It calls onComment with the passage that is selected, or the paragraph the cursor is in: its quote and a little of the text before and after it. The editor marks the passages in comments and does not show the threads. Use Comments beside it for those, and find each passage for it with its data-comment.",
     "A comment stays with its words while a person writes around or inside them. onCommentsChange gives every comment with its new quote and surroundings, for the app to save with the document. When the words are gone, the comment comes back marked outdated, and undoing the edit brings its place back.",
-    "A comment that gives only a quote, such as one from an agent, needs words that occur once in the document.",
+    "A comment that gives only a quote, such as one from an agent, needs words that occur once in the document. A comment whose words fit two places equally well, or stand in other surroundings, is marked outdated instead of guessed.",
     "The document shows at once, and becomes editable when the editor has loaded.",
     "An agent that operates the page cannot press Keep or Undo.",
   ],

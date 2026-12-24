@@ -586,6 +586,49 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       ]);
     });
 
+    test("reports every comment when the app sets a value and a new comment at once", async () => {
+      const { field, update, told } = await commented();
+      const early = { id: "early", quote: "very early" };
+      update({ value: value.replace("We launch", "We launch very early"), comments: [day, early] });
+      await settled();
+      expect(marked(field)).toEqual(["early: very early", "day: Tuesday"]);
+      expect(told).toHaveLength(1);
+      expect(told[0]).toMatchObject([
+        { id: "day", before: "Plan\nWe launch very early on " },
+        { id: "early", quote: "very early" },
+      ]);
+    });
+
+    test("keeps typed text that the app has not stored when only the comments change", async () => {
+      const container = host();
+      const { update, dispose } = renderLive!({ "aria-label": "Notes", value: "" }, container);
+      disposers.push(dispose);
+      const { field } = await ready(container);
+      await userEvent.click(field);
+      await userEvent.keyboard("One plan");
+      update({ comments: [{ id: "a", quote: "plan" }] });
+      await settled();
+      expect(marked(field)).toEqual(["a: plan"]);
+      expect(field.textContent).toBe("One plan");
+    });
+
+    test("marks the words a person chose among equal lines", async () => {
+      const editor: { update?: (props: Partial<DocumentEditorContract>) => void } = {};
+      const { field, update } = await live({
+        value: "- Owner: nobody yet\n".repeat(6),
+        onComment: (passage) => editor.update?.({ comments: [{ id: "fourth", ...passage }] }),
+      });
+      editor.update = update;
+      const text = field.querySelectorAll("p")[3]!.firstChild!;
+      field.focus();
+      getSelection()!.setBaseAndExtent(text, 7, text, 13);
+      await settled();
+      await press("Comment");
+      await settled();
+      expect(marked(field)).toEqual(["fourth: nobody"]);
+      expect(field.querySelectorAll("p")[3]!.querySelector("[data-comment]")).not.toBeNull();
+    });
+
     test("keeps the place of a comment when the app sets a new value", async () => {
       const { field, update } = await commented();
       update({ value: `# Plan\n\nNew first line.\n\n${value.slice(8)}` });
