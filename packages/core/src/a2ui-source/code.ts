@@ -10,17 +10,17 @@ export const indent = (code: string) => code.replaceAll(/^(?=.)/gm, "  ");
 
 const fits = (code: string) => code.length <= width && !code.includes("\n");
 
-const hidden = /(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+const unsafe = /(?!\u200D)[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
-const showHidden = (code: string) =>
-  code.replaceAll(hidden, (found) =>
+const escapeUnsafe = (code: string) =>
+  code.replaceAll(unsafe, (found) =>
     found
       .split("")
       .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)
       .join(""),
   );
 
-export const quote = (text: string) => showHidden(JSON.stringify(text));
+export const quote = (value: unknown) => escapeUnsafe(JSON.stringify(value) ?? "undefined");
 
 export const objectKey = (name: string) =>
   name === "__proto__" ? '["__proto__"]' : isIdentifier(name) ? name : quote(name);
@@ -58,7 +58,7 @@ export const print = (value: unknown): string => {
         .filter(([, item]) => item !== undefined)
         .map(([name, item]) => [name, print(item)]),
     );
-  return typeof value === "string" ? quote(value) : (JSON.stringify(value) ?? "undefined");
+  return quote(value);
 };
 
 export const printTemplate = (parts: readonly ({ text: string } | { code: string })[]) =>
@@ -66,7 +66,7 @@ export const printTemplate = (parts: readonly ({ text: string } | { code: string
     .map((part) =>
       "code" in part
         ? `\${${part.code}}`
-        : showHidden(part.text.replaceAll(/[\\`]|\$(?=\{)/g, "\\$&").replaceAll("\n", "\\n")),
+        : escapeUnsafe(part.text.replaceAll(/[\\`]|\$(?=\{)/g, "\\$&").replaceAll("\n", "\\n")),
     )
     .join("")}\``;
 
@@ -86,7 +86,7 @@ export type Markup =
 
 const plainText = /^[^{}<>&\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$/u;
 
-const plainAttribute = /^[^"&\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$/u;
+const plainAttribute = /^[^"&<>\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$/u;
 
 const printAttribute = (attribute: Attribute) => {
   const { name } = attribute;

@@ -116,3 +116,23 @@ test("takes any name for the page", () => {
     "Surface7Page",
   ]);
 });
+
+test("writes no tag from the text or data of a surface", () => {
+  const tag = "</script><!--";
+  const { code } = page(
+    [
+      { id: "root", component: "Column", children: ["note", "row", "name"] },
+      { id: "note", component: "Text", text: tag },
+      { id: "row", component: "List", children: { componentId: "item", path: "/rows" } },
+      {
+        id: "item",
+        component: "Text",
+        text: { "@call": "formatString", args: { value: `${tag} \${city}` } },
+      },
+      { id: "name", component: "TextField", label: tag, value: { "@path": "/name" } },
+    ],
+    { name: tag, rows: [{ city: tag }] },
+  );
+  expect(code).toContain("\\u003c/script\\u003e\\u003c!--");
+  expect(code).not.toMatch(/<\/script|<!--/);
+});
