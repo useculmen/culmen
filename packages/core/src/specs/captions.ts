@@ -9,7 +9,7 @@ export default defineSpec({
   behavior: [
     "It shows the last two messages that have text, one for each turn. A long one keeps its newest lines in view, and Conversation holds the whole text.",
     "Captions are not announced, because a screen reader would talk over the voice. A person reads them at their own pace in Conversation.",
-    "Give it the messages of a voice session's run. They follow the sound that was played, to within about a word, and never show the whole answer ahead of the voice.",
+    "Give it the messages of a voice session's run. They follow the sound that was played and never show the whole answer ahead of the voice. They are exact when the voice service sends the time of each word, and otherwise can be a word or two early or late.",
   ],
   parts: {
     root: { element: "div" },
