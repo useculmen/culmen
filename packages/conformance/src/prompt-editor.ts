@@ -1193,6 +1193,19 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(onQueue).toHaveBeenLastCalledWith(["Again"], "Again", { ...choices, model: "deep" });
     });
 
+    test("shows and passes only a model that is still offered", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ onSubmit, models, model: "deep" });
+      const shownModel = () => root.querySelector(".culmen-model-picker__value")!.textContent;
+      update({ models: models.filter(({ value }) => value !== "deep") });
+      expect(shownModel()).toBe(models.find(({ value }) => value === "fast")!.label);
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, model: "fast" });
+      update({ models: [] });
+      await typeInto(field, "On{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["On"], "On", noChoices);
+    });
+
     test("queues the next message while a response streams and takes one back", async () => {
       const onQueue = vi.fn();
       const onStop = vi.fn();

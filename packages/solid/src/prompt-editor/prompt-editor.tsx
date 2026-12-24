@@ -686,7 +686,9 @@ export function PromptEditor(props: PromptEditorProps) {
   const [ownTools, setOwnTools] = createSignal<readonly string[]>();
   const activeTools = () => merged.activeTools ?? ownTools() ?? merged.defaultActiveTools ?? [];
   const [ownModel, setOwnModel] = createSignal<string>();
-  const chosenModel = () => merged.model ?? ownModel() ?? merged.models[0]?.value;
+  const isOffered = (model: string | undefined) =>
+    merged.models.some(({ value: offered }) => offered === model);
+  const chosenModel = () => [merged.model ?? ownModel(), merged.models[0]?.value].find(isOffered);
   const toggleTool = (id: string, on: boolean, event?: Event) => {
     const others = activeTools().filter((each) => each !== id);
     const ids = on ? [...others, id] : others;
@@ -1132,8 +1134,7 @@ export function PromptEditor(props: PromptEditorProps) {
                 aria-label={merged.modelLabel ?? t("promptInput.model")}
                 disabled={merged.disabled}
                 models={merged.models}
-                value={merged.model}
-                defaultValue={merged.models[0]!.value}
+                value={chosenModel()}
                 onValueChange={(model, details) => {
                   if (model === null) return details.cancel();
                   merged.onModelChange?.(model, details);
