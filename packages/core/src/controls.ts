@@ -8,6 +8,7 @@ export { ignoreEarlierEnter } from "./earlier-enter.ts";
 export { createDateReset, watchDateProblem } from "./date-problem.ts";
 export { closeTab } from "./tab-close.ts";
 export { watchClipboard } from "./focused-clipboard.ts";
+export { enterChatPanel, leaveChatPanel, watchChatPanel } from "./chat-panel.ts";
 
 if (typeof document !== "undefined") {
   sourceOf();

@@ -20,6 +20,7 @@ export * from "./agent-progress.ts";
 export * from "./request-form.ts";
 export * from "./request-inbox.ts";
 export * from "./artifact-panel.ts";
+export * from "./chat-widget.ts";
 export * from "./scroll-places.ts";
 export * from "./run-timeline.ts";
 export * from "./live-view.ts";
