@@ -18,7 +18,7 @@ pnpm --filter operations-desk dev
 ## Use your own data and models
 
 - The operations desk reads its orders from `src/desk/sample.ts`, and `src/assistant/sample-agent.ts` stands in for the agent. A real agent gets the same tools from the same operator.
-- The AI chat asks its models through `AskModel` in `src/models/models.ts`. Replace `src/models/sample-models.ts` with a function that streams message parts from your server. A prompt's files arrive as `file` parts whose `url` works only until the page reloads, so upload them in `src/chats/composer.tsx` and use the address your server returns.
+- The AI chat asks its models through `AskModel` in `src/models/models.ts`. Pass `App` your own `ask` in `src/main.tsx`, a function that streams message parts from your server. A prompt's files arrive as `file` parts whose `url` works only until the page reloads, so upload them in `src/chats/composer.tsx` and use the address your server returns.
 
 To start an app outside this repository, copy its folder without `src/app.test.tsx`, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
 

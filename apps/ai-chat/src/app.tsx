@@ -17,12 +17,13 @@ import { Composer } from "./chats/composer.tsx";
 import { ChatConversation } from "./chats/conversation.tsx";
 import { ChatSidebar } from "./chats/sidebar.tsx";
 import { ChatsContext, createChats } from "./chats/store.ts";
+import type { AskModel } from "./models/models.ts";
 import { askSampleModel } from "./models/sample-models.ts";
 
 const newChat = "new";
 
-function Chats() {
-  const chats = createChats(askSampleModel);
+function Chats(props: { ask: AskModel }) {
+  const chats = createChats((request) => props.ask(request));
   const [openId, setOpenId] = createUrlState("chat", urlText(), { history: "push" });
   const [renaming, setRenaming] = createSignal<string | null>(null);
   const chat = createMemo(() => chats.find(openId()));
@@ -137,10 +138,10 @@ function Chats() {
   );
 }
 
-export function App() {
+export function App(props: { ask?: AskModel }) {
   return (
     <ThemeProvider>
-      <Chats />
+      <Chats ask={props.ask ?? askSampleModel} />
     </ThemeProvider>
   );
 }

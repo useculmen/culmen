@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
 import { App } from "./app.tsx";
+import type { AskModel } from "./models/models.ts";
+import { askSampleModel } from "./models/sample-models.ts";
 
 let dispose: (() => void) | undefined;
 
@@ -16,10 +18,24 @@ const close = () => {
   document.body.replaceChildren();
 };
 
-const open = (search = "") => {
+const askUntilStopped: AskModel = async function* (request) {
+  if (!JSON.stringify(request.messages.at(-1)).includes("retry")) {
+    yield* askSampleModel(request);
+    return;
+  }
+  yield [{ type: "text", id: "text", text: "The first half", streaming: true }];
+  await new Promise((_, reject) => {
+    request.signal.addEventListener("abort", () => reject(request.signal.reason));
+  });
+};
+
+const open = (search = "", ask?: AskModel) => {
   close();
   history.replaceState(null, "", search || location.pathname);
-  dispose = render(() => <App />, document.body.appendChild(document.createElement("div")));
+  dispose = render(
+    () => <App {...(ask && { ask })} />,
+    document.body.appendChild(document.createElement("div")),
+  );
 };
 
 const prompt = page.getByRole("textbox", { name: "Message the chosen models" });
@@ -74,16 +90,12 @@ test("an edited prompt keeps the earlier version", async () => {
 });
 
 test("a stopped response keeps its text and says that it was stopped", async () => {
-  open();
+  open("", askUntilStopped);
   await send("Write a retry function");
-  await expect
-    .element(page.getByRole("code").filter({ hasText: "export const retry" }))
-    .toBeVisible();
+  await expect.element(page.getByText("The first half")).toBeVisible();
   await page.getByRole("button", { name: "Stop" }).click();
   await expect.element(page.getByText("This response was stopped.")).toBeVisible();
-  await expect
-    .element(page.getByRole("code").filter({ hasText: "export const retry" }))
-    .toBeVisible();
+  await expect.element(page.getByText("The first half")).toBeVisible();
 });
 
 test("a deleted chat comes back with Undo", async () => {
@@ -107,7 +119,7 @@ test("a prompt queued with a file sends both once the response is done", async (
 });
 
 test("stopping a response holds the queue until the person sends it", async () => {
-  open("?chat=balcony");
+  open("?chat=balcony", askUntilStopped);
   await send("Write a retry function");
   await send("Plan a day");
   await page.getByRole("button", { name: "Stop" }).click();
