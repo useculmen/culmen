@@ -2,6 +2,7 @@ import {
   Hooks,
   Lexer,
   Marked,
+  Tokenizer,
   type Links,
   type Token,
   type TokenizerExtension,
@@ -278,7 +279,18 @@ const blockMath: TokenizerExtension = {
 
 const { defaults } = new Marked({ extensions: [reference] });
 
-const { defaults: mathDefaults } = new Marked({ extensions: [reference, inlineMath, blockMath] });
+const { defaults: mathDefaults } = new Marked({
+  extensions: [reference, inlineMath, blockMath],
+  tokenizer: {
+    lheading(source) {
+      const { at, nextStart } = blockMathIn(this.lexer, source);
+      return Tokenizer.prototype.lheading.call(
+        this,
+        source.slice(0, (nextStart(at) ?? Infinity) - at),
+      );
+    },
+  },
+});
 
 const fenceMarker = /^ {0,3}(`{3,}|~{3,})/;
 

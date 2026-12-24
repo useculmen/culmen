@@ -111,6 +111,13 @@ describe("block math", () => {
     ]);
   });
 
+  it("reads lines of signs in a formula, not a heading or a list", () => {
+    expect(parseMarkdown("So:\n$$\na\n=\n- b\n$$", drawing)).toEqual([
+      plainText("So:")[0],
+      math("a\n=\n- b", "$$\na\n=\n- b\n$$"),
+    ]);
+  });
+
   it("reads a math fence, and one in a list item", () => {
     expect(parseMarkdown("```math\nx\n```", drawing)).toEqual([math("x", "x")]);
     expect(parseMarkdown("1. So\n\n   $$\n   x\n   $$", drawing)).toMatchObject([
