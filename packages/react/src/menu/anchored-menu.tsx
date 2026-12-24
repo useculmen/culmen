@@ -7,9 +7,13 @@ import { ignoreHeldEnter } from "./held-enter.ts";
 import { Content, Root } from "./menu.tsx";
 import type { MenuContentProps } from "./types.ts";
 
-export interface AnchoredMenuProps extends Omit<MenuContentProps, "anchor" | "onKeyDown"> {
+export interface AnchoredMenuProps extends Omit<
+  MenuContentProps,
+  "anchor" | "onKeyDown" | "finalFocus"
+> {
   anchor: HTMLElement | { x: number; y: number };
   focus: MenuFocus | null;
+  finalFocus?: () => HTMLElement | null;
   onClose: () => void;
 }
 
@@ -28,14 +32,16 @@ export function AnchoredMenu({ anchor, focus, onClose, finalFocus, ...rest }: An
       isMounted = false;
     };
   }, [controller, focus]);
+  const focusTarget = finalFocus ?? (() => (anchor instanceof HTMLElement ? anchor : null));
   return (
-    <Root controller={controller} onOpenChange={(open) => !open && onClose()}>
-      <Content
-        {...rest}
-        anchor={anchor}
-        onKeyDown={ignoreHeldEnter}
-        finalFocus={finalFocus ?? (() => (anchor instanceof HTMLElement ? anchor : null))}
-      />
+    <Root
+      controller={controller}
+      onOpenChange={(open) => !open && onClose()}
+      onOpenChangeComplete={(open) => {
+        if (!open && document.activeElement === document.body) focusTarget()?.focus();
+      }}
+    >
+      <Content {...rest} anchor={anchor} onKeyDown={ignoreHeldEnter} finalFocus={focusTarget} />
     </Root>
   );
 }
