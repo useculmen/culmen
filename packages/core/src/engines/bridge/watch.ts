@@ -4,7 +4,8 @@ import { attach, controls, isWriting, type Attached } from "./native.ts";
 const confirmMark = "data-agent-confirm";
 const hiddenMark = "data-agent-hidden";
 
-const forPeople = ".culmen-approval-request, .culmen-change-review, .culmen-question";
+const forPeople =
+  ".culmen-approval-request, .culmen-change-review, .culmen-question, .culmen-data-grid__choices, .culmen-diff-view__actions";
 
 const candidates = `${controls}, [data-danger], ${forPeople}`;
 
