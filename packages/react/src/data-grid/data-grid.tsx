@@ -33,6 +33,9 @@ import type { DataGridProps } from "./types.ts";
 
 const loadMenu = () => import("./data-grid-menu.tsx");
 
+const insetFrom = (side: "start" | "end", size: string | undefined): CSSProperties =>
+  side === "start" ? { insetInlineStart: size } : { insetInlineEnd: size };
+
 const KeptHead = memo(GridHead) as typeof GridHead;
 const KeptLine = memo(Line) as typeof Line;
 const KeptGroupLine = memo(GroupLine);
@@ -129,17 +132,7 @@ export function DataGrid<T extends object>({
     () =>
       new Map<string, CSSProperties>(
         columns.flatMap(({ key, pin }) =>
-          pin
-            ? [
-                [
-                  key,
-                  {
-                    [pin === "start" ? "insetInlineStart" : "insetInlineEnd"]:
-                      layout.insets.get(key),
-                  },
-                ],
-              ]
-            : [],
+          pin ? [[key, insetFrom(pin, layout.insets.get(key))]] : [],
         ),
       ),
     [columns, layout],

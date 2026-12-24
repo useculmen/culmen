@@ -11,6 +11,11 @@ interface Asked {
 
 const readingTime = 500;
 
+const outcomeOf = (wanted: WantedActions): Pick<Asked, "status" | "wanted"> =>
+  wanted.text !== "" && wanted.problems.length === 0
+    ? { status: "found", wanted }
+    : { status: "unknown" };
+
 export function useModel(model: CommandPaletteModel | undefined, words: string, isOpen: boolean) {
   const [asked, setAsked] = useState<Asked>();
   const asking = useRef<AbortController>(undefined);
@@ -38,8 +43,7 @@ export function useModel(model: CommandPaletteModel | undefined, words: string, 
     try {
       const tools = changingTools(offered());
       const wanted = checkCalls(tools, await choose(words, { tools, signal }));
-      const isFit = wanted.text !== "" && wanted.problems.length === 0;
-      settle(isFit ? { status: "found", wanted } : { status: "unknown" });
+      settle(outcomeOf(wanted));
     } catch {
       settle({ status: "error" });
     }
