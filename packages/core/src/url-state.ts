@@ -151,6 +151,19 @@ export const browserStorage = (key: string): UrlSource => ({
 export const readUrlParam = <T>(source: UrlSource, key: string, codec: UrlCodec<T>): T =>
   codec.parse(new URLSearchParams(source.read()).get(key));
 
+export const withUrlParam = <T>(
+  search: string,
+  key: string,
+  codec: UrlCodec<T>,
+  value: T,
+): string => {
+  const params = new URLSearchParams(search);
+  const raw = codec.serialize(value);
+  if (raw === null) params.delete(key);
+  else params.set(key, raw);
+  return params.toString();
+};
+
 export const writeUrlParam = <T>(
   source: UrlSource,
   key: string,
@@ -158,11 +171,15 @@ export const writeUrlParam = <T>(
   value: T,
   history: UrlHistory = "replace",
 ): void => {
-  const current = new URLSearchParams(source.read());
-  const params = new URLSearchParams(current);
-  const raw = codec.serialize(value);
-  if (raw === null) params.delete(key);
-  else params.set(key, raw);
-  const next = params.toString();
-  if (next !== current.toString()) source.write(next, history);
+  const search = source.read();
+  const next = withUrlParam(search, key, codec, value);
+  if (next !== new URLSearchParams(search).toString()) source.write(next, history);
 };
+
+export const opensHere = (event: MouseEvent): boolean =>
+  !event.defaultPrevented &&
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey;

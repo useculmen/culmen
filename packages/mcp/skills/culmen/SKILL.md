@@ -94,6 +94,8 @@ const [tab, setTab] = createUrlState("tab", urlText("account"), { history: "push
 </Tabs.Root>;
 ```
 
+For a link that changes such state, spread the third value: `const [page, setPage, linkTo] = createUrlState(…)`, then `<a {...linkTo("team")}>`. A press changes the page without a reload, and opening the link in a new tab still works.
+
 Use `history: "push"` for state that Back should undo, such as a tab or a page. Keep the default `"replace"` for text typed into a field.
 
 To remember a setting on this device instead, such as a collapsed sidebar, hidden columns or a page size, pass `source: browserStorage("my-app")` from `@culmen/core/url-state`. Give one app one storage key: each setting is a param in it.
