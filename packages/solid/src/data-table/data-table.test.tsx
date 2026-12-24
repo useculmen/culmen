@@ -466,7 +466,7 @@ describe("DataTable state", () => {
     expect(status(root)).toBe("2 selected");
     setFilters([{ key: "name", operator: "contains", values: ["ada"] }]);
     flush();
-    expect(count()).toBe("2 selected, 1 hidden by filters");
+    expect(count()).toBe("2 selected, 1 not shown");
     await userEvent.click(action);
     expect(remove).toHaveBeenCalledExactlyOnceWith(["ada", "grace"]);
     setData(dataTableFixture.people.slice(1));
@@ -477,6 +477,52 @@ describe("DataTable state", () => {
     flush();
     expect(bar()).toBe(null);
     expect(document.activeElement).toBe(root.querySelector("thead input"));
+  });
+
+  test("counts every id of a controlled selection when the app filters the rows itself", async () => {
+    const [data, setData] = createSignal<readonly Person[]>(dataTableFixture.people);
+    const [selection, setSelection] = createSignal<readonly string[]>([]);
+    const onSelectionChange = vi.fn((ids: string[]) => void setSelection(ids));
+    const root = mount({
+      selectable: true,
+      get data() {
+        return data();
+      },
+      get selection() {
+        return selection();
+      },
+      onSelectionChange,
+      bulkActions: (ids) => <output>{ids().join()}</output>,
+    });
+    await userEvent.click(boxes(root)[0]!);
+    flush();
+    await userEvent.click(boxes(root)[1]!);
+    flush();
+    setData((people) => people.filter(({ id }) => id !== "ada"));
+    flush();
+    expect(root.querySelector(".culmen-data-table__bulk-count")!.textContent).toBe(
+      "2 selected, 1 not shown",
+    );
+    expect(root.querySelector("output")!.textContent).toBe("ada,grace");
+    await userEvent.click(boxes(root)[1]!);
+    flush();
+    expect(onSelectionChange).toHaveBeenLastCalledWith(
+      ["ada", "grace", expect.any(String)],
+      expect.anything(),
+    );
+  });
+
+  test("counts a controlled selection that starts with rows the app has filtered out", () => {
+    const root = mount({
+      selectable: true,
+      data: dataTableFixture.people.filter(({ id }) => id !== "ada"),
+      selection: ["ada", "grace"],
+      bulkActions: (ids) => <output>{ids().join()}</output>,
+    });
+    expect(root.querySelector(".culmen-data-table__bulk-count")!.textContent).toBe(
+      "2 selected, 1 not shown",
+    );
+    expect(root.querySelector("output")!.textContent).toBe("ada,grace");
   });
 
   test("asks for the first page when filters leave a controlled page past the end", () => {
