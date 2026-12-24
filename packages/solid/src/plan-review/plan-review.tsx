@@ -31,6 +31,7 @@ import { Button, type ButtonVariant } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type PlanReviewSpecProps = SpecProps<typeof spec>;
 
@@ -84,6 +85,8 @@ const isSameStep = (target: object, { stepId }: About) =>
 
 export function PlanReview(props: PlanReviewProps) {
   const { t, locale } = useMessages(planReviewMessages);
+  const statusSpeaker = createSpeaker();
+  const newerSpeaker = createSpeaker();
   const merged = merge({ status: "open" } as const, props);
   const rest = omit(
     merged,
@@ -293,10 +296,20 @@ export function PlanReview(props: PlanReviewProps) {
           </span>
         </Show>
       </div>
-      <p class="culmen-plan-review__status" role="status" tabindex="-1" ref={status}>
+      <p
+        class="culmen-plan-review__status"
+        role="status"
+        tabindex="-1"
+        ref={[(element) => (status = element), statusSpeaker]}
+      >
         {stateText()}
       </p>
-      <div class="culmen-plan-review__newer" role="status" data-shown={newer() ? "" : undefined}>
+      <div
+        class="culmen-plan-review__newer"
+        role="status"
+        data-shown={newer() ? "" : undefined}
+        ref={newerSpeaker}
+      >
         <Show when={newer()}>
           <p class="culmen-plan-review__notice" id={`${id}-newer`}>
             {t("planReview.newer", { version: newest() })}

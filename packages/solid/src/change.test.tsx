@@ -9,6 +9,7 @@ import {
 import { Handoff } from "./handoff/handoff.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
+import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import {
   diffHunks,
@@ -22,7 +23,7 @@ import { createMemoryRows } from "@culmen/core/engines/grid";
 import { createMemoryPivot } from "@culmen/core/engines/pivot";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
@@ -47,6 +48,7 @@ import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { DashboardGrid } from "./dashboard-grid/dashboard-grid.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
 import { DiffView } from "./diff-view/diff-view.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
@@ -89,6 +91,7 @@ import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
+import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { Tree } from "./tree/tree.tsx";
 
 type OnChange = (value: unknown, details: ChangeDetails) => void;
@@ -411,6 +414,20 @@ start();`)}
         defaultActiveTools={["web"]}
         onActiveToolsChange={change}
       />
+    )),
+  },
+  {
+    name: "DocumentEditor",
+    ...typed,
+    act: async (container: HTMLElement) => {
+      const field = () => container.querySelector<HTMLElement>("[contenteditable]");
+      await expect.poll(field).not.toBeNull();
+      await userEvent.type(field()!, "1");
+    },
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-document-editor__field")!.textContent,
+    ...view((change) => (
+      <DocumentEditor aria-label="Notes" defaultValue="Ada" onValueChange={change} />
     )),
   },
   {
@@ -1179,6 +1196,24 @@ start();`)}
     press: pressTargets.button,
     shown: (container) => container.querySelector("code")!.textContent,
     ...view((change) => <CodeBlock code={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />),
+  },
+  {
+    name: "VoiceSession",
+    reason: "trigger-press",
+    source: "mouse",
+    act: async (container) => {
+      const root = container.querySelector<HTMLElement>(".culmen-voice-session")!;
+      if (root.dataset.status === "idle") await userEvent.click(pressTargets.button(container));
+      await expect.poll(() => root.dataset.status).toBe("running");
+      await pressLastButton(container);
+    },
+    shown: (container) =>
+      container.querySelector('[aria-label="Captions"][aria-pressed="false"]') === null,
+    ...view((change) => {
+      const { props, openMicrophone } = createVoiceFixture();
+      vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(openMicrophone);
+      return <VoiceSession {...props} onCaptionsChange={change} />;
+    }),
   },
   {
     name: "TerminalOutput",

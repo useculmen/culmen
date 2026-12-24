@@ -2,10 +2,11 @@
 
 import { messageActionsMessages } from "@culmen/core";
 import { copiedIcon, copyIcon, dislikeIcon, likeIcon, refreshIcon } from "@culmen/icons";
-import { useEffect, useRef, useState } from "react";
 import { classes } from "../classes.ts";
+import { useCopy } from "../copy.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { speakQuietly } from "../speak.ts";
 import type { MessageActionsProps } from "./types.ts";
 
 export function MessageActions({
@@ -25,15 +26,7 @@ export function MessageActions({
   ...rest
 }: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
-  const [status, setStatus] = useState("");
-  const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(reset.current), []);
-  const copy = async () => {
-    await navigator.clipboard.writeText(copyText ?? "");
-    setStatus(copiedLabel ?? t("messageActions.copied"));
-    clearTimeout(reset.current);
-    reset.current = setTimeout(() => setStatus(""), 2000);
-  };
+  const { status, copy } = useCopy(copyText ?? "", copiedLabel ?? t("messageActions.copied"));
   return (
     <div
       {...rest}
@@ -89,7 +82,7 @@ export function MessageActions({
           onClick={() => action.onSelect()}
         />
       ))}
-      <span className="culmen-message-actions__status" role="status">
+      <span className="culmen-message-actions__status" role="status" ref={speakQuietly}>
         {status}
       </span>
     </div>

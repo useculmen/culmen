@@ -5,6 +5,10 @@ import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { AgentPresence } from "./agent-presence/agent-presence.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
 import {
   ApprovalRequest,
@@ -259,4 +263,81 @@ test("a long response without full stops is cut at a word", async () => {
   const [line] = await hear(() => setStreaming(false));
   expect(line!.length).toBeLessThan(260);
   expect(line).toMatch(/invoice( \d+)? \d+ more words\.$/);
+});
+
+test("an agent that uses the page is read, and at the level quiet only what the person did", async () => {
+  const target = document.body.appendChild(document.createElement("button"));
+  const [using, setUsing] = createSignal(false);
+  show(() => (
+    <>
+      <AgentPresence
+        agents={
+          using()
+            ? [
+                {
+                  agent: { kind: "agent", id: "a", name: "Order agent" },
+                  element: target,
+                  status: "running",
+                },
+              ]
+            : []
+        }
+      />
+      <MessageVersions total={3} />
+    </>
+  ));
+  expect(await hear(() => setUsing(true))).toEqual(["whenever: Order agent is using this page"]);
+  setUsing(false);
+  sharedAnnouncer().setLevel("quiet");
+  const words = await hear(() => {
+    setUsing(true);
+    document.querySelector<HTMLElement>(".culmen-message-versions__next")!.click();
+  });
+  expect(words.slice(1)).toEqual(["next: Version 2 of 3"]);
+});
+
+const people = [{ name: "Ada" }];
+
+test("a table says that it loads, and nothing old when it has loaded", async () => {
+  const [loading, setLoading] = createSignal(false);
+  show(() => (
+    <DataTable
+      caption="People"
+      data={people}
+      getRowId={({ name }) => name}
+      columns={[{ key: "name", header: "Name", sortable: true }]}
+      loading={loading()}
+    />
+  ));
+  await hear(() => document.querySelector<HTMLElement>("th button")!.click());
+  await hear(() => setLoading(true));
+  const words = await hear(() => setLoading(false));
+  expect(words).toHaveLength(2);
+  expect(words[0]).toMatch(/^next: .*Name/);
+  expect(words[1]).toBe("next: Loading rows");
+});
+
+test("a number of results that shows up late joins the queue", async () => {
+  const [count, setCount] = createSignal<number>();
+  show(() => <FilterBar fields={[]} resultCount={count()} />);
+  await hear(() => setCount(3));
+  const words = await hear(() => setCount(4));
+  expect(words.at(-1)).toBe("next: 4 results");
+});
+
+test("an agent that stopped waiting is not read", async () => {
+  const target = document.body.appendChild(document.createElement("button"));
+  const [waits, setWaits] = createSignal(false);
+  const agent = { kind: "agent", id: "a", name: "Buyer" } as const;
+  show(() => (
+    <AgentPresence agents={waits() ? [{ agent, element: target, status: "waiting" }] : []} />
+  ));
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setWaits(true);
+    flush();
+    await Promise.resolve();
+    setWaits(false);
+  });
+  expect(words).toEqual(["now: Allow bash?"]);
 });

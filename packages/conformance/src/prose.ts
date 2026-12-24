@@ -1,5 +1,6 @@
 import spec from "@culmen/core/specs/prose";
 import { describe, expect, test } from "vitest";
+import { spacing, spacingOfItsSize } from "./letter-spacing.ts";
 import { describeStatic, type StaticRender } from "./static.ts";
 
 export type Render = StaticRender<typeof spec>;
@@ -35,6 +36,24 @@ export function describeProse(render: Render) {
         fontSizes(layout(headings, "40rem", size), "h1, h2, h3, p"),
       );
       expect(lg!.every((size, index) => size > md![index]!)).toBe(true);
+    });
+
+    test.each([
+      ["md", "40rem", 1],
+      ["lg", "40rem", 3],
+      ["lg", "20rem", 2],
+    ] as const)(
+      "spaces the letters of a heading by its size at %s in %s",
+      (size, width, tightened) => {
+        const shown = [...layout(headings, width, size).children];
+        expect(shown.map(spacing)).toEqual(shown.map(spacingOfItsSize));
+        expect(shown.filter((element) => spacing(element) < 0)).toHaveLength(tightened);
+      },
+    );
+
+    test("keeps the letters of code in a heading apart", () => {
+      const root = layout("<h1>Run <code>pnpm check</code></h1>", "40rem", "lg");
+      expect(spacing(root.querySelector("code")!)).toBe(0);
     });
 
     test("makes large headings smaller in a narrow column and leaves the text alone", () => {

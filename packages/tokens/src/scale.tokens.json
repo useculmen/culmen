@@ -231,6 +231,27 @@
         "$value": 700
       }
     },
+    "letter-spacing": {
+      "$type": "dimension",
+      "600": {
+        "$value": {
+          "value": -0.01,
+          "unit": "em"
+        }
+      },
+      "700": {
+        "$value": {
+          "value": -0.014,
+          "unit": "em"
+        }
+      },
+      "800": {
+        "$value": {
+          "value": -0.018,
+          "unit": "em"
+        }
+      }
+    },
     "line-height": {
       "$type": "number",
       "tight": {

@@ -8,6 +8,7 @@ export interface VoiceInputContract extends SpecProps<typeof spec> {
   class?: string;
   maxDuration?: number;
   onRecord?: (sound: Blob, duration: number) => void | Promise<void>;
+  onListen?: (sound: AsyncIterable<Blob>, signal: AbortSignal) => Promise<void>;
 }
 
 export type Render = (props: VoiceInputContract, container: HTMLElement) => () => void;
@@ -33,12 +34,17 @@ const giveMicrophone = (stream: () => Promise<MediaStream>) =>
 const isRecording = (stream: MediaStream) =>
   stream.getTracks().some((track) => track.readyState === "live");
 
-export const startListening = async (root: HTMLElement) => {
+export const pressToSpeak = async (root: HTMLElement) => {
   let stream!: MediaStream;
   giveMicrophone(async () => (stream = createMicrophone()));
   await userEvent.click(part(root, "toggle"));
+  return () => stream;
+};
+
+export const startListening = async (root: HTMLElement) => {
+  const stream = await pressToSpeak(root);
   await expect.poll(() => root.dataset.status).toBe("running");
-  return { root, stream };
+  return { root, stream: stream() };
 };
 
 export function describeVoiceInput(render: Render, { scripted = true } = {}) {
@@ -175,6 +181,52 @@ export function describeVoiceInput(render: Render, { scripted = true } = {}) {
       giveMicrophone(() => Promise.resolve(createMicrophone()));
       await userEvent.click(part(root, "toggle"));
       await expect.poll(() => root.dataset.status).toBe("running");
+    });
+
+    test("gives the sound while a person speaks, and waits for the app to finish", async () => {
+      const heard: Blob[] = [];
+      const { promise, resolve: written } = Promise.withResolvers<void>();
+      const onRecord = vi.fn();
+      const { root } = await listen({
+        onRecord,
+        onListen: async (sound) => {
+          for await (const piece of sound) heard.push(piece);
+          await promise;
+        },
+      });
+      await expect.poll(() => heard.length).toBeGreaterThan(1);
+      expect(root.dataset.status).toBe("running");
+      await userEvent.click(part(root, "toggle"));
+      await expect.poll(() => onRecord.mock.calls.length).toBe(1);
+      expect(root.dataset.status).toBe("writing");
+      written();
+      await expect.poll(() => root.dataset.status).toBe("idle");
+      const [whole] = onRecord.mock.calls[0] as [Blob];
+      expect(whole.size).toBe(heard.reduce((size, piece) => size + piece.size, 0));
+    });
+
+    test.each([
+      ["finishes", () => Promise.resolve(), "idle"],
+      ["fails", () => Promise.reject(new Error("offline")), "failed"],
+    ])("stops recording when the app %s first", async (_, answer, status) => {
+      const { promise, resolve: end } = Promise.withResolvers<void>();
+      const { root, stream } = await listen({ onListen: () => promise.then(answer) });
+      end();
+      await expect.poll(() => root.dataset.status).toBe(status);
+      expect(isRecording(stream)).toBe(false);
+    });
+
+    test("tells the app when a person drops the sound", async () => {
+      let given!: AbortSignal;
+      const { root } = await listen({
+        onListen: (_, signal) => {
+          given = signal;
+          return new Promise(() => {});
+        },
+      });
+      await userEvent.keyboard("{Escape}");
+      expect(given.aborted).toBe(true);
+      expect(root.dataset.status).toBe("idle");
     });
 
     test("says when the app could not write it down", async () => {

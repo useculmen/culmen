@@ -1,4 +1,5 @@
 import "@culmen/css/icon-button.css";
+import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
 import "@culmen/css/stack.css";
@@ -7,9 +8,11 @@ import { editIcon, pinIcon } from "@culmen/icons";
 import { useState } from "react";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
-import { question, summary, turns } from "@culmen/conformance/samples/retry-chat";
+import { useReplay } from "../story-support/replay.tsx";
+import { answer, question, summary, turns } from "@culmen/conformance/samples/retry-chat";
 import { MessageActions } from "./message-actions.tsx";
 import type { MessageRating } from "./types.ts";
 import { chatWidth } from "@culmen/conformance/samples/chat-width";
@@ -64,6 +67,39 @@ export const RatingToggles: Story = {
           args.onFeedback?.(next);
         }}
       />
+    );
+  },
+};
+
+export const UnderTheAnswer: Story = {
+  render: (args) => {
+    const replay = useReplay(answer);
+    const [rating, setRating] = useState<MessageRating>(null);
+    return (
+      <Stack gap="4" style={{ inlineSize: chatWidth }}>
+        <Message from="user" author="You">
+          {question}
+        </Message>
+        <Stack gap="2">
+          <Message author="Assistant" streaming={replay.streaming}>
+            <Markdown streaming={replay.streaming}>{replay.text}</Markdown>
+          </Message>
+          <MessageActions
+            {...args}
+            copyText={answer}
+            liked={rating === "like"}
+            disliked={rating === "dislike"}
+            onRetry={() => {
+              replay.start();
+              args.onRetry?.();
+            }}
+            onFeedback={(next) => {
+              setRating(next);
+              args.onFeedback?.(next);
+            }}
+          />
+        </Stack>
+      </Stack>
     );
   },
 };

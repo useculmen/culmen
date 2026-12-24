@@ -1,0 +1,184 @@
+"use client";
+
+import { announce, approvalRequestMessages, muteLiveRegion } from "@culmen/core";
+import { warningIcon } from "@culmen/icons";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { classes } from "../classes.ts";
+import { Icon } from "../icon/icon.tsx";
+import { useMessages } from "../locale/locale.tsx";
+import { ignoreHeldEnter } from "../menu/held-enter.ts";
+import type { ApprovalRequestProps } from "./types.ts";
+
+export function ApprovalRequest({
+  risk = "low",
+  undo = "unknown",
+  targetStatus = "current",
+  title,
+  approveLabel,
+  denyLabel,
+  undoLabel,
+  outsideContent = [],
+  targetLabel,
+  reviseLabel,
+  alwaysAllowLabel,
+  onApprove,
+  onDeny,
+  onRevise,
+  onAlwaysAllow,
+  className,
+  children,
+  ...rest
+}: ApprovalRequestProps) {
+  const { locale, t } = useMessages(approvalRequestMessages);
+  const titleId = useId();
+  const targetId = useId();
+  const [confirming, setConfirming] = useState(false);
+  const request = JSON.stringify([title, risk, undo, targetStatus]);
+  const [asked, setAsked] = useState(request);
+  if (asked !== request) {
+    setAsked(request);
+    setConfirming(false);
+  }
+  const titleLine = useRef<HTMLParagraphElement>(null);
+  const targetLine = useRef<HTMLParagraphElement>(null);
+  const details = useRef<HTMLDivElement>(null);
+  const refused = targetStatus === "outdated" || targetStatus === "missing";
+  const careful = !refused && (risk === "high" || targetStatus === "unknown");
+  const armed = confirming && careful;
+  const prompt = t("approvalRequest.confirmPrompt");
+  const approveText = approveLabel ?? t("approvalRequest.approve");
+  const confirmText = t("approvalRequest.confirm", { action: approveText });
+  const targetText =
+    targetStatus === "current" ? undefined : (targetLabel ?? t(`approvalRequest.${targetStatus}`));
+  const undoText =
+    undoLabel ??
+    (undo === "possible"
+      ? t("approvalRequest.undoPossible")
+      : undo === "impossible"
+        ? t("approvalRequest.undoImpossible")
+        : undefined);
+
+  useEffect(() => {
+    muteLiveRegion(titleLine.current!);
+    return announce(title, {
+      priority: "now",
+      level: "quiet",
+      topic: `request:${title}`,
+      from: titleLine.current!,
+    });
+  }, [title]);
+
+  useEffect(() => {
+    if (!targetText) return;
+    muteLiveRegion(targetLine.current!);
+    return announce(targetText, {
+      priority: "next",
+      level: "quiet",
+      topic: `target:${targetId}`,
+      from: targetLine.current!,
+    });
+  }, [targetText, targetId]);
+
+  useLayoutEffect(() => {
+    if (!armed) return;
+    announce(prompt, { priority: "now", level: "quiet", from: titleLine.current! });
+    const observer = new MutationObserver(() => flushSync(() => setConfirming(false)));
+    observer.observe(details.current!, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
+  }, [armed, prompt]);
+
+  const approve = (event: MouseEvent<HTMLButtonElement>) => {
+    if (refused) return;
+    if (careful) {
+      if (event.detail > 1) return;
+      if (!confirming) {
+        event.currentTarget.focus();
+        setConfirming(true);
+        return;
+      }
+    }
+    setConfirming(false);
+    onApprove();
+  };
+
+  return (
+    <section
+      {...rest}
+      className={classes("culmen-approval-request", className)}
+      data-risk={risk}
+      data-undo={undo}
+      data-target-status={targetStatus}
+      data-confirming={armed ? "" : undefined}
+      aria-labelledby={titleId}
+    >
+      <Icon className="culmen-approval-request__icon" icon={warningIcon} decorative />
+      <p className="culmen-approval-request__title" id={titleId} role="status" ref={titleLine}>
+        {title}
+        {armed && (
+          <>
+            {" "}
+            <span className="culmen-approval-request__prompt">{prompt}</span>
+          </>
+        )}
+      </p>
+      <div className="culmen-approval-request__details" ref={details}>
+        {children}
+      </div>
+      {risk === "high" && outsideContent.length > 0 && (
+        <p className="culmen-approval-request__outside">
+          {t("approvalRequest.outside", {
+            sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(outsideContent),
+          })}
+        </p>
+      )}
+      {targetText && (
+        <p className="culmen-approval-request__target" id={targetId} role="status" ref={targetLine}>
+          {targetText}
+        </p>
+      )}
+      {undoText && <p className="culmen-approval-request__undo">{undoText}</p>}
+      <div className="culmen-approval-request__actions">
+        <button
+          className="culmen-approval-request__approve"
+          type="button"
+          aria-describedby={targetText ? targetId : undefined}
+          aria-disabled={refused ? "true" : undefined}
+          onClick={approve}
+          onKeyDown={ignoreHeldEnter}
+          onBlur={() => setConfirming(false)}
+        >
+          {armed ? confirmText : approveText}
+          {careful && (
+            <span
+              className="culmen-approval-request__reserve"
+              data-label={confirmText}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+        <button className="culmen-approval-request__deny" type="button" onClick={() => onDeny()}>
+          {denyLabel ?? t("approvalRequest.deny")}
+        </button>
+        {onRevise && (
+          <button
+            className="culmen-approval-request__revise"
+            type="button"
+            onClick={() => onRevise()}
+          >
+            {reviseLabel ?? t("approvalRequest.revise")}
+          </button>
+        )}
+        {risk === "low" && targetStatus === "current" && onAlwaysAllow && (
+          <button
+            className="culmen-approval-request__always"
+            type="button"
+            onClick={() => onAlwaysAllow()}
+          >
+            {alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

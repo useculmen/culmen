@@ -22,6 +22,9 @@ export default defineSpec({
   },
   state: { value: { type: "number", holds: "Which version shows, counted from 1" } },
   needsApp: true,
+  spoken: {
+    "Another version shows": { says: "messageVersions.status", priority: "next", level: "quiet" },
+  },
   markup: {
     html: `<div class="culmen-message-versions" role="group" aria-label="Versions">${step("previous", "Previous version", "chevron-left")}<span class="culmen-message-versions__count" aria-hidden="true">2 / 3</span><span class="culmen-message-versions__status" role="status">Version 2 of 3</span>${step("next", "Next version", "chevron-right")}</div>`,
     slots: {},

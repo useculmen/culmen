@@ -59,6 +59,53 @@ it("withdraws only the message it was given, and not the one that took its place
   expect(said).toEqual(["Allow bash?"]);
 });
 
+it("lets newer urgent text of a topic interrupt the older one", () => {
+  const { said, announcer } = setUp();
+  announcer.say("Moved to Monday, 9 o'clock in the morning", { topic: "move", priority: "now" });
+  vi.advanceTimersByTime(100);
+  announcer.say("Moved to Tuesday", { topic: "move", priority: "now" });
+  vi.advanceTimersByTime(100);
+  expect(said.at(-1)).toBe("! Moved to Tuesday");
+});
+
+it("lets an approval through while a person keeps moving something", () => {
+  const { said, announcer } = setUp();
+  const move = (to: number) =>
+    announcer.say(`Moved Invoice review to position ${to}`, { topic: "move", priority: "now" });
+  move(1);
+  vi.advanceTimersByTime(200);
+  announcer.say("Allow bash?", { priority: "now", level: "quiet" });
+  for (const to of [2, 3, 4, 5]) {
+    move(to);
+    vi.advanceTimersByTime(500);
+  }
+  expect(said).toContain("! Allow bash?");
+});
+
+it("answers a person's own action at once after a key", () => {
+  const { said, announcer } = setUp();
+  announcer.say("A long summary of the work. ".repeat(10));
+  vi.advanceTimersByTime(100);
+  announcer.say("Response ready");
+  announcer.interrupt();
+  announcer.say("Copied", { level: "quiet" });
+  vi.advanceTimersByTime(100);
+  expect(said.at(-1)).toBe("Copied");
+});
+
+it("reads newer text of a topic at once after a key, which cuts the older one short", () => {
+  const { said, announcer } = setUp();
+  announcer.say("Week 1, Delivered, 420 orders", { topic: "chart" });
+  vi.advanceTimersByTime(100);
+  announcer.say("Response ready", { topic: "run" });
+  announcer.interrupt();
+  announcer.say("Week 2, Delivered, 435 orders", { topic: "chart" });
+  vi.advanceTimersByTime(100);
+  expect(said.at(-1)).toBe("Week 2, Delivered, 435 orders");
+  vi.advanceTimersByTime(5000);
+  expect(said.at(-1)).toBe("Response ready");
+});
+
 it("reads a topic that never stops changing", () => {
   const { said, announcer } = setUp();
   for (let count = 1; count <= 10; count++) {

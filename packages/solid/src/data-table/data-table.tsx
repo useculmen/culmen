@@ -29,6 +29,7 @@ import {
   type DataTableSort,
 } from "@culmen/core/data-table";
 import {
+  announce,
   createChange,
   dataTableMessages,
   keepEqual,
@@ -46,6 +47,7 @@ import { Pagination } from "../pagination/pagination.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Table } from "../table/table.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type DataTableSpecProps = SpecProps<typeof spec>;
 
@@ -112,6 +114,16 @@ const placeOfRow = (_: object, index: number) => String(index);
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
   const [status, setStatus] = createSignal("");
+  let saidStatus = "";
+  const speaker = createSpeaker(
+    () => ({ level: "quiet" }),
+    () => {
+      const next = untrack(status);
+      if (next === saidStatus) return "";
+      saidStatus = next;
+      return next;
+    },
+  );
   const { table, control, update, change, selected } = untrack(() =>
     createDataTable<T>({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
@@ -327,6 +339,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     () => props.loading ?? false,
     (loading) => {
       setAnnounceLoading(loading);
+      if (loading) announce(t("dataTable.loading"), { level: "quiet", topic: setAnnounceLoading });
     },
   );
 
@@ -724,7 +737,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           <Pagination.List />
         </Pagination.Root>
       </div>
-      <div class="culmen-data-table__status" aria-live="polite">
+      <div class="culmen-data-table__status" aria-live="polite" ref={speaker}>
         {status()}
         <Show when={announceLoading()}>
           <span>{t("dataTable.loading")}</span>

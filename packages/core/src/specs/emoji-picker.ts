@@ -53,6 +53,13 @@ export default defineSpec({
     tone: { type: "number", holds: "The skin tone, from 0 for none to 5 for dark" },
   },
   needsApp: true,
+  spoken: {
+    "A search finds nothing": {
+      says: { holds: "That nothing was found" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<button class="culmen-button culmen-icon-button culmen-emoji-picker" type="button" aria-label="Add an emoji" aria-haspopup="dialog" aria-expanded="false" data-variant="ghost" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#emoji-add"></use></svg></span></button>',
     slots: {},

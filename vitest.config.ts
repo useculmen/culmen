@@ -165,6 +165,35 @@ const directImports = async (): Promise<Plugin> => {
 
 const direct = await directImports();
 
+const pagesFromSurfaces = (framework: "solid" | "react"): Plugin => {
+  const folder = resolve(`packages/${framework}/src/a2ui-pages`);
+  return {
+    name: "pages-from-surfaces",
+    enforce: "pre",
+    resolveId(source, _, options) {
+      if (source === "virtual:a2ui-pages")
+        return "scan" in options && options.scan
+          ? { id: source, external: true }
+          : resolve(folder, "index.ts");
+      if (source.startsWith(`${folder}/`)) return source;
+      const own = source.startsWith(`@culmen/${framework}/`) && source.split("/")[2];
+      return own ? resolve(folder, `../${own}/index.ts`) : null;
+    },
+    async load(id) {
+      if (!id.startsWith(`${folder}/`)) return null;
+      const { a2uiPages } = await import("./packages/conformance/src/a2ui-pages.ts");
+      const all = a2uiPages(framework);
+      const found = all.find(({ name }) => id === resolve(folder, `${name}.tsx`));
+      if (found) return found.code;
+      const entries = all.map(
+        ({ name, surface }) =>
+          `{ name: "${name}", surface: JSON.parse(${JSON.stringify(JSON.stringify(surface))}), load: () => import("${resolve(folder, name)}.tsx") }`,
+      );
+      return `export const pages = [${entries.join(",\n")}];`;
+    },
+  };
+};
+
 const filesAsTests = (pattern: RegExp, ...tests: string[]): Plugin => ({
   name: "files-as-tests",
   enforce: "pre",
@@ -227,6 +256,9 @@ const reactDeps = {
     "react-dom/client",
     "react-dom/server",
     "axe-core",
+    "@culmen/core > marked",
+    "@culmen/core > qr",
+    "@culmen/conformance > qr/decode.js",
   ],
 };
 
@@ -283,7 +315,7 @@ export default defineConfig({
       {
         root: "packages/solid",
         optimizeDeps,
-        plugins: [solid(), direct],
+        plugins: [pagesFromSurfaces("solid"), solid(), direct],
         test: {
           name: "solid",
           include: ["src/**/*.test.tsx"],
@@ -320,8 +352,22 @@ export default defineConfig({
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
       {
+        root: "packages/solid",
+        resolve: {
+          alias: [
+            {
+              find: /^@culmen\/solid\/(.+)$/,
+              replacement: resolve("packages/solid/src/$1/index.ts"),
+            },
+          ],
+        },
+        optimizeDeps: { ...optimizeDeps, entries: ["../../apps/*/src/*.test.tsx"] },
+        plugins: [solid(), direct],
+        test: { name: "apps", include: ["../../apps/*/src/*.test.tsx"], browser: browser() },
+      },
+      {
         root: "packages/react",
-        plugins: [direct],
+        plugins: [pagesFromSurfaces("react"), direct],
         optimizeDeps: reactDeps,
         test: {
           name: "react",

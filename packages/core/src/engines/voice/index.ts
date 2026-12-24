@@ -3,9 +3,11 @@ import type { VoiceProblem } from "../../voice-input.ts";
 export interface VoiceRecordingOptions {
   onLevel?: (level: number) => void;
   onEnded?: () => void;
+  live?: boolean;
 }
 
 export interface VoiceRecording {
+  sound: AsyncIterable<Blob>;
   stop: () => Promise<Blob>;
   discard: () => void;
 }
@@ -20,6 +22,8 @@ const problems: Readonly<Record<string, VoiceProblem>> = {
 
 export const voiceProblem = (error: unknown): VoiceProblem =>
   (error instanceof DOMException ? problems[error.name] : undefined) ?? "failed";
+
+const partLength = 250;
 
 const loudest = 0.25;
 
@@ -52,6 +56,7 @@ const watchLevel = (stream: MediaStream, onLevel: (level: number) => void) => {
 export async function recordVoice({
   onLevel,
   onEnded,
+  live = false,
 }: VoiceRecordingOptions = {}): Promise<VoiceRecording> {
   if (!navigator.mediaDevices || typeof MediaRecorder === "undefined")
     throw new DOMException("This page cannot record sound.", "NotSupportedError");
@@ -62,14 +67,27 @@ export async function recordVoice({
   try {
     const recorder = new MediaRecorder(stream);
     const parts: Blob[] = [];
+    let another = Promise.withResolvers<boolean>();
     const finished = new Promise<Blob>((resolve) => {
-      recorder.addEventListener("dataavailable", ({ data }) => parts.push(data));
-      recorder.addEventListener("stop", () =>
-        resolve(new Blob(parts, { type: recorder.mimeType })),
-      );
+      recorder.addEventListener("dataavailable", ({ data }) => {
+        if (data.size === 0) return;
+        parts.push(data);
+        another.resolve(true);
+        another = Promise.withResolvers();
+      });
+      recorder.addEventListener("stop", () => {
+        another.resolve(false);
+        resolve(new Blob(parts, { type: recorder.mimeType }));
+      });
     });
+    const sound = {
+      async *[Symbol.asyncIterator]() {
+        for (let next = 0; next < parts.length || (await another.promise); next += 1)
+          yield parts[next]!;
+      },
+    };
     if (onEnded) for (const track of stream.getTracks()) track.addEventListener("ended", onEnded);
-    recorder.start();
+    recorder.start(live ? partLength : undefined);
     const unwatch = onLevel ? watchLevel(stream, onLevel) : undefined;
     const end = () => {
       unwatch?.();
@@ -77,6 +95,7 @@ export async function recordVoice({
       release();
     };
     return {
+      sound,
       stop: () => {
         end();
         return finished;

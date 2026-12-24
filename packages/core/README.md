@@ -54,6 +54,36 @@ Positions start at 1 and skip none. Two events are the same when `runEventKey` g
 
 For another transport, write a `RunStore`. `createMemoryRunStore` from `@culmen/core/adapters/memory-run-store` is one for tests and demos.
 
+## Talk with an agent
+
+`createVoiceSession` from `@culmen/core/engines/voice-session` runs a live spoken conversation. It opens the microphone, plays the agent and writes what both sides say into a run log as messages, so a spoken turn looks like a typed one everywhere else.
+
+```ts
+import { createWebRtcVoice } from "@culmen/core/adapters/webrtc-voice";
+import { createRunLog } from "@culmen/core/engines/runs";
+import { createVoiceSession } from "@culmen/core/engines/voice-session";
+
+const session = createVoiceSession({
+  log: createRunLog(),
+  runId: "invoices",
+  transport: createWebRtcVoice({
+    exchange: (offer, signal) =>
+      fetch("/api/voice", { method: "POST", body: offer, signal }).then((answer) => answer.text()),
+    read: (message) => toVoiceEvents(message),
+    cut: ({ id, playedFor }) => [{ type: "cut", id, playedFor }],
+  }),
+});
+
+button.addEventListener("click", () => session.start());
+```
+
+- `exchange` gives the browser's offer to your server, which passes it to the voice service with its own key and returns the answer.
+- `read` turns one message of the service into a list of `VoiceEvent`. `cut` makes the messages that tell the service how much of a response the person heard, in milliseconds.
+- An adapter sends `person-started` as soon as a person speaks, because that puts their message before the answer. `person-text` has the whole text so far, and `agent-text` has only what is new in `delta`. `agent-started` and `agent-stopped` say when the sound plays, and text may come after both.
+- When the person speaks over the agent, the message keeps only the words that were played. When the service sends the time of each word, pass them as `words` and the cut is exact. Without them the session compares the pauses in the sound with the sentences in the text. A cut can then be a word or two early or late.
+- A spoken word never answers a request. Close it from a press.
+- For another connection, write a `VoiceTransport`.
+
 ## License
 
 [MIT](https://github.com/useculmen/culmen/blob/main/LICENSE)

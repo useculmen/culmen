@@ -22,6 +22,7 @@ export interface Spoken {
 export interface Announcer {
   say: (text: string, options?: SpeechOptions) => () => void;
   hold: () => () => void;
+  interrupt: () => void;
   repeat: () => void;
   history: () => readonly Spoken[];
   level: () => SpeechLevel;
@@ -34,6 +35,7 @@ interface Speech extends Spoken {
   topic: unknown;
   since: number;
   at: number;
+  level: SpeechLevel;
   lang: string | undefined;
 }
 
@@ -57,11 +59,23 @@ export function createAnnouncer(speak: Speak): Announcer {
   let past: Speech[] = [];
   let holds = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let current: { urgent: boolean; from: number; until: number } | undefined;
+  let current:
+    | { urgent: boolean; topic: unknown; from: number; until: number; isCut: boolean }
+    | undefined;
 
-  const freeAt = ({ priority }: Speech) => {
-    if (!current) return 0;
-    if (priority !== "now") return current.until;
+  const isUpdate = ({ topic }: Speech) => topic !== undefined && topic === current?.topic;
+
+  const isAnswer = (speech: Speech) =>
+    current?.isCut === true &&
+    speech.priority === "next" &&
+    (speech.level === "quiet" || isUpdate(speech));
+
+  const place = (speech: Speech) => rank(speech.priority) - (isAnswer(speech) ? 0.5 : 0);
+
+  const freeAt = (speech: Speech) => {
+    if (!current || isAnswer(speech)) return 0;
+    if (speech.priority !== "now") return current.until;
+    if (isUpdate(speech)) return 0;
     return current.urgent ? Math.min(current.until, current.from + longestUrgentWait) : 0;
   };
 
@@ -69,7 +83,7 @@ export function createAnnouncer(speak: Speak): Announcer {
     waiting
       .filter(({ priority }) => holds === 0 || priority === "now")
       .reduce<Speech | undefined>(
-        (best, speech) => (best && rank(best.priority) <= rank(speech.priority) ? best : speech),
+        (best, speech) => (best && place(best) <= place(speech) ? best : speech),
         undefined,
       );
 
@@ -89,7 +103,13 @@ export function createAnnouncer(speak: Speak): Announcer {
       waiting = waiting.filter((other) => other !== speech);
       past = [...past, speech].slice(-kept);
       const urgent = speech.priority === "now";
-      current = { urgent, from: now, until: now + readingTime(speech.text) };
+      current = {
+        urgent,
+        topic: speech.topic,
+        isCut: false,
+        from: now,
+        until: now + readingTime(speech.text),
+      };
       speak(speech.text, { urgent, ...(speech.lang && { lang: speech.lang }) });
     }
     schedule();
@@ -100,7 +120,7 @@ export function createAnnouncer(speak: Speak): Announcer {
       const text = ((level === "full" && full) || brief).replaceAll(/\s+/g, " ").trim();
       if (text === "") return () => {};
       const now = performance.now();
-      const speech: Speech = { text, priority, topic, since: now, at: now, lang };
+      const speech: Speech = { text, priority, topic, since: now, at: now, level: needs, lang };
       const same = waiting.find((other) => topic !== undefined && other.topic === topic);
       const isWanted = speechLevels.indexOf(needs) <= speechLevels.indexOf(level);
       if (same) {
@@ -124,6 +144,11 @@ export function createAnnouncer(speak: Speak): Announcer {
         if (holds > 0) return;
         schedule();
       };
+    },
+    interrupt() {
+      if (!current) return;
+      current.isCut = true;
+      schedule();
     },
     repeat() {
       const last = past.at(-1);
@@ -199,6 +224,38 @@ const createVoice = (doc: Document) => {
   return { place, speak };
 };
 
+const joinPrimitives = (doc: Document, announcer: Announcer) => {
+  const name = "data-ui-sdk-announcer";
+  const isToast = (text: string) =>
+    [...doc.querySelectorAll(".culmen-toast__title")].some(
+      ({ textContent: title }) => title && text.includes(title.trim()),
+    );
+  const texts = new MutationObserver((records) => {
+    for (const region of new Set(records.map(({ target }) => target as Element))) {
+      const text = region.textContent;
+      if (!text) continue;
+      const priority = region.getAttribute(name) === "assertive" ? "now" : "next";
+      announcer.say(text, {
+        priority,
+        ...(!isToast(text) && { topic: `${name}-${priority}`, level: "quiet" }),
+      });
+    }
+  });
+  const join = (nodes: Iterable<Node>) => {
+    for (const node of nodes) {
+      if (!(node instanceof Element) || !node.hasAttribute(name)) continue;
+      node.removeAttribute("role");
+      node.setAttribute("aria-live", "off");
+      node.setAttribute("aria-hidden", "true");
+      texts.observe(node, { childList: true });
+    }
+  };
+  join(doc.body.children);
+  new MutationObserver((records) => {
+    for (const { addedNodes } of records) join(addedNodes);
+  }).observe(doc.body, { childList: true });
+};
+
 const shared = Symbol.for("@culmen/core/announcer");
 
 export const sharedAnnouncer = (doc: Document = document): Announcer => {
@@ -207,6 +264,8 @@ export const sharedAnnouncer = (doc: Document = document): Announcer => {
     const voice = createVoice(doc);
     voice.place();
     holder[shared] = createAnnouncer(voice.speak);
+    joinPrimitives(doc, holder[shared]);
+    doc.addEventListener("keydown", holder[shared].interrupt, { capture: true, passive: true });
   }
   return holder[shared];
 };
@@ -240,10 +299,11 @@ export const announceChanges = (
   muteLiveRegion(element);
   let last: { topic: unknown; withdraw: () => void } | undefined;
   const observer = new MutationObserver(() => {
-    if (!element.checkVisibility()) return;
     const next = { topic: element, from: element, ...options() };
     if (last && last.topic !== next.topic) last.withdraw();
-    last = { topic: next.topic, withdraw: announce(text(), next) };
+    const words = element.checkVisibility() ? text() : "";
+    if (words.trim() === "" && next.topic !== undefined && next.level !== "quiet") last?.withdraw();
+    last = { topic: next.topic, withdraw: words ? announce(words, next) : () => {} };
   });
   observer.observe(element, { characterData: true, childList: true, subtree: true });
   return () => observer.disconnect();

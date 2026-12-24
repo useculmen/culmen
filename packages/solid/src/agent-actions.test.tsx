@@ -206,6 +206,40 @@ describe("an action of the app", () => {
     expect(value()).toBe("Atlas");
   });
 
+  test.each([["Zeus "], ["Hera"]])(
+    "lists the late save of a stopped call, %s, and lets others through meanwhile",
+    async (late) => {
+      const { operator, state, value } = withTitle();
+      const saved = Promise.withResolvers<void>();
+      const write = vi.fn(async (next: string) => {
+        await saved.promise;
+        state.write(` ${next}`.trim());
+        if (next === "Hera") await new Promise(() => {});
+      });
+      operator.offer({
+        save: defineAction(
+          { summary: "Save", inputs: { title }, effect: "change" },
+          (inputs, { change }) => change({ ...state, write }, inputs.title),
+        ),
+      });
+      const stop = new AbortController();
+      const save = operator
+        .agent({ id: "planner" })
+        .tools()
+        .find(({ name }) => name === "save")!;
+      const saving = save.run({ title: late }, { signal: stop.signal });
+      const renaming = run(operator, "rename", { title: "Atlas" });
+      await expect.poll(() => write.mock.calls.length).toBe(1);
+      stop.abort();
+      expect(await saving).toMatchObject({ ok: false });
+      expect(await renaming).toMatchObject({ ok: true });
+      expect(value()).toBe("Atlas");
+      saved.resolve();
+      const listed = () => operator.changes.changes().map(({ before, after }) => [before, after]);
+      await expect.poll(listed).toEqual([["Apollo", late.trim()]]);
+    },
+  );
+
   test("cannot run or be undone after the app withdraws it", async () => {
     const { operator, value, withdraw } = withTitle();
     const rename = operator.agent({ id: "planner" }).tools()[0]!;

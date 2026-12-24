@@ -10,6 +10,7 @@ import { changeFrom } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu, type MenuAction } from "../menu/action-menu.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface QueuedPromptsProps {
   queue: readonly QueuedPrompt[];
@@ -22,6 +23,7 @@ export interface QueuedPromptsProps {
 
 export function QueuedPrompts(props: QueuedPromptsProps) {
   const { t } = useMessages(promptInputMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [moved, setMoved] = createSignal<{ order: string[]; text: string }>();
   const movedText = () => {
     const last = moved();
@@ -75,7 +77,7 @@ export function QueuedPrompts(props: QueuedPromptsProps) {
     props.onEdit !== undefined || (props.onOrderChange !== undefined && props.queue.length > 1);
   return (
     <>
-      <span class="culmen-prompt-input__queue-status" role="status">
+      <span class="culmen-prompt-input__queue-status" role="status" ref={speaker}>
         {props.queue.length > 0 ? t("promptInput.queued", { count: props.queue.length }) : ""}
         {movedText()}
       </span>

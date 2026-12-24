@@ -24,6 +24,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Popover } from "../popover/popover.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 const messages = { ...filterMessages, ...filterBarMessages };
 
@@ -244,7 +245,11 @@ export function FilterBar(props: FilterBarProps) {
         </Button>
       </Show>
       <Show when={props.resultCount !== undefined}>
-        <span class="culmen-filter-bar__count" role="status">
+        <span
+          class="culmen-filter-bar__count"
+          role="status"
+          ref={createSpeaker(() => ({ level: "quiet" }))}
+        >
           {t("filterBar.results", { count: props.resultCount ?? 0 })}
         </span>
       </Show>

@@ -23,6 +23,7 @@ const freeText = {
   "artifact-panel":
     ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
   "request-inbox": ".culmen-request-inbox__title",
+  captions: ".culmen-captions__name, .culmen-captions__text span",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
@@ -34,6 +35,7 @@ const freeText = {
   "dashboard-grid": ".culmen-dashboard-grid__tile:first-of-type .culmen-dashboard-grid__title",
   "description-list": ".culmen-description-list__term, .culmen-description-list__details",
   "diff-view": ".culmen-diff-view__file",
+  "document-editor": ".culmen-document-editor__field p",
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",

@@ -47,5 +47,8 @@
     "@culmen/tokens": "workspace:*",
     "@modelcontextprotocol/server": "catalog:",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@culmen/conformance": "workspace:*"
   }
 }

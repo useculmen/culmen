@@ -93,6 +93,22 @@ export const promptToText = (value: PromptValue): string =>
     )
     .join("");
 
+export const flatPrompt = (value: PromptValue): string =>
+  value.map((segment) => (typeof segment === "string" ? segment : "\uFFFC")).join("");
+
+export const slicePrompt = (value: PromptValue, start: number, end: number): PromptValue => {
+  const parts: PromptValue[number][] = [];
+  let at = 0;
+  for (const segment of value) {
+    const length = typeof segment === "string" ? segment.length : 1;
+    const from = Math.max(start - at, 0);
+    const to = Math.min(end - at, length);
+    if (from < to) parts.push(typeof segment === "string" ? segment.slice(from, to) : segment);
+    at += length;
+  }
+  return parts;
+};
+
 export const promptLength = (value: PromptValue): number =>
   value.reduce((total, segment) => total + (typeof segment === "string" ? segment.length : 1), 0);
 

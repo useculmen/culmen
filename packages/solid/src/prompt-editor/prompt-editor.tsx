@@ -7,6 +7,7 @@ import {
   For,
   merge,
   omit,
+  onCleanup,
   Show,
   type Component,
   type ComponentProps,
@@ -44,7 +45,10 @@ import {
   isPromptEmpty,
   keepEqual,
   matchesPromptOption,
+  flatPrompt,
   pastePolicy,
+  slicePrompt,
+  spaceDictation,
   promptLength,
   promptToText,
   searchEmoji,
@@ -145,6 +149,9 @@ export interface PromptEditorProps
   onSteer?: ((value: PromptValue, text: string) => void) | undefined;
   whileStreaming?: "queue" | "steer";
   transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
+  dictate?:
+    | ((sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>)
+    | undefined;
   improve?: PromptImprover | undefined;
   tools?: readonly PromptTool[];
   activeTools?: readonly string[];
@@ -252,6 +259,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onSteer",
     "whileStreaming",
     "transcribe",
+    "dictate",
     "improve",
     "tools",
     "activeTools",
@@ -315,6 +323,8 @@ export function PromptEditor(props: PromptEditorProps) {
   let latest: PromptValue = [];
   let locked = false;
   let refused = false;
+  let quiet = false;
+  let passed: PromptValue | undefined;
   let selected: PromptRange | undefined;
   let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
@@ -441,15 +451,56 @@ export function PromptEditor(props: PromptEditorProps) {
     return true;
   };
 
-  const dictate = async (sound: Blob, duration: number) => {
+  const record = async (sound: Blob, duration: number) => {
     const text = (await merged.transcribe!(sound, duration)).trim();
     if (text === "") return;
     const at = place();
-    const flat = latest.map((part) => (typeof part === "string" ? part : "\uFFFC")).join("");
-    const before = /\S$/.test(flat.slice(0, at.start)) ? " " : "";
-    const after = /^[^\s.,;:!?)]/.test(flat.slice(at.end)) ? " " : "";
     if (form.contains(document.activeElement)) controller.focus();
-    insert("dictation", `${before}${text}${after}`, at);
+    insert("dictation", spaceDictation(text, flatPrompt(latest), at), at);
+  };
+
+  let listening: AbortController | undefined;
+  let removed = false;
+  onCleanup(() => (removed = true));
+  const listen = async (sound: AsyncIterable<Blob>, signal: AbortSignal) => {
+    const dictate = merged.dictate!;
+    const stop = (listening = new AbortController());
+    improvement.end();
+    const { createLiveText } = await import("./live-text.ts");
+    if (signal.aborted || stop.signal.aborted || removed) return;
+    const live = createLiveText({
+      controller,
+      form,
+      read: () => latest,
+      place,
+      insert: (content, at) => insert("dictation", content, at),
+      tell: (next) => {
+        if (!report(next, changeFrom("dictation"))) return false;
+        latest = next;
+        return true;
+      },
+      restore: (content, at) => {
+        refused = false;
+        const next = [
+          ...slicePrompt(latest, 0, at.start),
+          ...content,
+          ...slicePrompt(latest, at.end, promptLength(latest)),
+        ];
+        write("dictation", () => controller.setValue(next as TokenInputValue));
+        return !refused;
+      },
+      remember: (range) => (selected = range),
+      quietly: (edit) => {
+        quiet = true;
+        passed = undefined;
+        edit();
+        quiet = false;
+        return passed;
+      },
+      isRemoved: () => removed,
+      stop,
+    });
+    await live.follow((ended) => dictate(sound, ended), signal);
   };
 
   const improvement = createImprovement({
@@ -512,6 +563,7 @@ export function PromptEditor(props: PromptEditorProps) {
         : merged.onQueue;
     submit?.(current, promptToText(current));
     improvement.end();
+    listening?.abort();
     setRejected(undefined);
     history.reset();
     pastes.clear();
@@ -533,6 +585,7 @@ export function PromptEditor(props: PromptEditorProps) {
         merged.formatting ||
         merged.emoji ||
         merged.transcribe ||
+        merged.dictate ||
         merged.maxPasteLength !== undefined,
       ),
     (inserting) =>
@@ -680,6 +733,7 @@ export function PromptEditor(props: PromptEditorProps) {
   createEffect(
     () => [value(), merged.disabled] as const,
     ([next, disabled]) => {
+      if (isPromptEmpty(next) && !isPromptEmpty(latest)) listening?.abort();
       latest = next;
       locked = disabled;
       layer?.sync();
@@ -875,6 +929,7 @@ export function PromptEditor(props: PromptEditorProps) {
           submitShortcut="enter"
           getTokenDescription={describe}
           onValueChange={(next, details) => {
+            if (quiet) return void (passed = next);
             if (details.reason === "paste" && attachable()) {
               const text = details.event?.clipboardData?.getData("text/plain") ?? "";
               if (pastePolicy(text, { maxPasteLength: merged.maxPasteLength }) === "attachment") {
@@ -1074,11 +1129,12 @@ export function PromptEditor(props: PromptEditorProps) {
               />
             </Show>
             {merged.end}
-            <Show when={merged.transcribe}>
+            <Show when={merged.dictate || merged.transcribe}>
               <VoiceInput
                 class="culmen-prompt-editor__voice"
                 disabled={merged.disabled}
-                onRecord={dictate}
+                onRecord={merged.dictate ? undefined : record}
+                onListen={merged.dictate ? listen : undefined}
               />
             </Show>
             <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
