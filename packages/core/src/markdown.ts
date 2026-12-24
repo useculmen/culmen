@@ -163,11 +163,11 @@ const block = (token: Token): MarkdownBlock[] => {
       ];
     }
     case "code": {
-      const code = token as Tokens.Code;
+      const code = token as Tokens.Code & { drawn?: Tokens.Generic };
+      if (code.drawn) return [drawn(code.drawn)];
       return [{ type: "code", language: fenceLanguage(code.lang), text: code.text }];
     }
     case "math":
-    case "diagram":
       return [drawn(token)];
     case "blockquote":
       return [{ type: "quote", children: blocks((token as Tokens.Blockquote).tokens) }];
@@ -349,8 +349,8 @@ class BoundedLexer extends Lexer {
     for (const token of tokens) {
       if (token.type !== "code") continue;
       const fence = drawnFence(fenceLanguage(token["lang"]), token["text"], this.drawing);
-      if (fence)
-        Object.assign(token, fence, this.isOpen && !closesFence(token.raw) && { open: true });
+      const open = this.isOpen && !closesFence(token.raw);
+      if (fence) Object.assign(token, { drawn: { ...fence, open } });
     }
     return tokens;
   }

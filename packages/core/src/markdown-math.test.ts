@@ -139,6 +139,20 @@ describe("diagrams", () => {
   });
 });
 
+const quotedFence = (language: string) =>
+  parseMarkdown(`> \`\`\`${language}\n> a\n> \`\`\`\nafter`, drawing);
+
+describe("quotes that end with a fence", () => {
+  it("leaves the line after a drawn fence out of the quote, as after code", () => {
+    const after = { type: "paragraph", children: [{ type: "text", text: "after" }] };
+    expect(quotedFence("ts")).toMatchObject([{ children: [{ type: "code" }] }, after]);
+    expect(quotedFence("mermaid")).toEqual([
+      { type: "quote", children: [{ type: "diagram", text: "a" }] },
+      after,
+    ]);
+  });
+});
+
 describe("without the options", () => {
   it("reads math and diagrams as it did before", () => {
     expect(parseMarkdown("```mermaid\na\n```\n\n```math\nb\n```\n\n$x*y*z$")).toEqual([
