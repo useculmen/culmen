@@ -1,4 +1,6 @@
+import type { SpeechLevel, SpeechPriority } from "./announce.ts";
 import type { ActionSpec, DataSpec } from "./contract.ts";
+import type { MessageKey } from "./messages.ts";
 
 export const categories = {
   foundations: {
@@ -60,6 +62,12 @@ export interface StateSpec {
   holds: string;
 }
 
+export interface SpokenSpec {
+  says: MessageKey | { holds: string };
+  priority: SpeechPriority;
+  level: SpeechLevel;
+}
+
 export interface ComponentSpec {
   name: string;
   category: Category;
@@ -73,6 +81,7 @@ export interface ComponentSpec {
   needsApp?: true;
   state?: Record<string, StateSpec>;
   actions?: Record<string, ActionSpec>;
+  spoken?: Record<string, SpokenSpec>;
   markup: Markup;
   dataAttributes: readonly `data-${string}`[];
   cssVars: readonly `--culmen-${string}`[];
