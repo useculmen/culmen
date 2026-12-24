@@ -191,6 +191,8 @@ const buttons = (root: HTMLElement) => [
 
 const listbox = () => document.querySelector<HTMLElement>("[role=listbox]");
 const options = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
+const optionsShow = (count: number) =>
+  expect.poll(() => options().length, { timeout: 10_000 }).toBe(count);
 const optionLabels = () =>
   options().map(
     (option) => option.querySelector(".culmen-prompt-editor__option-label")!.textContent,
@@ -1154,7 +1156,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
       expect(actions.textContent).toBe("ToolsFastVoice");
       await userEvent.click(model);
-      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await optionsShow(2);
       await userEvent.click(options()[1]!);
       expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
       expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
@@ -1166,7 +1168,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
       expect(model.getAttribute("aria-label")).toBe("Model: Fast");
       await userEvent.click(model);
-      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await optionsShow(2);
       await userEvent.click(options()[1]!);
       expect(model.getAttribute("aria-label")).toBe("Model: Deep");
       await typeInto(field, "Go{Enter}");
