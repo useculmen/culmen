@@ -162,21 +162,22 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     ...(filters() === undefined ? {} : { filters: filters()! }),
     groupBy: props.groupBy ?? null,
   }));
+  const controlled = () => ({
+    sort: props.sort,
+    page: props.page,
+    pageSize: props.pageSize,
+    selection: props.selection,
+  });
   let applied = untrack(source);
-  untrack(() => update(applied));
+  untrack(() => {
+    control(controlled());
+    update(applied);
+  });
   const [version, setVersion] = createSignal(0);
   const subscription = table.store.subscribe(() => setVersion((count) => count + 1));
   onCleanup(() => subscription.unsubscribe());
 
-  createEffect(
-    () => ({
-      sort: props.sort,
-      page: props.page,
-      pageSize: props.pageSize,
-      selection: props.selection,
-    }),
-    control,
-  );
+  createEffect(controlled, control);
 
   createEffect(source, (next) => {
     if (next === applied) return;

@@ -277,7 +277,8 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
   }
 
   function presentIds(ids: string[]) {
-    if (ids.length === 0 || !applied || applied.manual) return ids;
+    if (ids.length === 0 || !applied || applied.manual || controlled.selection !== undefined)
+      return ids;
     const { data, getRowId } = applied;
     const known = new Set(data.map(getRowId));
     return ids.filter((id) => known.has(id));

@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
     "Without getRowId, a row is known by its place in the data. Pass getRowId when rows can be added, removed or moved while some are selected or open.",
+    "A controlled selection keeps every id the app passes, also when the app filters the rows itself, and the bar counts the ones that are not shown. Take the id of a deleted row out of it. Without selection, the table forgets rows that leave the data.",
     "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay, and a line under the header pulses.",
     "A column with total adds a totals row under the table. It counts every row that passes the filters, on every page, selected or not. A manual table has only one page of rows, so it calls no total and shows what totals gives for each column key.",
     "With selectAllRows, selecting the whole page offers to select every row, next to the selected count. On client data that selects the ids of every row that passes the filters, and onSelectionChange gets them.",
@@ -125,7 +126,7 @@ export default defineSpec({
     "A sum or a count under a column: give the column total, or pass totals when a server counts",
     "More about one row than fits in its cells: pass rowDetail",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
-    "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are hidden",
+    "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are not shown",
     "Acting on more rows than one page holds: set selectAllRows",
     "Rows that a server sorts, filters and pages: set manual and rowCount. Groups then hold only the rows of the page and show no count",
   ],
