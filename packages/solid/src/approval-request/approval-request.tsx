@@ -2,6 +2,8 @@ import { createEffect, createSignal, createUniqueId, merge, omit, Show } from "s
 import type { JSX } from "@solidjs/web";
 import { approvalRequestMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
+import { warningIcon } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type ApprovalRequestSpecProps = SpecProps<typeof spec>;
@@ -95,6 +97,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       data-confirming={armed() ? "" : undefined}
       aria-labelledby={titleId}
     >
+      <Icon class="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p class="culmen-approval-request__title" id={titleId} role="status">
         {merged.title}
         <Show when={armed()}>

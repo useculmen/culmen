@@ -130,10 +130,8 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
     test("marks a high-risk request with a shape as well as color", () => {
       const [low, high] = (["low", "high"] as const).map(
         (risk) =>
-          getComputedStyle(
-            mount({ risk }).root.querySelector(".culmen-approval-request__title")!,
-            "::before",
-          ).content,
+          getComputedStyle(mount({ risk }).root.querySelector(".culmen-approval-request__icon")!)
+            .display,
       );
       expect(low).toBe("none");
       expect(high).not.toBe("none");

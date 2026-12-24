@@ -9,10 +9,12 @@ export default defineSpec({
   behavior: [
     "The person can also send the agent back to change its approach.",
     "Scripted bindings ask for a second press before they allow a high-risk action, and set data-confirming while they wait for it. The wait ends when focus leaves the button or the request changes.",
+    "The icon part shows only on a high-risk request, so its color is never the only sign.",
     "The reserve part holds room for the longer confirm label, so the button stays in place between the two presses.",
   ],
   parts: {
     root: { element: "section" },
+    icon: { element: "svg" },
     title: { element: "p" },
     details: { element: "div" },
     undo: { element: "p" },
@@ -29,7 +31,7 @@ export default defineSpec({
     undo: { type: ["unknown", "possible", "impossible"], default: "unknown" },
   },
   markup: {
-    html: '<section class="culmen-approval-request" aria-labelledby="approval-title"><p class="culmen-approval-request__title" id="approval-title" role="status"></p><div class="culmen-approval-request__details"></div><p class="culmen-approval-request__undo"></p><div class="culmen-approval-request__actions"><button class="culmen-approval-request__approve" type="button"></button><button class="culmen-approval-request__deny" type="button"></button><button class="culmen-approval-request__revise" type="button"></button><button class="culmen-approval-request__always" type="button"></button></div></section>',
+    html: '<section class="culmen-approval-request" aria-labelledby="approval-title"><svg class="culmen-icon culmen-approval-request__icon" data-size="md" aria-hidden="true"><use href="#warning"></use></svg><p class="culmen-approval-request__title" id="approval-title" role="status"></p><div class="culmen-approval-request__details"></div><p class="culmen-approval-request__undo"></p><div class="culmen-approval-request__actions"><button class="culmen-approval-request__approve" type="button"></button><button class="culmen-approval-request__deny" type="button"></button><button class="culmen-approval-request__revise" type="button"></button><button class="culmen-approval-request__always" type="button"></button></div></section>',
     slots: {
       title: ".culmen-approval-request__title",
       children: ".culmen-approval-request__details",
@@ -45,6 +47,7 @@ export default defineSpec({
   cssVars: [
     "--culmen-approval-request-bg",
     "--culmen-approval-request-border",
+    "--culmen-approval-request-icon",
     "--culmen-approval-request-approve-bg",
     "--culmen-approval-request-approve-fg",
   ],

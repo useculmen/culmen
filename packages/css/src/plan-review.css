@@ -5,7 +5,11 @@
 @layer culmen.components {
   .culmen-plan-review {
     --culmen-plan-review-bg: var(--culmen-color-bg-surface);
-    --culmen-plan-review-border: var(--culmen-color-accent-bg);
+    --culmen-plan-review-border: color-mix(
+      in oklab,
+      var(--culmen-color-accent-bg) 30%,
+      var(--culmen-plan-review-bg)
+    );
     --culmen-plan-review-gap: var(--culmen-space-3);
     --culmen-annotations-border: var(--culmen-color-border-default);
     --culmen-annotations-mark: var(--culmen-color-warning-border);
@@ -15,8 +19,7 @@
     gap: var(--culmen-plan-review-gap);
     padding: var(--culmen-space-3) var(--culmen-space-4);
     border: var(--culmen-border-width-hairline) solid var(--culmen-plan-review-border);
-    border-inline-start-width: var(--culmen-focus-ring-width);
-    border-radius: var(--culmen-radius-control);
+    border-radius: calc(2 * var(--culmen-radius-control));
     background: var(--culmen-plan-review-bg);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
