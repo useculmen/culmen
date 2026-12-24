@@ -97,7 +97,7 @@ describe("parseGenerativeMarkdown", () => {
     "<Badge a={`x`} />",
     "<Badge onclick=alert />",
     "<Tabs.Item value='a' />",
-    '<Card title="never closed',
+    '<Card title="never closed>\n\nThe rest of the answer',
     `<Chart a={${"[".repeat(40)}${"]".repeat(40)}} />`,
   ])("leaves %j as text", (source) => {
     expect(outline(source).join("")).toBe(source);
@@ -137,6 +137,12 @@ describe("parseGenerativeMarkdown", () => {
     expect(outline(`Hi\n<Ca`, true)).toEqual(["Hi\n"]);
     expect(outline(`<Badge>New</Bad`, true)).toEqual([["Badge", { children: "New" }]]);
     expect(outline(`Hi <Ca`)).toEqual(["Hi <Ca"]);
+  });
+
+  test("leaves out a tag that was cut off when the person stopped the answer", () => {
+    for (const cut of [`title="So`, `data={[{ "month": "May", `, ``, `data={[1, 2]`])
+      expect(outline(`Hi\n<Chart ${cut}`)).toEqual(["Hi\n"]);
+    expect(outline(`<Card>\nIn\n<Chart data={[1,`)).toEqual([["Card", { children: ["\nIn\n"] }]]);
   });
 
   test("keeps each part's id as the answer grows", () => {

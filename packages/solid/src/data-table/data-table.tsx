@@ -7,6 +7,7 @@ import {
   deep,
   flush,
   For,
+  merge,
   onCleanup,
   Repeat,
   Show,
@@ -110,6 +111,11 @@ const matchRows = <T extends object>(own: readonly T[], plain: readonly T[]) => 
 };
 
 const placeOfRow = (_: object, index: number) => String(index);
+
+const draw = <T extends object>(view: (row: T) => JSX.Element, record: Accessor<T>) => {
+  const current = merge(record) as T;
+  return view(current);
+};
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
@@ -579,7 +585,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                                 data-nowrap={entry.nowrap ? "" : undefined}
                               >
                                 {entry.cell
-                                  ? entry.cell(record())
+                                  ? draw(entry.cell, record)
                                   : String(columnValue(record(), entry.key, entry) ?? "")}
                               </Table.Cell>
                             )}
@@ -588,7 +594,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                         <Show when={expandable()}>
                           <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
                             <Table.Cell colspan={width()}>
-                              <Show when={open()}>{props.rowDetail?.(record())}</Show>
+                              <Show when={open()}>
+                                {props.rowDetail && draw(props.rowDetail, record)}
+                              </Show>
                             </Table.Cell>
                           </Table.Row>
                         </Show>

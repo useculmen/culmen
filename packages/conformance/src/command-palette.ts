@@ -108,6 +108,26 @@ export function describeCommandPalette(render: Render, { scripted = true } = {})
       expect(document.activeElement).toBe(before);
     });
 
+    test("closes with its shortcut, and Escape clears the text before it closes", async () => {
+      await mount({ shortcut: "mod+k" });
+      await userEvent.keyboard("{Control>}k{/Control}");
+      await settle();
+      expect(isOpen(palette())).toBe(true);
+      await userEvent.keyboard("{Control>}k{/Control}");
+      await settle();
+      await animationsDone();
+      expect(isOpen(palette())).toBe(false);
+      await userEvent.keyboard("{Control>}k{/Control}");
+      await settle();
+      await userEvent.keyboard("se{Escape}");
+      expect(document.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe("");
+      expect(isOpen(palette())).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      await animationsDone();
+      expect(isOpen(palette())).toBe(false);
+    });
+
     test("ranks commands as the user types and says so when nothing matches", async () => {
       await mount({ defaultOpen: true });
       await userEvent.keyboard("settings");

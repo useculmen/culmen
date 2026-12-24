@@ -78,12 +78,13 @@ export default defineSpec({
     "--culmen-command-palette-list-height",
   ],
   keyboard: {
-    "The shortcut prop": "open or close the palette, such as mod+k",
+    "The shortcut prop":
+      "open or close the palette, such as mod+k. Over an open dialog it does nothing",
     ArrowDown: "highlight the next command",
     ArrowUp: "highlight the previous command",
     Enter: "run the highlighted command, or open its page",
     Backspace: "go back a page when the search is empty",
-    Escape: "go back a page, or close the palette on the first page",
+    Escape: "clear the text, go back a page, or close the palette on the first page",
   },
   a11y: {
     role: "dialog",

@@ -298,6 +298,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   const [text, setText] = createSignal(merged.defaultQuery ?? "");
   const [depth, setDepth] = createSignal(merged.defaultPages?.length ?? 0);
   const open = () => merged.open ?? shown();
+  const [content, setContent] = createSignal<HTMLElement>();
   const change = (next: boolean, details: ChangeDetails) => {
     merged.onOpenChange?.(next, details);
     if (details.canceled) return;
@@ -443,10 +444,15 @@ export function CommandPalette(props: CommandPaletteProps) {
   useShortcut(
     () => merged.shortcut,
     (event) => change(!open(), changeFrom("shortcut", event)),
+    () => {
+      const layer = open() ? content() : undefined;
+      return layer ? { layer } : {};
+    },
   );
   return (
     <Dialog open={open()} onOpenChange={attributed(change)} modal={!merged.inline}>
       <DialogContent
+        ref={setContent}
         class={["culmen-command-palette", merged.class]}
         aria-label={merged.label ?? t("commandPalette.label")}
         inline={merged.inline ?? false}
