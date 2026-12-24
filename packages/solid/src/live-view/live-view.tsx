@@ -1,11 +1,26 @@
-import { createEffect, createSignal, createUniqueId, omit, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  omit,
+  onSettled,
+  Show,
+  untrack,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  announce,
+  announceChanges,
   canControl,
   liveViewMessages,
   type ChangeDetails,
   type LiveViewControl,
+  screenNews,
+  screenNodes,
+  screenText,
   type LiveViewStatus,
+  type ScreenInput,
+  type ScreenNode,
   type ScreenPoint,
 } from "@culmen/core";
 import { navigationIcon, takeoverIcon } from "@culmen/icons";
@@ -15,6 +30,7 @@ import { createFocusReturn } from "../focus-return.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { ScreenTree } from "./screen-tree.tsx";
 
 export type LiveViewChangeReason = "take-over-press" | "give-back-press";
 
@@ -32,6 +48,9 @@ export interface LiveViewProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "ti
   ) => void;
   onRetry?: () => void;
   pointer?: ScreenPoint | undefined;
+  tree?: readonly ScreenNode[] | undefined;
+  focused?: string | undefined;
+  onScreenInput?: ((input: ScreenInput) => void) | undefined;
   children?: JSX.Element;
 }
 
@@ -49,6 +68,9 @@ export function LiveView(props: LiveViewProps) {
     "onControlChange",
     "onRetry",
     "pointer",
+    "tree",
+    "focused",
+    "onScreenInput",
     "children",
     "class",
     "onFocusIn",
@@ -63,16 +85,41 @@ export function LiveView(props: LiveViewProps) {
   let button: HTMLButtonElement | undefined;
   let text!: HTMLParagraphElement;
   let root!: HTMLElement;
+  const control = () => (button?.isConnected ? button : text);
   const focus = createFocusReturn(
     () => root,
     () => [status(), isHeld()],
-    () => (button?.isConnected ? button : text),
+    control,
   );
   createEffect(
     () => canControl(status()),
     (isOpen) => {
       if (!isOpen) setOwnControl("agent");
     },
+  );
+
+  const takesFocus = (node: ScreenNode) =>
+    root.contains(document.activeElement) &&
+    !!document.activeElement?.closest(".culmen-live-view__tree") &&
+    untrack(() => isHeld() && screenNodes([node]).some(({ id }) => id === props.focused));
+  let seen = untrack(() => props.tree);
+  createEffect(
+    () => props.tree,
+    (tree) => {
+      if (seen && tree)
+        for (const node of screenNews(seen, tree).filter((news) => !takesFocus(news)))
+          announce(screenText(node), {
+            topic: `${titleId}-${node.id}`,
+            level: node.role === "status" ? "full" : "brief",
+            from: root,
+          });
+      seen = tree;
+    },
+  );
+  onSettled(() =>
+    announceChanges(text, () => ({
+      priority: untrack(() => isHeld() || status() !== "running") ? "next" : "whenever",
+    })),
   );
 
   const press = (event: MouseEvent) => {
@@ -132,9 +179,24 @@ export function LiveView(props: LiveViewProps) {
         </Show>
       </div>
       <div class="culmen-live-view__screen">
-        <div class="culmen-live-view__content" inert={!isHeld()}>
+        <div
+          class="culmen-live-view__content"
+          inert={!isHeld()}
+          aria-hidden={props.tree ? "true" : undefined}
+        >
           {props.children}
         </div>
+        <Show when={props.tree}>
+          {(tree) => (
+            <ScreenTree
+              tree={tree()}
+              focused={props.focused}
+              held={isHeld()}
+              onInput={(input) => props.onScreenInput?.(input)}
+              onRelease={() => control().focus()}
+            />
+          )}
+        </Show>
         <Show when={status() === "running" && !isHeld() && props.pointer}>
           {(point) => (
             <div
