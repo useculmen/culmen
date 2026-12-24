@@ -259,12 +259,12 @@ function InvoicesScreen(props: { current: string }) {
 }
 
 export const BesideAScreen: Story = {
-  parameters: { phoneHeight: 1100 },
+  parameters: { screenshot: { width: 900, height: 640 }, phoneHeight: 1100 },
   render: () => <InvoicesScreen current="late" />,
 };
 
 export const AgentSuggestsAChange: Story = {
-  parameters: { phoneHeight: 1100 },
+  parameters: { screenshot: { width: 900, height: 720 }, phoneHeight: 1100 },
   render: () => <InvoicesScreen current="new" />,
 };
 
