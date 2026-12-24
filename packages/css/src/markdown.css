@@ -71,7 +71,7 @@
       }
     }
 
-    & a {
+    & a:not(.culmen-citation) {
       color: var(--culmen-markdown-link);
       text-decoration: underline;
       text-underline-offset: 0.2em;

@@ -7,8 +7,15 @@ export interface MarkdownMention {
   label: string;
 }
 
+export interface MarkdownCitation {
+  type: "citation";
+  id: string;
+  label: string;
+}
+
 export type MarkdownInline =
   | MarkdownMention
+  | MarkdownCitation
   | { type: "text"; text: string }
   | { type: "strong" | "emphasis" | "delete"; children: MarkdownInline[] }
   | { type: "code"; text: string }
@@ -60,9 +67,10 @@ const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
         return [{ type: "code", text: (token as Tokens.Codespan).text }];
       case "br":
         return [{ type: "break" }];
-      case "mention": {
-        const { id, label } = token as Tokens.Generic;
-        return [{ type: "mention", id, label }];
+      case "mention":
+      case "citation": {
+        const { type, id, label } = token as Tokens.Generic;
+        return [{ type: type as "mention" | "citation", id, label }];
       }
       case "link": {
         const link = token as Tokens.Link;
@@ -169,20 +177,21 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
 
 const emphasisLimit = 500;
 
-const mentionPattern = /^\[((?:\\[\s\S]|[^\\[\]])*)\]\(mention:((?:\\[\s\S]|[^\\()])*)\)/;
+const referencePattern = /^\[((?:\\[\s\S]|[^\\[\]])*)\]\((mention|cite):((?:\\[\s\S]|[^\\()])*)\)/;
 
 const unescape = (text: string) => text.replace(/\\([\s\S])/g, "$1");
 
 const { defaults } = new Marked({
   extensions: [
     {
-      name: "mention",
+      name: "reference",
       level: "inline",
       tokenizer(source) {
-        const match = mentionPattern.exec(source);
+        const match = referencePattern.exec(source);
         if (!match) return undefined;
-        const [raw, label = "", id = ""] = match;
-        return { type: "mention", raw, id: unescape(id), label: unescape(label) };
+        const [raw, label = "", scheme, id = ""] = match;
+        const type = scheme === "cite" ? "citation" : "mention";
+        return { type, raw, id: unescape(id), label: unescape(label) };
       },
     },
   ],
@@ -223,7 +232,9 @@ const endOfTarget = (source: string, from: number) => {
   return at;
 };
 
-const findOpenMention = (source: string): { start: number; label: string } | undefined => {
+const findOpenReference = (
+  source: string,
+): { start: number; label: string; target?: string } | undefined => {
   let start = -1;
   let at = 0;
   while (at < source.length) {
@@ -239,8 +250,10 @@ const findOpenMention = (source: string): { start: number; label: string } | und
       if (at + 1 === source.length) return { start, label };
       if (source[at + 1] === "(") {
         const end = endOfTarget(source, at + 2);
-        if (end >= source.length)
-          return /^(?:mention:|[a-z]*$)/.test(source.slice(at + 2)) ? { start, label } : undefined;
+        if (end >= source.length) {
+          const target = source.slice(at + 2);
+          return /^(?:mention:|cite:|[a-z]*$)/.test(target) ? { start, label, target } : undefined;
+        }
         at = end;
       }
       start = -1;
@@ -251,16 +264,20 @@ const findOpenMention = (source: string): { start: number; label: string } | und
   return start < 0 ? undefined : { start, label: source.slice(start + 1).replace(/\\$/, "") };
 };
 
-const showOpenMention = (source: string) => {
-  const open = findOpenMention(source);
-  const isMention = open && (/^[@#]/.test(open.label) || open.start === source.length - 1);
-  if (!isMention) return source;
-  const isInCode = (source.slice(0, open.start).match(/`/g)?.length ?? 0) % 2 === 1;
-  return isInCode ? source : source.slice(0, open.start) + unescape(open.label);
+const showOpenReference = (source: string) => {
+  const open = findOpenReference(source);
+  if (!open) return source;
+  const { start, label, target } = open;
+  const isCitation =
+    target?.startsWith("cite:") || (/^\d+$/.test(label) && "cite:".startsWith(target ?? ""));
+  const isMention = /^[@#]/.test(label) || start === source.length - 1;
+  if (!isCitation && !isMention) return source;
+  const isInCode = (source.slice(0, start).match(/`/g)?.length ?? 0) % 2 === 1;
+  return isInCode ? source : source.slice(0, start) + (isCitation ? "" : unescape(label));
 };
 
 export const repairMarkdown = (source: string): string => {
-  let repaired = showOpenMention(source);
+  let repaired = showOpenReference(source);
   if ((repaired.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
   const outsideCode = repaired.replace(/`[^`]*`/g, "");
   for (const marker of ["**", "~~", "__"])

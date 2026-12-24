@@ -13,7 +13,7 @@ export default defineSpec({
     "While `streaming`, a tag that is not complete shows a placeholder, and a component that is still open shows what it holds so far. A person can use a field before the rest arrives.",
     'An input whose value is bound, as in `value={{"@path": "/email"}}`, writes to `data`. Without a `data` prop the component keeps the data itself, from `defaultData` on.',
     'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
-    "A link to the `mention:` scheme shows as a mention, and `mention` draws it, as in Markdown.",
+    "A link to the `mention:` scheme shows as a mention, and `mention` draws it, as in Markdown. `citation` draws a link to the `cite:` scheme.",
     "Images, video and audio load only as far as `media` allows, as in A2uiSurface.",
     "The components load when a response first uses them. Import the stylesheet of each component that the catalog lists.",
   ],

@@ -34,6 +34,7 @@ export interface GenerativeMarkdownProps
   onMessage?: (message: A2uiRendererMessage, details: ChangeDetails) => void;
   media?: A2uiMediaPolicy;
   mention?: MarkdownProps["mention"];
+  citation?: MarkdownProps["citation"];
 }
 
 const catalogId = "generative-markdown";
@@ -48,6 +49,7 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
     "defaultData",
     "onDataChange",
     "mention",
+    "citation",
     "class",
   );
   const [entered, setEntered] = createSignal<A2uiValue>(untrack(() => props.defaultData) ?? {});
@@ -64,6 +66,7 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
           <Markdown
             streaming={toA2uiBoolean(text.node.props["streaming"])}
             mention={merged.mention}
+            citation={merged.citation}
           >
             {toA2uiText(text.node.props["text"])}
           </Markdown>
