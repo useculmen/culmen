@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { classes } from "../classes.ts";
 import { Field } from "../field/field.tsx";
 import { useFormReset } from "../form-reset.ts";
+import { textKeptByHydration } from "../hydrated.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { speakQuietly } from "../speak.ts";
 import { useTextChange } from "../text-change.ts";
@@ -98,7 +99,9 @@ export function TextArea({
           <textarea
             {...rest}
             {...control}
-            {...(value === undefined ? { defaultValue } : { value })}
+            {...(value === undefined
+              ? { defaultValue: textKeptByHydration(defaultValue ?? "") }
+              : { value })}
             ref={text.ref}
             aria-describedby={
               classes(
