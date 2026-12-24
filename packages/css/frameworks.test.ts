@@ -65,7 +65,6 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
-  listbox: ["keeps focus where the browser drops it from an option that moves"],
   locale: [
     "components use English without a provider",
     "a provider's message replaces the built-in string, and a prop still wins",

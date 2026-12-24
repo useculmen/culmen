@@ -50,7 +50,7 @@ test("keeps focus and the choice while its items change, down to an empty list",
   expect(options()).toEqual([]);
 });
 
-test("keeps focus on an option that moves, also inside its group", async () => {
+test("keeps focus where the browser drops it from an option that moves", async () => {
   const set = show<Choices>(choices("utc", "cet", "jst"), zones);
   await userEvent.click(options()[1]!);
   set(choices("gmt", "cet"));
