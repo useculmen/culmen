@@ -1,9 +1,11 @@
 import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
-import { sharedAnnouncer, type ArtifactStatus } from "@culmen/core";
+import { sharedAnnouncer, type ActivityEntry, type ArtifactStatus } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
 import { AgentPresence } from "./agent-presence/agent-presence.tsx";
 import { ApprovalRequest } from "./approval-request/approval-request.tsx";
@@ -344,6 +346,8 @@ test("a canceled call does not say that it connects", async () => {
     flushSync(pressCall);
   });
   expect(words).toEqual(["now: Allow bash?"]);
+});
+
 test("a table says that it loads, and nothing old when it has loaded", async () => {
   const set = show(false, (loading) => (
     <DataTable
@@ -409,3 +413,29 @@ test.each([false, true])(
     expect(await hear(() => set(true))).toEqual(isHidden ? [] : ["whenever: Loading results"]);
   },
 );
+
+test("the newest of several entries is read, and each failure", async () => {
+  const first: ActivityEntry[] = [{ title: "Read the test" }];
+  const more: ActivityEntry[] = [
+    ...first,
+    { title: "Fixed the loop" },
+    { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+    { title: "Trying again" },
+  ];
+  const set = show(first, (entries) => <ActivityLog entries={entries} />);
+  expect(await hear(() => set(structuredClone(more)))).toEqual([
+    "next: Tests failed, 3 of 128",
+    "whenever: Trying again",
+  ]);
+  const now = await hear(() => set([{ title: "Old", tone: "danger" }, ...more]));
+  expect(now).toHaveLength(2);
+});
+
+test("a number of results that shows up late joins the queue", async () => {
+  const set = show<number | undefined>(undefined, (count) => (
+    <FilterBar fields={[]} resultCount={count} />
+  ));
+  await hear(() => set(3));
+  const words = await hear(() => set(4));
+  expect(words.at(-1)).toBe("next: 4 results");
+});
