@@ -1,0 +1,53 @@
+import "@culmen/css/file-viewer.css";
+import { csvFixture, htmlFixture, pdfFixture } from "@culmen/conformance/file-fixtures";
+import spec from "@culmen/core/specs/file-viewer";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { chartPicture } from "../story-support/pictures.ts";
+import { FileViewer } from "./file-viewer.tsx";
+
+const meta = {
+  title: "Components/Data display/FileViewer",
+  component: FileViewer,
+  parameters: { spec },
+  args: { name: "release-notes.md" },
+  render: (args) => (
+    <div style={{ width: "min(40rem, calc(100vw - 2rem))" }}>
+      <FileViewer {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof FileViewer>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Markdown: Story = {
+  args: {
+    text: "# Release notes for 2.4\n\n- Uploads stop retrying after three attempts and say why.\n- The sidebar keeps focus when it collapses.\n\n## Upgrade\n\nNo change is needed in your app.",
+  },
+};
+
+export const Html: Story = { args: { name: "upload-report.html", text: htmlFixture } };
+
+export const HtmlSource: Story = {
+  args: { name: "upload-report.html", text: htmlFixture, view: "source" },
+};
+
+export const Pdf: Story = { args: { name: "upload-report.pdf", src: pdfFixture() } };
+
+export const Csv: Story = { args: { name: "uploads.csv", text: csvFixture } };
+
+export const Code: Story = {
+  args: {
+    name: "retry.ts",
+    text: "export const wait = (attempt: number) =>\n  new Promise((resolve) => setTimeout(resolve, 2 ** attempt * 100));\n",
+  },
+};
+
+export const Image: Story = {
+  args: { name: "failed-uploads.svg", src: chartPicture, alt: "Failed uploads per day" },
+};
+
+export const NoPreview: Story = {
+  args: { name: "report.docx", src: "https://example.com/report.docx" },
+};

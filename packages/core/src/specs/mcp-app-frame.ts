@@ -15,7 +15,7 @@ export default defineSpec({
     "The app sets its own height up to `--culmen-mcp-app-frame-max-height`, and scrolls inside the frame past that. It receives the theme, the main design tokens and the locale, and hears when they change.",
     "Set `open` to false before you remove the component, so the app has a second to save its work. A change of `html`, `policy` or `sandbox` closes the app the same way and loads the new one.",
     "The sandbox page is built in and may only run scripts, whatever the app or its server asks for. This differs from the MCP Apps text, which asks for a page on another origin with `allow-same-origin`. The built-in page has no origin at all, so it needs no server and has fewer rights.",
-    "A page with a strict content security policy passes that policy on to the built-in page, and the app may not start. Such a page serves the text of `mcpAppSandbox([hostOrigin])` from another origin and gives its address as `sandbox`, which is the arrangement in the MCP Apps text. An address on the page's own origin is refused. Serve it from another site to keep the app in a separate browser process too.",
+    "A page with a strict content security policy passes that policy on to the built-in page, and the app may not start. The policy must allow `blob:` in `frame-src`. Such a page serves the text of `mcpAppSandbox([hostOrigin])` from another origin and gives its address as `sandbox`, which is the arrangement in the MCP Apps text. An address on the page's own origin is refused. Serve it from another site to keep the app in a separate browser process too.",
     "The frame shows that it failed when the app has not started after 15 seconds, and recovers when the app starts later.",
   ],
   parts: {

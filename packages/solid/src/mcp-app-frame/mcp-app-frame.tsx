@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, omit, onSettled, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { createChange, mcpAppFrameMessages, type ChangeDetails } from "@culmen/core";
+import { createChange, frameAddress, mcpAppFrameMessages, type ChangeDetails } from "@culmen/core";
 import {
   createMcpAppHost,
   mcpAppPolicy,
@@ -144,11 +144,12 @@ export function McpAppFrame(props: McpAppFrameProps) {
     };
     const timer = setTimeout(() => setState("failed"), loadTime);
     addEventListener("message", receive);
-    if (url) frame.src = url.href;
-    else frame.srcdoc = mcpAppSandbox([location.origin]);
+    const address = url?.href ?? frameAddress(mcpAppSandbox([location.origin]));
+    frame.src = address;
     app = current;
     return () => {
       clearTimeout(timer);
+      if (!url) URL.revokeObjectURL(address);
       removeEventListener("message", receive);
       if (app === current) app = undefined;
     };
