@@ -22,6 +22,7 @@ export interface Spoken {
 export interface Announcer {
   say: (text: string, options?: SpeechOptions) => () => void;
   hold: () => () => void;
+  interrupt: () => void;
   repeat: () => void;
   history: () => readonly Spoken[];
   level: () => SpeechLevel;
@@ -57,12 +58,19 @@ export function createAnnouncer(speak: Speak): Announcer {
   let past: Speech[] = [];
   let holds = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let current: { urgent: boolean; topic: unknown; from: number; until: number } | undefined;
+  let current:
+    | { urgent: boolean; topic: unknown; from: number; until: number; isCut: boolean }
+    | undefined;
+
+  const isUpdate = ({ priority, topic }: Pick<Speech, "priority" | "topic">) =>
+    topic !== undefined && topic === current?.topic && (priority === "now" || current.isCut);
+
+  const place = (speech: Speech) => rank(speech.priority) - (isUpdate(speech) ? 0.5 : 0);
 
   const freeAt = ({ priority, topic }: Speech) => {
     if (!current) return 0;
+    if (isUpdate({ priority, topic })) return 0;
     if (priority !== "now") return current.until;
-    if (topic !== undefined && topic === current.topic) return 0;
     return current.urgent ? Math.min(current.until, current.from + longestUrgentWait) : 0;
   };
 
@@ -70,7 +78,7 @@ export function createAnnouncer(speak: Speak): Announcer {
     waiting
       .filter(({ priority }) => holds === 0 || priority === "now")
       .reduce<Speech | undefined>(
-        (best, speech) => (best && rank(best.priority) <= rank(speech.priority) ? best : speech),
+        (best, speech) => (best && place(best) <= place(speech) ? best : speech),
         undefined,
       );
 
@@ -90,7 +98,13 @@ export function createAnnouncer(speak: Speak): Announcer {
       waiting = waiting.filter((other) => other !== speech);
       past = [...past, speech].slice(-kept);
       const urgent = speech.priority === "now";
-      current = { urgent, topic: speech.topic, from: now, until: now + readingTime(speech.text) };
+      current = {
+        urgent,
+        topic: speech.topic,
+        isCut: false,
+        from: now,
+        until: now + readingTime(speech.text),
+      };
       speak(speech.text, { urgent, ...(speech.lang && { lang: speech.lang }) });
     }
     schedule();
@@ -125,6 +139,11 @@ export function createAnnouncer(speak: Speak): Announcer {
         if (holds > 0) return;
         schedule();
       };
+    },
+    interrupt() {
+      if (!current) return;
+      current.isCut = true;
+      schedule();
     },
     repeat() {
       const last = past.at(-1);
@@ -241,6 +260,7 @@ export const sharedAnnouncer = (doc: Document = document): Announcer => {
     voice.place();
     holder[shared] = createAnnouncer(voice.speak);
     joinPrimitives(doc, holder[shared]);
+    doc.addEventListener("keydown", holder[shared].interrupt, { capture: true, passive: true });
   }
   return holder[shared];
 };
