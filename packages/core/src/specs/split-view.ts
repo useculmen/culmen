@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "It shows one pane at a time when it is 40rem wide or less, measured on the SplitView itself and not on the screen. --culmen-split-view-list-size sets the width of the list next to the detail.",
     "Put a button that goes back to the list in the detail, because a narrow SplitView hides the list while a record is open.",
+    "A pane that a narrow SplitView hides loses the focus. When a person opens a record, move the focus to the detail, such as its heading with tabindex -1, and when they go back, move it to the record in the list. Do it only when the pane that held the focus is hidden, so that a wide SplitView keeps the focus in the list.",
   ],
   parts: {
     root: { element: "div" },
