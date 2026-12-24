@@ -73,6 +73,8 @@ test("finds emoji by the start of each word, with the name before other words", 
   expect(found("heart")[0]).toContain("heart");
   expect(found("rocket")[0]).toBe("rocket");
   expect(found("pizza")[0]).toBe("pizza");
+  expect(found("thumbsup")).toEqual(["thumbs up"]);
+  expect(found("heart").slice(0, 8)).toContain("red heart");
   expect(found("  ")).toEqual([]);
   expect(found("nothing like this")).toEqual([]);
 });
