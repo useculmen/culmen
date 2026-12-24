@@ -1,9 +1,8 @@
 import {
   answerValue,
-  formFrom,
+  askedIn,
   messageChanges,
   planChanges,
-  questionFrom,
   type PlanEntry,
   type RunChange,
 } from "../engines/runs/changes.ts";
@@ -22,7 +21,6 @@ import {
   type RunStatus,
 } from "../engines/runs/index.ts";
 import { patch } from "../message-fold.ts";
-import type { FormField } from "../request-form.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
@@ -76,9 +74,6 @@ const approvalField = ({ reason, responseSchema }: AgUiInterrupt): string | true
     : undefined;
 };
 
-const hasFormat = ([field]: readonly FormField[]) =>
-  field !== undefined && !["text", "choice", "choices"].includes(field.type);
-
 const requestFrom = (
   id: string,
   interrupt: AgUiInterrupt,
@@ -92,14 +87,8 @@ const requestFrom = (
     .find((part) => part.type === "tool-call" && part.id === toolCallId);
   const title = message ?? (tool?.type === "tool-call" ? tool.tool : undefined) ?? reason ?? id;
   const approves = approvalField(interrupt);
-  const fields = approves === undefined ? formFrom(responseSchema) : undefined;
-  const question =
-    approves === undefined && (!fields || !hasFormat(fields))
-      ? questionFrom(responseSchema)
-      : undefined;
-  if (question)
-    return { kind: "question", id, title, ...question, source: { ...question.source, ...source } };
-  if (fields) return { kind: "form", id, title, fields, source };
+  const asked = approves === undefined ? askedIn(responseSchema) : undefined;
+  if (asked) return { id, title, ...asked, source: { ...asked.source, ...source } };
   return {
     kind: "approval",
     id,

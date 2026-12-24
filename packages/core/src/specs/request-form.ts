@@ -18,7 +18,7 @@ export default defineSpec({
     "A field starts from its `value`, which the agent can suggest. A text of several lines gets a larger field.",
     "Submit checks every field. When one is wrong, the form says so under the field, moves focus to the first one and sends nothing. When focus is already there, a screen reader hears the problem. The message goes away when the person changes that field.",
     "`min` and `max` limit a number, how many characters a text has, or how many choices are taken.",
-    "`formFrom` from `@culmen/core/engines/runs` reads the fields from a JSON Schema. It returns nothing when a required field cannot be drawn, such as an object. The AG-UI adapter does this for an agent that asks for several values. The run log refuses an answer that does not fit the fields.",
+    "`formFrom` from `@culmen/core/engines/runs` reads the fields from a JSON Schema. It returns nothing when a required field cannot be drawn, such as an object. The AG-UI and Agent Client Protocol adapters do this for an agent that asks for several values. The run log refuses an answer that does not fit the fields.",
     "Disable a form that has been answered.",
   ],
   parts: {
