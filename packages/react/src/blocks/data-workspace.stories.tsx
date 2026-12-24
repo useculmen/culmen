@@ -20,7 +20,6 @@ import {
   firstViews,
   groupings,
   openOrders,
-  showChange,
   statusVariant,
   type Arrangement,
   type Order,
@@ -28,19 +27,15 @@ import {
   type SavedView,
   type Shown,
   type Status,
+  viewText,
 } from "@culmen/conformance/samples/data-workspace";
 import { clearHash } from "@culmen/conformance/samples/hash-url";
 import { blocks } from "@culmen/core";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import type { DataTableSort } from "@culmen/core/data-table";
-import {
-  createOperator,
-  defineAction,
-  type AppState,
-  type Operator,
-} from "@culmen/core/engines/bridge";
+import { createOperator, defineAction, type AppState } from "@culmen/core/engines/bridge";
 import { offerGrid } from "@culmen/core/engines/grid";
-import { isWaiting, type StagedChange } from "@culmen/core/engines/operate";
+import type { StagedChanges } from "@culmen/core/engines/operate";
 import type { GridFilter } from "@culmen/core/filter";
 import { urlFilters, urlSort, urlText } from "@culmen/core/url-state";
 import { useEffect, useState } from "react";
@@ -75,20 +70,23 @@ const edge = "var(--culmen-space-4)";
 
 interface WorkspaceState {
   views: readonly SavedView[];
-  waiting: readonly StagedChange[];
+  agentChanges: StagedChanges | undefined;
   said: string;
 }
 
 const createWorkspace = (initial: Partial<Place>) => {
   const { source, staged } = openOrders();
-  const store = createHashStore<WorkspaceState>({ views: firstViews, waiting: [], said: "" });
+  const store = createHashStore<WorkspaceState>({
+    views: firstViews,
+    agentChanges: undefined,
+    said: "",
+  });
   const { get, set } = store;
   const viewParam = store.param("view", urlText(initial.view ?? "all"));
   const filters = store.param("filter", changedOnly(urlFilters, initial.filters));
   const sort = store.param("sort", changedOnly(urlSort, initial.sort));
   const group = store.param("group", changedOnly(urlText(), initial.groupBy));
   let switcher: HTMLElement | null = null;
-  let operator: Operator | undefined;
 
   const view = () => {
     const { views } = get();
@@ -138,6 +136,7 @@ const createWorkspace = (initial: Partial<Place>) => {
   const arrangementState: AppState<Shown> = {
     key: "view",
     label: "View",
+    text: viewText,
     read: () => ({ view: view().value, ...shown() }),
     write: ({ view: next, ...arranged }) => {
       const saved = get().views.find(({ value }) => value === next)!;
@@ -184,13 +183,10 @@ const createWorkspace = (initial: Partial<Place>) => {
       finish(`${label} is saved`);
     },
     reset: () => finish(`${view().label} is back to how it was saved`),
-    keep: (ids: readonly string[]) => void operator!.changes.keep(ids),
-    undo: (ids: readonly string[]) => void operator!.changes.undo(ids),
     connect: () => {
       const made = createOperator();
       const { changes, offer, destroy } = made;
-      operator = made;
-      changes.subscribe(() => set({ waiting: changes.changes().filter(isWaiting) }));
+      set({ agentChanges: changes });
       const { showView, groupBy } = blocks["data-workspace"].actions;
       offer({
         showView: defineAction(
@@ -273,16 +269,8 @@ function ViewChanged({ workspace }: WorkspaceProps) {
 }
 
 function AgentChanges({ workspace }: WorkspaceProps) {
-  const waiting = useScreen(workspace, () => workspace.get().waiting);
-  if (waiting.length === 0) return null;
-  return (
-    <ChangeReview
-      changes={waiting}
-      format={showChange}
-      onKeep={workspace.keep}
-      onUndo={workspace.undo}
-    />
-  );
+  const staged = useScreen(workspace, () => workspace.get().agentChanges);
+  return staged && <ChangeReview staged={staged} />;
 }
 
 function Groups({ workspace }: WorkspaceProps) {

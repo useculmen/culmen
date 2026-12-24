@@ -62,7 +62,13 @@ test("an agent arranges the orders in one call each, and the person puts it back
     total: 12,
     groupBy: "packer",
   });
-  await expect.element(page.getByText(/^Late, changed.*Group by packer$/)).toBeVisible();
+  await expect
+    .element(
+      page.getByText(
+        /^Status is To pack or Packed\. Ship by is on or before .*\. Sorted by Ship by, ascending\. Grouped by Packer$/,
+      ),
+    )
+    .toBeVisible();
   await page.getByRole("button", { name: "Undo: View" }).click();
   await expect.element(page.getByRole("combobox", { name: "Groups" })).toHaveValue("");
   await expect

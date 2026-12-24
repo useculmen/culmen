@@ -1,9 +1,10 @@
 import { type FilterField, type GridFilter } from "@culmen/core/filter";
-import type { GridView } from "@culmen/core/engines/grid";
+import { gridViewText, type GridView } from "@culmen/core/engines/grid";
 import type { AppState } from "@culmen/core/engines/bridge";
 import { urlFilters, urlSort, urlText, type UrlCodec } from "@culmen/core/url-state";
 import { createUrlState } from "@culmen/solid/url-state";
 import { createMemo } from "solid-js";
+import { columns } from "./columns.tsx";
 import { dayFromToday, deliveries, packers, statuses } from "./sample.ts";
 
 export interface Arrangement extends Pick<GridView, "sorts" | "groupBy"> {
@@ -91,6 +92,7 @@ export const createView = () => {
   const state: AppState<Shown> = {
     key: "view",
     label: "View",
+    text: gridViewText(columns, { views: savedViews }),
     read: shown,
     write: ({ view, ...next }) => {
       open(view);

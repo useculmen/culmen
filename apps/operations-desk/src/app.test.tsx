@@ -100,3 +100,20 @@ test("the assistant opens the list without taking the focus from the prompt", as
   await expect.element(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
   await expect.element(prompt).toHaveFocus();
 });
+
+test("the person sees how the assistant arranged the orders, and undoes it", async () => {
+  open();
+  await page.getByRole("button", { name: "Assistant" }).click();
+  await ask("Show the late orders");
+  const review = page.getByRole("region", { name: "1 change to review" });
+  await expect.element(review.getByRole("deletion")).toHaveTextContent("All orders");
+  await expect.element(review.getByRole("insertion")).toHaveTextContent("Late");
+  expect(await screenProblems()).toEqual([]);
+  await review.getByRole("button", { name: "Undo: View" }).click();
+  await expect
+    .element(page.getByRole("button", { name: "All orders" }))
+    .toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("region", { name: "Nothing left to review" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByText("Nothing left to review")).not.toBeInTheDocument();
+});
