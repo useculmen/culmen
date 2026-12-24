@@ -1,6 +1,7 @@
 "use client";
 
 import { attributeChange, dialogMessages } from "@culmen/core";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import { closeIcon } from "@culmen/icons";
 import {
   Dialog as DialogRoot,
@@ -10,9 +11,10 @@ import {
   DialogTitle as DialogTitlePart,
   DialogTrigger as DialogTriggerPart,
 } from "@ui-sdk/react/dialog";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, use, useEffect, useMemo, useState } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { mergeRefs } from "../refs.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ScrollBody } from "../scroll-body.tsx";
@@ -43,7 +45,7 @@ export function Root({ closeOnOutsidePress, onOpenChange, ...rest }: DialogRootP
 }
 
 function StartUnchanged() {
-  const setChanged = useContext(Changed);
+  const setChanged = use(Changed);
   useEffect(() => setChanged(false), [setChanged]);
   return null;
 }
@@ -80,12 +82,15 @@ export function Content({
   closeLabel,
   children,
   onInput,
+  ref,
   ...rest
 }: DialogContentProps) {
-  const setChanged = useContext(Changed);
+  const attach = useMemo(() => mergeRefs<HTMLDivElement | null>(ignoreEarlierEnter, ref), [ref]);
+  const setChanged = use(Changed);
   return (
     <DialogContentPart
       {...rest}
+      ref={attach}
       className={classes("culmen-dialog", className)}
       data-size={size}
       onInput={(event) => {

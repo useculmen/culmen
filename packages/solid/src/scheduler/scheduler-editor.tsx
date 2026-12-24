@@ -30,7 +30,7 @@ export interface SchedulerEditorProps {
   resourceLabel?: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused" | "asks";
   onClose: (event: Event | undefined) => void;
-  children?: JSX.Element;
+  children?: (close: () => void) => JSX.Element;
 }
 
 type FieldName = "resource" | "start" | "startTime" | "end" | "endTime";
@@ -96,14 +96,14 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
           : `${next.end}T${next.endTime}`;
     const zone = { timeZone: props.timeZone };
     const length = (readTime(end, zone) ?? 0) - (readTime(start, zone) ?? 0);
-    if (next.allDay ? length < 0 : length <= 0) {
+    if (!props.event.keepsLength && (next.allDay ? length < 0 : length <= 0)) {
       setProblem("order");
       return;
     }
     const request = {
       event: props.event.id,
       start,
-      end,
+      ...(!props.event.keepsLength && { end }),
       ...(owner() !== props.event.resource && owner() !== "" && { resource: owner() }),
     };
     if (props.onMove(request, event) === "refused") {
@@ -125,7 +125,7 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
       >
         <Popover.Title>{props.event.title}</Popover.Title>
         <Popover.Description>{props.when}</Popover.Description>
-        {props.children}
+        {props.children?.(() => void controller.close())}
         <Show when={props.editable && fields()}>
           {(shown) => (
             <form class="culmen-scheduler__form" onSubmit={submit}>
@@ -147,6 +147,10 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
                 label={t("scheduler.startDate")}
                 {...language()}
                 value={shown().start}
+                invalid={props.event.keepsLength === true && problem() !== null}
+                error={
+                  props.event.keepsLength && problem() ? t(`scheduler.${problem()!}`) : undefined
+                }
                 onValueChange={set("start")}
               />
               <Show when={!shown().allDay}>
@@ -157,23 +161,25 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
                   onValueChange={set("startTime")}
                 />
               </Show>
-              <DatePicker
-                size="sm"
-                label={t("scheduler.endDate")}
-                {...language()}
-                value={shown().end}
-                invalid={problem() !== null}
-                error={problem() ? t(`scheduler.${problem()!}`) : undefined}
-                onValueChange={set("end")}
-              />
-              <Show when={!shown().allDay}>
-                <TimeField
+              <Show when={!props.event.keepsLength}>
+                <DatePicker
                   size="sm"
-                  label={t("scheduler.endTime")}
-                  value={shown().endTime}
+                  label={t("scheduler.endDate")}
+                  {...language()}
+                  value={shown().end}
                   invalid={problem() !== null}
-                  onValueChange={set("endTime")}
+                  error={problem() ? t(`scheduler.${problem()!}`) : undefined}
+                  onValueChange={set("end")}
                 />
+                <Show when={!shown().allDay}>
+                  <TimeField
+                    size="sm"
+                    label={t("scheduler.endTime")}
+                    value={shown().endTime}
+                    invalid={problem() !== null}
+                    onValueChange={set("endTime")}
+                  />
+                </Show>
               </Show>
               <Button type="submit" size="sm">
                 {t("scheduler.save")}

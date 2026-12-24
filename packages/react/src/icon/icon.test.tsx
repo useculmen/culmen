@@ -1,10 +1,10 @@
 import "@culmen/css/icon.css";
 import { describeIcon } from "@culmen/conformance/icon";
-import { copiedIcon, copyIcon, deleteIcon, type IconSource } from "@culmen/icons";
+import { copiedIcon, copyIcon, deleteIcon, fileTypeIcon, type IconSource } from "@culmen/icons";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
-import { mount } from "../story-support/mount.tsx";
+import { mount, mountWith } from "../story-support/mount.tsx";
 import { Icon } from "./icon.tsx";
 
 describeIcon(({ label, class: className, ...props }, container) =>
@@ -60,6 +60,25 @@ test("keeps the shapes two icons share and brings in the others", async () => {
   expect(kept[0]!.dataset["enter"]).toBeUndefined();
   expect(getComputedStyle(drawn().at(-1)!).animationName).toBe("culmen-icon-draw");
   await expect.poll(() => container.querySelector("[data-enter]")).toBeNull();
+  dispose();
+  container.remove();
+});
+
+test("draws a file's type in its own color, or in one the app sets", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith<IconSource>(
+    "close",
+    (icon) => <Icon icon={icon} label="Dockerfile" />,
+    container,
+  );
+  await expect.poll(() => container.querySelector("path")).not.toBeNull();
+  set(fileTypeIcon("app/Dockerfile", "filled"));
+  await expect.poll(() => container.querySelectorAll("path").length).toBe(2);
+  const page = () => getComputedStyle(container.querySelector("path")!).fill;
+  const own = page();
+  container.style.setProperty("--culmen-icon-file", "currentColor");
+  expect(page()).not.toBe(own);
+  expect(page()).toBe(getComputedStyle(container).color);
   dispose();
   container.remove();
 });

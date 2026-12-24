@@ -145,3 +145,17 @@ test("calls the app's own onInput on the content", async () => {
   await userEvent.type(input()!, "B");
   expect(onInput).toHaveBeenCalledOnce();
 });
+
+test("a body keeps the tabindex an app gives it", async () => {
+  dispose = mount(
+    <Dialog.Root defaultOpen>
+      <Dialog.Content>
+        <Dialog.Title>Terms</Dialog.Title>
+        <Dialog.Body tabIndex={-1}>Short text</Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>,
+    document.body,
+  );
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+  expect(document.querySelector(".culmen-dialog__body")!.getAttribute("tabindex")).toBe("-1");
+});

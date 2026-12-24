@@ -1,6 +1,7 @@
 "use client";
 
 import { attributeChange } from "@culmen/core";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import {
   AlertDialog as AlertDialogRoot,
   AlertDialogClose as AlertDialogClosePart,
@@ -9,8 +10,10 @@ import {
   AlertDialogTitle as AlertDialogTitlePart,
   AlertDialogTrigger as AlertDialogTriggerPart,
 } from "@ui-sdk/react/alert-dialog";
+import { useMemo } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { mergeRefs } from "../refs.ts";
 import { ScrollBody } from "../scroll-body.tsx";
 import type {
   AlertDialogActionsProps,
@@ -39,8 +42,15 @@ export function Close({ variant, danger, size, className, ...rest }: AlertDialog
   return <AlertDialogClosePart {...rest} {...buttonLook({ variant, danger, size, className })} />;
 }
 
-export function Content({ className, ...rest }: AlertDialogContentProps) {
-  return <AlertDialogContentPart {...rest} className={classes("culmen-alert-dialog", className)} />;
+export function Content({ className, ref, ...rest }: AlertDialogContentProps) {
+  const attach = useMemo(() => mergeRefs<HTMLDivElement | null>(ignoreEarlierEnter, ref), [ref]);
+  return (
+    <AlertDialogContentPart
+      {...rest}
+      ref={attach}
+      className={classes("culmen-alert-dialog", className)}
+    />
+  );
 }
 
 export function Title({ className, children }: AlertDialogTextProps) {

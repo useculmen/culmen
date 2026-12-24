@@ -174,16 +174,23 @@
     white-space: nowrap;
 
     &[data-major] {
+      display: flex;
+      flex-wrap: wrap;
       inset-block: 0 50%;
+      overflow-y: clip;
       padding-block-start: var(--culmen-space-1);
       border-inline-start: var(--culmen-border-width-hairline) solid var(--culmen-gantt-rule);
       color: var(--culmen-color-fg-default);
       font-weight: var(--culmen-font-weight-medium);
+
+      &::before {
+        block-size: 100%;
+        content: "";
+      }
     }
   }
 
   .culmen-gantt__period {
-    display: inline-block;
     position: sticky;
     inset-inline-start: calc(var(--culmen-gantt-name-size) + var(--culmen-space-1));
   }

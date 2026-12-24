@@ -6,6 +6,7 @@
   },
   "include": [
     "src",
+    "*.ts",
     ".storybook/*",
     "../../vitest.config.ts",
     "../conformance/src/virtual-a2ui-pages.d.ts"

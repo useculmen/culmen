@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { Dynamic, isServer, type JSX } from "@solidjs/web";
 import { attributeChange, createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
   clockOf,
@@ -8,6 +8,7 @@ import {
   readTime,
   scheduleViews,
   stepDate,
+  type EventMove,
   type EventMoveRequest,
   type ScheduleChangeDetails,
   type ScheduledEvent,
@@ -27,6 +28,7 @@ import {
   untrack,
   type Component,
 } from "solid-js";
+import { sharedConfig } from "solid-js/internal";
 import { Button } from "./button/button.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
@@ -50,7 +52,8 @@ export interface ScheduleProps<T extends ScheduledEvent> {
   now?: string;
   editable?: boolean | ((event: T) => boolean);
   toolbar?: JSX.Element;
-  children?: (event: T) => JSX.Element;
+  onEventPress?: (event: T, details: ChangeDetails) => void;
+  children?: (event: T, popover: { close: () => void }) => JSX.Element;
 }
 
 export const sameFields = <T extends object>(one: T | undefined, other: T | undefined) =>
@@ -65,9 +68,14 @@ export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
 export const press = (event: MouseEvent) =>
   createChange("press", { source: event.detail === 0 ? "keyboard" : "mouse", event });
 
+const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
   const { locale } = useMessages(schedulerMessages);
-  const timeZone = () => props.timeZone ?? "UTC";
+  const [ownZone, setOwnZone] = createSignal(
+    sharedConfig.hydrating || isServer ? "UTC" : localZone(),
+  );
+  const timeZone = () => props.timeZone ?? ownZone();
   const zone = () => ({ timeZone: timeZone() });
 
   const [clock, setClock] = createSignal<number | undefined>(undefined);
@@ -76,13 +84,11 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     const time = now();
     return time === undefined ? undefined : clockOf(time, zone()).date;
   });
-  const [ownDate, setOwnDate] = createSignal(
-    untrack(
-      () =>
-        props.defaultDate ??
-        clockOf(readTime(props.now ?? Date.now(), zone()) ?? Date.now(), zone()).date,
-    ),
-  );
+  const [ownDate, setOwnDate] = createSignal<string | undefined>(untrack(() => props.defaultDate));
+  const firstDate = createMemo(() => {
+    const time = untrack(() => (props.now === undefined ? undefined : readTime(props.now, zone())));
+    return clockOf(time ?? Date.now(), zone()).date;
+  });
   const [ownView, setOwnView] = createSignal<ScheduleView>(
     untrack(() => props.defaultView ?? "week"),
   );
@@ -91,6 +97,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
   );
   const events = () => props.events ?? ownEvents();
   onSettled(() => {
+    setOwnZone(localZone());
     if (props.now !== undefined) return;
     setClock(Date.now());
     const timer = setInterval(() => setClock(Date.now()), 60_000);
@@ -101,6 +108,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
   const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
   const [Editor, setEditor] = createSignal<Component<SchedulerEditorProps> | null>(null);
 
+  let last: EventMove | undefined;
   const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
   const format = createMemo(() => formatEvents({ ...zone(), locale: locale() }));
 
@@ -110,7 +118,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     now,
     today,
     events,
-    date: () => props.date ?? ownDate(),
+    date: () => props.date ?? ownDate() ?? firstDate(),
     view: () => props.view ?? ownView(),
     views: () => props.views ?? scheduleViews,
     byId,
@@ -122,6 +130,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
       details: D,
     ): "moved" | "same" | "refused" | "asks" => {
       const result = request && moveEvent(events(), request, zone());
+      last = result?.move;
       if (!result) return "same";
       let asks = false;
       const ask = () => {
@@ -137,6 +146,16 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
       setOwnEvents(result.events);
       return "moved";
     },
+    landed: () => {
+      const event = last && byId().get(last.event);
+      return event &&
+        last &&
+        (event.start !== last.from.start ||
+          event.end !== last.from.end ||
+          event.resource !== last.from.resource)
+        ? event
+        : undefined;
+    },
     setDate: (next: string, details: ChangeDetails) => {
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
@@ -149,7 +168,10 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     setOpened,
     anchor,
     Editor,
-    open: (event: string, from: HTMLElement) => {
+    open: (event: string, from: HTMLElement, pressed: MouseEvent) => {
+      const details = press(pressed);
+      props.onEventPress?.(byId().get(event)!, details);
+      if (details.canceled) return;
       setAnchor(from);
       setOpened(event);
       if (untrack(Editor)) return;
@@ -207,7 +229,7 @@ export function EventButton(props: {
   startsBefore: boolean | undefined;
   endsAfter: boolean | undefined;
   resizable: boolean;
-  onOpen: (target: HTMLElement) => void;
+  onOpen: (target: HTMLElement, pressed: MouseEvent) => void;
 }) {
   return (
     <button
@@ -220,7 +242,7 @@ export function EventButton(props: {
       data-tone={props.event.tone ?? "neutral"}
       data-starts-before={props.startsBefore ? "" : undefined}
       data-ends-after={props.endsAfter ? "" : undefined}
-      onClick={(pressed) => props.onOpen(pressed.currentTarget)}
+      onClick={(pressed) => props.onOpen(pressed.currentTarget, pressed)}
     >
       <Show when={props.resizable && !props.startsBefore}>
         <span class="culmen-scheduler__edge" data-span-edge="start" />
@@ -310,11 +332,11 @@ export function ScheduleDetails<T extends ScheduledEvent>(props: {
   resourceLabel?: string;
   returnTo: (event: string) => HTMLElement | undefined;
   onClose?: (cause: Event | undefined) => void;
-  children: ((event: T) => JSX.Element) | undefined;
+  children: ScheduleProps<T>["children"];
 }) {
-  const content = (event: () => T) => {
+  const content = (event: () => T, close: () => void) => {
     const current = merge(event) as T;
-    return props.children?.(current);
+    return props.children?.(current, { close });
   };
   return (
     <Show when={props.schedule.Editor()}>
@@ -344,7 +366,7 @@ export function ScheduleDetails<T extends ScheduledEvent>(props: {
                     if (props.schedule.opened() === opened) props.schedule.setOpened(null);
                   }}
                 >
-                  {content(event)}
+                  {(close: () => void) => content(event, close)}
                 </Dynamic>
               )}
             </Show>

@@ -26,9 +26,18 @@ import {
   WaterfallRowHeader,
   type WaterfallDataItem,
 } from "@ui-sdk/react/waterfall";
-import { memo, useMemo, useState, type CSSProperties } from "react";
+import {
+  createContext,
+  memo,
+  use,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
+import { sameProps, useKeptCallback } from "../use-kept.ts";
 import { useMessages } from "../locale/locale.tsx";
 import type { RunTimelineProps } from "./types.ts";
 
@@ -108,6 +117,34 @@ const TimelineRow = memo(
     (before.row === after.row || keepRunRows([before.row], [after.row])[0] === before.row),
 );
 
+const Shown = createContext<{ rows: readonly RunTimelineRow[]; start: number; end: number }>({
+  rows: [],
+  start: 0,
+  end: 0,
+});
+
+function TimelineRows() {
+  const { rows, start, end } = use(Shown);
+  return (
+    <>
+      {rows.map((row) => (
+        <TimelineRow
+          key={row.id}
+          row={row}
+          start={start}
+          end={row.spans.some((span) => span.end === undefined) ? end : start}
+        />
+      ))}
+    </>
+  );
+}
+
+type Change<Name extends keyof ComponentProps<typeof Waterfall>> = NonNullable<
+  ComponentProps<typeof Waterfall>[Name]
+>;
+
+const KeptWaterfall = memo(Waterfall, sameProps);
+
 export function RunTimeline({
   items,
   start: givenStart,
@@ -148,6 +185,15 @@ export function RunTimeline({
   const wanted = givenTime ?? moved;
   const time = wanted === undefined ? undefined : Math.min(end, Math.max(start, wanted)) - start;
 
+  const changeValue = useKeptCallback<Change<"onValueChange">>((next, details) =>
+    onValueChange?.(next, attributeChange(details)),
+  );
+  const changeExpanded = useKeptCallback<Change<"onExpandedChange">>((next, given) => {
+    const details = attributeChange(given);
+    onExpandedChange?.(next, details);
+    if (!details.canceled) setOpened(new Map(branches.map(({ id }) => [id, next.includes(id)])));
+  });
+
   return (
     <div
       {...rest}
@@ -185,30 +231,25 @@ export function RunTimeline({
           />
         )}
       </div>
-      <Waterfall
-        className="culmen-run-timeline__rows"
-        {...(labelledBy
-          ? { "aria-labelledby": labelledBy }
-          : { "aria-label": label || t("runTimeline.label") })}
-        items={entries}
-        {...(value === undefined
-          ? defaultValue === undefined
-            ? {}
-            : { defaultValue }
-          : { value })}
-        onValueChange={(next, details) => onValueChange?.(next, attributeChange(details))}
-        expanded={[...expanded]}
-        onExpandedChange={(next, given) => {
-          const details = attributeChange(given);
-          onExpandedChange?.(next, details);
-          if (!details.canceled)
-            setOpened(new Map(branches.map(({ id }) => [id, next.includes(id)])));
-        }}
-      >
-        {rows.map((row) => (
-          <TimelineRow key={row.id} row={row} start={start} end={end} />
-        ))}
-      </Waterfall>
+      <Shown value={{ rows, start, end }}>
+        <KeptWaterfall
+          className="culmen-run-timeline__rows"
+          {...(labelledBy
+            ? { "aria-labelledby": labelledBy }
+            : { "aria-label": label || t("runTimeline.label") })}
+          items={entries}
+          {...(value === undefined
+            ? defaultValue === undefined
+              ? {}
+              : { defaultValue }
+            : { value })}
+          onValueChange={changeValue}
+          expanded={[...expanded]}
+          onExpandedChange={changeExpanded}
+        >
+          <TimelineRows />
+        </KeptWaterfall>
+      </Shown>
       {time !== undefined && (
         <div className="culmen-run-timeline__playhead" aria-hidden="true">
           <span

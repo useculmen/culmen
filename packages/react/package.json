@@ -23,7 +23,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node build.ts",
     "prepack": "pnpm build && node ../mcp/scripts/agent-files.ts",
     "postpack": "node ../mcp/scripts/agent-files.ts --clean",
     "storybook": "storybook dev --port 6007",
@@ -37,14 +37,17 @@
     "@ui-sdk/react": "catalog:"
   },
   "devDependencies": {
+    "@babel/core": "catalog:",
     "@culmen/conformance": "workspace:*",
     "@culmen/mcp": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/react-vite": "catalog:",
+    "@types/babel__core": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "catalog:"

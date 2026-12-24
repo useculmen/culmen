@@ -1,0 +1,20 @@
+import { globSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { transformWithOxc } from "vite";
+import { compile } from "./compiler.ts";
+
+const sources = join(import.meta.dirname, "src");
+const output = join(import.meta.dirname, "dist");
+
+for (const built of globSync("**/*.js", { cwd: output })) {
+  const path = built.replace(/js$/, "ts");
+  const source = join(sources, globSync([path, `${path}x`], { cwd: sources })[0]!);
+  const compiled = await compile(source, readFileSync(source, "utf8"));
+  const { code } = await transformWithOxc(compiled.code, source, {
+    jsx: { runtime: "automatic", development: false },
+  });
+  writeFileSync(
+    join(output, built),
+    code.replaceAll(/((?:\bfrom |\bimport\(?|\bimport )"\.[^"]+)\.tsx?"/g, '$1.js"'),
+  );
+}

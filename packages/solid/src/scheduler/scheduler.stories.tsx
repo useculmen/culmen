@@ -55,6 +55,7 @@ const meta = {
     "aria-label": "Team calendar",
     defaultEvents: few,
     defaultDate: "2027-03-22",
+    timeZone: "UTC",
     now: "2027-03-23T10:20",
   },
   render: (args) => (

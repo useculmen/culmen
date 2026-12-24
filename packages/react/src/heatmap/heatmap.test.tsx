@@ -69,15 +69,13 @@ test("neither measures nor formats again for equal data, and formats only a chan
     ),
     document.body,
   );
-  const ends = 2;
   vi.mocked(heatmapLayout).mockClear();
   format.mockClear();
   set([row("North", 1), row("South", 5), row("West", 9)]);
   expect(heatmapLayout).not.toHaveBeenCalled();
-  expect(format).toHaveBeenCalledTimes(ends);
-  format.mockClear();
+  expect(format).not.toHaveBeenCalled();
   set([row("North", 1), row("South", 6), row("West", 9)]);
-  expect(format).toHaveBeenCalledTimes(ends + 1);
+  expect(format).toHaveBeenCalledTimes(1);
   format.mockRestore();
   dispose();
 });

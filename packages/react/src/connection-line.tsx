@@ -3,7 +3,7 @@
 import { connectionMessages } from "@culmen/core";
 import type { RunConnection } from "@culmen/core/engines/runs";
 import { wifiOffIcon } from "@culmen/icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Icon } from "./icon/icon.tsx";
 import { LiveRegion } from "./live-region/live-region.tsx";
 import { useMessages } from "./locale/locale.tsx";
@@ -30,22 +30,22 @@ export function ConnectionLine({
       setSpoken(spoken && "live");
     }
   }
-  const latest = useRef(connection);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const showNow = useEffectEvent(() => setShown(connection));
 
   useEffect(() => {
     const stop = () => {
       clearTimeout(timer.current);
       timer.current = undefined;
     };
-    latest.current = connection;
     if (connection === "live") {
       stop();
     } else if (shown !== "live" || timer.current === undefined) {
       stop();
       timer.current = setTimeout(() => {
         timer.current = undefined;
-        setShown(latest.current);
+        showNow();
       }, shownAfter);
     }
   }, [connection, shown]);

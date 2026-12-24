@@ -7,6 +7,7 @@ import type { CDPSession, Page } from "playwright";
 import { createServer, type Plugin, type PluginOption, type ViteDevServer } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
+import { reactCompiler } from "./packages/react/compiler.ts";
 
 type RenderStory = (
   path: string,
@@ -89,7 +90,7 @@ const storyRenderer = (plugins: PluginOption[]): BrowserCommand<Parameters<Rende
 
 const renderSolidStory = storyRenderer([solid({ ssr: true })]);
 
-const renderReactStory = storyRenderer([]);
+const renderReactStory = storyRenderer([reactCompiler()]);
 
 const browser = (renderStoryOnServer = renderSolidStory) => ({
   enabled: true,
@@ -256,6 +257,7 @@ const reactDeps = {
     "react",
     "react/jsx-runtime",
     "react/jsx-dev-runtime",
+    "react/compiler-runtime",
     "react-dom",
     "react-dom/client",
     "react-dom/server",
@@ -373,10 +375,11 @@ export default defineConfig({
       },
       {
         root: "packages/react",
-        plugins: [pagesFromSurfaces("react"), direct],
+        plugins: [pagesFromSurfaces("react"), reactCompiler(), direct],
         optimizeDeps: reactDeps,
         test: {
           name: "react",
+          setupFiles: ["src/story-support/drawn.ts"],
           include: ["src/**/*.test.tsx"],
           browser: browser(renderReactStory),
           provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
@@ -385,8 +388,17 @@ export default defineConfig({
       {
         root: "packages/react",
         optimizeDeps: { ...reactDeps, entries: storyEntries },
-        plugins: [storiesAsTests("test-stories", "test-hydration"), direct],
-        test: { ...storyProject, name: "react-stories", browser: browser(renderReactStory) },
+        plugins: [
+          storiesAsTests("test-stories", "test-hydration", "test-draws"),
+          reactCompiler(),
+          direct,
+        ],
+        test: {
+          ...storyProject,
+          name: "react-stories",
+          setupFiles: ["src/story-support/drawn.ts"],
+          browser: browser(renderReactStory),
+        },
       },
       {
         root: "packages/react",
@@ -394,7 +406,7 @@ export default defineConfig({
           ...reactDeps,
           entries: ["src/*/example.tsx", "src/story-support/test-example.tsx"],
         },
-        plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), direct],
+        plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), reactCompiler(), direct],
         test: { name: "react-examples", include: ["src/*/example.tsx"], browser: browser() },
       },
     ],
