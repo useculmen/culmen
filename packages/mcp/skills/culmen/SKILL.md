@@ -27,11 +27,11 @@ The docs that ship in `@culmen/<framework>` match the installed version:
 
 If the package has no `docs` folder, the docs site serves the same files.
 
-If the `culmen` MCP server is connected, use its tools instead, in this order:
+If the `culmen` MCP server is connected, use its tools instead, in this order. In a React app, set `framework` to `react` in the first four.
 
 1. `search_components` with one query for each part of the screen.
 2. `compare_components` when two or more results could fit.
-3. `get_component` with no sections to see the outline, then only the sections you need. In a React app, set `framework` to `react`.
+3. `get_component` with no sections to see the outline, then only the sections you need.
 4. `check_plan` on the planned tree of components and props before you write code, and fix every error.
 5. `search_icons` with one query for each icon, by what it means, such as "delete a file".
 6. `get_tokens` for the custom properties to theme or style with.
