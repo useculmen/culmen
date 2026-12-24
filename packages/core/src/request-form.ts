@@ -158,8 +158,10 @@ export const formChoice = ({ options = [] }: FormField, value: unknown): string 
 
 const typedValue = (field: FormField, typed: string): FormValue | undefined => {
   const { type, value } = field;
-  if (typed.trim() === "")
-    return type === "text" && typeof value === "string" && !field.required ? "" : undefined;
+  if (typed.trim() === "") {
+    const isCleared = type === "text" && typeof value === "string" && !field.required;
+    return isCleared && !formProblem(field, "") ? "" : undefined;
+  }
   if (type === "number" || type === "integer") return Number(typed);
   if (type === "email" || type === "url") return typed.trim();
   if (type !== "date-time") return typed;

@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { formProblem, isFormAnswer, type FormField, type FormValue } from "./request-form.ts";
+import {
+  formProblem,
+  formValues,
+  isFormAnswer,
+  type FormField,
+  type FormValue,
+} from "./request-form.ts";
 
 const options = [
   { value: "a", label: "A" },
@@ -42,4 +48,16 @@ test("refuses a value for a field nobody asked for", () => {
   expect(isFormAnswer(fields, { x: "1" })).toBe(true);
   expect(isFormAnswer(fields, { x: "1", admin: true })).toBe(false);
   expect(isFormAnswer([{ ...fields[0]!, name: "toString", required: true }], {})).toBe(false);
+});
+
+test.each<[Partial<FormField>, Record<string, FormValue>]>([
+  [{}, { x: "" }],
+  [{ min: 0 }, { x: "" }],
+  [{ min: 2 }, {}],
+  [{ required: true }, {}],
+])("a cleared text with %o answers %o", (limits, answer) => {
+  const field: FormField = { name: "x", label: "X", type: "text", value: "abc", ...limits };
+  const data = new FormData();
+  data.set("field-0", " ");
+  expect(formValues([field], data)).toEqual(answer);
 });
