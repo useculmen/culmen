@@ -250,6 +250,7 @@ export const createWriter = (
       "textsOf",
       "firstProblem",
       "callA2ui",
+      "queueA2uiLive",
       "given",
       "safeUrl",
       "a2uiMediaUrl",
@@ -632,6 +633,9 @@ export const createWriter = (
             ? [{ name: "style", code: `{ flex: "${weight} 1 0" }` }]
             : []),
           ...(live === undefined ? [] : [{ name: "aria-live", text: live }]),
+          ...(live === undefined || live === "off"
+            ? []
+            : [{ name: "ref", code: helper("queueA2uiLive") }]),
           ...(hides === undefined || hides.code === "false"
             ? []
             : [

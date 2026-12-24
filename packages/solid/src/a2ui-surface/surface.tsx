@@ -1,12 +1,6 @@
 import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
-import {
-  announceChanges,
-  changedBy,
-  createChange,
-  readableText,
-  type ChangeDetails,
-} from "@culmen/core";
+import { announceNews, changedBy, createChange, type ChangeDetails } from "@culmen/core";
 import {
   a2uiMediaUrl,
   resolveA2uiSurface,
@@ -78,21 +72,7 @@ function Item(item: { node: A2uiNode; host: Host }) {
   let region: HTMLDivElement | undefined;
   createEffect(live, (politeness) => {
     if (!region || !politeness || politeness === "off") return;
-    const read = () =>
-      [...region!.childNodes]
-        .map((node) => readableText(node, "[aria-hidden='true'], [hidden], [aria-live='off']"))
-        .join("");
-    let before = read();
-    return announceChanges(
-      region,
-      () => ({ level: politeness === "assertive" ? "quiet" : "brief", lasting: true }),
-      () => {
-        const text = read();
-        if (text === before) return;
-        before = text;
-        return text;
-      },
-    );
+    return announceNews(region, politeness === "assertive" ? "quiet" : "brief");
   });
   const wraps = () =>
     Object.hasOwn(item.node.props, "weight") ||

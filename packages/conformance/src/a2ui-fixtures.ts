@@ -411,6 +411,25 @@ export const a2uiFixtures: readonly A2uiSurface[] = [
       ...(JSON.parse('{"__proto__":{"a-b":"`"}}') as object),
     },
   ),
+  surface(
+    "parcel",
+    [
+      {
+        id: "root",
+        component: "Column",
+        children: ["place", "delay"],
+        "@accessibility": { live: "polite" },
+      },
+      { id: "place", component: "Text", text: { "@path": "/place" } },
+      {
+        id: "delay",
+        component: "Text",
+        text: { "@path": "/delay" },
+        "@accessibility": { live: "assertive" },
+      },
+    ],
+    { place: "In Pune", delay: "On time" },
+  ),
   surface("waiting", [
     { id: "root", component: "Column", children: ["guests", "name"] },
     { id: "guests", component: "List", children: { componentId: "guest", path: "/guests" } },

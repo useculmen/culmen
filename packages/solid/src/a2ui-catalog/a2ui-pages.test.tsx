@@ -1,6 +1,7 @@
 import { a2uiDeliveryFixture } from "@culmen/conformance/a2ui-fixtures";
 import { a2uiPageMedia } from "@culmen/conformance/a2ui-page-media";
 import { outline } from "@culmen/conformance/outline";
+import { sharedAnnouncer } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush, type Component } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
@@ -138,6 +139,17 @@ test("starts without the data that the surface lacks, and adds it as a person ty
   await userEvent.click(order);
   expect(onOrder).toHaveBeenCalledExactlyOnceWith({ address: { street: "High Street" } });
   expect(data()).toMatchObject({ home: { town: { city: "Pune" } } });
+});
+
+test("queues what changes in the live parts of a page", async () => {
+  const { container, setData } = await open("ParcelPage");
+  const live = [...container.querySelectorAll("[aria-live]")];
+  expect(live.map((part) => part.getAttribute("aria-live"))).toEqual(["off", "off"]);
+  await new Promise((done) => setTimeout(done, 50));
+  setData({ place: "In Pune", delay: "Two hours late" });
+  await expect
+    .poll(() => sharedAnnouncer().history().at(-1))
+    .toEqual({ text: "Two hours late", priority: "next" });
 });
 
 test("loads only the specs that a surface needs", async () => {

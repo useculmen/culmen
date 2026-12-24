@@ -338,3 +338,21 @@ export const announceContents = (
   follower.say();
   return follower.stop;
 };
+
+export const announceNews = (element: HTMLElement, level: SpeechLevel = "brief") => {
+  const read = () =>
+    [...element.childNodes]
+      .map((node) => readableText(node, "[aria-hidden='true'], [hidden], [aria-live='off']"))
+      .join("");
+  let before = read();
+  return announceChanges(
+    element,
+    () => ({ level, lasting: true }),
+    () => {
+      const text = read();
+      if (text === before) return;
+      before = text;
+      return text;
+    },
+  );
+};

@@ -1,3 +1,4 @@
+import { announceNews } from "../announce.ts";
 import { isSafeUrl } from "../contract.ts";
 import { a2uiBasicFunctions } from "./a2ui-functions.ts";
 import { isA2uiValidation, own, toA2uiBoolean, toA2uiNumber, toA2uiText } from "./a2ui-values.ts";
@@ -41,3 +42,20 @@ export const numberOr = <T>(value: unknown, otherwise: T): number | T =>
 
 export const safeUrl = (url: unknown): string =>
   typeof url === "string" && isSafeUrl(url) ? url : "";
+
+export const queueA2uiLive = (element: HTMLElement | null) => {
+  const politeness = element?.getAttribute("aria-live");
+  if (!element || !politeness) return;
+  element.setAttribute("aria-live", "off");
+  let stop: (() => void) | undefined;
+  const timer = setTimeout(() => {
+    if (element.isConnected)
+      stop = announceNews(element, politeness === "assertive" ? "quiet" : "brief");
+    else element.setAttribute("aria-live", politeness);
+  });
+  return () => {
+    clearTimeout(timer);
+    stop?.();
+    element.setAttribute("aria-live", politeness);
+  };
+};
