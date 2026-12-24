@@ -11,3 +11,12 @@ it.each([
 ])("names %j", (source, name) => {
   expect(diagramName(source)).toBe(name);
 });
+
+it.each(["", "title", "accTitle", "pie title"])(
+  "reads %j before many blank lines in good time",
+  (start) => {
+    const before = performance.now();
+    expect(diagramName(start + "\n".repeat(50_000))).toBeUndefined();
+    expect(performance.now() - before).toBeLessThan(1000);
+  },
+);

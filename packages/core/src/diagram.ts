@@ -74,9 +74,18 @@ export const diagramTheme = (element: Element): string => {
 
 const fixed = ["theme", "themeVariables", "themeCSS", "darkMode", "look", "fontFamily"];
 
-export const diagramName = (source: string): string | undefined =>
-  /^\s*accTitle\s*:\s*(.+)$/m.exec(source)?.[1]?.trim() ??
-  /^\s*(?:pie\s+(?:showData\s+)?)?title\s*:?\s+(.+)$/m.exec(source)?.[1]?.trim();
+const nameStarts = [/^accTitle\s*:/, /^(?:pie\s+(?:showData\s+)?)?title(?:\s*:)?(?=\s)/];
+
+export const diagramName = (source: string): string | undefined => {
+  const lines = source.split("\n").map((line) => line.trim());
+  for (const start of nameStarts)
+    for (const line of lines) {
+      const found = start.exec(line);
+      const name = found && line.slice(found[0].length).trim();
+      if (name) return name;
+    }
+  return undefined;
+};
 
 export const drawDiagram = async (
   library: DiagramLibrary,

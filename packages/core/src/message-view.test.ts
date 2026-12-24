@@ -101,3 +101,10 @@ test("indents JSON the way the browser does", () => {
   expect(readableJson(JSON.stringify(value)).code).toBe(expected);
   expect(readableJson(JSON.stringify(value, null, "\t")).code).toBe(expected);
 });
+
+test("indents a long text in good time", () => {
+  const text = JSON.stringify({ text: "!".repeat(200_000), quotes: '"\\'.repeat(50_000) });
+  const before = performance.now();
+  expect(JSON.parse(codeOf(text))).toEqual(JSON.parse(text));
+  expect(performance.now() - before).toBeLessThan(1000);
+});

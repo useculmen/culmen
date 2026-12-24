@@ -343,10 +343,10 @@ const hostileDiagrams = [
   "---\nconfig:\n  securityLevel: loose\n  theme: dark\n---\nflowchart LR\n  A --> B",
 ];
 
-const pictureOf = (element: Element) => {
+const pictureOf = async (element: Element) => {
   const { src } = element.querySelector("img")!;
   expect(src).toMatch(/^data:image\/svg\+xml,/);
-  const markup = decodeURIComponent(src.slice(src.indexOf(",") + 1));
+  const markup = await (await fetch(src)).text();
   return new DOMParser().parseFromString(markup, "image/svg+xml");
 };
 
@@ -494,13 +494,14 @@ export function describeDrawnMarkdown(renderer: RenderStream) {
       const names = performance.getEntriesByType("resource").map(({ name }) => name);
       expect(names.filter((name) => name.startsWith(address))).toEqual([]);
       expect(element.querySelector("a, svg, script, iframe")).toBeNull();
-      const picture = pictureOf(element);
+      const picture = await pictureOf(element);
       expect(picture.querySelector("script, foreignObject, style, iframe")).toBeNull();
       for (const part of picture.querySelectorAll("*")) {
         expect(part.getAttributeNames().filter((name) => name.startsWith("on"))).toEqual([]);
         expect(part.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
       }
-      expect(fills(picture).every((fill) => fill === fills(pictureOf(plain))[0])).toBe(true);
+      const [usual] = fills(await pictureOf(plain));
+      expect(fills(picture).every((fill) => fill === usual)).toBe(true);
     });
 
     test("shows a diagram that is unfinished or not valid as its source", async () => {
