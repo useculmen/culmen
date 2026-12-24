@@ -10,6 +10,7 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const mentioned: Record<string, { name: string; about: string }> = {
   ada: { name: "Ada Lovelace", about: "Owns the upload client. Reviewing until 17:00." },
@@ -29,7 +30,7 @@ const meta = {
   parameters: { spec },
   args: { children: answer },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Markdown {...args} />
     </Stack>
   ),
@@ -56,7 +57,7 @@ export const LiveStream: Story = {
   render: () => {
     const replay = createReplay(answer);
     return (
-      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
         <div>
           <ReplayButton replay={replay}>Stream the answer</ReplayButton>
         </div>
@@ -78,7 +79,7 @@ export const UnsafeLinksStayText: Story = {
 
 export const InMessage: Story = {
   render: () => (
-    <Stack gap="4" style={{ "inline-size": "22rem" }}>
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
       <Message from="user" author="You">
         {question}
       </Message>

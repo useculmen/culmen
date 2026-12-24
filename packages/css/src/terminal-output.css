@@ -93,10 +93,10 @@
   .culmen-button.culmen-terminal-output__jump {
     position: relative;
     display: flex;
-    inline-size: fit-content;
     margin-inline: auto;
     margin-block: calc((var(--culmen-size-control-sm) + var(--culmen-space-2)) * -1)
       var(--culmen-space-2);
+    border-radius: var(--culmen-button-height);
     box-shadow: var(--culmen-shadow-overlay);
   }
 

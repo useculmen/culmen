@@ -10,6 +10,7 @@ import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { followUps, question, summary } from "../story-support/retry-chat.ts";
 import { Suggestions } from "./suggestions.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Conversation/Suggestions",
@@ -21,7 +22,7 @@ const meta = {
     onSelect: fn(),
   },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <Suggestions {...args} />
     </Stack>
   ),
@@ -39,7 +40,7 @@ export const AfterTheAnswer: Story = {
   render: (args) => {
     const [asked, setAsked] = createSignal<string[]>([]);
     return (
-      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
         <Message from="user" author="You">
           {question}
         </Message>

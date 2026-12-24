@@ -9,7 +9,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/terminal-output";
-import { Button } from "../button/button.tsx";
+import { arrowDownIcon } from "@culmen/icons";
 import {
   createLines,
   FoldButton,
@@ -17,6 +17,7 @@ import {
   linesKeys,
   type LinesProps,
 } from "../code-block/lines.tsx";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type TerminalOutputSpecProps = SpecProps<typeof spec>;
@@ -109,17 +110,17 @@ export function TerminalOutput(props: TerminalOutputProps) {
         </code>
       </pre>
       <Show when={merged.follow && away()}>
-        <Button
+        <IconButton
           class="culmen-terminal-output__jump"
+          icon={arrowDownIcon}
+          aria-label={merged.jumpLabel ?? t("terminalOutput.jump")}
           variant="outline"
           size="sm"
           onClick={() => {
             scrollToEnd(viewport);
             viewport.focus({ preventScroll: true });
           }}
-        >
-          {merged.jumpLabel ?? t("terminalOutput.jump")}
-        </Button>
+        />
       </Show>
       <FoldButton lines={lines}>
         {lines.expanded()

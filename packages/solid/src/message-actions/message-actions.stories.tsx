@@ -5,15 +5,16 @@ import "@culmen/css/message-actions.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/message-actions";
 import { editIcon, pinIcon } from "@culmen/icons";
-import { createSignal } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay } from "../story-support/replay.tsx";
-import { answer, question, summary } from "../story-support/retry-chat.ts";
+import { answer, question, summary, turns } from "../story-support/retry-chat.ts";
 import { MessageActions, type MessageRating } from "./message-actions.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Conversation/MessageActions",
@@ -74,7 +75,7 @@ export const UnderTheAnswer: Story = {
     const replay = createReplay(answer);
     const [rating, setRating] = createSignal<MessageRating>(null);
     return (
-      <Stack gap="4" style={{ "inline-size": "22rem" }}>
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
         <Message from="user" author="You">
           {question}
         </Message>
@@ -100,4 +101,33 @@ export const UnderTheAnswer: Story = {
       </Stack>
     );
   },
+};
+
+export const OlderAnswersOnHover: Story = {
+  render: (args) => (
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
+      <For each={turns} keyed={(turn) => turn.text}>
+        {(turn, index) => (
+          <Show
+            when={turn().from !== "user"}
+            fallback={
+              <Message from="user" author="You">
+                {turn().text}
+              </Message>
+            }
+          >
+            <Stack gap="2">
+              <Message author="Assistant">{turn().text}</Message>
+              <MessageActions
+                {...args}
+                aria-label={`Actions for answer ${(index() + 1) / 2}`}
+                copyText={turn().text}
+                visibility={index() === turns.length - 1 ? "always" : "hover"}
+              />
+            </Stack>
+          </Show>
+        )}
+      </For>
+    </Stack>
+  ),
 };

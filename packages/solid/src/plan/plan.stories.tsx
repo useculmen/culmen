@@ -2,6 +2,7 @@ import "@culmen/css/plan.css";
 import spec from "@culmen/core/specs/plan";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Plan } from "./plan.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 
 const meta = {
   title: "Components/Agents/Plan",
@@ -17,7 +18,7 @@ const meta = {
     ],
   },
   render: (args) => (
-    <div style={{ "inline-size": "22rem" }}>
+    <div style={{ "inline-size": chatWidth }}>
       <Plan {...args} />
     </div>
   ),

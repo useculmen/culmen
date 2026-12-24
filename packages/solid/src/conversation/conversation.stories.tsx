@@ -27,6 +27,7 @@ import {
 } from "../story-support/retry-chat.ts";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { Conversation } from "./conversation.tsx";
+import { logWidth } from "../story-support/chat-width.ts";
 
 const Turns = (props: { turns: readonly Turn[] }) => (
   <For each={props.turns}>
@@ -46,7 +47,7 @@ const meta = {
   parameters: { spec },
   args: { "aria-label": "Conversation about retrying uploads" },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
+    <Stack style={{ "inline-size": logWidth, "block-size": "20rem" }}>
       <Conversation {...args}>
         <Turns turns={turns} />
       </Conversation>
@@ -64,7 +65,7 @@ export const StreamingReply: Story = {
   render: (args) => {
     const replay = createReplay(answer);
     return (
-      <Stack align="start" style={{ "inline-size": "22rem" }}>
+      <Stack align="start" style={{ "inline-size": logWidth }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
         <Stack style={{ "inline-size": "100%", "block-size": "22rem" }}>
           <Conversation {...args}>
@@ -85,7 +86,7 @@ export const StreamingReply: Story = {
 export const VirtualLongChat: Story = {
   args: { virtual: true },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
+    <Stack style={{ "inline-size": logWidth, "block-size": "20rem" }}>
       <Conversation {...args}>
         <Turns turns={longChat} />
       </Conversation>
@@ -99,7 +100,7 @@ export const AnsweredTurn: Story = {
     const [rating, setRating] = createSignal<MessageRating>(null);
     const [asked, setAsked] = createSignal<string[]>([]);
     return (
-      <Stack style={{ "inline-size": "22rem", "block-size": "32rem" }}>
+      <Stack style={{ "inline-size": logWidth, "block-size": "32rem" }}>
         <Conversation {...args}>
           <Message from="user" author="You">
             {question}

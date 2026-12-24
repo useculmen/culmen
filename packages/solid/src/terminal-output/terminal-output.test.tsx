@@ -120,7 +120,7 @@ test("jumps to the end from its button and follows again", async () => {
   const { view, jump, print, atEnd } = await follow(false);
   view.scrollTop = 0;
   await vi.waitFor(() => expect(jump()).not.toBeNull());
-  expect(jump()!.textContent).toBe("Jump to the end");
+  expect(jump()!.getAttribute("aria-label")).toBe("Jump to the end");
   jump()!.focus();
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(jump()).toBeNull());

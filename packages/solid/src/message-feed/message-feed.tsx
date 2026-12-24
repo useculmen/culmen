@@ -24,7 +24,9 @@ import {
   windowMessages,
   type MessageTime,
 } from "@culmen/core";
+import { arrowDownIcon } from "@culmen/icons";
 import { callHandler } from "../change.ts";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Spinner } from "../spinner/spinner.tsx";
@@ -554,9 +556,13 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>
       </Show>
-      <button
+      <IconButton
         class="culmen-conversation__jump"
-        type="button"
+        icon={arrowDownIcon}
+        aria-label={jumpText()}
+        variant="outline"
+        size="sm"
+        data-count={arrived() > 0 ? arrived().toLocaleString(locale()) : undefined}
         hidden={!away()}
         onClick={() => {
           scrollToEnd(viewport);
@@ -564,9 +570,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           if (merged.describe && end !== undefined) focusItem(end);
           else viewport.focus({ preventScroll: true });
         }}
-      >
-        {jumpText()}
-      </button>
+      />
       <Show when={merged.describe}>
         <LiveRegion>
           <Show when={spoken()} keyed>

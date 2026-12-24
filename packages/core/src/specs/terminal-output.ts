@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "Shows a command an agent ran, whether it is running, done or failed, and what it printed, with terminal colors kept.",
   behavior: [
-    "follow limits the height of the output and keeps the view at its end while output arrives. Scrolling up stops that and leaves the reader's place alone, with a button that jumps to the end. Scrolling back to the end, or pressing the button, starts it again.",
+    "follow limits the height of the output and keeps the view at its end while output arrives. Scrolling up stops that and leaves the reader's place alone, with an arrow button that jumps to the end. Scrolling back to the end, or pressing the button, starts it again.",
     "Line numbers count from startLine and are not picked up when the output is selected. markedLines names lines by the number they would show and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
     "foldAfter shows that many lines of longer output, with a button that gives the line count and opens the rest. A color that runs over several lines is kept on each.",
     "Turning on line numbers, marked lines or folding renders one element for each line. A marked line is a mark element.",
@@ -52,12 +52,11 @@ export default defineSpec({
     expanded: { type: "boolean", holds: "Whether folded output is open" },
   },
   markup: {
-    html: '<figure class="culmen-terminal-output"><figcaption class="culmen-terminal-output__header"><span class="culmen-terminal-output__command"></span><span class="culmen-terminal-output__status"></span></figcaption><pre class="culmen-terminal-output__pre" tabindex="0"><code class="culmen-terminal-output__code"></code></pre><button class="culmen-button culmen-terminal-output__jump" type="button" data-variant="outline" data-size="sm"><span class="culmen-button__label"></span></button><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button></figure>',
+    html: '<figure class="culmen-terminal-output"><figcaption class="culmen-terminal-output__header"><span class="culmen-terminal-output__command"></span><span class="culmen-terminal-output__status"></span></figcaption><pre class="culmen-terminal-output__pre" tabindex="0"><code class="culmen-terminal-output__code"></code></pre><button class="culmen-button culmen-icon-button culmen-terminal-output__jump" type="button" aria-label="Jump to the end" data-variant="outline" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#arrow-down"></use></svg></span></button><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button></figure>',
     slots: {
       command: ".culmen-terminal-output__command",
       statusLabel: ".culmen-terminal-output__status",
       children: ".culmen-terminal-output__code",
-      jumpLabel: ".culmen-terminal-output__jump .culmen-button__label",
       foldLabel: ".culmen-code-block__fold .culmen-button__label",
     },
     attributes: {

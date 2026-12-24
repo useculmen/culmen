@@ -12,6 +12,7 @@ import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { answer, question, turns, type Turn } from "../story-support/retry-chat.ts";
 import { MessageFeed } from "./message-feed.tsx";
+import { logWidth } from "../story-support/chat-width.ts";
 
 interface Entry extends Turn {
   id: string;
@@ -42,10 +43,11 @@ const meta = {
     "aria-label": "Conversation about retrying uploads",
     items: history,
     itemKey: (turn: Entry) => turn.id,
+    style: { "--culmen-conversation-max": "48rem" },
     children: (turn: Accessor<Entry>) => <Turn turn={turn()} />,
   },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem", "block-size": "20rem" }}>
+    <Stack style={{ "inline-size": logWidth, "block-size": "20rem" }}>
       <MessageFeed {...args} />
     </Stack>
   ),
@@ -61,7 +63,7 @@ export const StreamingAtTheEnd: Story = {
   render: (args) => {
     const replay = createReplay(answer);
     return (
-      <Stack align="start" style={{ "inline-size": "22rem" }}>
+      <Stack align="start" style={{ "inline-size": logWidth }}>
         <ReplayButton replay={replay}>Stream the reply</ReplayButton>
         <Stack style={{ "inline-size": "100%", "block-size": "22rem" }}>
           <MessageFeed {...args} items={latest}>

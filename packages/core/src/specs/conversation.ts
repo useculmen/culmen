@@ -6,6 +6,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "A scrolling log of messages that follows new output while the reader is at the end, and offers a jump back once they scroll away.",
+  behavior: [
+    "The messages sit in a centered column of at most `--culmen-conversation-max`, 48rem by default, so lines stay short enough to read. The log itself fills the space it gets, so it scrolls from anywhere in it. Set the variable to 100% to use the full width.",
+    "The button that goes back to the newest message shows only an arrow. `jumpLabel` is its accessible name and its tooltip.",
+  ],
   parts: {
     root: { element: "div" },
     viewport: { element: "div" },
@@ -20,14 +24,15 @@ export default defineSpec({
     children: { type: "components", holds: "The messages, oldest first" },
   },
   markup: {
-    html: '<div class="culmen-conversation"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-conversation__jump" type="button" hidden></button></div>',
-    slots: { jumpLabel: ".culmen-conversation__jump" },
+    html: '<div class="culmen-conversation"><div class="culmen-conversation__viewport" role="log" tabindex="0"><div class="culmen-conversation__content"></div></div><button class="culmen-button culmen-icon-button culmen-conversation__jump" type="button" hidden aria-label="Jump to latest" data-variant="outline" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#arrow-down"></use></svg></span></button></div>',
+    slots: {},
     attributes: { virtual: "data-virtual" },
     forward: ".culmen-conversation__viewport",
   },
   dataAttributes: ["data-scrolled-away", "data-virtual"],
   cssVars: [
     "--culmen-conversation-gap",
+    "--culmen-conversation-max",
     "--culmen-conversation-padding",
     "--culmen-conversation-turn-size",
   ],

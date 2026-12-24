@@ -263,7 +263,10 @@ function Chat(props: { turns: readonly Turn[] }) {
         }
       >
         <div style={{ ...column, padding: "0 1rem" }}>
-          <Conversation aria-label="Names for the export feature">
+          <Conversation
+            aria-label="Names for the export feature"
+            style={{ "--culmen-conversation-max": "100%" }}
+          >
             <For each={turns()} keyed={(turn) => turn.id}>
               {(turn) => (
                 <>

@@ -7,6 +7,16 @@
     --culmen-message-feed-before: 0rem;
     --culmen-message-feed-after: 0rem;
 
+    & > .culmen-conversation__jump[data-count] {
+      inline-size: auto;
+      padding-inline: var(--culmen-space-3);
+
+      &::after {
+        content: attr(data-count);
+        font-size: var(--culmen-font-size-200);
+      }
+    }
+
     & .culmen-conversation__viewport {
       overflow-anchor: none;
     }
@@ -16,6 +26,10 @@
       padding-block: calc(var(--culmen-conversation-padding) + var(--culmen-message-feed-before))
         calc(var(--culmen-conversation-padding) + var(--culmen-message-feed-after));
     }
+  }
+
+  .culmen-conversation.culmen-message-feed {
+    --culmen-conversation-max: 100%;
   }
 
   .culmen-message-feed__item {
@@ -29,7 +43,10 @@
       inset-block-start: calc(
         var(--culmen-conversation-padding) + var(--culmen-message-feed-offset)
       );
-      inset-inline: var(--culmen-conversation-padding);
+      inset-inline: max(
+        var(--culmen-conversation-padding),
+        (100% - var(--culmen-conversation-max)) / 2 + var(--culmen-conversation-padding)
+      );
     }
 
     &[data-target] > :last-child {
