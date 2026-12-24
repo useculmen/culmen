@@ -134,7 +134,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
     const ids = decided(all).filter(isPlaced);
     isFollowing = true;
     const { onKeep } = props;
-    handle()?.keep(ids, event, (details) => onKeep?.(ids, details));
+    handle()?.keep(ids, event, (applied, details) => onKeep?.(applied, details));
   };
   const undo = (all: boolean, event: Event) => {
     isFollowing = true;

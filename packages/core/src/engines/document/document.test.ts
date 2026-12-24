@@ -99,7 +99,8 @@ const place = (source: string, before: string, after: string) => {
   const format = createDocumentFormat();
   const doc = format.read(source);
   const placed = placeChange(
-    { doc, source: format.write(doc), parts: format.parts(doc) },
+    doc,
+    format.text(doc),
     { id: "a", before, after, by: { kind: "agent", id: "planner" } },
     format.readBlocks,
   );
@@ -128,6 +129,13 @@ describe("placing changes", () => {
   test("compares a table cell by cell", () => {
     const table = "| a | b |\n| --- | --- |\n| 1 | x |\n";
     expect(place(table, "| 1 | x |", "| 2 | x |\n| 3 | y |")).toEqual(["-1", "+2", "+3y"]);
+  });
+
+  test("counts from the same place when lines end as on Windows", () => {
+    const source = "# A\r\n\r\nOne two.\r\n\r\nFive six.\r\n\r\nSeven eight.\r\n";
+    expect(place(source, "Seven", "7")).toEqual(["-Seven", "+7"]);
+    expect(place(source, "six.\n\nSeven", "6.\n\n7")).toEqual(["-six", "+6", "-Seven", "+7"]);
+    expect(place(source, "six.\r\n\r\nSeven", "six.\r\n\r\n7")).toEqual(["-Seven", "+7"]);
   });
 
   test("finds no place for text that is missing or occurs twice", () => {

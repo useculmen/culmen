@@ -11,7 +11,7 @@ export default defineSpec({
     "HTML, footnotes and front matter show as their source and stay unchanged. Images show as a label and are not loaded.",
     "Each of changes has an id, before, after, by, which is the agent that made it, and an optional label that says why.",
     "Each change replaces the exact Markdown in before, which must occur once in the document, with after. To add text, give the text beside it in before and repeat it in after. An empty before fits only an empty document.",
-    "The words a change removes are struck through and the words it adds are underlined, without changing the value. Keep puts the change into the document, reports the new value and calls onKeep. Undo only calls onUndo. The app then takes the change out of changes.",
+    "The words a change removes are struck through and the words it adds are underlined, without changing the value. Keep puts the change into the document, reports the new value and calls onKeep with the ids it put in. Undo only calls onUndo. The app then takes the change out of changes.",
     "A person can type while changes wait. When they edit the text that a change replaces, their text stays, and the change says that it can only be undone.",
     "Undo and redo take back what the person typed and the changes they kept. A value that the app sets, such as text from another person, is not one of those steps.",
     "Given readOnly, the text cannot be edited and the toolbar is gone, but changes can still be kept or undone.",

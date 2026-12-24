@@ -82,7 +82,7 @@ export interface DocumentEditorHandle {
   keep: (
     ids: readonly string[],
     event: Event | undefined,
-    accept: (details: ChangeDetails<DocumentChangeReason>) => void,
+    accept: (applied: readonly string[], details: ChangeDetails<DocumentChangeReason>) => void,
   ) => boolean;
   showChange: (id: string) => void;
   focus: () => void;

@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { wordEdits } from "../../diff-words.ts";
 import type { DocumentChange } from "./contract.ts";
-import type { DocumentPart } from "./format.ts";
+import type { DocumentText } from "./format.ts";
 import { documentSchema as schema } from "./schema.ts";
 
 export interface PlacedChange {
@@ -15,20 +15,18 @@ export type ChangeMark =
   | { kind: "removed"; from: number; to: number; isBlock: boolean }
   | { kind: "added"; at: number; nodes: readonly Node[]; isBlock: boolean };
 
-export interface DocumentText {
-  doc: Node;
-  source: string;
-  parts: readonly DocumentPart[];
-}
-
 const isEmptyDocument = (doc: Node) =>
   doc.children.every((node) => node.type === schema.nodes.paragraph && node.childCount === 0);
 
 export const placeChange = (
-  { doc, source, parts }: DocumentText,
-  { id, before, after }: DocumentChange,
+  doc: Node,
+  { source, parts }: DocumentText,
+  change: DocumentChange,
   read: (source: string) => readonly Node[],
 ): PlacedChange | null => {
+  const { id } = change;
+  const before = change.before.replaceAll("\r\n", "\n");
+  const after = change.after.replaceAll("\r\n", "\n");
   if (before === "")
     return isEmptyDocument(doc) ? { id, from: 0, to: doc.content.size, nodes: read(after) } : null;
   const start = source.indexOf(before);

@@ -41,10 +41,15 @@ export interface DocumentPart {
   to: number;
 }
 
+export interface DocumentText {
+  source: string;
+  parts: readonly DocumentPart[];
+}
+
 export interface DocumentFormat {
   read: (source: string) => Node;
   write: (doc: Node) => string;
-  parts: (doc: Node) => readonly DocumentPart[];
+  text: (doc: Node) => DocumentText;
   readBlocks: (source: string) => readonly Node[];
   writeBlocks: (blocks: readonly Node[]) => string;
   follow: (before: Node, after: Node) => void;
@@ -54,6 +59,7 @@ const aligns = { left: "start", center: "center", right: "end" } as const;
 const dividers = { start: ":---", center: ":---:", end: "---:" } as const;
 const frontMatter = /^---\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?=\n|$)/;
 const itemStart = /^( {0,3})([-*+]|\d{1,9}[.)])( *)/;
+
 const blankTail = /(?:[ \t]*\n)*[ \t]*$/;
 
 const isList = (node: Node) => node.type === nodes.bulletList || node.type === nodes.orderedList;
@@ -655,6 +661,21 @@ export const createDocumentFormat = (): DocumentFormat => {
     }
   };
 
+  const textOf = (doc: Node): DocumentText => {
+    const parts: DocumentPart[] = [];
+    const positions: number[] = [];
+    doc.forEach((_, offset) => positions.push(offset));
+    const body = writeEach(doc.children, true, (node, from, to, index) =>
+      parts.push({
+        node,
+        at: positions[index]!,
+        from: from + head.length,
+        to: to + head.length,
+      }),
+    );
+    return { source: body === "" ? "" : head + body + tail, parts };
+  };
+
   return {
     read: (source) => {
       given = source.includes("\r\n") ? source.split("\n") : [];
@@ -677,24 +698,8 @@ export const createDocumentFormat = (): DocumentFormat => {
       const all = [...front, ...content];
       return nodes.doc.create(null, all.length > 0 ? all : nodes.paragraph.create());
     },
-    write: (doc) => {
-      const body = writeBlocks(doc.children, true);
-      return inFileLines(body === "" ? "" : head + body + tail);
-    },
-    parts: (doc) => {
-      const parts: DocumentPart[] = [];
-      const positions: number[] = [];
-      doc.forEach((_, offset) => positions.push(offset));
-      writeEach(doc.children, true, (node, from, to, index) =>
-        parts.push({
-          node,
-          at: positions[index]!,
-          from: from + head.length,
-          to: to + head.length,
-        }),
-      );
-      return parts;
-    },
+    write: (doc) => inFileLines(textOf(doc).source),
+    text: textOf,
     readBlocks,
     writeBlocks: (blocks) => writeBlocks(blocks, true),
     follow,

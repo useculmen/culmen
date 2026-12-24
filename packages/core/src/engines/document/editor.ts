@@ -24,7 +24,7 @@ import type {
   DocumentEditorOptions,
   DocumentState,
 } from "./contract.ts";
-import { createDocumentFormat } from "./format.ts";
+import { createDocumentFormat, type DocumentText } from "./format.ts";
 import { documentSchema as schema, safeAddress } from "./schema.ts";
 
 const { marks, nodes } = schema;
@@ -176,7 +176,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
   let lastEvent: Event | undefined;
   let mayLeave = false;
   let waiting: string | undefined;
-  let text: { doc: Node; source: string; parts: ReturnType<typeof format.parts> } | undefined;
+  let written: { doc: Node; source: string; text: DocumentText } | undefined;
   let placing:
     | { doc: Node; changes: readonly DocumentChange[]; placed: PlacedChange[] }
     | undefined;
@@ -185,8 +185,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     | undefined;
 
   const sourceOf = (doc: Node) => {
-    if (text?.doc !== doc) text = { doc, source: format.write(doc), parts: format.parts(doc) };
-    return text;
+    if (written?.doc !== doc) written = { doc, source: format.write(doc), text: format.text(doc) };
+    return written;
   };
 
   const place = (state: EditorState) => {
@@ -199,7 +199,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
           changes.length === 0
             ? []
             : changes.flatMap(
-                (change) => placeChange(sourceOf(state.doc), change, format.readBlocks) ?? [],
+                (change) =>
+                  placeChange(state.doc, sourceOf(state.doc).text, change, format.readBlocks) ?? [],
               ),
       };
     return placing.placed;
@@ -320,7 +321,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     if (source === sourceOf(view.state.doc).source) return;
     const tr = view.state.tr;
     replaceContent(tr, 0, tr.doc.content.size, readDocument(source).content);
-    text = undefined;
+    written = undefined;
     placing = undefined;
     view.dispatch(tr.setMeta(givenMeta, true).setMeta("addToHistory", false));
   };
@@ -456,28 +457,25 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     keep: (ids, event, accept) => {
       const { changes } = changesKey.getState(view.state)!;
       const tr = closeHistory(view.state.tr);
-      let isPlaced = false;
+      const applied: string[] = [];
       for (const change of changes.filter(({ id }) => ids.includes(id))) {
-        const placed = placeChange(
-          { doc: tr.doc, source: format.write(tr.doc), parts: format.parts(tr.doc) },
-          change,
-          format.readBlocks,
-        );
+        const placed = placeChange(tr.doc, format.text(tr.doc), change, format.readBlocks);
         if (!placed) continue;
-        isPlaced = true;
+        applied.push(change.id);
         const before = tr.doc;
         if (placed.nodes.length === 0 && placed.from === 0 && placed.to === tr.doc.content.size)
           tr.replaceWith(placed.from, placed.to, nodes.paragraph.create());
         else replaceContent(tr, placed.from, placed.to, Fragment.from(placed.nodes as Node[]));
         format.follow(before, tr.doc);
       }
-      if (!isPlaced) return false;
+      if (applied.length === 0) return false;
       let isKept = false;
       accepting = (details) => {
-        accept(details);
+        accept(applied, details);
         isKept = !details.canceled;
       };
-      press("keep-press", event)(tr);
+      if (tr.docChanged) press("keep-press", event)(tr);
+      else accepting(changeFrom("keep-press", event));
       accepting = undefined;
       return isKept;
     },

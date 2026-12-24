@@ -352,6 +352,37 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(text()).toBe(value);
     });
 
+    test("keeps a change near the end of a document with Windows line ends", async () => {
+      const windows = "# A\r\n\r\nOne two.\r\n\r\nFive six.\r\n\r\nSeven eight.\r\n";
+      const { text } = await live({ value: windows, changes: [change("a", "Seven", "7")] });
+      await press("Keep: Change 1 of 1");
+      expect(text()).toBe(windows.replace("Seven", "7"));
+    });
+
+    test("leaves a change waiting when Keep all takes away the text it replaces", async () => {
+      const { root, text, kept } = await live({
+        value: "one two three",
+        changes: [change("a", "one two", "1 2"), change("b", "two three", "2 3")],
+      });
+      await press("Keep all");
+      expect(text()).toBe("1 2 three");
+      expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
+      await vi.waitFor(() =>
+        expect(root.querySelector("[role=status]")!.textContent).toContain("no longer there"),
+      );
+    });
+
+    test("keeps a change that reads the same as the text", async () => {
+      const { seen, kept, root } = await live({
+        value: "a *x* b",
+        changes: [change("a", "*x*", "_x_")],
+      });
+      await press("Keep: Change 1 of 1");
+      expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
+      expect(seen).toEqual([]);
+      expect(root.querySelector("[role=status]")).toBeNull();
+    });
+
     test("loses neither the typing nor the changes when a person types meanwhile", async () => {
       const { field, text } = await live({ value, changes });
       caretAfter(field, "We");
