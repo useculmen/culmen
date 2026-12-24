@@ -53,8 +53,13 @@ const fieldsOf = (reference: Reference): [string, string][] => {
   }
 };
 
+const sortedFields = (reference: Reference) =>
+  fieldsOf(reference)
+    .map((field) => JSON.stringify(field))
+    .toSorted();
+
 export const isSameReference = (a: Reference, b: Reference): boolean =>
-  a.surface === b.surface && a.kind === b.kind && sameValue(fieldsOf(a), fieldsOf(b));
+  a.surface === b.surface && a.kind === b.kind && sameValue(sortedFields(a), sortedFields(b));
 
 const encode = (text: string) =>
   encodeURIComponent(text).replace(/[()]/g, (bracket) => (bracket === "(" ? "%28" : "%29"));
