@@ -50,6 +50,7 @@ export * from "./models.ts";
 export * from "./scopes.ts";
 export * from "./reactions.ts";
 export * from "./responses.ts";
+export * from "./spoken-messages.ts";
 export * from "./typing.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
