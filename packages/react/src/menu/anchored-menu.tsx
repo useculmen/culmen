@@ -1,5 +1,6 @@
 "use client";
 
+import { isFocusLost } from "@culmen/core/controls";
 import { createMenuController } from "@ui-sdk/react/menu";
 import { useEffect, useState } from "react";
 import type { MenuFocus } from "../lazy-menu.ts";
@@ -38,7 +39,7 @@ export function AnchoredMenu({ anchor, focus, onClose, finalFocus, ...rest }: An
       controller={controller}
       onOpenChange={(open) => !open && onClose()}
       onOpenChangeComplete={(open) => {
-        if (!open && document.activeElement === document.body) focusTarget()?.focus();
+        if (!open && isFocusLost()) focusTarget()?.focus();
       }}
     >
       <Content {...rest} anchor={anchor} onKeyDown={ignoreHeldEnter} finalFocus={focusTarget} />
