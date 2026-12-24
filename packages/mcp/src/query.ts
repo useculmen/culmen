@@ -54,7 +54,7 @@ export interface Finding {
   message: string;
 }
 
-const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|id|style|children|ref)$/;
+const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|className|id|style|children|ref)$/;
 
 const distance = (a: string, b: string) => {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);

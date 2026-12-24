@@ -18,7 +18,9 @@ Any MCP client can run `npx -y @culmen/mcp` as a stdio server.
 | `get_tokens`         | Lists design token custom properties that match a query                          |
 | `export_surface`     | Turns an A2UI surface into the source of a Solid or React component              |
 
-The server also serves `culmen://llms.txt`, the docs index, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skills/culmen`, and in `@culmen/solid`, where pnpm and skill installers find it beside a copy of the docs.
+`get_component` answers for Solid, or for React with `framework` set to `react`. The React components are a preview that is not on npm yet.
+
+The server also serves the docs indexes, `culmen://llms.txt` for Solid and `culmen://react/llms.txt` for React, and `culmen://skill/SKILL.md`, the rules for building with Culmen. The skill ships in this package under `skills/culmen`, and in `@culmen/solid`, where pnpm and skill installers find it beside a copy of the docs.
 
 ## License
 

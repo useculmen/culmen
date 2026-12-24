@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { find, type Entry } from "./catalog.ts";
+import { find, frameworks, type Entry } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
 import { checkPlan, compare, search, type PlanNode } from "./query.ts";
@@ -9,14 +9,14 @@ import { exportSurface } from "./surface.ts";
 import { filterTokens, type Token } from "./tokens.ts";
 
 const instructions = [
-  "Culmen is a SolidJS 2 component library. Work in this order:",
+  "Culmen is a component library for SolidJS 2, with a React version in preview that has fewer components and is not on npm yet. Work in this order:",
   "1. search_components with one query for each part of the screen.",
   "2. compare_components when two or more results could fit.",
-  "3. get_component without sections for the outline, then with only the sections you need.",
+  "3. get_component without sections for the outline, then with only the sections you need. In a React app, set framework to react.",
   "4. check_plan on the planned tree before writing code, and fix every error.",
   "5. search_icons with one query for each icon, by what it means.",
   "6. get_tokens for the custom properties to style and theme with.",
-  "Read the culmen skill resource once for the setup steps and the rules.",
+  "Read the culmen skill resource once for the rules, and the file it names for your framework for the setup steps.",
 ].join("\n");
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
@@ -69,16 +69,19 @@ export const createServer = (
       inputSchema: z.object({
         name: z.string(),
         sections: z.array(z.enum(sectionNames)).optional(),
+        framework: z.enum(frameworks).default("solid"),
       }),
       annotations: { readOnlyHint: true },
     },
-    ({ name, sections }) => {
+    ({ name, sections, framework }) => {
       const entry = find(catalog, name);
       if (!entry) return missing([name]);
+      if (entry.examples[framework] === undefined)
+        return text(`${entry.spec.name} has no React version yet. Only Solid has it.`);
       return text(
         sections
-          ? page(catalog, entry, sections)
-          : JSON.stringify(outline(catalog, entry), null, 2),
+          ? page(catalog, entry, sections, framework)
+          : JSON.stringify(outline(catalog, entry, framework), null, 2),
       );
     },
   );
@@ -198,27 +201,37 @@ export const createServer = (
     },
   );
 
-  server.registerResource(
-    "llms",
-    "culmen://llms.txt",
-    { title: "Culmen docs index", mimeType: "text/markdown" },
-    (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: llmsTxt(catalog) }] }),
-  );
+  for (const framework of frameworks)
+    server.registerResource(
+      framework === "solid" ? "llms" : `${framework}-llms`,
+      framework === "solid" ? "culmen://llms.txt" : `culmen://${framework}/llms.txt`,
+      { title: `Culmen docs index for ${framework}`, mimeType: "text/markdown" },
+      (uri) => ({
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "text/markdown",
+            text: llmsTxt(catalog, "culmen://skill/SKILL.md", framework),
+          },
+        ],
+      }),
+    );
 
-  server.registerResource(
-    "skill",
-    "culmen://skill/SKILL.md",
-    { title: "Culmen skill", mimeType: "text/markdown" },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          mimeType: "text/markdown",
-          text: await readFile(new URL("../skills/culmen/SKILL.md", import.meta.url), "utf8"),
-        },
-      ],
-    }),
-  );
+  for (const file of ["SKILL.md", ...frameworks.map((framework) => `${framework}.md`)])
+    server.registerResource(
+      file === "SKILL.md" ? "skill" : `skill-${file}`,
+      `culmen://skill/${file}`,
+      { title: `Culmen skill, ${file}`, mimeType: "text/markdown" },
+      async (uri) => ({
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "text/markdown",
+            text: await readFile(new URL(`../skills/culmen/${file}`, import.meta.url), "utf8"),
+          },
+        ],
+      }),
+    );
 
   return server;
 };

@@ -17,7 +17,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.test.*",
-        "$TURBO_ROOT$/packages/solid/src/*/example.tsx"
+        "$TURBO_ROOT$/packages/{solid,react}/src/*/example.tsx"
       ],
       "outputs": ["dist/**"]
     },
