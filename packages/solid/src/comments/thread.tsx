@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { fromText } from "@ui-sdk/solid/token-input";
 import {
   commentsMessages,
+  focusCommentField,
   isReplyWaiting,
   type ChangeDetails,
   type CommentThread,
@@ -25,7 +26,7 @@ import { ActionMenu, type MenuAction } from "../menu/action-menu.tsx";
 import type { PromptOptionSource } from "../prompt-editor/prompt-editor.tsx";
 import { Reactions } from "../reactions/reactions.tsx";
 import { TypingIndicator } from "../typing-indicator/typing-indicator.tsx";
-import { CommentField, focusField } from "./comment-field.tsx";
+import { CommentField } from "./comment-field.tsx";
 
 export interface CommentAddress {
   threadId: string;
@@ -109,7 +110,7 @@ export function Thread(props: ThreadProps) {
               icon: editIcon,
               onSelect: () => {
                 setEditing({ id: comment.id, value: fromText(comment.body) });
-                setTimeout(() => focusField(root.querySelector(".culmen-comments__edit")));
+                setTimeout(() => focusCommentField(root.querySelector(".culmen-comments__edit")));
               },
             },
           ]

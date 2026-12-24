@@ -4,11 +4,6 @@ import { commentsMessages, type PromptValue } from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
 import { PromptEditor, type PromptOptionSource } from "../prompt-editor/prompt-editor.tsx";
 
-const fieldClass = "culmen-prompt-editor__field";
-
-export const focusField = (root: Element | null | undefined) =>
-  root?.querySelector<HTMLElement>(`.${fieldClass}`)?.focus({ preventScroll: true });
-
 export interface CommentFieldProps {
   label: string;
   placeholder?: string | undefined;
