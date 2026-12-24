@@ -7,7 +7,8 @@ import {
   type RunChange,
 } from "../engines/runs/changes.ts";
 import {
-  ancestorsOf,
+  createRunLog,
+  isRunEnded,
   type Answer,
   type ArtifactRef,
   type ApprovalOption,
@@ -16,6 +17,7 @@ import {
   type RunLog,
   type RunPort,
   type RunRequest,
+  type RunState,
   type RunStatus,
   type TextChange,
 } from "../engines/runs/index.ts";
@@ -33,7 +35,10 @@ import {
 import { contentBlockFile, filesIn } from "../message-files.ts";
 import type { ChatMessage, MessageFile, MessagePart } from "../message-parts.ts";
 import type { PlanStepStatus } from "../plan.ts";
+import { sameValue } from "../same-value.ts";
 import { isToolCallSettled, type ToolCallStatus } from "../tool-call.ts";
+
+import { joinReplay } from "./join-replay.ts";
 
 type Nullable<T> = T | null | undefined;
 
@@ -85,6 +90,7 @@ export type AcpElicitationResponse =
 export interface AcpClientOptions {
   agentId: string;
   title: string;
+  connection?: AbortSignal;
   prompt: (input: {
     sessionId: string;
     prompt: { type: "text"; text: string }[];
@@ -99,6 +105,7 @@ export interface AcpClientOptions {
 export interface AcpClient {
   prompt: (sessionId: string, text: string) => Promise<void>;
   load: (sessionId: string, load: () => Promise<unknown>) => Promise<void>;
+  resume: (sessionId: string, resume: () => Promise<unknown>) => Promise<void>;
   update: (notification: AcpNotification) => void;
   requestPermission: (request: AcpPermissionRequest) => Promise<AcpPermissionResponse>;
   elicit: (request: AcpElicitationRequest) => Promise<AcpElicitationResponse>;
@@ -120,7 +127,8 @@ interface AcpFields extends Omit<AcpToolCall, "toolCallId"> {
   readonly cost?: Nullable<{ readonly amount: number; readonly currency: string }>;
   readonly sessionId?: string;
   readonly description?: Nullable<string>;
-  readonly state?: Nullable<AcpState>;
+  readonly state?: Nullable<AcpState | string>;
+  readonly stopReason?: Nullable<string>;
   readonly senderSessionId?: Nullable<string>;
   readonly capabilities?: Nullable<{ readonly cancel?: unknown }>;
 }
@@ -151,6 +159,12 @@ const effects: Record<string, ActionEffect> = {
 const revise = "culmen:revise";
 
 const source = { protocol: "acp" };
+
+const currentUpdates: ReadonlySet<string> = new Set([
+  "state_update",
+  "usage_update",
+  "session_info_update",
+]);
 
 const textIn = (content: unknown): string => {
   if (Array.isArray(content)) return content.map(textIn).join("");
@@ -280,14 +294,15 @@ interface Feedback {
   comments: readonly string[];
 }
 
-const followedIn = new WeakMap<RunLog, Set<string>>();
-
 const keyOf = (runId: string, requestId: string) => JSON.stringify([runId, requestId]);
 
-export const createAcpClient = (
-  log: RunLog,
-  { agentId, title, prompt, cancel, elicit: elicitElsewhere, describe }: AcpClientOptions,
-): AcpClient => {
+interface Replay {
+  log: RunLog;
+  client: AcpClient;
+}
+
+const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string): AcpClient => {
+  const { agentId, title, connection, prompt, cancel, describe } = options;
   const waiting = new Map<
     string,
     {
@@ -305,14 +320,16 @@ export const createAcpClient = (
   const notes = new Map<string, Feedback[]>();
   const sentComments = new Set<string>();
   const cancelable = new Set<string>();
-  const replaying = new Set<string>();
-  const followed = followedIn.get(log) ?? new Set<string>();
-  followedIn.set(log, followed);
+  const replays = new Set<Replay>();
+  const synchronized = new Set<string>();
+
+  const isLost = () => connection?.aborted ?? false;
+
+  const newId = () => `${idPrefix}${log.state().seq + 1}`;
 
   const runOf = (id: string) => log.state().runs.get(id);
 
   const report = (runId: string, changes: readonly RunChange[]) => {
-    followed.add(runId);
     for (const change of changes)
       log.report({ id: `acp/${log.state().seq + 1}`, runId, ...change });
     for (const { runId: owner, requestId, settle } of waiting.values())
@@ -350,7 +367,7 @@ export const createAcpClient = (
 
   const hear = (runId: string, { messageId, content, senderSessionId }: AcpFields) => {
     if (senderSessionId === runId) return;
-    const id = messageId ?? `message-${log.state().seq + 1}`;
+    const id = messageId ?? newId();
     const sender = senderSessionId ? runOf(senderSessionId)?.agentId : undefined;
     const parts = saidParts(id, content);
     say(runId, (messages) => {
@@ -376,7 +393,7 @@ export const createAcpClient = (
       const isLive = isActive(runId);
       const last = messages.at(-1);
       const open: MessagePart | undefined = last?.from === from ? last.parts.at(-1) : undefined;
-      const next = `message-${log.state().seq + 1}`;
+      const next = newId();
       const [file] = kind === "text" ? contentFiles(content, next) : [];
       if (file) {
         const owner = messageId ?? (last?.from === from ? last.id : next);
@@ -412,9 +429,26 @@ export const createAcpClient = (
     enter(runId, endState(state.stopReason), endReason(state));
   };
 
+  const withdrawUnasked = (runId: string) => {
+    for (const { request, closed } of runOf(runId)?.requests ?? [])
+      if (!closed && !waiting.has(keyOf(runId, request.id)))
+        report(runId, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
+  };
+
+  const synchronize = (runId: string, state: AcpState) => {
+    synchronized.add(runId);
+    if (state.state === "requires_action") return enter(runId, "waiting");
+    if (state.state !== "running" && state.state !== "idle") return;
+    withdrawUnasked(runId);
+    if (state.state === "running") return enter(runId, "running");
+    const { status } = runOf(runId)!;
+    if (!isRunEnded(status) && status !== "idle") finish(runId, state);
+  };
+
   const announce = (parentId: string, fields: AcpFields) => {
-    const { sessionId, title: name, description, state, capabilities } = fields;
-    if (sessionId === undefined) return;
+    const { sessionId, title: name, description, capabilities } = fields;
+    if (sessionId === undefined || typeof fields.state === "string") return;
+    const { state } = fields;
     ensure(parentId);
     const known = runOf(sessionId);
     if (!known) {
@@ -472,12 +506,11 @@ export const createAcpClient = (
 
   const update = ({ sessionId, update: given }: AcpNotification) => {
     const fields = given as AcpFields;
-    const isChild = given.sessionUpdate === "subagent_update";
-    if (replaying.has(sessionId)) {
-      if (isChild && fields.sessionId !== undefined) replaying.add(fields.sessionId);
-      return;
-    }
-    if (isChild) return announce(sessionId, fields);
+    if (isLost()) return;
+    const replay = [...replays].find((entry) => entry.log.state().runs.has(sessionId));
+    if (replay && !currentUpdates.has(given.sessionUpdate))
+      return replay.client.update({ sessionId, update: given });
+    if (given.sessionUpdate === "subagent_update") return announce(sessionId, fields);
     ensure(sessionId);
     switch (given.sessionUpdate) {
       case "user_message_chunk":
@@ -521,12 +554,32 @@ export const createAcpClient = (
           },
         ]);
       }
+      case "state_update":
+        if (typeof fields.state === "string")
+          synchronize(sessionId, { state: fields.state, stopReason: fields.stopReason });
+        return;
       case "session_info_update":
         if (fields.title) report(sessionId, [{ type: "run.titled", title: fields.title }]);
         return;
       default:
     }
   };
+
+  const isUndelivered = (runId: string, requestId: string) =>
+    !!runOf(runId)?.messages.some(({ parts }) =>
+      parts.some(
+        (part) =>
+          part.type === "tool-call" && part.status === "waiting" && part.approval?.id === requestId,
+      ),
+    );
+
+  const askedBefore = (runId: string, request: RunRequest) =>
+    runOf(runId)?.requests.findLast(
+      ({ request: before, closed }) =>
+        !waiting.has(keyOf(runId, before.id)) &&
+        sameValue({ ...before, id: "" }, { ...request, id: "" }) &&
+        (!closed || (closed.how === "answered" && isUndelivered(runId, before.id))),
+    );
 
   const ask = (runId: string, request: RunRequest) => {
     const { promise, resolve } = Promise.withResolvers<Answer | undefined>();
@@ -545,7 +598,8 @@ export const createAcpClient = (
       },
     });
     enter(runId, "waiting");
-    report(runId, [{ type: "request", request }]);
+    if (!runOf(runId)!.requests.some((entry) => entry.request.id === request.id))
+      report(runId, [{ type: "request", request }]);
     return promise;
   };
 
@@ -555,31 +609,21 @@ export const createAcpClient = (
       : id;
 
   const requestPermission = async (asked: AcpPermissionRequest): Promise<AcpPermissionResponse> => {
-    const { sessionId, toolCall, options } = asked;
+    const { sessionId, toolCall, options: offered } = asked;
     const { toolCallId } = toolCall;
     ensure(sessionId);
     show(sessionId, toolCall);
     const given = editsIn(toolCall.content);
     if (given.length > 0) edits.set(keyOf(sessionId, toolCallId), given);
     const known = shown.get(keyOf(sessionId, toolCallId))!;
-    const id = newRequestId(sessionId, toolCallId);
-    const toolIs = (status: ToolCallStatus, extra: object = {}) =>
-      say(sessionId, (messages) =>
-        patch(messages, "tool-call", toolCallId, (part) =>
-          isToolCallSettled(part.status) ? part : { ...part, status, ...extra },
-        ),
-      );
     say(sessionId, (messages) => withToolCall(endAll(messages), toolCallId, toolCall));
-    toolIs("waiting", {
-      approval: { id, ...(known.title ? { message: known.title } : {}) },
-    });
     const plan = runOf(sessionId)?.plans.at(-1);
-    const reject = options.find(({ kind }) => kind === "reject_once");
+    const reject = offered.find(({ kind }) => kind === "reject_once");
     const canTell = runOf(sessionId)?.parentId === undefined;
     const paths = editsIn(known.content).map(({ path }) => path);
-    const answer = await ask(sessionId, {
+    const request: ApprovalRequest = {
       kind: "approval",
-      id,
+      id: newRequestId(sessionId, toolCallId),
       title: known.title ?? toolCall.name ?? toolCallId,
       effect: effects[known.kind ?? ""] ?? "consequential",
       toolCallId,
@@ -588,7 +632,7 @@ export const createAcpClient = (
         ? { about: { type: "plan", version: plan.version } }
         : {}),
       options: [
-        ...options.map(({ optionId, name, kind }): ApprovalOption => ({
+        ...offered.map(({ optionId, name, kind }): ApprovalOption => ({
           id: optionId,
           label: name,
           decision: kind.startsWith("allow") ? "approve" : "deny",
@@ -600,7 +644,19 @@ export const createAcpClient = (
       ],
       ...describe?.(asked),
       source,
+    };
+    const before = askedBefore(sessionId, request);
+    const id = before?.request.id ?? request.id;
+    const toolIs = (status: ToolCallStatus, extra: object = {}) =>
+      say(sessionId, (messages) =>
+        patch(messages, "tool-call", toolCallId, (part) =>
+          isToolCallSettled(part.status) ? part : { ...part, status, ...extra },
+        ),
+      );
+    toolIs("waiting", {
+      approval: { id, ...(known.title ? { message: known.title } : {}) },
     });
+    const answer = before?.closed?.answer ?? (await ask(sessionId, { ...request, id }));
     if (answer?.kind !== "approval") {
       toolIs("denied");
       return { outcome: { outcome: "cancelled" } };
@@ -652,7 +708,7 @@ export const createAcpClient = (
   const elicit = async (asked: AcpElicitationRequest): Promise<AcpElicitationResponse> => {
     const { mode, message, sessionId, requestedSchema } = asked;
     const question = mode === "form" ? questionFrom(requestedSchema) : undefined;
-    if (!question || !sessionId) return elicitElsewhere?.(asked) ?? { action: "cancel" };
+    if (!question || !sessionId) return options.elicit?.(asked) ?? { action: "cancel" };
     ensure(sessionId);
     const request: QuestionRequest = {
       kind: "question",
@@ -661,7 +717,8 @@ export const createAcpClient = (
       ...question,
       source: { ...question.source, ...source },
     };
-    const answer = await ask(sessionId, request);
+    const id = askedBefore(sessionId, request)?.request.id ?? request.id;
+    const answer = await ask(sessionId, { ...request, id });
     if (answer?.kind !== "question") return { action: "cancel" };
     const content = answerValue(request, answer);
     return content === undefined
@@ -673,9 +730,10 @@ export const createAcpClient = (
     turns.add(sessionId);
     stopped.delete(sessionId);
     ensure(sessionId);
+    withdrawUnasked(sessionId);
     enter(sessionId, "running");
     say(sessionId, (messages) => {
-      const id = `message-${log.state().seq + 1}`;
+      const id = newId();
       return [
         ...messages,
         { id, from: "user", parts: [{ type: "text", id, text, streaming: false }] },
@@ -686,6 +744,7 @@ export const createAcpClient = (
       ({ stopReason } = await prompt({ sessionId, prompt: [{ type: "text", text }] }));
       finish(sessionId, { stopReason });
     } catch (error) {
+      if (isLost()) throw error;
       finish(sessionId, {
         stopReason: "error",
         error: { message: error instanceof Error ? error.message : String(error) },
@@ -701,32 +760,79 @@ export const createAcpClient = (
       await deliver(sessionId, told);
   };
 
-  const load = async (sessionId: string, run: () => Promise<unknown>) => {
-    const isKnown = (runOf(sessionId)?.messages.length ?? 0) > 0;
-    if (isKnown) replaying.add(sessionId);
-    try {
-      await run();
-    } finally {
-      for (const id of replaying)
-        if (id === sessionId || ancestorsOf(log.state(), id).includes(sessionId))
-          replaying.delete(id);
+  const synchronizeAfter = async (sessionId: string, run: () => Promise<unknown>) => {
+    synchronized.delete(sessionId);
+    await run();
+    if (isLost() || synchronized.has(sessionId) || turns.has(sessionId)) return;
+    if (!runOf(sessionId)) return;
+    withdrawUnasked(sessionId);
+    if (isActive(sessionId)) finish(sessionId, {});
+  };
+
+  const keepReplay = (replayed: RunState) => {
+    const { id, parentId, agentId: name, messages, plans, artifacts } = replayed;
+    if (runOf(id)) {
+      if (replayed.title && replayed.title !== title && replayed.title !== runOf(id)!.title)
+        report(id, [{ type: "run.titled", title: replayed.title }]);
+    } else {
+      report(id, [
+        {
+          type: "run.started",
+          agentId: name ?? agentId,
+          title: replayed.title ?? title,
+          ...(parentId === undefined ? {} : { parentId }),
+        },
+      ]);
+      enter(id, replayed.status);
+    }
+    say(id, (known) => joinReplay(known, messages));
+    const plan = plans.at(-1);
+    if (plan)
+      report(
+        id,
+        planChanges(
+          runOf(id),
+          plan.steps.map(({ label, status }) => ({ label, status })),
+        ),
+      );
+    for (const artifact of artifacts) {
+      const versions = (runOf(id)?.artifacts ?? []).filter((known) => known.id === artifact.id);
+      if (versions.some(({ change }) => sameValue(change, artifact.change))) continue;
+      const version = (versions.at(-1)?.version ?? 0) + 1;
+      report(id, [{ type: "artifact", artifact: { ...artifact, version } }]);
     }
   };
 
-  const reported = new Set(
-    log.events().flatMap((event) => (event.id.startsWith("acp/") ? [event.runId] : [])),
-  );
-  for (const run of log.state().runs.values()) {
-    if (!reported.has(run.id) || followed.has(run.id) || !isActive(run.id)) continue;
-    for (const { request, closed } of run.requests)
-      if (!closed)
-        report(run.id, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
-    finish(run.id, {});
-  }
+  const load = (sessionId: string, run: () => Promise<unknown>) =>
+    synchronizeAfter(sessionId, async () => {
+      const replayLog = createRunLog({ now: () => 0 });
+      replayLog.report({
+        id: "replay",
+        runId: sessionId,
+        type: "run.started",
+        agentId,
+        title,
+      });
+      replayLog.report({ id: "idle", runId: sessionId, type: "run.status", status: "idle" });
+      const replay = {
+        log: replayLog,
+        client: createClient(replayLog, { agentId, title, prompt }, `${newId()}/`),
+      };
+      replays.add(replay);
+      try {
+        await run();
+      } finally {
+        replays.delete(replay);
+      }
+      if (!isLost()) for (const replayed of replayLog.state().runs.values()) keepReplay(replayed);
+    });
+
+  connection?.addEventListener("abort", () => waiting.clear(), { once: true });
 
   return {
     prompt: send,
     load,
+    resume: synchronizeAfter,
     update,
     requestPermission,
     elicit,
@@ -749,9 +855,15 @@ export const createAcpClient = (
         if (closed?.how !== "answered" || !closed.answer)
           throw new Error("Record the answer with decide() before you send it.");
         const asking = waiting.get(keyOf(runId, command.requestId));
-        if (!asking) throw new Error("The agent no longer waits for this answer.");
+        if (!asking)
+          throw new Error(
+            "The agent does not wait for this answer now. It gets the answer if it asks again.",
+          );
         asking.settle(closed.answer);
       },
     },
   };
 };
+
+export const createAcpClient = (log: RunLog, options: AcpClientOptions): AcpClient =>
+  createClient(log, options, "message-");

@@ -15,11 +15,13 @@ const settled = () => new Promise((resolve) => setTimeout(resolve));
 const setup = (
   turn: (client: AcpClient, text: string) => Promise<string> = async () => "end_turn",
   log: RunLog = createRunLog({ now: () => 1 }),
+  connection = new AbortController().signal,
 ) => {
   const sent: string[] = [];
   const client: AcpClient = createAcpClient(log, {
     agentId: "a",
     title: "Work",
+    connection,
     prompt: async ({ prompt }) => {
       sent.push(prompt[0]!.text);
       return { stopReason: await turn(client, prompt[0]!.text) };
@@ -113,16 +115,6 @@ test("takes an answer given from inside a subscriber", async () => {
   expect(await client.requestPermission(permission())).toEqual({
     outcome: { outcome: "selected", optionId: "yes" },
   });
-});
-
-test("withdraws what an earlier connection asked, but not what is still waiting", () => {
-  const { log, client } = setup();
-  void client.requestPermission(permission());
-  setup(undefined, log);
-  expect(requestItems(log.state(), 1)).toHaveLength(1);
-  const saved = createRunLog({ events: log.events() });
-  setup(undefined, saved);
-  expect(requestItems(saved.state(), 1)).toEqual([]);
 });
 
 test("keeps a thought and an answer that share an id, and a tool's earlier output", async () => {
@@ -363,14 +355,117 @@ test("refuses to send an answer that was not recorded", async () => {
   ).rejects.toThrow("decide()");
 });
 
-test("does not show a session as working after a reload", async () => {
-  const { log, client } = setup(() => new Promise(() => undefined));
-  void client.prompt("t", "Go");
-  setup(undefined, log);
+const loseConnection = async (turn: (client: AcpClient) => Promise<string>) => {
+  const connection = new AbortController();
+  const first = setup(turn, undefined, connection.signal);
+  const done = first.client.prompt("t", "Go");
+  await settled();
+  connection.abort();
+  const saved = JSON.parse(JSON.stringify(first.log.events()));
+  return { ...first, done, again: setup(undefined, createRunLog({ events: saved, now: () => 2 })) };
+};
+
+const asking = async (agent: AcpClient) => {
+  update(agent, "t", "agent_message_chunk", text("One moment"));
+  await agent.requestPermission(permission());
+  return "end_turn";
+};
+
+const state = (client: AcpClient, now: string, fields: object = {}) =>
+  update(client, "t", "state_update", { state: now, ...fields });
+
+test("does not end a run when its connection is lost", async () => {
+  const connection = new AbortController();
+  const { promise, reject } = Promise.withResolvers<string>();
+  const { log, client } = setup(() => promise, undefined, connection.signal);
+  const done = client.prompt("t", "Go");
+  reject(new Error("The connection closed"));
+  connection.abort();
+  await expect(done).rejects.toThrow("closed");
+  update(client, "t", "agent_message_chunk", text("Late"));
   expect(log.state().runs.get("t")!.status).toBe("running");
-  const saved = createRunLog({ events: log.events() });
-  setup(undefined, saved);
-  expect(saved.state().runs.get("t")!.status).toBe("idle");
+  expect(partsIn(log)).toHaveLength(1);
+});
+
+test("keeps a request over a lost connection and answers when the agent asks again", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  await client.resume("t", async () => state(client, "requires_action"));
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+  const asked = client.requestPermission(permission());
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+  await answer(log, client, {});
+  expect(await asked).toEqual({ outcome: { outcome: "selected", optionId: "yes" } });
+  state(client, "running");
+  state(client, "idle", { stopReason: "end_turn" });
+  expect(log.state().runs.get("t")!.status).toBe("done");
+});
+
+test("gives the answer that a person gave while the connection was lost", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  await expect(answer(log, client, { optionId: "never", decision: "deny" })).rejects.toThrow(
+    "asks again",
+  );
+  await client.resume("t", async () => state(client, "requires_action"));
+  expect(await client.requestPermission(permission())).toEqual({
+    outcome: { outcome: "selected", optionId: "never" },
+  });
+  void client.requestPermission(permission());
+  expect(requestItems(log.state(), 2)).toHaveLength(1);
+});
+
+test("asks a person again when the agent asks for something else", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  await answer(log, client, {}).catch(() => undefined);
+  const changed = permission();
+  void client.requestPermission({
+    ...changed,
+    toolCall: { toolCallId: "c", title: "Run something else" },
+  });
+  expect(requestItems(log.state(), 2)).toMatchObject([
+    { request: { title: "Run something else" } },
+  ]);
+});
+
+test("stops waiting after a resume when the agent does not say that it still works", async () => {
+  const { again } = await loseConnection(asking);
+  const { log, client } = again;
+  await client.resume("t", async () => undefined);
+  expect(requestItems(log.state(), 2)).toEqual([]);
+  expect(log.state().runs.get("t")!.status).toBe("idle");
+});
+
+test("adds only what was missed when the agent replays a conversation", async () => {
+  const { again } = await loseConnection(async (agent) => {
+    update(agent, "t", "agent_thought_chunk", text("Hm"));
+    update(agent, "t", "agent_message_chunk", text("I look"));
+    update(agent, "t", "tool_call", { toolCallId: "c", title: "Find" });
+    return new Promise(() => undefined);
+  });
+  const { log, client } = again;
+  await client.load("t", async () => {
+    update(client, "t", "user_message_chunk", { messageId: "u1", ...text("Go") });
+    update(client, "t", "agent_message_chunk", { messageId: "a1", ...text("I look") });
+    update(client, "t", "tool_call", { toolCallId: "c", title: "Find", status: "completed" });
+    update(client, "t", "agent_message_chunk", { messageId: "a2", ...text("Found 3") });
+    update(client, "t", "user_message_chunk", { messageId: "u2", ...text("Thanks") });
+  });
+  expect(partsIn(log)).toMatchObject([
+    { text: "Go" },
+    { type: "reasoning", text: "Hm" },
+    { type: "text", text: "I look" },
+    { type: "tool-call", status: "done" },
+    { text: "Found 3" },
+    { text: "Thanks" },
+  ]);
+  expect(
+    log
+      .state()
+      .runs.get("t")!
+      .messages.map(({ from }) => from),
+  ).toEqual(["user", "assistant", "assistant", "user"]);
 });
 
 test("sends a comment on a step that has left the plan, with the step's words", async () => {

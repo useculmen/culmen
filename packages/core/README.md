@@ -40,6 +40,8 @@ log.subscribe(() => render(log.state()));
 - The store keeps the first answer to a request, so two devices that answer the same request end with one answer.
 - When several tabs could write what an agent does, `whileOnlyWriter(name, write, signal)` runs `write` in one of them, and in the next one when that tab closes. The AG-UI adapter needs the whole history to go on with a run, so call `loadHistory()` before you start it.
 
+The Agent Client Protocol adapter keeps a run over a lost connection too. Give `createAcpClient` the `connection` signal that aborts when the connection ends, and make a new client for the next one. `client.resume(sessionId, resume)` goes on without a replay, and `client.load(sessionId, load)` adds only what the log missed. An answer a person gave in between goes to the agent when it asks again.
+
 Your server answers three requests:
 
 | Request                      | Answer                                                                                                                                                                             |
