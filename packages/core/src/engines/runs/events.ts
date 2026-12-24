@@ -109,13 +109,16 @@ type Change =
       context?: ContextWindow;
     };
 
-type Decision =
-  | { type: "request.closed"; requestId: string; how: "answered"; answer: Answer }
+type Answered = { type: "request.closed"; requestId: string; how: "answered"; answer: Answer };
+
+type OtherDecision =
   | { type: "comment"; anchor: Anchor; body: string }
   | { type: "comment.resolved"; commentId: string }
   | { type: "comment.reopened"; commentId: string }
   | { type: "control.taken" }
   | { type: "control.returned"; note?: string };
+
+type Decision = Answered | OtherDecision;
 
 interface Reported {
   id: string;
@@ -132,7 +135,7 @@ interface Logged {
 
 export type ReportedEvent = Reported & Change;
 
-export type DecidedEvent = Reported & Decision;
+export type DecidedEvent = (Omit<Reported, "id"> & Answered) | (Reported & OtherDecision);
 
 export type RunEvent = Logged & (Change | (Decision & { by: Actor }));
 

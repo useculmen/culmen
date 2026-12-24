@@ -1,5 +1,5 @@
 import type { RunEvent } from "./events.ts";
-import type { RunLog } from "./log.ts";
+import type { RunLog } from "./record.ts";
 import type { RunsState } from "./state.ts";
 
 export interface ReplayRange {
@@ -31,15 +31,23 @@ const countUpTo = (times: readonly number[], time: number) => {
 export function createRunReplay(log: Pick<RunLog, "events" | "stateAt">): RunReplay {
   const times: number[] = [];
   const steps: number[] = [];
+  let first: RunEvent | undefined;
+  let last: RunEvent | undefined;
 
   const read = () => {
     const events = log.events();
+    if (events[0] !== first || events[times.length - 1] !== last) {
+      times.length = 0;
+      steps.length = 0;
+    }
     for (let index = times.length; index < events.length; index += 1) {
       const event = events[index]!;
       const time = Math.max(event.at, times.at(-1) ?? 0);
       times.push(time);
       if (isStep(event)) steps.push(time);
     }
+    first = events[0];
+    last = events.at(-1);
     return events;
   };
 

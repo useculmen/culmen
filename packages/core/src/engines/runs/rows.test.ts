@@ -232,7 +232,6 @@ test("says how a plan review ended, and follows the latest request", () => {
   ask("r2", 2);
   expect(row()).toMatchObject({ requestId: "r2", status: "open" });
   log.decide(maya, {
-    id: "d1",
     runId: "db",
     type: "request.closed",
     requestId: "r2",

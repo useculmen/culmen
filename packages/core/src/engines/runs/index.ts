@@ -1,6 +1,8 @@
 export type * from "./events.ts";
 export * from "./state.ts";
+export type { RunLog, RunLogListener } from "./record.ts";
 export * from "./log.ts";
+export { runEventKey } from "./ledger.ts";
 export * from "./selectors.ts";
 export type { PlanEntry } from "./changes.ts";
 export * from "./rows.ts";

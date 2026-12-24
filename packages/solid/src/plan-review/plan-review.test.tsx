@@ -279,7 +279,6 @@ describe("PlanReview while the agent works on", () => {
       log.decide(
         { kind: "person", id: "u" },
         {
-          id: "3",
           runId: "r",
           type: "request.closed",
           requestId,

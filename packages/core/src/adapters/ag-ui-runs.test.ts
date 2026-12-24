@@ -24,7 +24,6 @@ const setup = (options: Partial<AgUiStreamOptions> = {}) => {
   const port = createAgUiPort(log, { resume: ({ resume }) => void resumed.push(resume) });
   const answer = (runId: string, requestId: string, given: Answer) => {
     log.decide(ada, {
-      id: `${requestId}-${log.state().seq}`,
       runId,
       type: "request.closed",
       requestId,
@@ -99,8 +98,8 @@ test("asks again when a later run uses the same interrupt id", async () => {
 
 test("answers every interrupt at once, even from inside a subscriber", async () => {
   const { log, receive, resumed, answer } = setup();
-  log.subscribe((event) => {
-    if (event.type === "request") void answer(event.runId, event.request.id, approve);
+  log.subscribe(([event]) => {
+    if (event?.type === "request") void answer(event.runId, event.request.id, approve);
   });
   receive(start("1"));
   receive(interrupt({ id: "a", reason: "tool_call" }, { id: "b", reason: "tool_call" }));

@@ -28,7 +28,6 @@ const at = () => 1;
 
 const decide = (log: RunLog, runId: string, requestId: string, answer: Answer) => {
   log.decide(ada, {
-    id: `decide-${requestId}`,
     runId,
     type: "request.closed",
     requestId,
@@ -231,7 +230,9 @@ test.each([
   let clock = 0;
   const log = createRunLog({ now: () => (clock += 0.5), snapshotEvery: 7 });
   const seen = new Map<number, unknown>();
-  log.subscribe(({ at: time }) => seen.set(time, view(log.state(), time)));
+  log.subscribe((events) => {
+    for (const { at: time } of events) seen.set(time, view(log.state(), time));
+  });
   await run(log);
   const saved = JSON.parse(JSON.stringify(log.events()));
   const replay = createRunReplay(createRunLog({ events: saved, snapshotEvery: 5 }));
