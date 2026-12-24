@@ -1,7 +1,14 @@
+@import "./icon.css";
+
 @layer culmen.components {
   .culmen-approval-request {
     --culmen-approval-request-bg: var(--culmen-color-bg-surface);
-    --culmen-approval-request-border: var(--culmen-color-accent-bg);
+    --culmen-approval-request-icon: var(--culmen-color-accent-bg);
+    --culmen-approval-request-border: color-mix(
+      in oklab,
+      var(--culmen-approval-request-icon) 30%,
+      var(--culmen-approval-request-bg)
+    );
     --culmen-approval-request-approve-bg: var(--culmen-color-accent-bg);
     --culmen-approval-request-approve-fg: var(--culmen-color-accent-fg);
 
@@ -10,8 +17,7 @@
     gap: var(--culmen-space-3);
     padding: var(--culmen-space-3) var(--culmen-space-4);
     border: var(--culmen-border-width-hairline) solid var(--culmen-approval-request-border);
-    border-inline-start-width: var(--culmen-focus-ring-width);
-    border-radius: var(--culmen-radius-control);
+    border-radius: calc(2 * var(--culmen-radius-control));
     background: var(--culmen-approval-request-bg);
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -19,27 +25,44 @@
     line-height: var(--culmen-font-line-height-normal);
 
     &[data-risk="high"] {
-      --culmen-approval-request-border: var(--culmen-color-danger-border);
+      --culmen-approval-request-bg: light-dark(
+        var(--culmen-color-danger-subtle),
+        color-mix(in oklab, var(--culmen-color-danger-subtle) 72%, var(--culmen-color-bg-surface))
+      );
+      --culmen-approval-request-icon: var(--culmen-color-danger-border);
       --culmen-approval-request-approve-bg: var(--culmen-color-danger-bg);
       --culmen-approval-request-approve-fg: var(--culmen-color-danger-fg);
+
+      grid-template-columns: auto minmax(0, 1fr);
+
+      & > :not(.culmen-approval-request__icon) {
+        grid-column: 2;
+      }
     }
+  }
+
+  .culmen-approval-request > .culmen-approval-request__icon {
+    --culmen-icon-size: calc(1.25 * var(--culmen-space-4));
+    --culmen-icon-body: currentColor;
+    --culmen-icon-peak: var(--culmen-approval-request-bg);
+
+    block-size: 1lh;
+    color: var(--culmen-approval-request-icon);
+    font-size: var(--culmen-font-size-300);
+
+    @media (forced-colors: active) {
+      --culmen-icon-peak: Canvas;
+    }
+  }
+
+  .culmen-approval-request:not([data-risk="high"]) > .culmen-approval-request__icon {
+    display: none;
   }
 
   .culmen-approval-request__title {
     margin: 0;
     font-size: var(--culmen-font-size-300);
     font-weight: var(--culmen-font-weight-semibold);
-
-    .culmen-approval-request[data-risk="high"] > &::before {
-      content: "";
-      display: inline-block;
-      inline-size: 0.6em;
-      block-size: 0.6em;
-      margin-inline-end: var(--culmen-space-2);
-      background: var(--culmen-color-danger-text);
-      rotate: 45deg;
-      vertical-align: 0.1em;
-    }
   }
 
   .culmen-approval-request__prompt {
@@ -64,7 +87,11 @@
   .culmen-approval-request__details {
     display: grid;
     gap: var(--culmen-space-1);
-    color: var(--culmen-color-fg-muted);
+    color: color-mix(
+      in oklab,
+      var(--culmen-color-fg-default) 82%,
+      var(--culmen-approval-request-bg)
+    );
     overflow-wrap: anywhere;
   }
 
