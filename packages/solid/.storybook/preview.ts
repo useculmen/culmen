@@ -11,21 +11,30 @@ const applyMode = (mode: unknown) => {
   else delete document.body.dataset.mode;
 };
 
+const applyContrast = (contrast: unknown) => {
+  if (contrast === "more" || contrast === "standard") document.body.dataset.contrast = contrast;
+  else delete document.body.dataset.contrast;
+};
+
 const channel = addons.getChannel();
 for (const event of ["globalsUpdated", "setGlobals"])
   channel.on(event, ({ globals }: { globals: Record<string, unknown> }) => {
     if ("mode" in globals) applyMode(globals.mode);
+    if ("contrast" in globals) applyContrast(globals.contrast);
   });
 
 const followDocsPage = () => {
   if (window.parent === window) return;
   const parentBody = window.parent.document.body;
   if (!parentBody.classList.contains("culmen")) return;
-  const copy = () => applyMode(parentBody.dataset.mode);
+  const copy = () => {
+    applyMode(parentBody.dataset.mode);
+    applyContrast(parentBody.dataset.contrast);
+  };
   copy();
   new MutationObserver(copy).observe(parentBody, {
     attributes: true,
-    attributeFilter: ["data-mode"],
+    attributeFilter: ["data-mode", "data-contrast"],
   });
 };
 
@@ -45,6 +54,7 @@ const withMode: Decorator = (Story, { globals }) => {
   if (globals.mode === "light" || globals.mode === "dark")
     document.body.dataset.mode = globals.mode;
   if (globals.mode === "system") delete document.body.dataset.mode;
+  if (globals.contrast) applyContrast(globals.contrast);
   return Story();
 };
 
@@ -82,6 +92,19 @@ export default {
           { value: "system", icon: "browser", title: "System" },
           { value: "light", icon: "sun", title: "Light" },
           { value: "dark", icon: "moon", title: "Dark" },
+        ],
+      },
+    },
+    contrast: {
+      description: "Contrast",
+      toolbar: {
+        title: "Contrast",
+        icon: "contrast",
+        dynamicTitle: true,
+        items: [
+          { value: "system", title: "System contrast" },
+          { value: "standard", title: "Standard contrast" },
+          { value: "more", title: "High contrast" },
         ],
       },
     },
