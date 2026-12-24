@@ -2,4 +2,4 @@
 "@culmen/solid": minor
 ---
 
-Add `Drawer.Handle`, which resizes a drawer that has `snapPoints`.
+Drawer takes `snapPoints`, the heights it rests at, and `Drawer.Handle` moves it between them.
