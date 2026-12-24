@@ -397,3 +397,96 @@ test("sends a comment on a step that has left the plan, with the step's words", 
   await settled();
   expect(sent).toEqual(["Smaller\nDrop the table: Too risky"]);
 });
+
+test("keeps the files in messages and tool results", () => {
+  const { log, client } = setup();
+  const image = { type: "image", mimeType: "image/png", data: "iVBO" };
+  const link = {
+    type: "resource_link",
+    uri: "https://a.test/clip.mp4",
+    name: "clip.mp4",
+    mimeType: "video/mp4",
+  };
+  update(client, "t", "user_message_chunk", { content: image });
+  update(client, "t", "user_message_chunk", text("What is this?"));
+  update(client, "t", "tool_call", {
+    toolCallId: "c",
+    title: "Record",
+    status: "completed",
+    content: [{ type: "content", content: link }],
+  });
+  const { messages } = log.state().runs.get("t")!;
+  expect(messages[0]!.parts).toMatchObject([
+    { type: "file", kind: "image", url: "data:image/png;base64,iVBO" },
+    { type: "text", text: "What is this?" },
+  ]);
+  expect(messages[1]!.parts).toMatchObject([
+    {
+      type: "tool-call",
+      status: "done",
+      files: [{ kind: "video", url: link.uri, name: link.name, mediaType: link.mimeType }],
+    },
+  ]);
+});
+
+test("keeps text and files in the order they came, with or without a message id", () => {
+  const { log, client } = setup();
+  const content = { type: "image", mimeType: "image/png", data: "iVBO" };
+  for (const [run, id] of [
+    ["a", {}],
+    ["b", { messageId: "m" }],
+  ] as const)
+    for (const kind of ["user_message_chunk", "agent_message_chunk"])
+      for (const fields of [text("One"), { content }, text("Tw"), text("o"), { content }])
+        update(client, run, kind, {
+          ...fields,
+          ...("messageId" in id ? { messageId: `${id.messageId}-${kind}` } : {}),
+        });
+  for (const run of ["a", "b"]) {
+    const { messages } = log.state().runs.get(run)!;
+    for (const from of ["user", "assistant"])
+      expect(
+        messages
+          .filter((message) => message.from === from)
+          .flatMap(({ parts }) =>
+            parts.map((part) => (part.type === "text" ? part.text : part.type)),
+          ),
+      ).toEqual(["One", "file", "Two", "file"]);
+  }
+});
+
+test("a tool's files arrive with its input, and later content replaces them", () => {
+  const { log, client } = setup();
+  const call = () => log.state().runs.get("t")!.messages[0]!.parts[0];
+  const image = { type: "image", mimeType: "image/png", data: "iVBO" };
+  update(client, "t", "tool_call", { toolCallId: "c", title: "Draw", status: "in_progress" });
+  update(client, "t", "tool_call_update", {
+    toolCallId: "c",
+    rawInput: { of: "cat" },
+    content: [{ type: "content", content: image }],
+  });
+  expect(call()).toMatchObject({ files: [{ kind: "image" }] });
+  update(client, "t", "tool_call_update", {
+    toolCallId: "c",
+    status: "completed",
+    content: [{ type: "content", ...text("No image") }],
+  });
+  expect(call()).toMatchObject({ output: "No image" });
+  expect(call()).not.toHaveProperty("files");
+});
+
+test("keeps a picture, a thought and an answer that share an id", () => {
+  const { log, client } = setup();
+  const messageId = "m";
+  const content = { type: "image", mimeType: "image/png", data: "iVBO" };
+  update(client, "t", "agent_message_chunk", { messageId, content });
+  update(client, "t", "agent_thought_chunk", { messageId, ...text("Hm") });
+  update(client, "t", "agent_message_chunk", { messageId, ...text("A cat") });
+  const { messages } = log.state().runs.get("t")!;
+  expect(messages).toHaveLength(1);
+  expect(messages[0]!.parts).toMatchObject([
+    { type: "file" },
+    { type: "reasoning", text: "Hm" },
+    { type: "text", text: "A cat" },
+  ]);
+});

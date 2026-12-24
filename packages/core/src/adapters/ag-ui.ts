@@ -3,6 +3,7 @@ import {
   startText,
   startReasoning,
   startToolCall,
+  addFile,
   grow,
   finish,
   settle,
@@ -11,6 +12,7 @@ import {
   endStreaming,
   lastStreaming,
 } from "../message-fold.ts";
+import { filesIn } from "../message-files.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { isToolCallSettled } from "../tool-call.ts";
 
@@ -56,6 +58,11 @@ export interface AgUiEvent {
   readonly message?: string;
 }
 
+const resultOf = (id: string, content: unknown) => {
+  const files = filesIn(content, id);
+  return { output: textOf(content), ...(files.length > 0 ? { files } : {}) };
+};
+
 const fromSnapshot = (snapshot: readonly AgUiMessage[]): readonly ChatMessage[] =>
   snapshot.reduce<readonly ChatMessage[]>((messages, message) => {
     const { id, role, name } = message;
@@ -64,8 +71,10 @@ const fromSnapshot = (snapshot: readonly AgUiMessage[]): readonly ChatMessage[] 
       case "assistant": {
         const text = textOf(message.content);
         let next = messages;
-        if (text || role === "user")
+        const files = filesIn(message.content, id);
+        if (text || (role === "user" && files.length === 0))
           next = finish(grow(startText(next, id, role, name), "text", id, text), "text", id);
+        for (const file of files) next = addFile(next, id, role, name, file);
         for (const call of message.toolCalls ?? []) {
           next = startToolCall(next, call.id, call.function.name, id);
           next = patch(next, "tool-call", call.id, (part) => ({
@@ -83,7 +92,7 @@ const fromSnapshot = (snapshot: readonly AgUiMessage[]): readonly ChatMessage[] 
               messages,
               message.toolCallId,
               message.error === undefined
-                ? { status: "done", output: textOf(message.content) }
+                ? { status: "done", ...resultOf(message.toolCallId, message.content) }
                 : { status: "failed", error: message.error },
             );
       case "reasoning":
@@ -159,7 +168,7 @@ export const applyAgUiEvent = (
     case "TOOL_CALL_RESULT":
       return toolCallId === undefined
         ? messages
-        : settle(messages, toolCallId, { status: "done", output: textOf(event.content) });
+        : settle(messages, toolCallId, { status: "done", ...resultOf(toolCallId, event.content) });
     case "MESSAGES_SNAPSHOT":
       return fromSnapshot(event.messages ?? []);
     case "RUN_FINISHED":

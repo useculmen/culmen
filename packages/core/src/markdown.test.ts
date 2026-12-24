@@ -155,6 +155,21 @@ describe("Markdown mentions", () => {
     expect(repairMarkdown("Ask [@Ada](men")).toBe("Ask @Ada");
   });
 
+  it("reads a citation and hides one that is still arriving", () => {
+    const written = "Waits grow [2](cite:retry-guide).";
+    expect(inline(written)).toEqual([
+      { type: "text", text: "Waits grow " },
+      { type: "citation", id: "retry-guide", label: "2" },
+      { type: "text", text: "." },
+    ]);
+    for (const start of ["[2", "[2]"])
+      expect(repairMarkdown(`Waits grow ${start}`)).toBe("Waits grow ");
+    for (const end of ["(", "(ci", "(cite:", "(cite:retry-gu"])
+      expect(repairMarkdown(`Waits grow [2]${end}`)).toBe("Waits grow ");
+    expect(repairMarkdown("Waits grow [2](https://a.te")).toBe("Waits grow [2](https://a.te");
+    expect(repairMarkdown("See [the guide](ci")).toBe("See [the guide](ci");
+  });
+
   it("never shows the brackets of a mention that is still arriving", () => {
     const write = createMarkdownStream();
     const start = "Ask [@Ada Lovelace](mention:people/ada) or [#launch](mention:launch) first, ";

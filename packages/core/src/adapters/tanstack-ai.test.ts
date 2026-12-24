@@ -95,8 +95,33 @@ describe("fromTanStackMessages", () => {
     );
     expect(
       message?.parts.map((part) =>
-        part.type === "tool-call" ? [part.status, part.approval ?? part.error] : part.streaming,
+        part.type === "tool-call"
+          ? [part.status, part.approval ?? part.error]
+          : part.type === "text" && part.streaming,
       ),
     ).toEqual([["waiting", { id: "p1" }], ["denied", undefined], ["failed", "Timed out"], true]);
+  });
+
+  it("keeps the files a person sent and a tool returned", () => {
+    const image = { type: "image", source: { type: "url", value: "https://a.test/cat.png" } };
+    const [sent, reply] = fromTanStackMessages([
+      { id: "u1", role: "user", parts: [image, { type: "text", content: "What is this?" }] },
+      {
+        id: "a1",
+        role: "assistant",
+        parts: [
+          { type: "tool-call", id: "t1", name: "draw", arguments: "{}", state: "complete" },
+          { type: "tool-result", toolCallId: "t1", state: "complete", content: [image] },
+        ],
+      },
+    ]);
+    expect(sent?.parts).toEqual([
+      { type: "file", id: "u1:0", kind: "image", url: "https://a.test/cat.png" },
+      { type: "text", id: "u1:1", text: "What is this?", streaming: false },
+    ]);
+    expect(reply?.parts[0]).toMatchObject({
+      status: "done",
+      files: [{ id: "t1/file-0", kind: "image", url: "https://a.test/cat.png" }],
+    });
   });
 });

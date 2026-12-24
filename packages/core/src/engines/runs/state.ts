@@ -141,7 +141,9 @@ const timeToolCalls = (
 const extend = (part: MessagePart, delta: string, done: boolean): MessagePart =>
   part.type === "tool-call"
     ? { ...part, input: part.input + delta }
-    : { ...part, text: part.text + delta, streaming: !done };
+    : part.type === "file"
+      ? part
+      : { ...part, text: part.text + delta, streaming: !done };
 
 const changeMessages = (
   messages: readonly ChatMessage[],
@@ -176,7 +178,9 @@ const hasSameSteps = (a: readonly RunPlanStep[], b: readonly RunPlanStep[]) =>
   a.every(({ id, label }, index) => id === b[index]!.id && label === b[index]!.label);
 
 const contentOf = (part: MessagePart) =>
-  part.type === "tool-call" ? [part.tool, part.input] : [part.text];
+  part.type === "tool-call"
+    ? [part.tool, part.input]
+    : [part.type === "file" ? part.url : part.text];
 
 const shownFor = ({ request }: RequestState, messages: readonly ChatMessage[]) => {
   if (request.kind !== "approval") return "";

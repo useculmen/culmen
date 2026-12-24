@@ -1,3 +1,4 @@
+import { filesIn, mediaFile } from "../message-files.ts";
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
 import type { ToolCallStatus } from "../tool-call.ts";
 
@@ -6,6 +7,8 @@ type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
 export interface TanStackPart {
   readonly type: string;
   readonly content?: unknown;
+  readonly source?: unknown;
+  readonly metadata?: unknown;
   readonly id?: string;
   readonly name?: string;
   readonly arguments?: string;
@@ -71,6 +74,7 @@ const toolCall = (part: TanStackPart, result: ToolResult | undefined): ToolCallP
       : part.output === undefined
         ? undefined
         : textOf(part.output);
+  const files = filesIn(result?.content ?? part.output, part.id ?? "");
   const error = result?.error ?? (status === "failed" ? "" : undefined);
   return {
     type: "tool-call",
@@ -79,6 +83,7 @@ const toolCall = (part: TanStackPart, result: ToolResult | undefined): ToolCallP
     status,
     input: part.arguments ?? "",
     ...(status === "done" && output !== undefined ? { output } : {}),
+    ...(status === "done" && files.length > 0 ? { files } : {}),
     ...(error === undefined ? {} : { error }),
     ...(status === "waiting" && part.approval ? { approval: { id: part.approval.id } } : {}),
   };
@@ -111,13 +116,14 @@ export const fromTanStackMessages = (
           return [{ type: "reasoning", id, text: textOf(part.content), streaming: false }];
         case "tool-call":
           return [toolCall(part, part.id === undefined ? undefined : results.get(part.id))];
-        default:
-          return [];
+        default: {
+          const file = mediaFile(part, id);
+          return file ? [{ type: "file", ...file }] : [];
+        }
       }
     });
     const last = parts.at(-1);
-    if (live && last && last.type !== "tool-call")
-      parts[parts.length - 1] = { ...last, streaming: true };
+    if (live && last && "streaming" in last) parts[parts.length - 1] = { ...last, streaming: true };
     return {
       id: message.id,
       from: message.role === "user" ? "user" : "assistant",

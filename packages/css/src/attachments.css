@@ -58,6 +58,46 @@
     white-space: nowrap;
   }
 
+  .culmen-attachments__open {
+    max-inline-size: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--culmen-radius-control);
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+        outline-offset: var(--culmen-focus-ring-offset);
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
   .culmen-attachments__meta {
     grid-column: 2;
     overflow: hidden;
@@ -76,6 +116,8 @@
     --culmen-button-height: var(--culmen-space-6);
     --culmen-button-fg: var(--culmen-color-fg-muted);
 
+    position: relative;
+    z-index: 1;
     grid-row: 1 / span 2;
     grid-column: 3;
 

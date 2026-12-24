@@ -128,7 +128,7 @@ describe("generated docs", () => {
       expect(index.split(`\n- ${block.name}: ${block.summary} Composes `)).toHaveLength(2);
     }
     expect(index).toContain(
-      "Composes AgentStatus, ApprovalRequest, Conversation, Markdown, Message, MessageActions, PromptEditor, Reasoning, Sources, Suggestions, ToolCall. Storybook: `?path=/docs/blocks-agent-chat--docs`.",
+      "Composes AgentStatus, ApprovalRequest, Button, Conversation, Markdown, Message, MessageActions, MessageVersions, PromptEditor, Reasoning, Sources, Suggestions, TextArea, ToolCall. Storybook: `?path=/docs/blocks-agent-chat--docs`.",
     );
     expect(index).toContain("Storybook: `?path=/docs/blocks-agent-workspace--docs`.");
   });

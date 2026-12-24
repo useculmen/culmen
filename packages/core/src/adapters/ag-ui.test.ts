@@ -150,4 +150,80 @@ describe("applyAgUiEvent", () => {
       }),
     ).toBe(messages);
   });
+
+  it("keeps the images, sound and documents in a snapshot and in a tool result", () => {
+    const pdf = {
+      type: "document",
+      source: { type: "data", value: "JVBERg==", mimeType: "application/pdf" },
+      metadata: { filename: "brief.pdf" },
+    };
+    const image = { type: "image", source: { type: "url", value: "https://a.test/cat.png" } };
+    const messages = run([
+      {
+        type: "MESSAGES_SNAPSHOT",
+        messages: [
+          {
+            id: "u1",
+            role: "user",
+            content: [{ type: "text", text: "Compare these" }, image, pdf],
+          },
+          {
+            id: "u2",
+            role: "user",
+            content: [{ type: "audio", source: { type: "file", value: "file-9" } }],
+          },
+        ],
+      },
+      { type: "TOOL_CALL_START", toolCallId: "t1", toolCallName: "draw" },
+      { type: "TOOL_CALL_RESULT", toolCallId: "t1", content: [image] },
+    ]);
+    expect(messages.map(({ parts }) => parts)).toEqual([
+      [
+        { type: "text", id: "u1", text: "Compare these", streaming: false },
+        { type: "file", id: "u1/file-1", kind: "image", url: "https://a.test/cat.png" },
+        {
+          type: "file",
+          id: "u1/file-2",
+          kind: "document",
+          url: "data:application/pdf;base64,JVBERg==",
+          mediaType: "application/pdf",
+          name: "brief.pdf",
+        },
+      ],
+      [{ type: "file", id: "u2/file-0", kind: "audio" }],
+      [
+        {
+          type: "tool-call",
+          id: "t1",
+          tool: "draw",
+          status: "done",
+          input: "",
+          output: "",
+          files: [{ id: "t1/file-0", kind: "image", url: "https://a.test/cat.png" }],
+        },
+      ],
+    ]);
+  });
+
+  it("leaves out an address that could run code", () => {
+    const [message] = run([
+      {
+        type: "MESSAGES_SNAPSHOT",
+        messages: [
+          {
+            id: "u1",
+            role: "user",
+            content: [
+              { type: "document", source: { type: "url", value: "java\nscript:alert(1)" } },
+              { type: "image", source: { type: "url", value: "/uploads/cat.png" } },
+            ],
+          },
+        ],
+      },
+    ]);
+    expect(message?.parts).toEqual([
+      { type: "file", id: "u1/file-0", kind: "document" },
+      { type: "file", id: "u1/file-1", kind: "image", url: "/uploads/cat.png" },
+    ]);
+  });
 });

@@ -6,6 +6,7 @@ import { picture } from "./file-preview.ts";
 import { describeStatic, type StaticContract } from "./static.ts";
 
 export interface AttachmentsContract extends StaticContract<typeof spec> {
+  onOpen?: ((id: string) => void) | undefined;
   onRemove?: ((id: string) => void) | undefined;
   label?: string;
   removeLabel?: (name: string) => string;
@@ -182,6 +183,21 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
   });
 
   describe.runIf(renderLive)("Attachments behavior", () => {
+    test("opens a file that is ready, and still removes it", async () => {
+      const onOpen = vi.fn();
+      const onRemove = vi.fn();
+      const { root } = live({ onOpen, onRemove });
+      const buttons = [...root.querySelectorAll(".culmen-attachments__open")];
+      expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+        "Open design-brief.pdf",
+      ]);
+      await userEvent.click(root.querySelector(".culmen-attachments__meta")!, { force: true });
+      expect(onOpen.mock.calls).toEqual([["brief"]]);
+      await userEvent.click(removeButtons(root)[0]!);
+      expect(onRemove.mock.calls).toEqual([["brief"]]);
+      expect(onOpen).toHaveBeenCalledOnce();
+    });
+
     test("shows no remove button without onRemove", () => {
       expect(removeButtons(live({ onRemove: undefined }).root)).toEqual([]);
     });

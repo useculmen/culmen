@@ -1,19 +1,24 @@
 import "@culmen/css/inline-citation.css";
+import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/sources.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import spec from "@culmen/core/specs/inline-citation";
+import type { MarkdownCitation } from "@culmen/core/markdown";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { createReplay, ReplayButton } from "../story-support/replay.tsx";
 import { question, sources } from "../story-support/retry-chat.ts";
 import { Text } from "../text/text.tsx";
 import { InlineCitation } from "./inline-citation.tsx";
 import { chatWidth } from "../story-support/chat-width.ts";
 
 const cited = sources("citation");
+const inMarkdown = sources("citation-markdown");
 const inMessage = sources("citation-message");
 
 const meta = {
@@ -89,4 +94,39 @@ export const SeveralInOneMessage: Story = {
       </Stack>
     </Stack>
   ),
+};
+
+const cite = (citation: MarkdownCitation) => {
+  const source = inMarkdown.find(({ id }) => id === citation.id);
+  return (
+    source && (
+      <InlineCitation
+        href={`#${source.id}`}
+        aria-label={`Source ${citation.label}: ${source.title}`}
+        source={source}
+      >
+        {citation.label}
+      </InlineCitation>
+    )
+  );
+};
+
+const written = [
+  "- Wait longer before each attempt[1](cite:citation-markdown-source-1).",
+  "- When the server sends **Retry-After**, wait the time it names[3](cite:citation-markdown-source-3).",
+].join("\n");
+
+export const InMarkdown: Story = {
+  render: () => {
+    const replay = createReplay(written);
+    return (
+      <Stack gap="3" align="start" style={{ "inline-size": "min(22rem, 100%)" }}>
+        <ReplayButton replay={replay}>Stream the response</ReplayButton>
+        <Markdown streaming={replay.streaming()} citation={cite}>
+          {replay.text()}
+        </Markdown>
+        <Sources sources={inMarkdown} />
+      </Stack>
+    );
+  },
 };

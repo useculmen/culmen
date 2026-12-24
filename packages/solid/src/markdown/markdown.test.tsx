@@ -44,13 +44,17 @@ describe("Markdown mentions", () => {
     document.body.replaceChildren();
   });
 
-  const mount = (first: string, mention?: MarkdownProps["mention"]) => {
+  const mount = (
+    first: string,
+    mention?: MarkdownProps["mention"],
+    citation?: MarkdownProps["citation"],
+  ) => {
     const [source, setSource] = createSignal(first);
     const [streaming, setStreaming] = createSignal(true);
     const container = document.body.appendChild(document.createElement("main"));
     dispose = render(
       () => (
-        <Markdown streaming={streaming()} {...(mention ? { mention } : {})}>
+        <Markdown streaming={streaming()} {...(mention ? { mention } : {})} citation={citation}>
           {source()}
         </Markdown>
       ),
@@ -106,6 +110,15 @@ describe("Markdown mentions", () => {
   test("shows the label when the app draws nothing", () => {
     const { container } = mount("Ask [@Ada](mention:ada).", () => undefined);
     expect(container.querySelector(".culmen-markdown__mention")!.textContent).toBe("@Ada");
+  });
+
+  test("draws citations, and shows the label of one the app does not know", () => {
+    const text = "Waits grow [1](cite:guide), then stop [2](cite:other).";
+    const { container } = mount(text, undefined, ({ id, label }) =>
+      id === "guide" ? <a href={`#${id}`}>{label}</a> : undefined,
+    );
+    expect(container.querySelector("a")!.getAttribute("href")).toBe("#guide");
+    expect(container.textContent).toBe("Waits grow 1, then stop [2].");
   });
 
   test("leaves the alignment of what the app draws alone", () => {

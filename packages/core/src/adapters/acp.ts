@@ -20,15 +20,18 @@ import {
   type TextChange,
 } from "../engines/runs/index.ts";
 import {
+  addFile,
   everyPart,
   endStreaming,
   grow,
   patch,
   startReasoning,
   startText,
+  textAfterFiles,
   startToolCall,
 } from "../message-fold.ts";
-import type { ChatMessage, MessagePart } from "../message-parts.ts";
+import { contentBlockFile, filesIn } from "../message-files.ts";
+import type { ChatMessage, MessageFile, MessagePart } from "../message-parts.ts";
 import type { PlanStepStatus } from "../plan.ts";
 import { isToolCallSettled, type ToolCallStatus } from "../tool-call.ts";
 
@@ -157,6 +160,26 @@ const textIn = (content: unknown): string => {
   return "text" in content && typeof content.text === "string" ? content.text : "";
 };
 
+const contentFiles = (content: unknown, id: string): readonly MessageFile[] =>
+  filesIn(
+    (Array.isArray(content) ? content : [content]).map((item: unknown) =>
+      typeof item === "object" && item !== null && "type" in item && item.type === "content"
+        ? "content" in item && item.content
+        : item,
+    ),
+    id,
+    contentBlockFile,
+  );
+
+const saidParts = (id: string, content: unknown): MessagePart[] => {
+  const files = contentFiles(content, id);
+  const text = textIn(content);
+  return [
+    ...(text || files.length === 0 ? [{ type: "text" as const, id, text, streaming: false }] : []),
+    ...files.map((file) => ({ type: "file" as const, ...file })),
+  ];
+};
+
 const written = (value: unknown) =>
   value === undefined || value === null
     ? undefined
@@ -178,7 +201,7 @@ const endReason = ({ stopReason, error }: Pick<AcpState, "stopReason" | "error">
 
 const endAll = (messages: readonly ChatMessage[], except?: string) =>
   messages.some(({ parts }) =>
-    parts.some((part) => part.type !== "tool-call" && part.streaming && part.id !== except),
+    parts.some((part) => "streaming" in part && part.streaming && part.id !== except),
   )
     ? everyPart(messages, (part) => (part.id === except ? part : endStreaming(part)))
     : messages;
@@ -195,7 +218,8 @@ const withToolCall = (
       wanted === undefined || (wanted === "preparing" && part.status !== wanted)
         ? part.status
         : wanted;
-    const { output, ...rest } = part;
+    const { output, files: earlier, ...rest } = part;
+    const files = Array.isArray(content) ? contentFiles(content, id) : earlier;
     const said = textIn(content) || written(rawOutput) || output;
     return {
       ...rest,
@@ -203,6 +227,7 @@ const withToolCall = (
       input: written(rawInput) ?? part.input,
       status: next,
       ...(next !== "failed" && said !== undefined ? { output: said } : {}),
+      ...(files?.length ? { files } : {}),
       ...(next === "failed" ? { error: said ?? "" } : {}),
     };
   });
@@ -327,7 +352,7 @@ export const createAcpClient = (
     if (senderSessionId === runId) return;
     const id = messageId ?? `message-${log.state().seq + 1}`;
     const sender = senderSessionId ? runOf(senderSessionId)?.agentId : undefined;
-    const parts: MessagePart[] = [{ type: "text", id, text: textIn(content), streaming: false }];
+    const parts = saidParts(id, content);
     say(runId, (messages) => {
       const index = messages.findIndex((message) => message.id === id);
       const known = messages[index];
@@ -351,17 +376,28 @@ export const createAcpClient = (
       const isLive = isActive(runId);
       const last = messages.at(-1);
       const open: MessagePart | undefined = last?.from === from ? last.parts.at(-1) : undefined;
+      const next = `message-${log.state().seq + 1}`;
+      const [file] = kind === "text" ? contentFiles(content, next) : [];
+      if (file) {
+        const owner = messageId ?? (last?.from === from ? last.id : next);
+        return addFile(endAll(messages), owner, from, author, file);
+      }
       const isTaken = messages.some(({ parts }) =>
         parts.some((part) => part.id === messageId && part.type !== kind),
       );
-      const id =
+      const base =
         (isTaken ? `${messageId}/${kind}` : messageId) ??
         (open?.type === kind && (open.streaming || !isLive)
           ? open.id
-          : `message-${log.state().seq + 1}`);
+          : last && open?.type === "file" && from === "user"
+            ? last.id
+            : next);
+      const id = kind === "text" ? textAfterFiles(messages, base, next) : base;
       const others = endAll(messages, id);
       const started =
-        kind === "reasoning" ? startReasoning(others, id) : startText(others, id, from, author);
+        kind === "reasoning"
+          ? startReasoning(others, id)
+          : startText(others, id, from, author, base);
       const grown = grow(started, kind, id, textIn(content));
       return isLive ? grown : endAll(grown);
     });

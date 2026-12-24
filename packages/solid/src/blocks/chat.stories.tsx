@@ -5,25 +5,31 @@ import "@culmen/css/conversation.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
+import "@culmen/css/message-versions.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/reasoning.css";
 import "@culmen/css/sources.css";
 import "@culmen/css/suggestions.css";
+import "@culmen/css/text-area.css";
 import "@culmen/css/tool-call.css";
 import type { Attachment } from "@culmen/core";
+import { editIcon } from "@culmen/icons";
 import type { JSX } from "@solidjs/web";
-import { createSignal } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { ApprovalRequest } from "../approval-request/approval-request.tsx";
+import { Button } from "../button/button.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
+import { MessageVersions } from "../message-versions/message-versions.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
+import { TextArea } from "../text-area/text-area.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 
 const answer = `Follow new output only while the reader is at the bottom.
@@ -234,4 +240,125 @@ export const ChatWaitingForApproval: Story = {
       prompt(true),
       <AgentStatus status="waiting" />,
     ),
+};
+
+interface PromptVersion {
+  prompt: string;
+  response: string;
+}
+
+function EditablePrompt(props: {
+  text: string;
+  onSave: (text: string) => void;
+  versions: JSX.Element;
+}) {
+  const [draft, setDraft] = createSignal<string>();
+  let root!: HTMLDivElement;
+  const close = () => {
+    setDraft(undefined);
+    flush();
+    root.querySelector<HTMLElement>(".culmen-message-actions__action")?.focus();
+  };
+  const save = () => {
+    const text = draft()?.trim();
+    if (!text) return;
+    if (text !== props.text) props.onSave(text);
+    close();
+  };
+  return (
+    <div ref={root} style={turn}>
+      <Show
+        when={draft() !== undefined}
+        fallback={
+          <>
+            <Message from="user" author="You">
+              {props.text}
+            </Message>
+            <div
+              style={{ display: "flex", "align-items": "center", "justify-content": "flex-end" }}
+            >
+              <MessageActions
+                aria-label="Actions for your prompt"
+                copyText={props.text}
+                actions={[
+                  {
+                    icon: editIcon,
+                    label: "Edit",
+                    onSelect: () => {
+                      setDraft(props.text);
+                      flush();
+                      root.querySelector("textarea")?.focus();
+                    },
+                  },
+                ]}
+              />
+              {props.versions}
+            </div>
+          </>
+        }
+      >
+        <form
+          style={turn}
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.isComposing) close();
+          }}
+        >
+          <TextArea label="Edit your prompt" grow value={draft() ?? ""} onValueChange={setDraft} />
+          <div style={{ display: "flex", gap: "0.5rem", "justify-content": "flex-end" }}>
+            <Button variant="ghost" size="sm" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={!draft()?.trim()}>
+              Send again
+            </Button>
+          </div>
+        </form>
+      </Show>
+    </div>
+  );
+}
+
+export const ChatEditedPrompt: Story = {
+  render: () => {
+    const [versions, setVersions] = createSignal<readonly PromptVersion[]>([
+      { prompt: "How do I keep a chat scrolled?", response: "Scrolled to which message?" },
+      { prompt: "How do I keep a chat scrolled to the newest reply?", response: answer },
+    ]);
+    const [version, setVersion] = createSignal(2);
+    const shown = () => versions()[version() - 1]!;
+    return chat(
+      <Conversation aria-label="Conversation with the docs assistant">
+        <div style={turn}>
+          <EditablePrompt
+            text={shown().prompt}
+            versions={
+              <MessageVersions
+                value={version()}
+                total={versions().length}
+                onValueChange={setVersion}
+              />
+            }
+            onSave={(text) => {
+              setVersions((all) => [
+                ...all,
+                { prompt: text, response: `This would be the response to: ${text}` },
+              ]);
+              setVersion(versions().length + 1);
+            }}
+          />
+        </div>
+        <div style={turn}>
+          <Message author="Assistant">
+            <Markdown>{shown().response}</Markdown>
+          </Message>
+          <AnswerActions />
+        </div>
+      </Conversation>,
+      prompt(),
+    );
+  },
 };

@@ -71,6 +71,8 @@ test("finds emoji by the start of each word, with the name before other words", 
   expect(found("PIÑAT")).toEqual(["piñata"]);
   expect(found("pinat")).toEqual(["piñata"]);
   expect(found("heart")[0]).toContain("heart");
+  expect(found("rocket")[0]).toBe("rocket");
+  expect(found("pizza")[0]).toBe("pizza");
   expect(found("  ")).toEqual([]);
   expect(found("nothing like this")).toEqual([]);
 });

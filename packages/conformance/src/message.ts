@@ -14,10 +14,15 @@ export interface MessageContract extends SpecProps<typeof spec> {
   edited?: boolean;
   replies?: number;
   onOpenReplies?: () => void;
+  status?: "sending" | "failed";
+  error?: string;
+  onRetry?: () => void;
   children: string;
 }
 
 export type Render = (props: MessageContract, container: HTMLElement) => () => void;
+
+const status = (root: HTMLElement) => root.querySelector(".culmen-message__status");
 
 export function describeMessage(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -138,6 +143,29 @@ export function describeMessage(render: Render, { scripted = true } = {}) {
       expect(root.querySelector("time")).toBeNull();
       expect(root.querySelector("button")).toBeNull();
       expect(root.querySelector(".culmen-message__replies")!.textContent).toBe("1 reply");
+    });
+
+    test("says that a message is on its way, or why it failed, and tries again", () => {
+      expect(status(mount({}))).toBeNull();
+      expect(status(mount({ status: "sending", onRetry: () => {} }))!.textContent).toBe("Sending");
+      expect(status(mount({ status: "failed" }))!.textContent).toBe("Not sent");
+      let retried = 0;
+      const root = mount({
+        from: "user",
+        status: "failed",
+        error: "You are offline",
+        onRetry: () => (retried += 1),
+      });
+      expect(status(root)!.textContent).toBe("You are offlineTry again");
+      root.querySelector("button")!.click();
+      expect(retried).toBe(1);
+    });
+
+    test.each(["light", "dark"])("a failed message passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      mount({ from: "user", status: "failed", onRetry: () => {} });
+      const { violations } = await axe.run(document.body);
+      expect(violations.map((violation) => violation.id)).toEqual([]);
     });
 
     test("keeps the author for assistive technology when a message goes on", () => {

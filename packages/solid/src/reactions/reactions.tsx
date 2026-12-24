@@ -17,16 +17,19 @@ import {
   reactionCount,
   reactionsMessages,
   type ChangeDetails,
+  type EmojiGroup,
+  type EmojiTone,
   type Reaction,
   type ReactionChange,
   type ReactionChoice,
 } from "@culmen/core";
-import { emojiAddIcon } from "@culmen/icons";
+import { emojiAddIcon, searchIcon } from "@culmen/icons";
 import { changeFrom, watchHint } from "@culmen/core/controls";
 import { callHandler } from "../change.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import type { IconTooltip } from "../icon-button/icon-tooltip.tsx";
+import { createLazyMenu } from "../lazy-menu.ts";
 import { useMessages } from "../locale/locale.tsx";
 
 export interface ReactionsProps extends Omit<
@@ -35,6 +38,7 @@ export interface ReactionsProps extends Omit<
 > {
   reactions: readonly Reaction[];
   choices?: readonly ReactionChoice[] | undefined;
+  anyEmoji?: boolean | (() => Promise<readonly EmojiGroup[]>) | undefined;
   onReact?: ((change: ReactionChange, details: ChangeDetails) => void) | undefined;
 }
 
@@ -67,19 +71,31 @@ function createHint(text: () => string) {
 
 export function Reactions(props: ReactionsProps) {
   const { locale, t } = useMessages(reactionsMessages);
-  const rest = omit(props, "reactions", "choices", "onReact", "class", "aria-label");
+  const rest = omit(props, "reactions", "choices", "anyEmoji", "onReact", "class", "aria-label");
   const [open, setOpen] = createSignal(false);
   const choicesId = createUniqueId();
+  const [tone, setTone] = createSignal<EmojiTone>(0);
+  const picker = createLazyMenu(async () => {
+    const { anyEmoji } = props;
+    const [{ EmojiPanel }, groups] = await Promise.all([
+      import("../emoji-picker/emoji-panel.tsx"),
+      typeof anyEmoji === "function"
+        ? anyEmoji()
+        : import("@culmen/core/emoji").then(({ englishEmoji }) => englishEmoji),
+    ]);
+    return { EmojiPanel, groups };
+  });
   let root: HTMLDivElement | undefined;
   const choices = createMemo(() => props.choices ?? reactionChoices(t));
   const shown = (emoji: string) =>
     props.reactions.find((reaction) => isSameEmoji(reaction.emoji, emoji));
   const isMine = (emoji: string) => shown(emoji)?.mine === true;
+  const changeOf = (emoji: string) => ({
+    emoji: shown(emoji)?.emoji ?? emoji,
+    reacted: !isMine(emoji),
+  });
   const react = (emoji: string, event: Event) =>
-    props.onReact?.(
-      { emoji: shown(emoji)?.emoji ?? emoji, reacted: !isMine(emoji) },
-      changeFrom("item-press", event),
-    );
+    props.onReact?.(changeOf(emoji), changeFrom("item-press", event));
   const focus = (part: string) =>
     root?.querySelector<HTMLElement>(`.culmen-reactions__${part}`)?.focus();
   createEffect(
@@ -182,6 +198,7 @@ export function Reactions(props: ReactionsProps) {
           aria-label={t("reactions.add")}
           aria-expanded={open() ? "true" : "false"}
           aria-controls={open() ? choicesId : undefined}
+          onFocusOut={picker.trigger.onFocusOut}
           onClick={() => toggleChoices(!open())}
         />
         <Show when={open()}>
@@ -214,7 +231,40 @@ export function Reactions(props: ReactionsProps) {
                 );
               }}
             </For>
+            <Show when={props.anyEmoji}>
+              <IconButton
+                class="culmen-reactions__any"
+                icon={searchIcon}
+                size="sm"
+                aria-label={t("reactions.any")}
+                aria-haspopup="dialog"
+                onPointerEnter={picker.trigger.onPointerEnter}
+                onFocusIn={picker.trigger.onFocusIn}
+                onClick={(event) => {
+                  toggleChoices(false);
+                  picker.trigger.onClick(event);
+                }}
+              />
+            </Show>
           </div>
+        </Show>
+        <Show when={picker.loaded()} keyed>
+          {({ EmojiPanel, groups }) => (
+            <EmojiPanel
+              anchor={root!.querySelector<HTMLElement>(".culmen-reactions__add")!}
+              label={t("reactions.any")}
+              groups={groups}
+              custom={[]}
+              recent={[]}
+              tone={tone()}
+              open={picker.open() !== null}
+              onClose={picker.close}
+              onToneChange={setTone}
+              onSelect={({ character, name }, details) =>
+                props.onReact?.({ ...changeOf(character), label: name }, details)
+              }
+            />
+          )}
         </Show>
       </Show>
     </div>

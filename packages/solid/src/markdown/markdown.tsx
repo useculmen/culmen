@@ -20,6 +20,7 @@ import {
   createMarkdownStream,
   type MarkdownAlign,
   type MarkdownBlock,
+  type MarkdownCitation,
   type MarkdownInline,
   type MarkdownMention,
 } from "@culmen/core/markdown";
@@ -34,14 +35,17 @@ export interface MarkdownProps
   children: string;
   highlight?: CodeHighlighter | null;
   mention?: ((mention: MarkdownMention) => JSX.Element) | undefined;
+  citation?: ((citation: MarkdownCitation) => JSX.Element) | undefined;
 }
 
 const Drawing = createContext<{
   highlight: () => CodeHighlighter | null;
   mention: () => MarkdownProps["mention"];
+  citation: () => MarkdownProps["citation"];
 }>({
   highlight: () => highlightCode,
   mention: () => undefined,
+  citation: () => undefined,
 });
 
 type View<T> = Component<{ node: T }>;
@@ -100,6 +104,17 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
     });
     return <>{drawn()}</>;
   }) satisfies View<MarkdownMention>,
+  citation: ((props) => {
+    const drawing = useContext(Drawing);
+    const id = createMemo(() => props.node.id);
+    const label = createMemo(() => props.node.label);
+    const drawn = createMemo(() => {
+      const draw = drawing.citation();
+      const citation: MarkdownCitation = { type: "citation", id: id(), label: label() };
+      return untrack(() => draw?.(citation)) ?? `[${citation.label}]`;
+    });
+    return <>{drawn()}</>;
+  }) satisfies View<MarkdownCitation>,
 };
 
 function Blocks(props: { nodes: readonly MarkdownBlock[] }) {
@@ -200,10 +215,11 @@ const blockViews: Record<MarkdownBlock["type"], View<never>> = {
 
 export function Markdown(props: MarkdownProps) {
   const merged = merge({ streaming: false, highlight: highlightCode } as const, props);
-  const rest = omit(merged, "streaming", "class", "children", "highlight", "mention");
+  const rest = omit(merged, "streaming", "class", "children", "highlight", "mention", "citation");
   const read = createMarkdownStream();
   const snapshot = createMemo(() => read(merged.children, !merged.streaming));
   const mention = createMemo(() => merged.mention);
+  const citation = createMemo(() => merged.citation);
   return (
     <div
       {...rest}
@@ -211,7 +227,7 @@ export function Markdown(props: MarkdownProps) {
       data-streaming={merged.streaming ? "" : undefined}
       aria-busy={merged.streaming ? "true" : undefined}
     >
-      <Drawing value={{ highlight: () => merged.highlight, mention }}>
+      <Drawing value={{ highlight: () => merged.highlight, mention, citation }}>
         <Blocks nodes={[...snapshot().settled, ...snapshot().pending]} />
       </Drawing>
     </div>
