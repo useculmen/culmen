@@ -4,20 +4,15 @@ import { expect, test } from "vitest";
 const notInReact = new Set([
   "a2ui-surface",
   "activity-log",
-  "annotations",
   "app-shell",
-  "audio-clip",
   "board",
   "breadcrumb",
-  "captions",
-  "change-review",
   "command-palette",
   "comments",
   "dashboard-grid",
   "data-grid",
   "data-table",
   "document-editor",
-  "file-changes",
   "file-viewer",
   "filter-bar",
   "flow-canvas",
@@ -30,7 +25,6 @@ const notInReact = new Set([
   "media-viewer",
   "pagination",
   "pivot-table",
-  "plan-review",
   "prompt-editor",
   "query-builder",
   "question",
@@ -38,11 +32,9 @@ const notInReact = new Set([
   "resource-timeline",
   "scheduler",
   "scope-switcher",
-  "segmented-control",
   "sidebar",
   "split-view",
   "table",
-  "voice-session",
 ]);
 
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
@@ -84,6 +76,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "reports a user toggle through onOpenChange and still runs onToggle",
     "a controlled open returns to the prop after a toggle until the prop changes",
   ],
+  "voice-session": ["closes the sound once when the person stops while it starts"],
 };
 
 const read = (files: Record<string, string>) =>
