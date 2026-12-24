@@ -1,15 +1,8 @@
 import { For, omit, Show } from "solid-js";
-import { attachIcon, type IconSource } from "@culmen/icons";
+import type { PromptTool } from "@culmen/core/engines/prompt";
+import { attachIcon } from "@culmen/icons";
 import { AnchoredMenu, type AnchoredMenuProps } from "../menu/anchored-menu.tsx";
 import { Menu } from "../menu/menu.tsx";
-
-export interface PromptTool {
-  id: string;
-  label: string;
-  icon?: IconSource;
-  description?: string;
-  disabled?: boolean;
-}
 
 export interface AddListProps extends Pick<AnchoredMenuProps, "anchor" | "open" | "onClose"> {
   label: string;

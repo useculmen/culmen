@@ -1,12 +1,8 @@
-import {
-  createInlineCompletion,
-  promptLength,
-  type InlineCompletionProvider,
-  type PromptValue,
-} from "@culmen/core";
-import { hasCommandKey } from "../change.ts";
-import type { TokenInputController } from "@ui-sdk/solid/token-input";
-import type { TriggerMenuController } from "@ui-sdk/solid/trigger-menu";
+import type { TokenInputController } from "@ui-sdk/core/token-input";
+import type { TriggerMenuController } from "@ui-sdk/core/trigger-menu";
+import { createInlineCompletion, type InlineCompletionProvider } from "../../completion.ts";
+import { hasCommandKey } from "../../prompt-keys.ts";
+import { promptLength, type PromptValue } from "../../prompt.ts";
 
 export interface InlineCompletionHost {
   box: HTMLElement;

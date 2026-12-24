@@ -1,17 +1,8 @@
-import {
-  flatPrompt,
-  promptLength,
-  slicePrompt,
-  followEdit,
-  spaceDictation,
-  wordsAfter,
-  type Dictation,
-  type PromptRange,
-  type PromptValue,
-} from "@culmen/core";
-import { flush } from "solid-js";
-import type { TokenInputController } from "@ui-sdk/solid/token-input";
-import { placeOf } from "./place-of.ts";
+import { followEdit, spaceDictation, wordsAfter, type Dictation } from "../../dictation.ts";
+import type { PromptRange } from "../../prompt-format.ts";
+import { placeOf } from "../../prompt-place.ts";
+import { flatPrompt, promptLength, slicePrompt, type PromptValue } from "../../prompt.ts";
+import type { TokenInputController } from "@ui-sdk/core/token-input";
 
 export interface LiveTextOptions {
   controller: TokenInputController;
@@ -24,6 +15,7 @@ export interface LiveTextOptions {
   remember: (range: PromptRange) => void;
   quietly: (edit: () => void) => PromptValue | undefined;
   isRemoved: () => boolean;
+  flush: () => void;
   stop: AbortController;
 }
 
@@ -51,6 +43,7 @@ export const createLiveText = ({
   remember,
   quietly,
   isRemoved,
+  flush,
   stop,
 }: LiveTextOptions): LiveText => {
   const { editor } = controller;
