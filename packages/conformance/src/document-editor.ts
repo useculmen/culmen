@@ -71,6 +71,9 @@ const pasteFile = (field: HTMLElement, name: string) => {
 
 const dot = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
+const wordItem = (level: number, name: string) =>
+  `<p style="mso-list:l0 level${level} lfo1"><span style="mso-list:Ignore">·</span>${name}</p>`;
+
 const input = (label: string) =>
   vi.waitFor(() => {
     const found = [...document.querySelectorAll("label")].find(
@@ -334,6 +337,16 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       ).toEqual(["Ours"]);
       expect(page.textContent).toContain("Theirs");
       expect(page.querySelector("ins")!.textContent).toContain("New");
+    });
+
+    test("reads a list pasted from Word", async () => {
+      const { field: page, text } = await live({ value: "" });
+      await userEvent.click(page);
+      paste(page, {
+        "text/html": wordItem(1, "one") + wordItem(2, "two"),
+        "text/plain": "one two",
+      });
+      expect(text()).toBe("- one\n   - two");
     });
 
     test("reads pasted rich text and pasted Markdown", async () => {

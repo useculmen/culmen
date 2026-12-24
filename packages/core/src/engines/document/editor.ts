@@ -6,6 +6,7 @@ import { isInTable, tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
 import { changeFrom } from "../../controls.ts";
 import type { ChangeDetails } from "../../change.ts";
+import { htmlToMarkdown } from "../paste/index.ts";
 import { compareBlocks, placeChange, type PlacedChange } from "./changes.ts";
 import {
   blockKind,
@@ -445,6 +446,14 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
         const images = imagesIn(event.clipboardData);
         const pasted = event.clipboardData?.getData("text/plain").trim() ?? "";
         if (pasted === "" && images.length > 0 && options.onImages(images)) return true;
+        const html = event.clipboardData?.getData("text/html") ?? "";
+        if (/mso-list:/i.test(html) && !editor.state.selection.$from.parent.type.spec.code) {
+          const read = Fragment.from(format.readBlocks(htmlToMarkdown(html)) as Node[]);
+          const { tr } = editor.state;
+          tr.replaceSelection(new Slice(read, 0, 0)).scrollIntoView();
+          editor.dispatch(tr.setMeta("uiEvent", "paste"));
+          return true;
+        }
         const { empty, $from, $to } = editor.state.selection;
         if (empty || !isWebAddress(pasted) || !$from.sameParent($to)) return false;
         return commandFor({ type: "link", href: pasted })(editor.state, (tr) =>
