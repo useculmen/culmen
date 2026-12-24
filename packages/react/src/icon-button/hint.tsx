@@ -10,6 +10,8 @@ interface Hint {
   anchor: HTMLElement;
 }
 
+const loadTooltip = () => import("./icon-tooltip.tsx");
+
 export function useHint<E extends HTMLElement>(text: string) {
   const anchor = useRef<E>(null);
   const [hint, setHint] = useState<Hint>();
@@ -24,7 +26,7 @@ export function useHint<E extends HTMLElement>(text: string) {
         setOpen(shown);
         return;
       }
-      void import("./icon-tooltip.tsx").then(({ IconTooltip }) => {
+      void loadTooltip().then(({ IconTooltip }) => {
         if (!wanted) return;
         loaded = true;
         flushSync(() => setHint({ Tip: IconTooltip, anchor: element }));

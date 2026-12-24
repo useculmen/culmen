@@ -58,14 +58,18 @@ export function LineList<T extends { text: string }>({
   draw: (part: T, index: number) => ReactNode;
 }) {
   const marked = new Set(markedLines);
-  return visible.map((line, index) => {
-    const Line = marked.has(start + index) ? "mark" : "span";
-    return (
-      <Line key={index} className="culmen-code-block__line" data-line={start + index}>
-        {line.map(draw)}
-      </Line>
-    );
-  });
+  return (
+    <>
+      {visible.map((line, index) => {
+        const Line = marked.has(start + index) ? "mark" : "span";
+        return (
+          <Line key={index} className="culmen-code-block__line" data-line={start + index}>
+            {line.map(draw)}
+          </Line>
+        );
+      })}
+    </>
+  );
 }
 
 export function FoldButton({

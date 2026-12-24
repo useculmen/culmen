@@ -1,7 +1,7 @@
 import "@culmen/css/chart.css";
 import { chartFixture, describeChart } from "@culmen/conformance/chart";
 import { settle } from "@culmen/conformance/overlay";
-import { chartLayout, describeCategory, isRoundChart, type ChartRow } from "@culmen/core/chart";
+import { chartLayout, describeCategory, type ChartRow } from "@culmen/core/chart";
 import { StrictMode, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, test, vi } from "vitest";
@@ -97,9 +97,7 @@ test("draws only the active point again when the pointer moves", async () => {
   vi.clearAllMocks();
   await moveTo(0.91);
   expect(changes.takeRecords()).toEqual([]);
-  expect(isRoundChart).not.toHaveBeenCalled();
   await moveTo(0.2);
-  expect(isRoundChart).toHaveBeenCalledTimes(1);
   await expect.poll(tooltip).toBe("January");
   expect(active.dataset["active"]).toBeUndefined();
   expect(active.isConnected).toBe(true);

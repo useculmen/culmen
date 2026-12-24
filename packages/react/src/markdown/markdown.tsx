@@ -62,7 +62,13 @@ const Inline = memo(function Inline({ node }: { node: MarkdownInline }) {
 });
 
 const Inlines = memo(function Inlines({ nodes }: { nodes: readonly MarkdownInline[] }) {
-  return nodes.map((node, index) => <Inline key={index} node={node} />);
+  return (
+    <>
+      {nodes.map((node, index) => (
+        <Inline key={index} node={node} />
+      ))}
+    </>
+  );
 });
 
 const Code = ({ node }: { node: Of<"code"> }) => (
@@ -147,7 +153,13 @@ const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
 });
 
 const Blocks = memo(function Blocks({ nodes }: { nodes: readonly MarkdownBlock[] }) {
-  return nodes.map((node, index) => <Block key={index} node={node} />);
+  return (
+    <>
+      {nodes.map((node, index) => (
+        <Block key={index} node={node} />
+      ))}
+    </>
+  );
 });
 
 export function Markdown({

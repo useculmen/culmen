@@ -51,25 +51,29 @@ function Rows({
   checkable: boolean;
   renderLabel: ((item: TreeItemData) => ReactNode) | undefined;
 }) {
-  return items.map((item) => (
-    <Item
-      key={item.value}
-      value={item.value}
-      branch={item.children !== undefined}
-      disabled={item.disabled ?? false}
-    >
-      <Label>
-        {item.children && <Indicator />}
-        {checkable && <Checkbox />}
-        <span className="culmen-tree__text">{renderLabel?.(item) ?? item.label}</span>
-      </Label>
-      {item.children && (
-        <Group>
-          <Rows items={item.children} checkable={checkable} renderLabel={renderLabel} />
-        </Group>
-      )}
-    </Item>
-  ));
+  return (
+    <>
+      {items.map((item) => (
+        <Item
+          key={item.value}
+          value={item.value}
+          branch={item.children !== undefined}
+          disabled={item.disabled ?? false}
+        >
+          <Label>
+            {item.children && <Indicator />}
+            {checkable && <Checkbox />}
+            <span className="culmen-tree__text">{renderLabel?.(item) ?? item.label}</span>
+          </Label>
+          {item.children && (
+            <Group>
+              <Rows items={item.children} checkable={checkable} renderLabel={renderLabel} />
+            </Group>
+          )}
+        </Item>
+      ))}
+    </>
+  );
 }
 
 export function Root<Mode extends TreeMode = "single">({
