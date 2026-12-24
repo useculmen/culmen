@@ -93,6 +93,58 @@ export const promptToText = (value: PromptValue): string =>
     )
     .join("");
 
+const unescape = (text: string) => text.replace(/\\([\s\S])/g, "$1");
+
+const closing = (text: string, from: number, close: string, open: string) => {
+  for (let at = from; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === "\\") at += 1;
+    else if (char === close) return at;
+    else if (char === open) return -1;
+  }
+  return -1;
+};
+
+const tokenType = /\(([^\s:()[\]\\]+):/y;
+
+const readToken = (text: string, open: number) => {
+  const labelEnd = closing(text, open + 2, "]", "[");
+  if (labelEnd === -1) return null;
+  tokenType.lastIndex = labelEnd + 1;
+  const type = tokenType.exec(text)?.[1];
+  if (type === undefined) return null;
+  const from = tokenType.lastIndex;
+  const end = closing(text, from, ")", "(");
+  if (end === -1) return null;
+  const label = unescape(text.slice(open + 2, labelEnd));
+  return { token: { type, value: unescape(text.slice(from, end)), label }, end: end + 1 };
+};
+
+export const promptFromText = (text: string): PromptValue => {
+  const parts: (string | PromptToken)[] = [];
+  let plain = "";
+  let at = 0;
+  for (let open = text.indexOf("[@"); open !== -1; open = text.indexOf("[@", at)) {
+    const before = text.slice(at, open);
+    const slashes = trailingSlashes(before).length;
+    const isEscaped = slashes % 2 === 1;
+    const found = isEscaped ? null : readToken(text, open);
+    const isRead = isEscaped || found !== null;
+    plain += isRead ? before.slice(0, before.length - Math.ceil(slashes / 2)) : before;
+    if (found) {
+      if (plain !== "") parts.push(plain);
+      parts.push(found.token);
+      plain = "";
+      at = found.end;
+    } else {
+      plain += "[@";
+      at = open + 2;
+    }
+  }
+  plain += text.slice(at);
+  return plain === "" ? parts : [...parts, plain];
+};
+
 export const flatPrompt = (value: PromptValue): string =>
   value.map((segment) => (typeof segment === "string" ? segment : "\uFFFC")).join("");
 
