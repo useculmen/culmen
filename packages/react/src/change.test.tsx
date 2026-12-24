@@ -27,6 +27,7 @@ import { PlanReview } from "./plan-review/plan-review.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
+import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableProps } from "./data-table/types.ts";
 import { Dialog } from "./dialog/index.ts";
@@ -68,6 +69,7 @@ import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
 import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { diffHunks } from "@culmen/core";
+import { createMemoryRows } from "@culmen/core/engines/grid";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { Handoff } from "./handoff/handoff.tsx";
@@ -922,6 +924,24 @@ start();`)}
         <Tabs.Panel value="a">List</Tabs.Panel>
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
+    )),
+  },
+  {
+    name: "DataGrid",
+    reason: "cell-edit",
+    source: "keyboard",
+    shown: text,
+    act: async (container) => {
+      container.querySelector<HTMLElement>('[role="gridcell"]')!.focus();
+      await userEvent.keyboard("Lin{Enter}");
+    },
+    ...view((change) => (
+      <DataGrid
+        aria-label="People"
+        columns={[{ key: "name", header: "Name", editable: true }]}
+        source={createMemoryRows({ rows: people, getRowId: ({ name }) => name })}
+        onCellsChange={change}
+      />
     )),
   },
   {
