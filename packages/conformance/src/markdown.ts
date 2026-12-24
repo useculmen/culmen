@@ -150,6 +150,18 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
   });
 
   describe("Markdown layout", () => {
+    test("scrolls a wide table instead of breaking its words", () => {
+      const cells = ["Afternoon", "Wednesday", "Presentation", "Understanding"];
+      const row = cells.map((word) => `<td>${word}</td>`).join("");
+      const root = layout(`<table><tbody><tr>${row}</tr></tbody></table>`);
+      root.parentElement!.style.inlineSize = "12rem";
+      const table = root.querySelector("table")!;
+      expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      const heights = [...table.querySelectorAll("td")].map((cell) => cell.clientHeight);
+      expect(Math.max(...heights)).toBeLessThan(2 * parseFloat(getComputedStyle(table).lineHeight));
+    });
+
     test("keeps bullets and numbers in an app that resets lists", () => {
       const reset = document.createElement("style");
       reset.textContent = "@layer base { ul, ol { list-style: none; } }";
