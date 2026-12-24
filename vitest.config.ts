@@ -352,6 +352,20 @@ export default defineConfig({
         test: { name: "hydration", include: ["src/hydration.test.tsx"], browser: browser() },
       },
       {
+        root: "packages/solid",
+        resolve: {
+          alias: [
+            {
+              find: /^@culmen\/solid\/(.+)$/,
+              replacement: resolve("packages/solid/src/$1/index.ts"),
+            },
+          ],
+        },
+        optimizeDeps: { ...optimizeDeps, entries: ["../../apps/*/src/*.test.tsx"] },
+        plugins: [solid(), direct],
+        test: { name: "apps", include: ["../../apps/*/src/*.test.tsx"], browser: browser() },
+      },
+      {
         root: "packages/react",
         plugins: [pagesFromSurfaces("react"), direct],
         optimizeDeps: reactDeps,

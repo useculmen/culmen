@@ -15,7 +15,7 @@ export default defineConfig({
         ],
       },
     },
-    { files: ["packages/solid/**"], rules: solid.rules },
+    { files: ["packages/solid/**", "apps/**"], rules: solid.rules },
     {
       files: ["packages/react/**"],
       plugins: ["react"],
