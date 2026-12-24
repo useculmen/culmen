@@ -30,11 +30,18 @@ export function Actions({ className, ...rest }: EmptyPartProps) {
   return <div {...rest} className={classes("culmen-empty__actions", className)} />;
 }
 
-export function WholeEmpty({ title, description, media, actions, ...rest }: EmptyProps) {
+export function WholeEmpty({
+  title,
+  headingLevel = 3,
+  description,
+  media,
+  actions,
+  ...rest
+}: EmptyProps) {
   return (
     <Root {...rest}>
       {present(media) && <Media>{media}</Media>}
-      <Title>{title}</Title>
+      <Title level={headingLevel}>{title}</Title>
       {present(description) && <Description>{description}</Description>}
       {present(actions) && <Actions>{actions}</Actions>}
     </Root>

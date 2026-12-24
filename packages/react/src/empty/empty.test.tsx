@@ -91,3 +91,11 @@ test("shows a scene at its own size, without the tile", () => {
   dispose();
   container.remove();
 });
+
+test("takes the heading level of its title", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = mount(<Empty title="Page not found" headingLevel={1} />, container);
+  expect(container.querySelector("h1")!.textContent).toBe("Page not found");
+  dispose();
+  container.remove();
+});

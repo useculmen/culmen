@@ -40,13 +40,14 @@ const parts = {
 
 export interface EmptyProps extends Omit<EmptyPartProps, "title" | "children"> {
   title: JSX.Element;
+  headingLevel?: NonNullable<EmptyTitleProps["level"]>;
   description?: JSX.Element;
   media?: JSX.Element;
   actions?: JSX.Element;
 }
 
 function WholeEmpty(props: EmptyProps) {
-  const rest = omit(props, "title", "description", "media", "actions");
+  const rest = omit(props, "title", "headingLevel", "description", "media", "actions");
   const description = children(() => props.description);
   const media = children(() => props.media);
   const actions = children(() => props.actions);
@@ -55,7 +56,7 @@ function WholeEmpty(props: EmptyProps) {
       <Show when={isShown(media())}>
         <parts.Media>{media()}</parts.Media>
       </Show>
-      <Title>{props.title}</Title>
+      <Title level={props.headingLevel ?? 3}>{props.title}</Title>
       <Show when={isShown(description())}>
         <Description>{description()}</Description>
       </Show>
