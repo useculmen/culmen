@@ -4,6 +4,7 @@ import type { ToolCall } from "@culmen/core";
 import { createOperator, defineAction, type ToolResult } from "@culmen/core/engines/bridge";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
+import { attribution } from "solid-js/attribution";
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { CommandPalette } from "./command-palette.tsx";
@@ -511,4 +512,23 @@ test("drops the answer to words that have changed, and asks again after a failur
   await expect.poll(status).toMatch(/failed/);
   await userEvent.keyboard("{Enter}");
   await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
+});
+
+test("reads each search result once, so the first frame never mixes two searches", async () => {
+  attribution.enable();
+  const reported = vi.spyOn(console, "warn");
+  dispose = render(
+    () => <CommandPalette items={["Log out"]} search={(query) => Promise.resolve([query])} open />,
+    document.body,
+  );
+  flush();
+  for (const text of ["a", "ap", "apo", "apol"]) {
+    await type(text);
+    await expect.poll(visible).toContain(text);
+  }
+  expect(reported.mock.calls.flat().filter((text) => /EFFECT_RELAY/.test(String(text)))).toEqual(
+    [],
+  );
+  reported.mockRestore();
+  attribution.disable();
 });

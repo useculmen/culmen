@@ -315,9 +315,15 @@ export function CommandPalette(props: CommandPaletteProps) {
   const query = () => merged.query ?? text();
   const atTop = () => (merged.pages?.length ?? depth()) === 0;
   const searching = () => merged.search !== undefined && atTop() && query().trim() !== "";
+  const settled = createMemo<Pick<typeof found, "query" | "items" | "status">>((before) => {
+    const { query: wanted, items, status: now } = found;
+    return before && now === "loading" && wanted !== before.query
+      ? before
+      : { query: wanted, items, status: now };
+  });
   const status = () => {
     if (!searching()) return "idle";
-    return found.query === query() ? found.status : "loading";
+    return settled().query === query() ? settled().status : "loading";
   };
   createEffect(
     () => (merged.search !== undefined && open() ? (atTop() ? query() : "") : undefined),
@@ -328,7 +334,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     },
   );
   const commands = createMemo(() =>
-    toCommands(merged.items, searching() && status() !== "error" ? found.items : []),
+    toCommands(merged.items, searching() && status() !== "error" ? settled().items : []),
   );
   const [asked, setAsked] = createSignal<Asked>();
   let asking: AbortController | undefined;
@@ -425,7 +431,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           filter: (item: { value: string; label: string; keywords?: string[] }, wanted: string) =>
             item.value === commands().askKey
               ? lowestScore / 2
-              : commands().isOwn(item.value) || found.status !== "idle"
+              : commands().isOwn(item.value) || status() !== "idle"
                 ? score(item, wanted)
                 : lowestScore,
         }),
