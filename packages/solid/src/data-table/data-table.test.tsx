@@ -178,6 +178,50 @@ describe("DataTable state", () => {
     expect(names(root)).toEqual(["Grace Hopper", "Katherine Johnson"]);
   });
 
+  test("stays on the page while new data keeps most of its rows, and starts over when it does not", () => {
+    const { people } = dataTableFixture;
+    const edith = { id: "edith", name: "Edith Clarke", role: "Engineer", age: 76 };
+    const [data, setData] = createSignal<readonly Person[]>(people);
+    const onPageChange = vi.fn();
+    const root = mount({
+      defaultPage: 2,
+      get data() {
+        return data();
+      },
+      onPageChange,
+    });
+    const shown = names(root);
+    setData([...people.map((person) => ({ ...person })), edith]);
+    flush();
+    expect(names(root)).toEqual([...shown, "Edith Clarke"]);
+    expect(onPageChange).not.toHaveBeenCalled();
+    setData(
+      ["Mary", "Annie", "Radia", "Barbara"].map((name, age) => ({ ...edith, id: name, name, age })),
+    );
+    flush();
+    expect(names(root)).toEqual(["Mary", "Annie", "Radia"]);
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
+  });
+
+  test("goes to the page before when the last row of the last page is deleted", () => {
+    const { people } = dataTableFixture;
+    const added = ["Mary", "Annie"].map((name, age) => ({ id: name, name, role: "Engineer", age }));
+    const [data, setData] = createSignal<readonly Person[]>([...people, ...added]);
+    const onPageChange = vi.fn();
+    const root = mount({
+      defaultPage: 3,
+      get data() {
+        return data();
+      },
+      onPageChange,
+    });
+    expect(names(root)).toEqual(["Annie"]);
+    setData((rows) => rows.slice(0, -1));
+    flush();
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2, expect.anything());
+    expect(names(root)).toHaveLength(3);
+  });
+
   test("returns an uncontrolled table to the first page on a sort or new data", async () => {
     const [people, setPeople] = createSignal<readonly Person[]>(dataTableFixture.people);
     const onPageChange = vi.fn();
@@ -193,7 +237,7 @@ describe("DataTable state", () => {
     expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
     expect(names(root)).toEqual(["Ada Lovelace", "Alan Turing", "Edsger Dijkstra"]);
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
-    setPeople([...dataTableFixture.people]);
+    setPeople(dataTableFixture.people.filter(({ id }) => id !== "grace" && id !== "katherine"));
     flush();
     expect(onPageChange).toHaveBeenLastCalledWith(1, expect.anything());
     expect(onPageChange).toHaveBeenCalledTimes(3);
@@ -426,7 +470,7 @@ describe("DataTable state", () => {
     });
     await userEvent.click(sortButton(root, "Name"));
     await userEvent.click(root.querySelector<HTMLElement>('[data-step="next"]')!);
-    setData([...dataTableFixture.people]);
+    setData(dataTableFixture.people.filter(({ id }) => id !== "grace" && id !== "katherine"));
     flush();
     expect(reasons).toEqual([
       "1 sort-press mouse",

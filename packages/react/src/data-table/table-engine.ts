@@ -145,6 +145,7 @@ export function createTableEngine<T extends object>(
         })),
       ),
       getRowId,
+      hasRowIds: next.getRowId !== undefined,
       selectable: next.selectable ?? false,
       manual: next.manual ?? false,
       ...(next.rowCount === undefined ? {} : { rowCount: next.rowCount }),
