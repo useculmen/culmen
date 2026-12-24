@@ -17,7 +17,8 @@ import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
-import type { ActivityTone } from "@culmen/core";
+import "@culmen/css/scope-switcher.css";
+import type { ActivityTone, Scope } from "@culmen/core";
 import {
   planTasks,
   type GanttTask,
@@ -39,6 +40,7 @@ import { Empty } from "../empty/empty.tsx";
 import { Gantt } from "../gantt/gantt.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Scheduler } from "../scheduler/scheduler.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Table } from "../table/table.tsx";
@@ -105,6 +107,18 @@ const launch: PlanTask[] = [
   task("launch", "Launch", "04-08", undefined, 0, "To do", ["check", "copy"]),
 ];
 
+const officeMove: PlanTask[] = [
+  task("lease", "Sign the lease", "03-02", "03-04", 0, "Done"),
+  task("desks", "Order the desks", "03-08", "03-12", 1, "Doing", ["lease"]),
+  task("network", "Set up the network", "03-15", "03-19", 2, "To do", ["lease"]),
+  task("day", "Moving day", "03-26", undefined, 0, "To do", ["desks", "network"]),
+];
+
+const projects: readonly Scope[] = [
+  { value: "website", label: "Website launch", description: "Marketing" },
+  { value: "office", label: "Office move", description: "Operations" },
+];
+
 const calendar = { workdays: [1, 2, 3, 4, 5] } as const;
 const now = "2027-03-17T10:00";
 
@@ -118,7 +132,13 @@ const datesOf = ({ start, end }: Pick<PlanTask, "start" | "end">) =>
 
 function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
   const toaster = createToaster();
-  const [tasks, setTasks] = createSignal<PlanTask[]>(untrack(() => props.tasks ?? launch));
+  const [plans, setPlans] = createSignal<Record<string, PlanTask[]>>(
+    untrack(() => ({ website: props.tasks ?? launch, office: officeMove })),
+  );
+  const [project, setProject] = createSignal("website");
+  const tasks = () => plans()[project()]!;
+  const setTasks = (next: PlanTask[], of = project()) =>
+    setPlans((all) => ({ ...all, [of]: next }));
   const [view, setView] = createSignal<View>(untrack(() => props.view));
   const [opened, setOpened] = createSignal<string | null>(null);
   const [asked, setAsked] = createSignal<TaskMoveRequest | null>(null);
@@ -128,11 +148,12 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
 
   const save = (next: PlanTask[], message: string) => {
     const before = tasks();
+    const changed = project();
     setTasks(next);
     toaster.dismiss("refused");
     toaster.success(message, {
       id: "saved",
-      action: undoAction({ label: "Undo", onAction: () => setTasks(before) }),
+      action: undoAction({ label: "Undo", onAction: () => setTasks(before, changed) }),
     });
   };
   const edit = (id: string, change: (entry: PlanTask) => PlanTask) =>
@@ -165,6 +186,11 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
   const openTask = createMemo<PlanTask | undefined>(
     (last) => (plan().row(opened() ?? "")?.task as PlanTask | undefined) ?? last,
   );
+  const openProject = (next: string) => {
+    setOpened(null);
+    setAsking(false);
+    setProject(next);
+  };
   let region: HTMLDivElement | undefined;
   const addFirst = () => {
     setTasks([launch[0]!]);
@@ -341,9 +367,18 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
       >
         <Stack as="header" direction="row" align="center" justify="between" gap="3" wrap>
           <Stack gap="1">
-            <Heading level={1} size="lg">
-              Website launch
-            </Heading>
+            <Stack direction="row" align="center" gap="1">
+              <Heading level={1} size="lg">
+                {projects.find((entry) => entry.value === project())!.label}
+              </Heading>
+              <ScopeSwitcher
+                compact
+                label="Project"
+                scopes={projects}
+                value={project()}
+                onValueChange={openProject}
+              />
+            </Stack>
             <Text tone="muted">
               {tasks().filter(({ status }) => status === "Done").length} of {tasks().length} tasks
               done

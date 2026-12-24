@@ -15,13 +15,14 @@ import "@culmen/css/markdown.css";
 import "@culmen/css/message.css";
 import "@culmen/css/message-actions.css";
 import "@culmen/css/prompt-editor.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import "@culmen/css/tooltip.css";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import type { ArtifactRow, PromptValue } from "@culmen/core";
+import type { ArtifactRow, PromptValue, Scope } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, flush, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -40,6 +41,7 @@ import { Markdown } from "../markdown/markdown.tsx";
 import { Message } from "../message/message.tsx";
 import { MessageActions, type MessageRating } from "../message-actions/message-actions.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
@@ -47,6 +49,14 @@ import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { listClosed } from "./list-closed.ts";
+
+const workspaces = [
+  { value: "acme", label: "Acme Inc", description: "Team plan" },
+  { value: "personal", label: "Personal", description: "Only you" },
+] as const satisfies readonly Scope[];
+
+type Workspace = (typeof workspaces)[number]["value"];
 
 const files = [
   { value: "retry.ts", label: "retry.ts", description: "src/retry.ts" },
@@ -76,6 +86,7 @@ interface Turn {
 
 interface Chat {
   id: string;
+  workspace: Workspace;
   title: string;
   when: "Today" | "Earlier";
   turns: Turn[];
@@ -104,6 +115,7 @@ const retry = `export async function retry(run, attempts = 3) {
 const chats: Chat[] = [
   {
     id: "retry-helper",
+    workspace: "acme",
     title: "Retry helper with backoff",
     when: "Today",
     turns: [
@@ -130,6 +142,7 @@ const chats: Chat[] = [
   },
   {
     id: "release-notes",
+    workspace: "acme",
     title: "Release notes for 2.4",
     when: "Today",
     turns: [
@@ -142,6 +155,7 @@ const chats: Chat[] = [
   },
   {
     id: "offsite-agenda",
+    workspace: "acme",
     title: "Offsite agenda ideas",
     when: "Earlier",
     turns: [
@@ -149,6 +163,19 @@ const chats: Chat[] = [
       {
         from: "assistant",
         text: "1. A roadmap review.\n2. A bug bash on the upload flow.\n3. An hour of open demos.",
+      },
+    ],
+  },
+  {
+    id: "bread",
+    workspace: "personal",
+    title: "Bread that rises overnight",
+    when: "Today",
+    turns: [
+      { from: "user", text: "How do I make bread that rises overnight?" },
+      {
+        from: "assistant",
+        text: "Use a quarter of the usual yeast and leave the dough in the fridge for 12 hours. Bake it cold from the fridge.",
       },
     ],
   },
@@ -189,13 +216,14 @@ function Answer(props: { text: string }) {
 function Assistant(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
+  const [workspaceParam] = createUrlState("workspace", urlText("acme"), source);
   const [chatParam, setChat] = createUrlState("chat", urlText(initial.chat), source);
   const [panel, setPanel] = createUrlState(
     "panel",
     urlText(initial.artifact ? "artifact" : null),
     source,
   );
-  const [saved, setHistory] = createSignal(chats);
+  const [everyChat, setHistory] = createSignal(chats);
   const [help, setHelp] = createSignal(false);
   const [palette, setPalette] = createSignal(false);
   const freshHint = useShortcutHint("mod+shift+o");
@@ -208,7 +236,12 @@ function Assistant(props: { initial?: Partial<Place> }) {
     if (next.artifact !== undefined) setPanel(next.artifact ? "artifact" : null);
   };
 
-  const link = (chat: string) => hashLink({ chat, panel: panel() });
+  const workspace = (): Workspace =>
+    workspaces.find((entry) => entry.value === workspaceParam())?.value ?? "acme";
+  const saved = createMemo(() => everyChat().filter((entry) => entry.workspace === workspace()));
+  const openWorkspace = (next: string) =>
+    hashUrl.write(hashLink({ workspace: next, chat: fresh }).slice(1), "push");
+  const link = (chat: string) => hashLink({ workspace: workspace(), chat, panel: panel() });
 
   onCleanup(clearHash);
 
@@ -240,8 +273,11 @@ function Assistant(props: { initial?: Partial<Place> }) {
       );
       return;
     }
-    const id = `chat-${saved().length + 1}`;
-    setHistory((list) => [{ id, title: text, when: "Today", turns: [turn] }, ...list]);
+    const id = `chat-${everyChat().length + 1}`;
+    setHistory((list) => [
+      { id, workspace: workspace(), title: text, when: "Today", turns: [turn] },
+      ...list,
+    ]);
     go({ chat: id });
   };
 
@@ -251,8 +287,11 @@ function Assistant(props: { initial?: Partial<Place> }) {
     when: () => chat()?.artifact !== undefined,
     description: "Show or hide the artifact",
   });
-  useShortcut("/", focusPrompt, { description: "Write a message" });
-  useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
+  useShortcut("/", focusPrompt, { when: listClosed, description: "Write a message" });
+  useShortcut("?", () => setHelp(true), {
+    when: listClosed,
+    description: "Show keyboard shortcuts",
+  });
 
   return (
     <AppShell.Root>
@@ -264,7 +303,13 @@ function Assistant(props: { initial?: Partial<Place> }) {
       >
         <Sidebar.Root collapsible="icon">
           <Sidebar.Header>
-            <strong style={{ padding: "0.25rem 0.5rem" }}>Assistant</strong>
+            <ScopeSwitcher
+              size="lg"
+              label="Workspace"
+              scopes={workspaces}
+              value={workspace()}
+              onValueChange={openWorkspace}
+            />
           </Sidebar.Header>
           <Sidebar.Content>
             <Sidebar.Group>
