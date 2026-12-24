@@ -203,6 +203,29 @@ export const filterFieldOperators = (
 ): readonly [FilterOperator, ...FilterOperator[]] =>
   field.operators ?? defaultOperators[filterFieldType(field)];
 
+export const filterRuleOperators = (field: FilterField): readonly FilterOperator[] =>
+  field.operators ?? [...filterFieldOperators(field), "empty", "not-empty"];
+
+export const newFilterRule = (field: FilterField): GridFilter => ({
+  key: field.key,
+  operator: filterRuleOperators(field)[0]!,
+  values: [],
+});
+
+export const ruleFocusAfterRemove = (root: HTMLElement, removed: RulePath) => {
+  const elementAt = (path: RulePath) =>
+    root.querySelector<HTMLElement>(`[data-path="${path.join(".")}"]`);
+  let path = removed;
+  while (path.length > 0) {
+    const parent = path.slice(0, -1);
+    const near = elementAt(path) ?? elementAt([...parent, path.at(-1)! - 1]);
+    const target = near?.querySelector<HTMLElement>(":scope > .culmen-query-builder__remove");
+    if (target) return target;
+    path = parent;
+  }
+  return root.querySelector<HTMLElement>(".culmen-query-builder__add");
+};
+
 export const filterFieldOptions = (field: FilterField): FilterOption[] =>
   (field.options ?? []).map((option) =>
     typeof option === "string" ? { value: option, label: option } : option,
