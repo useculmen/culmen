@@ -172,7 +172,9 @@ export function SignaturePad(props: SignaturePadProps) {
                   flush();
                   drop();
                 }}
-                onPointerCancel={drop}
+                onPointerCancel={(event) => {
+                  if (event.pointerId === pointer) drop();
+                }}
               >
                 <path d={drawn() || undefined} />
                 <path ref={live} />
