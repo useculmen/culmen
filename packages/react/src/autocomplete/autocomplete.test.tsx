@@ -167,3 +167,14 @@ test("goes back to its default when the form is reset, and undoes a refused chan
   await userEvent.type(input(), "s");
   expect(input().value).toBe("Baker");
 });
+
+test("does not search for text whose change the app cancels", async () => {
+  const search = vi.fn(async () => autocompleteItems);
+  show(null, () => (
+    <Autocomplete label="City" search={search} onValueChange={(_, details) => details.cancel()} />
+  ));
+  await userEvent.type(input(), "Os");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(input().value).toBe("");
+  expect(search).not.toHaveBeenCalled();
+});

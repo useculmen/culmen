@@ -1,3 +1,4 @@
+import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
 import { sharedAnnouncer, type ArtifactStatus } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -10,6 +11,7 @@ import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
 import type { ApprovalTargetStatus } from "./approval-request/types.ts";
 import { Chart } from "./chart/chart.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
+import { ImageCropper } from "./image-cropper/image-cropper.tsx";
 import { Message } from "./message/message.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
@@ -309,4 +311,14 @@ test("an artifact says each time that a version ends, also when it ends the same
   const failed = "Version 2 of Plan could not be finished";
   const ready = "Version 2 of Plan is ready";
   expect(texts).toEqual([failed, failed, ready, ready]);
+});
+
+test("a picture that cannot be read is said once", async () => {
+  const set = show(cropperPicture, (src) => <ImageCropper label="Photo" src={src} alt="Photo" />);
+  expect(await hear(() => {})).toEqual([]);
+  const words = await hear(async () => {
+    set("data:image/png,x");
+    await expect.poll(() => document.querySelector(".culmen-image-cropper__error")).not.toBeNull();
+  });
+  expect(words).toEqual(["next: The image did not load"]);
 });
