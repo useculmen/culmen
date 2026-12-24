@@ -3,8 +3,9 @@ import spec from "@culmen/core/specs/alert";
 import { alertIcons, propCases, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
-import { afterEach, describe, expect, test } from "vitest";
-import { commands, server } from "vitest/browser";
+import { button } from "./overlay.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { commands, server, userEvent } from "vitest/browser";
 
 export const alertFixture = {
   title: "Payment failed",
@@ -14,22 +15,45 @@ export const alertFixture = {
 export interface AlertContract extends SpecProps<typeof spec> {
   class?: string;
   icon?: "instant" | false;
+  actions?: string;
+  onClose?: () => void;
 }
 
 export type Render = (props: AlertContract, container: HTMLElement) => () => void;
 
-export const renderAlertMarkup: Render = ({ icon, ...props }, container) => {
+export const renderAlertMarkup: Render = ({ icon, actions, onClose, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
-  const drawn = container.lastElementChild!.querySelector(".culmen-alert__icon")!;
+  const root = container.lastElementChild!;
+  if (actions) {
+    const row = document.createElement("div");
+    row.className = "culmen-alert__actions";
+    row.append(button(actions));
+    root.append(row);
+  }
+  if (onClose) {
+    const close = button("", {
+      "aria-label": "Dismiss",
+      "data-variant": "ghost",
+      "data-size": "sm",
+    });
+    close.className = "culmen-button culmen-icon-button culmen-alert__close";
+    close.addEventListener("click", onClose);
+    root.append(close);
+  }
+  const drawn = root.querySelector(".culmen-alert__icon")!;
   if (icon === false) drawn.remove();
-  else
+  else {
+    if (icon) root.setAttribute("data-own-icon", "");
     drawn
       .querySelector("use")!
       .setAttribute("href", `#${icon ?? alertIcons[props.variant ?? "neutral"].name}`);
+  }
   return dispose;
 };
 
 const drawn = (root: HTMLElement) => drawnIcon(root.querySelector(".culmen-alert__icon"));
+
+const middle = ({ top, height }: DOMRect) => top + height / 2;
 
 export function describeAlert(render: Render) {
   const disposers: (() => void)[] = [];
@@ -111,6 +135,25 @@ export function describeAlert(render: Render) {
     });
   });
 
+  describe("Alert actions", () => {
+    test("sit under the text, with the close button beside the title and last in the tab order", async () => {
+      const onClose = vi.fn();
+      const root = mount({ actions: "Update card", onClose });
+      const box = (part: string) =>
+        root.querySelector(`.culmen-alert__${part}`)!.getBoundingClientRect();
+      expect(box("actions").top).toBeGreaterThanOrEqual(box("description").bottom);
+      expect(box("actions").left).toBeCloseTo(box("title").left, 0);
+      expect(box("close").left).toBeGreaterThanOrEqual(box("title").right);
+      expect(middle(box("close"))).toBeCloseTo(middle(box("title")), 0);
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toHaveAccessibleName("Update card");
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toHaveAccessibleName("Dismiss");
+      await userEvent.keyboard("{Enter}");
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+
   describe("Alert layout", () => {
     test("gives every variant its own background and edge", () => {
       const styles = spec.props.variant.type.map((variant) => getComputedStyle(mount({ variant })));
@@ -118,9 +161,9 @@ export function describeAlert(render: Render) {
       expect(new Set(styles.map((style) => style.borderLeftColor)).size).toBe(styles.length);
     });
 
-    test("marks its leading edge thicker than the other sides", () => {
+    test("draws the same edge on every side", () => {
       const style = getComputedStyle(mount({ variant: "danger" }));
-      expect(parseFloat(style.borderLeftWidth)).toBeGreaterThan(parseFloat(style.borderTopWidth));
+      expect(style.borderLeftWidth).toBe(style.borderTopWidth);
     });
 
     test("forwards class to the root", () => {
@@ -132,15 +175,14 @@ export function describeAlert(render: Render) {
 
   describe("Alert in forced colors", () => {
     test.runIf(server.browser === "chromium")(
-      "keeps its border and thick leading edge",
+      "keeps its border, and an icon that shows on its own shape",
       async () => {
         await commands.emulateForcedColors(true);
         try {
-          const style = getComputedStyle(mount({ variant: "warning" }));
-          expect(style.borderTopStyle).toBe("solid");
-          expect(parseFloat(style.borderLeftWidth)).toBeGreaterThan(
-            parseFloat(style.borderTopWidth),
-          );
+          const root = mount({ variant: "warning" });
+          expect(getComputedStyle(root).borderTopStyle).toBe("solid");
+          const icon = getComputedStyle(root.querySelector(".culmen-alert__icon")!);
+          expect(icon.getPropertyValue("--culmen-icon-peak")).toBe("Canvas");
         } finally {
           await commands.emulateForcedColors(false);
         }

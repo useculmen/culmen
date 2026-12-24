@@ -152,6 +152,7 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
       ]),
   },
   Alert: {
+    slots: ["actions"],
     load: () => Promise.all([import("@culmen/core/specs/alert"), import("../alert/alert.tsx")]),
   },
   Avatar: {

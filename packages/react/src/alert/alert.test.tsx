@@ -5,11 +5,17 @@ import { mount } from "../story-support/mount.tsx";
 import { Alert } from "./index.ts";
 
 describe("parts", () => {
-  describeAlert(({ class: className, ...props }, container) => {
+  describeAlert(({ class: className, actions, onClose, ...props }, container) => {
     return mount(
       <Alert.Root {...props} className={className}>
         <Alert.Title>{alertFixture.title}</Alert.Title>
         <Alert.Description>{alertFixture.description}</Alert.Description>
+        {actions && (
+          <Alert.Actions>
+            <button type="button">{actions}</button>
+          </Alert.Actions>
+        )}
+        {onClose && <Alert.Close onClick={() => onClose()} />}
       </Alert.Root>,
       container,
     );
@@ -17,13 +23,15 @@ describe("parts", () => {
 });
 
 describe("whole", () => {
-  describeAlert(({ class: className, ...props }, container) => {
+  describeAlert(({ class: className, actions, onClose, ...props }, container) => {
     return mount(
       <Alert
         {...props}
         className={className}
         title={alertFixture.title}
         description={alertFixture.description}
+        actions={actions && <button type="button">{actions}</button>}
+        {...(onClose && { onClose })}
       />,
       container,
     );
