@@ -16,6 +16,11 @@ export const attributed =
   (value: V, details: ChangeDetails) =>
     callback?.(value, attributeChange(details));
 
+export const isFocusLost = () => {
+  const active = document.activeElement;
+  return !active || active === document.body || !active.checkVisibility();
+};
+
 export type TextControl = HTMLInputElement | HTMLTextAreaElement;
 
 export function createTextRestore() {
