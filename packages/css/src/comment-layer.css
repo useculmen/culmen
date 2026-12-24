@@ -37,7 +37,11 @@
     }
 
     &[data-hidden] {
-      visibility: hidden;
+      opacity: 0;
+
+      > .culmen-comment-layer__pin {
+        pointer-events: none;
+      }
     }
 
     @media (forced-colors: active) {

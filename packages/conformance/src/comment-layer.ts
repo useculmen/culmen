@@ -46,6 +46,18 @@ const boxOf = (element: Element) => {
   return [left, top, width, height].map(Math.round);
 };
 
+const addScrolledTarget = (root: Element) => {
+  const scroller = document.createElement("div");
+  scroller.style.cssText = "block-size: 50px; overflow: auto";
+  const added = document.createElement("div");
+  added.dataset.commentTarget = "added";
+  added.dataset.commentLabel = "Added";
+  added.style.cssText = "block-size: 100px; margin-block-end: 200px";
+  scroller.append(added);
+  part(root, "content").append(scroller);
+  return scroller;
+};
+
 export function describeCommentLayer(render: Render, { scripted = true } = {}) {
   const mount = describeStatic<typeof spec, CommentLayerContract>(spec, render);
 
@@ -113,16 +125,7 @@ export function describeCommentLayer(render: Render, { scripted = true } = {}) {
 
     test("cuts a mark off where its target has scrolled out of view", async () => {
       const root = mount();
-      const [late] = targetsIn(root);
-      const content = late!.parentElement!;
-      const scroller = document.createElement("div");
-      scroller.style.cssText = "block-size: 50px; overflow: auto";
-      const added = document.createElement("div");
-      added.dataset.commentTarget = "added";
-      added.dataset.commentLabel = "Added";
-      added.style.cssText = "block-size: 100px; margin-block-end: 200px";
-      scroller.append(added);
-      content.append(scroller);
+      const scroller = addScrolledTarget(root);
       const pick = () =>
         parts(root, "pick").find((one) => one.getAttribute("aria-label") === "Comment on Added");
       await expect.poll(() => pick()?.getBoundingClientRect().height).toBe(50);
@@ -132,6 +135,40 @@ export function describeCommentLayer(render: Render, { scripted = true } = {}) {
       await expect.poll(() => pick()!.hasAttribute("data-hidden")).toBe(true);
       pick()!.focus();
       await expect.poll(() => pick()!.hasAttribute("data-hidden")).toBe(false);
+      scroller.remove();
+    });
+
+    test("keeps the focus on a pin whose target scrolls away, and scrolls back to it", async () => {
+      const root = mount({
+        picking: false,
+        threads: [{ id: "added", target: "added", comments: [{ author: "Maya Chen" }] }],
+      });
+      const scroller = addScrolledTarget(root);
+      await expect.poll(() => parts(root, "pin").length).toBe(1);
+      const pin = part(root, "pin");
+      const mark = part(root, "mark");
+      pin.focus();
+      scroller.scrollTop = 150;
+      await expect.poll(() => mark.hasAttribute("data-hidden")).toBe(true);
+      expect(document.activeElement).toBe(pin);
+      expect(getComputedStyle(mark).opacity).toBe("0");
+      pin.blur();
+      pin.focus();
+      await expect.poll(() => mark.hasAttribute("data-hidden")).toBe(false);
+      scroller.remove();
+    });
+
+    test("scrolls the area of a target with the wheel while picking", async () => {
+      const root = mount();
+      const scroller = addScrolledTarget(root);
+      const pick = () => parts(root, "pick")[2];
+      await expect.poll(() => pick()?.getBoundingClientRect().height).toBe(50);
+      const turn = (deltaY: number) =>
+        pick()!.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
+      expect(turn(30)).toBe(false);
+      expect(scroller.scrollTop).toBe(30);
+      scroller.scrollTop = 0;
+      expect(turn(-30)).toBe(true);
       scroller.remove();
     });
 
@@ -196,12 +233,15 @@ export function describeCommentLayer(render: Render, { scripted = true } = {}) {
     test("follows a target while an animation moves it", async () => {
       const root = mount();
       const [late] = targetsIn(root);
-      late!.style.transition = "translate 200ms linear";
-      late!.getBoundingClientRect();
-      late!.style.translate = "120px 0";
-      const start = boxOf(late!)[0]!;
-      await expect.poll(() => boxOf(late!)[0]).toBe(start + 120);
       await expect.poll(() => boxOf(part(root, "mark"))).toEqual(boxOf(late!));
+      const start = boxOf(late!)[0]!;
+      late!.style.transition = "translate 20s linear";
+      late!.getBoundingClientRect();
+      late!.style.translate = "400px 0";
+      await expect.poll(() => boxOf(part(root, "mark"))[0]).toBeGreaterThan(start + 5);
+      expect(boxOf(late!)[0]).toBeLessThan(start + 400);
+      late!.getAnimations()[0]!.finish();
+      await expect.poll(() => boxOf(part(root, "mark"))[0]).toBe(start + 400);
     });
 
     test("stands on its targets when the layer scrolls, has a border or is scaled", async () => {

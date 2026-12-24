@@ -112,6 +112,22 @@ export interface CommentLayer {
   move: (event: KeyboardEvent) => void;
 }
 
+const isScrollable = (overflow: string) => overflow === "auto" || overflow === "scroll";
+
+const scrollAround = (target: Element, content: Element, { deltaX, deltaY }: WheelEvent) => {
+  for (let area: Element | null = target; area && area !== content; area = area.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(area);
+    const { scrollLeft, scrollTop } = area;
+    area.scrollBy({
+      left: isScrollable(overflowX) ? deltaX : 0,
+      top: isScrollable(overflowY) ? deltaY : 0,
+      behavior: "instant",
+    });
+    if (area.scrollLeft !== scrollLeft || area.scrollTop !== scrollTop) return true;
+  }
+  return false;
+};
+
 const labelRoom = 32;
 const pinRoom = 28;
 
@@ -232,12 +248,23 @@ export function createCommentLayer({
     place();
   };
 
-  const reveal = (pick: HTMLElement) => {
-    findTarget(area?.content, placed.get(pick))?.scrollIntoView({
+  const reveal = (element: HTMLElement) => {
+    findTarget(area?.content, placed.get(element))?.scrollIntoView({
       block: "nearest",
       inline: "nearest",
     });
     place();
+  };
+
+  const revealFocused = ({ target }: FocusEvent) => {
+    const mark = (target as Element).closest<HTMLElement>(".culmen-comment-layer__mark");
+    if (mark?.hasAttribute("data-hidden")) reveal(mark);
+  };
+
+  const scroll = (event: WheelEvent) => {
+    if (!area || event.ctrlKey) return;
+    const target = findTarget(area.content, placed.get(event.currentTarget as HTMLElement));
+    if (target && scrollAround(target, area.content, event)) event.preventDefault();
   };
 
   const focusFirst = () => {
@@ -262,7 +289,7 @@ export function createCommentLayer({
   return {
     start(next) {
       area = next;
-      const { content } = next;
+      const { content, marks } = next;
       const unwatch = createElementPlaces(
         () => content,
         () => null,
@@ -271,18 +298,22 @@ export function createCommentLayer({
         frame = requestAnimationFrame(read);
       });
       document.addEventListener("keydown", stopOnEscape, { capture: true });
+      marks.addEventListener("focusin", revealFocused);
       read();
       return () => {
         cancelAnimationFrame(frame);
         unwatch();
         document.removeEventListener("keydown", stopOnEscape, { capture: true });
+        marks.removeEventListener("focusin", revealFocused);
         area = undefined;
       };
     },
     attach(id, element) {
       placed.set(element, id);
+      element.addEventListener("wheel", scroll, { passive: false });
       placeOnce();
       return () => {
+        element.removeEventListener("wheel", scroll);
         placed.delete(element);
         placeOnce();
       };
