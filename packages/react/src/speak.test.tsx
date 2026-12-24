@@ -7,6 +7,7 @@ import { CodeBlock } from "./code-block/code-block.tsx";
 import { MessageActions } from "./message-actions/message-actions.tsx";
 import { mount, mountWith } from "./story-support/mount.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
+import { ToolCall } from "./tool-call/tool-call.tsx";
 
 let dispose = () => {};
 
@@ -48,6 +49,7 @@ test.each<[string, () => ReactNode, () => Promise<void>, string]>([
 
 test.each<[string, (status: "running" | "failed") => ReactNode, string]>([
   ["AgentStatus", (status) => <AgentStatus status={status} />, "Stopped on an error"],
+  ["ToolCall", (status) => <ToolCall tool="search_docs" status={status} />, "search_docs: Failed"],
 ])("%s speaks the status it changes to", async (_name, view, words) => {
   const changing = mountWith<"running" | "failed">(
     "running",
