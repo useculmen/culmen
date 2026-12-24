@@ -1,7 +1,14 @@
 import "@culmen/css/comments.css";
 import { describeComments } from "@culmen/conformance/comments";
 import { commentThreads } from "@culmen/conformance/samples/comments";
-import type { ChangeDetails, CommentThread, NewCommentThread, ThreadComment } from "@culmen/core";
+import { sharedAnnouncer } from "@culmen/core";
+import type {
+  ChangeDetails,
+  CommentPlaces,
+  CommentThread,
+  NewCommentThread,
+  ThreadComment,
+} from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -52,6 +59,8 @@ const field = () => document.querySelector<HTMLElement>("main [role=textbox]");
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
 
+const order = () => partsOf("about").map((about) => about.textContent);
+
 let dispose = () => {};
 
 const mount = (
@@ -61,7 +70,9 @@ const mount = (
   const [threads, setThreads] = createSignal<readonly CommentThread[]>(given);
   const [fresh, setFresh] = createSignal<NewCommentThread | null>(null);
   const onAdd =
-    vi.fn<(comment: { threadId: string; body: string }, details: ChangeDetails) => void>();
+    vi.fn<
+      (comment: { threadId: string; body: string }, details: ChangeDetails) => void | Promise<void>
+    >();
   const onDiscard = vi.fn<(threadId: string) => void>(() => setFresh(null));
   dispose = render(
     () => (
@@ -102,6 +113,7 @@ describe("Comments while data changes", () => {
 
   afterEach(() => {
     dispose();
+    Reflect.deleteProperty(document, Symbol.for("@culmen/core/announcer"));
     document.body.replaceChildren();
   });
 
@@ -137,6 +149,65 @@ describe("Comments while data changes", () => {
     await show(thread("a"));
     expect(field()!.textContent).toBe("Yes");
     expect(partsOf("problem")[0]!.textContent).toContain("Not saved");
+  });
+
+  test("lets the app change the text of a reply", async () => {
+    const { show } = mount();
+    field()!.focus();
+    await userEvent.keyboard("Yes -- now{Enter}");
+    await show(thread("a", [said("a"), said("new", { body: "Yes \u2013 now", mine: true })]));
+    expect(field()!.textContent).toBe("");
+    expect(partsOf("saving")).toEqual([]);
+  });
+
+  test("gives the text back, and says so, when the app fails without showing it", async () => {
+    const { onAdd } = mount();
+    onAdd.mockRejectedValueOnce(new Error("Offline"));
+    field()!.focus();
+    await userEvent.keyboard("Yes{Enter}");
+    await settled();
+    flush();
+    expect(field()!.textContent).toBe("Yes");
+    expect(partsOf("problem")[0]!.textContent).toContain("Not saved");
+    expect(partsOf("saving")).toEqual([]);
+    await expect.poll(() => sharedAnnouncer().history().at(-1)?.text).toContain("Not saved");
+    await userEvent.keyboard("{Enter}");
+    expect(onAdd).toHaveBeenCalledTimes(2);
+  });
+
+  test("follows things that change places, and keeps what is being written", async () => {
+    const tops: Record<string, number> = { a: 0, b: 300, c: 600 };
+    const reports: (() => void)[] = [];
+    const move = (next: Record<string, number>) => {
+      Object.assign(tops, next);
+      for (const report of reports) report();
+    };
+    const places: CommentPlaces = {
+      boxOf: (id) => ({ left: -20, right: -10, top: tops[id]!, bottom: tops[id]! + 10 }),
+      watch: (report) => {
+        reports.push(report);
+        return () => {};
+      },
+      startOf: () => 0,
+    };
+    mount({ places });
+    await expect.poll(() => partsOf("list")[0]!.hasAttribute("data-beside")).toBe(true);
+    const writing = field()!;
+    writing.focus();
+    await userEvent.keyboard("Half tho{ArrowLeft}{ArrowLeft}");
+    move({ a: 900 });
+    await expect.poll(order).toEqual(["Thing b", "Thing c", "Thing a"]);
+    await settled();
+    expect(document.activeElement).toBe(writing);
+    await userEvent.keyboard("X");
+    expect(writing.textContent).toBe("Half tXho");
+    move({ a: 0 });
+    await expect.poll(order).toEqual(["Thing a", "Thing b", "Thing c"]);
+    await settled();
+    expect(document.activeElement).toBe(writing);
+    await userEvent.keyboard("Y");
+    expect(writing.textContent).toBe("Half tXYho");
+    await expect.poll(() => Math.round(partsOf("item")[1]!.getBoundingClientRect().top)).toBe(300);
   });
 
   test("keeps the text when a reply is refused", async () => {

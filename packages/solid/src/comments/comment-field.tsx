@@ -54,7 +54,7 @@ export function CommentField(props: CommentFieldProps) {
         onSubmit={(_, text) => props.onSend(text.trim(), cause)}
       />
       <Show when={props.hasFailed}>
-        <p class="culmen-comments__problem" id={problemId} role="alert">
+        <p class="culmen-comments__problem" id={problemId}>
           {t("comments.failed")}
         </p>
       </Show>

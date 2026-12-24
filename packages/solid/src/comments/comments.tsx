@@ -13,6 +13,7 @@ import {
   announce,
   commentsMessages,
   emptyReply,
+  failReply,
   isPromptEmpty,
   isReplyWaiting,
   readableText,
@@ -54,7 +55,7 @@ export interface CommentsProps
   onAdd?: (
     comment: { threadId: string; body: string },
     details: ChangeDetails<"add-press">,
-  ) => void;
+  ) => void | Promise<void>;
   onDiscard?: (threadId: string, details: ChangeDetails<"remove-press" | "escape-key">) => void;
 }
 
@@ -63,6 +64,17 @@ interface Card {
   thread?: CommentThread;
   about?: string | undefined;
 }
+
+const holds = (node: Node | null | undefined, offset: number) =>
+  node?.isConnected && offset <= (node instanceof Text ? node.length : node.childNodes.length);
+
+const readCaret = () => {
+  const { anchorNode, anchorOffset = 0, focusNode, focusOffset = 0 } = getSelection() ?? {};
+  return () => {
+    if (holds(anchorNode, anchorOffset) && holds(focusNode, focusOffset))
+      getSelection()!.setBaseAndExtent(anchorNode!, anchorOffset, focusNode!, focusOffset);
+  };
+};
 
 const interactive = "a, button, input, select, textarea, summary, label, [contenteditable]";
 const gap = 12;
@@ -100,6 +112,7 @@ export function Comments(props: CommentsProps) {
   );
   const [drafts, setDrafts] = createSignal<Readonly<Record<string, ReplyDraft>>>({});
   const [isPlaced, setPlaced] = createSignal(false);
+  const [moves, setMoves] = createSignal(0);
   const elements = new Map<string, HTMLLIElement>();
   const lastPlaces = new Map<string, number>();
   let root!: HTMLElement;
@@ -121,21 +134,29 @@ export function Comments(props: CommentsProps) {
   const count = (resolved: boolean) =>
     props.threads.filter((thread) => Boolean(thread.resolved) === resolved).length;
 
-  const cards = createMemo((): Card[] => {
-    const isResolved = view() === "resolved";
-    const threads: Card[] = props.threads
-      .filter((thread) => Boolean(thread.resolved) === isResolved)
-      .map((thread) => ({ id: thread.id, thread }));
-    const next = isResolved ? undefined : writing();
-    const all = next ? [...threads, { id: next.id, about: next.about }] : threads;
+  const inOrder = (all: readonly Card[]): readonly Card[] => {
     const places = props.places;
-    if (!isPlaced() || !places) return all;
+    if (!places) return all;
     const start = startOf(places);
     const placed = all.map((card) => {
       const box = places.boxOf(card.id);
       return { card, top: box ? box.top - start : (lastPlaces.get(card.id) ?? Infinity) };
     });
     return placed.toSorted((a, b) => (a.top === b.top ? 0 : a.top - b.top)).map(({ card }) => card);
+  };
+
+  const listed = createMemo((): Card[] => {
+    const isResolved = view() === "resolved";
+    const threads: Card[] = props.threads
+      .filter((thread) => Boolean(thread.resolved) === isResolved)
+      .map((thread) => ({ id: thread.id, thread }));
+    const next = isResolved ? undefined : writing();
+    return next ? [...threads, { id: next.id, about: next.about }] : threads;
+  });
+
+  const cards = createMemo(() => {
+    moves();
+    return isPlaced() ? inOrder(listed()) : listed();
   });
 
   const place = (isAnimated: boolean) => {
@@ -183,7 +204,12 @@ export function Comments(props: CommentsProps) {
     isMoved ||= moved;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      untrack(() => place(!isMoved));
+      untrack(() => {
+        place(!isMoved);
+        const order = inOrder(listed());
+        if (isMoved && order.some(({ id }, index) => id !== cards()[index]?.id))
+          setMoves((last) => last + 1);
+      });
       isMoved = false;
       if (opened !== undefined && !isBeside)
         elements.get(opened)?.scrollIntoView({ block: "nearest" });
@@ -202,8 +228,13 @@ export function Comments(props: CommentsProps) {
   );
 
   createEffect(
-    () => ({ ids: cards().map(({ id }) => id), shown: shown(), places: props.places }),
-    ({ ids, shown: opening }, before) => {
+    () => ({
+      ids: cards().map(({ id }) => id),
+      shown: shown(),
+      places: props.places,
+      restoreCaret: isPlaced() ? readCaret() : undefined,
+    }),
+    ({ ids, shown: opening, restoreCaret }, before) => {
       if (before && opening !== null && opening !== before.shown) opened = opening;
       placeSoon(false);
       const sizes = new ResizeObserver(() => placeSoon(false));
@@ -213,9 +244,16 @@ export function Comments(props: CommentsProps) {
         if (element) sizes.observe(element);
       }
       queueMicrotask(() => {
-        if (!focused || document.activeElement !== document.body) return;
+        if (!focused) return;
         const { id, element } = focused;
-        if (element.isConnected) return (element as HTMLElement).focus({ preventScroll: true });
+        const isLost = document.activeElement === document.body;
+        if (element.isConnected) {
+          if (isLost) (element as HTMLElement).focus({ preventScroll: true });
+          const hasMoved = ids.some((other, index) => other !== before?.ids[index]);
+          if (hasMoved && document.activeElement === element) restoreCaret?.();
+          return;
+        }
+        if (!isLost) return;
         const from = before?.ids.indexOf(id) ?? -1;
         const next = [id, ...(before?.ids.slice(from + 1) ?? []), ...ids.toReversed()].find(
           (other) => ids.includes(other),
@@ -236,6 +274,7 @@ export function Comments(props: CommentsProps) {
             id: comment.id,
             body: comment.body,
             saving: Boolean(comment.saving),
+            mine: Boolean(comment.mine),
           })),
         ]),
       ),
@@ -279,6 +318,15 @@ export function Comments(props: CommentsProps) {
   );
 
   createEffect(
+    () => Object.keys(drafts()).filter((id) => draftOf(id).hasFailed),
+    (failed, before) => {
+      const id = failed.find((one) => !before?.includes(one));
+      if (id === undefined) return;
+      announce(t("comments.failed"), { level: "quiet", topic: `reply:${id}`, from: root });
+    },
+  );
+
+  createEffect(
     () => writing()?.id,
     (id) => {
       if (id === undefined) return;
@@ -297,7 +345,7 @@ export function Comments(props: CommentsProps) {
   };
 
   const open = (id: string, event: Event) => {
-    if (show(id, "item-press", event)) props.places?.reveal?.(id);
+    if (show(id, "item-press", event) && isBeside) props.places?.reveal?.(id);
   };
 
   const write = (id: string, value: PromptValue) =>
@@ -308,9 +356,16 @@ export function Comments(props: CommentsProps) {
     if (isReplyWaiting(draft)) return;
     const details = changeFrom("add-press", event);
     const comments = commentsOf(id);
-    props.onAdd?.({ threadId: id, body }, details);
+    const saving = props.onAdd?.({ threadId: id, body }, details);
     if (details.canceled) return;
-    setDrafts((all) => ({ ...all, [id]: sendReply(draft, comments) }));
+    const waiting = sendReply(draft, comments);
+    setDrafts((all) => ({ ...all, [id]: waiting }));
+    if (saving instanceof Promise)
+      saving.catch(() =>
+        setDrafts((all) =>
+          all[id] ? { ...all, [id]: failReply(all[id], waiting.sent.at(-1)!) } : all,
+        ),
+      );
     show(id, "add-press", event);
   };
 

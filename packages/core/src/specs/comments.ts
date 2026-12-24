@@ -57,11 +57,11 @@ export default defineSpec({
     "`places` says where each thing is. With it, the threads follow the order of the things on the screen, and each thread stands level with its thing while the panel is beside them. Where the panel is above or below them, the threads are a plain list. `createElementPlaces` from `@culmen/core` makes `places` for elements on a page.",
     "The current thread stands exactly level with its thing, and the threads around it move out of its way. When a thing cannot be found, its thread stays and keeps the last place it had.",
     "Give the panel a top edge level with the top of what it is about. A thread whose thing has scrolled out above the panel is cut off there.",
-    "The app marks the things themselves, and shares `current` with the panel, so that pressing a mark opens its thread. Opening a thread calls `places.reveal`, which scrolls its thing into view. Where the panel is not beside the things, a thread that the app opens scrolls into view too.",
+    "The app marks the things themselves, and shares `current` with the panel, so that pressing a mark opens its thread. Opening a thread while the panel is beside the things calls `places.reveal`, which scrolls its thing into view. Where the panel is not beside the things, a thread that the app opens scrolls into view too.",
     "Only the current thread shows its replies and the reply field. The others show their first comment, how many replies they have, and `note`, a few words about what waits there, such as a change to review.",
     "Resolved threads are in a view of their own, where they can be read and reopened but take no reply.",
     "To start a thread, set `newThread` with an id that the app makes. A field opens at its place and takes focus. `onAdd` gets that id with the comment, or the id of the thread for a reply.",
-    "What a person writes stays until its comment is in `threads` and no longer `saving`. If the comment leaves while it is saving, the text comes back with a message. Each thread has a draft of its own.",
+    "What a person writes stays until its comment is in `threads` and no longer `saving`. The app may change its text, as long as the comment is `mine`. When `onAdd` returns a promise that rejects, or the comment leaves while it is saving, the text comes back with a message. Each thread has a draft of its own.",
     "A mention goes out in the text as `[@Name](mention:id)`. Comments show Markdown, and `mention` draws a mention as the app likes.",
     "The person can edit and delete the comments marked `mine`. `threads` is the only source, so a refused change changes nothing.",
     "`children` gets each comment of the current thread and its thread. What it returns shows under the comment, such as a ChangeReview for a change that an agent suggests.",
@@ -69,6 +69,11 @@ export default defineSpec({
     "Leave a callback out to leave its buttons out.",
   ],
   spoken: {
+    "A comment could not be saved": {
+      says: "comments.failed",
+      priority: "next",
+      level: "quiet",
+    },
     "Someone else adds a comment to the current thread": {
       says: "comments.said",
       priority: "next",
