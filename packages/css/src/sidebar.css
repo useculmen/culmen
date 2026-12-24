@@ -121,6 +121,7 @@
     min-block-size: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .culmen-sidebar__group {
