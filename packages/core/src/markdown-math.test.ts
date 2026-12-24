@@ -225,15 +225,31 @@ describe("streaming math and diagrams", () => {
   const answer =
     "Take $x_1$ and \\(y\\), at $5 each.\n\n$$\n\\frac{a}{b}\n\nc\n$$\n\n- One $a*b$\n- ```mermaid\n  graph TD\n  ```\n\n```mermaid\ngraph LR\n```\n\n\\[\nz\n\\]\n\nDone **now**.";
 
-  it("ends with what the whole text gives, and keeps what has settled", () => {
+  it.each([
+    answer,
+    "$$\nx^2\n$$, where x is y.",
+    "$$\nx^2\n$$.\n\nMore",
+    "$$\nx^2\n$$ (1)\n\nMore",
+    "So:\n$$\nx^2\n$$, where x is y.\n\nMore",
+    "Text\n$$ is slang\n\nMore",
+    "A\n\\[x\\] and more",
+    "**A\n$$\nx\n$$\n\nMore",
+    "So:\n$$\na\n=\nb\n$$\n\nMore",
+    "> ```mermaid\n> graph TD\n\nafter",
+    "> ```math\n> x\n\nafter",
+    "- a\n  ```mermaid\n  graph TD\n\nafter",
+    "- a\n  ```mermaid\n  graph TD\n- b\n\nafter",
+    "- x\n\n  $$\n  a\n  $$, more\n\nend",
+    "> $$\n> a\n\nend",
+  ])("ends with what the whole text gives, and keeps what has settled, for %j", (whole) => {
     const write = createMarkdownStream(drawing);
     let settled: readonly MarkdownBlock[] = [];
-    for (let end = 1; end <= answer.length; end += 1) {
-      const next = write(answer.slice(0, end)).settled;
+    for (let end = 1; end <= whole.length; end += 1) {
+      const next = write(whole.slice(0, end)).settled;
       settled.forEach((block, index) => expect(next[index]).toBe(block));
       settled = next;
     }
-    expect(write(answer, true).settled).toEqual(parseMarkdown(answer, drawing));
+    expect(write(whole, true).settled).toEqual(parseMarkdown(whole, drawing));
   });
 });
 
@@ -276,4 +292,13 @@ describe("hostile text", () => {
     },
     20_000,
   );
+
+  it("reads a long open formula that streams in small chunks in good time", () => {
+    const source = `So:\n\\[\n${"a\n\n\\[ b\n".repeat(600)}\\], c`;
+    const write = createMarkdownStream(drawing);
+    const start = performance.now();
+    for (let end = 10; end < source.length; end += 10) write(source.slice(0, end));
+    expect(performance.now() - start).toBeLessThan(4000);
+    expect(write(source, true).settled).toEqual(parseMarkdown(source, drawing));
+  }, 20_000);
 });

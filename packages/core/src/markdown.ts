@@ -459,6 +459,9 @@ const unclosedFence = (source: string, options: MarkdownOptions): MarkdownBlock 
   return fenced ? { ...fenced, open: true } : { type: "code", language, text: body };
 };
 
+const endsWithMath = (token: Token | undefined) =>
+  token?.type === "math" && (Boolean(token["open"]) || !token.raw.endsWith("\n"));
+
 export interface MarkdownSnapshot {
   settled: readonly MarkdownBlock[];
   pending: readonly MarkdownBlock[];
@@ -482,7 +485,10 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
     const fence = done ? null : unclosedFence(tail, options);
     if (fence) return { settled, pending: [fence] };
     const tokens = lexMarkdown(tail, links, options, !done);
-    const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
+    const end = tokens.findLastIndex((token) => token.type !== "space");
+    const isMathLast = !done && endsWithMath(tokens[end]);
+    const isJoined = isMathLast && tokens[end - 1]?.type === "paragraph";
+    const last = done ? tokens.length : end - Number(isJoined);
     if (last > 0) {
       const settling = tokens.slice(0, last);
       const found = settling.filter(
@@ -496,10 +502,13 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
           return update(next, done);
         }
       }
-      settled = [...settled, ...blocks(settling)];
+      const isFinal = done || !(options.math || options.diagrams);
+      const final = isFinal ? settling : lexMarkdown(tail, links, options).slice(0, last);
+      settled = [...settled, ...blocks(final)];
       offset += settling.reduce((length, token) => length + token.raw.length, 0);
     }
     if (done) return { settled, pending: [] };
+    if (isMathLast) return { settled, pending: blocks(tokens.slice(Math.max(last, 0))) };
     const rest = source.slice(offset);
     const open = unclosedFence(rest, options);
     if (open) return { settled, pending: [open] };
