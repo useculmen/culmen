@@ -1057,3 +1057,28 @@ describe("DataTable state", () => {
     expect(root.querySelector("tbody tr")!.textContent).toBe("Ada LovelaceEngineer");
   });
 });
+
+test("a column can keep its text on one line", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  container.style.inlineSize = "8rem";
+  const dispose = render(
+    () => (
+      <DataTable
+        caption="Orders"
+        data={[{ id: "ORD 10 48 2026", late: false }]}
+        columns={[
+          { key: "id", header: "Order number", nowrap: true },
+          { key: "late", header: "Late" },
+        ]}
+      />
+    ),
+    container,
+  );
+  flush();
+  const id = container.querySelector("td");
+  const lines = document.createRange();
+  lines.selectNodeContents(id!);
+  expect(lines.getClientRects()).toHaveLength(1);
+  dispose();
+  container.remove();
+});

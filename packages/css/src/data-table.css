@@ -32,6 +32,10 @@
     }
   }
 
+  .culmen-data-table__table :is(th, td)[data-nowrap] {
+    white-space: nowrap;
+  }
+
   .culmen-data-table__toolbar {
     display: flex;
     align-items: start;

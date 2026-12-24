@@ -64,6 +64,11 @@ export default defineSpec({
           options: ["start", "end"],
           holds: "The side its text sits on. Put numbers at the end",
         },
+        nowrap: {
+          type: "boolean",
+          holds:
+            "Whether its text stays on one line. Set it for short values such as an id or a date",
+        },
         sortable: { type: "boolean", holds: "Whether the person can sort by it" },
         hideable: { type: "boolean", holds: "Whether the person can hide it, with columnChoice" },
       },
@@ -110,6 +115,7 @@ export default defineSpec({
   },
   dataAttributes: [
     "data-density",
+    "data-nowrap",
     "data-sticky-header",
     "data-selectable",
     "data-selected",
@@ -125,6 +131,7 @@ export default defineSpec({
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
   useWhen: [
+    "Short values that must not break over two lines on a phone, such as an id or a date: set nowrap on the column",
     "More rows on a page than fit on the screen: set stickyHeader to keep the column names and sort buttons in view",
     "Records the user sorts, selects or pages through, such as users, orders or files",
     "Narrowing the rows: put a FilterBar in toolbar and pass the same filters to both",

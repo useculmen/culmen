@@ -447,6 +447,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 {(item) => (
                   <Table.Header
                     align={item().entry.align ?? "start"}
+                    data-nowrap={item().entry.nowrap ? "" : undefined}
                     aria-sort={
                       item().entry.sortable
                         ? ariaSort(
@@ -573,7 +574,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                           </Show>
                           <For each={shownColumns()}>
                             {(entry) => (
-                              <Table.Cell align={entry.align ?? "start"}>
+                              <Table.Cell
+                                align={entry.align ?? "start"}
+                                data-nowrap={entry.nowrap ? "" : undefined}
+                              >
                                 {entry.cell?.(record()) ??
                                   String(columnValue(record(), entry.key, entry) ?? "")}
                               </Table.Cell>
