@@ -1,5 +1,6 @@
 import "@culmen/css/button.css";
 import "@culmen/css/icon.css";
+import { replaySteps } from "@culmen/conformance/samples/replay-steps";
 import { createSignal, onCleanup } from "solid-js";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -10,9 +11,6 @@ export interface Replay {
   start: () => void;
   stop: () => void;
 }
-
-const chunks = (text: string, calm: boolean) =>
-  (text.match(calm ? /[^\n]*\n*/g : /\S+\s*/g) ?? []).filter(Boolean);
 
 export function createReplay(full: string, delay = 45): Replay {
   const [text, setText] = createSignal(full);
@@ -25,20 +23,16 @@ export function createReplay(full: string, delay = 45): Replay {
   onCleanup(() => clearInterval(timer));
   const start = () => {
     clearInterval(timer);
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const steps = chunks(full, calm);
+    const { steps, every } = replaySteps(full, delay);
     let shown = "";
     let step = 0;
     setText("");
     setStreaming(true);
-    timer = setInterval(
-      () => {
-        shown += steps[step++] ?? "";
-        setText(shown);
-        if (step >= steps.length) stop();
-      },
-      calm ? delay * 10 : delay,
-    );
+    timer = setInterval(() => {
+      shown += steps[step++] ?? "";
+      setText(shown);
+      if (step >= steps.length) stop();
+    }, every);
   };
   return { text, streaming, start, stop };
 }
