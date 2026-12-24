@@ -22,7 +22,6 @@ import { flush, For, Show, useContext } from "solid-js";
 import { StatusBadge } from "../desk/columns.tsx";
 import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
-import { addressOf } from "../desk/route.ts";
 import { customers, type Order, type Status } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
 import { PageTitle } from "./title.tsx";
@@ -33,7 +32,7 @@ const nextSteps: Partial<Record<Status, { label: string; status: Status; icon: I
 };
 
 export function OrderPage(props: { order: Order }) {
-  const { orders } = useContext(DeskContext);
+  const { orders, linkTo } = useContext(DeskContext);
   const customer = () => customers.find(({ id }) => id === props.order.customerId)!;
   const proposed = () => orders.waiting().filter(({ target }) => target === props.order.id);
   const next = () => nextSteps[props.order.status];
@@ -153,7 +152,7 @@ export function OrderPage(props: { order: Order }) {
                 {
                   term: "Name",
                   details: (
-                    <Link href={addressOf({ page: "customer", id: customer().id })}>
+                    <Link {...linkTo({ page: "customer", id: customer().id })}>
                       {customer().name}
                     </Link>
                   ),
