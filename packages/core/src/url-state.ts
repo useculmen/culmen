@@ -83,6 +83,11 @@ export const urlFilters: UrlCodec<GridFilter[]> = {
 
 export type UrlHistory = "push" | "replace";
 
+export interface UrlLink {
+  href: string;
+  onClick: (event: MouseEvent) => void;
+}
+
 export interface UrlSource {
   read: () => string;
   readOnServer?: () => string;

@@ -20,6 +20,7 @@ import {
 import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/operate";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
+import type { UrlLink } from "@culmen/core/url-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { renderMarkup, structure } from "./markup.ts";
@@ -78,7 +79,7 @@ const memory = (count = 1000) =>
   });
 
 interface LinkedColumn extends GridColumn<GridTask> {
-  href?: (row: GridTask) => string | undefined;
+  href?: (row: GridTask) => string | UrlLink | undefined;
 }
 
 export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps {
@@ -294,6 +295,24 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(document.activeElement).toBe(cell(2, 2));
       await press("{ArrowDown}{Enter}");
       expect(followed).toEqual(["/tasks/T-2", "/tasks/T-3"]);
+    });
+
+    test("lets the app change the page itself, by mouse and keyboard", async () => {
+      const opened: string[] = [];
+      const linkTo = (id: string): UrlLink => ({
+        href: `?task=${id}`,
+        onClick: (event) => {
+          event.preventDefault();
+          opened.push(id);
+        },
+      });
+      const { cell, click, press } = await mount({ columns: linked(({ id }) => linkTo(id)) });
+      const link = cell(2, 2).querySelector("a")!;
+      expect(link.getAttribute("href")).toBe("?task=T-2");
+      await click(link);
+      expect(document.activeElement).toBe(cell(2, 2));
+      await press("{ArrowDown}{Enter}");
+      expect(opened).toEqual(["T-2", "T-3"]);
     });
 
     test("shows an unsafe address as text", async () => {

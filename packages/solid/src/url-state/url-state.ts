@@ -7,17 +7,13 @@ import {
   writeUrlParam,
   type UrlCodec,
   type UrlHistory,
+  type UrlLink,
   type UrlSource,
 } from "@culmen/core/url-state";
 
 export interface UrlStateOptions {
   source?: UrlSource;
   history?: UrlHistory;
-}
-
-export interface UrlLink {
-  href: string;
-  onClick: (event: MouseEvent) => void;
 }
 
 export function createUrlState<T>(

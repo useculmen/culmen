@@ -26,7 +26,7 @@ export default defineSpec({
     "The person can keep or undo one change from its cell, or all of them at once. Show next goes to the next change in the order of the rows, also when it is scrolled out of view or in a closed group. Typing in the cell replaces the change. Give a grid its own set of staged changes, because the count shows every change in the set.",
     "bands on a column names the headers above its own, and columns side by side with the same band share it.",
     "With isOutline the rows are a tree. The source gives each row an outline with its level, and isOpen when it has rows inside. Closing one adds its id to collapsedGroups, and the source leaves out the rows inside.",
-    "href on a column makes its cells links, which open the page of a row. The links add no tab stops: Enter on the cell opens one, and F2 still edits a cell that can be edited. An address that is not safe shows as text.",
+    "href on a column makes its cells links, which open the page of a row. The links add no tab stops: Enter on the cell opens one, and F2 still edits a cell that can be edited. An address that is not safe shows as text. For a page of the app itself, return what linkTo of createUrlState gives, or any href with an onClick, and the page changes without a reload.",
     "Each edit that reaches commit says in by who made it, a person or an agent with its id, so a history can name them. An agent's change that a person keeps still counts as the agent's.",
     "parse on a column returns the value for a text. It throws an Error with a message for the person when it cannot, or returns undefined.",
     "width and minWidth of a column are in rem. A column without a width shares the space that is left, except when it is pinned.",
