@@ -5,12 +5,17 @@ import "@culmen/css/checkbox.css";
 import "@culmen/css/pagination.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/filter-bar.css";
+import type { FilterField, GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-table";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "../badge/badge.tsx";
 import type { BadgeVariant } from "../badge/types.ts";
 import { Button } from "../button/button.tsx";
+import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { DataTable } from "./data-table.tsx";
+import type { DataTableProps } from "./types.ts";
 
 interface Payment {
   id: string;
@@ -163,4 +168,31 @@ export const AllRowsSelectedOnServer: Story = {
       </Button>
     ),
   },
+};
+
+const statusFilter: GridFilter = { key: "status", operator: "is", values: ["Success"] };
+
+const filterFields: FilterField[] = [
+  { key: "status", label: "Status", options: Object.keys(statuses) },
+  { key: "amount", label: "Amount", type: "number" },
+];
+
+function Filtered(props: DataTableProps<Payment>) {
+  const [filters, setFilters] = useState<readonly GridFilter[]>([statusFilter]);
+  return (
+    <DataTable
+      {...props}
+      filters={filters}
+      toolbar={<FilterBar fields={filterFields} filters={filters} onFiltersChange={setFilters} />}
+    />
+  );
+}
+
+export const FilteredRows: Story = {
+  parameters: { screenshot: { width: 640, height: 480 } },
+  render: (args) => (
+    <div style={{ inlineSize: "32rem" }}>
+      <Filtered {...args} />
+    </div>
+  ),
 };
