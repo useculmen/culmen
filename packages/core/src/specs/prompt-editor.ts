@@ -5,10 +5,17 @@ export default defineSpec({
   category: "conversation",
   status: "beta",
   summary:
-    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
+    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
+    "In the compact layout the field and the controls share one row. The field takes the full width once the prompt needs a second line, or when the row leaves it too little room, and the draft stays that way until it is empty. In both layouts Tab reaches the field first, then the controls from start to end. The stacked layout always gives the field its own row.",
+    "Send looks and reads as disabled while there is nothing to send or a file is not ready, and stays focusable. Pressing it then moves focus to the field.",
+    "Files dragged over it show where they will land.",
+    "Given emoji, a button opens an EmojiPicker that inserts at the caret, and typing a colon and two letters, such as :ro, offers emoji by name. Both insert the character as text. The emoji load when they are first needed.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
+    "A queued message can also be edited, moved and sent now, given onEditQueued, onQueueOrderChange and onSendQueued. Editing puts it in the field in one undo step, and the app takes it out of the queue. Sending now is for the app to do, with or without stopping the response.",
+    "Given onSteer, a message can go into the response that streams. With onQueue as well, whileStreaming says what Enter does, Enter with Control or Command does the other, and a menu beside Stop offers both.",
+    "Given tools, a plus button opens a menu with Attach files and the tools, each turned on or off. A tool that is on shows as a button beside it that turns it off.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
     "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
@@ -21,6 +28,7 @@ export default defineSpec({
   ],
   parts: {
     root: { element: "form" },
+    box: { element: "div" },
     field: { element: "div" },
     status: { element: "div" },
     suggestions: { element: "div" },
@@ -32,10 +40,17 @@ export default defineSpec({
     attachments: { element: "div" },
     picker: { element: "input" },
     attach: { element: "button" },
-    model: { element: "select" },
+    add: { element: "button" },
+    tool: { element: "button" },
+    sendQueued: { element: "button" },
+    queuedMenu: { element: "button" },
+    model: { element: "button" },
+    emoji: { element: "button" },
+    drop: { element: "div" },
     menu: { element: "div" },
     option: { element: "div" },
     optionLabel: { element: "span" },
+    optionEmoji: { element: "span" },
     optionDetail: { element: "span" },
     queue: { element: "ul" },
     queued: { element: "li" },
@@ -50,8 +65,12 @@ export default defineSpec({
     error: { element: "p" },
   },
   props: {
+    layout: { type: ["compact", "stacked"], default: "compact" },
     streaming: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
+  },
+  state: {
+    activeTools: { type: "string[]", holds: "The ids of the tools that are on" },
   },
   data: {
     "aria-label": {
@@ -61,6 +80,19 @@ export default defineSpec({
     },
     placeholder: { type: "string", holds: "Shown while the prompt is empty" },
     suggestions: { type: "list", of: "string", holds: "Prompts to offer while it is empty" },
+    tools: {
+      type: "list",
+      of: {
+        id: { type: "string", required: true, holds: "A stable id" },
+        label: {
+          type: "string",
+          required: true,
+          holds: "The name of the tool, such as Web search",
+        },
+        description: { type: "string", holds: "What it does, in a few words" },
+      },
+      holds: "What the agent may use for the next prompt",
+    },
     formatting: { type: "boolean", holds: "Whether people can open a bar for Markdown formatting" },
     models: {
       type: "list",
@@ -70,6 +102,7 @@ export default defineSpec({
       },
       holds: "The models to choose from",
     },
+    emoji: { type: "boolean", holds: "Whether people can pick emoji and type them by name" },
     model: { type: "string", holds: "The value of the chosen model" },
     queue: {
       type: "list",
@@ -82,9 +115,10 @@ export default defineSpec({
   },
   needsApp: true,
   markup: {
-    html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></form>',
+    html: '<form class="culmen-prompt-input culmen-prompt-editor" data-layout="compact"><div class="culmen-prompt-editor__box"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" aria-disabled="true" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></div></form>',
     slots: {},
     attributes: {
+      layout: "data-layout",
       streaming: "data-streaming",
       disabled: [
         { on: ".culmen-prompt-editor__field", name: "aria-disabled" },
@@ -95,6 +129,9 @@ export default defineSpec({
     forward: ".culmen-prompt-editor__field",
   },
   dataAttributes: [
+    "data-layout",
+    "data-multiline",
+    "data-dragging",
     "data-streaming",
     "data-empty",
     "data-disabled",
@@ -110,12 +147,15 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; while a response streams, add it to the queue when onQueue is given; nothing while an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; while a response streams, queue it given onQueue, or send it into the response given onSteer, as whileStreaming says; nothing while an input method composes",
+    "Mod+Enter":
+      "while a response streams, queue the prompt when Enter sends it into the response, and the reverse, when both are given",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
+    ":": "open emoji options after two letters when emoji is on",
     "/": "open command options at the start of a line when they are given",
     "ArrowDown / ArrowUp":
-      "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; nothing while a completion shows or an input method composes",
+      "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; ArrowUp in an empty prompt first takes back the last queued message when onEditQueued is given; nothing while a completion shows or an input method composes",
     Tab: "insert the highlighted option; with no options open, accept the whole completion, and with none showing, move focus on",
     "Control+ArrowRight (Meta+ArrowRight on macOS)":
       "accept the next word of the completion, with the space and punctuation before it",
@@ -144,7 +184,7 @@ export default defineSpec({
     ],
   },
   useWhen: [
-    "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, or start with a command",
+    "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, start with a command, or hold emoji",
   ],
   doNotUseWhen: [
     "A plain prompt with no tokens, or one where @ and / should stay text: use PromptInput, a native textarea with less code",

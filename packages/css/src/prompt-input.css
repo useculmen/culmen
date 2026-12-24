@@ -1,5 +1,6 @@
 @import "./attachments.css";
 @import "./icon-button.css";
+@import "./menu.css";
 
 @layer culmen.components {
   .culmen-prompt-input {

@@ -39,6 +39,7 @@ interface Speech extends Spoken {
 
 const gather = 100;
 const kept = 20;
+const repeated = Symbol("repeated");
 const longestUrgentWait = 1500;
 const patience: Record<SpeechPriority, number> = {
   now: Number.POSITIVE_INFINITY,
@@ -126,10 +127,13 @@ export function createAnnouncer(speak: Speak): Announcer {
     },
     repeat() {
       const last = past.at(-1);
-      if (!last) return;
+      if (!last || waiting.some(({ topic }) => topic === repeated)) return;
       past = past.slice(0, -1);
       const now = performance.now();
-      waiting = [...waiting, { ...last, priority: "now", since: now - gather, at: now }];
+      waiting = [
+        ...waiting,
+        { ...last, topic: repeated, priority: "now", since: now - gather, at: now },
+      ];
       schedule();
     },
     history: () => past.map(({ text, priority }) => ({ text, priority })),
@@ -163,7 +167,11 @@ const createVoice = (doc: Document) => {
       .filter((element) => element.checkVisibility() && !element.matches("[data-ending-style]"))
       .at(-1);
     const home = modal ?? doc.body;
-    for (const region of regions) if (region.parentNode !== home) home.append(region);
+    for (const region of regions) {
+      if (region.parentNode === home) continue;
+      region.textContent = "";
+      home.append(region);
+    }
   };
   const write = (region: HTMLElement, text: string, after: number, then?: () => void) => {
     clearTimeout(timers.get(region));
@@ -218,6 +226,7 @@ export const muteLiveRegion = (element: Element) => {
 
 export const readableText = (node: Node, skip = "[aria-hidden='true'], [hidden]"): string => {
   if (node instanceof Text) return node.data;
+  if (node instanceof HTMLBRElement) return " ";
   if (!(node instanceof HTMLElement) || node.matches(skip)) return "";
   const text = [...node.childNodes].map((child) => readableText(child, skip)).join("");
   return getComputedStyle(node).display === "inline" ? text : ` ${text} `;

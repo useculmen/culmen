@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "Announces a status message to screen readers when its text changes, without moving focus.",
   behavior: [
-    "Scripted bindings send the text to one queue that the whole page shares, so two regions never talk over each other. A polite message waits for the one before it, and an assertive one goes first.",
+    "Scripted bindings send the text to one queue that the whole page shares, so two regions never talk over each other. A polite message waits for the one before it, and an assertive one goes first. Every text is read in turn. Give a `topic` to a region that shows one changing thing, such as a number of results, and a newer text replaces the one that waits.",
     "Code that has no element of its own calls `announce` from `@culmen/core`, which also takes a topic, a priority and the level of detail that a message needs.",
     "Without JavaScript the element is a live region of its own.",
   ],

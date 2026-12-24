@@ -1,64 +1,75 @@
 import "@culmen/css/button.css";
 import "@culmen/css/drawer.css";
+import "@culmen/css/toast.css";
 import { expect, test } from "vitest";
 import { describeDrawer } from "@culmen/conformance/drawer";
 import { downloadIcon } from "@culmen/icons";
 import { render } from "@solidjs/web";
 import { flush, Show } from "solid-js";
+import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Drawer } from "./drawer.tsx";
+
+const savedToast = (title: string) => {
+  const toaster = createToaster({ duration: Infinity });
+  toaster(title);
+  return toaster;
+};
 
 describeDrawer((props, container) => {
   const dispose = render(
     () => (
-      <Drawer.Root
-        defaultOpen={props.defaultOpen ?? false}
-        side={props.side ?? "right"}
-        size={props.size ?? "md"}
-        onExpandedChange={(expanded, details) => props.onExpandedChange?.(expanded, details)}
-        {...(props.snapPoints && { snapPoints: props.snapPoints })}
-        onSnapPointChange={(point) => props.onSnapPointChange?.(point)}
-      >
-        <Drawer.Trigger>Filters</Drawer.Trigger>
-        <Drawer.Content class={props.class ?? ""} keepMounted={props.isKeptMounted ?? false}>
-          {props.snapPoints && <Drawer.Handle />}
-          <Show
-            when={props.isPlain}
-            fallback={
-              <>
-                <Drawer.Header
-                  expandable={props.onExpandedChange !== undefined}
-                  actions={(props.actions ?? []).map((label) => ({
-                    id: label,
-                    label,
-                    icon: downloadIcon,
-                    onSelect: () => props.onAction?.(label),
-                  }))}
-                >
-                  <Drawer.Title>{props.title}</Drawer.Title>
-                  <Drawer.Description>{props.description}</Drawer.Description>
-                </Drawer.Header>
-                <Show when={props.nested}>
-                  <Drawer.Root>
-                    <Drawer.Trigger data-opens-nested="">{props.nested}</Drawer.Trigger>
-                    <Drawer.Content>
-                      <Drawer.Header>
-                        <Drawer.Title>{props.nested}</Drawer.Title>
-                      </Drawer.Header>
-                    </Drawer.Content>
-                  </Drawer.Root>
-                </Show>
-                <Drawer.Footer>
-                  <Drawer.Close variant="outline">Done</Drawer.Close>
-                </Drawer.Footer>
-              </>
-            }
-          >
-            <Drawer.Title>{props.title}</Drawer.Title>
-            <Drawer.Description>{props.description}</Drawer.Description>
-            <Drawer.Close variant="outline">Done</Drawer.Close>
-          </Show>
-        </Drawer.Content>
-      </Drawer.Root>
+      <>
+        <Drawer.Root
+          defaultOpen={props.defaultOpen ?? false}
+          side={props.side ?? "right"}
+          size={props.size ?? "md"}
+          onExpandedChange={(expanded, details) => props.onExpandedChange?.(expanded, details)}
+          {...(props.snapPoints && { snapPoints: props.snapPoints })}
+          onSnapPointChange={(point) => props.onSnapPointChange?.(point)}
+        >
+          <Drawer.Trigger>Filters</Drawer.Trigger>
+          <Drawer.Content class={props.class ?? ""} keepMounted={props.isKeptMounted ?? false}>
+            {props.snapPoints && <Drawer.Handle />}
+            <Show
+              when={props.isPlain}
+              fallback={
+                <>
+                  <Drawer.Header
+                    expandable={props.onExpandedChange !== undefined}
+                    actions={(props.actions ?? []).map((label) => ({
+                      id: label,
+                      label,
+                      icon: downloadIcon,
+                      onSelect: () => props.onAction?.(label),
+                    }))}
+                  >
+                    <Drawer.Title>{props.title}</Drawer.Title>
+                    <Drawer.Description>{props.description}</Drawer.Description>
+                  </Drawer.Header>
+                  <Show when={props.nested}>
+                    <Drawer.Root>
+                      <Drawer.Trigger data-opens-nested="">{props.nested}</Drawer.Trigger>
+                      <Drawer.Content>
+                        <Drawer.Header>
+                          <Drawer.Title>{props.nested}</Drawer.Title>
+                        </Drawer.Header>
+                      </Drawer.Content>
+                    </Drawer.Root>
+                  </Show>
+                  <Drawer.Footer>
+                    <Drawer.Close variant="outline">Done</Drawer.Close>
+                  </Drawer.Footer>
+                </>
+              }
+            >
+              <Drawer.Title>{props.title}</Drawer.Title>
+              <Drawer.Description>{props.description}</Drawer.Description>
+              <Drawer.Close variant="outline">Done</Drawer.Close>
+            </Show>
+          </Drawer.Content>
+        </Drawer.Root>
+        {props.toast && <Toaster toaster={savedToast(props.toast)} />}
+      </>
     ),
     container,
   );

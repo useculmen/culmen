@@ -4,7 +4,7 @@ import "@culmen/css/prompt-editor.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-editor";
 import type { Attachment, PromptValue, QueuedPrompt } from "@culmen/core";
-import { clockIcon } from "@culmen/icons";
+import { clockIcon, globeIcon, imageIcon } from "@culmen/icons";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { fn } from "storybook/test";
@@ -13,6 +13,7 @@ import { Conversation } from "../conversation/conversation.tsx";
 import { LocaleProvider } from "../locale/locale.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 import { createReplay } from "../story-support/replay.tsx";
 import { turns, type Turn } from "../story-support/retry-chat.ts";
 import { PromptEditor } from "./prompt-editor.tsx";
@@ -65,7 +66,7 @@ const meta = {
     onModelChange: fn(),
   },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <PromptEditor {...args} />
     </Stack>
   ),
@@ -84,6 +85,18 @@ export const MentionsAndCommands: Story = {
     models,
     model: "fast",
     placeholder: "Type @ to mention a file or a person, / for a command",
+  },
+};
+
+export const Stacked: Story = {
+  args: { layout: "stacked", onAttach: fn(), models, model: "fast" },
+};
+
+export const Emoji: Story = {
+  args: {
+    emoji: true,
+    onAttach: fn(),
+    placeholder: "Pick an emoji, or type :rocket",
   },
 };
 
@@ -122,7 +135,7 @@ export const UploadingAndFailedFiles: Story = {
     const [attachments, setAttachments] = createSignal<readonly Attachment[]>(uploads);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           attachments={attachments()}
@@ -175,7 +188,7 @@ export const QueuedMessages: Story = {
     ]);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           queue={queue()}
@@ -190,6 +203,54 @@ export const QueuedMessages: Story = {
             setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
             args.onRemoveQueued?.(id);
           }}
+        />
+      </Stack>
+    );
+  },
+};
+
+export const Tools: Story = {
+  args: {
+    onAttach: fn(),
+    onActiveToolsChange: fn(),
+    tools: [
+      { id: "web", label: "Web search", icon: globeIcon, description: "Read pages on the web" },
+      { id: "image", label: "Create an image", icon: imageIcon },
+    ],
+    defaultActiveTools: ["web"],
+  },
+};
+
+export const ChangeTheQueue: Story = {
+  args: { streaming: true, onQueue: fn(), onSteer: fn(), onSendQueued: fn() },
+  render: (args) => {
+    const [queue, setQueue] = createSignal<readonly QueuedPrompt[]>([
+      { id: "tests", text: "Then write a test for the longest wait" },
+      { id: "notes", text: "Summarize the change for the release notes" },
+    ]);
+    let next = 0;
+    const take = (id: string) =>
+      setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
+    return (
+      <Stack style={{ "inline-size": chatWidth }}>
+        <PromptEditor
+          {...args}
+          queue={queue()}
+          onQueue={(value) =>
+            setQueue((waiting) => [
+              ...waiting,
+              { id: `next-${next++}`, text: value.map(segmentText).join(""), value },
+            ])
+          }
+          onRemoveQueued={take}
+          onEditQueued={take}
+          onSendQueued={(id) => {
+            take(id);
+            args.onSendQueued?.(id);
+          }}
+          onQueueOrderChange={(order) =>
+            setQueue((waiting) => order.map((id) => waiting.find((prompt) => prompt.id === id)!))
+          }
         />
       </Stack>
     );
@@ -276,7 +337,7 @@ export const German: Story = {
   },
   render: (args) => (
     <LocaleProvider locale="de-DE" messages={german}>
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor {...args} />
       </Stack>
     </LocaleProvider>
@@ -314,7 +375,7 @@ export const LiveChat: Story = {
       timers.add(timer);
     };
     return (
-      <Stack gap="2" style={{ "inline-size": "22rem", "block-size": "28rem" }}>
+      <Stack gap="2" style={{ "inline-size": chatWidth, "block-size": "28rem" }}>
         <Conversation aria-label="Conversation about retrying uploads">
           <For each={history()}>
             {(turn) => (
@@ -394,7 +455,7 @@ export const History: Story = {
       ],
     ]);
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           mentions={mentions}
@@ -416,7 +477,7 @@ export const LongPaste: Story = {
     const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           placeholder="Paste a log longer than 2,000 characters"
@@ -454,7 +515,7 @@ function FocusAtEnd(props: { children: JSX.Element }) {
     getSelection()!.collapseToEnd();
   });
   return (
-    <div ref={box} style={{ "inline-size": "22rem" }}>
+    <div ref={box} style={{ "inline-size": chatWidth }}>
       {props.children}
     </div>
   );
