@@ -49,12 +49,10 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
     ({ order }) => focus.follow(root, order),
   );
 
-  createEffect(
-    () => props.current != null && resolved().some(({ id }) => id === props.current),
-    (isFolded) => {
-      if (isFolded && fold) fold.open = true;
-    },
-  );
+  const folded = createMemo(() => resolved().find(({ id }) => id === props.current)?.id);
+  createEffect(folded, (id) => {
+    if (id !== undefined && fold) fold.open = true;
+  });
 
   const settle = (item: Annotation, event: Event) => {
     if (item.saving) return;
