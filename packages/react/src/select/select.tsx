@@ -20,7 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { ChoiceList } from "../choice-list.tsx";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { SelectProps, SelectValueOf } from "./types.ts";
@@ -35,6 +36,15 @@ function Option({ item }: { item: Choice }) {
     >
       {item.label}
     </SelectItem>
+  );
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <SelectGroup className="culmen-select__group">
+      <SelectGroupLabel className="culmen-select__group-label">{label}</SelectGroupLabel>
+      {children}
+    </SelectGroup>
   );
 }
 
@@ -62,18 +72,7 @@ export function Select<Multiple extends boolean = false>({
   const entries = useMemo(() => groupChoices(items), [items]);
   const state: { value?: string | string[] | null; defaultValue?: string | string[] | null } =
     value === undefined ? { defaultValue: defaultValue ?? (multiple ? [] : null) } : { value };
-  const options = entries.map((entry) =>
-    "type" in entry ? (
-      <SelectGroup key={`group ${entry.label}`} className="culmen-select__group">
-        <SelectGroupLabel className="culmen-select__group-label">{entry.label}</SelectGroupLabel>
-        {entry.items.map((item) => (
-          <Option key={item.value} item={item} />
-        ))}
-      </SelectGroup>
-    ) : (
-      <Option key={`item ${entry.value}`} item={entry} />
-    ),
-  );
+  const options = <ChoiceList entries={entries} option={Option} group={Group} />;
   return (
     <Field
       className={className}
