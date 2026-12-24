@@ -57,20 +57,42 @@ Culmen and Solid 2 may be newer than your training data. Before you write code t
 
 ## Agents that use the page
 
-`@culmen/core/engines/bridge` lets an agent read and operate the controls on the page: Culmen's own, and native buttons, checkboxes, sliders, selects, text, date and time fields. Create the operator in the browser once the app has rendered, and route your model's tool calls to it.
+`@culmen/core/engines/bridge` lets an agent read and operate the controls on the page: Culmen's own, and native buttons, checkboxes, sliders, selects, text, date and time fields. Create the operator in the browser once the app has rendered, and give your model the tools it returns.
 
 ```ts
-import { createOperator } from "@culmen/core/engines/bridge";
+import { createOperator, defineAction } from "@culmen/core/engines/bridge";
 
 const operator = createOperator({
   allow: (step) => (step.confirm ? askPerson(step) : true),
 });
 const planner = operator.agent({ id: "planner", name: "Planner" });
 
-await planner.act({ steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }] });
+const tools = planner.tools();
+const press = tools.find(({ name }) => name === "press")!;
+await press.run({ control: "Add project" });
 ```
 
-- `planner.tools` describes `snapshot`, `query` and `act` for your model. The spec of each control lists its actions.
+- Each tool has a `name`, a `description`, an `inputSchema`, an `effect` of `read`, `change` or `consequential`, and `run(input, { signal })`. `run` never throws: it returns `{ ok: true }` with the result, or `{ ok: false, error }`.
+- Four tools work on every screen: `readScreen`, `setControls`, `press` and `pressConsequential`. `planner.snapshot()`, `query()` and `act()` do the same from your own code.
+- `operator.offer` adds what your app can do as a whole, so an agent needs one call and not one for each control. It returns a function that takes the actions away. `operator.onOffersChange` says when the list changed.
+
+```ts
+const withdraw = operator.offer({
+  renameProject: defineAction(
+    {
+      summary: "Rename the project",
+      inputs: { title: { type: "string", required: true, holds: "The new title" } },
+      effect: "change",
+    },
+    ({ title }, { change }) =>
+      change({ key: "title", label: "Project name", read: project.title, write: setTitle }, title),
+  ),
+});
+```
+
+- Pass every change through `change`, or through `stage` for a set of staged changes. The person can then review and undo it, and the agent is told what changed. When `write` saves to a server, return its promise. Actions that change the same thing share one `key`. An action whose effect is `consequential` waits for `allow`, and is refused without it.
+- `offerGrid` from `@culmen/core/engines/grid` returns the actions of a DataGrid: read rows, sort, filter and propose values for cells. An agent cannot keep its own proposals, because the grid's Keep and Undo buttons are hidden from it.
+- `connectWebMcp(operator)` from `@culmen/core/adapters/webmcp` gives the same list to the agent built into the browser, where the browser supports WebMCP, and does nothing elsewhere. It returns a function that disconnects, and `operator.destroy()` disconnects too. WebMCP is a draft, and the browser does not say which agent calls, so all of them count as one, with the id `browser`.
 - Each change of a value goes through the same `on…Change` callback as a click, with `source: "agent"` and the agent's id, and can be refused. Opening or closing a dialog, popover or menu carries the source but not the id.
 - `operator.changes` holds what the agents changed. `undo(ids)` puts values back and leaves alone what the person changed since. Passwords and one-time codes are never recorded, so they cannot be undone.
 - Submitting or resetting a form and pressing a danger button wait for `allow`. Without it they are refused. An approval no longer counts when the wording of the control changes, or when another agent changes the same form, while the person decides. While `allow` runs, read the page with `planner.snapshot()`: `query` and `act` wait until the step is decided. Mark any other control that needs the person with `data-agent-confirm="What it does"`.
