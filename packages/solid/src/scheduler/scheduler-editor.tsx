@@ -1,9 +1,10 @@
 import { schedulerMessages } from "@culmen/core";
 import {
-  clockOf,
-  eventSpan,
-  readTime,
-  timeAtMinute,
+  eventFields,
+  eventOwner,
+  readEventForm,
+  type EventEdits,
+  type EventField,
   type EventMoveRequest,
   type ScheduledEvent,
   type ScheduleResource,
@@ -33,8 +34,6 @@ export interface SchedulerEditorProps {
   children?: (close: () => void) => JSX.Element;
 }
 
-type FieldName = "resource" | "start" | "startTime" | "end" | "endTime";
-
 export function SchedulerEditor(props: SchedulerEditorProps) {
   const { t, locale } = useMessages(schedulerMessages);
   const controller = createPopoverController();
@@ -44,68 +43,27 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
       void controller.open();
     },
   );
-  const stored = () => {
-    const span = eventSpan(props.event, { timeZone: props.timeZone });
-    if (!span) return undefined;
-    const start = clockOf(span.start, { timeZone: props.timeZone });
-    const end = clockOf(span.end, { timeZone: props.timeZone });
-    const clock = ({ date, minute }: typeof start) => timeAtMinute(date, minute).slice(11);
-    return {
-      allDay: span.allDay,
-      start: start.date,
-      startTime: clock(start),
-      end: span.allDay ? props.event.end : end.date,
-      endTime: clock(end),
-    };
-  };
-  const [edited, setEdited] = createSignal<Partial<Record<FieldName, string>>>({});
-  const fields = createMemo(() => {
-    const times = stored();
-    return times && { ...times, ...edited() };
-  });
+  const [edited, setEdited] = createSignal<EventEdits>({});
+  const fields = createMemo(() => eventFields(props.event, edited(), { timeZone: props.timeZone }));
   const language = () => {
     const known = locale();
     return known === undefined ? {} : { locale: known };
   };
   const [problem, setProblem] = createSignal<"order" | "refused" | null>(null);
-  const set = (name: FieldName) => (value: string | null) => {
+  const set = (name: EventField) => (value: string | null) => {
     if (value === null) return;
     setProblem(null);
     setEdited((current) => ({ ...current, [name]: value }));
   };
-  const owner = () => {
-    const chosen = [edited().resource, props.event.resource];
-    return chosen.find((entry) => props.resources?.some(({ id }) => id === entry)) ?? "";
-  };
+  const owner = () => eventOwner(props.event, edited(), props.resources);
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    const next = fields();
-    if (!next) return;
-    const changed = edited();
-    const start =
-      changed.start === undefined && changed.startTime === undefined
-        ? props.event.start
-        : next.allDay
-          ? next.start
-          : `${next.start}T${next.startTime}`;
-    const end =
-      changed.end === undefined && changed.endTime === undefined
-        ? props.event.end
-        : next.allDay
-          ? next.end
-          : `${next.end}T${next.endTime}`;
-    const zone = { timeZone: props.timeZone };
-    const length = (readTime(end, zone) ?? 0) - (readTime(start, zone) ?? 0);
-    if (!props.event.keepsLength && (next.allDay ? length < 0 : length <= 0)) {
+    const request = readEventForm(props.event, edited(), owner(), { timeZone: props.timeZone });
+    if (!request) return;
+    if (request === "order") {
       setProblem("order");
       return;
     }
-    const request = {
-      event: props.event.id,
-      start,
-      ...(!props.event.keepsLength && { end }),
-      ...(owner() !== props.event.resource && owner() !== "" && { resource: owner() }),
-    };
     if (props.onMove(request, event) === "refused") {
       setProblem("refused");
       return;

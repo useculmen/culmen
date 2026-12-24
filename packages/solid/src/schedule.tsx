@@ -1,10 +1,12 @@
 import { Dynamic, isServer, type JSX } from "@solidjs/web";
-import { attributeChange, createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
+import { createChange, schedulerMessages, type ChangeDetails } from "@culmen/core";
 import {
+  changeEvents,
   clockOf,
   formatEvents,
   formatPeriod,
-  moveEvent,
+  landedEvent,
+  pressChange,
   readTime,
   scheduleViews,
   stepDate,
@@ -15,7 +17,7 @@ import {
   type ScheduleResource,
   type ScheduleView,
 } from "@culmen/core/engines/time";
-import { keepFocus } from "@culmen/core/engines/time-primitive";
+import { createKeptFocus, type KeptFocusOptions } from "@culmen/core/engines/time-primitive";
 import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import {
   createEffect,
@@ -64,9 +66,6 @@ export const sameFields = <T extends object>(one: T | undefined, other: T | unde
 
 export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
   one.length === other.length && one.every((entry, index) => entry === other[index]);
-
-export const press = (event: MouseEvent) =>
-  createChange("press", { source: event.detail === 0 ? "keyboard" : "mouse", event });
 
 const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -125,37 +124,13 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     format,
     canMove: (event: T) =>
       typeof props.editable === "function" ? props.editable(event) : (props.editable ?? true),
-    change: <D extends ChangeDetails>(
-      request: EventMoveRequest | undefined,
-      details: D,
-    ): "moved" | "same" | "refused" | "asks" => {
-      const result = request && moveEvent(events(), request, zone());
-      last = result?.move;
-      if (!result) return "same";
-      let asks = false;
-      const ask = () => {
-        asks = true;
-        details.cancel();
-      };
-      const attributed = Object.defineProperties(attributeChange(details), {
-        move: { value: result.move, enumerable: true },
-        ask: { value: ask },
-      }) as D & ScheduleChangeDetails;
-      props.onEventsChange?.(result.events, attributed);
-      if (details.canceled) return asks ? "asks" : "refused";
-      setOwnEvents(result.events);
-      return "moved";
+    change: (request: EventMoveRequest | undefined, details: ChangeDetails) => {
+      const result = changeEvents(events(), request, details, zone(), props.onEventsChange);
+      last = result.move;
+      if (result.answer === "moved") setOwnEvents(result.events);
+      return result.answer;
     },
-    landed: () => {
-      const event = last && byId().get(last.event);
-      return event &&
-        last &&
-        (event.start !== last.from.start ||
-          event.end !== last.from.end ||
-          event.resource !== last.from.resource)
-        ? event
-        : undefined;
-    },
+    landed: () => last && landedEvent(byId().get(last.event), last),
     setDate: (next: string, details: ChangeDetails) => {
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
@@ -169,7 +144,7 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
     anchor,
     Editor,
     open: (event: string, from: HTMLElement, pressed: MouseEvent) => {
-      const details = press(pressed);
+      const details = pressChange(pressed);
       props.onEventPress?.(byId().get(event)!, details);
       if (details.canceled) return;
       setAnchor(from);
@@ -188,35 +163,10 @@ export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>
 
 export type Schedule<T extends ScheduledEvent> = ReturnType<typeof createSchedule<T>>;
 
-export const createKeptFocus = (options: {
-  ids: () => unknown;
-  element: (part: string) => HTMLElement | undefined;
-  eventOf: (part: string) => string | undefined;
-  target: (event: string | undefined) => HTMLElement | undefined;
-}) => {
-  let last: { part: string; event: string | undefined } | undefined;
-  createEffect(
-    () => options.ids(),
-    () => {
-      if (!last || options.element(last.part)?.isConnected) return;
-      const { event } = last;
-      last = undefined;
-      keepFocus(() => options.target(event));
-    },
-  );
-  return {
-    noteFocus: ({ target }: FocusEvent) => {
-      const part =
-        target instanceof Element
-          ? target.closest<HTMLElement>("[data-span-id]")?.dataset["spanId"]
-          : undefined;
-      last = part === undefined ? undefined : { part, event: options.eventOf(part) };
-    },
-    noteBlur: ({ target }: FocusEvent) =>
-      queueMicrotask(() => {
-        if (target instanceof Element && target.isConnected) last = undefined;
-      }),
-  };
+export const useKeptFocus = (ids: () => unknown, options: KeptFocusOptions) => {
+  const kept = createKeptFocus(options);
+  createEffect(ids, kept.restore);
+  return kept;
 };
 
 export function EventButton(props: {
@@ -272,7 +222,8 @@ export function ScheduleToolbar<T extends ScheduledEvent>(props: {
   const speaker = createSpeaker(() => ({ level: "quiet" }));
   const date = () => props.schedule.date();
   const view = () => props.schedule.view();
-  const goTo = (next: string, event: MouseEvent) => props.schedule.setDate(next, press(event));
+  const goTo = (next: string, event: MouseEvent) =>
+    props.schedule.setDate(next, pressChange(event));
   return (
     <div class="culmen-scheduler__toolbar">
       <div class="culmen-scheduler__period" aria-live="polite" ref={speaker}>

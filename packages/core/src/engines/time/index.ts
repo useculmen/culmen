@@ -9,3 +9,5 @@ export * from "./task-plan.ts";
 export * from "./schedule-view.ts";
 export * from "./gantt.ts";
 export * from "./resource-view.ts";
+export * from "./event-form.ts";
+export * from "./schedule-change.ts";

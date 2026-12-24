@@ -1,5 +1,6 @@
 import { readTime, writeTime, type TimeCalendar } from "./calendar.ts";
 import { dateOfDay, dayOf, weekdayOf, type Weekday } from "./days.ts";
+import { plainSpaces } from "./plain-spaces.ts";
 import { eventSpan, type EventMoveRequest, type ScheduledEvent } from "./schedule.ts";
 
 export const scheduleViews = ["day", "week", "month"] as const;
@@ -155,12 +156,19 @@ export const shiftEvent = (
     : undefined;
 };
 
+const textOf = (locale: string | undefined, options: Intl.DateTimeFormatOptions) => {
+  const shown = new Intl.DateTimeFormat(locale, options);
+  return {
+    format: (time: number) => plainSpaces(shown.format(time)),
+    formatRange: (start: number, end: number) => plainSpaces(shown.formatRange(start, end)),
+  };
+};
+
 export const formatEvents = ({
   timeZone = "UTC",
   locale,
 }: Zone & { locale?: string | undefined }) => {
-  const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...options, timeZone });
+  const format = (options: Intl.DateTimeFormatOptions) => textOf(locale, { ...options, timeZone });
   const day = { weekday: "short", day: "numeric", month: "short" } as const;
   const clock = { hour: "numeric", minute: "2-digit" } as const;
   const days = format(day);
@@ -189,7 +197,23 @@ export const formatEvents = ({
   };
 };
 
+export const describeEvent = (
+  format: ReturnType<typeof formatEvents>,
+  event: Pick<ScheduledEvent, "title" | "start" | "end">,
+  { byHour, owner }: { byHour: boolean; owner?: string },
+) => {
+  const time = format.clock(event, byHour);
+  const name = [event.title, time].filter(Boolean).join(" ");
+  const days = byHour ? format.day(event) : format.when(event);
+  return { time, label: [name, days, owner].filter((part) => part !== undefined).join(", ") };
+};
+
 const startOf = (value: string) => dayOf(value)! * dayMinutes * 60_000;
+
+export const formatHours = (locale?: string): string[] => {
+  const hour = textOf(locale, { hour: "numeric", timeZone: "UTC" });
+  return Array.from({ length: 24 }, (_, index) => hour.format(index * 3_600_000));
+};
 
 export const formatPeriod = (
   view: ScheduleView,
@@ -198,7 +222,7 @@ export const formatPeriod = (
   locale?: string,
 ) => {
   const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    textOf(locale, { ...options, timeZone: "UTC" });
   if (view === "month") return format({ month: "long", year: "numeric" }).format(startOf(date));
   if (view === "day") return format({ dateStyle: "full" }).format(startOf(date));
   return format({ day: "numeric", month: "long", year: "numeric" }).formatRange(
