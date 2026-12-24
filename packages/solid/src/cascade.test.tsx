@@ -107,6 +107,5 @@ describe.each(Object.entries(modules))("%s", (_path, module) => {
       append(css(["collapsible.css"]));
       expect(styles(host)).toEqual(before);
     },
-    60_000,
   );
 });
