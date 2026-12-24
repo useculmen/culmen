@@ -1,14 +1,18 @@
 import { sharedAnnouncer } from "@culmen/core";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
 import { ApprovalRequest } from "./approval-request/approval-request.tsx";
 import type { ApprovalTargetStatus } from "./approval-request/types.ts";
+import { Chart } from "./chart/chart.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Message } from "./message/message.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
+import { Tour } from "./tour/tour.tsx";
 
 let dispose = () => {};
 
@@ -207,4 +211,39 @@ test("a refused file is read once, and not when the notice goes before its turn"
     attach("b.txt");
   });
   expect(words).toEqual([refusal, "now: Allow bash?"]);
+});
+
+test("a chart reads the point that a person moves to with the keys", async () => {
+  show(null, () => (
+    <Chart
+      aria-label="Visitors"
+      data={[
+        { month: "January", visitors: 186 },
+        { month: "February", visitors: 305 },
+      ]}
+      x="month"
+      series={[{ key: "visitors", label: "Visitors" }]}
+    />
+  ));
+  const plot = document.querySelector(".culmen-chart__plot")!;
+  const press = (key: string) =>
+    flushSync(() => plot.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+  expect(await hear(() => press("ArrowRight"))).toEqual(["next: January: Visitors 186"]);
+  expect(await hear(() => press("Home"))).toHaveLength(1);
+  expect((await hear(() => press("End"))).slice(1)).toEqual(["next: February: Visitors 305"]);
+});
+
+test("each step of a tour is read, and not when the tour closed before its turn", async () => {
+  const steps = ["First", "Second"].map((title) => ({ title, description: `${title} step.` }));
+  const set = show(true, (open) => <Tour open={open} steps={steps} />);
+  const words = await hear(() => userEvent.click(page.getByRole("button", { name: "Next" })));
+  expect(words).toEqual(["next: Second Second step."]);
+  set(false);
+  set(true);
+  const later = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    await userEvent.click(page.getByRole("button", { name: "Next" }));
+    set(false);
+  });
+  expect(later.slice(1)).toEqual(["now: Allow bash?"]);
 });

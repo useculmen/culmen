@@ -12,6 +12,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
+import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
@@ -19,14 +20,17 @@ import { Combobox } from "./combobox/combobox.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
+import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
+import { NavigationMenu } from "./navigation-menu/index.ts";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
+import { Rating } from "./rating/rating.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
@@ -278,6 +282,17 @@ describeChanges([
     )),
   },
   {
+    name: "Listbox",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) =>
+      userEvent.click([...container.querySelectorAll<HTMLElement>('[role="option"]')].at(-1)!),
+    shown: (container) => container.querySelector('[aria-selected="true"]')?.textContent,
+    ...view((change) => (
+      <Listbox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
     ...triggered,
     shown: expanded,
     name: "Menu",
@@ -328,6 +343,26 @@ describeChanges([
     )),
   },
   {
+    ...triggered,
+    shown: expanded,
+    name: "NavigationMenu",
+    source: "keyboard",
+    act: async (container) => {
+      pressTargets.button(container).focus();
+      await userEvent.keyboard("{Enter}");
+    },
+    ...view((change) => (
+      <NavigationMenu.Root aria-label="Main" onValueChange={change}>
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="a">
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Content>Icons</NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+    )),
+  },
+  {
     name: "NativeSelect",
     reason: "item-press",
     source: "keyboard",
@@ -373,6 +408,13 @@ describeChanges([
     ...stepped,
     ...view((change) => (
       <RangeSlider label="Price" defaultValue={[20, 80]} onValueChange={change} />
+    )),
+  },
+  {
+    name: "Autocomplete",
+    ...typed,
+    ...view((change) => (
+      <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
     )),
   },
   {
@@ -488,6 +530,13 @@ describeChanges([
     },
     shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
     ...view((change) => runTree({ onExpandedChange: change })),
+  },
+  {
+    name: "Rating",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => <Rating label="Score" defaultValue={2} onValueChange={change} />),
   },
   {
     ...triggered,
