@@ -16,6 +16,7 @@ export interface ReactionChoice {
 
 export interface ReactionChange {
   emoji: string;
+  label?: string;
   reacted: boolean;
 }
 

@@ -11,9 +11,9 @@ import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Reactions } from "./reactions.tsx";
 
-const change = (reactions: readonly Reaction[], { emoji, reacted }: ReactionChange) => {
+const change = (reactions: readonly Reaction[], { emoji, label, reacted }: ReactionChange) => {
   const known = reactions.some((reaction) => reaction.emoji === emoji);
-  const next = known ? reactions : [...reactions, { emoji, by: [] }];
+  const next = known ? reactions : [...reactions, { emoji, ...(label && { label }), by: [] }];
   return next
     .map((reaction) => (reaction.emoji === emoji ? { ...reaction, mine: reacted } : reaction))
     .filter(({ by, mine }) => by.length > 0 || mine);
@@ -48,6 +48,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const AnyEmoji: Story = { args: { anyEmoji: true } };
 
 export const ReadOnly: Story = { render: (args) => <Reactions {...args} /> };
 

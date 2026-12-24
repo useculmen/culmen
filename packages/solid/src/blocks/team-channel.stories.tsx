@@ -153,9 +153,9 @@ const continues = (entry: Entry, before: Entry | undefined) =>
   isSameDay(before.time, entry.time) &&
   entry.time - before.time < 5 * minute;
 
-const react = (reactions: readonly Reaction[], { emoji, reacted }: ReactionChange) => {
+const react = (reactions: readonly Reaction[], { emoji, label, reacted }: ReactionChange) => {
   const known = reactions.find((reaction) => reaction.emoji === emoji);
-  if (!known) return [...reactions, { emoji, by: [], mine: true }];
+  if (!known) return [...reactions, { emoji, ...(label && { label }), by: [], mine: true }];
   return reactions
     .map((reaction) => (reaction === known ? { ...known, mine: reacted } : reaction))
     .filter(({ by, mine }) => by.length > 0 || mine);
@@ -209,7 +209,7 @@ function EntryMessage(props: {
     >
       <Markdown mention={Mention}>{props.entry.text}</Markdown>
       <Show when={props.entry.link}>{(link) => <LinkPreview {...link()} />}</Show>
-      <Reactions reactions={props.entry.reactions ?? []} onReact={props.onReact} />
+      <Reactions reactions={props.entry.reactions ?? []} anyEmoji onReact={props.onReact} />
       <MessageActions
         aria-label={`Actions for the message from ${props.entry.author}`}
         copyText={plain(props.entry.text)}

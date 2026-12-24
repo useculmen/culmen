@@ -4,6 +4,7 @@ export const reactionsMessages = {
   "reactions.label": "Reactions",
   "reactions.add": "Add a reaction",
   "reactions.choose": "Choose a reaction",
+  "reactions.any": "Any emoji",
   "reactions.reaction": "{name}, {count}: {people}",
   "reactions.count": "{name}, {count}",
   "reactions.hint": "{name}: {people}",

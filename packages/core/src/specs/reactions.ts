@@ -14,6 +14,7 @@ export default defineSpec({
     "Emoji under a message that say one thing each, such as OK, seen, in progress or done, set by people and by agents. Pressing one adds or removes your own.",
   behavior: [
     "Seven emoji have a meaning and a name: OK, no, thanks, question, seen, in progress and done. An app can offer others, each with a name.",
+    "With `anyEmoji`, a last choice opens the whole EmojiPicker. `onReact` then gets the name of the emoji as `label`. Keep it with the reaction, so everyone hears what the emoji is. Pass a function that loads the emoji in another language.",
     "An agent can mark a message as seen, then in progress, then done, which says how far it is without writing a response.",
     "Each reaction is named by its meaning, its count and who reacted. Pointing at it with a mouse or focusing it shows the same. A count of one is not shown.",
     "The button that adds a reaction appears while the pointer is over the element that holds the reactions, or while focus is inside. On a phone or a tablet it is always shown. On a laptop with a touch screen a tap on the message shows it.",
@@ -28,6 +29,7 @@ export default defineSpec({
     add: { element: "button" },
     choices: { element: "div" },
     choice: { element: "button" },
+    any: { element: "button" },
   },
   props: {},
   data: {
@@ -59,8 +61,9 @@ export default defineSpec({
   cssVars: ["--culmen-reactions-gap", "--culmen-reactions-height"],
   keyboard: {
     Tab: "move to the next reaction, then to the button that adds one",
-    "Enter / Space": "add or remove your reaction, or open and close the choices",
-    Escape: "close the choices and return to the button that opened them",
+    "Enter / Space":
+      "add or remove your reaction, open and close the choices or open the emoji picker from the last choice",
+    Escape: "close the choices or the emoji picker and return to the button that adds a reaction",
   },
   a11y: { role: "group", wcag: ["1.1.1", "1.4.1", "1.4.13", "2.1.1", "2.4.3", "2.5.8", "4.1.2"] },
   useWhen: [
