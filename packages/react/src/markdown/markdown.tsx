@@ -7,7 +7,7 @@ import {
   type MarkdownBlock,
   type MarkdownInline,
 } from "@culmen/core/markdown";
-import { createContext, memo, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, memo, use, useMemo, useState, type ReactNode } from "react";
 import { classes } from "../classes.ts";
 import { ExactText } from "../hidden-text.tsx";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
@@ -31,7 +31,7 @@ const Reference = memo(function Reference({
   id: string;
   label: string;
 }) {
-  const { mention, citation } = useContext(Drawing);
+  const { mention, citation } = use(Drawing);
   if (type === "mention")
     return (
       mention?.({ type, id, label }) ?? <span className="culmen-markdown__mention">{label}</span>
@@ -68,11 +68,7 @@ const Inlines = memo(function Inlines({ nodes }: { nodes: readonly MarkdownInlin
 const Code = ({ node }: { node: Of<"code"> }) => (
   <pre tabIndex={0}>
     <code data-language={node.language ?? undefined}>
-      <CodeTokens
-        code={node.text}
-        language={node.language}
-        highlight={useContext(Drawing).highlight}
-      />
+      <CodeTokens code={node.text} language={node.language} highlight={use(Drawing).highlight} />
     </code>
   </pre>
 );

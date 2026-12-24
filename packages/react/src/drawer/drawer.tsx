@@ -16,7 +16,7 @@ import {
 } from "@ui-sdk/react/drawer";
 import {
   createContext,
-  useContext,
+  use,
   useMemo,
   useRef,
   useState,
@@ -55,7 +55,7 @@ interface Panel {
 const PanelContext = createContext<Panel | null>(null);
 
 function usePanel() {
-  const panel = useContext(PanelContext);
+  const panel = use(PanelContext);
   if (!panel) throw new Error("Drawer parts must be used inside Drawer.Root.");
   return panel;
 }

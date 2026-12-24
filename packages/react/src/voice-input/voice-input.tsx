@@ -7,7 +7,7 @@ import {
   type VoiceProblem,
 } from "@culmen/core";
 import { closeIcon, microphoneIcon, stopIcon } from "@culmen/icons";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type MouseEvent } from "react";
 import { classes } from "../classes.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -39,16 +39,13 @@ export function VoiceInput({
   const root = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
   const toggle = useRef<HTMLButtonElement>(null);
-  const options = useRef({ maxDuration, onRecord, onListen });
   const isOpen = status === "running" || status === "preparing";
 
   const recorder = useRef<Recorder>(null);
-  useLayoutEffect(() => {
-    options.current = { maxDuration, onRecord, onListen };
-  });
+  const options = useEffectEvent(() => ({ maxDuration, onRecord, onListen }));
   useEffect(() => {
     const own = createRecorder({
-      options: () => options.current,
+      options: () => options(),
       onStatus: (next, reason = "failed") => {
         if (next === "writing") keepFocus(root.current, toggle.current);
         setProblem(reason);

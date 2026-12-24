@@ -79,7 +79,7 @@ catalogs:
   peers:
     "@solidjs/web": "^2.0.0"
     "@tanstack/form-core": "^1.33.6"
-    "react": "^19.0.0"
-    "react-dom": "^19.0.0"
+    "react": "^19.3.0"
+    "react-dom": "^19.3.0"
     "solid-js": "^2.0.0"
     "three": ">=0.187.0"
