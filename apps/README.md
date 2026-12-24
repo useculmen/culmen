@@ -1,6 +1,6 @@
 # Example apps
 
-Four whole apps built with Culmen, to run, read and copy from. They use sample data and need no server.
+Five whole apps built with Culmen, to run, read and copy from. They use sample data and need no server.
 
 | App                                  | What it shows                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -8,6 +8,7 @@ Four whole apps built with Culmen, to run, read and copy from. They use sample d
 | [`ai-chat`](ai-chat)                 | Chats with one model or several at once, with prompts that can be edited into new versions, attachments, a prompt queue, search and saved chats.                                                    |
 | [`mission-control`](mission-control) | A team of coding agents. Requests wait in one inbox, with the one that holds up other agents first. A person comments on a plan, answers, pauses or cancels a run, and replays it moment by moment. |
 | [`project-planner`](project-planner) | One project as a timeline, list, board, calendar and a view by person. A move shows which tasks follow before anything changes, and every change can be undone.                                     |
+| [`workflow-studio`](workflow-studio) | An agent workflow that people build on a canvas, test, publish and watch. Its results are tiles on a dashboard, and answers about them can add a tile.                                              |
 
 Run one from the root of the repository:
 
@@ -23,6 +24,7 @@ pnpm --filter operations-desk dev
 - The AI chat asks its models through `AskModel` in `src/models/models.ts`. Pass `App` your own `ask` in `src/main.tsx`, a function that streams message parts from your server. A prompt's files arrive as `file` parts whose `url` works only until the page reloads, so upload them in `src/chats/composer.tsx` and use the address your server returns.
 - Mission control keeps every run in one event log. `src/fleet/sample-agents.ts` stands in for the agents. Pass `App` your own `connect` in `src/main.tsx`, a function that reports your agents' events to the log and sends them each answer, pause, resume and cancel. When `send` rejects, the person can send it again. Comments on a plan are events in the log, so read them there with `log.subscribe`.
 - The project planner reads and saves its tasks in `src/plan/saved.ts`. Replace those functions with calls to your server.
+- The workflow studio talks to a `Backend`, in `src/studio/backend.ts`. Your server runs the published workflow, so it goes on when nobody has the app open. The app reads the published workflow and the earlier runs, publishes, starts and stops runs, hears about each run and asks questions. A test run has `isTest`, so your server can leave out the emails. Pass `App` your own `createBackend` in `src/main.tsx`. The browser keeps the workflow and the dashboard. It does not keep the runs or the answers.
 
 To start an app outside this repository, copy its folder without `src/app.test.tsx`, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
 

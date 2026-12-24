@@ -36,7 +36,7 @@ Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or
 
 ## Example apps
 
-[`apps`](apps) holds four whole apps to run, read and copy from: an operations desk, an AI chat, a mission control for coding agents and a project planner.
+[`apps`](apps) holds five whole apps to run, read and copy from: an operations desk, an AI chat, a mission control for coding agents, a project planner and a workflow studio.
 
 ## Development
 
