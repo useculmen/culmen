@@ -170,6 +170,12 @@ test("a move that the app does not store goes back", async () => {
 });
 
 test("a move that is hidden before it is dropped goes back", async () => {
+  const quiet = new AbortController();
+  onTestFinished(() => quiet.abort());
+  addEventListener("focusout", (event) => event.stopPropagation(), {
+    capture: true,
+    signal: quiet.signal,
+  });
   const host = document.body.appendChild(document.createElement("div"));
   const { dispose, set } = mountWith(
     false,

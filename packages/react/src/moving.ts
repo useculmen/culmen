@@ -12,6 +12,10 @@ interface TimeStore {
   subscribe: (listener: () => void) => () => void;
 }
 
+interface TimeSource extends TimeStore {
+  api: { release: () => void };
+}
+
 interface MovingView {
   moving: MovingSpan | null;
   drawn: DrawnSpan | null;
@@ -56,9 +60,15 @@ const createMovingStore = (source: TimeStore) => {
 
 export type MovingStore = Pick<ReturnType<typeof createMovingStore>, "get" | "subscribe">;
 
-export const useMovingStore = (source: TimeStore, data: unknown): MovingStore => {
+export const useMovingStore = (source: TimeSource, data: unknown): MovingStore => {
   const store = useMemo(() => createMovingStore(source), [source]);
-  useLayoutEffect(() => store.connect(), [store]);
+  useLayoutEffect(() => {
+    const disconnect = store.connect();
+    return () => {
+      source.api.release();
+      disconnect();
+    };
+  }, [source, store]);
   useLayoutEffect(() => store.follow(data), [store, data]);
   return store;
 };

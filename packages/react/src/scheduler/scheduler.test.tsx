@@ -5,7 +5,7 @@ import "@culmen/css/scheduler.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import { describeScheduler, schedulerFixture } from "@culmen/conformance/scheduler";
-import { StrictMode, useEffect } from "react";
+import { Activity, StrictMode, useEffect } from "react";
 import { flushSync } from "react-dom";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -180,6 +180,37 @@ test("a minute that passes draws only the line of the time", async () => {
   const drawn = await componentsDrawn(() => flushSync(() => vi.advanceTimersByTime(60_000)));
   expect(start()).not.toBe(before);
   expect(drawn).toEqual(["Now"]);
+});
+
+test("an event that is hidden while it is held goes back", async () => {
+  const quiet = new AbortController();
+  onTestFinished(() => quiet.abort());
+  addEventListener("focusout", (event) => event.stopPropagation(), {
+    capture: true,
+    signal: quiet.signal,
+  });
+  const host = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith(
+    false,
+    (isHidden) => (
+      <Activity mode={isHidden ? "hidden" : "visible"}>
+        <Scheduler {...schedulerFixture} />
+      </Activity>
+    ),
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  const lunch = () => host.querySelector<HTMLElement>('[data-span-id="lunch"]')!;
+  const before = lunch().getAttribute("aria-label");
+  lunch().focus();
+  await userEvent.keyboard(" {ArrowRight}");
+  await expect.poll(() => lunch().getAttribute("aria-label")).not.toBe(before);
+  set(true);
+  set(false);
+  await expect.poll(() => lunch().getAttribute("aria-label")).toBe(before);
 });
 
 test("a page made on another day shows the week of the reader without a warning", async () => {
