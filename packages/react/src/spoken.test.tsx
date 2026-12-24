@@ -19,6 +19,8 @@ import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { createRunLog } from "@culmen/core/engines/runs";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
+import { FileUpload } from "./file-upload/file-upload.tsx";
+import { Spinner } from "./spinner/spinner.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -371,3 +373,39 @@ test("a table counts the selected rows after each choice", async () => {
   const box = document.querySelector<HTMLElement>("tbody input")!;
   expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
 });
+
+test("a failed upload is read once, and not when it is retried before its turn", async () => {
+  const file = new File(["a"], "lease.pdf");
+  const set = show<string | undefined>(undefined, (error) => (
+    <FileUpload label="Files" value={[file]} status={() => (error ? { error } : undefined)} />
+  ));
+  const problem = "next: lease.pdf: The connection was lost.";
+  expect(await hear(() => set("The connection was lost."))).toEqual([problem]);
+  set(undefined);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    set("The connection was lost.");
+    await Promise.resolve();
+    set(undefined);
+  });
+  expect(words).toEqual([problem, "now: Allow bash?"]);
+});
+
+test.each([false, true])(
+  "a long wait is read once for all spinners, unless it is hidden: %s",
+  async (isHidden) => {
+    const set = show(false, (loading) => (
+      <div aria-hidden={isHidden}>
+        {loading && <Spinner label="Loading results" />}
+        {loading && <Spinner label="Loading results" />}
+      </div>
+    ));
+    const short = await hear(() => {
+      set(true);
+      vi.advanceTimersByTime(200);
+      set(false);
+    });
+    expect(short).toEqual([]);
+    expect(await hear(() => set(true))).toEqual(isHidden ? [] : ["whenever: Loading results"]);
+  },
+);
