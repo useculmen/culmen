@@ -148,7 +148,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          delete world.current?.dataset["still"];
+          world.current?.removeAttribute("data-still");
         });
       });
     });

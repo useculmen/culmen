@@ -29,11 +29,15 @@ function Kinds({
   const { t } = useMessages(flowCanvasMessages);
   const kinds = kindsFor(target);
   if (kinds.length === 0) return <Item disabled>{t("flowCanvas.nothingToAdd")}</Item>;
-  return kinds.map(({ id, label, icon }) => (
-    <Item key={id} {...(icon && { icon })} onSelect={(event) => onAdd(id, target, event)}>
-      {label}
-    </Item>
-  ));
+  return (
+    <>
+      {kinds.map(({ id, label, icon }) => (
+        <Item key={id} {...(icon && { icon })} onSelect={(event) => onAdd(id, target, event)}>
+          {label}
+        </Item>
+      ))}
+    </>
+  );
 }
 
 function LinkItems({

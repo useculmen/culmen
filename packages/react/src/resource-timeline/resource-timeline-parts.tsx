@@ -199,9 +199,13 @@ export function Tracks<T extends ScheduledEvent>({
   handle: TimeHandle;
 }) {
   const lanes = useLanes(source);
-  return source.plan.tracks.map((id, row) => (
-    <Track key={id} handle={handle} id={id} lanes={lanes[row] ?? 1} />
-  ));
+  return (
+    <>
+      {source.plan.tracks.map((id, row) => (
+        <Track key={id} handle={handle} id={id} lanes={lanes[row] ?? 1} />
+      ))}
+    </>
+  );
 }
 
 interface NameContentProps<R extends ScheduleResource> {

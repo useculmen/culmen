@@ -48,6 +48,7 @@ import { GanttHead } from "./gantt-head.tsx";
 import { GanttOpenTask } from "./gantt-open-task.tsx";
 import {
   createGanttStore,
+  type GanttStore,
   ganttLayer,
   ganttTrack,
   useGanttChart,
@@ -64,6 +65,18 @@ const loadEditor = () => import("./gantt-editor.tsx");
 const Head = memo(GanttHead) as typeof GanttHead;
 const Timeline = memo(GanttTimeline) as typeof GanttTimeline;
 const Body = memo(GanttBody) as typeof GanttBody;
+
+const layersOf = (store: GanttStore) => ({
+  [ganttLayer]: {
+    axis: "x" as const,
+    tracks: [ganttTrack],
+    get length() {
+      const { start, end } = store.frame().range;
+      return end - start;
+    },
+    step: 1,
+  },
+});
 
 const pressed = (event: MouseEvent, reason: string) =>
   createChange(reason, {
@@ -117,17 +130,7 @@ export function Gantt<T extends GanttTask>({
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
   const visiting = useRef<string | undefined>(undefined);
   const [store] = useState(createGanttStore);
-  const [layers] = useState(() => ({
-    [ganttLayer]: {
-      axis: "x" as const,
-      tracks: [ganttTrack],
-      get length() {
-        const { start, end } = store.frame().range;
-        return end - start;
-      },
-      step: 1,
-    },
-  }));
+  const [layers] = useState(() => layersOf(store));
 
   const { plan } = moves;
   const text = () => createGanttText(t, locale);

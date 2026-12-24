@@ -69,22 +69,26 @@ function Ports({
   ports: readonly FlowPort[] | undefined;
   isLabelled: boolean;
 }) {
-  return ports.map(({ id, label }) => {
-    const key = portKeyOf(node, side, id);
-    return (
-      <span key={id} className="culmen-flow-canvas__port" data-side={side}>
-        <Part
-          of={canvas}
-          slot="port"
-          keyed={{ value: key }}
-          as="span"
-          className="culmen-flow-canvas__dot"
-          data-port={key}
-        />
-        {isLabelled && label}
-      </span>
-    );
-  });
+  return (
+    <>
+      {ports.map(({ id, label }) => {
+        const key = portKeyOf(node, side, id);
+        return (
+          <span key={id} className="culmen-flow-canvas__port" data-side={side}>
+            <Part
+              of={canvas}
+              slot="port"
+              keyed={{ value: key }}
+              as="span"
+              className="culmen-flow-canvas__dot"
+              data-port={key}
+            />
+            {isLabelled && label}
+          </span>
+        );
+      })}
+    </>
+  );
 }
 
 function NodeParts<T extends FlowNode>({

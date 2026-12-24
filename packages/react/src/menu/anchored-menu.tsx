@@ -13,13 +13,7 @@ export interface AnchoredMenuProps extends Omit<MenuContentProps, "anchor" | "on
   onClose: () => void;
 }
 
-export function AnchoredMenu({
-  anchor,
-  focus,
-  onClose,
-  finalFocus = () => (anchor instanceof HTMLElement ? anchor : null),
-  ...rest
-}: AnchoredMenuProps) {
+export function AnchoredMenu({ anchor, focus, onClose, finalFocus, ...rest }: AnchoredMenuProps) {
   const [controller] = useState(() => createMenuController());
   useEffect(() => {
     if (!focus) {
@@ -36,7 +30,12 @@ export function AnchoredMenu({
   }, [controller, focus]);
   return (
     <Root controller={controller} onOpenChange={(open) => !open && onClose()}>
-      <Content {...rest} anchor={anchor} onKeyDown={ignoreHeldEnter} finalFocus={finalFocus} />
+      <Content
+        {...rest}
+        anchor={anchor}
+        onKeyDown={ignoreHeldEnter}
+        finalFocus={finalFocus ?? (() => (anchor instanceof HTMLElement ? anchor : null))}
+      />
     </Root>
   );
 }

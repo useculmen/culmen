@@ -295,17 +295,21 @@ function MonthDates({
   clock: ClockProps;
 }) {
   const today = useToday(clock);
-  return days.map((day) => (
-    <span
-      key={day}
-      className="culmen-scheduler__date"
-      aria-hidden="true"
-      data-today={day === today ? "" : undefined}
-      data-outside={day.slice(0, 7) === month ? undefined : ""}
-    >
-      {Number(day.slice(8))}
-    </span>
-  ));
+  return (
+    <>
+      {days.map((day) => (
+        <span
+          key={day}
+          className="culmen-scheduler__date"
+          aria-hidden="true"
+          data-today={day === today ? "" : undefined}
+          data-outside={day.slice(0, 7) === month ? undefined : ""}
+        >
+          {Number(day.slice(8))}
+        </span>
+      ))}
+    </>
+  );
 }
 
 const KeptWeek = memo(function WeekParts({
