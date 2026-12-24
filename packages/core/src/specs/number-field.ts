@@ -8,6 +8,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits.",
+  behavior: [
+    "When the person presses Enter or leaves the field, a number outside min and max becomes the nearest limit, and one between two steps becomes the nearest step. onValueChange reports it with the reason input-commit, so an app can say that the number changed. Put the limits in description, so nobody has to find them.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },
