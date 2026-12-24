@@ -41,7 +41,9 @@ function Help() {
       <Dialog.Content size="sm">
         <Dialog.Title>Keyboard shortcuts</Dialog.Title>
         <Dialog.Description>Press ? on any screen to see this list.</Dialog.Description>
-        <ShortcutList />
+        <Dialog.Body>
+          <ShortcutList />
+        </Dialog.Body>
         <Dialog.Actions>
           <Dialog.Close>Done</Dialog.Close>
         </Dialog.Actions>

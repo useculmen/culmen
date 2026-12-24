@@ -6,10 +6,14 @@ export default defineSpec({
   status: "beta",
   summary:
     "Interrupts the user with a consequential question, such as confirming a destructive step, and waits for an answer. It does not close when the page behind it is pressed.",
+  behavior: [
+    "Put anything longer than the description, such as a list of what is affected, in a body before the actions. The body scrolls when it is too tall, and the question and its answers stay in place. On a screen under 30rem tall the whole dialog scrolls instead.",
+  ],
   parts: {
     root: { element: "div" },
     title: { element: "h2" },
     description: { element: "p" },
+    body: { element: "div" },
     actions: { element: "div" },
     trigger: { element: "button" },
     close: { element: "button" },

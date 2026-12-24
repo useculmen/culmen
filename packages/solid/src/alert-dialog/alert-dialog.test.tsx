@@ -13,6 +13,7 @@ describeAlertDialog((props, container) => {
         <AlertDialog.Content class={props.class ?? ""}>
           <AlertDialog.Title>{props.title}</AlertDialog.Title>
           <AlertDialog.Description>{props.description}</AlertDialog.Description>
+          {props.text && <AlertDialog.Body>{props.text}</AlertDialog.Body>}
           <AlertDialog.Actions>
             <AlertDialog.Close variant="outline">Cancel</AlertDialog.Close>
             <AlertDialog.Close>Delete</AlertDialog.Close>

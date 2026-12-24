@@ -526,9 +526,11 @@ function Dashboard(props: { initial?: Partial<Place>; load?: Load; empty?: boole
           <Dialog.Content size="sm">
             <Dialog.Title>{copy.shortcuts}</Dialog.Title>
             <Dialog.Description>{copy.shortcutsNote}</Dialog.Description>
-            <Show when={help()}>
-              <ShortcutList />
-            </Show>
+            <Dialog.Body>
+              <Show when={help()}>
+                <ShortcutList />
+              </Show>
+            </Dialog.Body>
             <Dialog.Actions>
               <Dialog.Close>{copy.done}</Dialog.Close>
             </Dialog.Actions>

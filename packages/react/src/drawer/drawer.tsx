@@ -29,7 +29,9 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { mergeRefs } from "../refs.ts";
+import { ScrollBody } from "../scroll-body.tsx";
 import type {
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerFooterProps,
@@ -234,6 +236,10 @@ export function Header({
       </div>
     </div>
   );
+}
+
+export function Body(props: DrawerBodyProps) {
+  return <ScrollBody {...props} part="culmen-drawer__body" />;
 }
 
 export function Footer({ className, ...rest }: DrawerFooterProps) {

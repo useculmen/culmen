@@ -16,6 +16,7 @@ describeDialog((props, container) =>
       <Dialog.Content size={props.size ?? "md"} className={props.class ?? ""}>
         <Dialog.Title>{props.title}</Dialog.Title>
         <Dialog.Description>{props.description}</Dialog.Description>
+        <Dialog.Body>{props.text}</Dialog.Body>
         <Dialog.Actions>
           <Dialog.Close variant="outline">Close</Dialog.Close>
         </Dialog.Actions>

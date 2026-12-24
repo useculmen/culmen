@@ -10,6 +10,7 @@ import {
   AlertDialogTrigger as AlertDialogTriggerPart,
 } from "@ui-sdk/solid/alert-dialog";
 import { attributeChanges } from "../change.ts";
+import { ScrollBody, type ScrollBodyProps } from "../scroll-body.tsx";
 
 export type AlertDialogRootProps = ComponentProps<typeof AlertDialogRoot>;
 
@@ -30,6 +31,8 @@ export interface AlertDialogTextProps {
   class?: string;
   children: ComponentProps<typeof AlertDialogTitlePart>["children"];
 }
+
+export type AlertDialogBodyProps = ScrollBodyProps;
 
 export interface AlertDialogActionsProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
@@ -61,6 +64,10 @@ function Description(props: AlertDialogTextProps) {
   );
 }
 
+function Body(props: AlertDialogBodyProps) {
+  return <ScrollBody {...props} part="culmen-alert-dialog__body" />;
+}
+
 function Actions(props: AlertDialogActionsProps) {
   const rest = omit(props, "class");
   return <div {...rest} class={["culmen-alert-dialog__actions", props.class]} />;
@@ -76,6 +83,7 @@ export const AlertDialog = {
   Content,
   Title,
   Description,
+  Body,
   Actions,
   Close,
 };

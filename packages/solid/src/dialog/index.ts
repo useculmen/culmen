@@ -1,6 +1,7 @@
 export { Dialog } from "./dialog.tsx";
 export type {
   DialogActionsProps,
+  DialogBodyProps,
   DialogCloseProps,
   DialogContentProps,
   DialogRootProps,
