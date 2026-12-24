@@ -38,3 +38,29 @@ export const HighRisk: Story = {
     children: "Deletes the remote branch feat/tabs, with 3 commits that are on no other branch.",
   },
 };
+
+export const ReadFromOutside: Story = {
+  args: {
+    risk: "high",
+    undo: "impossible",
+    title: "Allow send_payment to run?",
+    children: "Sends 98.70 EUR to Rent-a-Car Ltd, account ending 7890.",
+    outsideContent: ["bill-december.pdf", "an email from billing@example.com"],
+  },
+};
+
+export const TargetChanged: Story = {
+  args: {
+    targetStatus: "outdated",
+    title: "Allow update_order to run?",
+    children: "Sets the price of order 1042 to 45.00 EUR.",
+  },
+};
+
+export const TargetNotChecked: Story = {
+  args: {
+    targetStatus: "unknown",
+    title: "Allow update_order to run?",
+    children: "Sets the price of order 1042 to 45.00 EUR.",
+  },
+};

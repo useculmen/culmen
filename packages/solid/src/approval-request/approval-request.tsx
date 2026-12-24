@@ -10,6 +10,8 @@ type ApprovalRequestSpecProps = SpecProps<typeof spec>;
 
 export type ApprovalRisk = NonNullable<ApprovalRequestSpecProps["risk"]>;
 
+export type ApprovalTargetStatus = NonNullable<ApprovalRequestSpecProps["targetStatus"]>;
+
 export interface ApprovalRequestProps
   extends
     ApprovalRequestSpecProps,
@@ -18,6 +20,8 @@ export interface ApprovalRequestProps
   approveLabel?: string;
   denyLabel?: string;
   undoLabel?: string;
+  outsideContent?: readonly string[];
+  targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
   onApprove: () => void;
@@ -28,11 +32,12 @@ export interface ApprovalRequestProps
 }
 
 export function ApprovalRequest(props: ApprovalRequestProps) {
-  const { t } = useMessages(approvalRequestMessages);
+  const { locale, t } = useMessages(approvalRequestMessages);
   const merged = merge(
     {
       risk: "low",
       undo: "unknown",
+      targetStatus: "current",
     } as const,
     props,
   );
@@ -41,6 +46,9 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "risk",
     "undo",
     "undoLabel",
+    "outsideContent",
+    "targetStatus",
+    "targetLabel",
     "reviseLabel",
     "onRevise",
     "title",
@@ -54,14 +62,21 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "children",
   );
   const titleId = createUniqueId();
+  const targetId = createUniqueId();
+  const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
+  const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal(false);
-  const armed = () => confirming() && merged.risk === "high";
+  const armed = () => confirming() && careful();
   let title!: HTMLParagraphElement;
+  let target!: HTMLParagraphElement;
   let details!: HTMLDivElement;
   const disarm = () => {
     setConfirming(false);
   };
-  createEffect(() => [merged.title, merged.risk, merged.undo, merged.onApprove], disarm);
+  createEffect(
+    () => [merged.title, merged.risk, merged.undo, merged.targetStatus, merged.onApprove],
+    disarm,
+  );
   onSettled(() => muteLiveRegion(title));
   createEffect(
     () => merged.title,
@@ -89,8 +104,33 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       : merged.undo === "impossible"
         ? t("approvalRequest.undoImpossible")
         : undefined);
+  const targetLabel = () => {
+    const status = merged.targetStatus;
+    return status === "current"
+      ? undefined
+      : (merged.targetLabel ?? t(`approvalRequest.${status}`));
+  };
+  createEffect(targetLabel, (text) => {
+    if (!text) return;
+    muteLiveRegion(target);
+    return announce(text, {
+      priority: "next",
+      level: "quiet",
+      topic: `target:${targetId}`,
+      from: target,
+    });
+  });
+  const outside = () => {
+    const sources = merged.risk === "high" ? (merged.outsideContent ?? []) : [];
+    return sources.length === 0
+      ? undefined
+      : t("approvalRequest.outside", {
+          sources: new Intl.ListFormat(locale(), { type: "conjunction" }).format(sources),
+        });
+  };
   const approve = (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
-    if (merged.risk === "high") {
+    if (refused()) return;
+    if (careful()) {
       if (event.detail > 1) return;
       if (!confirming()) {
         event.currentTarget.focus();
@@ -107,6 +147,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       class={["culmen-approval-request", merged.class]}
       data-risk={merged.risk}
       data-undo={merged.undo}
+      data-target-status={merged.targetStatus}
       data-confirming={armed() ? "" : undefined}
       aria-labelledby={titleId}
     >
@@ -121,6 +162,16 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       <div class="culmen-approval-request__details" ref={details}>
         {merged.children}
       </div>
+      <Show when={outside()}>
+        {(label) => <p class="culmen-approval-request__outside">{label()}</p>}
+      </Show>
+      <Show when={targetLabel()}>
+        {(label) => (
+          <p class="culmen-approval-request__target" id={targetId} role="status" ref={target}>
+            {label()}
+          </p>
+        )}
+      </Show>
       <Show when={undoLabel()}>
         {(label) => <p class="culmen-approval-request__undo">{label()}</p>}
       </Show>
@@ -128,6 +179,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
         <button
           class="culmen-approval-request__approve"
           type="button"
+          aria-describedby={targetLabel() ? targetId : undefined}
+          aria-disabled={refused() ? "true" : undefined}
           onClick={approve}
           onKeyDown={(event) => {
             if (event.repeat && event.key === "Enter") event.preventDefault();
@@ -135,7 +188,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           onBlur={disarm}
         >
           {armed() ? confirmLabel() : approveLabel()}
-          <Show when={merged.risk === "high"}>
+          <Show when={careful()}>
             <span
               class="culmen-approval-request__reserve"
               data-label={confirmLabel()}
@@ -157,7 +210,9 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
             </button>
           )}
         </Show>
-        <Show when={merged.risk === "low" && merged.onAlwaysAllow}>
+        <Show
+          when={merged.risk === "low" && merged.targetStatus === "current" && merged.onAlwaysAllow}
+        >
           {(onAlwaysAllow) => (
             <button
               class="culmen-approval-request__always"
