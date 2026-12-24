@@ -23,6 +23,7 @@ import {
 } from "@culmen/core/engines/walkthrough";
 import { pauseIcon, playIcon } from "@culmen/icons";
 import {
+  memo,
   useEffect,
   useEffectEvent,
   useId,
@@ -42,7 +43,7 @@ import { mergeRefs } from "../refs.ts";
 import { useSpeaker } from "../speak.ts";
 import { useStableActions } from "../stable-actions.ts";
 import { Stepper } from "../stepper/stepper.tsx";
-import { useKept } from "../use-kept.ts";
+import { sameProps, useKept } from "../use-kept.ts";
 import { Line, LinkLabel, Step } from "./flow-parts.tsx";
 import { createMarks } from "./marked-lines.ts";
 import type { FlowWalkthroughChangeReason, FlowWalkthroughProps } from "./types.ts";
@@ -52,6 +53,10 @@ interface StepMove {
   trail: readonly string[];
   link?: string;
 }
+
+const KeptLine = memo(Line, sameProps);
+const KeptLabel = memo(LinkLabel, sameProps);
+const KeptStep = memo(Step, sameProps) as typeof Step;
 
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -312,7 +317,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>({
             ))}
           <svg className="culmen-flow-walkthrough__links" aria-hidden="true">
             {flow.links.map((link) => (
-              <Line key={link.id} link={link} marks={marks} isOverview={isOverview} />
+              <KeptLine key={link.id} link={link} marks={marks} isOverview={isOverview} />
             ))}
           </svg>
           <ol className="culmen-flow-walkthrough__steps" role="list">
@@ -320,7 +325,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>({
               const isAside =
                 currentId !== null ? step.id !== currentId : stage !== null && step.stage !== stage;
               return (
-                <Step
+                <KeptStep
                   key={step.id}
                   id={step.id}
                   title={step.title}
@@ -343,7 +348,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>({
           {flow.links.map(
             (link) =>
               link.label && (
-                <LinkLabel key={link.id} link={link} marks={marks} isOverview={isOverview} />
+                <KeptLabel key={link.id} link={link} marks={marks} isOverview={isOverview} />
               ),
           )}
           <span className="culmen-flow-walkthrough__traveler" ref={traveler} aria-hidden="true" />

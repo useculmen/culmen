@@ -1,6 +1,6 @@
 "use client";
 
-import { flowWalkthroughMessages, keepEqual } from "@culmen/core";
+import { flowWalkthroughMessages } from "@culmen/core";
 import {
   boxStyle,
   type Box,
@@ -10,6 +10,7 @@ import {
 } from "@culmen/core/engines/walkthrough";
 import { memo, type MouseEvent, type ReactNode } from "react";
 import { useMessages } from "../locale/locale.tsx";
+import { sameProps } from "../use-kept.ts";
 import { useMark, type MarkStore } from "./marked-lines.ts";
 
 interface LinkProps {
@@ -18,12 +19,7 @@ interface LinkProps {
   isOverview: boolean;
 }
 
-const sameProps = <P extends object>(last: P, next: P) =>
-  (Object.keys(next) as (keyof P)[]).every((key) =>
-    Object.is(keepEqual(last[key], next[key]), last[key]),
-  );
-
-const KeptLine = memo(function LinePath({ link, marks, isOverview }: LinkProps) {
+export function Line({ link, marks, isOverview }: LinkProps) {
   return (
     <path
       className="culmen-flow-walkthrough__line"
@@ -31,13 +27,9 @@ const KeptLine = memo(function LinePath({ link, marks, isOverview }: LinkProps) 
       {...useMark(marks, link, isOverview)}
     />
   );
-}, sameProps);
-
-export function Line(props: LinkProps) {
-  return <KeptLine {...props} />;
 }
 
-const KeptLabel = memo(function LineName({ link, marks, isOverview }: LinkProps) {
+export function LinkLabel({ link, marks, isOverview }: LinkProps) {
   const [x, y] = link.middle;
   return (
     <span
@@ -49,10 +41,6 @@ const KeptLabel = memo(function LineName({ link, marks, isOverview }: LinkProps)
       {link.label}
     </span>
   );
-}, sameProps);
-
-export function LinkLabel(props: LinkProps) {
-  return <KeptLabel {...props} />;
 }
 
 type Draw<T> = ((step: T) => ReactNode) | undefined;
@@ -110,7 +98,7 @@ interface StepProps<T extends FlowStep> {
   onChoose: (id: string, event: MouseEvent) => void;
 }
 
-function StepParts<T extends FlowStep>({
+export function Step<T extends FlowStep>({
   id,
   title,
   number,
@@ -166,10 +154,4 @@ function StepParts<T extends FlowStep>({
       )}
     </li>
   );
-}
-
-const KeptStep = memo(StepParts, sameProps) as typeof StepParts;
-
-export function Step<T extends FlowStep>(props: StepProps<T>) {
-  return <KeptStep {...props} />;
 }
