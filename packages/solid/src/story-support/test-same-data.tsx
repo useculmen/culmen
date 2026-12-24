@@ -17,7 +17,7 @@ interface Definition {
 type StoryModule = Parameters<typeof composeStories>[0];
 
 const replaceable =
-  ".culmen-a2ui-surface__pending, .culmen-data-table .culmen-badge, .culmen-tree__text *";
+  ".culmen-a2ui-surface__pending, .culmen-data-table .culmen-badge, .culmen-tree__text *, .culmen-document-editor__field:not([contenteditable]), .culmen-document-editor__field:not([contenteditable]) *";
 
 const isPlain = (value: unknown): value is Args =>
   typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
