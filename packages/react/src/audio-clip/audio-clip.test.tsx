@@ -88,3 +88,16 @@ test("forgets the time of the last file when the source changes", async () => {
   await expect.poll(shownTime).toBe("0:03");
   dispose();
 });
+
+test("keeps the style the app gives it", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = mount(
+    <AudioClip aria-label="Note" src={src} style={{ maxInlineSize: "20rem" }} />,
+    container,
+  );
+  const root = container.querySelector<HTMLElement>(".culmen-audio-clip")!;
+  expect(root.style.maxInlineSize).toBe("20rem");
+  expect(root.style.getPropertyValue("--culmen-audio-clip-percent")).toBe("0%");
+  dispose();
+  container.remove();
+});

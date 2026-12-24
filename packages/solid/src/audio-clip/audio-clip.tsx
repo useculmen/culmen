@@ -31,7 +31,7 @@ export interface AudioClipProps extends Omit<
 
 export function AudioClip(props: AudioClipProps) {
   const { t, locale } = useMessages(audioClipMessages);
-  const rest = omit(props, "src", "duration", "peaks", "transcript", "class");
+  const rest = omit(props, "src", "duration", "peaks", "transcript", "class", "style");
   const [playing, setPlaying] = createSignal(false);
   const [at, setAt] = createSignal(0);
   const [measured, setMeasured] = createSignal<number>();
@@ -43,6 +43,10 @@ export function AudioClip(props: AudioClipProps) {
   const wave = createMemo(() => wavePath(props.peaks ?? []));
   const percent = () => clipPercent(at(), length());
   const speed = () => `${new Intl.NumberFormat(locale()).format(rate())}×`;
+  const style = () =>
+    typeof props.style === "string"
+      ? `${props.style}; --culmen-audio-clip-percent: ${percent()}%`
+      : { ...(props.style || undefined), "--culmen-audio-clip-percent": `${percent()}%` };
   let audio!: HTMLAudioElement;
 
   const play = () => {
@@ -64,7 +68,7 @@ export function AudioClip(props: AudioClipProps) {
       class={["culmen-audio-clip", props.class]}
       role="group"
       data-playing={sounding() ? "" : undefined}
-      style={{ "--culmen-audio-clip-percent": `${percent()}%` }}
+      style={style()}
     >
       <audio
         ref={audio}
