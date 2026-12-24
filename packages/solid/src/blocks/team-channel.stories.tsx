@@ -10,10 +10,17 @@ import "@culmen/css/message-actions.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/reactions.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
 import "@culmen/css/typing-indicator.css";
-import { isSameDay, type PromptOption, type Reaction, type ReactionChange } from "@culmen/core";
+import {
+  isSameDay,
+  type PromptOption,
+  type Reaction,
+  type ReactionChange,
+  type Scope,
+} from "@culmen/core";
 import {
   channelIcon,
   closeIcon,
@@ -37,6 +44,7 @@ import { MessageFeed } from "../message-feed/message-feed.tsx";
 import { Message } from "../message/message.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Reactions } from "../reactions/reactions.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
 import { TypingIndicator } from "../typing-indicator/typing-indicator.tsx";
@@ -144,6 +152,53 @@ const recent: Entry[] = [
   },
 ];
 
+const orders: Entry[] = [
+  {
+    id: "late",
+    author: "Omar Haddad",
+    time: at(14, 8, 40),
+    text: "Three orders to Porto are a day late. The carrier says they arrive tomorrow.",
+  },
+  {
+    id: "told",
+    author: "Grace Lin",
+    time: at(14, 8, 52),
+    text: "I have written to all three customers.",
+    reactions: [{ emoji: "👍", label: "OK", by: ["Omar Haddad"] }],
+  },
+];
+
+interface Workspace extends Scope {
+  channels: readonly [string, ...string[]];
+  people: readonly (typeof people)[number][];
+  members: number;
+  entries: readonly Entry[];
+  hasOlder: boolean;
+}
+
+const workspaces: readonly [Workspace, ...Workspace[]] = [
+  {
+    value: "acme",
+    label: "Acme Inc",
+    description: "48 members",
+    channels: ["launch", "support", "design"],
+    people,
+    members: 12,
+    entries: [...older(0), ...recent],
+    hasOlder: true,
+  },
+  {
+    value: "northwind",
+    label: "Northwind",
+    description: "9 members",
+    channels: ["orders", "returns"],
+    people: people.filter(({ name }) => name === "Omar Haddad" || name === "Grace Lin"),
+    members: 5,
+    entries: orders,
+    hasOlder: false,
+  },
+];
+
 const options: readonly PromptOption[] = people.map(({ name }) => ({ value: name, label: name }));
 
 const continues = (entry: Entry, before: Entry | undefined) =>
@@ -160,6 +215,11 @@ const react = (reactions: readonly Reaction[], { emoji, label, reacted }: Reacti
     .map((reaction) => (reaction === known ? { ...known, mine: reacted } : reaction))
     .filter(({ by, mine }) => by.length > 0 || mine);
 };
+
+const reactTo = (entry: Entry, reaction: ReactionChange) => ({
+  ...entry,
+  reactions: react(entry.reactions ?? [], reaction),
+});
 
 const plain = (text: string) => text.replaceAll(/\[(@[^\]]+)\]\([^)]*\)/g, "$1");
 
@@ -246,13 +306,22 @@ const title = { margin: 0, "font-size": "var(--culmen-font-size-300)" } as const
 
 const dense = { "--culmen-conversation-gap": "var(--culmen-space-3)" } as const;
 
-function Channels() {
+function Channels(props: { workspace: Workspace; onWorkspaceChange: (value: string) => void }) {
   return (
     <Sidebar.Root aria-label="Channels and people">
+      <Sidebar.Header>
+        <ScopeSwitcher
+          size="lg"
+          label="Workspace"
+          scopes={workspaces}
+          value={props.workspace.value}
+          onValueChange={props.onWorkspaceChange}
+        />
+      </Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Group label="Channels" collapsible>
           <Sidebar.Menu>
-            <For each={["launch", "support", "design"]}>
+            <For each={props.workspace.channels}>
               {(channel, index) => (
                 <Sidebar.MenuItem>
                   <Sidebar.MenuLink
@@ -271,7 +340,7 @@ function Channels() {
         </Sidebar.Group>
         <Sidebar.Group label="People and agents" collapsible>
           <Sidebar.Menu>
-            <For each={people}>
+            <For each={props.workspace.people}>
               {(person) => (
                 <Sidebar.MenuItem>
                   <Sidebar.MenuLink
@@ -291,11 +360,14 @@ function Channels() {
   );
 }
 
-function Channel(props: { thread?: string }) {
-  const [entries, setEntries] = createSignal<readonly Entry[]>([...older(0), ...recent]);
+function Channel(props: { workspace: Workspace; thread?: string | undefined }) {
+  const [entries, setEntries] = createSignal(untrack(() => props.workspace.entries));
+  const channel = () => props.workspace.channels[0];
   const [openThread, setOpenThread] = createSignal(untrack(() => props.thread));
   const [loading, setLoading] = createSignal(false);
-  const [typing, setTyping] = createSignal<readonly string[]>(["Grace Lin"]);
+  const [typing, setTyping] = createSignal<readonly string[]>(
+    untrack(() => (props.workspace.hasOlder ? ["Grace Lin"] : [])),
+  );
   const [announce, setAnnounce] = createSignal(true);
   const [jumpTo, setJumpTo] = createSignal<string>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -310,10 +382,6 @@ function Channel(props: { thread?: string }) {
   const thread = () => entries().find(({ id }) => id === openThread());
   const change = (id: string, next: (entry: Entry) => Entry) =>
     setEntries((all) => all.map((entry) => (entry.id === id ? next(entry) : entry)));
-  const reactTo = (entry: Entry, reaction: ReactionChange) => ({
-    ...entry,
-    reactions: react(entry.reactions ?? [], reaction),
-  });
   const [pages, setPages] = createSignal(1);
   let sent = 0;
   const loadOlder = () => {
@@ -367,8 +435,13 @@ function Channel(props: { thread?: string }) {
         <div style={pane}>
           <header style={bar}>
             <Sidebar.Trigger />
-            <h1 style={{ ...title, flex: 1 }}># launch</h1>
-            <AvatarGroup aria-label="People in launch" size="sm" people={people} total={12} />
+            <h1 style={{ ...title, flex: 1 }}># {channel()}</h1>
+            <AvatarGroup
+              aria-label={`People in ${channel()}`}
+              size="sm"
+              people={props.workspace.people}
+              total={props.workspace.members}
+            />
             <IconButton
               icon={announce() ? notificationIcon : notificationOffIcon}
               aria-label="Announce new messages"
@@ -377,7 +450,7 @@ function Channel(props: { thread?: string }) {
             />
           </header>
           <MessageFeed
-            aria-label="Messages in launch"
+            aria-label={`Messages in ${channel()}`}
             style={dense}
             items={entries()}
             itemKey={(entry) => entry.id}
@@ -388,7 +461,7 @@ function Channel(props: { thread?: string }) {
             jumpTo={jumpTo()}
             onJump={() => setJumpTo(undefined)}
             loading={loading()}
-            onStartReached={pages() < 5 ? loadOlder : undefined}
+            onStartReached={props.workspace.hasOlder && pages() < 5 ? loadOlder : undefined}
           >
             {(entry, before) => (
               <EntryMessage
@@ -402,8 +475,8 @@ function Channel(props: { thread?: string }) {
           <div style={{ padding: "0 1rem 0.75rem" }}>
             <TypingIndicator names={typing()} />
             <PromptEditor
-              aria-label="Message launch"
-              placeholder="Message #launch"
+              aria-label={`Message ${channel()}`}
+              placeholder={`Message #${channel()}`}
               mentions={options}
               formatting
               onAttach={() => {}}
@@ -476,14 +549,26 @@ function Thread(props: {
   );
 }
 
-const page = (thread?: string) => () => (
-  <Sidebar.Provider>
-    <Channels />
-    <Sidebar.Inset>
-      <Channel {...(thread === undefined ? {} : { thread })} />
-    </Sidebar.Inset>
-  </Sidebar.Provider>
-);
+function TeamChat(props: { thread?: string }) {
+  const [workspace, setWorkspace] = createSignal<Workspace>(workspaces[0]);
+  return (
+    <Sidebar.Provider>
+      <Channels
+        workspace={workspace()}
+        onWorkspaceChange={(value) =>
+          setWorkspace(workspaces.find((entry) => entry.value === value)!)
+        }
+      />
+      <Sidebar.Inset>
+        <Show when={workspace()} keyed>
+          {(open) => (
+            <Channel workspace={open} thread={open === workspaces[0] ? props.thread : undefined} />
+          )}
+        </Show>
+      </Sidebar.Inset>
+    </Sidebar.Provider>
+  );
+}
 
 const meta = {
   title: "Blocks/Team channel",
@@ -498,6 +583,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const TeamChannel: Story = { render: page() };
+export const TeamChannel: Story = { render: () => <TeamChat /> };
 
-export const TeamChannelWithAThread: Story = { render: page("staging") };
+export const TeamChannelWithAThread: Story = { render: () => <TeamChat thread="staging" /> };

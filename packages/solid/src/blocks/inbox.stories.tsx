@@ -13,12 +13,14 @@ import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/toast.css";
 import "@culmen/css/toolbar.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
+import type { Scope } from "@culmen/core";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
@@ -36,6 +38,7 @@ import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
@@ -43,6 +46,14 @@ import { Toolbar } from "../toolbar/toolbar.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { listClosed } from "./list-closed.ts";
+
+const accounts = [
+  { value: "work", label: "Work", description: "sam@acme.example" },
+  { value: "personal", label: "Personal", description: "sam@home.example" },
+] as const satisfies readonly Scope[];
+
+type Account = (typeof accounts)[number]["value"];
 
 const folders = [
   { value: "inbox", label: "Inbox", icon: "inbox" },
@@ -53,6 +64,7 @@ type Folder = (typeof folders)[number]["value"];
 
 interface Conversation {
   id: string;
+  account: Account;
   from: string;
   subject: string;
   time: string;
@@ -64,6 +76,7 @@ interface Conversation {
 const conversations: Conversation[] = [
   {
     id: "launch-date",
+    account: "work",
     from: "Grace Lin",
     subject: "Launch date for the retry fix",
     time: "09:12",
@@ -76,6 +89,7 @@ const conversations: Conversation[] = [
   },
   {
     id: "invoice",
+    account: "work",
     from: "Omar Haddad",
     subject: "Invoice 2041 is ready",
     time: "08:40",
@@ -85,6 +99,7 @@ const conversations: Conversation[] = [
   },
   {
     id: "review",
+    account: "work",
     from: "Lena Fischer",
     subject: "Review request: sidebar focus",
     time: "Yesterday",
@@ -94,6 +109,7 @@ const conversations: Conversation[] = [
   },
   {
     id: "offsite",
+    account: "work",
     from: "Ada Okafor",
     subject: "Offsite agenda",
     time: "Monday",
@@ -103,12 +119,33 @@ const conversations: Conversation[] = [
   },
   {
     id: "welcome",
+    account: "work",
     from: "Culmen",
     subject: "Welcome to the workspace",
     time: "Mar 2",
     folder: "archive",
     unread: false,
     body: ["Your workspace is ready. Invite your team to get started."],
+  },
+  {
+    id: "keys",
+    account: "personal",
+    from: "Mona Castillo",
+    subject: "Spare keys",
+    time: "08:15",
+    folder: "inbox",
+    unread: true,
+    body: ["I left the spare keys with your neighbor. Thank you for the plants!"],
+  },
+  {
+    id: "tickets",
+    account: "personal",
+    from: "City Theater",
+    subject: "Your tickets for Saturday",
+    time: "Yesterday",
+    folder: "inbox",
+    unread: false,
+    body: ["Two seats in row F. The doors open at 19:00."],
   },
 ];
 
@@ -135,6 +172,7 @@ const clip = { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "
 function Inbox(props: { initial?: Partial<Place> }) {
   const source = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
+  const [accountParam] = createUrlState("account", urlText("work"), source);
   const [folderParam] = createUrlState("folder", urlText(initial.folder ?? "inbox"), source);
   const [openId, setOpenId] = createUrlState(
     "conversation",
@@ -152,23 +190,29 @@ function Inbox(props: { initial?: Partial<Place> }) {
 
   const query = () => queryParam() ?? "";
   const link = (next: Partial<Record<"folder" | "conversation" | "q", string | null>>) =>
-    hashLink({ folder: folder(), conversation: openId(), q: query(), ...next });
+    hashLink({ account: account(), folder: folder(), conversation: openId(), q: query(), ...next });
 
   onCleanup(clearHash);
 
+  const account = (): Account =>
+    accounts.find((entry) => entry.value === accountParam())?.value ?? "work";
+  const received = createMemo(() => mail().filter((entry) => entry.account === account()));
+  const openAccount = (next: string) =>
+    hashUrl.write(hashLink({ account: next, folder: folder() }).slice(1), "push");
   const folder = (): Folder =>
     folders.find((entry) => entry.value === folderParam())?.value ?? "inbox";
   const typed = createMemo(() => query().trim().toLowerCase());
   const shown = createMemo(() =>
-    mail().filter(
+    received().filter(
       (entry) =>
         entry.folder === folder() &&
         (entry.subject.toLowerCase().includes(typed()) ||
           entry.from.toLowerCase().includes(typed())),
     ),
   );
-  const open = createMemo(() => mail().find((entry) => entry.id === openId()));
-  const unread = () => mail().filter((entry) => entry.folder === "inbox" && entry.unread).length;
+  const open = createMemo(() => received().find((entry) => entry.id === openId()));
+  const unread = () =>
+    received().filter((entry) => entry.folder === "inbox" && entry.unread).length;
 
   const patch = (id: string, change: Partial<Conversation>) =>
     setMail((list) => list.map((entry) => (entry.id === id ? { ...entry, ...change } : entry)));
@@ -212,11 +256,16 @@ function Inbox(props: { initial?: Partial<Place> }) {
     queueMicrotask(() => document.getElementById(rowId(current.id))?.focus());
   };
 
-  const reading = () => open() !== undefined;
+  const reading = () => open() !== undefined && listClosed();
 
-  useShortcut("j", () => move(1), { repeat: true, description: "Open the next conversation" });
+  useShortcut("j", () => move(1), {
+    repeat: true,
+    when: listClosed,
+    description: "Open the next conversation",
+  });
   useShortcut("k", () => move(-1), {
     repeat: true,
+    when: listClosed,
     description: "Open the previous conversation",
   });
   useShortcut("e", () => file("archive"), {
@@ -228,8 +277,14 @@ function Inbox(props: { initial?: Partial<Place> }) {
     when: reading,
     description: "Reply",
   });
-  useShortcut("/", () => search?.querySelector("input")?.focus(), { description: "Search mail" });
-  useShortcut("?", () => setHelp(true), { description: "Show keyboard shortcuts" });
+  useShortcut("/", () => search?.querySelector("input")?.focus(), {
+    when: listClosed,
+    description: "Search mail",
+  });
+  useShortcut("?", () => setHelp(true), {
+    when: listClosed,
+    description: "Show keyboard shortcuts",
+  });
   useShortcut(
     "escape",
     () => {
@@ -250,7 +305,13 @@ function Inbox(props: { initial?: Partial<Place> }) {
       >
         <Sidebar.Root collapsible="icon">
           <Sidebar.Header>
-            <strong style={{ padding: "0.25rem 0.5rem" }}>Mail</strong>
+            <ScopeSwitcher
+              size="lg"
+              label="Account"
+              scopes={accounts}
+              value={account()}
+              onValueChange={openAccount}
+            />
           </Sidebar.Header>
           <Sidebar.Content>
             <Sidebar.Group label="Folders">
@@ -259,7 +320,7 @@ function Inbox(props: { initial?: Partial<Place> }) {
                   {(entry) => (
                     <Sidebar.MenuItem>
                       <Sidebar.MenuLink
-                        href={hashLink({ folder: entry.value })}
+                        href={hashLink({ account: account(), folder: entry.value })}
                         current={folder() === entry.value}
                         icon={<Icon icon={entry.icon} decorative />}
                         {...(entry.value === "inbox" && unread() > 0

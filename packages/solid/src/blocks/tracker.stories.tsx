@@ -78,6 +78,7 @@ import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { listClosed } from "./list-closed.ts";
 
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
 const priorities = ["Urgent", "High", "Medium", "Low"] as const;
@@ -248,8 +249,6 @@ const border = "1px solid var(--culmen-color-border-default)";
 const settings = { source: browserStorage("tracker-example") };
 
 type Load = "ready" | "loading" | "failed";
-
-const listClosed = () => !document.activeElement?.closest('[role="menu"], [role="listbox"]');
 
 function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Load }) {
   const given = untrack(() => props.issues ?? [...firstIssues, ...meridianIssues]);

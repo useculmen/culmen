@@ -3,7 +3,7 @@ import type { BlockSpec } from "./index.ts";
 export default {
   name: "Inbox",
   summary:
-    "Folders, a searchable list of conversations and a reading pane with a reply form, driven from the keyboard.",
+    "Folders, a searchable list of conversations and a reading pane with a reply form, with a switch between accounts, driven from the keyboard.",
   components: [
     "app-shell",
     "avatar",
@@ -16,6 +16,7 @@ export default {
     "kbd",
     "link-list",
     "live-region",
+    "scope-switcher",
     "shortcut-list",
     "sidebar",
     "split-view",

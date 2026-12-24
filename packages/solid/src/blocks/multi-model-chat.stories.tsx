@@ -7,10 +7,11 @@ import "@culmen/css/message-actions.css";
 import "@culmen/css/model-picker.css";
 import "@culmen/css/prompt-editor.css";
 import "@culmen/css/response-compare.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/visually-hidden.css";
 import "@culmen/css/input-group.css";
-import { findMatches, type Model, type QueuedPrompt } from "@culmen/core";
+import { findMatches, type Model, type QueuedPrompt, type Scope } from "@culmen/core";
 import { archiveIcon, editIcon } from "@culmen/icons";
 import { createMemo, createEffect, createSignal, For, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -24,6 +25,7 @@ import { Message } from "../message/message.tsx";
 import { ModelPicker } from "../model-picker/model-picker.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { ResponseCompare } from "../response-compare/response-compare.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { SidebarSections } from "../sidebar/sections.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { createReplay } from "../story-support/replay.tsx";
@@ -61,25 +63,50 @@ const models: readonly Model[] = [
 
 const labels = new Map(models.map(({ value, label }) => [value, label]));
 
-const folders = [
-  {
-    id: "launch",
-    label: "Launch",
-    chats: [
-      { id: "names", title: "Names for the export feature" },
-      { id: "announcement", title: "Launch announcement, second draft" },
-      { id: "pricing", title: "Questions about the new pricing" },
-    ],
-  },
-  {
-    id: "research",
-    label: "Research",
-    chats: [
-      { id: "interviews", title: "Themes from the customer interviews", unread: true },
-      { id: "survey", title: "Clean up the survey export" },
-    ],
-  },
+const workspaces: readonly Scope[] = [
+  { value: "acme", label: "Acme Inc", description: "Team plan" },
+  { value: "personal", label: "Personal", description: "Only you" },
 ];
+
+interface Folder {
+  id: string;
+  label: string;
+  chats: readonly { id: string; title: string; unread?: boolean }[];
+}
+
+const folders: Readonly<Record<string, readonly Folder[]>> = {
+  acme: [
+    {
+      id: "launch",
+      label: "Launch",
+      chats: [
+        { id: "names", title: "Names for the export feature" },
+        { id: "announcement", title: "Launch announcement, second draft" },
+        { id: "pricing", title: "Questions about the new pricing" },
+      ],
+    },
+    {
+      id: "research",
+      label: "Research",
+      chats: [
+        { id: "interviews", title: "Themes from the customer interviews", unread: true },
+        { id: "survey", title: "Clean up the survey export" },
+      ],
+    },
+  ],
+  personal: [
+    {
+      id: "home",
+      label: "Home",
+      chats: [
+        { id: "garden", title: "Plants for a dark balcony" },
+        { id: "trip", title: "A week in Lisbon" },
+      ],
+    },
+  ],
+};
+
+const idsOf = (workspace: string) => folders[workspace]!.map(({ id }) => id);
 
 const answers: Record<string, readonly string[]> = {
   swift: [
@@ -116,13 +143,24 @@ const first: Turn = {
   used: "deep",
 };
 
-function ChatList(props: { current: string | null }) {
+function ChatList(props: {
+  current: string | null;
+  workspace: string;
+  onWorkspaceChange: (workspace: string) => void;
+}) {
   const [query, setQuery] = createSignal("");
-  const [order, setOrder] = createSignal<readonly string[]>(folders.map(({ id }) => id));
+  const [order, setOrder] = createSignal<readonly string[]>(untrack(() => idsOf(props.workspace)));
   const [current, setCurrent] = createSignal(untrack(() => props.current));
+  const openWorkspace = (next: string) => {
+    setQuery("");
+    setOrder(idsOf(next));
+    setCurrent(null);
+    props.onWorkspaceChange(next);
+  };
   const sections = createMemo(() =>
     order().flatMap((id) => {
-      const folder = folders.find((candidate) => candidate.id === id)!;
+      const folder = folders[props.workspace]!.find((candidate) => candidate.id === id);
+      if (!folder) return [];
       const text = query().trim();
       const chats = text
         ? folder.chats.filter(({ title }) => findMatches(title, text).length > 0)
@@ -133,6 +171,13 @@ function ChatList(props: { current: string | null }) {
   return (
     <Sidebar.Root aria-label="Chats">
       <Sidebar.Header>
+        <ScopeSwitcher
+          size="lg"
+          label="Workspace"
+          scopes={workspaces}
+          value={props.workspace}
+          onValueChange={openWorkspace}
+        />
         <Sidebar.Menu>
           <Sidebar.MenuItem>
             <Sidebar.MenuButton icon={<Icon icon="edit" decorative />}>New chat</Sidebar.MenuButton>
@@ -337,14 +382,23 @@ const column = {
   "margin-inline": "auto",
 } as const;
 
-const page = (turns: readonly Turn[]) => () => (
-  <Sidebar.Provider>
-    <ChatList current={turns.length > 0 ? "names" : null} />
-    <Sidebar.Inset>
-      <Chat turns={turns} />
-    </Sidebar.Inset>
-  </Sidebar.Provider>
-);
+function MultiModel(props: { turns: readonly Turn[] }) {
+  const [workspace, setWorkspace] = createSignal("acme");
+  return (
+    <Sidebar.Provider>
+      <ChatList
+        current={props.turns.length > 0 ? "names" : null}
+        workspace={workspace()}
+        onWorkspaceChange={setWorkspace}
+      />
+      <Sidebar.Inset>
+        <Show when={workspace()} keyed>
+          {(open) => <Chat turns={open === "acme" ? props.turns : []} />}
+        </Show>
+      </Sidebar.Inset>
+    </Sidebar.Provider>
+  );
+}
 
 const meta = {
   title: "Blocks/Multi-model chat",
@@ -359,6 +413,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const MultiModelChat: Story = { render: page([first]) };
+export const MultiModelChat: Story = { render: () => <MultiModel turns={[first]} /> };
 
-export const MultiModelChatEmpty: Story = { render: page([]) };
+export const MultiModelChatEmpty: Story = { render: () => <MultiModel turns={[]} /> };
