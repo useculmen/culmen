@@ -9,23 +9,31 @@
     align-items: center;
     gap: var(--culmen-message-actions-gap);
 
-    @media (hover: hover) and (not (any-pointer: coarse)) {
+    @media (hover: hover) and (pointer: fine) {
       &[data-visibility="hover"] {
         opacity: 0;
         transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+        @media (any-pointer: coarse) {
+          pointer-events: none;
+          transition:
+            opacity var(--culmen-duration-fast) var(--culmen-easing-standard),
+            pointer-events 0s var(--culmen-duration-fast) allow-discrete;
+        }
 
         :hover > &,
         .culmen-message:hover &,
         &:focus-within,
         &:has([aria-pressed="true"]) {
           opacity: 1;
+          pointer-events: auto;
         }
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       &[data-visibility="hover"] {
-        transition: none;
+        transition: pointer-events 0s var(--culmen-duration-fast) allow-discrete;
       }
     }
   }

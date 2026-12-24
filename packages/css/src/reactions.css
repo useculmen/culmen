@@ -103,20 +103,28 @@
   .culmen-reactions__add.culmen-button.culmen-icon-button {
     --culmen-button-height: var(--culmen-reactions-height);
 
-    @media (hover: hover) and (not (any-pointer: coarse)) {
+    @media (hover: hover) and (pointer: fine) {
       opacity: 0;
       transition: opacity var(--culmen-duration-fast) var(--culmen-easing-standard);
+
+      @media (any-pointer: coarse) {
+        pointer-events: none;
+        transition:
+          opacity var(--culmen-duration-fast) var(--culmen-easing-standard),
+          pointer-events 0s var(--culmen-duration-fast) allow-discrete;
+      }
 
       :hover > .culmen-reactions > &,
       .culmen-message:hover &,
       .culmen-reactions:focus-within > &,
       &[aria-expanded="true"] {
         opacity: 1;
+        pointer-events: auto;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      transition: none;
+      transition: pointer-events 0s var(--culmen-duration-fast) allow-discrete;
     }
   }
 }

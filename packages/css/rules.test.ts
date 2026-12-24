@@ -27,7 +27,7 @@ const physical =
 
 const literalColor = /(#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\()/gi;
 
-describe.each(sheets)("%s.css", (_, css) => {
+describe.each(sheets)("%s.css", (sheet, css) => {
   test("puts every rule in the components layer", () => {
     const topLevel = css
       .replaceAll(/^@import [^;]+;$/gm, "")
@@ -76,11 +76,13 @@ describe.each(sheets)("%s.css", (_, css) => {
   });
 
   test.runIf(css.includes(":not(:hover"))(
-    "hides a control only where there is no touch screen, and never while it has focus",
+    "hides a control only where people hover, and never while it has focus",
     () => {
       expect(css.match(/:not\(:hover(?!, :focus-within\))/g)).toBeNull();
       expect(unique(all(css, /@media ([^{]+) \{[^@]*?:not\(:hover/g))).toEqual([
-        "(hover: hover) and (not (any-pointer: coarse))",
+        sheet === "message"
+          ? "(hover: hover) and (pointer: fine)"
+          : "(hover: hover) and (not (any-pointer: coarse))",
       ]);
     },
   );

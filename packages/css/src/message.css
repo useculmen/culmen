@@ -73,7 +73,7 @@
         display: none;
       }
 
-      @media (hover: hover) and (not (any-pointer: coarse)) {
+      @media (hover: hover) and (pointer: fine) {
         & > .culmen-message__content {
           --culmen-message-tools-end: var(--culmen-space-2);
 
