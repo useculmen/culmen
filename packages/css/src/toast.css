@@ -30,6 +30,27 @@
 
     &[data-side="bottom"] {
       inset-block-end: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: inset-block-end var(--culmen-duration-normal) var(--culmen-easing-standard);
+      }
+    }
+
+    :root:has(
+        .culmen-drawer:is([data-open], :popover-open):is(
+            :not([data-side="top"]),
+            [data-size="full"]
+          )
+          .culmen-drawer__footer
+      )
+      &[data-side="bottom"] {
+      --culmen-toast-lift: calc(2lh + var(--culmen-space-6));
+
+      inset-block-end: var(--culmen-toast-lift);
+
+      @supports (inset-block-end: anchor-size(--culmen-drawer-footer self-block, 0rem)) {
+        inset-block-end: anchor-size(--culmen-drawer-footer self-block, var(--culmen-toast-lift));
+      }
     }
 
     &[data-side="top"] {

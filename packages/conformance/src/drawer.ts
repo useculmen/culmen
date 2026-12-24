@@ -22,6 +22,7 @@ export interface DrawerContract extends SpecProps<typeof spec> {
   isPlain?: boolean;
   isKeptMounted?: boolean;
   nested?: string;
+  toast?: string;
   actions?: readonly string[];
   onAction?: (action: string) => void;
   onExpandedChange?: (expanded: boolean, details: ChangeDetails) => void;
@@ -425,6 +426,34 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         await expect.poll(() => inner.query()).toBeNull();
         expect(open()).toBe(true);
         expect(document.activeElement).toBe(opener);
+      }
+    },
+  );
+
+  test.runIf(scripted).each(["left", "right", "bottom"] as const)(
+    "keeps a toast above the footer of a %s drawer, however tall it is",
+    async (side) => {
+      await page.viewport(360, 800);
+      try {
+        const trigger = await mount({ side, toast: "Saved" });
+        const toast = page.getByRole("listitem", { name: "Saved" });
+        await expect.element(toast).toBeVisible();
+        const toastEnd = () => toast.element().getBoundingClientRect().bottom;
+        const atRest = toastEnd();
+        trigger.focus();
+        await userEvent.keyboard("{Enter}");
+        await expect.poll(open).toBe(true);
+        const footer = drawer()!.querySelector<HTMLElement>(".culmen-drawer__footer")!;
+        for (const height of ["", "12rem"]) {
+          footer.style.blockSize = height;
+          await expect
+            .poll(() => footer.getBoundingClientRect().top - toastEnd())
+            .toBeGreaterThanOrEqual(0);
+        }
+        await userEvent.keyboard("{Escape}");
+        await expect.poll(toastEnd).toBe(atRest);
+      } finally {
+        await page.viewport(1280, 800);
       }
     },
   );

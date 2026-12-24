@@ -320,6 +320,7 @@
   }
 
   .culmen-drawer__footer {
+    anchor-name: --culmen-drawer-footer;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
