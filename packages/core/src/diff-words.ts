@@ -12,6 +12,11 @@ export interface DiffRow {
   new?: DiffLine;
 }
 
+export interface WordEdit {
+  old: TextRange;
+  new: TextRange;
+}
+
 const longestLine = 2000;
 const mostComparisons = 40_000;
 const mostPairs = 400;
@@ -19,7 +24,9 @@ const leastAlike = 0.4;
 
 const word = /[\p{L}\p{M}\p{N}_]+|\s+|./gsu;
 
-const split = (text: string) => text.match(word) ?? [];
+const wordOrNumber = /\p{N}+(?:[.,:]\p{N}+)+|[\p{L}\p{M}\p{N}_]+|\s+|./gsu;
+
+const split = (text: string, pattern = word) => text.match(pattern) ?? [];
 
 const weigh = (words: readonly string[]) =>
   words.reduce((sum, text) => sum + text.trim().length, 0);
@@ -100,6 +107,37 @@ export const changedWords = (old: string, next: string): ChangedWords | null => 
     old: changedRanges(before, keptBefore),
     new: changedRanges(after, kept(after, 1)),
   };
+};
+
+const lengthOf = (words: readonly string[]) => words.reduce((sum, text) => sum + text.length, 0);
+
+export const wordEdits = (old: string, next: string): WordEdit[] => {
+  if (old === next) return [];
+  const before = split(old, wordOrNumber);
+  const after = split(next, wordOrNumber);
+  const pairs = before.length * after.length > mostComparisons ? [] : commonWords(before, after);
+  const edits: { old: [number, number]; new: [number, number] }[] = [];
+  let at: TextRange = [0, 0];
+  let read: TextRange = [0, 0];
+  for (const [i, j] of [...pairs, [before.length, after.length] as const]) {
+    const from = at;
+    const to = [
+      at[0] + lengthOf(before.slice(read[0], i)),
+      at[1] + lengthOf(after.slice(read[1], j)),
+    ] as const;
+    if (to[0] > from[0] || to[1] > from[1]) {
+      const last = edits.at(-1);
+      const isJoined = last && old.slice(last.old[1], from[0]).trim() === "";
+      if (isJoined) {
+        last.old[1] = to[0];
+        last.new[1] = to[1];
+      } else edits.push({ old: [from[0], to[0]], new: [from[1], to[1]] });
+    }
+    const kept = before[i]?.length ?? 0;
+    at = [to[0] + kept, to[1] + kept];
+    read = [i + 1, j + 1];
+  }
+  return edits;
 };
 
 interface Bag {

@@ -1,0 +1,494 @@
+import { closeHistory, history, redoDepth, undoDepth } from "prosemirror-history";
+import { keydownHandler } from "prosemirror-keymap";
+import { DOMSerializer, Fragment, Slice, type Node } from "prosemirror-model";
+import { EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { isInTable, tableEditing } from "prosemirror-tables";
+import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
+import { changeFrom } from "../../controls.ts";
+import type { ChangeDetails } from "../../change.ts";
+import { compareBlocks, placeChange, type PlacedChange } from "./changes.ts";
+import {
+  blockKind,
+  commandFor,
+  documentInputRules,
+  documentKeys,
+  isInQuote,
+  isStyled,
+  linkHref,
+  listKind,
+} from "./commands.ts";
+import type {
+  DocumentChange,
+  DocumentChangeReason,
+  DocumentEditorHandle,
+  DocumentEditorOptions,
+  DocumentState,
+} from "./contract.ts";
+import { createDocumentFormat } from "./format.ts";
+import { documentSchema as schema, safeAddress } from "./schema.ts";
+
+const { marks, nodes } = schema;
+
+const changesKey = new PluginKey<{ changes: readonly DocumentChange[]; current: string | null }>(
+  "culmen-document-changes",
+);
+const blurredKey = new PluginKey<boolean>("culmen-document-blurred");
+const pressMeta = "culmen-press";
+const givenMeta = "culmen-given";
+
+const isHeldBlock = (node: Node | null) =>
+  node !== null &&
+  (node.type.spec.code || node.type === nodes["table"] || node.type === nodes.rule);
+
+const tidy = new Plugin({
+  appendTransaction: (transactions, _, state) => {
+    if (!transactions.some(({ docChanged }) => docChanged)) return null;
+    const { tr } = state;
+    state.doc.descendants((node, at) => {
+      if (node.type !== nodes["table"]) return !node.isTextblock;
+      const aligns = node.firstChild!.children.map((cell) => cell.attrs["align"]);
+      node.forEach((row, rowOffset, index) =>
+        row.forEach((cell, cellOffset, column) => {
+          const type = index === 0 ? nodes["table_header"]! : nodes["table_cell"]!;
+          const align = aligns[column] ?? null;
+          if (cell.type !== type || cell.attrs["align"] !== align)
+            tr.setNodeMarkup(at + rowOffset + cellOffset + 2, type, { ...cell.attrs, align });
+        }),
+      );
+      return false;
+    });
+    if (isHeldBlock(tr.doc.lastChild)) tr.insert(tr.doc.content.size, nodes.paragraph.create());
+    return tr.docChanged ? tr : null;
+  },
+});
+
+const taskView =
+  (label: (checked: boolean) => string) =>
+  (first: Node, view: EditorView, getPos: () => number | undefined): NodeView => {
+    const item = document.createElement("li");
+    if (first.attrs["checked"] === null) return { dom: item, contentDOM: item };
+    const box = document.createElement("input");
+    const content = document.createElement("div");
+    let node = first;
+    const show = () => {
+      const checked = node.attrs["checked"] === true;
+      box.checked = checked;
+      box.setAttribute("aria-label", label(checked));
+      item.dataset["checked"] = String(checked);
+    };
+    box.type = "checkbox";
+    box.contentEditable = "false";
+    box.addEventListener("mousedown", (event) => {
+      if (!view.editable) event.preventDefault();
+    });
+    box.addEventListener("click", (event) => {
+      const at = getPos();
+      if (!view.editable || at === undefined) return event.preventDefault();
+      const { tr } = view.state;
+      tr.setNodeMarkup(at, null, { ...node.attrs, checked: box.checked });
+      view.dispatch(tr.setMeta(pressMeta, { reason: "input-change", event }));
+      show();
+    });
+    item.append(box, content);
+    show();
+    return {
+      dom: item,
+      contentDOM: content,
+      update: (next) => {
+        if (next.type !== node.type || next.attrs["checked"] === null) return false;
+        node = next;
+        show();
+        return true;
+      },
+      stopEvent: (event) => event.target === box,
+      ignoreMutation: (mutation) =>
+        mutation.type !== "selection" && !content.contains(mutation.target),
+    };
+  };
+
+const replaceContent = (tr: Transaction, from: number, to: number, next: Fragment) => {
+  const old = tr.doc.slice(from, to).content;
+  const start = old.findDiffStart(next);
+  if (start === null) return tr;
+  let { a, b } = old.findDiffEnd(next)!;
+  const overlap = start - Math.min(a, b);
+  if (overlap > 0) {
+    a += overlap;
+    b += overlap;
+  }
+  return tr.replace(from + start, from + a, nodes.doc.create(null, next).slice(start, b));
+};
+
+const heldSelection = new Plugin<boolean>({
+  key: blurredKey,
+  state: { init: () => false, apply: (tr, value) => tr.getMeta(blurredKey) ?? value },
+  props: {
+    decorations: (state) => {
+      const { from, to, empty } = state.selection;
+      return !empty && blurredKey.getState(state)
+        ? DecorationSet.create(state.doc, [
+            Decoration.inline(from, to, { class: "culmen-document-editor__selection" }),
+          ])
+        : null;
+    },
+    handleDOMEvents: {
+      blur: (view) => view.dispatch(view.state.tr.setMeta(blurredKey, true)),
+      focus: (view) => view.dispatch(view.state.tr.setMeta(blurredKey, false)),
+    },
+  },
+});
+
+const serializer = DOMSerializer.fromSchema(schema);
+
+const addedElement = (node: Node, id: string, isCurrent: boolean): HTMLElement => {
+  const made = serializer.serializeNode(node) as HTMLElement;
+  const isPart = node.type === nodes.listItem || node.type === nodes["table_row"];
+  const root = isPart ? made : document.createElement("ins");
+  if (!isPart) root.append(made);
+  root.className = "culmen-document-editor__added";
+  root.contentEditable = "false";
+  root.dataset["change"] = id;
+  root.toggleAttribute("data-block", true);
+  root.toggleAttribute("data-current", isCurrent);
+  return root;
+};
+
+const addedText = (content: readonly Node[], id: string, isCurrent: boolean): HTMLElement => {
+  const root = document.createElement("ins");
+  root.className = "culmen-document-editor__added";
+  root.contentEditable = "false";
+  root.dataset["change"] = id;
+  root.toggleAttribute("data-current", isCurrent);
+  root.append(serializer.serializeFragment(Fragment.from(content as Node[])));
+  return root;
+};
+
+const isEmptyDoc = (doc: Node) =>
+  doc.childCount === 1 &&
+  doc.firstChild!.type === nodes.paragraph &&
+  doc.firstChild!.childCount === 0;
+
+const isWebAddress = (text: string) => /^https?:\/\/\S+$/i.test(text);
+
+export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEditorHandle => {
+  const format = createDocumentFormat();
+  let readOnly = options.readOnly;
+  let lastEvent: Event | undefined;
+  let mayLeave = false;
+  let waiting: string | undefined;
+  let text: { doc: Node; source: string; parts: ReturnType<typeof format.parts> } | undefined;
+  let placing:
+    | { doc: Node; changes: readonly DocumentChange[]; placed: PlacedChange[] }
+    | undefined;
+  let drawn:
+    | { placed: readonly PlacedChange[]; current: string | null; set: DecorationSet }
+    | undefined;
+
+  const sourceOf = (doc: Node) => {
+    if (text?.doc !== doc) text = { doc, source: format.write(doc), parts: format.parts(doc) };
+    return text;
+  };
+
+  const place = (state: EditorState) => {
+    const { changes } = changesKey.getState(state)!;
+    if (placing?.doc !== state.doc || placing.changes !== changes)
+      placing = {
+        doc: state.doc,
+        changes,
+        placed:
+          changes.length === 0
+            ? []
+            : changes.flatMap(
+                (change) => placeChange(sourceOf(state.doc), change, format.readBlocks) ?? [],
+              ),
+      };
+    return placing.placed;
+  };
+
+  const draw = (state: EditorState) => {
+    const placed = place(state);
+    const { current } = changesKey.getState(state)!;
+    if (drawn?.placed === placed && drawn.current === current) return drawn.set;
+    const decorations = placed.flatMap(({ id, from, to, nodes: next }) => {
+      const isCurrent = id === current;
+      const removed = {
+        class: "culmen-document-editor__removed",
+        "data-change": id,
+        ...(isCurrent ? { "data-current": "" } : {}),
+      };
+      const old = state.doc.slice(from, to).content.content;
+      return compareBlocks(old, next, from).flatMap((mark, index) => {
+        if (mark.kind === "removed")
+          return mark.isBlock
+            ? [
+                Decoration.inline(mark.from, mark.to, { nodeName: "del", ...removed }),
+                Decoration.node(mark.from, mark.to, { ...removed, "data-block": "" }),
+              ]
+            : [Decoration.inline(mark.from, mark.to, { nodeName: "del", ...removed })];
+        const isBlock = mark.isBlock;
+        return mark.nodes.length === 0
+          ? []
+          : [
+              Decoration.widget(
+                mark.at,
+                () =>
+                  isBlock
+                    ? addedElement(mark.nodes[0]!, id, isCurrent)
+                    : addedText(mark.nodes, id, isCurrent),
+                {
+                  side: 1,
+                  marks: [],
+                  ignoreSelection: true,
+                  key: `${id}:${index}:${isCurrent}:${JSON.stringify(mark.nodes.map((node) => node.toJSON()))}`,
+                },
+              ),
+            ];
+      });
+    });
+    drawn = { placed, current, set: DecorationSet.create(state.doc, decorations) };
+    return drawn.set;
+  };
+
+  const stateOf = (state: EditorState): DocumentState => ({
+    styles: {
+      strong: isStyled(state, marks.strong),
+      emphasis: isStyled(state, marks.emphasis),
+      delete: isStyled(state, marks.delete),
+      codeSpan: isStyled(state, marks.codeSpan),
+    },
+    block: blockKind(state),
+    list: listKind(state),
+    isQuote: isInQuote(state),
+    isTable: isInTable(state),
+    link: linkHref(state),
+    canUndo: undoDepth(state) > 0,
+    canRedo: redoDepth(state) > 0,
+    isEmpty: isEmptyDoc(state.doc),
+    placed: place(state)
+      .toSorted((a, b) => a.from - b.from)
+      .map(({ id }) => id),
+  });
+
+  const detailsOf = (tr: Transaction): ChangeDetails<DocumentChangeReason> => {
+    const press = tr.getMeta(pressMeta) as
+      | { reason: DocumentChangeReason; event?: Event }
+      | undefined;
+    const kind = tr.getMeta("uiEvent") as "paste" | "cut" | "drop" | undefined;
+    return changeFrom(press?.reason ?? kind ?? "input-change", press ? press.event : lastEvent);
+  };
+
+  let accepting: ((details: ChangeDetails<DocumentChangeReason>) => void) | undefined;
+
+  const dispatch = (tr: Transaction) => {
+    const before = view.state;
+    const next = before.apply(tr);
+    if (next.doc !== before.doc) {
+      format.follow(before.doc, next.doc);
+      const old = sourceOf(before.doc).source;
+      const { source } = sourceOf(next.doc);
+      if (!tr.getMeta(givenMeta) && (source !== old || accepting)) {
+        const details = detailsOf(tr);
+        if (source !== old) options.onChange(source, details);
+        if (!details.canceled) accepting?.(details);
+        if (details.canceled) {
+          view.updateState(before);
+          return;
+        }
+      }
+    }
+    view.updateState(next);
+    options.onState(stateOf(next));
+  };
+
+  const keys = keydownHandler({
+    ...documentKeys,
+    "Mod-k": () => {
+      options.onLink();
+      return true;
+    },
+    "Alt-F10": () => options.onLeave(),
+  });
+
+  const readDocument = (source: string) => {
+    const doc = format.read(source);
+    return isHeldBlock(doc.lastChild)
+      ? doc.copy(doc.content.addToEnd(nodes.paragraph.create()))
+      : doc;
+  };
+
+  const apply = (source: string) => {
+    if (source === sourceOf(view.state.doc).source) return;
+    const tr = view.state.tr;
+    replaceContent(tr, 0, tr.doc.content.size, readDocument(source).content);
+    text = undefined;
+    placing = undefined;
+    view.dispatch(tr.setMeta(givenMeta, true).setMeta("addToHistory", false));
+  };
+
+  const startDoc = readDocument(options.value);
+
+  const view: EditorView = new EditorView(
+    { mount: options.field },
+    {
+      state: EditorState.create({
+        doc: startDoc,
+        plugins: [
+          documentInputRules,
+          new Plugin({
+            props: {
+              handleKeyDown: (editor, event) => {
+                if (event.key === "Tab" && mayLeave) {
+                  mayLeave = false;
+                  return false;
+                }
+                mayLeave = event.key === "Escape" || (mayLeave && event.key === "Shift");
+                return keys(editor, event);
+              },
+            },
+          }),
+          tableEditing(),
+          history(),
+          tidy,
+          heldSelection,
+          new Plugin({
+            key: changesKey,
+            state: {
+              init: () => ({ changes: [], current: null }),
+              apply: (tr, value) => tr.getMeta(changesKey) ?? value,
+            },
+            props: { decorations: draw },
+          }),
+        ],
+      }),
+      editable: () => !readOnly,
+      attributes: (state) => (isEmptyDoc(state.doc) ? { "data-empty": "" } : {}) as {},
+      nodeViews: { listItem: taskView(options.taskLabel) },
+      dispatchTransaction: (tr) => dispatch(tr),
+      clipboardTextParser: (pasted, $context, isPlain) => {
+        if (isPlain || $context.parent.type.spec.code) return null as unknown as Slice;
+        const read = Fragment.from(format.readBlocks(pasted) as Node[]);
+        return read.childCount === 1 && read.firstChild!.type === nodes.paragraph
+          ? Slice.maxOpen(read)
+          : new Slice(read, 0, 0);
+      },
+      clipboardTextSerializer: ({ content }) => {
+        const only = content.childCount === 1 ? content.firstChild! : null;
+        if (content.firstChild?.isInline || only?.isTextblock)
+          return content.textBetween(0, content.size, "\n", (leaf) =>
+            leaf.type === nodes.break ? "\n" : (leaf.attrs["label"] ?? leaf.attrs["alt"] ?? ""),
+          );
+        return content.content.every((node) => node.type.isInGroup("block"))
+          ? format.writeBlocks(content.content)
+          : content.textBetween(0, content.size, "\n");
+      },
+      handlePaste: (editor, event) => {
+        const pasted = event.clipboardData?.getData("text/plain").trim() ?? "";
+        const { empty, $from, $to } = editor.state.selection;
+        if (empty || !isWebAddress(pasted) || !$from.sameParent($to)) return false;
+        return commandFor({ type: "link", href: pasted })(editor.state, (tr) =>
+          editor.dispatch(tr.setMeta("uiEvent", "paste")),
+        );
+      },
+      handleClick: (_, __, event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const id = target?.closest<HTMLElement>("[data-change]")?.dataset["change"];
+        if (id !== undefined) options.onChangePress(id, event);
+        const href = target?.closest("a[href]")?.getAttribute("href");
+        const address = href ? safeAddress(href) : null;
+        if (!address || !(event.ctrlKey || event.metaKey || readOnly)) return false;
+        window.open(address, "_blank", "noopener,noreferrer");
+        return true;
+      },
+    },
+  );
+
+  const listening = new AbortController();
+  for (const type of ["keydown", "beforeinput", "paste", "cut", "drop", "pointerdown"])
+    view.dom.addEventListener(type, (event) => (lastEvent = event), {
+      capture: true,
+      signal: listening.signal,
+    });
+  view.dom.addEventListener(
+    "compositionend",
+    () =>
+      setTimeout(() => {
+        if (waiting === undefined || view.isDestroyed) return;
+        const next = waiting;
+        waiting = undefined;
+        apply(next);
+      }),
+    { signal: listening.signal },
+  );
+
+  const press = (reason: DocumentChangeReason, event: Event | undefined) => (tr: Transaction) =>
+    view.dispatch(tr.setMeta(pressMeta, { reason, event }));
+
+  options.onState(stateOf(view.state));
+
+  return {
+    value: () => sourceOf(view.state.doc).source,
+    setValue: (value) => {
+      if (view.composing) waiting = value;
+      else {
+        waiting = undefined;
+        apply(value);
+      }
+    },
+    setReadOnly: (next) => {
+      readOnly = next;
+      view.setProps({});
+    },
+    setChanges: (changes, current) => {
+      const old = changesKey.getState(view.state)!;
+      if (old.changes === changes && old.current === current) return;
+      view.dispatch(view.state.tr.setMeta(changesKey, { changes, current }));
+    },
+    run: (command, event) => commandFor(command)(view.state, press("format-press", event), view),
+    can: (command) => !readOnly && commandFor(command)(view.state, undefined, view),
+    insert: (markdown, event) => {
+      if (readOnly) return false;
+      const read = Fragment.from(format.readBlocks(markdown) as Node[]);
+      const isText = read.childCount === 1 && read.firstChild!.type === nodes.paragraph;
+      const slice = isText ? Slice.maxOpen(read) : new Slice(read, 0, 0);
+      press("input-change", event)(view.state.tr.replaceSelection(slice).scrollIntoView());
+      return true;
+    },
+    keep: (ids, event, accept) => {
+      const { changes } = changesKey.getState(view.state)!;
+      const tr = closeHistory(view.state.tr);
+      let isPlaced = false;
+      for (const change of changes.filter(({ id }) => ids.includes(id))) {
+        const placed = placeChange(
+          { doc: tr.doc, source: format.write(tr.doc), parts: format.parts(tr.doc) },
+          change,
+          format.readBlocks,
+        );
+        if (!placed) continue;
+        isPlaced = true;
+        const before = tr.doc;
+        if (placed.nodes.length === 0 && placed.from === 0 && placed.to === tr.doc.content.size)
+          tr.replaceWith(placed.from, placed.to, nodes.paragraph.create());
+        else replaceContent(tr, placed.from, placed.to, Fragment.from(placed.nodes as Node[]));
+        format.follow(before, tr.doc);
+      }
+      if (!isPlaced) return false;
+      let isKept = false;
+      accepting = (details) => {
+        accept(details);
+        isKept = !details.canceled;
+      };
+      press("keep-press", event)(tr);
+      accepting = undefined;
+      return isKept;
+    },
+    showChange: (id) => {
+      const [first] = view.dom.querySelectorAll(`[data-change="${CSS.escape(id)}"]`);
+      first?.scrollIntoView({ block: "nearest" });
+    },
+    focus: () => view.focus(),
+    destroy: () => {
+      listening.abort();
+      view.destroy();
+    },
+  };
+};

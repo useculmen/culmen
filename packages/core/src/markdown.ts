@@ -210,7 +210,9 @@ class BoundedLexer extends Lexer {
   }
 }
 
-const lex = (source: string, links: Links = {}) => {
+export type MarkdownLinks = Links;
+
+export const lexMarkdown = (source: string, links: Links = {}): Token[] => {
   const lexer = new BoundedLexer();
   Object.assign(lexer.tokens.links, links);
   try {
@@ -222,7 +224,7 @@ const lex = (source: string, links: Links = {}) => {
   }
 };
 
-export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lex(source));
+export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lexMarkdown(source));
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
@@ -315,7 +317,7 @@ export const createMarkdownStream = () => {
     const tail = source.slice(offset);
     const fence = done ? null : unclosedFence(tail);
     if (fence) return { settled, pending: [fence] };
-    const tokens = lex(tail, links);
+    const tokens = lexMarkdown(tail, links);
     const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
     if (last > 0) {
       const settling = tokens.slice(0, last);
@@ -340,7 +342,7 @@ export const createMarkdownStream = () => {
     const repaired = repairMarkdown(rest);
     return {
       settled,
-      pending: blocks(repaired === rest && last <= 0 ? tokens : lex(repaired, links)),
+      pending: blocks(repaired === rest && last <= 0 ? tokens : lexMarkdown(repaired, links)),
     };
   };
   return (next: string, done = false): MarkdownSnapshot => {
