@@ -1,6 +1,6 @@
 # Example apps
 
-Five whole apps built with Culmen, to run, read and copy from. They use sample data and need no server.
+Six whole apps built with Culmen, to run, read and copy from. They use sample data. Five are built with Solid and need no server. The help center is built with React and TanStack Start, and its pages are drawn on the server.
 
 | App                                  | What it shows                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -9,6 +9,7 @@ Five whole apps built with Culmen, to run, read and copy from. They use sample d
 | [`mission-control`](mission-control) | A team of coding agents. Requests wait in one inbox, with the one that holds up other agents first. A person comments on a plan, answers, pauses or cancels a run, and replays it moment by moment. |
 | [`project-planner`](project-planner) | One project as a timeline, list, board, calendar and a view by person. A move shows which tasks follow before anything changes, and every change can be undone.                                     |
 | [`workflow-studio`](workflow-studio) | An agent workflow that people build on a canvas, test, publish and watch. Its results are tiles on a dashboard, and answers about them can add a tile.                                              |
+| [`help-center`](help-center)         | Articles with a search, a contact form that the server checks, and an assistant that streams its answers and asks before it sends anything. Built with React.                                       |
 
 Run one from the root of the repository:
 
@@ -25,8 +26,9 @@ pnpm --filter operations-desk dev
 - Mission control keeps every run in one event log. `src/fleet/sample-agents.ts` stands in for the agents. Pass `App` your own `connect` in `src/main.tsx`, a function that reports your agents' events to the log and sends them each answer, pause, resume and cancel. When `send` rejects, the person can send it again. Comments on a plan are events in the log, so read them there with `log.subscribe`.
 - The project planner reads and saves its tasks in `src/plan/saved.ts`. Replace those functions with calls to your server.
 - The workflow studio talks to a `Backend`, in `src/studio/backend.ts`. Your server runs the published workflow, so it goes on when nobody has the app open. The app reads the published workflow and the earlier runs, publishes, starts and stops runs, hears about each run and asks questions. A test run has `isTest`, so your server can leave out the emails. Pass `App` your own `createBackend` in `src/main.tsx`. The browser keeps the workflow and the dashboard. It does not keep the runs or the answers.
+- The help center reads its articles in `src/help/articles.server.ts`, and `src/help/assistant.server.ts` stands in for the assistant. Both run only on the server. `src/help/support.server.ts` checks a message but sends it nowhere, so send it there. The build makes `dist/client` for your file host, and `dist/server/server.js`, whose default export has the `fetch` function that your server calls.
 
-To start an app outside this repository, copy its folder without `src/app.test.tsx`, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
+To start an app outside this repository, copy its folder without its `src/app.test` file, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
 
 ## Check them as a customer gets them
 
