@@ -2,7 +2,7 @@ import type { SnapPoint } from "@ui-sdk/core/drawer";
 
 const lengthOf = (point: SnapPoint) => {
   if (typeof point === "number") return point <= 1 ? `${point * 100}dvh` : `${point}px`;
-  return point.replace("%", "dvh");
+  return point.replace(/%$/, "dvh");
 };
 
 export function drawerHeights(
