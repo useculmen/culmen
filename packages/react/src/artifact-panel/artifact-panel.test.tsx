@@ -8,7 +8,7 @@ import {
 import type { ArtifactRow, ArtifactShown, ArtifactStatus, ChangeDetails } from "@culmen/core";
 import { StrictMode, Suspense, use, useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { mount as mountIn, mountWith } from "../story-support/mount.tsx";
 import { ArtifactPanel } from "./artifact-panel.tsx";
 import type { ArtifactPanelProps } from "./types.ts";
@@ -77,6 +77,7 @@ const scrollTo = async (top: number) => {
 };
 
 const pick = async (name: string, text: string) => {
+  await commands.movePointerAway();
   await userEvent.click(part(name));
   const option = () =>
     [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find((entry) =>

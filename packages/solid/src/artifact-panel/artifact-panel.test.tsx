@@ -9,7 +9,7 @@ import type { ArtifactRow, ArtifactShown, ArtifactStatus, ChangeDetails } from "
 import { render } from "@solidjs/web";
 import { createSignal, flush, onSettled, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel.tsx";
 
 describeArtifactPanel((props, container) => {
@@ -63,6 +63,7 @@ const scrollTo = async (top: number) => {
 };
 
 const pick = async (name: string, text: string) => {
+  await commands.movePointerAway();
   await userEvent.click(part(name));
   const option = () =>
     [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find((entry) =>
