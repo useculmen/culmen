@@ -47,6 +47,7 @@ import type voiceInputSpec from "@culmen/core/specs/voice-input";
 import type runTimelineSpec from "@culmen/core/specs/run-timeline";
 import type treeSpec from "@culmen/core/specs/tree";
 import type runTreeSpec from "@culmen/core/specs/run-tree";
+import type messageFeedSpec from "@culmen/core/specs/message-feed";
 import type conversationSpec from "@culmen/core/specs/conversation";
 import type messageVersionsSpec from "@culmen/core/specs/message-versions";
 import type responseCompareSpec from "@culmen/core/specs/response-compare";
@@ -118,6 +119,7 @@ import type { VoiceInputProps } from "./voice-input/types.ts";
 import type { RunTimelineProps } from "./run-timeline/types.ts";
 import type { TreeRootProps } from "./tree/types.ts";
 import type { RunTreeProps } from "./run-tree/types.ts";
+import type { MessageFeedProps } from "./message-feed/types.ts";
 import type { ReasoningProps } from "./reasoning/types.ts";
 import type { SourcesProps } from "./sources/types.ts";
 import type { AvatarGroupProps } from "./avatar-group/types.ts";
@@ -178,6 +180,10 @@ export type SpecDataMatchesProps = AllMatch<{
   VoiceInput: Matches<typeof voiceInputSpec, VoiceInputProps>;
   RunTimeline: Matches<typeof runTimelineSpec, RunTimelineProps>;
   RunTree: Matches<typeof runTreeSpec, RunTreeProps>;
+  MessageFeed: Matches<
+    typeof messageFeedSpec,
+    Omit<MessageFeedProps<object>, "items" | "itemKey" | "children">
+  >;
   Reactions: Matches<typeof reactionsSpec, ReactionsProps>;
   PromptInput: Matches<typeof promptInputSpec, PromptInputProps>;
   Message: Matches<typeof messageSpec, MessageProps>;
