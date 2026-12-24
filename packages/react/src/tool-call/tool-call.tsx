@@ -32,6 +32,7 @@ export function ToolCall({
       {...disclosure.details}
       className={classes("culmen-tool-call", className)}
       data-status={status}
+      data-quiet={status === "done" && statusLabel === undefined ? "" : undefined}
     >
       <summary {...disclosure.summary} className="culmen-tool-call__summary">
         <span className="culmen-tool-call__tool">{tool}</span>
