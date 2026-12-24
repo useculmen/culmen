@@ -39,6 +39,7 @@ import { sameValue } from "../same-value.ts";
 import { isToolCallSettled, type ToolCallStatus } from "../tool-call.ts";
 
 import { joinReplay } from "./join-replay.ts";
+import { createNewIds } from "../new-ids.ts";
 
 type Nullable<T> = T | null | undefined;
 
@@ -301,7 +302,7 @@ interface Replay {
   client: AcpClient;
 }
 
-const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string): AcpClient => {
+const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
   const { agentId, title, connection, prompt, cancel, describe } = options;
   const waiting = new Map<
     string,
@@ -325,13 +326,12 @@ const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string):
 
   const isLost = () => connection?.aborted ?? false;
 
-  const newId = () => `${idPrefix}${log.state().seq + 1}`;
+  const newId = createNewIds();
 
   const runOf = (id: string) => log.state().runs.get(id);
 
   const report = (runId: string, changes: readonly RunChange[]) => {
-    for (const change of changes)
-      log.report({ id: `acp/${log.state().seq + 1}`, runId, ...change });
+    for (const change of changes) log.report({ id: `acp/${newId()}`, runId, ...change });
     for (const { runId: owner, requestId, settle } of waiting.values())
       if (isWithdrawn(owner, requestId)) settle();
   };
@@ -604,9 +604,7 @@ const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string):
   };
 
   const newRequestId = (runId: string, id: string) =>
-    runOf(runId)?.requests.some(({ request }) => request.id === id)
-      ? `${id}/${log.state().seq + 1}`
-      : id;
+    runOf(runId)?.requests.some(({ request }) => request.id === id) ? `${id}/${newId()}` : id;
 
   const requestPermission = async (asked: AcpPermissionRequest): Promise<AcpPermissionResponse> => {
     const { sessionId, toolCall, options: offered } = asked;
@@ -712,7 +710,7 @@ const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string):
     ensure(sessionId);
     const request: QuestionRequest = {
       kind: "question",
-      id: newRequestId(sessionId, `question-${log.state().seq + 1}`),
+      id: newRequestId(sessionId, `question-${newId()}`),
       title: message,
       ...question,
       source: { ...question.source, ...source },
@@ -816,7 +814,7 @@ const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string):
       replayLog.report({ id: "idle", runId: sessionId, type: "run.status", status: "idle" });
       const replay = {
         log: replayLog,
-        client: createClient(replayLog, { agentId, title, prompt }, `${newId()}/`),
+        client: createClient(replayLog, { agentId, title, prompt }),
       };
       replays.add(replay);
       try {
@@ -866,4 +864,4 @@ const createClient = (log: RunLog, options: AcpClientOptions, idPrefix: string):
 };
 
 export const createAcpClient = (log: RunLog, options: AcpClientOptions): AcpClient =>
-  createClient(log, options, "message-");
+  createClient(log, options);

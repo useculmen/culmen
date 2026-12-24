@@ -1,11 +1,14 @@
 import { expect, test } from "vitest";
 import {
+  connectRunLog,
+  RunStoreError,
   requestItems,
   createRunLog,
   type Actor,
   type Answer,
   type RunLog,
 } from "../engines/runs/index.ts";
+import { createMemoryRunStore } from "./memory-run-store.ts";
 import { createAcpClient, type AcpClient, type AcpPermissionRequest } from "./acp.ts";
 
 const ada: Actor = { kind: "person", id: "ada" };
@@ -584,4 +587,31 @@ test("keeps a picture, a thought and an answer that share an id", () => {
     { type: "reasoning", text: "Hm" },
     { type: "text", text: "A cat" },
   ]);
+});
+
+test("goes on after the store refuses an event a person made", async () => {
+  const store = createMemoryRunStore();
+  const refused = Promise.withResolvers<void>();
+  const log = connectRunLog(
+    {
+      ...store,
+      append: (events) =>
+        events.some(({ type }) => type === "comment")
+          ? Promise.reject(new RunStoreError("refused", "Read only"))
+          : store.append(events),
+    },
+    { onError: () => refused.resolve() },
+  );
+  const client = createAcpClient(log, {
+    agentId: "coder",
+    title: "Fix",
+    prompt: async () => ({ stopReason: "end_turn" }),
+  });
+  update(client, "t", "agent_message_chunk", text("One"));
+  comment(log);
+  update(client, "t", "agent_message_chunk", text(" two"));
+  await refused.promise;
+  for (const word of [" three", " four"]) update(client, "t", "agent_message_chunk", text(word));
+  expect(partsIn(log)).toMatchObject([{ text: "One two three four" }]);
+  await log.close();
 });

@@ -24,6 +24,7 @@ import { patch } from "../message-fold.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
+import { createNewIds } from "../new-ids.ts";
 
 export interface AgUiRunEvent extends AgUiEvent {
   readonly timestamp?: number;
@@ -469,6 +470,7 @@ export const createAgUiPort = (
   log: RunLog,
   { resume, cancel, payload = payloadOf }: AgUiPortOptions,
 ): RunPort => {
+  const newId = createNewIds();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   const entryOf = (runId: string, requestId: string) =>
@@ -504,7 +506,7 @@ export const createAgUiPort = (
     const again = () =>
       flush(threadId, runId, requestId).catch((error: unknown) => {
         log.report({
-          id: `resume/${log.state().seq + 1}`,
+          id: `resume/${newId()}`,
           runId: threadId,
           type: "run.status",
           status: "failed",
