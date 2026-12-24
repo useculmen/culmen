@@ -9,7 +9,7 @@ const iconButton = (name: string, label: string, part: string, attributes = "") 
 const badge = (text: string) => `<span class="culmen-badge" data-variant="accent">${text}</span>`;
 
 const view = (value: string, text: string) =>
-  `<label class="culmen-segmented-control__item"><input class="culmen-segmented-control__input" type="radio" name="comments-view" value="${value}"><span class="culmen-segmented-control__text">${text}</span></label>`;
+  `<label class="culmen-segmented-control__item"><input class="culmen-segmented-control__input" type="radio" name="comments-view" value="${value}" aria-invalid="false"><span class="culmen-segmented-control__text">${text}</span></label>`;
 
 const addReaction = iconButton(
   "emoji-add",

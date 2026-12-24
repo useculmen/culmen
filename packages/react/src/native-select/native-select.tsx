@@ -60,6 +60,7 @@ export function NativeSelect({
           <select
             {...rest}
             {...control}
+            aria-invalid={control["aria-invalid"] ?? "false"}
             ref={attach}
             className="culmen-native-select__input"
             {...(value === undefined ? { defaultValue } : { value })}

@@ -47,7 +47,7 @@ export function Switch(props: SwitchProps) {
         class="culmen-switch__input"
         required={merged.required}
         disabled={merged.disabled}
-        aria-invalid={merged.invalid ? "true" : undefined}
+        aria-invalid={merged.invalid ? "true" : "false"}
         onChange={(event) => {
           const next = event.currentTarget.checked;
           if (merged.checked !== undefined) event.currentTarget.checked = merged.checked;

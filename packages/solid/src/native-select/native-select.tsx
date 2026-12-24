@@ -96,6 +96,7 @@ export function NativeSelect(props: NativeSelectProps) {
           <select
             {...rest}
             {...control}
+            aria-invalid={control["aria-invalid"] ?? "false"}
             ref={select}
             class="culmen-native-select__input"
             {...(merged.value === undefined ? {} : { value: merged.value })}

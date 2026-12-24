@@ -141,6 +141,7 @@ export function Rating(props: RatingProps) {
                 value={String(index + 1)}
                 aria-label={t("rating.star", { count: index + 1 })}
                 required={merged.required}
+                aria-invalid="false"
                 {...choice.given(String(index + 1))}
                 onClick={(event) => {
                   if (event.isTrusted && event.detail < 2 && canClear(index))

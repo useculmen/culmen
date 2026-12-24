@@ -79,6 +79,7 @@ export function SegmentedControl({
                 name={name ?? id}
                 value={item.value}
                 required={required}
+                aria-invalid="false"
                 disabled={item.disabled}
                 {...choice.given(item.value)}
                 onChange={(event) => choice.pick(item.value, event.nativeEvent)}

@@ -49,7 +49,7 @@ export function Checkbox({
         type="checkbox"
         className="culmen-checkbox__input"
         {...(detailIds ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds } : {})}
-        aria-invalid={invalid ? "true" : undefined}
+        aria-invalid={invalid ? "true" : "false"}
         onChange={(event) => {
           const input = event.currentTarget;
           const next = input.checked;
