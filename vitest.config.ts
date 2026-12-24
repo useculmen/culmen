@@ -256,8 +256,32 @@ const threeModules = [
 
 const storyModules = threeModules.map((module) => `@culmen/icons > ${module}`);
 
+const sharedModules = [
+  "storybook/test",
+  "axe-core",
+  "@culmen/core > d3-scale",
+  "@culmen/core > d3-shape",
+  "@culmen/core > marked",
+  "@culmen/core > prosemirror-commands",
+  "@culmen/core > prosemirror-history",
+  "@culmen/core > prosemirror-inputrules",
+  "@culmen/core > prosemirror-keymap",
+  "@culmen/core > prosemirror-model",
+  "@culmen/core > prosemirror-schema-list",
+  "@culmen/core > prosemirror-state",
+  "@culmen/core > prosemirror-tables",
+  "@culmen/core > prosemirror-view",
+  "mermaid",
+  "temml",
+  ...storyModules,
+  "@culmen/core > qr",
+  "@culmen/core > @tanstack/table-core",
+  "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
+  "@culmen/conformance > qr/decode.js",
+];
+
 const optimizeDeps = {
-  include: ["solid-js/internal", "mermaid", "temml", ...storyModules],
+  include: ["solid-js/internal", "@tanstack/form-core", ...sharedModules],
   exclude: ["@ui-sdk/core"],
 };
 
@@ -273,28 +297,8 @@ const reactDeps = {
     "react-dom/server",
     "@storybook/react-vite",
     "storybook/preview-api",
-    "storybook/test",
     "@tanstack/react-form",
-    "axe-core",
-    "@culmen/core > d3-scale",
-    "@culmen/core > d3-shape",
-    "@culmen/core > marked",
-    "@culmen/core > prosemirror-commands",
-    "@culmen/core > prosemirror-history",
-    "@culmen/core > prosemirror-inputrules",
-    "@culmen/core > prosemirror-keymap",
-    "@culmen/core > prosemirror-model",
-    "@culmen/core > prosemirror-schema-list",
-    "@culmen/core > prosemirror-state",
-    "@culmen/core > prosemirror-tables",
-    "@culmen/core > prosemirror-view",
-    "mermaid",
-    "temml",
-    ...storyModules,
-    "@culmen/core > qr",
-    "@culmen/core > @tanstack/table-core",
-    "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
-    "@culmen/conformance > qr/decode.js",
+    ...sharedModules,
   ],
 };
 
