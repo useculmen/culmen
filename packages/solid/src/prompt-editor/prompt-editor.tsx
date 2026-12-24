@@ -81,6 +81,7 @@ import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice, createSpeaker } from "../speaker.ts";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import { VoiceInput } from "../voice-input/voice-input.tsx";
@@ -1010,7 +1011,10 @@ export function PromptEditor(props: PromptEditorProps) {
                 )}
               </TriggerMenuList>
             </TriggerMenuContent>
-            <TriggerMenuStatus class="culmen-prompt-editor__status">
+            <TriggerMenuStatus
+              class="culmen-prompt-editor__status"
+              ref={createSpeaker(() => ({ level: "quiet" }))}
+            >
               {(state) => (
                 <Settled
                   text={
@@ -1213,7 +1217,7 @@ export function PromptEditor(props: PromptEditorProps) {
       </div>
       <Show when={rejected()} keyed>
         {(list) => (
-          <p class="culmen-prompt-input__error" role="alert">
+          <p class="culmen-prompt-input__error" role="status" ref={createNotice()}>
             {describeRejections(list, limits(), t, locale())}
           </p>
         )}

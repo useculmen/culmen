@@ -70,3 +70,26 @@ export const Stack: Story = {
     </div>
   ),
 };
+
+export const ErrorGoesFirst: Story = {
+  render: (args) => {
+    const queue = createToaster();
+    return (
+      <>
+        <button
+          class="culmen-button"
+          data-variant="outline"
+          data-size="md"
+          onClick={() => {
+            queue.info("Sync started", { description: "12 files are on their way." });
+            queue.success("Draft saved", { description: "Only you can see it." });
+            queue.error("Upload failed", { description: "The file is larger than 25 MB." });
+          }}
+        >
+          Sync the folder
+        </button>
+        <Toaster {...args} toaster={queue} />
+      </>
+    );
+  },
+};

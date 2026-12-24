@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
-import { changedBy, createChange, type ChangeDetails } from "@culmen/core";
+import { announceNews, changedBy, createChange, type ChangeDetails } from "@culmen/core";
 import {
   a2uiMediaUrl,
   resolveA2uiSurface,
@@ -68,16 +68,23 @@ function Nodes(nodes: { each: readonly A2uiNode[]; host: Host }) {
 
 function Item(item: { node: A2uiNode; host: Host }) {
   const weight = () => number(item.node.props["weight"], 0);
+  const live = createMemo(() => item.node.accessibility.live);
+  let region: HTMLDivElement | undefined;
+  createEffect(live, (politeness) => {
+    if (!region || !politeness || politeness === "off") return;
+    return announceNews(region, politeness === "assertive" ? "quiet" : "brief");
+  });
   const wraps = () =>
     Object.hasOwn(item.node.props, "weight") ||
-    item.node.accessibility.live !== undefined ||
+    live() !== undefined ||
     item.node.accessibility.hidden !== undefined;
   return (
     <Show when={wraps()} fallback={<View node={item.node} host={item.host} />}>
       <div
+        ref={region}
         class="culmen-a2ui-surface__item"
         style={weight() > 0 ? { flex: `${weight()} 1 0` } : undefined}
-        aria-live={item.node.accessibility.live}
+        aria-live={live()}
         aria-hidden={item.node.accessibility.hidden ? "true" : undefined}
       >
         <View node={item.node} host={item.host} />

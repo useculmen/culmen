@@ -10,6 +10,7 @@ export type CardDescriptionProps = ComponentPropsWithRef<"p">;
 
 export interface CardProps extends Omit<CardPartProps, "title"> {
   title?: ReactNode;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   description?: ReactNode;
   footer?: ReactNode;
 }

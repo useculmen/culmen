@@ -1,13 +1,30 @@
+import "@culmen/css/a2ui-surface.css";
 import "@culmen/css/conversation.css";
+import "@culmen/css/media-viewer.css";
 import "@culmen/css/message.css";
+import { documentChanges, documentText } from "@culmen/conformance/samples/document";
 import { groupedCalls } from "@culmen/conformance/samples/tool-call-group";
 import { sharedAnnouncer, type ToolCallStatus } from "@culmen/core";
+import {
+  a2uiBasicCatalogId,
+  applyA2uiMessage,
+  type A2uiSurfaces,
+} from "@culmen/core/adapters/a2ui";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { createRunLog } from "@culmen/core/engines/runs";
+import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
+import { FileUpload } from "./file-upload/file-upload.tsx";
+import { FileViewer } from "./file-viewer/file-viewer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { MediaViewer } from "./media-viewer/media-viewer.tsx";
+import { Spinner } from "./spinner/spinner.tsx";
+import { Tour } from "./tour/tour.tsx";
 import { AgentPresence } from "./agent-presence/agent-presence.tsx";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
@@ -18,6 +35,7 @@ import {
 import { Conversation } from "./conversation/conversation.tsx";
 import { Message } from "./message/message.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
+import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 
@@ -411,4 +429,223 @@ test("an agent that stopped waiting is not read", async () => {
     setWaits(false);
   });
   expect(words).toEqual(["now: Allow bash?"]);
+});
+
+test("a table counts the selected rows after each choice", async () => {
+  show(() => (
+    <DataTable
+      caption="People"
+      data={people}
+      getRowId={({ name }) => name}
+      columns={[{ key: "name", header: "Name" }]}
+      selectable
+    />
+  ));
+  const box = document.querySelector<HTMLElement>("tbody input")!;
+  expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
+});
+
+test("an error that appears is read once, and not when it is gone before its turn", async () => {
+  const [error, setError] = createSignal<string>();
+  const file = new File(["a"], "lease.pdf");
+  show(() => (
+    <FileUpload
+      label="Files"
+      value={[file]}
+      status={() => (error() ? { error: error()! } : undefined)}
+    />
+  ));
+  expect(await hear(() => setError("The connection was lost."))).toEqual([
+    "next: lease.pdf: The connection was lost.",
+  ]);
+  setError(undefined);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setError("The connection was lost.");
+    flush();
+    await Promise.resolve();
+    setError(undefined);
+  });
+  expect(words.slice(1)).toEqual(["now: Allow bash?"]);
+});
+
+test("a long wait is read once for all spinners, and a short one is not", async () => {
+  const [loading, setLoading] = createSignal(false);
+  show(() => (
+    <Show when={loading()}>
+      <Spinner label="Loading results" />
+      <Spinner label="Loading results" />
+    </Show>
+  ));
+  const short = await hear(() => {
+    setLoading(true);
+    flush();
+    vi.advanceTimersByTime(200);
+    setLoading(false);
+  });
+  expect(short).toEqual([]);
+  expect(await hear(() => setLoading(true))).toEqual(["whenever: Loading results"]);
+});
+
+test("the next picture is read with its place", async () => {
+  const [value, setValue] = createSignal("1");
+  const items = ["Lisbon", "Porto"].map((alt, index) => ({
+    id: `${index + 1}`,
+    src: "data:,",
+    alt,
+  }));
+  show(() => <MediaViewer aria-label="Pictures" items={items} value={value()} />);
+  expect(await hear(() => setValue("2"))).toEqual(["next: Porto 2 of 2"]);
+});
+
+test("each step of a tour is read, and not when the tour closed before its turn", async () => {
+  const [open, setOpen] = createSignal(true);
+  const steps = ["First", "Second"].map((title) => ({ title, description: `${title} step.` }));
+  show(() => <Tour open={open()} onOpenChange={setOpen} steps={steps} />);
+  const words = await hear(() => userEvent.click(page.getByRole("button", { name: "Next" })));
+  expect(words).toEqual(["next: Second Second step."]);
+  setOpen(false);
+  flush();
+  setOpen(true);
+  flush();
+  const later = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    await userEvent.click(page.getByRole("button", { name: "Next" }));
+    setOpen(false);
+  });
+  expect(later.slice(1)).toEqual(["now: Allow bash?"]);
+});
+
+const requests = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${index}`,
+    title: `Allow step ${index}?`,
+    kind: "approval" as const,
+  }));
+
+test("a second group of requests is read, also when its text is the same", async () => {
+  const [items, setItems] = createSignal(requests(1));
+  show(() => <RequestInbox items={items()} />);
+  await hear(() => setItems(requests(3)));
+  expect(await hear(() => setItems(requests(5)))).toEqual([
+    "now: 2 new requests",
+    "now: 2 new requests",
+  ]);
+});
+
+test("a file that cannot be shown is said after one that can", async () => {
+  const [name, setName] = createSignal("notes.txt");
+  show(() => <FileViewer name={name()} src="data:text/plain,Hello" />);
+  await vi.waitFor(() =>
+    expect(document.querySelector(".culmen-file-viewer")!.getAttribute("data-state")).toBe("ready"),
+  );
+  expect(await hear(() => setName("lease.docx"))).toEqual([
+    expect.stringMatching(/^next: .*lease\.docx/),
+  ]);
+});
+
+test("a spinner in a part that is hidden from screen readers is silent", async () => {
+  const [loading, setLoading] = createSignal(false);
+  show(() => (
+    <div aria-hidden="true">
+      <Show when={loading()}>
+        <Spinner label="Loading results" />
+      </Show>
+    </div>
+  ));
+  expect(await hear(() => setLoading(true))).toEqual([]);
+});
+
+const pressCall = () =>
+  document.querySelector<HTMLElement>(".culmen-voice-session__toggle")!.click();
+
+test("a canceled call does not say that it connects", async () => {
+  const transport = { connect: () => new Promise<never>(() => {}) };
+  show(() => <VoiceSession transport={transport} log={createRunLog()} runId="1" />);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    pressCall();
+    flush();
+    await Promise.resolve();
+    pressCall();
+  });
+  expect(words).toEqual(["now: Allow bash?"]);
+});
+
+const withTotal = (surfaces: A2uiSurfaces, total: string) =>
+  applyA2uiMessage(surfaces, {
+    version: "1.0",
+    updateDataModel: { surfaceId: "order", path: "/", value: { total, unit: "euros" } },
+  });
+
+test("a live part of an agent's screen is read when its text changes, and never first", async () => {
+  const texts = ["total", "unit"].map((name) => ({
+    id: name,
+    component: "Text",
+    text: { "@path": `/${name}` },
+  }));
+  const [surfaces, setSurfaces] = createSignal(
+    withTotal(
+      applyA2uiMessage(
+        applyA2uiMessage(
+          {},
+          {
+            version: "1.0",
+            createSurface: { surfaceId: "order", catalogId: a2uiBasicCatalogId },
+          },
+        ),
+        {
+          version: "1.0",
+          updateComponents: {
+            surfaceId: "order",
+            components: [
+              {
+                id: "root",
+                component: "Row",
+                children: ["order"],
+              },
+              {
+                id: "order",
+                component: "Row",
+                children: ["total", "unit"],
+                "@accessibility": { live: "assertive" },
+              },
+              ...texts,
+            ],
+          },
+        },
+      ),
+      "5",
+    ),
+  );
+  show(() => <A2uiSurface surface={surfaces()["order"]!} />);
+  const words = await hear(() => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setSurfaces((all) => withTotal(all, "6"));
+  });
+  expect(words).toEqual(["now: Allow bash?", "next: 6 euros"]);
+});
+
+test("the review bar of a document says the change that a person moves to", async () => {
+  show(() => (
+    <DocumentEditor
+      aria-label="Report"
+      value={documentText}
+      onValueChange={() => {}}
+      changes={documentChanges}
+      onKeep={() => {}}
+      onUndo={() => {}}
+    />
+  ));
+  const next = await vi.waitFor(() => {
+    vi.advanceTimersByTime(1000);
+    const button = document.querySelectorAll<HTMLElement>(
+      ".culmen-document-editor__steps button",
+    )[1];
+    expect(button).toBeDefined();
+    return button!;
+  });
+  before = heard().length;
+  const words = await hear(() => next.click());
+  expect(words).toEqual([expect.stringMatching(/^next: .*Add a week at half of the customers/)]);
 });

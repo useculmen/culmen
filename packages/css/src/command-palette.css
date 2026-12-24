@@ -176,6 +176,15 @@
     }
   }
 
+  .culmen-command-palette__chosen {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   @media (forced-colors: active) {
     .culmen-command-palette__item[data-highlighted] {
       outline: var(--culmen-focus-ring-width) solid Highlight;

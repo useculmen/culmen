@@ -23,6 +23,10 @@ export interface AgentTool {
   description: string;
   inputSchema: JsonSchema;
   effect: ActionEffect;
+  offered?: {
+    summary: string;
+    check: (input: Record<string, unknown>) => readonly string[];
+  };
   run: (input: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<ToolResult>;
 }
 
@@ -56,6 +60,9 @@ export const messageOf = (cause: unknown) => (cause instanceof Error ? cause.mes
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 16));
 
+const lateTick = 50;
+const lateLimit = 60_000;
+
 const settle = async (isSettled: () => boolean, isWriting = () => false) => {
   for (let tries = 60; tries > 0 && !isSettled();) {
     if (!isWriting()) tries -= 1;
@@ -63,6 +70,12 @@ const settle = async (isSettled: () => boolean, isWriting = () => false) => {
   }
   return isSettled();
 };
+
+const aborted = (signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener("abort", () => resolve(), { once: true });
+  });
 
 const copy = <V>(value: V): V => {
   if (Array.isArray(value)) return value.map(copy) as V;
@@ -82,10 +95,15 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
   const offered = new Map<string, OfferedAction>();
   const states = new Map<string, { state: AppState<unknown>; users: Set<OfferedAction> }>();
   const listeners = new Set<() => void>();
+  const lateSaves = new Set<{ key: string; last: unknown }>();
   const takeTurn = createTurns();
 
   const notify = () => {
     for (const listener of listeners) listener();
+  };
+
+  const sawValue = (key: string, value: unknown) => {
+    for (const save of lateSaves) if (save.key === key) save.last = value;
   };
 
   const inTurn = async <T>(run: () => Promise<T>) => {
@@ -97,7 +115,14 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
     }
   };
 
-  const changeState = async <V>(action: OfferedAction, state: AppState<V>, value: V, by: Actor) => {
+  const changeState = async <V>(
+    action: OfferedAction,
+    state: AppState<V>,
+    value: V,
+    by: Actor,
+    signal: AbortSignal,
+    ended: AbortSignal,
+  ) => {
     const { key, label, read, write } = state;
     const before = copy(read());
     if (sameValue(before, value)) return undefined;
@@ -113,24 +138,55 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
       () => undefined,
       (cause: unknown) => ({ cause }),
     );
-    const landed = await settle(
-      () => !isUnchanged(),
+    const record = (previous: unknown) => {
+      const change = { target: appTarget, key, label, before: previous, after: copy(read()), by };
+      const users = states.get(key)?.users ?? new Set();
+      if ([...offered.values()].includes(action))
+        states.set(key, { state: state as AppState<unknown>, users: users.add(action) });
+      sawValue(key, change.after);
+      onChange(change);
+      return change;
+    };
+    const finish = async (change: ProposedChange) => {
+      const failed = await failure;
+      if (!failed) return;
+      if (await settle(() => sameValue(read(), change.before)))
+        onChange({ ...change, before: change.after, after: change.before });
+      throw failed.cause;
+    };
+    const watchLate = async () => {
+      const until = Date.now() + lateLimit;
+      const save: { key: string; last: unknown } = { key, last: before };
+      lateSaves.add(save);
+      try {
+        for (let wasWriting = true; wasWriting && !ended.aborted && Date.now() < until;) {
+          await new Promise((resolve) => setTimeout(resolve, lateTick));
+          wasWriting = isWriting;
+          const now = copy(read());
+          if (sameValue(now, save.last)) continue;
+          if (sameValue(now, value) || !isWriting) return await finish(record(save.last));
+          save.last = now;
+        }
+      } finally {
+        lateSaves.delete(save);
+      }
+    };
+    await settle(
+      () => !isUnchanged() || signal.aborted,
       () => isWriting,
     );
-    if (!landed) {
+    if (isUnchanged()) {
+      if (signal.aborted) {
+        watchLate().catch(() => undefined);
+        throw signal.reason;
+      }
       const failed = await failure;
       if (failed) throw failed.cause;
       throw new Error(`The app refused this change: ${label}.`);
     }
-    const change = { target: appTarget, key, label, before, after: copy(read()), by };
-    const users = states.get(key)?.users ?? new Set();
-    states.set(key, { state: state as AppState<unknown>, users: users.add(action) });
-    onChange(change);
-    const failed = await failure;
-    if (!failed) return change;
-    if (await settle(isUnchanged))
-      onChange({ ...change, before: change.after, after: change.before });
-    throw failed.cause;
+    const change = record(before);
+    await Promise.race([finish(change), aborted(signal)]);
+    return change;
   };
 
   return {
@@ -171,6 +227,10 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
         description: `${action.spec.summary}. ${dataNote}`,
         inputSchema: actionSchema(action.spec),
         effect: action.spec.effect,
+        offered: {
+          summary: action.spec.summary,
+          check: (input) => checkData(action.spec.inputs, input).map(({ message }) => message),
+        },
         run: async (given, { signal = ended } = {}) => {
           const changed: { label: string; before: unknown; after: unknown }[] = [];
           const waiting: { label: string; before: unknown; after: unknown }[] = [];
@@ -197,7 +257,7 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
               change: async (state, value) => {
                 const made = await inTurn(async () => {
                   mayChange();
-                  return changeState(action, state, value, by);
+                  return changeState(action, state, value, by, both, ended);
                 });
                 if (made)
                   changed.push({ label: made.label, before: made.before, after: made.after });
@@ -237,9 +297,10 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
         } catch (cause) {
           return { status: "rejected", message: messageOf(cause) };
         }
-        return (await settle(() => sameValue(state.read(), value)))
-          ? { status: "saved" }
-          : { status: "rejected", message: `The app refused this change: ${state.label}.` };
+        if (!(await settle(() => sameValue(state.read(), value))))
+          return { status: "rejected", message: `The app refused this change: ${state.label}.` };
+        sawValue(key, copy(state.read()));
+        return { status: "saved" };
       }),
   };
 };

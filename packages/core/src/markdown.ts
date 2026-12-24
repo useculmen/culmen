@@ -327,12 +327,14 @@ class BoundedLexer extends Lexer {
   }
 }
 
-const lex = (
+export type MarkdownLinks = Links;
+
+export const lexMarkdown = (
   source: string,
-  options: MarkdownOptions = {},
   links: Links = {},
+  options: MarkdownOptions = {},
   isStreaming = false,
-) => {
+): Token[] => {
   const lexer = new BoundedLexer(options, isStreaming);
   Object.assign(lexer.tokens.links, links);
   try {
@@ -345,7 +347,7 @@ const lex = (
 };
 
 export const parseMarkdown = (source: string, options?: MarkdownOptions): MarkdownBlock[] =>
-  blocks(lex(source, options));
+  blocks(lexMarkdown(source, {}, options));
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
@@ -450,7 +452,7 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
     const tail = source.slice(offset);
     const fence = done ? null : unclosedFence(tail, options);
     if (fence) return { settled, pending: [fence] };
-    const tokens = lex(tail, options, links, !done);
+    const tokens = lexMarkdown(tail, links, options, !done);
     const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
     if (last > 0) {
       const settling = tokens.slice(0, last);
@@ -476,7 +478,7 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
     return {
       settled,
       pending: blocks(
-        repaired === rest && last <= 0 ? tokens : lex(repaired, options, links, true),
+        repaired === rest && last <= 0 ? tokens : lexMarkdown(repaired, links, options, true),
       ),
     };
   };

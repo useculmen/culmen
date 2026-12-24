@@ -26,6 +26,7 @@ const changesAfterMount: Record<string, string> = {
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
     "says that rows are loading after mount, because a live region announces only changes",
   ".culmen-file-viewer": "loads the part that draws its kind of file after mount",
+  ".culmen-document-editor": "loads its editor after mount",
   ".culmen-gantt__ticks, .culmen-gantt__chart":
     "shows the periods that fit the measured width of its container",
   ".culmen-navigation-menu": "moves the open panel into its viewport",

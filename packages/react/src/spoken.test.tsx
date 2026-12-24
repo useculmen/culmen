@@ -1,0 +1,210 @@
+import { sharedAnnouncer } from "@culmen/core";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { AgentStatus } from "./agent-status/agent-status.tsx";
+import { ApprovalRequest } from "./approval-request/approval-request.tsx";
+import type { ApprovalTargetStatus } from "./approval-request/types.ts";
+import { Conversation } from "./conversation/conversation.tsx";
+import { Message } from "./message/message.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { mountWith } from "./story-support/mount.tsx";
+import { ToolCall } from "./tool-call/tool-call.tsx";
+
+let dispose = () => {};
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] }));
+
+afterEach(() => {
+  dispose();
+  vi.advanceTimersByTime(60_000);
+  Reflect.deleteProperty(document, Symbol.for("@culmen/core/announcer"));
+  vi.useRealTimers();
+  document.body.replaceChildren();
+});
+
+function show<T>(first: T, view: (given: T) => ReactNode) {
+  const changing = mountWith(first, view, document.body);
+  dispose = changing.dispose;
+  return changing.set;
+}
+
+const hear = async (change: () => unknown) => {
+  await change();
+  await Promise.resolve();
+  vi.advanceTimersByTime(60_000);
+  return sharedAnnouncer()
+    .history()
+    .map(({ text, priority }) => `${priority}: ${text}`);
+};
+
+test("a tool reports only trouble, and every step at the level full", async () => {
+  const set = show<"preparing" | "running" | "done" | "failed">("preparing", (status) => (
+    <ToolCall tool="search" status={status} />
+  ));
+  expect(await hear(() => set("running"))).toEqual([]);
+  expect(await hear(() => set("failed"))).toEqual(["next: search: Failed"]);
+  sharedAnnouncer().setLevel("full");
+  expect(await hear(() => set("done"))).toContain("next: search: Done");
+});
+
+test("two agents with the same status are read once, and two that differ each", async () => {
+  const set = show<"running" | "waiting" | "failed">("running", (status) => (
+    <>
+      <AgentStatus status={status} label={status === "failed" ? "Billing failed" : undefined} />
+      <AgentStatus status={status} label={status === "failed" ? "Search failed" : undefined} />
+    </>
+  ));
+  const waiting = await hear(() => set("waiting"));
+  expect(waiting).toHaveLength(1);
+  expect((await hear(() => set("failed"))).slice(1)).toEqual([
+    "next: Billing failed",
+    "next: Search failed",
+  ]);
+});
+
+test("a status that is over before its turn is not read", async () => {
+  const set = show<"running" | "waiting">("running", (status) => <AgentStatus status={status} />);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow drop_table to run?", { priority: "now" });
+    set("waiting");
+    await Promise.resolve();
+    set("running");
+  });
+  expect(words).toEqual(["now: Allow drop_table to run?"]);
+});
+
+const answer =
+  "The totals match for every month. I compared the invoices in the new table with the old one, month by month and customer by customer. Three invoices from March had a different rounding, so I read them again. None is missing.";
+
+const decide = { onApprove: () => {}, onDeny: () => {} };
+
+test("an approval goes first, and once, when everything changes together", async () => {
+  const set = show(false, (finished) => (
+    <>
+      <Conversation aria-label="Conversation">
+        <Message author="Agent" streaming={!finished}>
+          <p>{answer}</p>
+          <ToolCall tool="compare_totals" status={finished ? "done" : "running"} />
+        </Message>
+      </Conversation>
+      <AgentStatus status={finished ? "waiting" : "running"} />
+      <AgentStatus status={finished ? "waiting" : "running"} />
+      {finished && <ApprovalRequest title="Allow drop_table to run?" risk="high" {...decide} />}
+    </>
+  ));
+  const words = await hear(() => set(true));
+  expect(words[0]).toBe("now: Allow drop_table to run?");
+  expect(words.filter((line) => line.includes("Waiting for you"))).toHaveLength(1);
+  expect(words).toContainEqual(
+    expect.stringMatching(/^next: Agent: The totals match .* customer\. \d+ more words\.$/),
+  );
+  expect(words).toHaveLength(3);
+});
+
+test("an approval says its request, then once why it can no longer be allowed", async () => {
+  const set = show<ApprovalTargetStatus | undefined>(
+    undefined,
+    (status) =>
+      status && (
+        <ApprovalRequest title="Allow update_order to run?" targetStatus={status} {...decide} />
+      ),
+  );
+  const appeared = await hear(() => set("outdated"));
+  expect(appeared).toEqual([
+    "now: Allow update_order to run?",
+    expect.stringMatching(/^next: You can't allow this, because what it is about has changed\./),
+  ]);
+  const target = document.querySelector(".culmen-approval-request__target")!;
+  expect(target.getAttribute("aria-live")).toBe("off");
+  const both = await hear(() => set("missing"));
+  expect(both.slice(appeared.length)).toEqual([
+    "next: You can't allow this, because what it is about is gone.",
+  ]);
+  expect(await hear(() => set("current"))).toEqual(both);
+});
+
+test("a second request with the same title is read", async () => {
+  const set = show(1, (id) => <ApprovalRequest key={id} title="Allow bash?" {...decide} />);
+  await hear(() => {});
+  expect(await hear(() => set(2))).toEqual(["now: Allow bash?", "now: Allow bash?"]);
+});
+
+test("a response is silent while it streams, and read in full at the level full", async () => {
+  const set = show({ text: "The totals", streaming: true }, ({ text, streaming }) => (
+    <Conversation aria-label="Conversation">
+      <Message author="Agent" streaming={streaming}>
+        <p>{text}</p>
+        <button type="button">Copy</button>
+      </Message>
+    </Conversation>
+  ));
+  expect(await hear(() => set({ text: answer, streaming: true }))).toEqual([]);
+  sharedAnnouncer().setLevel("full");
+  expect(await hear(() => set({ text: answer, streaming: false }))).toEqual([
+    `next: Agent: ${answer}`,
+  ]);
+});
+
+test("every response is read when several finish or a prompt waits below", async () => {
+  const set = show(false, (done) => (
+    <Conversation aria-label="Conversation">
+      <Message author="Ada" streaming={!done}>
+        First
+      </Message>
+      <Message author="Ben" streaming={!done}>
+        <pre>let a</pre>
+      </Message>
+      <Message author="You" from="user">
+        Next prompt
+      </Message>
+      {done && (
+        <Message author="Cal" streaming>
+          Third
+        </Message>
+      )}
+    </Conversation>
+  ));
+  expect(await hear(() => set(true))).toEqual(["next: Ada: First", "next: Ben: Code"]);
+});
+
+test("a message from someone else is read, and the person's own is not", async () => {
+  const own = { from: "user", text: "Compare them" } as const;
+  const other = { from: "person", text: "On it" } as const;
+  const older = { from: "person", text: "Older" } as const;
+  const set = show<readonly { from: "user" | "person"; text: string }[]>([], (messages) => (
+    <Conversation aria-label="Conversation">
+      {messages.map(({ from, text }) => (
+        <Message key={text} author="Ada" from={from}>
+          {text}
+        </Message>
+      ))}
+    </Conversation>
+  ));
+  expect(await hear(() => set([own]))).toEqual([]);
+  expect(await hear(() => set([own, other]))).toEqual(["next: Ada: On it"]);
+  expect(await hear(() => set([older, own, other]))).toEqual(["next: Ada: On it"]);
+});
+
+const attach = (...names: string[]) => {
+  const files = new DataTransfer();
+  for (const name of names) files.items.add(new File(["a"], name));
+  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  input.files = files.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+test("a refused file is read once, and not when the notice goes before its turn", async () => {
+  show(null, () => (
+    <PromptInput aria-label="Prompt" accept=".txt" attachable onSubmit={() => {}} />
+  ));
+  const refusal = "next: run.exe is not a file type that can be attached.";
+  expect(await hear(() => attach("run.exe"))).toEqual([refusal]);
+  await hear(() => attach("a.txt"));
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    attach("run.exe");
+    await Promise.resolve();
+    attach("b.txt");
+  });
+  expect(words).toEqual([refusal, "now: Allow bash?"]);
+});

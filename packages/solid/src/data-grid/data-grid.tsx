@@ -16,6 +16,7 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import {
   createChange,
   dataGridMessages,
+  isSafeUrl,
   keepEqual,
   type ChangeDetails,
   type Reference,
@@ -60,6 +61,7 @@ type DataGridSpecProps = SpecProps<typeof spec>;
 
 export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   cell?: (value: unknown, row: T) => JSX.Element;
+  href?: (row: T) => string | undefined;
 }
 
 export interface DataGridProps<T extends object> extends DataGridSpecProps, ReferenceProps {
@@ -84,6 +86,12 @@ export interface DataGridProps<T extends object> extends DataGridSpecProps, Refe
 
 const toSorts = (sort: DataTableSort | null | undefined) =>
   sort === undefined ? undefined : sort ? [sort] : [];
+
+const isDrawnByCell = <T extends object>({ cell, href }: DataGridColumnProps<T>) =>
+  cell !== undefined || href !== undefined;
+
+const linkIn = (element: Element | null | undefined) =>
+  element?.querySelector<HTMLAnchorElement>(".culmen-data-grid__link");
 
 const quietKeys = ["Tab", "Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Escape"];
 
@@ -412,6 +420,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       if (!event.repeat) refer("cells", event);
       return;
     }
+    const isPlain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    const link =
+      event.key === "Enter" && isPlain && !grid.state().editor
+        ? linkIn(cellElement(grid.state().active))
+        : undefined;
+    if (link) {
+      event.preventDefault();
+      if (!event.repeat) link.click();
+      return;
+    }
     const pressed = grid.press(event, changeOf(event), isRtl());
     if (pressed === "done" || pressed === "held") event.preventDefault();
     if (pressed === "held") return;
@@ -422,7 +440,8 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const onFocusIn = (event: FocusEvent) => {
     holdsFocus = true;
     const cell = cellOf(event);
-    if (!cell || grid.activate(cell, changeFrom("cell-edit", event))) return;
+    const isLink = (event.target as Element).matches(".culmen-data-grid__link");
+    if (!cell || (grid.activate(cell, changeFrom("cell-edit", event)) && !isLink)) return;
     flush();
     focusActive();
   };
@@ -647,7 +666,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       const found = row();
       const all = columns();
       const shown = all.map((column) =>
-        column.cell
+        isDrawnByCell(column)
           ? null
           : found
             ? text()(column, shownValue(column, found, rowDrafts(), rowStaged()), found.data)
@@ -677,9 +696,18 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
             const status = () => cellStatus(rowDrafts(), column.key, rowStaged()?.get(column.key));
             const content = () => {
               const found = row();
-              return (
-                found &&
-                column.cell!(shownValue(column, found, rowDrafts(), rowStaged()), found.data)
+              if (!found) return undefined;
+              const value = shownValue(column, found, rowDrafts(), rowStaged());
+              const drawn = column.cell
+                ? column.cell(value, found.data)
+                : text()(column, value, found.data);
+              const href = column.href?.(found.data);
+              return href !== undefined && isSafeUrl(href) ? (
+                <a class="culmen-data-grid__link" href={href} tabindex="-1" draggable="false">
+                  {drawn}
+                </a>
+              ) : (
+                drawn
               );
             };
             return (
@@ -704,7 +732,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                 aria-selected={isSelected(at()) ? "true" : undefined}
                 style={inset(column)}
               >
-                {column.cell && content()}
+                {isDrawnByCell(column) && content()}
               </div>
             );
           }}

@@ -1,18 +1,12 @@
 "use client";
 
-import { watchHint } from "@culmen/core/controls";
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import { flushSync } from "react-dom";
+import { useMemo } from "react";
 import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
 import { mergeRefs } from "../refs.ts";
-import type { IconButtonProps, IconTooltipProps } from "./types.ts";
-
-interface Hint {
-  Tip: ComponentType<IconTooltipProps>;
-  anchor: HTMLElement;
-}
+import { useHint } from "./hint.tsx";
+import type { IconButtonProps } from "./types.ts";
 
 export function IconButton({
   variant = "ghost",
@@ -23,33 +17,8 @@ export function IconButton({
   ref,
   ...rest
 }: IconButtonProps) {
-  const own = useRef<HTMLButtonElement>(null);
-  const attach = useMemo(() => mergeRefs(own, ref), [ref]);
-  const [hint, setHint] = useState<Hint>();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const anchor = own.current!;
-    let loaded = false;
-    let wanted = false;
-    const unwatch = watchHint(anchor, (shown) => {
-      wanted = shown;
-      if (!shown || loaded) {
-        setOpen(shown);
-        return;
-      }
-      void import("./icon-tooltip.tsx").then(({ IconTooltip }) => {
-        if (!wanted) return;
-        loaded = true;
-        flushSync(() => setHint({ Tip: IconTooltip, anchor }));
-        setOpen(true);
-      });
-    });
-    return () => {
-      wanted = false;
-      unwatch();
-      setOpen(false);
-    };
-  }, []);
+  const { anchor, tip } = useHint<HTMLButtonElement>(tooltip || rest["aria-label"]);
+  const attach = useMemo(() => mergeRefs(anchor, ref), [anchor, ref]);
   return (
     <>
       <Button
@@ -61,14 +30,7 @@ export function IconButton({
       >
         <Icon icon={icon} size={size} decorative />
       </Button>
-      {tooltip !== false && hint && (
-        <hint.Tip
-          anchor={hint.anchor}
-          open={open}
-          onClose={() => setOpen(false)}
-          text={tooltip || rest["aria-label"]}
-        />
-      )}
+      {tooltip !== false && tip}
     </>
   );
 }

@@ -14,6 +14,7 @@ export default defineSpec({
     "culmenCatalogs from @culmen/solid/a2ui-catalog adds Culmen's own components, taken from their specs. Each one loads when a surface first shows it. createA2uiCatalog writes the definition to send to the agent.",
     "A binding or a check can call a function that only the agent has. Each such call sends its arguments, which can hold what the person is typing, before the person submits anything. An error in a binding or a check can reveal what the person types too. So the surface sends neither unless agentFunctions is on. What the person presses is always sent.",
     "Every message for the agent goes to onMessage: actions, function calls and errors. Send what onMessage gets, and pass what the agent sends to receiveA2uiMessage.",
+    "To keep a surface as a page of the app, pass it to a2uiSource from @culmen/core/adapters/a2ui-source with the specs from loadA2uiSpecs. It returns the source of a Solid or React component as text, with a callback for each press, and notes on what differs. The text comes from an agent, so read it before you use it. Load a2uiSource with import() when a person asks for it, because it holds a Markdown parser.",
   ],
   parts: {
     root: { element: "div" },

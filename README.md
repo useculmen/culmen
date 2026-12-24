@@ -33,6 +33,10 @@ Render components inside an element with the `culmen` class, best on `<html>`. E
 
 Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
 
+## Example apps
+
+[`apps`](apps) holds two whole apps to run, read and copy from: an operations desk and an AI chat.
+
 ## Development
 
 Culmen needs Node.js 26 and pnpm 12.
@@ -54,6 +58,7 @@ pnpm check
 | `pnpm storybook`         | Opens the Solid Storybook with every component                               |
 | `pnpm test:engines`      | Runs the browser tests in Chromium, Firefox and WebKit                       |
 | `pnpm screenshots`       | Retakes changed story screenshots in the Playwright container (needs Docker) |
+| `pnpm build:packed-apps` | Builds the example apps against packed packages, as a customer would         |
 | `pnpm format`            | Formats every file with Oxfmt                                                |
 | `pnpm changeset`         | Records a change to a package for its next release                           |
 

@@ -3,15 +3,7 @@
 import { attachmentsMessages, formatFileSize, type Attachment } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
 import { closeIcon, fileTypeIcon } from "@culmen/icons";
-import {
-  Fragment,
-  useEffectEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { classes } from "../classes.ts";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
@@ -37,13 +29,6 @@ export function Attachments({
   const uploading = useRef<ReadonlySet<string>>(new Set());
   const removing = useRef<{ id: string; neighbors: (string | undefined)[] }>(undefined);
 
-  const outcome = useEffectEvent(({ name, status, error }: Attachment) => {
-    if (status !== "failed") return t("attachments.uploaded", { name });
-    return error
-      ? t("attachments.failed", { name, reason: error })
-      : t("attachments.failedWithoutReason", { name });
-  });
-
   const meta = ({ size, status, error, progress }: Attachment) => {
     if (status === "failed") return error || t("attachments.error");
     if (status !== "uploading") return formatFileSize(size, locale);
@@ -56,11 +41,16 @@ export function Attachments({
     const isUploading = ({ status }: Attachment) => status === "uploading";
     const outcomes = attachments
       .filter((attachment) => !isUploading(attachment) && uploading.current.has(attachment.id))
-      .map((attachment) => outcome(attachment));
+      .map(({ name, status, error }) => {
+        if (status !== "failed") return t("attachments.uploaded", { name });
+        return error
+          ? t("attachments.failed", { name, reason: error })
+          : t("attachments.failedWithoutReason", { name });
+      });
     uploading.current = new Set(attachments.filter(isUploading).map((attachment) => attachment.id));
     if (outcomes.length > 0)
       setAnnouncement((last) => ({ count: (last?.count ?? 0) + 1, outcomes }));
-  }, [attachments]);
+  }, [attachments, t]);
 
   useLayoutEffect(() => {
     const ids = attachments.map((attachment) => attachment.id);

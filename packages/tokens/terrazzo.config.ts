@@ -18,6 +18,7 @@ const tailwindNamespaces: [prefix: string, namespace: string | undefined][] = [
   ["font.family.", "font"],
   ["font.size.", "text"],
   ["font.weight.", "font-weight"],
+  ["font.letter-spacing.", "tracking"],
   ["font.line-height.", "leading"],
   ["shadow.", "shadow"],
   ["duration.", "transition-duration"],

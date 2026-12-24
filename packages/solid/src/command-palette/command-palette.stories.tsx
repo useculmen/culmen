@@ -1,6 +1,12 @@
 import "@culmen/css/command-palette.css";
+import "@culmen/css/stack.css";
+import "@culmen/css/text.css";
+import { createOperator, defineAction, type Operator } from "@culmen/core/engines/bridge";
 import spec from "@culmen/core/specs/command-palette";
+import { createSignal, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Stack } from "../stack/stack.tsx";
+import { Text } from "../text/text.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 
 const meta = {
@@ -73,3 +79,62 @@ export const ServerSearch: Story = {
 };
 
 export const Open: Story = { args: { inline: true, defaultOpen: true } };
+
+export const WordsToActions: Story = {
+  args: { inline: true, defaultOpen: true, defaultQuery: "make it dark and big" },
+  render: (args) => {
+    const [theme, setTheme] = createSignal("Light");
+    const [size, setSize] = createSignal(14);
+    const [operator, setOperator] = createSignal<Operator>();
+    onSettled(() => {
+      const created = createOperator();
+      created.offer({
+        setTheme: defineAction(
+          {
+            summary: "Change the theme",
+            inputs: {
+              theme: {
+                type: "option",
+                options: ["Light", "Dark"],
+                required: true,
+                holds: "The theme",
+              },
+            },
+            effect: "change",
+          },
+          (inputs, { change }) =>
+            change({ key: "theme", label: "Theme", read: theme, write: setTheme }, inputs.theme),
+        ),
+        setTextSize: defineAction(
+          {
+            summary: "Change the text size",
+            inputs: { size: { type: "number", required: true, holds: "The size in pixels" } },
+            effect: "change",
+          },
+          (inputs, { change }) =>
+            change({ key: "size", label: "Text size", read: size, write: setSize }, inputs.size),
+        ),
+      });
+      setOperator(() => created);
+      return () => created.destroy();
+    });
+    return (
+      <Stack gap="4">
+        <Text>
+          {theme()} theme, {size()} pixels
+        </Text>
+        <CommandPalette
+          {...args}
+          model={{
+            tools: () => operator()?.agent({ id: "assistant", name: "Assistant" }).tools() ?? [],
+            choose: () =>
+              Promise.resolve([
+                { name: "setTheme", input: { theme: "Dark" } },
+                { name: "setTextSize", input: { size: 18 } },
+              ]),
+          }}
+        />
+      </Stack>
+    );
+  },
+};

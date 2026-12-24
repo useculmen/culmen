@@ -889,7 +889,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await vi.waitFor(() =>
         expect(error()?.textContent).toBe("run.exe is not a file type that can be attached."),
       );
-      expect(error()!.getAttribute("role")).toBe("alert");
+      expect(error()!.getAttribute("role")).toBe("status");
       expect(
         onReject.mock.lastCall![0].map(({ file, reason }: AttachmentRejection<File>) => [
           file.name,

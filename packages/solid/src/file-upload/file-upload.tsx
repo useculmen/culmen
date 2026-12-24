@@ -23,6 +23,7 @@ import { Field } from "../field/field.tsx";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 
 type FileUploadSpecProps = SpecProps<typeof spec>;
 
@@ -225,7 +226,12 @@ export function FileUpload(props: FileUploadProps) {
                   <Show when={merged.status?.(file)?.error}>
                     {(problem) => (
                       <span class="culmen-file-upload__problem">
-                        <span role="alert">{problem()}</span>
+                        <span
+                          role="status"
+                          ref={createNotice(undefined, () => `${relativePath(file)}: ${problem()}`)}
+                        >
+                          {problem()}
+                        </span>
                         <Show when={merged.onRetry}>
                           <button
                             class="culmen-button"

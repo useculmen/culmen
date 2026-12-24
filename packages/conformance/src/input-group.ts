@@ -68,6 +68,13 @@ export function describeInputGroup(render: Render<InputGroupContract>, { scripte
       expect(mount({ size: "sm" }).getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
     });
 
+    test("keeps room to type in a row that does not stretch it", () => {
+      const input = mount();
+      const row = input.closest("body > *") as HTMLElement;
+      row.style.cssText = "display: flex; align-items: start;";
+      expect(input.getBoundingClientRect().width).toBeGreaterThan(100);
+    });
+
     test.runIf(scripted)("reports each typed value", async () => {
       const onValueChange = vi.fn();
       await userEvent.type(mount({ onValueChange }), "ada");

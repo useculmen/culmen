@@ -49,12 +49,12 @@ test("renders the title at the level the outline needs", () => {
 test("draws a whole card from its props, without the parts it does not need", () => {
   const container = document.body.appendChild(document.createElement("div"));
   const dispose = mount(
-    <Card title="Plan" footer="Buy">
+    <Card title="Plan" headingLevel={2} footer="Buy">
       Details
     </Card>,
     container,
   );
-  expect(container.querySelector("h3")!.textContent).toBe("Plan");
+  expect(container.querySelector("h2")!.textContent).toBe("Plan");
   expect(container.querySelector(".culmen-card__description")).toBeNull();
   expect(container.querySelector(".culmen-card__content")!.textContent).toBe("Details");
   expect(container.querySelector(".culmen-card__footer")!.textContent).toBe("Buy");

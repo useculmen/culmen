@@ -139,8 +139,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       onSelectionChange: (ids, details) => {
         props.onSelectionChange?.(ids, details);
         if (details.canceled) return;
-        if (props.bulkActions || props.selectAllRows)
-          setStatus(t("dataTable.selectedCount", { count: ids.length }));
+        setStatus(t("dataTable.selectedCount", { count: ids.length }));
       },
       onPaginationChange: ({ page, pageSize }, details) => {
         if (page !== undefined) props.onPageChange?.(page, details);

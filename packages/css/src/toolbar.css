@@ -23,6 +23,11 @@
       align-items: stretch;
     }
 
+    & [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
     & [aria-pressed="true"] {
       background: var(--culmen-color-accent-subtle);
       color: var(--culmen-color-accent-text);

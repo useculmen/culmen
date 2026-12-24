@@ -41,12 +41,13 @@ const parts = {
 
 export interface CardProps extends Omit<CardPartProps, "title"> {
   title?: JSX.Element;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   description?: JSX.Element;
   footer?: JSX.Element;
 }
 
 function WholeCard(props: CardProps) {
-  const rest = omit(props, "title", "description", "footer", "children");
+  const rest = omit(props, "title", "headingLevel", "description", "footer", "children");
   const title = children(() => props.title);
   const description = children(() => props.description);
   const content = children(() => props.children);
@@ -56,7 +57,7 @@ function WholeCard(props: CardProps) {
       <Show when={isShown(title()) || isShown(description())}>
         <parts.Header>
           <Show when={isShown(title())}>
-            <Title>{title()}</Title>
+            <Title level={props.headingLevel ?? 3}>{title()}</Title>
           </Show>
           <Show when={isShown(description())}>
             <Description>{description()}</Description>

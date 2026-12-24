@@ -1,0 +1,600 @@
+import "@culmen/tokens/theme.css";
+import spec from "@culmen/core/specs/document-editor";
+import type { ChangeDetails } from "@culmen/core";
+import type { DocumentChange, DocumentChangeReason } from "@culmen/core/engines/document";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
+import { renderMarkup, structure, type Structure } from "./markup.ts";
+import { expectNoAxeViolations } from "./overlay.ts";
+import { documentChanges, documentText } from "./samples/document.ts";
+
+export interface DocumentEditorContract {
+  "aria-label": string;
+  class?: string;
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  readOnly?: boolean;
+  changes?: readonly DocumentChange[];
+  resolveImage?: (src: string) => string | null;
+  uploadImage?: (file: File) => Promise<string>;
+  onValueChange?: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
+  onKeep?: (ids: readonly string[], details: ChangeDetails) => void;
+  onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
+}
+
+export type Render = (props: DocumentEditorContract, container: HTMLElement) => () => void;
+
+export type RenderLive = (
+  props: DocumentEditorContract,
+  container: HTMLElement,
+) => { update: (props: Partial<DocumentEditorContract>) => void; dispose: () => void };
+
+export const renderDocumentEditorMarkup: Render = (props, container) =>
+  renderMarkup(spec)(
+    { "aria-label": props["aria-label"], ...(props.class && { class: props.class }) },
+    container,
+  );
+
+const ignored = new Set(["data-slot", "data-orientation", "aria-orientation", "translate"]);
+
+const contract = (node: Structure): Structure => ({
+  ...node,
+  attributes: Object.fromEntries(
+    Object.entries(node.attributes).filter(([name]) => !ignored.has(name)),
+  ),
+  children: node.children.map(contract),
+});
+
+const isMac = /Mac/.test(navigator.platform);
+const withMod = (key: string) => (isMac ? `{Meta>}${key}{/Meta}` : `{Control>}${key}{/Control}`);
+
+const change = (id: string, before: string, after: string): DocumentChange => ({
+  id,
+  before,
+  after,
+  by: { kind: "agent", id: "planner", name: "Planner" },
+});
+
+const paste = (field: HTMLElement, data: Record<string, string>) => {
+  const transfer = new DataTransfer();
+  for (const [type, text] of Object.entries(data)) transfer.setData(type, text);
+  field.dispatchEvent(clipboardEvent("paste", transfer));
+};
+
+const pasteFile = (field: HTMLElement, name: string) => {
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(["x"], name, { type: "image/png" }));
+  field.dispatchEvent(clipboardEvent("paste", transfer));
+};
+
+const dot = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+const options = () =>
+  [...document.querySelectorAll("[role=option]")].map(({ textContent }) => textContent);
+
+const wordItem = (level: number, name: string) =>
+  `<p style="mso-list:l0 level${level} lfo1"><span style="mso-list:Ignore">·</span>${name}</p>`;
+
+const input = (label: string) =>
+  vi.waitFor(() => {
+    const found = [...document.querySelectorAll("label")].find(
+      ({ textContent }) => textContent === label,
+    )?.control;
+    if (!found) throw new Error(`no ${label}`);
+    return found;
+  });
+
+const named = (name: string) =>
+  vi.waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>("button, [role^=menuitem], input"),
+    ].find((element) => (element.getAttribute("aria-label") ?? element.textContent) === name);
+    if (!found) throw new Error(`no ${name}`);
+    return found;
+  });
+
+const press = async (name: string) => userEvent.click(await named(name));
+
+const caretAfter = (field: HTMLElement, text: string) => {
+  const nodes = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
+  while (nodes.nextNode()) {
+    const at = nodes.currentNode.textContent!.indexOf(text);
+    if (at === -1) continue;
+    field.focus();
+    getSelection()!.collapse(nodes.currentNode, at + text.length);
+    return;
+  }
+  throw new Error(`no ${text}`);
+};
+
+const select = (field: HTMLElement, text: string) => {
+  caretAfter(field, text);
+  const { focusNode, focusOffset } = getSelection()!;
+  getSelection()!.setBaseAndExtent(focusNode!, focusOffset - text.length, focusNode!, focusOffset);
+};
+
+const address = () =>
+  vi.waitFor(() =>
+    document.querySelector<HTMLInputElement>(".culmen-document-editor__form input")!,
+  );
+
+const settled = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+const host = () => {
+  const element = document.createElement("main");
+  element.style.cssText =
+    "inline-size: 44rem; max-inline-size: 100%; background: var(--culmen-color-bg-canvas)";
+  document.body.append(element);
+  return element;
+};
+
+const ready = async (container: HTMLElement) => {
+  await vi.waitFor(() =>
+    expect(container.querySelector("[role=textbox][contenteditable]")).not.toBeNull(),
+  );
+  return {
+    root: container.querySelector<HTMLElement>(".culmen-document-editor")!,
+    field: container.querySelector<HTMLElement>("[role=textbox]")!,
+  };
+};
+
+export function describeDocumentEditor(render: Render, renderLive?: RenderLive) {
+  const disposers: (() => void)[] = [];
+  document.body.classList.add("culmen");
+
+  const mount = (props: Partial<DocumentEditorContract> = {}) => {
+    const container = host();
+    disposers.push(render({ "aria-label": "Notes", ...props }, container));
+    return ready(container);
+  };
+
+  const live = async (props: Partial<DocumentEditorContract> = {}) => {
+    const container = host();
+    const seen: { value: string; details: ChangeDetails<DocumentChangeReason> }[] = [];
+    const kept: { ids: readonly string[]; reason: string }[] = [];
+    const undone: { ids: readonly string[]; reason: string }[] = [];
+    let waiting = props.changes ?? [];
+    const drop = (ids: readonly string[]) => {
+      waiting = waiting.filter(({ id }) => !ids.includes(id));
+      rendered.update({ changes: waiting });
+    };
+    const rendered = renderLive!(
+      {
+        "aria-label": "Notes",
+        ...props,
+        onValueChange: (value, details) => {
+          seen.push({ value, details });
+          if (props.value !== undefined) rendered.update({ value });
+        },
+        onKeep: (ids, { reason }) => {
+          kept.push({ ids, reason });
+          drop(ids);
+        },
+        onUndo: (ids, { reason }) => {
+          undone.push({ ids, reason });
+          drop(ids);
+        },
+      },
+      container,
+    );
+    disposers.push(rendered.dispose);
+    const parts = await ready(container);
+    const text = () => seen.at(-1)?.value ?? props.value ?? props.defaultValue ?? "";
+    return { ...parts, ...rendered, seen, kept, undone, text };
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  describe("DocumentEditor", () => {
+    test.each(["light", "dark"])("passes axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      await mount({
+        defaultValue: documentText,
+        changes: documentChanges,
+        onKeep: () => {},
+        onUndo: () => {},
+      });
+      await expectNoAxeViolations();
+    });
+
+    test("renders the markup in the spec", async () => {
+      const { root } = await mount();
+      const expected = document.createElement("div");
+      disposers.push(renderDocumentEditorMarkup({ "aria-label": "Notes" }, expected));
+      expect(contract(structure(root))).toEqual(contract(structure(expected.firstElementChild!)));
+    });
+
+    test("defines every documented CSS variable and forwards class to the root", async () => {
+      const { root } = await mount({ class: "app-class" });
+      const style = getComputedStyle(root);
+      for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");
+      expect(root.classList.contains("app-class")).toBe(true);
+    });
+  });
+
+  if (!renderLive) return;
+
+  describe("DocumentEditor editing", () => {
+    test("reports typed text as Markdown and leaves the other lines as they were", async () => {
+      const value = "Title\n=====\n\n* one\n* two\n\n\nLast  \nline\n";
+      const { field, seen, text } = await live({ value });
+      caretAfter(field, "one");
+      await userEvent.keyboard(" more");
+      expect(text()).toBe(value.replace("one", "one more"));
+      expect(seen[0]!.details).toMatchObject({ reason: "input-change", source: "keyboard" });
+    });
+
+    test("turns Markdown typed at the start of a line or around words into formatting", async () => {
+      const { field, text } = await live();
+      await userEvent.click(field);
+      await userEvent.keyboard("## Plan{Enter}- first{Enter}**bold** word");
+      expect(field.querySelector("h2")!.textContent).toBe("Plan");
+      expect(field.querySelectorAll("li")).toHaveLength(2);
+      expect(text()).toBe("## Plan\n\n- first\n- **bold** word");
+    });
+
+    test("formats with the toolbar, which keeps the focus in the text", async () => {
+      const { field, text } = await live({ value: "One word here" });
+      select(field, "word");
+      await press("Bold");
+      expect(text()).toBe("One **word** here");
+      expect(document.activeElement).toBe(field);
+      expect((await named("Bold")).getAttribute("aria-pressed")).toBe("true");
+      await userEvent.keyboard(withMod("b"));
+      expect(text()).toBe("One word here");
+    });
+
+    test("changes the kind of text in a menu and goes back to the text", async () => {
+      const { field, text } = await live({ value: "Steps" });
+      caretAfter(field, "Steps");
+      await press("Kind of text: Text");
+      await press("Heading 2");
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      expect(text()).toBe("## Steps");
+      await named("Kind of text: Heading 2");
+    });
+
+    test("adds, changes and removes a link, and refuses an address that runs code", async () => {
+      const { field, text } = await live({ value: "Read the report" });
+      select(field, "report");
+      await userEvent.keyboard(withMod("k"));
+      await vi.waitFor(async () => expect(document.activeElement).toBe(await address()));
+      const panel = document.querySelector(".culmen-popover")!.getBoundingClientRect();
+      expect(panel.top).toBeGreaterThanOrEqual(
+        field.querySelector("p")!.getBoundingClientRect().bottom,
+      );
+      await userEvent.keyboard("javascript:alert(1){Enter}");
+      expect(text()).toBe("Read the report");
+      expect((await address()).getAttribute("aria-invalid")).toBe("true");
+      await userEvent.fill(await address(), "https://example.com/r");
+      await userEvent.keyboard("{Enter}");
+      expect(text()).toBe("Read the [report](https://example.com/r)");
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      await press("Link");
+      await press("Remove link");
+      expect(text()).toBe("Read the report");
+    });
+
+    test("adds a table and changes its rows", async () => {
+      const { field, text } = await live();
+      await userEvent.click(field);
+      await press("Insert a table");
+      await userEvent.keyboard("Name{Tab}Seats{Enter}4");
+      expect(field.querySelectorAll("tr")).toHaveLength(3);
+      await press("Change the table");
+      await press("Delete the row");
+      expect(field.querySelectorAll("tr")).toHaveLength(2);
+      expect(text()).toContain("| Name | Seats |");
+    });
+
+    test("ticks a task without touching its text", async () => {
+      const { field, text } = await live({ value: "- [ ] Call Tom\n- [x] Write" });
+      await userEvent.click(field.querySelector("input")!);
+      expect(text()).toBe("- [x] Call Tom\n- [x] Write");
+    });
+
+    test("adds a table from the menu that / opens, in one undo step", async () => {
+      const { field: page, text } = await live();
+      await userEvent.click(page);
+      await userEvent.keyboard("/");
+      await vi.waitFor(() => expect(options()).toContain("Heading 2"));
+      await userEvent.keyboard("tab");
+      await vi.waitFor(() => expect(options()).toEqual(["Table"]));
+      await userEvent.keyboard("{Enter}");
+      expect(page.querySelectorAll("th")).toHaveLength(3);
+      expect(text()).not.toContain("/");
+      await userEvent.keyboard(withMod("z"));
+      expect(text()).toBe("/tab");
+    });
+
+    test("leaves / alone inside a line and in code", async () => {
+      const { field: page } = await live({ value: "this and\n\n```\ncode\n```\n" });
+      await userEvent.click(page);
+      caretAfter(page, "and");
+      await userEvent.keyboard("/or");
+      caretAfter(page, "code");
+      await userEvent.keyboard("{Enter}/");
+      await settled();
+      expect(options()).toEqual([]);
+    });
+
+    test("adds an image with its description, and refuses an address it cannot show", async () => {
+      const { field: page, text } = await live({ value: "" });
+      await userEvent.click(page);
+      await press("Image");
+      await userEvent.fill(await input("Address"), "javascript:alert(1)");
+      await userEvent.fill(await input("Description"), "A chart");
+      await press("Add");
+      await vi.waitFor(() => expect(document.body.textContent).toContain("starts with https://"));
+      await userEvent.fill(await input("Address"), "https://example.com/a.png");
+      await press("Add");
+      expect(text()).toBe("![A chart](https://example.com/a.png)");
+      await vi.waitFor(() => expect(document.activeElement).toBe(page));
+    });
+
+    test("uploads a pasted image and says when that fails", async () => {
+      const uploadImage = vi
+        .fn<(file: File) => Promise<string>>()
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValue("/files/chart.png");
+      const { field: page, text } = await live({ value: "", uploadImage });
+      page.focus();
+      pasteFile(page, "chart.png");
+      await userEvent.fill(await input("Description"), "A chart");
+      await press("Add");
+      await vi.waitFor(() => expect(document.body.textContent).toContain("wasn't uploaded"));
+      await press("Add");
+      await vi.waitFor(() => expect(text()).toBe("![A chart](/files/chart.png)"));
+      expect(uploadImage.mock.calls.map(([{ name }]) => name)).toEqual(["chart.png", "chart.png"]);
+    });
+
+    test.each([
+      ["while it closes", false],
+      ["after it closed", true],
+    ])("drops the upload of a closed panel that opens again %s", async (_, waits) => {
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const { field: page, text } = await live({ value: "", uploadImage: () => promise });
+      await userEvent.click(page);
+      await press("Image");
+      await input("Address");
+      await userEvent.upload(
+        document.querySelector<HTMLInputElement>("input[type=file]")!,
+        new File(["x"], "chart.png", { type: "image/png" }),
+      );
+      await press("Add");
+      await userEvent.keyboard("{Escape}");
+      if (waits) await vi.waitFor(() => expect(document.querySelector("form")).toBeNull());
+      await press("Image");
+      const description = await input("Description");
+      resolve("/files/chart.png");
+      await settled();
+      expect(text()).toBe("");
+      expect(description).toBeVisible();
+    });
+
+    test("moves an image dragged inside the text when the browser adds a file of it", async () => {
+      const uploadImage = vi.fn<(file: File) => Promise<string>>();
+      const { field: page, text } = await live({
+        value: "![Ours](/ours.png)\n\nEnd.",
+        resolveImage: () => dot,
+        uploadImage,
+      });
+      const dataTransfer = new DataTransfer();
+      const drag = (type: string, target: Element) => {
+        const { left, right, top, height } = target.getBoundingClientRect();
+        const clientX = type === "drop" ? right - 1 : left + 1;
+        const at = { clientX, clientY: top + height / 2 };
+        const init = { bubbles: true, cancelable: true, dataTransfer, ...at };
+        target.dispatchEvent(new DragEvent(type, init));
+      };
+      drag("dragstart", page.querySelector("img:not([class])")!);
+      dataTransfer.items.add(new File(["x"], "ours.png", { type: "image/png" }));
+      drag("drop", page.querySelector("p:last-of-type")!);
+      await settled();
+      expect(text()).toBe("End.![Ours](/ours.png)");
+      expect(document.querySelector("input[type=file]")).toBeNull();
+    });
+
+    test("loads only the images that the app allows, and none that an agent suggests", async () => {
+      const { field: page } = await live({
+        value: "![Ours](/ours.png) and ![Theirs](https://example.com/b.png)\n\nEnd.",
+        resolveImage: (src) => (src.startsWith("/") ? dot : null),
+        changes: [change("a", "End.", "End. ![New](/new.png)")],
+      });
+      expect(
+        [...page.querySelectorAll<HTMLImageElement>("img:not([class])")].map(({ alt }) => alt),
+      ).toEqual(["Ours"]);
+      expect(page.textContent).toContain("Theirs");
+      expect(page.querySelector("ins")!.textContent).toContain("New");
+    });
+
+    test("reads a list pasted from Word", async () => {
+      const { field: page, text } = await live({ value: "" });
+      await userEvent.click(page);
+      paste(page, {
+        "text/html": wordItem(1, "one") + wordItem(2, "two"),
+        "text/plain": "one two",
+      });
+      expect(text()).toBe("- one\n   - two");
+    });
+
+    test("reads pasted rich text and pasted Markdown", async () => {
+      const { field, text } = await live();
+      await userEvent.click(field);
+      paste(field, {
+        "text/html": "<h2>Goals</h2><p>Be <b>quick</b><script>bad()</script></p>",
+        "text/plain": "Goals Be quick",
+      });
+      expect(text()).toBe("## Goals\n\nBe **quick**");
+      await userEvent.keyboard("{Enter}");
+      paste(field, { "text/plain": "1. one\n2. two" });
+      expect(text()).toBe("## Goals\n\nBe **quick**\n\n1. one\n2. two");
+    });
+
+    test("lets the keyboard leave a list and reach the toolbar", async () => {
+      const { root, field } = await live({ value: "- one\n- two" });
+      caretAfter(field, "two");
+      await userEvent.keyboard("{Alt>}{F10}{/Alt}");
+      expect(document.activeElement?.closest("[role=toolbar]")).not.toBeNull();
+      await userEvent.keyboard("{Escape}");
+      expect(document.activeElement).toBe(field);
+      await userEvent.keyboard("{Escape}{Tab}");
+      expect(root.contains(document.activeElement)).toBe(false);
+    });
+
+    test("cannot be edited when it is read only", async () => {
+      const { root, field, seen } = await live({ value: "- [ ] one", readOnly: true });
+      expect(root.querySelector("[role=toolbar]")).toBeNull();
+      expect(field.getAttribute("contenteditable")).toBe("false");
+      await userEvent.click(field.querySelector("input")!);
+      expect(field.querySelector("input")!.checked).toBe(false);
+      expect(seen).toEqual([]);
+    });
+  });
+
+  describe("DocumentEditor changes", () => {
+    const value = "# Plan\n\nWe launch on Tuesday.\n\nTom writes the notes.\n";
+    const changes = [
+      change("day", "on Tuesday", "on Friday"),
+      change("who", "Tom writes", "Priya writes"),
+    ];
+
+    test("shows a change in the text without changing the value", async () => {
+      const { field, seen } = await live({ value, changes });
+      expect(field.querySelector("del")!.textContent).toBe("Tuesday");
+      expect(field.querySelector("ins")!.textContent).toBe("Friday");
+      expect(seen).toEqual([]);
+    });
+
+    test("keeps its elements when the app passes equal changes again", async () => {
+      const { field, update } = await live({ value, changes });
+      const before = [...field.querySelectorAll("*")];
+      update({ changes: structuredClone(changes) });
+      await settled();
+      expect(before.filter((element) => !element.isConnected)).toEqual([]);
+    });
+
+    test("keeps one change, goes to the next and undoes that one", async () => {
+      const { field, text, kept, undone, root } = await live({ value, changes });
+      await press("Keep: Change 1 of 2");
+      expect(text()).toBe(value.replace("Tuesday", "Friday"));
+      expect(kept).toEqual([{ ids: ["day"], reason: "keep-press" }]);
+      await press("Undo: Change 1 of 1");
+      expect(undone).toEqual([{ ids: ["who"], reason: "press" }]);
+      expect(text()).toBe(value.replace("Tuesday", "Friday"));
+      expect(root.querySelector("ins, del, .culmen-document-editor__review")).toBeNull();
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+    });
+
+    test("keeps every change in one undo step", async () => {
+      const { field, text, kept } = await live({ value, changes });
+      await press("Keep all");
+      expect(kept.map(({ ids }) => ids)).toEqual([["day", "who"]]);
+      expect(text()).toBe(value.replace("Tuesday", "Friday").replace("Tom", "Priya"));
+      field.focus();
+      await userEvent.keyboard(withMod("z"));
+      expect(text()).toBe(value);
+    });
+
+    test("keeps a change near the end of a document with Windows line ends", async () => {
+      const windows = "# A\r\n\r\nOne two.\r\n\r\nFive six.\r\n\r\nSeven eight.\r\n";
+      const { text } = await live({ value: windows, changes: [change("a", "Seven", "7")] });
+      await press("Keep: Change 1 of 1");
+      expect(text()).toBe(windows.replace("Seven", "7"));
+    });
+
+    test("leaves a change waiting when Keep all takes away the text it replaces", async () => {
+      const { root, text, kept } = await live({
+        value: "one two three",
+        changes: [change("a", "one two", "1 2"), change("b", "two three", "2 3")],
+      });
+      await press("Keep all");
+      expect(text()).toBe("1 2 three");
+      expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
+      await vi.waitFor(() =>
+        expect(root.querySelector(".culmen-document-editor__change")!.textContent).toContain(
+          "no longer there",
+        ),
+      );
+    });
+
+    test("keeps a change that reads the same as the text", async () => {
+      const { seen, kept, root } = await live({
+        value: "a *x* b",
+        changes: [change("a", "*x*", "_x_")],
+      });
+      await press("Keep: Change 1 of 1");
+      expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
+      expect(seen).toEqual([]);
+      expect(root.querySelector(".culmen-document-editor__change")).toBeNull();
+    });
+
+    test("loses neither the typing nor the changes when a person types meanwhile", async () => {
+      const { field, text } = await live({ value, changes });
+      caretAfter(field, "We");
+      await userEvent.keyboard(" can");
+      expect(field.querySelectorAll("ins")).toHaveLength(2);
+      await press("Keep all");
+      expect(text()).toBe("# Plan\n\nWe can launch on Friday.\n\nPriya writes the notes.\n");
+    });
+
+    test("leaves the person's text when they edit what a change replaces", async () => {
+      const { root, field, text, kept } = await live({ value, changes: changes.slice(0, 1) });
+      caretAfter(field, "Tues");
+      await userEvent.keyboard("{Backspace}");
+      await vi.waitFor(() =>
+        expect(root.querySelector(".culmen-document-editor__change")!.textContent).toContain(
+          "no longer there",
+        ),
+      );
+      expect(await named("Keep: Change 1 of 1")).toHaveProperty("disabled", true);
+      await press("Undo: Change 1 of 1");
+      expect(kept).toEqual([]);
+      expect(text()).toBe(value.replace("Tuesday", "Tueday"));
+    });
+
+    test("undoes only what the person did after the app changes the text", async () => {
+      const { field, text, update } = await live({ value });
+      caretAfter(field, "We");
+      await userEvent.keyboard(" may");
+      update({ value: text().replace("Tom", "Sam") });
+      expect(field.textContent).toContain("Sam writes");
+      field.focus();
+      await userEvent.keyboard(withMod("z"));
+      expect(text()).toBe(value.replace("Tom", "Sam"));
+    });
+
+    test("keeps the caret and the text when the app refuses a kept change", async () => {
+      const container = host();
+      const onKeep = vi.fn();
+      const { dispose } = renderLive(
+        {
+          "aria-label": "Notes",
+          defaultValue: value,
+          changes,
+          onValueChange: (_, details) => details.cancel(),
+          onKeep,
+        },
+        container,
+      );
+      disposers.push(dispose);
+      const { field } = await ready(container);
+      await press("Keep: Change 1 of 2");
+      await settled();
+      expect(onKeep).not.toHaveBeenCalled();
+      expect(field.querySelector("del")!.textContent).toBe("Tuesday");
+    });
+
+    test("can be kept in a read-only document", async () => {
+      const { text } = await live({ value, changes, readOnly: true });
+      await press("Keep: Change 1 of 2");
+      expect(text()).toBe(value.replace("Tuesday", "Friday"));
+    });
+  });
+}

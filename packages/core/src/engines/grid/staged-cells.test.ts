@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createChange } from "../../change.ts";
+import { changeAs, createChange } from "../../change.ts";
 import { dataGridMessages } from "../../messages/data-grid.ts";
 import { translateGroup } from "../../translate.ts";
 import { createStagedChanges, type ProposedChange } from "../operate/index.ts";
@@ -8,6 +8,7 @@ import {
   createMemoryRows,
   stagedCount,
   writeToRows,
+  type CellEdit,
   type GridColumn,
   type RowSource,
 } from "./index.ts";
@@ -121,4 +122,30 @@ test("a keep that fails to reach the server says so and keeps the change", async
   await settled();
   expect(grid.state().notice).toBe("The changes could not be saved. Try again.");
   expect(grid.copy()).toBe("Agent");
+});
+
+test("tells the source who made each edit", async () => {
+  const edits: CellEdit[] = [];
+  const { grid, staged, suggest } = open((rows) => ({
+    ...rows,
+    commit: (made) => {
+      edits.push(...made);
+      return rows.commit(made);
+    },
+  }));
+  suggest("Agent");
+  grid.keepChange();
+  await settled();
+  const paste = (text: string) => grid.paste(text, createChange("cell-paste"));
+  paste("Mine");
+  await settled();
+  changeAs({ source: "agent", agentId: "a2" }, () => paste("Other"));
+  await settled();
+  await staged.undo([staged.changes().at(-1)!.id]);
+  expect(edits.map(({ value, by }) => [value, by])).toEqual([
+    ["Agent", { kind: "agent", id: "a1" }],
+    ["Mine", { kind: "person", id: "me" }],
+    ["Other", { kind: "agent", id: "a2" }],
+    ["Mine", { kind: "person", id: "me" }],
+  ]);
 });

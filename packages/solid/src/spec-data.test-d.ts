@@ -166,6 +166,8 @@ import type { StatProps } from "./stat/stat.tsx";
 import type tableSpec from "@culmen/core/specs/table";
 import type { TableProps } from "./table/table.tsx";
 import type { AnnotationsProps } from "./annotations/annotations.tsx";
+import type commentsSpec from "@culmen/core/specs/comments";
+import type { CommentsProps } from "./comments/comments.tsx";
 import type { VoiceInputProps } from "./voice-input/voice-input.tsx";
 import type { MemoryPanelProps } from "./memory-panel/memory-panel.tsx";
 import type { PermissionRulesProps } from "./permission-rules/permission-rules.tsx";
@@ -196,6 +198,8 @@ import type { MessageActionsProps } from "./message-actions/message-actions.tsx"
 import type promptInputSpec from "@culmen/core/specs/prompt-input";
 import type { PromptInputProps } from "./prompt-input/prompt-input.tsx";
 import type promptEditorSpec from "@culmen/core/specs/prompt-editor";
+import type documentEditorSpec from "@culmen/core/specs/document-editor";
+import type { DocumentEditorProps } from "./document-editor/document-editor.tsx";
 import type { PromptEditorProps } from "./prompt-editor/prompt-editor.tsx";
 import type messageSpec from "@culmen/core/specs/message";
 import type { MessageProps } from "./message/message.tsx";
@@ -286,6 +290,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Suggestions: Matches<typeof suggestionsSpec, Omit<SuggestionsProps, "onSelect">>;
   MessageActions: Matches<typeof messageActionsSpec, MessageActionsProps>;
   PromptInput: Matches<typeof promptInputSpec, PromptInputProps>;
+  DocumentEditor: Matches<typeof documentEditorSpec, DocumentEditorProps>;
   PromptEditor: Matches<typeof promptEditorSpec, PromptEditorProps>;
   Message: Matches<typeof messageSpec, MessageProps>;
   MessageVersions: Matches<typeof messageVersionsSpec, MessageVersionsProps>;
@@ -332,6 +337,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Stat: Matches<typeof statSpec, StatProps>;
   Table: Matches<typeof tableSpec, TableProps>;
   Annotations: Matches<typeof annotations, AnnotationsProps>;
+  Comments: Matches<typeof commentsSpec, CommentsProps>;
   VoiceInput: Matches<typeof voiceInput, VoiceInputProps>;
   MemoryPanel: Matches<typeof memoryPanel, MemoryPanelProps>;
   PermissionRules: Matches<typeof permissionRules, PermissionRulesProps>;

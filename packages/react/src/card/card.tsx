@@ -29,14 +29,21 @@ export function Footer({ className, ...rest }: CardPartProps) {
   return <div {...rest} className={classes("culmen-card__footer", className)} />;
 }
 
-export function WholeCard({ title, description, footer, children, ...rest }: CardProps) {
+export function WholeCard({
+  title,
+  headingLevel = 3,
+  description,
+  footer,
+  children,
+  ...rest
+}: CardProps) {
   const hasTitle = present(title);
   const hasDescription = present(description);
   return (
     <Root {...rest}>
       {(hasTitle || hasDescription) && (
         <Header>
-          {hasTitle && <Title>{title}</Title>}
+          {hasTitle && <Title level={headingLevel}>{title}</Title>}
           {hasDescription && <Description>{description}</Description>}
         </Header>
       )}

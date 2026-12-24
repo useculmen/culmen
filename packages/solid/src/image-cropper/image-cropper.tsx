@@ -17,6 +17,7 @@ import { rotateIcon, swapIcon } from "@culmen/icons";
 import { attributed } from "../change.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 
 type ImageCropperSpecProps = SpecProps<typeof spec>;
 
@@ -80,7 +81,7 @@ export function ImageCropper(props: ImageCropperProps) {
             </Show>
           </ImageCropperViewport>
           <Show when={state.error}>
-            <p class="culmen-image-cropper__error" role="alert">
+            <p class="culmen-image-cropper__error" role="status" ref={createNotice()}>
               {t("imageCropper.failed")}
             </p>
           </Show>

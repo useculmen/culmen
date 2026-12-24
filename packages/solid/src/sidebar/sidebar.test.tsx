@@ -6,15 +6,28 @@ import {
   describeSidebarSections,
   sidebarFixture,
   sidebarSectionsFixture,
+  type SidebarContract,
 } from "@culmen/conformance/sidebar";
 import { render } from "@solidjs/web";
 import type { ChangeDetails } from "@culmen/core";
 import { createSignal, flush, For, omit, Show, untrack } from "solid-js";
 import { SidebarSections } from "./sections.tsx";
-import { Sidebar } from "./sidebar.tsx";
+import { Sidebar, useSidebar } from "./sidebar.tsx";
+
+function Action(props: NonNullable<SidebarContract["action"]>) {
+  const { setOpenNarrow } = useSidebar();
+  return (
+    <Sidebar.MenuButton
+      aria-expanded={props.expanded === undefined ? undefined : `${props.expanded}`}
+      onClick={() => props.focus && setOpenNarrow(false, props.focus)}
+    >
+      New chat
+    </Sidebar.MenuButton>
+  );
+}
 
 describeSidebar((props, container) => {
-  const rest = omit(props, "defaultOpen", "onOpenChange", "class");
+  const rest = omit(props, "defaultOpen", "onOpenChange", "class", "action");
   const dispose = render(
     () => (
       <Sidebar.Provider
@@ -59,7 +72,9 @@ describeSidebar((props, container) => {
               </Sidebar.Menu>
             </Sidebar.Group>
           </Sidebar.Content>
-          <Sidebar.Footer />
+          <Sidebar.Footer>
+            <Show when={props.action}>{(action) => <Action {...action()} />}</Show>
+          </Sidebar.Footer>
         </Sidebar.Root>
         <Sidebar.Inset>
           <Sidebar.Trigger label={sidebarFixture.trigger} />

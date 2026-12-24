@@ -6,6 +6,7 @@ import { classes } from "../classes.ts";
 import { useCopy } from "../copy.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { speakQuietly } from "../speak.ts";
 import type { MessageActionsProps } from "./types.ts";
 
 export function MessageActions({
@@ -81,7 +82,7 @@ export function MessageActions({
           onClick={() => action.onSelect()}
         />
       ))}
-      <span className="culmen-message-actions__status" role="status">
+      <span className="culmen-message-actions__status" role="status" ref={speakQuietly}>
         {status}
       </span>
     </div>
