@@ -29,7 +29,7 @@
   }
 
   .culmen-question__prompt {
-    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     padding: 0;
     padding-block-end: var(--culmen-space-3);
     font-size: var(--culmen-font-size-300);

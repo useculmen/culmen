@@ -28,7 +28,7 @@
   }
 
   .culmen-rating__label {
-    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     padding: 0;
     font-weight: var(--culmen-font-weight-medium);
 

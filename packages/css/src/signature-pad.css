@@ -23,7 +23,7 @@
   }
 
   .culmen-signature-pad__label {
-    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     margin-block-end: var(--culmen-space-1-5);
     padding: 0;
     font-weight: var(--culmen-font-weight-medium);
