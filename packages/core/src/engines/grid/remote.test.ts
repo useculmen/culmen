@@ -55,6 +55,8 @@ test("rows on the other side answer queries, edits and changes", async () => {
   expect(changed).toHaveBeenCalledWith([id]);
   const [row] = await rows.get([id], signal);
   expect(row!.data.points).toBe(900);
+  const order = { filters: [], sorts: sorted.sorts };
+  expect(await rows.locate([id, "gone"], order, signal)).toEqual([{ index: 1 }, null]);
   const again = await rows.query({ ...sorted, offset: 1 }, signal);
   expect(again.rows[0]!.id).toBe(id);
 });

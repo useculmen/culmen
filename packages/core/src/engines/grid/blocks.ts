@@ -1,11 +1,9 @@
 import { groupLines, plainLines, type GridLines } from "./lines.ts";
-import type { GridPage, GridQuery, GridRow, RowSource } from "./source.ts";
+import type { GridOrder, GridPage, GridRow, RowSource } from "./source.ts";
 
 export const blockSize = 100;
 
 const keptAround = 10;
-
-export type GridOrder = Pick<GridQuery, "filters" | "sorts" | "groupBy" | "collapsedGroups">;
 
 export type GridBlocks<T> = ReadonlyMap<number, readonly GridRow<T>[]>;
 

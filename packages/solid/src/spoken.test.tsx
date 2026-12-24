@@ -6,7 +6,10 @@ import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
-import { ApprovalRequest } from "./approval-request/approval-request.tsx";
+import {
+  ApprovalRequest,
+  type ApprovalTargetStatus,
+} from "./approval-request/approval-request.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Message } from "./message/message.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
@@ -74,6 +77,33 @@ test("an approval goes first, and once, when everything changes together", async
     expect.stringMatching(/^next: Agent: The totals match .* customer\. \d+ more words\.$/),
   );
   expect(words).toHaveLength(3);
+});
+
+test("an approval says its request, then once why it can no longer be allowed", async () => {
+  const [status, setStatus] = createSignal<ApprovalTargetStatus>("outdated");
+  const [open, setOpen] = createSignal(false);
+  show(() => (
+    <Show when={open()}>
+      <ApprovalRequest
+        title="Allow update_order to run?"
+        targetStatus={status()}
+        onApprove={() => {}}
+        onDeny={() => {}}
+      />
+    </Show>
+  ));
+  const appeared = await hear(() => setOpen(true));
+  expect(appeared).toEqual([
+    "now: Allow update_order to run?",
+    expect.stringMatching(/^next: You can't allow this, because what it is about has changed\./),
+  ]);
+  const target = document.querySelector(".culmen-approval-request__target")!;
+  expect(target.getAttribute("aria-live")).toBe("off");
+  const both = await hear(() => setStatus("missing"));
+  expect(both.slice(appeared.length)).toEqual([
+    "next: You can't allow this, because what it is about is gone.",
+  ]);
+  expect(await hear(() => setStatus("current"))).toEqual(both);
 });
 
 test("a response is silent while it streams, and read in full at the level full", async () => {

@@ -95,6 +95,16 @@
     overflow-wrap: anywhere;
   }
 
+  .culmen-approval-request__outside,
+  .culmen-approval-request__target {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-approval-request__target {
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
   .culmen-approval-request__undo {
     margin: 0;
 
@@ -150,7 +160,7 @@
     background: var(--culmen-approval-request-approve-bg);
     color: var(--culmen-approval-request-approve-fg);
 
-    .culmen-approval-request[data-risk="high"] & {
+    .culmen-approval-request:is([data-risk="high"], [data-target-status="unknown"]) & {
       display: inline-grid;
       align-content: center;
       justify-items: center;
@@ -175,6 +185,11 @@
         var(--culmen-approval-request-approve-bg),
         var(--culmen-approval-request-approve-fg) 8%
       );
+    }
+
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 }

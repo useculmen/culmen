@@ -33,7 +33,8 @@ describe("generated docs", () => {
         sectionNames.length -
           (entry.spec.data ? 0 : 1) -
           (entry.spec.actions ? 0 : 1) -
-          (entry.spec.spoken ? 0 : 1),
+          (entry.spec.spoken ? 0 : 1) -
+          (entry.spec.references ? 0 : 1),
       );
       expect(markdown).toContain(`@culmen/solid/${entry.id}`);
     }
