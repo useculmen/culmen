@@ -375,6 +375,7 @@ export default defineConfig({
         optimizeDeps: reactDeps,
         test: {
           name: "react",
+          setupFiles: ["src/story-support/drawn.ts"],
           include: ["src/**/*.test.tsx"],
           browser: browser(renderReactStory),
           provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
@@ -383,8 +384,17 @@ export default defineConfig({
       {
         root: "packages/react",
         optimizeDeps: { ...reactDeps, entries: storyEntries },
-        plugins: [storiesAsTests("test-stories", "test-hydration"), reactCompiler(), direct],
-        test: { ...storyProject, name: "react-stories", browser: browser(renderReactStory) },
+        plugins: [
+          storiesAsTests("test-stories", "test-hydration", "test-draws"),
+          reactCompiler(),
+          direct,
+        ],
+        test: {
+          ...storyProject,
+          name: "react-stories",
+          setupFiles: ["src/story-support/drawn.ts"],
+          browser: browser(renderReactStory),
+        },
       },
       {
         root: "packages/react",

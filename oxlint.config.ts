@@ -21,6 +21,7 @@ export default defineConfig({
       plugins: ["react"],
       rules: {
         "react/react-in-jsx-scope": "off",
+        "no-underscore-dangle": ["error", { allow: ["__REACT_DEVTOOLS_GLOBAL_HOOK__"] }],
       },
     },
   ],
