@@ -657,7 +657,7 @@ export function ArtifactPanel(props: ArtifactPanelProps) {
             </Button>
           </div>
         </Show>
-        <LiveRegion topic={news()}>
+        <LiveRegion>
           <Show when={news().length > 0 && news()} keyed>
             {(found) => <span>{announcement(found)}</span>}
           </Show>

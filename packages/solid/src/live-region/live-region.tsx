@@ -24,7 +24,7 @@ export function LiveRegion(props: LiveRegionProps) {
       untrack(() => ({
         priority: merged.politeness === "assertive" ? "now" : "next",
         level: merged.level,
-        ...(merged.topic !== undefined && { topic: merged.topic }),
+        topic: merged.topic,
       })),
     );
   });

@@ -572,7 +572,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
         }}
       />
       <Show when={merged.describe}>
-        <LiveRegion topic={spoken()}>
+        <LiveRegion>
           <Show when={spoken()} keyed>
             {(message) => <span>{message.text}</span>}
           </Show>

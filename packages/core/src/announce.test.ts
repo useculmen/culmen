@@ -101,6 +101,7 @@ it("repeats the last message and remembers the ones before it", () => {
   announcer.say("  Sent\n to Ada ");
   vi.advanceTimersByTime(5000);
   announcer.repeat();
+  announcer.repeat();
   vi.advanceTimersByTime(5000);
   expect(said).toEqual(["Saved", "Sent to Ada", "! Sent to Ada"]);
   expect(announcer.history().map(({ text }) => text)).toEqual(["Saved", "Sent to Ada"]);
