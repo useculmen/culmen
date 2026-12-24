@@ -15,6 +15,12 @@
     --culmen-prose-narrow-h1: var(--culmen-prose-h1);
     --culmen-prose-narrow-h2: var(--culmen-prose-h2);
     --culmen-prose-narrow-h3: var(--culmen-prose-h3);
+    --culmen-prose-h1-spacing: var(--culmen-font-letter-spacing-600);
+    --culmen-prose-h2-spacing: normal;
+    --culmen-prose-h3-spacing: normal;
+    --culmen-prose-narrow-h1-spacing: var(--culmen-prose-h1-spacing);
+    --culmen-prose-narrow-h2-spacing: var(--culmen-prose-h2-spacing);
+    --culmen-prose-narrow-h3-spacing: var(--culmen-prose-h3-spacing);
 
     color: var(--culmen-color-fg-default);
     font-family: var(--culmen-font-family-text);
@@ -35,6 +41,12 @@
       --culmen-prose-narrow-h1: var(--culmen-font-size-700);
       --culmen-prose-narrow-h2: var(--culmen-font-size-600);
       --culmen-prose-narrow-h3: var(--culmen-font-size-500);
+      --culmen-prose-h1-spacing: var(--culmen-font-letter-spacing-800);
+      --culmen-prose-h2-spacing: var(--culmen-font-letter-spacing-700);
+      --culmen-prose-h3-spacing: var(--culmen-font-letter-spacing-600);
+      --culmen-prose-narrow-h1-spacing: var(--culmen-font-letter-spacing-700);
+      --culmen-prose-narrow-h2-spacing: var(--culmen-font-letter-spacing-600);
+      --culmen-prose-narrow-h3-spacing: normal;
 
       container: culmen-prose / inline-size;
       box-sizing: border-box;
@@ -89,27 +101,33 @@
 
     .culmen-prose :where(h1)& {
       font-size: var(--culmen-prose-h1);
+      letter-spacing: var(--culmen-prose-h1-spacing);
     }
 
     .culmen-prose :where(h2)& {
       font-size: var(--culmen-prose-h2);
+      letter-spacing: var(--culmen-prose-h2-spacing);
     }
 
     .culmen-prose :where(h3)& {
       font-size: var(--culmen-prose-h3);
+      letter-spacing: var(--culmen-prose-h3-spacing);
     }
 
     @container culmen-prose (inline-size < 32rem) {
       .culmen-prose :where(h1)& {
         font-size: var(--culmen-prose-narrow-h1);
+        letter-spacing: var(--culmen-prose-narrow-h1-spacing);
       }
 
       .culmen-prose :where(h2)& {
         font-size: var(--culmen-prose-narrow-h2);
+        letter-spacing: var(--culmen-prose-narrow-h2-spacing);
       }
 
       .culmen-prose :where(h3)& {
         font-size: var(--culmen-prose-narrow-h3);
+        letter-spacing: var(--culmen-prose-narrow-h3-spacing);
       }
     }
 
@@ -189,6 +207,7 @@
       background: var(--culmen-prose-code-bg);
       font-family: var(--culmen-font-family-code);
       font-size: 0.9em;
+      letter-spacing: normal;
     }
 
     .culmen-prose :where(pre)& {

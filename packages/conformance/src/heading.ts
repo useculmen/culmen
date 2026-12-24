@@ -1,5 +1,6 @@
 import spec from "@culmen/core/specs/heading";
 import { describe, expect, test } from "vitest";
+import { spacing, spacingOfItsSize } from "./letter-spacing.ts";
 import { describeStatic, type StaticContract, type StaticRender } from "./static.ts";
 
 export type HeadingContract = StaticContract<typeof spec> & { level?: 1 | 2 | 3 | 4 | 5 | 6 };
@@ -18,6 +19,12 @@ export function describeHeading(render: Render, { levels = true } = {}) {
       );
       expect(sizes).toEqual(sizes.toSorted((a, b) => a - b));
       expect(new Set(sizes).size).toBe(sizes.length);
+    });
+
+    test("sets the letters of its three largest sizes closer together", () => {
+      const headings = spec.props.size.type.map((size) => mount({ size }));
+      expect(headings.map(spacing)).toEqual(headings.map(spacingOfItsSize));
+      expect(headings.filter((heading) => spacing(heading) < 0)).toHaveLength(3);
     });
 
     test("has no margin of its own", () => {
