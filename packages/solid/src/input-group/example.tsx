@@ -1,0 +1,14 @@
+import "@culmen/css/input-group.css";
+import { InputGroup } from "./input-group.tsx";
+
+export function Example() {
+  return (
+    <InputGroup
+      label="Website"
+      description="Shown on your public profile."
+      start="https://"
+      end=".com"
+      placeholder="example"
+    />
+  );
+}

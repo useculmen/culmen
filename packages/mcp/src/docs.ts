@@ -71,7 +71,7 @@ const actionText = ([name, action]: [string, NonNullable<ComponentSpec["actions"
 
 const body = (
   catalog: readonly Entry[],
-  { id, spec }: Entry,
+  { id, spec, example }: Entry,
 ): Record<SectionName, string | undefined> => ({
   overview: [
     spec.summary,
@@ -83,11 +83,10 @@ const body = (
   usage: [
     "```tsx",
     'import "@culmen/tokens/theme.css";',
-    `import "@culmen/css/${id}.css";`,
-    `import { ${(spec.exports ?? [spec.name]).join(", ")} } from "@culmen/solid/${id}";`,
+    example,
     "```",
     "",
-    `Give ${code("<html>")} the ${code("culmen")} class. The types in ${code(`@culmen/solid/${id}`)} name every part and prop. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
+    `Import the theme once in the app and give ${code("<html>")} the ${code("culmen")} class. ${code(`@culmen/solid/${id}`)} exports ${(spec.exports ?? [spec.name]).map(code).join(" and ")}, and its types name every part and prop. Without JavaScript, ${code(`@culmen/css/${id}.css`)} styles this markup:`,
     "",
     "```html",
     spec.markup.html,
@@ -140,7 +139,7 @@ const body = (
     `Custom properties: ${spec.cssVars.map(code).join(", ") || "none"}.`,
   ].join("\n\n"),
   related: list(
-    related(catalog, { id, spec }).map(
+    related(catalog, { id, spec, example }).map(
       (other) => `${other.spec.name} (${code(other.id)}): ${other.spec.summary}`,
     ),
   ),

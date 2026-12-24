@@ -36,16 +36,31 @@ describe("generated docs", () => {
     }
   });
 
-  test("import only names that the Solid entry exports", () => {
+  test("show an example that imports from the published packages", () => {
     for (const entry of catalog) {
-      const [, names = ""] = /^import \{ (.+) \} from "@culmen\/solid\//m.exec(
-        page(catalog, entry, ["usage"]),
-      )!;
+      const usage = page(catalog, entry, ["usage"]);
+      expect(usage).toContain("export function Example() {");
+      expect(usage).toContain(`import "@culmen/css/${entry.id}.css";`);
+      expect(usage).toContain(` from "@culmen/solid/${entry.id}";`);
+      expect(usage).not.toMatch(/ from "\./);
+      for (const [, names, id] of usage.matchAll(
+        /^import \{([^}]+)\} from "@culmen\/solid\/(.+)";$/gm,
+      ))
+        for (const name of names!.match(/\w+/g)!.filter((word) => word !== "type"))
+          expect(solidEntries[`../../solid/src/${id}/index.ts`]).toMatch(
+            new RegExp(`\\b${name}\\b`),
+          );
+    }
+  });
+
+  test("name only exports that the Solid entry has", () => {
+    for (const entry of catalog) {
       const values = solidEntries[`../../solid/src/${entry.id}/index.ts`]!.replaceAll(
         /export type \{[^}]*\}/g,
         "",
       );
-      for (const name of names.split(", ")) expect(values).toMatch(new RegExp(`\\b${name}\\b`));
+      for (const name of entry.spec.exports ?? [entry.spec.name])
+        expect(values).toMatch(new RegExp(`\\b${name}\\b`));
     }
   });
 

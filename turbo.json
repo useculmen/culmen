@@ -12,6 +12,15 @@
       ],
       "outputs": ["dist/**"]
     },
+    "@culmen/mcp#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.*",
+        "$TURBO_ROOT$/packages/solid/src/*/example.tsx"
+      ],
+      "outputs": ["dist/**"]
+    },
     "build:storybook": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!**/__screenshots__/**"],

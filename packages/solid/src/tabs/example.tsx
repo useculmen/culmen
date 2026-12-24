@@ -1,0 +1,23 @@
+import "@culmen/css/tabs.css";
+import "@culmen/css/text.css";
+import "@culmen/css/text-field.css";
+import { TextField } from "../text-field/text-field.tsx";
+import { Text } from "../text/text.tsx";
+import { Tabs } from "./tabs.tsx";
+
+export function Example() {
+  return (
+    <Tabs.Root defaultValue="profile">
+      <Tabs.List aria-label="Settings">
+        <Tabs.Tab value="profile">Profile</Tabs.Tab>
+        <Tabs.Tab value="billing">Billing</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="profile">
+        <TextField label="Display name" defaultValue="Ada Lovelace" />
+      </Tabs.Panel>
+      <Tabs.Panel value="billing">
+        <Text>Manage your plan and invoices.</Text>
+      </Tabs.Panel>
+    </Tabs.Root>
+  );
+}

@@ -13,7 +13,7 @@ const stylesheets = new Map(
 );
 
 const sources = Object.entries(
-  import.meta.glob<string>(["./*/*.{ts,tsx}", "!./**/*.{test,stories}.tsx"], {
+  import.meta.glob<string>(["./*/*.{ts,tsx}", "!./**/*.{test,stories}.tsx", "!./*/example.tsx"], {
     query: "?raw",
     import: "default",
     eager: true,

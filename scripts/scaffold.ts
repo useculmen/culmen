@@ -113,6 +113,13 @@ describe${pascal}((props, container) => {
   return dispose;
 });
 `,
+  [`packages/solid/src/${name}/example.tsx`]: `import "@culmen/css/${name}.css";
+import { ${pascal} } from "./${name}.tsx";
+
+export function Example() {
+  return <${pascal}>${pascal}</${pascal}>;
+}
+`,
   [`packages/solid/src/${name}/${name}.stories.tsx`]: `import "@culmen/css/${name}.css";
 import spec from "@culmen/core/specs/${name}";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
