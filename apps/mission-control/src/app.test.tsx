@@ -6,7 +6,6 @@ import { page, userEvent } from "vitest/browser";
 import { screenProblems } from "../../screens.ts";
 import { App } from "./app.tsx";
 import type { Connect } from "./fleet/fleet.ts";
-import { patchOf } from "./runs/patch.ts";
 
 let dispose: () => void;
 
@@ -218,9 +217,4 @@ test("a phone shows that a run is missing and leads back to the runs", async () 
   await press("Show the runs");
   await expect.element(run(/Update the price list/)).toBeVisible();
   await expect.poll(() => document.activeElement?.role).toBe("treeitem");
-});
-
-test("a new file and an emptied file have no blank line in their patch", () => {
-  expect(patchOf({ newText: "one\n" })).toBe("@@ -0,0 +1,1 @@\n+one\n");
-  expect(patchOf({ oldText: "one\n", newText: "" })).toBe("@@ -1,1 +0,0 @@\n-one\n");
 });

@@ -35,6 +35,7 @@ import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry, Scope } from "@culmen/core";
+import { isFocusLost } from "@culmen/core/controls";
 import type { IconName } from "@culmen/icons";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
@@ -915,7 +916,7 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
           }}
           onOpenChangeComplete={(next) => {
             const id = quick()?.id;
-            if (!next && id && document.activeElement === document.body) elementOf(id)?.focus();
+            if (!next && id && isFocusLost()) elementOf(id)?.focus();
           }}
         >
           <Show when={quick()}>

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
+import type { DataTableColumnProps } from "./data-table/types.ts";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
@@ -22,6 +24,7 @@ import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
 import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
+import "@culmen/css/data-table.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/virtual-list.css";
@@ -146,6 +149,25 @@ test("Conversation draws no text of the messages above the one that streams", as
 const keyOf = ({ id }: { id: string }) => id;
 
 const drawMessage = ({ text }: { text: string }) => <Message author="Ada">{text}</Message>;
+
+const orders = () => ten.map((index) => ({ id: `${index}`, name: `Order ${index}` }));
+const orderColumns: DataTableColumnProps<{ id: string; name: string }>[] = [
+  { key: "name", header: "Name", sortable: true },
+];
+
+test("DataTable draws only the row that changes or that a person selects", async () => {
+  const set = await show(orders(), (data) => (
+    <DataTable caption="Orders" data={data} columns={orderColumns} getRowId={keyOf} selectable />
+  ));
+  expect(timesDrawn(await set(orders()), "DataRow")).toEqual([0]);
+  const [first, ...others] = orders();
+  const changed = await set([{ ...first!, name: "Order A" }, ...others]);
+  expect(timesDrawn(changed, "DataRow")).toEqual([1]);
+  const selected = await componentsDrawn(() =>
+    host.querySelector<HTMLElement>('tbody input[type="checkbox"]')!.click(),
+  );
+  expect(timesDrawn(selected, "DataRow")).toEqual([1]);
+});
 
 test("MessageFeed draws only the message that arrives or streams", async () => {
   const set = await show(messages, (items) => (

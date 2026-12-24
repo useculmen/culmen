@@ -63,6 +63,7 @@ export interface MenuAction {
 }
 
 export type ActionMenuProps = Omit<IconButtonProps, "icon" | "onClick" | "ref"> & {
+  icon?: IconSource;
   items: readonly MenuAction[];
 };
 

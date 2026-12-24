@@ -15,9 +15,13 @@ export default defineConfig({
         ],
       },
     },
-    { files: ["packages/solid/**", "apps/**"], rules: solid.rules },
     {
-      files: ["packages/react/**"],
+      files: ["packages/solid/**", "apps/**"],
+      excludeFiles: ["apps/help-center/**"],
+      rules: solid.rules,
+    },
+    {
+      files: ["packages/react/**", "apps/help-center/**"],
       plugins: ["react"],
       rules: {
         "react/react-in-jsx-scope": "off",

@@ -1,9 +1,11 @@
 import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
-import { sharedAnnouncer, type ArtifactStatus } from "@culmen/core";
+import { sharedAnnouncer, type ActivityEntry, type ArtifactStatus } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
 import { AgentPresence } from "./agent-presence/agent-presence.tsx";
 import { ApprovalRequest } from "./approval-request/approval-request.tsx";
@@ -18,6 +20,9 @@ import { MessageVersions } from "./message-versions/message-versions.tsx";
 
 import { createRunLog } from "@culmen/core/engines/runs";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
+import { FileUpload } from "./file-upload/file-upload.tsx";
+import { Spinner } from "./spinner/spinner.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -341,4 +346,96 @@ test("a canceled call does not say that it connects", async () => {
     flushSync(pressCall);
   });
   expect(words).toEqual(["now: Allow bash?"]);
+});
+
+test("a table says that it loads, and nothing old when it has loaded", async () => {
+  const set = show(false, (loading) => (
+    <DataTable
+      caption="People"
+      data={[{ name: "Ada" }]}
+      columns={[{ key: "name", header: "Name", sortable: true }]}
+      loading={loading}
+    />
+  ));
+  await hear(() => document.querySelector<HTMLElement>("th button")!.click());
+  await hear(() => set(true));
+  const words = await hear(() => set(false));
+  expect(words).toHaveLength(2);
+  expect(words[0]).toMatch(/^next: .*Name/);
+  expect(words[1]).toBe("next: Loading rows");
+});
+
+test("a table counts the selected rows after each choice", async () => {
+  show(null, () => (
+    <DataTable
+      caption="People"
+      data={[{ name: "Ada" }]}
+      columns={[{ key: "name", header: "Name" }]}
+      selectable
+    />
+  ));
+  const box = document.querySelector<HTMLElement>("tbody input")!;
+  expect(await hear(() => box.click())).toEqual(["next: 1 selected"]);
+});
+
+test("a failed upload is read once, and not when it is retried before its turn", async () => {
+  const file = new File(["a"], "lease.pdf");
+  const set = show<string | undefined>(undefined, (error) => (
+    <FileUpload label="Files" value={[file]} status={() => (error ? { error } : undefined)} />
+  ));
+  const problem = "next: lease.pdf: The connection was lost.";
+  expect(await hear(() => set("The connection was lost."))).toEqual([problem]);
+  set(undefined);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    set("The connection was lost.");
+    await Promise.resolve();
+    set(undefined);
+  });
+  expect(words).toEqual([problem, "now: Allow bash?"]);
+});
+
+test.each([false, true])(
+  "a long wait is read once for all spinners, unless it is hidden: %s",
+  async (isHidden) => {
+    const set = show(false, (loading) => (
+      <div aria-hidden={isHidden}>
+        {loading && <Spinner label="Loading results" />}
+        {loading && <Spinner label="Loading results" />}
+      </div>
+    ));
+    const short = await hear(() => {
+      set(true);
+      vi.advanceTimersByTime(200);
+      set(false);
+    });
+    expect(short).toEqual([]);
+    expect(await hear(() => set(true))).toEqual(isHidden ? [] : ["whenever: Loading results"]);
+  },
+);
+
+test("the newest of several entries is read, and each failure", async () => {
+  const first: ActivityEntry[] = [{ title: "Read the test" }];
+  const more: ActivityEntry[] = [
+    ...first,
+    { title: "Fixed the loop" },
+    { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+    { title: "Trying again" },
+  ];
+  const set = show(first, (entries) => <ActivityLog entries={entries} />);
+  expect(await hear(() => set(structuredClone(more)))).toEqual([
+    "next: Tests failed, 3 of 128",
+    "whenever: Trying again",
+  ]);
+  const now = await hear(() => set([{ title: "Old", tone: "danger" }, ...more]));
+  expect(now).toHaveLength(2);
+});
+
+test("a number of results that shows up late joins the queue", async () => {
+  const set = show<number | undefined>(undefined, (count) => (
+    <FilterBar fields={[]} resultCount={count} />
+  ));
+  await hear(() => set(3));
+  const words = await hear(() => set(4));
+  expect(words.at(-1)).toBe("next: 4 results");
 });

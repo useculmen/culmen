@@ -66,11 +66,6 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
     ];
   });
   describe.each(["light", "dark"])("in %s mode", (mode) => {
-    test.each(screens)("$name passes axe", async ({ Story, size }) => {
-      await show(Story, mode, size);
-      expect(await axeViolations()).toEqual([]);
-    });
-
     test.runIf(inject("screenshots")).each(screens)(
       "$name looks the same as in Solid",
       async ({ name, Story, size }) => {
@@ -82,6 +77,11 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
           .toMatchScreenshot(`${component}-${name}-${mode}`);
       },
     );
+
+    test.each(screens)("$name passes axe", async ({ Story, size }) => {
+      await show(Story, mode, size);
+      expect(await axeViolations()).toEqual([]);
+    });
   });
 
   test.each(stories)("%s fits a small phone", async (_name, Story) => {

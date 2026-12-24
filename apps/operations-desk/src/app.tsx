@@ -23,7 +23,6 @@ import { createMemo, Match, Show, Switch, useContext } from "solid-js";
 import { AssistantPanel } from "./assistant/panel.tsx";
 import { DeskContext } from "./desk/context.ts";
 import { DeskProvider } from "./desk/desk.tsx";
-import { addressOf } from "./desk/route.ts";
 import { customers } from "./desk/sample.ts";
 import { CustomerPage } from "./pages/customer.tsx";
 import { CustomersPage } from "./pages/customers.tsx";
@@ -41,13 +40,13 @@ const device = browserStorage("operations-desk");
 type Section = keyof typeof sections;
 
 function Navigation() {
-  const { route } = useContext(DeskContext);
+  const { route, linkTo } = useContext(DeskContext);
   const { resolvedMode, setMode } = useTheme();
   const isDark = () => resolvedMode() === "dark";
   const link = (section: Section) => (
     <Sidebar.MenuItem>
       <Sidebar.MenuLink
-        href={addressOf({ page: section })}
+        {...linkTo({ page: section })}
         icon={<Icon icon={sections[section].icon} decorative />}
         current={sections[section].pages.some((page) => page === route().page)}
       >
@@ -91,7 +90,7 @@ function Missing(props: { what: string }) {
 }
 
 function Desk() {
-  const { route, go, orders } = useContext(DeskContext);
+  const { route, go, linkTo, orders } = useContext(DeskContext);
   const [isAssistantOpen, setAssistantOpen] = createUrlState("assistant", urlFlag, {
     source: device,
   });
@@ -125,7 +124,7 @@ function Desk() {
           <header class="bar">
             <Sidebar.Trigger />
             <Breadcrumb.Root class="grow">
-              <Breadcrumb.Item href={addressOf({ page: section() })} current={!openId()}>
+              <Breadcrumb.Item {...linkTo({ page: section() })} current={!openId()}>
                 {sections[section()].label}
               </Breadcrumb.Item>
               <Show when={openId()}>

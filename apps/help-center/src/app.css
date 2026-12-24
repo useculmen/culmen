@@ -1,0 +1,68 @@
+html {
+  background: var(--culmen-color-bg-canvas);
+}
+
+body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-block-size: 100dvh;
+  margin: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--culmen-space-2) var(--culmen-space-4);
+  padding: var(--culmen-space-3) var(--culmen-space-4);
+  border-block-end: 1px solid var(--culmen-color-border-default);
+}
+
+.bar nav {
+  display: flex;
+  gap: var(--culmen-space-4);
+}
+
+main {
+  box-sizing: border-box;
+  inline-size: min(100%, 48rem);
+  margin-inline: auto;
+  padding: var(--culmen-space-8) var(--culmen-space-4);
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--culmen-space-2);
+}
+
+.search > :first-child {
+  flex: 1 1 14rem;
+}
+
+.articles,
+.related {
+  display: grid;
+  gap: var(--culmen-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask {
+  display: grid;
+  grid-template: auto minmax(16rem, 1fr) / minmax(0, 1fr);
+  gap: var(--culmen-space-4);
+  block-size: max(100dvh - 10rem, 34rem);
+}
+
+.fields {
+  max-inline-size: 28rem;
+}
+
+.fields > [type="submit"] {
+  justify-self: start;
+  align-self: start;
+}

@@ -9,7 +9,7 @@ interface Fiber {
 
 type Named = { displayName?: string; name?: string; type?: Named; render?: Named };
 
-const componentTags = new Set([0, 1, 11, 14, 15]);
+const componentTags = new Set([0, 1, 11, 15]);
 
 const performedWork = 1;
 

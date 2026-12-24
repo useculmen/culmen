@@ -1,10 +1,12 @@
 import "@culmen/css/card.css";
 import "@culmen/css/sparkline.css";
 import "@culmen/css/stat.css";
+import "@culmen/css/table.css";
 import spec from "@culmen/core/specs/sparkline";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "../card/index.ts";
 import { Stat } from "../stat/index.ts";
+import { Table } from "../table/index.ts";
 import { Sparkline } from "./sparkline.tsx";
 
 const revenue = [31, 34, 33, 39, 42, 48];
@@ -39,5 +41,38 @@ export const InsideStat: Story = {
         </Stat.Root>
       </Card.Content>
     </Card.Root>
+  ),
+};
+
+const services = [
+  { name: "Search", trend: [20, 22, 21, 24, 23, 26], summary: "Latency up from 20 to 26 ms" },
+  { name: "Checkout", trend: [48, 44, 45, 40, 38, 35], summary: "Latency down from 48 to 35 ms" },
+  { name: "Exports", trend: [12, 12, 12, 12, 12, 12], summary: "Latency steady at 12 ms" },
+];
+
+export const InTable: Story = {
+  render: () => (
+    <div style={{ inlineSize: "22rem" }}>
+      <Table.Root>
+        <Table.Head>
+          <Table.Row>
+            <Table.Header>Service</Table.Header>
+            <Table.Header align="end">Latency</Table.Header>
+            <Table.Header>Last six weeks</Table.Header>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          {services.map((service) => (
+            <Table.Row key={service.name}>
+              <Table.Header scope="row">{service.name}</Table.Header>
+              <Table.Cell align="end">{service.trend.at(-1)} ms</Table.Cell>
+              <Table.Cell>
+                <Sparkline values={service.trend} tone="neutral" label={service.summary} />
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+    </div>
   ),
 };
