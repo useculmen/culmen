@@ -136,7 +136,15 @@ export function toHexColor(text: string, { alpha = false } = {}): string | undef
   return alpha && opacity < 255 ? `${solid}${hexByte(opacity)}` : solid;
 }
 
-const focusable = 'input:not([type="hidden"]), select, textarea, button, [tabindex]';
+const entry = 'input:not([type="hidden"]), select, textarea';
+const focusable = `${entry}, button, [tabindex]`;
+
+const controlIn = (part: Element | null | undefined) => {
+  const controls = [...(part?.querySelectorAll<HTMLElement>(focusable) ?? [])].filter((control) =>
+    control.checkVisibility({ visibilityProperty: true }),
+  );
+  return controls.find((control) => control.matches(entry)) ?? controls[0];
+};
 
 export function focusField(link: HTMLElement, field: string) {
   const target =
@@ -144,8 +152,7 @@ export function focusField(link: HTMLElement, field: string) {
     (link.closest("form") ?? document).querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
   const control = target?.matches(focusable)
     ? target
-    : (target?.querySelector<HTMLElement>(focusable) ??
-      target?.parentElement?.querySelector<HTMLElement>(focusable));
+    : (controlIn(target) ?? controlIn(target?.parentElement));
   control?.focus();
   return control != null;
 }

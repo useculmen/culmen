@@ -3,6 +3,7 @@ import { describeErrorSummary, errorSummaryFixture } from "@culmen/conformance/e
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
+import { NumberField } from "../number-field/number-field.tsx";
 import { ErrorSummary } from "./error-summary.tsx";
 
 describeErrorSummary((props, container) => {
@@ -71,6 +72,16 @@ test("finds a field by its name when no element has that id", () => {
   expect(document.activeElement).toBe(email);
   second!.click();
   expect(document.activeElement).toBe(visible);
+});
+
+test("moves focus to the text of a number field, not to its Decrease button", () => {
+  const field = document.createElement("div");
+  document.body.append(field);
+  const remove = render(() => <NumberField label="Seats" name="start" defaultValue={5} />, field);
+  flush();
+  mount().querySelectorAll<HTMLAnchorElement>("a")[1]!.click();
+  expect(document.activeElement).toBe(field.querySelector(".culmen-number-field__input"));
+  remove();
 });
 
 test("names itself with the default title", () => {
