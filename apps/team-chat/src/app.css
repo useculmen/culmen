@@ -1,0 +1,158 @@
+body {
+  margin: 0;
+}
+
+.center {
+  display: grid;
+  place-content: center;
+  min-block-size: 0;
+  padding: var(--culmen-space-4);
+}
+
+main.center {
+  min-block-size: 100dvh;
+  box-sizing: border-box;
+}
+
+.place {
+  --culmen-split-view-list-size: calc(100% - 24rem);
+  block-size: 100dvh;
+}
+
+.screen {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  block-size: 100%;
+  max-block-size: 100dvh;
+}
+
+.feed {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.feed > :last-child {
+  grid-row: 2;
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--culmen-space-2);
+  margin: 0;
+  padding: var(--culmen-space-2) var(--culmen-space-4);
+}
+
+.messages {
+  --culmen-conversation-gap: var(--culmen-space-3);
+}
+
+.scroll {
+  overflow-y: auto;
+  padding: var(--culmen-space-3);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--culmen-space-2);
+  box-sizing: border-box;
+  min-block-size: var(--culmen-space-12);
+  padding: var(--culmen-space-1) var(--culmen-space-4);
+  border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+}
+
+.bar h1,
+.bar h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--culmen-font-size-300);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar h2 {
+  flex: 1;
+}
+
+.topic {
+  flex: 1;
+  overflow: hidden;
+  margin: 0;
+  color: var(--culmen-color-fg-muted);
+  font-size: var(--culmen-font-size-200);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer {
+  padding: 0 var(--culmen-space-4) var(--culmen-space-3);
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--culmen-space-2);
+}
+
+.asked {
+  margin-block-start: var(--culmen-space-2);
+}
+
+.answer {
+  margin: 0;
+  color: var(--culmen-color-fg-muted);
+}
+
+.editing {
+  display: grid;
+  justify-items: start;
+  gap: var(--culmen-space-2);
+}
+
+.editing > :first-child {
+  inline-size: 100%;
+}
+
+.found {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--culmen-space-3);
+}
+
+.found-face {
+  grid-row: 1 / span 2;
+}
+
+.found-title,
+.found-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.found-title[data-unread] {
+  font-weight: 600;
+}
+
+.found-time,
+.found-text {
+  color: var(--culmen-color-fg-muted);
+  font-size: var(--culmen-font-size-200);
+}
+
+.found-text {
+  grid-column: 2 / -1;
+}
+
+.toaster {
+  margin-block-start: var(--culmen-space-12);
+}

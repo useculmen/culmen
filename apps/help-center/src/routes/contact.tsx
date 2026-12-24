@@ -16,7 +16,7 @@ import { TextArea } from "@culmen/react/text-area";
 import { TextField } from "@culmen/react/text-field";
 import { toast } from "@culmen/react/toast";
 import { createFileRoute, useHydrated, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { focusHeading } from "../help/focus.ts";
 import { sendToSupport } from "../help/support.functions.ts";
 import { receive } from "../help/support.server.ts";
@@ -68,6 +68,10 @@ function Contact() {
   const { sent, failed } = Route.useSearch();
   const navigate = useNavigate();
   const isHydrated = useHydrated();
+  const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (attempt > 0) summary.current?.focus();
+  }, [attempt]);
 
   const send = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -108,7 +112,7 @@ function Contact() {
         onSubmit={(event) => void send(event)}
       >
         <Stack className="fields" gap="4">
-          {errors.length > 0 && <ErrorSummary key={attempt} errors={errors} />}
+          {errors.length > 0 && <ErrorSummary ref={summary} errors={errors} />}
           <TextField
             label="Email"
             description="We only use it to answer."

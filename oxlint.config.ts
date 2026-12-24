@@ -17,11 +17,11 @@ export default defineConfig({
     },
     {
       files: ["packages/solid/**", "apps/**"],
-      excludeFiles: ["apps/help-center/**"],
+      excludeFiles: ["apps/{help-center,team-chat}/**"],
       rules: solid.rules,
     },
     {
-      files: ["packages/react/**", "apps/help-center/**"],
+      files: ["packages/react/**", "apps/{help-center,team-chat}/**"],
       plugins: ["react"],
       rules: {
         "react/react-in-jsx-scope": "off",

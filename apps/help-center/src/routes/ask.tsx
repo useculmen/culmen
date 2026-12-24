@@ -44,6 +44,13 @@ const suggestions = [
   "I want to talk to a person about my invoice",
 ];
 
+const searchStatus = {
+  running: "running",
+  done: "done",
+  stopped: "canceled",
+  failed: "failed",
+} as const;
+
 const outcomeOf = ({ status, request }: Turn) => {
   if (request?.status === "sent") return "Sent. We answer by email within a day.";
   if (request?.status === "denied") return "Nothing was sent.";
@@ -61,13 +68,12 @@ function Answer(props: {
 }) {
   const { answer, status, search, articles, request } = props.turn;
   const outcome = outcomeOf(props.turn);
-  const unfinished = status === "failed" ? "failed" : "running";
   return (
     <Stack gap="3">
-      {search && (search.found !== undefined || status !== "stopped") && (
+      {search && (
         <ToolCall
           tool="Search the articles"
-          status={search.found === undefined ? unfinished : "done"}
+          status={search.found === undefined ? searchStatus[status] : "done"}
         >
           {search.found === undefined ? search.query : `${search.query}\n${search.found} found`}
         </ToolCall>

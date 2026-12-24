@@ -314,6 +314,8 @@ const perfProject = (name: string) => ({
   },
 });
 
+const reactApps = "../../apps/team-chat/src/*.test.tsx";
+
 export default defineConfig({
   test: {
     projects: [
@@ -408,7 +410,26 @@ export default defineConfig({
         },
         optimizeDeps: { ...optimizeDeps, entries: ["../../apps/*/src/*.test.tsx"] },
         plugins: [solid(), direct],
-        test: { name: "apps", include: ["../../apps/*/src/*.test.tsx"], browser: browser() },
+        test: {
+          name: "apps",
+          include: ["../../apps/*/src/*.test.tsx"],
+          exclude: [...configDefaults.exclude, reactApps],
+          browser: browser(),
+        },
+      },
+      {
+        root: "packages/react",
+        resolve: {
+          alias: [
+            {
+              find: /^@culmen\/react\/(.+)$/,
+              replacement: resolve("packages/react/src/$1/index.ts"),
+            },
+          ],
+        },
+        optimizeDeps: { ...reactDeps, entries: [reactApps] },
+        plugins: [reactCompiler(), direct],
+        test: { name: "react-apps", include: [reactApps], browser: browser() },
       },
       {
         root: "packages/react",

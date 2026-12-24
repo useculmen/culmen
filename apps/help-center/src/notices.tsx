@@ -9,11 +9,12 @@ import { PageButton } from "./links.tsx";
 
 export function Notice(props: { title: string; description: string; children: ReactNode }) {
   return (
-    <Empty.Root>
-      <Empty.Title level={1}>{props.title}</Empty.Title>
-      <Empty.Description>{props.description}</Empty.Description>
-      <Empty.Actions>{props.children}</Empty.Actions>
-    </Empty.Root>
+    <Empty
+      headingLevel={1}
+      title={props.title}
+      description={props.description}
+      actions={props.children}
+    />
   );
 }
 
