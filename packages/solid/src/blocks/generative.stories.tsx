@@ -11,6 +11,7 @@ import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
 import { generativeMarkdownFixture } from "@culmen/conformance/generative-markdown-fixture";
 import { mcpAppFixture } from "@culmen/conformance/mcp-app-fixtures";
+import { plans, reply, seatsIn, weather, type Turn } from "@culmen/conformance/samples/generative";
 import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createSignal, For, onCleanup, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -21,30 +22,6 @@ import { Message } from "../message/message.tsx";
 import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
-
-interface Turn {
-  id: number;
-  question: string;
-  answer: string;
-  length: number;
-  app?: boolean;
-}
-
-const plans = "Which plan fits my team?";
-const weather = "What is the weather in Lisbon?";
-
-const replies: Record<string, Pick<Turn, "answer" | "app">> = {
-  [plans]: { answer: generativeMarkdownFixture },
-  [weather]: { answer: "Here is the forecast. You can page through the days.", app: true },
-};
-
-const reply = (question: string): Pick<Turn, "answer" | "app"> =>
-  replies[question] ?? {
-    answer: `<Alert title="Done" variant="success" description="${question.replaceAll('"', "")}" />`,
-  };
-
-const seatsIn = (data: A2uiValue) =>
-  typeof data === "object" && data !== null && "seats" in data ? Number(data["seats"]) : undefined;
 
 const column = {
   "box-sizing": "border-box",
