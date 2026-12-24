@@ -27,6 +27,7 @@ export * from "./voice-input.ts";
 export * from "./captions.ts";
 export * from "./memory-panel.ts";
 export * from "./permission-rules.ts";
+export * from "./undo-deadline.ts";
 export * from "./handoff.ts";
 export * from "./run-tree.ts";
 export * from "./usage-budget.ts";

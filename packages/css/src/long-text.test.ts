@@ -13,6 +13,7 @@ const specs = import.meta.glob<ComponentSpec>("../../core/src/specs/*.ts", {
 const longText = `${"a".repeat(32)}@${"b".repeat(27)}.com`;
 
 const freeText = {
+  "undo-deadline": ".culmen-undo-deadline__detail",
   accordion: ".culmen-accordion__trigger",
   "agent-status": ".culmen-agent-status__label",
   alert: ".culmen-alert__title, .culmen-alert__description",
