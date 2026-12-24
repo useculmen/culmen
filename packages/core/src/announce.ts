@@ -1,0 +1,238 @@
+export const speechPriorities = ["now", "next", "whenever"] as const;
+
+export type SpeechPriority = (typeof speechPriorities)[number];
+
+export const speechLevels = ["quiet", "brief", "full"] as const;
+
+export type SpeechLevel = (typeof speechLevels)[number];
+
+export interface SpeechOptions {
+  priority?: SpeechPriority;
+  level?: SpeechLevel;
+  topic?: unknown;
+  full?: string;
+  lang?: string;
+}
+
+export interface Spoken {
+  text: string;
+  priority: SpeechPriority;
+}
+
+export interface Announcer {
+  say: (text: string, options?: SpeechOptions) => () => void;
+  hold: () => () => void;
+  repeat: () => void;
+  history: () => readonly Spoken[];
+  level: () => SpeechLevel;
+  setLevel: (level: SpeechLevel) => void;
+}
+
+export type Speak = (text: string, options: { urgent: boolean; lang?: string }) => void;
+
+interface Speech extends Spoken {
+  topic: unknown;
+  since: number;
+  at: number;
+  lang: string | undefined;
+}
+
+const gather = 100;
+const kept = 20;
+const longestUrgentWait = 1500;
+const patience: Record<SpeechPriority, number> = {
+  now: Number.POSITIVE_INFINITY,
+  next: Number.POSITIVE_INFINITY,
+  whenever: 5000,
+};
+
+const readingTime = (text: string) => Math.min(400 + text.length * 60, 8000);
+
+const rank = (priority: SpeechPriority) => speechPriorities.indexOf(priority);
+
+export function createAnnouncer(speak: Speak): Announcer {
+  let level: SpeechLevel = "brief";
+  let waiting: Speech[] = [];
+  let past: Speech[] = [];
+  let holds = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let current: { urgent: boolean; from: number; until: number } | undefined;
+
+  const freeAt = ({ priority }: Speech) => {
+    if (!current) return 0;
+    if (priority !== "now") return current.until;
+    return current.urgent ? Math.min(current.until, current.from + longestUrgentWait) : 0;
+  };
+
+  const nextUp = () =>
+    waiting
+      .filter(({ priority }) => holds === 0 || priority === "now")
+      .reduce<Speech | undefined>(
+        (best, speech) => (best && rank(best.priority) <= rank(speech.priority) ? best : speech),
+        undefined,
+      );
+
+  const schedule = () => {
+    clearTimeout(timer);
+    const speech = nextUp();
+    if (!speech) return;
+    const now = performance.now();
+    timer = setTimeout(sayNext, Math.max(freeAt(speech), speech.since + gather) - now);
+  };
+
+  const sayNext = () => {
+    const now = performance.now();
+    waiting = waiting.filter(({ at, priority }) => now - at <= patience[priority]);
+    const speech = nextUp();
+    if (speech && freeAt(speech) <= now) {
+      waiting = waiting.filter((other) => other !== speech);
+      past = [...past, speech].slice(-kept);
+      const urgent = speech.priority === "now";
+      current = { urgent, from: now, until: now + readingTime(speech.text) };
+      speak(speech.text, { urgent, ...(speech.lang && { lang: speech.lang }) });
+    }
+    schedule();
+  };
+
+  return {
+    say(brief, { priority = "next", level: needs = "brief", topic, full, lang } = {}) {
+      const text = ((level === "full" && full) || brief).replaceAll(/\s+/g, " ").trim();
+      if (text === "") return () => {};
+      const now = performance.now();
+      const speech: Speech = { text, priority, topic, since: now, at: now, lang };
+      const same = waiting.find((other) => topic !== undefined && other.topic === topic);
+      const isWanted = speechLevels.indexOf(needs) <= speechLevels.indexOf(level);
+      if (same) {
+        speech.since = same.since;
+        speech.priority = speechPriorities[Math.min(rank(priority), rank(same.priority))]!;
+        waiting = waiting.flatMap((other) => (other !== same ? other : isWanted ? speech : []));
+      } else if (isWanted) waiting = [...waiting, speech];
+      schedule();
+      return () => {
+        waiting = waiting.filter((other) => other !== speech);
+        schedule();
+      };
+    },
+    hold() {
+      let held = true;
+      holds += 1;
+      return () => {
+        if (!held) return;
+        held = false;
+        holds -= 1;
+        if (holds > 0) return;
+        schedule();
+      };
+    },
+    repeat() {
+      const last = past.at(-1);
+      if (!last) return;
+      past = past.slice(0, -1);
+      const now = performance.now();
+      waiting = [...waiting, { ...last, priority: "now", since: now - gather, at: now }];
+      schedule();
+    },
+    history: () => past.map(({ text, priority }) => ({ text, priority })),
+    level: () => level,
+    setLevel(next) {
+      level = next;
+    },
+  };
+}
+
+const shownFor = 7000;
+
+const isApple = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+
+const hidden =
+  "position:fixed;inset-block-start:0;inset-inline-start:0;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+
+const createVoice = (doc: Document) => {
+  const regions = (["polite", "assertive"] as const).map((politeness) => {
+    const region = doc.createElement("div");
+    region.setAttribute("role", politeness === "polite" ? "status" : "alert");
+    region.setAttribute("aria-live", politeness);
+    region.setAttribute("aria-atomic", "true");
+    region.dataset["culmenAnnouncer"] = politeness;
+    region.style.cssText = hidden;
+    return region;
+  });
+  const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+  const place = () => {
+    const modal = [...doc.querySelectorAll('[aria-modal="true"], dialog:modal')]
+      .filter((element) => element.checkVisibility() && !element.matches("[data-ending-style]"))
+      .at(-1);
+    const home = modal ?? doc.body;
+    for (const region of regions) if (region.parentNode !== home) home.append(region);
+  };
+  const write = (region: HTMLElement, text: string, after: number, then?: () => void) => {
+    clearTimeout(timers.get(region));
+    timers.set(
+      region,
+      setTimeout(() => {
+        if (text !== "") place();
+        region.textContent = text;
+        then?.();
+      }, after),
+    );
+  };
+  const speak: Speak = (text, { urgent, lang }) => {
+    place();
+    const region = regions[urgent ? 1 : 0]!;
+    if (lang) region.lang = lang;
+    else region.removeAttribute("lang");
+    if (!isApple() && "ariaNotify" in region && typeof region.ariaNotify === "function") {
+      region.ariaNotify(text, { priority: urgent ? "high" : "normal" });
+      return;
+    }
+    region.textContent = "";
+    write(region, text, gather, () => write(region, "", shownFor));
+  };
+  return { place, speak };
+};
+
+const shared = Symbol.for("@culmen/core/announcer");
+
+export const sharedAnnouncer = (doc: Document = document): Announcer => {
+  const holder = doc as Document & { [shared]?: Announcer };
+  if (!holder[shared]) {
+    const voice = createVoice(doc);
+    voice.place();
+    holder[shared] = createAnnouncer(voice.speak);
+  }
+  return holder[shared];
+};
+
+export const announce = (
+  text: string,
+  { from, ...options }: SpeechOptions & { from?: Element } = {},
+) => {
+  const lang = from?.closest<HTMLElement>("[lang]")?.lang;
+  return sharedAnnouncer(from?.ownerDocument).say(text, { ...(lang && { lang }), ...options });
+};
+
+export const muteLiveRegion = (element: Element) => {
+  sharedAnnouncer(element.ownerDocument);
+  element.setAttribute("aria-live", "off");
+};
+
+export const readableText = (node: Node, skip = "[aria-hidden='true'], [hidden]"): string => {
+  if (node instanceof Text) return node.data;
+  if (!(node instanceof HTMLElement) || node.matches(skip)) return "";
+  const text = [...node.childNodes].map((child) => readableText(child, skip)).join("");
+  return getComputedStyle(node).display === "inline" ? text : ` ${text} `;
+};
+
+export const announceChanges = (
+  element: HTMLElement,
+  options: () => SpeechOptions = () => ({}),
+  text: () => string = () => readableText(element),
+) => {
+  muteLiveRegion(element);
+  const observer = new MutationObserver(() => {
+    if (element.checkVisibility())
+      announce(text(), { topic: element, from: element, ...options() });
+  });
+  observer.observe(element, { characterData: true, childList: true, subtree: true });
+  return () => observer.disconnect();
+};

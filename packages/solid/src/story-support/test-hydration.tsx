@@ -52,6 +52,7 @@ const clientOnly: Record<string, readonly string[]> = {
     "data-index",
   ],
   "an app loads once the page listens to it": ["srcdoc"],
+  "a live region leaves its speech to the shared announcer": ["aria-live"],
   "a resize handle reports the size of its panel once the panels have mounted": [
     "aria-valuenow",
     "aria-valuemin",

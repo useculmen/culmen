@@ -2,10 +2,13 @@ import {
   blocks,
   categories,
   dataType,
+  messages,
   stateProps,
   type BlockSpec,
   type ComponentSpec,
   type DataSpec,
+  type Message,
+  type MessageKey,
 } from "@culmen/core";
 import { find, type Entry } from "./catalog.ts";
 
@@ -18,6 +21,7 @@ export const sectionNames = [
   "actions",
   "parts",
   "keyboard",
+  "speech",
   "accessibility",
   "styling",
   "related",
@@ -61,6 +65,11 @@ const dataRows = (specs: Record<string, DataSpec>) =>
     data.required ? "yes" : "no",
     data.holds,
   ]);
+
+const wordsOf = (key: MessageKey) => {
+  const message: Message = messages[key];
+  return cell(`"${typeof message === "string" ? message : message.other}"`);
+};
 
 const actionText = ([name, action]: [string, NonNullable<ComponentSpec["actions"]>[string]]) =>
   [
@@ -130,6 +139,20 @@ const body = (
     ["Key", "Action"],
     Object.entries(spec.keyboard).map(([key, action]) => [code(key), action]),
   ),
+  speech:
+    spec.spoken &&
+    [
+      "What a screen reader says without moving focus. All speech waits in one queue for the page.",
+      table(
+        ["When", "Says", "Priority", "From level"],
+        Object.entries(spec.spoken).map(([event, { says, priority, level }]) => [
+          event,
+          typeof says === "string" ? wordsOf(says) : says.holds,
+          code(priority),
+          code(level),
+        ]),
+      ),
+    ].join("\n\n"),
   accessibility: [
     `Role: ${code(spec.a11y.role)}.`,
     `WCAG success criteria checked: ${spec.a11y.wcag.join(", ")}.`,
@@ -154,6 +177,7 @@ const headings: Record<SectionName, string> = {
   actions: "Actions",
   parts: "Parts",
   keyboard: "Keyboard",
+  speech: "Speech",
   accessibility: "Accessibility",
   styling: "Styling",
   related: "Related",
