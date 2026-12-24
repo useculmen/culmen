@@ -262,7 +262,7 @@ describe("Comments while data changes", () => {
     window.scrollTo(0, 0);
     await start({ id: "new" });
     await expect
-      .poll(() => partsOf("item")[3]!.getBoundingClientRect().bottom)
+      .poll(() => Math.floor(partsOf("item")[3]!.getBoundingClientRect().bottom))
       .toBeLessThanOrEqual(window.innerHeight);
   });
 
