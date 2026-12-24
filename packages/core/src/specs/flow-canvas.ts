@@ -155,7 +155,7 @@ export default defineSpec({
   data: { kinds: flowData.kinds },
   state: {
     flow: { type: "Flow", holds: "The nodes with their places, and the links between them" },
-    selected: { type: "readonly string[]", holds: "The ids of the selected nodes" },
+    selection: { type: "readonly string[]", holds: "The ids of the selected nodes" },
     view: { type: "FlowView", holds: "How far the canvas is moved and zoomed, as x, y and zoom" },
   },
   actions: flowActions,

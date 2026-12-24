@@ -399,8 +399,8 @@ function WorkflowBuilder(props: { chosen?: string; ran?: boolean }) {
                 onFlowChange={(next, { change: { nodes, links } }) =>
                   change(next, links.length === 0 && nodes.every(({ type }) => type === "changed"))
                 }
-                selected={selected()}
-                onSelectedChange={setSelected}
+                selection={selected()}
+                onSelectionChange={setSelected}
                 createNode={(node) => ({ ...node, settings: {} })}
               >
                 {(step) => <StepBadge step={step} stages={run()} at={at()} />}

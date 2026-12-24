@@ -78,9 +78,9 @@ export interface FlowPrimitiveOptions {
   rules: FlowRules;
   readOnly?: boolean | undefined;
   onFlowChange?: (flow: Flow<never>, details: FlowEditDetails) => void;
-  selected?: readonly string[] | undefined;
-  defaultSelected?: readonly string[] | undefined;
-  onSelectedChange?: (selected: string[], details: ChangeDetails) => void;
+  selection?: readonly string[] | undefined;
+  defaultSelection?: readonly string[] | undefined;
+  onSelectionChange?: (selection: string[], details: ChangeDetails) => void;
   view?: FlowView | undefined;
   defaultView?: FlowView | undefined;
   onViewChange?: (view: FlowView, details: ChangeDetails) => void;
@@ -93,7 +93,7 @@ export interface FlowPrimitiveState {
   places: Record<string, MovePoint>;
   layouts: Record<string, NodeLayout>;
   flow: Flow;
-  selected: string[];
+  selection: string[];
   view: FlowView;
   moving: MoveDraft | null;
   connecting: ConnectDraft | null;
@@ -138,7 +138,7 @@ const unread = {
   flow: nothing,
   places: nothing,
   layouts: nothing,
-  selected: nothing,
+  selection: nothing,
   view: nothing,
   moving: nothing,
   connecting: nothing,
@@ -201,9 +201,9 @@ export const canvasPrimitive = definePrimitive({
     rules: "value",
     readOnly: "boolean",
     onFlowChange: "callback",
-    selected: "value",
-    defaultSelected: "value",
-    onSelectedChange: "callback",
+    selection: "value",
+    defaultSelection: "value",
+    onSelectionChange: "callback",
     view: "value",
     defaultView: "value",
     onViewChange: "callback",
@@ -211,7 +211,7 @@ export const canvasPrimitive = definePrimitive({
     onLooseEnd: "callback",
     message: "value",
   },
-  controlled: ["flow", "selected", "view"],
+  controlled: ["flow", "selection", "view"],
   live: ["view", "moving", "connecting", "lasso"],
   state: (options: FlowPrimitiveOptions): FlowPrimitiveState => {
     const view = options.view ?? options.defaultView ?? firstView(options.flow);
@@ -219,7 +219,7 @@ export const canvasPrimitive = definePrimitive({
       flow: options.flow,
       places: placesOf(options.flow),
       layouts: {},
-      selected: [...(options.selected ?? options.defaultSelected ?? [])],
+      selection: [...(options.selection ?? options.defaultSelection ?? [])],
       view,
       moving: null,
       connecting: null,
@@ -233,7 +233,7 @@ export const canvasPrimitive = definePrimitive({
   sync: (options) => ({
     flow: options.flow,
     places: placesOf(options.flow),
-    ...(options.selected && { selected: [...options.selected] }),
+    ...(options.selection && { selection: [...options.selection] }),
     ...(options.view && { view: options.view, zoom: options.view.zoom }),
   }),
   api: (context) => {
@@ -335,14 +335,14 @@ export const canvasPrimitive = definePrimitive({
     });
 
     const selection = createSelection(context, {
-      key: "selected",
-      set: (value, details) => change("selected", value, details as never),
+      key: "selection",
+      set: (value, details) => change("selection", value, details as never),
       order: () => flowNow().nodes.map(({ id }) => id),
       multiple: () => true,
     });
 
     const group = (key: string) => {
-      const { selected } = store.get();
+      const { selection: selected } = store.get();
       if (!selected.includes(key)) return [key];
       return selected.filter((id) => nodeOf(id));
     };
@@ -411,8 +411,8 @@ export const canvasPrimitive = definePrimitive({
     const lasso = createLasso<FlowPrimitiveState>(context, {
       slot: "node",
       draft: "lasso",
-      selected: () => store.get().selected,
-      set: (keys, details) => change("selected", keys, details as never),
+      selected: () => store.get().selection,
+      set: (keys, details) => change("selection", keys, details as never),
       message: (count) => options().message({ type: "selected", count, label: "" }),
     });
 
@@ -455,9 +455,9 @@ export const canvasPrimitive = definePrimitive({
       const label = labelOf(ids[0] ?? "");
       arriving = successor;
       if (!edit({ type: "remove", nodes: ids }, "remove", event)) return false;
-      const left = store.get().selected.filter((id) => !ids.includes(id));
-      if (left.length !== store.get().selected.length)
-        change("selected", left, { reason: "remove" as never, event });
+      const left = store.get().selection.filter((id) => !ids.includes(id));
+      if (left.length !== store.get().selection.length)
+        change("selection", left, { reason: "remove" as never, event });
       say({ type: "removed", count: ids.length, label });
       return true;
     };
@@ -621,8 +621,8 @@ export const canvasPrimitive = definePrimitive({
           ...(event && { event }),
         }),
       clearSelection: (event: Event) => {
-        if (store.get().selected.length > 0)
-          change("selected", [], { reason: "clear-press" as never, event });
+        if (store.get().selection.length > 0)
+          change("selection", [], { reason: "clear-press" as never, event });
       },
       startFrom,
       undo: (event?: Event) => travel("undo", event),
@@ -788,11 +788,11 @@ export const canvasPrimitive = definePrimitive({
       selects: selects({
         ...omitted("lasso"),
         places: ({ key }) => [key],
-        selected: ({ key }) => [key],
+        selection: ({ key }) => [key],
         moving: movingOf(({ key }: { key: string }) => [key]),
       }),
       attrs: (state, { key }) => ({
-        "data-selected": state.selected.includes(key) ? "" : undefined,
+        "data-selected": state.selection.includes(key) ? "" : undefined,
         style: `transform:translate(${state.places[key]?.x ?? 0}px,${state.places[key]?.y ?? 0}px)`,
       }),
       live: live((state, { api, key }) => ({
@@ -805,7 +805,7 @@ export const canvasPrimitive = definePrimitive({
           if (event.button !== 0 || isOwnControl(event.target, el)) return;
           if (store.get().connecting?.keyboard) return;
           const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
-          if (!isAdding && !store.get().selected.includes(key))
+          if (!isAdding && !store.get().selection.includes(key))
             api.selection.choose(key, { reason: "item-press" as never, event });
           api.move.items.pointerdown(event, key, el!);
         },
@@ -832,12 +832,12 @@ export const canvasPrimitive = definePrimitive({
       props: keyed,
       selects: selects({
         ...unread,
-        selected: ({ key }) => [key],
+        selection: ({ key }) => [key],
         focused: ({ key }) => [key, null],
       }),
       attrs: (state, part) => ({
         tabindex: part.api.roving.tabIndex(state, part),
-        "aria-pressed": String(state.selected.includes(part.key)),
+        "aria-pressed": String(state.selection.includes(part.key)),
       }),
       on: {
         keydown: (event, { el, api, key }) => {
