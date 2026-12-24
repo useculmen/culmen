@@ -178,12 +178,16 @@ export function Comments(props: CommentsProps) {
 
   let frame = 0;
   let isMoved = false;
+  let opened: string | undefined;
   const placeSoon = (moved: boolean) => {
     isMoved ||= moved;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       untrack(() => place(!isMoved));
       isMoved = false;
+      if (opened !== undefined && !isBeside)
+        elements.get(opened)?.scrollIntoView({ block: "nearest" });
+      opened = undefined;
     });
   };
 
@@ -199,7 +203,8 @@ export function Comments(props: CommentsProps) {
 
   createEffect(
     () => ({ ids: cards().map(({ id }) => id), shown: shown(), places: props.places }),
-    ({ ids }, before) => {
+    ({ ids, shown: opening }, before) => {
+      if (before && opening !== null && opening !== before.shown) opened = opening;
       placeSoon(false);
       const sizes = new ResizeObserver(() => placeSoon(false));
       sizes.observe(root);

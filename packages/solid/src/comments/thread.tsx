@@ -273,7 +273,9 @@ export function Thread(props: ThreadProps) {
           </Show>
         </p>
       </Show>
-      <Show when={thread().typing}>{(names) => <TypingIndicator names={names()} />}</Show>
+      <Show when={thread().typing?.length}>
+        <TypingIndicator names={thread().typing ?? []} />
+      </Show>
       <Show when={props.isOpen && props.canReply && !thread().resolved}>
         <CommentField
           label={t("comments.reply")}

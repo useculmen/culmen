@@ -185,6 +185,23 @@ describe("Comments while data changes", () => {
     expect(field()!.textContent).toBe("");
   });
 
+  test("scrolls to a new thread below the screen it is about", async () => {
+    const { start } = mount();
+    document.querySelector("main")!.style.paddingBlockStart = "200vh";
+    window.scrollTo(0, 0);
+    await start({ id: "new" });
+    await expect
+      .poll(() => partsOf("item")[3]!.getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(window.innerHeight);
+  });
+
+  test("shows who is typing only while someone is", async () => {
+    const { show } = mount({}, [thread("a", undefined, { typing: ["Ben"] })]);
+    expect(document.querySelector(".culmen-typing-indicator")).not.toBeNull();
+    await show(thread("a", undefined, { typing: [] }));
+    expect(document.querySelector(".culmen-typing-indicator")).toBeNull();
+  });
+
   test("discards a new thread with Escape only while it is empty", async () => {
     const { onDiscard, start } = mount();
     await start({ id: "new" });

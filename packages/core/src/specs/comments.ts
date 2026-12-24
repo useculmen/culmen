@@ -57,7 +57,7 @@ export default defineSpec({
     "`places` says where each thing is. With it, the threads follow the order of the things on the screen, and each thread stands level with its thing while the panel is beside them. Where the panel is above or below them, the threads are a plain list. `createElementPlaces` from `@culmen/core` makes `places` for elements on a page.",
     "The current thread stands exactly level with its thing, and the threads around it move out of its way. When a thing cannot be found, its thread stays and keeps the last place it had.",
     "Give the panel a top edge level with the top of what it is about. A thread whose thing has scrolled out above the panel is cut off there.",
-    "The app marks the things themselves, and shares `current` with the panel, so that pressing a mark opens its thread. Opening a thread calls `places.reveal`, which scrolls its thing into view.",
+    "The app marks the things themselves, and shares `current` with the panel, so that pressing a mark opens its thread. Opening a thread calls `places.reveal`, which scrolls its thing into view. Where the panel is not beside the things, a thread that the app opens scrolls into view too.",
     "Only the current thread shows its replies and the reply field. The others show their first comment, how many replies they have, and `note`, a few words about what waits there, such as a change to review.",
     "Resolved threads are in a view of their own, where they can be read and reopened but take no reply.",
     "To start a thread, set `newThread` with an id that the app makes. A field opens at its place and takes focus. `onAdd` gets that id with the comment, or the id of the thread for a reply.",
