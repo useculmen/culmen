@@ -1,4 +1,4 @@
-import type { ChatMessage, MessagePart } from "./message-parts.ts";
+import type { ChatMessage, MessageFile, MessagePart } from "./message-parts.ts";
 import { isToolCallSettled } from "./tool-call.ts";
 
 type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
@@ -65,8 +65,9 @@ export const startText = (
   id: string,
   role: string | undefined,
   name: string | undefined,
+  within = id,
 ): readonly ChatMessage[] => {
-  const owner = ownerOf(messages, id);
+  const owner = ownerOf(messages, within);
   if (messages[owner]?.parts.some((existing) => existing.id === id)) return messages;
   const part: MessagePart = { type: "text", id, text: "", streaming: true };
   if (owner !== -1) return append(messages, owner, part, { id, from: "assistant" });
@@ -77,18 +78,36 @@ export const startText = (
   return append(messages, adopt ? last : -1, part, { id, from: "assistant", ...author(name) });
 };
 
+export const textAfterFiles = (messages: readonly ChatMessage[], id: string, next: string) => {
+  const parts = messages[ownerOf(messages, id)]?.parts ?? [];
+  const file = parts.findLastIndex((part) => part.type === "file");
+  const text = parts.findIndex((part) => part.id === id && part.type === "text");
+  if (text === -1 || file < text) return id;
+  return parts.slice(file).find((part) => part.type === "text")?.id ?? next;
+};
+
+export const addFile = (
+  messages: readonly ChatMessage[],
+  id: string,
+  from: ChatMessage["from"],
+  name: string | undefined,
+  file: MessageFile,
+): readonly ChatMessage[] =>
+  append(messages, ownerOf(messages, id), { type: "file", ...file }, { id, from, ...author(name) });
+
 export const startReasoning = (
   messages: readonly ChatMessage[],
   id: string,
-): readonly ChatMessage[] =>
-  ownerOf(messages, id) !== -1
-    ? messages
-    : append(
-        messages,
-        lastAssistant(messages),
-        { type: "reasoning", id, text: "", streaming: true },
-        { id, from: "assistant" },
-      );
+): readonly ChatMessage[] => {
+  const owner = ownerOf(messages, id);
+  if (messages[owner]?.parts.some((existing) => existing.id === id)) return messages;
+  return append(
+    messages,
+    owner === -1 ? lastAssistant(messages) : owner,
+    { type: "reasoning", id, text: "", streaming: true },
+    { id, from: "assistant" },
+  );
+};
 
 export const startToolCall = (
   messages: readonly ChatMessage[],
@@ -132,4 +151,4 @@ export const everyPart = (
   messages.map((message) => ({ ...message, parts: message.parts.map(change) }));
 
 export const endStreaming = (part: MessagePart): MessagePart =>
-  part.type === "tool-call" || !part.streaming ? part : { ...part, streaming: false };
+  !("streaming" in part) || !part.streaming ? part : { ...part, streaming: false };

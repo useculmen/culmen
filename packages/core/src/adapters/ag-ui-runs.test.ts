@@ -54,7 +54,9 @@ const runIn = (log: RunLog, id = "t") => log.state().runs.get(id)!;
 const textIn = (log: RunLog) =>
   runIn(log)
     .messages.flatMap(({ parts }) => parts)
-    .map((part) => (part.type === "tool-call" ? part.status : part.text));
+    .map((part) =>
+      part.type === "tool-call" ? part.status : part.type === "file" ? part.url : part.text,
+    );
 
 const approve: Answer = { kind: "approval", decision: "approve" };
 

@@ -11,7 +11,12 @@ const startsWithIds = (before: readonly { id: string }[], after: readonly { id: 
   before.every(({ id }, index) => id === after[index]?.id);
 
 const partChange = (messageId: string, before: MessagePart, part: MessagePart): MessageChange => {
-  if (before.type !== "tool-call" && part.type === before.type && part.text.startsWith(before.text))
+  if (
+    "text" in before &&
+    "text" in part &&
+    part.type === before.type &&
+    part.text.startsWith(before.text)
+  )
     return {
       type: "delta",
       messageId,
@@ -26,6 +31,7 @@ const partChange = (messageId: string, before: MessagePart, part: MessagePart): 
     part.tool === before.tool &&
     part.output === before.output &&
     part.approval === before.approval &&
+    part.files === before.files &&
     part.input !== before.input &&
     part.input.startsWith(before.input)
   )

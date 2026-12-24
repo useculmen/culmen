@@ -344,7 +344,7 @@ function RunReplayBlock(props: { minutes: number; run: string }) {
                             });
                             const text = () => {
                               const given = part();
-                              return given.type === "tool-call" ? "" : given.text;
+                              return "text" in given ? given.text : "";
                             };
                             return (
                               <Show when={tool()} fallback={<span>{text()}</span>}>

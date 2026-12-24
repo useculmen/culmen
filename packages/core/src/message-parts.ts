@@ -1,8 +1,17 @@
 import type { ToolCallStatus } from "./tool-call.ts";
 
+export interface MessageFile {
+  id: string;
+  kind: "image" | "audio" | "video" | "document";
+  url?: string;
+  mediaType?: string;
+  name?: string;
+}
+
 export type MessagePart =
   | { type: "text"; id: string; text: string; streaming: boolean }
   | { type: "reasoning"; id: string; text: string; streaming: boolean }
+  | ({ type: "file" } & MessageFile)
   | {
       type: "tool-call";
       id: string;
@@ -10,6 +19,7 @@ export type MessagePart =
       status: ToolCallStatus;
       input: string;
       output?: string;
+      files?: readonly MessageFile[];
       error?: string;
       approval?: { id: string; message?: string };
     };
