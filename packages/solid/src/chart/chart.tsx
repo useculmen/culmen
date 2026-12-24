@@ -144,7 +144,7 @@ export function Chart(props: ChartProps) {
     const move = moves[event.key];
     if (!move && !isAcross) return;
     event.preventDefault();
-    const next = move ? move(index ?? -1, last) : (index ?? 0);
+    const next = Math.min(move ? move(index ?? -1, last) : (index ?? 0), last);
     const { values } = layout().categories[next]!;
     const step = event.key === "ArrowUp" ? -1 : 1;
     const at =
