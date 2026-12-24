@@ -35,12 +35,24 @@ const unlessAborted = <T>(signal: AbortSignal, work: () => Promise<T>) =>
 
 const mostKeptAlive = 60_000;
 
-const dataIn = (block: string) =>
-  block
-    .split("\n")
-    .filter((line) => line.startsWith("data:"))
-    .map((line) => line.slice(5))
-    .join("\n");
+const createBlockReader = () => {
+  let line: string[] = [];
+  let data: string[] = [];
+  return (text: string): string[] => {
+    const blocks: string[] = [];
+    const [rest, ...ends] = text.replaceAll("\r", "").split("\n").toReversed();
+    for (const end of ends.toReversed()) {
+      const whole = [...line, end].join("");
+      line = [];
+      if (whole.startsWith("data:")) data.push(whole.slice(5));
+      if (whole !== "" || data.length === 0) continue;
+      blocks.push(data.join("\n"));
+      data = [];
+    }
+    line.push(rest!);
+    return blocks;
+  };
+};
 
 export function createHttpRunStore({
   url,
@@ -88,18 +100,12 @@ export function createHttpRunStore({
         if (!body) return;
         const reader = body.pipeThrough(new TextDecoderStream()).getReader();
         try {
-          let text = "";
+          const blocksIn = createBlockReader();
           for (;;) {
             const { done, value } = await reader.read();
             if (done) return;
             heard();
-            text += value.replaceAll("\r", "");
-            const blocks = text.split("\n\n");
-            text = blocks.pop()!;
-            for (const block of blocks) {
-              const data = dataIn(block);
-              if (data) yield JSON.parse(data) as RunPage;
-            }
+            for (const data of blocksIn(value)) yield JSON.parse(data) as RunPage;
           }
         } finally {
           await reader.cancel().catch(() => undefined);

@@ -97,3 +97,35 @@ test("gives up on headers that never come", async () => {
   await expect(store.append([])).rejects.toMatchObject({ name: "TimeoutError" });
   await expect(store.read(0, signal)[Symbol.asyncIterator]().next()).rejects.toThrow("silent");
 });
+
+test("reads one very large page in many pieces without slowing down", async () => {
+  const events = Array.from({ length: 100_000 }, (_, seq) => ({ seq, text: "x".repeat(80) }));
+  const bytes = new TextEncoder().encode(`data: ${JSON.stringify({ events, end: 1 })}\n\n`);
+  const chunks = Array.from({ length: Math.ceil(bytes.length / 4096) }, (_, index) =>
+    bytes.subarray(index * 4096, (index + 1) * 4096),
+  );
+  const { store } = storeWith(() => streamOf(chunks));
+  const begun = performance.now();
+  const { value } = await store.read(0, signal)[Symbol.asyncIterator]().next();
+  expect(value!.events).toHaveLength(events.length);
+  expect(performance.now() - begun).toBeLessThan(2000);
+});
+
+test("keeps a connection that says something in time", async () => {
+  const pieces = [frame(1), ": still here\n\n", ": still here\n\n", frame(2)];
+  const slow = () =>
+    new Response(
+      new ReadableStream({
+        pull: async (controller) => {
+          await new Promise((resolve) => setTimeout(resolve, 60));
+          const piece = pieces.shift();
+          if (piece === undefined) controller.close();
+          else controller.enqueue(new TextEncoder().encode(piece));
+        },
+      }),
+    );
+  const { store } = storeWith(slow, { longestSilence: 150 });
+  const pages: unknown[] = [];
+  for await (const page of store.read(0, signal)) pages.push(page);
+  expect(pages).toHaveLength(2);
+});
