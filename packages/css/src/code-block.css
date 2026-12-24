@@ -37,6 +37,24 @@
     font-size: var(--culmen-font-size-100);
   }
 
+  .culmen-code-block__header:not(
+    :has(> .culmen-code-block__file, > .culmen-code-block__language:not(:empty))
+  ) {
+    block-size: 0;
+    align-items: start;
+    justify-content: end;
+    padding-block: 0;
+    border-block-end-style: none;
+
+    .culmen-code-block__copy {
+      margin-block-start: var(--culmen-space-1);
+    }
+
+    & + .culmen-code-block__pre {
+      margin-inline-end: var(--culmen-space-10);
+    }
+  }
+
   .culmen-code-block__file {
     min-inline-size: 0;
     overflow-wrap: anywhere;
