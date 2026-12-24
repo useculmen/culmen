@@ -20,9 +20,10 @@ import {
   type RunState,
   type RunStatus,
 } from "../engines/runs/index.ts";
-import { cancelCall, everyPart, patch } from "../message-fold.ts";
+import { callsById, cancelCall, everyPart, hasNoResult, patch } from "../message-fold.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
+import { isToolCallSettled } from "../tool-call.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
 import { createNewIds } from "../new-ids.ts";
 
@@ -120,23 +121,23 @@ const withDecisions = (
   messages: readonly ChatMessage[],
   before: readonly ChatMessage[],
 ): ChatMessage[] => {
-  const asked = new Map(
-    before.flatMap(({ parts }) =>
-      parts.flatMap((part) =>
-        part.type === "tool-call" && part.approval ? [[part.id, part] as const] : [],
-      ),
-    ),
-  );
+  const calls = callsById(before);
   return messages.map((message) => ({
     ...message,
     parts: message.parts.map((part) => {
-      const known = part.type === "tool-call" ? asked.get(part.id) : undefined;
-      if (!known?.approval || part.type !== "tool-call") return part;
+      const known = part.type === "tool-call" ? calls.get(part.id) : undefined;
+      if (part.type !== "tool-call" || !known) return part;
       if (known.status === "denied") return known;
+      const isOpen = hasNoResult(part);
+      if (known.status === "canceled" && isOpen) return { ...part, status: "canceled" };
+      if (!known.approval) return part;
       return {
         ...part,
         approval: known.approval,
-        status: part.status === "running" ? known.status : part.status,
+        status:
+          isOpen && (known.status === "waiting" || isToolCallSettled(known.status))
+            ? known.status
+            : part.status,
       };
     }),
   }));

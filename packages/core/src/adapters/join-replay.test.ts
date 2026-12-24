@@ -70,3 +70,16 @@ test("shows each tool call once, whatever a break missed", () => {
     expect(calls).toEqual(expected);
   }
 });
+
+const callWith = (status: "canceled" | "running" | "done"): ChatMessage => ({
+  id: "a",
+  from: "assistant",
+  parts: [{ type: "tool-call", id: "c", tool: "find", input: "{}", status }],
+});
+
+test("keeps a canceled call unless the replay has its result", () => {
+  const joined = (status: "running" | "done") =>
+    joinReplay([callWith("canceled")], [callWith(status)]);
+  expect(joined("running")).toEqual([callWith("canceled")]);
+  expect(joined("done")).toEqual([callWith("done")]);
+});

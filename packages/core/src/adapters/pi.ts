@@ -56,6 +56,8 @@ export interface PiApprovalOptions {
   onChange: () => void;
 }
 
+const aborted = "Operation aborted";
+
 export const createPiApprovals = ({ ask, onChange }: PiApprovalOptions): PiApprovals => {
   const approvals = new Map<string, PiApproval>();
   const waiting = new Map<string, (answer: ChatRunAnswer) => void>();
@@ -85,7 +87,12 @@ export const createPiApprovals = ({ ask, onChange }: PiApprovalOptions): PiAppro
       onChange();
       return approved
         ? undefined
-        : { block: true, reason: reason || "The person did not allow this tool call." };
+        : {
+            block: true,
+            reason: signal?.aborted
+              ? aborted
+              : reason || "The person did not allow this tool call.",
+          };
     },
     respond: (answer) => {
       const resolve = waiting.get(answer.id);
@@ -123,6 +130,8 @@ export const fromPiState = (
     const approval = approvals.get(id);
     const isCut = message.stopReason === "error" || message.stopReason === "aborted";
     const isOver = isCut || !isStreaming;
+    const said = result ? contentOf(result) : [];
+    const text = said.flatMap((part) => part.text ?? []).join("\n");
     const status: ToolCallStatus =
       approval?.status === "denied"
         ? "denied"
@@ -130,15 +139,18 @@ export const fromPiState = (
           ? "waiting"
           : result
             ? result.isError
-              ? "failed"
+              ? text === aborted
+                ? "canceled"
+                : "failed"
               : "done"
             : isOver
-              ? "failed"
+              ? message.stopReason === "aborted"
+                ? "canceled"
+                : "failed"
               : message === streamingMessage
                 ? "preparing"
                 : "running";
-    const said = result ? contentOf(result) : [];
-    const text = said.flatMap((part) => part.text ?? []).join("\n");
+    const error = result ? text : isCut ? (message.errorMessage ?? "") : undefined;
     const files = filesIn(said, id, contentBlockFile);
     return {
       type: "tool-call",
@@ -147,7 +159,7 @@ export const fromPiState = (
       status,
       input: JSON.stringify(input ?? {}),
       ...(status === "done" ? { output: text } : {}),
-      ...(status === "failed" ? { error: result ? text : (message.errorMessage ?? "") } : {}),
+      ...(status === "failed" && error !== undefined ? { error } : {}),
       ...(files.length > 0 ? { files } : {}),
       ...(approval && status === "waiting"
         ? {

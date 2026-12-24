@@ -88,7 +88,7 @@ const toolCall = (part: AiSdkPart, progress: Progress): ToolCallPart => {
     status,
     input: written(part.input ?? part.rawInput),
     ...(part.output === undefined ? {} : { output: written(part.output) }),
-    ...(status === "failed" ? { error: part.errorText ?? "" } : {}),
+    ...(part.state === "output-error" ? { error: part.errorText ?? "" } : {}),
     ...(status === "waiting" && approval
       ? {
           approval: {

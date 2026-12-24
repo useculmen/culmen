@@ -208,3 +208,23 @@ test("keeps shared state on the thread and waits for a snapshot when a change do
   expect(runIn(log).plans.map(({ steps }) => steps[0]!.status)).toEqual(["done"]);
   expect(runIn(log, "s").plans).toEqual([]);
 });
+
+test("keeps a call canceled when a snapshot in the next run shows it without a result", () => {
+  const { log, receive } = setup();
+  const call = {
+    id: "x",
+    role: "assistant",
+    toolCalls: [{ id: "c", function: { name: "drop", arguments: "{}" } }],
+  };
+  const prompt = { id: "u", role: "user", content: "Go on" };
+  receive(start("1"));
+  receive({ type: "TOOL_CALL_START", toolCallId: "c", toolCallName: "drop" });
+  receive({ type: "RUN_FINISHED", outcome: { type: "cancelled" } });
+  receive(start("2"));
+  receive({ type: "MESSAGES_SNAPSHOT", messages: [call] });
+  expect(textIn(log)).toEqual(["canceled"]);
+  receive({ type: "MESSAGES_SNAPSHOT", messages: [call, prompt] });
+  expect(textIn(log)).toEqual(["canceled", "Go on"]);
+  receive({ type: "TOOL_CALL_RESULT", toolCallId: "c", content: "Dropped" });
+  expect(textIn(log)).toEqual(["done", "Go on"]);
+});

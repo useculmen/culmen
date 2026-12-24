@@ -105,6 +105,10 @@ test("marks the tool calls that a stop cut short, and leaves the finished ones",
     { id: "a", status: "done" },
     { id: "b", status: "canceled" },
   ]);
+  update(client, "t", "tool_call_update", { toolCallId: "b", status: "failed" });
+  expect(partsIn(log)[2]).toMatchObject({ id: "b", status: "canceled" });
+  update(client, "t", "tool_call_update", { toolCallId: "b", status: "completed" });
+  expect(partsIn(log)[2]).toMatchObject({ id: "b", status: "done" });
 });
 
 test("sends every note of a turn together", async () => {

@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { fromTanStackMessages } from "./tanstack-ai.ts";
 
+const statusOf = (state: string, isPast: boolean, streaming = false) => {
+  const call = { type: "tool-call", id: "t1", name: "rm", arguments: "{", state };
+  const [message] = fromTanStackMessages(
+    [
+      { id: "a1", role: "assistant", parts: [call] },
+      ...(isPast ? [{ id: "u2", role: "user", parts: [] }] : []),
+    ],
+    streaming,
+  );
+  const [part] = message!.parts;
+  return part?.type === "tool-call" ? part.status : undefined;
+};
+
 describe("fromTanStackMessages", () => {
   it("maps parts, joins tool results to their calls and hides system messages", () => {
     expect(
@@ -132,5 +145,13 @@ describe("fromTanStackMessages", () => {
       status: "done",
       files: [{ id: "t1/file-0", kind: "image", url: "https://a.test/cat.png" }],
     });
+  });
+
+  it("ends a call that got no result", () => {
+    expect(statusOf("input-streaming", false, true)).toBe("preparing");
+    expect(statusOf("input-streaming", false)).toBe("failed");
+    expect(statusOf("input-complete", false)).toBe("running");
+    expect(statusOf("input-complete", true)).toBe("failed");
+    expect(statusOf("approval-requested", true)).toBe("waiting");
   });
 });

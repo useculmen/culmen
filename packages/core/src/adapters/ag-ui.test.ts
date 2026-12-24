@@ -227,3 +227,18 @@ describe("applyAgUiEvent", () => {
     ]);
   });
 });
+
+it("ends a call without a result once the person has gone on", () => {
+  const messages = [
+    {
+      id: "a",
+      role: "assistant",
+      toolCalls: [{ id: "c", function: { name: "f", arguments: "" } }],
+    },
+    { id: "u", role: "user", content: "Go on" },
+  ];
+  const statuses = (given: typeof messages) =>
+    applyAgUiEvent([], { type: "MESSAGES_SNAPSHOT", messages: given })[0]!.parts;
+  expect(statuses(messages.slice(0, 1))).toMatchObject([{ status: "running" }]);
+  expect(statuses(messages)).toMatchObject([{ status: "failed" }]);
+});

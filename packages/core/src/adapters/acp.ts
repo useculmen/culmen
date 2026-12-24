@@ -228,8 +228,9 @@ const withToolCall = (
   { title, name, status, content, rawInput, rawOutput }: Omit<AcpToolCall, "toolCallId">,
 ): readonly ChatMessage[] =>
   patch(startToolCall(messages, id, name ?? title ?? id, undefined), "tool-call", id, (part) => {
-    if (isToolCallSettled(part.status)) return part;
     const wanted = toolStatuses[status ?? ""];
+    const isLateResult = part.status === "canceled" && wanted === "done";
+    if (isToolCallSettled(part.status) && !isLateResult) return part;
     const next =
       wanted === undefined || (wanted === "preparing" && part.status !== wanted)
         ? part.status

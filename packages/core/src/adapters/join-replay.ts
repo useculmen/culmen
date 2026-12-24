@@ -105,7 +105,8 @@ const progress = ["preparing", "waiting", "running"];
 
 const joinPart = (before: MessagePart, after: MessagePart): MessagePart => {
   if (before.type === "tool-call" && after.type === "tool-call") {
-    if (isToolCallSettled(before.status)) return before;
+    const isLateResult = before.status === "canceled" && after.status === "done";
+    if (isToolCallSettled(before.status) && !isLateResult) return before;
     const isBehind =
       !isToolCallSettled(after.status) &&
       progress.indexOf(after.status) < progress.indexOf(before.status);

@@ -1,4 +1,5 @@
 import { filesIn, mediaFile } from "../message-files.ts";
+import { endPastCalls } from "../message-fold.ts";
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
 import type { ToolCallStatus } from "../tool-call.ts";
 
@@ -90,6 +91,9 @@ const toolCall = (part: TanStackPart, result: ToolResult | undefined): ToolCallP
   };
 };
 
+const cutOff = (call: ToolCallPart, live: boolean): ToolCallPart =>
+  call.status === "preparing" && !live ? { ...call, status: "failed" } : call;
+
 export const fromTanStackMessages = (
   messages: readonly TanStackMessage[],
   streaming = false,
@@ -106,7 +110,7 @@ export const fromTanStackMessages = (
   const shown = messages.filter(
     (message) => message.role === "user" || message.role === "assistant",
   );
-  return shown.map((message, index) => {
+  const chat = shown.map((message, index): ChatMessage => {
     const live = streaming && index === shown.length - 1 && message.role === "assistant";
     const thoughts = new Set(
       message.parts.flatMap((part) => (part.type === "thinking" ? [textOf(part.content)] : [])),
@@ -123,7 +127,7 @@ export const fromTanStackMessages = (
             ? [{ type: "reasoning", id, text: part.reasoning, streaming: false }]
             : [];
         case "tool-call":
-          return [toolCall(part, part.id === undefined ? undefined : results.get(part.id))];
+          return [cutOff(toolCall(part, results.get(part.id ?? "")), live)];
         default: {
           const file = mediaFile(part, id);
           return file ? [{ type: "file", ...file }] : [];
@@ -139,4 +143,5 @@ export const fromTanStackMessages = (
       parts,
     };
   });
+  return [...endPastCalls(chat)];
 };
