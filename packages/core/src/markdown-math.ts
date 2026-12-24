@@ -21,6 +21,24 @@ const wordAfterSeparator = /(?:^|[\s/(,.-])[a-z]{2,}/i;
 const isPrice = (body: string) =>
   /^\d/.test(body) && !texSign.test(body) && wordAfterSeparator.test(body);
 
+const startsAsText = /^(?:[)}"'”’»]|\](?![\w\\+-])|[,;*]+\s)/;
+
+const quoteMark = /["“”]|\s['‘]/;
+
+const hasPairedBrackets = (body: string) => {
+  let depth = 0;
+  for (const [index, character] of [...body].entries()) {
+    const isOpening =
+      "({".includes(character) ||
+      (character === "[" && index < body.length - 1) ||
+      (character === "]" && index === 0);
+    if (isOpening) depth += 1;
+    else if (")}[]".includes(character)) depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+};
+
 const closesBeforeText = /^(?:(?:th|st|nd|rd|s)\b|(?!\w))/;
 
 const found = (
@@ -64,12 +82,18 @@ export const findInlineMath = (source: string, before = ""): FoundMath | undefin
   if (source.startsWith("\\(")) return delimited(source, "\\)", false);
   if (source.startsWith("\\[")) return delimited(source, "\\]", true);
   if (source[0] !== "$" || /[\w$]/.test(before)) return undefined;
-  if (source[1] === "$") return source[2] === "$" ? undefined : delimited(source, "$$", true);
+  if (source[1] === "$") {
+    if (source[2] === "$" || startsAsText.test(source.slice(2))) return undefined;
+    const math = delimited(source, "$$", true);
+    return math && source[math.length] === "$" ? undefined : math;
+  }
   const end = endOf(source, 1, "$");
   if (end < 2 || /\s/.test(source[1]!)) return undefined;
   const body = source.slice(1, end);
   const isOpen = source[end] === mathEnd;
-  if (isPrice(body)) return undefined;
+  if (isPrice(body) || startsAsText.test(body)) return undefined;
+  if (!body.includes("\\") && (quoteMark.test(body) || (!isOpen && !hasPairedBrackets(body))))
+    return undefined;
   if (isOpen ? !texSign.test(body) : /\s$/.test(body)) return undefined;
   if (!isOpen && !closesBeforeText.test(source.slice(end + 1, end + 4))) return undefined;
   return found(source.slice(0, end + 1), body, false, isOpen);

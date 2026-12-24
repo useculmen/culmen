@@ -36,6 +36,13 @@ describe("inline math", () => {
     ["It costs $5 and $x$ is free", ["x"]],
     ["A price in math: $p = \\$5$", ["p = \\$5"]],
     ["Then $$x = 1$$ holds", ["x = 1"]],
+    [
+      "Take $f(x)$, $f'$, $f' + g'$, $(a, b)$ and $\\{1, 2\\}$",
+      ["f(x)", "f'", "f' + g'", "(a, b)", "\\{1, 2\\}"],
+    ],
+    ["From $[0, 1)$ to $(0, 1]$ or $[0,1[$", ["[0, 1)", "(0, 1]", "[0,1["]],
+    ["From $]0, 1]$ to $]a,b[$ or $]-\\infty, 0[$", ["]0, 1]", "]a,b[", "]-\\infty, 0["]],
+    ['The $\\text{"a" (b}$ mark', ['\\text{"a" (b}']],
     ["Then \\[x = 1\\] holds", ["x = 1"]],
     ["Over\ntwo $a +\nb$ lines", ["a +\nb"]],
   ])("reads %j", (source, expected) => {
@@ -52,6 +59,16 @@ describe("inline math", () => {
     "Never $ x$ or $x $ or $$",
     "$$$ is expensive, $$$$ more so",
     "a$b$c",
+    "Prices are in dollars ($), euros (€) or pesos ($).",
+    'Set "$HOME" and "$"',
+    'Set "$HOME_DIR" and "$"',
+    "Set '$HOME' and '$'",
+    "Set “$HOME” and “$”",
+    "US dollars ($) and Canadian dollars (C$)",
+    "Pay in $, € or A$",
+    "Write [$] or [$], then ($HOME) or ($)",
+    "Cheap ($$), fair ($$)",
+    "Cheap is $$ and fancy is $$$",
   ])("leaves %j as text", (source) => {
     expect(formulas(source)).toEqual([]);
     expect(
@@ -61,7 +78,8 @@ describe("inline math", () => {
     ).toBe(source);
   });
 
-  it("leaves escaped brackets of a link, and code, alone", () => {
+  it("leaves escaped brackets of a link, code and bold dollar signs alone", () => {
+    expect(formulas("Write **$** or **$**")).toEqual([]);
     expect(formulas("\\[docs\\](https://example.com) \\[ \\] `$x$` ``\\(y\\)``")).toEqual([]);
   });
 
