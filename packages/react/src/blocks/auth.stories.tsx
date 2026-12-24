@@ -1,0 +1,130 @@
+import "@culmen/css/button.css";
+import "@culmen/css/card.css";
+import "@culmen/css/checkbox.css";
+import "@culmen/css/field.css";
+import "@culmen/css/password-field.css";
+import "@culmen/css/text-field.css";
+import type { ReactNode } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "../button/button.tsx";
+import { Card } from "../card/index.ts";
+import { Checkbox } from "../checkbox/checkbox.tsx";
+import { PasswordField } from "../password-field/password-field.tsx";
+import { TextField } from "../text-field/text-field.tsx";
+
+const stack = { display: "grid", gap: "1rem" };
+
+const page = (children: ReactNode) => (
+  <div
+    style={{
+      display: "grid",
+      placeItems: "center",
+      padding: "1rem",
+      boxSizing: "border-box",
+      minBlockSize: "100dvh",
+      background: "var(--culmen-color-bg-canvas)",
+      color: "var(--culmen-color-fg-default)",
+      fontFamily: "var(--culmen-font-family-text)",
+    }}
+  >
+    {children}
+  </div>
+);
+
+const LoginForm = () => (
+  <form style={stack} onSubmit={(event) => event.preventDefault()}>
+    <TextField label="Email" type="email" name="email" autoComplete="email" required />
+    <PasswordField label="Password" name="password" required />
+    <Checkbox name="remember">Keep me signed in</Checkbox>
+    <Button type="submit">Sign in</Button>
+    <Button type="button" variant="outline" startIcon="fingerprint">
+      Sign in with a passkey
+    </Button>
+  </form>
+);
+
+const SignupForm = () => (
+  <form style={stack} onSubmit={(event) => event.preventDefault()}>
+    <TextField label="Name" name="name" autoComplete="name" required />
+    <TextField label="Email" type="email" name="email" autoComplete="email" required />
+    <PasswordField
+      label="Password"
+      name="password"
+      autoComplete="new-password"
+      description="At least 12 characters."
+      required
+    />
+    <Checkbox name="terms" required>
+      I agree to the terms
+    </Checkbox>
+    <Button type="submit">Create account</Button>
+  </form>
+);
+
+const meta = {
+  title: "Blocks/Sign in and sign up",
+  parameters: {
+    screenshot: { width: 1024, height: 640 },
+    layout: "fullscreen",
+    docs: { story: { height: "48rem" } },
+  },
+} satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const SignInCard: Story = {
+  render: () =>
+    page(
+      <Card.Root style={{ inlineSize: "min(24rem, 100%)" }}>
+        <Card.Header>
+          <Card.Title>Sign in to Acme</Card.Title>
+          <Card.Description>Use your work email.</Card.Description>
+        </Card.Header>
+        <Card.Content>
+          <LoginForm />
+        </Card.Content>
+        <Card.Footer>
+          New here? <a href="#">Create an account</a>
+        </Card.Footer>
+      </Card.Root>,
+    ),
+};
+
+export const SignUpSplit: Story = {
+  parameters: { phoneHeight: 896 },
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(24rem, 100%), 1fr))",
+        minBlockSize: "100dvh",
+        background: "var(--culmen-color-bg-canvas)",
+        color: "var(--culmen-color-fg-default)",
+        fontFamily: "var(--culmen-font-family-text)",
+      }}
+    >
+      <div
+        style={{
+          display: "grid",
+          alignContent: "end",
+          padding: "clamp(1rem, 4vw, 2rem)",
+          background: "var(--culmen-color-accent-bg)",
+          color: "var(--culmen-color-accent-fg)",
+        }}
+      >
+        <strong>Acme</strong>
+        <p>Plan, build and ship with your whole team in one place.</p>
+      </div>
+      <div style={{ display: "grid", placeItems: "center", padding: "clamp(1rem, 4vw, 2rem)" }}>
+        <div style={{ ...stack, inlineSize: "min(22rem, 100%)" }}>
+          <h1 style={{ margin: 0, fontSize: "var(--culmen-font-size-600)" }}>
+            Create your account
+          </h1>
+          <SignupForm />
+        </div>
+      </div>
+    </div>
+  ),
+};
