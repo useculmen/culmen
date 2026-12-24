@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/dashboard-grid.css";
 import "@culmen/css/stat.css";
 import { Stat } from "../stat/index.ts";

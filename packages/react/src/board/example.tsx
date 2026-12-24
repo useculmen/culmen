@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/board.css";
 import { useState } from "react";
 import { Board } from "./board.tsx";

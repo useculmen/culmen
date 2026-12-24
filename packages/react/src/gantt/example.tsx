@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/gantt.css";
 import { useState } from "react";
 import { Gantt } from "./gantt.tsx";

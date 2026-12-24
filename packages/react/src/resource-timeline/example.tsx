@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/resource-timeline.css";
 import type { ScheduledEvent } from "@culmen/core/engines/time";
 import { ResourceTimeline } from "./resource-timeline.tsx";

@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/scheduler.css";
 import { useState } from "react";
 import { Scheduler } from "./scheduler.tsx";

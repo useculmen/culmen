@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/flow-canvas.css";
 import { messageIcon, triggerIcon } from "@culmen/icons";
 import { useState } from "react";

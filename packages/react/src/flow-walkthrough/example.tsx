@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/flow-walkthrough.css";
 import { FlowWalkthrough } from "./flow-walkthrough.tsx";
 import type { FlowStep } from "./types.ts";

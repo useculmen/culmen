@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/query-builder.css";
 import type { FilterField, FilterGroup } from "@culmen/core/filter";
 import { useState } from "react";
