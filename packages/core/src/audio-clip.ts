@@ -37,3 +37,37 @@ export const clipRates: readonly number[] = [1, 1.5, 2];
 
 export const nextRate = (rate: number, rates: readonly number[] = clipRates) =>
   rates.find((candidate) => candidate > rate) ?? rates[0] ?? 1;
+
+const keyStep = 5;
+
+export const clipKeyStep = (key: string, control: Element) => {
+  if (key !== "ArrowRight" && key !== "ArrowLeft") return undefined;
+  const mirrored = getComputedStyle(control).direction === "rtl";
+  return (key === "ArrowRight") !== mirrored ? keyStep : -keyStep;
+};
+
+export const clipPercent = (at: number, length: number) =>
+  length > 0 ? Math.min(100, (at / length) * 100) : 0;
+
+let sounding: HTMLAudioElement | undefined;
+
+export const playClip = (
+  player: HTMLAudioElement,
+  { rate, retryAt }: { rate: number; retryAt?: number | undefined },
+  onUnsupported: () => void,
+) => {
+  if (sounding !== player) sounding?.pause();
+  sounding = player;
+  if (retryAt !== undefined) {
+    player.load();
+    player.currentTime = retryAt;
+  }
+  player.playbackRate = rate;
+  player.play().catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === "NotSupportedError") onUnsupported();
+  });
+};
+
+export const releaseClip = (player: HTMLAudioElement) => {
+  if (sounding === player) sounding = undefined;
+};
