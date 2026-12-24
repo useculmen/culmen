@@ -1,9 +1,11 @@
 import "@culmen/css/radio-group.css";
 import { describeRadioGroup, radioGroupItems } from "@culmen/conformance/radio-group";
-import { expect, test } from "vitest";
+import { Profiler } from "react";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { RadioGroup } from "./radio-group.tsx";
+import type { RadioGroupProps } from "./types.ts";
 
 describeRadioGroup(({ class: className, ...props }, container) =>
   mount(<RadioGroup {...props} items={radioGroupItems} className={className} />, container),
@@ -55,6 +57,55 @@ test("a card is one target and reads its description after its name", async () =
   const input = container.querySelector<HTMLInputElement>("input:checked")!;
   await expect.element(input).toHaveAccessibleName("Pro");
   await expect.element(input).toHaveAccessibleDescription("Any number of projects.");
+  dispose();
+  container.remove();
+});
+
+const showBilling = (first: RadioGroupProps["items"], given: Partial<RadioGroupProps> = {}) => {
+  const container = document.body.appendChild(document.createElement("div"));
+  const { dispose, set } = mountWith(
+    first,
+    (items) => <RadioGroup label="Billing" {...given} items={items} />,
+    container,
+  );
+  onTestFinished(() => {
+    dispose();
+    container.remove();
+  });
+  const radio = (value: string) =>
+    container.querySelector<HTMLInputElement>(`input[value="${value}"]`)!;
+  const checked = () => container.querySelector<HTMLInputElement>("input:checked")?.value;
+  return { set, radio, checked };
+};
+
+test("brings the choice back when its own option leaves and comes back", async () => {
+  const { set, radio, checked } = showBilling(["Weekly", "Monthly"], { defaultValue: "Weekly" });
+  await userEvent.click(radio("Monthly"));
+  set(["Weekly"]);
+  expect(checked()).toBe(undefined);
+  set(["Weekly", "Monthly"]);
+  expect(checked()).toBe("Monthly");
+});
+
+test("shows the default when its option arrives late", () => {
+  const { set, checked } = showBilling([], { defaultValue: "Weekly" });
+  set(["Weekly", "Monthly"]);
+  expect(checked()).toBe("Weekly");
+});
+
+test("a choice draws nothing again while the app does not hold it", async () => {
+  const onRender = vi.fn();
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = mount(
+    <Profiler id="billing" onRender={onRender}>
+      <RadioGroup label="Billing" items={["Weekly", "Monthly"]} />
+    </Profiler>,
+    container,
+  );
+  const drawn = onRender.mock.calls.length;
+  await userEvent.click(container.querySelector('input[value="Monthly"]')!);
+  expect(container.querySelector<HTMLInputElement>("input:checked")!.value).toBe("Monthly");
+  expect(onRender).toHaveBeenCalledTimes(drawn);
   dispose();
   container.remove();
 });
