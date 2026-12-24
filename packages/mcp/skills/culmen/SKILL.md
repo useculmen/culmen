@@ -46,6 +46,22 @@ If the `culmen` MCP server is connected, use its tools instead, in this order. I
 - Read the second argument of an `on…Change` callback when it matters who made the change. `details.reason` and `details.source` say why and how, `changedBy(details)` from `@culmen/core` gives `"person"`, `"agent"` or `"app"`, and `details.cancel()` refuses the change.
 - Every label, name and status must be text. Never use color alone to carry meaning.
 
+## Surfaces
+
+Decide what a thing is first. Its color, edge and shadow follow from that.
+
+| It is                                | Use                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| The page                             | `--culmen-color-bg-canvas`                                                         |
+| Content that stands on the page      | Card, or `--culmen-color-bg-surface` with a `--culmen-color-border-default` border |
+| Something that floats above the page | Menu, Popover, Dialog or Drawer, never a box styled by hand                        |
+| The row or item under the pointer    | `--culmen-color-bg-hover`, and `--culmen-color-bg-pressed` while it is pressed     |
+
+- Card, Menu, Popover, Dialog and Drawer draw their own edge, so add no border or shadow to them.
+- Do not put a card in a card. Separate groups with space or a Separator.
+- To match a brand, call `defineTheme` from `@culmen/tokens/define-theme` with its color and load the CSS it returns. Do not override color tokens one by one.
+- On `--culmen-color-accent-bg`, draw text and marks in `--culmen-color-accent-fg`. For a line, an edge or a dot in the brand color, use `--culmen-color-accent-border`, which shows on every background.
+
 ## Space
 
 Space shows what belongs together. Use Stack and Grid for the space between things, with a step of the scale as `gap`, and give siblings no margins of their own.
