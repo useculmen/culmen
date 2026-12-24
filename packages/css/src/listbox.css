@@ -50,6 +50,7 @@
     border-radius: calc(var(--culmen-radius-control) / 2);
     overflow-wrap: anywhere;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     &::after {
       content: "";
@@ -85,6 +86,10 @@
       &:hover:not([aria-disabled="true"], [aria-selected="true"]) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not([aria-disabled="true"], [aria-selected="true"]) {
+      background: var(--culmen-color-bg-pressed);
     }
   }
 

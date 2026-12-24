@@ -58,6 +58,17 @@ describe.each(sheets)("%s.css", (sheet, css) => {
     expect(all(css, /(\d*\.?\d+)px\b/g).filter((value) => Number(value) > 2)).toEqual([]);
   });
 
+  test("gives a pressed color to everything that takes the hover color", () => {
+    const hovered = all(
+      css,
+      /^\s*(&[^~>\n]*:hover[^~>\n]*) \{\n\s*background: var\(--culmen-color-bg-hover\)/gm,
+    );
+    const pressed = all(css, /^\s*(&[^~>\n]*:active[^~>\n]*) \{/gm);
+    expect(
+      hovered.filter((selector) => !pressed.includes(selector.replace(":hover", ":active"))),
+    ).toEqual([]);
+  });
+
   test("styles hover only on devices that can hover", () => {
     const hovers: string[] = [];
     const conditions: string[] = [];

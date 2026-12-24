@@ -3,6 +3,7 @@
     --culmen-toggle-height: var(--culmen-size-control-md);
     --culmen-toggle-pressed-bg: var(--culmen-color-accent-subtle);
     --culmen-toggle-pressed-fg: var(--culmen-color-accent-text);
+    -webkit-tap-highlight-color: transparent;
 
     position: relative;
     display: inline-flex;
@@ -45,6 +46,10 @@
       &:hover:not([data-disabled]) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not([data-disabled]) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[data-pressed] {

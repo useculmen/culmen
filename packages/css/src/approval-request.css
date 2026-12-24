@@ -100,11 +100,16 @@
     font: inherit;
     font-weight: var(--culmen-font-weight-semibold);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {
@@ -134,6 +139,15 @@
       .culmen-approval-request[data-risk="low"] &:hover {
         background: var(--culmen-color-accent-bg-hover);
       }
+    }
+
+    &:active,
+    .culmen-approval-request[data-risk] &:active {
+      background: color-mix(
+        in oklab,
+        var(--culmen-approval-request-approve-bg),
+        var(--culmen-approval-request-approve-fg) 8%
+      );
     }
   }
 }

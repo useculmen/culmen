@@ -39,11 +39,16 @@
     color: inherit;
     text-align: start;
     cursor: text;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:disabled {

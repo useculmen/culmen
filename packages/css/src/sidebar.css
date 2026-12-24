@@ -424,11 +424,16 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[data-current] {
@@ -524,6 +529,7 @@
     background: transparent;
     color: inherit;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     &::before {
       content: "";
@@ -547,6 +553,10 @@
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:focus-visible {

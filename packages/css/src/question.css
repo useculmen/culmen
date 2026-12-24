@@ -51,11 +51,16 @@
     border: var(--culmen-border-width-hairline) solid var(--culmen-question-border);
     border-radius: var(--culmen-radius-control);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &:has(:checked) {

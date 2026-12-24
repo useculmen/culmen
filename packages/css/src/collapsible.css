@@ -27,6 +27,7 @@
     font-weight: var(--culmen-font-weight-medium);
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     &::after {
       content: "";
@@ -49,6 +50,10 @@
       &:hover:not([data-disabled]) {
         background: var(--culmen-color-bg-hover);
       }
+    }
+
+    &:active:not([data-disabled]) {
+      background: var(--culmen-color-bg-pressed);
     }
 
     &[data-disabled] {
