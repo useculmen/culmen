@@ -1,9 +1,9 @@
 "use client";
 
 import { watchHint } from "@culmen/core/controls";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
-import type { IconTooltipProps } from "./types.ts";
+import type { HintPlacement, IconTooltipProps } from "./types.ts";
 
 interface Hint {
   Tip: ComponentType<IconTooltipProps>;
@@ -12,19 +12,25 @@ interface Hint {
 
 const loadTooltip = () => import("./icon-tooltip.tsx");
 
-export function useHint<E extends HTMLElement>(text: string) {
+export function useHint<E extends HTMLElement>(
+  text: string | undefined,
+  placement: HintPlacement = {},
+) {
   const anchor = useRef<E>(null);
   const [hint, setHint] = useState<Hint>();
   const [open, setOpen] = useState(false);
+  const isOff = text === undefined;
+  if (isOff && open) setOpen(false);
+  const isWanted = useEffectEvent((shown: boolean) => shown && !isOff);
   useEffect(() => {
     const element = anchor.current!;
     let loaded = false;
     let wanted = false;
     const unwatch = watchHint(element, (shown) => {
-      wanted = shown;
-      if (!shown || loaded) {
-        setOpen(shown);
-        return;
+      wanted = isWanted(shown);
+      if (!wanted || loaded) {
+        setOpen(wanted);
+        return wanted;
       }
       void loadTooltip().then(({ IconTooltip }) => {
         if (!wanted) return;
@@ -32,6 +38,7 @@ export function useHint<E extends HTMLElement>(text: string) {
         flushSync(() => setHint({ Tip: IconTooltip, anchor: element }));
         setOpen(true);
       });
+      return true;
     });
     return () => {
       wanted = false;
@@ -39,8 +46,14 @@ export function useHint<E extends HTMLElement>(text: string) {
       setOpen(false);
     };
   }, []);
-  const tip = hint && (
-    <hint.Tip anchor={hint.anchor} open={open} onClose={() => setOpen(false)} text={text} />
+  const tip = hint && !isOff && (
+    <hint.Tip
+      {...placement}
+      anchor={hint.anchor}
+      open={open}
+      onClose={() => setOpen(false)}
+      text={text}
+    />
   );
   return { anchor, tip };
 }

@@ -64,7 +64,7 @@ const groupWindow = 400;
 
 let lastHiddenAt = Number.NEGATIVE_INFINITY;
 
-export function watchHint(button: HTMLElement, show: (shown: boolean) => void) {
+export function watchHint(button: HTMLElement, show: (shown: boolean) => boolean | void) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let shown = false;
   const hide = () => {
@@ -75,8 +75,7 @@ export function watchHint(button: HTMLElement, show: (shown: boolean) => void) {
   };
   const open = () => {
     if (button.isConnected && button.getAttribute("aria-expanded") !== "true") {
-      shown = true;
-      show(true);
+      shown = show(true) !== false;
     }
   };
   const listeners = new AbortController();

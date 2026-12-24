@@ -1,6 +1,8 @@
-import { Tooltip } from "../tooltip/tooltip.tsx";
+import { Tooltip, type TooltipContentProps } from "../tooltip/tooltip.tsx";
 
-export interface IconTooltipProps {
+export type HintPlacement = Pick<TooltipContentProps, "side" | "sideOffset">;
+
+export interface IconTooltipProps extends HintPlacement {
   anchor: HTMLElement;
   open: boolean;
   onClose: () => void;
@@ -10,7 +12,12 @@ export interface IconTooltipProps {
 export function IconTooltip(props: IconTooltipProps) {
   return (
     <Tooltip.Root open={props.open} onOpenChange={(open) => !open && props.onClose()}>
-      <Tooltip.Content anchor={props.anchor} aria-hidden="true">
+      <Tooltip.Content
+        side={props.side ?? "top"}
+        sideOffset={props.sideOffset ?? 6}
+        anchor={props.anchor}
+        aria-hidden="true"
+      >
         {props.text}
       </Tooltip.Content>
     </Tooltip.Root>

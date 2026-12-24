@@ -17,7 +17,9 @@ export function IconButton({
   ref,
   ...rest
 }: IconButtonProps) {
-  const { anchor, tip } = useHint<HTMLButtonElement>(tooltip || rest["aria-label"]);
+  const { anchor, tip } = useHint<HTMLButtonElement>(
+    tooltip === false ? undefined : tooltip || rest["aria-label"],
+  );
   const attach = useMemo(() => mergeRefs(anchor, ref), [anchor, ref]);
   return (
     <>
@@ -30,7 +32,7 @@ export function IconButton({
       >
         <Icon icon={icon} size={size} decorative />
       </Button>
-      {tooltip !== false && tip}
+      {tip}
     </>
   );
 }
