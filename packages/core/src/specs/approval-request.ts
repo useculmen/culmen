@@ -30,6 +30,18 @@ export default defineSpec({
     risk: { type: ["low", "high"], default: "low" },
     undo: { type: ["unknown", "possible", "impossible"], default: "unknown" },
   },
+  spoken: {
+    "The request appears or its title changes": {
+      says: { holds: "The title" },
+      priority: "now",
+      level: "quiet",
+    },
+    "A high-risk action needs its second press": {
+      says: "approvalRequest.confirmPrompt",
+      priority: "now",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<section class="culmen-approval-request" aria-labelledby="approval-title"><svg class="culmen-icon culmen-approval-request__icon" data-size="md" aria-hidden="true"><use href="#warning"></use></svg><p class="culmen-approval-request__title" id="approval-title" role="status"></p><div class="culmen-approval-request__details"></div><p class="culmen-approval-request__undo"></p><div class="culmen-approval-request__actions"><button class="culmen-approval-request__approve" type="button"></button><button class="culmen-approval-request__deny" type="button"></button><button class="culmen-approval-request__revise" type="button"></button><button class="culmen-approval-request__always" type="button"></button></div></section>',
     slots: {

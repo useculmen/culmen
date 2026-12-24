@@ -1,6 +1,6 @@
-import { createEffect, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
+import { createEffect, createSignal, createUniqueId, merge, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { approvalRequestMessages, type SpecProps } from "@culmen/core";
+import { announce, approvalRequestMessages, muteLiveRegion, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
 import { warningIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
@@ -56,13 +56,26 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const titleId = createUniqueId();
   const [confirming, setConfirming] = createSignal(false);
   const armed = () => confirming() && merged.risk === "high";
+  let title!: HTMLParagraphElement;
   let details!: HTMLDivElement;
   const disarm = () => {
     setConfirming(false);
   };
   createEffect(() => [merged.title, merged.risk, merged.undo, merged.onApprove], disarm);
+  onSettled(() => muteLiveRegion(title));
+  createEffect(
+    () => merged.title,
+    (text) =>
+      announce(text, {
+        priority: "now",
+        level: "quiet",
+        topic: `request:${text}`,
+        from: title,
+      }),
+  );
   createEffect(armed, (waiting) => {
     if (!waiting) return;
+    announce(t("approvalRequest.confirmPrompt"), { priority: "now", level: "quiet", from: title });
     const observer = new MutationObserver(disarm);
     observer.observe(details, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
@@ -98,7 +111,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       aria-labelledby={titleId}
     >
       <Icon class="culmen-approval-request__icon" icon={warningIcon} decorative />
-      <p class="culmen-approval-request__title" id={titleId} role="status">
+      <p class="culmen-approval-request__title" id={titleId} role="status" ref={title}>
         {merged.title}
         <Show when={armed()}>
           {" "}

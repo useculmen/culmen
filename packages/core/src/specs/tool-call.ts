@@ -24,6 +24,18 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the call's details are expanded" },
   },
+  spoken: {
+    "The call waits for approval, fails or is denied": {
+      says: { holds: "The tool and its status" },
+      priority: "next",
+      level: "brief",
+    },
+    "The status changes in another way": {
+      says: { holds: "The tool and its status" },
+      priority: "next",
+      level: "full",
+    },
+  },
   markup: {
     html: `<details class="culmen-tool-call"><summary class="culmen-tool-call__summary"><span class="culmen-tool-call__tool"></span><svg class="culmen-icon culmen-tool-call__icon" data-size="sm" aria-hidden="true"><use href="#${toolCallIcons.running.name}"></use></svg><span class="culmen-tool-call__status" role="status"></span></summary><div class="culmen-tool-call__body"></div></details>`,
     slots: {

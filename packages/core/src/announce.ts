@@ -238,9 +238,12 @@ export const announceChanges = (
   text: () => string = () => readableText(element),
 ) => {
   muteLiveRegion(element);
+  let last: { topic: unknown; withdraw: () => void } | undefined;
   const observer = new MutationObserver(() => {
-    if (element.checkVisibility())
-      announce(text(), { topic: element, from: element, ...options() });
+    if (!element.checkVisibility()) return;
+    const next = { topic: element, from: element, ...options() };
+    if (last && last.topic !== next.topic) last.withdraw();
+    last = { topic: next.topic, withdraw: announce(text(), next) };
   });
   observer.observe(element, { characterData: true, childList: true, subtree: true });
   return () => observer.disconnect();
