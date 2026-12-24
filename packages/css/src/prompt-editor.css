@@ -56,7 +56,7 @@
       flex: 1 1 0;
       order: 1;
 
-      &[data-empty] {
+      &[data-empty]:is(:empty, :has(> br:only-child)) {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: pre;
@@ -187,7 +187,7 @@
       outline: none;
     }
 
-    &[data-empty]::before {
+    &[data-empty]:is(:empty, :has(> br:only-child))::before {
       content: attr(aria-placeholder);
       color: var(--culmen-color-fg-muted);
       pointer-events: none;
