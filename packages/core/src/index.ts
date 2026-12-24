@@ -21,6 +21,7 @@ export * from "./scroll-places.ts";
 export * from "./run-timeline.ts";
 export * from "./live-view.ts";
 export * from "./voice-input.ts";
+export * from "./captions.ts";
 export * from "./memory-panel.ts";
 export * from "./permission-rules.ts";
 export * from "./handoff.ts";

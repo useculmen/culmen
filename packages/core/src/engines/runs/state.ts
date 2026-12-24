@@ -156,6 +156,7 @@ const changeMessages = (
   change: MessageChange,
 ): readonly ChatMessage[] => {
   if (change.type === "messages") return change.messages;
+  if (change.type === "removed") return messages.filter(({ id }) => id !== change.messageId);
   if (change.type === "message")
     return put(messages, change.message, ({ id }) => id === change.message.id);
   const index = messages.findLastIndex(({ id }) => id === change.messageId);
