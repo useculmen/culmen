@@ -11,16 +11,20 @@ import {
 import type { JSX } from "@solidjs/web";
 import {
   comparePlans,
-  countPlanChanges,
+  describePlanChanges,
+  describePlanStatus,
+  describePlanStep,
+  planAnswer,
+  planBefore,
   planChoices,
   planReviewMessages,
+  showPlan,
   type ChangeDetails,
-  type ComparedStep,
   type PlanAnswer,
   type PlanChoice,
   type PlanComment,
-  type PlanStepChange,
   type PlanVersion,
+  type ShownPlan,
   type SpecProps,
 } from "@culmen/core";
 import type { ApprovalDecision, ApprovalOption } from "@culmen/core/engines/runs";
@@ -75,12 +79,6 @@ const variants = {
   deny: "ghost",
 } as const satisfies Record<ApprovalDecision, ButtonVariant>;
 
-const decided = {
-  approve: "planReview.approved",
-  revise: "planReview.revised",
-  deny: "planReview.denied",
-} as const satisfies Record<ApprovalDecision, string>;
-
 const isSameStep = (target: object, { stepId }: About) =>
   ("stepId" in target ? target.stepId : undefined) === stepId;
 
@@ -121,29 +119,9 @@ export function PlanReview(props: PlanReviewProps) {
 
   const shown = () => props.shown ?? own();
   const newer = () => newest() > shown();
-  const stepsOf = (version: number | undefined) =>
-    props.versions.find((other) => other.version === version)?.steps;
 
-  const plan = createMemo<{
-    version: number;
-    steps: NonNullable<ReturnType<typeof stepsOf>>;
-    before?: { version: number; steps: NonNullable<ReturnType<typeof stepsOf>> };
-  }>((last) => {
-    const version = shown();
-    if (last && last.version === version) return { ...last, steps: stepsOf(version) ?? last.steps };
-    const steps = stepsOf(version) ?? [];
-    if (last && last.version > 0 && last.version < version)
-      return { version, steps, before: { version: last.version, steps: last.steps } };
-    return { version, steps };
-  });
-  const before = createMemo(() => {
-    const passed = plan().before;
-    if (passed) return passed;
-    const steps = stepsOf(props.seen);
-    return steps && props.seen !== undefined && props.seen < plan().version
-      ? { version: props.seen, steps }
-      : undefined;
-  });
+  const plan = createMemo<ShownPlan>((last) => showPlan(last, props.versions, shown()));
+  const before = createMemo(() => planBefore(plan(), props.versions, props.seen));
   const steps = createMemo(() => comparePlans(before()?.steps, plan().steps));
   const stepIds = createMemo(() => new Set(steps().map((step) => step.id)));
   const isWhole = ({ stepId }: { stepId?: string }) =>
@@ -164,7 +142,7 @@ export function PlanReview(props: PlanReviewProps) {
   );
   const ready = createMemo(() => comments().filter(({ resolved, saving }) => !resolved && !saving));
   const unsent = createMemo(
-    () => drafts.drafts().filter(({ body, sent }) => !sent && body.trim() !== "").length,
+    () => drafts.all().filter(({ body, sent }) => !sent && body.trim() !== "").length,
   );
 
   const retry = () => (merged.status === "failed" ? props.onRetry : undefined);
@@ -209,55 +187,26 @@ export function PlanReview(props: PlanReviewProps) {
   };
 
   let answers: HTMLDivElement | undefined;
-  const answer = ({ id: optionId, decision }: PlanChoice, event: Event) => {
+  const answer = (choice: PlanChoice, event: Event) => {
+    const { decision } = choice;
     if (isBlocked(decision)) return;
-    const written = note().trim();
-    const sent = ready().map((comment) => comment.id);
-    if (decision === "revise" && written === "" && sent.length === 0) {
+    const given = planAnswer(
+      shown(),
+      choice,
+      note(),
+      ready().map((comment) => comment.id),
+    );
+    if (!given) {
       setNeedsNote(true);
       answers?.querySelector("textarea")?.focus();
       return;
     }
-    props.onAnswer?.(
-      {
-        version: shown(),
-        decision,
-        ...(optionId !== undefined && { optionId }),
-        ...(written !== "" && { note: written }),
-        ...(decision === "revise" && sent.length > 0 && { comments: sent }),
-      },
-      changeFrom(`${decision}-press`, event),
-    );
+    props.onAnswer?.(given, changeFrom(`${decision}-press`, event));
   };
-
-  const changeText = (change: PlanStepChange, step: ComparedStep) =>
-    change === "moved"
-      ? t("planReview.moved", { place: step.before!.place })
-      : t(`planReview.${change}`);
-
-  const listed = (texts: readonly string[]) =>
-    new Intl.ListFormat(locale(), { type: "unit", style: "short" }).format(texts);
 
   const changes = () => {
     const base = before();
-    if (!base) return undefined;
-    const counts = countPlanChanges(steps());
-    return counts.length === 0
-      ? t("planReview.same", { version: base.version })
-      : t("planReview.since", {
-          version: base.version,
-          changes: listed(
-            counts.map(([change, count]) => t(`planReview.${change}Count`, { count })),
-          ),
-        });
-  };
-
-  const stateText = () => {
-    if (merged.status === "answered")
-      return t(props.decision ? decided[props.decision] : "planReview.answered");
-    if (merged.status === "failed")
-      return t(props.decision ? `planReview.${props.decision}Failed` : "planReview.failed");
-    return merged.status === "open" ? undefined : t(`planReview.${merged.status}`);
+    return base && describePlanChanges(steps(), base.version, t, locale());
   };
 
   const commentButton = (name: () => string, about: () => About) => (
@@ -310,7 +259,7 @@ export function PlanReview(props: PlanReviewProps) {
         tabindex="-1"
         ref={[(element) => (status = element), statusSpeaker]}
       >
-        {stateText()}
+        {describePlanStatus(merged.status, props.decision, t)}
       </p>
       <Show when={retry()}>
         {(onRetry) => (
@@ -370,9 +319,7 @@ export function PlanReview(props: PlanReviewProps) {
                 </Show>
               </div>
               <Show when={step().changes.length > 0}>
-                <p class="culmen-plan-review__changes">
-                  {listed(step().changes.map((change) => changeText(change, step())))}
-                </p>
+                <p class="culmen-plan-review__changes">{describePlanStep(step(), t, locale())}</p>
               </Show>
               <Show when={step().changes.includes("reworded")}>
                 <p class="culmen-plan-review__before">

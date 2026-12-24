@@ -12,21 +12,21 @@ import {
 import type { JSX } from "@solidjs/web";
 import {
   annotationsMessages,
-  passageAt,
-  passageBlocks,
+  markedPassages,
   passageBoxes,
-  passageFinder,
-  passageIn,
-  passageOf,
-  passageRanges,
-  placeByPassage,
+  placeAnnotations,
+  placePassageControl,
+  pressedPassage,
   scrollToPassage,
-  selectPassage,
+  selectedPassage,
+  selectPassageByKey,
+  watchPassages,
   type Annotation,
   type ChangeDetails,
   type NewAnnotation,
   type Passage,
   type PassageBox,
+  type PassageWatch,
 } from "@culmen/core";
 import { commentIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
@@ -56,24 +56,8 @@ interface Mark {
   boxes: readonly PassageBox[];
 }
 
-const handleGap = 48;
-const mouseGap = 8;
-const interactive = "a, button, input, select, textarea, summary, label, [contenteditable]";
-
 const isSamePassage = (target: Partial<Passage>, about: Partial<Passage>) =>
   target.start === about.start && target.end === about.end;
-
-const viewEdges = () => {
-  const view = window.visualViewport;
-  const left = view?.offsetLeft ?? 0;
-  const top = view?.offsetTop ?? 0;
-  return {
-    left,
-    top,
-    right: left + (view?.width ?? innerWidth),
-    bottom: top + (view?.height ?? innerHeight),
-  };
-};
 
 export function Annotations(props: AnnotationsProps) {
   const { t } = useMessages(annotationsMessages);
@@ -99,8 +83,7 @@ export function Annotations(props: AnnotationsProps) {
   let panel!: HTMLElement;
   let header: HTMLDivElement | undefined;
   let control: HTMLDivElement | undefined;
-  let isHeld = false;
-  let isPressing = false;
+  let watch: PassageWatch | undefined;
 
   const current = () => (props.current === undefined ? own() : props.current);
   const drafts = createDrafts(
@@ -109,58 +92,13 @@ export function Annotations(props: AnnotationsProps) {
     isSamePassage,
   );
 
-  const found = createMemo(() => {
-    const shown = text();
-    if (shown === undefined) return new Map<string, Passage | null>();
-    const find = passageFinder(shown);
-    return new Map(
-      props.items.flatMap((item) => {
-        const passage = passageIn(item);
-        return passage ? [[item.id, find(passage)] as const] : [];
-      }),
-    );
-  });
-
-  const items = createMemo(() =>
-    props.items.map((item) =>
-      found().get(item.id) === null && !item.outdated ? { ...item, outdated: true } : item,
-    ),
+  const placed = createMemo(() => placeAnnotations(props.items, text()));
+  const marked = createMemo(() =>
+    markedPassages(text(), props.items, placed().found, current(), drafts.all()),
   );
 
-  const marked = createMemo(() => {
-    const shown = text();
-    if (shown === undefined) return [];
-    const find = passageFinder(shown);
-    return [
-      ...props.items
-        .filter((item) => !item.resolved || item.id === current())
-        .map((item) => ({ id: item.id as string | undefined, passage: found().get(item.id) })),
-      ...drafts.drafts().map(({ about }) => {
-        const passage = passageIn(about);
-        return { id: undefined, passage: passage && find(passage) };
-      }),
-    ].flatMap(({ id, passage }) => (passage ? [{ id, passage }] : []));
-  });
-
   const placeControl = (passage: Passage | null) => {
-    if (!control || !passage) return;
-    const rects = passageRanges(content, passage).flatMap((range) => [...range.getClientRects()]);
-    const { width, height } = control.getBoundingClientRect();
-    const place =
-      rects.length > 0 &&
-      placeByPassage({
-        first: rects[0]!,
-        last: rects.at(-1)!,
-        view: viewEdges(),
-        width,
-        height,
-        gap: matchMedia("(any-pointer: coarse)").matches ? handleGap : mouseGap,
-      });
-    const origin = stage.getBoundingClientRect();
-    control.style.visibility = place ? "visible" : "hidden";
-    if (!place) return;
-    control.style.left = `${place.x - origin.left}px`;
-    control.style.top = `${place.y - origin.top}px`;
+    if (control && passage) placePassageControl(control, content, stage, passage);
   };
 
   const measure = () => {
@@ -170,73 +108,28 @@ export function Annotations(props: AnnotationsProps) {
     placeControl(picked());
   };
 
-  let frame = 0;
-  const measureSoon = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(measure);
-  };
-
   createEffect(marked, () => {
-    if (untrack(text) !== undefined) measureSoon();
+    if (untrack(text) !== undefined) watch?.measureSoon();
   });
 
   createEffect(picked, placeControl);
 
-  const selected = () => {
-    const selection = getSelection();
-    return selection && selection.rangeCount > 0 && !selection.isCollapsed
-      ? passageOf(content, selection.getRangeAt(0))
-      : null;
-  };
-
-  const pick = () => {
-    if (!isHeld && !isPressing && props.onAdd) setPicked(selected());
-  };
-
   onSettled(() => {
     const read = () => setText(content.textContent);
-    read();
-    const changes = new MutationObserver(() => {
-      read();
-      measureSoon();
-    });
-    changes.observe(content, { characterData: true, childList: true, subtree: true });
-    const sizes = new ResizeObserver(measureSoon);
-    sizes.observe(content);
-    const listening = new AbortController();
-    const { signal } = listening;
-    document.addEventListener("selectionchange", pick, { signal });
-    document.addEventListener("scroll", measureSoon, { signal, capture: true, passive: true });
-    window.addEventListener("resize", measureSoon, { signal });
-    document.fonts.addEventListener("loadingdone", measureSoon, { signal });
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        isHeld = [header, control].some((part) => part?.contains(event.target as Node));
-        isPressing = !isHeld && event.pointerType === "mouse";
+    watch = watchPassages(content, {
+      isControl: (target) => [header, control].some((part) => part?.contains(target)),
+      onText: read,
+      onMeasure: measure,
+      onSelection: () => {
+        if (props.onAdd) setPicked(selectedPassage(content));
       },
-      { signal, capture: true },
-    );
-    for (const type of ["pointerup", "pointercancel"])
-      document.addEventListener(
-        type,
-        () => {
-          if (!isPressing) return;
-          isPressing = false;
-          pick();
-        },
-        { signal },
-      );
-    return () => {
-      listening.abort();
-      changes.disconnect();
-      sizes.disconnect();
-      cancelAnimationFrame(frame);
-    };
+    });
+    read();
+    return watch.stop;
   });
 
   const comment = (passage: Passage | null, opener: HTMLElement | null) => {
-    isHeld = false;
+    watch?.release();
     setPicked(null);
     getSelection()?.removeAllRanges();
     drafts.open(passage ?? {}, opener);
@@ -251,7 +144,7 @@ export function Annotations(props: AnnotationsProps) {
       if (details.canceled) return;
       setOwn(next);
     }
-    const passage = found().get(next);
+    const passage = placed().found.get(next);
     if (reason === "item-press" && passage) scrollToPassage(content, passage);
     if (reason === "passage-press")
       queueMicrotask(() =>
@@ -260,44 +153,16 @@ export function Annotations(props: AnnotationsProps) {
   };
 
   const showPassageAt = (event: MouseEvent) => {
-    if (event.defaultPrevented || getSelection()?.isCollapsed === false) return;
-    if (event.target instanceof Element && event.target.closest(interactive)) return;
-    const { left, top } = stage.getBoundingClientRect();
-    const mark = passageAt(
+    const mark = pressedPassage(
+      event,
+      stage,
       marks().filter((other) => other.id !== undefined),
-      { x: event.clientX - left, y: event.clientY - top },
     );
     if (mark) show(mark.id!, "passage-press", event);
   };
 
   const selectByKey = (event: KeyboardEvent) => {
-    if (event.target !== content || !props.onAdd) return;
-    const passage = selected();
-    if (passage && event.key === "Escape") {
-      event.preventDefault();
-      getSelection()?.removeAllRanges();
-      return;
-    }
-    if (passage && event.key === "Enter") {
-      event.preventDefault();
-      comment(passage, content);
-      return;
-    }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-    const starts = !passage && event.shiftKey && event.key.startsWith("Arrow");
-    if (!starts && !(passage && step !== 0 && !event.shiftKey)) return;
-    event.preventDefault();
-    const blocks = passageBlocks(content);
-    const at = passage
-      ? blocks.findLastIndex(({ start }) => start <= passage.start) + step
-      : blocks.findIndex((block) =>
-          passageRanges(content, block).some((range) => range.getBoundingClientRect().bottom > 0),
-        );
-    const next = blocks[at];
-    if (!next) return;
-    selectPassage(content, next);
-    scrollToPassage(content, next);
+    if (props.onAdd) selectPassageByKey(content, event, (passage) => comment(passage, content));
   };
 
   return (
@@ -367,11 +232,11 @@ export function Annotations(props: AnnotationsProps) {
               </Button>
             </Show>
           </div>
-          <Show when={props.items.length === 0 && drafts.drafts().length === 0}>
+          <Show when={props.items.length === 0 && drafts.all().length === 0}>
             <p class="culmen-annotations__empty">{t("annotations.empty")}</p>
           </Show>
           <Threads
-            items={items()}
+            items={placed().items}
             drafts={drafts}
             quoteOf={({ quote }) => quote}
             current={current()}

@@ -1,6 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
+  createAnnotationDrafts,
+  markedPassages,
   passageAt,
+  placeAnnotations,
   placeByPassage,
   settleDrafts,
   type Annotation,
@@ -121,4 +124,112 @@ describe("placeByPassage", () => {
     expect(place(100, 200, { left: 0, right: 10 })!.x).toBe(0);
     expect(place(100, 200, { left: 290, right: 300 })!.x).toBe(220);
   });
+});
+
+describe("createAnnotationDrafts", () => {
+  type About = { step?: string };
+  const start = (items: Annotation[] = []) => {
+    const drafts = createAnnotationDrafts<About>({
+      items,
+      isSameTarget: (target, about) => (target as About).step === about.step,
+      draw: (change) => change(),
+    });
+    const listener = vi.fn();
+    drafts.subscribe(listener);
+    return { drafts, listener };
+  };
+  const bodies = ({ all }: ReturnType<typeof start>["drafts"]) =>
+    all().map(({ about, body }) => [about.step, body]);
+
+  test("opens one draft for each target, and moves an empty one", () => {
+    const { drafts } = start();
+    drafts.open({ step: "a" }, null);
+    drafts.open({ step: "b" }, null);
+    expect(bodies(drafts)).toEqual([["b", ""]]);
+    drafts.write(1, "Slower");
+    drafts.open({ step: "b" }, null);
+    drafts.open({ step: "a" }, null);
+    expect(bodies(drafts)).toEqual([
+      ["b", "Slower"],
+      ["a", ""],
+    ]);
+  });
+
+  test("keeps the same places while a person writes", () => {
+    const { drafts, listener } = start();
+    drafts.open({ step: "a" }, null);
+    const places = drafts.places();
+    expect(places).toEqual([{ key: 1, about: { step: "a" }, isOpen: true }]);
+    drafts.write(1, "S");
+    drafts.write(1, "Sl");
+    expect(drafts.places()).toBe(places);
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+
+  test("says nothing when new items change no draft", () => {
+    const { drafts, listener } = start();
+    drafts.open({}, null);
+    listener.mockClear();
+    drafts.settle([note("a", "Other")]);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  test("keeps a refused comment, sends one that is waiting only once, and lands it", () => {
+    const { drafts } = start([note("old", "Why?")]);
+    drafts.open({}, null);
+    drafts.send(1, () => true);
+    expect(drafts.get(1)!.sent).toBeUndefined();
+    drafts.write(1, " Why? ");
+    drafts.send(1, () => false);
+    expect(drafts.get(1)).toMatchObject({ body: " Why? ", about: {} });
+    expect(drafts.get(1)!.sent).toBeUndefined();
+    const add = vi.fn(() => true);
+    drafts.send(1, add);
+    drafts.send(1, add);
+    expect(add).toHaveBeenCalledExactlyOnceWith({ body: "Why?" });
+    drafts.settle([note("old", "Why?")]);
+    expect(drafts.all()).toHaveLength(1);
+    drafts.settle([note("old", "Why?"), note("new", "Why?")]);
+    expect(drafts.all()).toEqual([]);
+    expect(drafts.landedAs(1)).toBe("new");
+  });
+
+  test("lands a comment that arrives while the app is adding it", () => {
+    const { drafts } = start();
+    drafts.open({}, null);
+    drafts.write(1, "Why?");
+    drafts.send(1, () => {
+      drafts.settle([note("new", "Why?")]);
+      return true;
+    });
+    expect(drafts.all()).toEqual([]);
+  });
+
+  test("forgets a discarded draft", () => {
+    const { drafts } = start();
+    drafts.open({}, null);
+    drafts.discard(1);
+    expect(drafts.places()).toEqual([]);
+  });
+});
+
+test("calls a comment outdated when its words are gone, and marks the others", () => {
+  const items = [
+    note("a", "Which?", { start: 0, end: 3, quote: "two" }),
+    note("b", "Gone", { start: 0, end: 3, quote: "six" }),
+    note("c", "Done", { start: 0, end: 3, resolved: true }),
+  ];
+  expect(placeAnnotations(items, undefined).items).toBe(items);
+  const placed = placeAnnotations(items, "one two");
+  expect(placed.items.map(({ outdated }) => outdated)).toEqual([undefined, true, undefined]);
+  expect(placed.items[0]).toBe(items[0]);
+  const marked = (current: string | null) =>
+    markedPassages("one two", items, placed.found, current, [{ about: { start: 0, end: 7 } }]).map(
+      ({ id, passage }) => [id, passage.start, passage.end],
+    );
+  expect(marked(null)).toEqual([
+    ["a", 4, 7],
+    [undefined, 0, 7],
+  ]);
+  expect(marked("c").map(([id]) => id)).toEqual(["a", "c", undefined]);
 });

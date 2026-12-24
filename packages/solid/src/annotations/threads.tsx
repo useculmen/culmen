@@ -1,6 +1,7 @@
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, For, Show, untrack } from "solid-js";
 import {
   annotationsMessages,
+  createAnnotationFocus,
   isDraftOpen,
   isDraftWaiting,
   type Annotation,
@@ -33,46 +34,19 @@ interface ThreadsProps<About extends object> {
 
 export function Threads<About extends object>(props: ThreadsProps<About>) {
   const { t } = useMessages(annotationsMessages);
-  const elements = new Map<string, HTMLLIElement>();
+  const focus = createAnnotationFocus(untrack(() => props.drafts));
   let root!: HTMLDivElement;
-  let summary: HTMLElement | undefined;
   let fold: HTMLDetailsElement | undefined;
-  let focused: { item: string } | { draft: number } | undefined;
 
   const open = createMemo(() => props.items.filter(({ resolved }) => !resolved));
   const resolved = createMemo(() => props.items.filter((item) => item.resolved));
   const here = createMemo(() =>
-    props.drafts.drafts().filter(({ about }) => props.isDraftHere?.(about) ?? true),
+    props.drafts.all().filter(({ about }) => props.isDraftHere?.(about) ?? true),
   );
-
-  const focusItem = (id: string) => {
-    const element = elements.get(id);
-    if (!element?.isConnected) return false;
-    (element.closest("details:not([open])") ? summary : element)?.focus();
-    return true;
-  };
 
   createEffect(
     () => ({ items: props.items, order: open().map(({ id }) => id) }),
-    (_, before) => {
-      queueMicrotask(() => {
-        if (!focused || document.activeElement !== document.body) return;
-        if ("draft" in focused) {
-          const { draft } = focused;
-          const id = props.drafts.landed.get(draft);
-          if (id !== undefined && focusItem(id)) focused = { item: id };
-          return;
-        }
-        const { item } = focused;
-        const failed = props.drafts
-          .drafts()
-          .find(({ key, hasFailed }) => hasFailed && props.drafts.landed.get(key) === item);
-        if (failed) return props.drafts.focus(failed.key);
-        if (focusItem(item)) return;
-        const next = (before?.order ?? []).slice(before?.order.indexOf(item)).find(focusItem);
-        if (next === undefined) root.focus();
-      });
-    },
+    ({ order }) => focus.follow(root, order),
   );
 
   createEffect(
@@ -91,12 +65,12 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
   const thread = (item: () => Annotation) => (
     <li
       class="culmen-annotations__item"
-      ref={(element) => elements.set(item().id, element)}
+      ref={(element) => {
+        focus.attach(item().id, element);
+      }}
       tabindex="-1"
       data-current={props.current === item().id ? "" : undefined}
-      onFocusIn={() => {
-        focused = { item: item().id };
-      }}
+      onFocusIn={() => focus.enterItem(item().id)}
     >
       <div class="culmen-annotations__meta">
         <span class="culmen-annotations__author">{item().author}</span>
@@ -158,8 +132,10 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
   const composer = (draft: () => AnnotationDraft<About>) => (
     <form
       class="culmen-annotations__composer"
-      ref={(form) => props.drafts.forms.set(draft().key, form)}
-      onFocusIn={() => (focused = { draft: draft().key })}
+      ref={(form) => {
+        props.drafts.attach(draft().key, form);
+      }}
+      onFocusIn={() => focus.enterDraft(draft().key)}
       onSubmit={(event) => {
         event.preventDefault();
         props.drafts.send(draft().key, event);
@@ -195,7 +171,7 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
           variant="ghost"
           size="sm"
           onClick={() => {
-            focused = undefined;
+            focus.forget();
             props.drafts.discard(draft().key);
             if (document.activeElement === document.body) root.focus();
           }}
@@ -214,11 +190,7 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
       class="culmen-annotations__threads"
       ref={root}
       tabindex="-1"
-      onFocusOut={({ target }) => {
-        queueMicrotask(() => {
-          if (target.isConnected && !root.contains(document.activeElement)) focused = undefined;
-        });
-      }}
+      onFocusOut={({ target }) => focus.leave(root, target)}
     >
       <For each={here().filter(isDraftOpen)} keyed={({ key }) => key}>
         {composer}
@@ -232,7 +204,7 @@ export function Threads<About extends object>(props: ThreadsProps<About>) {
       </Show>
       <Show when={resolved().length > 0}>
         <details class="culmen-annotations__resolved" ref={fold}>
-          <summary class="culmen-annotations__count" ref={summary}>
+          <summary class="culmen-annotations__count">
             {t("annotations.resolved", { count: resolved().length })}
           </summary>
           <ol class="culmen-annotations__list">
