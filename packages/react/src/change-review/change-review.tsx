@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  announceTitle,
   changeProblems,
   changeReviewMessages,
   createChangeFocus,
+  whenFocusLeaves,
   type ChangeDecision,
 } from "@culmen/core";
 import {
@@ -11,11 +13,13 @@ import {
   isWaiting,
   showChangeValue,
   type StagedChange,
+  type StagedChanges,
 } from "@culmen/core/engines/operate";
 import { changeFrom } from "@culmen/core/controls";
 import {
   memo,
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -29,7 +33,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import { useSpeaker } from "../speak.ts";
 import { useKept } from "../use-kept.ts";
-import type { ChangeReviewProps } from "./types.ts";
+import type { ChangeReviewProps, GivenChanges, ReviewProps } from "./types.ts";
 
 const decisions = ["undo", "keep"] as const;
 
@@ -108,7 +112,65 @@ const Row = memo(function Row({
   );
 });
 
-export function ChangeReview({
+const waitingIn = (staged: StagedChanges) =>
+  staged.changes().filter((change) => change.by.kind === "agent" && isWaiting(change));
+
+function StagedReview({
+  staged,
+  format,
+  onFocus,
+  onBlur,
+  ref,
+  ...rest
+}: ReviewProps & { staged: StagedChanges }) {
+  const [waiting, setWaiting] = useState(() => waitingIn(staged));
+  const [isInUse, setInUse] = useState(false);
+  useEffect(() => {
+    const follow = () => setWaiting(waitingIn(staged));
+    follow();
+    return staged.subscribe(follow);
+  }, [staged]);
+  const isShown = waiting.length > 0 || isInUse;
+  const root = useRef<HTMLElement>(null);
+  const attach = useMemo(() => mergeRefs(root, ref), [ref]);
+  const wasShown = useRef(isShown);
+  useEffect(() => {
+    if (isShown && !wasShown.current) announceTitle(root.current!);
+    wasShown.current = isShown;
+  }, [isShown]);
+  useEffect(() => {
+    if (isInUse && document.activeElement === document.body) root.current?.focus();
+  });
+  if (!isShown) return null;
+  return (
+    <Review
+      {...rest}
+      ref={attach}
+      changes={waiting}
+      format={(value, change) => format?.(value, change) ?? staged.text(value, change)}
+      onKeep={(ids) => void staged.keep(ids)}
+      onUndo={(ids) => void staged.undo(ids)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        setInUse(true);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        whenFocusLeaves(event.currentTarget, event.target, () => setInUse(false));
+      }}
+    />
+  );
+}
+
+export function ChangeReview({ staged, ...rest }: ChangeReviewProps) {
+  return staged ? (
+    <StagedReview {...rest} staged={staged} />
+  ) : (
+    <Review {...(rest as ReviewProps & GivenChanges)} />
+  );
+}
+
+function Review({
   changes,
   title,
   format,
@@ -117,7 +179,7 @@ export function ChangeReview({
   className,
   ref,
   ...rest
-}: ChangeReviewProps) {
+}: ReviewProps & GivenChanges) {
   const { t } = useMessages(changeReviewMessages);
   const titleId = useId();
   const waitingLine = useSpeaker<HTMLParagraphElement>(speech);

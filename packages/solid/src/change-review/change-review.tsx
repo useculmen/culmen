@@ -1,9 +1,20 @@
-import { createEffect, createMemo, createUniqueId, For, omit, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  omit,
+  Show,
+  untrack,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  announceTitle,
   changeProblems,
   changeReviewMessages,
   createChangeFocus,
+  whenFocusLeaves,
   type ChangeDecision,
   type ChangeDetails,
 } from "@culmen/core";
@@ -11,29 +22,94 @@ import {
   changeNote,
   isWaiting,
   showChangeValue,
+  type ChangeText,
   type StagedChange,
+  type StagedChanges,
 } from "@culmen/core/engines/operate";
 import { Button } from "../button/button.tsx";
-import { changeFrom } from "../change.ts";
+import { callHandler, changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 
-export interface ChangeReviewProps extends Omit<
-  JSX.HTMLAttributes<HTMLElement>,
-  "children" | "title"
-> {
-  changes: readonly StagedChange[];
+interface ReviewProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "children" | "title"> {
   title?: string | undefined;
-  format?: (value: unknown, change: StagedChange) => string;
-  onKeep: (ids: readonly string[], details: ChangeDetails) => void;
-  onUndo: (ids: readonly string[], details: ChangeDetails) => void;
+  format?: ChangeText | undefined;
 }
 
+interface GivenChanges {
+  changes: readonly StagedChange[];
+  onKeep: (ids: readonly string[], details: ChangeDetails) => void;
+  onUndo: (ids: readonly string[], details: ChangeDetails) => void;
+  staged?: undefined;
+}
+
+interface FollowedChanges {
+  staged: StagedChanges;
+  changes?: undefined;
+  onKeep?: undefined;
+  onUndo?: undefined;
+}
+
+export type ChangeReviewProps = ReviewProps & (GivenChanges | FollowedChanges);
+
 export function ChangeReview(props: ChangeReviewProps) {
+  const rest = omit(props, "staged");
+  return (
+    <Show
+      when={props.staged}
+      keyed
+      fallback={<Review {...(props as ReviewProps & GivenChanges)} />}
+    >
+      {(staged) => <StagedReview {...rest} staged={staged} />}
+    </Show>
+  );
+}
+
+function StagedReview(props: ReviewProps & { staged: StagedChanges }) {
+  const staged = untrack(() => props.staged);
+  const rest = omit(props, "staged", "format", "onFocusIn", "onFocusOut", "ref");
+  const waiting = createStoreSignal(staged.subscribe, () =>
+    staged.changes().filter((change) => change.by.kind === "agent" && isWaiting(change)),
+  );
+  const [isInUse, setInUse] = createSignal(false);
+  const isShown = createMemo(() => waiting().length > 0 || isInUse());
+  let root: HTMLElement | undefined;
+  createEffect(isShown, (shown, before) => {
+    if (shown && before === false) announceTitle(root!);
+  });
+  createEffect(waiting, () =>
+    queueMicrotask(() => {
+      if (untrack(isInUse) && document.activeElement === document.body) root?.focus();
+    }),
+  );
+  return (
+    <Show when={isShown()}>
+      <Review
+        {...rest}
+        ref={[props.ref, (element) => (root = element)]}
+        changes={waiting()}
+        format={(value, change) => props.format?.(value, change) ?? staged.text(value, change)}
+        onKeep={(ids) => void staged.keep(ids)}
+        onUndo={(ids) => void staged.undo(ids)}
+        onFocusIn={(event) => {
+          callHandler(props.onFocusIn, event);
+          setInUse(true);
+        }}
+        onFocusOut={(event) => {
+          callHandler(props.onFocusOut, event);
+          whenFocusLeaves(event.currentTarget, event.target, () => setInUse(false));
+        }}
+      />
+    </Show>
+  );
+}
+
+function Review(props: ReviewProps & GivenChanges) {
   const { t } = useMessages(changeReviewMessages);
   const waitingSpeaker = createSpeaker();
   const problemSpeaker = createSpeaker();
-  const rest = omit(props, "changes", "title", "format", "onKeep", "onUndo", "class");
+  const rest = omit(props, "changes", "staged", "title", "format", "onKeep", "onUndo", "class");
   const titleId = createUniqueId();
   let root!: HTMLElement;
   const focus = createChangeFocus();
@@ -86,7 +162,7 @@ export function ChangeReview(props: ChangeReviewProps) {
   return (
     <section
       {...rest}
-      ref={root}
+      ref={[props.ref, (element) => (root = element)]}
       class={["culmen-change-review", props.class]}
       tabindex="-1"
       aria-labelledby={titleId}

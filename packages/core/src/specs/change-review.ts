@@ -26,6 +26,8 @@ export default defineSpec({
     "It shows the changes of agents only. What the person or the app changed is left out.",
     "A change that a newer value replaced has no buttons, because undoing it would do nothing.",
     "When a change cannot be saved, the reason is shown and announced, and the person can try again.",
+    "Give `staged` a set of staged changes, such as `operator.changes`, in place of `changes`, `onKeep` and `onUndo`. The review then follows that set, keeps and undoes in it, and is on the page while an agent's change waits for the person. When the last one is gone it stays until the focus leaves it. The first change is announced too.",
+    "A set of staged changes can say its values in words. For something an app keeps itself, such as the view of a grid, give its state a `text`. `gridViewText` makes one from the columns, so the view reads as its filters, sorting and groups.",
     "After a decision, focus moves to the same button of the next change.",
     "Agents that operate the page do not see it, so an agent cannot approve its own work.",
   ],
