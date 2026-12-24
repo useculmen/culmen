@@ -73,6 +73,7 @@ export function Comments({
 
   const options: Omit<PanelView, "ids"> = {
     threads,
+    newThread: writing,
     places,
     mentions,
     current,

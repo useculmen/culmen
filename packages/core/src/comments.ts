@@ -18,6 +18,7 @@ export interface ThreadComment {
 
 export interface CommentThread {
   id: string;
+  target?: string;
   comments: readonly ThreadComment[];
   about?: string;
   note?: string;
@@ -29,6 +30,7 @@ export interface CommentThread {
 
 export interface NewCommentThread {
   id: string;
+  target?: string;
   about?: string;
 }
 

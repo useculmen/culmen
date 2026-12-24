@@ -1,11 +1,11 @@
 import { announce, readableText } from "./announce.ts";
 import type { Edges } from "./annotations.ts";
-import type { CommentThread } from "./comments.ts";
+import type { CommentThread, NewCommentThread } from "./comments.ts";
 
 export interface CommentPlaces {
-  boxOf: (threadId: string) => Edges | null;
+  boxOf: (threadId: string, target?: string) => Edges | null;
   watch: (moved: () => void) => () => void;
-  reveal?: (threadId: string) => void;
+  reveal?: (threadId: string, target?: string) => void;
   startOf?: () => number;
 }
 
@@ -79,7 +79,10 @@ export interface CommentCards {
   ) => void;
 }
 
-export function createCommentCards(onMove: (order: readonly string[]) => void): CommentCards {
+export function createCommentCards(
+  onMove: (order: readonly string[]) => void,
+  threads: () => readonly (NewCommentThread | null | undefined)[] = () => [],
+): CommentCards {
   const elements = new Map<string, HTMLElement>();
   const lastPlaces = new Map<string, number>();
   let panel: { root: HTMLElement; list: HTMLElement; sizes: ResizeObserver } | undefined;
@@ -93,12 +96,15 @@ export function createCommentCards(onMove: (order: readonly string[]) => void): 
   let isChecking = false;
   let frame = 0;
 
+  const targetOf = (threadId: string) =>
+    threads().find((thread) => thread?.id === threadId)?.target;
+
   const inOrder = (ids: readonly string[], places: CommentPlaces | undefined) => {
     if (!places || !panel) return ids;
     const start = startOf(places, panel.root);
     return ids
       .map((id) => {
-        const box = places.boxOf(id);
+        const box = places.boxOf(id, targetOf(id));
         return { id, top: box ? box.top - start : (lastPlaces.get(id) ?? Infinity) };
       })
       .toSorted((a, b) => (a.top === b.top ? 0 : a.top - b.top))
@@ -109,7 +115,7 @@ export function createCommentCards(onMove: (order: readonly string[]) => void): 
     if (!panel) return;
     const { root, list } = panel;
     const { ids, places, shown } = view;
-    const boxes = ids.map((id) => places?.boxOf(id) ?? null);
+    const boxes = ids.map((id) => places?.boxOf(id, targetOf(id)) ?? null);
     const edges = root.getBoundingClientRect();
     const known = boxes.filter((box) => box !== null);
     if (!places) isBeside = false;
@@ -215,14 +221,14 @@ export function createCommentCards(onMove: (order: readonly string[]) => void): 
       });
     },
     reveal: (id) => {
-      if (isBeside) view.places?.reveal?.(id);
+      if (isBeside) view.places?.reveal?.(id, targetOf(id));
     },
     enter(id, target) {
       focused = { id, element: target };
       const card = elements.get(id);
       if (!isBeside || !card || !panel) return;
       if (card.getBoundingClientRect().top < panel.root.getBoundingClientRect().top)
-        view.places?.reveal?.(id);
+        view.places?.reveal?.(id, targetOf(id));
     },
     leave: (target) =>
       queueMicrotask(() => {
@@ -249,38 +255,63 @@ export function createCommentCards(onMove: (order: readonly string[]) => void): 
   };
 }
 
-const isElsewhere = ({ target }: MutationRecord) =>
+const isElsewhere = (target: EventTarget | null) =>
+  target instanceof Node &&
   !(target instanceof Element ? target : target.parentElement)?.closest(".culmen-comments");
 
+const isMoving = (animation: Animation) =>
+  animation.playState === "running" &&
+  animation.effect?.getComputedTiming().endTime !== Infinity &&
+  isElsewhere((animation.effect as KeyframeEffect).target);
+
 export const createElementPlaces = (
-  root: () => Element | undefined,
-  find: (threadId: string) => Element | null | undefined,
+  root: () => Element | null | undefined,
+  find: (threadId: string, target?: string) => Element | null | undefined,
 ): CommentPlaces => ({
-  boxOf: (threadId) => {
-    const element = find(threadId);
+  boxOf: (threadId, target) => {
+    const element = find(threadId, target);
     return element?.checkVisibility() ? element.getBoundingClientRect() : null;
   },
-  reveal: (threadId) => find(threadId)?.scrollIntoView({ block: "nearest", inline: "nearest" }),
+  reveal: (threadId, target) =>
+    find(threadId, target)?.scrollIntoView({ block: "nearest", inline: "nearest" }),
   watch: (moved) => {
     const element = root();
     if (!element) return () => {};
     const sizes = new ResizeObserver(moved);
     sizes.observe(element);
     const changes = new MutationObserver((records) => {
-      if (records.some(isElsewhere)) moved();
+      if (records.some(({ target }) => isElsewhere(target))) moved();
     });
     changes.observe(element, {
-      attributeFilter: ["class", "style"],
+      attributeFilter: ["class", "style", "hidden", "data-comment-target", "data-comment-label"],
       characterData: true,
       childList: true,
       subtree: true,
     });
-    const page = element.ownerDocument;
-    page.addEventListener("scroll", moved, { capture: true, passive: true });
+    let frame = 0;
+    const follow = () => {
+      moved();
+      cancelAnimationFrame(frame);
+      if (element.getAnimations({ subtree: true }).some(isMoving))
+        frame = requestAnimationFrame(follow);
+    };
+    const change = ({ target }: Event) => {
+      if (isElsewhere(target)) follow();
+    };
+    const listening = new AbortController();
+    const { signal } = listening;
+    for (const type of ["transitionrun", "transitionend", "animationstart", "toggle", "load"])
+      element.addEventListener(type, change, { capture: true, signal });
+    element.ownerDocument.addEventListener("scroll", moved, {
+      capture: true,
+      passive: true,
+      signal,
+    });
     return () => {
+      cancelAnimationFrame(frame);
       sizes.disconnect();
       changes.disconnect();
-      page.removeEventListener("scroll", moved, { capture: true });
+      listening.abort();
     };
   },
 });
