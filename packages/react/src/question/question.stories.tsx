@@ -1,0 +1,71 @@
+import "@culmen/css/question.css";
+import spec from "@culmen/core/specs/question";
+import { fn } from "storybook/test";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Question } from "./index.ts";
+
+const meta = {
+  title: "Components/Agents/Question",
+  component: Question,
+  parameters: { spec },
+  args: {
+    prompt: "Which database should I set up?",
+    options: [
+      { value: "postgres", label: "Postgres", detail: "Already runs in staging" },
+      { value: "sqlite", label: "SQLite", detail: "No server to manage" },
+      { value: "later", label: "Decide later", detail: "Keep the in-memory store for now" },
+    ],
+    onAnswer: fn(),
+    onSkip: fn(),
+  },
+  render: (args) => (
+    <div style={{ inlineSize: "24rem" }}>
+      <Question {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof Question>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const SeveralAnswers: Story = {
+  args: {
+    prompt: "Which checks should run before each commit?",
+    multiple: true,
+    options: [
+      { value: "format", label: "Format" },
+      { value: "lint", label: "Lint" },
+      { value: "types", label: "Type check" },
+      { value: "tests", label: "Tests", detail: "Only the tests the change affects" },
+    ],
+  },
+};
+
+export const OtherAndNote: Story = {
+  args: { allowOther: true, allowNote: true },
+};
+
+export const Answered: Story = {
+  args: { disabled: true },
+};
+
+export const ManyAnswers: Story = {
+  args: {
+    prompt: "Which region should the database run in?",
+    options: [
+      "Frankfurt",
+      "Ireland",
+      "London",
+      "Mumbai",
+      "Oregon",
+      "Sao Paulo",
+      "Singapore",
+      "Sydney",
+      "Tokyo",
+      "Virginia",
+    ].map((label) => ({ value: label, label })),
+  },
+};
