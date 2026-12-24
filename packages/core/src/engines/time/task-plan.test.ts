@@ -269,3 +269,40 @@ describe("moving a task", () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 });
+
+describe("making a task wait for another", () => {
+  test("moves it only when it starts too early, and what waits for it", () => {
+    const tasks = [
+      task("a", "04", "06"),
+      task("b", "05", "07"),
+      task("c", "08", "09", { waitsFor: ["b"] }),
+      task("late", "20", "21"),
+    ];
+    const plan = planTasks(tasks);
+    const early = plan.wait("b", "a");
+    expect(early?.status === "moved" && early.tasks.slice(1, 3)).toEqual([
+      task("b", "07", "09", { waitsFor: ["a"] }),
+      task("c", "10", "11", { waitsFor: ["b"] }),
+    ]);
+    const free = plan.wait("late", "a");
+    expect(free).toMatchObject({ status: "moved", move: { task: "late", changes: [] } });
+    expect(plan.wait("c", "b")).toBeUndefined();
+  });
+
+  test("refuses a circle, also through a group", () => {
+    const tasks = [
+      task("phase"),
+      task("a", "04", "06", { parent: "phase" }),
+      task("b", "08", "09", { waitsFor: ["phase"] }),
+    ];
+    const plan = planTasks(tasks);
+    for (const from of ["b", "a", "phase"])
+      expect(plan.wait("a", from)).toEqual({ status: "looped" });
+  });
+
+  test("a task without dates can wait and be waited for", () => {
+    const plan = planTasks([task("idea"), task("a", "04", "06")]);
+    expect(plan.wait("a", "idea")).toMatchObject({ status: "moved" });
+    expect(plan.wait("idea", "a")).toMatchObject({ status: "moved" });
+  });
+});
