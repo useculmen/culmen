@@ -18,12 +18,14 @@ export default defineSpec({
     "A list of files attached to a prompt, each with its kind, name, size and upload status and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
   behavior: [
     "An attachment with a `preview`, an address or the image file itself, shows that picture instead of its icon. PromptInput gives the preview of the images a person adds.",
+    "Outside a prompt, such as in a message that was sent, leave `onRemove` out. With `onOpen`, pressing a file that is ready opens it, for example in a MediaViewer inside a Dialog.",
   ],
   parts: {
     root: { element: "div" },
     list: { element: "ul" },
     item: { element: "li" },
     name: { element: "span" },
+    open: { element: "button" },
     meta: { element: "span" },
     progress: { element: "progress" },
     remove: { element: "button" },
@@ -66,15 +68,18 @@ export default defineSpec({
     "--culmen-attachments-item-max-width",
   ],
   keyboard: {
-    Tab: "move between the remove buttons",
+    Tab: "move between the files that open and the remove buttons",
     "Enter / Space":
-      "remove the file; focus moves to the next file's remove button, or else the previous one",
+      "open the file, or remove it; focus moves to the next file's remove button, or else the previous one",
   },
   a11y: {
     role: "list",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
   },
-  useWhen: ["Showing the files a person adds to a message or prompt before sending it"],
+  useWhen: [
+    "Showing the files a person adds to a message or prompt before sending it",
+    "Showing the files in a message that was sent",
+  ],
   doNotUseWhen: [
     "A form field that collects files: use FileUpload",
     "Files an agent changed: use FileChanges",

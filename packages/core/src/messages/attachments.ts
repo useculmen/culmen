@@ -2,6 +2,7 @@ import type { MessageGroup } from "../translate.ts";
 
 export const attachmentsMessages = {
   "attachments.label": "Attachments",
+  "attachments.open": "Open {name}",
   "attachments.remove": "Remove {name}",
   "attachments.uploading": "Uploading, {percent}",
   "attachments.uploadingIndeterminate": "Uploading",

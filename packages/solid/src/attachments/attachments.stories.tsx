@@ -1,5 +1,8 @@
 import "@culmen/css/attachments.css";
 import "@culmen/css/button.css";
+import "@culmen/css/dialog.css";
+import "@culmen/css/media-viewer.css";
+import "@culmen/css/message.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/attachments";
 import type { Attachment } from "@culmen/core";
@@ -7,6 +10,9 @@ import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Button } from "../button/button.tsx";
+import { Dialog } from "../dialog/dialog.tsx";
+import { MediaViewer } from "../media-viewer/media-viewer.tsx";
+import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { chartPicture, landscapePicture } from "../story-support/pictures.ts";
 import { Attachments } from "./attachments.tsx";
@@ -161,6 +167,55 @@ export const FinishAnUpload: Story = {
             args.onRemove?.(id);
           }}
         />
+      </Stack>
+    );
+  },
+};
+
+const pictures = [
+  { id: "ridge", name: "ridge-at-noon.jpg", alt: "A sun over green hills", src: landscapePicture },
+  {
+    id: "chart",
+    name: "retries-by-day.png",
+    alt: "Retries rise over four days",
+    src: chartPicture,
+  },
+];
+
+export const InAMessage: Story = {
+  render: () => {
+    const [shown, setShown] = createSignal<string | null>(null);
+    return (
+      <Stack style={{ "inline-size": "min(24rem, 100%)" }}>
+        <Message from="user" author="You">
+          <Stack gap="2">
+            Which of these two fits the launch page?
+            <Attachments
+              attachments={pictures.map(({ id, name, src }) => ({
+                id,
+                name,
+                size: 84_000,
+                type: "image/png",
+                preview: src,
+              }))}
+              onOpen={setShown}
+            />
+          </Stack>
+        </Message>
+        <Dialog.Root open={shown() !== null} onOpenChange={(open) => !open && setShown(null)}>
+          <Dialog.Content size="lg">
+            <Dialog.Title>Pictures in this message</Dialog.Title>
+            <MediaViewer
+              aria-label="Pictures in this message"
+              items={pictures}
+              value={shown() ?? "ridge"}
+              onValueChange={setShown}
+            />
+            <Dialog.Actions>
+              <Dialog.Close variant="outline">Close</Dialog.Close>
+            </Dialog.Actions>
+          </Dialog.Content>
+        </Dialog.Root>
       </Stack>
     );
   },

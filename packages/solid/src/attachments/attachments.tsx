@@ -16,6 +16,7 @@ export interface AttachmentsProps
     AttachmentsSpecProps,
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AttachmentsSpecProps | "children"> {
   attachments: readonly Attachment[];
+  onOpen?: ((id: string) => void) | undefined;
   onRemove?: ((id: string) => void) | undefined;
   label?: string | undefined;
   removeLabel?: ((name: string) => string) | undefined;
@@ -24,7 +25,16 @@ export interface AttachmentsProps
 export function Attachments(props: AttachmentsProps) {
   const { locale, t } = useMessages(attachmentsMessages);
   const merged = merge({ disabled: false } as const, props);
-  const rest = omit(merged, "attachments", "onRemove", "label", "removeLabel", "disabled", "class");
+  const rest = omit(
+    merged,
+    "attachments",
+    "onOpen",
+    "onRemove",
+    "label",
+    "removeLabel",
+    "disabled",
+    "class",
+  );
   const [announcement, setAnnouncement] = createSignal<readonly string[]>();
   let list: HTMLUListElement | undefined;
   let uploading = new Set<string>();
@@ -103,7 +113,20 @@ export function Attachments(props: AttachmentsProps) {
                     {(preview) => <FilePreview name={attachment().name} src={preview()} />}
                   </Show>
                   <span class="culmen-attachments__name" id={nameId}>
-                    {attachment().name}
+                    <Show
+                      when={merged.onOpen && (attachment().status ?? "ready") === "ready"}
+                      fallback={attachment().name}
+                    >
+                      <button
+                        class="culmen-attachments__open"
+                        type="button"
+                        aria-label={t("attachments.open", { name: attachment().name })}
+                        disabled={merged.disabled}
+                        onClick={() => merged.onOpen?.(attachment().id)}
+                      >
+                        {attachment().name}
+                      </button>
+                    </Show>
                   </span>
                   <span class="culmen-attachments__meta">{meta(attachment())}</span>
                   <Show when={attachment().status === "uploading"}>
