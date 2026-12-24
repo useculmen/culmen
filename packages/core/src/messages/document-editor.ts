@@ -13,6 +13,7 @@ export const documentEditorMessages = {
   "documentEditor.delete": "Strikethrough",
   "documentEditor.codeSpan": "Code",
   "documentEditor.link": "Link",
+  "documentEditor.comment": "Comment",
   "documentEditor.bullet": "Bulleted list",
   "documentEditor.ordered": "Numbered list",
   "documentEditor.task": "Task list",

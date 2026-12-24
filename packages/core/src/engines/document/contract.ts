@@ -1,5 +1,6 @@
 import type { TextEditorAdapter, TextRange } from "@ui-sdk/core/trigger-menu";
 import type { ChangeDetails } from "../../change.ts";
+import type { QuotedPassage } from "../../passages.ts";
 import type { Actor } from "../runs/events.ts";
 
 export type DocumentTextStyle = "strong" | "emphasis" | "delete" | "codeSpan";
@@ -39,6 +40,11 @@ export interface DocumentChange {
   label?: string;
 }
 
+export interface DocumentComment extends QuotedPassage {
+  id: string;
+  outdated?: boolean;
+}
+
 export type DocumentChangeReason =
   | "input-change"
   | "paste"
@@ -64,6 +70,7 @@ export interface DocumentState {
   canUndo: boolean;
   canRedo: boolean;
   isEmpty: boolean;
+  canComment: boolean;
   placed: readonly string[];
 }
 
@@ -80,6 +87,9 @@ export interface DocumentEditorOptions {
   onImagePress: () => void;
   onLink: () => void;
   onLeave: () => boolean;
+  onCommentKey: (event: Event | undefined) => boolean;
+  onCommentPress: (id: string, event: MouseEvent) => void;
+  onCommentsChange: (comments: readonly DocumentComment[]) => void;
 }
 
 export interface DocumentEditorHandle {
@@ -98,6 +108,8 @@ export interface DocumentEditorHandle {
     accept: (applied: readonly string[], details: ChangeDetails<DocumentChangeReason>) => void,
   ) => boolean;
   showChange: (id: string) => void;
+  setComments: (comments: readonly DocumentComment[], current: string | null) => void;
+  passage: () => QuotedPassage | null;
   focus: () => void;
   destroy: () => void;
 }

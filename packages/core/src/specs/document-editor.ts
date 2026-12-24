@@ -19,6 +19,9 @@ export default defineSpec({
     "Pasted rich text keeps its formatting. Pasted plain text is read as Markdown, and an address pasted over selected words links them.",
     "Typing / at the start of a line opens a menu that adds a heading, a list, a table and more. The letters after it narrow the list.",
     "An image is added from its address, with a description. Given uploadImage, a person can also choose, paste or drop image files, and the function returns the address of each one.",
+    "Given onComment, the toolbar has a Comment button. It calls onComment with the passage that is selected, or the paragraph the cursor is in: its quote and a little of the text before and after it. The editor marks the passages in comments and does not show the threads. Use Comments beside it for those, and find each passage for it with its data-comment.",
+    "A comment stays with its words while a person writes around or inside them. onCommentsChange gives every comment with its new quote and surroundings, for the app to save with the document. When the words are gone, the comment comes back marked outdated, and undoing the edit brings its place back.",
+    "A comment that gives only a quote, such as one from an agent, needs words that occur once in the document.",
     "The document shows at once, and becomes editable when the editor has loaded.",
     "An agent that operates the page cannot press Keep or Undo.",
   ],
@@ -29,6 +32,7 @@ export default defineSpec({
     block: { element: "button" },
     tool: { element: "button" },
     field: { element: "div" },
+    reading: { element: "div" },
     review: { element: "div" },
     change: { element: "div" },
     position: { element: "span" },
@@ -48,6 +52,7 @@ export default defineSpec({
   props: {},
   state: {
     value: { type: "string", holds: "The document as Markdown" },
+    currentComment: { type: "string | null", holds: "The id of the comment whose words stand out" },
   },
   data: {
     "aria-label": {
@@ -72,7 +77,7 @@ export default defineSpec({
     attributes: {},
     forward: ".culmen-document-editor__field",
   },
-  dataAttributes: ["data-empty", "data-change", "data-current", "data-block"],
+  dataAttributes: ["data-empty", "data-change", "data-current", "data-block", "data-comment"],
   cssVars: [
     "--culmen-document-editor-bg",
     "--culmen-document-editor-border",
@@ -80,11 +85,13 @@ export default defineSpec({
     "--culmen-document-editor-min-height",
     "--culmen-document-editor-added",
     "--culmen-document-editor-removed",
+    "--culmen-document-editor-comment",
   ],
   keyboard: {
     "Mod+B / Mod+I / Mod+E / Shift+Mod+X":
       "make the selection bold, italic, code or struck through",
     "Mod+K": "add, change or remove a link",
+    "Mod+Alt+M": "comment on the selection, or on the paragraph",
     "Mod+Alt+1 / 2 / 3": "make the paragraph a heading, and Mod+Alt+0 makes it text again",
     "Shift+Mod+7 / 8 / 9": "turn a numbered, bulleted or task list on or off",
     "Mod+Z / Shift+Mod+Z": "undo or redo",
@@ -117,6 +124,7 @@ export default defineSpec({
   useWhen: [
     "Writing or changing a longer text, such as a plan, a report or notes, that is stored as Markdown",
     "Letting an agent propose changes to a text that a person decides on one at a time",
+    "People and agents comment on a text that is still being written, with Comments beside it",
   ],
   doNotUseWhen: [
     "Showing Markdown that nobody edits: use Markdown",
