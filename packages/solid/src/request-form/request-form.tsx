@@ -1,4 +1,4 @@
-import { createSignal, flush, For, Match, merge, omit, Show, Switch } from "solid-js";
+import { createSignal, flush, For, Match, merge, omit, onSettled, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   announce,
@@ -70,6 +70,12 @@ function FormControl(props: { field: FormField; name: string; error: string | un
     const defaultValue = formInputValue(props.field);
     return defaultValue === undefined ? {} : { defaultValue };
   };
+  let input: HTMLInputElement | undefined;
+  onSettled(() => {
+    const { defaultValue } = started();
+    if (props.field.type === "date-time" && input && defaultValue !== undefined)
+      input.defaultValue = defaultValue;
+  });
   const items = () =>
     (props.field.options ?? []).map(({ label, detail }, index) => ({
       value: String(index),
@@ -92,6 +98,9 @@ function FormControl(props: { field: FormField; name: string; error: string | un
           {...shared()}
           {...(inputs[props.field.type] ?? { type: "text" })}
           {...started()}
+          ref={(element) => {
+            input = element;
+          }}
         />
       }
     >
