@@ -4,6 +4,7 @@
 @import "./popover.css";
 @import "./text-field.css";
 @import "./toolbar.css";
+@import "./visually-hidden.css";
 
 @layer culmen.components {
   .culmen-document-editor {
@@ -208,6 +209,18 @@
     font-size: 0.9em;
   }
 
+  .culmen-document-editor__image[data-loaded] {
+    padding: 0;
+    border: 0;
+
+    & > img {
+      max-inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--culmen-radius-control);
+      vertical-align: middle;
+    }
+  }
+
   .culmen-document-editor__html {
     font-family: var(--culmen-font-family-code);
   }
@@ -263,14 +276,24 @@
     text-decoration: line-through;
   }
 
-  .culmen-document-editor__link {
+  .culmen-document-editor__menu.culmen-menu {
+    max-block-size: min(var(--available-height), 20rem);
+  }
+
+  .culmen-document-editor__file {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-document-editor__form {
     display: grid;
     gap: var(--culmen-space-3);
     inline-size: 100%;
   }
 
-  .culmen-document-editor__link-actions {
+  .culmen-document-editor__form-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--culmen-space-2);
   }

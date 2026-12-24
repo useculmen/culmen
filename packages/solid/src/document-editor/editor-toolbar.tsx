@@ -5,6 +5,7 @@ import {
   boldIcon,
   chevronDownIcon,
   codeIcon,
+  imageIcon,
   italicIcon,
   linkIcon,
   listIcon,
@@ -41,6 +42,7 @@ export interface EditorToolbarProps {
   state: DocumentState | undefined;
   onRun: (command: DocumentCommand, event: Event | undefined) => void;
   onLink: () => void;
+  onImage: () => void;
   onEscape: () => void;
   linkRef: (button: HTMLButtonElement) => void;
   finalFocus: () => HTMLElement | null;
@@ -173,6 +175,14 @@ export function EditorToolbar(props: EditorToolbarProps) {
           <Icon icon={chevronDownIcon} size="sm" decorative />
         </Toolbar.Button>
       </Show>
+      <ToolButton
+        icon={imageIcon}
+        aria-label={t("documentEditor.image")}
+        aria-haspopup="dialog"
+        aria-pressed={pressed(props.state !== undefined && props.state.image !== null)}
+        disabled={isCode()}
+        onClick={() => props.onImage()}
+      />
       <ToolButton
         icon={removeIcon}
         aria-label={t("documentEditor.rule")}

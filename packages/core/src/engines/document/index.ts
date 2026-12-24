@@ -6,6 +6,7 @@ export type {
   DocumentCommand,
   DocumentEditorHandle,
   DocumentEditorOptions,
+  DocumentImage,
   DocumentList,
   DocumentState,
   DocumentTextStyle,

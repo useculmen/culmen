@@ -1,17 +1,20 @@
 import { closeHistory, history, redoDepth, undoDepth } from "prosemirror-history";
 import { keydownHandler } from "prosemirror-keymap";
 import { DOMSerializer, Fragment, Slice, type Node } from "prosemirror-model";
-import { EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { isInTable, tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
+import type { EditorChange, TextEditorAdapter } from "@ui-sdk/core/trigger-menu";
 import { changeFrom } from "../../controls.ts";
 import type { ChangeDetails } from "../../change.ts";
+import { htmlToMarkdown } from "../paste/index.ts";
 import { compareBlocks, placeChange, type PlacedChange } from "./changes.ts";
 import {
   blockKind,
   commandFor,
   documentInputRules,
   documentKeys,
+  imageAt,
   isInQuote,
   isStyled,
   linkHref,
@@ -106,6 +109,42 @@ const taskView =
     };
   };
 
+const imageView =
+  (resolve: (src: string) => string | null) =>
+  (first: Node): NodeView => {
+    const root = document.createElement("span");
+    root.className = "culmen-document-editor__image";
+    const show = ({ attrs: { src, alt } }: Node) => {
+      const address = resolve(src);
+      const label = () => {
+        root.toggleAttribute("data-loaded", false);
+        root.title = src;
+        root.replaceChildren(alt || src);
+      };
+      if (address === null) return label();
+      const image = document.createElement("img");
+      image.alt = alt;
+      image.addEventListener("error", label);
+      image.src = address;
+      root.removeAttribute("title");
+      root.toggleAttribute("data-loaded", true);
+      root.replaceChildren(image);
+    };
+    let node = first;
+    show(node);
+    return {
+      dom: root,
+      update: (next) => {
+        if (next.type !== node.type) return false;
+        if (next.attrs["src"] !== node.attrs["src"] || next.attrs["alt"] !== node.attrs["alt"])
+          show(next);
+        node = next;
+        return true;
+      },
+      ignoreMutation: () => true,
+    };
+  };
+
 const replaceContent = (tr: Transaction, from: number, to: number, next: Fragment) => {
   const old = tr.doc.slice(from, to).content;
   const start = old.findDiffStart(next);
@@ -167,6 +206,9 @@ const isEmptyDoc = (doc: Node) =>
   doc.childCount === 1 &&
   doc.firstChild!.type === nodes.paragraph &&
   doc.firstChild!.childCount === 0;
+
+const imagesIn = (data: DataTransfer | null) =>
+  [...(data?.files ?? [])].filter(({ type }) => type.startsWith("image/"));
 
 const isWebAddress = (text: string) => /^https?:\/\/\S+$/i.test(text);
 
@@ -262,6 +304,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     isQuote: isInQuote(state),
     isTable: isInTable(state),
     link: linkHref(state),
+    image: imageAt(state),
     canUndo: undoDepth(state) > 0,
     canRedo: redoDepth(state) > 0,
     isEmpty: isEmptyDoc(state.doc),
@@ -276,6 +319,25 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       | undefined;
     const kind = tr.getMeta("uiEvent") as "paste" | "cut" | "drop" | undefined;
     return changeFrom(press?.reason ?? kind ?? "input-change", press ? press.event : lastEvent);
+  };
+
+  const listeners = new Set<(change: EditorChange) => void>();
+  let unheard: EditorChange | undefined;
+  const tell = (change: EditorChange) => {
+    unheard = listeners.size === 0 && change.type === "input" && change.user ? change : undefined;
+    for (const listener of listeners) listener(change);
+  };
+  const tellEdit = (before: Node, after: Node, user: boolean) => {
+    const start = before.content.findDiffStart(after.content);
+    if (start === null) return;
+    const { a, b } = before.content.findDiffEnd(after.content)!;
+    const overlap = Math.max(0, start - Math.min(a, b));
+    tell({
+      type: "input",
+      inserted: after.textBetween(start, b + overlap, "\n", "\uFFFC"),
+      range: { start, end: a + overlap },
+      user,
+    });
   };
 
   let accepting: ((details: ChangeDetails<DocumentChangeReason>) => void) | undefined;
@@ -299,6 +361,9 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     }
     view.updateState(next);
     options.onState(stateOf(next));
+    if (next.doc !== before.doc)
+      tellEdit(before.doc, next.doc, !tr.getMeta(givenMeta) && !tr.getMeta(pressMeta));
+    else if (!next.selection.eq(before.selection)) tell({ type: "selection" });
   };
 
   const keys = keydownHandler({
@@ -363,7 +428,10 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       }),
       editable: () => !readOnly,
       attributes: (state) => (isEmptyDoc(state.doc) ? { "data-empty": "" } : {}) as {},
-      nodeViews: { listItem: taskView(options.taskLabel) },
+      nodeViews: {
+        listItem: taskView(options.taskLabel),
+        image: imageView(options.resolveImage),
+      },
       dispatchTransaction: (tr) => dispatch(tr),
       clipboardTextParser: (pasted, $context, isPlain) => {
         if (isPlain || $context.parent.type.spec.code) return null as unknown as Slice;
@@ -382,8 +450,37 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
           ? format.writeBlocks(content.content)
           : content.textBetween(0, content.size, "\n");
       },
+      handleDOMEvents: {
+        compositionstart: () => tell({ type: "compositionstart" }),
+        compositionend: () => void setTimeout(() => tell({ type: "compositionend" })),
+      },
+      handleDrop: (editor, event) => {
+        if (editor.dragging || !event.dataTransfer?.types.includes("Files")) return false;
+        const images = imagesIn(event.dataTransfer);
+        const at = editor.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (images.length === 0 || !at) return true;
+        const { tr } = editor.state;
+        editor.dispatch(tr.setSelection(Selection.near(tr.doc.resolve(at.pos))));
+        options.onImages(images);
+        return true;
+      },
+      handleDoubleClickOn: (_, __, node) => {
+        if (node.type !== nodes.image || readOnly) return false;
+        options.onImagePress();
+        return true;
+      },
       handlePaste: (editor, event) => {
+        const images = imagesIn(event.clipboardData);
         const pasted = event.clipboardData?.getData("text/plain").trim() ?? "";
+        if (pasted === "" && images.length > 0 && options.onImages(images)) return true;
+        const html = event.clipboardData?.getData("text/html") ?? "";
+        if (/mso-list:/i.test(html) && !editor.state.selection.$from.parent.type.spec.code) {
+          const read = Fragment.from(format.readBlocks(htmlToMarkdown(html)) as Node[]);
+          const { tr } = editor.state;
+          tr.replaceSelection(new Slice(read, 0, 0)).scrollIntoView();
+          editor.dispatch(tr.setMeta("uiEvent", "paste"));
+          return true;
+        }
         const { empty, $from, $to } = editor.state.selection;
         if (empty || !isWebAddress(pasted) || !$from.sameParent($to)) return false;
         return commandFor({ type: "link", href: pasted })(editor.state, (tr) =>
@@ -426,6 +523,40 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
 
   options.onState(stateOf(view.state));
 
+  const editor: TextEditorAdapter = {
+    get element() {
+      return view.isDestroyed ? undefined : view.dom;
+    },
+    textBefore: (length) => {
+      const { empty, $from } = view.state.selection;
+      if (!empty || !$from.parent.isTextblock || $from.parent.type.spec.code) return null;
+      const all = `\n${$from.parent.textBetween(0, $from.parentOffset, "\n", "\uFFFC")}`;
+      const text = all.slice(-length);
+      return { text, offset: $from.pos - text.length };
+    },
+    selection: () => {
+      const { from, to } = view.state.selection;
+      return view.hasFocus() ? { start: from, end: to } : null;
+    },
+    rectAt: (offset) => {
+      const { left, top, bottom } = view.coordsAtPos(Math.min(offset, view.state.doc.content.size));
+      return { x: left, y: top, width: 0, height: bottom - top };
+    },
+    replace: ({ start, end }, content) => {
+      const { tr } = view.state;
+      tr.insertText(typeof content === "string" ? content : content.label, start, end);
+      press("input-change", undefined)(tr.scrollIntoView());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      queueMicrotask(() => {
+        if (unheard) tell(unheard);
+      });
+      return () => listeners.delete(listener);
+    },
+    composing: () => view.composing,
+  };
+
   return {
     value: () => sourceOf(view.state.doc).source,
     setValue: (value) => {
@@ -445,6 +576,19 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       view.dispatch(view.state.tr.setMeta(changesKey, { changes, current }));
     },
     run: (command, event) => commandFor(command)(view.state, press("format-press", event), view),
+    runInstead: ({ start, end }, command, event) => {
+      const tr = closeHistory(view.state.tr).delete(start, end);
+      if (command)
+        commandFor(command)(
+          EditorState.create({ doc: tr.doc, selection: tr.selection }),
+          (next) => {
+            for (const step of next.steps) tr.step(step);
+            tr.setSelection(Selection.fromJSON(tr.doc, next.selection.toJSON()));
+          },
+        );
+      press("format-press", event)(tr.scrollIntoView());
+    },
+    editor,
     can: (command) => !readOnly && commandFor(command)(view.state, undefined, view),
     insert: (markdown, event) => {
       if (readOnly) return false;

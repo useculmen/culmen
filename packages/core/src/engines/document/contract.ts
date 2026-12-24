@@ -1,3 +1,4 @@
+import type { TextEditorAdapter, TextRange } from "@ui-sdk/core/trigger-menu";
 import type { ChangeDetails } from "../../change.ts";
 import type { Actor } from "../runs/events.ts";
 
@@ -19,6 +20,7 @@ export type DocumentCommand =
   | { type: "list"; list: DocumentList }
   | { type: "quote" }
   | { type: "link"; href: string | null }
+  | { type: "image"; src: string; alt: string }
   | { type: "table" }
   | { type: "rule" }
   | { type: "row" }
@@ -46,6 +48,11 @@ export type DocumentChangeReason =
   | "keep-press"
   | "undo-press";
 
+export interface DocumentImage {
+  src: string;
+  alt: string;
+}
+
 export interface DocumentState {
   styles: Readonly<Record<DocumentTextStyle, boolean>>;
   block: DocumentBlock;
@@ -53,6 +60,7 @@ export interface DocumentState {
   isQuote: boolean;
   isTable: boolean;
   link: string | null;
+  image: DocumentImage | null;
   canUndo: boolean;
   canRedo: boolean;
   isEmpty: boolean;
@@ -67,6 +75,9 @@ export interface DocumentEditorOptions {
   onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onState: (state: DocumentState) => void;
   onChangePress: (id: string, event: MouseEvent) => void;
+  resolveImage: (src: string) => string | null;
+  onImages: (files: readonly File[]) => boolean;
+  onImagePress: () => void;
   onLink: () => void;
   onLeave: () => boolean;
 }
@@ -77,7 +88,9 @@ export interface DocumentEditorHandle {
   setReadOnly: (readOnly: boolean) => void;
   setChanges: (changes: readonly DocumentChange[], current: string | null) => void;
   run: (command: DocumentCommand, event?: Event) => boolean;
+  runInstead: (range: TextRange, command: DocumentCommand | null, event?: Event) => void;
   can: (command: DocumentCommand) => boolean;
+  editor: TextEditorAdapter;
   insert: (markdown: string, event?: Event) => boolean;
   keep: (
     ids: readonly string[],

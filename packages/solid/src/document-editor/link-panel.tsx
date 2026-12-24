@@ -1,18 +1,13 @@
-import { createEffect, createSignal, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { documentEditorMessages } from "@culmen/core";
-import { createPopoverController } from "@ui-sdk/solid/popover";
 import { Button } from "../button/button.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { Popover } from "../popover/popover.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { EditorPanel, type EditorPanelProps } from "./editor-panel.tsx";
 
-export interface LinkPanelProps {
-  anchor: HTMLElement;
-  open: boolean;
+export interface LinkPanelProps extends EditorPanelProps {
   href: string | null;
-  finalFocus: () => HTMLElement | null;
   onApply: (href: string | null, event: Event) => boolean;
-  onClose: () => void;
 }
 
 function LinkForm(props: LinkPanelProps) {
@@ -25,7 +20,7 @@ function LinkForm(props: LinkPanelProps) {
   };
   return (
     <form
-      class="culmen-document-editor__link"
+      class="culmen-document-editor__form"
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -48,7 +43,7 @@ function LinkForm(props: LinkPanelProps) {
           setRefused(false);
         }}
       />
-      <div class="culmen-document-editor__link-actions">
+      <div class="culmen-document-editor__form-actions">
         <Show when={props.href !== null}>
           <Button size="sm" variant="ghost" onClick={(event) => apply(null, event)}>
             {t("documentEditor.removeLink")}
@@ -64,25 +59,15 @@ function LinkForm(props: LinkPanelProps) {
 
 export function LinkPanel(props: LinkPanelProps) {
   const { t } = useMessages(documentEditorMessages);
-  const controller = createPopoverController();
-  createEffect(
-    () => props.open,
-    (open) => {
-      if (open) void controller.open();
-      else controller.close();
-    },
-  );
   return (
-    <Popover.Root controller={controller} onOpenChange={(open) => !open && props.onClose()}>
-      <Popover.Content
-        anchor={props.anchor}
-        align="start"
-        aria-label={t("documentEditor.link")}
-        initialFocus="input"
-        finalFocus={props.finalFocus}
-      >
-        <LinkForm {...props} />
-      </Popover.Content>
-    </Popover.Root>
+    <EditorPanel
+      anchor={props.anchor}
+      open={props.open}
+      finalFocus={props.finalFocus}
+      onClose={props.onClose}
+      label={t("documentEditor.link")}
+    >
+      <LinkForm {...props} />
+    </EditorPanel>
   );
 }
