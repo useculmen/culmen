@@ -72,6 +72,7 @@ import { diffHunks } from "@culmen/core";
 import { createMemoryRows } from "@culmen/core/engines/grid";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { Handoff } from "./handoff/handoff.tsx";
 import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { Tree } from "./tree/index.ts";
@@ -924,6 +925,21 @@ start();`)}
         <Tabs.Panel value="a">List</Tabs.Panel>
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
+    )),
+  },
+  {
+    name: "FilterBar",
+    reason: "clear-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <FilterBar
+        fields={[{ key: "role", label: "Role", options: items }]}
+        defaultFilters={[{ key: "role", operator: "is", values: ["Viewer"] }]}
+        onFiltersChange={change}
+      />
     )),
   },
   {
