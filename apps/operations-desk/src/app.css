@@ -22,10 +22,6 @@ body {
   flex: 1;
 }
 
-.search {
-  flex: 0 1 16rem;
-}
-
 .one-line :is(td, th) {
   white-space: nowrap;
 }

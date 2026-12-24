@@ -22,11 +22,6 @@ import type { Order } from "../desk/sample.ts";
 import { filterFields, groupings, savedViews } from "../desk/views.ts";
 import { PageTitle } from "./title.tsx";
 
-const openOrder = (event: KeyboardEvent) => {
-  const cell = event.target as HTMLElement;
-  if (event.key === "Enter" && cell.role === "gridcell") cell.querySelector("a")?.click();
-};
-
 export function OrdersPage() {
   const { orders, view } = useContext(DeskContext);
   const found = () =>
@@ -35,7 +30,7 @@ export function OrdersPage() {
       .filter((order) => matchesFilters((key) => order[key as keyof Order], view.shown().filters))
       .length;
   return (
-    <div class="orders" onKeyDown={openOrder}>
+    <div class="orders">
       <Stack direction="row" align="center" justify="between" gap="3" wrap>
         <PageTitle>Orders</PageTitle>
         <ToggleGroup

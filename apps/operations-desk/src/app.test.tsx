@@ -62,6 +62,7 @@ test("the assistant suggests packers, and the person keeps one from its order", 
   await expect.element(packer).toBeVisible();
   await page.getByRole("button", { name: "Keep: Packer" }).click();
   await expect.element(page.getByText(/^Packer changed to/)).toBeVisible();
+  await expect.element(page.getByText("Suggested by the assistant")).toBeVisible();
   await expect.element(packer).not.toBeInTheDocument();
   await expect.element(page.getByRole("heading", { level: 1 })).toHaveFocus();
 });
