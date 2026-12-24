@@ -43,6 +43,7 @@ export default defineSpec({
     "A request for changes needs a note or an open comment. A note goes with any answer.",
     "A person can always reject. When `options` has no answer that denies, Reject is added without an option.",
     "Set `status` to sending while the answer is on its way. The buttons then ignore a press and keep focus. The note stays until `status` is answered.",
+    "Set `status` to failed when the answer did not arrive, with `decision`, so the person reads what they answered. With `onRetry` they can send the same answer again. Without it they answer again.",
     "Comments work as in Annotations. One on a step that is gone moves to the whole plan and shows its `quote`. `onAdd` gets the version the person was looking at when they started to write.",
     "`planReviewRow` from `@culmen/core/engines/runs` turns the state of the run log into these props. It gives withdrawn when the plan changed after the agent asked.",
   ],
@@ -52,6 +53,7 @@ export default defineSpec({
     title: { element: "p" },
     version: { element: "span" },
     status: { element: "p" },
+    retry: { element: "button" },
     newer: { element: "div" },
     notice: { element: "p" },
     show: { element: "button" },
@@ -134,7 +136,7 @@ export default defineSpec({
     decision: {
       type: "option",
       options: ["approve", "deny", "revise"],
-      holds: "The answer that was given, once the status is answered",
+      holds: "The answer that was given, once the status is answered or failed",
     },
     seen: {
       type: "number",
@@ -155,7 +157,7 @@ export default defineSpec({
     },
   },
   spoken: {
-    "The answer is sent, withdrawn or expires": {
+    "The answer is sent, fails to arrive, is withdrawn or expires": {
       says: { holds: "The status line" },
       priority: "next",
       level: "brief",

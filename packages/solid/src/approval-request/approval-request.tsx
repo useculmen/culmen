@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  For,
   flush,
   merge,
   omit,
@@ -12,12 +13,16 @@ import {
 import type { JSX } from "@solidjs/web";
 import {
   announce,
+  approvalChoices,
   approvalRequestMessages,
   hasHidden,
   muteLiveRegion,
   writeHidden,
+  type ApprovalChoice,
+  type ApprovalPart,
   type SpecProps,
 } from "@culmen/core";
+import type { ApprovalDecision, ApprovalOption } from "@culmen/core/engines/runs";
 import type spec from "@culmen/core/specs/approval-request";
 import { warningIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
@@ -32,6 +37,8 @@ type ApprovalRequestSpecProps = SpecProps<typeof spec>;
 export type ApprovalRisk = NonNullable<ApprovalRequestSpecProps["risk"]>;
 
 export type ApprovalTargetStatus = NonNullable<ApprovalRequestSpecProps["targetStatus"]>;
+
+export type ApprovalStatus = NonNullable<ApprovalRequestSpecProps["status"]>;
 
 export interface ApprovalRequestProps
   extends
@@ -49,13 +56,18 @@ export interface ApprovalRequestProps
   alwaysAllowLabel?: string;
   neverAllowLabel?: string;
   rule?: string;
-  onApprove: (action: string | undefined) => void;
-  onDeny: () => void;
-  onRevise?: () => void;
+  options?: readonly ApprovalOption[];
+  decision?: ApprovalDecision;
+  onApprove: (action: string | undefined, optionId?: string) => void;
+  onDeny: (optionId?: string) => void;
+  onRevise?: (optionId?: string) => void;
   onAlwaysAllow?: () => void;
   onNeverAllow?: () => void;
+  onRetry?: () => void;
   children?: JSX.Element;
 }
+
+const isLasting = ({ part }: ApprovalChoice) => part === "always" || part === "never";
 
 export function ApprovalRequest(props: ApprovalRequestProps) {
   const { locale, t } = useMessages(approvalRequestMessages);
@@ -64,6 +76,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       risk: "low",
       undo: "unknown",
       targetStatus: "current",
+      status: "open",
     } as const,
     props,
   );
@@ -90,6 +103,10 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "neverAllowLabel",
     "onNeverAllow",
     "rule",
+    "status",
+    "options",
+    "decision",
+    "onRetry",
     "class",
     "children",
   );
@@ -121,16 +138,30 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   );
   const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
-  const [confirming, setConfirming] = createSignal(false);
-  const armed = () => confirming() && careful();
+  const [confirming, setConfirming] = createSignal<string>();
+  const armed = () => (careful() ? confirming() : undefined);
+  const retry = () =>
+    merged.status === "failed" && !(refused() && merged.decision === "approve")
+      ? merged.onRetry
+      : undefined;
+  const settled = () => merged.status === "sending" || retry() !== undefined;
   let title!: HTMLParagraphElement;
   let target!: HTMLParagraphElement;
   let details!: HTMLDivElement;
+  let statusLine!: HTMLParagraphElement;
   const disarm = () => {
-    setConfirming(false);
+    setConfirming(undefined);
   };
   createEffect(
-    () => [merged.title, action(), merged.risk, merged.undo, merged.targetStatus, merged.onApprove],
+    () => [
+      merged.title,
+      action(),
+      merged.risk,
+      merged.undo,
+      merged.targetStatus,
+      merged.status,
+      merged.onApprove,
+    ],
     disarm,
   );
   createEffect(
@@ -159,8 +190,23 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     observer.observe(details, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
   });
-  const approveLabel = () => merged.approveLabel ?? t("approvalRequest.approve");
-  const confirmLabel = () => t("approvalRequest.confirm", { action: approveLabel() });
+  const statusLabel = () => {
+    if (merged.status === "open") return undefined;
+    if (merged.status === "sending") return t("approvalRequest.sending");
+    return t(
+      merged.decision ? `approvalRequest.${merged.decision}Failed` : "approvalRequest.failed",
+    );
+  };
+  createEffect(statusLabel, (text) => {
+    if (!text) return;
+    muteLiveRegion(statusLine);
+    return announce(text, {
+      priority: "next",
+      level: "brief",
+      topic: `answer:${titleId}`,
+      from: statusLine,
+    });
+  });
   const undoLabel = () =>
     merged.undoLabel ??
     (merged.undo === "possible"
@@ -184,15 +230,34 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       from: target,
     });
   });
-  const always = () =>
-    merged.risk === "low" &&
-    merged.targetStatus === "current" &&
-    !hidden() &&
-    !edited() &&
-    !editing()
-      ? merged.onAlwaysAllow
-      : undefined;
-  const rule = () => (always() || merged.onNeverAllow ? merged.rule : undefined);
+  const isOffered = (part: ApprovalPart) => {
+    if (part === "revise") return merged.onRevise !== undefined;
+    if (part === "never") return Boolean(merged.options ?? merged.onNeverAllow);
+    if (part !== "always") return true;
+    return (
+      merged.risk === "low" &&
+      merged.targetStatus === "current" &&
+      !hidden() &&
+      !edited() &&
+      !editing() &&
+      Boolean(merged.options ?? merged.onAlwaysAllow)
+    );
+  };
+  const choices = createMemo(() => approvalChoices(merged.options, isOffered));
+  const rule = () => (choices().some(isLasting) ? merged.rule : undefined);
+  const labels = () => ({
+    approve: merged.approveLabel,
+    deny: merged.denyLabel,
+    revise: merged.reviseLabel,
+    always: merged.alwaysAllowLabel,
+    never: merged.neverAllowLabel,
+  });
+  const labelOf = ({ part, label }: ApprovalChoice) =>
+    label === undefined
+      ? (labels()[part] ?? t(`approvalRequest.${part}`))
+      : writeHidden(label, "prose");
+  const confirmLabel = (choice: ApprovalChoice) =>
+    t("approvalRequest.confirm", { action: labelOf(choice) });
   const outside = () => {
     const sources = merged.risk === "high" ? (merged.outsideContent ?? []) : [];
     return sources.length === 0
@@ -203,19 +268,44 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           ),
         });
   };
-  const approve = (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
+  const approve = (
+    { key, id }: ApprovalChoice,
+    event: MouseEvent & { currentTarget: HTMLButtonElement },
+  ) => {
     if (refused() || editing()) return;
     if (careful()) {
       if (event.detail > 1) return;
-      if (!confirming()) {
+      if (confirming() !== key) {
         event.currentTarget.focus();
-        setConfirming(true);
+        setConfirming(key);
         return;
       }
     }
     disarm();
-    merged.onApprove(action());
+    merged.onApprove(action(), id);
   };
+  const press = (
+    choice: ApprovalChoice,
+    event: MouseEvent & { currentTarget: HTMLButtonElement },
+  ) => {
+    if (settled()) return;
+    const { part, id } = choice;
+    if (part === "approve") approve(choice, event);
+    else if (part === "deny") merged.onDeny(id);
+    else if (part === "revise") merged.onRevise?.(id);
+    else if (part === "always")
+      if (merged.options) merged.onApprove(action(), id);
+      else merged.onAlwaysAllow?.();
+    else if (merged.options) merged.onDeny(id);
+    else merged.onNeverAllow?.();
+  };
+  const describedBy = (choice: ApprovalChoice) =>
+    (choice.part === "approve"
+      ? [edited() && !editing() && editedId, hidden() && hiddenId, targetLabel() && targetId]
+      : [isLasting(choice) && rule() && ruleId]
+    )
+      .filter(Boolean)
+      .join(" ") || undefined;
   return (
     <section
       {...rest}
@@ -223,6 +313,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       data-risk={merged.risk}
       data-undo={merged.undo}
       data-target-status={merged.targetStatus}
+      data-status={merged.status}
       data-confirming={armed() ? "" : undefined}
       aria-labelledby={titleId}
     >
@@ -307,69 +398,57 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           </p>
         )}
       </Show>
+      <Show when={statusLabel()}>
+        {(label) => (
+          <p class="culmen-approval-request__status" role="status" tabindex="-1" ref={statusLine}>
+            {label()}
+          </p>
+        )}
+      </Show>
+      <Show when={retry()}>
+        {(onRetry) => (
+          <Button
+            class="culmen-approval-request__retry"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              statusLine.focus();
+              onRetry()();
+            }}
+          >
+            {t("approvalRequest.retry")}
+          </Button>
+        )}
+      </Show>
       <div class="culmen-approval-request__actions">
-        <button
-          class="culmen-approval-request__approve"
-          type="button"
-          aria-describedby={
-            [edited() && !editing() && editedId, hidden() && hiddenId, targetLabel() && targetId]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-          aria-disabled={refused() || editing() ? "true" : undefined}
-          onClick={approve}
-          onKeyDown={(event) => {
-            if (event.repeat && event.key === "Enter") event.preventDefault();
-          }}
-          onBlur={disarm}
-        >
-          {armed() ? confirmLabel() : approveLabel()}
-          <Show when={careful()}>
-            <span
-              class="culmen-approval-request__reserve"
-              data-label={confirmLabel()}
-              aria-hidden="true"
-            />
-          </Show>
-        </button>
-        <button class="culmen-approval-request__deny" type="button" onClick={() => merged.onDeny()}>
-          {merged.denyLabel ?? t("approvalRequest.deny")}
-        </button>
-        <Show when={merged.onRevise}>
-          {(onRevise) => (
+        <For each={choices()} keyed={({ key }) => key}>
+          {(choice) => (
             <button
-              class="culmen-approval-request__revise"
+              class={`culmen-approval-request__${choice().part}`}
               type="button"
-              onClick={() => onRevise()()}
+              aria-describedby={describedBy(choice())}
+              aria-disabled={
+                settled() || (choice().part === "approve" && (refused() || editing()))
+                  ? "true"
+                  : undefined
+              }
+              onClick={(event) => press(choice(), event)}
+              onKeyDown={(event) => {
+                if (event.repeat && event.key === "Enter") event.preventDefault();
+              }}
+              onBlur={disarm}
             >
-              {merged.reviseLabel ?? t("approvalRequest.revise")}
+              {armed() === choice().key ? confirmLabel(choice()) : labelOf(choice())}
+              <Show when={choice().part === "approve" && careful()}>
+                <span
+                  class="culmen-approval-request__reserve"
+                  data-label={confirmLabel(choice())}
+                  aria-hidden="true"
+                />
+              </Show>
             </button>
           )}
-        </Show>
-        <Show when={always()}>
-          {(onAlwaysAllow) => (
-            <button
-              class="culmen-approval-request__always"
-              type="button"
-              aria-describedby={rule() ? ruleId : undefined}
-              onClick={() => onAlwaysAllow()()}
-            >
-              {merged.alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
-            </button>
-          )}
-        </Show>
-        <Show when={merged.onNeverAllow}>
-          {(onNeverAllow) => (
-            <button
-              class="culmen-approval-request__never"
-              type="button"
-              aria-describedby={rule() ? ruleId : undefined}
-              onClick={() => onNeverAllow()()}
-            >
-              {merged.neverAllowLabel ?? t("approvalRequest.neverAllow")}
-            </button>
-          )}
-        </Show>
+        </For>
       </div>
     </section>
   );

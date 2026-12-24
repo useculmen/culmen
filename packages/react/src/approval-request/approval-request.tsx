@@ -2,10 +2,13 @@
 
 import {
   announce,
+  approvalChoices,
   approvalRequestMessages,
   hasHidden,
   muteLiveRegion,
   writeHidden,
+  type ApprovalChoice,
+  type ApprovalPart,
 } from "@culmen/core";
 import { warningIcon } from "@culmen/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
@@ -37,11 +40,15 @@ export function ApprovalRequest({
   alwaysAllowLabel,
   neverAllowLabel,
   rule,
+  status = "open",
+  options,
+  decision,
   onApprove,
   onDeny,
   onRevise,
   onAlwaysAllow,
   onNeverAllow,
+  onRetry,
   className,
   children,
   ...rest
@@ -77,25 +84,58 @@ export function ApprovalRequest({
     editButton.current?.focus();
   };
   const hidden = hasHidden(action ?? "") || hasHidden([title, rule].join(" "), "prose");
-  const [confirming, setConfirming] = useState(false);
-  const request = JSON.stringify([title, action, risk, undo, targetStatus]);
+  const [confirming, setConfirming] = useState<string>();
+  const request = JSON.stringify([title, action, risk, undo, targetStatus, status]);
   const [asked, setAsked] = useState(request);
   if (asked !== request) {
     setAsked(request);
-    setConfirming(false);
+    setConfirming(undefined);
   }
   const titleLine = useRef<HTMLParagraphElement>(null);
   const targetLine = useRef<HTMLParagraphElement>(null);
+  const statusLine = useRef<HTMLParagraphElement>(null);
   const details = useRef<HTMLDivElement>(null);
   const refused = targetStatus === "outdated" || targetStatus === "missing";
   const careful = !refused && (risk === "high" || targetStatus === "unknown");
-  const always =
-    risk === "low" && targetStatus === "current" && !hidden && !edited && !editing && onAlwaysAllow;
-  const ruleShown = (always || onNeverAllow) && rule;
-  const armed = confirming && careful;
+  const isOffered = (part: ApprovalPart) => {
+    if (part === "revise") return onRevise !== undefined;
+    if (part === "never") return Boolean(options ?? onNeverAllow);
+    if (part !== "always") return true;
+    return (
+      risk === "low" &&
+      targetStatus === "current" &&
+      !hidden &&
+      !edited &&
+      !editing &&
+      Boolean(options ?? onAlwaysAllow)
+    );
+  };
+  const choices = approvalChoices(options, isOffered);
+  const ruleShown = choices.some(({ part }) => part === "always" || part === "never") && rule;
+  const armed = careful ? confirming : undefined;
+  const isArmed = armed !== undefined;
+  const retry = status === "failed" && !(refused && decision === "approve") ? onRetry : undefined;
+  const settled = status === "sending" || retry !== undefined;
   const prompt = t("approvalRequest.confirmPrompt");
-  const approveText = approveLabel ?? t("approvalRequest.approve");
-  const confirmText = t("approvalRequest.confirm", { action: approveText });
+  const labels = {
+    approve: approveLabel,
+    deny: denyLabel,
+    revise: reviseLabel,
+    always: alwaysAllowLabel,
+    never: neverAllowLabel,
+  };
+  const labelOf = ({ part, label }: ApprovalChoice) =>
+    label === undefined
+      ? (labels[part] ?? t(`approvalRequest.${part}`))
+      : writeHidden(label, "prose");
+  const confirmLabel = (choice: ApprovalChoice) =>
+    t("approvalRequest.confirm", { action: labelOf(choice) });
+  const statusText =
+    status === "open"
+      ? undefined
+      : status === "sending"
+        ? t("approvalRequest.sending")
+        : t(decision ? `approvalRequest.${decision}Failed` : "approvalRequest.failed");
   const targetText =
     targetStatus === "current" ? undefined : (targetLabel ?? t(`approvalRequest.${targetStatus}`));
   const undoText =
@@ -127,27 +167,59 @@ export function ApprovalRequest({
     });
   }, [targetText, targetId]);
 
+  useEffect(() => {
+    if (!statusText) return;
+    muteLiveRegion(statusLine.current!);
+    return announce(statusText, {
+      priority: "next",
+      level: "brief",
+      topic: `answer:${titleId}`,
+      from: statusLine.current!,
+    });
+  }, [statusText, titleId]);
+
   useLayoutEffect(() => {
-    if (!armed) return;
+    if (!isArmed) return;
     announce(prompt, { priority: "now", level: "quiet", from: titleLine.current! });
-    const observer = new MutationObserver(() => flushSync(() => setConfirming(false)));
+    const observer = new MutationObserver(() => flushSync(() => setConfirming(undefined)));
     observer.observe(details.current!, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
-  }, [armed, prompt]);
+  }, [isArmed, prompt]);
 
-  const approve = (event: MouseEvent<HTMLButtonElement>) => {
+  const approve = ({ key, id }: ApprovalChoice, event: MouseEvent<HTMLButtonElement>) => {
     if (refused || editing) return;
     if (careful) {
       if (event.detail > 1) return;
-      if (!confirming) {
+      if (confirming !== key) {
         event.currentTarget.focus();
-        setConfirming(true);
+        setConfirming(key);
         return;
       }
     }
-    setConfirming(false);
-    onApprove(action);
+    setConfirming(undefined);
+    onApprove(action, id);
   };
+
+  const press = (choice: ApprovalChoice, event: MouseEvent<HTMLButtonElement>) => {
+    if (settled) return;
+    const { part, id } = choice;
+    if (part === "approve") approve(choice, event);
+    else if (part === "deny") onDeny(id);
+    else if (part === "revise") onRevise?.(id);
+    else if (part === "always")
+      if (options) onApprove(action, id);
+      else onAlwaysAllow?.();
+    else if (options) onDeny(id);
+    else onNeverAllow?.();
+  };
+
+  const describedBy = (part: ApprovalPart) =>
+    (part === "approve"
+      ? [edited && !editing && editedId, hidden && hiddenId, targetText && targetId]
+      : [(part === "always" || part === "never") && ruleShown && ruleId]
+    )
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <section
@@ -156,13 +228,14 @@ export function ApprovalRequest({
       data-risk={risk}
       data-undo={undo}
       data-target-status={targetStatus}
-      data-confirming={armed ? "" : undefined}
+      data-status={status}
+      data-confirming={isArmed ? "" : undefined}
       aria-labelledby={titleId}
     >
       <Icon className="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p className="culmen-approval-request__title" id={titleId} role="status" ref={titleLine}>
         <ExactText text={title} kind="prose" />
-        {armed && (
+        {isArmed && (
           <>
             {" "}
             <span className="culmen-approval-request__prompt">{prompt}</span>
@@ -231,61 +304,48 @@ export function ApprovalRequest({
           <ExactText text={t("approvalRequest.rule", { rule })} kind="prose" />
         </p>
       )}
-      <div className="culmen-approval-request__actions">
-        <button
-          className="culmen-approval-request__approve"
-          type="button"
-          aria-describedby={
-            [edited && !editing && editedId, hidden && hiddenId, targetText && targetId]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-          aria-disabled={refused || editing ? "true" : undefined}
-          onClick={approve}
-          onKeyDown={ignoreHeldEnter}
-          onBlur={() => setConfirming(false)}
+      {statusText && (
+        <p className="culmen-approval-request__status" role="status" tabIndex={-1} ref={statusLine}>
+          {statusText}
+        </p>
+      )}
+      {retry && (
+        <Button
+          className="culmen-approval-request__retry"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            statusLine.current!.focus();
+            retry();
+          }}
         >
-          {armed ? confirmText : approveText}
-          {careful && (
-            <span
-              className="culmen-approval-request__reserve"
-              data-label={confirmText}
-              aria-hidden="true"
-            />
-          )}
-        </button>
-        <button className="culmen-approval-request__deny" type="button" onClick={() => onDeny()}>
-          {denyLabel ?? t("approvalRequest.deny")}
-        </button>
-        {onRevise && (
+          {t("approvalRequest.retry")}
+        </Button>
+      )}
+      <div className="culmen-approval-request__actions">
+        {choices.map((choice) => (
           <button
-            className="culmen-approval-request__revise"
+            key={choice.key}
+            className={`culmen-approval-request__${choice.part}`}
             type="button"
-            onClick={() => onRevise()}
+            aria-describedby={describedBy(choice.part)}
+            aria-disabled={
+              settled || (choice.part === "approve" && (refused || editing)) ? "true" : undefined
+            }
+            onClick={(event) => press(choice, event)}
+            onKeyDown={ignoreHeldEnter}
+            onBlur={() => setConfirming(undefined)}
           >
-            {reviseLabel ?? t("approvalRequest.revise")}
+            {armed === choice.key ? confirmLabel(choice) : labelOf(choice)}
+            {choice.part === "approve" && careful && (
+              <span
+                className="culmen-approval-request__reserve"
+                data-label={confirmLabel(choice)}
+                aria-hidden="true"
+              />
+            )}
           </button>
-        )}
-        {always && (
-          <button
-            className="culmen-approval-request__always"
-            type="button"
-            aria-describedby={ruleShown ? ruleId : undefined}
-            onClick={() => always()}
-          >
-            {alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
-          </button>
-        )}
-        {onNeverAllow && (
-          <button
-            className="culmen-approval-request__never"
-            type="button"
-            aria-describedby={ruleShown ? ruleId : undefined}
-            onClick={() => onNeverAllow()}
-          >
-            {neverAllowLabel ?? t("approvalRequest.neverAllow")}
-          </button>
-        )}
+        ))}
       </div>
     </section>
   );

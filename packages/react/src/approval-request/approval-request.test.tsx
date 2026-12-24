@@ -100,6 +100,6 @@ test("keeps an edit when the app passes an equal request, and drops it for anoth
   await press("Done");
   set({ title: "Allow another command to run?", action: "ls" });
   await press("Allow");
-  expect(onApprove).toHaveBeenLastCalledWith("ls");
+  expect(onApprove.mock.lastCall![0]).toBe("ls");
   dispose();
 });

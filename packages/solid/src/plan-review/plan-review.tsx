@@ -60,6 +60,7 @@ export interface PlanReviewProps
   onAdd?: AddHandler<NewPlanComment>;
   onResolve?: SettleHandler;
   onReopen?: SettleHandler;
+  onRetry?: () => void;
 }
 
 interface About {
@@ -104,6 +105,7 @@ export function PlanReview(props: PlanReviewProps) {
     "onAdd",
     "onResolve",
     "onReopen",
+    "onRetry",
     "class",
   );
   const id = createUniqueId();
@@ -165,8 +167,12 @@ export function PlanReview(props: PlanReviewProps) {
     () => drafts.drafts().filter(({ body, sent }) => !sent && body.trim() !== "").length,
   );
 
+  const retry = () => (merged.status === "failed" ? props.onRetry : undefined);
   const asks = createMemo(
-    () => props.onAnswer !== undefined && (merged.status === "open" || merged.status === "sending"),
+    () =>
+      props.onAnswer !== undefined &&
+      retry() === undefined &&
+      ["open", "sending", "failed"].includes(merged.status),
   );
   const choices = createMemo(() => planChoices(props.options));
   const canRevise = () => choices().some(({ decision }) => decision === "revise");
@@ -249,6 +255,8 @@ export function PlanReview(props: PlanReviewProps) {
   const stateText = () => {
     if (merged.status === "answered")
       return t(props.decision ? decided[props.decision] : "planReview.answered");
+    if (merged.status === "failed")
+      return t(props.decision ? `planReview.${props.decision}Failed` : "planReview.failed");
     return merged.status === "open" ? undefined : t(`planReview.${merged.status}`);
   };
 
@@ -304,6 +312,21 @@ export function PlanReview(props: PlanReviewProps) {
       >
         {stateText()}
       </p>
+      <Show when={retry()}>
+        {(onRetry) => (
+          <Button
+            class="culmen-plan-review__retry"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              status.focus();
+              onRetry()();
+            }}
+          >
+            {t("planReview.retry")}
+          </Button>
+        )}
+      </Show>
       <div
         class="culmen-plan-review__newer"
         role="status"
