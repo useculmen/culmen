@@ -186,6 +186,10 @@ test("a review of staged changes is on the page only while a change waits or it 
   const staged = live(async (writes) => writes.map(() => ({ status: "saved" })));
   const region = page.getByRole("region");
   await expect.element(region).not.toBeInTheDocument();
+  staged.stage([{ ...change("Seats"), by: { kind: "person", id: "me" } }]);
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+  await expect.element(region).not.toBeInTheDocument();
   staged.record([change("Name"), { ...change("Seats"), by: { kind: "person", id: "me" } }]);
   await expect.element(region.getByRole("insertion")).toHaveTextContent("2 of 9");
   await expect
