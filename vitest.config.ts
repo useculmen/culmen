@@ -306,6 +306,7 @@ export default defineConfig({
             "packages/{tokens,core,icons,mcp}/src/**/*.test.ts",
             "packages/css/*.test.ts",
             "*.test.ts",
+            "apps/*/src/*.test.ts",
           ],
           exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
