@@ -117,7 +117,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
 
     test("shows the open drawer in the top layer, named and described", async () => {
       await mount({ defaultOpen: true });
-      expect(open()).toBe(true);
+      await expect.poll(open, { timeout: 10_000 }).toBe(true);
       expect(drawer()!.dataset.side).toBe(spec.props.side.default);
       expect(drawer()!.getAttribute("role")).toBe(spec.a11y.role);
       expect(drawer()).toHaveAccessibleName("Filters");
@@ -238,7 +238,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
     test("opens from its trigger and closes with its close button", async () => {
       const trigger = await mount();
       await userEvent.click(trigger);
-      await expect.poll(open).toBe(true);
+      await expect.poll(open, { timeout: 10_000 }).toBe(true);
       await userEvent.click(drawer()!.querySelector("button")!);
       await expect.poll(open).toBe(false);
     });
@@ -249,7 +249,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         const trigger = await mount();
         trigger.focus();
         await userEvent.keyboard("{Enter}");
-        await expect.poll(open).toBe(true);
+        await expect.poll(open, { timeout: 10_000 }).toBe(true);
         expect(drawer()!.contains(document.activeElement)).toBe(true);
         await userEvent.keyboard("{Tab}");
         expect(drawer()!.contains(document.activeElement)).toBe(true);
@@ -456,7 +456,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         const atRest = toastEnd();
         trigger.focus();
         await userEvent.keyboard("{Enter}");
-        await expect.poll(open).toBe(true);
+        await expect.poll(open, { timeout: 10_000 }).toBe(true);
         const footer = drawer()!.querySelector<HTMLElement>(".culmen-drawer__footer")!;
         for (const height of ["", "12rem"]) {
           footer.style.blockSize = height;

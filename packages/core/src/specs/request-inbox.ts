@@ -15,9 +15,9 @@ export default defineSpec({
   category: "agents",
   status: "beta",
   summary:
-    "Lists the approvals and questions that wait for a person across all agent runs, and opens the next one when the open one is gone.",
+    "Lists the approvals, questions and forms that wait for a person across all agent runs, and opens the next one when the open one is gone.",
   behavior: [
-    "The app renders the open request beside the inbox, with ApprovalRequest or Question. The inbox has no answer buttons.",
+    "The app renders the open request beside the inbox, with ApprovalRequest, Question or RequestForm. The inbox has no answer buttons.",
     "Rows keep the order of `items`. `requestRows` from `@culmen/core/engines/runs` puts first the request that holds up the most runs.",
     'When the open request leaves `items`, the row that followed it opens, or the last row. `onValueChange` gets the reason "item-removed", and null when no row is left. A press has the reason "item-press".',
     "When the row with keyboard focus leaves, focus moves to the row that opens in its place, or to the empty text. When a request arrives while the empty text has focus, focus moves to its row. Focus anywhere else stays where it is.",
@@ -56,7 +56,7 @@ export default defineSpec({
           type: "option",
           options: requestKinds,
           required: true,
-          holds: "Whether the agent asks for an approval or an answer",
+          holds: "Whether the agent asks for an approval, one answer or several",
         },
         agent: { type: "string", holds: "The name of the agent that asks" },
         detail: { type: "string", holds: "What the request is about, such as a command or a file" },
@@ -115,7 +115,7 @@ export default defineSpec({
     "Requests come and go on their own, because agents withdraw them or they expire",
   ],
   doNotUseWhen: [
-    "Showing one request with its answer buttons: use ApprovalRequest or Question",
+    "Showing one request with its answer buttons: use ApprovalRequest, Question or RequestForm",
     "Showing which runs exist and how they nest: use RunTree",
     "A list of links to pages or messages: use LinkList",
   ],

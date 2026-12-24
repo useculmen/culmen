@@ -9,7 +9,11 @@ import { configDefaults, defineConfig, type TestProjectInlineConfiguration } fro
 import type { BrowserCommand } from "vitest/node";
 import { reactCompiler } from "./packages/react/compiler.ts";
 
-type RenderStory = (path: string, name: string) => Promise<{ script: string; html: string }>;
+type RenderStory = (
+  path: string,
+  name: string,
+  timeZone?: string,
+) => Promise<{ script: string; html: string }>;
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -66,7 +70,7 @@ const printSpecMarkup: BrowserCommand<[html: string]> = (_, html) => {
 
 const storyRenderer = (plugins: PluginOption[]): BrowserCommand<Parameters<RenderStory>> => {
   let storyServer: Promise<ViteDevServer> | undefined;
-  return async ({ project }, path, name) => {
+  return async ({ project }, path, name, timeZone) => {
     storyServer ??= createServer({
       root: project.config.root,
       configFile: false,
@@ -80,7 +84,7 @@ const storyRenderer = (plugins: PluginOption[]): BrowserCommand<Parameters<Rende
     });
     const server = await storyServer;
     const module = await server.ssrLoadModule("/src/story-support/server-render.tsx");
-    return (module as { renderStory: RenderStory }).renderStory(path, name);
+    return (module as { renderStory: RenderStory }).renderStory(path, name, timeZone);
   };
 };
 

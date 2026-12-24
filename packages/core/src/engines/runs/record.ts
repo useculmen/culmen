@@ -1,3 +1,4 @@
+import { isFormAnswer } from "../../request-form.ts";
 import type { Actor, Answer, DecidedEvent, ReportedEvent, RunEvent, RunRequest } from "./events.ts";
 import { runEventKey, type Ledger } from "./ledger.ts";
 import { isRequestOpen, isRunEnded, openTakeover, type RunsState } from "./state.ts";
@@ -44,6 +45,8 @@ const isAllowed = (request: RunRequest, answer: Answer) => {
       values.every((value) => request.options.some((option) => option.value === value))
     );
   }
+  if (request.kind === "form" && answer.kind === "form")
+    return answer.values === undefined || isFormAnswer(request.fields, answer.values);
   return false;
 };
 

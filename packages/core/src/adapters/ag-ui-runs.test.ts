@@ -115,7 +115,8 @@ test("abandons a form it cannot show once the person refuses it", async () => {
   const { receive, resumed, answer } = setup();
   const responseSchema = {
     type: "object",
-    properties: { from: { type: "string" }, to: { type: "string" } },
+    properties: { from: { type: "string" }, to: { type: "object" } },
+    required: ["to"],
   };
   receive(start("1"));
   receive(interrupt({ id: "form", reason: "input_required", responseSchema }));
@@ -206,4 +207,26 @@ test("keeps shared state on the thread and waits for a snapshot when a change do
   receive(change("s"));
   expect(runIn(log).plans.map(({ steps }) => steps[0]!.status)).toEqual(["done"]);
   expect(runIn(log, "s").plans).toEqual([]);
+});
+
+const place = { type: "string", enum: ["eu", "us"] };
+const copies = { type: "integer" };
+
+test.each<[string, Record<string, unknown>, Answer, string]>([
+  ["an answered form", { place, copies }, { kind: "form", values: { copies: 2 } }, "running"],
+  ["a skipped form", { place, copies }, { kind: "form" }, "denied"],
+  ["an answered question", { place }, { kind: "question", values: ["eu"] }, "running"],
+  ["a skipped question", { place }, { kind: "question", values: [] }, "denied"],
+])("moves the tool call on after %s", async (_, properties, given, status) => {
+  const { log, receive, answer } = setup();
+  const responseSchema = { type: "object", properties };
+  receive(start("1"));
+  receive({ type: "TOOL_CALL_START", toolCallId: "c", toolCallName: "deploy" });
+  receive({ type: "TOOL_CALL_END", toolCallId: "c" });
+  receive(interrupt({ id: "i", reason: "input_required", toolCallId: "c", responseSchema }));
+  expect(runIn(log).requests[0]!.request).toMatchObject({ kind: given.kind, toolCallId: "c" });
+  expect(textIn(log)).toEqual(["waiting"]);
+  await answer("t", "i", given);
+  receive(start("2"));
+  expect(textIn(log)).toEqual([status]);
 });

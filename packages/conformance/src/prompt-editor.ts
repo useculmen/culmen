@@ -2096,6 +2096,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      complete.mockClear();
       await pause(delay * 3);
       expect(complete).not.toHaveBeenCalled();
       expect(ghost()).toBeNull();

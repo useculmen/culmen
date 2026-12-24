@@ -85,6 +85,6 @@ export default defineSpec({
   doNotUseWhen: [
     "Asking permission to run one action: use ApprovalRequest",
     "Offering optional next prompts: use Suggestions",
-    "Collecting several fields: use Field controls in a form",
+    "Asking for several values: use RequestForm",
   ],
 });

@@ -4,6 +4,7 @@ export const requestInboxMessages = {
   "requestInbox.label": "Requests for you",
   "requestInbox.approval": "Approval",
   "requestInbox.question": "Question",
+  "requestInbox.form": "Form",
   "requestInbox.blocks": {
     one: "{count} run waits for this",
     other: "{count} runs wait for this",

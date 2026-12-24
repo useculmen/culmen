@@ -1,0 +1,58 @@
+@import "./button.css";
+@import "./checkbox-group.css";
+@import "./native-select.css";
+@import "./radio-group.css";
+@import "./text-area.css";
+@import "./text-field.css";
+
+@layer culmen.components {
+  .culmen-request-form {
+    --culmen-request-form-border: var(--culmen-color-border-default);
+    --culmen-request-form-gap: var(--culmen-space-4);
+
+    padding: var(--culmen-space-3) var(--culmen-space-4);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-request-form-border);
+    border-radius: var(--culmen-radius-control);
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-request-form__group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-request-form-gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .culmen-request-form__title {
+    max-inline-size: 100%;
+    padding: 0;
+    padding-block-end: var(--culmen-space-3);
+    font-size: var(--culmen-font-size-300);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-request-form__detail {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-request-form__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-request-form-gap);
+  }
+
+  .culmen-request-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+}

@@ -1,12 +1,13 @@
-import { approvalIcon, helpIcon, type IconDrawing } from "@culmen/icons";
+import { approvalIcon, helpIcon, listIcon, type IconDrawing } from "@culmen/icons";
 
-export const requestKinds = ["approval", "question"] as const;
+export const requestKinds = ["approval", "question", "form"] as const;
 
 export type RequestKind = (typeof requestKinds)[number];
 
 export const requestKindIcons = {
   approval: approvalIcon,
   question: helpIcon,
+  form: listIcon,
 } as const satisfies Record<RequestKind, IconDrawing>;
 
 export interface RequestRow {

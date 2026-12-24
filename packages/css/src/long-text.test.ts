@@ -63,6 +63,7 @@ const freeText = {
   plan: ".culmen-plan__title, .culmen-plan__label",
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
+  "request-form": ".culmen-request-form__title, .culmen-request-form__detail",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
   prose: ".culmen-prose",
