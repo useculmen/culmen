@@ -468,7 +468,10 @@ export const PlannerList: Story = { render: () => <ProjectPlanner view="List" />
 
 export const PlannerBoard: Story = { render: () => <ProjectPlanner view="Board" /> };
 
-export const PlannerCalendar: Story = { render: () => <ProjectPlanner view="Calendar" /> };
+export const PlannerCalendar: Story = {
+  parameters: { screenshot: { width: 1280, height: 812 } },
+  render: () => <ProjectPlanner view="Calendar" />,
+};
 
 export const PlannerEmpty: Story = {
   render: () => <ProjectPlanner view="Timeline" tasks={[]} />,
