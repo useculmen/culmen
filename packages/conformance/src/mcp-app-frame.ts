@@ -55,9 +55,9 @@ export function describeMcpAppFrame(render: Render) {
     render,
     { host, html, label },
     (props, container) => {
-      const page = document.querySelector<HTMLIFrameElement>("main iframe")?.srcdoc;
+      const page = document.querySelector<HTMLIFrameElement>("main iframe")?.src;
       const dispose = renderMcpAppMarkup(props, container);
-      if (page) frameOf(container).srcdoc = page;
+      if (page) frameOf(container).src = page;
       return dispose;
     },
   );

@@ -18,6 +18,7 @@ const changesAfterMount: Record<string, string> = {
   canvas: "is set up by the 3D icon viewer, which needs the browser to draw",
   ".culmen-carousel": "marks the current slide from its measured scroll position",
   ".culmen-chart": "draws its plot at its measured size",
+  ".culmen-mcp-app-frame__app": "loads the app once the page listens to it",
   ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
@@ -56,7 +57,6 @@ const clientOnly: Record<string, readonly string[]> = {
     "data-agent-hidden",
   ],
   "a prompt takes a row of its own once its measured text wraps": ["data-multiline"],
-  "an app loads once the page listens to it": ["srcdoc"],
   "a live region leaves its speech to the shared announcer": ["aria-live"],
   "a resize handle reports the size of its panel once the panels have mounted": [
     "aria-valuenow",

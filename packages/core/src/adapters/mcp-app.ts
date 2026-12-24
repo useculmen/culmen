@@ -335,7 +335,7 @@ addEventListener("message", ({ data, source, origin }) => {
 parent.postMessage({ jsonrpc: "2.0", method: internal + "proxy-ready", params: {} }, "*");`;
 
 export const mcpAppSandbox = (hosts: readonly string[]): string =>
-  `<!doctype html><html><head><meta charset="utf-8"><title>App</title><style>html,body,iframe{display:block;margin:0;border:0;width:100%;height:100%;background:transparent}</style></head><body><script>{const hosts = ${inlineJson(hosts)};
+  `<!doctype html><html><head><meta charset="utf-8"><base href="about:srcdoc"><title>App</title><style>html,body,iframe{display:block;margin:0;border:0;width:100%;height:100%;background:transparent}</style></head><body><script>{const hosts = ${inlineJson(hosts)};
 ${sandboxScript}}</script></body></html>`;
 
 const styleVariables = {

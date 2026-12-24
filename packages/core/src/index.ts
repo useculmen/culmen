@@ -41,6 +41,7 @@ export * from "./reference.ts";
 export * from "./completion.ts";
 export * from "./attachments.ts";
 export * from "./audio-clip.ts";
+export * from "./frame-address.ts";
 export * from "./emoji-picker.ts";
 export * from "./media.ts";
 export * from "./models.ts";
