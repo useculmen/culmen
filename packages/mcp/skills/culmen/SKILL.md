@@ -40,6 +40,7 @@ If the `culmen` MCP server is connected, use its tools instead, in this order. I
 
 - Pick components by their spec. Every component's `useWhen` and `doNotUseWhen` say when it fits. Read them before choosing between similar components, such as Dialog, Drawer and Popover.
 - Pass only the values a spec lists for a prop. A prop not in the spec goes through to the rendered element.
+- To focus a field from code, pass it a `ref` and call `focus()`. The `ref` of TextField, TextArea, NumberField, Checkbox, Combobox and DatePicker is the input, and that of Select is its button. Do not search the page for the input.
 - Style with tokens. Use `--culmen-*` custom properties instead of raw colors, sizes or durations, and override them on the `.culmen` root, not on `:root`.
 - Keep the anatomy. Put each part inside its root, as the spec's parts and markup show.
 - Read the second argument of an `on…Change` callback when it matters who made the change. `details.reason` and `details.source` say why and how, `changedBy(details)` from `@culmen/core` gives `"person"`, `"agent"` or `"app"`, and `details.cancel()` refuses the change.

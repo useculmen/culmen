@@ -8,6 +8,8 @@ export default defineSpec({
     "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
   behavior: [
     "cell and rowDetail update in place when a row gets new data, so a field or a button in them keeps its text and focus. The row they get always reads the newest data. Compare rows by id, not by identity.",
+    "A page holds 10 rows until the app passes defaultPageSize or pageSize.",
+    "A column shows, sorts, filters and groups by the field its key names. Pass value for a column that has no such field or that sorts by something else, such as the minutes behind a formatted duration, and cell to draw it another way.",
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
     "Without getRowId, a row is known by its place in the data. Pass getRowId when rows can be added, removed or moved while some are selected or open.",
     "A controlled selection keeps every id the app passes, also when the app filters the rows itself, and the bar counts the ones that are not shown. Take the id of a deleted row out of it. Without selection, the table forgets rows that leave the data.",
