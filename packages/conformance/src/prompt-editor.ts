@@ -35,6 +35,11 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
   onRemoveQueued?: (id: string) => void;
+  onEditQueued?: (id: string) => void;
+  onSendQueued?: (id: string) => void;
+  onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
+  onSteer?: (value: PromptValue, text: string) => void;
+  whileStreaming?: "queue" | "steer";
   sendOptions?: readonly {
     id: string;
     label: string;
@@ -226,6 +231,18 @@ const middle = (element: Element) => {
 
 const inOneRow = ({ field, submit }: { field: HTMLElement; submit: HTMLElement }) =>
   Math.abs(middle(field) - middle(submit)) < 2;
+
+const menuItem = (name: string) =>
+  vi.waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>("[role^=menuitem]")].find((item) =>
+      item.textContent!.startsWith(name),
+    );
+    if (!found) throw new Error(`no ${name}`);
+    return found;
+  });
+
+const menuOf = (root: HTMLElement, text: string) =>
+  root.querySelector<HTMLElement>(`[aria-label='Change or remove: ${text}']`)!;
 
 const textRects = (element: Element) => {
   const range = document.createRange();
@@ -1195,6 +1212,132 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor queue", () => {
+    const queue: QueuedPrompt[] = [
+      { id: "one", text: "First" },
+      {
+        id: "two",
+        text: "Ask Ada",
+        value: ["Ask ", { type: "mention", value: "ada", label: "Ada Lovelace" }],
+      },
+      { id: "three", text: "Third" },
+    ];
+
+    test("edits a queued message with its tokens, and undo brings the draft back", async () => {
+      const onEditQueued = vi.fn();
+      const { root, field } = live({
+        streaming: true,
+        onQueue: () => {},
+        onEditQueued,
+        queue,
+        defaultValue: ["Draft"],
+      });
+      await userEvent.click(menuOf(root, "Ask Ada"));
+      await userEvent.click(await menuItem("Edit"));
+      expect(onEditQueued).toHaveBeenCalledExactlyOnceWith("two");
+      expect(shown(field)).toBe("Ask Ada Lovelace mention");
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("Draft");
+    });
+
+    test("leaves a message in the queue when the app refuses the edit or it is disabled", async () => {
+      const onEditQueued = vi.fn();
+      const { root, field, update } = live({
+        streaming: true,
+        onSteer: () => {},
+        onEditQueued,
+        queue,
+        onValueChange: (_, details) => details.cancel(),
+      });
+      await userEvent.click(menuOf(root, "First"));
+      await userEvent.click(await menuItem("Edit"));
+      expect(shown(field)).toBe("");
+      expect(onEditQueued).not.toHaveBeenCalled();
+      update({ disabled: true });
+      expect((menuOf(root, "First") as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    test("has no menu for one message that can only move", () => {
+      const { root } = live({
+        streaming: true,
+        onQueue: () => {},
+        onQueueOrderChange: () => {},
+        queue: queue.slice(0, 1),
+      });
+      expect(menuOf(root, "First")).toBeNull();
+    });
+
+    test("steers with the command key while an emoji name is looked up", async () => {
+      const onSteer = vi.fn();
+      const onQueue = vi.fn();
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const { field } = live({ streaming: true, onQueue, onSteer, emoji: true });
+      await typeInto(field, `ok :zzq{${mod}>}{Enter}{/${mod}}`);
+      expect(onSteer).toHaveBeenCalledOnce();
+      expect(onQueue).not.toHaveBeenCalled();
+    });
+
+    test("takes back the last one with ArrowUp in an empty prompt only", async () => {
+      const onEditQueued = vi.fn();
+      const { field } = live({ streaming: true, onQueue: () => {}, onEditQueued, queue });
+      await typeInto(field, "{ArrowUp}");
+      expect(onEditQueued).toHaveBeenCalledExactlyOnceWith("three");
+      expect(shown(field)).toBe("Third");
+      await typeInto(field, "{ArrowUp}");
+      expect(onEditQueued).toHaveBeenCalledOnce();
+    });
+
+    test("moves a message, says where it is and keeps focus on it", async () => {
+      const onQueueOrderChange = vi.fn((order: string[]) =>
+        handle.update({ queue: order.map((id) => queue.find((each) => each.id === id)!) }),
+      );
+      const handle = live({ streaming: true, onQueue: () => {}, onQueueOrderChange, queue });
+      const { root } = handle;
+      await userEvent.click(menuOf(root, "First"));
+      expect((await menuItem("Move up")).getAttribute("aria-disabled")).toBe("true");
+      await userEvent.click(await menuItem("Move down"));
+      expect(onQueueOrderChange).toHaveBeenLastCalledWith(
+        ["two", "one", "three"],
+        expect.anything(),
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(menuOf(root, "First")));
+      expect(root.querySelector(".culmen-prompt-input__queue-status")!.textContent).toBe(
+        "3 messages wait Moved to 2 of 3.",
+      );
+    });
+
+    test("sends a queued message now", async () => {
+      const onSendQueued = vi.fn();
+      const { root, field } = live({ streaming: true, onQueue: () => {}, onSendQueued, queue });
+      await userEvent.click(root.querySelector("[aria-label='Send now: Third']")!);
+      expect(onSendQueued).toHaveBeenCalledExactlyOnceWith("three");
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("queues with Enter and steers with the command key, or the reverse", async () => {
+      const onQueue = vi.fn();
+      const onSteer = vi.fn();
+      const mod = server.platform === "darwin" ? "Meta" : "Control";
+      const { root, field, update } = live({ streaming: true, onQueue, onSteer });
+      await typeInto(field, "a{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith(["a"], "a");
+      await typeInto(field, `b{${mod}>}{Enter}{/${mod}}`);
+      expect(onSteer).toHaveBeenLastCalledWith(["b"], "b");
+      update({ whileStreaming: "steer" });
+      await typeInto(field, "c{Enter}");
+      expect(onSteer).toHaveBeenLastCalledWith(["c"], "c");
+      await typeInto(field, `d{${mod}>}{Enter}{/${mod}}`);
+      expect(onQueue).toHaveBeenLastCalledWith(["d"], "d");
+      await typeInto(field, "e");
+      await userEvent.click(root.querySelector("[aria-label='Choose when to send']")!);
+      await userEvent.click(await menuItem("Send after this response"));
+      expect(onQueue).toHaveBeenLastCalledWith(["e"], "e");
+      expect(onQueue).toHaveBeenCalledTimes(3);
+      expect(onSteer).toHaveBeenCalledTimes(2);
     });
   });
 

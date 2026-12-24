@@ -96,7 +96,8 @@ export type PromptEditorChangeReason =
   | "completion"
   | "history"
   | "suggestion"
-  | "emoji";
+  | "emoji"
+  | "queue";
 
 export interface PromptSendOption {
   id: string;
@@ -123,6 +124,11 @@ export interface PromptEditorProps
   queue?: readonly QueuedPrompt[];
   onQueue?: ((value: PromptValue, text: string) => void) | undefined;
   onRemoveQueued?: ((id: string) => void) | undefined;
+  onEditQueued?: ((id: string) => void) | undefined;
+  onSendQueued?: ((id: string) => void) | undefined;
+  onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
+  onSteer?: ((value: PromptValue, text: string) => void) | undefined;
+  whileStreaming?: "queue" | "steer";
   sendOptions?: readonly PromptSendOption[];
   formatting?: boolean | "open";
   history?: readonly PromptValue[];
@@ -188,6 +194,7 @@ export function PromptEditor(props: PromptEditorProps) {
       models: [],
       queue: [],
       sendOptions: [],
+      whileStreaming: "queue",
       formatting: false,
       emoji: false,
     } as const,
@@ -206,6 +213,11 @@ export function PromptEditor(props: PromptEditorProps) {
     "queue",
     "onQueue",
     "onRemoveQueued",
+    "onEditQueued",
+    "onSendQueued",
+    "onQueueOrderChange",
+    "onSteer",
+    "whileStreaming",
     "sendOptions",
     "formatting",
     "history",
@@ -263,12 +275,14 @@ export function PromptEditor(props: PromptEditorProps) {
   let refocus = false;
   let latest: PromptValue = [];
   let locked = false;
+  let refused = false;
   let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
   let layer: { sync: () => void } | undefined;
 
   const report = (next: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => {
     merged.onValueChange?.(next, details);
+    refused = details.canceled;
     if (!details.canceled) setDraft(next);
     return !details.canceled;
   };
@@ -348,19 +362,33 @@ export function PromptEditor(props: PromptEditorProps) {
     },
   });
 
+  const way = () => {
+    const wanted = merged.whileStreaming;
+    if (merged.onQueue && merged.onSteer) return wanted;
+    return merged.onQueue ? "queue" : merged.onSteer ? "steer" : undefined;
+  };
+  const otherWay = () =>
+    merged.onQueue && merged.onSteer ? (way() === "queue" ? "steer" : "queue") : undefined;
+  const wayLabel = (wanted: "queue" | "steer") =>
+    t(wanted === "queue" ? "promptInput.addToQueue" : "promptEditor.steer");
+
   const canSend = createMemo(() =>
     canSubmitPrompt({
       empty: isPromptEmpty(value()),
       attachments: merged.attachments,
-      streaming: merged.streaming && !merged.onQueue,
+      streaming: merged.streaming && way() === undefined,
       disabled: merged.disabled,
     }),
   );
 
-  const send = () => {
+  const send = (wanted = way()) => {
     if (!canSend()) return;
     const current = value();
-    const submit = merged.streaming ? merged.onQueue : merged.onSubmit;
+    const submit = !merged.streaming
+      ? merged.onSubmit
+      : wanted === "steer"
+        ? merged.onSteer
+        : merged.onQueue;
     submit?.(current, promptToText(current));
     setRejected(undefined);
     history.reset();
@@ -370,7 +398,7 @@ export function PromptEditor(props: PromptEditorProps) {
   const sendOptions = (): readonly PromptSendOption[] => merged.sendOptions;
   const queueing = () =>
     merged.streaming &&
-    merged.onQueue !== undefined &&
+    way() !== undefined &&
     (merged.attachments.length > 0 || !isPromptEmpty(value()));
 
   const [barOpen, setBarOpen] = createSignal(untrack(() => merged.formatting === "open"));
@@ -451,6 +479,41 @@ export function PromptEditor(props: PromptEditorProps) {
     };
   });
 
+  const editQueued = (prompt: QueuedPrompt) => {
+    controller.focus();
+    refused = false;
+    write("queue", () => controller.setValue([...(prompt.value ?? [prompt.text])]));
+    if (!refused) merged.onEditQueued?.(prompt.id);
+  };
+  const takeBackLast = (event: KeyboardEvent) => {
+    const last = merged.queue.at(-1);
+    if (event.key !== "ArrowUp" || !merged.onEditQueued || !last || !blank()) return false;
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing)
+      return false;
+    event.preventDefault();
+    editQueued(last);
+    return true;
+  };
+
+  const sendTheOtherWay = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || !hasCommandKey(event))
+      return;
+    const other = otherWay();
+    if (!merged.streaming || !other || menu.isOpen()) return;
+    if (event.target !== controller.editor.element) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) send(other);
+  };
+  createEffect(
+    () => Boolean(merged.onSteer),
+    (steering) => {
+      if (!steering) return;
+      form.addEventListener("keydown", sendTheOtherWay, true);
+      return () => form.removeEventListener("keydown", sendTheOtherWay, true);
+    },
+  );
+
   const sendPastEmoji = (event: KeyboardEvent) => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
     if (menu.getMatch()?.trigger !== ":") return;
@@ -458,8 +521,9 @@ export function PromptEditor(props: PromptEditorProps) {
     if (list && document.getElementById(list)?.querySelector("[role=option]")) return;
     event.preventDefault();
     event.stopPropagation();
+    const wanted = merged.streaming && hasCommandKey(event) ? otherWay() : undefined;
     menu.close();
-    if (!event.repeat) send();
+    if (!event.repeat) send(wanted);
   };
   createEffect(
     () => Boolean(merged.emoji),
@@ -544,6 +608,7 @@ export function PromptEditor(props: PromptEditorProps) {
       onKeyDown={(event) => {
         if (event.target !== controller.editor.element) return;
         formatByKey(event);
+        if (takeBackLast(event)) return;
         history.keydown(event);
       }}
       onSubmit={(event) => {
@@ -583,14 +648,31 @@ export function PromptEditor(props: PromptEditorProps) {
           }}
         />
       </Show>
-      <Show when={merged.onQueue}>
+      <Show when={merged.onQueue !== undefined || merged.queue.length > 0}>
         <QueuedPrompts
+          disabled={merged.disabled}
           queue={merged.queue}
           onRemove={
             merged.onRemoveQueued &&
             ((id) => {
               merged.onRemoveQueued?.(id);
               controller.focus();
+            })
+          }
+          onEdit={merged.onEditQueued && editQueued}
+          onSend={
+            merged.onSendQueued &&
+            ((id) => {
+              merged.onSendQueued?.(id);
+              controller.focus();
+            })
+          }
+          onOrderChange={
+            merged.onQueueOrderChange &&
+            ((order, event) => {
+              const details = changeFrom("item-press", event);
+              merged.onQueueOrderChange?.(order, details);
+              return !details.canceled;
             })
           }
         />
@@ -790,11 +872,28 @@ export function PromptEditor(props: PromptEditorProps) {
                 }))}
               />
             </Show>
+            <Show when={queueing() && otherWay()}>
+              <ActionMenu
+                class="culmen-prompt-editor__send-options"
+                icon={chevronDownIcon}
+                size="md"
+                aria-label={t("promptEditor.whileStreaming")}
+                disabled={merged.disabled}
+                items={(["queue", "steer"] as const).map((wanted) => ({
+                  id: wanted,
+                  label: wayLabel(wanted),
+                  onSelect: () => {
+                    send(wanted);
+                    controller.focus();
+                  },
+                }))}
+              />
+            </Show>
             <Show when={queueing()}>
               <IconButton
                 class="culmen-prompt-input__queue-add"
                 icon={arrowUpIcon}
-                aria-label={t("promptInput.addToQueue")}
+                aria-label={wayLabel(way() ?? "queue")}
                 disabled={merged.disabled}
                 onClick={() => {
                   send();

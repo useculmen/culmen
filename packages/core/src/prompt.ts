@@ -102,7 +102,16 @@ export const isPromptEmpty = (value: PromptValue): boolean =>
 export interface QueuedPrompt {
   id: string;
   text: string;
+  value?: PromptValue;
 }
+
+export const moveQueued = (queue: readonly QueuedPrompt[], id: string, step: 1 | -1): string[] => {
+  const order = queue.map((prompt) => prompt.id);
+  const from = order.indexOf(id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= order.length) return order;
+  return order.with(from, order[to]!).with(to, id);
+};
 
 export interface PromptSubmitState {
   empty: boolean;

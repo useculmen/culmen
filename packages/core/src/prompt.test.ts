@@ -7,6 +7,7 @@ import {
   isPromptEmpty,
   promptLength,
   matchesPromptOption,
+  moveQueued,
   promptToText,
 } from "./prompt.ts";
 
@@ -85,5 +86,17 @@ describe("canSubmitPrompt", () => {
   it("never sends while a reply streams or the prompt is disabled", () => {
     expect(canSubmitPrompt({ ...ready, streaming: true })).toBe(false);
     expect(canSubmitPrompt({ ...ready, disabled: true })).toBe(false);
+  });
+});
+
+describe("moveQueued", () => {
+  const queue = ["one", "two", "three"].map((id) => ({ id, text: id }));
+
+  it("moves a message one place and keeps the order at either end", () => {
+    expect(moveQueued(queue, "two", -1)).toEqual(["two", "one", "three"]);
+    expect(moveQueued(queue, "two", 1)).toEqual(["one", "three", "two"]);
+    expect(moveQueued(queue, "one", -1)).toEqual(["one", "two", "three"]);
+    expect(moveQueued(queue, "three", 1)).toEqual(["one", "two", "three"]);
+    expect(moveQueued(queue, "gone", 1)).toEqual(["one", "two", "three"]);
   });
 });

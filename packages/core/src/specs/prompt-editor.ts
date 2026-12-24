@@ -13,6 +13,8 @@ export default defineSpec({
     "Given emoji, a button opens an EmojiPicker that inserts at the caret, and typing a colon and two letters, such as :ro, offers emoji by name. Both insert the character as text. The emoji load when they are first needed.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
+    "A queued message can also be edited, moved and sent now, given onEditQueued, onQueueOrderChange and onSendQueued. Editing puts it in the field in one undo step, and the app takes it out of the queue. Sending now is for the app to do, with or without stopping the response.",
+    "Given onSteer, a message can go into the response that streams. With onQueue as well, whileStreaming says what Enter does, Enter with Control or Command does the other, and a menu beside Stop offers both.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
     "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
@@ -37,6 +39,8 @@ export default defineSpec({
     attachments: { element: "div" },
     picker: { element: "input" },
     attach: { element: "button" },
+    sendQueued: { element: "button" },
+    queuedMenu: { element: "button" },
     model: { element: "button" },
     emoji: { element: "button" },
     drop: { element: "div" },
@@ -124,13 +128,15 @@ export default defineSpec({
   ],
   keyboard: {
     Enter:
-      "send the prompt; with options open, insert the highlighted one instead; while a response streams, add it to the queue when onQueue is given; nothing while an input method composes",
+      "send the prompt; with options open, insert the highlighted one instead; while a response streams, queue it given onQueue, or send it into the response given onSteer, as whileStreaming says; nothing while an input method composes",
+    "Mod+Enter":
+      "while a response streams, queue the prompt when Enter sends it into the response, and the reverse, when both are given",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
     ":": "open emoji options after two letters when emoji is on",
     "/": "open command options at the start of a line when they are given",
     "ArrowDown / ArrowUp":
-      "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; nothing while a completion shows or an input method composes",
+      "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; ArrowUp in an empty prompt first takes back the last queued message when onEditQueued is given; nothing while a completion shows or an input method composes",
     Tab: "insert the highlighted option; with no options open, accept the whole completion, and with none showing, move focus on",
     "Control+ArrowRight (Meta+ArrowRight on macOS)":
       "accept the next word of the completion, with the space and punctuation before it",

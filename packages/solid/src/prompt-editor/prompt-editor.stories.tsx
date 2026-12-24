@@ -209,6 +209,42 @@ export const QueuedMessages: Story = {
   },
 };
 
+export const ChangeTheQueue: Story = {
+  args: { streaming: true, onQueue: fn(), onSteer: fn(), onSendQueued: fn() },
+  render: (args) => {
+    const [queue, setQueue] = createSignal<readonly QueuedPrompt[]>([
+      { id: "tests", text: "Then write a test for the longest wait" },
+      { id: "notes", text: "Summarize the change for the release notes" },
+    ]);
+    let next = 0;
+    const take = (id: string) =>
+      setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
+    return (
+      <Stack style={{ "inline-size": chatWidth }}>
+        <PromptEditor
+          {...args}
+          queue={queue()}
+          onQueue={(value) =>
+            setQueue((waiting) => [
+              ...waiting,
+              { id: `next-${next++}`, text: value.map(segmentText).join(""), value },
+            ])
+          }
+          onRemoveQueued={take}
+          onEditQueued={take}
+          onSendQueued={(id) => {
+            take(id);
+            args.onSendQueued?.(id);
+          }}
+          onQueueOrderChange={(order) =>
+            setQueue((waiting) => order.map((id) => waiting.find((prompt) => prompt.id === id)!))
+          }
+        />
+      </Stack>
+    );
+  },
+};
+
 export const FormattingAndSendLater: Story = {
   args: {
     "aria-label": "Message the uploads channel",

@@ -3,6 +3,8 @@ import type { MessageGroup } from "../translate.ts";
 export const promptEditorMessages = {
   "promptEditor.mentions": "Mentions",
   "promptEditor.commands": "Commands",
+  "promptEditor.steer": "Send into this response",
+  "promptEditor.whileStreaming": "Choose when to send",
   "promptEditor.emoji": "Emoji",
   "promptEditor.drop": "Drop to attach",
   "promptEditor.mention": "mention",
