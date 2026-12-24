@@ -11,6 +11,7 @@ export interface TanStackPart {
   readonly metadata?: unknown;
   readonly id?: string;
   readonly name?: string;
+  readonly reasoning?: string;
   readonly arguments?: string;
   readonly state?: string;
   readonly approval?: {
@@ -107,6 +108,9 @@ export const fromTanStackMessages = (
   );
   return shown.map((message, index) => {
     const live = streaming && index === shown.length - 1 && message.role === "assistant";
+    const thoughts = new Set(
+      message.parts.flatMap((part) => (part.type === "thinking" ? [textOf(part.content)] : [])),
+    );
     const parts = message.parts.flatMap((part, at): MessagePart[] => {
       const id = `${message.id}:${at}`;
       switch (part.type) {
@@ -114,6 +118,10 @@ export const fromTanStackMessages = (
           return [{ type: "text", id, text: textOf(part.content), streaming: false }];
         case "thinking":
           return [{ type: "reasoning", id, text: textOf(part.content), streaming: false }];
+        case "structured-output":
+          return part.reasoning && !thoughts.has(part.reasoning)
+            ? [{ type: "reasoning", id, text: part.reasoning, streaming: false }]
+            : [];
         case "tool-call":
           return [toolCall(part, part.id === undefined ? undefined : results.get(part.id))];
         default: {

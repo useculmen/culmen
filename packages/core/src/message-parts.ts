@@ -1,3 +1,4 @@
+import type { Source } from "./sources.ts";
 import type { ToolCallStatus } from "./tool-call.ts";
 
 export interface MessageFile {
@@ -12,6 +13,7 @@ export type MessagePart =
   | { type: "text"; id: string; text: string; streaming: boolean }
   | { type: "reasoning"; id: string; text: string; streaming: boolean }
   | ({ type: "file" } & MessageFile)
+  | ({ type: "source"; id: string } & Omit<Source, "id">)
   | {
       type: "tool-call";
       id: string;

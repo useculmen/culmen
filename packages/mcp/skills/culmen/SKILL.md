@@ -15,6 +15,7 @@ description: Build SolidJS 2 interfaces with Culmen components, tokens and CSS. 
 6. Import each component from its own entry: `import { Button } from "@culmen/solid/button"`.
 7. To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/solid/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice.
 8. To use TanStack Form, install `@tanstack/form-core` and take `createForm`, `createField` and `useStore` from `@culmen/solid/tanstack-form`. `fieldProps(field())` from `@culmen/core/adapters/tanstack-form` gives a component its value, name and error, `checkedProps(field())` gives a Checkbox or Switch its name and state, and `formErrors` gives the errors of an ErrorSummary.
+9. To show a chat from an AI kit, turn its messages into Culmen's `ChatMessage` list and draw each part: `fromAiSdkMessages(chat.messages, streaming)` from `@culmen/core/adapters/ai-sdk` for Vercel's AI SDK, `fromTanStackMessages(messages, streaming)` from `@culmen/core/adapters/tanstack-ai`, and `fromPiState(agent.state, approvals.current())` from `@culmen/core/adapters/pi`, where `createPiApprovals` holds a tool until a person answers. `applyAgUiEvent` from `@culmen/core/adapters/ag-ui` adds an AG-UI event to the list. Call them again on each change, and for Pi once more after `agent.waitForIdle()`, because its last event comes before it is idle. To feed RequestInbox or RunTimeline as well, give each snapshot to `createChatRun` from `@culmen/core/adapters/chat-runs`.
 
 ## Find the right component
 

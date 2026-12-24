@@ -1,11 +1,12 @@
 export interface Source {
   title: string;
-  url: string;
+  url?: string;
   id?: string;
   quote?: string;
 }
 
-export const sourceLink = (url: string): { href: string | null; host: string } => {
+export const sourceLink = (url: string | undefined): { href: string | null; host: string } => {
+  if (url === undefined) return { href: null, host: "" };
   try {
     const { protocol, hostname } = new URL(url);
     const safe = protocol === "https:" || protocol === "http:";

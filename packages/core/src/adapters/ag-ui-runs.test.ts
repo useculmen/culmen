@@ -55,7 +55,7 @@ const textIn = (log: RunLog) =>
   runIn(log)
     .messages.flatMap(({ parts }) => parts)
     .map((part) =>
-      part.type === "tool-call" ? part.status : part.type === "file" ? part.url : part.text,
+      part.type === "tool-call" ? part.status : "text" in part ? part.text : part.url,
     );
 
 const approve: Answer = { kind: "approval", decision: "approve" };
