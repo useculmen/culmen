@@ -63,6 +63,7 @@ import type spec from "@culmen/core/specs/prompt-editor";
 import {
   arrowUpIcon,
   attachIcon,
+  closeIcon,
   chevronDownIcon,
   stopIcon,
   typographyIcon,
@@ -74,6 +75,9 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
+import { AddMenu } from "./add-menu.tsx";
+import type { PromptTool } from "./add-list.tsx";
+import { Button } from "../button/button.tsx";
 import { EmojiPicker } from "../emoji-picker/emoji-picker.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { ModelPicker } from "../model-picker/model-picker.tsx";
@@ -129,6 +133,10 @@ export interface PromptEditorProps
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
   onSteer?: ((value: PromptValue, text: string) => void) | undefined;
   whileStreaming?: "queue" | "steer";
+  tools?: readonly PromptTool[];
+  activeTools?: readonly string[];
+  defaultActiveTools?: readonly string[];
+  onActiveToolsChange?: (ids: string[], details: ChangeDetails) => void;
   sendOptions?: readonly PromptSendOption[];
   formatting?: boolean | "open";
   history?: readonly PromptValue[];
@@ -194,6 +202,7 @@ export function PromptEditor(props: PromptEditorProps) {
       models: [],
       queue: [],
       sendOptions: [],
+      tools: [],
       whileStreaming: "queue",
       formatting: false,
       emoji: false,
@@ -218,6 +227,10 @@ export function PromptEditor(props: PromptEditorProps) {
     "onQueueOrderChange",
     "onSteer",
     "whileStreaming",
+    "tools",
+    "activeTools",
+    "defaultActiveTools",
+    "onActiveToolsChange",
     "sendOptions",
     "formatting",
     "history",
@@ -493,6 +506,16 @@ export function PromptEditor(props: PromptEditorProps) {
     event.preventDefault();
     editQueued(last);
     return true;
+  };
+
+  const [ownTools, setOwnTools] = createSignal<readonly string[]>();
+  const activeTools = () => merged.activeTools ?? ownTools() ?? merged.defaultActiveTools ?? [];
+  const toggleTool = (id: string, on: boolean, event?: Event) => {
+    const others = activeTools().filter((each) => each !== id);
+    const ids = on ? [...others, id] : others;
+    const details = changeFrom("item-press", event);
+    merged.onActiveToolsChange?.(ids, details);
+    if (!details.canceled) setOwnTools(ids);
   };
 
   const sendTheOtherWay = (event: KeyboardEvent) => {
@@ -809,13 +832,47 @@ export function PromptEditor(props: PromptEditorProps) {
                 event.currentTarget.value = "";
               }}
             />
-            <IconButton
-              class="culmen-prompt-input__attach"
-              icon={attachIcon}
-              aria-label={merged.attachLabel ?? t("promptInput.attach")}
+            <Show when={merged.tools.length === 0}>
+              <IconButton
+                class="culmen-prompt-input__attach"
+                icon={attachIcon}
+                aria-label={merged.attachLabel ?? t("promptInput.attach")}
+                disabled={merged.disabled}
+                onClick={() => picker.click()}
+              />
+            </Show>
+          </Show>
+          <Show when={merged.tools.length > 0}>
+            <AddMenu
+              tools={merged.tools}
+              active={activeTools()}
+              attachLabel={merged.attachLabel ?? t("promptInput.attach")}
+              onAttach={merged.onAttach && (() => picker.click())}
+              onToggle={toggleTool}
               disabled={merged.disabled}
-              onClick={() => picker.click()}
             />
+            <For
+              each={merged.tools.filter((tool) => activeTools().includes(tool.id))}
+              keyed={(tool) => tool.id}
+            >
+              {(tool) => (
+                <Button
+                  class="culmen-prompt-editor__tool"
+                  variant="ghost"
+                  size="sm"
+                  {...(tool().icon ? { startIcon: tool().icon! } : {})}
+                  endIcon={closeIcon}
+                  aria-label={t("promptEditor.turnOff", { tool: tool().label })}
+                  disabled={merged.disabled}
+                  onClick={(event) => {
+                    toggleTool(tool().id, false, event);
+                    controller.focus();
+                  }}
+                >
+                  {tool().label}
+                </Button>
+              )}
+            </For>
           </Show>
           <Show when={merged.formatting}>
             <IconButton

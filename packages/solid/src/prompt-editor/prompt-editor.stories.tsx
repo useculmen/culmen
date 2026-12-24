@@ -4,7 +4,7 @@ import "@culmen/css/prompt-editor.css";
 import "@culmen/css/stack.css";
 import spec from "@culmen/core/specs/prompt-editor";
 import type { Attachment, PromptValue, QueuedPrompt } from "@culmen/core";
-import { clockIcon } from "@culmen/icons";
+import { clockIcon, globeIcon, imageIcon } from "@culmen/icons";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { fn } from "storybook/test";
@@ -206,6 +206,18 @@ export const QueuedMessages: Story = {
         />
       </Stack>
     );
+  },
+};
+
+export const Tools: Story = {
+  args: {
+    onAttach: fn(),
+    onActiveToolsChange: fn(),
+    tools: [
+      { id: "web", label: "Web search", icon: globeIcon, description: "Read pages on the web" },
+      { id: "image", label: "Create an image", icon: imageIcon },
+    ],
+    defaultActiveTools: ["web"],
   },
 };
 

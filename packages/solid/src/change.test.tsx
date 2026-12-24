@@ -396,6 +396,24 @@ start();`)}
     )),
   },
   {
+    name: "PromptEditor tools",
+    reason: "item-press",
+    source: "mouse",
+    act: (container: HTMLElement) =>
+      userEvent.click(container.querySelector(".culmen-prompt-editor__tool")!),
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-prompt-editor__tool") !== null,
+    ...view((change) => (
+      <PromptEditor
+        aria-label="Prompt"
+        submitLabel="Send"
+        tools={[{ id: "web", label: "Web search" }]}
+        defaultActiveTools={["web"]}
+        onActiveToolsChange={change}
+      />
+    )),
+  },
+  {
     name: "OtpField",
     ...typed,
     ...view((change) => <OtpField label="Code" defaultValue="1" onValueChange={change} />),

@@ -40,6 +40,10 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
   onSteer?: (value: PromptValue, text: string) => void;
   whileStreaming?: "queue" | "steer";
+  tools?: readonly { id: string; label: string; description?: string; disabled?: boolean }[];
+  activeTools?: readonly string[];
+  defaultActiveTools?: readonly string[];
+  onActiveToolsChange?: (ids: string[], details: ChangeDetails) => void;
   sendOptions?: readonly {
     id: string;
     label: string;
@@ -1212,6 +1216,59 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor tools", () => {
+    const tools = [
+      { id: "web", label: "Web search", description: "Read pages on the web" },
+      { id: "image", label: "Create an image" },
+      { id: "code", label: "Run code", disabled: true },
+    ];
+
+    test("turns tools on in the menu and off from their button", async () => {
+      const onActiveToolsChange = vi.fn();
+      const { root, field } = live({ tools, onAttach: () => {}, onActiveToolsChange });
+      expect(root.querySelector(".culmen-prompt-input__attach")).toBeNull();
+      const add = root.querySelector<HTMLElement>("[aria-label='Add files and tools']")!;
+      const picker = root.querySelector<HTMLInputElement>(".culmen-prompt-input__picker")!;
+      const pick = vi.spyOn(picker, "click").mockImplementation(() => {});
+      await userEvent.click(add);
+      await userEvent.click(await menuItem("Attach files"));
+      expect(pick).toHaveBeenCalledOnce();
+      await userEvent.click(add);
+      const web = await menuItem("Web search");
+      expect(web.getAttribute("aria-checked")).toBe("false");
+      expect((await menuItem("Run code")).getAttribute("aria-disabled")).toBe("true");
+      await expectNoViolations();
+      await userEvent.click(web);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith(["web"], expect.anything());
+      const on = root.querySelector<HTMLElement>("[aria-label='Turn off Web search']")!;
+      expect(on.textContent).toContain("Web search");
+      await expectNoViolations();
+      await userEvent.click(on);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith([], expect.anything());
+      expect(root.querySelector("[aria-label='Turn off Web search']")).toBeNull();
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("cuts a long name short, and keeps ids it does not know", async () => {
+      const onActiveToolsChange = vi.fn();
+      const { root } = live({
+        tools: [{ id: "long", label: "a".repeat(120) }],
+        defaultActiveTools: ["later", "long"],
+        onActiveToolsChange,
+      });
+      root.style.inlineSize = "18rem";
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      await userEvent.click(root.querySelector("[aria-label^='Turn off']")!);
+      expect(onActiveToolsChange).toHaveBeenLastCalledWith(["later"], expect.anything());
+    });
+
+    test("keeps the tools the app gives", async () => {
+      const { root } = live({ tools, activeTools: ["image"] });
+      await userEvent.click(root.querySelector("[aria-label='Turn off Create an image']")!);
+      expect(root.querySelector("[aria-label='Turn off Create an image']")).not.toBeNull();
     });
   });
 

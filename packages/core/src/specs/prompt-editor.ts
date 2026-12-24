@@ -15,6 +15,7 @@ export default defineSpec({
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
     "A queued message can also be edited, moved and sent now, given onEditQueued, onQueueOrderChange and onSendQueued. Editing puts it in the field in one undo step, and the app takes it out of the queue. Sending now is for the app to do, with or without stopping the response.",
     "Given onSteer, a message can go into the response that streams. With onQueue as well, whileStreaming says what Enter does, Enter with Control or Command does the other, and a menu beside Stop offers both.",
+    "Given tools, a plus button opens a menu with Attach files and the tools, each turned on or off. A tool that is on shows as a button beside it that turns it off.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
     "Given sendOptions, a button beside Send opens a menu of other ways to send, such as later. They are disabled while Send would do nothing: with an empty draft, or until every file is uploaded. The draft stays until the app clears it.",
     "Commands open only at the start of a line.",
@@ -39,6 +40,8 @@ export default defineSpec({
     attachments: { element: "div" },
     picker: { element: "input" },
     attach: { element: "button" },
+    add: { element: "button" },
+    tool: { element: "button" },
     sendQueued: { element: "button" },
     queuedMenu: { element: "button" },
     model: { element: "button" },
@@ -66,6 +69,9 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
+  state: {
+    activeTools: { type: "string[]", holds: "The ids of the tools that are on" },
+  },
   data: {
     "aria-label": {
       type: "string",
@@ -74,6 +80,19 @@ export default defineSpec({
     },
     placeholder: { type: "string", holds: "Shown while the prompt is empty" },
     suggestions: { type: "list", of: "string", holds: "Prompts to offer while it is empty" },
+    tools: {
+      type: "list",
+      of: {
+        id: { type: "string", required: true, holds: "A stable id" },
+        label: {
+          type: "string",
+          required: true,
+          holds: "The name of the tool, such as Web search",
+        },
+        description: { type: "string", holds: "What it does, in a few words" },
+      },
+      holds: "What the agent may use for the next prompt",
+    },
     formatting: { type: "boolean", holds: "Whether people can open a bar for Markdown formatting" },
     models: {
       type: "list",

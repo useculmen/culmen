@@ -71,6 +71,33 @@
     }
   }
 
+  .culmen-prompt-editor__tool.culmen-button[data-variant="ghost"] {
+    --culmen-button-bg: var(--culmen-color-accent-subtle);
+    --culmen-button-bg-hover: var(--culmen-color-accent-subtle);
+    --culmen-button-fg: var(--culmen-color-accent-text);
+
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .culmen-prompt-editor__tool .culmen-button__label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .culmen-prompt-editor__tool-text {
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: 18rem;
+  }
+
   .culmen-prompt-editor__drop {
     position: absolute;
     inset: 0;
