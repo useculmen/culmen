@@ -2,8 +2,10 @@ import "@culmen/css/artifact-panel.css";
 import "@culmen/css/code-block.css";
 import "@culmen/css/diff-view.css";
 import "@culmen/css/drawer.css";
+import "@culmen/css/file-viewer.css";
 import "@culmen/css/markdown.css";
 import "@culmen/css/resizable.css";
+import { csvFixture, htmlFixture, pdfFixture } from "@culmen/conformance/file-fixtures";
 import spec from "@culmen/core/specs/artifact-panel";
 import type { ArtifactRow, ArtifactShown } from "@culmen/core";
 import { copyIcon, downloadIcon, externalLinkIcon } from "@culmen/icons";
@@ -14,6 +16,7 @@ import { Button } from "../button/button.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
 import { DiffView } from "../diff-view/diff-view.tsx";
 import { Drawer } from "../drawer/drawer.tsx";
+import { FileViewer } from "../file-viewer/file-viewer.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { Resizable } from "../resizable/resizable.tsx";
 import { ArtifactPanel } from "./artifact-panel.tsx";
@@ -174,6 +177,28 @@ export const NewestVersion: Story = {};
 export const CodeViews: Story = { args: { defaultValue: "retry", defaultView: "changes" } };
 
 export const OneArtifact: Story = { args: { items: [chart] } };
+
+const files = [
+  { name: "report.html", kind: "page", text: htmlFixture },
+  { name: "uploads.csv", kind: "Table", text: csvFixture },
+  { name: "report.pdf", kind: "document", src: pdfFixture() },
+];
+
+export const Files: Story = {
+  args: {
+    items: files.map(({ name, kind, text }) => ({
+      id: name,
+      title: name,
+      kind,
+      versions: [{ version: 1 }],
+      ...(text && { views: documentViews }),
+    })),
+    children: (shown) => {
+      const { name, text, src } = files.find((file) => file.name === shown.id)!;
+      return <FileViewer name={name} text={text} src={src} view={shown.view} />;
+    },
+  },
+};
 
 export const StillWriting: Story = {
   args: {

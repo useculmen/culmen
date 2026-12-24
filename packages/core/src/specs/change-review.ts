@@ -46,6 +46,18 @@ export default defineSpec({
     actions: { element: "div" },
   },
   props: {},
+  spoken: {
+    "The number of changes to review changes": {
+      says: "changeReview.waiting",
+      priority: "next",
+      level: "brief",
+    },
+    "A change cannot be kept or undone": {
+      says: "changeReview.problem",
+      priority: "next",
+      level: "brief",
+    },
+  },
   markup: {
     html: `<section class="culmen-change-review" tabindex="-1" aria-labelledby="change-review-title"><div class="culmen-change-review__header"><p class="culmen-change-review__title" id="change-review-title" role="status"></p><div class="culmen-change-review__all">${button("ghost", "Undo all")}${button("outline", "Keep all")}</div></div><p class="culmen-change-review__problems" role="status">Seats: The value is now 40.</p><ul class="culmen-change-review__changes">${change("open", "Project name", "Apollo", "Atlas", "")}${change("open", "Seats", "20", "60", "The value is now 40", ' data-problem=""')}${change("kept", "Active", "Off", "On", "Kept")}${change("undone", "Role", "Viewer", "Admin", "Undone")}</ul></section>`,
     slots: { title: ".culmen-change-review__title" },

@@ -32,6 +32,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
 import { Select } from "../select/select.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 const messages = { ...filterMessages, ...filterBarMessages, ...queryBuilderMessages };
 
@@ -56,6 +57,7 @@ const newRule = (field: FilterField): GridFilter => ({
 
 export function QueryBuilder(props: QueryBuilderProps) {
   const { t } = useMessages(messages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const rest = omit(
     props,
     "fields",
@@ -322,7 +324,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
       class={["culmen-query-builder", props.class]}
     >
       <Group group={value()} path={[]} />
-      <div class="culmen-query-builder__status" aria-live="polite">
+      <div class="culmen-query-builder__status" aria-live="polite" ref={speaker}>
         {status()}
       </div>
     </div>

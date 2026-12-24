@@ -4,6 +4,7 @@ import {
   toastIcons,
   listenForUndo,
   pressToastAction,
+  sharedAnnouncer,
   timeToasts,
   untimed,
   type SpecProps,
@@ -50,6 +51,7 @@ export function Toaster(props: ToasterProps) {
   const merged = merge({ side: "bottom", align: "end" } as const, props);
   const rest = omit(merged, "class", "closeLabel", "toaster");
   const closeLabel = () => merged.closeLabel ?? t("toast.close");
+  onSettled(() => void sharedAnnouncer());
   onSettled(() => listenForUndo(() => merged.toaster ?? toast));
   return (
     <ToastRegion

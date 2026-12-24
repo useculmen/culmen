@@ -1,5 +1,263 @@
 # @culmen/solid
 
+## 0.5.0
+
+### Minor Changes
+
+- 52043bd: Alert has a solid status icon, a dark title, a soft outline and no side stripe. It takes `actions` for buttons and `onClose` for a close button, with `Alert.Actions` and `Alert.Close` for other layouts.
+
+  **Breaking:** `--culmen-alert-icon` replaces `--culmen-alert-title`. In HTML you wrote by hand, put `data-own-icon` on an alert whose icon is not a status icon.
+
+- eb5325f: ApprovalRequest has a soft outline and no side stripe. A high-risk request sits on a light danger background and leads with a solid warning icon in place of the diamond. `--culmen-approval-request-icon` sets the color of the icon and the outline.
+
+  **Breaking:** the markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 17d8d7f: Attachments opens a file that is ready when the app gives `onOpen`, for example in a MediaViewer.
+- 67e6a6d: Add `switcher` to `Breadcrumb.Item`, for a compact ScopeSwitcher beside the name of a level.
+- 00beab1: Chart draws lines over bars when a series sets its own `kind`, a second axis with `axis: "end"`, and labelled lines for `targets`. `onPointPress` gives the row and series of a pressed point, by pointer, by keyboard and from the data table.
+- 0dcd5f3: Conversation keeps its messages in a centered column of at most 48rem, so lines stay readable on a wide screen, and the log still scrolls from anywhere in it. Set `--culmen-conversation-max` to change the width, or to 100% to use all of it. MessageFeed keeps the full width unless the variable is set.
+- 7dc56b9: Say in the specs of Message, MessageVersions, Conversation, MessageFeed, Attachments, Reactions and TypingIndicator which content they take. An agent can draw Message, Conversation, Attachments and TypingIndicator.
+- 3464bcd: A message can hold a `source` part, and `url` of a `Source` is optional, for a document that has no address.
+
+  **Breaking:** code that reads `url` from a part that is not text or a tool call now needs to check for `source`.
+
+- d077afc: **Breaking:** Autocomplete, Combobox and CommandPalette call the content for no results `empty` instead of `emptyMessage`, as DataTable and the other lists do.
+- aa57fb5: ErrorSummary leads with a solid error icon and has dark text, a soft outline and no side stripe.
+
+  **Breaking:** `--culmen-error-summary-icon` replaces `--culmen-error-summary-title`. The markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 20704ca: **Breaking:** FlowCanvas calls its selected nodes `selection`, with `defaultSelection` and `onSelectionChange`, as DataTable does. The canvas engine uses the same names. They were `selected`, `defaultSelected` and `onSelectedChange`.
+- 4b8edb7: The button that goes back to the newest output in Conversation, MessageFeed and TerminalOutput is now a round arrow with an accessible name and a tooltip. MessageFeed shows the number of new messages beside the arrow. `jumpLabel` sets the accessible name.
+- f51dc35: LiveRegion speaks through the shared announcer, so two regions on a page no longer talk over each other. It also takes a `topic`, whose newer text replaces the one that waits, and a `level`.
+
+  **Breaking:** an app can no longer read `aria-live` from its element once it runs, because it is `off` there.
+
+- 384140d: LiveView takes a `tree` of what the screen shows and draws it as real controls over the picture, so a person can read the screen with a screen reader and use it by keyboard. Their input goes out through `onScreenInput`, and `focused` moves focus with the real screen.
+- ff8426e: Markdown reads a link to the `cite:` scheme, such as `[1](cite:retry-guide)`, as a citation. Pass `citation` to Markdown or GenerativeMarkdown to draw it, for example as an InlineCitation that previews its source.
+- 8b72548: Agents can use Markdown in an A2UI surface through Culmen's catalog.
+- 5710eaf: Each component's docs page opens its usage with a complete Solid example in JSX, which names every import and stylesheet it needs. The MCP server and the docs in the `@culmen/solid` package show it too.
+- 7690d2d: Message says when it is `sending` or `failed`, with the reason in `error` and a button to try again when the app gives `onRetry`.
+- a22187e: Conversation, ToolCall, ApprovalRequest, RequestInbox, AgentStatus and ActivityLog speak through one queue. An approval is read before anything else. A finished response is read once, by its first sentences and the number of words left, and not while it streams. A tool that finishes and a run that starts are read only at the level `full`.
+- d77a6ed: Add `Drawer.Body`, `Dialog.Body` and `AlertDialog.Body`. Put the content in one, and only the content scrolls, between the title and the buttons.
+
+  **Breaking:** Content outside a body scrolls the whole panel, with its title and buttons. Put it in a body to keep them in place.
+
+- cf3a98f: PromptEditor takes emoji with `emoji`: a picker that inserts at the caret, and a list by name after a colon, such as `:rocket`. Pass a function to load the names in another language.
+- f9b3e68: PromptEditor has a formatting bar, turned on with `formatting` and shown from the start with `formatting="open"`, that writes Markdown marks around the selection, with shortcuts for bold, italic and code. `formatPrompt` in `@culmen/core` makes the same edit without a page.
+- 877ffbd: PromptEditor takes `improve`: a button asks for a better version of the prompt, shows it while it is written, replaces the prompt and offers Undo.
+- 1f5a259: PromptEditor is one row until the prompt needs more. `layout="stacked"` keeps the field on its own row as before. The model choice is a ModelPicker, so `models` also takes a provider, a description and abilities. Send reads as disabled until there is something to send, files dragged over the field show where they land, and suggestions and queued messages sit above the box.
+
+  **Breaking:** a `culmen-prompt-editor__box` element now holds the border, the background and the padding, so a class on the form that styled those moves to it. `.culmen-prompt-editor__model` replaces `.culmen-prompt-input__model` here.
+
+- f914b59: With `formatting`, PromptEditor keeps the formatting of pasted text as Markdown. A long paste that became a file gets a button that puts it back in the field, and Attachments takes `showText` for it.
+- e35d32f: A message in PromptEditor's queue can be edited, moved and sent now, with `onEditQueued`, `onQueueOrderChange` and `onSendQueued`. ArrowUp in an empty prompt takes back the last one. Give a queued prompt its `value` to keep its mentions when it is edited.
+- 83cd627: PromptEditor takes `sendOptions`, other ways to send that open from a button beside Send, such as sending later.
+- e35d32f: PromptEditor can send a message into the response that streams, with `onSteer`. With `onQueue` as well, `whileStreaming` says what Enter does, and Enter with Control or Command does the other.
+- 1720792: PromptEditor takes `tools`: a plus button opens a menu with Attach files and the tools, and each tool that is on shows beside it. `activeTools`, `defaultActiveTools` and `onActiveToolsChange` hold which are on.
+- 9863e83: PromptEditor takes `transcribe`: a person can speak, and the text goes in at the caret.
+- 366b8f5: PromptInput and PromptEditor take the next message while a response streams: `onQueue` receives it, `queue` lists the messages that wait and `onRemoveQueued` takes one back.
+- 43e298a: Reactions opens the whole EmojiPicker with `anyEmoji`. `onReact` then gets the name of the emoji as `label`.
+- 06b8c74: A callback that removes something says who asked for it. `onRemove` on Attachments and `onRemoveAttachment` on the prompt components now pass the change details after the id.
+- 33f30af: Sidebar suits a list of chats: groups collapse from their label, `SidebarSections` lets people reorder them, links can be `unread`, `Sidebar.ItemMenu` gives a row a menu that appears when needed, and `Sidebar.Selection` selects several rows.
+- c1900eb: Add AudioClip, which plays a short recording with its waveform, speed and transcript. Given the length, it fetches nothing until it plays.
+- 4da8e62: RadioGroup, Checkbox and CheckboxGroup take `card`, which draws each option as a box that is one target, and options take a `description`.
+- f06bb65: Conversation, MessageFeed and RequestInbox take a `connection` of `live`, `catching-up` or `offline`, and say so once a break has lasted a second.
+- e11a0b5: DatePicker and DateRangePicker take `presets`, `monthMenus` and `clearable`, and Calendar takes `monthMenus`.
+- c5b7243: Add `size`, `expanded`, `Drawer.Header` and `Drawer.Footer`. The header holds a close button, the app's actions and an optional button that covers the screen. With `snapPoints`, a bottom drawer sets its own height and keeps its footer on screen.
+- ff9e515: Drawer takes `snapPoints`, the heights it rests at, and `Drawer.Handle` moves it between them.
+- 7bc2272: Add EmojiPicker, a button that opens a searchable grid of emoji with skin tones, recent emoji and the app's own. The grid and the names load when the pointer or focus first reaches the button.
+- d35228d: Add FileViewer, which shows Markdown, HTML, PDF, CSV, code, text, images, video and audio, and offers any other file as a download. HTML runs in a sandbox without access to the page or the network.
+- 86a2b13: Add FlowWalkthrough, which explains how an app works by walking through its screens. An app gives a list of steps, with pictures or its own components as the screens, and Culmen places them, draws the lines and moves between them.
+- 5bb9b98: Add Funnel, a list of steps with the number at each, a bar for its share of the first step and the percentage that continued, in the current locale. A2UI surfaces can draw it too.
+- 1964db9: GenerativeMarkdown takes `mention` to draw each mention, as Markdown does.
+- a4369fb: Add Heatmap, a table that colors each cell by its number. A2UI surfaces can draw it too.
+- 57081cb: Add ImageCropper.
+- 96d5c8b: Add LinkPreview, a card for a link in a message with the site, title, text and picture of its page.
+- 4f1f1e6: Markdown shows `[@Ada](mention:ada)` as a mention instead of plain text, and takes `mention` to draw each one.
+- ae02109: Add MediaViewer, which shows one image or video as large as its space allows, zooms, and steps through the others by button, key or swipe.
+- 938b362: MessageFeed marks days and unread messages, asks for older ones, jumps to a message, moves by arrow key and announces only new messages. Its children also get the message before it, as a second accessor.
+- 2143dbd: Message takes `from="person"`, an avatar, a time, an edited mark, a number of replies, and `continued` for a message that goes on from the one before it.
+- 5387634: Add ModelPicker, a small button that opens a list of models grouped by provider, to choose one or several. The list loads when the pointer or focus first reaches the button.
+- b45d360: CommandPalette takes `search`, which adds results from a server after the commands that match, and marks the letters that match.
+- 30a5dee: Open Menu and Select as bottom sheets on small touch screens.
+- f8ec4f6: Add QrCode, a QR code that stays black on white with a clear margin in every color mode, and can carry a logo. A2UI surfaces can draw it too.
+- 1cae1c6: Add QueryBuilder. It builds conditions and nested groups for the `filters` of DataGrid, DataTable and PivotTable, which now take groups too.
+- fc9684a: Add ResponseCompare, which shows several responses to one prompt side by side, or one at a time where space is short, and lets the person pick the one to go on with.
+- ea70df4: Add Scene, which draws a scene from `@culmen/icons/scenes`, such as `<Scene scene={noResultsScene} />`.
+- bb00e58: Add ScopeSwitcher, which shows the organization, team, project or workspace a person is in and switches to another.
+- 0a552e4: Add SignaturePad.
+- a1ffe70: Stepper takes `onCurrentChange`, which turns earlier steps into buttons, and steps take `description`, `invalid` and `reachable`.
+- dda6663: Tabs scroll when they do not fit. A tab with `closable` calls `onItemClose` from its close mark or Delete, and `Tabs.Tab` takes `onClose`.
+- c982969: Add Tour.
+- 535d872: FileUpload takes `status` and `onRetry` for uploads, `savedFiles` with `onRemoveSavedFile`, and `directory` for a whole folder. Chosen pictures show a preview.
+
+### Patch Changes
+
+- ec645db: A2uiSurface loads tabs and dialogs when a surface needs them, which makes its first load smaller. Server HTML shows a placeholder in place of tabs. A part whose code does not load says so.
+- 99270f9: A screen reader no longer runs the time of an ActivityLog entry into its detail.
+- 1469a02: `@culmen/core/controls` now holds the code that moves focus from an error to its field and that finds the value under a press on a slider track, so every framework package shares it.
+- f556182: DataTable counts every id of a controlled `selection`, also when the app filters the rows before it passes them, so the bar and the app agree on what an action changes. It says "2 selected, 1 not shown" instead of "hidden by filters".
+- 5409c91: The install steps include `@culmen/core`, and the agent docs name `ThemeProvider` and the TanStack Form adapter.
+- bf4b130: Screen readers read the help text of Gantt when focus enters the chart, not on every timeline cell.
+- f494020: Markdown reads finished text again when more is added to it, so "Total: 1" that becomes "Total: 10" stays one paragraph.
+- 5c81dc0: The `culmen` skill says how to show a chat from the AI SDK, TanStack AI, Pi or AG-UI.
+- 8354170: Tighten the built-in sandbox page of McpAppFrame.
+
+  **Breaking:** the page now has a `blob:` address, so a page whose content security policy sets `frame-src` must allow `blob:` there.
+
+- 932b49b: The spec of Question lists the content it takes, so the agent docs describe its prompt and options. `onAnswer` is optional.
+- cc2e955: NVDA no longer calls the choices of an unanswered Question invalid.
+- 4ff7593: In NVDA, Space picks up an event in Scheduler and ResourceTimeline and the arrow keys move it, as their help text says. The help text is read when focus enters the events, not on each event.
+- c8e549a: Scroll only the options of a searchable Select, below its search field.
+- 13bbd9a: Combobox keeps the options that did not change when one of them does.
+- 7f9fda9: Select keeps the options that did not change when new data arrives.
+- 56c36d2: A link in `ErrorSummary` to a NumberField by its `name` moves focus to the text, not to the Decrease button.
+- Updated dependencies [ec645db]
+- Updated dependencies [99270f9]
+- Updated dependencies [52043bd]
+- Updated dependencies [87470b1]
+- Updated dependencies [eb5325f]
+- Updated dependencies [17d8d7f]
+- Updated dependencies [da90e22]
+- Updated dependencies [67e6a6d]
+- Updated dependencies [aa526ab]
+- Updated dependencies [00beab1]
+- Updated dependencies [44df336]
+- Updated dependencies [1f3bcca]
+- Updated dependencies [0dcd5f3]
+- Updated dependencies [a8bb541]
+- Updated dependencies [442cb9e]
+- Updated dependencies [227af9a]
+- Updated dependencies [f60be8b]
+- Updated dependencies [aec09b2]
+- Updated dependencies [c1900eb]
+- Updated dependencies [c1d4641]
+- Updated dependencies [4da8e62]
+- Updated dependencies [f06bb65]
+- Updated dependencies [7fce005]
+- Updated dependencies [e11a0b5]
+- Updated dependencies [c5b7243]
+- Updated dependencies [ff9e515]
+- Updated dependencies [7bc2272]
+- Updated dependencies [e9bcacd]
+- Updated dependencies [1469a02]
+- Updated dependencies [c0478a0]
+- Updated dependencies [30babea]
+- Updated dependencies [5bb9b98]
+- Updated dependencies [a4369fb]
+- Updated dependencies [57081cb]
+- Updated dependencies [194bcde]
+- Updated dependencies [96d5c8b]
+- Updated dependencies [4f1f1e6]
+- Updated dependencies [ae02109]
+- Updated dependencies [7dc56b9]
+- Updated dependencies [938b362]
+- Updated dependencies [609cf34]
+- Updated dependencies [2143dbd]
+- Updated dependencies [5387634]
+- Updated dependencies [d62d922]
+- Updated dependencies [f856ac9]
+- Updated dependencies [b45d360]
+- Updated dependencies [30a5dee]
+- Updated dependencies [5d45072]
+- Updated dependencies [f8ec4f6]
+- Updated dependencies [1cae1c6]
+- Updated dependencies [0487481]
+- Updated dependencies [fc9684a]
+- Updated dependencies [7180d96]
+- Updated dependencies [ea70df4]
+- Updated dependencies [bb00e58]
+- Updated dependencies [0a552e4]
+- Updated dependencies [3464bcd]
+- Updated dependencies [a1ffe70]
+- Updated dependencies [dda6663]
+- Updated dependencies [25382f7]
+- Updated dependencies [2eefe29]
+- Updated dependencies [9f3d9da]
+- Updated dependencies [c982969]
+- Updated dependencies [535d872]
+- Updated dependencies [c1900eb]
+- Updated dependencies [4da8e62]
+- Updated dependencies [e11a0b5]
+- Updated dependencies [c5b7243]
+- Updated dependencies [ff9e515]
+- Updated dependencies [7bc2272]
+- Updated dependencies [d35228d]
+- Updated dependencies [86a2b13]
+- Updated dependencies [5bb9b98]
+- Updated dependencies [a4369fb]
+- Updated dependencies [57081cb]
+- Updated dependencies [96d5c8b]
+- Updated dependencies [4f1f1e6]
+- Updated dependencies [ae02109]
+- Updated dependencies [938b362]
+- Updated dependencies [2143dbd]
+- Updated dependencies [5387634]
+- Updated dependencies [b45d360]
+- Updated dependencies [30a5dee]
+- Updated dependencies [f8ec4f6]
+- Updated dependencies [1cae1c6]
+- Updated dependencies [fc9684a]
+- Updated dependencies [ea70df4]
+- Updated dependencies [bb00e58]
+- Updated dependencies [0a552e4]
+- Updated dependencies [a1ffe70]
+- Updated dependencies [dda6663]
+- Updated dependencies [c982969]
+- Updated dependencies [535d872]
+- Updated dependencies [6e3f3de]
+- Updated dependencies [f556182]
+- Updated dependencies [d077afc]
+- Updated dependencies [aa57fb5]
+- Updated dependencies [61a4fca]
+- Updated dependencies [20704ca]
+- Updated dependencies [bf4b130]
+- Updated dependencies [0b6f582]
+- Updated dependencies [4b8edb7]
+- Updated dependencies [b802de3]
+- Updated dependencies [f51dc35]
+- Updated dependencies [b9324d6]
+- Updated dependencies [384140d]
+- Updated dependencies [ff8426e]
+- Updated dependencies [8b72548]
+- Updated dependencies [f494020]
+- Updated dependencies [8354170]
+- Updated dependencies [7690d2d]
+- Updated dependencies [a22187e]
+- Updated dependencies [d77a6ed]
+- Updated dependencies [58893c0]
+- Updated dependencies [f9401e8]
+- Updated dependencies [cf3a98f]
+- Updated dependencies [f9b3e68]
+- Updated dependencies [877ffbd]
+- Updated dependencies [1f5a259]
+- Updated dependencies [f914b59]
+- Updated dependencies [e35d32f]
+- Updated dependencies [83cd627]
+- Updated dependencies [e35d32f]
+- Updated dependencies [1720792]
+- Updated dependencies [9863e83]
+- Updated dependencies [366b8f5]
+- Updated dependencies [932b49b]
+- Updated dependencies [cc2e955]
+- Updated dependencies [643f69e]
+- Updated dependencies [43e298a]
+- Updated dependencies [a42ace6]
+- Updated dependencies [6b61cce]
+- Updated dependencies [4ff7593]
+- Updated dependencies [c8e549a]
+- Updated dependencies [33f30af]
+- Updated dependencies [f06bb65]
+- Updated dependencies [a24573f]
+- Updated dependencies [56c36d2]
+- Updated dependencies [db3f0cb]
+- Updated dependencies [cc88227]
+- Updated dependencies [34e1ed1]
+- Updated dependencies [2549537]
+  - @culmen/core@0.5.0
+  - @culmen/css@0.5.0
+  - @culmen/icons@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

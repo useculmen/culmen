@@ -263,44 +263,45 @@ function TeamCalendar(props: { layout: Layout }) {
           <Show when={draft()} keyed>
             {(slot) => (
               <form
-                style={{ display: "grid", gap: "var(--culmen-space-4)" }}
                 onSubmit={(event) => {
                   event.preventDefault();
                   add(event.currentTarget);
                 }}
               >
-                <TextField label="Title" name="title" pattern=".*\S.*" required />
-                <NativeSelect
-                  label="Person"
-                  name="person"
-                  items={[
-                    { value: "", label: "Not assigned" },
-                    ...team.map(({ id, label }) => ({ value: id, label })),
-                  ]}
-                  defaultValue={slot.resource ?? person()}
-                />
-                <Show
-                  when={slot.start.includes("T")}
-                  fallback={
-                    <>
-                      <DatePicker label="First day" name="date" defaultValue={slot.start} />
-                      <DatePicker label="Last day" name="last" defaultValue={slot.end} />
-                    </>
-                  }
-                >
-                  <DatePicker label="Date" name="date" defaultValue={slot.start.slice(0, 10)} />
-                  <Stack direction="row" gap="3" wrap>
-                    <TimeField label="From" name="from" defaultValue={slot.start.slice(11)} />
-                    <TimeField label="To" name="to" defaultValue={slot.end.slice(11)} />
-                  </Stack>
-                </Show>
-                <div role="alert">
-                  <Show when={problem()}>
-                    <Text size="sm" tone="danger">
-                      {problem()}
-                    </Text>
+                <Dialog.Body>
+                  <TextField label="Title" name="title" pattern=".*\S.*" required />
+                  <NativeSelect
+                    label="Person"
+                    name="person"
+                    items={[
+                      { value: "", label: "Not assigned" },
+                      ...team.map(({ id, label }) => ({ value: id, label })),
+                    ]}
+                    defaultValue={slot.resource ?? person()}
+                  />
+                  <Show
+                    when={slot.start.includes("T")}
+                    fallback={
+                      <>
+                        <DatePicker label="First day" name="date" defaultValue={slot.start} />
+                        <DatePicker label="Last day" name="last" defaultValue={slot.end} />
+                      </>
+                    }
+                  >
+                    <DatePicker label="Date" name="date" defaultValue={slot.start.slice(0, 10)} />
+                    <Stack direction="row" gap="3" wrap>
+                      <TimeField label="From" name="from" defaultValue={slot.start.slice(11)} />
+                      <TimeField label="To" name="to" defaultValue={slot.end.slice(11)} />
+                    </Stack>
                   </Show>
-                </div>
+                  <div role="alert">
+                    <Show when={problem()}>
+                      <Text size="sm" tone="danger">
+                        {problem()}
+                      </Text>
+                    </Show>
+                  </div>
+                </Dialog.Body>
                 <Dialog.Actions>
                   <Dialog.Close variant="outline">Cancel</Dialog.Close>
                   <Button type="submit">Add event</Button>

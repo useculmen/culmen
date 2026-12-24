@@ -1,5 +1,161 @@
 # @culmen/core
 
+## 0.5.0
+
+### Minor Changes
+
+- 52043bd: Alert has a solid status icon, a dark title, a soft outline and no side stripe. It takes `actions` for buttons and `onClose` for a close button, with `Alert.Actions` and `Alert.Close` for other layouts.
+
+  **Breaking:** `--culmen-alert-icon` replaces `--culmen-alert-title`. In HTML you wrote by hand, put `data-own-icon` on an alert whose icon is not a status icon.
+
+- eb5325f: ApprovalRequest has a soft outline and no side stripe. A high-risk request sits on a light danger background and leads with a solid warning icon in place of the diamond. `--culmen-approval-request-icon` sets the color of the icon and the outline.
+
+  **Breaking:** the markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 17d8d7f: Attachments opens a file that is ready when the app gives `onOpen`, for example in a MediaViewer.
+- 67e6a6d: Add `switcher` to `Breadcrumb.Item`, for a compact ScopeSwitcher beside the name of a level.
+- 00beab1: Chart draws lines over bars when a series sets its own `kind`, a second axis with `axis: "end"`, and labelled lines for `targets`. `onPointPress` gives the row and series of a pressed point, by pointer, by keyboard and from the data table.
+- 44df336: The Agent chat block shows how a person edits a prompt they sent and steps through its versions.
+- 0dcd5f3: Conversation keeps its messages in a centered column of at most 48rem, so lines stay readable on a wide screen, and the log still scrolls from anywhere in it. Set `--culmen-conversation-max` to change the width, or to 100% to use all of it. MessageFeed keeps the full width unless the variable is set.
+- a8bb541: Resume an Agent Client Protocol session after a lost connection. `createAcpClient` takes a `connection` signal, and its client has `resume`. A run stays as it was until you resume or load it, a request that the agent asks again keeps its answer, and `load` adds the messages that the log missed. A new `request.delivered` event sets `closed.delivered` on a request once its answer went to the agent.
+- 442cb9e: `operator.agent().tools()` returns one list of tools that run, for the app's own agent, an outside agent or the browser's. `operator.offer` adds what the app can do as a whole, with `defineAction`, and `offerGrid` does so for a DataGrid. A person can undo each change, and a consequential action waits for one. `connectWebMcp` from `@culmen/core/adapters/webmcp` gives the list to a browser that supports WebMCP.
+
+  **Breaking:** `tools` on an operator's agent was a property and is now a function, so write `tools()`.
+
+- 227af9a: Add the Activity and saved items block.
+- f60be8b: Add `fromAiSdkMessages` in `@culmen/core/adapters/ai-sdk`, which turns the messages of Vercel's AI SDK into `ChatMessage`s, with their files, sources, tool calls and approvals.
+- aec09b2: `announce` reads text to screen readers through one queue for the whole page. Each message has a priority of `now`, `next` or `whenever`, a topic whose newer message replaces the one that waits, and the level of detail that it needs. `sharedAnnouncer` sets that level, repeats the last message, waits while an app holds it for other sound, and keeps a short history.
+- c1900eb: Add the AudioClip spec as `@culmen/core/specs/audio-clip`.
+- c1d4641: Add `createChatRun` in `@culmen/core/adapters/chat-runs`, which writes a chat from any AI kit to the run log, asks for its approvals and sends the answers back.
+- 4da8e62: Add `card` to the RadioGroup, Checkbox and CheckboxGroup specs, and a description for each option. Agents see an option by its label without the description.
+- f06bb65: Add the text for a lost connection, and describe `connection` in the specs of Conversation, MessageFeed and RequestInbox.
+- 7fce005: Say in the specs of Suggestions, MessageActions, PromptInput and PromptEditor which content they take.
+- e11a0b5: Add `lastDays`, which gives the start and end of a period that ends today.
+- c5b7243: Add `size`, `expanded`, the header and the footer to the Drawer spec, with their text in `drawerMessages`.
+- ff9e515: Add the text of the Drawer handle as `drawerMessages`.
+- 7bc2272: Add the EmojiPicker spec as `@culmen/core/specs/emoji-picker`.
+- e9bcacd: Add `@culmen/core/emoji`, a list of 1,898 emoji with English names, search words and groups, made from `emojibase-data`. A search puts the emoji with exactly the typed name first, and finds a name typed without spaces, such as thumbsup. Its MIT license ships as `dist/LICENSE-emojibase-data`.
+- c0478a0: Add the FileViewer spec, and `fileKind`, which says how a file shows from its name and media type.
+- 30babea: Add `@culmen/core/engines/walkthrough`, which arranges the steps of a flow into rows, stages and lines that pass no screen, and the FlowWalkthrough spec as `@culmen/core/specs/flow-walkthrough`.
+- 5bb9b98: Add the Funnel spec as `@culmen/core/specs/funnel`, and its built-in text as `funnelMessages`.
+- a4369fb: Add the Heatmap spec as `@culmen/core/specs/heatmap`, and `heatmapLayout` as `@culmen/core/heatmap`, which places each row of data in its cell and gives it one of five color steps.
+- 57081cb: Add the ImageCropper spec as `@culmen/core/specs/image-cropper`.
+- 194bcde: `initials` makes the initials that an Avatar shows from a name.
+- 96d5c8b: Add the LinkPreview spec as `@culmen/core/specs/link-preview`.
+- 4f1f1e6: `@culmen/core/markdown` reads a link to the `mention:` scheme as a `mention` node, with the text PromptEditor writes for a mention.
+
+  **Breaking:** a `switch` over `MarkdownInline` types has one more case.
+
+- ae02109: Add the MediaViewer spec as `@culmen/core/specs/media-viewer`, and the `MediaItem` type.
+- 7dc56b9: Say in the specs of Message, MessageVersions, Conversation, MessageFeed, Attachments, Reactions and TypingIndicator which content they take. An agent can draw Message, Conversation, Attachments and TypingIndicator.
+- 938b362: Say in the MessageFeed spec what a channel needs, and add `formatDay`.
+- 609cf34: Messages keep their images, audio, video and documents. The AG-UI, TanStack AI and ACP adapters give each one as a `file` part, and a tool call lists what it returned in `files`. An address that could run code is left out.
+
+  **Breaking:** code that reads `text` from every part that is not a tool call now needs to check for `file`.
+
+- 2143dbd: Add messages from `person` to the Message spec, with a time, an edited mark and a number of replies.
+- 5387634: Add the ModelPicker spec as `@culmen/core/specs/model-picker`, and the `Model` type with its provider and abilities.
+- d62d922: The specs of Calendar, CommandPalette and Tour list the content they take in `data`.
+- b45d360: Add the loading and error text of a server search to `commandPaletteMessages`.
+- 30a5dee: Describe how Menu and Select open on small touch screens.
+- 5d45072: Add `fromPiState` in `@culmen/core/adapters/pi`, which turns the state of a Pi agent into `ChatMessage`s, and `createPiApprovals`, which holds a tool until a person answers.
+- f8ec4f6: Add the QrCode spec as `@culmen/core/specs/qr-code`, and `qrCode` as `@culmen/core/qr-code`, which turns text into the path of a QR code and leaves room for a logo that the code can be read without.
+- 1cae1c6: Add the QueryBuilder spec as `@culmen/core/specs/query-builder`, and its built-in text as `queryBuilderMessages`.
+- 0487481: A `Reference` names a part of the screen: a whole surface, items, cells, a passage or a span of time. It travels as an address in a prompt or a response, an approval and a comment can be about one, and `createReferences` finds and shows it.
+
+  **Breaking:** `AnchorStatus` is now `ReferenceStatus`. A reference to a screen that is not open is `unknown`, and only a target that is gone is `missing`.
+
+- fc9684a: Add the ResponseCompare spec as `@culmen/core/specs/response-compare`.
+- 7180d96: Keep a run log in step with a store on your server. `connectRunLog` opens from a snapshot, reads on after a lost connection and sends what a person decides, through `createHttpRunStore` or a `RunStore` of your own.
+
+  **Breaking:** `subscribe` now gives a list of events, and `decide` takes no id for an answer, because a request has only one.
+
+- ea70df4: Add the Scene spec as `@culmen/core/specs/scene`: a flat, decorative drawing of one situation for an empty screen.
+- bb00e58: Add the ScopeSwitcher spec as `@culmen/core/specs/scope-switcher`, with the `Scope` type.
+- 0a552e4: Add the SignaturePad spec as `@culmen/core/specs/signature-pad`, and `signatureSvg`, which turns a drawn or typed signature into an SVG picture.
+- 3464bcd: A message can hold a `source` part, and `url` of a `Source` is optional, for a document that has no address.
+
+  **Breaking:** code that reads `url` from a part that is not text or a tool call now needs to check for `source`.
+
+- a1ffe70: Add `description` and `invalid` to the steps of the Stepper spec.
+- dda6663: Describe tabs that scroll and close.
+- 2eefe29: Add the Team channel block.
+- 9f3d9da: `timeToasts` gives each toast in a queue its time on the screen: five seconds, or no limit for an error or a toast with an action.
+- c982969: Add the Tour spec as `@culmen/core/specs/tour`.
+- 535d872: Add the text of upload progress, retry and saved files to `fileUploadMessages`.
+- 6e3f3de: The docs describe a new block, Dashboard builder: figures, charts and tables that people add, arrange and save.
+- d077afc: **Breaking:** Autocomplete, Combobox and CommandPalette call the content for no results `empty` instead of `emptyMessage`, as DataTable and the other lists do.
+- aa57fb5: ErrorSummary leads with a solid error icon and has dark text, a soft outline and no side stripe.
+
+  **Breaking:** `--culmen-error-summary-icon` replaces `--culmen-error-summary-title`. The markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 61a4fca: A filter list can hold a `FilterGroup`, which matches all or any of its rules and can nest. Add `replaceRule`, `removeRule` and `ruleAt`.
+
+  **Breaking:** `filters` is typed `readonly FilterRule[]` where it was `readonly GridFilter[]`, so code that reads filters back checks `isFilterGroup` first.
+
+- 20704ca: **Breaking:** FlowCanvas calls its selected nodes `selection`, with `defaultSelection` and `onSelectionChange`, as DataTable does. The canvas engine uses the same names. They were `selected`, `defaultSelected` and `onSelectedChange`.
+- 4b8edb7: The button that goes back to the newest output in Conversation, MessageFeed and TerminalOutput is now a round arrow with an accessible name and a tooltip. MessageFeed shows the number of new messages beside the arrow. `jumpLabel` sets the accessible name.
+- f51dc35: LiveRegion speaks through the shared announcer, so two regions on a page no longer talk over each other. It also takes a `topic`, whose newer text replaces the one that waits, and a `level`.
+
+  **Breaking:** an app can no longer read `aria-live` from its element once it runs, because it is `off` there.
+
+- 384140d: LiveView takes a `tree` of what the screen shows and draws it as real controls over the picture, so a person can read the screen with a screen reader and use it by keyboard. Their input goes out through `onScreenInput`, and `focused` moves focus with the real screen.
+- ff8426e: Markdown reads a link to the `cite:` scheme, such as `[1](cite:retry-guide)`, as a citation. Pass `citation` to Markdown or GenerativeMarkdown to draw it, for example as an InlineCitation that previews its source.
+- 8b72548: Agents can use Markdown in an A2UI surface through Culmen's catalog.
+- 7690d2d: Message says when it is `sending` or `failed`, with the reason in `error` and a button to try again when the app gives `onRetry`.
+- a22187e: Conversation, ToolCall, ApprovalRequest, RequestInbox, AgentStatus and ActivityLog speak through one queue. An approval is read before anything else. A finished response is read once, by its first sentences and the number of words left, and not while it streams. A tool that finishes and a run that starts are read only at the level `full`.
+- d77a6ed: Add `Drawer.Body`, `Dialog.Body` and `AlertDialog.Body`. Put the content in one, and only the content scrolls, between the title and the buttons.
+
+  **Breaking:** Content outside a body scrolls the whole panel, with its title and buttons. Put it in a body to keep them in place.
+
+- cf3a98f: PromptEditor takes emoji with `emoji`: a picker that inserts at the caret, and a list by name after a colon, such as `:rocket`. Pass a function to load the names in another language.
+- f9b3e68: PromptEditor has a formatting bar, turned on with `formatting` and shown from the start with `formatting="open"`, that writes Markdown marks around the selection, with shortcuts for bold, italic and code. `formatPrompt` in `@culmen/core` makes the same edit without a page.
+- 877ffbd: PromptEditor takes `improve`: a button asks for a better version of the prompt, shows it while it is written, replaces the prompt and offers Undo.
+- 1f5a259: PromptEditor is one row until the prompt needs more. `layout="stacked"` keeps the field on its own row as before. The model choice is a ModelPicker, so `models` also takes a provider, a description and abilities. Send reads as disabled until there is something to send, files dragged over the field show where they land, and suggestions and queued messages sit above the box.
+
+  **Breaking:** a `culmen-prompt-editor__box` element now holds the border, the background and the padding, so a class on the form that styled those moves to it. `.culmen-prompt-editor__model` replaces `.culmen-prompt-input__model` here.
+
+- f914b59: With `formatting`, PromptEditor keeps the formatting of pasted text as Markdown. A long paste that became a file gets a button that puts it back in the field, and Attachments takes `showText` for it.
+- e35d32f: A message in PromptEditor's queue can be edited, moved and sent now, with `onEditQueued`, `onQueueOrderChange` and `onSendQueued`. ArrowUp in an empty prompt takes back the last one. Give a queued prompt its `value` to keep its mentions when it is edited.
+- 83cd627: PromptEditor takes `sendOptions`, other ways to send that open from a button beside Send, such as sending later.
+- e35d32f: PromptEditor can send a message into the response that streams, with `onSteer`. With `onQueue` as well, `whileStreaming` says what Enter does, and Enter with Control or Command does the other.
+- 1720792: PromptEditor takes `tools`: a plus button opens a menu with Attach files and the tools, and each tool that is on shows beside it. `activeTools`, `defaultActiveTools` and `onActiveToolsChange` hold which are on.
+- 9863e83: PromptEditor takes `transcribe`: a person can speak, and the text goes in at the caret.
+- 366b8f5: PromptInput and PromptEditor take the next message while a response streams: `onQueue` receives it, `queue` lists the messages that wait and `onRemoveQueued` takes one back.
+- 932b49b: The spec of Question lists the content it takes, so the agent docs describe its prompt and options. `onAnswer` is optional.
+- 43e298a: Reactions opens the whole EmojiPicker with `anyEmoji`. `onReact` then gets the name of the emoji as `label`.
+- 33f30af: Sidebar suits a list of chats: groups collapse from their label, `SidebarSections` lets people reorder them, links can be `unread`, `Sidebar.ItemMenu` gives a row a menu that appears when needed, and `Sidebar.Selection` selects several rows.
+- a24573f: A spec can list what a component says to a screen reader in `spoken`, and the docs show it in a Speech section.
+- db3f0cb: Keep toasts at the bottom of the screen above the footer of an open Drawer.
+- cc88227: Toast has a solid status icon and rounder corners in place of the colored side stripe.
+
+  **Breaking:** `--culmen-toast-accent` is gone.
+
+- 2549537: The docs describe a new block, Workflow builder: steps on a canvas with their settings beside them, a test run and publishing.
+
+### Patch Changes
+
+- ec645db: A2uiSurface loads tabs and dialogs when a surface needs them, which makes its first load smaller. Server HTML shows a placeholder in place of tabs. A part whose code does not load says so.
+- 99270f9: A screen reader no longer runs the time of an ActivityLog entry into its detail.
+- da90e22: List ScopeSwitcher in the Inbox, Agent workspace, Multi-model chat, Team channel and Project planner blocks.
+- 1469a02: `@culmen/core/controls` now holds the code that moves focus from an error to its field and that finds the value under a press on a slider track, so every framework package shares it.
+- f856ac9: The Agent Client Protocol and AG-UI adapters go on adding events after a store refuses one. Their event ids came from the position in the log, which moves back then, so an id could repeat and later events were left out.
+- 25382f7: `fromTanStackMessages` shows the reasoning of a structured answer.
+- f556182: DataTable counts every id of a controlled `selection`, also when the app filters the rows before it passes them, so the bar and the app agree on what an action changes. It says "2 selected, 1 not shown" instead of "hidden by filters".
+- bf4b130: Screen readers read the help text of Gantt when focus enters the chart, not on every timeline cell.
+- f494020: Markdown reads finished text again when more is added to it, so "Total: 1" that becomes "Total: 10" stays one paragraph.
+- 8354170: Tighten the built-in sandbox page of McpAppFrame.
+
+  **Breaking:** the page now has a `blob:` address, so a page whose content security policy sets `frame-src` must allow `blob:` there.
+
+- cc2e955: NVDA no longer calls the choices of an unanswered Question invalid.
+- 643f69e: MessageActions and the add button of Reactions also wait for hover on a laptop with a touch screen, where they were always shown. A tap on the message or keyboard focus shows them. Phones and tablets still always show them.
+- 4ff7593: In NVDA, Space picks up an event in Scheduler and ResourceTimeline and the arrow keys move it, as their help text says. The help text is read when focus enters the events, not on each event.
+- 56c36d2: A link in `ErrorSummary` to a NumberField by its `name` moves focus to the text, not to the Decrease button.
+- 34e1ed1: Undoing several staged changes at once writes the newest first, so changes that build on each other all go back. The buttons that keep or undo a change in DataGrid and DiffView are hidden from agents.
+- Updated dependencies [0b6f582]
+  - @culmen/icons@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

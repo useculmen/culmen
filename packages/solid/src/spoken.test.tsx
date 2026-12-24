@@ -1,0 +1,343 @@
+import "@culmen/css/conversation.css";
+import "@culmen/css/message.css";
+import { sharedAnnouncer } from "@culmen/core";
+import { render, type JSX } from "@solidjs/web";
+import { createSignal, flush, For, Show } from "solid-js";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { DataTable } from "./data-table/data-table.tsx";
+import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { AgentPresence } from "./agent-presence/agent-presence.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
+import { AgentStatus } from "./agent-status/agent-status.tsx";
+import {
+  ApprovalRequest,
+  type ApprovalTargetStatus,
+} from "./approval-request/approval-request.tsx";
+import { Conversation } from "./conversation/conversation.tsx";
+import { Message } from "./message/message.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
+import { ToolCall } from "./tool-call/tool-call.tsx";
+
+let dispose: (() => void) | undefined;
+let before = 0;
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] }));
+
+afterEach(() => {
+  dispose?.();
+  vi.advanceTimersByTime(60_000);
+  Reflect.deleteProperty(document, Symbol.for("@culmen/core/announcer"));
+  vi.useRealTimers();
+  document.body.replaceChildren();
+});
+
+const show = (view: () => JSX.Element) => {
+  dispose = render(view, document.body);
+  flush();
+  vi.advanceTimersByTime(60_000);
+  before = heard().length;
+};
+
+const heard = () => sharedAnnouncer().history();
+
+const hear = async (change: () => unknown) => {
+  await change();
+  flush();
+  await Promise.resolve();
+  vi.advanceTimersByTime(60_000);
+  return heard()
+    .slice(before)
+    .map(({ text, priority }) => `${priority}: ${text}`);
+};
+
+const answer =
+  "The totals match for every month. I compared the invoices in the new table with the old one, month by month and customer by customer. Three invoices from March had a different rounding, so I read them again. None is missing.";
+
+test("an approval goes first, and once, when everything changes together", async () => {
+  const [finished, setFinished] = createSignal(false);
+  const title = "Allow drop_table to run?";
+  show(() => (
+    <>
+      <Conversation aria-label="Conversation">
+        <Message author="Agent" streaming={!finished()}>
+          <p>{answer}</p>
+          <ToolCall tool="compare_totals" status={finished() ? "done" : "running"} />
+        </Message>
+      </Conversation>
+      <AgentStatus status={finished() ? "waiting" : "running"} />
+      <AgentStatus status={finished() ? "waiting" : "running"} />
+      <RequestInbox items={finished() ? [{ id: "1", title, kind: "approval" }] : []} />
+      <Show when={finished()}>
+        <ApprovalRequest title={title} risk="high" onApprove={() => {}} onDeny={() => {}} />
+      </Show>
+    </>
+  ));
+  const words = await hear(() => setFinished(true));
+  expect(words.filter((line) => line.includes(title))).toHaveLength(1);
+  expect(words[0]).toMatch(/^now: .*Allow drop_table to run\?$/);
+  expect(words.filter((line) => line.includes("Waiting for you"))).toHaveLength(1);
+  expect(words).toContainEqual(
+    expect.stringMatching(/^next: Agent: The totals match .* customer\. \d+ more words\.$/),
+  );
+  expect(words).toHaveLength(3);
+});
+
+test("an approval says its request, then once why it can no longer be allowed", async () => {
+  const [status, setStatus] = createSignal<ApprovalTargetStatus>("outdated");
+  const [open, setOpen] = createSignal(false);
+  show(() => (
+    <Show when={open()}>
+      <ApprovalRequest
+        title="Allow update_order to run?"
+        targetStatus={status()}
+        onApprove={() => {}}
+        onDeny={() => {}}
+      />
+    </Show>
+  ));
+  const appeared = await hear(() => setOpen(true));
+  expect(appeared).toEqual([
+    "now: Allow update_order to run?",
+    expect.stringMatching(/^next: You can't allow this, because what it is about has changed\./),
+  ]);
+  const target = document.querySelector(".culmen-approval-request__target")!;
+  expect(target.getAttribute("aria-live")).toBe("off");
+  const both = await hear(() => setStatus("missing"));
+  expect(both.slice(appeared.length)).toEqual([
+    "next: You can't allow this, because what it is about is gone.",
+  ]);
+  expect(await hear(() => setStatus("current"))).toEqual(both);
+});
+
+test("a response is silent while it streams, and read in full at the level full", async () => {
+  const [text, setText] = createSignal("The totals");
+  const [streaming, setStreaming] = createSignal(true);
+  show(() => (
+    <Conversation aria-label="Conversation">
+      <Message author="Agent" streaming={streaming()}>
+        <p>{text()}</p>
+        <For each={[1]}>{() => <button type="button">Copy</button>}</For>
+      </Message>
+    </Conversation>
+  ));
+  expect(await hear(() => setText(answer))).toEqual([]);
+  sharedAnnouncer().setLevel("full");
+  expect(await hear(() => setStreaming(false))).toEqual([`next: Agent: ${answer}`]);
+});
+
+test("every response is read when several finish or a prompt waits below", async () => {
+  const [done, setDone] = createSignal(false);
+  show(() => (
+    <Conversation aria-label="Conversation">
+      <Message author="Ada" streaming={!done()}>
+        First
+      </Message>
+      <Message author="Ben" streaming={!done()}>
+        <pre>let a</pre>
+      </Message>
+      <Message author="You" from="user">
+        Next prompt
+      </Message>
+      <Show when={done()}>
+        <Message author="Cal" streaming>
+          Third
+        </Message>
+      </Show>
+    </Conversation>
+  ));
+  expect(await hear(() => setDone(true))).toEqual(["next: Ada: First", "next: Ben: Code"]);
+});
+
+test("a second request with the same title is read, and two agents that fail", async () => {
+  const [request, setRequest] = createSignal({ id: 1 });
+  const [status, setStatus] = createSignal<"running" | "failed">("running");
+  show(() => (
+    <>
+      <Show when={request()} keyed>
+        {(item) => (
+          <ApprovalRequest
+            id={`request-${item.id}`}
+            title="Allow bash?"
+            onApprove={() => {}}
+            onDeny={() => {}}
+          />
+        )}
+      </Show>
+      <AgentStatus status={status()} label={`Billing ${status()}`} />
+      <AgentStatus status={status()} label={`Search ${status()}`} />
+    </>
+  ));
+  expect(
+    await hear(() => {
+      setRequest({ id: 2 });
+      setStatus("failed");
+    }),
+  ).toEqual(["now: Allow bash?", "next: Billing failed", "next: Search failed"]);
+});
+
+test("a message from someone else is read, and the person's own is not", async () => {
+  const [messages, setMessages] = createSignal<{ from: "user" | "person"; text: string }[]>([]);
+  show(() => (
+    <Conversation aria-label="Conversation">
+      <For each={messages()}>
+        {(message) => (
+          <Message author="Ada" from={message.from}>
+            {message.text}
+          </Message>
+        )}
+      </For>
+    </Conversation>
+  ));
+  const own = { from: "user", text: "Compare them" } as const;
+  expect(await hear(() => setMessages([own]))).toEqual([]);
+  expect(await hear(() => setMessages([own, { from: "person", text: "On it" }]))).toEqual([
+    "next: Ada: On it",
+  ]);
+  expect(
+    await hear(() => setMessages((all) => [{ from: "person", text: "Older" }, ...all])),
+  ).toEqual(["next: Ada: On it"]);
+});
+
+test("a tool reports only trouble, and every step at the level full", async () => {
+  const [status, setStatus] = createSignal<"preparing" | "running" | "done" | "failed">(
+    "preparing",
+  );
+  show(() => <ToolCall tool="search" status={status()} />);
+  expect(await hear(() => setStatus("running"))).toEqual([]);
+  expect(await hear(() => setStatus("failed"))).toEqual(["next: search: Failed"]);
+  sharedAnnouncer().setLevel("full");
+  expect(await hear(() => setStatus("done"))).toContain("next: search: Done");
+});
+
+test("the newest of several entries is read, and each failure", async () => {
+  const [entries, setEntries] = createSignal([{ title: "Read the test" }]);
+  show(() => <ActivityLog entries={entries()} />);
+  expect(
+    await hear(() =>
+      setEntries((all) => [
+        ...all,
+        { title: "Fixed the loop" },
+        { title: "Tests failed", detail: "3 of 128", tone: "danger" },
+        { title: "Trying again" },
+      ]),
+    ),
+  ).toEqual(["next: Tests failed, 3 of 128", "whenever: Trying again"]);
+  const now = await hear(() => setEntries((all) => [{ title: "Old", tone: "danger" }, ...all]));
+  expect(now).toHaveLength(2);
+});
+
+test("a high-risk action says that it needs a second press, even when quiet", async () => {
+  show(() => (
+    <ApprovalRequest title="Delete it?" risk="high" onApprove={() => {}} onDeny={() => {}} />
+  ));
+  sharedAnnouncer().setLevel("quiet");
+  const words = await hear(() => document.querySelector("button")!.click());
+  expect(words).toHaveLength(1);
+  expect(words[0]).toMatch(/^now: /);
+});
+
+test("a status that is over before its turn is not read", async () => {
+  const [status, setStatus] = createSignal<"running" | "waiting">("running");
+  show(() => <AgentStatus status={status()} />);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow drop_table to run?", { priority: "now" });
+    setStatus("waiting");
+    flush();
+    await Promise.resolve();
+    setStatus("running");
+  });
+  expect(words).toEqual(["now: Allow drop_table to run?"]);
+});
+
+test("a long response without full stops is cut at a word", async () => {
+  const [streaming, setStreaming] = createSignal(true);
+  const items = Array.from({ length: 200 }, (_, index) => `invoice ${index}`);
+  show(() => (
+    <Conversation aria-label="Conversation">
+      <Message author="Agent" streaming={streaming()}>
+        <p>{items.join(" ")}</p>
+      </Message>
+    </Conversation>
+  ));
+  const [line] = await hear(() => setStreaming(false));
+  expect(line!.length).toBeLessThan(260);
+  expect(line).toMatch(/invoice( \d+)? \d+ more words\.$/);
+});
+
+test("an agent that uses the page is read, and at the level quiet only what the person did", async () => {
+  const target = document.body.appendChild(document.createElement("button"));
+  const [using, setUsing] = createSignal(false);
+  show(() => (
+    <>
+      <AgentPresence
+        agents={
+          using()
+            ? [
+                {
+                  agent: { kind: "agent", id: "a", name: "Order agent" },
+                  element: target,
+                  status: "running",
+                },
+              ]
+            : []
+        }
+      />
+      <MessageVersions total={3} />
+    </>
+  ));
+  expect(await hear(() => setUsing(true))).toEqual(["whenever: Order agent is using this page"]);
+  setUsing(false);
+  sharedAnnouncer().setLevel("quiet");
+  const words = await hear(() => {
+    setUsing(true);
+    document.querySelector<HTMLElement>(".culmen-message-versions__next")!.click();
+  });
+  expect(words.slice(1)).toEqual(["next: Version 2 of 3"]);
+});
+
+const people = [{ name: "Ada" }];
+
+test("a table says that it loads, and nothing old when it has loaded", async () => {
+  const [loading, setLoading] = createSignal(false);
+  show(() => (
+    <DataTable
+      caption="People"
+      data={people}
+      getRowId={({ name }) => name}
+      columns={[{ key: "name", header: "Name", sortable: true }]}
+      loading={loading()}
+    />
+  ));
+  await hear(() => document.querySelector<HTMLElement>("th button")!.click());
+  await hear(() => setLoading(true));
+  const words = await hear(() => setLoading(false));
+  expect(words).toHaveLength(2);
+  expect(words[0]).toMatch(/^next: .*Name/);
+  expect(words[1]).toBe("next: Loading rows");
+});
+
+test("a number of results that shows up late joins the queue", async () => {
+  const [count, setCount] = createSignal<number>();
+  show(() => <FilterBar fields={[]} resultCount={count()} />);
+  await hear(() => setCount(3));
+  const words = await hear(() => setCount(4));
+  expect(words.at(-1)).toBe("next: 4 results");
+});
+
+test("an agent that stopped waiting is not read", async () => {
+  const target = document.body.appendChild(document.createElement("button"));
+  const [waits, setWaits] = createSignal(false);
+  const agent = { kind: "agent", id: "a", name: "Buyer" } as const;
+  show(() => (
+    <AgentPresence agents={waits() ? [{ agent, element: target, status: "waiting" }] : []} />
+  ));
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setWaits(true);
+    flush();
+    await Promise.resolve();
+    setWaits(false);
+  });
+  expect(words).toEqual(["now: Allow bash?"]);
+});

@@ -83,6 +83,12 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
     return element.querySelector<HTMLElement>(".culmen-markdown")!;
   };
 
+  const layout = (html: string) => {
+    const root = mount();
+    root.innerHTML = html;
+    return root;
+  };
+
   const expected = (props: Partial<MarkdownContract> = {}) => {
     const element = document.createElement("div");
     disposers.push(renderMarkdownMarkup({ ...props, children: markdownFixture.source }, element));
@@ -140,6 +146,52 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       expect(root.classList.contains("culmen-markdown")).toBe(true);
       expect(root.classList.contains("app-answer")).toBe(true);
       expect(root.title).toBe("Answer");
+    });
+  });
+
+  describe("Markdown layout", () => {
+    test("keeps bullets and numbers in an app that resets lists", () => {
+      const reset = document.createElement("style");
+      reset.textContent = "@layer base { ul, ol { list-style: none; } }";
+      document.head.prepend(reset);
+      disposers.push(() => reset.remove());
+      const root = layout("<ul><li>One<ul><li>Two</li></ul></li></ul><ol><li>One</li></ol>");
+      expect(
+        [...root.querySelectorAll("ul, ol")].map((list) => getComputedStyle(list).listStyleType),
+      ).toEqual(["disc", "circle", "decimal"]);
+    });
+
+    test.each([
+      ["paragraph", "<p>One</p><p>Two</p>", "p:last-child"],
+      ["heading", "<h2>One</h2>", "h2"],
+      ["list", "<ul><li>One</li><li>Two</li></ul>", "li:last-child"],
+      ["nested list", "<ul><li>One<ul><li>Two</li></ul></li></ul>", "li li"],
+      ["heading in a list", "<ul><li><h2>One</h2></li></ul>", "h2"],
+      ["quote", "<blockquote><p>One</p><p>Two</p></blockquote>", "p:last-child"],
+      ["code block", "<pre><code>One</code></pre>", "pre"],
+      [
+        "table",
+        "<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>",
+        "td:last-child",
+      ],
+    ])("shows one caret at the end of a %s, on its last line", (_name, html, selector) => {
+      const root = layout(html);
+      const { height } = root.getBoundingClientRect();
+      root.dataset.streaming = "";
+      expect(
+        [root, ...root.querySelectorAll("*")].filter(
+          (element) => getComputedStyle(element, "::after").content !== "none",
+        ),
+      ).toEqual([root.querySelector(selector)]);
+      expect(root.getBoundingClientRect().height).toBeCloseTo(height, 0);
+    });
+
+    test("spaces the blocks in a quote like the blocks around it", () => {
+      const root = layout("<p>A</p><blockquote><p>B</p><p>C</p></blockquote><p>D</p>");
+      const boxes = [...root.querySelectorAll("p")].map((block) => block.getBoundingClientRect());
+      expect(
+        boxes.slice(1).map((box, index) => Math.round(box.top - boxes[index]!.bottom)),
+      ).toEqual([12, 12, 12]);
     });
   });
 

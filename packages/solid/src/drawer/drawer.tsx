@@ -31,6 +31,7 @@ import { attributeChanges, changeFrom } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu, type MenuAction } from "../menu/action-menu.tsx";
+import { ScrollBody, type ScrollBodyProps } from "../scroll-body.tsx";
 
 type DrawerSpecProps = SpecProps<typeof spec>;
 
@@ -73,6 +74,8 @@ export interface DrawerHeaderProps extends JSX.HTMLAttributes<HTMLDivElement> {
   expandable?: boolean;
   closeLabel?: string;
 }
+
+export type DrawerBodyProps = ScrollBodyProps;
 
 export interface DrawerFooterProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
@@ -268,6 +271,10 @@ function Header(props: DrawerHeaderProps) {
   );
 }
 
+function Body(props: DrawerBodyProps) {
+  return <ScrollBody {...props} part="culmen-drawer__body" />;
+}
+
 function Footer(props: DrawerFooterProps) {
   const rest = omit(props, "class");
   return <div {...rest} class={["culmen-drawer__footer", props.class]} />;
@@ -309,6 +316,7 @@ export const Drawer = {
   Header,
   Title,
   Description,
+  Body,
   Footer,
   Close,
 };

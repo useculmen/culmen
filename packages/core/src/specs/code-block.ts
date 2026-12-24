@@ -51,6 +51,9 @@ export default defineSpec({
   state: {
     expanded: { type: "boolean", holds: "Whether folded code is open" },
   },
+  spoken: {
+    "The code is copied": { says: "codeBlock.copied", priority: "next", level: "quiet" },
+  },
   markup: {
     html: '<figure class="culmen-code-block"><figcaption class="culmen-code-block__header"><span class="culmen-code-block__file"></span><span class="culmen-code-block__language"></span><button class="culmen-button culmen-icon-button culmen-code-block__copy" type="button" aria-label="Copy" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#copy"></use></svg></span></button></figcaption><pre class="culmen-code-block__pre" tabindex="0"><code class="culmen-code-block__code"></code></pre><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button><span class="culmen-code-block__status" role="status"></span></figure>',
     slots: {

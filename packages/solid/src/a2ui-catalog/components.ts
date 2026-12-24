@@ -221,6 +221,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../media-viewer/media-viewer.tsx"),
       ]),
   },
+  FlowWalkthrough: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/flow-walkthrough"),
+        import("../flow-walkthrough/flow-walkthrough.tsx"),
+      ]),
+  },
   LinkPreview: {
     load: () =>
       Promise.all([

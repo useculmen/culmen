@@ -154,6 +154,14 @@ export default defineSpec({
       effect: "change",
     },
   },
+  spoken: {
+    "The answer is sent, withdrawn or expires": {
+      says: { holds: "The status line" },
+      priority: "next",
+      level: "brief",
+    },
+    "A newer version arrives": { says: "planReview.newer", priority: "next", level: "brief" },
+  },
   markup: {
     html: `<section class="culmen-plan-review" aria-labelledby="plan-review-title"><div class="culmen-plan-review__header"><p class="culmen-plan-review__title" id="plan-review-title">Add a region to every order</p><span class="culmen-plan-review__version">Version 2</span></div><p class="culmen-plan-review__status" role="status" tabindex="-1"></p><div class="culmen-plan-review__newer" role="status"></div><p class="culmen-plan-review__summary" tabindex="-1">Changes since version 1: 1 added, 1 removed, 1 reworded</p><ol class="culmen-plan-review__steps">${steps.join("")}</ol><div class="culmen-plan-review__whole"><div class="culmen-plan-review__row"><span class="culmen-plan-review__label">The whole plan</span>${button("comment", "ghost", "Comment", ' aria-label="Comment on the whole plan"')}</div>${threads(comment("Review agent", "Nothing tells the team when it fails.", byAgent))}</div><div class="culmen-plan-review__answer"><div class="culmen-field"><label class="culmen-field__label" id="plan-review-note-label" for="plan-review-note">Note to the agent</label><textarea class="culmen-text-area" data-size="sm" rows="2" id="plan-review-note" aria-labelledby="plan-review-note-label"></textarea></div><p class="culmen-plan-review__count" id="plan-review-count">2 open comments go with a request for changes.</p><div class="culmen-plan-review__choices">${button("choice", "solid", "Approve")}${button("choice", "outline", "Ask for changes", ' aria-describedby="plan-review-count"')}${button("choice", "ghost", "Reject")}</div></div></section>`,
     slots: {},

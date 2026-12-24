@@ -12,6 +12,7 @@ import {
 } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type MessageActionsSpecProps = SpecProps<typeof spec>;
 
@@ -41,6 +42,7 @@ export interface MessageActionsProps
 
 export function MessageActions(props: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge(
     {
       visibility: "hover",
@@ -128,7 +130,7 @@ export function MessageActions(props: MessageActionsProps) {
           />
         )}
       </For>
-      <span class="culmen-message-actions__status" role="status">
+      <span class="culmen-message-actions__status" role="status" ref={speaker}>
         {status()}
       </span>
     </div>

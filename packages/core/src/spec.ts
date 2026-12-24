@@ -1,6 +1,7 @@
 import type { SpeechLevel, SpeechPriority } from "./announce.ts";
 import type { ActionSpec, DataSpec } from "./contract.ts";
 import type { MessageKey } from "./messages.ts";
+import type { ReferenceKind } from "./reference.ts";
 
 export const categories = {
   foundations: {
@@ -68,6 +69,11 @@ export interface SpokenSpec {
   level: SpeechLevel;
 }
 
+export interface ReferenceSpec {
+  holds: string;
+  version: string;
+}
+
 export interface ComponentSpec {
   name: string;
   category: Category;
@@ -82,6 +88,7 @@ export interface ComponentSpec {
   state?: Record<string, StateSpec>;
   actions?: Record<string, ActionSpec>;
   spoken?: Record<string, SpokenSpec>;
+  references?: Partial<Record<Exclude<ReferenceKind, "surface">, ReferenceSpec>>;
   markup: Markup;
   dataAttributes: readonly `data-${string}`[];
   cssVars: readonly `--culmen-${string}`[];

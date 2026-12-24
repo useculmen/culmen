@@ -175,7 +175,7 @@ export function Select<Multiple extends boolean = false>(props: SelectProps<Mult
                   aria-label={t("select.search")}
                   placeholder={t("select.search")}
                 />
-                <SelectList>{options()}</SelectList>
+                <SelectList class="culmen-select__list">{options()}</SelectList>
                 <SelectEmpty class="culmen-select__empty">{t("select.empty")}</SelectEmpty>
               </Show>
             </SelectContent>

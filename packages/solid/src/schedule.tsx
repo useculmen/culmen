@@ -33,6 +33,7 @@ import { useMessages } from "./locale/locale.tsx";
 import type { SchedulerEditorProps } from "./scheduler/scheduler-editor.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 import { Toggle } from "./toggle/toggle.tsx";
+import { createSpeaker } from "./speaker.ts";
 
 export interface ScheduleProps<T extends ScheduledEvent> {
   events?: readonly T[];
@@ -246,12 +247,13 @@ export function ScheduleToolbar<T extends ScheduledEvent>(props: {
   children: JSX.Element;
 }) {
   const { t, locale } = useMessages(schedulerMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const date = () => props.schedule.date();
   const view = () => props.schedule.view();
   const goTo = (next: string, event: MouseEvent) => props.schedule.setDate(next, press(event));
   return (
     <div class="culmen-scheduler__toolbar">
-      <div class="culmen-scheduler__period" aria-live="polite">
+      <div class="culmen-scheduler__period" aria-live="polite" ref={speaker}>
         {formatPeriod(view(), date(), props.days, locale())}
       </div>
       <div class="culmen-scheduler__steps">

@@ -1,0 +1,235 @@
+import { createEffect, createMemo, createSignal, omit, Show, type Component } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import {
+  fileKind,
+  filePage,
+  frameAddress,
+  fileTextLimit,
+  fileViewerMessages,
+  highlightCode,
+  isSvg,
+  languageOf,
+  openFile,
+  safeUrl,
+  type FileKind,
+  type OpenedFile,
+} from "@culmen/core";
+import { fileTypeIcon } from "@culmen/icons";
+import { Icon } from "../icon/icon.tsx";
+import { Link } from "../link/link.tsx";
+import { useMessages } from "../locale/locale.tsx";
+
+export interface FileViewerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
+  name: string;
+  mediaType?: string | undefined;
+  text?: string | undefined;
+  src?: string | Blob | undefined;
+  alt?: string | undefined;
+  view?: "preview" | "source" | (string & {}) | null | undefined;
+  streaming?: boolean | undefined;
+  domains?: readonly string[] | undefined;
+}
+
+interface PartProps {
+  name: string;
+  mediaType: string | undefined;
+  alt: string;
+  text: string;
+  url: string;
+  domains: readonly string[] | undefined;
+}
+
+type Part = Component<PartProps>;
+
+const highlightLimit = 100_000;
+
+const Page: Part = (props) => {
+  const page = createMemo(() => filePage(props.text, props.name, props.domains));
+  const [address, setAddress] = createSignal<string>();
+  createEffect(page, (html) => {
+    const url = frameAddress(html);
+    setAddress(url);
+    return () => URL.revokeObjectURL(url);
+  });
+  return (
+    <iframe
+      class="culmen-file-viewer__frame"
+      title={props.name}
+      sandbox="allow-scripts"
+      referrerpolicy="no-referrer"
+      src={address()}
+    />
+  );
+};
+
+const Pdf: Part = (props) => (
+  <iframe
+    class="culmen-file-viewer__frame"
+    title={props.name}
+    src={`${props.url}#navpanes=0&view=FitH`}
+  />
+);
+
+const loadMedia = async (type: "image" | "video"): Promise<Part> => {
+  const { MediaViewer } = await import("../media-viewer/media-viewer.tsx");
+  return (props) => (
+    <MediaViewer
+      aria-label={props.name}
+      items={[{ id: props.url, src: props.url, alt: props.alt, name: props.name, type }]}
+    />
+  );
+};
+
+const parts: Record<Exclude<FileKind, "other">, () => Promise<Part>> = {
+  markdown: async () => {
+    const { Markdown } = await import("../markdown/markdown.tsx");
+    return (props) => <Markdown>{props.text}</Markdown>;
+  },
+  html: () => Promise.resolve(Page),
+  pdf: () => Promise.resolve(Pdf),
+  table: async () => (await import("./file-table.tsx")).FileTable,
+  image: () => loadMedia("image"),
+  video: () => loadMedia("video"),
+  audio: async () => {
+    const { AudioClip } = await import("../audio-clip/audio-clip.tsx");
+    return (props) => <AudioClip aria-label={props.name} src={props.url} />;
+  },
+  text: async () => {
+    const { CodeBlock } = await import("../code-block/code-block.tsx");
+    return (props) => (
+      <CodeBlock
+        code={props.text}
+        language={languageOf(props.name)}
+        highlight={props.text.length > highlightLimit ? null : highlightCode}
+      />
+    );
+  },
+};
+
+const isMedia = (kind: FileKind) => kind === "image" || kind === "video" || kind === "audio";
+
+export function FileViewer(props: FileViewerProps) {
+  const { t } = useMessages(fileViewerMessages);
+  const rest = omit(
+    props,
+    "name",
+    "mediaType",
+    "text",
+    "src",
+    "alt",
+    "view",
+    "streaming",
+    "domains",
+    "class",
+  );
+  const [loaded, setLoaded] = createSignal<OpenedFile & { Part?: Part | undefined }>();
+
+  const name = createMemo(() => props.name);
+  const mediaType = createMemo(() => props.mediaType);
+  const kind = createMemo((): FileKind => {
+    const natural = fileKind(props.name, props.mediaType);
+    const hasSource =
+      natural === "image"
+        ? isSvg(props.name, props.mediaType)
+        : !isMedia(natural) && natural !== "pdf";
+    if (natural === "other") return props.text === undefined ? "other" : "text";
+    const asSource =
+      props.view === "source" || (props.streaming && (natural === "html" || natural === "image"));
+    return asSource && hasSource ? "text" : natural;
+  });
+  const isGiven = createMemo(
+    () => props.text !== undefined && !isMedia(kind()) && kind() !== "pdf",
+  );
+  const isLarge = createMemo(() => isGiven() && props.text!.length > fileTextLimit);
+  const source = createMemo(() =>
+    props.text !== undefined && (isMedia(kind()) || isLarge()) ? new Blob([props.text]) : props.src,
+  );
+
+  const opened = () => {
+    const src = source();
+    return (
+      loaded() ??
+      (kind() === "other"
+        ? {
+            problem: "unsupported" as const,
+            url: typeof src === "string" ? safeUrl(src) : undefined,
+          }
+        : undefined)
+    );
+  };
+
+  createEffect(
+    () => ({
+      shown: kind(),
+      given: isGiven() && !isLarge(),
+      file: { name: name(), mediaType: mediaType(), src: source() },
+    }),
+    ({ shown, given, file: wanted }) => {
+      let closed = false;
+      const file = given ? undefined : openFile(shown, wanted);
+      const show = async (result: OpenedFile) => {
+        const next =
+          result.problem || shown === "other"
+            ? result
+            : await parts[shown]().then(
+                (Loaded) => ({ ...result, Part: Loaded }),
+                () => ({ ...result, problem: "failed" as const }),
+              );
+        if (!closed) setLoaded(next);
+      };
+      if (file) file.whenOpen((result) => void show(result));
+      else void show({});
+      return () => {
+        closed = true;
+        file?.close();
+        setLoaded(undefined);
+      };
+    },
+  );
+
+  const part = createMemo(() => {
+    const View = loaded()?.Part;
+    return View && { View };
+  });
+  const state = () => opened()?.problem ?? (part() ? "ready" : "loading");
+
+  return (
+    <div
+      {...rest}
+      class={["culmen-file-viewer", props.class]}
+      data-kind={kind()}
+      data-state={state()}
+    >
+      <Show
+        when={part()}
+        keyed
+        fallback={
+          <div class="culmen-file-viewer__notice">
+            <Icon icon={fileTypeIcon(props.name)} size="lg" decorative />
+            <p class="culmen-file-viewer__message" role="status">
+              {t(`fileViewer.${state() as "loading"}`, { name: props.name })}
+            </p>
+            <Show when={opened()?.url}>
+              {(url) => (
+                <Link href={url()} download={props.name} target="_blank" rel="noopener noreferrer">
+                  {t("fileViewer.download")}
+                </Link>
+              )}
+            </Show>
+          </div>
+        }
+      >
+        {({ View }) => (
+          <View
+            name={props.name}
+            mediaType={props.mediaType}
+            alt={props.alt ?? props.name}
+            text={props.text ?? opened()?.text ?? ""}
+            url={opened()?.url ?? ""}
+            domains={props.domains}
+          />
+        )}
+      </Show>
+    </div>
+  );
+}

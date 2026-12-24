@@ -1,0 +1,90 @@
+@import "./button.css";
+@import "./captions.css";
+@import "./icon-button.css";
+
+@layer culmen.components {
+  .culmen-voice-session {
+    --culmen-voice-session-level: 0;
+    --culmen-voice-session-color: var(--culmen-color-fg-muted);
+
+    display: grid;
+    gap: var(--culmen-space-5);
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-muted);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+
+    &[data-speaker] {
+      --culmen-voice-session-color: var(--culmen-color-accent-text);
+    }
+
+    &[data-muted]:not([data-speaker="agent"]) {
+      --culmen-voice-session-color: var(--culmen-color-danger-text);
+    }
+  }
+
+  .culmen-voice-session__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2) var(--culmen-space-3);
+  }
+
+  .culmen-voice-session__speaker {
+    display: inline-flex;
+    flex: 1 1 8rem;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-voice-session__level {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1rem;
+    background: repeating-linear-gradient(
+      to right,
+      var(--culmen-voice-session-color) 0 0.1875rem,
+      transparent 0 0.375rem
+    );
+    forced-color-adjust: none;
+    scale: 1 calc(0.2 + var(--culmen-voice-session-level) * 0.8);
+  }
+
+  .culmen-voice-session__controls {
+    display: flex;
+    flex: none;
+    gap: var(--culmen-space-1);
+    margin-inline-start: auto;
+
+    & > .culmen-button[aria-pressed="true"] {
+      --culmen-button-bg: var(--culmen-color-accent-subtle);
+      --culmen-button-fg: var(--culmen-color-accent-text);
+    }
+
+    & > .culmen-button[aria-disabled="true"] {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  .culmen-voice-session__status {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    .culmen-voice-session[data-status="running"] & {
+      position: absolute;
+      inline-size: var(--culmen-border-width-hairline);
+      block-size: var(--culmen-border-width-hairline);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .culmen-voice-session[data-status="failed"] & {
+      color: var(--culmen-color-danger-text);
+    }
+  }
+}

@@ -6,6 +6,11 @@ export const approvalRequestMessages = {
   "approvalRequest.confirmPrompt": "Check the details, then confirm.",
   "approvalRequest.deny": "Deny",
   "approvalRequest.revise": "Request changes",
+  "approvalRequest.outside": "Since your last prompt, the agent read: {sources}",
+  "approvalRequest.outdated":
+    "You can't allow this, because what it is about has changed. Ask the agent to check it again.",
+  "approvalRequest.missing": "You can't allow this, because what it is about is gone.",
+  "approvalRequest.unknown": "What this is about can't be checked here. It may have changed.",
   "approvalRequest.undoPossible": "This can be undone.",
   "approvalRequest.undoImpossible": "This cannot be undone.",
   "approvalRequest.alwaysAllow": "Always allow",

@@ -1,6 +1,7 @@
 import { createChange, type ChangeDetails } from "../../change.ts";
 import type { DataTableSort } from "../../data-table.ts";
 import type { FilterRule } from "../../filter.ts";
+import type { Reference, ReferenceHidden } from "../../reference.ts";
 import type { StagedChange, StagedChanges } from "../operate/index.ts";
 import type { Actor } from "../runs/events.ts";
 import {
@@ -9,7 +10,6 @@ import {
   indexOfRow,
   rowAt,
   type GridBlocks,
-  type GridOrder,
   type RowLoader,
   type RowSpan,
 } from "./blocks.ts";
@@ -59,7 +59,23 @@ import {
   type GridRange,
 } from "./range.ts";
 import { isSame } from "./same.ts";
-import type { CellEdit, EditResult, GridGroup, GridRow, RowSource } from "./source.ts";
+import {
+  labelOfCells,
+  mostReferred,
+  referredCells,
+  targetOf,
+  versionOfCells,
+  type ReferredCells,
+} from "./refer.ts";
+import type {
+  CellEdit,
+  EditResult,
+  GridGroup,
+  GridOrder,
+  GridRow,
+  RowLocation,
+  RowSource,
+} from "./source.ts";
 import { noStagedCells, stagedCount, updateStagedCells, type StagedCells } from "./staged-cells.ts";
 import type { GridColumn } from "./view.ts";
 
@@ -74,6 +90,8 @@ const keptSteps = 100;
 const saidProblems = 3;
 
 const readAttempts = 3;
+
+const revealAttempts = 5;
 
 export interface GridCell {
   row: number;
@@ -113,6 +131,7 @@ export interface GridState<T extends object, C extends GridColumn<T> = GridColum
   active: GridCell;
   range: { anchor: GridCell; end: GridCell } | null;
   editor: GridEditor<T> | null;
+  referred: ReferredCells | null;
   notice: string;
   announcement: string;
 }
@@ -221,6 +240,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     active: { row: 0, key: columns[0]?.key ?? "" },
     range: null,
     editor: null,
+    referred: null,
     notice: "",
     announcement: "",
   };
@@ -755,7 +775,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
   const withRows = <R>(
     area: GridRange,
     most: number,
-    outdated: "dataGrid.nothingChanged" | "dataGrid.notCopied",
+    outdated: "dataGrid.nothingChanged" | "dataGrid.notCopied" | "dataGrid.notReferred",
     run: (rows: readonly GridRow<T>[]) => R,
   ): R | Promise<R | undefined> | undefined => {
     if (cellsIn(area) > most) {
@@ -940,6 +960,143 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return true;
   };
 
+  const refer = (
+    surface: string,
+    kind: "cells" | "rows",
+  ): Reference | Promise<Reference | undefined> | undefined => {
+    const area = chosen();
+    if (!area) return undefined;
+    const whole = { ...area, left: 0, right: state.columns.length - 1 };
+    const isWhole = kind === "rows" || cellsIn(area) === cellsIn(whole);
+    const within = columnsIn(area);
+    return withRows(area, mostReferred, "dataGrid.notReferred", (rows) => {
+      const cells = {
+        rows: rows.map(({ id }) => id),
+        columns: isWhole ? null : within.map(({ key }) => key),
+      };
+      return {
+        ...targetOf(cells),
+        surface,
+        label: labelOfCells(cells, rows[0]!, state.columns, textOf, t),
+        version: versionOfCells(cells, state.columns, rows)!,
+      };
+    });
+  };
+
+  const versionOf = (reference: Reference) => {
+    const cells = referredCells(reference);
+    if (!cells) return null;
+    const rows = cells.rows.map((id) => loadedRow(state.blocks, id));
+    return rows.every((row) => row !== undefined)
+      ? versionOfCells(cells, state.columns, rows)
+      : undefined;
+  };
+
+  const loadVersion = async (reference: Reference, signal: AbortSignal) => {
+    const cells = referredCells(reference);
+    if (!cells) return null;
+    if (!book.source.get) return undefined;
+    const rows = await book.source.get(cells.rows, signal);
+    return versionOfCells(cells, state.columns, rows);
+  };
+
+  const loaded = (signal: AbortSignal) => {
+    const { promise, resolve, reject } = Promise.withResolvers<void>();
+    const listener = () => {
+      if (!state.loading) resolve();
+    };
+    const stop = () => reject(signal.reason as Error);
+    signal.throwIfAborted();
+    listeners.add(listener);
+    signal.addEventListener("abort", stop, { once: true });
+    listener();
+    return promise.finally(() => {
+      listeners.delete(listener);
+      signal.removeEventListener("abort", stop);
+    });
+  };
+
+  const placesOf = (ids: readonly string[], signal: AbortSignal) => {
+    const places = ids.map((id): RowLocation => {
+      const index = indexOfRow(state.blocks, id);
+      return index === undefined ? null : { index };
+    });
+    return places.some((found) => found !== null) && !book.source.locate
+      ? places
+      : book.source.locate?.(ids, orderNow(), signal);
+  };
+
+  const isGroupClosed = (key: string) => state.collapsedGroups.includes(key);
+
+  const clearReferred = () => update({ referred: null });
+
+  const hideReferred = (hidden: ReferenceHidden, text: string) => {
+    clearReferred();
+    say(text);
+    return hidden;
+  };
+
+  const openGroup = async (closedIn: readonly string[]) => {
+    const next = closedIn.find(isGroupClosed);
+    if (next === undefined) return false;
+    toggleGroup({ key: next }, createChange("reference-reveal"));
+    await new Promise((settled) => setTimeout(settled));
+    return !isGroupClosed(next);
+  };
+
+  const reveal = async (
+    reference: Reference,
+    signal: AbortSignal,
+    show: (cell: GridCell) => boolean,
+  ): Promise<ReferenceHidden | undefined> => {
+    const cells = referredCells(reference);
+    if (!cells) return "unloaded";
+    const { label } = reference;
+    const key =
+      state.columns.find((column) => cells.columns?.includes(column.key))?.key ??
+      state.columns[0]?.key ??
+      "";
+    for (let tries = 0; tries < revealAttempts; tries += 1) {
+      await loaded(signal);
+      const places = await placesOf(cells.rows, signal);
+      signal.throwIfAborted();
+      if (!places) break;
+      const first = places.reduce(
+        (low, found) => (found && "index" in found ? Math.min(low, found.index) : low),
+        Infinity,
+      );
+      if (first === Infinity) {
+        const closed = places.find((found) => found !== null);
+        if (!closed) return hideReferred("filter", t("dataGrid.referredFiltered", { label }));
+        if (!("closedIn" in closed) || !(await openGroup(closed.closedIn)))
+          return hideReferred("closed", t("dataGrid.referredClosed", { label }));
+        continue;
+      }
+      const cell = { row: state.lines.lineOf(first), key };
+      update({ referred: cells });
+      signal.addEventListener("abort", clearReferred, { once: true });
+      if (!show(cell)) return "busy";
+      await loaded(signal);
+      const row = rowOf(cell);
+      if (!row || !cells.rows.includes(row.id)) {
+        book.rows.renew();
+        continue;
+      }
+      const shown = labelOfCells(cells, row, state.columns, textOf, t);
+      const version = versionOf(reference);
+      const isOutdated =
+        reference.version !== undefined && version !== undefined && version !== reference.version;
+      update({
+        referred: cells,
+        announcement: t(isOutdated ? "dataGrid.referredChanged" : "dataGrid.referred", {
+          label: shown,
+        }),
+      });
+      return undefined;
+    }
+    return hideReferred("unloaded", t("dataGrid.referredUnloaded", { label }));
+  };
+
   const saySelected = () => {
     const area = range();
     if (!area) return;
@@ -1068,11 +1225,16 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return "done";
   };
 
+  const forget = () => {
+    if (state.referred) update({ referred: null });
+  };
+
   const press = (
     key: GridKey,
     make: ChangeMaker,
     rtl = false,
   ): "done" | "held" | "typing" | undefined => {
+    forget();
     if (state.editor) return pressInEditor(key, make);
     const { active } = state;
     if (state.notice !== "") update({ notice: "" });
@@ -1243,6 +1405,13 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     toggleSort,
     toggleGroup,
     branchAt,
+    refer,
+    announceReference: ({ label }: Reference) =>
+      update({ announcement: t("dataGrid.referMade", { label }) }),
+    versionOf,
+    loadVersion,
+    reveal,
+    forget,
     groupLabel: ({ key, value }: GridGroup): string => {
       const column = columnOf(state.groupBy ?? "");
       const given = value === undefined ? key : value;

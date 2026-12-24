@@ -6,6 +6,7 @@ import "@culmen/css/request-inbox.css";
 import "@culmen/css/approval-request.css";
 import "@culmen/css/button.css";
 import "@culmen/css/command-palette.css";
+import "@culmen/css/conversation.css";
 import "@culmen/css/dialog.css";
 import "@culmen/css/empty.css";
 import "@culmen/css/heading.css";
@@ -16,12 +17,14 @@ import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/message.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
+import "@culmen/css/tool-call.css";
 import "@culmen/css/toggle-group.css";
 import type { ActivityEntry, PlanStep } from "@culmen/core";
 import "@culmen/css/tooltip.css";
@@ -37,6 +40,7 @@ import { RequestInbox } from "../request-inbox/request-inbox.tsx";
 import { ApprovalRequest, type ApprovalRisk } from "../approval-request/approval-request.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandPalette } from "../command-palette/command-palette.tsx";
+import { Conversation } from "../conversation/conversation.tsx";
 import { Dialog } from "../dialog/dialog.tsx";
 import { Empty } from "../empty/empty.tsx";
 import { Heading } from "../heading/heading.tsx";
@@ -46,6 +50,7 @@ import { SplitView } from "../split-view/split-view.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
+import { Message } from "../message/message.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -53,6 +58,7 @@ import { Text } from "../text/text.tsx";
 import { createToaster, Toaster } from "../toast/toast.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
+import { ToolCall, type ToolCallStatusName } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
@@ -68,6 +74,7 @@ interface Run {
   steps: PlanStep[];
   log: ActivityEntry[];
   approval?: { title: string; detail: string; risk?: ApprovalRisk };
+  turn?: { text: string; streaming: boolean; tool: string; toolStatus: ToolCallStatusName };
 }
 
 const runs: Run[] = [
@@ -154,6 +161,44 @@ const runs: Run[] = [
   },
 ];
 
+const minuteStart: Run[] = [
+  {
+    id: "run-420",
+    task: "Move invoices to the new table",
+    repository: "acme/api",
+    status: "running",
+    started: "10:50",
+    steps: [
+      { label: "Copy the rows", status: "done" },
+      { label: "Compare the totals", status: "running" },
+      { label: "Drop the old table", status: "pending" },
+    ],
+    log: [{ title: "Copied the rows", detail: "48,210 invoices", time: "10:52" }],
+    turn: { text: "", streaming: true, tool: "compare_totals", toolStatus: "running" },
+  },
+  {
+    id: "run-421",
+    task: "Update the price list",
+    repository: "acme/web",
+    status: "running",
+    started: "10:51",
+    steps: [{ label: "Read the new prices", status: "running" }],
+    log: [{ title: "Reading the new prices", time: "10:51" }],
+  },
+];
+
+const minuteResponse =
+  "The totals match for every month. I compared the 48,210 invoices in the new table with the old one, month by month and customer by customer. Three invoices from March had a different rounding, so I read them again from the payment records and corrected the cents. The currency, the due date and the customer are the same on every row. No invoice is missing, and none is there twice. The old table is still in place, and nothing reads from it since this morning. The next step is to drop it, which frees about two gigabytes. A backup from last night holds the same rows, so they can be put back within an hour if you find a problem later. I need your answer before I go on, because dropping the table stops every report that still uses it.";
+
+const minutePieces = minuteResponse.match(/\S+\s*/g)!;
+
+const minuteLog: ActivityEntry[] = [
+  { title: "Compared January to March", detail: "3 differences", time: "10:53" },
+  { title: "Read the payment records", detail: "3 invoices", time: "10:53" },
+  { title: "Corrected the cents", detail: "3 invoices", time: "10:54", tone: "success" },
+  { title: "Compared April to December", detail: "No differences", time: "10:54" },
+];
+
 const filters = [
   { value: "all", label: "All", statuses: ["running", "waiting", "paused", "done", "failed"] },
   { value: "active", label: "Active", statuses: ["running", "waiting", "paused"] },
@@ -175,7 +220,12 @@ const border = "1px solid var(--culmen-color-border-default)";
 
 type Load = "ready" | "loading" | "failed";
 
-function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Run[] }) {
+function CommandCenter(props: {
+  initial?: Partial<Place>;
+  load?: Load;
+  data?: Run[];
+  minute?: boolean;
+}) {
   const source = { source: hashUrl };
   const initial = untrack(() => ({ ...home, ...props.initial }));
   const [filterParam, setFilter] = createUrlState("filter", urlText(initial.filter), source);
@@ -223,6 +273,61 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
 
   const patch = (id: string, change: Partial<Run>) =>
     setFleet((list) => list.map((run) => (run.id === id ? { ...run, ...change } : run)));
+
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  onCleanup(() => timers.forEach(clearTimeout));
+
+  const playMinute = () => {
+    timers.splice(0).forEach(clearTimeout);
+    setFleet(minuteStart);
+    const [invoices, prices] = minuteStart as [Run, Run];
+    const at = (seconds: number, act: () => void) =>
+      void timers.push(setTimeout(act, seconds * 1000));
+    const log = (run: Run, ...added: ActivityEntry[]) => [...run.log, ...added];
+    minutePieces.forEach((_, index) =>
+      at((30 * index) / minutePieces.length, () =>
+        patch(invoices.id, {
+          turn: { ...invoices.turn!, text: minutePieces.slice(0, index + 1).join("") },
+        }),
+      ),
+    );
+    minuteLog.forEach((_, index) =>
+      at(6 * (index + 1), () =>
+        patch(invoices.id, { log: log(invoices, ...minuteLog.slice(0, index + 1)) }),
+      ),
+    );
+    at(30, () =>
+      patch(invoices.id, {
+        status: "waiting",
+        log: log(invoices, ...minuteLog, {
+          title: "Waiting for approval to drop the table",
+          time: "10:55",
+        }),
+        turn: {
+          ...invoices.turn!,
+          text: minuteResponse,
+          streaming: false,
+          toolStatus: "done",
+        },
+        approval: {
+          title: "Allow drop_table to run?",
+          detail: "Drops the table invoices_old. Reports that still read it stop working.",
+          risk: "high",
+        },
+      }),
+    );
+    at(40, () =>
+      patch(prices.id, {
+        log: log(prices, { title: "Read 1,204 prices", time: "10:55", tone: "success" }),
+      }),
+    );
+    at(48, () =>
+      patch(prices.id, {
+        status: "failed",
+        log: log(prices, { title: "The price service did not answer", tone: "danger" }),
+      }),
+    );
+  };
 
   const move = (step: number) => {
     const list = shown();
@@ -314,6 +419,11 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
             <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
               Agent runs
             </Heading>
+            <Show when={props.minute}>
+              <Button variant="outline" startIcon="play" onClick={playMinute}>
+                Play a busy minute
+              </Button>
+            </Show>
             <ToggleGroup
               aria-label="Filter runs"
               value={[filter()]}
@@ -526,6 +636,16 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
                           </div>
                         )}
                       </Show>
+                      <Show when={run().turn}>
+                        {(turn) => (
+                          <Conversation aria-label="Conversation">
+                            <Message author="Agent" streaming={turn().streaming}>
+                              {turn().text}
+                              <ToolCall tool={turn().tool} status={turn().toolStatus} />
+                            </Message>
+                          </Conversation>
+                        )}
+                      </Show>
                       <Plan title="Plan" steps={run().steps} />
                       <ActivityLog aria-label="Run activity" entries={run().log} />
                     </Stack>
@@ -571,9 +691,11 @@ function CommandCenter(props: { initial?: Partial<Place>; load?: Load; data?: Ru
           <Dialog.Content size="sm">
             <Dialog.Title>Keyboard shortcuts</Dialog.Title>
             <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-            <Show when={help()}>
-              <ShortcutList />
-            </Show>
+            <Dialog.Body>
+              <Show when={help()}>
+                <ShortcutList />
+              </Show>
+            </Dialog.Body>
             <Dialog.Actions>
               <Dialog.Close>Done</Dialog.Close>
             </Dialog.Actions>
@@ -609,6 +731,10 @@ export const CenterNothingOpen: Story = {
 
 export const CenterRunWorking: Story = {
   render: () => <CommandCenter initial={{ filter: "active", run: "run-417" }} />,
+};
+
+export const CenterBusyMinute: Story = {
+  render: () => <CommandCenter initial={{ run: "run-420" }} data={minuteStart} minute />,
 };
 
 export const CenterLoading: Story = { render: () => <CommandCenter load="loading" /> };

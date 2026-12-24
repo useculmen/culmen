@@ -70,7 +70,7 @@ export interface CommandPaletteProps {
   inline?: boolean;
   label?: string;
   placeholder?: string;
-  emptyMessage?: JSX.Element;
+  empty?: JSX.Element;
 }
 
 const step = 50;
@@ -378,7 +378,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           <CommandEmpty class="culmen-command-palette__empty">
             {(state) =>
               state.empty && status() === "idle"
-                ? (merged.emptyMessage ?? t("commandPalette.empty"))
+                ? (merged.empty ?? t("commandPalette.empty"))
                 : null
             }
           </CommandEmpty>

@@ -1,4 +1,6 @@
 import type { SnapPoint } from "@ui-sdk/core/drawer";
+import { updateScrollBody } from "./scroll-body.ts";
+import { tabbable } from "./tabbable.ts";
 
 const lengthOf = (point: SnapPoint) => {
   if (typeof point === "number") return point <= 1 ? `${point * 100}dvh` : `${point}px`;
@@ -18,16 +20,10 @@ export function drawerHeights(
   };
 }
 
-const focusable =
-  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
-
 export function drawerFocus(panel: HTMLElement, isTouch: boolean): HTMLElement {
-  const controls = [...panel.querySelectorAll<HTMLElement>(focusable)].filter(
-    (control) =>
-      control.tabIndex >= 0 &&
-      !control.matches(":disabled") &&
-      control.checkVisibility({ visibilityProperty: true }),
-  );
+  const body = panel.querySelector<HTMLElement>(".culmen-drawer__body");
+  if (body) updateScrollBody(body);
+  const controls = tabbable(panel);
   const chosen = controls.find((control) => control.hasAttribute("autofocus"));
   if (chosen) return chosen;
   if (isTouch) return panel;

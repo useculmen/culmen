@@ -5,6 +5,7 @@ import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
+import { createSpeaker } from "../speaker.ts";
 
 export interface MessageVersionsProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -21,6 +22,7 @@ export interface MessageVersionsProps extends Omit<
 
 export function MessageVersions(props: MessageVersionsProps) {
   const { t } = useMessages(messageVersionsMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const rest = omit(
     props,
     "value",
@@ -59,7 +61,7 @@ export function MessageVersions(props: MessageVersionsProps) {
       <span class="culmen-message-versions__count" aria-hidden="true">
         {value()} / {props.total}
       </span>
-      <span class="culmen-message-versions__status" role="status">
+      <span class="culmen-message-versions__status" role="status" ref={speaker}>
         {props.status ?? t("messageVersions.status", { current: value(), total: props.total })}
       </span>
       <IconButton

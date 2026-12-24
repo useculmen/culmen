@@ -11,8 +11,17 @@ import {
   onSettled,
   untrack,
 } from "solid-js";
-import type { JSX } from "@solidjs/web";
-import { dataGridMessages, keepEqual, type ChangeDetails, type SpecProps } from "@culmen/core";
+import type { Component } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
+import {
+  createChange,
+  dataGridMessages,
+  keepEqual,
+  type ChangeDetails,
+  type Reference,
+  type ReferenceProps,
+  type SpecProps,
+} from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import type { FilterRule } from "@culmen/core/filter";
 import type { StagedChange, StagedChanges } from "@culmen/core/engines/operate";
@@ -43,6 +52,9 @@ import type spec from "@culmen/core/specs/data-grid";
 import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createReferenceSurface } from "../references.ts";
+import type { DataGridMenuProps } from "./data-grid-menu.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type DataGridSpecProps = SpecProps<typeof spec>;
 
@@ -50,7 +62,7 @@ export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   cell?: (value: unknown, row: T) => JSX.Element;
 }
 
-export interface DataGridProps<T extends object> extends DataGridSpecProps {
+export interface DataGridProps<T extends object> extends DataGridSpecProps, ReferenceProps {
   "aria-label": string;
   source: RowSource<T>;
   columns: readonly DataGridColumnProps<T>[];
@@ -166,6 +178,7 @@ function Editor<T extends object>(props: {
 
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const { t, locale } = useMessages(dataGridMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const id = createUniqueId();
   const given = createMemo<readonly DataGridColumnProps<T>[]>((last) =>
     keepEqual(last, deep(props.columns)),
@@ -227,6 +240,15 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   });
   const isDrawn = ({ row }: GridCell) =>
     row === headerRow || (row >= span().start && row < span().start + span().count);
+  const referred = createMemo(() => {
+    const cells = state().referred;
+    return cells && { rows: new Set(cells.rows), columns: cells.columns };
+  });
+  const canRefer = () => props.onRefer !== undefined && props.surface !== undefined;
+  const refersToRow = createMemo(() => lines().rowAt(active().row) !== undefined);
+  const [Menu, setMenu] = createSignal<Component<DataGridMenuProps>>();
+  const [menuAnchor, setMenuAnchor] = createSignal<HTMLElement | null>(null);
+  const [menuOpen, setMenuOpen] = createSignal(false);
   const messageId = `${id}-message`;
   const inset = (column: GridColumn<T>) =>
     column.pin && { [`inset-inline-${column.pin}`]: layout().insets.get(column.key) };
@@ -295,7 +317,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     else if (box.right > high) viewport.scrollLeft += box.right - high;
   };
 
-  const showCell = ({ row, key }: GridCell) => {
+  const scrollToCell = ({ row, key }: GridCell) => {
     const top = grid.topFor(row);
     if (Math.abs(top - viewport.scrollTop) >= 1) {
       viewport.scrollTop = top;
@@ -303,6 +325,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     }
     showColumn(key);
     flush();
+  };
+
+  const showCell = (cell: GridCell) => {
+    scrollToCell(cell);
     focusActive();
   };
 
@@ -313,12 +339,79 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     showActive();
   };
 
+  createReferenceSurface(props, {
+    versionOf: grid.versionOf,
+    loadVersion: grid.loadVersion,
+    reveal: (reference, { focus, signal }) => {
+      if (focus) viewport.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (reference.kind === "surface") {
+        if (focus) focusActive();
+        return undefined;
+      }
+      return grid.reveal(reference, signal, (cell) => {
+        if (focus) {
+          if (!grid.activate(cell, createChange("reference-reveal"))) return false;
+          showActive();
+          return true;
+        }
+        if (holdsFocus) return Math.abs(grid.topFor(cell.row) - viewport.scrollTop) < 1;
+        scrollToCell(cell);
+        return true;
+      });
+    },
+  });
+
+  const refer = (kind: "cells" | "rows", event: Event) => {
+    const { surface } = props;
+    if (surface === undefined || !props.onRefer) return;
+    const details = changeFrom("reference-press", event);
+    const finish = (reference: Reference | undefined) => {
+      if (!reference) return;
+      props.onRefer?.(reference, details);
+      if (!details.canceled) grid.announceReference(reference);
+    };
+    const made = grid.refer(surface, kind);
+    if (made instanceof Promise) void made.then(finish);
+    else finish(made);
+  };
+
+  const isInRange = ({ row, key }: GridCell) => {
+    const area = grid.range();
+    const at = grid.state().columns.findIndex((column) => column.key === key);
+    return (
+      area !== null && row >= area.top && row <= area.bottom && at >= area.left && at <= area.right
+    );
+  };
+
+  const onContextMenu = (event: MouseEvent) => {
+    const cell = canRefer() ? cellOf(event) : undefined;
+    if (!cell || grid.state().lines.rowAt(cell.row) === undefined) return;
+    if (!isInRange(cell) && !grid.activate(cell, changeFrom("cell-edit", event))) return;
+    event.preventDefault();
+    setMenuAnchor(cellElement(cell) ?? viewport);
+    setMenuOpen(true);
+    if (!Menu())
+      void import("./data-grid-menu.tsx").then(
+        ({ DataGridMenu }) => setMenu(() => DataGridMenu),
+        (error: unknown) => {
+          setMenuOpen(false);
+          throw error;
+        },
+      );
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     const target = event.target as Element;
     const inProblem = over?.contains(target) && !grid.state().editor;
     if (inProblem && event.key === "Escape") cellElement(grid.state().active)?.focus();
     if (inProblem || (target !== viewport && !over?.contains(target) && !target.ariaColIndex))
       return;
+    const isAltOnly = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    if (canRefer() && isAltOnly && event.key === "Enter" && !grid.state().editor) {
+      event.preventDefault();
+      if (!event.repeat) refer("cells", event);
+      return;
+    }
     const pressed = grid.press(event, changeOf(event), isRtl());
     if (pressed === "done" || pressed === "held") event.preventDefault();
     if (pressed === "held") return;
@@ -403,8 +496,16 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     document.addEventListener("pointercancel", stopDrag, { signal });
   };
 
+  const keepsRange = (event: MouseEvent, cell: GridCell | undefined) =>
+    cell !== undefined &&
+    canRefer() &&
+    (event.button === 2 || (event.button === 0 && event.ctrlKey)) &&
+    isInRange(cell);
+
   const onPointerDown = (event: PointerEvent) => {
+    grid.forget();
     const cell = cellOf(event);
+    if (keepsRange(event, cell)) return;
     const { active: at } = grid.state();
     pressedActive = holdsFocus && cell?.row === at.row && cell.key === at.key;
     if (!cell || cell.row === headerRow || event.button !== 0 || event.pointerType === "touch")
@@ -415,6 +516,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   };
 
   const onMouseDown = (event: MouseEvent) => {
+    if (keepsRange(event, cellOf(event))) {
+      event.preventDefault();
+      return;
+    }
     const cell = event.button === 0 && event.shiftKey ? cellOf(event) : undefined;
     if (!cell || !holdsFocus || !grid.extendTo(cell)) return;
     event.preventDefault();
@@ -527,6 +632,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       const area = selected();
       return area !== null && at >= area.left && at <= area.right;
     };
+    const isReferred = createMemo(() => {
+      const found = referred() && row();
+      return found !== null && found !== undefined && referred()!.rows.has(found.id);
+    });
     const locked = createMemo(
       () => {
         const found = row();
@@ -587,6 +696,11 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
                 data-align={columnAlign(column)}
                 data-pin={column.pin}
                 data-status={status()}
+                data-referred={
+                  isReferred() && (referred()?.columns?.includes(column.key) ?? true)
+                    ? ""
+                    : undefined
+                }
                 aria-selected={isSelected(at()) ? "true" : undefined}
                 style={inset(column)}
               >
@@ -629,6 +743,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         onPaste={onPaste}
         onClick={onClick}
         onDblClick={openAt}
+        onContextMenu={onContextMenu}
       >
         <div ref={head} class="culmen-data-grid__head" role="rowgroup">
           <For each={bands()} keyed={false}>
@@ -802,6 +917,18 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           </Show>
         </div>
       </div>
+      <Show when={canRefer()}>
+        <div class="culmen-data-grid__refer">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!refersToRow()}
+            onClick={(event) => refer("cells", event)}
+          >
+            {t(range() ? "dataGrid.referCells" : "dataGrid.refer")}
+          </Button>
+        </div>
+      </Show>
       <Show when={total() === 0 && lines().count === 0 && !state().loading}>
         <div class="culmen-data-grid__empty">{props.empty ?? t("dataGrid.empty")}</div>
       </Show>
@@ -829,9 +956,20 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           </Button>
         </div>
       </Show>
-      <div class="culmen-data-grid__status" aria-live="polite">
+      <div class="culmen-data-grid__status" aria-live="polite" ref={speaker}>
         {state().announcement}
       </div>
+      <Show when={menuAnchor() && Menu()}>
+        <Dynamic
+          component={Menu()!}
+          anchor={menuAnchor()!}
+          open={menuOpen()}
+          isRange={range() !== null}
+          isManyRows={range() !== null && range()!.top !== range()!.bottom}
+          onRefer={refer}
+          onClose={() => setMenuOpen(false)}
+        />
+      </Show>
     </div>
   );
 }

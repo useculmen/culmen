@@ -1,6 +1,6 @@
-import { children, merge, omit, Show } from "solid-js";
+import { children, merge, omit, onSettled, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { toolCallMessages, toolCallIcons, type SpecProps } from "@culmen/core";
+import { announceChanges, toolCallMessages, toolCallIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
 import { Icon } from "../icon/icon.tsx";
@@ -37,6 +37,18 @@ export function ToolCall(props: ToolCallProps) {
   );
   const disclosure = createDisclosure(merged);
   const body = children(() => merged.children);
+  let status!: HTMLSpanElement;
+  onSettled(() =>
+    announceChanges(
+      status,
+      () => ({
+        level: ["waiting", "failed", "denied"].includes(untrack(() => merged.status))
+          ? "brief"
+          : "full",
+      }),
+      () => `${untrack(() => merged.tool)}: ${status.textContent}`,
+    ),
+  );
   return (
     <details
       {...rest}
@@ -53,7 +65,7 @@ export function ToolCall(props: ToolCallProps) {
           size="sm"
           decorative
         />
-        <span class="culmen-tool-call__status" role="status">
+        <span class="culmen-tool-call__status" role="status" ref={status}>
           {merged.statusLabel ?? t(`toolCall.${merged.status}`)}
         </span>
       </summary>

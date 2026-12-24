@@ -62,7 +62,7 @@ export interface FileUploadProps extends FileUploadSpecProps {
   status?: (file: File) => FileUploadStatus | undefined;
   onRetry?: (file: File) => void;
   savedFiles?: readonly SavedFile[];
-  onSavedFileRemove?: (id: string, details: ChangeDetails) => void;
+  onRemoveSavedFile?: (id: string, details: ChangeDetails) => void;
   onReject?: (rejected: FileUploadRejection[]) => void;
   prompt?: string;
   browseLabel?: string;
@@ -113,7 +113,7 @@ export function FileUpload(props: FileUploadProps) {
     const row = event.currentTarget.closest("li")!;
     const root = row.closest(".culmen-file-upload")!;
     const beside = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("button");
-    merged.onSavedFileRemove?.(id, changeFrom("remove-press", event));
+    merged.onRemoveSavedFile?.(id, changeFrom("remove-press", event));
     flush();
     if (row.isConnected) return;
     (beside ?? root.querySelector<HTMLElement>(".culmen-file-upload__trigger"))?.focus();
@@ -180,7 +180,7 @@ export function FileUpload(props: FileUploadProps) {
                     <Show when={saved().size !== undefined}>
                       <span class="culmen-file-upload__size">{formatFileSize(saved().size!)}</span>
                     </Show>
-                    <Show when={merged.onSavedFileRemove}>
+                    <Show when={merged.onRemoveSavedFile}>
                       <button
                         class="culmen-file-upload__remove"
                         type="button"

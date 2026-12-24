@@ -12,6 +12,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { codeToken, CodeTokens } from "./code-tokens.tsx";
 import { createLines, FoldButton, LineList, linesKeys, type LinesProps } from "./lines.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type CodeBlockSpecProps = SpecProps<typeof spec>;
 
@@ -33,6 +34,7 @@ export interface CodeBlockProps
 
 export function CodeBlock(props: CodeBlockProps) {
   const { t } = useMessages(codeBlockMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge({ wrap: false, highlight: highlightCode } as const, props);
   const rest = omit(
     merged,
@@ -103,7 +105,7 @@ export function CodeBlock(props: CodeBlockProps) {
           ? t("codeBlock.showLess")
           : t("codeBlock.showAll", { count: lines.total() })}
       </FoldButton>
-      <span class="culmen-code-block__status" role="status">
+      <span class="culmen-code-block__status" role="status" ref={speaker}>
         {status()}
       </span>
     </figure>

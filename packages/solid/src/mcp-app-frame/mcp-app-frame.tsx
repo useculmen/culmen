@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, omit, onSettled, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { createChange, mcpAppFrameMessages, type ChangeDetails } from "@culmen/core";
+import { createChange, frameAddress, mcpAppFrameMessages, type ChangeDetails } from "@culmen/core";
 import {
   createMcpAppHost,
   mcpAppPolicy,
@@ -14,6 +14,7 @@ import {
   type McpAppToolCall,
 } from "@culmen/core/adapters/mcp-app";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type AppRequest<T, R = void> = (value: T, details: ChangeDetails) => R | Promise<R>;
 
@@ -80,6 +81,9 @@ export function McpAppFrame(props: McpAppFrameProps) {
   );
   const [shown, setShown] = createSignal(true);
   const [state, setState] = createSignal<"loading" | "ready" | "failed">("loading");
+  const speaker = createSpeaker(() => ({
+    level: untrack(state) === "failed" ? "brief" : "full",
+  }));
   const [height, setHeight] = createSignal<number>();
   const [themeChanges, setThemeChanges] = createSignal(0);
   const wanted = createMemo(() =>
@@ -144,11 +148,12 @@ export function McpAppFrame(props: McpAppFrameProps) {
     };
     const timer = setTimeout(() => setState("failed"), loadTime);
     addEventListener("message", receive);
-    if (url) frame.src = url.href;
-    else frame.srcdoc = mcpAppSandbox([location.origin]);
+    const address = url?.href ?? frameAddress(mcpAppSandbox([location.origin]));
+    frame.src = address;
     app = current;
     return () => {
       clearTimeout(timer);
+      if (!url) URL.revokeObjectURL(address);
       removeEventListener("message", receive);
       if (app === current) app = undefined;
     };
@@ -212,7 +217,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
       <Show when={loaded()} keyed>
         <Frame />
       </Show>
-      <p class="culmen-mcp-app-frame__status" role="status">
+      <p class="culmen-mcp-app-frame__status" role="status" ref={speaker}>
         {!loaded() || state() === "ready"
           ? ""
           : t(state() === "failed" ? "mcpAppFrame.failed" : "mcpAppFrame.loading")}

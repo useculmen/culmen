@@ -1,8 +1,9 @@
-import type { CellEdit, GridQuery, RowSource } from "./source.ts";
+import type { CellEdit, GridOrder, GridQuery, RowSource } from "./source.ts";
 
 type Ask =
   | { type: "query"; query: GridQuery }
   | { type: "get"; ids: readonly string[] }
+  | { type: "locate"; ids: readonly string[]; order: GridOrder }
   | { type: "commit"; edits: readonly CellEdit[] };
 
 type Request = (Ask & { id: number }) | { type: "abort"; id: number };
@@ -27,19 +28,29 @@ export interface WorkerPort extends RowPort {
 
 export const serveRows = <T>(source: Required<RowSource<T>>, port: RowPort) => {
   const running = new Map<number, AbortController>();
-  let last: { text: string; order: Omit<GridQuery, "offset" | "limit"> } | undefined;
+  let last: { text: string; order: GridOrder } | undefined;
 
   const reply = (message: Reply) => port.postMessage(message);
 
-  const sameOrder = ({ offset, limit, ...order }: GridQuery): GridQuery => {
+  const sameOrder = (order: GridOrder): GridOrder => {
     const text = JSON.stringify(order);
     if (last?.text !== text) last = { text, order };
-    return { ...last.order, offset, limit };
+    return last.order;
   };
 
   const answer = (request: Ask, signal: AbortSignal) => {
-    if (request.type === "query") return source.query(sameOrder(request.query), signal);
-    return request.type === "get" ? source.get(request.ids, signal) : source.commit(request.edits);
+    switch (request.type) {
+      case "query": {
+        const { offset, limit, ...order } = request.query;
+        return source.query({ ...sameOrder(order), offset, limit }, signal);
+      }
+      case "get":
+        return source.get(request.ids, signal);
+      case "locate":
+        return source.locate(request.ids, sameOrder(request.order), signal);
+      case "commit":
+        return source.commit(request.edits);
+    }
   };
 
   const run = async (request: Ask & { id: number }) => {
@@ -64,6 +75,8 @@ export const serveRows = <T>(source: Required<RowSource<T>>, port: RowPort) => {
   });
   port.start?.();
 };
+
+const plain = <V extends object>(value: V) => JSON.parse(JSON.stringify(value)) as V;
 
 export const connectRows = <T>(port: RowPort | WorkerPort): Required<RowSource<T>> => {
   const waiting = new Map<number, PromiseWithResolvers<unknown>>();
@@ -108,9 +121,10 @@ export const connectRows = <T>(port: RowPort | WorkerPort): Required<RowSource<T
   port.start?.();
 
   return {
-    query: (query, signal) =>
-      ask({ type: "query", query: JSON.parse(JSON.stringify(query)) as GridQuery }, signal),
+    query: (query, signal) => ask({ type: "query", query: plain(query) }, signal),
     get: (ids, signal) => ask({ type: "get", ids: [...ids] }, signal),
+    locate: (ids, order, signal) =>
+      ask({ type: "locate", ids: [...ids], order: plain(order) }, signal),
     commit: (edits) => ask({ type: "commit", edits }),
     subscribe: (listener) => {
       listeners.add(listener);

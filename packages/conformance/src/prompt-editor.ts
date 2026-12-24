@@ -5,6 +5,7 @@ import {
   type Attachment,
   type AttachmentRejection,
   type InlineCompletionProvider,
+  type InlineCompletionRequest,
   type PromptOption,
   type ChangeDetails,
   type PromptValue,
@@ -16,6 +17,7 @@ import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
+import { pressToSpeak, startListening } from "./voice-input.ts";
 import { markSubmit } from "./prompt-input.ts";
 
 type Source =
@@ -34,7 +36,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
-  onRemoveQueued?: (id: string) => void;
+  onRemoveQueued?: (id: string, details: ChangeDetails) => void;
   onEditQueued?: (id: string) => void;
   onSendQueued?: (id: string) => void;
   onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
@@ -62,10 +64,16 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
-  onRemoveAttachment?: (id: string) => void;
+  onRemoveAttachment?: (id: string, details: ChangeDetails) => void;
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
+  transcribe?: (sound: Blob, duration: number) => Promise<string>;
+  dictate?: (sound: AsyncIterable<Blob>, signal: AbortSignal) => AsyncIterable<string>;
+  improve?: (
+    request: InlineCompletionRequest,
+    signal: AbortSignal,
+  ) => AsyncIterable<string> | Promise<string>;
   complete?: InlineCompletionProvider;
   completionDelay?: number;
   completionLabel?: (text: string) => string;
@@ -248,6 +256,12 @@ const menuItem = (name: string) =>
 const menuOf = (root: HTMLElement, text: string) =>
   root.querySelector<HTMLElement>(`[aria-label='Change or remove: ${text}']`)!;
 
+const improveButton = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".culmen-prompt-editor__improve")!;
+
+const improvement = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".culmen-prompt-editor__improvement");
+
 const textRects = (element: Element) => {
   const range = document.createRange();
   range.selectNodeContents(element);
@@ -269,6 +283,36 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     disposers.push(handle.dispose);
     const found = parts(container.querySelector<HTMLFormElement>("form.culmen-prompt-editor")!);
     return { ...found, update: handle.update };
+  };
+
+  const speak = (overrides: Partial<PromptEditorContract> = {}) => {
+    let next = Promise.withResolvers<string | undefined>();
+    let given: AbortSignal | undefined;
+    const found = live({
+      async *dictate(_, signal) {
+        given = signal;
+        for (;;) {
+          const text = await next.promise;
+          if (signal.aborted) return;
+          next = Promise.withResolvers();
+          if (text === undefined) return;
+          yield text;
+        }
+      },
+      ...overrides,
+    });
+    const { root, field } = found;
+    const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
+    const say = async (text: string | undefined, expected: string) => {
+      next.resolve(text);
+      await vi.waitFor(() => expect(shown(field)).toBe(expected));
+      await frame();
+    };
+    const begin = async () => {
+      await startListening(voice);
+      await vi.waitFor(() => expect(given?.aborted).toBe(false));
+    };
+    return { ...found, voice, say, begin, signal: () => given! };
   };
 
   afterEach(() => {
@@ -897,7 +941,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const remove = (name: string) =>
         handle.root.querySelector<HTMLElement>(`[aria-label='Remove ${name}']`)!;
       await userEvent.click(remove("b.txt"));
-      expect(onRemoveAttachment).toHaveBeenCalledWith("b.txt");
+      expect(onRemoveAttachment).toHaveBeenCalledWith(
+        "b.txt",
+        expect.objectContaining({ reason: "remove-press" }),
+      );
       expect(document.activeElement).toBe(remove("a.txt"));
       await userEvent.click(remove("a.txt"));
       await frame();
@@ -977,7 +1024,59 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await frame();
       expect(onAttach).toHaveBeenCalledTimes(2);
       expect(status!.textContent).toBe("");
-      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+      await vi.waitFor(() =>
+        expect(status!.textContent).toBe("The pasted text was attached as Pasted text 2.txt"),
+      );
+    });
+
+    test("puts a pasted text file back in the field", async () => {
+      const onRemoveAttachment = vi.fn();
+      const handle = live({
+        maxPasteLength: 20,
+        onRemoveAttachment,
+        onAttach: ([file]) =>
+          handle.update({
+            attachments: [
+              { id: "own", name: "Notes.txt", size: file!.size, type: "text/plain" },
+              { id: "paste", name: file!.name, size: file!.size, type: file!.type },
+            ],
+          }),
+      });
+      const { root, field } = handle;
+      await typeInto(field, "See ");
+      paste(field, { "text/plain": "a text that is longer than allowed" });
+      await frame();
+      expect(shown(field)).toBe("See ");
+      const shows = root.querySelectorAll<HTMLElement>(".culmen-attachments__show-text");
+      expect(shows).toHaveLength(1);
+      expect(shows[0]!.getAttribute("aria-label")).toBe("Show Pasted text.txt in the text field");
+      await expectNoViolations();
+      await userEvent.hover(shows[0]!);
+      await vi.waitFor(() => expect(document.querySelector(".culmen-tooltip")).not.toBeNull());
+      await pause(300);
+      await userEvent.click(shows[0]!);
+      expect(shown(field)).toBe("See a text that is longer than allowed");
+      expect(onRemoveAttachment).toHaveBeenCalledExactlyOnceWith(
+        "paste",
+        expect.objectContaining({ reason: "remove-press", event: expect.any(MouseEvent) }),
+      );
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("keeps formatting as Markdown only when people can format", async () => {
+      const html = '<p>Ship <b>it</b>, see <a href="https://a.test/">docs</a></p>';
+      const { field, update } = live({ formatting: true });
+      await userEvent.click(field);
+      await import("@culmen/core/engines/paste");
+      await frame();
+      paste(field, { "text/plain": "Ship it, see docs", "text/html": html });
+      await vi.waitFor(() => expect(shown(field)).toBe("Ship **it**, see [docs](https://a.test/)"));
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("");
+      update({ formatting: false });
+      paste(field, { "text/plain": "Ship it, see docs", "text/html": html });
+      await frame();
+      expect(shown(field)).toBe("Ship it, see docs");
     });
 
     test("checks a pasted text file against the limits like a dropped file", async () => {
@@ -1089,7 +1188,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.click(
         root.querySelector("[aria-label='Remove from the queue: Next question']")!,
       );
-      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith(
+        "one",
+        expect.objectContaining({ reason: "remove-press" }),
+      );
       expect(document.activeElement).toBe(field);
       await typeInto(field, "Not yet");
       const sent = onQueue.mock.calls.length;
@@ -1216,6 +1318,339 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor voice", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("puts what a person says at the caret", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({
+        defaultValue: ["Fix the."],
+        transcribe: async () => " upload retry ",
+        onValueChange,
+      });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{ArrowLeft}");
+      const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
+      await startListening(voice);
+      await expectNoViolations();
+      await userEvent.click(voice.querySelector("button")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Fix the upload retry."));
+      expect(onValueChange.mock.lastCall![1].reason).toBe("dictation");
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("shows words while a person speaks, corrects them and undoes them in one step", async () => {
+      const onValueChange = vi.fn();
+      const { field, voice, say, begin } = speak({
+        defaultValue: ["Fix the."],
+        onValueChange,
+      });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{ArrowLeft}");
+      await begin();
+      await say("um", "Fix the um.");
+      await say("", "Fix the.");
+      await say("up load", "Fix the up load.");
+      await say("upload retry", "Fix the upload retry.");
+      expect(onValueChange.mock.calls.map(([value, { reason }]) => [value[0], reason])).toEqual([
+        ["Fix the um.", "dictation"],
+        ["Fix the.", "dictation"],
+        ["Fix the up load.", "dictation"],
+        ["Fix the upload retry.", "dictation"],
+      ]);
+      expect(voice.contains(document.activeElement)).toBe(true);
+      await expectNoViolations();
+      await say(undefined, "Fix the upload retry.");
+      await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+      expect(document.activeElement).toBe(field);
+      await userEvent.keyboard("s");
+      expect(shown(field)).toBe("Fix the upload retrys.");
+      await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+      expect(shown(field)).toBe("Fix the upload retry.");
+      await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+      expect(shown(field)).toBe("Fix the.");
+    });
+
+    test("drops the words with the sound and brings back the text they replaced", async () => {
+      const { root, field, voice, say, begin, signal } = speak({
+        defaultValue: ["Ask ", { type: "mention", value: "ada", label: "Ada" }],
+      });
+      await userEvent.click(field);
+      await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+      await begin();
+      await say("Test", "Test");
+      await say("Test the retry", "Test the retry");
+      await userEvent.click(root.querySelector(".culmen-voice-input__discard")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Ask Ada mention"));
+      expect(signal().aborted).toBe(true);
+      expect(voice.dataset.status).toBe("idle");
+    });
+
+    test("puts the next words where the person was after a discard", async () => {
+      const { root, field, say, begin } = speak({ defaultValue: ["Fix the."] });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{ArrowLeft}");
+      await begin();
+      await say("um well", "Fix the um well.");
+      await userEvent.click(root.querySelector(".culmen-voice-input__discard")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Fix the."));
+      await begin();
+      await say("retry", "Fix the retry.");
+    });
+
+    test("leaves the caret alone when the words are corrected to nothing", async () => {
+      const { field, say, begin } = speak({ defaultValue: ["Fix the."] });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{ArrowLeft}");
+      await begin();
+      await say("um", "Fix the um.");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}No");
+      await say("", "NoFix the.");
+      await userEvent.keyboard("w ");
+      expect(shown(field)).toBe("Now Fix the.");
+    });
+
+    test("brings back the text it replaced when a person typed meanwhile", async () => {
+      const { root, field, say, begin } = speak({ defaultValue: ["Fix the loop"] });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{Shift>}{ArrowLeft>4/}{/Shift}");
+      await begin();
+      await say("retry", "Fix the retry");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}Now ");
+      await userEvent.click(root.querySelector(".culmen-voice-input__discard")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Now Fix the loop"));
+    });
+
+    test("takes out only the spoken words when a person typed meanwhile", async () => {
+      const { root, field, say, begin } = speak({ defaultValue: ["Fix"] });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}");
+      await begin();
+      await say("the retry", "Fix the retry");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}Now ");
+      await say("the retry and", "Now Fix the retry and");
+      await userEvent.click(root.querySelector(".culmen-voice-input__discard")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Now Fix"));
+    });
+
+    test.each([
+      ["then more", ["retry", "retry loop"], "Please Fix the retry loop"],
+      ["after another word", ["re", "retry"], "Please Fix the retry"],
+    ])("keeps earlier typing when a person says the selected word, %s", async (_, said, end) => {
+      const onValueChange = vi.fn();
+      const { field, say, begin } = speak({ defaultValue: ["Fix the retry"], onValueChange });
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}Please {End}{Shift>}{ArrowLeft>5/}{/Shift}");
+      await begin();
+      for (const text of said) await say(text, `Please Fix the ${text}`);
+      expect(shown(field)).toBe(end);
+      expect(onValueChange.mock.lastCall![0]).toEqual([end]);
+    });
+
+    test("keeps words the app refuses to take out", async () => {
+      const { say, begin } = speak({
+        onValueChange: (value, details) => {
+          if (value.join("") === "") details.cancel();
+        },
+      });
+      await begin();
+      await say("um", "um");
+      await say("", "um");
+      await say("the retry", "the retry");
+    });
+
+    test("keeps the last words the app accepted, however fast the next ones come", async () => {
+      const { field, voice } = speak({
+        async *dictate() {
+          yield* ["Fix", "Fix it", "Fix no", "Fix not", "Fix now"];
+        },
+        onValueChange: (value, details) => {
+          if (value.join("").includes("no")) details.cancel();
+        },
+      });
+      await pressToSpeak(voice);
+      await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+      expect(shown(field)).toBe("Fix it");
+    });
+
+    test("leaves the caret alone when the app refuses the words", async () => {
+      const { field, say, begin } = speak({
+        defaultValue: ["Fix"],
+        onValueChange: (value, details) => {
+          if (value.join("").length > 10) details.cancel();
+        },
+      });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}");
+      await begin();
+      await say("the", "Fix the");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}");
+      await say("the retry", "Fix the");
+      await userEvent.keyboard("No ");
+      expect(shown(field)).toBe("No Fix the");
+    });
+
+    test("stops when the app clears the prompt", async () => {
+      const { voice, say, begin, update } = speak({ value: ["Fix"], onValueChange: () => {} });
+      await begin();
+      update({ value: [] });
+      await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+      await say("late", "");
+    });
+
+    test("leaves the caret and the changes of a person who types meanwhile", async () => {
+      const { field, say, begin } = speak({ defaultValue: ["Fix"] });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}");
+      await begin();
+      await say("the retry", "Fix the retry");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Home}Now ");
+      await say("the retry and", "Now Fix the retry and");
+      await userEvent.keyboard("please ");
+      expect(shown(field)).toBe("Now please Fix the retry and");
+      await userEvent.keyboard("{Control>}{End}{/Control}{Backspace>3/}or");
+      await say("the retry and then test", "Now please Fix the retry or then test");
+    });
+
+    test("sending ends the dictation, and nothing late gets into the next prompt", async () => {
+      const onSubmit = vi.fn();
+      const { field, voice, say, begin, signal } = speak({ onSubmit });
+      await begin();
+      await say("Fix the retry", "Fix the retry");
+      await userEvent.click(field);
+      await userEvent.keyboard("{Enter}");
+      expect(onSubmit.mock.lastCall![1]).toBe("Fix the retry");
+      expect(signal().aborted).toBe(true);
+      await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+      await say("Fix the retry now", "");
+    });
+
+    test("keeps the words that arrived before the app failed", async () => {
+      const { field, voice } = speak({
+        async *dictate() {
+          yield "Fix the";
+          throw new Error("offline");
+        },
+      });
+      await pressToSpeak(voice);
+      await vi.waitFor(() => expect(voice.dataset.status).toBe("failed"));
+      expect(shown(field)).toBe("Fix the");
+    });
+  });
+
+  describe("PromptEditor improve", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("puts speech after what was last written while the focus is elsewhere", async () => {
+      const said = ["first", "second"];
+      const { root, field } = live({
+        defaultValue: ["draft"],
+        improve: async () => "A longer and better draft",
+        transcribe: async () => said.shift()!,
+      });
+      await userEvent.click(field);
+      await userEvent.click(improveButton(root));
+      await vi.waitFor(() => expect(shown(field)).toBe("A longer and better draft"));
+      const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
+      const speakAndRead = async (text: string) => {
+        await startListening(voice);
+        await userEvent.click(voice.querySelector("button")!);
+        (document.activeElement as HTMLElement).blur();
+        await vi.waitFor(() => expect(shown(field)).toBe(text));
+        await vi.waitFor(() => expect(voice.dataset.status).toBe("idle"));
+      };
+      await speakAndRead("A longer and better draft first");
+      await speakAndRead("A longer and better draft first second");
+    });
+
+    test("says when there is nothing to improve", async () => {
+      const onValueChange = vi.fn();
+      const { root } = live({
+        defaultValue: ["Draft"],
+        improve: async () => "Draft",
+        onValueChange,
+      });
+      await userEvent.click(improveButton(root));
+      await vi.waitFor(() =>
+        expect(improvement(root)!.textContent).toBe("There is nothing to improve"),
+      );
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    test("shows the better prompt as it is written, then replaces the prompt", async () => {
+      const { promise, resolve: finish } = Promise.withResolvers<void>();
+      const onValueChange = vi.fn();
+      const ada = { type: "mention", value: "ada", label: "Ada" };
+      const improve = vi.fn(async function* () {
+        yield "Ask [@Ada]";
+        await promise;
+        yield "(mention:ada) to review the retry";
+      });
+      const { root, field, status } = live({ defaultValue: ["ask ", ada], improve, onValueChange });
+      await userEvent.click(improveButton(root));
+      await vi.waitFor(() => expect(improvement(root)!.textContent).toBe("Ask [@Ada]"));
+      expect(improveButton(root).getAttribute("aria-label")).toBe("Stop improving");
+      expect(onValueChange).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(status!.textContent).toBe("Improving the prompt"));
+      await expectNoViolations();
+      finish();
+      await vi.waitFor(() => expect(improvement(root)!.dataset.status).toBe("done"));
+      expect(onValueChange).toHaveBeenCalledOnce();
+      expect(onValueChange.mock.lastCall![0]).toMatchObject(["Ask ", ada, " to review the retry"]);
+      expect(onValueChange.mock.lastCall![1].reason).toBe("improve");
+      await expectNoViolations();
+      await userEvent.click(root.querySelector(".culmen-prompt-editor__undo-improve")!);
+      expect(onValueChange.mock.lastCall![0]).toMatchObject(["ask ", ada]);
+      expect(improvement(root)).toBeNull();
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("stops when the prompt changes, is sent or the button is pressed", async () => {
+      const signals: AbortSignal[] = [];
+      const improve = (_: InlineCompletionRequest, signal: AbortSignal) => {
+        signals.push(signal);
+        return new Promise<string>((resolve) => {
+          signal.addEventListener("abort", () => resolve("Too late"));
+        });
+      };
+      const { root, field } = live({ defaultValue: ["Draft"], improve });
+      await userEvent.click(improveButton(root));
+      await userEvent.click(improveButton(root));
+      expect(signals[0]!.aborted).toBe(true);
+      await userEvent.click(improveButton(root));
+      await typeInto(field, "s");
+      expect(signals[1]!.aborted).toBe(true);
+      await userEvent.click(improveButton(root));
+      await typeInto(field, "{Enter}");
+      expect(signals[2]!.aborted).toBe(true);
+      await frame();
+      expect(shown(field)).toBe("");
+      expect(improvement(root)).toBeNull();
+      expect(improveButton(root).getAttribute("aria-disabled")).toBe("true");
+    });
+
+    test("keeps the prompt when it fails, and says so", async () => {
+      const { root, field, status } = live({
+        defaultValue: ["Draft"],
+        improve: () => Promise.reject(new Error("offline")),
+      });
+      await userEvent.click(improveButton(root));
+      const said = "The prompt could not be improved. Try again.";
+      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+      expect(improvement(root)!.textContent).toBe(said);
+      expect(shown(field)).toBe("Draft");
     });
   });
 

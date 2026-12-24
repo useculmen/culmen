@@ -11,8 +11,10 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { ScrollBody } from "../scroll-body.tsx";
 import type {
   AlertDialogActionsProps,
+  AlertDialogBodyProps,
   AlertDialogCloseProps,
   AlertDialogContentProps,
   AlertDialogRootProps,
@@ -55,6 +57,10 @@ export function Description({ className, children }: AlertDialogTextProps) {
       {children}
     </AlertDialogDescriptionPart>
   );
+}
+
+export function Body(props: AlertDialogBodyProps) {
+  return <ScrollBody {...props} part="culmen-alert-dialog__body" />;
 }
 
 export function Actions({ className, ...rest }: AlertDialogActionsProps) {

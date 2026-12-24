@@ -112,7 +112,8 @@
     }
   }
 
-  .culmen-attachments__item > .culmen-button.culmen-attachments__remove {
+  .culmen-attachments__item
+    > .culmen-button:is(.culmen-attachments__remove, .culmen-attachments__show-text) {
     --culmen-button-height: var(--culmen-space-6);
     --culmen-button-fg: var(--culmen-color-fg-muted);
 
@@ -120,6 +121,10 @@
     z-index: 1;
     grid-row: 1 / span 2;
     grid-column: 3;
+
+    .culmen-attachments__show-text ~ & {
+      grid-column: 4;
+    }
 
     @media (hover: hover) {
       &:hover:not(:disabled) {

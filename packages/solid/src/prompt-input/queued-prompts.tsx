@@ -1,14 +1,21 @@
 import { createSignal, flush, For, Show } from "solid-js";
-import { moveQueued, promptInputMessages, type QueuedPrompt } from "@culmen/core";
+import {
+  moveQueued,
+  promptInputMessages,
+  type ChangeDetails,
+  type QueuedPrompt,
+} from "@culmen/core";
 import { arrowDownIcon, arrowUpIcon, closeIcon, editIcon, sendIcon } from "@culmen/icons";
+import { changeFrom } from "../change.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu, type MenuAction } from "../menu/action-menu.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface QueuedPromptsProps {
   queue: readonly QueuedPrompt[];
   disabled?: boolean | undefined;
-  onRemove: ((id: string) => void) | undefined;
+  onRemove: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
   onEdit?: ((prompt: QueuedPrompt) => void) | undefined;
   onSend?: ((id: string) => void) | undefined;
   onOrderChange?: ((order: string[], event: Event) => boolean) | undefined;
@@ -16,6 +23,7 @@ export interface QueuedPromptsProps {
 
 export function QueuedPrompts(props: QueuedPromptsProps) {
   const { t } = useMessages(promptInputMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [moved, setMoved] = createSignal<{ order: string[]; text: string }>();
   const movedText = () => {
     const last = moved();
@@ -59,7 +67,8 @@ export function QueuedPrompts(props: QueuedPromptsProps) {
             id: "remove",
             label: t("promptInput.removeQueued"),
             icon: closeIcon,
-            onSelect: () => props.onRemove!(prompt.id),
+            onSelect: (event: Event) =>
+              props.onRemove!(prompt.id, changeFrom("remove-press", event)),
           },
         ]
       : []),
@@ -68,7 +77,7 @@ export function QueuedPrompts(props: QueuedPromptsProps) {
     props.onEdit !== undefined || (props.onOrderChange !== undefined && props.queue.length > 1);
   return (
     <>
-      <span class="culmen-prompt-input__queue-status" role="status">
+      <span class="culmen-prompt-input__queue-status" role="status" ref={speaker}>
         {props.queue.length > 0 ? t("promptInput.queued", { count: props.queue.length }) : ""}
         {movedText()}
       </span>
@@ -100,7 +109,9 @@ export function QueuedPrompts(props: QueuedPromptsProps) {
                         size="sm"
                         tooltip={false}
                         aria-label={t("promptInput.unqueue", { text: prompt().text })}
-                        onClick={() => props.onRemove?.(prompt().id)}
+                        onClick={(event) =>
+                          props.onRemove?.(prompt().id, changeFrom("remove-press", event))
+                        }
                       />
                     </Show>
                   }

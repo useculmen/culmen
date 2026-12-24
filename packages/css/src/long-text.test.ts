@@ -23,6 +23,7 @@ const freeText = {
   "artifact-panel":
     ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
   "request-inbox": ".culmen-request-inbox__title",
+  captions: ".culmen-captions__name, .culmen-captions__text span",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
@@ -36,9 +37,11 @@ const freeText = {
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",
+  "file-viewer": ".culmen-file-viewer__message",
   "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",
   handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__detail",
   gantt: ".culmen-gantt__name",
+  "flow-walkthrough": ".culmen-flow-walkthrough__name, .culmen-flow-walkthrough__title",
   funnel: ".culmen-funnel__label",
   heading: ".culmen-heading",
   highlight: ".culmen-highlight__mark",
@@ -52,6 +55,7 @@ const freeText = {
   listbox: ".culmen-field__label, .culmen-listbox__item",
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
+  markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
   "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
   plan: ".culmen-plan__title, .culmen-plan__label",
@@ -60,6 +64,7 @@ const freeText = {
   "request-form": ".culmen-request-form__title, .culmen-request-form__detail",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
+  prose: ".culmen-prose",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
   "run-timeline": ".culmen-run-timeline__title, .culmen-run-timeline__agent",

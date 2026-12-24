@@ -13,6 +13,7 @@ export default {
     "request-inbox",
     "button",
     "command-palette",
+    "conversation",
     "dialog",
     "empty",
     "heading",
@@ -20,6 +21,7 @@ export default {
     "kbd",
     "link-list",
     "live-region",
+    "message",
     "plan",
     "shortcut-list",
     "skeleton",
@@ -29,5 +31,6 @@ export default {
     "toast",
     "toggle",
     "toggle-group",
+    "tool-call",
   ],
 } as const satisfies BlockSpec;

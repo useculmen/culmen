@@ -64,11 +64,13 @@ export const LongContent: Story = {
         <Dialog.Content {...args} inline initialFocus="none">
           <Dialog.Title>Terms of use</Dialog.Title>
           <Dialog.Description>Read the terms before you accept them.</Dialog.Description>
-          {terms.map((term) => (
-            <p key={term} style={{ margin: 0 }}>
-              {term}
-            </p>
-          ))}
+          <Dialog.Body>
+            {terms.map((term) => (
+              <p key={term} style={{ margin: 0 }}>
+                {term}
+              </p>
+            ))}
+          </Dialog.Body>
           <Dialog.Actions>
             <Dialog.Close variant="outline">Decline</Dialog.Close>
             <Dialog.Close>Accept</Dialog.Close>

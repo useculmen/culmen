@@ -91,3 +91,8 @@ export * from "./media-viewer.ts";
 export * from "./message-feed.ts";
 export * from "./message.ts";
 export * from "./scope-switcher.ts";
+export * from "./flow-walkthrough.ts";
+export * from "./file-viewer.ts";
+export * from "./connection.ts";
+export * from "./captions.ts";
+export * from "./voice-session.ts";

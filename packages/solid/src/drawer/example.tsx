@@ -21,7 +21,9 @@ export function Example() {
           <Drawer.Title>Invoice 1041</Drawer.Title>
           <Drawer.Description>Paid on October 21, 2026</Drawer.Description>
         </Drawer.Header>
-        <p>Design review for Acme Studio, $1,555.00.</p>
+        <Drawer.Body>
+          <p>Design review for Acme Studio, $1,555.00.</p>
+        </Drawer.Body>
         <Drawer.Footer>
           <Drawer.Close variant="outline">Done</Drawer.Close>
         </Drawer.Footer>

@@ -1,4 +1,5 @@
 import {
+  Body,
   Close,
   Content,
   Description,
@@ -18,6 +19,7 @@ export const Drawer = {
   Header,
   Title,
   Description,
+  Body,
   Footer,
   Close,
 };

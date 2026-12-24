@@ -102,5 +102,5 @@ test("shows and keeps every value of a condition on text", async () => {
 test("does not announce an addition that was not taken", async () => {
   show({ value: queryBuilderFixture.defaultValue });
   await userEvent.click(document.querySelector<HTMLElement>(".culmen-query-builder__add")!);
-  expect(document.querySelector('[aria-live="polite"]')!.textContent).toBe("");
+  expect(document.querySelector(".culmen-query-builder__status")!.textContent).toBe("");
 });

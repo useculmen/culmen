@@ -52,7 +52,7 @@ test("an event that ends before it starts says so, and midnight ends the day", a
   await userEvent.keyboard("0800AM");
   await form.getByRole("button", { name: "Add event" }).click();
   await expect
-    .element(form.getByRole("alert"))
+    .element(form.getByRole("alert").filter({ hasText: /./ }))
     .toHaveTextContent("The event has to end after it starts.");
   await to().getByRole("spinbutton").first().click();
   await userEvent.keyboard("1200AM");

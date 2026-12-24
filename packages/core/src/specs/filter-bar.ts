@@ -30,6 +30,13 @@ export default defineSpec({
       holds: "The set filters, each with a field key, a condition and its values",
     },
   },
+  spoken: {
+    "The number of results changes": {
+      says: { holds: "The number of results" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-filter-bar" role="group" aria-label="Filters"><ul class="culmen-filter-bar__list" role="list"><li class="culmen-filter-bar__item" data-active><button class="culmen-button culmen-filter-bar__trigger" type="button" data-variant="outline" data-size="sm" aria-haspopup="dialog" aria-expanded="false"><span class="culmen-filter-bar__text">Status is Todo or Done</span></button><button class="culmen-button culmen-icon-button culmen-filter-bar__remove" type="button" data-variant="outline" data-size="sm" aria-label="Remove the Status filter"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></li><li class="culmen-filter-bar__item"><button class="culmen-button culmen-filter-bar__trigger" type="button" data-variant="outline" data-size="sm" aria-haspopup="dialog" aria-expanded="false"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#add"></use></svg><span class="culmen-filter-bar__text">Points</span></button></li><li class="culmen-filter-bar__item"><button class="culmen-button culmen-filter-bar__trigger" type="button" data-variant="outline" data-size="sm" aria-haspopup="dialog" aria-expanded="false"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#add"></use></svg><span class="culmen-filter-bar__text">Due</span></button></li></ul><button class="culmen-button culmen-filter-bar__clear" type="button" data-variant="ghost" data-size="sm"><span class="culmen-button__label">Clear filters</span></button><span class="culmen-filter-bar__count" role="status">12 results</span></div>',
     slots: {},

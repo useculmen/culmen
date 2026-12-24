@@ -99,7 +99,7 @@ export function FileUpload({
   status,
   onRetry,
   savedFiles = [],
-  onSavedFileRemove,
+  onRemoveSavedFile,
   onReject,
   prompt,
   browseLabel,
@@ -113,7 +113,7 @@ export function FileUpload({
     const row = event.currentTarget.closest("li")!;
     const root = row.closest(".culmen-file-upload")!;
     const beside = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("button");
-    flushSync(() => onSavedFileRemove?.(id, changeFrom("remove-press", event.nativeEvent)));
+    flushSync(() => onRemoveSavedFile?.(id, changeFrom("remove-press", event.nativeEvent)));
     if (row.isConnected) return;
     (beside ?? root.querySelector<HTMLElement>(".culmen-file-upload__trigger"))?.focus();
   };
@@ -180,7 +180,7 @@ export function FileUpload({
                   {saved.size !== undefined && (
                     <span className="culmen-file-upload__size">{formatFileSize(saved.size)}</span>
                   )}
-                  {onSavedFileRemove && (
+                  {onRemoveSavedFile && (
                     <button
                       className="culmen-file-upload__remove"
                       type="button"

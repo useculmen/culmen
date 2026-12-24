@@ -32,5 +32,13 @@ export const promptEditorMessages = {
   "promptEditor.list-numbers": "Numbered list",
   "promptEditor.quote": "Quote",
   "promptEditor.sendOptions": "More ways to send",
+  "promptEditor.nextPastedFile": "Pasted text {number}.txt",
+  "promptEditor.improve": "Improve prompt",
+  "promptEditor.stopImproving": "Stop improving",
+  "promptEditor.improving": "Improving the prompt",
+  "promptEditor.improved": "Prompt improved",
+  "promptEditor.improveUnchanged": "There is nothing to improve",
+  "promptEditor.improveFailed": "The prompt could not be improved. Try again.",
+  "promptEditor.undoImprove": "Undo",
   "promptEditor.pastedAsFile": "The pasted text was attached as {name}",
 } as const satisfies MessageGroup;
