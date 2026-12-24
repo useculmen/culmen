@@ -1,5 +1,26 @@
-import { Lexer, Marked, type Links, type Token, type Tokens } from "marked";
+import {
+  Hooks,
+  Lexer,
+  Marked,
+  type Links,
+  type Token,
+  type TokenizerExtension,
+  type Tokens,
+  type TokensList,
+} from "marked";
 import { keepEqual } from "./keep-equal.ts";
+import {
+  blockMathStart,
+  findBlockMath,
+  findInlineMath,
+  mathEnd,
+  maskMath,
+  scanMath,
+  type FoundMath,
+  type MarkdownMath,
+} from "./markdown-math.ts";
+
+export type { MarkdownMath } from "./markdown-math.ts";
 
 export interface MarkdownMention {
   type: "mention";
@@ -16,6 +37,7 @@ export interface MarkdownCitation {
 export type MarkdownInline =
   | MarkdownMention
   | MarkdownCitation
+  | MarkdownMath
   | { type: "text"; text: string }
   | { type: "strong" | "emphasis" | "delete"; children: MarkdownInline[] }
   | { type: "code"; text: string }
@@ -28,6 +50,8 @@ export type MarkdownBlock =
   | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: MarkdownInline[] }
   | { type: "paragraph" | "text"; children: MarkdownInline[] }
   | { type: "code"; language: string | null; text: string }
+  | { type: "diagram"; text: string; open?: true }
+  | MarkdownMath
   | { type: "quote"; children: MarkdownBlock[] }
   | {
       type: "list";
@@ -43,6 +67,11 @@ export type MarkdownBlock =
     }
   | { type: "rule" };
 
+export interface MarkdownOptions {
+  math?: boolean;
+  diagrams?: boolean;
+}
+
 const safeHref = (href: string): string | null => {
   try {
     const { protocol } = new URL(href);
@@ -53,6 +82,14 @@ const safeHref = (href: string): string | null => {
 };
 
 const aligns = { left: "start", center: "center", right: "end" } as const;
+
+const drawn = (token: Tokens.Generic) => {
+  const { type, text, source, display } = token;
+  const open = token["open"] ? ({ open: true } as const) : {};
+  return type === "diagram"
+    ? ({ type, text, ...open } as const)
+    : ({ type: "math", text, source, display, ...open } as const);
+};
 
 const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
   tokens.flatMap((token): MarkdownInline[] => {
@@ -67,6 +104,8 @@ const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
         return [{ type: "code", text: (token as Tokens.Codespan).text }];
       case "br":
         return [{ type: "break" }];
+      case "math":
+        return [drawn(token) as MarkdownMath];
       case "mention":
       case "citation": {
         const { type, id, label } = token as Tokens.Generic;
@@ -97,6 +136,8 @@ const inline = (tokens: readonly Token[] = []): MarkdownInline[] =>
     }
   });
 
+const fenceLanguage = (info: string | undefined) => info?.trim().split(/\s/)[0] || null;
+
 const block = (token: Token): MarkdownBlock[] => {
   switch (token.type) {
     case "heading": {
@@ -122,8 +163,11 @@ const block = (token: Token): MarkdownBlock[] => {
     }
     case "code": {
       const code = token as Tokens.Code;
-      return [{ type: "code", language: code.lang?.split(/\s/)[0] || null, text: code.text }];
+      return [{ type: "code", language: fenceLanguage(code.lang), text: code.text }];
     }
+    case "math":
+    case "diagram":
+      return [drawn(token)];
     case "blockquote":
       return [{ type: "quote", children: blocks((token as Tokens.Blockquote).tokens) }];
     case "list": {
@@ -175,43 +219,121 @@ const nestsDeeper = (value: unknown, left: number): boolean =>
     ? value.some((item) => nestsDeeper(item, left))
     : left === 0 || Object.values(value).some((item) => nestsDeeper(item, left - 1)));
 
-const emphasisLimit = 500;
+const markLimit = 500;
+
+const hasManyMarks = (source: string, math = false) =>
+  (source.match(math ? /\*+|_+|\$+|\\[([]/g : /\*+|_+/g)?.length ?? 0) > markLimit;
 
 const referencePattern = /^\[((?:\\[\s\S]|[^\\[\]])*)\]\((mention|cite):((?:\\[\s\S]|[^\\()])*)\)/;
 
 const unescape = (text: string) => text.replace(/\\([\s\S])/g, "$1");
 
-const { defaults } = new Marked({
-  extensions: [
-    {
-      name: "reference",
-      level: "inline",
-      tokenizer(source) {
-        const match = referencePattern.exec(source);
-        if (!match) return undefined;
-        const [raw, label = "", scheme, id = ""] = match;
-        const type = scheme === "cite" ? "citation" : "mention";
-        return { type, raw, id: unescape(id), label: unescape(label) };
-      },
-    },
-  ],
+const reference: TokenizerExtension = {
+  name: "reference",
+  level: "inline",
+  tokenizer(source) {
+    const match = referencePattern.exec(source);
+    if (!match) return undefined;
+    const [raw, label = "", scheme, id = ""] = match;
+    const type = scheme === "cite" ? "citation" : "mention";
+    return { type, raw, id: unescape(id), label: unescape(label) };
+  },
+};
+
+const mathToken = ({ length, ...math }: FoundMath, source: string) => ({
+  ...math,
+  raw: source.slice(0, length),
 });
 
+const inlineMath: TokenizerExtension = {
+  name: "inlineMath",
+  level: "inline",
+  start: (source) => source.indexOf("$"),
+  tokenizer(source, tokens) {
+    const math = findInlineMath(source, tokens.at(-1)?.raw);
+    return math && mathToken(math, source);
+  },
+};
+
+const mayBeOpen = (lexer: Lexer) => lexer instanceof BoundedLexer && lexer.isOpen;
+
+const blockMath: TokenizerExtension = {
+  name: "blockMath",
+  level: "block",
+  start(source) {
+    return blockMathStart(source, mayBeOpen(this.lexer));
+  },
+  tokenizer(source) {
+    const math = findBlockMath(source, mayBeOpen(this.lexer));
+    return math && mathToken(math, source);
+  },
+};
+
+const { defaults } = new Marked({ extensions: [reference] });
+
+const { defaults: mathDefaults } = new Marked({ extensions: [reference, inlineMath, blockMath] });
+
+const fenceMarker = /^ {0,3}(`{3,}|~{3,})/;
+
+const closesFence = (raw: string) => {
+  const marker = fenceMarker.exec(raw)?.[1];
+  const last = raw.trimEnd().split("\n").slice(1).at(-1)?.trim();
+  return marker === undefined || (last?.startsWith(marker) ?? false);
+};
+
+const drawnFence = (language: string | null, text: string, options: MarkdownOptions) => {
+  const name = language?.toLowerCase();
+  if (options.diagrams && name === "mermaid") return { type: "diagram", text } as const;
+  if (options.math && name === "math")
+    return { type: "math", text, source: text, display: true } as const;
+  return undefined;
+};
+
 class BoundedLexer extends Lexer {
-  constructor() {
-    super(defaults);
+  inlineSource = "";
+  readonly drawing: MarkdownOptions;
+  readonly isOpen: boolean;
+
+  constructor(drawing: MarkdownOptions, isOpen: boolean) {
+    super({ ...(drawing.math ? mathDefaults : defaults) });
+    this.drawing = drawing;
+    this.isOpen = isOpen;
+    if (!drawing.math) return;
+    this.options.hooks = Object.assign(new Hooks(), {
+      emStrongMask: (masked: string) => maskMath(this.inlineSource, masked),
+    });
   }
 
   override inlineTokens(source: string, tokens: Token[] = []): Token[] {
-    if ((source.match(/\*+|_+/g)?.length ?? 0) <= emphasisLimit)
+    if (!hasManyMarks(source, this.drawing.math)) {
+      this.inlineSource = source;
       return super.inlineTokens(source, tokens);
+    }
     tokens.push({ type: "text", raw: source, text: source });
+    return tokens;
+  }
+
+  override blockTokens(source: string, tokens?: Token[], clipped?: boolean): Token[];
+  override blockTokens(source: string, tokens?: TokensList, clipped?: boolean): TokensList;
+  override blockTokens(source: string, tokens: Token[] = [], clipped?: boolean): Token[] {
+    super.blockTokens(source, tokens, clipped);
+    for (const token of tokens) {
+      if (token.type !== "code") continue;
+      const fence = drawnFence(fenceLanguage(token["lang"]), token["text"], this.drawing);
+      if (fence)
+        Object.assign(token, fence, this.isOpen && !closesFence(token.raw) && { open: true });
+    }
     return tokens;
   }
 }
 
-const lex = (source: string, links: Links = {}) => {
-  const lexer = new BoundedLexer();
+const lex = (
+  source: string,
+  options: MarkdownOptions = {},
+  links: Links = {},
+  isStreaming = false,
+) => {
+  const lexer = new BoundedLexer(options, isStreaming);
   Object.assign(lexer.tokens.links, links);
   try {
     return lexer
@@ -222,7 +344,8 @@ const lex = (source: string, links: Links = {}) => {
   }
 };
 
-export const parseMarkdown = (source: string): MarkdownBlock[] => blocks(lex(source));
+export const parseMarkdown = (source: string, options?: MarkdownOptions): MarkdownBlock[] =>
+  blocks(lex(source, options));
 
 const openFence = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n?([\s\S]*)$/;
 
@@ -264,8 +387,8 @@ const findOpenReference = (
   return start < 0 ? undefined : { start, label: source.slice(start + 1).replace(/\\$/, "") };
 };
 
-const showOpenReference = (source: string) => {
-  const open = findOpenReference(source);
+const showOpenReference = (source: string, masked: string) => {
+  const open = findOpenReference(masked);
   if (!open) return source;
   const { start, label, target } = open;
   const isCitation =
@@ -276,22 +399,33 @@ const showOpenReference = (source: string) => {
   return isInCode ? source : source.slice(0, start) + (isCitation ? "" : unescape(label));
 };
 
-export const repairMarkdown = (source: string): string => {
-  let repaired = showOpenReference(source);
-  const read = repaired.replace(/`{3,}/g, "");
-  if ((read.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
-  const outsideCode = repaired.replace(/`[^`]*`/g, "");
+export const repairMarkdown = (source: string, { math = false }: MarkdownOptions = {}): string => {
+  const scan =
+    math && !hasManyMarks(source, true) ? scanMath(source) : { masked: source, open: undefined };
+  const isMathOpen = scan.open !== undefined;
+  let repaired = isMathOpen ? source + mathEnd : showOpenReference(source, scan.masked);
+  let read = isMathOpen
+    ? scan.masked.slice(0, scan.open)
+    : showOpenReference(scan.masked, scan.masked);
+  read = read.replace(/`{3,}/g, "");
+  if ((read.match(/`/g)?.length ?? 0) % 2 === 1) {
+    repaired += "`";
+    read += "`";
+  }
+  const outsideCode = read.replace(/`[^`]*`/g, "");
   for (const marker of ["**", "~~", "__"])
     if (outsideCode.split(marker).length % 2 === 0) repaired += marker;
   return repaired;
 };
 
-const unclosedFence = (source: string): MarkdownBlock | null => {
+const unclosedFence = (source: string, options: MarkdownOptions): MarkdownBlock | null => {
   const fence = openFence.exec(source);
   if (!fence) return null;
   const [, marker = "", info = "", body = ""] = fence;
   if (body.split("\n").some((line) => line.trim().startsWith(marker))) return null;
-  return { type: "code", language: info.trim().split(/\s/)[0] || null, text: body };
+  const language = fenceLanguage(info);
+  const fenced = drawnFence(language, body, options);
+  return fenced ? { ...fenced, open: true } : { type: "code", language, text: body };
 };
 
 export interface MarkdownSnapshot {
@@ -299,7 +433,7 @@ export interface MarkdownSnapshot {
   pending: readonly MarkdownBlock[];
 }
 
-export const createMarkdownStream = () => {
+export const createMarkdownStream = (options: MarkdownOptions = {}) => {
   let source = "";
   let offset = 0;
   let settled: MarkdownBlock[] = [];
@@ -314,9 +448,9 @@ export const createMarkdownStream = () => {
     }
     source = next;
     const tail = source.slice(offset);
-    const fence = done ? null : unclosedFence(tail);
+    const fence = done ? null : unclosedFence(tail, options);
     if (fence) return { settled, pending: [fence] };
-    const tokens = lex(tail, links);
+    const tokens = lex(tail, options, links, !done);
     const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
     if (last > 0) {
       const settling = tokens.slice(0, last);
@@ -336,12 +470,14 @@ export const createMarkdownStream = () => {
     }
     if (done) return { settled, pending: [] };
     const rest = source.slice(offset);
-    const open = unclosedFence(rest);
+    const open = unclosedFence(rest, options);
     if (open) return { settled, pending: [open] };
-    const repaired = repairMarkdown(rest);
+    const repaired = repairMarkdown(rest, options);
     return {
       settled,
-      pending: blocks(repaired === rest && last <= 0 ? tokens : lex(repaired, links)),
+      pending: blocks(
+        repaired === rest && last <= 0 ? tokens : lex(repaired, options, links, true),
+      ),
     };
   };
   return (next: string, done = false): MarkdownSnapshot => {
