@@ -1078,7 +1078,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(shows[0]!.getAttribute("aria-label")).toBe("Show Pasted text.txt in the text field");
       await expectNoViolations();
       await userEvent.hover(shows[0]!);
-      await vi.waitFor(() => expect(document.querySelector(".culmen-tooltip")).not.toBeNull());
+      await expect.poll(() => document.querySelector(".culmen-tooltip")).not.toBeNull();
       await pause(300);
       await userEvent.click(shows[0]!);
       expect(shown(field)).toBe("See a text that is longer than allowed");

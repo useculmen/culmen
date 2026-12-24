@@ -4,13 +4,15 @@ import { outline } from "@culmen/conformance/outline";
 import { sharedAnnouncer } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush, type Component } from "solid-js";
-import { afterEach, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { commands, userEvent } from "vitest/browser";
 import { pages } from "virtual:a2ui-pages";
 import { A2uiSurface, a2uiCatalogs } from "../a2ui-surface/a2ui-surface.tsx";
 import { culmenCatalogs, loadA2uiSpecs } from "./a2ui-catalog.tsx";
 
 const catalogs = { ...a2uiCatalogs, ...culmenCatalogs };
+
+beforeEach(() => commands.movePointerAway());
 
 afterEach(() => document.body.replaceChildren());
 
