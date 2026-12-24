@@ -15,6 +15,8 @@ const page = (components: readonly A2uiComponent[], data: A2uiValue = {}) =>
     { framework: "solid" },
   );
 
+const context = { true: true, false: false, null: null };
+
 test("says what it left out instead of writing a part that differs", () => {
   const { code, notes } = page([
     { id: "root", component: "Column", children: ["price", "map", "photo", "title"] },
@@ -135,4 +137,12 @@ test("writes no tag from the text or data of a surface", () => {
   );
   expect(code).toContain("\\u003c/script\\u003e\\u003c!--");
   expect(code).not.toMatch(/<\/script|<!--/);
+});
+
+test("writes a field whose name is also its value in full", () => {
+  const { code } = page([
+    { id: "root", component: "Button", child: "label", action: { event: { name: "go", context } } },
+    { id: "label", component: "Text", text: "Go" },
+  ]);
+  expect(code).toContain("{ true: true, false: false, null: null }");
 });

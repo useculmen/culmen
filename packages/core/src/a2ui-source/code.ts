@@ -38,8 +38,14 @@ export const printList = (items: readonly string[]) => enclose("[", items, "]");
 
 export const printObject = (fields: readonly string[]) => enclose("{", fields, "}");
 
+const wordValue = /^(?:true|false|null)$/;
+
 export const printFields = (fields: readonly (readonly [string, string])[]) =>
-  printObject(fields.map(([name, code]) => (code === name ? name : `${objectKey(name)}: ${code}`)));
+  printObject(
+    fields.map(([name, code]) =>
+      code === name && !wordValue.test(code) ? name : `${objectKey(name)}: ${code}`,
+    ),
+  );
 
 export const printType = (fields: readonly string[]) => enclose("{", fields, "}", ";");
 
