@@ -12,6 +12,7 @@ export default defineSpec({
     'A series with `axis: "end"` reads on a second axis at the right, and the legend says so. Both axes put 0 at the same height. `format` on a series writes its values and its axis.',
     "Each entry of `targets` is a dashed line with its label and value. The scale grows to include it, and the summary of the chart reads it out. Pie, donut, radar and radial charts leave out targets, second axes and a series' own kind.",
     "With `onPointPress`, a click or Enter gives the row and the series of the nearest value, and each value in the data table is a button that does the same.",
+    "The button that shows the data as a table is always there, because the table is how a screen reader reads each value. So an app does not need to add a table of its own for them.",
   ],
   parts: {
     root: { element: "figure" },
