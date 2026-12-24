@@ -47,6 +47,14 @@ import { Tabs } from "./tabs/index.ts";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
+import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
+import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
+import { DiffView } from "./diff-view/diff-view.tsx";
+import { diffHunks } from "@culmen/core";
+import type { StagedChange } from "@culmen/core/engines/operate";
+import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
+import { Handoff } from "./handoff/handoff.tsx";
+import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { Tree } from "./tree/index.ts";
 import { Toggle } from "./toggle/toggle.tsx";
 
@@ -144,8 +152,158 @@ const runTree = (props: Partial<RunTreeProps>) => (
     {...props}
   />
 );
+const artifactPanel = (props: Partial<ArtifactPanelProps>) => (
+  <ArtifactPanel
+    items={[
+      {
+        id: "a",
+        title: "Notes",
+        kind: "document",
+        versions: [{ version: 1 }, { version: 2 }, { version: 3 }],
+        views: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" },
+          { value: "changes", label: "Changes" },
+        ],
+      },
+    ]}
+    {...props}
+  >
+    {(now) => `${now.version} ${now.view}`}
+  </ArtifactPanel>
+);
+const panelPart = (selector: string) => (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(selector)!;
+const previousVersion = panelPart(".culmen-artifact-panel__step");
+const lastView = panelPart('[role="tab"]:last-of-type');
+const closePanel = panelPart(".culmen-artifact-panel__close");
+const twoLines = "@@ -9 +9 @@\n-one\n+two";
+const stagedLine: StagedChange = {
+  id: "change-1",
+  target: "a.txt",
+  key: diffHunks(twoLines)[0]!.key,
+  label: "Count further",
+  before: "one",
+  after: "two",
+  by: { kind: "agent", id: "a1" },
+  at: 0,
+  status: "open",
+  applied: false,
+  covered: false,
+  saving: false,
+};
+const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
+  container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
+
+const AnswerableDiff = ({
+  change,
+}: {
+  change: (ids: readonly string[], details: ChangeDetails) => void;
+}) => {
+  const [status, setStatus] = useState<StagedChange["status"]>("open");
+  const settle =
+    (next: StagedChange["status"]) => (ids: readonly string[], details: ChangeDetails) => {
+      change(ids, details);
+      if (!details.canceled) setStatus(next);
+    };
+  return (
+    <DiffView
+      patch={twoLines}
+      changes={[{ ...stagedLine, status }]}
+      onKeep={settle("kept")}
+      onUndo={settle("undone")}
+    />
+  );
+};
+
+const handoffDecline = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
 
 describeChanges([
+  {
+    name: "McpAppFrame",
+    reason: "app-request",
+    source: "programmatic",
+    act: async (container) => {
+      await expect
+        .poll(() => container.firstElementChild!.getAttribute("data-state"))
+        .toBe("ready");
+      container
+        .querySelector("iframe")!
+        .contentWindow!.postMessage({ jsonrpc: "2.0", method: "leave" }, "*");
+    },
+    shown: (container) => container.querySelector("iframe") !== null,
+    ...view((change) => (
+      <McpAppFrame
+        label="Forecast"
+        host={mcpAppFixture.host}
+        html={mcpAppProbe(`heard.leave = () => notify("ui/notifications/request-teardown");
+heard["ui/resource-teardown"] = (_, { id }) => send({ id, result: {} });
+start();`)}
+        onOpenChange={change}
+      />
+    )),
+  },
+  {
+    name: "Handoff status",
+    reason: "decline-press",
+    source: "mouse",
+    act: (container) => userEvent.click(handoffDecline(container)),
+    press: handoffDecline,
+    shown: text,
+    ...view((change) => <Handoff title="Sign in" from="Order agent" onStatusChange={change} />),
+  },
+  {
+    name: "DiffView fold",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: text,
+    ...view((change) => (
+      <DiffView
+        patch={twoLines}
+        newText={`${"same\n".repeat(8)}two\n`}
+        onOpenFoldsChange={change}
+      />
+    )),
+  },
+  ...(["keep", "undo"] as const).map((answer) => ({
+    name: `DiffView ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(answerButton(container, answer)),
+    press: (container: HTMLElement) => answerButton(container, answer),
+    shown: text,
+    ...view((change) => <AnswerableDiff change={change} />),
+  })),
+  {
+    name: "ArtifactPanel version",
+    reason: "previous-press",
+    source: "mouse",
+    act: (container) => userEvent.click(previousVersion(container)),
+    press: previousVersion,
+    shown: text,
+    ...view((change) => artifactPanel({ onVersionChange: change })),
+  },
+  {
+    name: "ArtifactPanel view",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(lastView(container)),
+    press: lastView,
+    shown: text,
+    ...view((change) => artifactPanel({ onViewChange: change })),
+  },
+  {
+    name: "ArtifactPanel open",
+    reason: "close-press",
+    source: "mouse",
+    act: (container) => userEvent.click(closePanel(container)),
+    press: closePanel,
+    shown: text,
+    ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
   {
     name: "TextField",
     ...typed,

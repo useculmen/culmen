@@ -58,6 +58,9 @@ import type runTimelineSpec from "@culmen/core/specs/run-timeline";
 import type treeSpec from "@culmen/core/specs/tree";
 import type runTreeSpec from "@culmen/core/specs/run-tree";
 import type messageFeedSpec from "@culmen/core/specs/message-feed";
+import type artifactPanelSpec from "@culmen/core/specs/artifact-panel";
+import type diffViewSpec from "@culmen/core/specs/diff-view";
+import type handoffSpec from "@culmen/core/specs/handoff";
 import type conversationSpec from "@culmen/core/specs/conversation";
 import type messageVersionsSpec from "@culmen/core/specs/message-versions";
 import type responseCompareSpec from "@culmen/core/specs/response-compare";
@@ -140,6 +143,9 @@ import type { RunTimelineProps } from "./run-timeline/types.ts";
 import type { TreeRootProps } from "./tree/types.ts";
 import type { RunTreeProps } from "./run-tree/types.ts";
 import type { MessageFeedProps } from "./message-feed/types.ts";
+import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
+import type { DiffViewProps } from "./diff-view/types.ts";
+import type { HandoffProps } from "./handoff/types.ts";
 import type { ReasoningProps } from "./reasoning/types.ts";
 import type { SourcesProps } from "./sources/types.ts";
 import type { AvatarGroupProps } from "./avatar-group/types.ts";
@@ -214,6 +220,9 @@ export type SpecDataMatchesProps = AllMatch<{
     typeof messageFeedSpec,
     Omit<MessageFeedProps<object>, "items" | "itemKey" | "children">
   >;
+  ArtifactPanel: Matches<typeof artifactPanelSpec, ArtifactPanelProps>;
+  DiffView: Matches<typeof diffViewSpec, DiffViewProps>;
+  Handoff: Matches<typeof handoffSpec, HandoffProps>;
   Reactions: Matches<typeof reactionsSpec, ReactionsProps>;
   PromptInput: Matches<typeof promptInputSpec, PromptInputProps>;
   Message: Matches<typeof messageSpec, MessageProps>;

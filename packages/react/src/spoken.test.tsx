@@ -1,15 +1,18 @@
-import { sharedAnnouncer } from "@culmen/core";
+import { sharedAnnouncer, type ArtifactStatus } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
+import { AgentPresence } from "./agent-presence/agent-presence.tsx";
 import { ApprovalRequest } from "./approval-request/approval-request.tsx";
+import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
 import type { ApprovalTargetStatus } from "./approval-request/types.ts";
 import { Chart } from "./chart/chart.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Message } from "./message/message.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -246,4 +249,64 @@ test("each step of a tour is read, and not when the tour closed before its turn"
     set(false);
   });
   expect(later.slice(1)).toEqual(["now: Allow bash?"]);
+});
+
+test("an agent that uses the page is read, and at the level quiet only what the person did", async () => {
+  const element = document.body.appendChild(document.createElement("button"));
+  const agent = { kind: "agent", id: "a", name: "Order agent" } as const;
+  const setUsing = show(false, (using) => (
+    <>
+      <AgentPresence agents={using ? [{ agent, element, status: "running" }] : []} />
+      <MessageVersions total={3} />
+    </>
+  ));
+  expect(await hear(() => setUsing(true))).toEqual(["whenever: Order agent is using this page"]);
+  setUsing(false);
+  sharedAnnouncer().setLevel("quiet");
+  const words = await hear(() => {
+    setUsing(true);
+    document.querySelector<HTMLElement>(".culmen-message-versions__next")!.click();
+  });
+  expect(words.slice(1)).toEqual(["next: Version 2 of 3"]);
+});
+
+test("an agent that stopped waiting is not read", async () => {
+  const element = document.body.appendChild(document.createElement("button"));
+  const agent = { kind: "agent", id: "a", name: "Buyer" } as const;
+  const setWaits = show(false, (waits) => (
+    <AgentPresence agents={waits ? [{ agent, element, status: "waiting" }] : []} />
+  ));
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setWaits(true);
+    await Promise.resolve();
+    setWaits(false);
+  });
+  expect(words).toEqual(["now: Allow bash?"]);
+});
+
+test("an artifact says each time that a version ends, also when it ends the same way again", async () => {
+  const set = show<ArtifactStatus>("writing", (status) => (
+    <ArtifactPanel
+      items={[
+        {
+          id: "plan",
+          title: "Plan",
+          kind: "document",
+          versions: [{ version: 1 }, { version: 2, status }],
+        },
+      ]}
+    >
+      Text
+    </ArtifactPanel>
+  ));
+  let heard: string[] = [];
+  for (const status of ["failed", "failed", "ready", "ready"] as const) {
+    await hear(() => set("writing"));
+    heard = await hear(() => set(status));
+  }
+  const texts = heard.map((line) => line.slice(line.indexOf(" ") + 1));
+  const failed = "Version 2 of Plan could not be finished";
+  const ready = "Version 2 of Plan is ready";
+  expect(texts).toEqual([failed, failed, ready, ready]);
 });
