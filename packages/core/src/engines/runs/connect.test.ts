@@ -412,3 +412,14 @@ test("waits before it asks again when the store gives no positions", async () =>
   expect(append).toHaveBeenCalledOnce();
   void log.close();
 });
+
+test("tells listeners when an event is stored", async () => {
+  const log = connect(createMemoryRunStore());
+  await isLive(log);
+  const unsent: number[] = [];
+  log.subscribe(() => unsent.push(log.unsent().length));
+  log.report(start);
+  await vi.waitFor(() => expect(unsent.at(-1)).toBe(0));
+  expect(unsent[0]).toBe(1);
+  void log.close();
+});

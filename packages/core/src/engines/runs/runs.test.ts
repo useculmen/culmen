@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { QuestionAnswer } from "../../agent-progress.ts";
 import {
+  applyRunEvent,
   createRunLog,
   openRequests,
   openTakeover,
@@ -455,4 +456,12 @@ test("a saved event of an unknown type leaves its run as it was", () => {
     status: "running",
     messages: [],
   });
+});
+
+test("keeps a comment once when it is applied again", () => {
+  const log = filled();
+  const anchor = { type: "message", messageId: "m" } as const;
+  const event = log.decide(ada, { id: "c", runId: "r", type: "comment", anchor, body: "Good" })!;
+  const again = applyRunEvent(log.state(), { ...event, seq: event.seq + 1 });
+  expect(again.runs.get("r")!.comments).toHaveLength(1);
 });

@@ -121,6 +121,7 @@ export function connectRunLog(
       const past = left.filter(({ position }) => position <= ledger.confirmed());
       for (const { key, position } of left) if (position > ledger.confirmed()) stored.add(key);
       if (past.length > 0) forget(past.map(({ event }) => event));
+      else if (left.length > 0) show([]);
     } catch (error) {
       if (!isProblem(error, "refused")) throw error;
       if (batch.length > 1) {
@@ -172,8 +173,8 @@ export function connectRunLog(
         for await (const { events, end } of store.read(ledger.confirmed(), signal)) {
           if (signal.aborted) return;
           const added = ledger.receive(events);
-          for (const event of events) stored.delete(runEventKey(event));
-          if (added.length > 0) show(added);
+          const isNews = events.filter((event) => !stored.delete(runEventKey(event))).length > 0;
+          if (added.length > 0 || isNews) show(added);
           isAnswered = true;
           attempt = 0;
           const isBehind = ledger.confirmed() < end;
