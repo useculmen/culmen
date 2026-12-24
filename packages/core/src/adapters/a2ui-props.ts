@@ -1,7 +1,14 @@
 import { dataType, isOverLimit, isRowValue, isSafeUrl, type DataSpec } from "../contract.ts";
 import { stateProps, type ComponentSpec, type StateSpec } from "../spec.ts";
 import type { A2uiMediaKind, A2uiNode } from "./a2ui.ts";
-import { isRecord, own, toA2uiBoolean, toA2uiText, type A2uiFields } from "./a2ui-values.ts";
+import {
+  isRecord,
+  own,
+  toA2uiBoolean,
+  toA2uiNumber,
+  toA2uiText,
+  type A2uiFields,
+} from "./a2ui-values.ts";
 
 export interface A2uiPropsHost {
   readonly node: A2uiNode;
@@ -22,18 +29,13 @@ const slotPaths = (specs: Specs): string[] =>
 export const a2uiSlots = (spec: Pick<ComponentSpec, "data">): readonly string[] =>
   slotPaths(spec.data ?? {});
 
-const finite = (value: unknown) => {
-  const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
-  return typeof number === "number" && Number.isFinite(number) ? number : undefined;
-};
-
 const texts = (value: unknown) =>
   (Array.isArray(value) ? value : [value])
     .filter((item) => item !== undefined && item !== null)
     .map(toA2uiText);
 
 const numbers = (value: unknown) =>
-  (Array.isArray(value) ? value : [value]).map(finite).filter((item) => item !== undefined);
+  (Array.isArray(value) ? value : [value]).map(toA2uiNumber).filter((item) => item !== undefined);
 
 const rows = (value: unknown) =>
   (Array.isArray(value) ? value : [])
@@ -53,7 +55,7 @@ const dataValue = (spec: DataSpec, value: unknown, path: string, host: A2uiProps
     case "content":
       return toA2uiText(value);
     case "number":
-      return finite(value);
+      return toA2uiNumber(value);
     case "boolean":
       return toA2uiBoolean(value);
     case "url":
@@ -70,7 +72,8 @@ const dataValue = (spec: DataSpec, value: unknown, path: string, host: A2uiProps
         throw new RangeError(`${path} takes ${dataType(spec)}, not ${value.length}.`);
       if (of === "string")
         return single && !Array.isArray(value) ? toA2uiText(value) : texts(value);
-      if (of === "number") return single && !Array.isArray(value) ? finite(value) : numbers(value);
+      if (of === "number")
+        return single && !Array.isArray(value) ? toA2uiNumber(value) : numbers(value);
       if (of === "row") return rows(value);
       return (Array.isArray(value) ? value : []).flatMap((item: unknown, index): unknown[] => {
         if (strings && typeof item === "string") return [item];
@@ -100,7 +103,7 @@ const stateValue = (type: string, value: unknown, several: boolean): unknown => 
     case "string":
       return toA2uiText(value);
     case "number":
-      return finite(value);
+      return toA2uiNumber(value);
     case "boolean":
     case 'boolean | "mixed"':
       return toA2uiBoolean(value);
