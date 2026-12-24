@@ -29,6 +29,7 @@ function Chats(props: { ask: AskModel }) {
   const chat = createMemo(() => chats.find(openId()));
   const title = createMemo(() => chat()?.title ?? "New chat");
   let main!: HTMLElement;
+  let hasChosen = false;
 
   const promptField = () => main.querySelector<HTMLElement>('.composer [role="textbox"]');
   const focusPrompt = () => promptField()?.focus();
@@ -133,7 +134,15 @@ function Chats(props: { ask: AskModel }) {
               items: chats.all.map(({ id, title: label }) => ({ value: id, label })),
             },
           ]}
-          onAction={(value) => open(value === newChat ? null : value)}
+          onAction={(value) => {
+            hasChosen = true;
+            open(value === newChat ? null : value);
+          }}
+          finalFocus={() => {
+            const next = hasChosen ? promptField() : undefined;
+            hasChosen = false;
+            return next;
+          }}
         />
         <Toaster class="toaster" side="top" align="end" />
       </AppShell.Root>

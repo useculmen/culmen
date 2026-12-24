@@ -107,6 +107,15 @@ test("a deleted chat comes back with Undo", async () => {
   await expect.element(page.getByText(/^Ferns, hostas and ivy/)).toBeVisible();
 });
 
+test("choosing a chat in the palette moves the focus to the prompt", async () => {
+  open("?chat=balcony");
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await page.getByRole("option", { name: "New chat" }).click();
+  await expect
+    .poll(() => document.activeElement?.closest(".composer")?.contains(document.activeElement))
+    .toBe(true);
+});
+
 test("a prompt queued with a file sends both once the response is done", async () => {
   open("?chat=balcony");
   await send("Plan a day");
