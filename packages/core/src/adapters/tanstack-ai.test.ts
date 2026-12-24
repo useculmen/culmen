@@ -102,6 +102,15 @@ describe("fromTanStackMessages", () => {
     ).toEqual([["waiting", { id: "p1" }], ["denied", undefined], ["failed", "Timed out"], true]);
   });
 
+  it("shows the reasoning of a structured answer once", () => {
+    const answer = { type: "structured-output", reasoning: "Weigh both" };
+    const thinking = { type: "thinking", content: "Weigh both" };
+    for (const parts of [[answer], [thinking, answer]])
+      expect(fromTanStackMessages([{ id: "a1", role: "assistant", parts }])[0]?.parts).toEqual([
+        { type: "reasoning", id: "a1:0", text: "Weigh both", streaming: false },
+      ]);
+  });
+
   it("keeps the files a person sent and a tool returned", () => {
     const image = { type: "image", source: { type: "url", value: "https://a.test/cat.png" } };
     const [sent, reply] = fromTanStackMessages([
