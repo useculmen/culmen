@@ -1,4 +1,6 @@
 @import "./icon-button.css";
+@import "./icon.css";
+@import "./live-region.css";
 
 @layer culmen.components {
   .culmen-conversation {
@@ -41,6 +43,29 @@
       content-visibility: auto;
       contain-intrinsic-block-size: auto var(--culmen-conversation-turn-size);
     }
+  }
+
+  .culmen-conversation__connection {
+    position: absolute;
+    inset-block-start: var(--culmen-space-3);
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 2 * var(--culmen-space-3));
+    margin: 0;
+    padding: var(--culmen-space-1) var(--culmen-space-3);
+    border-radius: var(--culmen-space-4);
+    background: var(--culmen-color-bg-surface);
+    box-shadow: var(--culmen-shadow-overlay);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-200);
+    line-height: var(--culmen-font-line-height-normal);
+    pointer-events: none;
+    translate: -50% 0;
   }
 
   .culmen-button.culmen-conversation__jump {

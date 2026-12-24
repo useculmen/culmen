@@ -8,7 +8,9 @@ import {
   type RequestRow,
   type ChangeDetails,
 } from "@culmen/core";
+import type { RunConnection } from "@culmen/core/engines/runs";
 import { changeFrom } from "../change.ts";
+import { ConnectionLine } from "../connection-line.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -24,6 +26,7 @@ export interface RequestInboxProps extends Omit<
   defaultValue?: string | null;
   onValueChange?: (value: string | null, details: ChangeDetails<RequestInboxChangeReason>) => void;
   empty?: JSX.Element;
+  connection?: RunConnection;
 }
 
 const steps: Record<string, (index: number, last: number) => number> = {
@@ -35,7 +38,16 @@ const steps: Record<string, (index: number, last: number) => number> = {
 
 export function RequestInbox(props: RequestInboxProps) {
   const { t } = useMessages(requestInboxMessages);
-  const rest = omit(props, "items", "value", "defaultValue", "onValueChange", "empty", "class");
+  const rest = omit(
+    props,
+    "items",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "empty",
+    "connection",
+    "class",
+  );
   const [own, setOwn] = createSignal<string | null>(untrack(() => props.defaultValue ?? null));
   const [focused, setFocused] = createSignal<string | null>();
   const [arrived, setArrived] = createSignal<{ count: number; title: string }>();
@@ -172,6 +184,7 @@ export function RequestInbox(props: RequestInboxProps) {
           </For>
         </ul>
       </Show>
+      <ConnectionLine class="culmen-request-inbox__connection" connection={props.connection} />
       <LiveRegion
         politeness="assertive"
         level="quiet"

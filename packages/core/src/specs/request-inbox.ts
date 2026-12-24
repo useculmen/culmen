@@ -22,6 +22,7 @@ export default defineSpec({
     'When the open request leaves `items`, the row that followed it opens, or the last row. `onValueChange` gets the reason "item-removed", and null when no row is left. A press has the reason "item-press".',
     "When the row with keyboard focus leaves, focus moves to the row that opens in its place, or to the empty text. When a request arrives while the empty text has focus, focus moves to its row. Focus anywhere else stays where it is.",
     "New requests are read before anything else: one by its title, several by how many there are.",
+    "Give `connection` the state of a connected run log: `live`, `catching-up` or `offline`. A line says so once it has lasted a second, so a short break shows nothing. It moves no focus and no row, and only going offline and coming back are announced.",
   ],
   parts: {
     root: { element: "div" },
