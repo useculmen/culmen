@@ -6,9 +6,21 @@ export default defineSpec({
   status: "beta",
   summary:
     "Announces a status message to screen readers when its text changes, without moving focus.",
+  behavior: [
+    "Scripted bindings send the text to one queue that the whole page shares, so two regions never talk over each other. A polite message waits for the one before it, and an assertive one goes first.",
+    "Code that has no element of its own calls `announce` from `@culmen/core`, which also takes a topic, a priority and the level of detail that a message needs.",
+    "Without JavaScript the element is a live region of its own.",
+  ],
   parts: { root: { element: "div" } },
   props: {
     politeness: { type: ["polite", "assertive"], default: "polite" },
+  },
+  spoken: {
+    "The text changes": {
+      says: { holds: "The text, before other messages when `politeness` is `assertive`" },
+      priority: "next",
+      level: "brief",
+    },
   },
   markup: {
     html: '<div class="culmen-live-region" aria-atomic="true"></div>',

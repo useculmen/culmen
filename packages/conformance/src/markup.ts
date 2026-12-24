@@ -131,11 +131,13 @@ export const structure = (root: Element): Structure => {
           : value;
   const walk = (element: Element): Structure => {
     const icon = importedIcon(element);
+    const spoken = element.matches(".culmen-live-region");
     return {
       tag: element.localName,
       attributes: Object.fromEntries(
         [...element.attributes]
           .filter(({ name }) => icon === undefined || name !== "viewBox")
+          .filter(({ name, value }) => name !== "aria-live" || !(value === "off" || spoken))
           .map(({ name, value }) => [name, normalize(element.localName, name, value)]),
       ),
       children: icon === undefined ? [...element.children].map(walk) : [namedUse(icon)],
