@@ -5,7 +5,7 @@
     padding-inline-end: 0;
     cursor: text;
 
-    &:has(> input:disabled) {
+    &:has(> .culmen-combobox__input:disabled) {
       opacity: 1;
       cursor: not-allowed;
 

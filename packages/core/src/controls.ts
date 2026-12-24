@@ -172,9 +172,10 @@ export function focusField(link: HTMLElement, field: string) {
   const target =
     document.getElementById(field) ??
     (link.closest("form") ?? document).querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
-  const control = target?.matches(focusable)
-    ? target
-    : (controlIn(target) ?? controlIn(target?.parentElement));
+  const control =
+    target?.matches(focusable) && target.checkVisibility()
+      ? target
+      : (controlIn(target) ?? controlIn(target?.parentElement));
   control?.focus();
   return control != null;
 }

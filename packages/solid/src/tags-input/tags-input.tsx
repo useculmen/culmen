@@ -156,6 +156,7 @@ export function TagsInput(props: TagsInputProps) {
             if (event.target === event.currentTarget) input.focus();
           }}
         >
+          <Show when={merged.name}>{(name) => <input type="hidden" name={name()} disabled />}</Show>
           <For each={tags()}>
             {(tag, index) => (
               <span class="culmen-combobox__chip">

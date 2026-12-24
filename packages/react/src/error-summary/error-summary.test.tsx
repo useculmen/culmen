@@ -1,7 +1,11 @@
 import "@culmen/css/error-summary.css";
+import "@culmen/css/file-upload.css";
+import "@culmen/css/tags-input.css";
 import { describeErrorSummary, errorSummaryFixture } from "@culmen/conformance/error-summary";
 import { afterEach, expect, test, vi } from "vitest";
 import { mount as show, mountWith } from "../story-support/mount.tsx";
+import { FileUpload } from "../file-upload/file-upload.tsx";
+import { TagsInput } from "../tags-input/tags-input.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
 import { ErrorSummary } from "./error-summary.tsx";
 
@@ -79,6 +83,32 @@ test("moves focus to the text of a number field, not to its Decrease button", ()
   const remove = show(<NumberField label="Seats" name="start" defaultValue={5} />, field);
   mount().querySelectorAll<HTMLAnchorElement>("a")[1]!.click();
   expect(document.activeElement).toBe(field.querySelector(".culmen-number-field__input"));
+  remove();
+});
+
+test.each([
+  [
+    "FileUpload",
+    ".culmen-file-upload__trigger",
+    (field: HTMLElement) => show(<FileUpload label="Contract" name="start" />, field),
+  ],
+  [
+    "TagsInput",
+    ".culmen-combobox__input",
+    (field: HTMLElement) => show(<TagsInput label="Topics" name="start" />, field),
+  ],
+  [
+    "TagsInput with a tag",
+    ".culmen-combobox__input",
+    (field: HTMLElement) =>
+      show(<TagsInput label="Topics" name="start" defaultValue={["css"]} />, field),
+  ],
+] as const)("moves focus to a %s by its name", (_name, part, draw) => {
+  const field = document.createElement("div");
+  document.body.append(field);
+  const remove = draw(field);
+  mount().querySelectorAll<HTMLAnchorElement>("a")[1]!.click();
+  expect(document.activeElement).toBe(field.querySelector(part));
   remove();
 });
 

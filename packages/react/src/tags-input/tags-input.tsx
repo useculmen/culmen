@@ -185,6 +185,7 @@ export function TagsInput({
             if (index >= 0) onTagKeyDown(event, index);
           }}
         >
+          {name && <input type="hidden" name={name} disabled />}
           {tags.map((tag, index) => (
             <Tag
               key={tags.indexOf(tag) === index ? tag : `${index},${tag}`}

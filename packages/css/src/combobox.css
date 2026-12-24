@@ -20,7 +20,7 @@
       outline-offset: var(--culmen-focus-ring-offset);
     }
 
-    &:has(input:disabled) {
+    &:has(.culmen-combobox__input:disabled) {
       opacity: 0.5;
     }
 
