@@ -59,7 +59,7 @@ export function describeTour(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
 
-  beforeAll(() => page.viewport(1280, 800));
+  beforeAll(() => page.viewport(1280, 640));
 
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
@@ -70,7 +70,7 @@ export function describeTour(render: Render, { scripted = true } = {}) {
   const mount = async (props: Partial<TourContract> = {}) => {
     const app = document.createElement("main");
     app.innerHTML =
-      '<h1>Issues</h1><button id="search">Find</button><div style="block-size: 90rem"></div><button id="create">Create</button>';
+      '<h1>Issues</h1><button id="search" style="color: canvastext; background: canvas">Find</button><div style="block-size: 90rem"></div><button id="create" style="color: canvastext; background: canvas">Create</button>';
     const host = document.createElement("div");
     document.body.append(app, host);
     scrollTo(0, 0);
@@ -144,6 +144,10 @@ export function describeTour(render: Render, { scripted = true } = {}) {
         expect(isOpen(card())).toBe(true);
         await press("Next");
         await expect.poll(() => distance("#create")).toBeLessThan(1);
+        const create = app.querySelector("#create")!;
+        await expect
+          .poll(() => create.getBoundingClientRect().bottom)
+          .toBeLessThanOrEqual(innerHeight);
         await press("Back");
         expect(heading()).toBe("Search");
         expect(card()!.contains(document.activeElement)).toBe(true);

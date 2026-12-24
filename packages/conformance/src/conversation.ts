@@ -199,9 +199,8 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
         expect(jump.textContent).toBe("");
         expect(drawnIcon(jump)).toBe("arrow-down");
         await userEvent.click(jump);
-        await frame();
+        await expect.poll(() => jump.hidden).toBe(true);
         expect(atEnd()).toBe(true);
-        expect(jump.hidden).toBe(true);
         expect(document.activeElement).toBe(viewport);
       });
     },

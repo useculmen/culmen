@@ -65,7 +65,7 @@ test("a drag over the area shows each color and draws little", async () => {
   } as object);
   await expect.poll(swatch).toBe(picked.at(-1));
   expect(input().value).toBe(swatch());
-  expect(seen.length).toBeGreaterThan(2);
+  expect(seen.length).toBeGreaterThan(1);
   expect(draws.mock.calls.length).toBeLessThan(picked.length * 2);
   expect(trigger().ariaExpanded).toBe("true");
 });

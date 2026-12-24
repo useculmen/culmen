@@ -247,7 +247,7 @@ const point = (type: string, x: number, y: number) =>
   new PointerEvent(type, {
     bubbles: true,
     cancelable: true,
-    pointerId: 1,
+    pointerId: 7,
     isPrimary: true,
     pointerType: "mouse",
     button: type === "pointermove" ? -1 : 0,
