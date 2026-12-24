@@ -223,9 +223,6 @@ export function DataGrid<T extends object>({
         onBlur={({ nativeEvent }) => view.onBlur(nativeEvent)}
         onPointerDown={({ nativeEvent }) => view.onPointerDown(nativeEvent)}
         onMouseDown={({ nativeEvent }) => view.onMouseDown(nativeEvent)}
-        onCopy={({ nativeEvent }) => view.onCopy(nativeEvent)}
-        onCut={({ nativeEvent }) => view.onCopy(nativeEvent)}
-        onPaste={({ nativeEvent }) => view.onPaste(nativeEvent)}
         onClick={({ nativeEvent }) => view.onClick(nativeEvent)}
         onDoubleClick={({ nativeEvent }) => view.onDoubleClick(nativeEvent)}
         onContextMenu={({ nativeEvent }) => view.onContextMenu(nativeEvent)}

@@ -6,6 +6,7 @@ export { watchScrollBody } from "./scroll-body.ts";
 export { ignoreEarlierEnter } from "./earlier-enter.ts";
 export { createDateReset, watchDateProblem } from "./date-problem.ts";
 export { closeTab } from "./tab-close.ts";
+export { watchClipboard } from "./focused-clipboard.ts";
 
 if (typeof document !== "undefined") sourceOf();
 
