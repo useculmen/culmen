@@ -51,7 +51,7 @@ const drawInline = (node: MarkdownInline): ReactNode => {
   if (node.type === "break") return <br />;
   if (node.type === "mention" || node.type === "citation")
     return <Reference type={node.type} id={node.id} label={node.label} />;
-  const content = <Inlines nodes={node.children} />;
+  const content = <KeptInlines nodes={node.children} />;
   if (node.type === "link") return node.href ? <a href={node.href}>{content}</a> : content;
   if (node.type === "strong") return <strong>{content}</strong>;
   if (node.type === "emphasis") return <em>{content}</em>;
@@ -62,7 +62,7 @@ const Inline = memo(function Inline({ node }: { node: MarkdownInline }) {
   return drawInline(node);
 });
 
-const Inlines = memo(function Inlines({ nodes }: { nodes: readonly MarkdownInline[] }) {
+export function Inlines({ nodes }: { nodes: readonly MarkdownInline[] }) {
   return (
     <>
       {nodes.map((node, index) => (
@@ -70,7 +70,9 @@ const Inlines = memo(function Inlines({ nodes }: { nodes: readonly MarkdownInlin
       ))}
     </>
   );
-});
+}
+
+const KeptInlines = memo(Inlines);
 
 const Code = ({ text, language }: { text: string; language: string | null }) => (
   <pre tabIndex={0}>
@@ -107,7 +109,7 @@ const cells = (
   <tr>
     {row.map((cell, index) => (
       <Tag key={index} data-align={align[index] ?? undefined}>
-        <Inlines nodes={cell} />
+        <KeptInlines nodes={cell} />
       </Tag>
     ))}
   </tr>
@@ -147,7 +149,7 @@ const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
         <Blocks nodes={node.children} />
       </blockquote>
     );
-  const content = <Inlines nodes={node.children} />;
+  const content = <KeptInlines nodes={node.children} />;
   if (node.type === "heading") {
     const Heading = `h${node.level}` as const;
     return <Heading>{content}</Heading>;

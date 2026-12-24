@@ -2,7 +2,6 @@ import { basename, dirname } from "node:path";
 import { expect, test } from "vitest";
 
 const notInReact = new Set([
-  "a2ui-surface",
   "file-viewer",
   "generative-markdown",
   "message-parts",
