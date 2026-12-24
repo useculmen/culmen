@@ -294,6 +294,14 @@ describe("Annotations while data changes", () => {
     await expect.poll(() => all("mark")).toHaveLength(1);
   });
 
+  test("leaves the resolved comments folded when the app passes them again", async () => {
+    const done = note("a", "Done", { resolved: true });
+    const { one, show } = mount({ current: "a" }, [done]);
+    one<HTMLDetailsElement>("resolved")!.open = false;
+    await show({ ...done });
+    expect(one<HTMLDetailsElement>("resolved")!.open).toBe(false);
+  });
+
   test("offers only what the app handles", async () => {
     dispose = render(
       () => <Annotations items={[note("a")]}>{paragraphs(annotatedText)}</Annotations>,
