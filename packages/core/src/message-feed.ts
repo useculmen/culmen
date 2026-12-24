@@ -1,3 +1,4 @@
+import { dateFormat } from "./date-format.ts";
 export type MessageTime = Date | number | string;
 
 export interface MessageWindow {
@@ -65,7 +66,7 @@ export const formatDay = (
     const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(distance, "day");
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   }
-  return new Intl.DateTimeFormat(locale, {
+  return dateFormat(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",

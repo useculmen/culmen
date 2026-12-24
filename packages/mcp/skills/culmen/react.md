@@ -4,7 +4,7 @@
 
 ## Setup
 
-- It needs React 19 and goes with `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`.
+- It needs React 19.3 or later and goes with `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`.
 - Every entry works from a server component, also one made of parts, such as `Dialog.Root`. A component that takes a callback needs a client component around it.
 - To let a router draw the links, wrap `Link` or `ButtonLink`, for example with `createLink` of TanStack Router. Both pass every other prop to their `<a>`.
 

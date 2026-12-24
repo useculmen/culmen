@@ -34,7 +34,7 @@ import type { MessageFeedProps } from "./types.ts";
 
 const spokenAtOnce = 3;
 
-class BeforeChange extends Component<{ run: () => void }> {
+class BeforeChange extends Component<{ of: object; run: () => void }> {
   override getSnapshotBeforeUpdate() {
     this.props.run();
     return null;
@@ -286,7 +286,7 @@ export function MessageFeed<T>({
           moveFocus(event);
         }}
       >
-        <BeforeChange run={feed.rememberTop} />
+        <BeforeChange of={range} run={feed.rememberTop} />
         <div
           ref={content}
           className="culmen-conversation__content"
