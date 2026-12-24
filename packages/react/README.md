@@ -1,6 +1,10 @@
 # @culmen/react
 
-Styled, accessible React components from [Culmen](https://github.com/useculmen/culmen). The package is not on npm yet. Browse the components at [ui.veksh.com/react](https://ui.veksh.com/react/).
+Styled, accessible React components from [Culmen](https://github.com/useculmen/culmen). It has every component of `@culmen/solid`, for React 19.3 and later. Browse them at [ui.veksh.com/react](https://ui.veksh.com/react/).
+
+```sh
+npm install @culmen/react @culmen/css @culmen/tokens @culmen/icons @culmen/core react react-dom
+```
 
 ```tsx
 import "@culmen/tokens/theme.css";
@@ -14,7 +18,13 @@ Render components inside an element with the `culmen` class, best on `<html>`. E
 
 ## Coding agents
 
-[ui.veksh.com/react/llms.txt](https://ui.veksh.com/react/llms.txt) lists every component that React has, each with a page that says when to use it and shows an example. The rules for building with Culmen are in [the skill](https://github.com/useculmen/culmen/blob/main/packages/mcp/skills/culmen/SKILL.md).
+This package ships docs that match the installed version, and a skill. `docs/llms.txt` lists every component that React has, each with a page that says when to use it and shows an example. `skills/culmen/SKILL.md` holds the rules for building with Culmen. To make your agent read them, add this to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```md
+## Culmen
+
+Culmen may be newer than your training data. Before you write code that uses `@culmen/*`, read `node_modules/@culmen/react/docs/llms.txt`, then the page in `node_modules/@culmen/react/docs/components/` for each component you use.
+```
 
 ## Router links
 

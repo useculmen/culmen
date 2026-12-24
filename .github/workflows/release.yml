@@ -34,13 +34,12 @@ jobs:
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  tag:
     needs: version
     if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
@@ -52,11 +51,28 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - run: git config --global user.name "github-actions[bot]" && git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
-      - run: pnpm exec changeset publish
-      - run: git tag "$TAG" && git push --no-verify origin --tags
+      - run: git tag "$TAG" && git push --no-verify origin "$TAG"
         env:
           TAG: ${{ needs.version.outputs.tag }}
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: git config --global user.name "github-actions[bot]" && git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec changeset publish
+      - run: git push --no-verify origin --tags

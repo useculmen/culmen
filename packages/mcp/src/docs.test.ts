@@ -49,10 +49,6 @@ describe("generated docs for React", () => {
         expect(source).toMatch(new RegExp(`\\b${name}\\b`));
     }
   });
-
-  test("do not say that the preview can be installed", () => {
-    expect(llmsTxt(catalog, "../skill/SKILL.md", "react")).toContain("is not on npm yet");
-  });
 });
 
 describe("generated docs", () => {
