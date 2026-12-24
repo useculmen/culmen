@@ -6,7 +6,6 @@ import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts";
 import { use, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { classes } from "../classes.ts";
-import { Content as DrawerContent, Root as DrawerRoot } from "../drawer/drawer.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { present } from "../present.ts";
 import { mergeRefs } from "../refs.ts";
@@ -28,6 +27,7 @@ import type {
   SidebarRootProps,
   SidebarTriggerProps,
 } from "./types.ts";
+import { useNarrowDrawer } from "./use-narrow-drawer.ts";
 
 export function Provider({
   open: givenOpen,
@@ -95,6 +95,7 @@ export function Root({
     useProvider("Sidebar.Root");
   const label = givenLabel ?? t("sidebar.label");
   const isDrawn = narrow && collapsible !== "none";
+  const drawer = useNarrowDrawer(isDrawn, openNarrow, () => setOpenNarrow(false));
   const panel = (
     <nav
       {...rest}
@@ -112,22 +113,17 @@ export function Root({
   );
   return (
     <CollapsibleContext value={collapsible}>
-      {isDrawn ? (
-        <DrawerRoot
+      {!isDrawn && panel}
+      {isDrawn && drawer.Loaded && (
+        <drawer.Loaded
           side={side === "start" ? "left" : "right"}
-          open={openNarrow}
-          onOpenChange={(next) => setOpenNarrow(next)}
+          open={drawer.open}
+          onOpenChange={setOpenNarrow}
+          label={label}
+          finalFocus={finalFocus}
         >
-          <DrawerContent
-            className="culmen-sidebar__drawer"
-            aria-label={label}
-            finalFocus={finalFocus}
-          >
-            {panel}
-          </DrawerContent>
-        </DrawerRoot>
-      ) : (
-        panel
+          {panel}
+        </drawer.Loaded>
       )}
     </CollapsibleContext>
   );

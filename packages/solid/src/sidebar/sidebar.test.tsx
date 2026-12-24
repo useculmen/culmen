@@ -10,7 +10,11 @@ import {
 } from "@culmen/conformance/sidebar";
 import { render } from "@solidjs/web";
 import type { ChangeDetails } from "@culmen/core";
+import { searchIcon } from "@culmen/icons";
+import { IconButton } from "../icon-button/icon-button.tsx";
 import { createSignal, flush, For, omit, Show, untrack } from "solid-js";
+import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { SidebarSections } from "./sections.tsx";
 import { Sidebar, useSidebar } from "./sidebar.tsx";
 
@@ -156,4 +160,79 @@ describeSidebarSections((props, container) => {
   }, container);
   flush();
   return dispose;
+});
+
+test("keeps the focus on an entry when the sidebar shrinks to icons and grows again", async () => {
+  const dispose = render(
+    () => (
+      <Sidebar.Provider style={{ "inline-size": "64rem" }}>
+        <Sidebar.Root collapsible="icon">
+          <Sidebar.MenuLink href="#inbox" icon="">
+            Inbox
+          </Sidebar.MenuLink>
+        </Sidebar.Root>
+      </Sidebar.Provider>
+    ),
+    document.body,
+  );
+  flush();
+  const link = document.querySelector<HTMLElement>("a")!;
+  link.focus();
+  for (const state of ["collapsed", "expanded"]) {
+    await userEvent.keyboard("{Control>}b{/Control}");
+    expect(document.querySelector<HTMLElement>(".culmen-sidebar")!.dataset["state"]).toBe(state);
+    expect(document.activeElement).toBe(link);
+  }
+  dispose();
+});
+
+const tooltip = () => document.querySelector('[role="tooltip"]:not([hidden])')?.textContent ?? null;
+
+test("names an entry by its own tooltip while only its icon shows", async () => {
+  const dispose = render(
+    () => (
+      <Sidebar.Provider style={{ "inline-size": "64rem" }}>
+        <Sidebar.Root collapsible="icon">
+          <Sidebar.MenuLink href="#inbox" icon="" tooltip="Inbox of the team">
+            Inbox
+          </Sidebar.MenuLink>
+        </Sidebar.Root>
+        <Sidebar.Trigger />
+      </Sidebar.Provider>
+    ),
+    document.body,
+  );
+  flush();
+  const link = document.querySelector<HTMLElement>("a")!;
+  expect(link.getAttribute("aria-label")).toBeNull();
+  await userEvent.click(document.querySelector<HTMLElement>(".culmen-sidebar__trigger")!);
+  expect(link.getAttribute("aria-label")).toBe("Inbox of the team");
+  await userEvent.hover(link);
+  await expect.poll(tooltip, { timeout: 2000 }).toBe("Inbox of the team");
+  await userEvent.keyboard("{Control>}b{/Control}");
+  await expect.poll(tooltip).toBeNull();
+  expect(link.getAttribute("aria-label")).toBeNull();
+  dispose();
+});
+
+test("leaves the wait for the next tooltip alone after an entry that shows none", async () => {
+  const dispose = render(
+    () => (
+      <Sidebar.Provider style={{ "inline-size": "64rem" }}>
+        <Sidebar.Root collapsible="icon">
+          <Sidebar.MenuLink href="#inbox">Inbox</Sidebar.MenuLink>
+        </Sidebar.Root>
+        <IconButton icon={searchIcon} aria-label="Search" />
+      </Sidebar.Provider>
+    ),
+    document.body,
+  );
+  flush();
+  await userEvent.hover(document.querySelector("a")!);
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await userEvent.hover(document.querySelector(".culmen-icon-button")!);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(tooltip()).toBeNull();
+  await expect.poll(tooltip, { timeout: 2000 }).toBe("Search");
+  dispose();
 });

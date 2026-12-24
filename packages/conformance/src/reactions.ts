@@ -185,7 +185,8 @@ export function describeReactions(render: Render, renderLive?: RenderLive) {
       await userEvent.click(mine!);
       update([{ ...reactionsFixture[0]!, by: ["Ada Reyes", "Ben Ito", "Cal Okoye"] }]);
       expect(document.activeElement).toBe(mine);
-      expect(mine!.textContent).toBe("👍4");
+      const shown = [...mine!.querySelectorAll('[aria-hidden="true"]:not([role])')];
+      expect(shown.map((part) => part.textContent)).toEqual(["👍", "4"]);
       update([]);
       expect(reactionsIn(root)).toEqual([]);
       expect(document.activeElement).toBe(add(root));

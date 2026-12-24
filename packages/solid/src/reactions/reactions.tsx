@@ -6,7 +6,6 @@ import {
   flush,
   For,
   omit,
-  onCleanup,
   Show,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -24,11 +23,11 @@ import {
   type ReactionChoice,
 } from "@culmen/core";
 import { emojiAddIcon, searchIcon } from "@culmen/icons";
-import { changeFrom, watchHint } from "@culmen/core/controls";
+import { changeFrom } from "@culmen/core/controls";
 import { callHandler } from "../change.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
+import { createHint } from "../icon-button/hint.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
-import type { IconTooltip } from "../icon-button/icon-tooltip.tsx";
 import { createLazyMenu } from "../lazy-menu.ts";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -40,33 +39,6 @@ export interface ReactionsProps extends Omit<
   choices?: readonly ReactionChoice[] | undefined;
   anyEmoji?: boolean | (() => Promise<readonly EmojiGroup[]>) | undefined;
   onReact?: ((change: ReactionChange, details: ChangeDetails) => void) | undefined;
-}
-
-function createHint(text: () => string) {
-  const [hint, setHint] = createSignal<{ Tip: typeof IconTooltip; anchor: HTMLElement }>();
-  let wanted = false;
-  let stop: (() => void) | undefined;
-  onCleanup(() => {
-    wanted = false;
-    stop?.();
-  });
-  const ref = (anchor: HTMLElement) => {
-    stop = watchHint(anchor, (shown) => {
-      wanted = shown;
-      if (!shown) return void setHint(undefined);
-      void import("../icon-button/icon-tooltip.tsx").then(({ IconTooltip: Tip }) => {
-        if (wanted) setHint({ Tip, anchor });
-      });
-    });
-  };
-  const view = () => (
-    <Show when={hint()} keyed>
-      {({ Tip, anchor }) => (
-        <Tip anchor={anchor} open onClose={() => setHint(undefined)} text={text()} />
-      )}
-    </Show>
-  );
-  return { ref, view };
 }
 
 export function Reactions(props: ReactionsProps) {

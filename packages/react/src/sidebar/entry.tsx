@@ -1,42 +1,28 @@
 "use client";
 
 import { sidebarMessages } from "@culmen/core";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { use, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { useContext, useMemo, type ReactNode, type Ref } from "react";
 import { classes } from "../classes.ts";
+import { useHint } from "../icon-button/hint.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { present } from "../present.ts";
+import { mergeRefs } from "../refs.ts";
 import { CollapsibleContext, useProvider } from "./sidebar-state.ts";
 import type { SidebarButtonProps, SidebarEntryProps, SidebarLinkProps } from "./types.ts";
 
-type Attributes = Record<string, unknown>;
+const beside = { side: "right", sideOffset: 8 } as const;
 
-interface HintedProps {
-  tooltip: string | undefined;
-  label: ReactNode;
-  attributes: Attributes;
-  render: (attributes: Attributes) => ReactElement;
-}
-
-function Hinted({ tooltip, label, attributes, render }: HintedProps) {
-  const { open, narrow } = useProvider("An entry");
-  const tip = tooltip ?? (typeof label === "string" ? label : undefined);
-  if (use(CollapsibleContext) !== "icon" || narrow || tip === undefined) return render(attributes);
-  return (
-    <Tooltip type="label" disabled={open}>
-      <TooltipTrigger
-        {...attributes}
-        render={(given) =>
-          render(open ? { ...given, "aria-labelledby": attributes["aria-labelledby"] } : given)
-        }
-      />
-      {!open && (
-        <TooltipContent className="culmen-tooltip" side="right" sideOffset={8}>
-          {tip}
-        </TooltipContent>
-      )}
-    </Tooltip>
-  );
+function useEntry<E extends HTMLElement>(
+  tooltip: string | undefined,
+  label: ReactNode,
+  ref: Ref<E> | undefined,
+) {
+  const { open, narrow, setOpenNarrow } = useProvider("An entry");
+  const isIconOnly = useContext(CollapsibleContext) === "icon" && !open && !narrow;
+  const text = tooltip ?? (typeof label === "string" ? label : undefined);
+  const { anchor, tip } = useHint<E>(isIconOnly ? text : undefined, beside);
+  const attach = useMemo(() => mergeRefs(anchor, ref), [anchor, ref]);
+  return { attach, tip, name: isIconOnly ? tooltip : undefined, narrow, setOpenNarrow };
 }
 
 function Inside({ icon, badge, unread, children }: SidebarEntryProps & { children: ReactNode }) {
@@ -66,32 +52,31 @@ export function MenuLink({
   className,
   children,
   onClick,
+  ref,
   ...rest
 }: SidebarLinkProps) {
-  const { narrow, setOpenNarrow } = useProvider("Sidebar.MenuLink");
+  const { attach, tip, name, narrow, setOpenNarrow } = useEntry(tooltip, children, ref);
   return (
-    <Hinted
-      tooltip={tooltip}
-      label={children}
-      attributes={{
-        ...rest,
-        className: classes("culmen-sidebar__entry", className),
-        "aria-current": current ? "page" : undefined,
-        "data-current": current ? "" : undefined,
-        "data-unread": unread ? "" : undefined,
-        onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+    <>
+      <a
+        aria-label={name}
+        {...rest}
+        ref={attach}
+        className={classes("culmen-sidebar__entry", className)}
+        aria-current={current ? "page" : undefined}
+        data-current={current ? "" : undefined}
+        data-unread={unread ? "" : undefined}
+        onClick={(event) => {
           onClick?.(event);
           if (narrow) setOpenNarrow(false);
-        },
-      }}
-      render={({ type: _type, ...attributes }) => (
-        <a {...attributes}>
-          <Inside icon={icon} badge={badge} unread={unread}>
-            {children}
-          </Inside>
-        </a>
-      )}
-    />
+        }}
+      >
+        <Inside icon={icon} badge={badge} unread={unread}>
+          {children}
+        </Inside>
+      </a>
+      {tip}
+    </>
   );
 }
 
@@ -103,31 +88,30 @@ export function MenuButton({
   className,
   children,
   onClick,
+  ref,
   ...rest
 }: SidebarButtonProps) {
-  const { narrow, setOpenNarrow } = useProvider("Sidebar.MenuButton");
+  const { attach, tip, name, narrow, setOpenNarrow } = useEntry(tooltip, children, ref);
   const opensMore = rest["aria-expanded"] !== undefined || rest["aria-haspopup"] !== undefined;
   return (
-    <Hinted
-      tooltip={tooltip}
-      label={children}
-      attributes={{
-        type: "button",
-        ...rest,
-        className: classes("culmen-sidebar__entry", className),
-        "data-unread": unread ? "" : undefined,
-        onClick: (event: MouseEvent<HTMLButtonElement>) => {
+    <>
+      <button
+        type="button"
+        aria-label={name}
+        {...rest}
+        ref={attach}
+        className={classes("culmen-sidebar__entry", className)}
+        data-unread={unread ? "" : undefined}
+        onClick={(event) => {
           onClick?.(event);
           if (narrow && !opensMore && !event.defaultPrevented) setOpenNarrow(false);
-        },
-      }}
-      render={(attributes) => (
-        <button {...attributes}>
-          <Inside icon={icon} badge={badge} unread={unread}>
-            {children}
-          </Inside>
-        </button>
-      )}
-    />
+        }}
+      >
+        <Inside icon={icon} badge={badge} unread={unread}>
+          {children}
+        </Inside>
+      </button>
+      {tip}
+    </>
   );
 }

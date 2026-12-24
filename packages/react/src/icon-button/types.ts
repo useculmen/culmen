@@ -1,5 +1,6 @@
 import type { IconSource } from "@culmen/icons";
 import type { ButtonProps } from "../button/types.ts";
+import type { TooltipSide } from "../tooltip/types.ts";
 
 export interface IconButtonProps extends Omit<
   ButtonProps,
@@ -10,7 +11,12 @@ export interface IconButtonProps extends Omit<
   tooltip?: string | false;
 }
 
-export interface IconTooltipProps {
+export interface HintPlacement {
+  side?: TooltipSide;
+  sideOffset?: number;
+}
+
+export interface IconTooltipProps extends HintPlacement {
   anchor: HTMLElement;
   open: boolean;
   onClose: () => void;

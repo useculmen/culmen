@@ -13,17 +13,13 @@ import {
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
-import {
-  Tooltip as UiTooltip,
-  TooltipContent as UiTooltipContent,
-  TooltipTrigger as UiTooltipTrigger,
-} from "@ui-sdk/solid/tooltip";
 import { sidebarMessages, createChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/sidebar";
-import { Drawer } from "../drawer/drawer.tsx";
+import { createHint } from "../icon-button/hint.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
 import { ActionMenu } from "../menu/action-menu.tsx";
+import { createNarrowDrawer } from "./load-drawer.ts";
 import { SectionHandleContext } from "./section-handle.ts";
 import { Select, Selection } from "./selection.tsx";
 
@@ -155,6 +151,7 @@ function Root(props: SidebarRootProps) {
   const rest = omit(merged, "side", "variant", "collapsible", "class", "children", "aria-label");
   const label = () => merged["aria-label"] ?? t("sidebar.label");
   const drawn = createMemo(() => state.narrow() && merged.collapsible !== "none");
+  const drawer = createNarrowDrawer(drawn, state.openNarrow, () => state.setOpenNarrow(false));
   return (
     <RootContext value={{ collapsible: () => merged.collapsible }}>
       <Show
@@ -174,31 +171,31 @@ function Root(props: SidebarRootProps) {
           </nav>
         }
       >
-        <Drawer.Root
-          side={merged.side === "start" ? "left" : "right"}
-          open={state.openNarrow()}
-          onOpenChange={(open) => state.setOpenNarrow(open)}
-        >
-          <Drawer.Content
-            class="culmen-sidebar__drawer"
-            aria-label={label()}
-            finalFocus={() => state.finalFocus()}
-          >
-            <nav
-              {...rest}
-              aria-label={label()}
-              id={state.panelId}
-              class={["culmen-sidebar", merged.class]}
-              data-side={merged.side}
-              data-variant="sidebar"
-              data-collapsible="none"
-              data-state="expanded"
-              data-narrow=""
+        <Show when={drawer.Loaded()} keyed>
+          {(NarrowDrawer) => (
+            <NarrowDrawer
+              side={merged.side === "start" ? "left" : "right"}
+              open={drawer.open()}
+              onOpenChange={(open) => state.setOpenNarrow(open)}
+              label={label()}
+              finalFocus={state.finalFocus}
             >
-              <div class="culmen-sidebar__panel">{merged.children}</div>
-            </nav>
-          </Drawer.Content>
-        </Drawer.Root>
+              <nav
+                {...rest}
+                aria-label={label()}
+                id={state.panelId}
+                class={["culmen-sidebar", merged.class]}
+                data-side={merged.side}
+                data-variant="sidebar"
+                data-collapsible="none"
+                data-state="expanded"
+                data-narrow=""
+              >
+                <div class="culmen-sidebar__panel">{merged.children}</div>
+              </nav>
+            </NarrowDrawer>
+          )}
+        </Show>
       </Show>
     </RootContext>
   );
@@ -382,68 +379,77 @@ function menuEntry(part: string, tag: "a" | "button") {
       "class",
       "current",
       "onClick",
+      "ref",
     );
-    const element = (attributes: Record<string, unknown>) => {
-      const icon = children(() => props.icon);
-      const badge = children(() => props.badge);
-      const forwarded = omit(attributes, ...(tag === "a" ? (["type"] as const) : []));
-      const own = merge(forwarded, {
-        get class() {
-          return ["culmen-sidebar__entry", props.class as string | undefined];
-        },
-        get "aria-current"() {
-          return props.current ? "page" : undefined;
-        },
-        get "data-current"() {
-          return props.current ? "" : undefined;
-        },
-        get "data-unread"() {
-          return props.unread ? "" : undefined;
-        },
-        onClick: (event: MouseEvent) => {
-          if (typeof props.onClick === "function") props.onClick(event);
-          const opensMore =
-            tag === "button" &&
-            (event.defaultPrevented ||
-              props["aria-expanded"] !== undefined ||
-              props["aria-haspopup"] !== undefined);
-          if (state.narrow() && !opensMore) state.setOpenNarrow(false);
-          if (typeof attributes.onClick === "function") attributes.onClick(event);
-        },
-      });
-      const inner = (
-        <>
-          <Show when={icon() !== undefined}>
-            <span class="culmen-sidebar__icon" aria-hidden="true">
-              {icon()}
-            </span>
-          </Show>
-          <span class="culmen-sidebar__label">{props.children}</span>
-          <Show when={badge() !== undefined}>
-            <span class="culmen-sidebar__badge">{badge()}</span>
-          </Show>
-          <Show when={props.unread}>
-            <span class="culmen-sidebar__unread" role="img" aria-label={t("sidebar.unread")} />
-          </Show>
-        </>
-      );
-      return tag === "a" ? (
-        <a {...(own as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>
-      ) : (
-        <button type="button" {...(own as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}>
-          {inner}
-        </button>
-      );
-    };
+    const hint = createHint(() => (iconOnly() ? tip() : undefined), {
+      side: "right",
+      sideOffset: 8,
+    });
+    const icon = children(() => props.icon);
+    const badge = children(() => props.badge);
+    const own = merge(rest, {
+      get "aria-label"() {
+        const given = props["aria-label"] as string | undefined;
+        return given ?? (iconOnly() ? props.tooltip : undefined);
+      },
+      get class() {
+        return ["culmen-sidebar__entry", props.class as string | undefined];
+      },
+      get "aria-current"() {
+        return props.current ? "page" : undefined;
+      },
+      get "data-current"() {
+        return props.current ? "" : undefined;
+      },
+      get "data-unread"() {
+        return props.unread ? "" : undefined;
+      },
+      onClick: (event: MouseEvent) => {
+        if (typeof props.onClick === "function") props.onClick(event);
+        const opensMore =
+          tag === "button" &&
+          (event.defaultPrevented ||
+            props["aria-expanded"] !== undefined ||
+            props["aria-haspopup"] !== undefined);
+        if (state.narrow() && !opensMore) state.setOpenNarrow(false);
+      },
+    });
+    const inner = (
+      <>
+        <Show when={icon() !== undefined}>
+          <span class="culmen-sidebar__icon" aria-hidden="true">
+            {icon()}
+          </span>
+        </Show>
+        <span class="culmen-sidebar__label">{props.children}</span>
+        <Show when={badge() !== undefined}>
+          <span class="culmen-sidebar__badge">{badge()}</span>
+        </Show>
+        <Show when={props.unread}>
+          <span class="culmen-sidebar__unread" role="img" aria-label={t("sidebar.unread")} />
+        </Show>
+      </>
+    );
     return (
-      <Show when={iconOnly() && tip() !== undefined} fallback={element(rest)}>
-        <UiTooltip type="label">
-          <UiTooltipTrigger {...rest} render={(attributes) => element(attributes)} />
-          <UiTooltipContent class="culmen-tooltip" side="right" sideOffset={8}>
-            {tip()}
-          </UiTooltipContent>
-        </UiTooltip>
-      </Show>
+      <>
+        {tag === "a" ? (
+          <a
+            {...(own as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
+            ref={[props.ref as JSX.Ref<HTMLAnchorElement>, hint.ref]}
+          >
+            {inner}
+          </a>
+        ) : (
+          <button
+            type="button"
+            {...(own as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}
+            ref={[props.ref as JSX.Ref<HTMLButtonElement>, hint.ref]}
+          >
+            {inner}
+          </button>
+        )}
+        {hint.view()}
+      </>
     );
   };
 }
