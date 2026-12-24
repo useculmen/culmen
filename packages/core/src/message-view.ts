@@ -49,10 +49,35 @@ export const sourcesIn = (parts: readonly MessagePart[]): readonly Source[] => {
   });
 };
 
+const tokens = /"(?:[^"\\]+|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g;
+
+const readableString = (token: string) => {
+  const plain = JSON.stringify(JSON.parse(token));
+  return /\p{Cf}/u.test(plain) ? token : plain;
+};
+
+const indentJson = (text: string) => {
+  let depth = 0;
+  let before = "";
+  let code = "";
+  for (const [token] of text.matchAll(tokens)) {
+    const closes = token === "}" || token === "]";
+    if (closes) depth -= 1;
+    const isEmpty = closes && (before === "{" || before === "[");
+    if (closes ? !isEmpty : before === "{" || before === "[" || before === ",")
+      code += `\n${"  ".repeat(depth)}`;
+    code += token === ":" ? ": " : token.startsWith('"') ? readableString(token) : token;
+    if (token === "{" || token === "[") depth += 1;
+    before = token;
+  }
+  return code;
+};
+
 export const readableJson = (text: string): { code: string; language?: "json" } => {
   if (!/^\s*[[{]/.test(text)) return { code: text };
   try {
-    return { code: JSON.stringify(JSON.parse(text), null, 2), language: "json" };
+    JSON.parse(text);
+    return { code: indentJson(text), language: "json" };
   } catch {
     return { code: text };
   }

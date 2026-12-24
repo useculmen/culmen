@@ -64,3 +64,28 @@ test("puts tool calls in a row together, and nothing drawn does not part them", 
   ).toEqual([["a", "b"], "t", ["c"]]);
   expect(sections.map(({ id }) => id)).toEqual(["a", "t", "c"]);
 });
+
+const codeOf = (text: string) => readableJson(text).code;
+
+test("shows JSON as the agent sent it", () => {
+  expect(codeOf('{"id":12345678901234567890,"to":"a","to":"b"}')).toBe(
+    '{\n  "id": 12345678901234567890,\n  "to": "a",\n  "to": "b"\n}',
+  );
+  expect(codeOf("[1.0, 1e400,-0]")).toBe("[\n  1.0,\n  1e400,\n  -0\n]");
+  expect(codeOf('{"b":1,"1":2,"__proto__":3}')).toBe(
+    '{\n  "b": 1,\n  "1": 2,\n  "__proto__": 3\n}',
+  );
+  expect(codeOf('{"a":"caf\\u00e9","b":"x\\u202ey"}')).toBe(
+    '{\n  "a": "café",\n  "b": "x\\u202ey"\n}',
+  );
+});
+
+test("indents JSON the way the browser does", () => {
+  const value = {
+    empty: [{}, [], ""],
+    nested: { list: [1, true, null, { deep: 'say "hi", {ok}: [a\\]\n' }] },
+  };
+  const expected = JSON.stringify(value, null, 2);
+  expect(readableJson(JSON.stringify(value)).code).toBe(expected);
+  expect(readableJson(JSON.stringify(value, null, "\t")).code).toBe(expected);
+});

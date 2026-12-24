@@ -10,7 +10,7 @@ export default defineSpec({
     "It takes the `parts` of a `ChatMessage`, which every adapter in `@culmen/core` fills, and draws each with the component for its kind. Parts keep their order, except that the sources come together at the end, and a page named twice shows once.",
     "A part with nothing in it yet draws nothing, so a Message with `streaming` shows its sign of work until the first word comes.",
     "Set `plain` for a prompt, so that it shows as the person typed it and not as Markdown.",
-    "A tool call shows its input, output, files and error when it is opened. Give `toolCall` to draw a call yourself, for example with ApprovalRequest while it waits for a person.",
+    "A tool call shows its input, output, files and error when it is opened. JSON is indented, with every number and key as the agent sent it. Give `toolCall` to draw a call yourself, for example with ApprovalRequest while it waits for a person.",
     "Two or more tool calls in a row fold into the line of a ToolCallGroup, and open from there. A call that waits for a person stays in view, and so does the call of yours that `toolCall` draws for it. A call that a person has open, or has the focus in, stays in view too when more calls join it.",
     "A message holds no times, so the line says how long the calls took only when `toolCallSeconds` gives it. It gets the calls of one line. `toolCallSeconds` from `@culmen/core/engines/runs` works it out from a run log.",
     "A picture, a sound and a video show in place. Any other file is a link, and so is a picture that does not load. With `onOpenFile`, pressing a picture or a file calls the app, for example to open a MediaViewer. An address that could run code is never used.",
