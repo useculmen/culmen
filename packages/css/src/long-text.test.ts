@@ -23,6 +23,7 @@ const freeText = {
   "artifact-panel":
     ".culmen-artifact-panel__title, .culmen-artifact-panel__kind, .culmen-artifact-panel__content",
   "request-inbox": ".culmen-request-inbox__title",
+  captions: ".culmen-captions__name, .culmen-captions__text span",
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
