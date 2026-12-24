@@ -76,6 +76,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
+import { VoiceInput } from "../voice-input/voice-input.tsx";
 import { AddMenu } from "./add-menu.tsx";
 import type { PromptTool } from "./add-list.tsx";
 import { Button } from "../button/button.tsx";
@@ -102,7 +103,8 @@ export type PromptEditorChangeReason =
   | "history"
   | "suggestion"
   | "emoji"
-  | "queue";
+  | "queue"
+  | "dictation";
 
 export interface PromptSendOption {
   id: string;
@@ -134,6 +136,7 @@ export interface PromptEditorProps
   onQueueOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
   onSteer?: ((value: PromptValue, text: string) => void) | undefined;
   whileStreaming?: "queue" | "steer";
+  transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
   tools?: readonly PromptTool[];
   activeTools?: readonly string[];
   defaultActiveTools?: readonly string[];
@@ -231,6 +234,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onQueueOrderChange",
     "onSteer",
     "whileStreaming",
+    "transcribe",
     "tools",
     "activeTools",
     "defaultActiveTools",
@@ -419,6 +423,17 @@ export function PromptEditor(props: PromptEditorProps) {
     return true;
   };
 
+  const dictate = async (sound: Blob, duration: number) => {
+    const text = (await merged.transcribe!(sound, duration)).trim();
+    if (text === "") return;
+    const at = place();
+    const flat = latest.map((part) => (typeof part === "string" ? part : "\uFFFC")).join("");
+    const before = /\S$/.test(flat.slice(0, at.start)) ? " " : "";
+    const after = /^[^\s.,;:!?)]/.test(flat.slice(at.end)) ? " " : "";
+    if (form.contains(document.activeElement)) controller.focus();
+    insert("dictation", `${before}${text}${after}`, at);
+  };
+
   const history = createInputHistory<PromptValue>({
     entries: () => merged.history,
     read: () => latest,
@@ -477,7 +492,13 @@ export function PromptEditor(props: PromptEditorProps) {
   const [Bar, setBar] = createSignal<Component<FormattingBarProps>>();
   const barId = createUniqueId();
   createEffect(
-    () => Boolean(merged.formatting || merged.emoji || merged.maxPasteLength !== undefined),
+    () =>
+      Boolean(
+        merged.formatting ||
+        merged.emoji ||
+        merged.transcribe ||
+        merged.maxPasteLength !== undefined,
+      ),
     (inserting) =>
       inserting
         ? controller.editor.subscribe(() => {
@@ -977,6 +998,13 @@ export function PromptEditor(props: PromptEditorProps) {
               />
             </Show>
             {merged.end}
+            <Show when={merged.transcribe}>
+              <VoiceInput
+                class="culmen-prompt-editor__voice"
+                disabled={merged.disabled}
+                onRecord={dictate}
+              />
+            </Show>
             <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
               <ActionMenu
                 class="culmen-prompt-editor__send-options"

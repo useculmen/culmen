@@ -4,6 +4,7 @@
 @import "./menu.css";
 @import "./model-picker.css";
 @import "./toolbar.css";
+@import "./voice-input.css";
 
 @layer culmen.components {
   .culmen-prompt-editor {

@@ -221,6 +221,15 @@ export const Tools: Story = {
   },
 };
 
+export const Speak: Story = {
+  args: {
+    defaultValue: ["make upload retry better"],
+    maxPasteLength: 2000,
+    formatting: true,
+    transcribe: async () => "and add a test for the longest wait",
+  },
+};
+
 export const ChangeTheQueue: Story = {
   args: { streaming: true, onQueue: fn(), onSteer: fn(), onSendQueued: fn() },
   render: (args) => {

@@ -16,6 +16,7 @@ import { expectNoAxeViolations as expectNoViolations } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands as browserCommands, server, userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
+import { startListening } from "./voice-input.ts";
 import { markSubmit } from "./prompt-input.ts";
 
 type Source =
@@ -66,6 +67,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
+  transcribe?: (sound: Blob, duration: number) => Promise<string>;
   complete?: InlineCompletionProvider;
   completionDelay?: number;
   completionLabel?: (text: string) => string;
@@ -1274,6 +1276,30 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor voice", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("puts what a person says at the caret", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({
+        defaultValue: ["Fix the."],
+        transcribe: async () => " upload retry ",
+        onValueChange,
+      });
+      await userEvent.click(field);
+      await userEvent.keyboard("{End}{ArrowLeft}");
+      const voice = root.querySelector<HTMLElement>(".culmen-voice-input")!;
+      await startListening(voice);
+      await expectNoViolations();
+      await userEvent.click(voice.querySelector("button")!);
+      await vi.waitFor(() => expect(shown(field)).toBe("Fix the upload retry."));
+      expect(onValueChange.mock.lastCall![1].reason).toBe("dictation");
+      expect(document.activeElement).toBe(field);
     });
   });
 
