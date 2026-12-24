@@ -385,6 +385,12 @@ const rows = () =>
 
 const search = () => document.querySelector<HTMLInputElement>('[role="combobox"]')!;
 
+const enter = { key: "Enter", bubbles: true, cancelable: true };
+
+const readAnswer = () => new Promise((resolve) => setTimeout(resolve, 600));
+
+const askRow = () => document.querySelector<HTMLElement>('[role="option"]:not([hidden])')!;
+
 test("turns words into an action that runs only once the person chooses it", async () => {
   const { operator, title, model } = askFor(() =>
     Promise.resolve([{ name: "rename", input: { title: "Atlas" } }]),
@@ -399,6 +405,7 @@ test("turns words into an action that runs only once the person chooses it", asy
     { tools: [{ name: "rename" }, { name: "send" }] },
   ]);
   expect(title()).toBe("Apollo");
+  await readAnswer();
   await userEvent.keyboard("{Enter}");
   await expect.poll(title).toBe("Atlas");
   await expect.poll(palette).toBeNull();
@@ -417,13 +424,38 @@ test("does not run on the press that asked", async () => {
   const { title } = askFor(() => Promise.resolve([{ name: "rename", input: { title: "Atlas" } }]));
   await userEvent.type(search(), "call it atlas");
   await expect.poll(rows).toEqual(["Ask for: call it atlas"]);
-  await userEvent.dblClick(document.querySelector('[role="option"]:not([hidden])')!);
+  await userEvent.dblClick(askRow());
   await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
-  const init = { key: "Enter", bubbles: true, cancelable: true };
-  search().dispatchEvent(new KeyboardEvent("keydown", { ...init, repeat: true }));
+  await readAnswer();
+  search().dispatchEvent(new KeyboardEvent("keydown", { ...enter, repeat: true }));
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect([title(), rows()]).toEqual(["Apollo", ["Rename it: “Atlas”"]]);
-  search().dispatchEvent(new KeyboardEvent("keydown", init));
+  search().dispatchEvent(new KeyboardEvent("keydown", enter));
+  await expect.poll(title).toBe("Atlas");
+});
+
+test.each([
+  ["key", () => search().dispatchEvent(new KeyboardEvent("keydown", enter))],
+  ["click", () => askRow().click()],
+])("ignores a %s that lands just as the answer shows", async (_, press) => {
+  const slow = Promise.withResolvers<readonly ToolCall[]>();
+  const { title } = askFor(() => slow.promise);
+  await userEvent.type(search(), "call it atlas{Enter}");
+  await expect.poll(status).toBe("Finding the right action");
+  const shown = new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (rows()[0] !== "Rename it: “Atlas”") return;
+      observer.disconnect();
+      press();
+      resolve();
+    });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  });
+  slow.resolve([{ name: "rename", input: { title: "Atlas" } }]);
+  await shown;
+  await readAnswer();
+  expect([title(), rows()]).toEqual(["Apollo", ["Rename it: “Atlas”"]]);
+  press();
   await expect.poll(title).toBe("Atlas");
 });
 
@@ -439,6 +471,7 @@ test("closes before an action with consequences asks the person", async () => {
   const { asked, send, model } = askFor(() => Promise.resolve([{ name: "send", input: {} }]));
   await userEvent.type(search(), "send this off{Enter}");
   await expect.poll(rows).toEqual(["Send it"]);
+  await readAnswer();
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => model.onResults.mock.calls.length).toBe(1);
   expect(asked).toHaveBeenCalledExactlyOnceWith(expect.anything(), null);

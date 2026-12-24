@@ -172,10 +172,13 @@ const lowestScore = 0.001;
 
 const askKey = "culmen-ask";
 
+const readingTime = 500;
+
 interface Asked {
   words: string;
   status: "loading" | "unknown" | "error" | "found";
   wanted?: WantedActions;
+  at: number;
 }
 
 const score = (item: { label: string; keywords?: string[] }, query: string) =>
@@ -338,8 +341,8 @@ export function CommandPalette(props: CommandPaletteProps) {
   const ask = async (model: CommandPaletteModel, wantedWords: string) => {
     stopAsking();
     const { signal } = (asking = new AbortController());
-    const settle = (next: Omit<Asked, "words">) => {
-      if (!signal.aborted) setAsked({ ...next, words: wantedWords });
+    const settle = (next: Omit<Asked, "words" | "at">) => {
+      if (!signal.aborted) setAsked({ ...next, words: wantedWords, at: performance.now() });
     };
     settle({ status: "loading" });
     try {
@@ -371,7 +374,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   });
   const pressAsk = (event: Event | undefined) => {
     const model = merged.model!;
-    const { status: state, wanted } = answer() ?? {};
+    const { status: state, wanted, at = 0 } = answer() ?? {};
     if (state === "loading") return false;
     if (!wanted) {
       void ask(model, words());
@@ -380,7 +383,8 @@ export function CommandPalette(props: CommandPaletteProps) {
     const isSamePress =
       (event instanceof KeyboardEvent && event.repeat) ||
       (event instanceof MouseEvent && event.detail > 1);
-    if (isSamePress) return false;
+    const isUnread = (event?.timeStamp ?? performance.now()) - at < readingTime;
+    if (isSamePress || isUnread) return false;
     setTimeout(async () => model.onResults?.(await wanted.run()));
     return true;
   };
