@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { documentEditorMessages, matchesPromptOption } from "@culmen/core";
-import type { DocumentCommand, DocumentEditorHandle } from "@culmen/core/engines/document";
+import type { DocumentEditorHandle } from "@culmen/core/engines/document";
+import { documentInserts, type DocumentInsertName } from "@culmen/core/engines/document-session";
 import {
   codeIcon,
   imageIcon,
@@ -23,7 +24,6 @@ import {
 } from "@ui-sdk/solid/trigger-menu";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { blockName } from "./block-name.ts";
 
 export interface InsertMenuProps {
   handle: DocumentEditorHandle;
@@ -31,12 +31,20 @@ export interface InsertMenuProps {
   onImage: () => void;
 }
 
-interface Insert {
-  value: string;
-  label: string;
-  icon: IconSource;
-  command: DocumentCommand | null;
-}
+const icons: Record<DocumentInsertName, IconSource> = {
+  heading1: headingIcon,
+  heading2: headingIcon,
+  heading3: headingIcon,
+  paragraph: typographyIcon,
+  bullet: listIcon,
+  ordered: listNumbersIcon,
+  task: taskIcon,
+  table: tableIcon,
+  image: imageIcon,
+  quote: quoteIcon,
+  code: codeIcon,
+  rule: removeIcon,
+};
 
 const statusDelay = 350;
 
@@ -55,54 +63,7 @@ function Settled(props: { text: string }) {
 
 export function InsertMenu(props: InsertMenuProps) {
   const { t } = useMessages(documentEditorMessages);
-  const inserts = createMemo((): readonly Insert[] => {
-    const image: Insert = {
-      value: "image",
-      label: t("documentEditor.image"),
-      icon: imageIcon,
-      command: null,
-    };
-    if (props.isTable) return [image];
-    return [
-      ...(["heading1", "heading2", "heading3", "paragraph"] as const).map((block) => ({
-        value: block,
-        label: blockName(block, t),
-        icon: block === "paragraph" ? typographyIcon : headingIcon,
-        command: { type: "block", block } as const,
-      })),
-      ...(["bullet", "ordered", "task"] as const).map((list) => ({
-        value: list,
-        label: t(`documentEditor.${list}`),
-        icon: { bullet: listIcon, ordered: listNumbersIcon, task: taskIcon }[list],
-        command: { type: "list", list } as const,
-      })),
-      {
-        value: "table",
-        label: t("documentEditor.newTable"),
-        icon: tableIcon,
-        command: { type: "table" },
-      },
-      image,
-      {
-        value: "quote",
-        label: t("documentEditor.quote"),
-        icon: quoteIcon,
-        command: { type: "quote" },
-      },
-      {
-        value: "code",
-        label: blockName("code", t),
-        icon: codeIcon,
-        command: { type: "block", block: "code" },
-      },
-      {
-        value: "rule",
-        label: t("documentEditor.rule"),
-        icon: removeIcon,
-        command: { type: "rule" },
-      },
-    ];
-  });
+  const inserts = createMemo(() => documentInserts(props.isTable, t));
   return (
     <TriggerMenu
       editor={props.handle.editor}
@@ -135,7 +96,12 @@ export function InsertMenu(props: InsertMenuProps) {
                       value={insert().value}
                       label={insert().label}
                     >
-                      <Icon class="culmen-menu__icon" icon={insert().icon} size="sm" decorative />
+                      <Icon
+                        class="culmen-menu__icon"
+                        icon={icons[insert().value]}
+                        size="sm"
+                        decorative
+                      />
                       {insert().label}
                     </TriggerMenuItem>
                   )}

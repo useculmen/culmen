@@ -1,8 +1,12 @@
 import { createEffect, createMemo, createSignal, flush, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  centerScroll,
+  mediaKeyTarget,
+  mediaName,
   mediaViewerMessages,
-  swipeStep,
+  preloadBeside,
+  swipeTarget,
   takesText,
   type ChangeDetails,
   type MediaItem,
@@ -24,8 +28,6 @@ export interface MediaViewerProps extends Omit<
   onValueChange?: ((id: string, details: ChangeDetails) => void) | undefined;
   actions?: ((item: () => MediaItem) => JSX.Element) | undefined;
 }
-
-const nameOf = (shown: MediaItem) => shown.name ?? shown.alt;
 
 function Picture(props: {
   item: MediaItem;
@@ -116,17 +118,11 @@ export function MediaViewer(props: MediaViewerProps) {
   const fail = () => setFailed((all) => [...all, src()!]);
 
   createEffect(
-    () => [props.items[index() - 1], props.items[index() + 1]],
-    (beside) => {
-      for (const near of beside) if (near && near.type !== "video") new Image().src = near.src;
-    },
+    () => [props.items, index()] as const,
+    ([items, at]) => preloadBeside(items, at),
   );
   createEffect(zoom, (large) => {
-    if (large)
-      stage.scrollTo({
-        left: (stage.scrollWidth - stage.clientWidth) / 2,
-        top: (stage.scrollHeight - stage.clientHeight) / 2,
-      });
+    if (large) centerScroll(stage);
   });
 
   return (
@@ -138,13 +134,8 @@ export function MediaViewer(props: MediaViewerProps) {
         callHandler(props.onKeyDown, event);
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         if (zoom() || event.target instanceof HTMLVideoElement || takesText(event.target)) return;
-        const mirrored = getComputedStyle(event.currentTarget).direction === "rtl";
-        const next = {
-          ArrowRight: index() + (mirrored ? -1 : 1),
-          ArrowLeft: index() + (mirrored ? 1 : -1),
-          Home: 0,
-          End: props.items.length - 1,
-        }[event.key];
+        const at = { at: index(), count: props.items.length };
+        const next = mediaKeyTarget(event.key, at, event.currentTarget);
         if (next === undefined) return;
         event.preventDefault();
         show(next, changeFrom("item-press", event));
@@ -157,7 +148,7 @@ export function MediaViewer(props: MediaViewerProps) {
           ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
         >
           <Show when={item()}>
-            {(shown) => <span class="culmen-media-viewer__name">{nameOf(shown())}</span>}
+            {(shown) => <span class="culmen-media-viewer__name">{mediaName(shown())}</span>}
           </Show>
           <Show when={props.items.length > 1}>
             <span class="culmen-media-viewer__position">
@@ -183,7 +174,7 @@ export function MediaViewer(props: MediaViewerProps) {
         class="culmen-media-viewer__stage"
         data-zoomed={zoom() ? "" : undefined}
         role={zoom() ? "region" : undefined}
-        aria-label={zoom() ? t("mediaViewer.stage", { name: nameOf(item()!) }) : undefined}
+        aria-label={zoom() ? t("mediaViewer.stage", { name: mediaName(item()!) }) : undefined}
         tabindex={zoom() ? "0" : undefined}
         onPointerDown={(event) => {
           touch =
@@ -199,10 +190,10 @@ export function MediaViewer(props: MediaViewerProps) {
         }}
         onPointerUp={(event) => {
           if (!touch) return;
-          const step = swipeStep(event.clientX - touch.x, event.clientY - touch.y);
+          const [x, y] = [event.clientX - touch.x, event.clientY - touch.y];
+          const next = swipeTarget(index(), x, y, event.currentTarget);
           touch = undefined;
-          const mirrored = getComputedStyle(event.currentTarget).direction === "rtl";
-          if (step !== 0) show(index() + (mirrored ? -step : step), changeFrom("swipe", event));
+          if (next !== undefined) show(next, changeFrom("swipe", event));
         }}
       >
         <Show when={src()} keyed>
@@ -210,7 +201,7 @@ export function MediaViewer(props: MediaViewerProps) {
             when={!broken()}
             fallback={
               <p class="culmen-media-viewer__error">
-                {t("mediaViewer.failed", { name: nameOf(item()!) })}
+                {t("mediaViewer.failed", { name: mediaName(item()!) })}
               </p>
             }
           >

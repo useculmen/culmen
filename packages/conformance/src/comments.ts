@@ -38,8 +38,13 @@ const firstMenuItem = () => document.querySelector("[role=menuitem]");
 
 const expectedMarkup: Render = (props, container) => {
   const dispose = renderMarkup(spec)(props, container);
-  const rendered = radios(document)[0]?.name;
-  if (rendered) for (const radio of radios(container)) radio.name = rendered;
+  const rendered = radios(document);
+  radios(container).forEach((radio, index) => {
+    const shown = rendered[index];
+    if (!shown) return;
+    radio.name = shown.name;
+    radio.toggleAttribute("checked", shown.hasAttribute("checked"));
+  });
   return dispose;
 };
 
@@ -140,10 +145,12 @@ export function describeComments(render: Render, { scripted = true } = {}) {
       const onResolve = vi.fn();
       const onReopen = vi.fn();
       const root = mount({ onResolve, onReopen });
+      expect(radios(root).map(({ checked }) => checked)).toEqual([true, false]);
       await userEvent.click(parts(root, "settle")[1]!);
       expect(onResolve.mock.calls[0]![0]).toBe("chart");
       await userEvent.click(radios(root)[1]!.closest("label")!);
       expect(parts(root, "about").map((about) => about.textContent)).toEqual(["Page title"]);
+      expect(radios(root).map(({ checked }) => checked)).toEqual([false, true]);
       await userEvent.click(part(root, "settle"));
       expect(onReopen.mock.calls[0]![0]).toBe("title");
     });

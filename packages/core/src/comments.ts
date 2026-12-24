@@ -1,6 +1,7 @@
-import type { Edges } from "./annotations.ts";
 import { isPromptEmpty, promptToText, type PromptValue } from "./prompt.ts";
 import type { Reaction } from "./reactions.ts";
+
+export * from "./comment-cards.ts";
 
 export interface ThreadComment {
   id: string;
@@ -29,13 +30,6 @@ export interface CommentThread {
 export interface NewCommentThread {
   id: string;
   about?: string;
-}
-
-export interface CommentPlaces {
-  boxOf: (threadId: string) => Edges | null;
-  watch: (moved: () => void) => () => void;
-  reveal?: (threadId: string) => void;
-  startOf?: () => number;
 }
 
 export interface SentReply {
@@ -118,56 +112,62 @@ export const failReply = (draft: ReplyDraft, reply: SentReply): ReplyDraft =>
       }
     : draft;
 
-export const stackBeside = (
-  cards: readonly { place: number; height: number }[],
-  current: number,
-  gap: number,
-  start = 0,
-): number[] => {
-  const fixed = Math.max(0, current);
-  const wanted = cards.map(({ place }) => Math.max(place, start));
-  for (let index = fixed - 1; index >= 0; index -= 1)
-    wanted[index] = Math.min(wanted[index]!, wanted[index + 1]! - gap - cards[index]!.height);
-  let free = start;
-  return cards.map(({ height }, index) => {
-    const top = Math.max(wanted[index]!, free);
-    free = top + height + gap;
-    return top;
-  });
-};
+export interface ReplyDrafts {
+  subscribe: (listener: () => void) => () => void;
+  all: () => Readonly<Record<string, ReplyDraft>>;
+  get: (id: string) => ReplyDraft;
+  settle: (threads: readonly CommentThread[]) => void;
+  write: (id: string, value: PromptValue) => void;
+  send: (id: string, save: () => void | Promise<void> | false) => boolean;
+  discard: (id: string) => void;
+}
 
-const isElsewhere = ({ target }: MutationRecord) =>
-  !(target instanceof Element ? target : target.parentElement)?.closest(".culmen-comments");
+export function createReplyDrafts(onFail?: (id: string) => void): ReplyDrafts {
+  const listeners = new Set<() => void>();
+  let threads: readonly CommentThread[] = [];
+  let drafts: Readonly<Record<string, ReplyDraft>> = {};
 
-export const createElementPlaces = (
-  root: () => Element | undefined,
-  find: (threadId: string) => Element | null | undefined,
-): CommentPlaces => ({
-  boxOf: (threadId) => {
-    const element = find(threadId);
-    return element?.checkVisibility() ? element.getBoundingClientRect() : null;
-  },
-  reveal: (threadId) => find(threadId)?.scrollIntoView({ block: "nearest", inline: "nearest" }),
-  watch: (moved) => {
-    const element = root();
-    if (!element) return () => {};
-    const sizes = new ResizeObserver(moved);
-    sizes.observe(element);
-    const changes = new MutationObserver((records) => {
-      if (records.some(isElsewhere)) moved();
-    });
-    changes.observe(element, {
-      attributeFilter: ["class", "style"],
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
-    const page = element.ownerDocument;
-    page.addEventListener("scroll", moved, { capture: true, passive: true });
-    return () => {
-      sizes.disconnect();
-      changes.disconnect();
-      page.removeEventListener("scroll", moved, { capture: true });
-    };
-  },
-});
+  const set = (next: Readonly<Record<string, ReplyDraft>>) => {
+    const failed = Object.keys(next).find((id) => next[id]!.hasFailed && !drafts[id]?.hasFailed);
+    drafts = next;
+    for (const listener of listeners) listener();
+    if (failed !== undefined) onFail?.(failed);
+  };
+
+  const commentsOf = (id: string) => threads.find((thread) => thread.id === id)?.comments ?? [];
+
+  const get = (id: string) => drafts[id] ?? emptyReply;
+
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    all: () => drafts,
+    get,
+    settle(next) {
+      threads = next;
+      const settled = Object.entries(drafts).map(
+        ([id, draft]) => [id, settleReplies(draft, commentsOf(id))] as const,
+      );
+      if (settled.some(([id, draft]) => draft !== drafts[id])) set(Object.fromEntries(settled));
+    },
+    write: (id, value) => set({ ...drafts, [id]: { value, sent: get(id).sent } }),
+    send(id, save) {
+      if (isReplyWaiting(get(id))) return false;
+      const waiting = sendReply(get(id), commentsOf(id));
+      const saving = save();
+      if (saving === false) return false;
+      set({ ...drafts, [id]: settleReplies(waiting, commentsOf(id)) });
+      if (saving instanceof Promise)
+        saving.catch(() => {
+          const draft = drafts[id];
+          const next = draft && failReply(draft, waiting.sent.at(-1)!);
+          if (next && next !== draft) set({ ...drafts, [id]: next });
+        });
+      return true;
+    },
+    discard: (id) =>
+      set(Object.fromEntries(Object.entries(drafts).filter(([other]) => other !== id))),
+  };
+}

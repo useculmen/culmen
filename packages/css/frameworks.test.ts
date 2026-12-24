@@ -3,15 +3,10 @@ import { expect, test } from "vitest";
 
 const notInReact = new Set([
   "a2ui-surface",
-  "comments",
-  "document-editor",
   "file-viewer",
   "generative-markdown",
-  "live-view",
-  "media-viewer",
   "message-parts",
   "pivot-table",
-  "prompt-editor",
   "question",
   "request-form",
   "request-inbox",
@@ -39,8 +34,10 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "keeps the page, the row and the focus of a field while a person types into a store",
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
+  "document-editor": ["shows a change that the app adds in place"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
+  "live-view": ["follows a screen that the app changes in place"],
   locale: [
     "components use English without a provider",
     "a provider's message replaces the built-in string, and a prop still wins",
@@ -56,6 +53,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
     "never shows a late picture of old text",
   ],
   "otp-field": ["submits the code from the app after a form reset"],
+  "prompt-editor": ["writes a prompt as the text UI SDK's token codec writes"],
   "run-timeline": ["follows a store that changes in place after it was filled again"],
   tabs: [
     "closes a tab by press or Delete, keeps focus in the list and scrolls to a tab",

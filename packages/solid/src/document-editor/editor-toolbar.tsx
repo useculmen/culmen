@@ -2,6 +2,11 @@ import { For, omit, Show } from "solid-js";
 import { documentEditorMessages } from "@culmen/core";
 import type { DocumentCommand, DocumentState } from "@culmen/core/engines/document";
 import {
+  documentBlockName,
+  documentLists,
+  documentStyles,
+} from "@culmen/core/engines/document-session";
+import {
   boldIcon,
   chevronDownIcon,
   codeIcon,
@@ -24,20 +29,16 @@ import { Icon } from "../icon/icon.tsx";
 import { createLazyMenu } from "../lazy-menu.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { Toolbar, type ToolbarButtonProps } from "../toolbar/toolbar.tsx";
-import { blockName } from "./block-name.ts";
 
-const styles = [
-  { style: "strong", icon: boldIcon, keys: "Control+B Meta+B" },
-  { style: "emphasis", icon: italicIcon, keys: "Control+I Meta+I" },
-  { style: "delete", icon: strikethroughIcon, keys: "Control+Shift+X Meta+Shift+X" },
-  { style: "codeSpan", icon: codeIcon, keys: "Control+E Meta+E" },
-] as const;
-
-const lists = [
-  { list: "bullet", icon: listIcon, keys: "Control+Shift+8 Meta+Shift+8" },
-  { list: "ordered", icon: listNumbersIcon, keys: "Control+Shift+7 Meta+Shift+7" },
-  { list: "task", icon: taskIcon, keys: "Control+Shift+9 Meta+Shift+9" },
-] as const;
+const icons = {
+  strong: boldIcon,
+  emphasis: italicIcon,
+  delete: strikethroughIcon,
+  codeSpan: codeIcon,
+  bullet: listIcon,
+  ordered: listNumbersIcon,
+  task: taskIcon,
+} as const;
 
 export interface EditorToolbarProps {
   state: DocumentState | undefined;
@@ -47,7 +48,8 @@ export interface EditorToolbarProps {
   onImage: () => void;
   onEscape: () => void;
   linkRef: (button: HTMLButtonElement) => void;
-  finalFocus: () => HTMLElement | null;
+  onMenuRun: (command: DocumentCommand, event: Event | undefined) => void;
+  menuFocus: () => HTMLElement | null;
 }
 
 function ToolButton(
@@ -71,22 +73,11 @@ export function EditorToolbar(props: EditorToolbarProps) {
   const tableMenu = createLazyMenu(loadMenus);
   let blockButton!: HTMLButtonElement;
   let tableButton!: HTMLButtonElement;
-  let hasRun = false;
 
   const block = () => props.state?.block ?? "paragraph";
   const isCode = () => block() === "code";
   const isTable = () => props.state?.isTable ?? false;
-  const blockLabel = () => t("documentEditor.block", { kind: blockName(block(), t) });
-  const runFromMenu = (command: DocumentCommand, event: Event | undefined) => {
-    hasRun = true;
-    props.onRun(command, event);
-  };
-  const menuFocus = () => {
-    const target = hasRun ? props.finalFocus() : null;
-    hasRun = false;
-    return target;
-  };
-
+  const blockLabel = () => t("documentEditor.block", { kind: documentBlockName(block(), t) });
   return (
     <Toolbar.Root
       class="culmen-document-editor__toolbar"
@@ -107,14 +98,14 @@ export function EditorToolbar(props: EditorToolbarProps) {
         aria-label={blockLabel()}
         disabled={isTable()}
       >
-        {blockName(block(), t)}
+        {documentBlockName(block(), t)}
         <Icon icon={chevronDownIcon} size="sm" decorative />
       </Toolbar.Button>
       <Toolbar.Separator />
-      <For each={styles}>
-        {({ style, icon, keys }) => (
+      <For each={documentStyles}>
+        {({ style, keys }) => (
           <ToolButton
-            icon={icon}
+            icon={icons[style]}
             aria-label={t(`documentEditor.${style}`)}
             aria-keyshortcuts={keys}
             aria-pressed={pressed(props.state?.styles[style])}
@@ -143,10 +134,10 @@ export function EditorToolbar(props: EditorToolbarProps) {
         />
       </Show>
       <Toolbar.Separator />
-      <For each={lists}>
-        {({ list, icon, keys }) => (
+      <For each={documentLists}>
+        {({ list, keys }) => (
           <ToolButton
-            icon={icon}
+            icon={icons[list]}
             aria-label={t(`documentEditor.${list}`)}
             aria-keyshortcuts={keys}
             aria-pressed={pressed(props.state?.list === list)}
@@ -221,10 +212,10 @@ export function EditorToolbar(props: EditorToolbarProps) {
             anchor={blockButton}
             open={blockMenu.open()}
             onClose={blockMenu.close}
-            finalFocus={menuFocus}
+            finalFocus={props.menuFocus}
             label={blockLabel()}
             block={block()}
-            onRun={runFromMenu}
+            onRun={props.onMenuRun}
           />
         )}
       </Show>
@@ -234,10 +225,10 @@ export function EditorToolbar(props: EditorToolbarProps) {
             anchor={tableButton}
             open={tableMenu.open()}
             onClose={tableMenu.close}
-            finalFocus={menuFocus}
+            finalFocus={props.menuFocus}
             label={t("documentEditor.table")}
             block={block()}
-            onRun={runFromMenu}
+            onRun={props.onMenuRun}
           />
         )}
       </Show>

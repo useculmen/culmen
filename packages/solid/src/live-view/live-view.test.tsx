@@ -1,8 +1,8 @@
 import "@culmen/css/live-view.css";
 import { describeLiveView } from "@culmen/conformance/live-view";
-import type { LiveViewControl, LiveViewStatus } from "@culmen/core";
+import type { LiveViewControl, LiveViewStatus, ScreenNode } from "@culmen/core";
 import { render } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
+import { createSignal, createStore, flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
 import { LiveView } from "./live-view.tsx";
 
@@ -33,6 +33,8 @@ afterEach(() => {
 });
 
 const part = (name: string) => document.querySelector<HTMLElement>(`.culmen-live-view__${name}`)!;
+
+const nodeOf = (id: string) => document.querySelector<HTMLElement>(`[data-screen-id="${id}"]`)!;
 
 const mount = () => {
   const [control, setControl] = createSignal<LiveViewControl>("person");
@@ -112,4 +114,40 @@ test("does not give control back to the person after a session that failed", () 
     flush();
   }
   expect(document.querySelector<HTMLElement>(".culmen-live-view")!.dataset.control).toBe("agent");
+});
+
+test("follows a screen that the app changes in place", async () => {
+  const [screen, setScreen] = createStore<{ tree: ScreenNode[] }>({
+    tree: [
+      { id: "city", role: "textbox", name: "City", value: "Pune" },
+      { id: "send", role: "button", name: "Send" },
+    ],
+  });
+  dispose = render(() => <LiveView title="Browser" tree={screen.tree} />, document.body);
+  flush();
+  setScreen((draft) => {
+    draft.tree[0]!.value = "Delhi";
+  });
+  flush();
+  expect((nodeOf("city") as HTMLInputElement).value).toBe("Delhi");
+  setScreen((draft) => {
+    draft.tree.push({ id: "sure", role: "dialog", name: "Are you sure?" });
+  });
+  flush();
+  expect(nodeOf("send").inert).toBe(true);
+  expect(nodeOf("sure").inert).toBe(false);
+});
+
+test("moves focus to the status when the session ends with the person in the screen", async () => {
+  const [status, setStatus] = createSignal<LiveViewStatus>("running");
+  const tree: ScreenNode[] = [{ id: "city", role: "textbox", name: "City" }];
+  dispose = render(
+    () => <LiveView title="Browser" control="person" status={status()} tree={tree} />,
+    document.body,
+  );
+  flush();
+  nodeOf("city").focus();
+  setStatus("done");
+  flush();
+  await expect.poll(() => document.activeElement).toBe(part("status"));
 });

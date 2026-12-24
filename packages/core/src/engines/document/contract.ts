@@ -116,4 +116,5 @@ export interface DocumentEditorHandle {
   passage: () => QuotedPassage | null;
   focus: () => void;
   destroy: () => void;
+  restore: () => void;
 }

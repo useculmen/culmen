@@ -1,5 +1,11 @@
+import "@culmen/css/media-viewer.css";
 import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
-import { sharedAnnouncer, type ActivityEntry, type ArtifactStatus } from "@culmen/core";
+import {
+  sharedAnnouncer,
+  type ActivityEntry,
+  type ArtifactStatus,
+  type LiveViewStatus,
+} from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -23,6 +29,10 @@ import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
 import { Spinner } from "./spinner/spinner.tsx";
+import { documentChanges, documentText } from "@culmen/conformance/samples/document";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
+import { LiveView } from "./live-view/live-view.tsx";
+import { MediaViewer } from "./media-viewer/media-viewer.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -438,4 +448,51 @@ test("a number of results that shows up late joins the queue", async () => {
   await hear(() => set(3));
   const words = await hear(() => set(4));
   expect(words.at(-1)).toBe("next: 4 results");
+});
+
+test("a screen that pauses is read next, and what the agent does there when there is time", async () => {
+  const set = show<{ status: LiveViewStatus; activity: string }>(
+    { status: "running", activity: "Opening the order" },
+    (props) => <LiveView title="Browser" {...props} />,
+  );
+  expect(await hear(() => set({ status: "running", activity: "Filling in the form" }))).toEqual([
+    "whenever: Filling in the form",
+  ]);
+  expect(await hear(() => set({ status: "paused", activity: "" }))).toContain(
+    "next: The agent is paused",
+  );
+});
+
+test("the next picture is read with its place", async () => {
+  const items = ["Lisbon", "Porto"].map((alt, index) => ({
+    id: `${index + 1}`,
+    src: "data:,",
+    alt,
+  }));
+  const set = show("1", (value) => (
+    <MediaViewer aria-label="Pictures" items={items} value={value} />
+  ));
+  expect(await hear(() => set("2"))).toEqual(["next: Porto 2 of 2"]);
+});
+
+test("the review bar of a document says the change that a person moves to", async () => {
+  show(null, () => (
+    <DocumentEditor
+      aria-label="Report"
+      value={documentText}
+      onValueChange={() => {}}
+      changes={documentChanges}
+      onKeep={() => {}}
+      onUndo={() => {}}
+    />
+  ));
+  await vi.waitFor(() => expect(document.querySelector("[contenteditable]")).not.toBeNull());
+  await hear(() => {});
+  const before = sharedAnnouncer().history().length;
+  const words = await hear(() =>
+    document.querySelectorAll<HTMLElement>(".culmen-document-editor__steps button")[1]!.click(),
+  );
+  expect(words.slice(before)).toEqual([
+    expect.stringMatching(/^next: .*Add a week at half of the customers/),
+  ]);
 });

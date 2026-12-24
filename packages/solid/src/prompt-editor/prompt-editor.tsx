@@ -18,12 +18,8 @@ import {
   TokenInput,
   TokenInputEditor,
   createTokenInputController,
-  fromText,
-  type Token,
   type TokenInputValue,
-  type TokenInputValueChangeReason,
 } from "@ui-sdk/solid/token-input";
-import { createInputHistory } from "@ui-sdk/core";
 import {
   TriggerMenu,
   TriggerMenuContent,
@@ -31,40 +27,51 @@ import {
   TriggerMenuList,
   TriggerMenuStatus,
   createTriggerMenuController,
-  type TriggerDefinition,
 } from "@ui-sdk/solid/trigger-menu";
 import {
   attachmentsMessages,
   promptEditorMessages,
   promptInputMessages,
-  createChange,
   type ChangeDetails,
-  canSubmitPrompt,
-  checkAttachments,
   describeRejections,
   isPromptEmpty,
   keepEqual,
-  matchesPromptOption,
-  flatPrompt,
-  pastePolicy,
-  slicePrompt,
-  spaceDictation,
-  promptLength,
   promptToText,
-  searchEmoji,
   type Attachment,
   type AttachmentRejection,
   type EmojiGroup,
   type InlineCompletionProvider,
   type Model,
-  type PromptFormat,
   type PromptOption,
-  type PromptRange,
   type PromptChoices,
   type PromptValue,
   type QueuedPrompt,
   type SpecProps,
 } from "@culmen/core";
+import {
+  beforeImprovement,
+  canSendPrompt,
+  createPromptSession,
+  describePromptToken,
+  improvementMessages,
+  isPromptBlank,
+  loadPromptEmoji,
+  offeredModel,
+  otherPromptWay,
+  promptLimits,
+  promptListNames,
+  promptTriggers,
+  promptWay,
+  promptWayMessages,
+  startsWrapped,
+  watchPromptRow,
+  type ImprovementStage,
+  type PromptEditorChangeReason,
+  type PromptImprover,
+  type PromptOptionSource,
+  type PromptSendOption,
+  type PromptTool,
+} from "@culmen/core/engines/prompt";
 import type spec from "@culmen/core/specs/prompt-editor";
 import {
   arrowUpIcon,
@@ -75,7 +82,6 @@ import {
   stopIcon,
   typographyIcon,
   undoIcon,
-  type IconSource,
 } from "@culmen/icons";
 import { Attachments } from "../attachments/attachments.tsx";
 import { Suggestions } from "../suggestions/suggestions.tsx";
@@ -85,48 +91,25 @@ import { createNotice, createSpeaker } from "../speaker.ts";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import { VoiceInput } from "../voice-input/voice-input.tsx";
-import {
-  createImprovement,
-  type ImprovementStage,
-  type PromptImprover,
-} from "./create-improvement.ts";
 import { AddMenu } from "./add-menu.tsx";
-import type { PromptTool } from "./add-list.tsx";
 import { Button } from "../button/button.tsx";
 import { EmojiPicker } from "../emoji-picker/emoji-picker.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { ModelPicker } from "../model-picker/model-picker.tsx";
-import { controlsWidth, leavesTooLittle, wrapsLine } from "./row-fit.ts";
 import type { FormattingBarProps } from "./formatting-bar.tsx";
-import type { attachInlineCompletion } from "./inline-completion.ts";
-import { changeFrom, hasCommandKey } from "../change.ts";
+import { changeFrom } from "../change.ts";
+
+export type {
+  PromptEditorChangeReason,
+  PromptImprover,
+  PromptOptionSource,
+  PromptSendOption,
+  PromptTool,
+} from "@culmen/core/engines/prompt";
 
 const messages = { ...attachmentsMessages, ...promptEditorMessages, ...promptInputMessages };
 
 type PromptEditorSpecProps = SpecProps<typeof spec>;
-
-export type PromptOptionSource =
-  | readonly PromptOption[]
-  | ((query: string, signal: AbortSignal) => Promise<readonly PromptOption[]>);
-
-export type PromptEditorChangeReason =
-  | TokenInputValueChangeReason
-  | "submit"
-  | "completion"
-  | "history"
-  | "suggestion"
-  | "emoji"
-  | "queue"
-  | "dictation"
-  | "improve";
-
-export interface PromptSendOption {
-  id: string;
-  label: string;
-  icon?: IconSource;
-  disabled?: boolean;
-  onSelect: (value: PromptValue, text: string) => void;
-}
 
 export interface PromptEditorProps
   extends
@@ -189,39 +172,7 @@ export interface PromptEditorProps
   end?: JSX.Element;
 }
 
-const shown = 8;
 const statusDelay = 350;
-const longerThanARow = 80;
-
-const keyFormats: Readonly<Record<string, PromptFormat>> = { b: "bold", i: "italic", e: "code" };
-
-const listNames: Readonly<
-  Record<string, "promptEditor.mentions" | "promptEditor.commands" | "promptEditor.emoji">
-> = { "@": "promptEditor.mentions", "/": "promptEditor.commands", ":": "promptEditor.emoji" };
-
-const loadEnglish = () => import("@culmen/core/emoji").then(({ englishEmoji }) => englishEmoji);
-
-const rule = (char: string, type: string, source: PromptOptionSource): TriggerDefinition => ({
-  char,
-  type,
-  maxVisible: shown,
-  filter: (item, query) => matchesPromptOption(item, query),
-  items:
-    typeof source === "function"
-      ? (query, { signal }) => source(query, signal).then((options) => [...options])
-      : [...source],
-});
-
-const formatted =
-  /<(?:b|strong|i|em|s|del|strike|code|pre|a|ul|ol|blockquote|h[1-6]|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)|font-style:\s*italic|line-through/i;
-const improvementWords = {
-  running: "promptEditor.improving",
-  done: "promptEditor.improved",
-  unchanged: "promptEditor.improveUnchanged",
-  failed: "promptEditor.improveFailed",
-} as const;
-const beforeImproving = (stage: ImprovementStage) =>
-  stage.status === "done" ? stage.before : undefined;
 
 export function PromptEditor(props: PromptEditorProps) {
   const { locale, t } = useMessages(messages);
@@ -303,12 +254,14 @@ export function PromptEditor(props: PromptEditorProps) {
   const [draft, setDraft] = createSignal<PromptValue>();
   const [completion, setCompletion] = createSignal("");
   const [spoken, setSpoken] = createSignal("");
+  const [stage, setStage] = createSignal<ImprovementStage>();
   const [rejected, setRejected] = createSignal<readonly AttachmentRejection<File>[]>();
   const [trigger, setTrigger] = createSignal<string | null>(null);
+  const [dragging, setDragging] = createSignal(false);
   const given = createMemo<PromptValue | undefined>((last) => keepEqual(last, merged.value));
   const initial = createMemo<PromptValue>((last) => keepEqual(last, merged.defaultValue));
   const value = () => given() ?? draft() ?? initial();
-  const attachable = () => merged.onAttach !== undefined && !merged.disabled;
+  const blank = () => isPromptBlank(value());
   const suggesting = () =>
     merged.suggestions !== undefined &&
     merged.suggestions.length > 0 &&
@@ -316,271 +269,62 @@ export function PromptEditor(props: PromptEditorProps) {
     merged.attachments.length === 0 &&
     !merged.streaming &&
     !merged.disabled;
-  const blank = () => value().every((segment) => segment === "");
   let form!: HTMLFormElement;
   let box!: HTMLDivElement;
   let controls!: HTMLDivElement;
   let picker!: HTMLInputElement;
-  let refocus = false;
-  let latest: PromptValue = [];
-  let locked = false;
-  let refused = false;
-  let quiet = false;
-  let passed: PromptValue | undefined;
-  let selected: PromptRange | undefined;
-  let cause: PromptEditorChangeReason | undefined;
-  let recalled: PromptValue | undefined;
-  let layer: { sync: () => void } | undefined;
 
-  const report = (next: PromptValue, details: ChangeDetails<PromptEditorChangeReason>) => {
-    merged.onValueChange?.(next, details);
-    refused = details.canceled;
-    if (!details.canceled) setDraft(next);
-    return !details.canceled;
-  };
-
-  const write = (reason: PromptEditorChangeReason, edit: () => void) => {
-    cause = reason;
-    edit();
-    cause = undefined;
-  };
-
-  const loadEmoji = () => (typeof merged.emoji === "function" ? merged.emoji() : loadEnglish());
-  const findEmoji = async (query: string): Promise<PromptOption[]> =>
-    searchEmoji(await loadEmoji(), query)
-      .filter(({ image }) => image === undefined)
-      .slice(0, shown)
-      .map(({ character, name }) => ({ value: character, label: name }));
-
-  const triggers = createMemo(() => [
-    ...(merged.mentions ? [rule("@", "mention", merged.mentions)] : []),
-    ...(merged.commands
-      ? [{ ...rule("/", "command", merged.commands), boundary: "line" as const }]
-      : []),
-    ...(merged.emoji
-      ? [
-          {
-            char: ":",
-            items: (query: string) => (query.length < 2 ? [] : findEmoji(query)),
-            insert: (item: { value: string }) => item.value,
-          },
-        ]
-      : []),
-  ]);
-
-  const describe = (token: Token) => {
-    const type =
-      token.type === "mention" || token.type === "command"
-        ? t(`promptEditor.${token.type}`)
-        : token.type;
-    if (token.status === "pending") return t("promptEditor.pendingToken", { type });
-    if (token.status === "unresolved") return t("promptEditor.unresolvedToken", { type });
-    return type;
-  };
-
-  const limits = () => ({
-    accept: merged.accept,
-    maxSize: merged.maxFileSize,
-    maxFiles: merged.maxFiles,
+  const session = createPromptSession({
+    controller,
+    menu,
+    options: () => merged,
+    value,
+    form: () => form,
+    chosen: () => ({ tools: activeTools(), model: chosenModel() }),
+    t,
+    keep: setDraft,
+    onSpoken: setSpoken,
+    onRejected: setRejected,
+    onCompletion: setCompletion,
+    onStage: setStage,
+    onDragging: setDragging,
+    draw: (edit) => edit(),
+    flush,
   });
+  const { improvement, send } = session;
+  onCleanup(session.dispose);
+  createEffect(
+    () => [value(), merged.disabled] as const,
+    ([next, disabled]) => {
+      session.follow(next, disabled);
+      improvement.follow(next);
+    },
+  );
 
-  const attach = (added: Iterable<File>) => {
-    const checked = checkAttachments([...added], merged.attachments.length, limits());
-    if (checked.accepted.length > 0) merged.onAttach?.(checked.accepted);
-    setRejected(checked.rejected.length > 0 ? checked.rejected : undefined);
-    if (checked.rejected.length > 0) merged.onReject?.(checked.rejected);
-    return checked.accepted.length > 0;
-  };
-
-  const pastes = new Map<string, { text: string; size: number }>();
-  const attachPaste = (text: string) => {
-    const taken = (name: string) =>
-      pastes.has(name) || merged.attachments.some((attachment) => attachment.name === name);
-    let name = t("promptEditor.pastedFile");
-    for (let number = 2; taken(name); number += 1)
-      name = t("promptEditor.nextPastedFile", { number });
-    const file = new File([text], name, { type: "text/plain" });
-    pastes.set(name, { text, size: file.size });
-    if (!attach([file])) return void pastes.delete(name);
-    setSpoken("");
-    flush();
-    setSpoken(t("promptEditor.pastedAsFile", { name }));
-  };
-
-  const insert = (
-    reason: PromptEditorChangeReason,
-    content: string | TokenInputValue,
-    at: PromptRange,
-  ) => {
-    refused = false;
-    write(reason, () => controller.insert(content, { at }));
-    if (refused) return false;
-    const end = at.start + promptLength(typeof content === "string" ? [content] : content);
-    selected = { start: end, end };
-    return true;
-  };
-  const showPaste = ({ id, name, size }: Attachment) => {
-    const paste = pastes.get(name);
-    if (!paste || paste.size !== size || !merged.onRemoveAttachment) return undefined;
-    return (event: MouseEvent) => {
-      const at = place();
-      controller.focus();
-      if (!insert("paste", fromText(paste.text), at)) return;
-      const details = changeFrom("remove-press", event);
-      merged.onRemoveAttachment?.(id, details);
-      if (!details.canceled) pastes.delete(name);
-    };
-  };
-  let toMarkdown: ((html: string) => string) | undefined;
+  const loadEmoji = () => loadPromptEmoji(merged.emoji);
+  const triggers = createMemo(() =>
+    promptTriggers({
+      mentions: merged.mentions,
+      commands: merged.commands,
+      loadEmoji: merged.emoji ? loadEmoji : undefined,
+    }),
+  );
   createEffect(
     () => Boolean(merged.formatting),
     (formatting) => {
-      if (!formatting) return;
-      void import("@culmen/core/engines/paste").then(
-        (engine) => (toMarkdown = engine.htmlToMarkdown),
-        () => {},
-      );
+      if (formatting) session.loadPaste();
     },
   );
-  const pasteFormatted = (pasted: DataTransfer | null | undefined) => {
-    const html = pasted?.getData("text/html") ?? "";
-    if (!merged.formatting || !toMarkdown || !formatted.test(html)) return false;
-    if (pasted!.getData("text/plain").includes("[@")) return false;
-    const markdown = toMarkdown(html);
-    if (markdown === "") return false;
-    const at = place();
-    queueMicrotask(() => insert("paste", markdown, at));
-    return true;
-  };
-
-  const record = async (sound: Blob, duration: number) => {
-    const text = (await merged.transcribe!(sound, duration)).trim();
-    if (text === "") return;
-    const at = place();
-    if (form.contains(document.activeElement)) controller.focus();
-    insert("dictation", spaceDictation(text, flatPrompt(latest), at), at);
-  };
-
-  let listening: AbortController | undefined;
-  let removed = false;
-  onCleanup(() => (removed = true));
-  const listen = async (sound: AsyncIterable<Blob>, signal: AbortSignal) => {
-    const dictate = merged.dictate!;
-    const stop = (listening = new AbortController());
-    improvement.end();
-    const { createLiveText } = await import("./live-text.ts");
-    if (signal.aborted || stop.signal.aborted || removed) return;
-    const live = createLiveText({
-      controller,
-      form,
-      read: () => latest,
-      place,
-      insert: (content, at) => insert("dictation", content, at),
-      tell: (next) => {
-        if (!report(next, changeFrom("dictation"))) return false;
-        latest = next;
-        return true;
-      },
-      restore: (content, at) => {
-        refused = false;
-        const next = [
-          ...slicePrompt(latest, 0, at.start),
-          ...content,
-          ...slicePrompt(latest, at.end, promptLength(latest)),
-        ];
-        write("dictation", () => controller.setValue(next as TokenInputValue));
-        return !refused;
-      },
-      remember: (range) => (selected = range),
-      quietly: (edit) => {
-        quiet = true;
-        passed = undefined;
-        edit();
-        quiet = false;
-        return passed;
-      },
-      isRemoved: () => removed,
-      stop,
-    });
-    await live.follow((ended) => dictate(sound, ended), signal);
-  };
-
-  const improvement = createImprovement({
-    value,
-    improver: () => merged.improve,
-    write: (next) => {
-      if (merged.disabled) return false;
-      refused = false;
-      write("improve", () => controller.setValue(next as TokenInputValue));
-      const end = promptLength(next);
-      if (!refused) selected = { start: end, end };
-      return !refused;
-    },
-    onStage: (status) => setSpoken(status ? t(improvementWords[status]) : ""),
-  });
-  const improvementText = (stage: ImprovementStage) =>
-    (stage.status === "running" && stage.text) || t(improvementWords[stage.status]);
-  const improving = () => improvement.stage()?.status === "running";
-
-  const history = createInputHistory<PromptValue>({
-    entries: () => merged.history,
-    read: () => latest,
-    write: (entry) => write("history", () => controller.setValue(entry as TokenInputValue)),
-    atEdge: (direction) => {
-      const range = controller.editor.selection();
-      if (!range || range.start !== range.end || completion()) return false;
-      const length = promptLength(latest);
-      return (
-        latest === recalled || Math.min(range.end, length) === (direction === "up" ? 0 : length)
-      );
-    },
-  });
-
-  const way = () => {
-    const wanted = merged.whileStreaming;
-    if (merged.onQueue && merged.onSteer) return wanted;
-    return merged.onQueue ? "queue" : merged.onSteer ? "steer" : undefined;
-  };
-  const otherWay = () =>
-    merged.onQueue && merged.onSteer ? (way() === "queue" ? "steer" : "queue") : undefined;
-  const wayLabel = (wanted: "queue" | "steer") =>
-    t(wanted === "queue" ? "promptInput.addToQueue" : "promptEditor.steer");
-
-  const canSend = createMemo(() =>
-    canSubmitPrompt({
-      empty: isPromptEmpty(value()),
-      attachments: merged.attachments,
-      streaming: merged.streaming && way() === undefined,
-      disabled: merged.disabled,
-    }),
-  );
-
-  const send = (wanted = way()) => {
-    if (!canSend()) return;
-    const current = value();
-    const submit = !merged.streaming
-      ? merged.onSubmit
-      : wanted === "steer"
-        ? merged.onSteer
-        : merged.onQueue;
-    const model = chosenModel();
-    submit?.(current, promptToText(current), {
-      attachments: merged.attachments,
-      tools: activeTools().filter((id) => merged.tools.some((tool) => tool.id === id)),
-      ...(model === undefined ? {} : { model }),
-    });
-    improvement.end();
-    listening?.abort();
-    setRejected(undefined);
-    history.reset();
-    pastes.clear();
-    report([], changeFrom("submit"));
-  };
 
   const sendOptions = (): readonly PromptSendOption[] => merged.sendOptions;
+  const improvementText = (shown: ImprovementStage) =>
+    (shown.status === "running" && shown.text) || t(improvementMessages[shown.status]);
+  const improving = () => stage()?.status === "running";
+
+  const canSend = createMemo(() => canSendPrompt(merged, isPromptEmpty(value())));
   const queueing = () =>
     merged.streaming &&
-    way() !== undefined &&
+    promptWay(merged) !== undefined &&
     (merged.attachments.length > 0 || !isPromptEmpty(value()));
 
   const [barOpen, setBarOpen] = createSignal(untrack(() => merged.formatting === "open"));
@@ -595,100 +339,37 @@ export function PromptEditor(props: PromptEditorProps) {
         merged.dictate ||
         merged.maxPasteLength !== undefined,
       ),
-    (inserting) =>
-      inserting
-        ? controller.editor.subscribe(() => {
-            selected = controller.editor.selection() ?? selected;
-          })
-        : undefined,
+    (inserting) => (inserting ? session.watchSelection() : undefined),
   );
-  const place = () => {
-    const length = promptLength(latest);
-    const range = controller.editor.selection() ?? selected ?? { start: length, end: length };
-    return { start: Math.min(range.start, length), end: Math.min(range.end, length) };
-  };
-  const format = async (wanted: PromptFormat) => {
-    const { applyFormat } = await import("./apply-format.ts");
-    applyFormat(controller, latest, place(), wanted);
-  };
   createEffect(barOpen, (open) => {
     if (open)
       void import("./formatting-bar.tsx").then(({ FormattingBar }) => setBar(() => FormattingBar));
   });
-  const formatByKey = (event: KeyboardEvent) => {
-    if (!merged.formatting || merged.disabled || event.shiftKey || event.altKey) return;
-    if (event.isComposing || !hasCommandKey(event)) return;
-    const wanted = keyFormats[event.key.toLowerCase()];
-    if (!wanted) return;
-    event.preventDefault();
-    void format(wanted);
-  };
 
-  const [wrapped, setWrapped] = createSignal(
-    untrack(
-      () =>
-        promptLength(value()) > longerThanARow ||
-        value().some((segment) => typeof segment === "string" && segment.includes("\n")),
-    ),
-  );
+  const [wrapped, setWrapped] = createSignal(untrack(() => startsWrapped(value())));
   const [cramped, setCramped] = createSignal(false);
   const compact = () => merged.layout === "compact";
   createEffect(blank, (empty) => {
     if (empty) setWrapped(false);
   });
-  createEffect(compact, (wanted) => {
-    if (!wanted) return;
-    const field = form.querySelector<HTMLElement>(".culmen-prompt-editor__field")!;
-    let next = 0;
-    const measure = () => {
-      setCramped(leavesTooLittle(box, controls));
-      if (!untrack(blank) && wrapsLine(field)) setWrapped(true);
-    };
-    measure();
-    const widths = () => `${box.offsetWidth} ${controlsWidth(controls)}`;
-    let measured = widths();
-    const resize = new ResizeObserver(() => {
-      const now = widths();
-      if (now === measured && untrack(wrapped)) return;
-      measured = now;
-      cancelAnimationFrame(next);
-      next = requestAnimationFrame(measure);
-    });
-    const watch = () => {
-      for (const element of [box, field, ...controls.children]) resize.observe(element);
-    };
-    const added = new MutationObserver(watch);
-    watch();
-    added.observe(controls, { childList: true });
-    return () => {
-      cancelAnimationFrame(next);
-      added.disconnect();
-      resize.disconnect();
-    };
-  });
-
-  const editQueued = (prompt: QueuedPrompt) => {
-    controller.focus();
-    refused = false;
-    write("queue", () => controller.setValue([...(prompt.value ?? [prompt.text])]));
-    if (!refused) merged.onEditQueued?.(prompt.id);
-  };
-  const takeBackLast = (event: KeyboardEvent) => {
-    const last = merged.queue.at(-1);
-    if (event.key !== "ArrowUp" || !merged.onEditQueued || !last || !blank()) return false;
-    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing)
-      return false;
-    event.preventDefault();
-    editQueued(last);
-    return true;
-  };
+  createEffect(compact, (wanted) =>
+    wanted
+      ? watchPromptRow({
+          box,
+          controls,
+          field: form.querySelector<HTMLElement>(".culmen-prompt-editor__field")!,
+          isBlank: () => untrack(blank),
+          isWrapped: () => untrack(wrapped),
+          onCramped: setCramped,
+          onWrapped: () => setWrapped(true),
+        })
+      : undefined,
+  );
 
   const [ownTools, setOwnTools] = createSignal<readonly string[]>();
   const activeTools = () => merged.activeTools ?? ownTools() ?? merged.defaultActiveTools ?? [];
   const [ownModel, setOwnModel] = createSignal<string>();
-  const isOffered = (model: string | undefined) =>
-    merged.models.some(({ value: offered }) => offered === model);
-  const chosenModel = () => [merged.model ?? ownModel(), merged.models[0]?.value].find(isOffered);
+  const chosenModel = () => offeredModel(merged.models, merged.model ?? ownModel());
   const toggleTool = (id: string, on: boolean, event?: Event) => {
     const others = activeTools().filter((each) => each !== id);
     const ids = on ? [...others, id] : others;
@@ -697,108 +378,21 @@ export function PromptEditor(props: PromptEditorProps) {
     if (!details.canceled) setOwnTools(ids);
   };
 
-  const sendTheOtherWay = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing || !hasCommandKey(event))
-      return;
-    const other = otherWay();
-    if (!merged.streaming || !other || menu.isOpen()) return;
-    if (event.target !== controller.editor.element) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) send(other);
-  };
   createEffect(
-    () => Boolean(merged.onSteer),
-    (steering) => {
-      if (!steering) return;
-      form.addEventListener("keydown", sendTheOtherWay, true);
-      return () => form.removeEventListener("keydown", sendTheOtherWay, true);
-    },
-  );
-
-  const sendPastEmoji = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-    if (menu.getMatch()?.trigger !== ":") return;
-    const list = controller.editor.element?.getAttribute("aria-controls");
-    if (list && document.getElementById(list)?.querySelector("[role=option]")) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const wanted = merged.streaming && hasCommandKey(event) ? otherWay() : undefined;
-    menu.close();
-    if (!event.repeat) send(wanted);
-  };
-  createEffect(
-    () => Boolean(merged.emoji),
-    (emoji) => {
-      if (!emoji) return;
-      form.addEventListener("keydown", sendPastEmoji, true);
-      return () => form.removeEventListener("keydown", sendPastEmoji, true);
-    },
-  );
-
-  const [dragging, setDragging] = createSignal(false);
-
-  const label = (text: string) =>
-    merged.completionLabel?.(text.trim()) ?? t("promptEditor.completion", { text: text.trim() });
-
-  createEffect(
-    () => [value(), merged.disabled] as const,
-    ([next, disabled]) => {
-      if (isPromptEmpty(next) && !isPromptEmpty(latest)) listening?.abort();
-      latest = next;
-      locked = disabled;
-      layer?.sync();
+    () => Boolean(merged.onSteer || merged.emoji),
+    (capturing) => {
+      if (!capturing) return;
+      form.addEventListener("keydown", session.onKeyDownCapture, true);
+      return () => form.removeEventListener("keydown", session.onKeyDownCapture, true);
     },
   );
 
   createEffect(
     () => merged.complete !== undefined && ([merged.completionDelay] as const),
-    (options) => {
-      const editor = form.querySelector<HTMLElement>(".culmen-prompt-editor__field");
-      if (!options || !editor) return;
-      let attached: ReturnType<typeof attachInlineCompletion> | undefined;
-      let showing = "";
-      let active = true;
-      void import("./inline-completion.ts").then(({ attachInlineCompletion }) => {
-        if (!active) return;
-        layer = attached = attachInlineCompletion({
-          box,
-          editor,
-          controller,
-          menu,
-          complete: (request, signal) => merged.complete!(request, signal),
-          delay: options[0],
-          value: () => latest,
-          disabled: () => locked,
-          onChange: (text) => {
-            if (!text || !showing) setSpoken(text ? label(text) : "");
-            showing = text;
-            setCompletion(text);
-          },
-          onAccept: (text) => {
-            write("completion", () => controller.insert(text, { at: "end" }));
-            setSpoken(t("promptEditor.completionInserted", { text: text.trim() }));
-          },
-        });
-      });
-      return () => {
-        active = false;
-        attached?.dispose();
-        layer = undefined;
-        setCompletion("");
-        setSpoken("");
-      };
-    },
+    (options) => (options ? session.watchCompletion(options[0]) : undefined),
   );
 
-  createEffect(
-    () => merged.attachments.length,
-    (count) => {
-      const wanted = refocus;
-      refocus = false;
-      if (count === 0 && wanted) controller.focus();
-    },
-  );
+  createEffect(() => merged.attachments.length, session.countAttachments);
 
   return (
     <form
@@ -808,48 +402,20 @@ export function PromptEditor(props: PromptEditorProps) {
       data-multiline={compact() && (wrapped() || cramped()) ? "" : undefined}
       data-dragging={dragging() ? "" : undefined}
       data-streaming={merged.streaming ? "" : undefined}
-      onKeyDown={(event) => {
-        if (event.target !== controller.editor.element) return;
-        formatByKey(event);
-        if (takeBackLast(event)) return;
-        history.keydown(event);
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (merged.streaming) merged.onStop?.();
-        else if (canSend()) send();
-        else controller.focus();
-      }}
-      onCompositionStart={() => improvement.end()}
-      onDragOver={(event) => {
-        if (!attachable() || !event.dataTransfer?.types.includes("Files")) return;
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={(event) => {
-        if (!(event.relatedTarget instanceof Node && form.contains(event.relatedTarget)))
-          setDragging(false);
-      }}
-      onDrop={(event) => {
-        setDragging(false);
-        if (!attachable()) return;
-        event.preventDefault();
-        attach(event.dataTransfer?.files ?? []);
-      }}
-      onPaste={(event) => {
-        const pasted = [...(event.clipboardData?.files ?? [])];
-        if (attachable() && pasted.length > 0) attach(pasted);
-      }}
+      onKeyDown={session.onKeyDown}
+      onSubmit={session.onSubmit}
+      onCompositionStart={improvement.end}
+      onDragOver={session.onDragOver}
+      onDragLeave={session.onDragLeave}
+      onDrop={session.onDrop}
+      onPaste={session.onPaste}
     >
       <Show when={suggesting()}>
         <Suggestions
           class="culmen-prompt-editor__suggestions"
           aria-label={t("promptEditor.suggestions")}
           items={merged.suggestions!}
-          onSelect={(suggestion) => {
-            controller.focus();
-            write("suggestion", () => controller.setValue([suggestion]));
-          }}
+          onSelect={session.suggest}
         />
       </Show>
       <Show when={merged.onQueue !== undefined || merged.queue.length > 0}>
@@ -863,7 +429,7 @@ export function PromptEditor(props: PromptEditorProps) {
               controller.focus();
             })
           }
-          onEdit={merged.onEditQueued && editQueued}
+          onEdit={merged.onEditQueued && session.editQueued}
           onSend={
             merged.onSendQueued &&
             ((id) => {
@@ -887,15 +453,15 @@ export function PromptEditor(props: PromptEditorProps) {
             <FormattingBar
               id={barId}
               disabled={merged.disabled}
-              onFormat={(wanted) => void format(wanted)}
+              onFormat={(wanted) => void session.format(wanted)}
             />
           )}
         </Show>
-        <Show when={improvement.stage()}>
-          {(stage) => (
-            <div class="culmen-prompt-editor__improvement" data-status={stage().status}>
-              <span class="culmen-prompt-editor__improvement-text">{improvementText(stage())}</span>
-              <Show when={beforeImproving(stage())}>
+        <Show when={stage()}>
+          {(shown) => (
+            <div class="culmen-prompt-editor__improvement" data-status={shown().status}>
+              <span class="culmen-prompt-editor__improvement-text">{improvementText(shown())}</span>
+              <Show when={beforeImprovement(shown())}>
                 {(before) => (
                   <Button
                     class="culmen-prompt-editor__undo-improve"
@@ -903,11 +469,7 @@ export function PromptEditor(props: PromptEditorProps) {
                     size="sm"
                     startIcon={undoIcon}
                     disabled={merged.disabled}
-                    onClick={() => {
-                      const earlier = before() as TokenInputValue;
-                      controller.focus();
-                      write("improve", () => controller.setValue(earlier));
-                    }}
+                    onClick={() => session.undoImprovement(before())}
                   >
                     {t("promptEditor.undoImprove")}
                   </Button>
@@ -922,15 +484,8 @@ export function PromptEditor(props: PromptEditorProps) {
             attachments={merged.attachments}
             disabled={merged.disabled}
             removeLabel={merged.removeFileLabel}
-            showText={showPaste}
-            onRemove={
-              merged.onRemoveAttachment &&
-              ((id, details) => {
-                refocus = merged.attachments.length === 1;
-                merged.onRemoveAttachment?.(id, details);
-                if (details.canceled) refocus = false;
-              })
-            }
+            showText={session.showPaste}
+            onRemove={merged.onRemoveAttachment && session.removeAttachment}
           />
         </Show>
         <TokenInput
@@ -938,30 +493,9 @@ export function PromptEditor(props: PromptEditorProps) {
           value={value() as TokenInputValue}
           disabled={merged.disabled}
           submitShortcut="enter"
-          getTokenDescription={describe}
-          onValueChange={(next, details) => {
-            if (quiet) return void (passed = next);
-            if (details.reason === "paste" && attachable()) {
-              const text = details.event?.clipboardData?.getData("text/plain") ?? "";
-              if (pastePolicy(text, { maxPasteLength: merged.maxPasteLength }) === "attachment") {
-                details.cancel();
-                return attachPaste(text);
-              }
-            }
-            if (details.reason === "paste" && pasteFormatted(details.event?.clipboardData))
-              return details.cancel();
-            setRejected(undefined);
-            const { source, event } = details;
-            const change = cause
-              ? changeFrom(cause)
-              : createChange(details.reason, { source, event });
-            if (!report(next, change)) return details.cancel();
-            latest = next;
-            if (cause === "history") recalled = next;
-          }}
-          onSubmit={(_value, { event }) => {
-            if (!(event instanceof KeyboardEvent && event.repeat)) send();
-          }}
+          getTokenDescription={(token) => describePromptToken(token, t)}
+          onValueChange={session.onChange}
+          onSubmit={(_value, { event }) => session.onEnter(event)}
         >
           <TokenInputEditor
             {...rest}
@@ -974,7 +508,7 @@ export function PromptEditor(props: PromptEditorProps) {
           <Show when={completion()}>
             {(text) => (
               <span id={description} hidden>
-                {label(text())}
+                {session.completionLabel(text())}
               </span>
             )}
           </Show>
@@ -986,7 +520,7 @@ export function PromptEditor(props: PromptEditorProps) {
           >
             <TriggerMenuContent class="culmen-prompt-editor__menu" side="top">
               <TriggerMenuList
-                aria-label={t(listNames[trigger() ?? "@"] ?? "promptEditor.mentions")}
+                aria-label={t(promptListNames[trigger() ?? "@"] ?? "promptEditor.mentions")}
               >
                 {(state) => (
                   <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
@@ -1041,10 +575,7 @@ export function PromptEditor(props: PromptEditorProps) {
               accept={merged.accept}
               tabindex="-1"
               aria-hidden="true"
-              onChange={(event) => {
-                attach(event.currentTarget.files ?? []);
-                event.currentTarget.value = "";
-              }}
+              onChange={(event) => session.attachFrom(event.currentTarget)}
             />
             <Show when={merged.tools.length === 0}>
               <IconButton
@@ -1105,11 +636,7 @@ export function PromptEditor(props: PromptEditorProps) {
               class="culmen-prompt-editor__emoji"
               disabled={merged.disabled}
               load={loadEmoji}
-              onSelect={({ character }) => {
-                const at = place();
-                controller.focus();
-                write("emoji", () => controller.insert(character, { at }));
-              }}
+              onSelect={session.insertEmoji}
             />
           </Show>
           <Show when={merged.improve}>
@@ -1119,11 +646,7 @@ export function PromptEditor(props: PromptEditorProps) {
               aria-label={t(improving() ? "promptEditor.stopImproving" : "promptEditor.improve")}
               aria-disabled={improving() || !isPromptEmpty(value()) ? undefined : "true"}
               disabled={merged.disabled}
-              onClick={() => {
-                if (improving()) improvement.end();
-                else if (isPromptEmpty(value())) controller.focus();
-                else void improvement.start();
-              }}
+              onClick={() => session.improve(improving())}
             />
           </Show>
           {merged.start}
@@ -1147,8 +670,8 @@ export function PromptEditor(props: PromptEditorProps) {
               <VoiceInput
                 class="culmen-prompt-editor__voice"
                 disabled={merged.disabled}
-                onRecord={merged.dictate ? undefined : record}
-                onListen={merged.dictate ? listen : undefined}
+                onRecord={merged.dictate ? undefined : session.record}
+                onListen={merged.dictate ? session.listen : undefined}
               />
             </Show>
             <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
@@ -1165,7 +688,7 @@ export function PromptEditor(props: PromptEditorProps) {
                 }))}
               />
             </Show>
-            <Show when={queueing() && otherWay()}>
+            <Show when={queueing() && otherPromptWay(merged)}>
               <ActionMenu
                 class="culmen-prompt-editor__send-options"
                 icon={chevronDownIcon}
@@ -1174,7 +697,7 @@ export function PromptEditor(props: PromptEditorProps) {
                 disabled={merged.disabled}
                 items={(["queue", "steer"] as const).map((wanted) => ({
                   id: wanted,
-                  label: wayLabel(wanted),
+                  label: t(promptWayMessages[wanted]),
                   onSelect: () => {
                     send(wanted);
                     controller.focus();
@@ -1186,7 +709,7 @@ export function PromptEditor(props: PromptEditorProps) {
               <IconButton
                 class="culmen-prompt-input__queue-add"
                 icon={arrowUpIcon}
-                aria-label={wayLabel(way() ?? "queue")}
+                aria-label={t(promptWayMessages[promptWay(merged) ?? "queue"])}
                 disabled={merged.disabled}
                 onClick={() => {
                   send();
@@ -1219,7 +742,7 @@ export function PromptEditor(props: PromptEditorProps) {
       <Show when={rejected()} keyed>
         {(list) => (
           <p class="culmen-prompt-input__error" role="status" ref={createNotice()}>
-            {describeRejections(list, limits(), t, locale())}
+            {describeRejections(list, promptLimits(merged), t, locale())}
           </p>
         )}
       </Show>

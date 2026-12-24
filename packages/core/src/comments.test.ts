@@ -1,43 +1,15 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
+  createReplyDrafts,
   emptyReply,
   failReply,
   isReplyWaiting,
   sendReply,
   settleReplies,
-  stackBeside,
 } from "./comments.ts";
 
 const comment = (id: string, body: string, saving = false) => ({ id, body, saving });
 const draft = (...value: string[]) => ({ ...emptyReply, value });
-const card = (place: number, height = 100) => ({ place, height });
-
-describe("stackBeside", () => {
-  test("keeps each card at its place when there is room", () => {
-    expect(stackBeside([card(0), card(150), card(400)], -1, 10)).toEqual([0, 150, 400]);
-  });
-
-  test("pushes cards that would overlap down", () => {
-    expect(stackBeside([card(0), card(20), card(30)], -1, 10)).toEqual([0, 110, 220]);
-  });
-
-  test("puts the current card at its place and moves the others away", () => {
-    expect(stackBeside([card(0), card(200), card(220)], 2, 10)).toEqual([0, 110, 220]);
-    expect(stackBeside([card(100), card(220), card(230)], 1, 10)).toEqual([100, 220, 330]);
-  });
-
-  test("moves the current card only when the cards before it have no room", () => {
-    expect(stackBeside([card(0), card(20), card(500)], 1, 10)).toEqual([0, 110, 500]);
-  });
-
-  test("starts above the top when the content has scrolled", () => {
-    expect(stackBeside([card(-300), card(-280), card(40)], -1, 10, -300)).toEqual([-300, -190, 40]);
-  });
-
-  test("takes no cards", () => {
-    expect(stackBeside([], -1, 10)).toEqual([]);
-  });
-});
 
 describe("settleReplies", () => {
   const sent = sendReply(draft("Yes"), [comment("a", "Yes")]);
@@ -80,5 +52,64 @@ describe("settleReplies", () => {
     const twice = sendReply(sent, [comment("a", "Yes")]);
     expect(settleReplies(twice, [comment("b", "Yes")]).sent).toHaveLength(1);
     expect(settleReplies(twice, [comment("b", "Yes"), comment("c", "Yes")]).sent).toEqual([]);
+  });
+});
+
+const thread = (...comments: ReturnType<typeof comment>[]) => ({
+  id: "a",
+  comments: comments.map((one) => ({ ...one, author: "Maya" })),
+});
+
+const startDrafts = () => {
+  const onFail = vi.fn();
+  const heard = vi.fn();
+  const drafts = createReplyDrafts(onFail);
+  drafts.settle([thread(comment("1", "First"))]);
+  drafts.write("a", ["Yes"]);
+  drafts.subscribe(heard);
+  return { drafts, onFail, heard };
+};
+
+describe("createReplyDrafts", () => {
+  test("sends a reply once, and clears it when its comment is there", () => {
+    const { drafts } = startDrafts();
+    const save = vi.fn();
+    expect(drafts.send("a", save)).toBe(true);
+    expect(drafts.send("a", save)).toBe(false);
+    expect(save).toHaveBeenCalledOnce();
+    drafts.settle([thread(comment("1", "First"), comment("2", "Yes"))]);
+    expect(drafts.get("a")).toEqual(emptyReply);
+  });
+
+  test("tells no listener when nothing changed", () => {
+    const { drafts, heard } = startDrafts();
+    drafts.settle([thread(comment("1", "First"), comment("2", "Other"))]);
+    expect(heard).not.toHaveBeenCalled();
+    expect(drafts.get("b")).toBe(drafts.get("c"));
+  });
+
+  test("keeps the text when the app refuses it", () => {
+    const { drafts, heard } = startDrafts();
+    expect(drafts.send("a", () => false)).toBe(false);
+    expect(drafts.get("a")).toEqual(draft("Yes"));
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  test("takes a comment that the app shows before it returns", () => {
+    const { drafts } = startDrafts();
+    drafts.send("a", () => drafts.settle([thread(comment("1", "First"), comment("2", "Yes"))]));
+    expect(drafts.get("a")).toEqual(emptyReply);
+  });
+
+  test("reports each time that a reply could not be saved", async () => {
+    const { drafts, onFail } = startDrafts();
+    drafts.send("a", () => Promise.reject(new Error("Offline")));
+    await vi.waitFor(() => expect(onFail).toHaveBeenCalledExactlyOnceWith("a"));
+    expect(drafts.get("a")).toEqual({ value: ["Yes"], sent: [], hasFailed: true });
+    drafts.send("a", () => Promise.reject(new Error("Offline")));
+    expect(drafts.get("a").hasFailed).toBeUndefined();
+    await vi.waitFor(() => expect(onFail).toHaveBeenCalledTimes(2));
+    drafts.discard("a");
+    expect(drafts.get("a")).toBe(emptyReply);
   });
 });

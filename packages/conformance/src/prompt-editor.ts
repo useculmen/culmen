@@ -1161,13 +1161,16 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     });
 
     test("starts on the first model and keeps the pick when the app names none", async () => {
-      const { root } = live({ models });
+      const onSubmit = vi.fn();
+      const { root, field } = live({ models, onSubmit });
       const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
       expect(model.getAttribute("aria-label")).toBe("Model: Fast");
       await userEvent.click(model);
       await vi.waitFor(() => expect(options()).toHaveLength(2));
       await userEvent.click(options()[1]!);
       expect(model.getAttribute("aria-label")).toBe("Model: Deep");
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, model: "deep" });
     });
 
     test("disables the field and every control", () => {
@@ -1909,6 +1912,13 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(document.activeElement).toBe(field);
     });
 
+    test("goes back to one row when the app clears the prompt", async () => {
+      const editor = live({ value: ["One\nTwo"] });
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(false));
+      editor.update({ value: [] });
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(true));
+    });
+
     test("gives the field its own row when stacked or when the controls leave little room", async () => {
       expect(inOneRow(live({ layout: "stacked" }))).toBe(false);
       const wide = live({ models, model: "fast", onAttach: () => {} }, "30rem");
@@ -1983,7 +1993,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(onValueChange.mock.lastCall![0]).toEqual(["Ship it 🚀"]);
       await closed();
       await typeInto(field, " at 10:30 :)");
-      expect(listbox()).toBeNull();
+      await closed();
       expect(shown(field)).toBe("Ship it 🚀 at 10:30 :)");
     });
 

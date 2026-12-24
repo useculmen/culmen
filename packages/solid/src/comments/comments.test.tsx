@@ -175,6 +175,19 @@ describe("Comments while data changes", () => {
     expect(onAdd).toHaveBeenCalledTimes(2);
   });
 
+  test("says nothing of a reply that fails after the comments are gone", async () => {
+    const { onAdd } = mount();
+    const { promise, reject } = Promise.withResolvers<void>();
+    onAdd.mockReturnValueOnce(promise);
+    field()!.focus();
+    await userEvent.keyboard("Yes{Enter}");
+    const before = sharedAnnouncer().history().length;
+    dispose();
+    reject(new Error("Offline"));
+    await settled();
+    expect(sharedAnnouncer().history()).toHaveLength(before);
+  });
+
   test("follows things that change places, and keeps what is being written", async () => {
     const tops: Record<string, number> = { a: 0, b: 300, c: 600 };
     const reports: (() => void)[] = [];
@@ -263,7 +276,7 @@ describe("Comments while data changes", () => {
     await start({ id: "new" });
     await expect
       .poll(() => Math.floor(partsOf("item")[3]!.getBoundingClientRect().bottom))
-      .toBeLessThanOrEqual(window.innerHeight);
+      .toBeLessThan(window.innerHeight + 1);
   });
 
   test("shows who is typing only while someone is", async () => {

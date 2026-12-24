@@ -27,6 +27,9 @@ import { Annotations } from "./annotations/annotations.tsx";
 import { PlanReview } from "./plan-review/plan-review.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { VoiceSession } from "./voice-session/voice-session.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
+import { LiveView } from "./live-view/live-view.tsx";
+import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
@@ -270,6 +273,8 @@ const settleButton = panelPart(".culmen-annotations__settle");
 const planChoice = (container: HTMLElement, index: number) =>
   container.querySelectorAll<HTMLElement>(".culmen-plan-review__choice")[index]!;
 const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, end: 3 };
+
+const liveControl = panelPart(".culmen-live-view__control");
 
 describeChanges([
   {
@@ -532,6 +537,60 @@ start();`)}
     act: pickLastRadio,
     ...view((change) => (
       <SegmentedControl label="View" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "LiveView control",
+    reason: "take-over-press",
+    source: "mouse",
+    act: (container) => userEvent.click(liveControl(container)),
+    press: liveControl,
+    shown: text,
+    ...view((change) => <LiveView title="Browser" onControlChange={change} />),
+  },
+  {
+    name: "DocumentEditor",
+    ...typed,
+    act: async (container: HTMLElement) => {
+      const field = () => container.querySelector<HTMLElement>("[contenteditable]");
+      await expect.poll(field).not.toBeNull();
+      await userEvent.type(field()!, "1");
+    },
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-document-editor__field")!.textContent,
+    ...view((change) => (
+      <DocumentEditor aria-label="Notes" defaultValue="Ada" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PromptEditor",
+    ...typed,
+    shown: text,
+    ...view((change) => (
+      <PromptEditor
+        aria-label="Prompt"
+        submitLabel="Send"
+        defaultValue={["Ada"]}
+        onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "PromptEditor tools",
+    reason: "item-press",
+    source: "mouse",
+    act: (container: HTMLElement) =>
+      userEvent.click(container.querySelector(".culmen-prompt-editor__tool")!),
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-prompt-editor__tool") !== null,
+    ...view((change) => (
+      <PromptEditor
+        aria-label="Prompt"
+        submitLabel="Send"
+        tools={[{ id: "web", label: "Web search" }]}
+        defaultActiveTools={["web"]}
+        onActiveToolsChange={change}
+      />
     )),
   },
   {
