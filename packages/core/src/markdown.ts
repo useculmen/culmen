@@ -2,6 +2,7 @@ import {
   Hooks,
   Lexer,
   Marked,
+  Tokenizer,
   type Links,
   type Token,
   type TokenizerExtension,
@@ -10,12 +11,12 @@ import {
 } from "marked";
 import { keepEqual } from "./keep-equal.ts";
 import {
-  blockMathStart,
-  findBlockMath,
   findInlineMath,
   mathEnd,
   maskMath,
+  readBlockMath,
   scanMath,
+  type BlockMath,
   type FoundMath,
   type MarkdownMath,
 } from "./markdown-math.ts";
@@ -162,11 +163,11 @@ const block = (token: Token): MarkdownBlock[] => {
       ];
     }
     case "code": {
-      const code = token as Tokens.Code;
+      const code = token as Tokens.Code & { drawn?: Tokens.Generic };
+      if (code.drawn) return [drawn(code.drawn)];
       return [{ type: "code", language: fenceLanguage(code.lang), text: code.text }];
     }
     case "math":
-    case "diagram":
       return [drawn(token)];
     case "blockquote":
       return [{ type: "quote", children: blocks((token as Tokens.Blockquote).tokens) }];
@@ -249,29 +250,47 @@ const inlineMath: TokenizerExtension = {
   name: "inlineMath",
   level: "inline",
   start: (source) => source.indexOf("$"),
-  tokenizer(source, tokens) {
-    const math = findInlineMath(source, tokens.at(-1)?.raw);
+  tokenizer(source) {
+    const { inlineSource } = this.lexer as BoundedLexer;
+    const math = findInlineMath(source, inlineSource.at(-source.length - 1));
     return math && mathToken(math, source);
   },
 };
 
-const mayBeOpen = (lexer: Lexer) => lexer instanceof BoundedLexer && lexer.isOpen;
+const blockMathIn = (lexer: Lexer, rest: string) => {
+  const { blockSource, blockMath } = lexer as BoundedLexer;
+  return { at: blockSource.length - rest.length, ...blockMath };
+};
 
 const blockMath: TokenizerExtension = {
   name: "blockMath",
   level: "block",
   start(source) {
-    return blockMathStart(source, mayBeOpen(this.lexer));
+    const { at, nextStart } = blockMathIn(this.lexer, source);
+    const start = nextStart(at);
+    return start === undefined ? undefined : start - at;
   },
   tokenizer(source) {
-    const math = findBlockMath(source, mayBeOpen(this.lexer));
+    const { at, find } = blockMathIn(this.lexer, source);
+    const math = find(at);
     return math && mathToken(math, source);
   },
 };
 
 const { defaults } = new Marked({ extensions: [reference] });
 
-const { defaults: mathDefaults } = new Marked({ extensions: [reference, inlineMath, blockMath] });
+const { defaults: mathDefaults } = new Marked({
+  extensions: [reference, inlineMath, blockMath],
+  tokenizer: {
+    lheading(source) {
+      const { at, nextStart } = blockMathIn(this.lexer, source);
+      return Tokenizer.prototype.lheading.call(
+        this,
+        source.slice(0, (nextStart(at) ?? Infinity) - at),
+      );
+    },
+  },
+});
 
 const fenceMarker = /^ {0,3}(`{3,}|~{3,})/;
 
@@ -291,6 +310,8 @@ const drawnFence = (language: string | null, text: string, options: MarkdownOpti
 
 class BoundedLexer extends Lexer {
   inlineSource = "";
+  blockSource = "";
+  blockMath: BlockMath = readBlockMath("", false);
   readonly drawing: MarkdownOptions;
   readonly isOpen: boolean;
 
@@ -306,8 +327,11 @@ class BoundedLexer extends Lexer {
 
   override inlineTokens(source: string, tokens: Token[] = []): Token[] {
     if (!hasManyMarks(source, this.drawing.math)) {
+      const outer = this.inlineSource;
       this.inlineSource = source;
-      return super.inlineTokens(source, tokens);
+      super.inlineTokens(source, tokens);
+      this.inlineSource = outer;
+      return tokens;
     }
     tokens.push({ type: "text", raw: source, text: source });
     return tokens;
@@ -316,12 +340,17 @@ class BoundedLexer extends Lexer {
   override blockTokens(source: string, tokens?: Token[], clipped?: boolean): Token[];
   override blockTokens(source: string, tokens?: TokensList, clipped?: boolean): TokensList;
   override blockTokens(source: string, tokens: Token[] = [], clipped?: boolean): Token[] {
+    const { blockSource, blockMath: outer } = this;
+    this.blockSource = source;
+    this.blockMath = readBlockMath(source, this.isOpen);
     super.blockTokens(source, tokens, clipped);
+    this.blockSource = blockSource;
+    this.blockMath = outer;
     for (const token of tokens) {
       if (token.type !== "code") continue;
       const fence = drawnFence(fenceLanguage(token["lang"]), token["text"], this.drawing);
-      if (fence)
-        Object.assign(token, fence, this.isOpen && !closesFence(token.raw) && { open: true });
+      const open = this.isOpen && !closesFence(token.raw);
+      if (fence) Object.assign(token, { drawn: { ...fence, open } });
     }
     return tokens;
   }
@@ -430,6 +459,9 @@ const unclosedFence = (source: string, options: MarkdownOptions): MarkdownBlock 
   return fenced ? { ...fenced, open: true } : { type: "code", language, text: body };
 };
 
+const endsWithMath = (token: Token | undefined) =>
+  token?.type === "math" && (Boolean(token["open"]) || !token.raw.endsWith("\n"));
+
 export interface MarkdownSnapshot {
   settled: readonly MarkdownBlock[];
   pending: readonly MarkdownBlock[];
@@ -453,7 +485,10 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
     const fence = done ? null : unclosedFence(tail, options);
     if (fence) return { settled, pending: [fence] };
     const tokens = lexMarkdown(tail, links, options, !done);
-    const last = done ? tokens.length : tokens.findLastIndex((token) => token.type !== "space");
+    const end = tokens.findLastIndex((token) => token.type !== "space");
+    const isMathLast = !done && endsWithMath(tokens[end]);
+    const isJoined = isMathLast && tokens[end - 1]?.type === "paragraph";
+    const last = done ? tokens.length : end - Number(isJoined);
     if (last > 0) {
       const settling = tokens.slice(0, last);
       const found = settling.filter(
@@ -467,10 +502,13 @@ export const createMarkdownStream = (options: MarkdownOptions = {}) => {
           return update(next, done);
         }
       }
-      settled = [...settled, ...blocks(settling)];
+      const isFinal = done || !(options.math || options.diagrams);
+      const final = isFinal ? settling : lexMarkdown(tail, links, options).slice(0, last);
+      settled = [...settled, ...blocks(final)];
       offset += settling.reduce((length, token) => length + token.raw.length, 0);
     }
     if (done) return { settled, pending: [] };
+    if (isMathLast) return { settled, pending: blocks(tokens.slice(Math.max(last, 0))) };
     const rest = source.slice(offset);
     const open = unclosedFence(rest, options);
     if (open) return { settled, pending: [open] };

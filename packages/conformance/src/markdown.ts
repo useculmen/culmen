@@ -306,6 +306,27 @@ const refusedFormulas = [
   "\\def\\a{\\a\\a}\\a",
 ];
 
+const longBody = "x".repeat(1000);
+
+const growingFormulas = {
+  "a long macro": `\\def\\a{${longBody}}${"\\a".repeat(60)}`,
+  "a longer macro": `\\def\\a{${longBody.repeat(5)}}${"\\a".repeat(60)}`,
+  "a long command": `\\newcommand{\\longer}{${longBody}}${"\\longer ".repeat(60)}`,
+  "a global macro in another": `{\\gdef\\a{${longBody}}}\\def\\b{\\a\\a\\a\\a}${"\\b".repeat(20)}`,
+  "a macro with a second name": `\\def\\a{${longBody}}\\let\\b\\a${"\\b".repeat(60)}`,
+  "a repeated long argument": `\\def\\a#1{${"#1".repeat(2000)}}\\a{${longBody.repeat(5)}}`,
+  "an argument that doubles": "\\def\\a#1{\\a{#1#1}}\\a{x}",
+  "an expanded macro that doubles": `\\edef\\a{xx}${"\\edef\\a{\\a\\a}".repeat(8)}${"\\a".repeat(60)}`,
+};
+
+const formulasWithMacros = [
+  ["\\newcommand{\\size}[1]{\\left\\|#1\\right\\|}\\size{\\size{x}+y}", "‖‖x‖+y‖"],
+  ["\\def\\sq#1{#1^2+#1}\\sq{a}+\\sq b", "a2+a+b2+b"],
+  ["\\def\\pair#1;#2.{#2#1}\\pair{a}{b};c.", "cab"],
+  ["\\def\\f#1{\\def\\g##1{#1##1}}\\f{a}\\g{b}{\\gdef\\h{c}}\\h", "abc"],
+  ["\\let\\b\\alpha\\b", "α"],
+];
+
 const tamedFormulas = [
   "\\text{<img src=x onerror=alert(1)>}",
   "\\color{white}{x}",
@@ -376,6 +397,35 @@ export function describeDrawnMarkdown(renderer: RenderStream) {
       expect(element.querySelectorAll("math")).toHaveLength(1);
       expect(element.querySelector("a, img, [id], [class=culmen-button]")).toBeNull();
     });
+
+    test.each(Object.entries(growingFormulas))(
+      "shows a formula with %s as its source in good time",
+      async (_, formula) => {
+        await shows(await draw("$1$"), "math");
+        const before = performance.now();
+        const element = await draw(`$$${formula}$$`);
+        await shows(element, "pre");
+        expect(performance.now() - before).toBeLessThan(3000);
+        expect(element.textContent).toBe(`$$${formula}$$`);
+      },
+      60_000,
+    );
+
+    test.each(formulasWithMacros)("draws the macros of %s", async (formula, text) => {
+      const element = await draw(`$$${formula}$$`);
+      await shows(element, "math");
+      expect(element.textContent!.replace(/[\s\u2061-\u2064]/g, "")).toBe(text);
+    });
+
+    test("strikes out nested terms in good time", async () => {
+      await shows(await draw("$1$"), "math");
+      const depth = 12;
+      const before = performance.now();
+      const element = await draw(`$$${"\\cancelto{0}{".repeat(depth)}x${"}".repeat(depth)}$$`);
+      await shows(element, "math");
+      expect(performance.now() - before).toBeLessThan(3000);
+      expect(element.querySelectorAll("[data-math~=upstrike]")).toHaveLength(depth);
+    }, 60_000);
 
     test.each(tamedFormulas)("draws %s with nothing but plain MathML", async (formula) => {
       const element = await draw(`$$${formula}$$`);
