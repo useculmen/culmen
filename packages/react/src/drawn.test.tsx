@@ -21,6 +21,7 @@ import { Comments } from "./comments/comments.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
+import { MessageActions } from "./message-actions/message-actions.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { MessageParts } from "./message-parts/message-parts.tsx";
 import { Message } from "./message/message.tsx";
@@ -236,6 +237,13 @@ test("MessageFeed draws only the message that arrives or streams", async () => {
   expect(timesDrawn(arrived, "Message")).toEqual([1]);
   const streamed = await set([...messages, { id: "new", text: "New and longer" }]);
   expect(timesDrawn(streamed, "Message")).toEqual([1]);
+});
+
+test("MessageActions draws no button for a word that streams in", async () => {
+  const draw = await show("The offsite", (copyText) => (
+    <MessageActions aria-label="Response actions" copyText={copyText} />
+  ));
+  expect(await draw("The offsite is")).not.toContain("IconButton");
 });
 
 test("PromptInput draws nothing inside it for a letter", async () => {
