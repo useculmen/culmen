@@ -126,6 +126,80 @@ export const TotalsRow: Story = {
 
 export const GroupedRows: Story = { args: { groupBy: "status", defaultHiddenColumns: ["status"] } };
 
+interface Service {
+  id: string;
+  name: string;
+  requests: number;
+  errors: number;
+  parts?: Service[];
+}
+
+const services: Service[] = [
+  {
+    id: "checkout",
+    name: "Checkout",
+    requests: 48200,
+    errors: 1.8,
+    parts: [
+      {
+        id: "payments",
+        name: "Payments",
+        requests: 21400,
+        errors: 3.9,
+        parts: [
+          { id: "cards", name: "Cards", requests: 17900, errors: 4.6 },
+          { id: "wallets", name: "Wallets", requests: 3500, errors: 0.2 },
+        ],
+      },
+      { id: "cart", name: "Cart", requests: 26800, errors: 0.1 },
+    ],
+  },
+  {
+    id: "catalog",
+    name: "Catalog",
+    requests: 91300,
+    errors: 0.1,
+    parts: [{ id: "search", name: "Search", requests: 40100, errors: 0.2 }],
+  },
+  { id: "accounts", name: "Accounts", requests: 12700, errors: 0 },
+];
+
+const whole = new Intl.NumberFormat("en-US");
+
+export const NestedRows: Story = {
+  render: () => (
+    <div style={{ "inline-size": "28rem" }}>
+      <DataTable
+        caption="Requests in the last hour"
+        data={services}
+        getRowId={(service) => service.id}
+        getSubRows={(service) => service.parts}
+        defaultExpanded={["checkout", "payments"]}
+        defaultSelection={["cards"]}
+        selectable
+        columns={[
+          { key: "name", header: "Service", sortable: true },
+          {
+            key: "requests",
+            header: "Requests",
+            sortable: true,
+            align: "end",
+            cell: ({ requests }) => whole.format(requests),
+            total: (rows) => whole.format(rows.reduce((sum, { requests }) => sum + requests, 0)),
+          },
+          {
+            key: "errors",
+            header: "Errors",
+            sortable: true,
+            align: "end",
+            cell: ({ errors }) => `${errors}%`,
+          },
+        ]}
+      />
+    </div>
+  ),
+};
+
 export const ColumnChoice: Story = {
   args: { columnChoice: true, defaultHiddenColumns: ["status"] },
 };

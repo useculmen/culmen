@@ -17,17 +17,25 @@ import {
 import type { JSX } from "@solidjs/web";
 import {
   ariaSort,
+  branchIds,
+  checkRow,
   columnValue,
+  countedRows,
   createDataTable,
   currentSort,
+  isRowChecked,
+  openRows,
   pageAnnouncement,
   pageGroups,
   pageSizeAnnouncement,
+  rowTotal,
+  selectableRows,
   sortAnnouncement,
   toggleColumn,
   toggleExpanded,
   type DataTableColumn,
   type DataTableSort,
+  type SubRowsOf,
 } from "@culmen/core/data-table";
 import {
   announce,
@@ -64,6 +72,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   data: readonly T[];
   columns: readonly DataTableColumnProps<T>[];
   getRowId?: (row: T, index: number) => string;
+  getSubRows?: SubRowsOf<T>;
   sort?: DataTableSort | null;
   defaultSort?: DataTableSort | null;
   page?: number;
@@ -101,12 +110,32 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   class?: string;
 }
 
-const matchRows = <T extends object>(own: readonly T[], plain: readonly T[]) => {
-  let places: Map<T, number> | undefined;
+const matchRows = <T extends object>(
+  own: readonly T[],
+  plain: readonly T[],
+  subRowsOf: () => SubRowsOf<T> | undefined,
+) => {
+  let find: Map<T, () => T | undefined> | undefined;
+  const pair = (ownRows: () => readonly T[], plainRows: readonly T[]) => {
+    for (const [index, row] of plainRows.entries()) {
+      const ownRow = () => ownRows()[index];
+      find!.set(row, ownRow);
+      const ownSubRows = () => {
+        const parent = ownRow();
+        return (parent && subRowsOf()?.(parent)) ?? [];
+      };
+      pair(ownSubRows, subRowsOf()?.(row) ?? []);
+    }
+  };
   return (row: T) => {
     if (own === plain) return row;
-    places ??= new Map(plain.map((entry, index) => [entry, index]));
-    return untrack(() => own[places!.get(row)!]!);
+    return untrack(() => {
+      if (!find) {
+        find = new Map();
+        pair(() => own, plain);
+      }
+      return find.get(row)?.() ?? row;
+    });
   };
 };
 
@@ -160,7 +189,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const rows = createMemo(() => {
     const own = props.data;
     const plain = deep(own);
-    return { own, plain, ownRow: matchRows(own, plain) };
+    return { own, plain, ownRow: matchRows(own, plain, () => props.getSubRows) };
   });
   const columns = createMemo<readonly DataTableColumnProps<T>[]>((last) =>
     keepEqual(last, props.columns),
@@ -174,6 +203,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     columns: engineColumns(),
     getRowId: props.getRowId ?? placeOfRow,
     hasRowIds: props.getRowId !== undefined,
+    ...(props.getSubRows ? { getSubRows: props.getSubRows } : {}),
     selectable: props.selectable ?? false,
     manual: props.manual ?? false,
     ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),
@@ -218,10 +248,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       selection: selected(),
       allSelected: table.getIsAllPageRowsSelected(),
       pageRows: table.getRowModel().rows.length,
-      unselected: table.getCoreRowModel().rows.some((row) => !row.getIsSelected()),
+      unselected: selectableRows(table).some((row) => !row.getIsSelected()),
       someSelected: isMixed(),
-      total: props.rowCount ?? table.options.data.length,
+      total: rowTotal(table, props.rowCount),
       rows: table.options.data as readonly T[],
+      counted: countedRows(table),
     };
   });
 
@@ -249,12 +280,14 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     untrack(() => props.defaultExpanded ?? []),
   );
   const expanded = () => props.expanded ?? ownExpanded();
+  const expandedIds = createMemo(() => new Set(expanded()));
+  const hasDetailColumn = () => Boolean(props.rowDetail && !props.getSubRows);
   const expand = (id: string, open: boolean, details: ChangeDetails) => {
     const next = toggleExpanded(expanded(), id, open);
     props.onExpandedChange?.(next, details);
     if (!details.canceled) setOwnExpanded(next);
   };
-  const leading = () => (props.rowDetail ? 1 : 0) + (props.selectable ? 1 : 0);
+  const leading = () => (hasDetailColumn() ? 1 : 0) + (props.selectable ? 1 : 0);
   const width = () => shownColumns().length + leading();
   const hasTotal = (entry: DataTableColumnProps<T>) =>
     entry.key in (props.totals ?? {}) || (!props.manual && entry.total !== undefined);
@@ -263,7 +296,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       ? props.totals![entry.key]
       : props.manual
         ? undefined
-        : entry.total?.(state().rows);
+        : entry.total?.(state().counted);
   const firstTotal = createMemo(() => shownColumns().findIndex(hasTotal));
   const labelled = () => Math.max(firstTotal(), 1);
   const selectedIds = createMemo(() => state().selection.ids);
@@ -275,12 +308,12 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     Boolean(props.selectable && props.selectAllRows && props.manual) &&
     (props.allRowsSelected ?? ownAllRows());
   const selectedCount = () =>
-    allRows() ? (props.rowCount ?? selectedIds().length) : selectedIds().length;
+    allRows() && props.rowCount !== undefined ? state().total : selectedIds().length;
   const requestAllRows = (all: boolean, details: ChangeDetails) => {
     props.onAllRowsSelectedChange?.(all, details);
     if (details.canceled) return false;
     setOwnAllRows(all);
-    const count = all ? (props.rowCount ?? 0) : selectedIds().length;
+    const count = all ? state().total : selectedIds().length;
     setStatus(t("dataTable.selectedCount", { count }));
     return true;
   };
@@ -288,8 +321,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     change(details, () =>
       table.setRowSelection(Object.fromEntries([...ids].map((id) => [id, true]))),
     );
+  const pageIds = () => table.getRowModel().flatRows.map((row) => row.id);
   const leaveAllRows = (left: readonly string[], details: ChangeDetails) => {
-    const kept = new Set([...selectedIds(), ...table.getRowModel().rows.map((row) => row.id)]);
+    const kept = new Set([...selectedIds(), ...pageIds()]);
     if (!requestAllRows(false, details)) return;
     flush();
     if (allRows()) return;
@@ -298,8 +332,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   };
   const selectEveryRow = (details: ChangeDetails) => {
     if (props.manual) requestAllRows(true, details);
-    else
-      selectIds([...selectedIds(), ...table.getCoreRowModel().rows.map((row) => row.id)], details);
+    else selectIds([...selectedIds(), ...selectableRows(table).map((row) => row.id)], details);
   };
   const clearSelection = (details: ChangeDetails) => {
     if (allRows() && !requestAllRows(false, details)) return;
@@ -421,7 +454,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           <Table.Caption>{props.caption}</Table.Caption>
           <Table.Head>
             <Table.Row>
-              <Show when={props.rowDetail}>
+              <Show when={hasDetailColumn()}>
                 <Table.Header class="culmen-data-table__expand-column">
                   <span class="culmen-visually-hidden">{t("dataTable.details")}</span>
                 </Table.Header>
@@ -437,11 +470,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                     onChange={(event) => {
                       const { checked } = event.currentTarget;
                       const details = changeFrom("select-all-press", event);
-                      if (allRows())
-                        leaveAllRows(
-                          table.getRowModel().rows.map((row) => row.id),
-                          details,
-                        );
+                      if (allRows()) leaveAllRows(pageIds(), details);
                       else change(details, () => table.toggleAllPageRowsSelected(checked));
                       flush();
                       event.currentTarget.checked = allRows() || table.getIsAllPageRowsSelected();
@@ -502,7 +531,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   </Table.Row>
                 </Show>
                 <For
-                  each={group().rows}
+                  each={openRows(group().rows, expandedIds())}
                   keyed={(row) => row.id}
                   fallback={
                     <Show
@@ -535,64 +564,104 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   {(row) => {
                     const record = createMemo(() => applied.ownRow(row().original));
                     const detail = createUniqueId();
-                    const expandable = () =>
+                    const hasRows = () => row().subRows.length > 0;
+                    const hasDetail = () =>
                       props.rowDetail !== undefined && (props.rowExpandable?.(record()) ?? true);
+                    const expandable = () =>
+                      hasDetail() ||
+                      hasRows() ||
+                      Boolean(props.getSubRows && props.rowExpandable?.(record()));
                     const open = () => expanded().includes(row().id);
+                    const checked = () => (version(), allRows() || isRowChecked(row()));
+                    let box: HTMLInputElement | undefined;
+                    createEffect(
+                      () => props.selectable && checked() === "mixed",
+                      (mixed) => {
+                        if (box) box.indeterminate = Boolean(mixed);
+                      },
+                    );
+                    const expandButton = () => (
+                      <Show when={expandable()}>
+                        <button
+                          class="culmen-data-table__expand"
+                          type="button"
+                          aria-label={t(
+                            props.getSubRows ? "dataTable.nestedRows" : "dataTable.rowDetails",
+                            { label: label(record()) },
+                          )}
+                          aria-expanded={open() ? "true" : "false"}
+                          aria-controls={hasDetail() ? detail : undefined}
+                          onClick={(event) =>
+                            expand(row().id, !open(), changeFrom("expand-press", event))
+                          }
+                        />
+                      </Show>
+                    );
+                    const content = (entry: DataTableColumnProps<T>) =>
+                      entry.cell
+                        ? draw(entry.cell, record)
+                        : String(columnValue(record(), entry.key, entry) ?? "");
                     return (
                       <>
-                        <Table.Row selected={(version(), allRows() || row().getIsSelected())}>
-                          <Show when={props.rowDetail}>
+                        <Table.Row selected={checked() === true}>
+                          <Show when={hasDetailColumn()}>
                             <Table.Cell class="culmen-data-table__expand-column">
-                              <Show when={expandable()}>
-                                <button
-                                  class="culmen-data-table__expand"
-                                  type="button"
-                                  aria-label={t("dataTable.rowDetails", {
-                                    label: label(record()),
-                                  })}
-                                  aria-expanded={open() ? "true" : "false"}
-                                  aria-controls={detail}
-                                  onClick={(event) =>
-                                    expand(row().id, !open(), changeFrom("expand-press", event))
-                                  }
-                                />
-                              </Show>
+                              {expandButton()}
                             </Table.Cell>
                           </Show>
                           <Show when={props.selectable}>
                             <Table.Cell>
                               <input
+                                ref={(element) => (box = element)}
                                 class="culmen-checkbox__input culmen-data-table__select"
                                 type="checkbox"
                                 aria-label={t("dataTable.selectRow", {
                                   label: label(record()),
                                 })}
-                                checked={(version(), allRows() || row().getIsSelected())}
+                                checked={checked() === true}
                                 onClick={(event) => {
+                                  const pressed = event.currentTarget;
+                                  const wanted = pressed.checked;
                                   const details = changeFrom("row-press", event);
-                                  if (allRows()) leaveAllRows([row().id], details);
-                                  else
-                                    change(details, () => row().getToggleSelectedHandler()(event));
+                                  if (allRows()) leaveAllRows(branchIds(row()), details);
+                                  else change(details, () => checkRow(row(), wanted));
                                   flush();
-                                  event.currentTarget.checked = allRows() || row().getIsSelected();
+                                  pressed.checked = checked() === true;
+                                  pressed.indeterminate = checked() === "mixed";
                                 }}
                               />
                             </Table.Cell>
                           </Show>
                           <For each={shownColumns()}>
-                            {(entry) => (
+                            {(entry, index) => (
                               <Table.Cell
                                 align={entry.align ?? "start"}
                                 data-nowrap={entry.nowrap ? "" : undefined}
                               >
-                                {entry.cell
-                                  ? draw(entry.cell, record)
-                                  : String(columnValue(record(), entry.key, entry) ?? "")}
+                                <Show
+                                  when={props.getSubRows && index() === 0}
+                                  fallback={content(entry)}
+                                >
+                                  <div
+                                    class="culmen-data-table__branch"
+                                    style={{ "--data-table-level": row().depth + 1 }}
+                                  >
+                                    <Show when={row().depth > 0}>
+                                      <span class="culmen-visually-hidden">
+                                        {t("dataTable.level", { level: row().depth + 1 })}
+                                      </span>
+                                    </Show>
+                                    {expandButton()}
+                                    <div class="culmen-data-table__branch-content">
+                                      {content(entry)}
+                                    </div>
+                                  </div>
+                                </Show>
                               </Table.Cell>
                             )}
                           </For>
                         </Table.Row>
-                        <Show when={expandable()}>
+                        <Show when={hasDetail()}>
                           <Table.Row id={detail} class="culmen-data-table__detail" hidden={!open()}>
                             <Table.Cell colspan={width()}>
                               <Show when={open()}>

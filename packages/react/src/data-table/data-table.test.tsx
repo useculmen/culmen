@@ -22,13 +22,14 @@ const totalled = dataTableFixture.columns.map((column) =>
   column.key === "age" ? { ...column, total: sumOfAges } : column,
 );
 
-describeDataTable(({ class: className, people, expandable, totals, ...props }, container) =>
+describeDataTable(({ class: className, people, expandable, nested, totals, ...props }, container) =>
   mountIn(
     <DataTable
       {...props}
       className={className}
       caption={dataTableFixture.caption}
-      data={people ?? dataTableFixture.people}
+      data={people ?? (nested ? dataTableFixture.nested : dataTableFixture.people)}
+      getSubRows={nested ? (person: Person) => person.reports : undefined}
       columns={totals ? totalled : dataTableFixture.columns}
       getRowId={(person) => person.id}
       defaultPageSize={dataTableFixture.defaultPageSize}
