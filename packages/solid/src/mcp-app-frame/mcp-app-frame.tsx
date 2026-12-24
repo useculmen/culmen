@@ -1,6 +1,12 @@
 import { createEffect, createMemo, createSignal, omit, onSettled, Show, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { createChange, frameAddress, mcpAppFrameMessages, type ChangeDetails } from "@culmen/core";
+import {
+  createChange,
+  frameAddress,
+  mcpAppFrameMessages,
+  watchTheme,
+  type ChangeDetails,
+} from "@culmen/core";
 import {
   createMcpAppHost,
   mcpAppPolicy,
@@ -176,19 +182,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     () => [props.context, locale(), themeChanges()],
     () => app?.setContext(untrack(context)),
   );
-  const changed = () => setThemeChanges((count) => count + 1);
-  onSettled(() => {
-    const dark = matchMedia("(prefers-color-scheme: dark)");
-    const observer = new MutationObserver(changed);
-    const themed = [document.documentElement, document.body, root.closest(".culmen")];
-    for (const element of themed)
-      if (element) observer.observe(element, { attributeFilter: ["class", "data-mode", "style"] });
-    dark.addEventListener("change", changed);
-    return () => {
-      dark.removeEventListener("change", changed);
-      observer.disconnect();
-    };
-  });
+  onSettled(() => watchTheme(root, () => setThemeChanges((count) => count + 1)));
 
   const Frame = () => {
     let frame!: HTMLIFrameElement;
