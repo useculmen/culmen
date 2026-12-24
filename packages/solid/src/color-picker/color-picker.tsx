@@ -99,6 +99,7 @@ export function ColorPicker(props: ColorPickerProps) {
   };
 
   const read = (reason: string, event: Event) => {
+    if (input.value === value()) return;
     const text = input.value.trim();
     const next = text === "" ? "" : toHexColor(text, { alpha: merged.alpha });
     if (next !== undefined && next !== value()) change(next, changeFrom(reason, event));
@@ -149,6 +150,7 @@ export function ColorPicker(props: ColorPickerProps) {
             defaultValue={merged.value ?? merged.defaultValue ?? ""}
             onKeyDown={(event) => {
               if (event.isComposing || event.keyCode === 229) return;
+              if (event.key === "Enter") read("input-commit", event);
               if (event.key === "Escape" && input.value !== value()) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -156,6 +158,7 @@ export function ColorPicker(props: ColorPickerProps) {
               }
             }}
             onChange={(event) => read("input-commit", event)}
+            onBlur={(event) => read("input-commit", event)}
           />
           <Show when={loaded()} keyed>
             {({ Panel }) => (
