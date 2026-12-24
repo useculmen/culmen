@@ -1,6 +1,7 @@
 import { createUniqueId, For, merge, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  isCurrentStep,
   planMessages,
   planStepIcons,
   type PlanStep,
@@ -44,7 +45,7 @@ export function Plan(props: PlanProps) {
             <li
               class="culmen-plan__step"
               data-status={step().status}
-              aria-current={step().status === "running" ? "step" : undefined}
+              aria-current={isCurrentStep(step().status) ? "step" : undefined}
             >
               <Icon
                 class="culmen-plan__marker"

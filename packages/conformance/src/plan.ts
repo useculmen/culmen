@@ -105,6 +105,22 @@ export function describePlan(render: Render, { stepsFromProps = true } = {}) {
       expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual([null, "step", null]);
     });
 
+    test.runIf(stepsFromProps)("marks a step that waits for the person as the current one", () => {
+      const { steps } = mount({
+        steps: [
+          { label: "Write the fix", status: "done" },
+          { label: "Merge it", status: "waiting" },
+          { label: "Deploy", status: "canceled" },
+        ],
+      });
+      expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual([null, "step", null]);
+      expect(steps.map((step) => step.querySelector(".culmen-plan__status")!.textContent)).toEqual([
+        "Done",
+        "Waiting for you",
+        "Canceled",
+      ]);
+    });
+
     test("says each step's status in text, not only with its marker", () => {
       const { steps } = mount();
       expect(steps.map((step) => step.querySelector(".culmen-plan__status")!.textContent)).toEqual([

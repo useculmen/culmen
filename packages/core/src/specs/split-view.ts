@@ -6,6 +6,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "A list pane beside a detail pane. When its container is narrow it shows one pane at a time: the detail when a record is open, the list otherwise.",
+  behavior: [
+    "It shows one pane at a time when it is 40rem wide or less, measured on the SplitView itself and not on the screen. --culmen-split-view-list-size sets the width of the list next to the detail.",
+    "Put a button that goes back to the list in the detail, because a narrow SplitView hides the list while a record is open.",
+  ],
   parts: {
     root: { element: "div" },
     list: { element: "div" },

@@ -36,9 +36,11 @@ export const EveryStatus: Story = {
     steps: [
       { label: "Update the changelog", status: "done" },
       { label: "Run the release build", status: "running" },
+      { label: "Approve the release notes", status: "waiting" },
       { label: "Publish the docs", status: "pending" },
       { label: "Sign the macOS build", status: "failed" },
       { label: "Post to the forum", status: "skipped" },
+      { label: "Build the old installer", status: "canceled" },
     ],
   },
 };

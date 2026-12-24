@@ -1,8 +1,8 @@
 import { defineSpec } from "../spec.ts";
-import { planStepIcons, type PlanStepStatus } from "../plan.ts";
+import { isCurrentStep, planStepIcons, type PlanStepStatus } from "../plan.ts";
 
 const step = (status: PlanStepStatus, label: string, text: string) =>
-  `<li class="culmen-plan__step" data-status="${status}"${status === "running" ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status].name}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${text}</span></li>`;
+  `<li class="culmen-plan__step" data-status="${status}"${isCurrentStep(status) ? ' aria-current="step"' : ""}><svg class="culmen-icon culmen-plan__marker" data-size="sm" aria-hidden="true"><use href="#${planStepIcons[status].name}"></use></svg><span class="culmen-plan__label">${label}</span><span class="culmen-plan__status">${text}</span></li>`;
 
 export default defineSpec({
   name: "Plan",
@@ -11,7 +11,7 @@ export default defineSpec({
   summary:
     "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
   behavior: [
-    "Each step says its status in text and with an icon: a circle when not started, a spinner while in progress, a check when done, an alert when failed and a dashed circle when skipped.",
+    "Each step says its status in text and with an icon: a circle when not started, a spinner while in progress, a clock while it waits for the person, a check when done, an alert when failed, a dashed circle when skipped and a square when canceled. The text is for screen readers, and statusLabels changes it.",
   ],
   parts: {
     root: { element: "section" },
