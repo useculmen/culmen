@@ -1,12 +1,19 @@
+import "@culmen/css/a2ui-surface.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/media-viewer.css";
 import "@culmen/css/message.css";
 import { sharedAnnouncer } from "@culmen/core";
+import {
+  a2uiBasicCatalogId,
+  applyA2uiMessage,
+  type A2uiSurfaces,
+} from "@culmen/core/adapters/a2ui";
 import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createRunLog } from "@culmen/core/engines/runs";
+import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
@@ -490,4 +497,58 @@ test("a canceled call does not say that it connects", async () => {
     pressCall();
   });
   expect(words).toEqual(["now: Allow bash?"]);
+});
+
+const withTotal = (surfaces: A2uiSurfaces, total: string) =>
+  applyA2uiMessage(surfaces, {
+    version: "1.0",
+    updateDataModel: { surfaceId: "order", path: "/", value: { total, unit: "euros" } },
+  });
+
+test("a live part of an agent's screen is read when its text changes, and never first", async () => {
+  const texts = ["total", "unit"].map((name) => ({
+    id: name,
+    component: "Text",
+    text: { "@path": `/${name}` },
+  }));
+  const [surfaces, setSurfaces] = createSignal(
+    withTotal(
+      applyA2uiMessage(
+        applyA2uiMessage(
+          {},
+          {
+            version: "1.0",
+            createSurface: { surfaceId: "order", catalogId: a2uiBasicCatalogId },
+          },
+        ),
+        {
+          version: "1.0",
+          updateComponents: {
+            surfaceId: "order",
+            components: [
+              {
+                id: "root",
+                component: "Row",
+                children: ["order"],
+              },
+              {
+                id: "order",
+                component: "Row",
+                children: ["total", "unit"],
+                "@accessibility": { live: "assertive" },
+              },
+              ...texts,
+            ],
+          },
+        },
+      ),
+      "5",
+    ),
+  );
+  show(() => <A2uiSurface surface={surfaces()["order"]!} />);
+  const words = await hear(() => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    setSurfaces((all) => withTotal(all, "6"));
+  });
+  expect(words).toEqual(["now: Allow bash?", "next: 6 euros"]);
 });
