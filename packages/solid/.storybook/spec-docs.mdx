@@ -5,11 +5,13 @@ import {
   DocsPage,
   Heading,
   Primary,
+  Source,
   Stories,
   Subtitle,
   Title,
   useOf,
 } from "@storybook/addon-docs/blocks";
+import { specHtml, specStylesheet } from "./spec-html.ts";
 
 export const Table = ({ title, columns, rows }) =>
   rows.length ? (
@@ -48,8 +50,36 @@ export const List = ({ title, items }) =>
     </>
   ) : null;
 
+export const Html = ({ spec, args }) => {
+  const html = specHtml(spec, args);
+  const interactive = spec.state || Object.keys(spec.keyboard).length > 0;
+  return (
+    <>
+      <Heading>HTML</Heading>
+      <p>
+        Without a framework, <code>@culmen/css/{specStylesheet(spec)}</code> styles this markup.
+        {html.includes("/sprite.svg") && (
+          <>
+            {" "}
+            Its icons come from <code>@culmen/icons/sprite.svg</code>, served as{" "}
+            <code>/sprite.svg</code>.
+          </>
+        )}
+      </p>
+      {interactive && (
+        <p>
+          The stylesheet gives only the look. State and keys that the browser does not handle itself
+          need the framework component or your own script.
+        </p>
+      )}
+      <Source code={html} language="html" />
+    </>
+  );
+};
+
 export const SpecPage = () => {
-  const { spec } = useOf("meta").preparedMeta.parameters;
+  const { parameters, initialArgs } = useOf("meta").preparedMeta;
+  const { spec } = parameters;
   if (!spec) return <DocsPage />;
   return (
     <>
@@ -61,6 +91,7 @@ export const SpecPage = () => {
       <Primary />
       <Controls />
       <Stories includePrimary={false} />
+      <Html spec={spec} args={initialArgs} />
       <List title="Behavior" items={spec.behavior ?? []} />
       <Table
         title="Data"
