@@ -73,8 +73,8 @@ export function DataRow<T extends object>({
           </Cell>
         )}
         {columns.map((column) => (
-          <Cell key={column.key} align={column.align}>
-            {column.cell?.(row) ?? String(columnValue(row, column.key, column) ?? "")}
+          <Cell key={column.key} align={column.align} data-nowrap={column.nowrap ? "" : undefined}>
+            {column.cell ? column.cell(row) : String(columnValue(row, column.key, column) ?? "")}
           </Cell>
         ))}
       </Row>

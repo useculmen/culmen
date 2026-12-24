@@ -187,12 +187,13 @@ export function TableView<T extends object>({
                   />
                 </Header>
               )}
-              {columns.map(({ key, header, align, sortable }) => {
+              {columns.map(({ key, header, align, nowrap, sortable }) => {
                 const direction = sort?.key === key ? sort.direction : undefined;
                 return (
                   <Header
                     key={key}
                     align={align}
+                    data-nowrap={nowrap ? "" : undefined}
                     aria-sort={sortable ? (direction ?? ariaSort(false)) : undefined}
                   >
                     {sortable ? (

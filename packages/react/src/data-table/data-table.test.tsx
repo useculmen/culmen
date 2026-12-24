@@ -1120,3 +1120,26 @@ describe("new rows", () => {
     await expect.poll(() => rowNames(root)).toEqual(["Grace"]);
   });
 });
+
+test("a column can keep its text on one line, and draw nothing for a value", () => {
+  const root = document.body.appendChild(document.createElement("div"));
+  root.style.inlineSize = "8rem";
+  onTestFinished(
+    mountIn(
+      <DataTable
+        caption="Orders"
+        data={[{ id: "ORD 10 48 2026", late: false }]}
+        columns={[
+          { key: "id", header: "Order number", nowrap: true },
+          { key: "late", header: "Late", cell: ({ late }) => (late ? "Late" : null) },
+        ]}
+      />,
+      root,
+    ),
+  );
+  const [id, late] = root.querySelectorAll("td");
+  const lines = document.createRange();
+  lines.selectNodeContents(id!);
+  expect(lines.getClientRects()).toHaveLength(1);
+  expect(late!.textContent).toBe("");
+});
