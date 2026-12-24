@@ -8,7 +8,7 @@ import type { ActionMenuProps } from "./types.ts";
 
 const loadList = () => import("./action-list.tsx");
 
-export function ActionMenu({ items, ...rest }: ActionMenuProps) {
+export function ActionMenu({ icon = moreHorizontalIcon, items, ...rest }: ActionMenuProps) {
   const button = useRef<HTMLButtonElement>(null);
   const { open, loaded, close, trigger } = useLazyMenu(button, loadList);
   return (
@@ -18,8 +18,24 @@ export function ActionMenu({ items, ...rest }: ActionMenuProps) {
         tooltip={false}
         {...rest}
         {...trigger}
+        onPointerEnter={(event) => {
+          rest.onPointerEnter?.(event);
+          trigger.onPointerEnter();
+        }}
+        onFocus={(event) => {
+          rest.onFocus?.(event);
+          trigger.onFocus();
+        }}
+        onBlur={(event) => {
+          rest.onBlur?.(event);
+          trigger.onBlur();
+        }}
+        onKeyDown={(event) => {
+          rest.onKeyDown?.(event);
+          trigger.onKeyDown(event);
+        }}
         ref={button}
-        icon={moreHorizontalIcon}
+        icon={icon}
         aria-haspopup="menu"
       />
       {loaded && (
