@@ -44,6 +44,41 @@ export const dataType = (spec: DataSpec): string => {
   return `a list of { ${fields.join(", ")} }${spec.strings ? " or strings" : ""}${limit}`;
 };
 
+export type JsonSchema = Readonly<Record<string, unknown>>;
+
+const listItemSchema = (of: ItemSpec): JsonSchema =>
+  of === "row"
+    ? { type: "object", additionalProperties: { type: ["string", "number", "boolean", "null"] } }
+    : typeof of === "string"
+      ? { type: of }
+      : dataSchema(of);
+
+const valueSchema = (spec: DataSpec): JsonSchema => {
+  if (spec.type === "option") return { enum: spec.options };
+  if (spec.type === "number" || spec.type === "boolean") return { type: spec.type };
+  if (spec.type !== "list") return { type: "string" };
+  const { of, strings, single, most } = spec;
+  const item = listItemSchema(of);
+  const items = strings ? { anyOf: [{ type: "string" }, item] } : item;
+  const list = { type: "array", items, ...(most !== undefined && { maxItems: most }) };
+  return single ? { anyOf: [item, list] } : list;
+};
+
+export const dataSchema = (specs: Readonly<Record<string, DataSpec>>): JsonSchema => ({
+  type: "object",
+  properties: Object.fromEntries(
+    Object.entries(specs).map(([name, spec]) => [
+      name,
+      { ...valueSchema(spec), description: spec.holds },
+    ]),
+  ),
+  required: Object.keys(specs).filter((name) => specs[name]!.required),
+  additionalProperties: false,
+});
+
+export const actionSchema = ({ inputs }: Pick<ActionSpec, "inputs">): JsonSchema =>
+  dataSchema(inputs);
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
