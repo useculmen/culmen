@@ -5,9 +5,8 @@ import { DescriptionList, type DescriptionListEntry } from "@culmen/solid/descri
 
 export function Details(props: { title: string; items: readonly DescriptionListEntry[] }) {
   return (
-    <Card.Root>
-      <Card.Title level={2}>{props.title}</Card.Title>
+    <Card title={props.title} headingLevel={2}>
       <DescriptionList items={props.items} />
-    </Card.Root>
+    </Card>
   );
 }

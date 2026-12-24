@@ -30,7 +30,8 @@ function Chats(props: { ask: AskModel }) {
   const title = createMemo(() => chat()?.title ?? "New chat");
   let main!: HTMLElement;
 
-  const focusPrompt = () => main.querySelector<HTMLElement>('[role="textbox"]')?.focus();
+  const promptField = () => main.querySelector<HTMLElement>('.composer [role="textbox"]');
+  const focusPrompt = () => promptField()?.focus();
   const open = (id: string | null) => {
     setRenaming(null);
     setOpenId(id);
@@ -47,6 +48,7 @@ function Chats(props: { ask: AskModel }) {
   const rename = (id: string) => {
     open(id);
     setRenaming(id);
+    return () => main.querySelector<HTMLElement>("h1 input");
   };
   const remove = (id: string) => {
     const { title: removed } = chats.find(id)!;
@@ -63,6 +65,7 @@ function Chats(props: { ask: AskModel }) {
         },
       }),
     });
+    return promptField;
   };
 
   createEffect(title, (text) => {

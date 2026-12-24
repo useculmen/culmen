@@ -1,16 +1,18 @@
 import "@culmen/css/card.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/link.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/stat.css";
 import { Card } from "@culmen/solid/card";
 import { DataTable } from "@culmen/solid/data-table";
+import { Link } from "@culmen/solid/link";
 import { Stack } from "@culmen/solid/stack";
 import { Stat } from "@culmen/solid/stat";
 import { useContext } from "solid-js";
 import { StatusBadge } from "../desk/columns.tsx";
 import { DeskContext } from "../desk/context.ts";
 import { showDay, showMoney } from "../desk/format.ts";
-import { OrderLink } from "../desk/order-link.tsx";
+import { addressOf } from "../desk/route.ts";
 import type { Customer } from "../desk/sample.ts";
 import { Details } from "./details.tsx";
 import { PageTitle } from "./title.tsx";
@@ -39,7 +41,9 @@ export function CustomerPage(props: { customer: Customer }) {
                 key: "id",
                 header: "Order",
                 sortable: true,
-                cell: (order) => <OrderLink id={order.id} />,
+                cell: (order) => (
+                  <Link href={addressOf({ page: "order", id: order.id })}>{order.id}</Link>
+                ),
               },
               {
                 key: "status",

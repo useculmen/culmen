@@ -30,31 +30,20 @@ const contentOf = (chat: Chat) =>
     .flatMap(({ prompt, answers }) => [prompt, ...answers.map(({ parts }) => textOf(parts))])
     .join("\n");
 
-const nextFrame = () => new Promise(requestAnimationFrame);
-
-const focusReturned = async () => {
-  await nextFrame();
-  await nextFrame();
-};
+type Act = (id: string) => () => HTMLElement | null;
 
 export function ChatSidebar(props: {
   current: string | null;
   linkTo: (id: string | null) => { href: string; onClick: (event: MouseEvent) => void };
-  onRename: (id: string) => void;
-  onRemove: (id: string) => void;
+  onRename: Act;
+  onRemove: Act;
 }) {
   const chats = useContext(ChatsContext);
-  const { narrow, setOpenNarrow } = useSidebar();
+  const { setOpenNarrow } = useSidebar();
   const { resolvedMode, setMode } = useTheme();
   const [query, setQuery] = createSignal("");
   const isDark = () => resolvedMode() === "dark";
-  const leaveFor = async (act: (id: string) => void, id: string) => {
-    if (narrow()) {
-      setOpenNarrow(false);
-      await focusReturned();
-    }
-    act(id);
-  };
+  const leaveFor = (act: Act, id: string) => setOpenNarrow(false, act(id));
   const found = createMemo(() => {
     const text = query().trim();
     if (!text) return chats.all;
@@ -126,13 +115,13 @@ export function ChatSidebar(props: {
                               id: "rename",
                               label: "Rename",
                               icon: editIcon,
-                              onSelect: () => void leaveFor(props.onRename, chat().id),
+                              onSelect: () => leaveFor(props.onRename, chat().id),
                             },
                             {
                               id: "delete",
                               label: "Delete",
                               icon: deleteIcon,
-                              onSelect: () => void leaveFor(props.onRemove, chat().id),
+                              onSelect: () => leaveFor(props.onRemove, chat().id),
                             },
                           ]}
                         />

@@ -11,12 +11,13 @@ import { Stack } from "@culmen/solid/stack";
 import { VisuallyHidden } from "@culmen/solid/visually-hidden";
 import { createMemo, createSignal, useContext } from "solid-js";
 import { DeskContext } from "../desk/context.ts";
+import { addressOf } from "../desk/route.ts";
 import { showDay, showMoney } from "../desk/format.ts";
 import { customers } from "../desk/sample.ts";
 import { PageTitle } from "./title.tsx";
 
 export function CustomersPage() {
-  const { orders, linkTo } = useContext(DeskContext);
+  const { orders } = useContext(DeskContext);
   const [query, setQuery] = createSignal("");
   const everyone = createMemo(() => {
     const totals = new Map(customers.map(({ id }) => [id, { orders: 0, spent: 0, latest: "" }]));
@@ -40,7 +41,6 @@ export function CustomersPage() {
         <Stack direction="row" align="center" justify="between" gap="3" wrap>
           <PageTitle>Customers</PageTitle>
           <InputGroup
-            class="search"
             label={<VisuallyHidden>Search customers</VisuallyHidden>}
             placeholder="Search customers"
             type="search"
@@ -63,7 +63,9 @@ export function CustomersPage() {
               key: "name",
               header: "Name",
               sortable: true,
-              cell: (row) => <Link {...linkTo({ page: "customer", id: row.id })}>{row.name}</Link>,
+              cell: (row) => (
+                <Link href={addressOf({ page: "customer", id: row.id })}>{row.name}</Link>
+              ),
             },
             { key: "email", header: "Email" },
             { key: "city", header: "City", sortable: true },

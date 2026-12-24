@@ -1,7 +1,7 @@
 import { Badge, type BadgeVariant } from "@culmen/solid/badge";
 import type { DataGridColumnProps } from "@culmen/solid/data-grid";
 import { showMoney } from "./format.ts";
-import { OrderLink } from "./order-link.tsx";
+import { addressOf } from "./route.ts";
 import { deliveries, packers, statuses, type Order, type Status } from "./sample.ts";
 
 const statusVariant: Record<Status, BadgeVariant> = {
@@ -23,7 +23,7 @@ export const columns: DataGridColumnProps<Order>[] = [
     width: 6.5,
     pin: "start",
     sortable: true,
-    cell: (value) => <OrderLink id={String(value)} tabindex="-1" />,
+    href: ({ id }) => addressOf({ page: "order", id }),
   },
   { key: "customer", header: "Customer", minWidth: 10, sortable: true },
   {
