@@ -43,6 +43,7 @@ import { Icon } from "../icon/icon.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
+import { useKept } from "../use-kept.ts";
 import { MenuButton } from "./menu-button.tsx";
 import { createPanelPlaces, type PanelPlaces } from "./panel-places.ts";
 import type { ArtifactAction, ArtifactPanelChange, ArtifactPanelProps } from "./types.ts";
@@ -147,7 +148,7 @@ function Actions({
 }
 
 export function ArtifactPanel({
-  items,
+  items: given,
   value,
   defaultValue = null,
   onValueChange,
@@ -170,6 +171,7 @@ export function ArtifactPanel({
   ...rest
 }: ArtifactPanelProps) {
   const { t } = useMessages(artifactPanelMessages);
+  const items = useKept(given);
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const olderId = `${baseId}-older`;

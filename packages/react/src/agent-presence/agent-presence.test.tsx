@@ -1,7 +1,7 @@
 import "@culmen/css/agent-presence.css";
 import { agentPresenceFixture, describeAgentPresence } from "@culmen/conformance/agent-presence";
 import { createOperator } from "@culmen/core/engines/bridge";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ReactNode } from "react";
 import { mount, mountWith } from "../story-support/mount.tsx";
@@ -201,4 +201,19 @@ test("frames the button in a dialog that has no trigger", async () => {
     [{ ref: "Delete Atlas?", action: "press", args: ["Delete"] }],
   );
   await expect.poll(view.held).toEqual([["inside", "waiting"]]);
+});
+
+test("stays where it is among open layers when the page draws the same agents again", () => {
+  const [agent] = agentPresenceFixture();
+  const { dispose, set } = mountWith(
+    0,
+    () => <AgentPresence agents={[{ ...agent! }]} />,
+    document.body,
+  );
+  const show = vi.spyOn(HTMLElement.prototype, "showPopover");
+  set(1);
+  set(2);
+  expect(show).not.toHaveBeenCalled();
+  show.mockRestore();
+  dispose();
 });

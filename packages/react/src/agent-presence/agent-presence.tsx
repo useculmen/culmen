@@ -7,11 +7,12 @@ import { classes } from "../classes.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import { useSpeaker } from "../speak.ts";
+import { useKept } from "../use-kept.ts";
 import type { AgentPresenceProps } from "./types.ts";
 
 const place = (frame: HTMLElement, target: HTMLElement) => {
   const { x, y, width, height } = target.getBoundingClientRect();
-  const isShown = target.isConnected && width > 0 && height > 0;
+  const isShown = width > 0 && height > 0;
   frame.style.visibility = isShown ? "" : "hidden";
   if (!isShown) return;
   frame.style.translate = `${x}px ${y}px`;
@@ -20,7 +21,8 @@ const place = (frame: HTMLElement, target: HTMLElement) => {
   frame.toggleAttribute("data-below", y < (frame.firstElementChild as HTMLElement).offsetHeight);
 };
 
-export function AgentPresence({ agents, className, ref, ...rest }: AgentPresenceProps) {
+export function AgentPresence({ agents: given, className, ref, ...rest }: AgentPresenceProps) {
+  const agents = useKept(given);
   const { t } = useMessages(agentPresenceMessages);
   const speaker = useSpeaker<HTMLParagraphElement>(() => ({
     priority: agents.some(({ status }) => status === "waiting") ? "next" : "whenever",

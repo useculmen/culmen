@@ -497,3 +497,25 @@ test("wraps the content in another component that scrolls with it", async () => 
   await pick("version", "Version 1");
   expect(part("content").querySelector<HTMLElement>(".notes")!.dataset.version).toBe("1");
 });
+
+test("draws the content once for each render of the page", () => {
+  const children = vi.fn(() => "Text");
+  const { dispose: stop, set } = mountWith(
+    0,
+    () => <ArtifactPanel items={[row("a", 2)]}>{children}</ArtifactPanel>,
+    document.body,
+  );
+  children.mockClear();
+  set(1);
+  expect(children).toHaveBeenCalledOnce();
+  stop();
+});
+
+const search = () => part("content").querySelector("input")!;
+
+test("starts the content afresh for another version", async () => {
+  mount([row("a", 2)], { children: () => <input aria-label="Search" /> });
+  search().value = "Atlas";
+  await pick("version", "Version 1");
+  expect(search().value).toBe("");
+});

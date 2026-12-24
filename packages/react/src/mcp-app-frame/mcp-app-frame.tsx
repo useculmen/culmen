@@ -16,6 +16,7 @@ import { useHydrated } from "../hydrated.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { mergeRefs } from "../refs.ts";
 import { useSpeaker } from "../speak.ts";
+import { useKept } from "../use-kept.ts";
 import { createAppLoader, sandboxUrl, type AppLoader, type AppStatus } from "./app-loader.ts";
 import type { McpAppFrameProps } from "./types.ts";
 
@@ -49,7 +50,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     host: _host,
     policy,
     sandbox,
-    context: _context,
+    context: givenContext,
     input: _input,
     streaming: _streaming,
     result: _result,
@@ -66,6 +67,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
     ...rest
   } = props;
   const { t, locale } = useMessages(mcpAppFrameMessages);
+  const context = useKept(givenContext);
   const [shown, setShown] = useState(true);
   const [status, setStatus] = useState<AppStatus>("loading");
   const [height, setHeight] = useState<number>();
@@ -94,7 +96,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
   const root = useRef<HTMLDivElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
 
-  useLayoutEffect(() => loader.follow(props, root.current!, locale));
+  useLayoutEffect(() => loader.follow({ ...props, context }, root.current!, locale));
   useEffect(() => {
     if (wanted === latest.current) return;
     latest.current = wanted;

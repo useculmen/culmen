@@ -87,6 +87,9 @@ start().then(({ hostContext }) => say([hostContext.theme, hostContext.styles.var
     expect(read).not.toHaveBeenCalled();
     update({ context: { platform: "desktop" } });
     expect(read).toHaveBeenCalled();
+    read.mockClear();
+    update({ context: { platform: "desktop" } });
+    expect(read).not.toHaveBeenCalled();
     read.mockRestore();
   });
 
