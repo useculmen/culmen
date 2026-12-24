@@ -1,10 +1,8 @@
 # Culmen for React
 
-`@culmen/react` is a preview. It is not on npm yet, and it has fewer components than `@culmen/solid`. When the docs index does not list a component, React does not have it: build from the ones it lists, and do not import the missing one.
-
 ## Setup
 
-- It needs React 19.3 or later and goes with `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`.
+- Install `@culmen/react`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons`, `@culmen/core`, `react` and `react-dom`. It needs React 19.3 or later.
 - Every entry works from a server component, also one made of parts, such as `Dialog.Root`. A component that takes a callback needs a client component around it.
 - To let a router draw the links, wrap `Link` or `ButtonLink`, for example with `createLink` of TanStack Router. Both pass every other prop to their `<a>`.
 - To let people switch between light and dark, wrap the app in `ThemeProvider` from `@culmen/react/theme` and call `setMode` from `useTheme()`. It sets `data-mode` and remembers the choice.

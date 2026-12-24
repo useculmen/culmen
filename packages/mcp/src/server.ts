@@ -9,7 +9,7 @@ import { exportSurface } from "./surface.ts";
 import { filterTokens, type Token } from "./tokens.ts";
 
 const instructions = [
-  "Culmen is a component library for SolidJS 2, with a React version in preview that has fewer components and is not on npm yet. Work in this order:",
+  "Culmen is a component library for SolidJS 2 and React. Work in this order:",
   "1. search_components with one query for each part of the screen.",
   "2. compare_components when two or more results could fit.",
   "3. get_component without sections for the outline, then with only the sections you need.",

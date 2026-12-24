@@ -256,14 +256,14 @@ const packages: Record<Framework, string> = {
   solid:
     "Install `@culmen/solid`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`.",
   react:
-    "`@culmen/react` is a preview and is not on npm yet, so it cannot be installed from there. It goes with `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`, and needs React 19.",
+    "Install `@culmen/react`, `@culmen/css`, `@culmen/tokens`, `@culmen/icons` and `@culmen/core`. It needs React 19.3 or later.",
 };
 
 const extras: Record<Framework, string> = {
   solid:
     " `ThemeProvider` and `useTheme` from `@culmen/solid/theme` switch between light and dark, and `@culmen/solid/tanstack-form` connects fields to TanStack Form.",
   react:
-    " `ThemeProvider` and `useTheme` from `@culmen/react/theme` switch between light and dark, and `@culmen/core/adapters/tanstack-form` connects fields to TanStack Form. This index lists every component that React has so far. A page can name one that only Solid has.",
+    " `ThemeProvider` and `useTheme` from `@culmen/react/theme` switch between light and dark, and `@culmen/core/adapters/tanstack-form` connects fields to TanStack Form.",
 };
 
 const names: Record<Framework, string> = { solid: "SolidJS 2", react: "React" };
