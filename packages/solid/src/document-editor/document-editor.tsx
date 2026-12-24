@@ -10,6 +10,7 @@ import { createDocumentSession } from "@culmen/core/engines/document-session";
 import { commentIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
+import { callHandler } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { createStoreSignal } from "../store-signal/store-signal.ts";
@@ -108,7 +109,10 @@ export function DocumentEditor(props: DocumentEditorProps) {
       {...rest}
       ref={session.attach}
       class={["culmen-document-editor", props.class]}
-      onFocusIn={loadInsertMenu}
+      onFocusIn={(event) => {
+        loadInsertMenu();
+        callHandler(props.onFocusIn, event);
+      }}
     >
       <Show when={!props.readOnly || review() || props.onComment}>
         <div class="culmen-document-editor__bars">

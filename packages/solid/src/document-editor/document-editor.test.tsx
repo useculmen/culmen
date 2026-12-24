@@ -5,7 +5,7 @@ import {
 } from "@culmen/conformance/document-editor";
 import { render } from "@solidjs/web";
 import { createSignal, createStore, flush } from "solid-js";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { DocumentEditor, type DocumentChange } from "./document-editor.tsx";
 
 describeDocumentEditor(
@@ -56,4 +56,22 @@ test("shows a change that the app adds in place", () => {
   });
   flush();
   expect(host.textContent).toContain("Change 1 of 2");
+});
+
+test("hands over its ref and calls the app's own focus handler", () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  const onFocusIn = vi.fn();
+  const ref = vi.fn();
+  const dispose = render(
+    () => <DocumentEditor aria-label="Notes" ref={ref} onFocusIn={onFocusIn} />,
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  host.querySelector<HTMLElement>("button")!.focus();
+  expect(onFocusIn).toHaveBeenCalledOnce();
+  expect(ref).toHaveBeenCalledExactlyOnceWith(host.querySelector(".culmen-document-editor"));
 });
