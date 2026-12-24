@@ -200,3 +200,15 @@ test("the app can show a task in its own way, or close what it added", async () 
     ["design", "keyboard"],
   ]);
 });
+
+test("a month name that does not fit is not drawn over the next", () => {
+  const host = show({
+    defaultTasks: [{ id: "a", label: "A", start: "2026-12-08", end: "2027-01-20" }],
+    defaultScale: "week",
+  });
+  for (const tick of host.querySelectorAll<HTMLElement>(".culmen-gantt__tick[data-major]")) {
+    const name = tick.querySelector(".culmen-gantt__period")!.getBoundingClientRect();
+    const box = tick.getBoundingClientRect();
+    expect(name.right <= box.right + 1 || name.top >= box.bottom - 1).toBe(true);
+  }
+});
