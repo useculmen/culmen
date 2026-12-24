@@ -2,6 +2,8 @@ import { defineConfig } from "@terrazzo/cli";
 import css from "@terrazzo/plugin-css";
 import { transformCSSValue } from "@terrazzo/token-tools/css";
 
+import { moreContrast } from "./src/more-contrast.ts";
+
 const variable = (id: string) => `--culmen-${id.replaceAll(".", "-")}`;
 
 const tailwindNamespaces: [prefix: string, namespace: string | undefined][] = [
@@ -23,6 +25,7 @@ const tailwindNamespaces: [prefix: string, namespace: string | undefined][] = [
   ["shadow.", "shadow"],
   ["duration.", "transition-duration"],
   ["easing.", "ease"],
+  ["edge.", undefined],
 ];
 
 const tailwindKey = (id: string) => {
@@ -35,6 +38,19 @@ const tailwindKey = (id: string) => {
     .replaceAll(".", "-")
     .replace(/^(\d+)-(\d+)$/, "$1\\.$2");
   return `--${namespace}-${name}`;
+};
+
+type Modes = Partial<
+  Record<"light" | "dark" | "light-contrast" | "dark-contrast", string> & { contrast: number }
+>;
+
+const reference = (alias: string) => `var(${variable(alias.slice(1, -1))})`;
+
+const contrastValue = (modes: Modes) => {
+  if (modes.contrast !== undefined) return String(modes.contrast);
+  const [light, dark] = [modes["light-contrast"], modes["dark-contrast"]];
+  if (!light && !dark) return undefined;
+  return `light-dark(${reference(light ?? modes.light!)}, ${reference(dark ?? modes.dark!)})`;
 };
 
 export default defineConfig({
@@ -56,6 +72,17 @@ export default defineConfig({
         return `light-dark(${value(light)}, ${value(dark)})`;
       },
     }),
+    {
+      name: "culmen-contrast",
+      build({ tokens, outputFile }) {
+        const lines = Object.values(tokens).flatMap((token) => {
+          const { mode = {} } = (token.originalValue?.$extensions ?? {}) as { mode?: Modes };
+          const value = contrastValue(mode);
+          return value ? [`${variable(token.id)}: ${value};`] : [];
+        });
+        outputFile("contrast.css", moreContrast(lines));
+      },
+    },
     {
       name: "culmen-tailwind",
       build({ tokens, outputFile }) {

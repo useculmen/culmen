@@ -9,7 +9,7 @@
     --culmen-error-summary-icon: var(--culmen-color-danger-border);
     --culmen-error-summary-border: color-mix(
       in oklab,
-      var(--culmen-error-summary-icon) 30%,
+      var(--culmen-error-summary-icon) calc(100% * var(--culmen-edge-strength)),
       var(--culmen-error-summary-bg)
     );
 

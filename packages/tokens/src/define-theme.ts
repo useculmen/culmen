@@ -1,3 +1,4 @@
+import { moreContrast } from "./more-contrast.ts";
 import { contrast, displayable, parseHex, type Oklch } from "./oklch.ts";
 
 type Mode = "light" | "dark";
@@ -17,6 +18,8 @@ export interface Theme {
 
 const readableText = 4.5;
 const visibleEdge = 3;
+const standardLimits = { ink: 0, text: readableText, line: 0, controlEdge: visibleEdge };
+const moreLimits = { ink: 10, text: 7, line: visibleEdge, controlEdge: 4.5 };
 const target = 0.05;
 const strongestChroma = 0.221;
 const lowestGround = 0.95;
@@ -34,7 +37,14 @@ const reach = (start: Oklch, backgrounds: readonly Oklch[], minimum: number, ste
   return color;
 };
 
-const colorsOf = (mode: Mode, accent: Oklch, exact: boolean, ground: Oklch, ink: Oklch) => {
+const colorsOf = (
+  mode: Mode,
+  accent: Oklch,
+  exact: boolean,
+  ground: Oklch,
+  ink: Oklch,
+  limits = standardLimits,
+) => {
   const light = mode === "light";
   const step = light ? -0.005 : 0.005;
   const gray = ground[1] < 0.002;
@@ -56,10 +66,15 @@ const colorsOf = (mode: Mode, accent: Oklch, exact: boolean, ground: Oklch, ink:
   const subtle = light ? branded(0.941, 0.024) : branded(0.3, 0.08);
   const plain = [canvas, surface, hover, pressed, raised, raisedHover, raisedPressed];
 
-  const fill: Oklch =
+  const chosen: Oklch =
     light || exact ? accent : displayable([Math.max(0.7, accent[0]), accent[1], accent[2]]);
   const nearBlack = tinted(0.16, 0.012);
-  const onFill = [white, nearBlack].find((color) => contrast(color, fill) >= readableText) ?? black;
+  const onFill =
+    [white, nearBlack].find((color) => contrast(color, chosen) >= readableText) ?? black;
+  const fill =
+    contrast(onFill, chosen) >= limits.text
+      ? chosen
+      : reach(chosen, [onFill], limits.text, onFill === white ? -0.005 : 0.005);
   const darkens = fill[0] > (onFill === white ? 0.25 : 0.85);
 
   return {
@@ -67,19 +82,19 @@ const colorsOf = (mode: Mode, accent: Oklch, exact: boolean, ground: Oklch, ink:
     "bg-surface": surface,
     "bg-hover": hover,
     "bg-pressed": pressed,
-    "fg-default": light ? ink : tinted(0.95, 0.006),
+    "fg-default": reach(light ? ink : tinted(0.95, 0.006), plain, limits.ink, step),
     "fg-muted": reach(
       light ? tinted(0.501, 0.025) : tinted(0.72, 0.02),
       [...plain, subtle],
-      readableText,
+      limits.text,
       step,
     ),
-    "border-default": border,
-    "border-control": reach(tinted(0.6, 0.022), plain, visibleEdge, step),
+    "border-default": reach(border, plain, limits.line, step),
+    "border-control": reach(tinted(0.6, 0.022), plain, limits.controlEdge, step),
     "raised-bg": raised,
     "raised-bg-hover": raisedHover,
     "raised-bg-pressed": raisedPressed,
-    "raised-border": raisedBorder,
+    "raised-border": reach(raisedBorder, plain, limits.line, step),
     "accent-bg": fill,
     "accent-bg-hover": displayable([fill[0] + (darkens ? -0.073 : 0.073), fill[1], fill[2]]),
     "accent-fg": onFill,
@@ -87,7 +102,7 @@ const colorsOf = (mode: Mode, accent: Oklch, exact: boolean, ground: Oklch, ink:
     "accent-text": reach(
       light ? branded(0.403, 0.187) : branded(0.85, 0.07),
       [...plain, subtle],
-      readableText,
+      limits.text,
       step,
     ),
     "accent-border": reach(fill, [...plain, subtle], visibleEdge, step),
@@ -136,21 +151,28 @@ export function defineTheme({
       `The accent ${given.light} is red, the color of danger, so a main button looks like one that deletes. Give such buttons clear labels.`,
     );
 
-  const written: Record<Mode, Record<string, string>> = { light: {}, dark: {} };
-  for (const name of Object.keys(light) as (keyof typeof light)[]) {
-    written.light[name] = write(light[name]);
-    written.dark[name] = write(dark[name]);
-  }
-  written.light["accent-bg"] = given.light;
-  if (exact) written.dark["accent-bg"] = given.dark;
-
-  const lines = Object.keys(light).map(
-    (name) => `--culmen-color-${name}: light-dark(${written.light[name]}, ${written.dark[name]});`,
-  );
+  const exactly = new Map([given.light, given.dark].map((hex) => [write(parseHex(hex)), hex]));
+  const declare = (lights: typeof light, darks: typeof dark) =>
+    (Object.keys(lights) as (keyof typeof light)[]).map((name) => {
+      const [first, second] = [lights[name], darks[name]].map((color) => {
+        const value = write(color);
+        return name === "accent-bg" ? (exactly.get(value) ?? value) : value;
+      });
+      return `--culmen-color-${name}: light-dark(${first}, ${second});`;
+    });
+  const lines = declare(light, dark);
+  const standard = new Set(lines);
+  const more = declare(
+    colorsOf("light", parseHex(given.light), exact, ground, ink, moreLimits),
+    colorsOf("dark", parseHex(given.dark), exact, ground, ink, moreLimits),
+  ).filter((line) => !standard.has(line));
   if (radius) lines.push(`--culmen-radius-control: ${radii[radius]};`);
   for (const [kind, family] of Object.entries(fonts)) {
     if (/[;{}<>]/.test(family)) throw new Error(`"${family}" is not a list of font families.`);
     lines.push(`--culmen-font-family-${kind}: ${family};`);
   }
-  return { css: `.culmen {\n${lines.map((line) => `  ${line}\n`).join("")}}\n`, notes };
+  return {
+    css: `.culmen {\n${lines.map((line) => `  ${line}\n`).join("")}}\n${moreContrast(more)}`,
+    notes,
+  };
 }

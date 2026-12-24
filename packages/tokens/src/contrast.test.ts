@@ -4,19 +4,23 @@ import primitive from "./primitive.tokens.json" with { type: "json" };
 import semantic from "./semantic.tokens.json" with { type: "json" };
 
 type Mode = "light" | "dark";
+type Contrast = "standard" | "more";
 
 const lookup = (tree: object, path: string): unknown =>
   path
     .split(".")
     .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], tree);
 
-const color = (id: string, mode: Mode): Color => {
-  const token = lookup(semantic, id) as { $extensions: { mode: Record<Mode, string> } };
-  const alias = token.$extensions.mode[mode].slice(1, -1);
+const color = (id: string, mode: Mode, contrast: Contrast): Color => {
+  const token = lookup(semantic, id) as {
+    $extensions: { mode: Record<Mode, string> & Partial<Record<`${Mode}-contrast`, string>> };
+  };
+  const { [mode]: usual, [`${mode}-contrast` as const]: stronger } = token.$extensions.mode;
+  const alias = ((contrast === "more" && stronger) || usual).slice(1, -1);
   const value = lookup(primitive, alias) as
     | { $value: { components: [number, number, number] } }
     | undefined;
-  return value ? new Color("oklch", value.$value.components) : color(alias, mode);
+  return value ? new Color("oklch", value.$value.components) : color(alias, mode, contrast);
 };
 
 const text = 4.5;
@@ -86,7 +90,39 @@ const pairs: [foreground: string, background: string, minimum: number][] = [
 describe.each<Mode>(["light", "dark"])("%s mode", (mode) => {
   test.each(pairs)("%s on %s", (foreground, background, minimum) => {
     expect(
-      color(background, mode).contrast(color(foreground, mode), "WCAG21"),
+      color(background, mode, "standard").contrast(color(foreground, mode, "standard"), "WCAG21"),
     ).toBeGreaterThanOrEqual(minimum);
   });
+
+  test.each(pairs)("%s on %s with more contrast", (foreground, background, minimum) => {
+    expect(
+      color(background, mode, "more").contrast(color(foreground, mode, "more"), "WCAG21"),
+    ).toBeGreaterThanOrEqual(minimum === text && foreground !== "color.accent.fg" ? 7 : minimum);
+  });
+
+  test.each([
+    ["color.accent.fg", "color.accent.bg", 7],
+    ["color.accent.fg", "color.accent.bg-hover", 7],
+    ["color.danger.fg", "color.danger.bg-hover", 7],
+    ["color.accent.filled", "color.border.default", graphic],
+    ["color.danger.filled", "color.border.default", graphic],
+    ["color.accent.filled", "color.accent.unfilled", graphic],
+    ...everyBackground.flatMap((background): [string, string, number][] => [
+      ["color.border.control", background, 4.5],
+      ["color.border.default", background, graphic],
+      ["color.raised.border", background, graphic],
+      ...["accent", "danger", "success", "warning"].map((tone): [string, string, number] => [
+        `color.${tone}.border`,
+        background,
+        graphic,
+      ]),
+    ]),
+  ] satisfies [string, string, number][])(
+    "%s on %s reaches %d with more contrast",
+    (foreground, background, minimum) => {
+      expect(
+        color(background, mode, "more").contrast(color(foreground, mode, "more"), "WCAG21"),
+      ).toBeGreaterThanOrEqual(minimum);
+    },
+  );
 });

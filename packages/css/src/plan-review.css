@@ -7,7 +7,7 @@
     --culmen-plan-review-bg: var(--culmen-color-bg-surface);
     --culmen-plan-review-border: color-mix(
       in oklab,
-      var(--culmen-color-accent-border) 30%,
+      var(--culmen-color-accent-border) calc(100% * var(--culmen-edge-strength)),
       var(--culmen-plan-review-bg)
     );
     --culmen-plan-review-gap: var(--culmen-space-3);

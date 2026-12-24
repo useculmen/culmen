@@ -2,7 +2,7 @@
 
 @layer culmen.components {
   .culmen-slider {
-    --culmen-slider-fill: var(--culmen-color-accent-border);
+    --culmen-slider-fill: var(--culmen-color-accent-filled);
     --culmen-slider-track: var(--culmen-color-border-default);
     --culmen-slider-thumb-size: 1.25rem;
 
@@ -13,7 +13,7 @@
     font-size: var(--culmen-font-size-300);
 
     &:has([aria-invalid="true"]) {
-      --culmen-slider-fill: var(--culmen-color-danger-border);
+      --culmen-slider-fill: var(--culmen-color-danger-filled);
     }
   }
 

@@ -12,7 +12,7 @@
     );
     --culmen-alert-border: color-mix(
       in oklab,
-      var(--culmen-alert-icon) 30%,
+      var(--culmen-alert-icon) calc(100% * var(--culmen-edge-strength)),
       var(--culmen-alert-bg)
     );
     --culmen-alert-line: calc(var(--culmen-font-size-300) * var(--culmen-font-line-height-normal));

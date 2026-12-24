@@ -15,13 +15,14 @@ export const themeOf = (options) => {
   }
 };
 
-export const Preview = ({ mode, css }) => (
+export const Preview = ({ mode, contrast, css }) => (
   <div
     className={`culmen theme-${mode}`}
     data-mode={mode}
+    data-contrast={contrast}
     style={{ flex: "1 1 18rem", padding: "1rem", background: "var(--culmen-color-bg-canvas)" }}
   >
-    <style>{css.replace(".culmen", `.theme-${mode}`)}</style>
+    <style>{css.replaceAll(".culmen", `.theme-${mode}`)}</style>
     <div className="culmen-card">
       <div className="culmen-card__header">
         <h3 className="culmen-card__title">Invite a person</h3>
@@ -46,6 +47,8 @@ export const Preview = ({ mode, css }) => (
 export const TryTheme = () => {
   const [accent, setAccent] = useState("#0f766e");
   const [ground, setGround] = useState("#faf7f2");
+  const [more, setMore] = useState(false);
+  const contrast = more ? "more" : "standard";
   const { css, notes, problem } = themeOf({ accent, ground });
   return (
     <>
@@ -67,10 +70,18 @@ export const TryTheme = () => {
               onChange={(event) => setGround(event.target.value)}
             />
           </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={more}
+              onChange={(event) => setMore(event.target.checked)}
+            />{" "}
+            High contrast
+          </label>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap" }}>
-          <Preview mode="light" css={css} />
-          <Preview mode="dark" css={css} />
+          <Preview mode="light" contrast={contrast} css={css} />
+          <Preview mode="dark" contrast={contrast} css={css} />
         </div>
         <div role="status">
           {[problem, ...notes].filter(Boolean).map((text) => (
@@ -85,7 +96,7 @@ export const TryTheme = () => {
 
 # Theme
 
-`defineTheme` turns a brand color into a whole theme, in light and dark mode, that people can read. Pick an accent and a ground to try it:
+`defineTheme` turns a brand color into a whole theme, in light and dark mode, that people can read. It holds the high contrast colors too. Pick an accent and a ground to try it:
 
 <TryTheme />
 

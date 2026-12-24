@@ -7,7 +7,7 @@
     --culmen-handoff-bg: var(--culmen-color-bg-surface);
     --culmen-handoff-border: color-mix(
       in oklab,
-      var(--culmen-color-accent-border) 30%,
+      var(--culmen-color-accent-border) calc(100% * var(--culmen-edge-strength)),
       var(--culmen-handoff-bg)
     );
 

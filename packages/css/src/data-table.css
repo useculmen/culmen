@@ -228,7 +228,7 @@
       block-size: 0.5em;
       border: solid var(--culmen-data-table-sort-indicator);
       border-width: 0.125em 0.125em 0 0;
-      opacity: 0.4;
+      opacity: max(0.4, var(--culmen-edge-strength));
       rotate: -45deg;
       translate: 0 0.125em;
     }

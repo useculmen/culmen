@@ -6,6 +6,21 @@ import primitive from "./primitive.tokens.json" with { type: "json" };
 type Mode = "light" | "dark";
 type Tone = "red" | "green" | "amber";
 
+const standard = {
+  text: 4.5,
+  line: 0,
+  filled: 0,
+  controlEdge: 3,
+  status: { light: "700", dark: "200" },
+} as const;
+const more = {
+  text: 7,
+  line: 3,
+  filled: 3,
+  controlEdge: 4.5,
+  status: { light: "800", dark: "200" },
+} as const;
+
 const colorsOf = (css: string, mode: Mode) =>
   Object.fromEntries(
     [
@@ -15,59 +30,79 @@ const colorsOf = (css: string, mode: Mode) =>
     ].map(([, name, light, dark]) => [name!, new Color(mode === "light" ? light! : dark!)]),
   );
 
-const primitiveColor = (tone: Tone, step: "200" | "700") =>
+const primitiveColor = (tone: Tone, step: "200" | "700" | "800") =>
   new Color("oklch", primitive.color[tone][step].$value.components as [number, number, number]);
 
 const plain = ["bg-canvas", "bg-surface", "bg-hover", "bg-pressed"];
 const raised = ["raised-bg", "raised-bg-hover", "raised-bg-pressed"];
 
+const problemsOf = (
+  colors: Record<string, Color>,
+  mode: Mode,
+  limits: typeof standard | typeof more,
+) => {
+  const pairs: [foreground: string, background: string, minimum: number][] = [
+    ...["fg-default", "fg-muted", "accent-text"].flatMap((foreground) =>
+      [...plain, ...raised, "accent-subtle"].map((background): [string, string, number] => [
+        foreground,
+        background,
+        limits.text,
+      ]),
+    ),
+    ...[...plain, ...raised].map((background): [string, string, number] => [
+      "border-control",
+      background,
+      limits.controlEdge,
+    ]),
+    ...["border-default", "raised-border"].flatMap((foreground) =>
+      [...plain, ...raised].map((background): [string, string, number] => [
+        foreground,
+        background,
+        limits.line,
+      ]),
+    ),
+    ...[...plain, ...raised, "accent-subtle"].map((background): [string, string, number] => [
+      "accent-border",
+      background,
+      3,
+    ]),
+    ["accent-fg", "accent-bg", limits.text],
+    ["accent-fg", "accent-bg-hover", limits.text],
+    ["accent-fg", "accent-border", 4.5],
+    ["fg-default", "border-default", limits.filled],
+  ];
+  const statuses = (["red", "green", "amber"] as const).flatMap((tone) =>
+    [...plain, ...raised].map((background) => ({
+      name: `${tone} on ${background}`,
+      ratio: primitiveColor(tone, limits.status[mode]).contrast(colors[background]!, "WCAG21"),
+      minimum: limits.text,
+    })),
+  );
+  return [
+    ...pairs.map(([foreground, background, minimum]) => ({
+      name: `${foreground} on ${background}`,
+      ratio: colors[foreground]!.contrast(colors[background]!, "WCAG21"),
+      minimum,
+    })),
+    ...statuses,
+  ]
+    .filter(({ ratio, minimum }) => ratio < minimum)
+    .map(({ name, ratio }) => `${mode}, ${limits.text}:1: ${name} is ${ratio.toFixed(2)}`);
+};
+
 const unreadable = (options: ThemeOptions) => {
   const { css } = defineTheme(options);
-  return (["light", "dark"] as const).flatMap((mode) => {
-    const colors = colorsOf(css, mode);
-    const pairs: [foreground: string, background: string, minimum: number][] = [
-      ...["fg-default", "fg-muted", "accent-text"].flatMap((foreground) =>
-        [...plain, ...raised, "accent-subtle"].map((background): [string, string, number] => [
-          foreground,
-          background,
-          4.5,
-        ]),
-      ),
-      ...[...plain, ...raised].map((background): [string, string, number] => [
-        "border-control",
-        background,
-        3,
-      ]),
-      ...[...plain, ...raised, "accent-subtle"].map((background): [string, string, number] => [
-        "accent-border",
-        background,
-        3,
-      ]),
-      ["accent-fg", "accent-bg", 4.5],
-      ["accent-fg", "accent-bg-hover", 4.5],
-      ["accent-fg", "accent-border", 4.5],
-    ];
-    const statuses = (["red", "green", "amber"] as const).flatMap((tone) =>
-      [...plain, ...raised].map((background) => ({
-        name: `${tone} on ${background}`,
-        ratio: primitiveColor(tone, mode === "light" ? "700" : "200").contrast(
-          colors[background]!,
-          "WCAG21",
-        ),
-        minimum: 4.5,
-      })),
-    );
-    return [
-      ...pairs.map(([foreground, background, minimum]) => ({
-        name: `${foreground} on ${background}`,
-        ratio: colors[foreground]!.contrast(colors[background]!, "WCAG21"),
-        minimum,
-      })),
-      ...statuses,
-    ]
-      .filter(({ ratio, minimum }) => ratio < minimum)
-      .map(({ name, ratio }) => `${mode}: ${name} is ${ratio.toFixed(2)}`);
-  });
+  const usual = css.slice(0, css.indexOf("@media"));
+  const given =
+    typeof options.accent === "string"
+      ? `light-dark(${options.accent}, `
+      : `light-dark(${options.accent.light}, ${options.accent.dark})`;
+  const moved = usual.includes(`--culmen-color-accent-bg: ${given}`) ? [] : ["the accent moved"];
+  return (["light", "dark"] as const).flatMap((mode) => [
+    ...moved,
+    ...problemsOf(colorsOf(usual, mode), mode, standard),
+    ...problemsOf(colorsOf(css, mode), mode, more),
+  ]);
 };
 
 const channels = ["00", "33", "66", "99", "cc", "ff"];
@@ -81,6 +116,7 @@ test.each([
   ["a warm ground", { ground: "#faf7f2", ink: "#1c1917" }],
   ["the darkest ground", { ground: "#edeff2", ink: "#111827" }],
   ["a strong yellow ground", { ground: "#fff7c2", ink: "#1c1917" }],
+  ["a pale ink", { ink: "#3f4550" }],
 ])("every accent gives a readable theme on %s", (_, rest) => {
   const problems = accents.flatMap((accent) =>
     unreadable({ accent, ...rest }).map((problem) => `${accent} ${problem}`),
@@ -112,6 +148,22 @@ describe("defineTheme", () => {
     expect(notes).toEqual([
       expect.stringMatching(/^The accent #facc15 is hard to see on the light background/),
     ]);
+  });
+
+  test("darkens a button only for a person who asks for more contrast", () => {
+    const { css } = defineTheme({ accent: "#0ea5e9" });
+    const [usual, stronger] = [
+      css.slice(0, css.indexOf("@media")),
+      css.slice(css.indexOf("@media")),
+    ];
+    expect(usual).toContain("--culmen-color-accent-bg: light-dark(#0ea5e9,");
+    expect(stronger).toContain('.culmen:not([data-contrast="standard"])');
+    expect(stronger).toContain('.culmen[data-contrast="more"]');
+    expect(stronger).not.toContain("#0ea5e9");
+  });
+
+  test.each(["#118844", "#6666ff", "#0077ee"])("keeps %s, whose text only just reads", (accent) => {
+    expect(defineTheme({ accent }).css).toContain(`accent-bg: light-dark(${accent}, `);
   });
 
   test("changes a black button when the pointer is on it", () => {

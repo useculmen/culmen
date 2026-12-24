@@ -25,6 +25,7 @@ declare module "vitest" {
 declare module "vitest/browser" {
   interface BrowserCommands {
     emulateForcedColors: (active: boolean) => Promise<void>;
+    emulateMoreContrast: (active: boolean) => Promise<void>;
     emulateReducedMotion: (active: boolean) => Promise<void>;
     movePointerAway: () => Promise<void>;
     throttleCPU: (rate: number) => Promise<void>;
@@ -36,6 +37,10 @@ declare module "vitest/browser" {
 
 const emulateForcedColors: BrowserCommand<[active: boolean]> = async ({ page }, active) => {
   await page.emulateMedia({ forcedColors: active ? "active" : "none" });
+};
+
+const emulateMoreContrast: BrowserCommand<[active: boolean]> = async ({ page }, active) => {
+  await page.emulateMedia({ contrast: active ? "more" : "no-preference" });
 };
 
 const emulateReducedMotion: BrowserCommand<[active: boolean]> = async ({ page }, active) => {
@@ -98,6 +103,7 @@ const browser = (renderStoryOnServer = renderSolidStory) => ({
   provider: playwright(),
   commands: {
     emulateForcedColors,
+    emulateMoreContrast,
     emulateReducedMotion,
     movePointerAway,
     printSpecMarkup,
