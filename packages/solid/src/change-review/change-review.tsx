@@ -60,8 +60,11 @@ export function ChangeReview(props: ChangeReviewProps) {
   };
 
   createEffect(
-    () => waiting().map(({ id, saving }) => ({ id, saving })),
-    (left) => {
+    () => ({
+      left: waiting().map(({ id, saving }) => ({ id, saving })),
+      ids: shown().map(({ id }) => id),
+    }),
+    ({ left, ids: all }) => {
       if (!decided) return;
       const { ids, next, decision } = decided;
       const own = left.filter(({ id }) => ids.includes(id));
@@ -70,8 +73,9 @@ export function ChangeReview(props: ChangeReviewProps) {
       if (document.activeElement !== document.body) return;
       const target = own[0]?.id ?? next.find((id) => left.some((change) => change.id === id));
       const rows = root.querySelectorAll("li");
-      const row = shown().findIndex(({ id }) => id === target);
-      const actions = rows[row]?.querySelector(".culmen-change-review__actions");
+      const actions = rows[all.indexOf(target ?? "")]?.querySelector(
+        ".culmen-change-review__actions",
+      );
       const button = decision === "undo" ? actions?.firstElementChild : actions?.lastElementChild;
       ((button as HTMLElement | null | undefined) ?? root).focus();
     },
