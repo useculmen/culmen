@@ -279,6 +279,7 @@
     margin: 0;
     padding: var(--culmen-space-1);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-color-bg-surface);

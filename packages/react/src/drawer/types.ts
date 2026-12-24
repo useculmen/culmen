@@ -51,3 +51,5 @@ export interface DrawerTextProps {
   className?: string | undefined;
   children: ComponentProps<typeof DrawerTitle>["children"];
 }
+
+export type DrawerBodyProps = ComponentPropsWithRef<"div">;

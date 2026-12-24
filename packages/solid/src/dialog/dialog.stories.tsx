@@ -64,7 +64,9 @@ export const LongContent: Story = {
         <Dialog.Content {...args} inline initialFocus="none">
           <Dialog.Title>Terms of use</Dialog.Title>
           <Dialog.Description>Read the terms before you accept them.</Dialog.Description>
-          <For each={terms}>{(term) => <p style={{ margin: 0 }}>{term}</p>}</For>
+          <Dialog.Body>
+            <For each={terms}>{(term) => <p style={{ margin: 0 }}>{term}</p>}</For>
+          </Dialog.Body>
           <Dialog.Actions>
             <Dialog.Close variant="outline">Decline</Dialog.Close>
             <Dialog.Close>Accept</Dialog.Close>

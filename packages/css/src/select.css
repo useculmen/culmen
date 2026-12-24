@@ -151,6 +151,7 @@
     margin: 0;
     padding: var(--culmen-space-1);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-color-bg-surface);
@@ -188,13 +189,26 @@
 
   .culmen-select__content:has(> .culmen-select__search) {
     max-block-size: min(20rem, var(--available-height));
-    scroll-padding-block-start: var(--culmen-size-control-md);
+    overflow: hidden;
+
+    &:is(:popover-open, [data-open], [data-ending-style]) {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .culmen-select__list {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    margin-inline-end: calc(-1 * var(--culmen-space-1));
+    padding-inline-end: var(--culmen-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .culmen-select__search {
-    position: sticky;
-    inset-block-start: 0;
     display: block;
+    flex: none;
     box-sizing: border-box;
     inline-size: calc(100% + 2 * var(--culmen-space-1));
     block-size: var(--culmen-size-control-md);

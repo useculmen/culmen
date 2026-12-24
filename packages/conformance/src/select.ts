@@ -254,6 +254,24 @@ export function describeSelect(render: Render<SelectContract>, { scripted = true
       expect(document.activeElement).toBe(trigger);
     });
 
+    test("scrolls the options and not the search field", async () => {
+      const items = Array.from({ length: 40 }, (_, index) => ({
+        value: `${index}`,
+        label: `Option ${index}`,
+      }));
+      mount({ searchable: true, items });
+      await userEvent.click(combobox());
+      await animationsDone();
+      const search = document.querySelector(".culmen-select__search")!.getBoundingClientRect();
+      const list = document.querySelector<HTMLElement>(".culmen-select__list")!;
+      const content = document.querySelector<HTMLElement>(".culmen-select__content")!;
+      expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+      expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
+      expect(list.getBoundingClientRect().top).toBeGreaterThanOrEqual(search.bottom);
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.poll(() => list.scrollTop).toBeGreaterThan(100);
+    });
+
     test("says so when nothing matches", async () => {
       mount({ searchable: true, items: regions });
       await userEvent.click(combobox());

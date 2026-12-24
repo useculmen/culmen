@@ -691,9 +691,11 @@ function CommandCenter(props: {
           <Dialog.Content size="sm">
             <Dialog.Title>Keyboard shortcuts</Dialog.Title>
             <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-            <Show when={help()}>
-              <ShortcutList />
-            </Show>
+            <Dialog.Body>
+              <Show when={help()}>
+                <ShortcutList />
+              </Show>
+            </Dialog.Body>
             <Dialog.Actions>
               <Dialog.Close>Done</Dialog.Close>
             </Dialog.Actions>

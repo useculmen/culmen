@@ -1,6 +1,7 @@
 export { Drawer } from "./drawer.tsx";
 export type {
   DrawerAction,
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerFooterProps,

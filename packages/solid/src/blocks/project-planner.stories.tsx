@@ -453,29 +453,32 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
                       : "Waits for nothing"}
                   </Drawer.Description>
                 </Drawer.Header>
-                <Stack gap="4">
-                  <Fields task={entry()} />
-                  <DatePicker
-                    label={entry().end ? "Start" : "Date"}
-                    value={entry().start!}
-                    onValueChange={(start, details) => {
-                      if (start && move({ task: entry().id, start }) !== "moved") details.cancel();
-                    }}
-                  />
-                  <Show when={entry().end}>
-                    {(end) => (
-                      <DatePicker
-                        label="End"
-                        value={end()}
-                        min={entry().start!}
-                        onValueChange={(next, details) => {
-                          if (next && move({ task: entry().id, end: next }) !== "moved")
-                            details.cancel();
-                        }}
-                      />
-                    )}
-                  </Show>
-                </Stack>
+                <Drawer.Body>
+                  <Stack gap="4">
+                    <Fields task={entry()} />
+                    <DatePicker
+                      label={entry().end ? "Start" : "Date"}
+                      value={entry().start!}
+                      onValueChange={(start, details) => {
+                        if (start && move({ task: entry().id, start }) !== "moved")
+                          details.cancel();
+                      }}
+                    />
+                    <Show when={entry().end}>
+                      {(end) => (
+                        <DatePicker
+                          label="End"
+                          value={end()}
+                          min={entry().start!}
+                          onValueChange={(next, details) => {
+                            if (next && move({ task: entry().id, end: next }) !== "moved")
+                              details.cancel();
+                          }}
+                        />
+                      )}
+                    </Show>
+                  </Stack>
+                </Drawer.Body>
               </>
             )}
           </Show>
@@ -487,15 +490,17 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
           <AlertDialog.Description>
             Linked tasks wait for {labelOf(asked()?.task ?? "")} and move with it.
           </AlertDialog.Description>
-          <ul style={{ margin: "0", "padding-inline-start": "var(--culmen-space-5)" }}>
-            <For each={followers()} keyed={(change) => change.task}>
-              {(change) => (
-                <li>
-                  {labelOf(change().task)}: {datesOf(change().from)} to {datesOf(change().to)}
-                </li>
-              )}
-            </For>
-          </ul>
+          <AlertDialog.Body>
+            <ul style={{ margin: "0", "padding-inline-start": "var(--culmen-space-5)" }}>
+              <For each={followers()} keyed={(change) => change.task}>
+                {(change) => (
+                  <li>
+                    {labelOf(change().task)}: {datesOf(change().from)} to {datesOf(change().to)}
+                  </li>
+                )}
+              </For>
+            </ul>
+          </AlertDialog.Body>
           <AlertDialog.Actions>
             <AlertDialog.Close variant="outline">Cancel</AlertDialog.Close>
             <AlertDialog.Close onClick={() => applyMove(asked()!)}>Move them</AlertDialog.Close>

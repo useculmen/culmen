@@ -46,16 +46,19 @@ describeDrawer((props, container) => {
                     <Drawer.Title>{props.title}</Drawer.Title>
                     <Drawer.Description>{props.description}</Drawer.Description>
                   </Drawer.Header>
-                  <Show when={props.nested}>
-                    <Drawer.Root>
-                      <Drawer.Trigger data-opens-nested="">{props.nested}</Drawer.Trigger>
-                      <Drawer.Content>
-                        <Drawer.Header>
-                          <Drawer.Title>{props.nested}</Drawer.Title>
-                        </Drawer.Header>
-                      </Drawer.Content>
-                    </Drawer.Root>
-                  </Show>
+                  <Drawer.Body>
+                    {props.text}
+                    <Show when={props.nested}>
+                      <Drawer.Root>
+                        <Drawer.Trigger data-opens-nested="">{props.nested}</Drawer.Trigger>
+                        <Drawer.Content>
+                          <Drawer.Header>
+                            <Drawer.Title>{props.nested}</Drawer.Title>
+                          </Drawer.Header>
+                        </Drawer.Content>
+                      </Drawer.Root>
+                    </Show>
+                  </Drawer.Body>
                   <Drawer.Footer>
                     <Drawer.Close variant="outline">Done</Drawer.Close>
                   </Drawer.Footer>

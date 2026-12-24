@@ -15,8 +15,10 @@ import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { ScrollBody } from "../scroll-body.tsx";
 import type {
   DialogActionsProps,
+  DialogBodyProps,
   DialogCloseProps,
   DialogContentProps,
   DialogRootProps,
@@ -117,6 +119,10 @@ export function Description({ className, children }: DialogTextProps) {
       {children}
     </DialogDescriptionPart>
   );
+}
+
+export function Body(props: DialogBodyProps) {
+  return <ScrollBody {...props} part="culmen-dialog__body" />;
 }
 
 export function Actions({ className, ...rest }: DialogActionsProps) {

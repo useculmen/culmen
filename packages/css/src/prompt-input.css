@@ -164,6 +164,7 @@
     z-index: 1;
     max-block-size: calc(var(--culmen-size-control-lg) * 5);
     overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
     padding: var(--culmen-space-1);
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);

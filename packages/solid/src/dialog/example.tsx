@@ -13,7 +13,9 @@ export function Example() {
       <Dialog.Content size="md">
         <Dialog.Title>Rename project</Dialog.Title>
         <Dialog.Description>Everyone on the team sees the new name.</Dialog.Description>
-        <TextField label="Name" value={draft()} onValueChange={setDraft} />
+        <Dialog.Body>
+          <TextField label="Name" value={draft()} onValueChange={setDraft} />
+        </Dialog.Body>
         <Dialog.Actions>
           <Dialog.Close variant="outline">Cancel</Dialog.Close>
           <Dialog.Close onClick={() => setName(draft())}>Save</Dialog.Close>
