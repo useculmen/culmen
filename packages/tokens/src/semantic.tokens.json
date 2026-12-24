@@ -258,10 +258,10 @@
         }
       },
       "border": {
-        "$value": "{color.amber.600}",
+        "$value": "{color.amber.500}",
         "$extensions": {
           "mode": {
-            "light": "{color.amber.600}",
+            "light": "{color.amber.500}",
             "dark": "{color.amber.400}"
           }
         }
