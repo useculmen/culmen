@@ -101,6 +101,7 @@
     "@ui-sdk/core": "catalog:",
     "d3-scale": "catalog:",
     "d3-shape": "catalog:",
+    "fractional-indexing": "catalog:",
     "marked": "catalog:",
     "prosemirror-commands": "catalog:",
     "prosemirror-history": "catalog:",

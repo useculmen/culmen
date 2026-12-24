@@ -51,6 +51,7 @@ catalog:
   "emojibase-data": 18.0.0
   "eslint-plugin-solid": 0.20.1
   "fit-curve": 0.2.0
+  "fractional-indexing": 4.0.0
   "marked": 18.4.2
   "material-icon-theme": 5.41.0
   "mermaid": 13.0.0
