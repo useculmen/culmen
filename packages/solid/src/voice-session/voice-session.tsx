@@ -4,16 +4,11 @@ import {
   sharedAnnouncer,
   voiceSessionMessages,
   type ChangeDetails,
-  type ChatMessage,
   type SpecProps,
 } from "@culmen/core";
 import type { RunLog } from "@culmen/core/engines/runs";
-import type {
-  VoiceSession as Session,
-  VoiceSessionState,
-  VoiceSessionStatus,
-  VoiceTransport,
-} from "@culmen/core/engines/voice-session";
+import { createVoiceConversation, isVoiceOpen } from "@culmen/core/engines/voice-conversation";
+import type { VoiceSessionStatus, VoiceTransport } from "@culmen/core/engines/voice-session";
 import type spec from "@culmen/core/specs/voice-session";
 import { captionIcon, closeIcon, microphoneIcon, microphoneOffIcon, stopIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
@@ -23,6 +18,7 @@ import { ignoreHeldEnter } from "../held-enter.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
+import { createStoreSignal } from "../store-signal/store-signal.ts";
 
 type VoiceSessionSpecProps = SpecProps<typeof spec>;
 
@@ -39,8 +35,6 @@ export interface VoiceSessionProps
   onCaptionsChange?: (captions: boolean, details: ChangeDetails<"trigger-press">) => void;
   onStatusChange?: (status: VoiceSessionStatus) => void;
 }
-
-const idle: VoiceSessionState = { status: "idle", muted: false };
 
 export function VoiceSession(props: VoiceSessionProps) {
   const { t } = useMessages(voiceSessionMessages);
@@ -59,17 +53,15 @@ export function VoiceSession(props: VoiceSessionProps) {
     "class",
     "onKeyDown",
   );
-  const [state, setState] = createSignal(idle);
+  const conversation = createVoiceConversation();
+  const state = createStoreSignal(conversation.subscribe, conversation.state);
+  const messages = createStoreSignal(conversation.subscribe, conversation.messages);
   const [ownCaptions, setOwnCaptions] = createSignal(untrack(() => merged.defaultCaptions ?? true));
-  const [messages, setMessages] = createSignal<readonly ChatMessage[]>([]);
   let root!: HTMLDivElement;
   let toggle!: HTMLButtonElement;
-  let session: Session | undefined;
-  let attempt = 0;
-  let unfollow: (() => void) | undefined;
 
   const isRunning = () => state().status === "running";
-  const isOpen = () => isRunning() || state().status === "preparing";
+  const isOpen = () => isVoiceOpen(state());
   const isAgentSpeaking = () => state().speaker === "agent";
   const showsCaptions = () => merged.captions ?? ownCaptions();
 
@@ -78,62 +70,16 @@ export function VoiceSession(props: VoiceSessionProps) {
     (isTalking) => (isTalking ? sharedAnnouncer(root.ownerDocument).hold() : undefined),
   );
 
-  const change = (next: VoiceSessionState) => {
-    const hasNewStatus = next.status !== untrack(state).status;
-    if (next.status !== "running" && root.contains(document.activeElement)) toggle.focus();
-    setState(next);
-    if (next.status === "done" || next.status === "failed") unfollow?.();
-    if (hasNewStatus) merged.onStatusChange?.(next.status);
-  };
-
-  const start = async () => {
-    const mine = ++attempt;
-    const { transport, log, runId, agent } = merged;
-    change({ status: "preparing", muted: false });
-    const engine = await import("@culmen/core/engines/voice-session").catch(() => undefined);
-    if (mine !== attempt) return;
-    if (!engine) return change({ status: "failed", muted: false, problem: "failed" });
-    session = engine.createVoiceSession({
-      transport: {
-        connect: async (connection) => {
-          const loaded = typeof transport === "function" ? await transport() : transport;
-          connection.signal.throwIfAborted();
-          return loaded.connect(connection);
-        },
-      },
-      log,
-      runId,
-      ...(agent === undefined ? {} : { agent }),
-      onChange: (next) => {
-        if (mine === attempt) change(next);
-      },
-      onLevel: (level) =>
-        root.style.setProperty("--culmen-voice-session-level", Math.min(1, level * 4).toFixed(2)),
-    });
-    const current = session;
-    setMessages([]);
-    unfollow = log.subscribe(() => setMessages(current.messages()));
-    await current.start();
-  };
-
-  const stop = () => {
-    attempt += 1;
-    const last = session;
-    session = undefined;
-    unfollow?.();
-    last?.stop();
-  };
-  onCleanup(() => queueMicrotask(stop));
+  const leave = conversation.attach({
+    root: () => root,
+    toggle: () => toggle,
+    options: () => merged,
+    onStatusChange: (status) => merged.onStatusChange?.(status),
+  });
+  onCleanup(() => queueMicrotask(leave));
 
   const press = (event: MouseEvent) => {
-    if (event.detail > 1) return;
-    if (!isOpen()) return void start();
-    const status = isRunning() ? "done" : "idle";
-    try {
-      stop();
-    } finally {
-      change({ status, muted: false });
-    }
+    if (event.detail <= 1) conversation.toggle();
   };
 
   const toggleCaptions = (event: MouseEvent) => {
@@ -174,7 +120,7 @@ export function VoiceSession(props: VoiceSessionProps) {
         if (event.key === "Escape" && isAgentSpeaking()) {
           event.preventDefault();
           event.stopPropagation();
-          session?.interrupt();
+          conversation.interrupt();
         }
         callHandler(merged.onKeyDown, event);
       }}
@@ -204,13 +150,13 @@ export function VoiceSession(props: VoiceSessionProps) {
               icon={state().muted ? microphoneOffIcon : microphoneIcon}
               aria-label={t("voiceSession.mute")}
               aria-pressed={state().muted ? "true" : "false"}
-              onClick={() => session?.mute(!state().muted)}
+              onClick={conversation.toggleMute}
             />
             <IconButton
               icon={stopIcon}
               aria-label={t("voiceSession.interrupt")}
               aria-disabled={isAgentSpeaking() ? undefined : "true"}
-              onClick={() => session?.interrupt()}
+              onClick={conversation.interrupt}
             />
             <IconButton
               icon={captionIcon}
