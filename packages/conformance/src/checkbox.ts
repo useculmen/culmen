@@ -13,6 +13,8 @@ export interface CheckboxContract extends SpecProps<typeof checkboxSpec> {
   checked?: boolean;
   defaultChecked?: boolean;
   indeterminate?: boolean;
+  description?: string;
+  error?: string;
   onCheckedChange?: (checked: boolean) => void;
   children: string;
 }
@@ -117,6 +119,33 @@ export function describeCheckbox(
         await userEvent.click(input);
         expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
         expect(input.matches(":indeterminate")).toBe(true);
+      },
+    );
+
+    test.runIf(scripted && spec.name === "Checkbox")(
+      "keeps its label as its name and reads the description and the error after it",
+      async () => {
+        const { root, input } = mount({
+          children: "I accept the terms",
+          description: "You can read them first.",
+          error: "Accept the terms to go on.",
+          invalid: true,
+        });
+        const text = (name: string) =>
+          input
+            .getAttribute(name)!
+            .split(" ")
+            .map((id) => document.getElementById(id)!.textContent);
+        expect(text("aria-labelledby")).toEqual(["I accept the terms"]);
+        expect(text("aria-describedby")).toEqual([
+          "You can read them first.",
+          "Accept the terms to go on.",
+        ]);
+        expect(root.querySelector(".culmen-checkbox__error")!.getBoundingClientRect().left).toBe(
+          root.querySelector(".culmen-checkbox__label")!.getBoundingClientRect().left,
+        );
+        const { violations } = await axe.run(document.body);
+        expect(violations.map((violation) => violation.id)).toEqual([]);
       },
     );
 

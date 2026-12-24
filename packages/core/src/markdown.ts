@@ -29,6 +29,11 @@ export interface MarkdownMention {
   label: string;
 }
 
+export interface MarkdownCode {
+  code: string;
+  language: string | undefined;
+}
+
 export interface MarkdownCitation {
   type: "citation";
   id: string;

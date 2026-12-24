@@ -30,7 +30,7 @@ import { ToolCallGroup } from "../tool-call-group/tool-call-group.tsx";
 
 type MarkdownOptions = Pick<
   MarkdownProps,
-  "highlight" | "mention" | "citation" | "math" | "diagram"
+  "highlight" | "mention" | "citation" | "code" | "math" | "diagram"
 >;
 
 export type { ToolCallPart };
@@ -205,6 +205,7 @@ export function MessageParts(props: MessagePartsProps) {
     "highlight",
     "mention",
     "citation",
+    "code",
     "math",
     "diagram",
     "toolCall",
@@ -223,6 +224,7 @@ export function MessageParts(props: MessagePartsProps) {
       streaming={part().streaming}
       mention={merged.mention}
       citation={merged.citation}
+      code={merged.code ?? ((block) => <CodeBlock {...block} highlight={merged.highlight} />)}
       highlight={merged.highlight}
       math={merged.math}
       diagram={merged.diagram}

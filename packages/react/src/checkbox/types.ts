@@ -13,5 +13,6 @@ export interface CheckboxProps
   indeterminate?: boolean;
   onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
   description?: ReactNode;
+  error?: ReactNode;
   children: ReactNode;
 }

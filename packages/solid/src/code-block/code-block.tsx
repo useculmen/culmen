@@ -25,7 +25,7 @@ export interface CodeBlockProps
       keyof CodeBlockSpecProps | keyof LinesProps | "children"
     > {
   code: string;
-  language?: string;
+  language?: string | undefined;
   fileName?: string;
   copyLabel?: string;
   copiedLabel?: string;

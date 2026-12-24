@@ -10,6 +10,7 @@ import {
 import type spec from "@culmen/core/specs/date-range-picker";
 import { DatePopup, type DatePreset } from "../date-picker/date-popup.tsx";
 import { Field } from "../field/field.tsx";
+import { createDateProblem } from "../date-picker/date-problem.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { attributed } from "../change.ts";
 
@@ -66,6 +67,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     { size: "md", required: false, disabled: false, invalid: false, months: 2 } as const,
     props,
   );
+  const problem = createDateProblem(() => merged.error);
   const rest = omit(
     merged,
     "size",
@@ -131,13 +133,14 @@ export function DateRangePicker(props: DateRangePickerProps) {
       class={merged.class}
       label={merged.label}
       description={merged.description}
-      error={merged.error}
+      error={problem.error()}
       required={merged.required}
       disabled={merged.disabled}
-      invalid={merged.invalid}
+      invalid={merged.invalid || problem.isFound()}
     >
       {(control) => (
         <UiDatePicker
+          ref={problem.watch}
           {...(options() as PickerOptions)}
           mode="range"
           class="culmen-date-picker culmen-date-range-picker"

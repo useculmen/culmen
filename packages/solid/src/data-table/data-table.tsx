@@ -173,6 +173,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     ownRow: rows().ownRow,
     columns: engineColumns(),
     getRowId: props.getRowId ?? placeOfRow,
+    hasRowIds: props.getRowId !== undefined,
     selectable: props.selectable ?? false,
     manual: props.manual ?? false,
     ...(props.rowCount === undefined ? {} : { rowCount: props.rowCount }),

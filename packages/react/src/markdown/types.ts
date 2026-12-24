@@ -1,5 +1,5 @@
 import type { CodeHighlighter, SpecProps } from "@culmen/core";
-import type { MarkdownCitation, MarkdownMention } from "@culmen/core/markdown";
+import type { MarkdownCitation, MarkdownCode, MarkdownMention } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
@@ -11,4 +11,5 @@ export interface MarkdownProps
   highlight?: CodeHighlighter | null | undefined;
   mention?: ((mention: MarkdownMention) => ReactNode) | undefined;
   citation?: ((citation: MarkdownCitation) => ReactNode) | undefined;
+  code?: ((code: MarkdownCode) => ReactNode) | undefined;
 }

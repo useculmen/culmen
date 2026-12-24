@@ -342,3 +342,11 @@ test("keeps an open call when an empty thought before it ends", () => {
   flush();
   expect(last()).toBe(details);
 });
+
+test("lets a person copy the code in a text", () => {
+  const fence = "Run this:\n\n```sh\npnpm check\n```";
+  const container = mount({ parts: [{ type: "text", id: "text", text: fence, streaming: false }] });
+  const block = container.querySelector(".culmen-markdown .culmen-code-block")!;
+  expect(block.querySelector("pre")!.textContent).toBe("pnpm check");
+  expect(block.querySelector("button")!.getAttribute("aria-label")).toBe("Copy");
+});

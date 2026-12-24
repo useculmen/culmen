@@ -117,6 +117,14 @@ export function describeDateRangePicker(
       expect(form.checkValidity()).toBe(false);
     });
 
+    test("says in the field that an end cannot be read", async () => {
+      const { end } = mount();
+      await userEvent.type(end, "later{Enter}");
+      await expect
+        .poll(() => document.querySelector(".culmen-field__error")?.textContent)
+        .toBe("Enter a valid date.");
+    });
+
     test("submits each end as an ISO date under its name and blocks submission when required and empty", async () => {
       const form = document.createElement("form");
       const { trigger } = mount({ startName: "from", endName: "to", required: true }, form);

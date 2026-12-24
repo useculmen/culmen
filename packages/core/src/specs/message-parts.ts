@@ -8,6 +8,7 @@ export default defineSpec({
     "Everything one message holds, drawn from its data: text, reasoning, tool calls, files and sources. Put it inside a Message.",
   behavior: [
     "It takes the `parts` of a `ChatMessage`, which every adapter in `@culmen/core` fills, and draws each with the component for its kind. Parts keep their order, except that the sources come together at the end, and a page named twice shows once.",
+    "Code in the text shows as a CodeBlock, so a person can copy it. Give `code` to draw it yourself, as in Markdown.",
     "A part with nothing in it yet draws nothing, so a Message with `streaming` shows its sign of work until the first word comes.",
     "Set `plain` for a prompt, so that it shows as the person typed it and not as Markdown.",
     "A tool call shows its input, output, files and error when it is opened. JSON is indented, with every number and key as the agent sent it. Give `toolCall` to draw a call yourself, for example with ApprovalRequest while it waits for a person.",

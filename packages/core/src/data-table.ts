@@ -110,6 +110,7 @@ export interface DataTableSource<T extends object> {
   origin?: readonly T[];
   columns: readonly DataTableColumn<T>[];
   getRowId: (row: T, index: number) => string;
+  hasRowIds?: boolean;
   selectable?: boolean;
   manual?: boolean;
   rowCount?: number;
@@ -312,8 +313,24 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
       table.baseAtoms.pagination.set(() => ({ pageIndex, pageSize }));
   }
 
+  function holdsPage(
+    { data, getRowId, hasRowIds }: DataTableSource<T>,
+    shown: readonly string[],
+    previousCount: number,
+  ) {
+    if (!hasRowIds || shown.length === 0) return false;
+    const known = new Set(data.map(getRowId));
+    const gone = shown.filter((id) => !known.has(id)).length;
+    return gone * 2 <= shown.length || previousCount - data.length === gone;
+  }
+
   function update(source: DataTableSource<T>) {
     const previous = applied;
+    const isOtherData =
+      previous !== undefined &&
+      (source.origin ?? source.data) !== (previous.origin ?? previous.data);
+    const shown =
+      isOtherData && !source.manual ? table.getRowModel().rows.map((row) => row.id) : [];
     applied = source;
     const read = (row: T, key: string) =>
       columnValue(
@@ -344,7 +361,7 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     if (previous === undefined || table.options.manualPagination) return;
     const isNew =
       previous.data.length > 0 &&
-      ((source.origin ?? source.data) !== (previous.origin ?? previous.data) ||
+      ((isOtherData && !holdsPage(source, shown, previous.data.length)) ||
         source.filters !== previous.filters ||
         source.groupBy !== previous.groupBy);
     const current = table.atoms.pagination.get();

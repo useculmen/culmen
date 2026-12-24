@@ -76,18 +76,23 @@
     }
   }
 
-  .culmen-checkbox:has(> .culmen-checkbox__description) {
+  .culmen-checkbox:has(> :is(.culmen-checkbox__description, .culmen-checkbox__error)) {
     display: inline-grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     row-gap: 0;
   }
 
-  .culmen-checkbox__description {
+  .culmen-checkbox__description,
+  .culmen-checkbox__error {
     grid-column: 2;
     min-inline-size: 0;
     color: var(--culmen-color-fg-muted);
     font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-checkbox__error {
+    color: var(--culmen-color-danger-text);
   }
 
   .culmen-checkbox[data-card] {

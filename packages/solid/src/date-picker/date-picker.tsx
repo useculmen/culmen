@@ -5,6 +5,7 @@ import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/cor
 import type spec from "@culmen/core/specs/date-picker";
 import { DatePopup, type DatePreset } from "./date-popup.tsx";
 import { Field } from "../field/field.tsx";
+import { createDateProblem } from "./date-problem.ts";
 import { attributed } from "../change.ts";
 
 type DatePickerSpecProps = SpecProps<typeof spec>;
@@ -57,6 +58,7 @@ export function DatePicker(props: DatePickerProps) {
     { size: "md", required: false, disabled: false, invalid: false, months: 1 } as const,
     props,
   );
+  const problem = createDateProblem(() => merged.error);
   const rest = omit(
     merged,
     "size",
@@ -112,13 +114,14 @@ export function DatePicker(props: DatePickerProps) {
       class={merged.class}
       label={merged.label}
       description={merged.description}
-      error={merged.error}
+      error={problem.error()}
       required={merged.required}
       disabled={merged.disabled}
-      invalid={merged.invalid}
+      invalid={merged.invalid || problem.isFound()}
     >
       {(control) => (
         <UiDatePicker
+          ref={problem.watch}
           {...options()}
           class="culmen-date-picker"
           data-size={merged.size}

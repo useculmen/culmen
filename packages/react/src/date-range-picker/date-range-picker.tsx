@@ -9,6 +9,7 @@ import {
 import { CalendarPopup } from "../date-picker/calendar-popup.tsx";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
+import { useDateProblem } from "../date-picker/date-problem.ts";
 import { useMessages } from "../locale/locale.tsx";
 import type { DateRange, DateRangePickerProps } from "./types.ts";
 
@@ -49,19 +50,21 @@ export function DateRangePicker({
   onMonthChange,
   ...rest
 }: DateRangePickerProps) {
+  const problem = useDateProblem(error);
   const { t } = useMessages(dateRangePickerMessages);
   return (
     <Field
       className={className}
       label={label}
       description={description}
-      error={error}
+      error={problem.error}
       required={required}
       disabled={disabled}
-      invalid={invalid}
+      invalid={invalid || problem.isFound}
     >
       {(control) => (
         <UiDatePicker
+          ref={problem.watch}
           {...defined({
             startName,
             endName,

@@ -9,6 +9,7 @@ export default defineSpec({
   summary: "Turns one option on or off, with its label beside the box.",
   behavior: [
     "With card, the checkbox is drawn as a box that is one target. A description under the label is read out after it.",
+    "An error under the label says what is wrong, such as terms that a person must accept. Set invalid with it. It is read out after the label and the description.",
     "Scripted bindings take indeterminate, which shows a dash and reads as mixed. Use it for a checkbox that turns a list on or off while only part of the list is on. It stays until the app changes it.",
     "Agents cannot change a checkbox while it is mixed, because undoing that would lose which options were on. They set the options one by one.",
   ],
@@ -17,6 +18,7 @@ export default defineSpec({
     input: { element: "input" },
     label: { element: "span" },
     description: { element: "span" },
+    error: { element: "span" },
   },
   props: {
     card: { type: "boolean", default: false },
@@ -28,6 +30,7 @@ export default defineSpec({
     ...nameData,
     children: { type: "content", required: true, holds: "The visible label beside the control" },
     description: { type: "content", holds: "A line of explanation under the label" },
+    error: { type: "content", holds: "What is wrong and how to fix it, shown while invalid" },
   },
   state: {
     checked: { type: "boolean", holds: "Whether the checkbox is checked" },

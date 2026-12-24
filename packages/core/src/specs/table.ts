@@ -8,6 +8,7 @@ export default defineSpec({
     "Rows of data in columns with headers, styled on native table elements, with a compact density, selected rows and a header that can stay in view.",
   behavior: [
     "Table draws the whole table from columns and rows, with every value as text and nothing for a missing one. Its parts take any content, such as a Badge or a Link in a cell.",
+    "A table can be wider than a phone screen. Put it in an element that scrolls, with overflow-x set to auto, tabindex 0, the role group and a name, so a keyboard can scroll it too. DataTable does this by itself.",
   ],
   parts: {
     root: { element: "table" },
