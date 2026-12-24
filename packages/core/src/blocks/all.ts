@@ -8,6 +8,7 @@ export { default as "command-center" } from "./command-center.ts";
 export { default as "dashboard" } from "./dashboard.ts";
 export { default as "dashboard-builder" } from "./dashboard-builder.ts";
 export { default as "data-workspace" } from "./data-workspace.ts";
+export { default as "error-pages" } from "./error-pages.ts";
 export { default as "form" } from "./form.ts";
 export { default as "generative" } from "./generative.ts";
 export { default as "inbox" } from "./inbox.ts";
