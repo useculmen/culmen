@@ -88,7 +88,7 @@ export const tallContent = () => {
   return content;
 };
 
-export const expectBodyScrolls = (
+export const expectBodyScrolls = async (
   root: HTMLElement,
   body: HTMLElement,
   fixed: readonly Element[],
@@ -105,7 +105,7 @@ export const expectBodyScrolls = (
   body.scrollTop = 0;
   const field = content.querySelector("input")!;
   field.focus();
-  expect(visibleIn(field, body)).toBe(true);
+  await expect.poll(() => visibleIn(field, body)).toBe(true);
 };
 
 export const scrollPast = (part: Element, scroller: HTMLElement, filler: HTMLElement) => {

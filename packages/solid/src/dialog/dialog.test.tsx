@@ -132,3 +132,20 @@ test("a change in a dialog inside it does not count", async () => {
   await pressOutside();
   await expect.poll(dialogs).toBe(0);
 });
+
+test("a body keeps the tabindex an app gives it", async () => {
+  dispose = render(
+    () => (
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Terms</Dialog.Title>
+          <Dialog.Body tabindex={-1}>Short text</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+    ),
+    document.body,
+  );
+  flush();
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+  expect(document.querySelector(".culmen-dialog__body")!.getAttribute("tabindex")).toBe("-1");
+});

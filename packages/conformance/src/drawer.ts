@@ -202,7 +202,7 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       const [header, footer] = ["header", "footer"].map((part) =>
         root.querySelector(`.culmen-drawer__${part}`)!,
       );
-      expectBodyScrolls(root, body, [header!, footer!]);
+      await expectBodyScrolls(root, body, [header!, footer!]);
       const { top, bottom } = body.getBoundingClientRect();
       expect(top).toBeCloseTo(header!.getBoundingClientRect().bottom, 0);
       expect(bottom).toBeCloseTo(footer!.getBoundingClientRect().top, 0);

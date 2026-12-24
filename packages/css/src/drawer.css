@@ -396,6 +396,7 @@
       min-block-size: var(--culmen-space-12);
       overflow-y: auto;
       overscroll-behavior: contain;
+      scroll-padding-block: var(--culmen-space-4);
     }
   }
 }
