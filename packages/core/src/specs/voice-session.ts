@@ -10,6 +10,7 @@ export default defineSpec({
     "`transport` connects to a realtime voice service. Give a function that imports it, and its code loads on the first press.",
     "What both sides say goes into `log` as messages of the run, so Conversation shows a spoken turn like a typed one.",
     "When the person speaks over the agent, or presses Stop speaking, the message keeps only the words that were played. The transport tells the service where the agent was cut off.",
+    "Captions are most accurate when the voice service sends the time of each word. Without those times the words are worked out from the pauses in the sound, and a cut can be a word or two early or late.",
     "Escape stops the agent from speaking and does not end the conversation.",
     "A spoken word never answers an approval. Show it in RequestInbox or ApprovalRequest, where a person presses the answer.",
     "Muting stops the sound of the microphone at once. The agent goes on speaking.",
