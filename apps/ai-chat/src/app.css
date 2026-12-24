@@ -1,0 +1,66 @@
+body {
+  margin: 0;
+}
+
+.conversation {
+  --culmen-conversation-max: 56rem;
+}
+
+.chat {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--culmen-space-2);
+  box-sizing: border-box;
+  min-block-size: var(--culmen-space-12);
+  padding: var(--culmen-space-1) var(--culmen-space-4);
+}
+
+.bar h1 {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.welcome {
+  display: grid;
+  place-content: center;
+  padding: var(--culmen-space-4);
+  text-align: center;
+}
+
+.composer {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: var(--culmen-space-3) var(--culmen-space-4) var(--culmen-space-4);
+}
+
+.answer,
+.prompt,
+.prompt-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--culmen-space-2);
+}
+
+.prompt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--culmen-space-2);
+}
+
+.no-chats {
+  margin: 0;
+  padding: var(--culmen-space-2);
+}
+
+.toaster {
+  margin-block-start: var(--culmen-space-12);
+}

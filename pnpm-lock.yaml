@@ -417,6 +417,74 @@ importers:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
+  apps/ai-chat:
+    dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@culmen/css':
+        specifier: workspace:*
+        version: link:../../packages/css
+      '@culmen/icons':
+        specifier: workspace:*
+        version: link:../../packages/icons
+      '@culmen/solid':
+        specifier: workspace:*
+        version: link:../../packages/solid
+      '@culmen/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
+    devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: 'catalog:'
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
+
+  apps/operations-desk:
+    dependencies:
+      '@culmen/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@culmen/css':
+        specifier: workspace:*
+        version: link:../../packages/css
+      '@culmen/icons':
+        specifier: workspace:*
+        version: link:../../packages/icons
+      '@culmen/solid':
+        specifier: workspace:*
+        version: link:../../packages/solid
+      '@culmen/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
+    devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: 'catalog:'
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
+
   packages/conformance:
     dependencies:
       '@culmen/core':
