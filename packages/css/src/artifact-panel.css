@@ -201,8 +201,7 @@
     padding-inline-end: var(--culmen-space-2);
 
     & > .culmen-tabs__list {
-      overflow-x: auto;
-      border-block-end: 0;
+      box-shadow: none;
     }
 
     & > .culmen-tabs__list > .culmen-tabs__tab {
