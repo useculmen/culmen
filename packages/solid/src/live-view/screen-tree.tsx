@@ -7,58 +7,22 @@ import {
   onCleanup,
   Show,
   Switch,
-  untrack,
 } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { keepEqual, type ScreenInput, type ScreenNode, screenText } from "@culmen/core";
 import {
-  behindDialog,
-  keepEqual,
-  type ScreenBox,
-  type ScreenInput,
-  type ScreenNode,
-  screenText,
-} from "@culmen/core";
+  createScreenCheck,
+  createScreenField,
+  createScreenFocus,
+  isScreenRole,
+  isScreenText,
+  keepBehind,
+  screenControl,
+  screenFlag,
+  screenPlace,
+} from "@culmen/core/engines/screen-tree";
 import { ignoreHeldEnter } from "../held-enter.ts";
 
-const settleTime = 1000;
-
 const nodeClass = "culmen-live-view__node";
-
-const place = (box: ScreenBox | undefined): JSX.CSSProperties | undefined =>
-  box && {
-    "--culmen-live-view-node-x": `${box.x}`,
-    "--culmen-live-view-node-y": `${box.y}`,
-    "--culmen-live-view-node-width": `${box.width}`,
-    "--culmen-live-view-node-height": `${box.height}`,
-  };
-
-const flag = (value: boolean | undefined) =>
-  value === undefined ? undefined : (`${value}` as const);
-
-const createSettling = (apply: () => void) => {
-  let editedAt = Number.NEGATIVE_INFINITY;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const settle = () => {
-    clearTimeout(timer);
-    const left = editedAt + settleTime - performance.now();
-    if (left <= 0) apply();
-    else timer = setTimeout(settle, left);
-  };
-  onCleanup(() => clearTimeout(timer));
-  return {
-    settle,
-    edited: () => {
-      editedAt = performance.now();
-      settle();
-    },
-  };
-};
-
-const canHoldFocus = (element: Element) =>
-  element.isConnected && !element.matches(":disabled") && !element.closest("[inert]");
-
-const idOf = (target: EventTarget | null) =>
-  (target as Element | null)?.closest<HTMLElement>("[data-screen-id]")?.dataset["screenId"];
 
 interface ScreenTreeProps {
   tree: readonly ScreenNode[];
@@ -76,28 +40,26 @@ interface NodeProps {
   onInput: (input: ScreenInput) => void;
 }
 
-const isIn = (roles: readonly string[], node: ScreenNode) => roles.includes(node.role);
-
 function Field(props: NodeProps) {
   let field!: HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement;
   const value = () => props.node.value ?? "";
-  const { edited, settle } = createSettling(() => {
-    const next = untrack(value);
-    const isUnknown = untrack(() => props.node.secret && props.node.value === undefined);
-    if (!isUnknown && field.value !== next) field.value = next;
-  });
-  createEffect(() => props.node.value, settle);
+  const { show, edited, stop } = createScreenField();
+  onCleanup(stop);
+  createEffect(
+    () => ({ value: props.node.value, secret: props.node.secret }),
+    (node) => show(field, node),
+  );
   const shared = () => ({
     class: nodeClass,
     "data-screen-id": props.node.id,
     inert: props.behind.has(props.node.id),
     "aria-label": props.node.name,
     "aria-description": props.node.description,
-    "aria-invalid": flag(props.node.invalid),
+    "aria-invalid": screenFlag(props.node.invalid),
     required: props.node.required,
     disabled: props.node.disabled,
     tabindex: props.held ? undefined : -1,
-    style: place(props.node.box),
+    style: screenPlace(props.node.box),
     onInput: () => {
       edited();
       props.onInput({ type: "change", id: props.node.id, value: field.value });
@@ -110,11 +72,17 @@ function Field(props: NodeProps) {
           {...shared()}
           ref={field}
           type={
-            props.node.secret ? "password" : isIn(["searchbox"], props.node) ? "search" : "text"
+            props.node.secret
+              ? "password"
+              : isScreenRole(["searchbox"], props.node)
+                ? "search"
+                : "text"
           }
-          role={isIn(["combobox"], props.node) ? "combobox" : undefined}
+          role={isScreenRole(["combobox"], props.node) ? "combobox" : undefined}
           aria-expanded={
-            isIn(["combobox"], props.node) ? flag(props.node.expanded ?? false) : undefined
+            isScreenRole(["combobox"], props.node)
+              ? screenFlag(props.node.expanded ?? false)
+              : undefined
           }
           autocomplete="off"
           readonly={!props.held}
@@ -140,21 +108,11 @@ function Field(props: NodeProps) {
 
 function Check(props: NodeProps) {
   let box!: HTMLInputElement;
-  let isChosen = false;
-  const { edited, settle } = createSettling(() => {
-    const isLeft = isChosen && box.type === "radio";
-    isChosen = false;
-    if (!isLeft) box.checked = box.defaultChecked;
-    else if (box.checked)
-      for (const radio of document.getElementsByName(box.name) as NodeListOf<HTMLInputElement>)
-        radio.checked = radio.defaultChecked;
-  });
+  const { show, edited, stop } = createScreenCheck();
+  onCleanup(stop);
   createEffect(
     () => props.node.checked ?? false,
-    (checked) => {
-      box.defaultChecked = checked;
-      settle();
-    },
+    (checked) => show(box, checked),
   );
   return (
     <input
@@ -167,12 +125,11 @@ function Check(props: NodeProps) {
       name={props.node.role === "radio" ? props.group : undefined}
       aria-label={props.node.name}
       aria-description={props.node.description}
-      aria-invalid={flag(props.node.invalid)}
+      aria-invalid={screenFlag(props.node.invalid)}
       required={props.node.required}
       disabled={props.node.disabled || !props.held}
-      style={place(props.node.box)}
+      style={screenPlace(props.node.box)}
       onChange={() => {
-        isChosen = true;
         edited();
         props.onInput({ type: "check", id: props.node.id, checked: box.checked });
       }}
@@ -189,10 +146,10 @@ function Press(props: NodeProps) {
       type="button"
       role={props.node.role === "link" ? "link" : undefined}
       aria-description={props.node.description}
-      aria-expanded={flag(props.node.expanded)}
+      aria-expanded={screenFlag(props.node.expanded)}
       aria-disabled={props.node.disabled || !props.held ? "true" : undefined}
       tabindex={props.held ? undefined : -1}
-      style={place(props.node.box)}
+      style={screenPlace(props.node.box)}
       onKeyDown={ignoreHeldEnter}
       onClick={() => {
         if (props.held && !props.node.disabled) props.onInput({ type: "press", id: props.node.id });
@@ -203,19 +160,8 @@ function Press(props: NodeProps) {
   );
 }
 
-const named = [
-  "heading",
-  "text",
-  "cell",
-  "columnheader",
-  "rowheader",
-  "listitem",
-  "alert",
-  "status",
-];
-
 function Plain(props: NodeProps) {
-  const isText = () => isIn(named, props.node) && !props.node.children?.length;
+  const isText = () => isScreenText(props.node);
   return (
     <div
       class={isText() || props.node.role === "img" ? nodeClass : undefined}
@@ -228,12 +174,12 @@ function Plain(props: NodeProps) {
             ? "status"
             : props.node.role
       }
-      aria-live={isIn(["alert", "status"], props.node) ? "off" : undefined}
+      aria-live={isScreenRole(["alert", "status"], props.node) ? "off" : undefined}
       aria-level={props.node.role === "heading" ? (props.node.level ?? 2) : undefined}
       aria-label={isText() ? undefined : props.node.name}
       aria-description={props.node.description}
-      tabindex={isIn(["dialog", "alertdialog"], props.node) ? -1 : undefined}
-      style={place(props.node.box)}
+      tabindex={isScreenRole(["dialog", "alertdialog"], props.node) ? -1 : undefined}
+      style={screenPlace(props.node.box)}
     >
       <Show
         when={isText()}
@@ -272,13 +218,13 @@ function Nodes(props: Omit<NodeProps, "node"> & { nodes: readonly ScreenNode[] }
         };
         return (
           <Switch fallback={<Plain {...own} />}>
-            <Match when={isIn(["button", "link"], node())}>
+            <Match when={screenControl(node()) === "press"}>
               <Press {...own} />
             </Match>
-            <Match when={isIn(["textbox", "searchbox", "combobox"], node())}>
+            <Match when={screenControl(node()) === "field"}>
               <Field {...own} />
             </Match>
-            <Match when={isIn(["checkbox", "switch", "radio"], node())}>
+            <Match when={screenControl(node()) === "check"}>
               <Check {...own} />
             </Match>
           </Switch>
@@ -290,106 +236,30 @@ function Nodes(props: Omit<NodeProps, "node"> & { nodes: readonly ScreenNode[] }
 
 export function ScreenTree(props: ScreenTreeProps) {
   let layer!: HTMLDivElement;
-  let current: HTMLElement | undefined;
-  let known: string | undefined;
-  let answer: string | undefined;
-  let wanted: string | undefined;
-  let isDoubted = false;
-  let wasHeld = false;
-  const sent = new Set<string>();
   const group = createUniqueId();
   const tree = createMemo<readonly ScreenNode[]>((last) => keepEqual(last, props.tree));
-  const behind = createMemo(() => behindDialog(tree()));
-  const elementOf = (id: string) =>
-    layer.querySelector<HTMLElement>(`[data-screen-id="${CSS.escape(id)}"]`);
-  const isLost = () => {
-    const active = document.activeElement;
-    return (
-      current !== undefined &&
-      !canHoldFocus(current) &&
-      (active === null || active === document.body || active === current)
-    );
-  };
-  const move = () => {
-    const lost = isLost();
-    if (!lost && !layer.contains(document.activeElement)) {
-      wanted = undefined;
-      return;
-    }
-    if (lost) wanted ??= known;
-    if (wanted === undefined && !lost) return;
-    const target = wanted === undefined ? null : elementOf(wanted);
-    if (target && canHoldFocus(target)) {
-      wanted = undefined;
-      target.focus({ preventScroll: true });
-    } else if (lost) layer.focus({ preventScroll: true });
-  };
-  const follow = (id: string) => {
-    sent.clear();
-    known = id;
-    wanted = id;
-  };
-  const { edited, settle } = createSettling(() => {
-    sent.clear();
-    if (!isDoubted || answer === undefined) return;
-    isDoubted = false;
-    follow(answer);
-    if (untrack(() => props.held)) move();
-  });
+  const behind = createMemo<ReadonlySet<string>>((last) => keepBehind(last, tree()));
+  const { show, enter, leave, press, stop } = createScreenFocus();
+  onCleanup(stop);
   createEffect(
     () => [props.focused, props.held, tree()] as const,
-    ([id, held]) => {
-      if (id !== answer) {
-        answer = id;
-        isDoubted = id !== undefined && id !== known && sent.has(id);
-        if (isDoubted) settle();
-        else if (id === known) sent.clear();
-        else if (id !== undefined) follow(id);
-      }
-      if (held) move();
-      else if (wasHeld && (isLost() || layer.contains(document.activeElement)))
-        untrack(() => props.onRelease());
-      wasHeld = held;
-    },
+    ([focused, held]) =>
+      show({
+        layer,
+        focused,
+        held,
+        onInput: (input) => props.onInput(input),
+        onRelease: () => props.onRelease(),
+      }),
   );
   return (
     <div
       ref={layer}
       class="culmen-live-view__tree"
       tabindex={-1}
-      onFocusOut={(event) => {
-        const next = event.relatedTarget;
-        if (next instanceof Node && layer.contains(next)) return;
-        const last = current;
-        queueMicrotask(() => {
-          if (last !== current || !last || document.activeElement === last) return;
-          if (canHoldFocus(last)) current = undefined;
-        });
-      }}
-      onFocusIn={(event) => {
-        current = event.target as HTMLElement;
-        const id = idOf(event.target);
-        if (id === undefined || !props.held) return;
-        wanted = undefined;
-        if (id === known) return;
-        known = id;
-        isDoubted = false;
-        sent.add(id);
-        edited();
-        props.onInput({ type: "focus", id });
-      }}
-      onKeyDown={(event) => {
-        const id = idOf(event.target);
-        if (!props.held || id === undefined || event.isComposing) return;
-        const { key } = event;
-        const isField = (event.target as Element).matches(
-          "input:not([type=checkbox], [type=radio])",
-        );
-        if (key === "Escape" || (key === "Enter" && isField)) {
-          event.preventDefault();
-          if (!event.repeat) props.onInput({ type: "key", id, key });
-        }
-      }}
+      onFocusOut={(event) => leave(event.relatedTarget)}
+      onFocusIn={(event) => enter(event.target as HTMLElement)}
+      onKeyDown={press}
     >
       <Nodes
         nodes={tree()}
