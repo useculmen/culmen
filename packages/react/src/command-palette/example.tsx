@@ -1,0 +1,40 @@
+"use client";
+
+import "@culmen/css/command-palette.css";
+import "@culmen/css/text.css";
+import { folderIcon, homeIcon, paletteIcon } from "@culmen/icons";
+import { useState } from "react";
+import { Text } from "../text/index.ts";
+import { CommandPalette } from "./index.ts";
+
+export function Example() {
+  const [last, setLast] = useState("nothing yet");
+  return (
+    <>
+      <Text>Press Ctrl+K or ⌘K. You chose {last}.</Text>
+      <CommandPalette
+        shortcut="mod+k"
+        onAction={setLast}
+        items={[
+          {
+            type: "group",
+            label: "Navigation",
+            items: [
+              { value: "home", label: "Go home", icon: homeIcon, shortcut: "mod+e" },
+              { value: "projects", label: "Open projects", icon: folderIcon, keywords: ["work"] },
+            ],
+          },
+          {
+            value: "theme",
+            label: "Change theme",
+            icon: paletteIcon,
+            items: [
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ],
+          },
+        ]}
+      />
+    </>
+  );
+}
