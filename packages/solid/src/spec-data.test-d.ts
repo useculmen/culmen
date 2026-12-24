@@ -175,6 +175,8 @@ import type { QuestionProps } from "./question/question.tsx";
 import type highlightSpec from "@culmen/core/specs/highlight";
 import type avatarGroupSpec from "@culmen/core/specs/avatar-group";
 import type { AvatarGroupProps } from "./avatar-group/avatar-group.tsx";
+import type scopeSwitcherSpec from "@culmen/core/specs/scope-switcher";
+import type { ScopeSwitcherProps } from "./scope-switcher/scope-switcher.tsx";
 import type modelPickerSpec from "@culmen/core/specs/model-picker";
 import type { ModelPickerProps } from "./model-picker/model-picker.tsx";
 import type responseCompareSpec from "@culmen/core/specs/response-compare";
@@ -271,6 +273,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Alert: Matches<typeof alertSpec, AlertProps>;
   Avatar: Matches<typeof avatarSpec, AvatarProps>;
   AvatarGroup: Matches<typeof avatarGroupSpec, AvatarGroupProps>;
+  ScopeSwitcher: Matches<typeof scopeSwitcherSpec, ScopeSwitcherProps>;
   ModelPicker: Matches<typeof modelPickerSpec, ModelPickerProps<boolean>>;
   ResponseCompare: Matches<typeof responseCompareSpec, Omit<ResponseCompareProps, "children">>;
   EmojiPicker: Matches<typeof emojiPickerSpec, EmojiPickerProps>;

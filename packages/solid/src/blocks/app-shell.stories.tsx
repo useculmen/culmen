@@ -5,12 +5,13 @@ import "@culmen/css/card.css";
 import "@culmen/css/chart.css";
 import "@culmen/css/collapsible.css";
 import "@culmen/css/drawer.css";
-import "@culmen/css/icon.css";
+import "@culmen/css/scope-switcher.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tooltip.css";
-import { For } from "solid-js";
+import type { Scope } from "@culmen/core";
+import { createSignal, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Badge } from "../badge/badge.tsx";
@@ -18,7 +19,7 @@ import { Breadcrumb } from "../breadcrumb/breadcrumb.tsx";
 import { Card } from "../card/card.tsx";
 import { Chart } from "../chart/chart.tsx";
 import { Collapsible } from "../collapsible/collapsible.tsx";
-import { Icon } from "../icon/icon.tsx";
+import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
 import { Sidebar, type SidebarRootProps } from "../sidebar/sidebar.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Table } from "../table/table.tsx";
@@ -73,22 +74,78 @@ const main: { label: string; icon: () => JSX.Element; badge?: string }[] = [
   { label: "Team", icon: icons.team },
 ];
 
-const projects = ["Culmen", "Meridian", "Atlas"];
+const organizations: readonly Scope[] = [
+  { value: "acme", label: "Acme Inc", description: "Enterprise plan" },
+  { value: "northwind", label: "Northwind", description: "Team plan" },
+];
+
+const teams: Readonly<Record<string, readonly [Scope, ...Scope[]]>> = {
+  acme: [
+    { value: "design", label: "Design", description: "8 members" },
+    { value: "platform", label: "Platform", description: "14 members" },
+  ],
+  northwind: [{ value: "orders", label: "Orders", description: "5 members" }],
+};
+
+const projects: Readonly<Record<string, readonly [Scope, ...Scope[]]>> = {
+  design: [
+    { value: "culmen", label: "Culmen" },
+    { value: "meridian", label: "Meridian" },
+    { value: "atlas", label: "Atlas" },
+  ],
+  platform: [
+    { value: "gateway", label: "Gateway" },
+    { value: "billing", label: "Billing" },
+  ],
+  orders: [{ value: "tracking", label: "Order tracking" }],
+};
+
+const nameOf = (scopes: readonly Scope[], value: string) =>
+  scopes.find((scope) => scope.value === value)?.label;
+
+const createPlace = () => {
+  const [organization, setOrganization] = createSignal("acme");
+  const [team, setTeam] = createSignal("design");
+  const [project, setProject] = createSignal("culmen");
+  const openTeam = (next: string) => {
+    setTeam(next);
+    setProject(projects[next]![0].value);
+  };
+  const openOrganization = (next: string) => {
+    setOrganization(next);
+    openTeam(teams[next]![0].value);
+  };
+  const teamList = () => teams[organization()]!;
+  const projectList = () => projects[team()]!;
+  return {
+    organization,
+    openOrganization,
+    team,
+    openTeam,
+    teams: teamList,
+    teamName: () => nameOf(teamList(), team()),
+    project,
+    openProject: setProject,
+    projects: projectList,
+    projectName: () => nameOf(projectList(), project()),
+  };
+};
+
+type Place = ReturnType<typeof createPlace>;
 
 const screenshot = { width: 1024, height: 640 };
 
-const Workspace = () => (
+const Organization = (props: { place: Place }) => (
   <Sidebar.Header>
-    <Sidebar.Menu>
-      <Sidebar.MenuItem>
-        <Sidebar.MenuLink href="#" icon={<Icon icon="building" decorative />} tooltip="Acme Inc">
-          <strong>Acme Inc</strong>
-          <span style={{ display: "block", color: "var(--culmen-color-fg-muted)" }}>
-            Enterprise plan
-          </span>
-        </Sidebar.MenuLink>
-      </Sidebar.MenuItem>
-    </Sidebar.Menu>
+    <ScopeSwitcher
+      size="lg"
+      label="Organization"
+      scopes={organizations}
+      value={props.place.organization()}
+      onValueChange={props.place.openOrganization}
+      createLabel="Create organization"
+      onCreate={() => {}}
+    />
   </Sidebar.Header>
 );
 
@@ -104,7 +161,7 @@ const Account = () => (
   </Sidebar.Footer>
 );
 
-const MainGroup = () => (
+const MainGroup = (props: { atHome: boolean }) => (
   <Sidebar.Group label="Workspace">
     <Sidebar.Menu>
       <For each={main}>
@@ -113,7 +170,7 @@ const MainGroup = () => (
             <Sidebar.MenuLink
               href="#"
               icon={item.icon()}
-              current={index() === 0}
+              current={props.atHome && index() === 0}
               {...(item.badge ? { badge: item.badge } : {})}
             >
               {item.label}
@@ -125,14 +182,18 @@ const MainGroup = () => (
   </Sidebar.Group>
 );
 
-const ProjectsGroup = () => (
+const ProjectsGroup = (props: { place: Place; atHome: boolean }) => (
   <Sidebar.Group label="Projects">
     <Sidebar.Menu>
-      <For each={projects}>
+      <For each={props.place.projects()} keyed={(project) => project.value}>
         {(project) => (
           <Sidebar.MenuItem>
-            <Sidebar.MenuLink href="#" icon={icons.folder()}>
-              {project}
+            <Sidebar.MenuLink
+              href="#"
+              icon={icons.folder()}
+              current={!props.atHome && project().value === props.place.project()}
+            >
+              {project().label}
             </Sidebar.MenuLink>
           </Sidebar.MenuItem>
         )}
@@ -141,7 +202,7 @@ const ProjectsGroup = () => (
   </Sidebar.Group>
 );
 
-const PageHeader = (props: { trail?: boolean }) => (
+const PageHeader = (props: { place: Place; trail: boolean }) => (
   <header
     style={{
       display: "flex",
@@ -154,9 +215,34 @@ const PageHeader = (props: { trail?: boolean }) => (
     <Sidebar.Trigger />
     {props.trail ? (
       <Breadcrumb.Root>
-        <Breadcrumb.Item href="#">Acme Inc</Breadcrumb.Item>
-        <Breadcrumb.Item href="#">Projects</Breadcrumb.Item>
-        <Breadcrumb.Item current>Culmen</Breadcrumb.Item>
+        <Breadcrumb.Item
+          href="#"
+          switcher={
+            <ScopeSwitcher
+              compact
+              label="Team"
+              scopes={props.place.teams()}
+              value={props.place.team()}
+              onValueChange={props.place.openTeam}
+            />
+          }
+        >
+          {props.place.teamName()}
+        </Breadcrumb.Item>
+        <Breadcrumb.Item
+          current
+          switcher={
+            <ScopeSwitcher
+              compact
+              label="Project"
+              scopes={props.place.projects()}
+              value={props.place.project()}
+              onValueChange={props.place.openProject}
+            />
+          }
+        >
+          {props.place.projectName()}
+        </Breadcrumb.Item>
       </Breadcrumb.Root>
     ) : (
       <strong>Home</strong>
@@ -193,27 +279,30 @@ const Layout = (
     trail?: boolean;
     content?: JSX.Element;
   },
-) => (
-  <Sidebar.Provider defaultOpen={props.defaultOpen ?? true}>
-    <Sidebar.Root
-      {...(props.side ? { side: props.side } : {})}
-      {...(props.variant ? { variant: props.variant } : {})}
-      {...(props.collapsible ? { collapsible: props.collapsible } : {})}
-    >
-      <Workspace />
-      <Sidebar.Content>
-        <MainGroup />
-        <ProjectsGroup />
-      </Sidebar.Content>
-      <Account />
-      <Sidebar.Rail />
-    </Sidebar.Root>
-    <Sidebar.Inset id="main" tabindex="-1">
-      <PageHeader trail={props.trail ?? false} />
-      {props.content ?? <Placeholder />}
-    </Sidebar.Inset>
-  </Sidebar.Provider>
-);
+) => {
+  const place = createPlace();
+  return (
+    <Sidebar.Provider defaultOpen={props.defaultOpen ?? true}>
+      <Sidebar.Root
+        {...(props.side ? { side: props.side } : {})}
+        {...(props.variant ? { variant: props.variant } : {})}
+        {...(props.collapsible ? { collapsible: props.collapsible } : {})}
+      >
+        <Organization place={place} />
+        <Sidebar.Content>
+          <MainGroup atHome={!props.trail} />
+          <ProjectsGroup place={place} atHome={!props.trail} />
+        </Sidebar.Content>
+        <Account />
+        <Sidebar.Rail />
+      </Sidebar.Root>
+      <Sidebar.Inset id="main" tabindex="-1">
+        <PageHeader place={place} trail={props.trail ?? false} />
+        {props.content ?? <Placeholder />}
+      </Sidebar.Inset>
+    </Sidebar.Provider>
+  );
+};
 
 const meta = {
   title: "Blocks/App shell",
@@ -226,11 +315,12 @@ type Story = StoryObj<typeof meta>;
 
 export const GroupedNavigation: Story = { render: () => <Layout /> };
 
-export const CollapsibleSections: Story = {
-  render: () => (
+function SectionsLayout() {
+  const place = createPlace();
+  return (
     <Sidebar.Provider>
       <Sidebar.Root>
-        <Workspace />
+        <Organization place={place} />
         <Sidebar.Content>
           <For each={["Getting started", "Components", "Blocks"]}>
             {(section, index) => (
@@ -259,12 +349,14 @@ export const CollapsibleSections: Story = {
         </Sidebar.Content>
       </Sidebar.Root>
       <Sidebar.Inset id="main" tabindex="-1">
-        <PageHeader trail />
+        <PageHeader place={place} trail />
         <Placeholder />
       </Sidebar.Inset>
     </Sidebar.Provider>
-  ),
-};
+  );
+}
+
+export const CollapsibleSections: Story = { render: () => <SectionsLayout /> };
 
 export const CollapsedToIcons: Story = {
   render: () => <Layout collapsible="icon" defaultOpen={false} />,

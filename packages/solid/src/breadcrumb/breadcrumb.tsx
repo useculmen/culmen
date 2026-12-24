@@ -18,6 +18,7 @@ export interface BreadcrumbItemProps extends Omit<
   "aria-current"
 > {
   current?: boolean;
+  switcher?: JSX.Element;
   children?: JSX.Element;
 }
 
@@ -38,7 +39,7 @@ function Root(props: BreadcrumbRootProps) {
 }
 
 function Item(props: BreadcrumbItemProps) {
-  const rest = omit(props, "current", "class", "children");
+  const rest = omit(props, "current", "switcher", "class", "children");
   return (
     <li class="culmen-breadcrumb__item">
       <Show
@@ -53,6 +54,7 @@ function Item(props: BreadcrumbItemProps) {
           {props.children}
         </span>
       </Show>
+      {props.switcher}
     </li>
   );
 }

@@ -157,3 +157,18 @@ test("a focused row wins over the open issue, and an open menu keeps the keys", 
     .poll(() => document.activeElement?.closest("[data-issue]")?.getAttribute("data-issue"))
     .toBe("CUL-139");
 });
+
+test("switching the project shows its issues and closes the open one", async () => {
+  await show("TrackerIssueOpen");
+  await userEvent.click(page.getByRole("button", { name: "Project: Culmen" }));
+  await expect.element(page.getByRole("option", { name: /Meridian/ })).toBeVisible();
+  await userEvent.keyboard("s?");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  await userEvent.click(page.getByRole("option", { name: /Meridian/ }));
+  await expect.poll(() => rows("Todo")).toEqual(["MER-21"]);
+  expect(rows("In progress")).toEqual(["MER-24"]);
+  expect(new URLSearchParams(location.hash.slice(1)).get("project")).toBe("MER");
+  expect(new URLSearchParams(location.hash.slice(1)).get("issue")).toBeNull();
+  history.back();
+  await expect.poll(() => rows("In progress")).toEqual(["CUL-142", "CUL-139"]);
+});

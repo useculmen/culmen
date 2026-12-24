@@ -88,3 +88,4 @@ export * from "./audio-clip.ts";
 export * from "./media-viewer.ts";
 export * from "./message-feed.ts";
 export * from "./message.ts";
+export * from "./scope-switcher.ts";

@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "The path from the top of a site to the current page, as an ordered list of links inside a labelled navigation landmark.",
+  behavior: [
+    "The `switcher` of an item follows its name, for a compact ScopeSwitcher that changes that level while the name stays a link to it.",
+  ],
   parts: {
     root: { element: "nav" },
     list: { element: "ol" },
