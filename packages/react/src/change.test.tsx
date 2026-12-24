@@ -83,12 +83,14 @@ import type { ArtifactPanelProps } from "./artifact-panel/types.ts";
 import { DiffView } from "./diff-view/diff-view.tsx";
 import { diffHunks } from "@culmen/core";
 import { createMemoryRows } from "@culmen/core/engines/grid";
+import { createMemoryPivot } from "@culmen/core/engines/pivot";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { GenerativeMarkdown } from "./generative-markdown/index.ts";
 import { Handoff } from "./handoff/handoff.tsx";
 import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
+import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { Tree } from "./tree/index.ts";
 import { Toggle } from "./toggle/toggle.tsx";
 
@@ -1169,6 +1171,31 @@ start();`)}
         fields={[{ key: "role", label: "Role", options: items }]}
         defaultFilters={[{ key: "role", operator: "is", values: ["Viewer"] }]}
         onFiltersChange={change}
+      />
+    )),
+  },
+  {
+    name: "PivotTable",
+    reason: "field-remove",
+    source: "keyboard",
+    shown: text,
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-pivot-table__field")!.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => document.querySelector('[role="menu"][data-open]')).not.toBe(null);
+      await userEvent.keyboard("{End}{Enter}");
+    },
+    ...view((change) => (
+      <PivotTable
+        aria-label="People"
+        fields={[{ key: "name", label: "Name" }]}
+        source={createMemoryPivot({ rows: people })}
+        defaultLayout={{
+          rows: ["name"],
+          columns: [],
+          measures: [{ key: "name", summary: "count" }],
+        }}
+        onLayoutChange={change}
       />
     )),
   },

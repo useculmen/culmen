@@ -21,17 +21,17 @@ import {
 } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import {
-  addMeasure,
+  addableFields,
   createPivot,
-  freeSummaries,
-  moveBy,
-  placeOnAxis,
-  removeAt,
-  setSummary,
-  summariesOf,
+  pivotAddMenu,
+  pivotFieldMenu,
+  pivotItems,
   type PivotField,
   type PivotLayout,
+  type PivotMenu,
+  type PivotPlace,
   type PivotSource,
+  type PivotStep,
   type PivotZone,
 } from "@culmen/core/engines/pivot";
 import type { FilterRule } from "@culmen/core/filter";
@@ -42,7 +42,7 @@ import { changeFrom } from "../change.ts";
 import { DataGrid } from "../data-grid/data-grid.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import type { PivotChoice, PivotMenuPlace, PivotMenuProps } from "./pivot-menu.tsx";
+import type { PivotMenuProps } from "./pivot-menu.tsx";
 import { createNotice, createSpeaker } from "../speaker.ts";
 
 type PivotTableSpecProps = SpecProps<typeof spec>;
@@ -65,13 +65,6 @@ export interface PivotTableProps extends PivotTableSpecProps {
   class?: string;
 }
 
-interface Place {
-  zone: PivotZone;
-  at: number;
-}
-
-type LayoutReason = "field-add" | "field-move" | "field-remove" | "summary-change";
-
 const zones = ["rows", "columns", "measures"] as const;
 
 const emptyLayout: PivotLayout = { rows: [], columns: [], measures: [] };
@@ -86,7 +79,7 @@ export function PivotTable(props: PivotTableProps) {
   const [ownCollapsed, setOwnCollapsed] = createSignal(
     untrack(() => props.defaultCollapsedGroups ?? []),
   );
-  const [menu, setMenu] = createSignal<(PivotMenuPlace & Place) | null>(null);
+  const [menu, setMenu] = createSignal<(PivotMenu & { anchor: HTMLElement }) | null>(null);
   const [isMenuOpen, setMenuOpen] = createSignal(false);
   const [Menu, setMenuComponent] = createSignal<Component<PivotMenuProps> | null>(null);
   const [status, setStatus] = createSignal("");
@@ -129,25 +122,12 @@ export function PivotTable(props: PivotTableProps) {
   });
 
   let root!: HTMLDivElement;
-  let afterMenu: Place | undefined;
+  let afterMenu: PivotPlace | undefined;
 
-  const fieldOf = (key: string) => known().find((field) => field.key === key);
-  const labelOf = (key: string) => fieldOf(key)?.label ?? key;
   const zoneName = (zone: PivotZone) => t(`pivotTable.${zone}`);
-  const itemsOf = (zone: PivotZone): string[] =>
-    zone === "measures"
-      ? layout().measures.map(({ key, summary }) =>
-          t(`pivotTable.${summary}`, { field: labelOf(key) }),
-        )
-      : layout()[zone].map(labelOf);
+  const itemsOf = (zone: PivotZone) => pivotItems(layout(), known(), zone, t);
 
-  const change = (
-    next: PivotLayout,
-    reason: LayoutReason,
-    origin: ChangeOrigin,
-    place: Place,
-    said: string,
-  ) => {
+  const change = ({ layout: next, reason, place, said }: PivotStep, origin: ChangeOrigin) => {
     const details = createChange(reason, origin);
     props.onLayoutChange?.(next, details);
     if (details.canceled) return;
@@ -162,7 +142,7 @@ export function PivotTable(props: PivotTableProps) {
     if (!details.canceled) setOwnCollapsed(keys);
   };
 
-  const buttonAt = ({ zone, at }: Place) => {
+  const buttonAt = ({ zone, at }: PivotPlace) => {
     const list = root.querySelector(`[data-zone="${zone}"]`);
     const fields = list?.querySelectorAll<HTMLElement>(".culmen-pivot-table__field") ?? [];
     return (
@@ -186,120 +166,16 @@ export function PivotTable(props: PivotTableProps) {
   const loadMenu = () => {
     if (!untrack(Menu))
       void import("./pivot-menu.tsx").then(
-        ({ PivotMenu }) => setMenuComponent(() => PivotMenu),
+        (loaded) => setMenuComponent(() => loaded.PivotMenu),
         () => setMenuOpen(false),
       );
   };
 
-  const openMenu = (place: PivotMenuPlace & Place) => {
+  const openMenu = (next: PivotMenu, anchor: HTMLElement) => {
     afterMenu = undefined;
-    setMenu(place);
+    setMenu({ ...next, anchor });
     setMenuOpen(true);
     loadMenu();
-  };
-
-  const editItem = (zone: PivotZone, at: number, anchor: HTMLElement) => {
-    const now = layout();
-    const label = itemsOf(zone)[at]!;
-    const count = now[zone].length;
-    const measure = zone === "measures" ? now.measures[at] : undefined;
-    const measured = measure && fieldOf(measure.key);
-    const summaries = measured ? summariesOf(measured) : [];
-    const free = measured ? freeSummaries(now, measured) : [];
-    const step = (by: -1 | 1): PivotChoice => ({
-      label: t(by < 0 ? "pivotTable.moveEarlier" : "pivotTable.moveLater"),
-      isDisabled: at + by < 0 || at + by >= count,
-      act: (origin) =>
-        change(
-          moveBy(now, zone, at, by),
-          "field-move",
-          origin,
-          { zone, at: at + by },
-          t("pivotTable.moved", { field: label, zone: zoneName(zone), position: at + by + 1 }),
-        ),
-    });
-    const other = zone === "rows" ? "columns" : "rows";
-    openMenu({
-      zone,
-      at,
-      anchor,
-      label,
-      summary: summaries.findIndex((summary) => summary === measure?.summary),
-      summaries: summaries.map((summary) => {
-        const said = t(`pivotTable.${summary}`, { field: measured!.label });
-        return {
-          label: said,
-          isDisabled: summary !== measure?.summary && !free.includes(summary),
-          act: (origin) =>
-            change(setSummary(now, at, summary), "summary-change", origin, { zone, at }, said),
-        };
-      }),
-      choices: [
-        step(-1),
-        step(1),
-        ...(zone === "measures"
-          ? []
-          : [
-              {
-                label: t(other === "rows" ? "pivotTable.moveToRows" : "pivotTable.moveToColumns"),
-                act: (origin: ChangeOrigin) =>
-                  change(
-                    placeOnAxis(now, now[zone][at]!, other),
-                    "field-move",
-                    origin,
-                    { zone: other, at: now[other].length },
-                    t("pivotTable.moved", {
-                      field: label,
-                      zone: zoneName(other),
-                      position: now[other].length + 1,
-                    }),
-                  ),
-              },
-            ]),
-        {
-          label: t("pivotTable.remove"),
-          act: (origin) =>
-            change(
-              removeAt(now, zone, at),
-              "field-remove",
-              origin,
-              { zone, at },
-              t("pivotTable.removed", { field: label, zone: zoneName(zone) }),
-            ),
-        },
-      ],
-    });
-  };
-
-  const addable = (zone: PivotZone) =>
-    known().filter((field) =>
-      zone === "measures"
-        ? freeSummaries(layout(), field).length > 0
-        : !layout()[zone].includes(field.key),
-    );
-
-  const addItem = (zone: PivotZone, anchor: HTMLElement) => {
-    const now = layout();
-    const at = now[zone].length;
-    openMenu({
-      zone,
-      at: -1,
-      anchor,
-      label: t("pivotTable.add", { zone: zoneName(zone) }),
-      summary: -1,
-      summaries: [],
-      choices: addable(zone).map((field) => ({
-        label: field.label,
-        act: (origin) =>
-          change(
-            zone === "measures" ? addMeasure(now, field) : placeOnAxis(now, field.key, zone),
-            "field-add",
-            origin,
-            { zone, at },
-            t("pivotTable.added", { field: field.label, zone: zoneName(zone) }),
-          ),
-      })),
-    });
   };
 
   const isOpenAt = (zone: PivotZone, at: number) =>
@@ -333,7 +209,12 @@ export function PivotTable(props: PivotTableProps) {
                           size="sm"
                           aria-haspopup="menu"
                           aria-expanded={isOpenAt(zone, at)}
-                          onClick={(event) => editItem(zone, at, event.currentTarget)}
+                          onClick={(event) =>
+                            openMenu(
+                              pivotFieldMenu(layout(), known(), { zone, at }, t),
+                              event.currentTarget,
+                            )
+                          }
                         >
                           {label()}
                         </Button>
@@ -341,7 +222,7 @@ export function PivotTable(props: PivotTableProps) {
                     )}
                   </For>
                 </ul>
-                <Show when={addable(zone).length > 0}>
+                <Show when={addableFields(layout(), known(), zone).length > 0}>
                   <IconButton
                     class="culmen-pivot-table__add"
                     icon={addIcon}
@@ -349,7 +230,9 @@ export function PivotTable(props: PivotTableProps) {
                     aria-label={t("pivotTable.add", { zone: zoneName(zone) })}
                     aria-haspopup="menu"
                     aria-expanded={isOpenAt(zone, -1)}
-                    onClick={(event) => addItem(zone, event.currentTarget)}
+                    onClick={(event) =>
+                      openMenu(pivotAddMenu(layout(), known(), zone, t), event.currentTarget)
+                    }
                   />
                 </Show>
                 <Show when={zone === "rows" && branches().length > 0}>
@@ -405,7 +288,9 @@ export function PivotTable(props: PivotTableProps) {
             {(place) => (
               <Dynamic
                 component={Loaded()}
-                place={place()}
+                anchor={place().anchor}
+                menu={place()}
+                onStep={change}
                 onClose={() => setMenuOpen(false)}
                 finalFocus={() => (afterMenu ? buttonAt(afterMenu) : place().anchor)}
               />
