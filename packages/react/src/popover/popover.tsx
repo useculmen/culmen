@@ -1,6 +1,7 @@
 "use client";
 
 import { attributeChange } from "@culmen/core";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import {
   Popover as PopoverRoot,
   PopoverClose as PopoverClosePart,
@@ -9,8 +10,10 @@ import {
   PopoverTitle as PopoverTitlePart,
   PopoverTrigger as PopoverTriggerPart,
 } from "@ui-sdk/react/popover";
+import { useMemo } from "react";
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
+import { mergeRefs } from "../refs.ts";
 import type {
   PopoverCloseProps,
   PopoverContentProps,
@@ -41,11 +44,14 @@ export function Content({
   align = "center",
   sideOffset = 8,
   className,
+  ref,
   ...rest
 }: PopoverContentProps) {
+  const attach = useMemo(() => mergeRefs<HTMLDivElement | null>(ignoreEarlierEnter, ref), [ref]);
   return (
     <PopoverContentPart
       {...rest}
+      ref={attach}
       side={side}
       align={align}
       sideOffset={sideOffset}

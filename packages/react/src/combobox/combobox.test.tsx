@@ -74,3 +74,28 @@ describe("shows its choice", () => {
     expect(new FormData(document.querySelector("form")!).getAll("country")).toEqual(["no"]);
   });
 });
+
+const cities = (label: string) => [
+  { value: "a", label: "Berlin", group: "Germany" },
+  { value: "b", label, group: "Germany" },
+  { value: "c", label: "Bern", group: "Switzerland" },
+];
+
+test("draws no option again when one label changes", async () => {
+  const set = inForm(cities("Bonn"), (items) => <Combobox label="City" items={items} />);
+  await userEvent.click(input());
+  await expect.poll(options).toEqual(["Berlin", "Bonn", "Bern"]);
+  const before = [...document.querySelectorAll('[role="option"]')];
+  set(cities("Bochum"));
+  expect(options()).toEqual(["Berlin", "Bochum", "Bern"]);
+  expect([...document.querySelectorAll('[role="option"]')]).toEqual(before);
+});
+
+test("goes back to the chosen label when someone types and gives up", async () => {
+  const set = inForm([{ value: "no", label: "Norway" }], country);
+  await userEvent.fill(input(), "No");
+  await userEvent.tab();
+  await expect.poll(() => input().value).toBe("Norway");
+  set([{ value: "no", label: "Norge" }]);
+  expect(input().value).toBe("Norge");
+});

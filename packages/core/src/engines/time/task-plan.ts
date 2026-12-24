@@ -25,11 +25,16 @@ export interface TaskPlan<T extends GanttTask> {
   span: DaySpan | undefined;
   looped: readonly string[];
   move: (request: TaskMoveRequest) => TaskMoveResult<T> | undefined;
+  wait: (task: string, from: string) => TaskWaitResult<T> | undefined;
 }
 
 export type TaskMoveResult<T> =
   | { status: "moved"; tasks: T[]; move: TaskMove }
   | { status: "blocked"; by: readonly string[] };
+
+export type TaskWaitResult<T> =
+  | { status: "moved"; tasks: T[]; move: TaskMove }
+  | { status: "looped" };
 
 interface Placed {
   span: DaySpan;
@@ -348,5 +353,26 @@ export const planTasks = <T extends GanttTask>(
     };
   };
 
-  return { rows: planned, row: (id) => byId.get(id), span: whole, looped, move };
+  const wait = (task: string, from: string): TaskWaitResult<T> | undefined => {
+    const own = byId.get(task);
+    const first = byId.get(from);
+    if (!own || !first || own.task.waitsFor?.includes(from)) return undefined;
+    const inside = new Set(leaves.get(task));
+    if (leaves.get(from)!.some((id) => inside.has(id))) return { status: "looped" };
+    const linked = tasks.map((entry) =>
+      entry.id === task ? { ...entry, waitsFor: [...(entry.waitsFor ?? []), from] } : entry,
+    );
+    const next = planTasks(linked, calendar);
+    if (next.looped.some((id) => !looped.includes(id))) return { status: "looped" };
+    const isEarly = (plan: TaskPlan<T>) => plan.row(task)!.startsBeforeEndOf.includes(from);
+    if (isEarly(next))
+      for (const day of [first.span!.end - 1, first.span!.end]) {
+        const result = next.move({ task, start: dateOfDay(day) });
+        if (result?.status === "moved" && !isEarly(planTasks(result.tasks, calendar)))
+          return result;
+      }
+    return { status: "moved", tasks: linked, move: { task, changes: [] } };
+  };
+
+  return { rows: planned, row: (id) => byId.get(id), span: whole, looped, move, wait };
 };

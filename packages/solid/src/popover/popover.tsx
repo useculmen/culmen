@@ -1,6 +1,7 @@
 import { merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SpecProps } from "@culmen/core";
+import { ignoreEarlierEnter } from "@culmen/core/controls";
 import { withButtonLook, type ButtonLookProps } from "../button/button-look.tsx";
 import type spec from "@culmen/core/specs/popover";
 import {
@@ -43,7 +44,13 @@ const Close: (props: PopoverCloseProps) => JSX.Element = withButtonLook(PopoverC
 function Content(props: PopoverContentProps) {
   const merged = merge({ side: "bottom", align: "center", sideOffset: 8 } as const, props);
   const rest = omit(merged, "class");
-  return <PopoverContentPart {...rest} class={["culmen-popover", merged.class]} />;
+  return (
+    <PopoverContentPart
+      {...rest}
+      ref={[ignoreEarlierEnter, props.ref]}
+      class={["culmen-popover", merged.class]}
+    />
+  );
 }
 
 function Title(props: PopoverTextProps) {

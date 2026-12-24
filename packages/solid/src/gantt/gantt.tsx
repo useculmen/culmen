@@ -77,7 +77,8 @@ export interface GanttProps<T extends GanttTask> extends Omit<
   editable?: boolean | ((task: T) => boolean);
   critical?: boolean;
   toolbar?: JSX.Element;
-  children?: (task: T) => JSX.Element;
+  onTaskPress?: (task: T, details: ChangeDetails) => void;
+  children?: (task: T, popover: { close: () => void }) => JSX.Element;
 }
 
 const columns = ["task", "dates", "waitsFor", "timeline"] as const;
@@ -145,6 +146,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     "editable",
     "critical",
     "toolbar",
+    "onTaskPress",
     "children",
     "class",
     "aria-label",
@@ -563,7 +565,9 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   const [opened, setOpened] = createSignal<string | null>(null);
   const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
   const [Editor, setEditor] = createSignal<Component<GanttEditorProps> | null>(null);
-  const open = (task: string, from: HTMLElement) => {
+  const open = (task: string, from: HTMLElement, details: ChangeDetails) => {
+    props.onTaskPress?.(plan().row(task)!.task, details);
+    if (details.canceled) return;
     setAnchor(from);
     setOpened(task);
     if (untrack(Editor)) return;
@@ -615,7 +619,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
       done();
       const waits = waitsOf(row);
       if (column === "waitsFor" && waits.length === 1) return goTo(waits[0]!, task);
-      return open(task, target);
+      return open(task, target, createChange("press", { source: "keyboard", event }));
     }
     if (key === " ") {
       done();
@@ -763,10 +767,10 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
         data-tone={bar.row.startsBeforeEndOf.length > 0 || late(bar.row) ? "danger" : undefined}
         data-critical={merged.critical && bar.row.critical ? "" : undefined}
         data-changed={preview()?.changed.has(bar.task) ? "" : undefined}
-        onClick={() => {
+        onClick={(event) => {
           const target = cell(bar.task, "timeline");
           setActiveCell({ task: bar.task, column: "timeline" });
-          if (target) open(bar.task, target);
+          if (target) open(bar.task, target, press(event));
         }}
       >
         <Show when={bar.row.task.progress}>
@@ -868,7 +872,11 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               <span
                 class="culmen-gantt__name"
                 onClick={(event) =>
-                  open(item.id, event.currentTarget.closest<HTMLElement>("[role=rowheader]")!)
+                  open(
+                    item.id,
+                    event.currentTarget.closest<HTMLElement>("[role=rowheader]")!,
+                    press(event),
+                  )
                 }
               >
                 {shown().task.label}
@@ -923,9 +931,9 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     );
   };
 
-  const taskDetails = (task: () => T) => {
+  const taskDetails = (task: () => T, close: () => void) => {
     const current = merge(task) as T;
-    return props.children?.(current);
+    return props.children?.(current, { close });
   };
 
   const All = () => {
@@ -1206,7 +1214,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                       if (opened() === openedTask) setOpened(null);
                     }}
                   >
-                    {taskDetails(() => row().task)}
+                    {(close: () => void) => taskDetails(() => row().task, close)}
                   </Dynamic>
                 )}
               </Show>

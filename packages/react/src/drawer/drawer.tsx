@@ -1,7 +1,13 @@
 "use client";
 
 import { attributeChange, drawerMessages } from "@culmen/core";
-import { changeFrom, drawerFocus, drawerHeights, pressesDrawerGap } from "@culmen/core/controls";
+import {
+  changeFrom,
+  drawerFocus,
+  drawerHeights,
+  ignoreEarlierEnter,
+  pressesDrawerGap,
+} from "@culmen/core/controls";
 import { closeIcon, maximizeIcon, minimizeIcon } from "@culmen/icons";
 import {
   Drawer as DrawerRoot,
@@ -143,7 +149,10 @@ export function Close({ variant, danger, size, className, ...rest }: DrawerClose
 
 export function Content({ className, initialFocus, ref, style, ...rest }: DrawerContentProps) {
   const { size, heights, isTouch, element } = usePanel();
-  const attach = useMemo(() => mergeRefs(element, ref), [element, ref]);
+  const attach = useMemo(
+    () => mergeRefs<HTMLDivElement | null>(ignoreEarlierEnter, element, ref),
+    [element, ref],
+  );
   return (
     <>
       <DrawerBackdropPart className="culmen-drawer__backdrop" />

@@ -3,6 +3,7 @@ import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 
 export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
 export { watchScrollBody } from "./scroll-body.ts";
+export { ignoreEarlierEnter } from "./earlier-enter.ts";
 export { closeTab } from "./tab-close.ts";
 
 if (typeof document !== "undefined") sourceOf();
