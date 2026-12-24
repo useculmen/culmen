@@ -1,5 +1,7 @@
 import "@culmen/css/command-palette.css";
 import { commandPaletteItems, describeCommandPalette } from "@culmen/conformance/command-palette";
+import type { ToolCall } from "@culmen/core";
+import { createOperator, defineAction, type ToolResult } from "@culmen/core/engines/bridge";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
@@ -336,4 +338,144 @@ test("searches the server only from the first page", async () => {
   expect(marks()).toEqual(["ig"]);
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(search).not.toHaveBeenCalled();
+});
+
+const askFor = (choose: () => Promise<readonly ToolCall[]>) => {
+  const [title, setTitle] = createSignal("Apollo");
+  const asked = vi.fn();
+  const send = vi.fn();
+  const operator = createOperator({
+    allow: ({ confirm }) => {
+      if (confirm !== undefined) asked(confirm, palette());
+      return confirm === undefined;
+    },
+  });
+  const state = { key: "title", label: "Title", read: title, write: setTitle };
+  operator.offer({
+    rename: defineAction(
+      {
+        summary: "Rename it",
+        inputs: { title: { type: "string", required: true, holds: "The new title" } },
+        effect: "change",
+      },
+      (inputs, { change }) => change(state, inputs.title),
+    ),
+    send: defineAction({ summary: "Send it", inputs: {}, effect: "consequential" }, send),
+    look: defineAction({ summary: "Look", inputs: {}, effect: "read" }, () => "Apollo"),
+  });
+  const model = {
+    tools: () => operator.agent({ id: "assistant" }).tools(),
+    choose: vi.fn(choose),
+    onResults: vi.fn<(results: readonly ToolResult[]) => void>(),
+  };
+  const unmount = render(
+    () => <CommandPalette items={commandPaletteItems} defaultOpen model={model} />,
+    document.body,
+  );
+  dispose = () => {
+    unmount();
+    operator.destroy();
+  };
+  flush();
+  return { operator, title, asked, send, model };
+};
+
+const rows = () =>
+  [...document.querySelectorAll('[role="option"]:not([hidden])')].map((row) => row.textContent);
+
+const search = () => document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+
+test("turns words into an action that runs only once the person chooses it", async () => {
+  const { operator, title, model } = askFor(() =>
+    Promise.resolve([{ name: "rename", input: { title: "Atlas" } }]),
+  );
+  await userEvent.type(search(), "call it atlas");
+  await expect.poll(rows).toEqual(["Ask for: call it atlas"]);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
+  expect(status()).toBe("Rename it: “Atlas”. Choose it to go ahead.");
+  expect(model.choose.mock.calls[0]).toMatchObject([
+    "call it atlas",
+    { tools: [{ name: "rename" }, { name: "send" }] },
+  ]);
+  expect(title()).toBe("Apollo");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(title).toBe("Atlas");
+  await expect.poll(palette).toBeNull();
+  await expect.poll(() => model.onResults.mock.calls).toMatchObject([[[{ ok: true }]]]);
+  await operator.changes.undo(operator.changes.changes().map(({ id }) => id));
+  expect(title()).toBe("Apollo");
+});
+
+test("keeps the app's commands before the words", async () => {
+  askFor(() => Promise.resolve([]));
+  await userEvent.type(search(), "settings");
+  await expect.poll(rows).toEqual(["Open settings", "Ask for: settings"]);
+});
+
+test("does not run on the press that asked", async () => {
+  const { title } = askFor(() => Promise.resolve([{ name: "rename", input: { title: "Atlas" } }]));
+  await userEvent.type(search(), "call it atlas");
+  await expect.poll(rows).toEqual(["Ask for: call it atlas"]);
+  await userEvent.dblClick(document.querySelector('[role="option"]:not([hidden])')!);
+  await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
+  const init = { key: "Enter", bubbles: true, cancelable: true };
+  search().dispatchEvent(new KeyboardEvent("keydown", { ...init, repeat: true }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect([title(), rows()]).toEqual(["Apollo", ["Rename it: “Atlas”"]]);
+  search().dispatchEvent(new KeyboardEvent("keydown", init));
+  await expect.poll(title).toBe("Atlas");
+});
+
+test("leaves the other commands in place when the answer arrives", async () => {
+  askFor(() => Promise.resolve([{ name: "send", input: {} }]));
+  await userEvent.type(search(), "settings");
+  await expect.poll(rows).toEqual(["Open settings", "Ask for: settings"]);
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await expect.poll(rows).toEqual(["Open settings", "Send it"]);
+});
+
+test("closes before an action with consequences asks the person", async () => {
+  const { asked, send, model } = askFor(() => Promise.resolve([{ name: "send", input: {} }]));
+  await userEvent.type(search(), "send this off{Enter}");
+  await expect.poll(rows).toEqual(["Send it"]);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => model.onResults.mock.calls.length).toBe(1);
+  expect(asked).toHaveBeenCalledExactlyOnceWith(expect.anything(), null);
+  expect(send).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["an unknown action", [{ name: "erase", input: {} }]],
+  ["an action that only reads", [{ name: "look", input: {} }]],
+  ["inputs that do not fit", [{ name: "rename", input: { title: 4 } }]],
+  [
+    "one wrong action among others",
+    [
+      { name: "send", input: {} },
+      { name: "rename", input: {} },
+    ],
+  ],
+  ["nothing", []],
+])("offers nothing when the model answers with %s", async (_, calls) => {
+  const { model } = askFor(() => Promise.resolve(calls));
+  await userEvent.type(search(), "do it all{Enter}");
+  await expect.poll(status).toBe("No action fits these words. Try other words.");
+  expect(rows()).toEqual(["Ask for: do it all"]);
+  expect(model.onResults).not.toHaveBeenCalled();
+});
+
+test("drops the answer to words that have changed, and asks again after a failure", async () => {
+  const slow = Promise.withResolvers<readonly ToolCall[]>();
+  const { model } = askFor(() => slow.promise);
+  await userEvent.type(search(), "call it atlas{Enter}");
+  await expect.poll(status).toBe("Finding the right action");
+  await userEvent.type(search(), "!");
+  slow.resolve([{ name: "rename", input: { title: "Atlas" } }]);
+  await expect.poll(rows).toEqual(["Ask for: call it atlas!"]);
+  model.choose.mockRejectedValueOnce(new Error("Offline"));
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(status).toMatch(/failed/);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
 });

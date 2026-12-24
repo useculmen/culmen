@@ -14,6 +14,7 @@ export default defineSpec({
     "It opens and closes with no animation, because people use it many times a day.",
     "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them, and marks the text where a label holds it.",
     "With search, the app can add results from a server. They come after the commands that match, in the order given, and a slow answer to an old query is dropped.",
+    "With model, the last row asks the app's model for actions that fit the words. The model gets the actions the app offers with operator.offer, and its answer is checked against them. The row then says what will happen, from the summaries of the actions and not from the words of the model, and nothing runs until the person chooses it. The palette closes first, so an action with consequences can still ask for an approval. Every change can be undone in operator.changes.",
   ],
   parts: {
     root: { element: "div" },
@@ -29,6 +30,7 @@ export default defineSpec({
     separator: { element: "div" },
     empty: { element: "div" },
     status: { element: "div" },
+    chosen: { element: "span" },
   },
   props: {},
   data: {
