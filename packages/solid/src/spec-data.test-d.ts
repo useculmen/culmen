@@ -165,6 +165,8 @@ import type { StatProps } from "./stat/stat.tsx";
 import type tableSpec from "@culmen/core/specs/table";
 import type { TableProps } from "./table/table.tsx";
 import type { AnnotationsProps } from "./annotations/annotations.tsx";
+import type commentsSpec from "@culmen/core/specs/comments";
+import type { CommentsProps } from "./comments/comments.tsx";
 import type { VoiceInputProps } from "./voice-input/voice-input.tsx";
 import type { MemoryPanelProps } from "./memory-panel/memory-panel.tsx";
 import type { PermissionRulesProps } from "./permission-rules/permission-rules.tsx";
@@ -333,6 +335,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Stat: Matches<typeof statSpec, StatProps>;
   Table: Matches<typeof tableSpec, TableProps>;
   Annotations: Matches<typeof annotations, AnnotationsProps>;
+  Comments: Matches<typeof commentsSpec, CommentsProps>;
   VoiceInput: Matches<typeof voiceInput, VoiceInputProps>;
   MemoryPanel: Matches<typeof memoryPanel, MemoryPanelProps>;
   PermissionRules: Matches<typeof permissionRules, PermissionRulesProps>;

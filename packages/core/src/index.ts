@@ -61,6 +61,7 @@ export * from "./keep-equal.ts";
 export * from "./passages.ts";
 export * from "./matches.ts";
 export * from "./annotations.ts";
+export * from "./comments.ts";
 export * from "./plan-review.ts";
 export * from "./choices.ts";
 export * from "./tags.ts";
