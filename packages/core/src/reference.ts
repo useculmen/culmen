@@ -1,3 +1,4 @@
+import { changedBy, type ChangeDetails } from "./change.ts";
 import type { PromptToken } from "./prompt.ts";
 import { sameValue } from "./same-value.ts";
 
@@ -7,14 +8,14 @@ interface ReferenceBase {
   version?: string;
 }
 
-export type Reference = ReferenceBase &
-  (
-    | { kind: "surface" }
-    | { kind: "items"; items: readonly string[] }
-    | { kind: "cells"; rows: readonly string[]; columns: readonly string[] }
-    | { kind: "passage"; item: string; start: number; end: number; quote?: string }
-    | { kind: "time"; item?: string; from: string; to?: string }
-  );
+export type ReferenceTarget =
+  | { kind: "surface" }
+  | { kind: "items"; items: readonly string[] }
+  | { kind: "cells"; rows: readonly string[]; columns: readonly string[] }
+  | { kind: "passage"; item: string; start: number; end: number; quote?: string }
+  | { kind: "time"; item?: string; from: string; to?: string };
+
+export type Reference = ReferenceBase & ReferenceTarget;
 
 export type ReferenceKind = Reference["kind"];
 
@@ -22,7 +23,7 @@ export type ReferenceStatus = "current" | "outdated" | "missing" | "unknown";
 
 const scheme = "culmen-reference:";
 
-const fieldsOf = (reference: Reference): [string, string][] => {
+const fieldsOf = (reference: ReferenceTarget): [string, string][] => {
   switch (reference.kind) {
     case "surface":
       return [];
@@ -139,21 +140,94 @@ export const referenceToken = (reference: Reference): PromptToken => ({
 export const tokenReference = ({ type, value }: PromptToken): Reference | undefined =>
   type === "reference" ? uriToReference(value) : undefined;
 
+const sorted = (_: string, value: unknown) =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+    : value;
+
+export const referenceVersion = (values: readonly unknown[]): string => {
+  let high = 0xdeadbeef;
+  let low = 0x41c6ce57;
+  for (const char of JSON.stringify(values, sorted)) {
+    const code = char.codePointAt(0)!;
+    high = Math.imul(high ^ code, 2654435761);
+    low = Math.imul(low ^ code, 1597334677);
+  }
+  high = Math.imul(high ^ (high >>> 16), 2246822507) ^ Math.imul(low ^ (low >>> 13), 3266489909);
+  low = Math.imul(low ^ (low >>> 16), 2246822507) ^ Math.imul(high ^ (high >>> 13), 3266489909);
+  return `${(high >>> 0).toString(36)}-${(low >>> 0).toString(36)}`;
+};
+
+export type ReferenceHidden = "filter" | "closed" | "busy" | "unloaded";
+
+export interface RevealOptions {
+  focus: boolean;
+  signal: AbortSignal;
+}
+
 export interface ReferenceSurface {
-  statusOf: (reference: Reference) => ReferenceStatus;
-  reveal: (reference: Reference) => void | Promise<void>;
+  versionOf: (reference: Reference) => string | null | undefined;
+  loadVersion?: (
+    reference: Reference,
+    signal: AbortSignal,
+  ) => Promise<string | null | undefined> | string | null | undefined;
+  reveal: (
+    reference: Reference,
+    options: RevealOptions,
+  ) => Promise<ReferenceHidden | undefined> | ReferenceHidden | undefined;
+}
+
+export interface CheckedReference {
+  status: ReferenceStatus;
+  version?: string;
+}
+
+export interface RevealedReference {
+  status: ReferenceStatus;
+  hidden?: ReferenceHidden;
 }
 
 export interface References {
   add: (name: string, surface: ReferenceSurface) => () => void;
   statusOf: (reference: Reference) => ReferenceStatus;
-  reveal: (reference: Reference) => Promise<ReferenceStatus>;
+  check: (reference: Reference, signal?: AbortSignal) => Promise<CheckedReference>;
+  reveal: (reference: Reference, details?: ChangeDetails) => Promise<RevealedReference>;
 }
+
+export interface ReferenceProps {
+  surface?: string;
+  references?: References;
+  onRefer?: (reference: Reference, details: ChangeDetails<"reference-press">) => void;
+}
+
+const statusFrom = (
+  { kind, version }: Reference,
+  now: string | null | undefined,
+): ReferenceStatus => {
+  if (kind === "surface") return "current";
+  if (now === undefined) return "unknown";
+  if (now === null) return "missing";
+  return version === undefined || version === now ? "current" : "outdated";
+};
 
 export const createReferences = (): References => {
   const surfaces = new Map<string, ReferenceSurface>();
-  const statusOf = (reference: Reference) =>
-    surfaces.get(reference.surface)?.statusOf(reference) ?? "unknown";
+  let revealing: AbortController | undefined;
+
+  const check = async (
+    reference: Reference,
+    signal = new AbortController().signal,
+  ): Promise<CheckedReference> => {
+    const surface = surfaces.get(reference.surface);
+    if (!surface) return { status: "unknown" };
+    const known = surface.versionOf(reference);
+    const version =
+      known === undefined && reference.kind !== "surface"
+        ? await surface.loadVersion?.(reference, signal)
+        : known;
+    return { status: statusFrom(reference, version), ...(version && { version }) };
+  };
+
   return {
     add: (name, surface) => {
       if (surfaces.has(name)) throw new Error(`Two surfaces are named "${name}".`);
@@ -162,11 +236,25 @@ export const createReferences = (): References => {
         if (surfaces.get(name) === surface) surfaces.delete(name);
       };
     },
-    statusOf,
-    reveal: async (reference) => {
-      const status = statusOf(reference);
-      if (status !== "missing") await surfaces.get(reference.surface)?.reveal(reference);
-      return status;
+    statusOf: (reference) => {
+      const surface = surfaces.get(reference.surface);
+      return surface ? statusFrom(reference, surface.versionOf(reference)) : "unknown";
+    },
+    check,
+    reveal: async (reference, details) => {
+      revealing?.abort();
+      const { signal } = (revealing = new AbortController());
+      const surface = surfaces.get(reference.surface);
+      const focus = details !== undefined && changedBy(details) === "person";
+      try {
+        const { status } = await check(reference, signal);
+        if (signal.aborted || !surface || status === "missing") return { status };
+        const hidden = await surface.reveal(reference, { focus, signal });
+        return { status, ...(hidden && { hidden }) };
+      } catch (cause) {
+        if (signal.aborted) return { status: "unknown" };
+        throw cause;
+      }
     },
   };
 };
