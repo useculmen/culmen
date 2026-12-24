@@ -122,6 +122,7 @@
 
       :hover > .culmen-reactions > &,
       .culmen-message:hover &,
+      .culmen-comments__comment:hover &,
       .culmen-reactions:focus-within > &,
       &[aria-expanded="true"] {
         opacity: 1;
