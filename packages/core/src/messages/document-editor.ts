@@ -14,6 +14,7 @@ export const documentEditorMessages = {
   "documentEditor.codeSpan": "Code",
   "documentEditor.link": "Link",
   "documentEditor.comment": "Comment",
+  "documentEditor.commented": "commented",
   "documentEditor.bullet": "Bulleted list",
   "documentEditor.ordered": "Numbered list",
   "documentEditor.task": "Task list",

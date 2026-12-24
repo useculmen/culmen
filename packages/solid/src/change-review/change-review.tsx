@@ -1,6 +1,12 @@
 import { createEffect, createMemo, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { changeReviewMessages, type ChangeDetails } from "@culmen/core";
+import {
+  changeProblems,
+  changeReviewMessages,
+  createChangeFocus,
+  type ChangeDecision,
+  type ChangeDetails,
+} from "@culmen/core";
 import {
   changeNote,
   isWaiting,
@@ -11,8 +17,6 @@ import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
-
-type Decision = "undo" | "keep";
 
 export interface ChangeReviewProps extends Omit<
   JSX.HTMLAttributes<HTMLElement>,
@@ -32,7 +36,7 @@ export function ChangeReview(props: ChangeReviewProps) {
   const rest = omit(props, "changes", "title", "format", "onKeep", "onUndo", "class");
   const titleId = createUniqueId();
   let root!: HTMLElement;
-  let decided: { ids: readonly string[]; next: string[]; decision: Decision } | undefined;
+  const focus = createChangeFocus();
   const shown = createMemo(() => props.changes.filter(({ by }) => by.kind === "agent"));
   const waiting = createMemo(() => shown().filter(isWaiting));
   const show = (value: unknown, change: StagedChange) =>
@@ -40,48 +44,18 @@ export function ChangeReview(props: ChangeReviewProps) {
 
   const noteOf = (change: StagedChange) => changeNote(change, t, show);
 
-  const problems = () =>
-    waiting()
-      .filter(({ problem, saving }) => problem && !saving)
-      .map((change) =>
-        t("changeReview.problem", {
-          label: change.label,
-          problem: (noteOf(change) ?? "").replace(/[.!?。]$/, ""),
-        }),
-      )
-      .join(" ");
-
-  const decide = (decision: Decision, ids: readonly string[], event: Event) => {
-    const left = waiting().map(({ id }) => id);
-    const at = left.indexOf(ids[0]!);
-    const next = [...left.slice(at), ...left.slice(0, at).toReversed()].filter(
-      (id) => !ids.includes(id),
-    );
-    decided = { ids, next, decision };
+  const decide = (decision: ChangeDecision, ids: readonly string[], event: Event) => {
+    focus.decide(decision, ids, waiting());
     const callback = decision === "keep" ? props.onKeep : props.onUndo;
     callback(ids, changeFrom("press", event));
   };
 
   createEffect(
     () => ({
-      left: waiting().map(({ id, saving }) => ({ id, saving })),
-      ids: shown().map(({ id }) => id),
+      waiting: waiting().map(({ id, saving }) => ({ id, saving })),
+      order: shown().map(({ id }) => id),
     }),
-    ({ left, ids: all }) => {
-      if (!decided) return;
-      const { ids, next, decision } = decided;
-      const own = left.filter(({ id }) => ids.includes(id));
-      if (own.some(({ saving }) => saving)) return;
-      decided = undefined;
-      if (document.activeElement !== document.body) return;
-      const target = own[0]?.id ?? next.find((id) => left.some((change) => change.id === id));
-      const rows = root.querySelectorAll("li");
-      const actions = rows[all.indexOf(target ?? "")]?.querySelector(
-        ".culmen-change-review__actions",
-      );
-      const button = decision === "undo" ? actions?.firstElementChild : actions?.lastElementChild;
-      ((button as HTMLElement | null | undefined) ?? root).focus();
-    },
+    (now) => focus.follow(root, now.order, now.waiting),
   );
 
   const buttons = (
@@ -131,7 +105,7 @@ export function ChangeReview(props: ChangeReviewProps) {
         </Show>
       </div>
       <p class="culmen-change-review__problems" role="status" ref={problemSpeaker}>
-        {problems()}
+        {changeProblems(waiting(), t, noteOf)}
       </p>
       <Show when={shown().length > 0}>
         <ul class="culmen-change-review__changes">

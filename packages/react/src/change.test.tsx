@@ -5,6 +5,7 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
 import { changeAs, type ChangeDetails } from "@culmen/core";
 import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -13,13 +14,23 @@ import { userEvent } from "vitest/browser";
 import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
+import { Carousel } from "./carousel/index.ts";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
+import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
+import type { Annotation, PlanReviewStatus } from "@culmen/core";
+import { Annotations } from "./annotations/annotations.tsx";
+import { PlanReview } from "./plan-review/plan-review.tsx";
+import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
+import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
+import { ImageCropper } from "./image-cropper/image-cropper.tsx";
+import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
@@ -31,6 +42,7 @@ import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Rating } from "./rating/rating.tsx";
+import { SignaturePad } from "./signature-pad/signature-pad.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
@@ -43,7 +55,9 @@ import type { RunTreeProps } from "./run-tree/types.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Tabs } from "./tabs/index.ts";
+import { TagsInput } from "./tags-input/tags-input.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -219,6 +233,12 @@ const AnswerableDiff = ({
 const handoffDecline = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
 
+const quoteButton = panelPart(".culmen-annotations__quote");
+const settleButton = panelPart(".culmen-annotations__settle");
+const planChoice = (container: HTMLElement, index: number) =>
+  container.querySelectorAll<HTMLElement>(".culmen-plan-review__choice")[index]!;
+const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, end: 3 };
+
 describeChanges([
   {
     name: "McpAppFrame",
@@ -305,6 +325,14 @@ start();`)}
     ...view((change) => artifactPanel({ onOpenChange: change })),
   },
   {
+    name: "TerminalOutput",
+    ...triggered,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => (
+      <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
+  },
+  {
     name: "TextField",
     ...typed,
     ...view((change) => <TextField label="Name" defaultValue="Ada" onValueChange={change} />),
@@ -323,6 +351,155 @@ start();`)}
     ...typed,
     ...view((change) => (
       <PromptInput aria-label="Prompt" defaultValue="Ada" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Carousel",
+    reason: "next-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) =>
+      container.querySelector("[role=tab]:last-child")!.getAttribute("aria-selected"),
+    ...view((change) => (
+      <Carousel.Root aria-label="Places" onPageChange={change}>
+        <Carousel.Viewport>
+          <Carousel.Content>
+            <Carousel.Item style={{ inlineSize: "100%" }}>Coast</Carousel.Item>
+            <Carousel.Item style={{ inlineSize: "100%" }}>Forest</Carousel.Item>
+          </Carousel.Content>
+        </Carousel.Viewport>
+        <Carousel.Indicators aria-label="Choose a place">
+          <Carousel.Indicator aria-label="Coast">1</Carousel.Indicator>
+          <Carousel.Indicator aria-label="Forest">2</Carousel.Indicator>
+        </Carousel.Indicators>
+        <Carousel.Next />
+      </Carousel.Root>
+    )),
+  },
+  {
+    name: "VoiceSession",
+    reason: "trigger-press",
+    source: "mouse",
+    act: async (container) => {
+      const root = container.querySelector<HTMLElement>(".culmen-voice-session")!;
+      if (root.dataset["status"] === "idle") await userEvent.click(pressTargets.button(container));
+      await expect.poll(() => root.dataset["status"]).toBe("running");
+      await pressLastButton(container);
+    },
+    shown: (container) =>
+      container.querySelector('[aria-label="Captions"][aria-pressed="false"]') === null,
+    ...view((change) => {
+      const { props, openMicrophone } = createVoiceFixture();
+      vi.spyOn(navigator.mediaDevices, "getUserMedia").mockImplementation(openMicrophone);
+      return <VoiceSession {...props} onCaptionsChange={change} />;
+    }),
+  },
+  {
+    name: "Annotations",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(quoteButton(container)),
+    press: quoteButton,
+    shown: (container) => quoteButton(container).getAttribute("aria-current"),
+    ...view((change) => (
+      <Annotations items={[comment]} onCurrentChange={change}>
+        One two
+      </Annotations>
+    )),
+  },
+  {
+    name: "Annotations comment",
+    reason: "add-press",
+    source: "keyboard",
+    act: async (container) => {
+      if (!container.querySelector("textarea")) await pressTargets.button(container).click();
+      container.querySelector("textarea")!.focus();
+      await userEvent.keyboard("{Control>}a{/Control}Hi{Control>}{Enter}{/Control}");
+    },
+    shown: (container) => container.querySelectorAll("li").length,
+    ...view((change) => (
+      <Controlled<readonly Annotation[]> start={[]} onChange={change}>
+        {(comments, setComments) => (
+          <Annotations
+            items={comments}
+            onAdd={(added, details) => setComments([{ ...comment, ...added }], details)}
+          >
+            One two
+          </Annotations>
+        )}
+      </Controlled>
+    )),
+  },
+  ...(["resolve", "reopen"] as const).map((answer) => ({
+    name: `Annotations ${answer}`,
+    reason: `${answer}-press`,
+    source: "mouse" as const,
+    act: async (container: HTMLElement) => {
+      for (const fold of container.querySelectorAll("details")) fold.open = true;
+      await userEvent.click(settleButton(container));
+    },
+    press: settleButton,
+    shown: (container: HTMLElement) => settleButton(container).textContent,
+    ...view((change) => (
+      <Controlled start={answer === "reopen"} onChange={change}>
+        {(resolved, setResolved) => (
+          <Annotations
+            items={[{ ...comment, resolved }]}
+            onResolve={(_, details) => setResolved(true, details)}
+            onReopen={(_, details) => setResolved(false, details)}
+          >
+            One two
+          </Annotations>
+        )}
+      </Controlled>
+    )),
+  })),
+  ...(["approve", "revise", "deny"] as const).map((decision, index) => ({
+    name: `PlanReview ${decision}`,
+    reason: `${decision}-press`,
+    source: "mouse" as const,
+    act: (container: HTMLElement) => userEvent.click(planChoice(container, index)),
+    press: (container: HTMLElement) => planChoice(container, index),
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-plan-review")!.getAttribute("data-status"),
+    ...view((change) => (
+      <Controlled<PlanReviewStatus> start="open" onChange={change}>
+        {(status, setStatus) => (
+          <PlanReview
+            title="Plan"
+            versions={[{ version: 1, steps: [{ id: "a", label: "Look" }] }]}
+            comments={[comment]}
+            status={status}
+            onAnswer={(_, details) => setStatus("answered", details)}
+          />
+        )}
+      </Controlled>
+    )),
+  })),
+  {
+    name: "PlanReview version",
+    ...triggered,
+    shown: (container) => container.querySelector(".culmen-plan-review__version")!.textContent,
+    ...view((change) => (
+      <PlanReview
+        title="Plan"
+        versions={[
+          { version: 1, steps: [] },
+          { version: 2, steps: [] },
+        ]}
+        defaultShown={1}
+        onShownChange={change}
+      />
+    )),
+  },
+  {
+    name: "SegmentedControl",
+    ...pressed,
+    reason: "item-press",
+    act: pickLastRadio,
+    ...view((change) => (
+      <SegmentedControl label="View" items={items} defaultValue="Viewer" onValueChange={change} />
     )),
   },
   {
@@ -464,6 +641,15 @@ start();`)}
     )),
   },
   {
+    name: "TagsInput",
+    reason: "remove-press",
+    source: "mouse",
+    act: pressLastButton,
+    shown: text,
+    press: pressTargets.button,
+    ...view((change) => <TagsInput label="Tags" defaultValue={["css"]} onValueChange={change} />),
+  },
+  {
     name: "TextArea",
     ...typed,
     ...view((change) => <TextArea label="Notes" defaultValue="Ada" onValueChange={change} />),
@@ -547,6 +733,50 @@ start();`)}
     ...view((change) => <PasswordField label="Password" onVisibleChange={change} />),
   },
   {
+    name: "ImageCropper",
+    reason: "zoom-input",
+    source: "keyboard",
+    act: async (container) => {
+      await expect.poll(() => container.querySelector("[data-loading]")).toBeNull();
+      container.querySelector("input")!.focus();
+      await userEvent.keyboard("{End}");
+    },
+    shown: (container) => container.querySelector("input")!.value,
+    ...view((change) => (
+      <ImageCropper
+        label="Photo"
+        src={cropperPicture}
+        alt="Mountains"
+        defaultCrop={{ x: 0, y: 0, width: 600, height: 400 }}
+        onCropChange={change}
+      />
+    )),
+  },
+  {
+    name: "InlineEdit",
+    reason: "enter-key",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.click(container.querySelector("button")!);
+      await userEvent.keyboard("Atlas{Enter}");
+    },
+    shown: text,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit opening",
+    reason: "trigger-press",
+    source: "mouse",
+    act: (container) => userEvent.click(container.querySelector("button")!),
+    shown: (container) => container.querySelector("input") !== null,
+    press: pressTargets.button,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onEditingChange={change} />
+    )),
+  },
+  {
     name: "InputGroup",
     ...typed,
     ...view((change) => <InputGroup label="Site" defaultValue="ada" onValueChange={change} />),
@@ -555,6 +785,23 @@ start();`)}
     name: "OtpField",
     ...typed,
     ...view((change) => <OtpField label="Code" defaultValue="1" onValueChange={change} />),
+  },
+  {
+    name: "SignaturePad",
+    reason: "input-change",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLInputElement>(".culmen-signature-pad__text")!.focus();
+      await userEvent.keyboard("{End}!");
+    },
+    shown: value,
+    ...view((change) => (
+      <SignaturePad
+        label="Signature"
+        defaultValue={{ type: "typed", text: "Ada" }}
+        onValueChange={change}
+      />
+    )),
   },
   {
     name: "Slider",
@@ -573,6 +820,19 @@ start();`)}
     ...typed,
     ...view((change) => (
       <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
+    )),
+  },
+  {
+    name: "ColorPicker",
+    reason: "input-commit",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.clear(container.querySelector("input")!);
+      await userEvent.keyboard("red{Enter}");
+    },
+    shown: value,
+    ...view((change) => (
+      <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
     )),
   },
   {
@@ -831,6 +1091,22 @@ test("an agent's choice in a Select says which agent made it", async () => {
   changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
   await expect.poll(() => seen.length).toBe(1);
   expect(seen[0]).toMatchObject({ source: "agent", agentId: "a1" });
+  dispose();
+  container.remove();
+});
+
+test("an agent's choice in a Listbox says which agent made it", () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const seen = vi.fn();
+  const dispose = mount(
+    <Listbox label="Role" items={items} onValueChange={(_, details) => seen(details)} />,
+    container,
+  );
+  const option = container.querySelector<HTMLElement>('[role="option"]')!;
+  changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
+  expect(seen).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ source: "agent", agentId: "a1" }),
+  );
   dispose();
   container.remove();
 });

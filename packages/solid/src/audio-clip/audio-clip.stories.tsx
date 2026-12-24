@@ -1,7 +1,7 @@
 import "@culmen/css/audio-clip.css";
 import spec from "@culmen/core/specs/audio-clip";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { loudness, toneUrl } from "../story-support/tone.ts";
+import { loudness, toneUrl } from "@culmen/conformance/samples/tone";
 import { AudioClip } from "./audio-clip.tsx";
 
 const meta = {

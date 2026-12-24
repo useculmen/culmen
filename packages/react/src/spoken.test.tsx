@@ -1,3 +1,4 @@
+import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
 import { sharedAnnouncer, type ArtifactStatus } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -10,9 +11,13 @@ import { ArtifactPanel } from "./artifact-panel/artifact-panel.tsx";
 import type { ApprovalTargetStatus } from "./approval-request/types.ts";
 import { Chart } from "./chart/chart.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
+import { ImageCropper } from "./image-cropper/image-cropper.tsx";
 import { Message } from "./message/message.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
+
+import { createRunLog } from "@culmen/core/engines/runs";
+import { VoiceSession } from "./voice-session/voice-session.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
@@ -243,9 +248,11 @@ test("each step of a tour is read, and not when the tour closed before its turn"
   expect(words).toEqual(["next: Second Second step."]);
   set(false);
   set(true);
-  const later = await hear(async () => {
+  await expect.element(page.getByRole("button", { name: "Next" })).toBeVisible();
+  const next = page.getByRole("button", { name: "Next" }).element() as HTMLElement;
+  const later = await hear(() => {
     sharedAnnouncer().say("Allow bash?", { priority: "now" });
-    await userEvent.click(page.getByRole("button", { name: "Next" }));
+    flushSync(() => next.click());
     set(false);
   });
   expect(later.slice(1)).toEqual(["now: Allow bash?"]);
@@ -309,4 +316,29 @@ test("an artifact says each time that a version ends, also when it ends the same
   const failed = "Version 2 of Plan could not be finished";
   const ready = "Version 2 of Plan is ready";
   expect(texts).toEqual([failed, failed, ready, ready]);
+});
+
+test("a picture that cannot be read is said once", async () => {
+  const set = show(cropperPicture, (src) => <ImageCropper label="Photo" src={src} alt="Photo" />);
+  expect(await hear(() => {})).toEqual([]);
+  const words = await hear(async () => {
+    set("data:image/png,x");
+    await expect.poll(() => document.querySelector(".culmen-image-cropper__error")).not.toBeNull();
+  });
+  expect(words).toEqual(["next: The image did not load"]);
+});
+
+const pressCall = () =>
+  document.querySelector<HTMLElement>(".culmen-voice-session__toggle")!.click();
+
+test("a canceled call does not say that it connects", async () => {
+  const transport = { connect: () => new Promise<never>(() => {}) };
+  show(null, () => <VoiceSession transport={transport} log={createRunLog()} runId="1" />);
+  const words = await hear(async () => {
+    sharedAnnouncer().say("Allow bash?", { priority: "now" });
+    flushSync(pressCall);
+    await Promise.resolve();
+    flushSync(pressCall);
+  });
+  expect(words).toEqual(["now: Allow bash?"]);
 });

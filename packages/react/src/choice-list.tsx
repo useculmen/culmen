@@ -2,6 +2,7 @@
 
 import type { Choice, ChoiceGroup } from "@culmen/core";
 import { memo, type ComponentType, type ReactNode } from "react";
+import { useKept } from "./use-kept.ts";
 
 export interface ChoiceListProps {
   entries: readonly (Choice | ChoiceGroup)[];
@@ -23,6 +24,6 @@ const Entries = memo(({ entries, option: Option, group: Group }: ChoiceListProps
   ),
 );
 
-export function ChoiceList(props: ChoiceListProps) {
-  return <Entries {...props} />;
+export function ChoiceList({ entries, ...parts }: ChoiceListProps) {
+  return <Entries {...parts} entries={useKept(entries)} />;
 }

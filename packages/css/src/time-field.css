@@ -42,7 +42,7 @@
   .culmen-time-field__segment {
     box-sizing: content-box;
     inline-size: 2ch;
-    min-inline-size: 2ch;
+    min-inline-size: max(2ch, 1rem);
     block-size: calc(var(--culmen-time-field-height) - var(--culmen-space-2));
     min-block-size: 1.5rem;
     margin: 0;

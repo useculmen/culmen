@@ -2,8 +2,12 @@ import { createMemo, createSignal, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   audioClipMessages,
+  clipKeyStep,
+  clipPercent,
   formatClipTime,
   nextRate,
+  playClip,
+  releaseClip,
   waveHeight,
   wavePath,
   waveWidth,
@@ -25,10 +29,6 @@ export interface AudioClipProps extends Omit<
   transcript?: JSX.Element;
 }
 
-const keyStep = 5;
-
-let current: HTMLAudioElement | undefined;
-
 export function AudioClip(props: AudioClipProps) {
   const { t, locale } = useMessages(audioClipMessages);
   const rest = omit(props, "src", "duration", "peaks", "transcript", "class");
@@ -41,32 +41,22 @@ export function AudioClip(props: AudioClipProps) {
   const sounding = () => playing() && !failed();
   const length = () => measured() ?? props.duration ?? 0;
   const wave = createMemo(() => wavePath(props.peaks ?? []));
-  const percent = () => (length() > 0 ? Math.min(100, (at() / length()) * 100) : 0);
+  const percent = () => clipPercent(at(), length());
   const speed = () => `${new Intl.NumberFormat(locale()).format(rate())}×`;
   let audio!: HTMLAudioElement;
 
   const play = () => {
-    if (current !== audio) current?.pause();
-    current = audio;
-    if (failed()) {
-      const from = at();
-      setBroken(undefined);
-      audio.load();
-      audio.currentTime = from;
-    }
-    audio.playbackRate = rate();
-    audio.play().catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === "NotSupportedError") setBroken(props.src);
-    });
+    const retryAt = failed() ? at() : undefined;
+    if (retryAt !== undefined) setBroken(undefined);
+    const src = props.src;
+    playClip(audio, { rate: rate(), retryAt }, () => setBroken(src));
   };
   const seek = (seconds: number) => {
     const next = Math.min(length(), Math.max(0, seconds));
     audio.currentTime = next;
     setAt(next);
   };
-  onCleanup(() => {
-    if (current === audio) current = undefined;
-  });
+  onCleanup(() => releaseClip(audio));
 
   return (
     <div
@@ -132,12 +122,10 @@ export function AudioClip(props: AudioClipProps) {
             })}
             onInput={(event) => seek(event.currentTarget.valueAsNumber)}
             onKeyDown={(event) => {
-              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+              const step = clipKeyStep(event.key, event.currentTarget);
+              if (step === undefined) return;
               event.preventDefault();
-              const forward =
-                (event.key === "ArrowRight") !==
-                (getComputedStyle(event.currentTarget).direction === "rtl");
-              seek(at() + (forward ? keyStep : -keyStep));
+              seek(at() + step);
             }}
           />
         </div>

@@ -2,7 +2,7 @@ import "@culmen/css/autocomplete.css";
 import { autocompleteItems, describeAutocomplete } from "@culmen/conformance/autocomplete";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Autocomplete } from "./autocomplete.tsx";
 
@@ -113,4 +113,31 @@ test("shows no suggestions after a failed search", async () => {
     .poll(() => document.querySelector(".culmen-combobox__empty")!.textContent)
     .toContain("failed");
   expect(options()).toEqual([]);
+});
+
+test("waits with a search until an input method has finished a word", async () => {
+  const search = vi.fn(async (text: string) => [text]);
+  onTestFinished(render(() => <Autocomplete label="City" search={search} />, document.body));
+  flush();
+  const input = document.querySelector("input")!;
+  const compose = (text: string) => {
+    input.value = text;
+    input.dispatchEvent(
+      new InputEvent("input", {
+        bubbles: true,
+        data: text,
+        isComposing: true,
+        inputType: "insertCompositionText",
+      }),
+    );
+  };
+  input.focus();
+  input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  compose("とう");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(search).not.toHaveBeenCalled();
+  compose("東京");
+  input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "東京" }));
+  await expect.poll(options).toEqual(["東京"]);
+  expect(search).toHaveBeenCalledOnce();
 });

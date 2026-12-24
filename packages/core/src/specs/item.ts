@@ -8,6 +8,7 @@ export default defineSpec({
     "One row that pairs media with a title, a description and trailing actions, such as a file, a member or a setting in a list.",
   behavior: [
     "Item draws the whole row from its title, description, media and actions. Compose the parts for any other layout.",
+    "The title stays on one line and ends in an ellipsis when it is too long. Put text that people must read in full in the description.",
   ],
   parts: {
     root: { element: "div" },

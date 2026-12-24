@@ -303,6 +303,8 @@ function PanelContent({
 export function EmojiPanel(props: EmojiPanelProps) {
   const { anchor, label, open, onClose } = props;
   const [controller] = useState(() => createPopoverController());
+  const [opening, setOpening] = useState({ open, count: 0 });
+  if (opening.open !== open) setOpening({ open, count: opening.count + (open ? 1 : 0) });
   useEffect(() => {
     if (open) void controller.open();
     else controller.close();
@@ -325,7 +327,7 @@ export function EmojiPanel(props: EmojiPanelProps) {
         initialFocus={usesTouch() ? "content" : ".culmen-emoji-picker__search"}
         finalFocus={() => anchor}
       >
-        <PanelContent {...props} />
+        <PanelContent key={opening.count} {...props} />
       </Popover.Content>
     </Popover.Root>
   );

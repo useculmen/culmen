@@ -11,7 +11,7 @@ import type { DataTableSort } from "@culmen/core/data-table";
 import type { GridFilter } from "@culmen/core/filter";
 import { render } from "@solidjs/web";
 import { createSignal, createStore, flush, omit, snapshot } from "solid-js";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { DataTable, type DataTableProps } from "./data-table.tsx";
 
@@ -1082,4 +1082,49 @@ test("a column can keep its text on one line, and draw nothing for a value", () 
   expect(late!.textContent).toBe("");
   dispose();
   container.remove();
+});
+
+test("a button in a cell or in the details of a row keeps focus while the row gets new data", async () => {
+  const run = { id: "a", step: 1 };
+  const [runs, setRuns] = createSignal([run]);
+  const stop = vi.fn();
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => (
+      <DataTable
+        caption="Runs"
+        data={runs()}
+        getRowId={({ id }) => id}
+        columns={[
+          { key: "step", header: "Step", cell: ({ step }) => `Step ${step}` },
+          {
+            key: "id",
+            header: "Actions",
+            cell: (row) => <button onClick={() => stop(row.id)}>Pause at {row.step}</button>,
+          },
+        ]}
+        defaultExpanded={["a"]}
+        rowDetail={(row) => <button onClick={() => stop(row.step)}>Stop at {row.step}</button>}
+      />
+    ),
+    container,
+  );
+  onTestFinished(() => {
+    dispose();
+    container.remove();
+  });
+  flush();
+  const button = (text: string) =>
+    [...container.querySelectorAll("button")].find((part) => part.textContent.startsWith(text))!;
+  for (const [index, name] of ["Pause", "Stop"].entries()) {
+    const pressed = button(name);
+    pressed.focus();
+    setRuns([{ ...run, step: index + 2 }]);
+    flush();
+    expect(document.activeElement).toBe(pressed);
+    expect(pressed.textContent).toBe(`${name} at ${index + 2}`);
+  }
+  expect(container.querySelector("tbody td:nth-child(2)")!.textContent).toBe("Step 3");
+  await userEvent.click(button("Stop"));
+  expect(stop).toHaveBeenCalledExactlyOnceWith(3);
 });

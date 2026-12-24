@@ -1,0 +1,54 @@
+body {
+  margin: 0;
+}
+
+.page {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--culmen-space-3);
+  padding: var(--culmen-space-3) var(--culmen-space-4);
+}
+
+.bar h1:focus {
+  outline: none;
+}
+
+.grow {
+  flex: 1;
+}
+
+.views {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.view {
+  box-sizing: border-box;
+  min-block-size: 0;
+  padding: 0 var(--culmen-space-4) var(--culmen-space-4);
+}
+
+.fill {
+  box-sizing: border-box;
+  block-size: 100%;
+}
+
+.wide {
+  overflow: auto;
+}
+
+.line {
+  white-space: nowrap;
+}
+
+.followers {
+  margin: 0;
+  padding-inline-start: var(--culmen-space-5);
+}

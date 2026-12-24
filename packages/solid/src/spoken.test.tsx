@@ -437,9 +437,12 @@ test("each step of a tour is read, and not when the tour closed before its turn"
   flush();
   setOpen(true);
   flush();
-  const later = await hear(async () => {
+  await expect.element(page.getByRole("button", { name: "Next" })).toBeVisible();
+  const next = page.getByRole("button", { name: "Next" }).element() as HTMLElement;
+  const later = await hear(() => {
     sharedAnnouncer().say("Allow bash?", { priority: "now" });
-    await userEvent.click(page.getByRole("button", { name: "Next" }));
+    next.click();
+    flush();
     setOpen(false);
   });
   expect(later.slice(1)).toEqual(["now: Allow bash?"]);

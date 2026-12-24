@@ -333,6 +333,7 @@ function PanelContent(props: EmojiPanelProps) {
 
 export function EmojiPanel(props: EmojiPanelProps) {
   const controller = createPopoverController();
+  const opening = createMemo((count: number = 1) => count + (props.open ? 1 : 0));
   createEffect(
     () => props.open,
     (open) => {
@@ -358,7 +359,9 @@ export function EmojiPanel(props: EmojiPanelProps) {
         initialFocus={usesTouch() ? "content" : ".culmen-emoji-picker__search"}
         finalFocus={() => props.anchor}
       >
-        <PanelContent {...props} />
+        <Show when={opening()} keyed>
+          <PanelContent {...props} />
+        </Show>
       </Popover.Content>
     </Popover.Root>
   );

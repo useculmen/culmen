@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
-import { changesIn, hunkChange, hunkNews, hunkState } from "./diff-changes.ts";
+import {
+  changeProblems,
+  changesAfter,
+  changesIn,
+  hunkChange,
+  hunkNews,
+  hunkState,
+} from "./diff-changes.ts";
 import type { StagedChange } from "./engines/operate/index.ts";
+import { translate } from "./messages.ts";
 
 const change = (id: string, more: Partial<StagedChange> = {}): StagedChange => ({
   id,
@@ -59,4 +67,18 @@ test("a problem that comes back after another try is news again", () => {
   const again = hunkNews(first, [{ ...failed, saving: true }]);
   expect(again.results).toEqual([]);
   expect(hunkNews(again, [failed]).results).toEqual([["problem", [failed]]]);
+});
+
+test("goes on to the changes below a decided one, then to the nearest above", () => {
+  const waiting = ["1", "2", "3", "4"].map((id) => change(id));
+  expect(changesAfter(waiting, ["3"])).toEqual(["4", "2", "1"]);
+  expect(changesAfter(waiting, ["1", "2", "3", "4"])).toEqual([]);
+});
+
+test("names each change with a problem, but not while it is being saved", () => {
+  const problem = { status: "rejected", message: "Read-only." } as const;
+  const waiting = [change("1", { problem }), change("2", { problem, saving: true }), change("3")];
+  expect(changeProblems(waiting, translate, ({ id }) => `${id} is read-only.`)).toBe(
+    "First: 1 is read-only.",
+  );
 });

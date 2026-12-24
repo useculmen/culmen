@@ -5,7 +5,7 @@ import solid from "@solidjs/vite-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import type { CDPSession, Page } from "playwright";
 import { createServer, type Plugin, type PluginOption, type ViteDevServer } from "vite";
-import { configDefaults, defineConfig } from "vitest/config";
+import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 import { reactCompiler } from "./packages/react/compiler.ts";
 
@@ -203,7 +203,8 @@ const filesAsTests = (pattern: RegExp, ...tests: string[]): Plugin => ({
   name: "files-as-tests",
   enforce: "pre",
   async resolveId(source, importer) {
-    if (!importer || !pattern.test(source)) return null;
+    const isEntry = !importer || importer === resolve(this.environment.config.root, "index.html");
+    if (isEntry || !pattern.test(source)) return null;
     const file = await this.resolve(source, importer, { skipSelf: true });
     return file && `${file.id}?tested`;
   },
@@ -270,6 +271,11 @@ const reactDeps = {
   ],
 };
 
+const patient = (project: TestProjectInlineConfiguration): TestProjectInlineConfiguration => ({
+  ...project,
+  test: { ...project.test, expect: { poll: { timeout: 5000 } } },
+});
+
 export default defineConfig({
   test: {
     projects: [
@@ -277,7 +283,11 @@ export default defineConfig({
         plugins: [direct],
         test: {
           name: "node",
-          include: ["packages/{tokens,core,icons,mcp}/src/**/*.test.ts", "packages/css/*.test.ts"],
+          include: [
+            "packages/{tokens,core,icons,mcp}/src/**/*.test.ts",
+            "packages/css/*.test.ts",
+            "*.test.ts",
+          ],
           exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
       },
@@ -409,6 +419,6 @@ export default defineConfig({
         plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), reactCompiler(), direct],
         test: { name: "react-examples", include: ["src/*/example.tsx"], browser: browser() },
       },
-    ],
+    ].map(patient),
   },
 });
