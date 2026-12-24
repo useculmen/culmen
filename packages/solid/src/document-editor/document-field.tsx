@@ -67,7 +67,7 @@ export function DocumentField(props: DocumentFieldProps) {
   return (
     <div
       ref={field}
-      class="culmen-markdown culmen-document-editor__field"
+      class="culmen-prose culmen-markdown culmen-document-editor__field"
       role="textbox"
       aria-multiline="true"
       aria-label={props.label}

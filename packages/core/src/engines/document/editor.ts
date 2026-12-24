@@ -145,7 +145,7 @@ const addedElement = (node: Node, id: string, isCurrent: boolean): HTMLElement =
   const isPart = node.type === nodes.listItem || node.type === nodes["table_row"];
   const root = isPart ? made : document.createElement("ins");
   if (!isPart) root.append(made);
-  root.className = "culmen-document-editor__added";
+  root.dataset["added"] = "";
   root.contentEditable = "false";
   root.dataset["change"] = id;
   root.toggleAttribute("data-block", true);
@@ -155,7 +155,7 @@ const addedElement = (node: Node, id: string, isCurrent: boolean): HTMLElement =
 
 const addedText = (content: readonly Node[], id: string, isCurrent: boolean): HTMLElement => {
   const root = document.createElement("ins");
-  root.className = "culmen-document-editor__added";
+  root.dataset["added"] = "";
   root.contentEditable = "false";
   root.dataset["change"] = id;
   root.toggleAttribute("data-current", isCurrent);
@@ -213,7 +213,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     const decorations = placed.flatMap(({ id, from, to, nodes: next }) => {
       const isCurrent = id === current;
       const removed = {
-        class: "culmen-document-editor__removed",
+        "data-removed": "",
         "data-change": id,
         ...(isCurrent ? { "data-current": "" } : {}),
       };

@@ -212,13 +212,13 @@
     font-family: var(--culmen-font-family-code);
   }
 
-  .culmen-document-editor__raw.culmen-document-editor__raw {
+  .culmen-document-editor__field pre[data-raw] {
     border-style: dashed;
     color: var(--culmen-color-fg-muted);
   }
 
-  .culmen-document-editor__added,
-  .culmen-document-editor__removed {
+  .culmen-document-editor__field [data-added],
+  .culmen-document-editor__field [data-removed] {
     cursor: pointer;
 
     &[data-current] {
@@ -232,7 +232,7 @@
     }
   }
 
-  .culmen-document-editor__added {
+  .culmen-document-editor__field [data-added] {
     background: var(--culmen-document-editor-added);
     color: var(--culmen-color-success-text);
     text-decoration: underline;
@@ -257,7 +257,7 @@
     }
   }
 
-  .culmen-document-editor__removed {
+  .culmen-document-editor__field [data-removed] {
     background: var(--culmen-document-editor-removed);
     color: var(--culmen-color-danger-text);
     text-decoration: line-through;

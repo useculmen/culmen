@@ -84,7 +84,7 @@ const nodes = {
     code: true,
     defining: true,
     parseDOM: [{ tag: "pre[data-raw]", preserveWhitespace: "full", priority: 60 }],
-    toDOM: () => ["pre", { "data-raw": "", class: "culmen-document-editor__raw" }, ["code", 0]],
+    toDOM: () => ["pre", { "data-raw": "" }, ["code", 0]],
   },
   rule: {
     group: "block",
