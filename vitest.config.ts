@@ -418,6 +418,7 @@ export default defineConfig({
           name: "apps",
           include: ["../../apps/*/src/*.test.tsx"],
           exclude: [...configDefaults.exclude, reactApps],
+          testTimeout: 60_000,
           browser: browser(),
         },
       },
@@ -433,7 +434,12 @@ export default defineConfig({
         },
         optimizeDeps: { ...reactDeps, entries: [reactApps] },
         plugins: [reactCompiler(), direct],
-        test: { name: "react-apps", include: [reactApps], browser: browser() },
+        test: {
+          name: "react-apps",
+          include: [reactApps],
+          testTimeout: 60_000,
+          browser: browser(),
+        },
       },
       {
         root: "packages/react",

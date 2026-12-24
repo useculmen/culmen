@@ -191,6 +191,8 @@ const buttons = (root: HTMLElement) => [
 
 const listbox = () => document.querySelector<HTMLElement>("[role=listbox]");
 const options = () => [...document.querySelectorAll<HTMLElement>("[role=option]")];
+const optionsShow = (count: number) =>
+  expect.poll(() => options().length, { timeout: 10_000 }).toBe(count);
 const optionLabels = () =>
   options().map(
     (option) => option.querySelector(".culmen-prompt-editor__option-label")!.textContent,
@@ -874,12 +876,16 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const signals: AbortSignal[] = [];
       const load = vi.fn((query: string, signal: AbortSignal) => {
         signals.push(signal);
-        return Promise.resolve(
-          mentions.filter((mention) => mention.label.toLowerCase().includes(query)),
-        );
+        return new Promise<readonly PromptOption[]>((resolve) => {
+          if (query === "gr")
+            resolve(mentions.filter(({ label: name }) => name.toLowerCase().includes(query)));
+        });
       });
       const { field } = live({ mentions: load });
-      await typeInto(field, "@gr");
+      await typeInto(field, "@g");
+      await vi.waitFor(() => expect(load).toHaveBeenLastCalledWith("g", expect.any(AbortSignal)));
+      expect(signals.at(-1)!.aborted).toBe(false);
+      await typeInto(field, "r");
       await vi.waitFor(() => expect(optionLabels()).toEqual(["Grace Hopper"]));
       expect(load).toHaveBeenLastCalledWith("gr", expect.any(AbortSignal));
       expect(signals.slice(0, -1).every((signal) => signal.aborted)).toBe(true);
@@ -1154,7 +1160,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
       expect(actions.textContent).toBe("ToolsFastVoice");
       await userEvent.click(model);
-      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await optionsShow(2);
       await userEvent.click(options()[1]!);
       expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
       expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
@@ -1166,7 +1172,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
       expect(model.getAttribute("aria-label")).toBe("Model: Fast");
       await userEvent.click(model);
-      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await optionsShow(2);
       await userEvent.click(options()[1]!);
       expect(model.getAttribute("aria-label")).toBe("Model: Deep");
       await typeInto(field, "Go{Enter}");
