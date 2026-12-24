@@ -192,6 +192,10 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       const event = shiftedTo(part, shift);
       return event
         ? t(`scheduler.${type}`, { event: event.title, when: format().when(event) })
+    landed: () => {
+      const event = calendar.landed();
+      return event && t("scheduler.drop", { event: event.title, when: format().when(event) });
+    },
         : "";
     },
   }));

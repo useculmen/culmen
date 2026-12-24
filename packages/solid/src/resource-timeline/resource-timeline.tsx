@@ -196,6 +196,10 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
         : undefined,
     beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
     message: (type, part, shift) => {
+    landed: () => {
+      const event = calendar.landed();
+      return event && t("scheduler.drop", { event: event.title, when: when(event) });
+    },
       const event = shiftedTo(part, shift);
       return event ? t(`scheduler.${type}`, { event: event.title, when: when(event) }) : "";
     },

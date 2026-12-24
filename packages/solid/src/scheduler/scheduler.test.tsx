@@ -154,3 +154,37 @@ test("times are on the clock of the browser unless the app names a zone", () => 
   expect(show({}, ownFixture).part("lunch").textContent).toContain("5:30");
   expect(show({}).part("lunch").textContent).toContain("12:00");
 });
+
+test("a drop says the times that the app gave the event", async () => {
+  const [events, setEvents] = createSignal<readonly ScheduledEvent[]>(defaultEvents);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = render(
+    () => (
+      <Scheduler
+        {...schedulerFixture}
+        events={events()}
+        onEventsChange={(next) =>
+          setEvents(
+            next.map((event) =>
+              event.id === "standup"
+                ? { ...event, start: "2027-03-22T14:00", end: "2027-03-22T14:30" }
+                : event,
+            ),
+          )
+        }
+      />
+    ),
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  host.querySelector<HTMLElement>('[data-span-id="standup"]')!.focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  await expect
+    .poll(() => document.querySelector('[data-ui-sdk-announcer="assertive"]')?.textContent)
+    .toContain("2:00 – 2:30 PM");
+});

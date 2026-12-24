@@ -8,6 +8,7 @@ import {
   readTime,
   scheduleViews,
   stepDate,
+  type EventMove,
   type EventMoveRequest,
   type ScheduleChangeDetails,
   type ScheduledEvent,
@@ -107,6 +108,7 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [Editor, setEditor] = createSignal<Component<SchedulerEditorProps> | null>(null);
 
   const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
+  let last: EventMove | undefined;
   const format = createMemo(() => formatEvents({ ...zone(), locale: locale() }));
 
   return {
@@ -128,6 +130,7 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
     ): "moved" | "same" | "refused" | "asks" => {
       const result = request && moveEvent(events(), request, zone());
       if (!result) return "same";
+      last = result?.move;
       let asks = false;
       const ask = () => {
         asks = true;
@@ -143,6 +146,16 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
       return "moved";
     },
     setDate: (next: string, details: ChangeDetails) => {
+    landed: () => {
+      const event = last && byId().get(last.event);
+      return event &&
+        last &&
+        (event.start !== last.from.start ||
+          event.end !== last.from.end ||
+          event.resource !== last.from.resource)
+        ? event
+        : undefined;
+    },
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
     },
