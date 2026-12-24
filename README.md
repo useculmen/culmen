@@ -2,7 +2,7 @@
 
 Culmen is an open source component library for SolidJS 2. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
 
-Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com).
+Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com). The React components, which are not on npm yet, are at [ui.veksh.com/react](https://ui.veksh.com/react/).
 
 ## Packages
 
@@ -48,10 +48,10 @@ pnpm check
 | `pnpm check`             | Runs every check that must pass on `main`                                    |
 | `pnpm build`             | Builds every package, reusing cached builds                                  |
 | `pnpm test`              | Runs every test, in Node and in Chromium                                     |
-| `pnpm build:storybook`   | Builds the static Storybook that Cloudflare deploys                          |
-| `pnpm deploy:storybook`  | Builds Storybook and deploys it to production                                |
-| `pnpm preview:storybook` | Builds Storybook and deploys a preview for the current branch                |
-| `pnpm storybook`         | Opens Storybook with every component story                                   |
+| `pnpm build:storybook`   | Builds the Solid and React Storybooks as one static site                     |
+| `pnpm deploy:storybook`  | Builds both Storybooks and deploys to production                             |
+| `pnpm preview:storybook` | Builds both and deploys a preview for the current branch                     |
+| `pnpm storybook`         | Opens the Solid Storybook with every component                               |
 | `pnpm test:engines`      | Runs the browser tests in Chromium, Firefox and WebKit                       |
 | `pnpm screenshots`       | Retakes changed story screenshots in the Playwright container (needs Docker) |
 | `pnpm format`            | Formats every file with Oxfmt                                                |

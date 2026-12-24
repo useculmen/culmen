@@ -23,7 +23,12 @@
     },
     "build:storybook": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!**/__screenshots__/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/{solid,react}/.storybook/**",
+        "!**/*.test.*",
+        "!**/__screenshots__/**"
+      ],
       "outputs": ["storybook-static/**"]
     }
   }
