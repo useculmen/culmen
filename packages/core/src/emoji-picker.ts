@@ -64,7 +64,8 @@ const wordsFor = (emoji: Emoji) => {
 export const searchEmoji = (groups: readonly EmojiGroup[], query: string): readonly Emoji[] => {
   const wanted = wordsOf(query).filter(Boolean);
   if (wanted.length === 0) return [];
-  const ranked: [Emoji[], Emoji[], Emoji[]] = [[], [], []];
+  const whole = wanted.join(" ");
+  const ranked: [Emoji[], Emoji[], Emoji[], Emoji[]] = [[], [], [], []];
   const seen = new Set<string>();
   for (const emoji of groups.flatMap((group) => group.emoji)) {
     if (seen.has(emoji.character)) continue;
@@ -73,7 +74,7 @@ export const searchEmoji = (groups: readonly EmojiGroup[], query: string): reado
     seen.add(emoji.character);
     const exact = wanted.length === 1 && all.includes(wanted[0]!);
     const named = wanted.every((part) => name.some((word) => word.startsWith(part)));
-    ranked[exact ? 0 : named ? 1 : 2].push(emoji);
+    ranked[name.join(" ") === whole ? 0 : exact ? 1 : named ? 2 : 3].push(emoji);
   }
   return ranked.flat();
 };
