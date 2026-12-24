@@ -45,6 +45,7 @@ export function DocumentField(props: DocumentFieldProps) {
       value: props.value,
       readOnly: props.readOnly,
       taskLabel: (checked) => t(checked ? "documentEditor.done" : "documentEditor.toDo"),
+      commentLabel: () => t("documentEditor.commented"),
       onChange: (value, details) => props.onChange(value, details),
       onState: (state) => props.onState(state),
       onChangePress: (id) => props.onChangePress(id),

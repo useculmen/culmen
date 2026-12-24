@@ -309,7 +309,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     if (marked?.doc !== state.doc || marked.comments !== comments) {
       const decorations = [...comments.places].map(([id, { from, to }]) =>
         Decoration.inline(from, to, {
-          nodeName: "span",
+          nodeName: "mark",
+          "aria-roledescription": options.commentLabel(),
           "data-comment": id,
           ...(id === comments.current ? { "data-current": "" } : {}),
         }),

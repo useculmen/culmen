@@ -284,6 +284,7 @@
   .culmen-document-editor__field [data-comment] {
     border-block-end: var(--culmen-focus-ring-width) dotted var(--culmen-document-editor-comment);
     background: color-mix(in oklab, var(--culmen-document-editor-comment) 12%, transparent);
+    color: inherit;
     cursor: pointer;
 
     &[data-current] {
