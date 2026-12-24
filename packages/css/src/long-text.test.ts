@@ -34,6 +34,7 @@ const freeText = {
   "dashboard-grid": ".culmen-dashboard-grid__tile:first-of-type .culmen-dashboard-grid__title",
   "description-list": ".culmen-description-list__term, .culmen-description-list__details",
   "diff-view": ".culmen-diff-view__file",
+  "document-editor": ".culmen-document-editor__field p",
   empty: ".culmen-empty__title, .culmen-empty__description",
   "error-summary": ".culmen-error-summary__link, .culmen-error-summary__item",
   "file-upload": ".culmen-file-upload__prompt, .culmen-file-upload__name",

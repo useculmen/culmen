@@ -1,0 +1,57 @@
+import type { DocumentChange } from "@culmen/core/engines/document";
+
+export const documentText = `# Launch plan
+
+Open the new checkout to *every* customer, in **three steps**. The numbers come from the [pilot report](https://example.com/pilot).
+
+## Steps
+
+1. Turn it on for staff
+2. Turn it on for one customer in ten
+3. Turn it on for everyone
+
+## Before the first step
+
+- [x] Card payments work in test mode
+- [ ] Support has read the new help page
+- [ ] The old checkout can come back with \`checkout.legacy\`
+
+| Week | Customers | Owner |
+| --- | ---: | --- |
+| 1 | 40 | Priya |
+| 2 | 3,200 | Tom |
+| 3 | 31,000 | Priya |
+
+> Stop if more than 2 in 100 payments fail.
+
+\`\`\`sh
+checkout enable --customers 10%
+\`\`\`
+`;
+
+const by = { kind: "agent", id: "planner", name: "Planner" } as const;
+
+export const documentChanges: readonly DocumentChange[] = [
+  {
+    id: "steps",
+    before: "2. Turn it on for one customer in ten",
+    after: "2. Turn it on for one customer in ten, and wait two full days",
+    label: "Leave time to see card refusals",
+    by,
+  },
+  {
+    id: "row",
+    before: "| 3 | 31,000 | Priya |",
+    after: "| 3 | 16,000 | Priya |\n| 4 | 31,000 | Tom |",
+    label: "Add a week at half of the customers",
+    by,
+  },
+  {
+    id: "limit",
+    before: "> Stop if more than 2 in 100 payments fail.",
+    after:
+      "> Stop if more than 1 in 100 payments fail.\n\nThe pilot had 4 failures in 1,000 payments.",
+    label: "Use the limit from the pilot",
+    by,
+  },
+];

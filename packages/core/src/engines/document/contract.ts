@@ -1,0 +1,90 @@
+import type { ChangeDetails } from "../../change.ts";
+import type { Actor } from "../runs/events.ts";
+
+export type DocumentTextStyle = "strong" | "emphasis" | "delete" | "codeSpan";
+export type DocumentBlock =
+  | "paragraph"
+  | "heading1"
+  | "heading2"
+  | "heading3"
+  | "heading4"
+  | "heading5"
+  | "heading6"
+  | "code";
+export type DocumentList = "bullet" | "ordered" | "task";
+
+export type DocumentCommand =
+  | { type: "style"; style: DocumentTextStyle }
+  | { type: "block"; block: DocumentBlock }
+  | { type: "list"; list: DocumentList }
+  | { type: "quote" }
+  | { type: "link"; href: string | null }
+  | { type: "table" }
+  | { type: "rule" }
+  | { type: "row" }
+  | { type: "column" }
+  | { type: "deleteRow" }
+  | { type: "deleteColumn" }
+  | { type: "deleteTable" }
+  | { type: "undo" }
+  | { type: "redo" };
+
+export interface DocumentChange {
+  id: string;
+  before: string;
+  after: string;
+  by: Actor;
+  label?: string;
+}
+
+export type DocumentChangeReason =
+  | "input-change"
+  | "paste"
+  | "cut"
+  | "drop"
+  | "format-press"
+  | "keep-press"
+  | "undo-press";
+
+export interface DocumentState {
+  styles: Readonly<Record<DocumentTextStyle, boolean>>;
+  block: DocumentBlock;
+  list: DocumentList | null;
+  isQuote: boolean;
+  isTable: boolean;
+  link: string | null;
+  canUndo: boolean;
+  canRedo: boolean;
+  isEmpty: boolean;
+  placed: readonly string[];
+}
+
+export interface DocumentEditorOptions {
+  field: HTMLElement;
+  value: string;
+  readOnly: boolean;
+  taskLabel: (checked: boolean) => string;
+  onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
+  onState: (state: DocumentState) => void;
+  onChangePress: (id: string, event: MouseEvent) => void;
+  onLink: () => void;
+  onLeave: () => boolean;
+}
+
+export interface DocumentEditorHandle {
+  value: () => string;
+  setValue: (value: string) => void;
+  setReadOnly: (readOnly: boolean) => void;
+  setChanges: (changes: readonly DocumentChange[], current: string | null) => void;
+  run: (command: DocumentCommand, event?: Event) => boolean;
+  can: (command: DocumentCommand) => boolean;
+  insert: (markdown: string, event?: Event) => boolean;
+  keep: (
+    ids: readonly string[],
+    event: Event | undefined,
+    accept: (applied: readonly string[], details: ChangeDetails<DocumentChangeReason>) => void,
+  ) => boolean;
+  showChange: (id: string) => void;
+  focus: () => void;
+  destroy: () => void;
+}

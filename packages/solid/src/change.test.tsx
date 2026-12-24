@@ -48,6 +48,7 @@ import { DataTable, type DataTableProps } from "./data-table/data-table.tsx";
 import { DashboardGrid } from "./dashboard-grid/dashboard-grid.tsx";
 import { Dialog } from "./dialog/dialog.tsx";
 import { DiffView } from "./diff-view/diff-view.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
@@ -413,6 +414,20 @@ start();`)}
         defaultActiveTools={["web"]}
         onActiveToolsChange={change}
       />
+    )),
+  },
+  {
+    name: "DocumentEditor",
+    ...typed,
+    act: async (container: HTMLElement) => {
+      const field = () => container.querySelector<HTMLElement>("[contenteditable]");
+      await expect.poll(field).not.toBeNull();
+      await userEvent.type(field()!, "1");
+    },
+    shown: (container: HTMLElement) =>
+      container.querySelector(".culmen-document-editor__field")!.textContent,
+    ...view((change) => (
+      <DocumentEditor aria-label="Notes" defaultValue="Ada" onValueChange={change} />
     )),
   },
   {
