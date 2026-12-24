@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Conversation } from "./conversation/conversation.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 
 const line = () => document.querySelector("[data-connection]")?.textContent;
@@ -55,6 +56,12 @@ const parts: Record<string, (connection: RunConnection) => ReactNode> = {
     >
       {(item) => <p>{item}</p>}
     </MessageFeed>
+  ),
+  RequestInbox: (connection) => (
+    <RequestInbox
+      connection={connection}
+      items={[{ id: "a", title: "Deploy", kind: "approval" }]}
+    />
   ),
 };
 

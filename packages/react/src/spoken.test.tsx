@@ -36,6 +36,7 @@ import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { FileViewer } from "./file-viewer/file-viewer.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { MediaViewer } from "./media-viewer/media-viewer.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { mountWith } from "./story-support/mount.tsx";
 import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
@@ -177,6 +178,7 @@ const answer =
 const decide = { onApprove: () => {}, onDeny: () => {} };
 
 test("an approval goes first, and once, when everything changes together", async () => {
+  const title = "Allow drop_table to run?";
   const set = show(false, (finished) => (
     <>
       <Conversation aria-label="Conversation">
@@ -187,11 +189,12 @@ test("an approval goes first, and once, when everything changes together", async
       </Conversation>
       <AgentStatus status={finished ? "waiting" : "running"} />
       <AgentStatus status={finished ? "waiting" : "running"} />
+      <RequestInbox items={finished ? [{ id: "1", title, kind: "approval" }] : []} />
       {finished && <ApprovalRequest title="Allow drop_table to run?" risk="high" {...decide} />}
     </>
   ));
   const words = await hear(() => set(true));
-  expect(words[0]).toBe("now: Allow drop_table to run?");
+  expect(words[0]).toMatch(/^now: .*Allow drop_table to run\?$/);
   expect(words.filter((line) => line.includes("Waiting for you"))).toHaveLength(1);
   expect(words).toContainEqual(
     expect.stringMatching(/^next: Agent: The totals match .* customer\. \d+ more words\.$/),
@@ -575,5 +578,21 @@ test("the review bar of a document says the change that a person moves to", asyn
   );
   expect(words.slice(before)).toEqual([
     expect.stringMatching(/^next: .*Add a week at half of the customers/),
+  ]);
+});
+
+const requests = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${index}`,
+    title: `Allow step ${index}?`,
+    kind: "approval" as const,
+  }));
+
+test("a second group of requests is read, also when its text is the same", async () => {
+  const set = show(requests(1), (items) => <RequestInbox items={items} />);
+  await hear(() => set(requests(3)));
+  expect(await hear(() => set(requests(5)))).toEqual([
+    "now: 2 new requests",
+    "now: 2 new requests",
   ]);
 });
