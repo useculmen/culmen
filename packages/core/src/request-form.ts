@@ -57,7 +57,7 @@ const formats: Partial<Record<FormFieldType, (value: string) => boolean>> = {
 };
 
 const outside = (
-  { min = -Infinity, max = Infinity }: FormField,
+  { min = -Infinity, max = Infinity }: Pick<FormField, "min" | "max">,
   size: number,
   low: FormProblem["message"],
   high: FormProblem["message"],
@@ -67,6 +67,11 @@ const outside = (
     : size > max
       ? { message: high, limit: max }
       : undefined;
+
+const safeRange = ({ min = -Infinity, max = Infinity }: FormField) => ({
+  min: Math.max(min, Number.MIN_SAFE_INTEGER),
+  max: Math.min(max, Number.MAX_SAFE_INTEGER),
+});
 
 const isOffered = ({ options = [] }: FormField, value: unknown) =>
   options.some((option) => option.value === value);
@@ -104,7 +109,12 @@ export const formProblem = (
       return { message: "requestForm.problem.number" };
     if (type === "integer" && !Number.isInteger(value))
       return { message: "requestForm.problem.integer" };
-    return outside(field, value, "requestForm.problem.tooSmall", "requestForm.problem.tooLarge");
+    return outside(
+      type === "integer" ? safeRange(field) : field,
+      value,
+      "requestForm.problem.tooSmall",
+      "requestForm.problem.tooLarge",
+    );
   }
   if (typeof value !== "string") return { message: "requestForm.problem.missing" };
   if (formats[type]?.(value) === false) return { message: `requestForm.problem.${type as "url"}` };

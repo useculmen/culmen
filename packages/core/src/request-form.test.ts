@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
+import { translateGroup } from "./translate.ts";
+import { requestFormMessages } from "./messages/request-form.ts";
 import {
+  describeFormProblem,
   formProblem,
   formValues,
   isFormAnswer,
@@ -31,6 +34,10 @@ test.each<[Partial<FormField> & Pick<FormField, "type">, FormValue | undefined, 
   [{ type: "number" }, "3", "number"],
   [{ type: "integer" }, 1.5, "integer"],
   [{ type: "integer", max: 5 }, 6, "tooLarge"],
+  [{ type: "integer" }, Number.MAX_SAFE_INTEGER],
+  [{ type: "integer" }, Number("9007199254740993"), "tooLarge"],
+  [{ type: "integer", min: -1e20, max: 1e20 }, Number("-9007199254740993"), "tooSmall"],
+  [{ type: "number" }, 1e20],
   [{ type: "boolean", required: true }, false],
   [{ type: "choice", options }, "a"],
   [{ type: "choice", options }, "c", "choose"],
@@ -60,4 +67,12 @@ test.each<[Partial<FormField>, Record<string, FormValue>]>([
   const data = new FormData();
   data.set("field-0", " ");
   expect(formValues([field], data)).toEqual(answer);
+});
+
+test("says how large a whole number can be", () => {
+  const field: FormField = { name: "x", label: "X", type: "integer" };
+  const t = translateGroup(requestFormMessages, "en-US");
+  expect(describeFormProblem(formProblem(field, 2 ** 53)!, t)).toBe(
+    "Enter 9,007,199,254,740,991 or less",
+  );
 });
