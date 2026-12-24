@@ -698,7 +698,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
               const found = row();
               if (!found) return undefined;
               const value = shownValue(column, found, rowDrafts(), rowStaged());
-              const drawn = column.cell?.(value, found.data) ?? text()(column, value, found.data);
+              const drawn = column.cell
+                ? column.cell(value, found.data)
+                : text()(column, value, found.data);
               const href = column.href?.(found.data);
               return href !== undefined && isSafeUrl(href) ? (
                 <a class="culmen-data-grid__link" href={href} tabindex="-1" draggable="false">

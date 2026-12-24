@@ -1,8 +1,9 @@
 import "@culmen/css/data-grid.css";
+import { createMemoryRows } from "@culmen/core/engines/grid";
 import { dataGridColumns, describeDataGrid } from "@culmen/conformance/data-grid";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { afterEach, beforeEach, expect, vi, type MockInstance } from "vitest";
+import { afterEach, beforeEach, expect, test, vi, type MockInstance } from "vitest";
 import { DataGrid } from "./data-grid.tsx";
 
 let reports: MockInstance[] = [];
@@ -30,4 +31,30 @@ describeDataGrid((props, container) => {
       flush();
     },
   };
+});
+
+const cells = () =>
+  [...document.querySelectorAll('[role="gridcell"]')].map(({ textContent }) => textContent);
+
+test("leaves a cell empty when its column draws nothing for the value", async () => {
+  const source = createMemoryRows({
+    rows: [
+      { id: "1", late: false },
+      { id: "2", late: true },
+    ],
+    getRowId: ({ id }) => id,
+  });
+  const dispose = render(
+    () => (
+      <DataGrid
+        aria-label="Orders"
+        source={source}
+        columns={[{ key: "late", header: "Late", cell: (value) => (value ? "Late" : null) }]}
+      />
+    ),
+    document.body,
+  );
+  flush();
+  await expect.poll(cells).toEqual(["", "Late"]);
+  dispose();
 });
