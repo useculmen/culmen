@@ -65,6 +65,13 @@ const uploading = (id: string, name: string): Attachment => ({
   progress: 0.1,
 });
 
+const drawing = (id: string): Attachment => ({
+  ...uploading(id, `${id}.svg`),
+  preview: new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], `${id}.svg`, {
+    type: "image/svg+xml",
+  }),
+});
+
 export function describeAttachments(render: Render, renderLive?: RenderLive) {
   const mount = describeStatic(spec, render, { onRemove: () => {} });
   const disposers: (() => void)[] = [];
@@ -282,6 +289,17 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       update([{ ...uploading("a", "a.png"), status: "ready" }]);
       expect(root.querySelector("img")).toBeNull();
       expect(root.querySelector(".culmen-attachments__item > .culmen-icon")).not.toBeNull();
+    });
+
+    test("keeps the address of a picture while another file is added", async () => {
+      const first = drawing("a");
+      const { root, update } = live({}, [first]);
+      const addresses = () => [...root.querySelectorAll("img")].map(({ src }) => src);
+      await expect.poll(() => addresses()[0]).toMatch(/^blob:/);
+      const before = addresses()[0];
+      update([{ ...first }, drawing("b")]);
+      await expect.poll(() => addresses().filter((src) => src.startsWith("blob:"))).toHaveLength(2);
+      expect(addresses()[0]).toBe(before);
     });
 
     test("keeps focus on a remove button while its file's progress changes", async () => {
