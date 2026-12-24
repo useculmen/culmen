@@ -42,7 +42,6 @@ const notInReact = new Set([
   "sidebar",
   "split-view",
   "table",
-  "terminal-output",
   "usage-budget",
   "voice-session",
 ]);
