@@ -280,6 +280,7 @@ const reactDeps = {
     "@culmen/core > prosemirror-view",
     "mermaid",
     "temml",
+    ...storyModules,
     "@culmen/core > qr",
     "@culmen/core > @tanstack/table-core",
     "@culmen/core > @tanstack/table-core/store-reactivity-bindings",
