@@ -13,12 +13,14 @@ import {
   ImageCropperViewport,
   ImageCropperZoom,
 } from "@ui-sdk/react/image-cropper";
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { useNotice } from "../speak.ts";
 import type { ImageCropperProps } from "./types.ts";
+
+type UiShape = NonNullable<ComponentProps<typeof ImageCropperRoot>["shape"]>;
 
 const corners = ["nw", "ne", "se", "sw"] as const;
 const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
@@ -108,7 +110,7 @@ export function ImageCropper({
       disabled={disabled}
       maxZoom={maxZoom}
       mode={shownMode}
-      shape={isCircle ? "circle" : "rectangle"}
+      shape={shape as UiShape}
       onCropChange={(crop, details) => onCropChange?.(crop, attributeChange(details))}
     >
       {({ error }) => (

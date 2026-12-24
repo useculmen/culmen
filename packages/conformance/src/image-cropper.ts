@@ -51,6 +51,10 @@ export function describeImageCropper(render: Render, { scripted = true } = {}) {
   });
 
   describe("ImageCropper", () => {
+    test("names its shape as the spec does", async () => {
+      expect((await mount()).dataset.shape).toBe("box");
+    });
+
     test("is a named group with its spec's class, attributes and variables", async () => {
       const root = await mount({ shape: "circle", disabled: true, class: "app-photo" });
       expect(root.getAttribute("role")).toBe(spec.a11y.role);
