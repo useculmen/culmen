@@ -93,6 +93,7 @@ export function describeToast(render: Render, { scripted = true } = {}) {
 
   describe("Toast spec conformance", () => {
     test.each(cases)("renders the markup in the spec with %s", async (_, props) => {
+      await commands.movePointerAway();
       const { region } = await mount(props);
       await expect.poll(() => document.querySelector(".culmen-toast")).not.toBeNull();
       const expected = document.createElement("div");
