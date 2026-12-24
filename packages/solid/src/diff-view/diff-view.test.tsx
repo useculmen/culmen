@@ -162,3 +162,19 @@ test("copies each unchanged line once from two sides", () => {
   expect(selection.toString().match(/same/g)).toHaveLength(1);
   selection.removeAllRanges();
 });
+
+const codesIn = (patch: string) => {
+  const host = document.body.appendChild(document.createElement("main"));
+  const stop = render(() => <DiffView patch={patch} fileName="app.ts" />, host);
+  flush();
+  const codes = [...host.querySelectorAll<HTMLElement>("[data-code]")];
+  stop();
+  return codes.map((code) => code.dataset.code);
+};
+
+test("reads Windows line ends as ordinary, and still shows a return inside a line", () => {
+  expect(codesIn("@@ -1,2 +1,2 @@\r\n-const a = 1;\r\n+const a = 2; // it's\r\n same\r\n")).toEqual(
+    [],
+  );
+  expect(codesIn("@@ -1 +1 @@\n-a\n+rm -rf /\recho hi")).toEqual(["U+000D"]);
+});

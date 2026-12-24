@@ -7,7 +7,7 @@ import {
 } from "@culmen/conformance/request-form";
 import { sharedAnnouncer } from "@culmen/core";
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { RequestForm, type RequestFormProps } from "./request-form.tsx";
@@ -195,4 +195,25 @@ test("speaks the problem when focus is already on it", async () => {
   container.querySelector<HTMLInputElement>("[name=field-0]")!.focus();
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => sharedAnnouncer().history().at(-1)?.text).toBe("Enter an answer");
+});
+
+const request = (title: string) => ({
+  title,
+  fields: [{ name: "name", label: "Name", type: "text", min: 3 } as const],
+});
+
+test("starts again for another request, and keeps what was typed for the same one", async () => {
+  const [asked, setAsked] = createSignal(request("Name the branch"));
+  const container = document.body.appendChild(document.createElement("main"));
+  dispose = render(() => <RequestForm title={asked().title} fields={asked().fields} />, container);
+  flush();
+  const field = () => container.querySelector("input")!;
+  await userEvent.type(field(), "ab");
+  await submit();
+  setAsked(request("Name the branch"));
+  flush();
+  expect([field().value, field().getAttribute("aria-invalid")]).toEqual(["ab", "true"]);
+  setAsked(request("Name the release"));
+  flush();
+  expect([field().value, field().getAttribute("aria-invalid")]).toEqual(["", null]);
 });

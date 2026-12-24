@@ -54,7 +54,7 @@ test("shows and runs the same inputs, whatever the answer holds", async () => {
   const input = { firstDay: undefined, name: "Mona”; Book\u202e" };
   const wanted = checkCalls(tools, [{ name: "ask", input }]);
   input.name = "Omar";
-  expect(wanted.text).toBe('Ask for leave: name “Mona"; Book\uFFFD”');
+  expect(wanted.text).toBe('Ask for leave: name “Mona"; Book[U+202E]”');
   await wanted.run();
   expect(ask).toHaveBeenCalledExactlyOnceWith({ name: "Mona”; Book\u202e" }, expect.anything());
 });

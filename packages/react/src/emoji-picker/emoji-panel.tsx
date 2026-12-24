@@ -308,7 +308,15 @@ export function EmojiPanel(props: EmojiPanelProps) {
     else controller.close();
   }, [controller, open]);
   return (
-    <Popover.Root controller={controller} onOpenChange={(next) => !next && onClose()}>
+    <Popover.Root
+      controller={controller}
+      onOpenChange={(next, { reason, event, cancel }) => {
+        if (next) return;
+        const isOnButton = event?.target instanceof Node && anchor.contains(event.target);
+        if (isOnButton && (reason === "outside-press" || reason === "focus-out")) cancel();
+        else onClose();
+      }}
+    >
       <Popover.Content
         className="culmen-emoji-picker__panel"
         anchor={anchor}

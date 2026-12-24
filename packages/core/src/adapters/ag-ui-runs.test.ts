@@ -228,3 +228,25 @@ test("keeps a call canceled when a snapshot in the next run shows it without a r
   receive({ type: "TOOL_CALL_RESULT", toolCallId: "c", content: "Dropped" });
   expect(textIn(log)).toEqual(["done", "Go on"]);
 });
+
+const place = { type: "string", enum: ["eu", "us"] };
+const copies = { type: "integer" };
+
+test.each<[string, Record<string, unknown>, Answer, string]>([
+  ["an answered form", { place, copies }, { kind: "form", values: { copies: 2 } }, "running"],
+  ["a skipped form", { place, copies }, { kind: "form" }, "denied"],
+  ["an answered question", { place }, { kind: "question", values: ["eu"] }, "running"],
+  ["a skipped question", { place }, { kind: "question", values: [] }, "denied"],
+])("moves the tool call on after %s", async (_, properties, given, status) => {
+  const { log, receive, answer } = setup();
+  const responseSchema = { type: "object", properties };
+  receive(start("1"));
+  receive({ type: "TOOL_CALL_START", toolCallId: "c", toolCallName: "deploy" });
+  receive({ type: "TOOL_CALL_END", toolCallId: "c" });
+  receive(interrupt({ id: "i", reason: "input_required", toolCallId: "c", responseSchema }));
+  expect(runIn(log).requests[0]!.request).toMatchObject({ kind: given.kind, toolCallId: "c" });
+  expect(textIn(log)).toEqual(["waiting"]);
+  await answer("t", "i", given);
+  receive(start("2"));
+  expect(textIn(log)).toEqual([status]);
+});

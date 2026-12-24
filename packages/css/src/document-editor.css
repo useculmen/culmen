@@ -14,6 +14,7 @@
     --culmen-document-editor-min-height: 12rem;
     --culmen-document-editor-added: var(--culmen-color-success-subtle);
     --culmen-document-editor-removed: var(--culmen-color-danger-subtle);
+    --culmen-document-editor-comment: var(--culmen-color-warning-border);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -65,6 +66,10 @@
   .culmen-document-editor__tool.culmen-button {
     inline-size: var(--culmen-size-control-sm);
     padding-inline: 0;
+  }
+
+  .culmen-document-editor__reading {
+    padding: var(--culmen-space-1);
   }
 
   .culmen-document-editor__review {
@@ -274,6 +279,21 @@
     background: var(--culmen-document-editor-removed);
     color: var(--culmen-color-danger-text);
     text-decoration: line-through;
+  }
+
+  .culmen-document-editor__field [data-comment] {
+    border-block-end: var(--culmen-focus-ring-width) dotted var(--culmen-document-editor-comment);
+    background: color-mix(in oklab, var(--culmen-document-editor-comment) 12%, transparent);
+    cursor: pointer;
+
+    &[data-current] {
+      border-block-end-style: solid;
+      background: color-mix(in oklab, var(--culmen-document-editor-comment) 28%, transparent);
+    }
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
   }
 
   .culmen-document-editor__menu.culmen-menu {

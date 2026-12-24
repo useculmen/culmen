@@ -1,5 +1,5 @@
 import { checkData, stateProps, type ComponentSpec } from "@culmen/core";
-import { find, type Entry } from "./catalog.ts";
+import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
@@ -42,6 +42,9 @@ export const compare = (entries: readonly Entry[]) =>
     )
     .join("\n\n");
 
+export const notInReact = ({ spec }: Entry) =>
+  `${spec.name} has no React version yet. Only Solid has it.`;
+
 export interface PlanNode {
   component: string;
   props?: Record<string, unknown> | undefined;
@@ -54,7 +57,7 @@ export interface Finding {
   message: string;
 }
 
-const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|id|style|children|ref)$/;
+const passThrough = /^(?:on[A-Z]|aria-|data-)|^(?:class|className|id|style|children|ref)$/;
 
 const distance = (a: string, b: string) => {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
@@ -121,13 +124,14 @@ export const checkPlan = (
   catalog: readonly Entry[],
   node: PlanNode,
   path = node.component,
+  framework: Framework = "solid",
 ): Finding[] => {
   const entry = find(catalog, node.component);
   const children = (node.children ?? []).flatMap((child, index) =>
-    checkPlan(catalog, child, `${path} > ${child.component}[${index}]`),
+    checkPlan(catalog, child, `${path} > ${child.component}[${index}]`, framework),
   );
   if (!entry) {
-    const suggestions = closest(catalog, node.component);
+    const suggestions = closest(inFramework(catalog, framework), node.component);
     return [
       {
         path,
@@ -144,6 +148,9 @@ export const checkPlan = (
     ...Object.fromEntries(props.filter(([name]) => Object.hasOwn(data, name))),
   };
   return [
+    ...(entry.examples[framework] === undefined
+      ? [{ path, severity: "error", message: notInReact(entry) } satisfies Finding]
+      : []),
     ...props
       .filter(([name]) => !Object.hasOwn(data, name))
       .flatMap(([name, value]) => checkProp(entry.spec, path, name, value)),

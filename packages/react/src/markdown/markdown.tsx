@@ -9,6 +9,7 @@ import {
 } from "@culmen/core/markdown";
 import { createContext, memo, useContext, useMemo, useState, type ReactNode } from "react";
 import { classes } from "../classes.ts";
+import { ExactText } from "../hidden-text.tsx";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { MarkdownProps } from "./types.ts";
@@ -41,7 +42,12 @@ const Reference = memo(function Reference({
 const drawInline = (node: MarkdownInline): ReactNode => {
   if (node.type === "text") return node.text;
   if (node.type === "math") return node.source;
-  if (node.type === "code") return <code>{node.text}</code>;
+  if (node.type === "code")
+    return (
+      <code>
+        <ExactText text={node.text} />
+      </code>
+    );
   if (node.type === "break") return <br />;
   if (node.type === "mention" || node.type === "citation")
     return <Reference type={node.type} id={node.id} label={node.label} />;

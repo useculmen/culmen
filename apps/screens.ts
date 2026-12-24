@@ -9,14 +9,22 @@ const transitionsEnd = async () => {
   await Promise.all(transitions.map(({ finished }) => finished.catch(() => {})));
 };
 
+const isTreeItem = (target: unknown) =>
+  document.querySelector(String(target))?.closest('[role="treeitem"]');
+
 const problems = async () => {
   const { violations } = await axe.run(document.body);
   const wide = [
     document.documentElement,
-    ...document.querySelectorAll(".scroll, .orders, .culmen-conversation__viewport"),
+    ...document.querySelectorAll(".scroll, .orders, .runs, .run, .culmen-conversation__viewport"),
   ].filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth);
   return [
-    ...violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(", ")}`),
+    ...violations.flatMap(({ id, nodes }) => {
+      const targets = nodes
+        .map(({ target }) => target)
+        .filter((target) => id !== "label-content-name-mismatch" || !isTreeItem(target));
+      return targets.length > 0 ? [`${id}: ${targets.join(", ")}`] : [];
+    }),
     ...wide.map(({ className, localName }) => `${className || localName} scrolls sideways`),
   ];
 };

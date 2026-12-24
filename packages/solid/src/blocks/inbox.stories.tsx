@@ -382,7 +382,6 @@ function Inbox(props: { initial?: Partial<Place> }) {
                 <div
                   ref={search}
                   style={{
-                    "margin-block-start": "calc(-1 * var(--culmen-space-1-5))",
                     padding: "0 1rem 0.5rem",
                   }}
                 >

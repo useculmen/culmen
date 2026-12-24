@@ -1,9 +1,8 @@
 "use client";
 
-import { changeFrom } from "@culmen/core/controls";
-import { useId, useLayoutEffect, useMemo, useRef } from "react";
+import { useId, useMemo, useRef } from "react";
 import { ChoiceGroup, choiceItems } from "../choice-group.tsx";
-import { useFormReset } from "../form-reset.ts";
+import { useRadioChoice } from "../radio-choice.ts";
 import { mergeRefs } from "../refs.ts";
 import type { RadioGroupProps } from "./types.ts";
 
@@ -24,26 +23,12 @@ export function RadioGroup({
   const id = useId();
   const root = useRef<HTMLFieldSetElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
-  const last = useRef<string>(undefined);
-  const radios = () => [
-    ...root.current!.querySelectorAll<HTMLInputElement>(".culmen-radio-group__input"),
-  ];
-  const show = (next: string | null | undefined) => {
-    for (const radio of radios()) radio.checked = radio.value === next;
-  };
-  const picked = () => radios().find((radio) => radio.checked)?.value;
-  const follow = () => {
-    last.current = picked();
-  };
-  const keep = () => {
-    const isOffered = radios().some((radio) => radio.value === last.current);
-    if (value === undefined && isOffered) show(last.current);
-    follow();
-  };
-  useLayoutEffect(keep, [items, value, defaultValue]);
-  useFormReset(root, () => {
-    show(value === undefined ? picked() : value);
-    follow();
+  const choice = useRadioChoice({
+    root,
+    drawn: items,
+    value,
+    defaultValue,
+    onValueChange: (next, details) => next !== null && onValueChange?.(next, details),
   });
   return (
     <ChoiceGroup
@@ -77,15 +62,8 @@ export function RadioGroup({
               "aria-labelledby": `${id}-text-${index}`,
               "aria-describedby": `${id}-help-${index}`,
             })}
-            {...(value === undefined
-              ? { defaultChecked: item.value === defaultValue }
-              : { checked: item.value === value })}
-            onChange={(event) => {
-              const details = changeFrom("item-press", event.nativeEvent);
-              onValueChange?.(item.value, details);
-              if (details.canceled) show(value === undefined ? last.current : value);
-              else last.current = item.value;
-            }}
+            {...choice.given(item.value)}
+            onChange={(event) => choice.pick(item.value, event.nativeEvent)}
           />
           <span
             className="culmen-radio-group__text"

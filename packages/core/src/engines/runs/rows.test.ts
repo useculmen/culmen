@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type { ToolCallStatus } from "../../tool-call.ts";
 import {
   artifactRows,
+  requestFromRowId,
   requestRowId,
   requestRows,
   createRunLog,
@@ -74,6 +75,7 @@ test("shows each open request with its agent, its note and how many runs it hold
 
 test("gives two requests different row ids whatever their ids hold", () => {
   expect(requestRowId("a:b", "c")).not.toBe(requestRowId("a", "b:c"));
+  expect(requestFromRowId(requestRowId("a:b", '"c'))).toEqual({ runId: "a:b", requestId: '"c' });
   expect(requestRowId('a","b', "c")).not.toBe(requestRowId("a", 'b","c'));
 });
 

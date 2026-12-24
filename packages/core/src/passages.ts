@@ -29,6 +29,54 @@ const placesOf = (text: string) => {
   return places;
 };
 
+export interface QuotedPassage {
+  quote: string;
+  before?: string;
+  after?: string;
+}
+
+const longQuote = 32;
+
+const countSame = (length: number, isSame: (index: number) => boolean) => {
+  let count = 0;
+  while (count < length && isSame(count)) count += 1;
+  return count;
+};
+
+export const quoteFinder = (
+  text: string,
+): ((passage: QuotedPassage) => { start: number; end: number } | null) => {
+  const letters = lettersOf(text);
+  const places = placesOf(text);
+  return ({ quote, before = "", after = "" }) => {
+    const wanted = lettersOf(quote);
+    if (wanted === "") return null;
+    const lead = lettersOf(before);
+    const trail = lettersOf(after);
+    const around = lead.length + trail.length;
+    let best = { at: -1, same: -1, isSure: false };
+    let isTied = false;
+    let count = 0;
+    for (let at = letters.indexOf(wanted); at !== -1; at = letters.indexOf(wanted, at + 1)) {
+      const end = at + wanted.length;
+      const ahead = countSame(
+        lead.length,
+        (index) => letters[at - 1 - index] === lead.at(-1 - index),
+      );
+      const behind = countSame(trail.length, (index) => letters[end + index] === trail[index]);
+      const same = ahead + behind;
+      const isSure = around > 0 && ahead * 2 >= lead.length && behind * 2 >= trail.length;
+      isTied = same === best.same || (isTied && same < best.same);
+      if (same > best.same) best = { at, same, isSure };
+      count += 1;
+    }
+    const isOnlyOne = count === 1 && (around === 0 || wanted.length >= longQuote);
+    return !isTied && (best.isSure || isOnlyOne)
+      ? { start: places[best.at]!, end: places[best.at + wanted.length - 1]! + 1 }
+      : null;
+  };
+};
+
 export const passageFinder = (text: string): ((passage: Passage) => Passage | null) => {
   let squeezed: { letters: string; places: readonly number[] } | undefined;
   return (passage) => {

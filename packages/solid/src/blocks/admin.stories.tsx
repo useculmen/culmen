@@ -143,18 +143,16 @@ function Members(props: {
             "align-items": "start",
           }}
         >
-          <div style={{ "margin-block-start": "calc(-1 * var(--culmen-space-1-5))" }}>
-            <InputGroup
-              label={<VisuallyHidden>Search members</VisuallyHidden>}
-              type="search"
-              name="query"
-              size="sm"
-              placeholder="Name or email"
-              start={<Icon icon="search" decorative />}
-              value={query()}
-              onValueChange={setQuery}
-            />
-          </div>
+          <InputGroup
+            label={<VisuallyHidden>Search members</VisuallyHidden>}
+            type="search"
+            name="query"
+            size="sm"
+            placeholder="Name or email"
+            start={<Icon icon="search" decorative />}
+            value={query()}
+            onValueChange={setQuery}
+          />
           <FilterBar
             fields={memberFields}
             filters={filters()}

@@ -468,18 +468,16 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
           }}
         >
           <Stack direction="row" align="start" gap="3" wrap>
-            <div style={{ "margin-block-start": "calc(-1 * var(--culmen-space-1-5))" }}>
-              <NativeSelect
-                label={<VisuallyHidden>Groups</VisuallyHidden>}
-                size="sm"
-                value={shown().groupBy ?? ""}
-                items={groupings}
-                onValueChange={(key) => {
-                  setGroup(key);
-                  setSaid("");
-                }}
-              />
-            </div>
+            <NativeSelect
+              label={<VisuallyHidden>Groups</VisuallyHidden>}
+              size="sm"
+              value={shown().groupBy ?? ""}
+              items={groupings}
+              onValueChange={(key) => {
+                setGroup(key);
+                setSaid("");
+              }}
+            />
             <FilterBar
               aria-label="Order filters"
               fields={filterFields}

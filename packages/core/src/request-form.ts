@@ -30,6 +30,7 @@ export interface FormField {
   options?: readonly QuestionOption[];
   min?: number;
   max?: number;
+  pattern?: string;
   value?: FormValue;
 }
 
@@ -57,7 +58,7 @@ const formats: Partial<Record<FormFieldType, (value: string) => boolean>> = {
 };
 
 const outside = (
-  { min = -Infinity, max = Infinity }: FormField,
+  { min = -Infinity, max = Infinity }: Pick<FormField, "min" | "max">,
   size: number,
   low: FormProblem["message"],
   high: FormProblem["message"],
@@ -67,6 +68,11 @@ const outside = (
     : size > max
       ? { message: high, limit: max }
       : undefined;
+
+const safeRange = ({ min = -Infinity, max = Infinity }: FormField) => ({
+  min: Math.max(min, Number.MIN_SAFE_INTEGER),
+  max: Math.min(max, Number.MAX_SAFE_INTEGER),
+});
 
 const isOffered = ({ options = [] }: FormField, value: unknown) =>
   options.some((option) => option.value === value);
@@ -104,16 +110,25 @@ export const formProblem = (
       return { message: "requestForm.problem.number" };
     if (type === "integer" && !Number.isInteger(value))
       return { message: "requestForm.problem.integer" };
-    return outside(field, value, "requestForm.problem.tooSmall", "requestForm.problem.tooLarge");
+    return outside(
+      type === "integer" ? safeRange(field) : field,
+      value,
+      "requestForm.problem.tooSmall",
+      "requestForm.problem.tooLarge",
+    );
   }
   if (typeof value !== "string") return { message: "requestForm.problem.missing" };
   if (formats[type]?.(value) === false) return { message: `requestForm.problem.${type as "url"}` };
-  return outside(
+  const wrongLength = outside(
     field,
     [...value].length,
     "requestForm.problem.tooShort",
     "requestForm.problem.tooLong",
   );
+  if (wrongLength) return wrongLength;
+  return field.pattern === undefined || new RegExp(field.pattern, "u").test(value)
+    ? undefined
+    : { message: "requestForm.problem.pattern" };
 };
 
 export const formProblems = (
@@ -158,8 +173,10 @@ export const formChoice = ({ options = [] }: FormField, value: unknown): string 
 
 const typedValue = (field: FormField, typed: string): FormValue | undefined => {
   const { type, value } = field;
-  if (typed.trim() === "")
-    return type === "text" && typeof value === "string" && !field.required ? "" : undefined;
+  if (typed.trim() === "") {
+    const isCleared = type === "text" && typeof value === "string" && !field.required;
+    return isCleared && !formProblem(field, "") ? "" : undefined;
+  }
   if (type === "number" || type === "integer") return Number(typed);
   if (type === "email" || type === "url") return typed.trim();
   if (type !== "date-time") return typed;

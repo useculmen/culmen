@@ -298,3 +298,30 @@ describe("PlanReview while the agent works on", () => {
     expect(Object.keys(spec.actions)).toEqual(["comment"]);
   });
 });
+
+test("sends an answer again that did not arrive, and offers no other", async () => {
+  const onRetry = vi.fn();
+  const container = document.body.appendChild(document.createElement("div"));
+  const stop = render(
+    () => (
+      <PlanReview
+        title="Move the orders"
+        versions={planVersionsFixture}
+        status="failed"
+        decision="approve"
+        onAnswer={() => {}}
+        onRetry={onRetry}
+      />
+    ),
+    container,
+  );
+  flush();
+  const status = container.querySelector(".culmen-plan-review__status")!;
+  expect(status.textContent).toBe("You approved this, but the agent did not get your answer.");
+  expect(container.querySelector(".culmen-plan-review__choices")).toBeNull();
+  await userEvent.click(container.querySelector(".culmen-plan-review__retry")!);
+  expect(onRetry).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(status);
+  stop();
+  container.remove();
+});

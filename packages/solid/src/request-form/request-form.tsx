@@ -1,4 +1,15 @@
-import { createSignal, flush, For, Match, merge, omit, Show, Switch } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  flush,
+  For,
+  Match,
+  merge,
+  omit,
+  onSettled,
+  Show,
+  Switch,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   announce,
@@ -8,6 +19,7 @@ import {
   formInputValue,
   formProblems,
   formValues,
+  keepEqual,
   requestFormMessages,
   type FormField,
   type FormFieldType,
@@ -70,6 +82,12 @@ function FormControl(props: { field: FormField; name: string; error: string | un
     const defaultValue = formInputValue(props.field);
     return defaultValue === undefined ? {} : { defaultValue };
   };
+  let input: HTMLInputElement | undefined;
+  onSettled(() => {
+    const { defaultValue } = started();
+    if (props.field.type === "date-time" && input && defaultValue !== undefined)
+      input.defaultValue = defaultValue;
+  });
   const items = () =>
     (props.field.options ?? []).map(({ label, detail }, index) => ({
       value: String(index),
@@ -92,6 +110,9 @@ function FormControl(props: { field: FormField; name: string; error: string | un
           {...shared()}
           {...(inputs[props.field.type] ?? { type: "text" })}
           {...started()}
+          ref={(element) => {
+            input = element;
+          }}
         />
       }
     >
@@ -140,7 +161,13 @@ const unreadable = (form: HTMLFormElement, fields: readonly FormField[]) =>
 export function RequestForm(props: RequestFormProps) {
   const { t } = useMessages(requestFormMessages);
   const merged = merge({ disabled: false } as const, props);
-  const [problems, setProblems] = createSignal<ReadonlyMap<string, FormProblem>>(new Map());
+  const request = createMemo<Pick<RequestFormProps, "title" | "detail" | "fields">>((last) =>
+    keepEqual(last, { title: merged.title, detail: merged.detail, fields: merged.fields }),
+  );
+  const [problems, setProblems] = createSignal<ReadonlyMap<string, FormProblem>>(() => {
+    request();
+    return new Map();
+  });
   const rest = omit(
     merged,
     "disabled",
@@ -194,18 +221,22 @@ export function RequestForm(props: RequestFormProps) {
           <p class="culmen-request-form__detail">{merged.detail}</p>
         </Show>
         <div class="culmen-request-form__fields">
-          <For each={merged.fields} keyed={({ name }) => name}>
-            {(field, index) => (
-              <FormControl
-                field={field()}
-                name={formInputName(index())}
-                error={(() => {
-                  const problem = problems().get(field().name);
-                  return problem && describeFormProblem(problem, t);
-                })()}
-              />
+          <Show when={request()} keyed>
+            {({ fields }) => (
+              <For each={fields} keyed={({ name }) => name}>
+                {(field, index) => (
+                  <FormControl
+                    field={field()}
+                    name={formInputName(index())}
+                    error={(() => {
+                      const problem = problems().get(field().name);
+                      return problem && describeFormProblem(problem, t);
+                    })()}
+                  />
+                )}
+              </For>
             )}
-          </For>
+          </Show>
         </div>
         <div class="culmen-request-form__actions">
           <Button class="culmen-request-form__submit" type="submit" size="sm">

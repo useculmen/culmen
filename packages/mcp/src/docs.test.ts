@@ -1,7 +1,7 @@
 import { basename } from "node:path";
 import { blocks, categories } from "@culmen/core";
 import { describe, expect, test } from "vitest";
-import { find, loadCatalog } from "./catalog.ts";
+import { find, inFramework, loadCatalog } from "./catalog.ts";
 import { llmsTxt, page, related, sectionNames } from "./docs.ts";
 
 const catalog = await loadCatalog();
@@ -19,6 +19,41 @@ const blockStories = Object.entries(
     import: "default",
   }),
 ).map(([file, source]) => [basename(file, ".stories.tsx"), source] as const);
+
+const reactEntries = import.meta.glob<string>("../../react/src/*/index.ts", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+describe("generated docs for React", () => {
+  const entries = inFramework(catalog, "react");
+
+  test("cover every component that React has", () => {
+    const ids = Object.keys(reactEntries).map((file) => basename(file.replace("/index.ts", "")));
+    expect(entries.map(({ id }) => id)).toEqual(
+      catalog.map(({ id }) => id).filter((id) => ids.includes(id)),
+    );
+    const index = llmsTxt(catalog, "../skill/SKILL.md", "react");
+    expect(index.match(/\(components\/[a-z0-9-]+\.md\)/g)).toHaveLength(entries.length);
+  });
+
+  test("show React's own example and exports, and nothing of Solid", () => {
+    for (const entry of entries) {
+      const usage = page(catalog, entry, ["usage"], "react");
+      expect(usage).toContain(` from "@culmen/react/${entry.id}";`);
+      expect(usage).not.toMatch(/@culmen\/solid|solid-js| from "\./);
+      expect(usage).toMatch(/^```tsx\n"use client";\n\nimport "@culmen\/tokens\/theme.css";$/m);
+      const source = reactEntries[`../../react/src/${entry.id}/index.ts`]!;
+      for (const name of entry.spec.exports ?? [entry.spec.name])
+        expect(source).toMatch(new RegExp(`\\b${name}\\b`));
+    }
+  });
+
+  test("do not say that the preview can be installed", () => {
+    expect(llmsTxt(catalog, "../skill/SKILL.md", "react")).toContain("is not on npm yet");
+  });
+});
 
 describe("generated docs", () => {
   test("load every spec in @culmen/core", () => {

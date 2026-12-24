@@ -50,6 +50,12 @@ export const EveryKindOfField: Story = {
       { name: "topic", label: "Topic", type: "text", required: true },
       { name: "guest", label: "Guest", type: "email", detail: "They get the invitation." },
       { name: "link", label: "Link to the ticket", type: "url" },
+      {
+        name: "start",
+        label: "Start of the call",
+        type: "date-time",
+        value: "2027-01-14T09:30:15Z",
+      },
       { name: "due", label: "Send the summary by", type: "date", value: "2027-01-15" },
       { name: "length", label: "Length in hours", type: "number", min: 0.25, max: 4, value: 0.5 },
       {

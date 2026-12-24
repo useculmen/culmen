@@ -1,0 +1,20 @@
+"use client";
+
+import "@culmen/css/message-actions.css";
+import { useState } from "react";
+import { MessageActions, type MessageRating } from "./index.ts";
+
+export function Example() {
+  const [rating, setRating] = useState<MessageRating>(null);
+  return (
+    <MessageActions
+      aria-label="Actions for this response"
+      copyText="Retry the upload in a loop."
+      liked={rating === "like"}
+      disliked={rating === "dislike"}
+      onFeedback={setRating}
+      onRetry={() => setRating(null)}
+      visibility="always"
+    />
+  );
+}

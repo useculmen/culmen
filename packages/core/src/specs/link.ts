@@ -30,6 +30,7 @@ export default defineSpec({
   useWhen: ["Taking the person to another page, a file or a place on this page"],
   doNotUseWhen: [
     "Triggering an action such as Save: use Button",
+    "The main step of a page, which has to stand out like a button: use ButtonLink",
     "A link inside a sentence with underline set to hover: color alone would mark it",
   ],
 });

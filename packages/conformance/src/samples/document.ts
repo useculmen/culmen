@@ -1,4 +1,5 @@
-import type { DocumentChange } from "@culmen/core/engines/document";
+import type { CommentThread } from "@culmen/core";
+import type { DocumentChange, DocumentComment } from "@culmen/core/engines/document";
 
 export const documentText = `# Launch plan
 
@@ -53,5 +54,40 @@ export const documentChanges: readonly DocumentChange[] = [
       "> Stop if more than 1 in 100 payments fail.\n\nThe pilot had 4 failures in 1,000 payments.",
     label: "Use the limit from the pilot",
     by,
+  },
+];
+
+export const documentComments: readonly DocumentComment[] = [
+  { id: "tenth", quote: "one customer in ten" },
+  { id: "numbers", quote: "2 in 100 payments" },
+];
+
+export const documentThreads: readonly CommentThread[] = [
+  {
+    id: "tenth",
+    about: "one customer in ten",
+    comments: [
+      { id: "size", author: "Tom", time: "10:12", body: "Is that enough to see card refusals?" },
+      { id: "enough", author: "Priya", time: "10:15", body: "It was in the pilot." },
+    ],
+  },
+  {
+    id: "numbers",
+    about: "2 in 100 payments",
+    comments: [
+      {
+        id: "stricter",
+        author: "Priya",
+        time: "10:20",
+        body: "[@Planner](mention:planner) what was it in the pilot?",
+      },
+      {
+        id: "pilot",
+        author: "Planner",
+        agent: true,
+        time: "10:21",
+        body: "4 failures in 1,000 payments, so 1 in 100 would still leave room.",
+      },
+    ],
   },
 ];

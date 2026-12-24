@@ -28,6 +28,7 @@ import {
   type MarkdownMention,
 } from "@culmen/core/markdown";
 import type spec from "@culmen/core/specs/markdown";
+import { exactText } from "../hidden-text.tsx";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Diagram } from "./diagram.tsx";
@@ -90,7 +91,9 @@ const inlineViews: Record<MarkdownInline["type"], View<never>> = {
       <Inlines nodes={props.node.children} />
     </del>
   )) satisfies View<Parent>,
-  code: ((props) => <code>{props.node.text}</code>) satisfies View<{ text: string }>,
+  code: ((props) => <code>{exactText(() => props.node.text)}</code>) satisfies View<{
+    text: string;
+  }>,
   link: ((props) => (
     <Show when={props.node.href} fallback={<Inlines nodes={props.node.children} />}>
       {(href) => (

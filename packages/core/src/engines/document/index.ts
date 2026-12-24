@@ -4,6 +4,7 @@ export type {
   DocumentChange,
   DocumentChangeReason,
   DocumentCommand,
+  DocumentComment,
   DocumentEditorHandle,
   DocumentEditorOptions,
   DocumentImage,

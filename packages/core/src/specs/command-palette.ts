@@ -11,6 +11,7 @@ export default defineSpec({
     "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one.",
   behavior: [
     "A command can lead with a decorative icon, and the other commands line up with it.",
+    "Focus goes back to where it was when the palette closes. When an action opens another page, name the place to go to in finalFocus. It runs on every close, so give nothing when no action moved the person.",
     "It opens and closes with no animation, because people use it many times a day.",
     "A long list renders 50 commands at a time as people scroll or move through it. Typing searches all of them, and marks the text where a label holds it.",
     "With search, the app can add results from a server. They come after the commands that match, in the order given, and a slow answer to an old query is dropped.",

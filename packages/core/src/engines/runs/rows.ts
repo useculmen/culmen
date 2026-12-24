@@ -31,6 +31,11 @@ export interface UsageRow {
 export const requestRowId = (runId: string, requestId: string) =>
   JSON.stringify([runId, requestId]);
 
+export const requestFromRowId = (rowId: string): { runId: string; requestId: string } => {
+  const [runId, requestId] = JSON.parse(rowId) as [string, string];
+  return { runId, requestId };
+};
+
 export const requestRows = (
   state: RunsState,
   now: number,

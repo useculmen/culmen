@@ -23,8 +23,8 @@ interface Grammar {
 const words = (list: string) => new Set(list.split(" "));
 
 const number = String.raw`0[xob][\da-f_]+n?|\d[\d_]*(?:\.\d[\d_]*)?(?:e[+-]?\d+)?[a-z%]*`;
-const double = String.raw`"(?:[^"\\\n]|\\.)*"?`;
-const single = String.raw`'(?:[^'\\\n]|\\.)*'?`;
+const double = String.raw`"(?:[^"\\\r\n]|\\.)*"?`;
+const single = String.raw`'(?:[^'\\\r\n]|\\.)*'?`;
 const identifier = String.raw`[a-z_$][\w$]*`;
 
 const cLike: Grammar = {

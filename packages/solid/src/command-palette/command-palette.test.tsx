@@ -3,7 +3,8 @@ import { commandPaletteItems, describeCommandPalette } from "@culmen/conformance
 import type { ToolCall } from "@culmen/core";
 import { createOperator, defineAction, type ToolResult } from "@culmen/core/engines/bridge";
 import { render } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
+import { attribution } from "solid-js/attribution";
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { CommandPalette } from "./command-palette.tsx";
@@ -511,4 +512,59 @@ test("drops the answer to words that have changed, and asks again after a failur
   await expect.poll(status).toMatch(/failed/);
   await userEvent.keyboard("{Enter}");
   await expect.poll(rows).toEqual(["Rename it: “Atlas”"]);
+});
+
+test("reads each search result once, so the first frame never mixes two searches", async () => {
+  attribution.enable();
+  const reported = vi.spyOn(console, "warn");
+  dispose = render(
+    () => <CommandPalette items={["Log out"]} search={(query) => Promise.resolve([query])} open />,
+    document.body,
+  );
+  flush();
+  for (const text of ["a", "ap", "apo", "apol"]) {
+    await type(text);
+    await expect.poll(visible).toContain(text);
+  }
+  expect(reported.mock.calls.flat().filter((text) => /EFFECT_RELAY/.test(String(text)))).toEqual(
+    [],
+  );
+  reported.mockRestore();
+  attribution.disable();
+});
+
+test("puts focus on the page that an action opened, and back when nothing ran", async () => {
+  const [page, setPage] = createSignal("Runs");
+  let hasMoved = false;
+  dispose = render(
+    () => (
+      <>
+        <button type="button">Search</button>
+        <Show when={page()} keyed>
+          {(name) => <h1 tabindex="-1">{name}</h1>}
+        </Show>
+        <CommandPalette
+          items={["Requests"]}
+          shortcut="Control+k"
+          onAction={(value) => {
+            hasMoved = true;
+            setPage(value);
+          }}
+          finalFocus={() => (hasMoved ? document.querySelector("h1") : undefined)}
+        />
+      </>
+    ),
+    document.body,
+  );
+  flush();
+  const opener = document.querySelector("button")!;
+  opener.focus();
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await expect.poll(palette).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(opener);
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await expect.poll(palette).not.toBeNull();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.activeElement?.textContent).toBe("Requests");
 });

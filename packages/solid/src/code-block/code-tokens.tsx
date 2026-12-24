@@ -1,9 +1,10 @@
 import { For, Show, createMemo } from "solid-js";
 import { keepEqual, type CodeHighlighter, type CodeToken } from "@culmen/core";
+import { exactText } from "../hidden-text.tsx";
 
 export const codeToken = (token: () => CodeToken) => (
-  <Show when={token().kind} fallback={token().text}>
-    <span data-token={token().kind}>{token().text}</span>
+  <Show when={token().kind} fallback={exactText(() => token().text)}>
+    <span data-token={token().kind}>{exactText(() => token().text)}</span>
   </Show>
 );
 
@@ -19,7 +20,7 @@ export function CodeTokens(props: {
     ),
   );
   return (
-    <Show when={tokens()} fallback={props.code}>
+    <Show when={tokens()} fallback={exactText(() => props.code)}>
       {(list) => (
         <For each={list()} keyed={false}>
           {(token) => <>{codeToken(token)}</>}

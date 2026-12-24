@@ -1,11 +1,12 @@
 import { hydrate, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
-import { afterEach, expect, onTestFinished, test } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 import * as checkboxGroup from "./checkbox-group/checkbox-group.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
+import * as requestForm from "./request-form/request-form.stories.tsx";
 import * as tracker from "./blocks/tracker.stories.tsx";
 
 setProjectAnnotations(preview);
@@ -13,6 +14,7 @@ setProjectAnnotations(preview);
 const modules = {
   "./blocks/tracker.stories.tsx": tracker,
   "./checkbox-group/checkbox-group.stories.tsx": checkboxGroup,
+  "./request-form/request-form.stories.tsx": requestForm,
   "./text-area/text-area.stories.tsx": textArea,
 };
 
@@ -68,4 +70,30 @@ test.each<[keyof typeof modules, string, (host: HTMLElement) => void, boolean]>(
   flush();
   const control = host.querySelector<HTMLInputElement>("input, textarea")!;
   await expect.poll(() => control.checkValidity()).toBe(valid);
+});
+
+test.each([
+  ["untouched", undefined, "2027-01-14T09:30:15Z"],
+  ["changed before it hydrated", "2027-02-01T08:00", new Date("2027-02-01T08:00").toISOString()],
+])("a time from a server in another time zone, %s, is the person's own", async (_, typed, sent) => {
+  const path = "./request-form/request-form.stories.tsx";
+  const Story = composeStories(modules[path]).EveryKindOfField;
+  const { script, html } = await commands.renderStoryOnServer(
+    path,
+    "EveryKindOfField",
+    "Pacific/Kiritimati",
+  );
+  document.body.append(document.createRange().createContextualFragment(script));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const time = host.querySelector<HTMLInputElement>("[type=datetime-local]")!;
+  expect(time.value).toBe("2027-01-14T23:30");
+  if (typed) time.value = typed;
+  const onAnswer = vi.fn();
+  dispose = hydrate(() => <Story onAnswer={onAnswer} />, host);
+  flush();
+  await expect.poll(() => new Date(time.value).toISOString().slice(0, 16)).toBe(sent.slice(0, 16));
+  host.querySelector<HTMLInputElement>("[type=text]")!.value = "Renewal";
+  host.querySelector("form")!.requestSubmit();
+  expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ start: sent }));
 });
