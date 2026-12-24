@@ -156,6 +156,8 @@ import type dataTableSpec from "@culmen/core/specs/data-table";
 import type { DataTableProps } from "./data-table/data-table.tsx";
 import type filterBarSpec from "@culmen/core/specs/filter-bar";
 import type { FilterBarProps } from "./filter-bar/filter-bar.tsx";
+import type qrCodeSpec from "@culmen/core/specs/qr-code";
+import type { QrCodeProps } from "./qr-code/qr-code.tsx";
 import type sparklineSpec from "@culmen/core/specs/sparkline";
 import type { SparklineProps } from "./sparkline/sparkline.tsx";
 import type statSpec from "@culmen/core/specs/stat";
@@ -318,6 +320,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Chart: Matches<typeof chartSpec, ChartProps>;
   DataTable: Matches<typeof dataTableSpec, DataTableProps<DataRow>>;
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
+  QrCode: Matches<typeof qrCodeSpec, QrCodeProps>;
   Sparkline: Matches<typeof sparklineSpec, Extract<SparklineProps, { label: string }>>;
   Stat: Matches<typeof statSpec, StatProps>;
   Table: Matches<typeof tableSpec, TableProps>;

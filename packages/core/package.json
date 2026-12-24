@@ -23,6 +23,7 @@
     "./controls": "./src/controls.ts",
     "./sparkline": "./src/sparkline.ts",
     "./heatmap": "./src/heatmap.ts",
+    "./qr-code": "./src/qr-code.ts",
     "./url-state": "./src/url-state.ts",
     "./adapters/*": "./src/adapters/*.ts",
     "./engines/*": "./src/engines/*/index.ts",
@@ -66,6 +67,10 @@
         "types": "./dist/heatmap.d.ts",
         "default": "./dist/heatmap.js"
       },
+      "./qr-code": {
+        "types": "./dist/qr-code.d.ts",
+        "default": "./dist/qr-code.js"
+      },
       "./url-state": {
         "types": "./dist/url-state.d.ts",
         "default": "./dist/url-state.js"
@@ -96,7 +101,8 @@
     "@ui-sdk/core": "catalog:",
     "d3-scale": "catalog:",
     "d3-shape": "catalog:",
-    "marked": "catalog:"
+    "marked": "catalog:",
+    "qr": "catalog:"
   },
   "devDependencies": {
     "@tanstack/form-core": "catalog:",

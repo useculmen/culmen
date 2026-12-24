@@ -18,6 +18,7 @@
     "@culmen/icons": "workspace:*",
     "@culmen/tokens": "workspace:*",
     "axe-core": "catalog:",
+    "qr": "catalog:",
     "vitest": "catalog:"
   },
   "devDependencies": {

@@ -31,6 +31,7 @@ import type alertSpec from "@culmen/core/specs/alert";
 import type avatarSpec from "@culmen/core/specs/avatar";
 import type cardSpec from "@culmen/core/specs/card";
 import type tabsSpec from "@culmen/core/specs/tabs";
+import type qrCodeSpec from "@culmen/core/specs/qr-code";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type { ReactNode } from "react";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
@@ -64,6 +65,7 @@ import type { AlertProps } from "./alert/types.ts";
 import type { AvatarProps } from "./avatar/types.ts";
 import type { CardProps } from "./card/types.ts";
 import type { TabsProps } from "./tabs/types.ts";
+import type { QrCodeProps } from "./qr-code/types.ts";
 import type { FileUploadProps } from "./file-upload/types.ts";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
@@ -94,6 +96,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Avatar: Matches<typeof avatarSpec, AvatarProps>;
   Card: Matches<typeof cardSpec, CardProps>;
   Tabs: Matches<typeof tabsSpec, TabsProps>;
+  QrCode: Matches<typeof qrCodeSpec, QrCodeProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Switch: Matches<typeof switchSpec, SwitchProps>;
   TextArea: Matches<typeof textArea, TextAreaProps>;

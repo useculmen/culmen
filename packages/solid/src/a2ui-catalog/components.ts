@@ -256,6 +256,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
         import("../data-table/data-table.tsx"),
       ]),
   },
+  QrCode: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/qr-code"), import("../qr-code/qr-code.tsx")]),
+  },
   Sparkline: {
     load: () =>
       Promise.all([import("@culmen/core/specs/sparkline"), import("../sparkline/sparkline.tsx")]),
