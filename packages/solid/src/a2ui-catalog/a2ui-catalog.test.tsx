@@ -79,7 +79,7 @@ const columns = [
   { key: "free", header: "Free" },
 ];
 const rows = [{ seat: "12A", free: true }, { seat: "4C" }];
-const pictures = ["Avatar", "AvatarGroup", "Sparkline"];
+const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
 const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Button: content,
   IconButton: { icon: "close", "@accessibility": { label: "Seat" } },
@@ -135,6 +135,7 @@ const samples: Readonly<Record<string, Record<string, unknown>>> = {
   Progress: { label: "Seat" },
   Stepper: { steps: [{ label: "Seat" }], current: 0 },
   Stat: { label: "Seat", value: "12A" },
+  QrCode: { label: "Seat", value: "https://example.com/seat" },
   Sparkline: { label: "Seat", values: [1, 3, 2] },
   Chart: {
     "@accessibility": { label: "Seats" },
