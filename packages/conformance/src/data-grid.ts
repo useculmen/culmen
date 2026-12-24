@@ -1,6 +1,13 @@
 import "@culmen/tokens/theme.css";
-import type { ChangeDetails, SpecProps } from "@culmen/core";
-import { propCases } from "@culmen/core";
+import {
+  createChange,
+  createReferences,
+  propCases,
+  type ChangeDetails,
+  type Reference,
+  type ReferenceProps,
+  type SpecProps,
+} from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import {
   createMemoryRows,
@@ -14,7 +21,7 @@ import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/op
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { renderMarkup, structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
 
@@ -70,7 +77,7 @@ const memory = (count = 1000) =>
       key === "points" && Number(value) < 0 ? "Points cannot be negative." : undefined,
   });
 
-export interface DataGridContract extends SpecProps<typeof spec> {
+export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps {
   class?: string;
   source: RowSource<GridTask>;
   columns?: readonly GridColumn<GridTask>[];
@@ -140,6 +147,29 @@ const inView = (cell: Element, grid: Element) => {
     box.left >= pinned.right - 1 &&
     box.right <= edges.left + grid.clientWidth + 1
   );
+};
+
+const pressed = () => createChange("reference-press", { source: "mouse" });
+const referTo = (rows: readonly string[], columns: readonly string[]): Reference => ({
+  surface: "tasks",
+  kind: "cells",
+  rows,
+  columns,
+  label: "The target",
+});
+const referred = (root: Element) =>
+  [...root.querySelectorAll("[data-referred]")].map(({ textContent }) => textContent);
+
+const referenceSurface = () => {
+  const picked: Reference[] = [];
+  return {
+    picked,
+    props: {
+      surface: "tasks",
+      references: createReferences(),
+      onRefer: (reference: Reference) => void picked.push(reference),
+    },
+  };
 };
 
 export function describeDataGrid(render: Render, { scripted = true } = {}) {
@@ -861,6 +891,157 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       setProps({ groupBy: null });
       await settle();
       expect(cell(1, 2).textContent).toBe("Task 1");
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid references", () => {
+    test("offers nothing until the app listens", async () => {
+      const { cell, click, choice, press } = await mount({ surface: "tasks" });
+      await click(cell(1, 2));
+      await press("{Alt>}{Enter}{/Alt}");
+      expect(choice("Refer to this cell")).toBeUndefined();
+    });
+
+    test("refers to the selected cells by key, by button and from the menu", async () => {
+      const { picked, props } = referenceSurface();
+      const { cell, click, choice, press, said } = await mount({
+        ...props,
+        sort: { key: "title", direction: "descending" },
+      });
+      await click(cell(1, 2));
+      await press("{Shift>}{ArrowDown}{ArrowRight}{/Shift}{Alt>}{Enter}{/Alt}");
+      expect(picked.shift()).toMatchObject({
+        surface: "tasks",
+        kind: "cells",
+        rows: ["T-1000", "T-999"],
+        columns: ["title", "points"],
+        label: "Title and 1 more, T-1000 and 1 more",
+      });
+      expect(said()).toBe("Reference to Title and 1 more, T-1000 and 1 more made");
+      await expectNoAxeViolations();
+      await click(choice("Refer to these cells"));
+      expect(picked.shift()).toMatchObject({ rows: ["T-1000", "T-999"] });
+      await userEvent.click(cell(2, 3), { button: "right" });
+      await userEvent.click(page.getByRole("menuitem", { name: "Refer to these rows" }));
+      expect(picked.shift()).toMatchObject({ kind: "items", items: ["T-1000", "T-999"] });
+      await userEvent.click(cell(4, 5), { button: "right" });
+      await userEvent.click(page.getByRole("menuitem", { name: "Refer to this cell" }));
+      expect(picked.shift()).toMatchObject({ label: "Status, T-997", columns: ["status"] });
+      await settle();
+      expect(document.activeElement).toBe(cell(4, 5));
+    });
+
+    test("shows a cell out of view after a sort, and moves the focus only for a person", async () => {
+      const { props } = referenceSurface();
+      const { root, grid, setProps, said, press } = await mount(props);
+      const target = referTo(["T-640"], ["due"]);
+      setProps({ sort: { key: "points", direction: "descending" } });
+      await settle();
+      const outside = addButton();
+      outside.focus();
+      expect(props.references.statusOf(target)).toBe("unknown");
+      expect(await props.references.reveal(target)).toEqual({ status: "current" });
+      await settle();
+      const found = () => root.querySelector<HTMLElement>("[data-referred]")!;
+      expect(found().parentElement!.firstElementChild!.textContent).toBe("T-640");
+      expect(found().ariaColIndex).toBe("4");
+      expect(inView(found(), grid)).toBe(true);
+      expect(getComputedStyle(found()).outlineStyle).toBe("dashed");
+      expect(document.activeElement).toBe(outside);
+      expect(said()).toBe("Showing Due, T-640");
+      await expectNoAxeViolations();
+      await props.references.reveal(target, pressed());
+      await settle();
+      expect(document.activeElement).toBe(found());
+      await press("{ArrowUp}");
+      expect(referred(root)).toEqual([]);
+    });
+
+    test("opens a closed group, and says when a filter hides the target", async () => {
+      const { props } = referenceSurface();
+      const onCollapsedGroupsChange = vi.fn();
+      const { root, setProps } = await mount({
+        ...props,
+        groupBy: "status",
+        onCollapsedGroupsChange,
+      });
+      setProps({ collapsedGroups: ["done"] });
+      await settle();
+      onCollapsedGroupsChange.mockImplementation((keys: readonly string[]) =>
+        setProps({ collapsedGroups: keys }),
+      );
+      const target = referTo(["T-900"], ["title"]);
+      expect(await props.references.reveal(target)).toEqual({ status: "current" });
+      await settle();
+      expect(referred(root)).toEqual(["Task 900"]);
+      onCollapsedGroupsChange.mockReset();
+      setProps({ collapsedGroups: ["done"] });
+      await settle();
+      expect(await props.references.reveal(target)).toEqual({
+        status: "current",
+        hidden: "closed",
+      });
+      setProps({ filters: [{ key: "status", operator: "is", values: ["todo"] }] });
+      await settle();
+      expect(await props.references.reveal(target)).toEqual({
+        status: "current",
+        hidden: "filter",
+      });
+      await settle();
+      expect(root.textContent).toContain("The target is hidden by the filters.");
+      expect(referred(root)).toEqual([]);
+    });
+
+    test("tells a changed target from a changed neighbour and from one that is gone", async () => {
+      const { picked, props } = referenceSurface();
+      const source = memory();
+      const { cell, click, choice, said } = await mount({ ...props, source });
+      await click(cell(2, 2));
+      await click(choice("Refer to this cell"));
+      const [target] = picked as [Reference];
+      const edit = async (key: string, value: unknown) => {
+        const [row] = await source.get(["T-2"], new AbortController().signal);
+        await source.commit([{ rowId: "T-2", key, value, version: row!.version }]);
+        await settle();
+      };
+      await edit("points", 12);
+      expect(props.references.statusOf(target)).toBe("current");
+      await edit("title", "Other");
+      expect(props.references.statusOf(target)).toBe("outdated");
+      expect(await props.references.reveal(target)).toEqual({ status: "outdated" });
+      await settle();
+      expect(said()).toBe("Showing Title, T-2, which changed since the reference was made");
+      const gone = referTo(["T-2", "T-5000"], ["title"]);
+      expect(await props.references.reveal(gone)).toEqual({ status: "missing" });
+      expect(props.references.statusOf(referTo(["T-2"], ["owner"]))).toBe("missing");
+    });
+
+    test("leaves the view alone while the person works in the grid", async () => {
+      const { props } = referenceSurface();
+      const { root, grid, cell, click } = await mount(props);
+      await click(cell(1, 2));
+      const target = referTo(["T-640"], ["title"]);
+      expect(await props.references.reveal(target)).toMatchObject({ hidden: "busy" });
+      await settle();
+      expect(grid.scrollTop).toBe(0);
+      expect(document.activeElement).toBe(cell(1, 2));
+      await props.references.reveal(target, pressed());
+      await settle();
+      expect(referred(root)).toEqual(["Task 640"]);
+      expect(document.activeElement).toBe(root.querySelector("[data-referred]"));
+    });
+
+    test("finds the target again when the grid leaves the page and comes back", async () => {
+      const { props } = referenceSurface();
+      const target = referTo(["T-700"], ["title"]);
+      const first = await mount(props);
+      first.dispose();
+      first.host.remove();
+      expect(await props.references.reveal(target)).toEqual({ status: "unknown" });
+      const second = await mount(props);
+      await props.references.reveal(target, pressed());
+      await settle();
+      expect(referred(second.root)).toEqual(["Task 700"]);
     });
   });
 }

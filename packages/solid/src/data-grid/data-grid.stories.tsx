@@ -8,9 +8,12 @@ import {
 } from "@culmen/core/engines/grid";
 import { createStagedChanges } from "@culmen/core/engines/operate";
 import spec from "@culmen/core/specs/data-grid";
-import { onSettled } from "solid-js";
+import { createReferences, type Reference } from "@culmen/core";
+import { createSignal, For, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { Button } from "../button/button.tsx";
 import { Badge, type BadgeVariant } from "../badge/badge.tsx";
+import { changeFrom } from "../change.ts";
 import { DataGrid, type DataGridColumnProps } from "./data-grid.tsx";
 
 interface Invoice {
@@ -199,6 +202,51 @@ export const StagedChanges: Story = {
     return (
       <div ref={host} style={{ "inline-size": "42rem", "block-size": "22rem" }}>
         <DataGrid {...args} source={rows} staged={staged} />
+      </div>
+    );
+  },
+};
+
+const latePayers: Reference = {
+  surface: "invoices",
+  kind: "cells",
+  rows: ["INV-1121", "INV-1122"],
+  columns: ["total", "due"],
+  label: "Total and Due of 2 invoices",
+};
+
+export const ReferToCells: Story = {
+  render: (args) => {
+    const references = createReferences();
+    const [made, setMade] = createSignal<readonly Reference[]>([latePayers]);
+    onSettled(() => void references.reveal(latePayers));
+    return (
+      <div style={{ "inline-size": "42rem", "max-inline-size": "100%" }}>
+        <div style={{ "block-size": "22rem" }}>
+          <DataGrid
+            {...args}
+            surface="invoices"
+            references={references}
+            onRefer={(reference) => setMade((all) => [...all, reference])}
+          />
+        </div>
+        <ul aria-label="References">
+          <For each={made()} keyed={false}>
+            {(reference) => (
+              <li>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={(event) =>
+                    void references.reveal(reference(), changeFrom("reference-press", event))
+                  }
+                >
+                  {reference().label}
+                </Button>
+              </li>
+            )}
+          </For>
+        </ul>
       </div>
     );
   },

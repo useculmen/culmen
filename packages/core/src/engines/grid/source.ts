@@ -47,12 +47,21 @@ export type EditResult =
   | { status: "conflict"; current: unknown; version: string }
   | { status: "rejected"; message: string };
 
+export type GridOrder = Omit<GridQuery, "offset" | "limit">;
+
+export type RowLocation = { index: number } | { closedIn: readonly string[] } | null;
+
 export interface RowSource<T> {
   query: (query: GridQuery, signal: AbortSignal) => Promise<GridPage<T>> | GridPage<T>;
   get?: (
     ids: readonly string[],
     signal: AbortSignal,
   ) => Promise<readonly GridRow<T>[]> | readonly GridRow<T>[];
+  locate?: (
+    ids: readonly string[],
+    order: GridOrder,
+    signal: AbortSignal,
+  ) => Promise<readonly RowLocation[]> | readonly RowLocation[];
   subscribe?: (onChange: (ids: readonly string[]) => void) => () => void;
   commit?: (edits: readonly CellEdit[]) => Promise<readonly EditResult[]>;
 }
