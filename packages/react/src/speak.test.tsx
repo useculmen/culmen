@@ -2,9 +2,10 @@ import { sharedAnnouncer } from "@culmen/core";
 import { StrictMode, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { AgentStatus } from "./agent-status/agent-status.tsx";
 import { CodeBlock } from "./code-block/code-block.tsx";
 import { MessageActions } from "./message-actions/message-actions.tsx";
-import { mount } from "./story-support/mount.tsx";
+import { mount, mountWith } from "./story-support/mount.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 
 let dispose = () => {};
@@ -42,5 +43,19 @@ test.each<[string, () => ReactNode, () => Promise<void>, string]>([
   dispose = mount(<StrictMode>{view()}</StrictMode>, document.body);
   const before = heard().length;
   await act();
+  await expect.poll(() => heard().slice(before), { timeout: 5000 }).toEqual([words]);
+});
+
+test.each<[string, (status: "running" | "failed") => ReactNode, string]>([
+  ["AgentStatus", (status) => <AgentStatus status={status} />, "Stopped on an error"],
+])("%s speaks the status it changes to", async (_name, view, words) => {
+  const changing = mountWith<"running" | "failed">(
+    "running",
+    (status) => <StrictMode>{view(status)}</StrictMode>,
+    document.body,
+  );
+  dispose = changing.dispose;
+  const before = heard().length;
+  changing.set("failed");
   await expect.poll(() => heard().slice(before), { timeout: 5000 }).toEqual([words]);
 });
