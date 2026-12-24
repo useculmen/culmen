@@ -25,7 +25,13 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createNotice } from "../speaker.ts";
 import { QueuedPrompts } from "./queued-prompts.tsx";
-import { callHandler, changeFrom, createSelectChange, createTextRestore } from "../change.ts";
+import {
+  callHandler,
+  changeFrom,
+  createResetEffect,
+  createSelectChange,
+  createTextRestore,
+} from "../change.ts";
 
 const messages = { ...attachmentsMessages, ...promptInputMessages };
 
@@ -147,6 +153,15 @@ export function PromptInput(props: PromptInputProps) {
   const changeModel = createSelectChange(
     () => ({ value: merged.model }),
     () => merged.onModelChange,
+  );
+
+  createResetEffect(
+    () => field,
+    () => {
+      field.value = merged.defaultValue;
+      setDraft(merged.defaultValue);
+      setTrigger(null);
+    },
   );
 
   const track = () => {
@@ -324,8 +339,8 @@ export function PromptInput(props: PromptInputProps) {
           attach(pasted);
         }}
         onKeyDown={(event) => {
-          if (open() && navigate(event)) return;
-          if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+          if (event.isComposing || (open() && navigate(event))) return;
+          if (event.key !== "Enter" || event.shiftKey) return;
           event.preventDefault();
           if (!event.repeat) send();
         }}
