@@ -10,6 +10,7 @@ interface Definition {
   component?: ComponentType<Args>;
   args?: Args;
   render?: unknown;
+  parameters?: { ready?: string };
 }
 
 const shortList = 6;
@@ -36,6 +37,9 @@ export default (_path: string, module: Parameters<typeof composeStories>[0]) => 
         document.body.appendChild(document.createElement("div")),
       );
       dispose = remove;
+      const ready = story.parameters?.ready;
+      if (ready)
+        await expect.poll(() => document.querySelector(ready), { timeout: 10_000 }).not.toBeNull();
       await settle();
       await settle();
       const inside = await componentsDrawn(() => set(args));
