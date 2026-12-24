@@ -85,3 +85,8 @@ export const isA2uiPath = (pointer: string): boolean => keys(pointer).length <= 
 
 export const writeA2uiData = (data: A2uiValue, pointer: string, value: A2uiValue): A2uiValue =>
   isA2uiPath(pointer) ? (write(data, keys(pointer), value ?? undefined) ?? {}) : data;
+
+export const toA2uiNumber = (value: unknown) => {
+  const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof number === "number" && Number.isFinite(number) ? number : undefined;
+};

@@ -5,6 +5,7 @@ import { find, type Entry } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
 import { searchIcons } from "./icons.ts";
 import { checkPlan, compare, search, type PlanNode } from "./query.ts";
+import { exportSurface } from "./surface.ts";
 import { filterTokens, type Token } from "./tokens.ts";
 
 const instructions = [
@@ -152,6 +153,48 @@ export const createServer = (
           ? "No token matches. Try one word, such as color, space, radius, font, size or duration."
           : matches.map((token) => `${token.name}: ${token.value};`).join("\n"),
       );
+    },
+  );
+
+  server.registerTool(
+    "export_surface",
+    {
+      title: "Turn an A2UI surface into a page",
+      description:
+        "Turn an interface that an agent made with A2UI 1.0 into the source of one Solid or React component, with its imports, stylesheets, typed data, a callback for each press and its checks. Send the messages that built the surface, in order. Returns the source and what the page leaves out. It writes no file.",
+      inputSchema: z.object({
+        messages: z.array(z.record(z.string(), z.unknown())).min(1),
+        framework: z.enum(["solid", "react"]).default("solid"),
+        surfaceId: z
+          .string()
+          .optional()
+          .describe("Needed when the messages build several surfaces"),
+        name: z.string().optional().describe("Name of the component, such as BookingPage"),
+        media: z
+          .array(z.string())
+          .optional()
+          .describe(
+            "Origins that pictures and media may load from, such as https://cdn.example.com",
+          ),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    (input) => {
+      const {
+        problem,
+        code = "",
+        notes = [],
+      } = exportSurface(
+        catalog.map(({ spec }) => spec),
+        input,
+      );
+      if (problem !== undefined) return { ...text(problem), isError: true };
+      const list = notes.map((note) => `- ${note}`).join("\n");
+      return {
+        content: [code, ...(list ? [`What differs from the surface:\n${list}`] : [])].flatMap(
+          (part) => text(part).content,
+        ),
+      };
     },
   );
 

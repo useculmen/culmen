@@ -1,3 +1,9 @@
+import {
+  boundCulmenFixture,
+  culmenFixture,
+  culmenSamples,
+  sampleColumns as columns,
+} from "@culmen/conformance/a2ui-fixtures";
 import { changedBy, defineSpec, type ChangeDetails, type ComponentSpec } from "@culmen/core";
 import type { A2uiSurface as A2uiSurfaceModel, A2uiValue } from "@culmen/core/adapters/a2ui";
 import { createA2uiCatalog, culmenCatalogId } from "@culmen/core/adapters/a2ui-catalog";
@@ -70,138 +76,10 @@ test("draws every component that the catalog lists, with the children its spec n
     expect([name, entry.slots ?? []]).toEqual([name, slots[name]]);
 });
 
-const field = { label: "Seat", value: { "@path": "/value" } };
-const choices = { ...field, items: [{ value: "a", label: "Window" }] };
-const content = { children: "Seat" };
-const group = { children: ["seat"] };
-const columns = [
-  { key: "seat", header: "Seat" },
-  { key: "free", header: "Free" },
-];
-const rows = [{ seat: "12A", free: true }, { seat: "4C" }];
 const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
-const samples: Readonly<Record<string, Record<string, unknown>>> = {
-  Button: content,
-  IconButton: { icon: "close", "@accessibility": { label: "Seat" } },
-  Toggle: content,
-  ToggleGroup: { ...group, "@accessibility": { label: "Seats" } },
-  Checkbox: content,
-  Switch: content,
-  Autocomplete: choices,
-  Combobox: choices,
-  Listbox: choices,
-  NativeSelect: choices,
-  InlineEdit: field,
-  RadioGroup: choices,
-  CheckboxGroup: { ...choices, value: { "@path": "/values" } },
-  SegmentedControl: choices,
-  Rating: { ...field, value: { "@path": "/count" } },
-  TagsInput: { ...field, value: { "@path": "/values" } },
-  ColorPicker: field,
-  Select: choices,
-  Markdown: content,
-  Text: content,
-  Badge: content,
-  Heading: { ...content, level: 3 },
-  Link: { ...content, href: "https://a.example/" },
-  Stack: group,
-  Grid: group,
-  Card: { title: "Seat", footer: "seat" },
-  Alert: { title: "Seat" },
-  Avatar: { name: "Seat" },
-  AvatarGroup: { "aria-label": "Trip", people: [{ name: "Seat" }] },
-  LinkPreview: { href: "https://example.com/guide", title: "Seat" },
-  AudioClip: {
-    "aria-label": "Trip",
-    src: "https://example.com/seat.mp3",
-    duration: 4,
-    transcript: "Seat",
-  },
-  Message: { author: "Seat" },
-  Conversation: { "aria-label": "Trip", children: ["seat"] },
-  Attachments: { attachments: [{ id: "a", name: "Seat", size: 1, type: "image/png" }] },
-  TypingIndicator: { names: ["Seat"] },
-  MediaViewer: {
-    "aria-label": "Trip",
-    items: [{ id: "a", src: "https://example.com/seat.webp", alt: "Seat" }],
-  },
-  FlowWalkthrough: { "aria-label": "Trip", steps: [{ id: "a", title: "Seat" }] },
-  Highlight: { text: "Seat 12A", query: "seat" },
-  Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
-  Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },
-  DescriptionList: { items: [{ term: "Seat", details: "12A" }] },
-  Empty: { title: "None", media: "seat" },
-  Item: { title: "Row 12", actions: ["seat"] },
-  Meter: { label: "Seat", value: 3, max: 9 },
-  Progress: { label: "Seat" },
-  Stepper: { steps: [{ label: "Seat" }], current: 0 },
-  Stat: { label: "Seat", value: "12A" },
-  QrCode: { label: "Seat", value: "https://example.com/seat" },
-  Sparkline: { label: "Seat", values: [1, 3, 2] },
-  Chart: {
-    "@accessibility": { label: "Seats" },
-    data: [{ month: "May", seats: 3 }, { month: "June" }],
-    x: "month",
-    series: [{ key: "seats", label: "Seat" }],
-  },
-  Table: { caption: "Seats", columns, rows },
-  Funnel: { "@accessibility": { label: "Seats" }, steps: [{ label: "Seat", value: 3 }] },
-  Heatmap: {
-    caption: "Seats",
-    data: [{ row: "Seat", deck: "Upper", taken: 3 }],
-    x: "deck",
-    y: "row",
-    value: "taken",
-  },
-  DataTable: { caption: "Seats", columns, data: rows },
-  Tabs: { label: "Seats", items: [{ value: "a", label: "Seat", content: ["seat"] }] },
-  RequestInbox: { items: [{ id: "a", kind: "question", title: "Seat" }] },
-  RunTimeline: {
-    items: [
-      {
-        id: "a",
-        title: "Seat",
-        status: "done",
-        start: 0,
-        spans: [{ status: "running", start: 0, end: 1000 }],
-      },
-    ],
-  },
-  RunTree: {
-    items: [
-      {
-        id: "a",
-        title: "Trip",
-        status: "waiting",
-        children: [
-          {
-            id: "b",
-            title: "Flight",
-            status: "running",
-            children: [{ id: "c", title: "Seat", status: "done" }],
-          },
-        ],
-      },
-    ],
-  },
-  UsageBudget: { label: "Seat", used: 2, limit: 5 },
-  DiffView: { patch: "@@ -1 +1 @@\n-Sofa\n+Seat" },
-  CodeBlock: { code: "Seat" },
-  TerminalOutput: { output: "Seat" },
-  ArtifactPanel: {
-    items: [{ id: "a", title: "Trip", kind: "document", versions: [{ version: 1 }] }],
-    children: "seat",
-  },
-};
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
-  const { container } = mount(
-    [
-      { id: "root", component: name, ...(samples[name] ?? field) },
-      { id: "seat", component: "Text", children: "Seat" },
-    ],
-    {},
-  );
+  const { container } = mount(Object.values(culmenFixture(name).components), {});
   await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
   if (name === "Separator") expect(container.querySelector("[role=separator]")).not.toBeNull();
   else if (name === "IconButton")
@@ -211,32 +89,19 @@ test.each(listed)("draws %s from an agent's description", async (name) => {
   else expect(container.textContent).toContain("Seat");
 });
 
-const bind = (value: unknown, path: string, data: Record<string, A2uiValue>): unknown => {
-  if (typeof value === "object" && !Array.isArray(value)) return value;
-  data[path] = value as A2uiValue;
-  return { "@path": `/${path}` };
-};
-
 test.each(listed)("draws %s when its data arrives late", async (name) => {
-  const { slots = [] }: { slots?: readonly string[] } = culmenComponents[name]!;
-  const data: Record<string, A2uiValue> = { value: name === "NumberField" ? 1 : "a" };
-  const bound = Object.fromEntries(
-    Object.entries(samples[name] ?? field).map(([prop, value]) => [
-      prop,
-      slots.some((slot) => slot.startsWith(prop)) ? value : bind(value, prop, data),
-    ]),
-  );
+  const { data, components } = boundCulmenFixture(name, culmenComponents[name]!.slots ?? []);
   const { container, setData } = mount(
     [
       { id: "root", component: "Stack", children: ["subject", "after"] },
-      { id: "subject", component: name, ...bound },
-      { id: "seat", component: "Text", children: "Seat" },
+      { ...components["root"]!, id: "subject" },
+      components["seat"]!,
       { id: "after", component: "Text", children: { "@path": "/after" } },
     ],
     {},
   );
   await expect.poll(() => container.querySelector(".culmen-a2ui-surface__pending")).toBeNull();
-  setData({ ...data, after: "Arrived" });
+  setData({ ...(data as object), after: "Arrived" });
   flush();
   await expect.poll(() => container.textContent).toContain("Arrived");
   if (pictures.includes(name))
@@ -406,7 +271,7 @@ test("pages through 100,000 rows from an agent", async () => {
 
 test.each([
   ["Table", { caption: "Seats", columns }, "rows"],
-  ["Chart", samples["Chart"]!, "data"],
+  ["Chart", culmenSamples["Chart"]!, "data"],
 ])("leaves out a %s with more rows than it can draw, until they fit", async (name, props, list) => {
   const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
   const { container, setData } = mount(
