@@ -14,13 +14,37 @@ npm install @culmen/tokens
 
 Culmen components render inside an element with the `culmen` class, which follows the system color scheme. Put the class on `<html>` when Culmen styles the whole page, because the rest of the page keeps its own color scheme. Set `data-mode="light"` or `data-mode="dark"` on that element to fix its mode.
 
-To theme Culmen, override `--culmen-*` properties on the `.culmen` root, or on `.culmen[data-mode]`. Declarations on `:root` do not reach inside it.
+To change a single value, override its `--culmen-*` property on the `.culmen` root, or on `.culmen[data-mode]`. Declarations on `:root` do not reach inside it. For a whole theme, use [`defineTheme`](#themes).
 
 Everything that scrolls inside that element gets a slim scrollbar in the `--culmen-color-border-control` color. The page's own scrollbar keeps its full width. Set `scrollbar-width: auto` on an element to give it a full-width scrollbar.
 
 ```html
 <html class="culmen" data-mode="dark">
 ```
+
+## Themes
+
+`defineTheme` works out a theme for light and dark mode from a brand color. Text reaches a contrast of 4.5:1 on every background, and edges reach 3:1.
+
+```ts
+import { defineTheme } from "@culmen/tokens/define-theme";
+
+const { css, notes } = defineTheme({ accent: "#0f766e", ground: "#faf7f2", ink: "#1c1917" });
+```
+
+`css` is one rule for `.culmen`. Write it to a file when you build the app, or into a `<style>` element, after `theme.css`. `notes` says what to know about the colors, such as an accent that is hard to see on the page.
+
+| Option   | Sets                                                                                                     | Default             |
+| -------- | -------------------------------------------------------------------------------------------------------- | ------------------- |
+| `accent` | The brand color. In dark mode a dark one becomes lighter. Give `{ light, dark }` to choose both yourself | Required            |
+| `ground` | The page in light mode. Its hue tints the grays of both modes                                            | Culmen's cool gray  |
+| `ink`    | Main text in light mode                                                                                  | Culmen's near black |
+| `radius` | `square`, `soft`, `default` or `round`                                                                   | Left as it is       |
+| `fonts`  | The `text`, `heading` and `code` typefaces, as CSS font lists. Load the files yourself                   | Left as they are    |
+
+Colors are written as `#0f766e`. A light mode button keeps the exact accent. When the accent is too pale to see on the page, edges, lines and focus rings use a darker shade of it, which is `--culmen-color-accent-border`. `defineTheme` throws an error when the ground is too dark for light mode, the ink is too pale, or the accent for dark mode is too dark. Danger, success, warning and chart colors stay the same in every theme.
+
+Popups such as menus and dialogs take their colors from `--culmen-color-raised-*`. In dark mode they are lighter than a card. An app that overrides the `--culmen-color-bg-*` or `--culmen-color-border-default` properties by hand in dark mode sets the matching `--culmen-color-raised-*` too.
 
 ## Typeface
 

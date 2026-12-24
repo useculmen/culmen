@@ -4,7 +4,7 @@
   .culmen-code-block {
     --culmen-code-block-bg: var(--culmen-color-bg-surface);
     --culmen-code-block-border: var(--culmen-color-border-default);
-    --culmen-code-block-mark: var(--culmen-color-accent-bg);
+    --culmen-code-block-mark: var(--culmen-color-accent-border);
     --culmen-code-block-mark-bg: var(--culmen-color-accent-subtle);
     --culmen-code-block-digits: 1;
 

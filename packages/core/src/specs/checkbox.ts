@@ -48,7 +48,12 @@ export default defineSpec({
     forward: "input",
   },
   dataAttributes: ["data-card", "data-disabled", "data-invalid"],
-  cssVars: ["--culmen-checkbox-size", "--culmen-checkbox-border", "--culmen-checkbox-checked-bg"],
+  cssVars: [
+    "--culmen-checkbox-size",
+    "--culmen-checkbox-border",
+    "--culmen-checkbox-checked-bg",
+    "--culmen-checkbox-checked-border",
+  ],
   keyboard: { Space: "toggle" },
   a11y: {
     role: "checkbox",

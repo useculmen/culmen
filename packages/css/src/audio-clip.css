@@ -2,7 +2,7 @@
 
 @layer culmen.components {
   .culmen-audio-clip {
-    --culmen-audio-clip-played: var(--culmen-color-accent-bg);
+    --culmen-audio-clip-played: var(--culmen-color-accent-border);
     --culmen-audio-clip-rest: var(--culmen-color-border-control);
     --culmen-audio-clip-percent: 0%;
 

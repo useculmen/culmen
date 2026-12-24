@@ -10,7 +10,7 @@
     border: var(--culmen-spinner-width) solid currentColor;
     border-inline-end-color: transparent;
     border-radius: 50%;
-    color: var(--culmen-color-accent-bg);
+    color: var(--culmen-color-accent-border);
     animation:
       culmen-spinner-spin var(--culmen-duration-loop) linear infinite,
       culmen-spinner-wait 1ms linear var(--culmen-duration-loader-delay) backwards;

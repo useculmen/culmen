@@ -70,9 +70,9 @@
     position: absolute;
     box-sizing: border-box;
     border: var(--culmen-border-width-hairline) solid
-      color-mix(in oklab, var(--culmen-color-accent-bg) 25%, transparent);
+      color-mix(in oklab, var(--culmen-color-accent-border) 25%, transparent);
     border-radius: 1.75rem;
-    background: color-mix(in oklab, var(--culmen-color-accent-bg) 7%, transparent);
+    background: color-mix(in oklab, var(--culmen-color-accent-border) 7%, transparent);
   }
 
   .culmen-flow-walkthrough__stage-name {
@@ -241,12 +241,12 @@
 
     @media (hover: hover) {
       &:hover {
-        background: color-mix(in oklab, var(--culmen-color-accent-bg) 6%, transparent);
+        background: color-mix(in oklab, var(--culmen-color-accent-border) 6%, transparent);
       }
     }
 
     &:active {
-      background: color-mix(in oklab, var(--culmen-color-accent-bg) 12%, transparent);
+      background: color-mix(in oklab, var(--culmen-color-accent-border) 12%, transparent);
     }
   }
 

@@ -41,7 +41,7 @@
     }
 
     [data-stroke="peak"] {
-      stroke: var(--culmen-color-accent-bg);
+      stroke: var(--culmen-color-accent-border);
     }
 
     [data-stroke="mark"] {

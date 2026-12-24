@@ -6,57 +6,79 @@ import semantic from "./semantic.tokens.json" with { type: "json" };
 type Mode = "light" | "dark";
 
 const lookup = (tree: object, path: string): unknown =>
-  path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], tree);
+  path
+    .split(".")
+    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], tree);
 
-const color = (id: string, mode: Mode) => {
+const color = (id: string, mode: Mode): Color => {
   const token = lookup(semantic, id) as { $extensions: { mode: Record<Mode, string> } };
   const alias = token.$extensions.mode[mode].slice(1, -1);
-  const { components } = (
-    lookup(primitive, alias) as { $value: { components: [number, number, number] } }
-  ).$value;
-  return new Color("oklch", components);
+  const value = lookup(primitive, alias) as
+    | { $value: { components: [number, number, number] } }
+    | undefined;
+  return value ? new Color("oklch", value.$value.components) : color(alias, mode);
 };
 
 const text = 4.5;
 const graphic = 3;
 
+const everyBackground = [
+  "color.bg.canvas",
+  "color.bg.surface",
+  "color.bg.hover",
+  "color.bg.pressed",
+  "color.raised.bg",
+  "color.raised.bg-hover",
+  "color.raised.bg-pressed",
+];
+const everyText = [
+  "color.fg.default",
+  "color.fg.muted",
+  "color.accent.text",
+  "color.danger.text",
+  "color.success.text",
+  "color.warning.text",
+];
+
 const pairs: [foreground: string, background: string, minimum: number][] = [
-  ["color.fg.default", "color.bg.canvas", text],
-  ["color.fg.default", "color.bg.surface", text],
-  ["color.fg.default", "color.bg.hover", text],
-  ["color.fg.default", "color.bg.pressed", text],
-  ["color.fg.muted", "color.bg.pressed", text],
-  ["color.fg.muted", "color.bg.canvas", text],
-  ["color.fg.muted", "color.bg.surface", text],
+  ...everyText.flatMap((foreground) =>
+    everyBackground.map((background): [string, string, number] => [foreground, background, text]),
+  ),
+  ...["accent", "danger", "success", "warning"].flatMap((tone): [string, string, number][] => [
+    ["color.fg.default", `color.${tone}.subtle`, text],
+    ["color.fg.muted", `color.${tone}.subtle`, text],
+  ]),
+  ...everyBackground.map((background): [string, string, number] => [
+    "color.border.control",
+    background,
+    graphic,
+  ]),
+  ["color.accent.fg", "color.accent.border", text],
+  ["color.accent.border", "color.accent.subtle", graphic],
+  ["color.accent.border", "color.raised.bg", graphic],
+  ["color.danger.border", "color.raised.bg", graphic],
+  ["color.success.border", "color.raised.bg", graphic],
+  ["color.warning.border", "color.raised.bg", graphic],
+  ["color.focus.ring", "color.raised.bg", graphic],
   ["color.accent.fg", "color.accent.bg", text],
   ["color.accent.fg", "color.accent.bg-hover", text],
   ["color.accent.text", "color.accent.subtle", text],
-  ["color.accent.text", "color.bg.surface", text],
-  ["color.accent.text", "color.bg.pressed", text],
   ["color.danger.fg", "color.danger.bg", text],
   ["color.danger.text", "color.danger.subtle", text],
-  ["color.danger.text", "color.bg.surface", text],
-  ["color.danger.text", "color.bg.canvas", text],
   ["color.danger.border", "color.bg.canvas", graphic],
   ["color.danger.border", "color.bg.surface", graphic],
   ["color.success.fg", "color.success.bg", text],
   ["color.success.text", "color.success.subtle", text],
-  ["color.success.text", "color.bg.surface", text],
-  ["color.success.text", "color.bg.canvas", text],
   ["color.success.border", "color.bg.canvas", graphic],
   ["color.success.border", "color.bg.surface", graphic],
   ["color.warning.fg", "color.warning.bg", text],
   ["color.warning.text", "color.warning.subtle", text],
-  ["color.warning.text", "color.bg.surface", text],
-  ["color.warning.text", "color.bg.canvas", text],
   ["color.warning.border", "color.bg.canvas", graphic],
   ["color.warning.border", "color.bg.surface", graphic],
   ["color.warning.border", "color.warning.subtle", graphic],
   ["color.success.border", "color.success.subtle", graphic],
   ["color.danger.border", "color.danger.subtle", graphic],
   ["color.accent.bg", "color.accent.subtle", graphic],
-  ["color.border.control", "color.bg.canvas", graphic],
-  ["color.border.control", "color.bg.surface", graphic],
   ["color.focus.ring", "color.bg.canvas", graphic],
   ["color.focus.ring", "color.bg.surface", graphic],
 ];

@@ -4,6 +4,7 @@
     --culmen-radio-size: 1.25em;
     --culmen-radio-border: var(--culmen-color-border-control);
     --culmen-radio-checked-bg: var(--culmen-color-accent-bg);
+    --culmen-radio-checked-border: var(--culmen-color-accent-border);
 
     display: flex;
     flex-direction: column;
@@ -102,7 +103,7 @@
     }
 
     &:checked {
-      border-color: var(--culmen-radio-checked-bg);
+      border-color: var(--culmen-radio-checked-border);
       background: var(--culmen-radio-checked-bg);
 
       &::before {
@@ -157,8 +158,8 @@
     -webkit-tap-highlight-color: transparent;
 
     &:has(:checked) {
-      border-color: var(--culmen-color-accent-bg);
-      box-shadow: inset 0 0 0 var(--culmen-border-width-hairline) var(--culmen-color-accent-bg);
+      border-color: var(--culmen-color-accent-border);
+      box-shadow: inset 0 0 0 var(--culmen-border-width-hairline) var(--culmen-color-accent-border);
     }
 
     &:has(:focus-visible) {

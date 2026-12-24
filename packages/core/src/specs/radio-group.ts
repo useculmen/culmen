@@ -66,6 +66,7 @@ export default defineSpec({
     "--culmen-radio-size",
     "--culmen-radio-border",
     "--culmen-radio-checked-bg",
+    "--culmen-radio-checked-border",
   ],
   keyboard: {
     Tab: "move into the group, to the checked radio or the first one",

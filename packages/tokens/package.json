@@ -18,18 +18,29 @@
     "*.css"
   ],
   "exports": {
+    "./define-theme": "./src/define-theme.ts",
     "./fonts/*.woff2": "./fonts/*.woff2",
     "./tailwind.css": "./src/tailwind.css",
     "./theme.css": "./src/theme.css",
     "./tokens.css": "./dist/tokens.css"
   },
   "publishConfig": {
+    "exports": {
+      "./define-theme": {
+        "types": "./dist/define-theme.d.ts",
+        "default": "./dist/define-theme.js"
+      },
+      "./fonts/*.woff2": "./fonts/*.woff2",
+      "./tailwind.css": "./src/tailwind.css",
+      "./theme.css": "./src/theme.css",
+      "./tokens.css": "./dist/tokens.css"
+    },
     "access": "public",
     "provenance": true
   },
   "scripts": {
-    "build": "tz build",
-    "prepack": "tz build"
+    "build": "tz build && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
   },
   "devDependencies": {
     "@terrazzo/cli": "catalog:",

@@ -41,13 +41,23 @@ describe.each(sheets)("%s.css", (sheet, css) => {
     expect(used.filter((name) => !known.has(name))).toEqual([]);
   });
 
-  test("names every class with the culmen- prefix", () => {
+  test("names every class with the culmen- prefix, apart from the root", () => {
     const classes = unique(all(selectorsOnly(css), /\.(-?[a-zA-Z_][\w-]*)/g));
-    expect(classes.filter((name) => !name.startsWith("culmen-"))).toEqual([]);
+    expect(classes.filter((name) => name !== "culmen" && !name.startsWith("culmen-"))).toEqual([]);
   });
 
   test("takes colors from tokens and system colors, not literals", () => {
     expect(all(css, literalColor)).toEqual([]);
+  });
+
+  test("puts the accent fill only under the text and marks drawn on it", () => {
+    const lines = css.split("\n").map((line) => line.trim());
+    const misplaced = lines.filter(
+      (line) =>
+        line.includes("var(--culmen-color-accent-bg)") &&
+        !/^(?:background|fill|--[a-z-]+-bg):/.test(line),
+    );
+    expect(misplaced).toEqual([]);
   });
 
   test("uses logical properties for spacing, position and size", () => {

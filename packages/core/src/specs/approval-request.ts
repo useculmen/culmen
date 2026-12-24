@@ -111,6 +111,7 @@ export default defineSpec({
     "--culmen-approval-request-border",
     "--culmen-approval-request-icon",
     "--culmen-approval-request-approve-bg",
+    "--culmen-approval-request-approve-border",
     "--culmen-approval-request-approve-fg",
   ],
   keyboard: {

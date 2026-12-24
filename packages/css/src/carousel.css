@@ -176,9 +176,9 @@
 
     &[data-selected]::before {
       inline-size: 1.25rem;
-      border-color: var(--culmen-color-accent-bg);
+      border-color: var(--culmen-color-accent-border);
       border-radius: 0.25rem;
-      background: var(--culmen-color-accent-bg);
+      background: var(--culmen-color-accent-border);
     }
 
     @media (hover: hover) {

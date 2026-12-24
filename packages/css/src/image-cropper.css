@@ -10,7 +10,7 @@
       transparent
     );
     --culmen-image-cropper-line: var(--culmen-color-neutral-0);
-    --culmen-slider-fill: var(--culmen-color-accent-bg);
+    --culmen-slider-fill: var(--culmen-color-accent-border);
     --culmen-slider-track: var(--culmen-color-border-default);
     --culmen-slider-thumb-size: 1.25rem;
 

@@ -183,6 +183,13 @@
     pointer-events: none;
     translate: var(--culmen-space-3) 0;
 
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+
     &[data-side="start"] {
       translate: calc(-100% - var(--culmen-space-3)) 0;
     }

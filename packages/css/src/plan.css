@@ -3,7 +3,7 @@
 @layer culmen.components {
   .culmen-plan {
     --culmen-plan-marker-size: 1.125em;
-    --culmen-plan-active: var(--culmen-color-accent-bg);
+    --culmen-plan-active: var(--culmen-color-accent-border);
     --culmen-plan-done: var(--culmen-color-success-text);
 
     display: grid;

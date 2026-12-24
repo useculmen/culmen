@@ -5,7 +5,7 @@
     --culmen-button-bg: var(--culmen-color-accent-bg);
     --culmen-button-bg-hover: var(--culmen-color-accent-bg-hover);
     --culmen-button-fg: var(--culmen-color-accent-fg);
-    --culmen-button-border: var(--culmen-color-accent-bg);
+    --culmen-button-border: var(--culmen-color-accent-border);
     --culmen-button-height: var(--culmen-size-control-md);
     --culmen-button-padding: var(--culmen-space-4);
 

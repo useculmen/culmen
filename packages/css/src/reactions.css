@@ -73,7 +73,7 @@
     }
 
     &[aria-pressed="true"] {
-      border-color: var(--culmen-color-accent-bg);
+      border-color: var(--culmen-color-accent-border);
       background: var(--culmen-color-accent-subtle);
       color: var(--culmen-color-accent-text);
     }

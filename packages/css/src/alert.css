@@ -48,7 +48,7 @@
 
     &[data-variant="accent"] {
       --culmen-alert-tint: var(--culmen-color-accent-subtle);
-      --culmen-alert-icon: var(--culmen-color-accent-bg);
+      --culmen-alert-icon: var(--culmen-color-accent-border);
     }
 
     &[data-variant="success"] {

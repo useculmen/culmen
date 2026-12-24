@@ -54,7 +54,8 @@
   .culmen-data-table__table[aria-busy]:not(:has(.culmen-data-table__skeleton-row))
     > .culmen-table__head
     .culmen-table__header {
-    box-shadow: inset 0 calc(-2 * var(--culmen-border-width-hairline)) var(--culmen-color-accent-bg);
+    box-shadow: inset 0 calc(-2 * var(--culmen-border-width-hairline))
+      var(--culmen-color-accent-border);
     animation:
       culmen-data-table-busy calc(2 * var(--culmen-duration-loop)) var(--culmen-easing-standard)
         infinite,
@@ -72,7 +73,7 @@
   @keyframes culmen-data-table-busy {
     50% {
       box-shadow: inset 0 calc(-2 * var(--culmen-border-width-hairline))
-        color-mix(in oklab, var(--culmen-color-accent-bg) 40%, transparent);
+        color-mix(in oklab, var(--culmen-color-accent-border) 40%, transparent);
     }
   }
 
@@ -113,6 +114,13 @@
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-color-bg-surface);
     box-shadow: var(--culmen-shadow-overlay);
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
   }
 
   .culmen-data-table__bulk-count {
@@ -189,6 +197,7 @@
     --culmen-checkbox-size: 1.25em;
     --culmen-checkbox-border: var(--culmen-color-border-control);
     --culmen-checkbox-checked-bg: var(--culmen-color-accent-bg);
+    --culmen-checkbox-checked-border: var(--culmen-color-accent-border);
 
     vertical-align: middle;
     cursor: pointer;

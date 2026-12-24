@@ -37,6 +37,13 @@
       opacity var(--culmen-duration-overlay) var(--culmen-easing-standard),
       translate var(--culmen-duration-overlay) var(--culmen-easing-standard);
 
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+
     &:popover-open,
     &[data-open] {
       display: flex;

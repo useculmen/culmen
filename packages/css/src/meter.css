@@ -2,7 +2,7 @@
   .culmen-meter {
     --culmen-meter-height: var(--culmen-space-2);
     --culmen-meter-track: var(--culmen-color-bg-hover);
-    --culmen-meter-indicator: var(--culmen-color-accent-bg);
+    --culmen-meter-indicator: var(--culmen-color-accent-border);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

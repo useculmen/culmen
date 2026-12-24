@@ -49,6 +49,7 @@ export default defineSpec({
     "--culmen-calendar-day-size",
     "--culmen-calendar-day-bg-hover",
     "--culmen-calendar-selected-bg",
+    "--culmen-calendar-selected-border",
     "--culmen-calendar-selected-fg",
     "--culmen-calendar-range-bg",
   ],

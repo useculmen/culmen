@@ -321,7 +321,7 @@
 
   .culmen-flow-canvas__lasso {
     border: var(--culmen-border-width-hairline) solid var(--culmen-color-accent-text);
-    background: color-mix(in oklab, var(--culmen-color-accent-bg) 12%, transparent);
+    background: color-mix(in oklab, var(--culmen-color-accent-border) 12%, transparent);
     pointer-events: none;
   }
 
