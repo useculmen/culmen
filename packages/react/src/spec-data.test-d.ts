@@ -79,6 +79,7 @@ import type resourceTimelineSpec from "@culmen/core/specs/resource-timeline";
 import type schedulerSpec from "@culmen/core/specs/scheduler";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type attachmentsSpec from "@culmen/core/specs/attachments";
+import type aiLabelSpec from "@culmen/core/specs/ai-label";
 import type badgeSpec from "@culmen/core/specs/badge";
 import type codeBlock from "@culmen/core/specs/code-block";
 import type markdownSpec from "@culmen/core/specs/markdown";
@@ -199,6 +200,7 @@ import type { ResourceTimelineProps, ScheduleResource } from "./resource-timelin
 import type { ScheduledEvent, SchedulerProps } from "./scheduler/types.ts";
 import type { FileUploadProps } from "./file-upload/types.ts";
 import type { AttachmentsProps } from "./attachments/types.ts";
+import type { AiLabelProps } from "./ai-label/types.ts";
 import type { BadgeProps } from "./badge/types.ts";
 import type { CodeBlockProps } from "./code-block/types.ts";
 import type { MarkdownProps } from "./markdown/types.ts";
@@ -315,6 +317,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Scheduler: Matches<typeof schedulerSpec, SchedulerProps<ScheduledEvent>>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Attachments: Matches<typeof attachmentsSpec, AttachmentsProps>;
+  AiLabel: Matches<typeof aiLabelSpec, AiLabelProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;
   CodeBlock: Matches<typeof codeBlock, CodeBlockProps>;
   MemoryPanel: Matches<typeof memoryPanel, MemoryPanelProps>;

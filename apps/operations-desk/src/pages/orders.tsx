@@ -1,4 +1,5 @@
 import "@culmen/css/button.css";
+import "@culmen/css/change-review.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/filter-bar.css";
 import "@culmen/css/native-select.css";
@@ -8,6 +9,7 @@ import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
 import { matchesFilters } from "@culmen/core/filter";
 import { Button } from "@culmen/solid/button";
+import { ChangeReview } from "@culmen/solid/change-review";
 import { DataGrid } from "@culmen/solid/data-grid";
 import { FilterBar } from "@culmen/solid/filter-bar";
 import { NativeSelect } from "@culmen/solid/native-select";
@@ -23,7 +25,7 @@ import { filterFields, groupings, savedViews } from "../desk/views.ts";
 import { PageTitle } from "./title.tsx";
 
 export function OrdersPage() {
-  const { orders, view, linkTo } = useContext(DeskContext);
+  const { orders, view, linkTo, assistant } = useContext(DeskContext);
   const linkedColumns = columns.map((column) =>
     column.key === "id"
       ? { ...column, href: ({ id }: Order) => linkTo({ page: "order", id }) }
@@ -77,6 +79,7 @@ export function OrdersPage() {
           </Button>
         </Show>
       </Stack>
+      <ChangeReview staged={assistant.operator.changes} />
       <DataGrid
         aria-label={`Orders, ${view.saved().label}`}
         source={orders.source}

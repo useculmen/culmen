@@ -5,4 +5,6 @@ export const messageFeedMessages = {
   "messageFeed.unread": "New",
   "messageFeed.newMessages": { one: "{count} new message", other: "{count} new messages" },
   "messageFeed.loading": "Loading earlier messages",
+  "messageFeed.loadFailed": "Earlier messages did not load.",
+  "messageFeed.tryAgain": "Try again",
 } as const satisfies MessageGroup;

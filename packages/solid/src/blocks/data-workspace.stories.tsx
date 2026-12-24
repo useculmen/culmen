@@ -21,7 +21,6 @@ import {
   type Operator,
 } from "@culmen/core/engines/bridge";
 import { offerGrid } from "@culmen/core/engines/grid";
-import { isWaiting } from "@culmen/core/engines/operate";
 import { urlFilters, urlSort, urlText } from "@culmen/core/url-state";
 import {
   createEffect,
@@ -47,7 +46,6 @@ import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
-import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import {
@@ -58,7 +56,6 @@ import {
   firstViews,
   groupings,
   openOrders,
-  showChange,
   statusVariant,
   type Arrangement,
   type Order,
@@ -66,6 +63,7 @@ import {
   type SavedView,
   type Shown,
   type Status,
+  viewText,
 } from "@culmen/conformance/samples/data-workspace";
 import { clearHash, hashUrl } from "@culmen/conformance/samples/hash-url";
 
@@ -79,21 +77,6 @@ const columns = orderColumns.map((column): DataGridColumnProps<Order> =>
 );
 
 const edge = "var(--culmen-space-4)";
-
-function AgentChanges(props: { operator: Operator }) {
-  const { changes } = untrack(() => props.operator);
-  const open = createStoreSignal(changes.subscribe, () => changes.changes().filter(isWaiting));
-  return (
-    <Show when={open().length > 0}>
-      <ChangeReview
-        changes={open()}
-        format={showChange}
-        onKeep={(ids) => void changes.keep(ids)}
-        onUndo={(ids) => void changes.undo(ids)}
-      />
-    </Show>
-  );
-}
 
 function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | undefined }) {
   const url = { source: hashUrl };
@@ -156,6 +139,7 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
     const arrangement: AppState<Shown> = {
       key: "view",
       label: "View",
+      text: viewText,
       read: () => ({ view: view().value, ...shown() }),
       write: ({ view: next, ...arranged }) => {
         const saved = views().find(({ value }) => value === next)!;
@@ -257,7 +241,9 @@ function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | 
               </Stack>
             </Show>
           </Stack>
-          <Show when={props.operator}>{(operator) => <AgentChanges operator={operator()} />}</Show>
+          <Show when={props.operator}>
+            {(operator) => <ChangeReview staged={operator().changes} />}
+          </Show>
         </Stack>
         <AppShell.Main
           style={{

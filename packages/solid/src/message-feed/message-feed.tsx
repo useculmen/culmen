@@ -26,11 +26,13 @@ import {
 } from "@culmen/core";
 import type { RunConnection } from "@culmen/core/engines/runs";
 import { arrowDownIcon } from "@culmen/icons";
+import { Button } from "../button/button.tsx";
 import { callHandler } from "../change.ts";
 import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createNotice } from "../speaker.ts";
 import { Spinner } from "../spinner/spinner.tsx";
 
 export interface MessageFeedProps<T> extends Omit<
@@ -47,6 +49,7 @@ export interface MessageFeedProps<T> extends Omit<
   onJump?: ((key: string) => void) | undefined;
   onStartReached?: (() => void) | undefined;
   loading?: boolean;
+  loadFailed?: boolean;
   describe?: ((item: T) => string | undefined) | undefined;
   announce?: boolean;
   estimateSize?: number;
@@ -115,10 +118,32 @@ function Item(props: {
   );
 }
 
+function LoadProblem(props: { loading: boolean; onRetry: (() => void) | undefined }) {
+  const { t } = useMessages(messageFeedMessages);
+  return (
+    <div class="culmen-message-feed__problem">
+      <p class="culmen-message-feed__reason" role="status" ref={createNotice()}>
+        {t(props.loading ? "messageFeed.loading" : "messageFeed.loadFailed")}
+      </p>
+      <Show when={props.onRetry}>
+        <Button
+          class="culmen-message-feed__retry"
+          variant="outline"
+          size="sm"
+          loading={props.loading}
+          onClick={() => props.onRetry?.()}
+        >
+          {t("messageFeed.tryAgain")}
+        </Button>
+      </Show>
+    </div>
+  );
+}
+
 export function MessageFeed<T>(props: MessageFeedProps<T>) {
   const { t, locale } = useMessages(messageFeedMessages);
   const merged = merge(
-    { estimateSize: 96, overscan: 4, loading: false, announce: true } as const,
+    { estimateSize: 96, overscan: 4, loading: false, loadFailed: false, announce: true } as const,
     props,
   );
   const rest = omit(
@@ -132,6 +157,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     "onJump",
     "onStartReached",
     "loading",
+    "loadFailed",
     "describe",
     "announce",
     "estimateSize",
@@ -222,14 +248,23 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     if (viewport.scrollTop + shift < size) reachStart();
   };
 
+  const startReached = createMemo(() => merged.onStartReached);
   let reached: string | undefined;
   const reachStart = () => {
     const first = untrack(keys)[0];
-    const ask = untrack(() => (merged.loading ? undefined : merged.onStartReached));
+    const ask = untrack(() => (merged.loading || merged.loadFailed ? undefined : startReached()));
     if (first === undefined || first === reached || !ask) return;
     reached = first;
     ask();
   };
+
+  const retry = () => {
+    reached = untrack(keys)[0];
+    startReached()?.();
+  };
+  const hasProblem = createMemo<boolean>(
+    (had) => merged.loadFailed || (had === true && merged.loading),
+  );
 
   createEffect(
     () => merged.loading,
@@ -412,6 +447,22 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     },
   );
 
+  createEffect(
+    () => {
+      const focused = viewport?.ownerDocument.activeElement;
+      return (
+        !(hasProblem() && startReached()) &&
+        !!focused?.closest(".culmen-message-feed__retry") &&
+        viewport.parentElement!.contains(focused)
+      );
+    },
+    (isLost) => {
+      if (!isLost) return;
+      const key = untrack(() => (merged.describe ? stop() : undefined));
+      ((key !== undefined && elementOf(key)) || viewport).focus({ preventScroll: true });
+    },
+  );
+
   let last = untrack(() => keys().at(-1));
   createEffect(
     () => {
@@ -471,6 +522,9 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
       class={["culmen-conversation", "culmen-message-feed", merged.class]}
       data-scrolled-away={away() ? "" : undefined}
     >
+      <Show when={hasProblem()}>
+        <LoadProblem loading={merged.loading} onRetry={startReached() && retry} />
+      </Show>
       <div
         {...rest}
         ref={viewport}
@@ -560,7 +614,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           </For>
         </div>
       </div>
-      <Show when={merged.loading}>
+      <Show when={merged.loading && !hasProblem()}>
         <div class="culmen-message-feed__loading">
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>

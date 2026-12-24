@@ -9,48 +9,73 @@ import { userEvent } from "vitest/browser";
 import { mountWith } from "../story-support/mount.tsx";
 import { MessageFeed } from "./message-feed.tsx";
 
-describeMessageFeed(({ class: className, turns, jumpTo, loading = false, ...props }, container) => {
-  let given: { turns: Turn[]; jumpTo: string | undefined; loading: boolean } = {
-    turns: turns.map((text, index) => ({ id: String(index), text })),
-    jumpTo,
-    loading,
-  };
-  const { dispose, set } = mountWith(
-    given,
-    (now) => (
-      <MessageFeed
-        {...props}
-        className={className}
-        items={now.turns}
-        itemKey={(turn) => turn.id}
-        jumpTo={now.jumpTo}
-        loading={now.loading}
-      >
-        {(turn) => <p style={{ margin: 0 }}>{turn.text}</p>}
-      </MessageFeed>
-    ),
+describeMessageFeed(
+  (
+    {
+      class: className,
+      turns,
+      jumpTo,
+      loading = false,
+      loadFailed = false,
+      onStartReached,
+      ...props
+    },
     container,
-  );
-  const change = async (next: Partial<typeof given>) => {
-    given = { ...given, ...next };
-    set(given);
-  };
-  return {
-    dispose,
-    append: (text) => change({ turns: [...given.turns, { id: String(given.turns.length), text }] }),
-    prepend: (texts) =>
-      change({
-        turns: [
-          ...texts.map((text, index) => ({ id: `${given.turns.length} ${index}`, text })),
-          ...given.turns,
-        ],
-      }),
-    rewriteLast: (text) =>
-      change({ turns: [...given.turns.slice(0, -1), { ...given.turns.at(-1)!, text }] }),
-    setLoading: (next) => change({ loading: next }),
-    jumpTo: (key) => change({ jumpTo: key }),
-  };
-});
+  ) => {
+    let given: {
+      turns: Turn[];
+      jumpTo: string | undefined;
+      loading: boolean;
+      loadFailed: boolean;
+      onStartReached: (() => void) | undefined;
+    } = {
+      turns: turns.map((text, index) => ({ id: String(index), text })),
+      jumpTo,
+      loading,
+      loadFailed,
+      onStartReached,
+    };
+    const { dispose, set } = mountWith(
+      given,
+      (now) => (
+        <MessageFeed
+          {...props}
+          className={className}
+          items={now.turns}
+          itemKey={(turn) => turn.id}
+          jumpTo={now.jumpTo}
+          loading={now.loading}
+          loadFailed={now.loadFailed}
+          onStartReached={now.onStartReached}
+        >
+          {(turn) => <p style={{ margin: 0 }}>{turn.text}</p>}
+        </MessageFeed>
+      ),
+      container,
+    );
+    const change = async (next: Partial<typeof given>) => {
+      given = { ...given, ...next };
+      set(given);
+    };
+    return {
+      dispose,
+      append: (text) =>
+        change({ turns: [...given.turns, { id: String(given.turns.length), text }] }),
+      prepend: (texts) =>
+        change({
+          turns: [
+            ...texts.map((text, index) => ({ id: `${given.turns.length} ${index}`, text })),
+            ...given.turns,
+          ],
+        }),
+      rewriteLast: (text) =>
+        change({ turns: [...given.turns.slice(0, -1), { ...given.turns.at(-1)!, text }] }),
+      setLoading: (next, failed = false) => change({ loading: next, loadFailed: failed }),
+      stopAsking: () => change({ onStartReached: undefined }),
+      jumpTo: (key) => change({ jumpTo: key }),
+    };
+  },
+);
 
 const many = Array.from({ length: 200 }, (_, index) => ({
   id: String(index),

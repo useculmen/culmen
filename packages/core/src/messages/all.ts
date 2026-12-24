@@ -1,4 +1,5 @@
 export * from "./a2ui-surface.ts";
+export * from "./ai-label.ts";
 export * from "./agent-presence.ts";
 export * from "./agent-status.ts";
 export * from "./alert.ts";

@@ -17,6 +17,7 @@ export interface MessageFeedContract {
   onJump?: (key: string) => void;
   onStartReached?: () => void;
   loading?: boolean;
+  loadFailed?: boolean;
   announce?: boolean;
 }
 
@@ -33,7 +34,8 @@ export type Render = (
   prepend: (texts: readonly string[]) => Promise<void>;
   jumpTo: (key: string | undefined) => Promise<void>;
   rewriteLast: (text: string) => Promise<void>;
-  setLoading: (loading: boolean) => Promise<void>;
+  setLoading: (loading: boolean, loadFailed?: boolean) => Promise<void>;
+  stopAsking: () => Promise<void>;
   dispose: () => void;
 };
 
@@ -71,6 +73,7 @@ export const renderMessageFeedMarkup: Render = (
     jumpTo: async () => {},
     rewriteLast: async () => {},
     setLoading: async () => {},
+    stopAsking: async () => {},
   };
 };
 
@@ -479,6 +482,68 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
       expect(asked).toBe(2);
     });
 
+    test("says that older messages did not load, and asks again only when told to", async () => {
+      let asked = 0;
+      const { root, viewport, setLoading } = await mount({ onStartReached: () => (asked += 1) });
+      const line = () => root.querySelector(".culmen-message-feed__problem");
+      const nudge = async (top: number) => {
+        viewport.scrollTop = top;
+        await settle();
+      };
+      await nudge(0);
+      await setLoading(true);
+      expect(line()).toBe(null);
+      await setLoading(false, true);
+      expect(line()!.querySelector("[role=status]")!.textContent).toBe(
+        "Earlier messages did not load.",
+      );
+      await nudge(20);
+      await nudge(0);
+      expect(asked).toBe(1);
+      line()!.querySelector("button")!.click();
+      expect(asked).toBe(2);
+    });
+
+    test.each([
+      ["to the log", undefined],
+      ["to a message", say],
+    ])("keeps the focus on Try again while it loads, and then moves it %s", async (_, sayTurn) => {
+      const { root, viewport, setLoading, prepend } = await mount({
+        turns: short,
+        loadFailed: true,
+        onStartReached: () => {},
+        ...(sayTurn && { describe: sayTurn }),
+      });
+      const retry = root.querySelector<HTMLElement>(".culmen-message-feed__retry")!;
+      retry.focus();
+      await setLoading(true);
+      expect(document.activeElement).toBe(retry);
+      expect(retry.getAttribute("aria-disabled")).toBe("true");
+      expect(root.querySelectorAll(".culmen-spinner").length).toBe(0);
+      await prepend(["Older"]);
+      await setLoading(false);
+      expect(retry.isConnected).toBe(false);
+      const active = document.activeElement!;
+      expect(viewport.contains(active)).toBe(true);
+      expect(active === viewport).toBe(sayTurn === undefined);
+    });
+
+    test("moves the focus to the log when the app stops offering to try again", async () => {
+      const { root, viewport, stopAsking } = await mount({
+        loadFailed: true,
+        onStartReached: () => {},
+      });
+      root.querySelector<HTMLElement>(".culmen-message-feed__retry")!.focus();
+      await stopAsking();
+      expect(root.querySelector(".culmen-message-feed__problem")).not.toBe(null);
+      expect(document.activeElement).toBe(viewport);
+    });
+
+    test("offers no button to try again when the app cannot load more", async () => {
+      const { root } = await mount({ loadFailed: true });
+      expect(root.querySelector(".culmen-message-feed__problem button")).toBe(null);
+    });
+
     test("jumps to the same message again once the app has cleared the jump", async () => {
       const done: string[] = [];
       const { viewport, jumpTo, prepend } = await mount({ onJump: (key) => done.push(key) });
@@ -511,11 +576,12 @@ export function describeMessageFeed(render: Render, { scripted = true } = {}) {
       expect(root.querySelector(".culmen-live-region")!.textContent).toBe("");
     });
 
-    test("passes axe with every part for people", async () => {
+    test.each(["loading", "loadFailed"])("passes axe with every part and %s", async (state) => {
       await mount({
         turns: short,
         describe: say,
-        loading: true,
+        [state]: true,
+        onStartReached: () => {},
         time: () => new Date(2020, 0, 1),
         unreadFrom: "59",
       });

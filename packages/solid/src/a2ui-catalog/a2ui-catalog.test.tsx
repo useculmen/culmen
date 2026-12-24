@@ -76,6 +76,8 @@ test("draws every component that the catalog lists, with the children its spec n
     expect([name, entry.slots ?? []]).toEqual([name, slots[name]]);
 });
 
+const textOf = (name: string) => (name === "AiLabel" ? "Written by AI" : "Seat");
+
 const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
 
 test.each(listed)("draws %s from an agent's description", async (name) => {
@@ -86,7 +88,7 @@ test.each(listed)("draws %s from an agent's description", async (name) => {
     expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
   else if (pictures.includes(name))
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
-  else expect(container.textContent).toContain("Seat");
+  else expect(container.textContent).toContain(textOf(name));
 });
 
 test.each(listed)("draws %s when its data arrives late", async (name) => {
@@ -108,7 +110,7 @@ test.each(listed)("draws %s when its data arrives late", async (name) => {
     expect(container.querySelector("[role=img]")!.getAttribute("aria-label")).toBe("Seat");
   else if (name === "IconButton")
     expect(container.querySelector("button")!.getAttribute("aria-label")).toBe("Seat");
-  else if (name !== "Separator") expect(container.textContent).toContain("Seat");
+  else if (name !== "Separator") expect(container.textContent).toContain(textOf(name));
 });
 
 test("keeps a child up to date after the parent around it has changed", async () => {

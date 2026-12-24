@@ -24,13 +24,8 @@ import {
 } from "@culmen/conformance/samples/form";
 import { blocks } from "@culmen/core";
 import { connectWebMcp } from "@culmen/core/adapters/webmcp";
-import {
-  createOperator,
-  defineAction,
-  type AppState,
-  type Operator,
-} from "@culmen/core/engines/bridge";
-import { isWaiting, type StagedChange } from "@culmen/core/engines/operate";
+import { createOperator, defineAction, type AppState } from "@culmen/core/engines/bridge";
+import type { StagedChanges } from "@culmen/core/engines/operate";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApprovalRequest } from "../approval-request/approval-request.tsx";
@@ -232,7 +227,7 @@ interface FormState {
   errors: readonly { field: string; message: string }[];
   sent: boolean;
   asked: readonly Request[];
-  open: readonly StagedChange[];
+  agentChanges: StagedChanges | undefined;
 }
 
 const createRequestForm = () => {
@@ -243,9 +238,8 @@ const createRequestForm = () => {
     errors: [],
     sent: false,
     asked: [],
-    open: [],
+    agentChanges: undefined,
   };
-  let operator: Operator | undefined;
   const set = (next: Partial<FormState>) => {
     state = { ...state, ...next };
     for (const listener of listeners) listener();
@@ -299,15 +293,12 @@ const createRequestForm = () => {
       else set({ current: current + 1 });
     },
     back: () => set({ errors: [], current: state.current - 1 }),
-    keep: (ids: readonly string[]) => void operator!.changes.keep(ids),
-    undo: (ids: readonly string[]) => void operator!.changes.undo(ids),
     connect: () => {
       const made = createOperator({
         allow: ({ confirm }, { signal }) => confirm === undefined || ask(confirm, signal),
       });
       const { changes, offer, destroy } = made;
-      operator = made;
-      changes.subscribe(() => set({ open: changes.changes().filter(isWaiting) }));
+      set({ agentChanges: changes });
       offer({
         readRequest: defineAction(readRequest, () => ({
           answers: state.given,
@@ -378,9 +369,8 @@ function Asked({ form }: FormProps) {
 }
 
 function Changes({ form }: FormProps) {
-  const open = useForm(form, (state) => state.open);
-  if (open.length === 0) return null;
-  return <ChangeReview changes={open} onKeep={form.keep} onUndo={form.undo} />;
+  const staged = useForm(form, (state) => state.agentChanges);
+  return staged && <ChangeReview staged={staged} />;
 }
 
 function Errors({ form }: FormProps) {

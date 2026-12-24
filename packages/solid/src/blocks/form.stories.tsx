@@ -30,7 +30,6 @@ import {
   type AppState,
   type Operator,
 } from "@culmen/core/engines/bridge";
-import { isWaiting, type StagedChange } from "@culmen/core/engines/operate";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -238,7 +237,6 @@ function RequestForAgents() {
   const [errors, setErrors] = createSignal<{ field: string; message: string }[]>([]);
   const [sent, setSent] = createSignal(false);
   const [asked, setAsked] = createSignal<readonly Request[]>([]);
-  const [open, setOpen] = createSignal<readonly StagedChange[]>([]);
 
   const answer = (field: Answer, value: string) => setGiven((all) => ({ ...all, [field]: value }));
   const problems = (among: readonly Answer[]) =>
@@ -285,9 +283,8 @@ function RequestForAgents() {
     const made = createOperator({
       allow: ({ confirm }, { signal }) => confirm === undefined || ask(confirm, signal),
     });
-    const { changes, offer, destroy } = made;
+    const { offer, destroy } = made;
     setOperator(() => made);
-    changes.subscribe(() => setOpen(changes.changes().filter(isWaiting)));
     offer({
       readRequest: defineAction(readRequest, () => ({
         answers: given(),
@@ -343,13 +340,7 @@ function RequestForAgents() {
           </ApprovalRequest>
         )}
       </Show>
-      <Show when={open().length > 0}>
-        <ChangeReview
-          changes={open()}
-          onKeep={(ids) => void operator()!.changes.keep(ids)}
-          onUndo={(ids) => void operator()!.changes.undo(ids)}
-        />
-      </Show>
+      <Show when={operator()}>{(made) => <ChangeReview staged={made().changes} />}</Show>
       <Show when={errors().length > 0}>
         <ErrorSummary errors={errors()} />
       </Show>

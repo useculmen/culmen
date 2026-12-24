@@ -48,9 +48,12 @@ export type WriteResult =
   | { status: "conflict"; current: unknown; version?: string }
   | { status: "rejected"; message: string };
 
+export type ChangeText = (value: unknown, change: StagedChange) => string | undefined;
+
 export interface StagedChangesOptions {
   write: (writes: readonly ChangeWrite[]) => Promise<readonly WriteResult[]>;
   equal?: (a: unknown, b: unknown) => boolean;
+  text?: ChangeText;
   now?: () => number;
 }
 
@@ -61,6 +64,7 @@ export interface StagedChanges {
   undo: (ids: readonly string[]) => Promise<readonly StagedChange[]>;
   changes: () => readonly StagedChange[];
   waitingAt: (target: string, key: string) => StagedChange | undefined;
+  text: ChangeText;
   clear: () => void;
   subscribe: (listener: (cells: readonly ChangeCell[]) => void) => () => void;
 }
@@ -155,6 +159,7 @@ export const isWaiting = ({ status, covered }: StagedChange) => status === "open
 export function createStagedChanges({
   write,
   equal = sameValue,
+  text = () => undefined,
   now = Date.now,
 }: StagedChangesOptions): StagedChanges {
   const cells = new Map<string, Cell>();
@@ -370,6 +375,7 @@ export function createStagedChanges({
   };
 
   return {
+    text,
     stage: (changes) => addAll(changes, false),
     record: (changes) => addAll(changes, true),
     keep: (ids) => settle(ids, "keep"),

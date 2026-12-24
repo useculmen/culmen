@@ -6,11 +6,10 @@ import type { StagedChanges } from "../operate/index.ts";
 import { gridActions } from "./actions.ts";
 import { cellValue, columnOptions, columnType, readCell, type GridTranslate } from "./columns.ts";
 import type { RowSource } from "./source.ts";
-import type { GridColumn, GridView } from "./view.ts";
+import { arrangementOf, type GridArrangement } from "./view-text.ts";
+import type { GridColumn } from "./view.ts";
 
-type Arrangement = Pick<GridView, "filters" | "sorts" | "groupBy">;
-
-export interface GridOffer<T extends object, V extends Arrangement> {
+export interface GridOffer<T extends object, V extends GridArrangement> {
   source: RowSource<T>;
   columns: readonly GridColumn<T>[];
   staged: StagedChanges;
@@ -33,13 +32,7 @@ const keyOf = <T extends object>(columns: readonly GridColumn<T>[]) => ({
   holds: `The key of the column. ${columns.map(about).join(", ")}`,
 });
 
-const arrangementOf = ({ filters, sorts, groupBy }: Arrangement): Arrangement => ({
-  filters,
-  sorts,
-  groupBy,
-});
-
-export const offerGrid = <T extends object, V extends Arrangement>({
+export const offerGrid = <T extends object, V extends GridArrangement>({
   source,
   columns,
   staged,

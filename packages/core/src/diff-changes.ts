@@ -1,3 +1,4 @@
+import { announce, readableText } from "./announce.ts";
 import type { StagedChange } from "./engines/operate/index.ts";
 import type { Translate } from "./messages.ts";
 
@@ -73,6 +74,16 @@ export const changesAfter = (
 };
 
 export type ChangeDecision = "undo" | "keep";
+
+export const announceTitle = (review: Element): void => {
+  const title = review.querySelector<HTMLElement>("[role='status']")!;
+  announce(readableText(title), { topic: title, from: title });
+};
+
+export const whenFocusLeaves = (root: Element, from: Element, run: () => void): void =>
+  queueMicrotask(() => {
+    if (from.isConnected && !root.contains(root.ownerDocument.activeElement)) run();
+  });
 
 export function createChangeFocus() {
   let decided:

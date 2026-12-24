@@ -168,6 +168,7 @@ export function createOperator({
   };
 
   const changes = createStagedChanges({
+    text: (value, change) => offers.text(value, change),
     write: async (writes) => {
       const release = await takeTurn();
       try {

@@ -1,17 +1,13 @@
-import { translate } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
 import {
   createMemoryRows,
+  gridViewText,
   writeToRows,
   type GridColumn,
   type GridView,
 } from "@culmen/core/engines/grid";
-import {
-  createStagedChanges,
-  showChangeValue,
-  type StagedChange,
-} from "@culmen/core/engines/operate";
-import { filterText, type FilterField, type GridFilter } from "@culmen/core/filter";
+import { createStagedChanges } from "@culmen/core/engines/operate";
+import { type FilterField, type GridFilter } from "@culmen/core/filter";
 import { urlFilters, urlSort, type UrlCodec } from "@culmen/core/url-state";
 
 export const statusVariant = {
@@ -207,25 +203,4 @@ export interface Shown extends Arrangement {
   view: string;
 }
 
-const columnLabel = (key: string) => columns.find((column) => column.key === key)?.header ?? key;
-
-const showFilter = (filter: GridFilter) => {
-  const { type, options } = columns.find(({ key }) => key === filter.key)!;
-  const field = { key: filter.key, label: columnLabel(filter.key), type, options };
-  return filterText(filter, field as FilterField, translate, "en-US");
-};
-
-const showView = ({ view, ...arrangement }: Shown) => {
-  const saved = firstViews.find(({ value }) => value === view)!;
-  if (arrangementKey(arrangement) === arrangementKey(saved)) return saved.label;
-  const [sort] = arrangement.sorts;
-  const parts = [
-    ...arrangement.filters.map(showFilter),
-    ...(sort ? [`${columnLabel(sort.key)} ${sort.direction}`] : []),
-    ...groupings.filter(({ value }) => value === arrangement.groupBy).map(({ label }) => label),
-  ];
-  return `${saved.label}, changed: ${parts.join(", ")}`;
-};
-
-export const showChange = (value: unknown, { target }: StagedChange) =>
-  target === "app" ? showView(value as Shown) : showChangeValue(value, translate);
+export const viewText = gridViewText(columns, { views: firstViews });

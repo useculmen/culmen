@@ -158,6 +158,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Avatar: {
     load: () => Promise.all([import("@culmen/core/specs/avatar"), import("../avatar/avatar.tsx")]),
   },
+  AiLabel: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/ai-label"), import("../ai-label/ai-label.tsx")]),
+  },
   Badge: {
     load: () => Promise.all([import("@culmen/core/specs/badge"), import("../badge/badge.tsx")]),
   },

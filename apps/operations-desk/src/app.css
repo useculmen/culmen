@@ -39,9 +39,14 @@ body {
 }
 
 .orders {
-  display: grid;
-  grid-template: auto auto minmax(18rem, 1fr) / minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--culmen-space-3);
+}
+
+.orders > :last-child {
+  flex: 1 0 18rem;
+  min-block-size: 0;
 }
 
 .filters {

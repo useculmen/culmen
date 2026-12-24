@@ -1,6 +1,6 @@
 import "@culmen/css/change-review.css";
 import { changeReviewFixture, describeChangeReview } from "@culmen/conformance/change-review";
-import type { ChangeDetails } from "@culmen/core";
+import { sharedAnnouncer, type ChangeDetails } from "@culmen/core";
 import {
   createStagedChanges,
   type StagedChange,
@@ -32,7 +32,9 @@ let dispose = () => {};
 
 afterEach(() => dispose());
 
-const mount = (props: Partial<ChangeReviewProps>) => {
+const mount = (
+  props: Pick<ChangeReviewProps, "format"> & { changes?: readonly StagedChange[] },
+) => {
   const onKeep = vi.fn();
   const onUndo = vi.fn();
   dispose = mountView(
@@ -125,24 +127,9 @@ const change = (label: string) =>
   ({ target: label, key: "value", label, before: 1, after: 2, by }) as const;
 
 const live = (write: StagedChangesOptions["write"], ...labels: string[]) => {
-  const staged = createStagedChanges({ write });
+  const staged = createStagedChanges({ write, text: (value) => `${String(value)} of 9` });
   staged.record(labels.map(change));
-  const changing = mountWith(
-    staged.changes(),
-    (changes) => (
-      <ChangeReview
-        changes={changes}
-        onKeep={(ids) => void staged.keep(ids)}
-        onUndo={(ids) => void staged.undo(ids)}
-      />
-    ),
-    document.body,
-  );
-  const stop = staged.subscribe(() => changing.set(staged.changes()));
-  dispose = () => {
-    stop();
-    changing.dispose();
-  };
+  dispose = mountView(<ChangeReview staged={staged} />, document.body);
   return staged;
 };
 
@@ -243,4 +230,39 @@ test("moves on after a decision when equal data arrives before the answer", asyn
   shown.set(changes.slice(1));
   await expect.element(undo("B")).toHaveFocus();
   shown.dispose();
+});
+
+test("a review of staged changes is on the page only while a change waits or it has the focus", async () => {
+  using say = vi.spyOn(sharedAnnouncer(), "say");
+  const staged = live(async (writes) => writes.map(() => ({ status: "saved" })));
+  const region = page.getByRole("region");
+  await expect.element(region).not.toBeInTheDocument();
+  staged.stage([{ ...change("Seats"), by: { kind: "person", id: "me" } }]);
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+  await expect.element(region).not.toBeInTheDocument();
+  staged.record([change("Name"), { ...change("Seats"), by: { kind: "person", id: "me" } }]);
+  await expect.element(region.getByRole("insertion")).toHaveTextContent("2 of 9");
+  await expect
+    .poll(() => say)
+    .toHaveBeenCalledWith(expect.stringContaining("1 change to review"), expect.anything());
+  await userEvent.click(undo("Name"));
+  await expect.element(page.getByText("Nothing left to review")).toBeVisible();
+  await expect.element(region).toHaveFocus();
+  (document.activeElement as HTMLElement).blur();
+  await expect.element(region).not.toBeInTheDocument();
+});
+
+test("keeps the focus in a review of staged changes when the app takes the last change over", async () => {
+  const staged = live(async () => [], "Name");
+  undo("Name").element().focus();
+  staged.record([{ ...change("Name"), before: 2, after: 3, by: { kind: "app", id: "app" } }]);
+  await expect.element(page.getByText("Nothing left to review")).toBeVisible();
+  await expect.element(page.getByRole("region")).toHaveFocus();
+});
+
+test("a decision made without the focus leaves no empty review behind", async () => {
+  live(async (writes) => writes.map(() => ({ status: "saved" })), "Name");
+  (undo("Name").element() as HTMLElement).click();
+  await expect.element(page.getByRole("region")).not.toBeInTheDocument();
 });
