@@ -11,3 +11,4 @@ export {
   type StepLink,
 } from "./contract.ts";
 export * from "./arrange.ts";
+export * from "./view.ts";
