@@ -1,4 +1,12 @@
-import type { CommentThread, FileChange, MessagePart, RunRow, RunTimelineRow } from "@culmen/core";
+import { groupedCalls } from "@culmen/conformance/samples/tool-call-group";
+import type {
+  CommentThread,
+  FileChange,
+  GroupedToolCall,
+  MessagePart,
+  RunRow,
+  RunTimelineRow,
+} from "@culmen/core";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -28,6 +36,7 @@ import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
+import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
 import "@culmen/css/color-picker.css";
@@ -257,6 +266,16 @@ test("TagsInput draws only the tag that is new", async () => {
   ));
   expect(timesDrawn(await set(["Red", "Green"]), "TagsInput", "Tag")).toEqual([1, 0]);
   expect(timesDrawn(await set(["Red", "Green", "Blue"]), "Tag")).toEqual([1]);
+});
+
+const drawCall = ({ tool }: GroupedToolCall) => <p>{tool}</p>;
+
+test("ToolCallGroup draws only the call that changed", async () => {
+  const set = await show(groupedCalls("done", "running"), (calls) => (
+    <ToolCallGroup calls={calls}>{drawCall}</ToolCallGroup>
+  ));
+  expect(timesDrawn(await set(groupedCalls("done", "running")), "Call")).toEqual([0]);
+  expect(timesDrawn(await set(groupedCalls("done", "failed")), "Call")).toEqual([1]);
 });
 
 const events = (last: string) =>
