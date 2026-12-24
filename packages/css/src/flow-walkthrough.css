@@ -1,0 +1,324 @@
+@import "./button.css";
+@import "./icon.css";
+@import "./stepper.css";
+
+@layer culmen.components {
+  .culmen-flow-walkthrough {
+    --culmen-flow-walkthrough-size: 35rem;
+    --culmen-flow-walkthrough-line: var(--culmen-color-border-control);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    border-radius: calc(2 * var(--culmen-radius-control));
+    background: var(--culmen-color-bg-surface);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    container-type: inline-size;
+  }
+
+  :where(.culmen-flow-walkthrough) :where(p, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .culmen-flow-walkthrough__stages {
+    padding: var(--culmen-space-4);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+
+    @container (inline-size < 40rem) {
+      display: none;
+    }
+  }
+
+  .culmen-flow-walkthrough__view {
+    position: relative;
+    block-size: var(--culmen-flow-walkthrough-size);
+    overflow: clip;
+    direction: ltr;
+    background: radial-gradient(
+        circle at center,
+        var(--culmen-color-border-default) 1px,
+        transparent 1.5px
+      )
+      0 0 / 1.375rem 1.375rem var(--culmen-color-bg-canvas);
+
+    @container (inline-size < 40rem) {
+      .culmen-flow-walkthrough[data-view="flow"] > & {
+        overflow: hidden auto;
+      }
+    }
+  }
+
+  .culmen-flow-walkthrough__world {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      .culmen-flow-walkthrough:not([data-view="flow"]) > * > &:not([data-still]) {
+        transition: transform 0.95s 0.2s cubic-bezier(0.45, 0, 0.2, 1);
+      }
+    }
+  }
+
+  .culmen-flow-walkthrough__stage {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--culmen-border-width-hairline) solid
+      color-mix(in oklab, var(--culmen-color-accent-bg) 25%, transparent);
+    border-radius: 1.75rem;
+    background: color-mix(in oklab, var(--culmen-color-accent-bg) 7%, transparent);
+  }
+
+  .culmen-flow-walkthrough__stage-name {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 1.75rem;
+    color: var(--culmen-color-accent-text);
+    font-size: var(--culmen-font-size-500);
+    font-weight: var(--culmen-font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  .culmen-flow-walkthrough__links {
+    position: absolute;
+    inset: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+
+  .culmen-flow-walkthrough__line {
+    fill: none;
+    stroke: var(--culmen-flow-walkthrough-line);
+    stroke-width: 0.1875rem;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .culmen-flow-walkthrough__line[data-lit] {
+    stroke: var(--culmen-color-accent-text);
+
+    .culmen-flow-walkthrough[data-view="flow"] & {
+      stroke-width: 0.375rem;
+    }
+  }
+
+  .culmen-flow-walkthrough__line[data-quiet] {
+    opacity: 0.3;
+  }
+
+  .culmen-flow-walkthrough__steps {
+    list-style: none;
+  }
+
+  .culmen-flow-walkthrough__step {
+    position: absolute;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    outline: 2px solid var(--culmen-color-border-default);
+    border-radius: calc(2 * var(--culmen-radius-control));
+    background: var(--culmen-color-bg-surface);
+
+    &[data-current] {
+      outline-color: var(--culmen-color-accent-text);
+    }
+  }
+
+  [dir="rtl"]
+    :is(
+      .culmen-flow-walkthrough__title,
+      .culmen-flow-walkthrough__screen,
+      .culmen-flow-walkthrough__text,
+      .culmen-flow-walkthrough__label
+    ) {
+    direction: rtl;
+  }
+
+  .culmen-flow-walkthrough__title {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    box-sizing: border-box;
+    block-size: 3rem;
+    padding-inline: var(--culmen-space-4);
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-flow-walkthrough__number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: var(--culmen-color-accent-bg);
+    color: var(--culmen-color-accent-fg);
+    font-size: var(--culmen-font-size-100);
+  }
+
+  .culmen-flow-walkthrough__hint {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-flow-walkthrough__screen {
+    grid-row: 2;
+    overflow: clip;
+    user-select: none;
+
+    .culmen-flow-walkthrough[data-shape="landscape"] & {
+      inline-size: 200%;
+      block-size: 200%;
+      scale: 0.5;
+      transform-origin: 0 0;
+    }
+  }
+
+  .culmen-flow-walkthrough__image {
+    grid-row: 2;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: top;
+  }
+
+  :is(.culmen-flow-walkthrough__screen, .culmen-flow-walkthrough__image) {
+    [data-quiet] > & {
+      opacity: 0.45;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 0.4s;
+    }
+  }
+
+  .culmen-flow-walkthrough__text {
+    grid-row: 2;
+    display: grid;
+    align-content: start;
+    gap: var(--culmen-space-2);
+    padding: var(--culmen-space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-flow-walkthrough__count {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-flow-walkthrough__choose {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 0.25rem solid var(--culmen-color-focus-ring);
+      outline-offset: -0.25rem;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, var(--culmen-color-accent-bg) 6%, transparent);
+      }
+    }
+
+    &:active {
+      background: color-mix(in oklab, var(--culmen-color-accent-bg) 12%, transparent);
+    }
+  }
+
+  .culmen-flow-walkthrough__label {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding-block: var(--culmen-space-1);
+    padding-inline: var(--culmen-space-3);
+    outline: 2px solid var(--culmen-flow-walkthrough-line);
+    border-radius: 2rem;
+    background: var(--culmen-color-bg-surface);
+    font-size: var(--culmen-font-size-400);
+    font-weight: var(--culmen-font-weight-semibold);
+    white-space: nowrap;
+    pointer-events: none;
+
+    &[data-lit] {
+      outline-color: transparent;
+      background: var(--culmen-color-accent-bg);
+      color: var(--culmen-color-accent-fg);
+    }
+
+    &[data-quiet] {
+      opacity: 0.35;
+    }
+  }
+
+  .culmen-flow-walkthrough__traveler {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 50%;
+    background: var(--culmen-color-accent-text);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .culmen-flow-walkthrough__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-4);
+    padding: var(--culmen-space-4);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
+  }
+
+  .culmen-flow-walkthrough__caption {
+    flex: 1 1 18rem;
+    min-block-size: 5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-flow-walkthrough__place {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-flow-walkthrough__name {
+    font-size: var(--culmen-font-size-400);
+    font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-flow-walkthrough__description {
+    color: var(--culmen-color-fg-muted);
+  }
+
+  .culmen-flow-walkthrough__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+}

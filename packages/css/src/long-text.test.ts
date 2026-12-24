@@ -39,6 +39,7 @@ const freeText = {
   "flow-canvas": ".culmen-flow-canvas__node:first-of-type .culmen-flow-canvas__handle",
   handoff: ".culmen-handoff__title, .culmen-handoff__from, .culmen-handoff__detail",
   gantt: ".culmen-gantt__name",
+  "flow-walkthrough": ".culmen-flow-walkthrough__name, .culmen-flow-walkthrough__title",
   funnel: ".culmen-funnel__label",
   heading: ".culmen-heading",
   highlight: ".culmen-highlight__mark",

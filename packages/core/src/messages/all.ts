@@ -90,3 +90,4 @@ export * from "./media-viewer.ts";
 export * from "./message-feed.ts";
 export * from "./message.ts";
 export * from "./scope-switcher.ts";
+export * from "./flow-walkthrough.ts";
