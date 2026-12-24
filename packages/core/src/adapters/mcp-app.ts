@@ -1,3 +1,5 @@
+import { isWebDomain } from "../web-domain.ts";
+
 export const mcpAppVersion = "2026-01-26";
 
 export type McpAppFields = Readonly<Record<string, unknown>>;
@@ -72,8 +74,6 @@ export interface McpAppHost {
 const isRecord = (value: unknown): value is McpAppFields =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const domain = /^(?:https|wss):\/\/(?:\*\.)?[a-z\d-]+(?:\.[a-z\d-]+)*(?::\d{1,5})?$/i;
-
 const policyKeys = ["connectDomains", "resourceDomains", "frameDomains", "baseUriDomains"] as const;
 
 export const mcpAppPolicy = (policy: unknown): McpAppPolicy => {
@@ -81,12 +81,7 @@ export const mcpAppPolicy = (policy: unknown): McpAppPolicy => {
   return Object.fromEntries(
     policyKeys.map((key) => {
       const domains: unknown = given[key];
-      return [
-        key,
-        (Array.isArray(domains) ? domains : []).filter(
-          (item) => typeof item === "string" && domain.test(item),
-        ),
-      ];
+      return [key, (Array.isArray(domains) ? domains : []).filter(isWebDomain)];
     }),
   );
 };

@@ -16,7 +16,7 @@ const markup = /^[^,;]*[/+](?:x?html|xml)\b/i;
 
 const base = "https://page.invalid";
 
-const safeUrl = (url: unknown) => {
+export const safeUrl = (url: unknown) => {
   if (typeof url !== "string" || !URL.canParse(url, base)) return undefined;
   const parsed = new URL(url, base);
   if (!protocols.has(parsed.protocol)) return undefined;
