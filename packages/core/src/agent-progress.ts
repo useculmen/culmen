@@ -8,6 +8,7 @@ import {
   successIcon,
   type IconDrawing,
 } from "@culmen/icons";
+import type { UndoState } from "./undo-deadline.ts";
 
 export interface QuestionOption {
   value: string;
@@ -26,10 +27,12 @@ export const activityTones = ["neutral", "success", "danger"] as const;
 export type ActivityTone = (typeof activityTones)[number];
 
 export interface ActivityEntry {
+  id?: string;
   title: string;
   detail?: string;
   time?: string;
   tone?: ActivityTone;
+  undo?: UndoState;
 }
 
 export const runStatuses = [

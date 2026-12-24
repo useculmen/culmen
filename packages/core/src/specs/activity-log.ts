@@ -9,6 +9,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Lists what an agent has done, oldest first, and announces each new entry as it is added.",
+  behavior: [
+    "Give an entry `undo` to say whether it can still be undone and until when. It shows an UndoDeadline, and `onUndo` gets the entry. `onExtend` offers more time, and `now` gives the time of the server.",
+    "Give each entry with `undo` an `id`. The row then stays, with its focus, when the entry changes, and the change is not announced as a new entry.",
+  ],
   parts: {
     root: { element: "div" },
     entries: { element: "ol" },
@@ -18,6 +22,7 @@ export default defineSpec({
     time: { element: "span" },
     gap: { element: "span" },
     detail: { element: "span" },
+    undo: { element: "div" },
   },
   props: {},
   spoken: {

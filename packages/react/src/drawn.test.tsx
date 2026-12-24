@@ -11,6 +11,7 @@ import type {
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
@@ -133,6 +134,20 @@ test("Tree draws the item that changed and the folder around it", async () => {
 test("RunTree draws the run that changed and the group around it", async () => {
   const set = await show(runs("running"), (items) => <RunTree items={items} />);
   expect(timesDrawn(await set(runs("done")), "Tree", "TreeItem")).toEqual([0, 11]);
+});
+
+const refunds = (status: "idle" | "running") =>
+  Array.from({ length: 10 }, (_, index) => ({
+    id: `${index}`,
+    title: `Refund ${index}`,
+    undo: { status: index === 4 ? status : "idle" } as const,
+  }));
+
+test("ActivityLog draws only the entry whose undo changed", async () => {
+  const set = await show(refunds("idle"), (items) => (
+    <ActivityLog entries={items} now={() => 0} onUndo={() => {}} onExtend={() => {}} />
+  ));
+  expect(timesDrawn(await set(refunds("running")), "Entry", "UndoDeadline")).toEqual([1, 1]);
 });
 
 test("RunTimeline draws the row that changed", async () => {

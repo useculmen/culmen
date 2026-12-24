@@ -1,3 +1,5 @@
+@import "./undo-deadline.css";
+
 @layer culmen.components {
   .culmen-activity-log {
     --culmen-activity-log-marker-size: 0.5rem;
@@ -89,6 +91,11 @@
     grid-column: 2 / -1;
     color: var(--culmen-color-fg-muted);
     overflow-wrap: anywhere;
+  }
+
+  .culmen-activity-log__undo {
+    grid-column: 2 / -1;
+    margin-block-start: var(--culmen-space-1);
   }
 
   @media (forced-colors: active) {
