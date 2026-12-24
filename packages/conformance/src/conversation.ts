@@ -124,6 +124,22 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
       expect(viewport.getAttribute("tabindex")).toBe("0");
     });
 
+    test("keeps the messages in a centered reading column when the space is wide", () => {
+      const root = mount();
+      const column = (width: string, max = "") => {
+        root.parentElement!.style.inlineSize = width;
+        root.style.setProperty("--culmen-conversation-max", max);
+        const log = root.querySelector('[role="log"] > *')!.getBoundingClientRect();
+        const turn = root.querySelector("p")!.getBoundingClientRect();
+        return { start: turn.left - log.left, end: log.right - turn.right, size: turn.width };
+      };
+      expect(column("20rem")).toEqual({ start: 16, end: 16, size: 288 });
+      const wide = column("80rem");
+      expect(wide.size).toBe(46 * 16);
+      expect(wide.start).toBe(wide.end);
+      expect(column("80rem", "100%").start).toBe(16);
+    });
+
     test("defines every documented CSS variable", () => {
       const style = getComputedStyle(mount());
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");

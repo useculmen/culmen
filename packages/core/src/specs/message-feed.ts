@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "When older messages load above, new ones arrive below or a message changes its height, the message at the top of the view stays where it is.",
     "It opens at the newest message and follows new ones until the person scrolls away. The button that goes back shows an arrow, and beside it the number of messages that have arrived since. Its accessible name and tooltip say the same in words.",
+    "The messages use the full width. Set `--culmen-conversation-max`, for example to 48rem, to keep them in a centered column.",
     "`time` gives each message a time, and a line with the day shows where a new day starts. `unreadFrom` marks the first message the person has not read.",
     "`onStartReached` runs when the person comes near the oldest message, so the app can load more. It runs once, and again after the oldest message has changed or `loading` has ended, so a failed request is tried again at the next scroll. An app leaves it out when there is nothing older. `loading` shows that more is on its way.",
     "`jumpTo` brings a message to the view and marks it for a moment. A message that is not loaded yet is not asked for: the app loads it, and the jump happens when it arrives. `onJump` runs once the message is in view. An app that clears `jumpTo` there can jump to the same message again.",

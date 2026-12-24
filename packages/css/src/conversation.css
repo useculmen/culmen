@@ -3,6 +3,7 @@
 @layer culmen.components {
   .culmen-conversation {
     --culmen-conversation-gap: var(--culmen-space-6);
+    --culmen-conversation-max: 48rem;
     --culmen-conversation-padding: var(--culmen-space-4);
     --culmen-conversation-turn-size: calc(var(--culmen-space-12) * 2);
 
@@ -30,7 +31,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--culmen-conversation-gap);
-    padding: var(--culmen-conversation-padding);
+    padding-block: var(--culmen-conversation-padding);
+    padding-inline: max(
+      var(--culmen-conversation-padding),
+      (100% - var(--culmen-conversation-max)) / 2 + var(--culmen-conversation-padding)
+    );
 
     .culmen-conversation[data-virtual] & > * {
       content-visibility: auto;

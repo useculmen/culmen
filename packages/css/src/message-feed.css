@@ -28,6 +28,10 @@
     }
   }
 
+  .culmen-conversation.culmen-message-feed {
+    --culmen-conversation-max: 100%;
+  }
+
   .culmen-message-feed__item {
     --culmen-message-feed-offset: 0rem;
 
@@ -39,7 +43,10 @@
       inset-block-start: calc(
         var(--culmen-conversation-padding) + var(--culmen-message-feed-offset)
       );
-      inset-inline: var(--culmen-conversation-padding);
+      inset-inline: max(
+        var(--culmen-conversation-padding),
+        (100% - var(--culmen-conversation-max)) / 2 + var(--culmen-conversation-padding)
+      );
     }
 
     &[data-target] > :last-child {
