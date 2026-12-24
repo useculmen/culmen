@@ -1,4 +1,4 @@
-import type { CommentThread, FileChange, RunRow, RunTimelineRow } from "@culmen/core";
+import type { CommentThread, FileChange, MessagePart, RunRow, RunTimelineRow } from "@culmen/core";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -14,6 +14,7 @@ import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
+import { MessageParts } from "./message-parts/message-parts.tsx";
 import { Message } from "./message/message.tsx";
 import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
@@ -152,6 +153,43 @@ test("Conversation draws no text of the messages above the one that streams", as
     </Conversation>
   ));
   expect(timesDrawn(await set("Hello there"), "Block", "Time")).toEqual([1, 0]);
+});
+
+const partsOf = (said: string, output: string): MessagePart[] => [
+  ...["read", "search"].map((id): MessagePart => ({
+    type: "tool-call",
+    id,
+    tool: id,
+    status: "done",
+    input: "{}",
+  })),
+  { type: "tool-call", id: "test", tool: "test", status: "running", input: "{}", output },
+  { type: "text", id: "first", text: "Looking at it.", streaming: false },
+  { type: "source", id: "guide", title: "Guide", url: "https://a.example/guide" },
+  { type: "text", id: "last", text: said, streaming: true },
+];
+
+test("MessageParts draws only the part that streams, and the call that changed", async () => {
+  const set = await show(partsOf("Hello", "1"), (parts) => (
+    <MessageParts parts={parts} math={() => import("temml")} onOpenFile={() => {}} />
+  ));
+  const names = ["Section", "Block", "ToolCall", "Sources"] as const;
+  expect(timesDrawn(await set(partsOf("Hello there", "1")), ...names)).toEqual([1, 1, 0, 0]);
+  expect(timesDrawn(await set(partsOf("Hello there", "2")), ...names)).toEqual([1, 0, 1, 0]);
+});
+
+test("MessageParts draws no finished code again while the text after it streams", async () => {
+  const fence = "```sh\npnpm check\n```\n\n";
+  const set = await show(partsOf(`${fence}Then`, "1"), (parts) => <MessageParts parts={parts} />);
+  const drawn = await set(partsOf(`${fence}Then build`, "1"));
+  expect(timesDrawn(drawn, "Block", "CodeBlock")).toEqual([1, 0]);
+});
+
+test("MessageParts draws no text again for a new toolCall", async () => {
+  const set = await show(partsOf("Hello", "1"), (parts) => (
+    <MessageParts parts={parts} toolCall={({ id }) => <p>{id}</p>} />
+  ));
+  expect(timesDrawn(await set(partsOf("Hello there", "1")), "Section", "Markdown")).toEqual([2, 1]);
 });
 
 const keyOf = ({ id }: { id: string }) => id;

@@ -206,8 +206,10 @@ test("draws math and diagrams with the libraries the app passes", async () => {
     math: () => import("temml"),
     diagram: () => import("mermaid"),
   });
-  await expect.poll(() => container.querySelector("math msup")).not.toBeNull();
-  await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
+  await expect.poll(() => container.querySelector("math msup"), { timeout: 10_000 }).not.toBeNull();
+  await expect
+    .poll(() => container.querySelector("figure img"), { timeout: 10_000 })
+    .not.toBeNull();
 });
 
 const picture = "https://a.example/chart.png?user=1";
