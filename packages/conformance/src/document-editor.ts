@@ -354,6 +354,29 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(uploadImage.mock.calls.map(([{ name }]) => name)).toEqual(["chart.png", "chart.png"]);
     });
 
+    test("moves an image dragged inside the text when the browser adds a file of it", async () => {
+      const uploadImage = vi.fn<(file: File) => Promise<string>>();
+      const { field: page, text } = await live({
+        value: "![Ours](/ours.png)\n\nEnd.",
+        resolveImage: () => dot,
+        uploadImage,
+      });
+      const dataTransfer = new DataTransfer();
+      const drag = (type: string, target: Element) => {
+        const { left, right, top, height } = target.getBoundingClientRect();
+        const clientX = type === "drop" ? right - 1 : left + 1;
+        const at = { clientX, clientY: top + height / 2 };
+        const init = { bubbles: true, cancelable: true, dataTransfer, ...at };
+        target.dispatchEvent(new DragEvent(type, init));
+      };
+      drag("dragstart", page.querySelector("img:not([class])")!);
+      dataTransfer.items.add(new File(["x"], "ours.png", { type: "image/png" }));
+      drag("drop", page.querySelector("p:last-of-type")!);
+      await settled();
+      expect(text()).toBe("End.![Ours](/ours.png)");
+      expect(document.querySelector("input[type=file]")).toBeNull();
+    });
+
     test("loads only the images that the app allows, and none that an agent suggests", async () => {
       const { field: page } = await live({
         value: "![Ours](/ours.png) and ![Theirs](https://example.com/b.png)\n\nEnd.",

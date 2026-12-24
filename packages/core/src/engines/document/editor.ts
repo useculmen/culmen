@@ -455,7 +455,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
         compositionend: () => void setTimeout(() => tell({ type: "compositionend" })),
       },
       handleDrop: (editor, event) => {
-        if (!event.dataTransfer?.types.includes("Files")) return false;
+        if (editor.dragging || !event.dataTransfer?.types.includes("Files")) return false;
         const images = imagesIn(event.dataTransfer);
         const at = editor.posAtCoords({ left: event.clientX, top: event.clientY });
         if (images.length === 0 || !at) return true;
