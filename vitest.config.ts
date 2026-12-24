@@ -17,6 +17,7 @@ type RenderStory = (
 
 declare module "vitest" {
   interface ProvidedContext {
+    framework: "solid" | "react";
     screenshots: boolean;
     specMarkup: string;
   }
@@ -328,6 +329,18 @@ const perfProject = (name: string) => ({
   },
 });
 
+const screenReaderProject = (framework: "solid" | "react") => ({
+  test: {
+    name: `screen-reader-${framework}`,
+    include: ["packages/conformance/screen-reader/*.test.ts"],
+    fileParallelism: false,
+    testTimeout: 180_000,
+    hookTimeout: 180_000,
+    retry: 1,
+    provide: { framework },
+  },
+});
+
 const reactApps = "../../apps/team-chat/src/*.test.tsx";
 
 export default defineConfig({
@@ -346,16 +359,8 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, "**/*.browser.test.ts"],
         },
       },
-      {
-        test: {
-          name: "screen-reader",
-          include: ["packages/conformance/screen-reader/*.test.ts"],
-          fileParallelism: false,
-          testTimeout: 180_000,
-          hookTimeout: 180_000,
-          retry: 1,
-        },
-      },
+      screenReaderProject("solid"),
+      screenReaderProject("react"),
       {
         root: "packages/icons",
         optimizeDeps: { include: threeModules },

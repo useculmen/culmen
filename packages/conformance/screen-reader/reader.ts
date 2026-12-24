@@ -4,7 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { nvda, WindowsKeyCodes, WindowsModifiers } from "@guidepup/guidepup";
 import { chromium, type Browser, type Page } from "playwright";
 import { preview, type PreviewServer } from "vite";
-import { afterAll, beforeAll, beforeEach, expect } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, inject } from "vitest";
 
 const bringToFront = async (page: Page) => {
   await page.bringToFront();
@@ -50,7 +50,7 @@ export function useScreenReader() {
   beforeAll(async () => {
     server = await preview({
       configFile: false,
-      root: resolve(import.meta.dirname, "../../solid"),
+      root: resolve(import.meta.dirname, `../../${inject("framework")}`),
       build: { outDir: "storybook-static" },
       logLevel: "error",
     });
@@ -72,7 +72,7 @@ export function useScreenReader() {
   return {
     open: async (story: string, target: string, ...words: string[]) => {
       const address = new URL("iframe.html", server.resolvedUrls!.local[0]);
-      address.search = String(new URLSearchParams({ viewMode: "story", id: story }));
+      address.search = `viewMode=story&id=${story}`;
       await page.goto(address.href);
       const element = page.locator("#storybook-root").locator(target).first();
       await element.waitFor();
