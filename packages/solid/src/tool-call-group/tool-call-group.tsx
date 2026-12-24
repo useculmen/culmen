@@ -13,6 +13,7 @@ import {
   announce,
   groupedToolCallMessages,
   keepEqual,
+  keepEqualItems,
   summarizeToolCalls,
   toolCallIcons,
   type ChangeDetails,
@@ -39,7 +40,7 @@ export interface ToolCallGroupProps<T extends GroupedToolCall = GroupedToolCall>
 
 interface CallProps {
   status: GroupedToolCall["status"];
-  alone: boolean;
+  calls: readonly GroupedToolCall[];
   open: boolean;
   children: JSX.Element;
 }
@@ -51,7 +52,7 @@ function Call(props: CallProps) {
   let element!: HTMLDivElement;
   const place = createMemo<"open" | "kept" | "folded">((before) => {
     if (props.open) return "open";
-    if (props.alone || props.status === "waiting") return "kept";
+    if (props.calls.length === 1 || props.status === "waiting") return "kept";
     return before === "kept" && isInUse(element) ? "kept" : "folded";
   });
   return (
@@ -76,12 +77,10 @@ export function ToolCallGroup<T extends GroupedToolCall>(props: ToolCallGroupPro
   );
   const [opened, setOpened] = createSignal(untrack(() => props.defaultOpen ?? false));
   const open = () => props.open ?? opened();
-  const isGroup = createMemo(() => props.calls.length > 1);
+  const calls = createMemo<readonly T[]>((before) => keepEqualItems(before, props.calls));
+  const isGroup = createMemo(() => calls().length > 1);
   const summary = createMemo<ToolCallGroupSummary>((before) =>
-    keepEqual(
-      before,
-      summarizeToolCalls(props.calls, { seconds: props.seconds, locale: locale(), t }),
-    ),
+    keepEqual(before, summarizeToolCalls(calls(), { seconds: props.seconds, locale: locale(), t })),
   );
   const toggle = (event: MouseEvent) => {
     const next = !open();
@@ -140,9 +139,9 @@ export function ToolCallGroup<T extends GroupedToolCall>(props: ToolCallGroupPro
         </button>
       </Show>
       <GroupSpeaks value={isGroup}>
-        <For each={props.calls} keyed={(call) => call.id}>
+        <For each={calls()} keyed={(call) => call.id}>
           {(call) => (
-            <Call status={call().status} alone={!isGroup()} open={open()}>
+            <Call status={call().status} calls={calls()} open={open()}>
               {props.children(call)}
             </Call>
           )}

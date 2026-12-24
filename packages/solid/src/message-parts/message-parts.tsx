@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import {
   groupToolCalls,
   highlightCode,
+  keepEqualItems,
   messagePartsMessages,
   readableJson,
   safeUrl,
@@ -200,8 +201,11 @@ export function MessageParts(props: MessagePartsProps) {
     "onOpenFile",
     "class",
   );
-  const shown = createMemo(() => groupToolCalls(shownParts(merged.parts)));
-  const sources = createMemo(() => sourcesIn(merged.parts));
+  const parts = createMemo<readonly MessagePart[]>((before) =>
+    keepEqualItems(before, merged.parts),
+  );
+  const shown = createMemo(() => groupToolCalls(shownParts(parts())));
+  const sources = createMemo(() => sourcesIn(parts()));
   const markdown = (part: () => { text: string; streaming: boolean }) => (
     <Markdown
       streaming={part().streaming}

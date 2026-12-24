@@ -210,6 +210,63 @@ test("draws math and diagrams with the libraries the app passes", async () => {
   await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
 });
 
+const streamed = (input: string, waiting: "waiting" | "running" = "waiting"): MessagePart[] => [
+  { ...call("done"), id: "ask", status: waiting } as MessagePart,
+  { ...call("done"), id: "other", status: "preparing", input } as MessagePart,
+];
+
+test("keeps the focus and the words in a waiting call while another call streams its input", () => {
+  const [parts, setParts] = createSignal(streamed("{"));
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+    toolCall: (asked) =>
+      asked().status === "waiting" ? <input aria-label="Reason" /> : <p>{asked().input}</p>,
+  });
+  const input = container.querySelector("input")!;
+  input.focus();
+  input.value = "Only the";
+  setParts(streamed('{"path"'));
+  flush();
+  expect(container.querySelector("input")).toBe(input);
+  expect(document.activeElement).toBe(input);
+  expect(container.querySelector("p")!.textContent).toBe('{"path"');
+  setParts(streamed('{"path"', "running"));
+  flush();
+  expect(container.querySelector("input")).toBeNull();
+});
+
+const partsWith = (said: string): MessagePart[] => [
+  ...calls("done", "done"),
+  { type: "text", id: "first", text: "Some **bold** words", streaming: false },
+  file({ url: "https://a.example/notes.txt" }),
+  { type: "source", id: "s", title: "Guide", url: "https://a.example/guide" },
+  text(said),
+];
+
+test("changes only the part that streams", async () => {
+  const [parts, setParts] = createSignal(partsWith("Hello"));
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+  });
+  const root = container.querySelector(".culmen-message-parts")!;
+  const streaming = root.querySelectorAll(".culmen-markdown")[1]!;
+  const changes: Node[] = [];
+  const observer = new MutationObserver((records) =>
+    changes.push(...records.map(({ target }) => target)),
+  );
+  observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true });
+  setParts(partsWith("Hello there"));
+  flush();
+  await vi.waitFor(() => expect(changes).not.toEqual([]));
+  observer.disconnect();
+  expect(streaming.textContent).toBe("Hello there");
+  expect(changes.filter((node) => !streaming.contains(node))).toEqual([]);
+});
+
 const thinking = (streaming: boolean): MessagePart[] => [
   { ...call("done"), id: "a" } as MessagePart,
   { type: "reasoning", id: "r", text: "", streaming },

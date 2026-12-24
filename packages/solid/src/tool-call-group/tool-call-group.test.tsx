@@ -120,3 +120,26 @@ test("stays as it was when the app cancels the change", () => {
   press(line());
   expect(shown()).toEqual([false, false]);
 });
+
+test("keeps what a person types in a waiting call while another call changes", () => {
+  const [calls, setCalls] = createSignal(groupedCalls("waiting", "preparing"));
+  dispose = render(
+    () => (
+      <ToolCallGroup calls={calls()}>
+        {(call) => (call().status === "waiting" ? <input aria-label="Reason" /> : draw(call))}
+      </ToolCallGroup>
+    ),
+    document.body,
+  );
+  flush();
+  const input = document.querySelector("input")!;
+  input.focus();
+  input.value = "Only the";
+  setCalls(groupedCalls("waiting", "running"));
+  flush();
+  expect(document.querySelector("input")).toBe(input);
+  expect(document.activeElement).toBe(input);
+  setCalls(groupedCalls("running", "running"));
+  flush();
+  expect(document.querySelector("input")).toBeNull();
+});
