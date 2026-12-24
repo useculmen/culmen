@@ -68,6 +68,31 @@ it("lets newer urgent text of a topic interrupt the older one", () => {
   expect(said.at(-1)).toBe("! Moved to Tuesday");
 });
 
+it("lets an approval through while a person keeps moving something", () => {
+  const { said, announcer } = setUp();
+  const move = (to: number) =>
+    announcer.say(`Moved Invoice review to position ${to}`, { topic: "move", priority: "now" });
+  move(1);
+  vi.advanceTimersByTime(200);
+  announcer.say("Allow bash?", { priority: "now", level: "quiet" });
+  for (const to of [2, 3, 4, 5]) {
+    move(to);
+    vi.advanceTimersByTime(500);
+  }
+  expect(said).toContain("! Allow bash?");
+});
+
+it("answers a person's own action at once after a key", () => {
+  const { said, announcer } = setUp();
+  announcer.say("A long summary of the work. ".repeat(10));
+  vi.advanceTimersByTime(100);
+  announcer.say("Response ready");
+  announcer.interrupt();
+  announcer.say("Copied", { level: "quiet" });
+  vi.advanceTimersByTime(100);
+  expect(said.at(-1)).toBe("Copied");
+});
+
 it("reads newer text of a topic at once after a key, which cuts the older one short", () => {
   const { said, announcer } = setUp();
   announcer.say("Week 1, Delivered, 420 orders", { topic: "chart" });

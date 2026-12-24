@@ -35,6 +35,7 @@ interface Speech extends Spoken {
   topic: unknown;
   since: number;
   at: number;
+  level: SpeechLevel;
   lang: string | undefined;
 }
 
@@ -62,15 +63,19 @@ export function createAnnouncer(speak: Speak): Announcer {
     | { urgent: boolean; topic: unknown; from: number; until: number; isCut: boolean }
     | undefined;
 
-  const isUpdate = ({ priority, topic }: Pick<Speech, "priority" | "topic">) =>
-    topic !== undefined && topic === current?.topic && (priority === "now" || current.isCut);
+  const isUpdate = ({ topic }: Speech) => topic !== undefined && topic === current?.topic;
 
-  const place = (speech: Speech) => rank(speech.priority) - (isUpdate(speech) ? 0.5 : 0);
+  const isAnswer = (speech: Speech) =>
+    current?.isCut === true &&
+    speech.priority === "next" &&
+    (speech.level === "quiet" || isUpdate(speech));
 
-  const freeAt = ({ priority, topic }: Speech) => {
-    if (!current) return 0;
-    if (isUpdate({ priority, topic })) return 0;
-    if (priority !== "now") return current.until;
+  const place = (speech: Speech) => rank(speech.priority) - (isAnswer(speech) ? 0.5 : 0);
+
+  const freeAt = (speech: Speech) => {
+    if (!current || isAnswer(speech)) return 0;
+    if (speech.priority !== "now") return current.until;
+    if (isUpdate(speech)) return 0;
     return current.urgent ? Math.min(current.until, current.from + longestUrgentWait) : 0;
   };
 
@@ -115,7 +120,7 @@ export function createAnnouncer(speak: Speak): Announcer {
       const text = ((level === "full" && full) || brief).replaceAll(/\s+/g, " ").trim();
       if (text === "") return () => {};
       const now = performance.now();
-      const speech: Speech = { text, priority, topic, since: now, at: now, lang };
+      const speech: Speech = { text, priority, topic, since: now, at: now, level: needs, lang };
       const same = waiting.find((other) => topic !== undefined && other.topic === topic);
       const isWanted = speechLevels.indexOf(needs) <= speechLevels.indexOf(level);
       if (same) {
@@ -232,7 +237,7 @@ const joinPrimitives = (doc: Document, announcer: Announcer) => {
       const priority = region.getAttribute(name) === "assertive" ? "now" : "next";
       announcer.say(text, {
         priority,
-        ...(!isToast(text) && { topic: `${name}-${priority}` }),
+        ...(!isToast(text) && { topic: `${name}-${priority}`, level: "quiet" }),
       });
     }
   });
@@ -294,10 +299,11 @@ export const announceChanges = (
   muteLiveRegion(element);
   let last: { topic: unknown; withdraw: () => void } | undefined;
   const observer = new MutationObserver(() => {
-    if (!element.checkVisibility()) return;
     const next = { topic: element, from: element, ...options() };
     if (last && last.topic !== next.topic) last.withdraw();
-    last = { topic: next.topic, withdraw: announce(text(), next) };
+    const words = element.checkVisibility() ? text() : "";
+    if (words.trim() === "" && next.topic !== undefined && next.level !== "quiet") last?.withdraw();
+    last = { topic: next.topic, withdraw: words ? announce(words, next) : () => {} };
   });
   observer.observe(element, { characterData: true, childList: true, subtree: true });
   return () => observer.disconnect();
