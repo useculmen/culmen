@@ -17,6 +17,7 @@ import {
   TokenInput,
   TokenInputEditor,
   createTokenInputController,
+  fromText,
   type Token,
   type TokenInputValue,
   type TokenInputValueChangeReason,
@@ -190,6 +191,9 @@ const rule = (char: string, type: string, source: PromptOptionSource): TriggerDe
       : [...source],
 });
 
+const formatted =
+  /<(?:b|strong|i|em|s|del|strike|code|pre|a|ul|ol|blockquote|h[1-6]|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)|font-style:\s*italic|line-through/i;
+
 export function PromptEditor(props: PromptEditorProps) {
   const { locale, t } = useMessages(messages);
   const merged = merge(
@@ -289,6 +293,7 @@ export function PromptEditor(props: PromptEditorProps) {
   let latest: PromptValue = [];
   let locked = false;
   let refused = false;
+  let selected: PromptRange | undefined;
   let cause: PromptEditorChangeReason | undefined;
   let recalled: PromptValue | undefined;
   let layer: { sync: () => void } | undefined;
@@ -353,12 +358,65 @@ export function PromptEditor(props: PromptEditorProps) {
     return checked.accepted.length > 0;
   };
 
+  const pastes = new Map<string, { text: string; size: number }>();
   const attachPaste = (text: string) => {
-    const name = t("promptEditor.pastedFile");
-    if (!attach([new File([text], name, { type: "text/plain" })])) return;
+    const taken = (name: string) =>
+      pastes.has(name) || merged.attachments.some((attachment) => attachment.name === name);
+    let name = t("promptEditor.pastedFile");
+    for (let number = 2; taken(name); number += 1)
+      name = t("promptEditor.nextPastedFile", { number });
+    const file = new File([text], name, { type: "text/plain" });
+    pastes.set(name, { text, size: file.size });
+    if (!attach([file])) return void pastes.delete(name);
     setSpoken("");
     flush();
     setSpoken(t("promptEditor.pastedAsFile", { name }));
+  };
+
+  const insert = (
+    reason: PromptEditorChangeReason,
+    content: string | TokenInputValue,
+    at: PromptRange,
+  ) => {
+    refused = false;
+    write(reason, () => controller.insert(content, { at }));
+    if (refused) return false;
+    const end = at.start + promptLength(typeof content === "string" ? [content] : content);
+    selected = { start: end, end };
+    return true;
+  };
+  const showPaste = ({ id, name, size }: Attachment) => {
+    const paste = pastes.get(name);
+    if (!paste || paste.size !== size || !merged.onRemoveAttachment) return undefined;
+    return (event: MouseEvent) => {
+      const at = place();
+      controller.focus();
+      if (!insert("paste", fromText(paste.text), at)) return;
+      const details = changeFrom("remove-press", event);
+      merged.onRemoveAttachment?.(id, details);
+      if (!details.canceled) pastes.delete(name);
+    };
+  };
+  let toMarkdown: ((html: string) => string) | undefined;
+  createEffect(
+    () => Boolean(merged.formatting),
+    (formatting) => {
+      if (!formatting) return;
+      void import("@culmen/core/engines/paste").then(
+        (engine) => (toMarkdown = engine.htmlToMarkdown),
+        () => {},
+      );
+    },
+  );
+  const pasteFormatted = (pasted: DataTransfer | null | undefined) => {
+    const html = pasted?.getData("text/html") ?? "";
+    if (!merged.formatting || !toMarkdown || !formatted.test(html)) return false;
+    if (pasted!.getData("text/plain").includes("[@")) return false;
+    const markdown = toMarkdown(html);
+    if (markdown === "") return false;
+    const at = place();
+    queueMicrotask(() => insert("paste", markdown, at));
+    return true;
   };
 
   const history = createInputHistory<PromptValue>({
@@ -405,6 +463,7 @@ export function PromptEditor(props: PromptEditorProps) {
     submit?.(current, promptToText(current));
     setRejected(undefined);
     history.reset();
+    pastes.clear();
     report([], changeFrom("submit"));
   };
 
@@ -417,9 +476,8 @@ export function PromptEditor(props: PromptEditorProps) {
   const [barOpen, setBarOpen] = createSignal(untrack(() => merged.formatting === "open"));
   const [Bar, setBar] = createSignal<Component<FormattingBarProps>>();
   const barId = createUniqueId();
-  let selected: PromptRange | undefined;
   createEffect(
-    () => Boolean(merged.formatting || merged.emoji),
+    () => Boolean(merged.formatting || merged.emoji || merged.maxPasteLength !== undefined),
     (inserting) =>
       inserting
         ? controller.editor.subscribe(() => {
@@ -716,6 +774,7 @@ export function PromptEditor(props: PromptEditorProps) {
             attachments={merged.attachments}
             disabled={merged.disabled}
             removeLabel={merged.removeFileLabel}
+            showText={showPaste}
             onRemove={
               merged.onRemoveAttachment &&
               ((id, details) => {
@@ -740,6 +799,8 @@ export function PromptEditor(props: PromptEditorProps) {
                 return attachPaste(text);
               }
             }
+            if (details.reason === "paste" && pasteFormatted(details.event?.clipboardData))
+              return details.cancel();
             setRejected(undefined);
             const { source, event } = details;
             const change = cause

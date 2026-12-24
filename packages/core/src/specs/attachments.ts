@@ -19,6 +19,7 @@ export default defineSpec({
   behavior: [
     "An attachment with a `preview`, an address or the image file itself, shows that picture instead of its icon. PromptInput gives the preview of the images a person adds.",
     "Outside a prompt, such as in a message that was sent, leave `onRemove` out. With `onOpen`, pressing a file that is ready opens it, for example in a MediaViewer inside a Dialog.",
+    "With `showText`, a file it returns a function for gets a button that puts its text in the field. PromptEditor uses it for pasted text.",
   ],
   parts: {
     root: { element: "div" },
@@ -28,6 +29,7 @@ export default defineSpec({
     open: { element: "button" },
     meta: { element: "span" },
     progress: { element: "progress" },
+    showText: { element: "button" },
     remove: { element: "button" },
   },
   props: {

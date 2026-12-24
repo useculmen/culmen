@@ -980,7 +980,59 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await frame();
       expect(onAttach).toHaveBeenCalledTimes(2);
       expect(status!.textContent).toBe("");
-      await vi.waitFor(() => expect(status!.textContent).toBe(said));
+      await vi.waitFor(() =>
+        expect(status!.textContent).toBe("The pasted text was attached as Pasted text 2.txt"),
+      );
+    });
+
+    test("puts a pasted text file back in the field", async () => {
+      const onRemoveAttachment = vi.fn();
+      const handle = live({
+        maxPasteLength: 20,
+        onRemoveAttachment,
+        onAttach: ([file]) =>
+          handle.update({
+            attachments: [
+              { id: "own", name: "Notes.txt", size: file!.size, type: "text/plain" },
+              { id: "paste", name: file!.name, size: file!.size, type: file!.type },
+            ],
+          }),
+      });
+      const { root, field } = handle;
+      await typeInto(field, "See ");
+      paste(field, { "text/plain": "a text that is longer than allowed" });
+      await frame();
+      expect(shown(field)).toBe("See ");
+      const shows = root.querySelectorAll<HTMLElement>(".culmen-attachments__show-text");
+      expect(shows).toHaveLength(1);
+      expect(shows[0]!.getAttribute("aria-label")).toBe("Show Pasted text.txt in the text field");
+      await expectNoViolations();
+      await userEvent.hover(shows[0]!);
+      await vi.waitFor(() => expect(document.querySelector(".culmen-tooltip")).not.toBeNull());
+      await pause(300);
+      await userEvent.click(shows[0]!);
+      expect(shown(field)).toBe("See a text that is longer than allowed");
+      expect(onRemoveAttachment).toHaveBeenCalledExactlyOnceWith(
+        "paste",
+        expect.objectContaining({ reason: "remove-press", event: expect.any(MouseEvent) }),
+      );
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("keeps formatting as Markdown only when people can format", async () => {
+      const html = '<p>Ship <b>it</b>, see <a href="https://a.test/">docs</a></p>';
+      const { field, update } = live({ formatting: true });
+      await userEvent.click(field);
+      await import("@culmen/core/engines/paste");
+      await frame();
+      paste(field, { "text/plain": "Ship it, see docs", "text/html": html });
+      await vi.waitFor(() => expect(shown(field)).toBe("Ship **it**, see [docs](https://a.test/)"));
+      await typeInto(field, "{Control>}z{/Control}");
+      expect(shown(field)).toBe("");
+      update({ formatting: false });
+      paste(field, { "text/plain": "Ship it, see docs", "text/html": html });
+      await frame();
+      expect(shown(field)).toBe("Ship it, see docs");
     });
 
     test("checks a pasted text file against the limits like a dropped file", async () => {
