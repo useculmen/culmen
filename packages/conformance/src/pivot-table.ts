@@ -437,8 +437,12 @@ export function describePivotTable(render: Render, { scripted = true } = {}) {
       expect(document.activeElement).toBe(add("rows"));
     });
 
-    test("returns the focus when its button closes the menu", async () => {
-      const { field } = await mount();
+    test.each([
+      ["the menu", ""],
+      ["a menu that does not fade", ".culmen-menu { transition: none !important; }"],
+    ])("returns the focus when its button closes %s", async (_, css) => {
+      const { root, field } = await mount();
+      root.append(Object.assign(document.createElement("style"), { textContent: css }));
       const box = field("rows", 0).getBoundingClientRect();
       await userEvent.click(field("rows", 0));
       await vi.waitFor(() => expect(openMenu()).not.toBe(null));

@@ -1,4 +1,5 @@
 import type { ChangeOrigin } from "@culmen/core";
+import { isFocusLost } from "@culmen/core/controls";
 import { createMenuController } from "@ui-sdk/solid/menu";
 import { createEffect, For, Show } from "solid-js";
 import { Menu } from "../menu/menu.tsx";
@@ -36,7 +37,7 @@ export function PivotMenu(props: PivotMenuProps) {
       controller={controller}
       onOpenChange={(open) => !open && props.onClose()}
       onOpenChangeComplete={(open) => {
-        if (!open && document.activeElement === document.body) props.finalFocus()?.focus();
+        if (!open && isFocusLost()) props.finalFocus()?.focus();
       }}
     >
       <Menu.Content

@@ -148,7 +148,9 @@ test("a focused row wins over the open issue, and an open menu keeps the keys", 
   await expect.poll(focused).toBe("issue-CUL-137");
   const button = page.getByRole("button", { name: "Priority of CUL-139: High" });
   await userEvent.click(button);
-  await expect.element(page.getByRole("menu")).toBeVisible();
+  const menu = page.getByRole("menu");
+  await expect.element(menu).toBeVisible();
+  (menu.element() as HTMLElement).style.transition = "none";
   await userEvent.keyboard("p");
   expect(document.querySelector(".culmen-command-palette")).toBeNull();
   await userEvent.click(button);
