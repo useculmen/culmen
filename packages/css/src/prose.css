@@ -52,226 +52,226 @@
     & > * + :where(:not([class*="culmen-"])) {
       margin-block-start: var(--culmen-prose-gap);
     }
+  }
 
-    &
-      *:not(
-        :where(
-          .culmen-prose [class*="culmen-"]:not(.culmen-prose),
-          .culmen-prose [class*="culmen-"]:not(.culmen-prose) *
-        ):not(:where(.culmen-prose [class*="culmen-"]:not(.culmen-prose) .culmen-prose *)),
-        :where(
-          .culmen-prose
-            [class*="culmen-"]:not(.culmen-prose)
-            .culmen-prose
-            [class*="culmen-"]:not(.culmen-prose),
-          .culmen-prose
-            [class*="culmen-"]:not(.culmen-prose)
-            .culmen-prose
-            [class*="culmen-"]:not(.culmen-prose)
-            *
-        )
-      ) {
-      &:where(p, ul, ol, dl, pre, blockquote, table, figure, details, hr) {
-        margin: var(--culmen-prose-gap) 0 0;
+  :not(
+    :where(
+      .culmen-prose [class*="culmen-"]:not(.culmen-prose),
+      .culmen-prose [class*="culmen-"]:not(.culmen-prose) *
+    ):not(:where(.culmen-prose [class*="culmen-"]:not(.culmen-prose) .culmen-prose *)),
+    :where(
+      .culmen-prose
+        [class*="culmen-"]:not(.culmen-prose)
+        .culmen-prose
+        [class*="culmen-"]:not(.culmen-prose),
+      .culmen-prose
+        [class*="culmen-"]:not(.culmen-prose)
+        .culmen-prose
+        [class*="culmen-"]:not(.culmen-prose)
+        *
+    )
+  ) {
+    .culmen-prose :where(p, ul, ol, dl, pre, blockquote, table, figure, details, hr)& {
+      margin: var(--culmen-prose-gap) 0 0;
+    }
+
+    .culmen-prose :where(h1, h2, h3, h4, h5, h6)& {
+      margin: var(--culmen-prose-topic-gap) 0 0;
+      font-family: var(--culmen-font-family-heading);
+      font-size: var(--culmen-prose-size);
+      font-weight: var(--culmen-font-weight-semibold);
+      line-height: var(--culmen-font-line-height-tight);
+    }
+
+    .culmen-prose :where(h1, h2)& {
+      margin-block-start: var(--culmen-prose-section-gap);
+    }
+
+    .culmen-prose :where(h1)& {
+      font-size: var(--culmen-prose-h1);
+    }
+
+    .culmen-prose :where(h2)& {
+      font-size: var(--culmen-prose-h2);
+    }
+
+    .culmen-prose :where(h3)& {
+      font-size: var(--culmen-prose-h3);
+    }
+
+    @container culmen-prose (inline-size < 32rem) {
+      .culmen-prose :where(h1)& {
+        font-size: var(--culmen-prose-narrow-h1);
       }
 
-      &:where(h1, h2, h3, h4, h5, h6) {
-        margin: var(--culmen-prose-topic-gap) 0 0;
-        font-family: var(--culmen-font-family-heading);
-        font-size: var(--culmen-prose-size);
-        font-weight: var(--culmen-font-weight-semibold);
-        line-height: var(--culmen-font-line-height-tight);
+      .culmen-prose :where(h2)& {
+        font-size: var(--culmen-prose-narrow-h2);
       }
 
-      &:where(h1, h2) {
-        margin-block-start: var(--culmen-prose-section-gap);
+      .culmen-prose :where(h3)& {
+        font-size: var(--culmen-prose-narrow-h3);
       }
+    }
 
-      &:where(h1) {
-        font-size: var(--culmen-prose-h1);
-      }
+    .culmen-prose :where(:is(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6))& {
+      margin-block-start: var(--culmen-space-3);
+    }
 
-      &:where(h2) {
-        font-size: var(--culmen-prose-h2);
-      }
+    .culmen-prose :where(ul, ol)& {
+      padding-inline-start: var(--culmen-space-6);
+    }
 
-      &:where(h3) {
-        font-size: var(--culmen-prose-h3);
-      }
+    .culmen-prose :where(ul)& {
+      list-style: disc;
+    }
 
-      @container culmen-prose (inline-size < 32rem) {
-        &:where(h1) {
-          font-size: var(--culmen-prose-narrow-h1);
-        }
+    .culmen-prose :where(ul ul)& {
+      list-style: circle;
+    }
 
-        &:where(h2) {
-          font-size: var(--culmen-prose-narrow-h2);
-        }
+    .culmen-prose :where(ul ul ul)& {
+      list-style: square;
+    }
 
-        &:where(h3) {
-          font-size: var(--culmen-prose-narrow-h3);
-        }
-      }
+    .culmen-prose :where(ol:not([type]), ol[type="1"])& {
+      list-style: decimal;
+    }
 
-      &:where(:is(h1, h2, h3, h4, h5, h6) + :not(h1, h2, h3, h4, h5, h6)) {
-        margin-block-start: var(--culmen-space-3);
-      }
+    .culmen-prose :where(li + li, li > :is(ul, ol, p))& {
+      margin-block-start: var(--culmen-prose-item-gap);
+    }
 
-      &:where(ul, ol) {
-        padding-inline-start: var(--culmen-space-6);
-      }
+    .culmen-prose :where(li:has(> input[type="checkbox"]))& {
+      list-style: none;
+      margin-inline-start: calc(-1 * var(--culmen-space-6));
+    }
 
-      &:where(ul) {
-        list-style: disc;
-      }
+    .culmen-prose :where(li > input[type="checkbox"])& {
+      margin-block: 0;
+      margin-inline: 0 var(--culmen-space-2);
+      vertical-align: middle;
+    }
 
-      &:where(ul ul) {
-        list-style: circle;
-      }
+    .culmen-prose :where(dt)& {
+      font-weight: var(--culmen-font-weight-semibold);
+    }
 
-      &:where(ul ul ul) {
-        list-style: square;
-      }
+    .culmen-prose :where(dd)& {
+      margin: 0;
+      padding-inline-start: var(--culmen-space-4);
+    }
 
-      &:where(ol:not([type]), ol[type="1"]) {
-        list-style: decimal;
-      }
+    .culmen-prose :where(dd + dt)& {
+      margin-block-start: var(--culmen-prose-item-gap);
+    }
 
-      &:where(li + li, li > :is(ul, ol, p)) {
-        margin-block-start: var(--culmen-prose-item-gap);
-      }
+    .culmen-prose :where(a)& {
+      color: var(--culmen-prose-link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
 
-      &:where(li:has(> input[type="checkbox"])) {
-        list-style: none;
-        margin-inline-start: calc(-1 * var(--culmen-space-6));
-      }
+    .culmen-prose :where(summary)& {
+      cursor: pointer;
+      font-weight: var(--culmen-font-weight-medium);
+    }
 
-      &:where(li > input[type="checkbox"]) {
-        margin-block: 0;
-        margin-inline: 0 var(--culmen-space-2);
-        vertical-align: middle;
-      }
+    .culmen-prose :where(a, summary):focus-visible& {
+      border-radius: var(--culmen-radius-control);
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
 
-      &:where(dt) {
-        font-weight: var(--culmen-font-weight-semibold);
-      }
+    .culmen-prose :where(code, kbd)& {
+      padding: 0.1em 0.3em;
+      border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-prose-code-bg);
+      font-family: var(--culmen-font-family-code);
+      font-size: 0.9em;
+    }
 
-      &:where(dd) {
-        margin: 0;
-        padding-inline-start: var(--culmen-space-4);
-      }
+    .culmen-prose :where(pre)& {
+      padding: var(--culmen-space-3) var(--culmen-space-4);
+      border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-prose-code-bg);
+      overflow-x: auto;
+      overflow-wrap: normal;
+      font-family: var(--culmen-font-family-code);
+      font-size: var(--culmen-prose-small);
+    }
 
-      &:where(dd + dt) {
-        margin-block-start: var(--culmen-prose-item-gap);
-      }
+    .culmen-prose :where(pre code)& {
+      padding: 0;
+      border: none;
+      background: none;
+      font-size: inherit;
+    }
 
-      &:where(a) {
-        color: var(--culmen-prose-link);
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-      }
+    .culmen-prose :where(sub, sup)& {
+      font-size: 0.75em;
+      line-height: 0;
+    }
 
-      &:where(summary) {
-        cursor: pointer;
-        font-weight: var(--culmen-font-weight-medium);
-      }
+    .culmen-prose :where(blockquote)& {
+      padding-inline-start: var(--culmen-space-3);
+      border-inline-start: var(--culmen-focus-ring-width) solid var(--culmen-prose-rule);
+      color: var(--culmen-color-fg-muted);
+    }
 
-      &:where(a, summary):focus-visible {
-        border-radius: var(--culmen-radius-control);
-        outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
-        outline-offset: var(--culmen-focus-ring-offset);
-      }
+    .culmen-prose :where(hr)& {
+      border: none;
+      border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
+    }
 
-      &:where(code, kbd) {
-        padding: 0.1em 0.3em;
-        border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
-        border-radius: var(--culmen-radius-control);
-        background: var(--culmen-prose-code-bg);
-        font-family: var(--culmen-font-family-code);
-        font-size: 0.9em;
-      }
+    .culmen-prose :where(img, video)& {
+      max-inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--culmen-radius-control);
+    }
 
-      &:where(pre) {
-        padding: var(--culmen-space-3) var(--culmen-space-4);
-        border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
-        border-radius: var(--culmen-radius-control);
-        background: var(--culmen-prose-code-bg);
-        overflow-x: auto;
-        overflow-wrap: normal;
-        font-family: var(--culmen-font-family-code);
-        font-size: var(--culmen-prose-small);
-      }
+    .culmen-prose :where(figcaption, caption, [data-footnotes])& {
+      color: var(--culmen-color-fg-muted);
+      font-size: var(--culmen-prose-small);
+    }
 
-      &:where(pre code) {
-        padding: 0;
-        border: none;
-        background: none;
-        font-size: inherit;
-      }
+    .culmen-prose :where(figcaption)& {
+      margin-block-start: var(--culmen-space-2);
+    }
 
-      &:where(sub, sup) {
-        font-size: 0.75em;
-        line-height: 0;
-      }
+    .culmen-prose :where([data-footnotes])& {
+      margin-block-start: var(--culmen-prose-section-gap);
+      padding-block-start: var(--culmen-prose-gap);
+      border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
+    }
 
-      &:where(blockquote) {
-        padding-inline-start: var(--culmen-space-3);
-        border-inline-start: var(--culmen-focus-ring-width) solid var(--culmen-prose-rule);
-        color: var(--culmen-color-fg-muted);
-      }
+    .culmen-prose :where(table)& {
+      display: block;
+      max-inline-size: fit-content;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: var(--culmen-prose-small);
+    }
 
-      &:where(hr) {
-        border: none;
-        border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
-      }
+    .culmen-prose :where(th, td)& {
+      padding: var(--culmen-space-1-5) var(--culmen-space-3);
+      border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
+    }
 
-      &:where(img, video) {
-        max-inline-size: 100%;
-        block-size: auto;
-        border-radius: var(--culmen-radius-control);
-      }
+    .culmen-prose :where(th)& {
+      background: var(--culmen-prose-code-bg);
+      font-weight: var(--culmen-font-weight-semibold);
+    }
 
-      &:where(figcaption, caption, [data-footnotes]) {
-        color: var(--culmen-color-fg-muted);
-        font-size: var(--culmen-prose-small);
-      }
+    .culmen-prose :where(th:not([align]))& {
+      text-align: start;
+    }
 
-      &:where(figcaption) {
-        margin-block-start: var(--culmen-space-2);
-      }
-
-      &:where([data-footnotes]) {
-        margin-block-start: var(--culmen-prose-section-gap);
-        padding-block-start: var(--culmen-prose-gap);
-        border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
-      }
-
-      &:where(table) {
-        display: block;
-        max-inline-size: fit-content;
-        overflow-x: auto;
-        border-collapse: collapse;
-        font-size: var(--culmen-prose-small);
-      }
-
-      &:where(th, td) {
-        padding: var(--culmen-space-1-5) var(--culmen-space-3);
-        border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
-      }
-
-      &:where(th) {
-        background: var(--culmen-prose-code-bg);
-        font-weight: var(--culmen-font-weight-semibold);
-      }
-
-      &:where(th:not([align])) {
-        text-align: start;
-      }
-
-      &:where(p, ul, ol, dl, pre, blockquote, table, figure, details, hr):where(:first-child),
-      &:where(h1, h2, h3, h4, h5, h6, figcaption):where(:first-child) {
-        margin-block-start: 0;
-      }
+    .culmen-prose
+      :where(p, ul, ol, dl, pre, blockquote, table, figure, details, hr):where(:first-child)&,
+    .culmen-prose :where(h1, h2, h3, h4, h5, h6, figcaption):where(:first-child)& {
+      margin-block-start: 0;
     }
   }
 }
