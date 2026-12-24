@@ -2,6 +2,7 @@ import type { AllMatch, Controls, DataMatches } from "@culmen/conformance/spec-d
 import type { ComponentSpec } from "@culmen/core";
 import type alertDialog from "@culmen/core/specs/alert-dialog";
 import type button from "@culmen/core/specs/button";
+import type buttonLink from "@culmen/core/specs/button-link";
 import type checkbox from "@culmen/core/specs/checkbox";
 import type dialog from "@culmen/core/specs/dialog";
 import type drawer from "@culmen/core/specs/drawer";
@@ -71,6 +72,7 @@ import type toolCallSpec from "@culmen/core/specs/tool-call";
 import type { ReactNode } from "react";
 import type { AlertDialogRootProps } from "./alert-dialog/types.ts";
 import type { ButtonProps } from "./button/types.ts";
+import type { ButtonLinkProps } from "./button-link/types.ts";
 import type { CheckboxProps } from "./checkbox/types.ts";
 import type { DialogRootProps } from "./dialog/types.ts";
 import type { DrawerRootProps } from "./drawer/types.ts";
@@ -143,6 +145,7 @@ type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 export type SpecDataMatchesProps = AllMatch<{
   Button: Matches<typeof button, ButtonProps>;
   Checkbox: Matches<typeof checkbox, CheckboxProps>;
+  ButtonLink: Matches<typeof buttonLink, ButtonLinkProps>;
   IconButton: Matches<typeof iconButton, IconButtonProps>;
   Link: Matches<typeof link, LinkProps>;
   Select: Matches<typeof select, SelectProps<boolean>>;

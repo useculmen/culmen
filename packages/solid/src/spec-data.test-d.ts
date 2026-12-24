@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import type { AllMatch, DataMatches } from "@culmen/conformance/spec-data";
 import type { ComponentSpec, DataRow } from "@culmen/core";
 import type button from "@culmen/core/specs/button";
+import type buttonLink from "@culmen/core/specs/button-link";
 import type iconButton from "@culmen/core/specs/icon-button";
 import type toggle from "@culmen/core/specs/toggle";
 import type toggleGroup from "@culmen/core/specs/toggle-group";
@@ -54,6 +55,7 @@ import type resourceTimeline from "@culmen/core/specs/resource-timeline";
 import type scheduler from "@culmen/core/specs/scheduler";
 import type timeline from "@culmen/core/specs/timeline";
 import type { ButtonProps } from "./button/button.tsx";
+import type { ButtonLinkProps } from "./button-link/button-link.tsx";
 import type { IconButtonProps } from "./icon-button/icon-button.tsx";
 import type { ToggleProps } from "./toggle/toggle.tsx";
 import type { ToggleGroupProps } from "./toggle-group/toggle-group.tsx";
@@ -229,6 +231,7 @@ type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element
 
 export type SpecDataMatchesProps = AllMatch<{
   Button: Matches<typeof button, ButtonProps>;
+  ButtonLink: Matches<typeof buttonLink, ButtonLinkProps>;
   IconButton: Matches<typeof iconButton, IconButtonProps>;
   Toggle: Matches<typeof toggle, ToggleProps>;
   ToggleGroup: Matches<typeof toggleGroup, ToggleGroupProps>;
