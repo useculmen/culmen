@@ -214,6 +214,8 @@ import type { MediaViewerProps } from "./media-viewer/media-viewer.tsx";
 import type { HighlightProps } from "./highlight/highlight.tsx";
 import type heatmapSpec from "@culmen/core/specs/heatmap";
 import type { HeatmapProps } from "./heatmap/heatmap.tsx";
+import type flowWalkthrough from "@culmen/core/specs/flow-walkthrough";
+import type { FlowWalkthroughProps } from "./flow-walkthrough/flow-walkthrough.tsx";
 import type funnelSpec from "@culmen/core/specs/funnel";
 import type { FunnelProps } from "./funnel/funnel.tsx";
 import type queryBuilderSpec from "@culmen/core/specs/query-builder";
@@ -336,6 +338,7 @@ export type SpecDataMatchesProps = AllMatch<{
   PlanReview: Matches<typeof planReview, PlanReviewProps>;
   Question: Matches<typeof question, QuestionProps>;
   Heatmap: Matches<typeof heatmapSpec, HeatmapProps>;
+  FlowWalkthrough: Matches<typeof flowWalkthrough, FlowWalkthroughProps>;
   Funnel: Matches<typeof funnelSpec, FunnelProps>;
   QueryBuilder: Matches<typeof queryBuilderSpec, QueryBuilderProps>;
 }>;
