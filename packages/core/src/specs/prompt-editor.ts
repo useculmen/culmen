@@ -7,6 +7,9 @@ export default defineSpec({
   summary:
     "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
+    "In the compact layout the field and the controls share one row. The field takes the full width once the prompt needs a second line, or when the row leaves it too little room, and the draft stays that way until it is empty. In both layouts Tab reaches the field first, then the controls from start to end. The stacked layout always gives the field its own row.",
+    "Send looks and reads as disabled while there is nothing to send or a file is not ready, and stays focusable. Pressing it then moves focus to the field.",
+    "Files dragged over it show where they will land.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
@@ -21,6 +24,7 @@ export default defineSpec({
   ],
   parts: {
     root: { element: "form" },
+    box: { element: "div" },
     field: { element: "div" },
     status: { element: "div" },
     suggestions: { element: "div" },
@@ -32,7 +36,8 @@ export default defineSpec({
     attachments: { element: "div" },
     picker: { element: "input" },
     attach: { element: "button" },
-    model: { element: "select" },
+    model: { element: "button" },
+    drop: { element: "div" },
     menu: { element: "div" },
     option: { element: "div" },
     optionLabel: { element: "span" },
@@ -50,6 +55,7 @@ export default defineSpec({
     error: { element: "p" },
   },
   props: {
+    layout: { type: ["compact", "stacked"], default: "compact" },
     streaming: { type: "boolean", default: false },
     disabled: { type: "boolean", default: false },
   },
@@ -82,9 +88,10 @@ export default defineSpec({
   },
   needsApp: true,
   markup: {
-    html: '<form class="culmen-prompt-input culmen-prompt-editor"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></form>',
+    html: '<form class="culmen-prompt-input culmen-prompt-editor" data-layout="compact"><div class="culmen-prompt-editor__box"><div class="culmen-prompt-editor__field" role="textbox" id="editor" aria-multiline="true" contenteditable="true" data-empty aria-autocomplete="list" aria-haspopup="listbox"></div><div class="culmen-prompt-editor__status" role="status" aria-live="polite" aria-atomic="true"></div><div class="culmen-prompt-input__actions"><div class="culmen-prompt-editor__end"><button class="culmen-button culmen-icon-button culmen-prompt-input__submit" type="submit" aria-label="Send" aria-disabled="true" data-variant="solid" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#arrow-up"></use></svg></span></button></div></div></div></form>',
     slots: {},
     attributes: {
+      layout: "data-layout",
       streaming: "data-streaming",
       disabled: [
         { on: ".culmen-prompt-editor__field", name: "aria-disabled" },
@@ -95,6 +102,9 @@ export default defineSpec({
     forward: ".culmen-prompt-editor__field",
   },
   dataAttributes: [
+    "data-layout",
+    "data-multiline",
+    "data-dragging",
     "data-streaming",
     "data-empty",
     "data-disabled",

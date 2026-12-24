@@ -3,6 +3,7 @@ import type { MessageGroup } from "../translate.ts";
 export const promptEditorMessages = {
   "promptEditor.mentions": "Mentions",
   "promptEditor.commands": "Commands",
+  "promptEditor.drop": "Drop to attach",
   "promptEditor.mention": "mention",
   "promptEditor.command": "command",
   "promptEditor.pendingToken": "{type}, loading",

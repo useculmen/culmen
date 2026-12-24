@@ -9,7 +9,7 @@ import type { TokenInputController } from "@ui-sdk/solid/token-input";
 import type { TriggerMenuController } from "@ui-sdk/solid/trigger-menu";
 
 export interface InlineCompletionHost {
-  form: HTMLFormElement;
+  box: HTMLElement;
   editor: HTMLElement;
   controller: TokenInputController;
   menu: TriggerMenuController;
@@ -44,7 +44,7 @@ const wordKey = (event: KeyboardEvent) =>
   event.key === "ArrowRight" && !event.shiftKey && !event.altKey && hasCommandKey(event);
 
 export function attachInlineCompletion(host: InlineCompletionHost) {
-  const { form, editor, controller } = host;
+  const { box: outer, editor, controller } = host;
   const inline = createInlineCompletion(
     host.complete,
     host.delay === undefined ? {} : { delay: host.delay },
@@ -71,7 +71,7 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
     const style = getComputedStyle(editor);
     for (const name of copied) ghost.style.setProperty(name, style.getPropertyValue(name));
     const box = editor.getBoundingClientRect();
-    const frame = form.getBoundingClientRect();
+    const frame = outer.getBoundingClientRect();
     const left = box.left + editor.clientLeft;
     const top = box.top + editor.clientTop;
     const start = parseFloat(style.paddingLeft);
@@ -85,8 +85,8 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
         : caret.x - left - start;
     const target = caret.y + (newline ? line : 0) - top;
     Object.assign(clip.style, {
-      top: `${top - frame.top - form.clientTop}px`,
-      left: `${left - frame.left - form.clientLeft}px`,
+      top: `${top - frame.top - outer.clientTop}px`,
+      left: `${left - frame.left - outer.clientLeft}px`,
       width: `${editor.clientWidth}px`,
     });
     Object.assign(ghost.style, {
@@ -138,14 +138,14 @@ export function attachInlineCompletion(host: InlineCompletionHost) {
       clip.remove();
       pad(0);
     } else {
-      if (!clip.isConnected) form.append(clip);
+      if (!clip.isConnected) outer.append(clip);
       place();
     }
     host.onChange(text);
   });
   const unwatch = controller.editor.subscribe(sync);
   resize.observe(editor);
-  resize.observe(form);
+  resize.observe(outer);
   editor.addEventListener("keydown", onKeyDown);
   editor.addEventListener("scroll", place);
   sync();

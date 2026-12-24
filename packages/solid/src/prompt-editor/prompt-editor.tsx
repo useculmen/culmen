@@ -49,6 +49,7 @@ import {
   type Attachment,
   type AttachmentRejection,
   type InlineCompletionProvider,
+  type Model,
   type PromptFormat,
   type PromptOption,
   type PromptRange,
@@ -71,10 +72,12 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
-import type { PromptModel } from "../prompt-input/prompt-input.tsx";
+import { Icon } from "../icon/icon.tsx";
+import { ModelPicker } from "../model-picker/model-picker.tsx";
+import { controlsWidth, leavesTooLittle, wrapsLine } from "./row-fit.ts";
 import type { FormattingBarProps } from "./formatting-bar.tsx";
 import type { attachInlineCompletion } from "./inline-completion.ts";
-import { changeFrom, createSelectChange, hasCommandKey } from "../change.ts";
+import { changeFrom, hasCommandKey } from "../change.ts";
 
 const messages = { ...attachmentsMessages, ...promptEditorMessages, ...promptInputMessages };
 
@@ -130,7 +133,7 @@ export interface PromptEditorProps
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onRemoveAttachment?: (id: string) => void;
-  models?: readonly PromptModel[];
+  models?: readonly Model[];
   model?: string;
   onModelChange?: (model: string, details: ChangeDetails) => void;
   submitLabel?: string;
@@ -147,6 +150,7 @@ export interface PromptEditorProps
 
 const shown = 8;
 const statusDelay = 350;
+const longerThanARow = 80;
 
 const keyFormats: Readonly<Record<string, PromptFormat>> = { b: "bold", i: "italic", e: "code" };
 
@@ -165,6 +169,7 @@ export function PromptEditor(props: PromptEditorProps) {
   const { locale, t } = useMessages(messages);
   const merged = merge(
     {
+      layout: "compact",
       streaming: false,
       disabled: false,
       defaultValue: [],
@@ -178,6 +183,7 @@ export function PromptEditor(props: PromptEditorProps) {
   );
   const rest = omit(
     merged,
+    "layout",
     "streaming",
     "disabled",
     "value",
@@ -232,11 +238,14 @@ export function PromptEditor(props: PromptEditorProps) {
   const suggesting = () =>
     merged.suggestions !== undefined &&
     merged.suggestions.length > 0 &&
-    value().every((segment) => segment === "") &&
+    blank() &&
     merged.attachments.length === 0 &&
     !merged.streaming &&
     !merged.disabled;
+  const blank = () => value().every((segment) => segment === "");
   let form!: HTMLFormElement;
+  let box!: HTMLDivElement;
+  let controls!: HTMLDivElement;
   let picker!: HTMLInputElement;
   let refocus = false;
   let latest: PromptValue = [];
@@ -256,11 +265,6 @@ export function PromptEditor(props: PromptEditorProps) {
     edit();
     cause = undefined;
   };
-
-  const changeModel = createSelectChange(
-    () => ({ value: merged.model }),
-    () => merged.onModelChange,
-  );
 
   const triggers = createMemo(() => [
     ...(merged.mentions ? [rule("@", "mention", merged.mentions)] : []),
@@ -346,20 +350,21 @@ export function PromptEditor(props: PromptEditorProps) {
   let selected: PromptRange | undefined;
   createEffect(
     () => Boolean(merged.formatting),
-    (formatting) =>
-      formatting
+    (inserting) =>
+      inserting
         ? controller.editor.subscribe(() => {
             selected = controller.editor.selection() ?? selected;
           })
         : undefined,
   );
-  const format = async (wanted: PromptFormat) => {
-    const { applyFormat } = await import("./apply-format.ts");
+  const place = () => {
     const length = promptLength(latest);
     const range = controller.editor.selection() ?? selected ?? { start: length, end: length };
-    const start = Math.min(range.start, length);
-    const end = Math.min(range.end, length);
-    applyFormat(controller, latest, { start, end }, wanted);
+    return { start: Math.min(range.start, length), end: Math.min(range.end, length) };
+  };
+  const format = async (wanted: PromptFormat) => {
+    const { applyFormat } = await import("./apply-format.ts");
+    applyFormat(controller, latest, place(), wanted);
   };
   createEffect(barOpen, (open) => {
     if (open)
@@ -373,6 +378,51 @@ export function PromptEditor(props: PromptEditorProps) {
     event.preventDefault();
     void format(wanted);
   };
+
+  const [wrapped, setWrapped] = createSignal(
+    untrack(
+      () =>
+        promptLength(value()) > longerThanARow ||
+        value().some((segment) => typeof segment === "string" && segment.includes("\n")),
+    ),
+  );
+  const [cramped, setCramped] = createSignal(false);
+  const compact = () => merged.layout === "compact";
+  createEffect(blank, (empty) => {
+    if (empty) setWrapped(false);
+  });
+  createEffect(compact, (wanted) => {
+    if (!wanted) return;
+    const field = form.querySelector<HTMLElement>(".culmen-prompt-editor__field")!;
+    let next = 0;
+    const measure = () => {
+      setCramped(leavesTooLittle(box, controls));
+      if (!untrack(blank) && wrapsLine(field)) setWrapped(true);
+    };
+    measure();
+    const widths = () => `${box.offsetWidth} ${controlsWidth(controls)}`;
+    let measured = widths();
+    const resize = new ResizeObserver(() => {
+      const now = widths();
+      if (now === measured && untrack(wrapped)) return;
+      measured = now;
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(measure);
+    });
+    const watch = () => {
+      for (const element of [box, field, ...controls.children]) resize.observe(element);
+    };
+    const added = new MutationObserver(watch);
+    watch();
+    added.observe(controls, { childList: true });
+    return () => {
+      cancelAnimationFrame(next);
+      added.disconnect();
+      resize.disconnect();
+    };
+  });
+
+  const [dragging, setDragging] = createSignal(false);
 
   const label = (text: string) =>
     merged.completionLabel?.(text.trim()) ?? t("promptEditor.completion", { text: text.trim() });
@@ -397,7 +447,7 @@ export function PromptEditor(props: PromptEditorProps) {
       void import("./inline-completion.ts").then(({ attachInlineCompletion }) => {
         if (!active) return;
         layer = attached = attachInlineCompletion({
-          form,
+          box,
           editor,
           controller,
           menu,
@@ -439,6 +489,9 @@ export function PromptEditor(props: PromptEditorProps) {
     <form
       ref={form}
       class={["culmen-prompt-input culmen-prompt-editor", merged.class]}
+      data-layout={merged.layout}
+      data-multiline={compact() && (wrapped() || cramped()) ? "" : undefined}
+      data-dragging={dragging() ? "" : undefined}
       data-streaming={merged.streaming ? "" : undefined}
       onKeyDown={(event) => {
         if (event.target !== controller.editor.element) return;
@@ -448,12 +501,20 @@ export function PromptEditor(props: PromptEditorProps) {
       onSubmit={(event) => {
         event.preventDefault();
         if (merged.streaming) merged.onStop?.();
-        else send();
+        else if (canSend()) send();
+        else controller.focus();
       }}
       onDragOver={(event) => {
-        if (attachable() && event.dataTransfer?.types.includes("Files")) event.preventDefault();
+        if (!attachable() || !event.dataTransfer?.types.includes("Files")) return;
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!(event.relatedTarget instanceof Node && form.contains(event.relatedTarget)))
+          setDragging(false);
       }}
       onDrop={(event) => {
+        setDragging(false);
         if (!attachable()) return;
         event.preventDefault();
         attach(event.dataTransfer?.files ?? []);
@@ -486,210 +547,219 @@ export function PromptEditor(props: PromptEditorProps) {
           }
         />
       </Show>
-      <Show when={merged.formatting && barOpen() && Bar()} keyed>
-        {(FormattingBar) => (
-          <FormattingBar
-            id={barId}
-            disabled={merged.disabled}
-            onFormat={(wanted) => void format(wanted)}
-          />
-        )}
-      </Show>
-      <Show when={merged.attachments.length > 0}>
-        <Attachments
-          class="culmen-prompt-input__attachments"
-          attachments={merged.attachments}
-          disabled={merged.disabled}
-          removeLabel={merged.removeFileLabel}
-          onRemove={
-            merged.onRemoveAttachment &&
-            ((id) => {
-              refocus = merged.attachments.length === 1;
-              merged.onRemoveAttachment?.(id);
-            })
-          }
-        />
-      </Show>
-      <TokenInput
-        controller={controller}
-        value={value() as TokenInputValue}
-        disabled={merged.disabled}
-        submitShortcut="enter"
-        getTokenDescription={describe}
-        onValueChange={(next, details) => {
-          if (details.reason === "paste" && attachable()) {
-            const text = details.event?.clipboardData?.getData("text/plain") ?? "";
-            if (pastePolicy(text, { maxPasteLength: merged.maxPasteLength }) === "attachment") {
-              details.cancel();
-              return attachPaste(text);
-            }
-          }
-          setRejected(undefined);
-          const { source, event } = details;
-          const change = cause
-            ? changeFrom(cause)
-            : createChange(details.reason, { source, event });
-          if (!report(next, change)) return details.cancel();
-          latest = next;
-          if (cause === "history") recalled = next;
-        }}
-        onSubmit={(_value, { event }) => {
-          if (!(event instanceof KeyboardEvent && event.repeat)) send();
-        }}
-      >
-        <TokenInputEditor
-          {...rest}
-          class="culmen-prompt-editor__field"
-          aria-describedby={
-            [rest["aria-describedby"], completion() && description].filter(Boolean).join(" ") ||
-            undefined
-          }
-        />
-        <Show when={completion()}>
-          {(text) => (
-            <span id={description} hidden>
-              {label(text())}
-            </span>
+      <div ref={box} class="culmen-prompt-editor__box">
+        <Show when={merged.formatting && barOpen() && Bar()} keyed>
+          {(FormattingBar) => (
+            <FormattingBar
+              id={barId}
+              disabled={merged.disabled}
+              onFormat={(wanted) => void format(wanted)}
+            />
           )}
         </Show>
-        <TriggerMenu
-          controller={menu}
-          triggers={triggers()}
-          pendingAnnouncement={t("promptEditor.loading")}
-          onOpenChange={(open, details) => open && setTrigger(details.trigger)}
+        <Show when={merged.attachments.length > 0}>
+          <Attachments
+            class="culmen-prompt-input__attachments"
+            attachments={merged.attachments}
+            disabled={merged.disabled}
+            removeLabel={merged.removeFileLabel}
+            onRemove={
+              merged.onRemoveAttachment &&
+              ((id) => {
+                refocus = merged.attachments.length === 1;
+                merged.onRemoveAttachment?.(id);
+              })
+            }
+          />
+        </Show>
+        <TokenInput
+          controller={controller}
+          value={value() as TokenInputValue}
+          disabled={merged.disabled}
+          submitShortcut="enter"
+          getTokenDescription={describe}
+          onValueChange={(next, details) => {
+            if (details.reason === "paste" && attachable()) {
+              const text = details.event?.clipboardData?.getData("text/plain") ?? "";
+              if (pastePolicy(text, { maxPasteLength: merged.maxPasteLength }) === "attachment") {
+                details.cancel();
+                return attachPaste(text);
+              }
+            }
+            setRejected(undefined);
+            const { source, event } = details;
+            const change = cause
+              ? changeFrom(cause)
+              : createChange(details.reason, { source, event });
+            if (!report(next, change)) return details.cancel();
+            latest = next;
+            if (cause === "history") recalled = next;
+          }}
+          onSubmit={(_value, { event }) => {
+            if (!(event instanceof KeyboardEvent && event.repeat)) send();
+          }}
         >
-          <TriggerMenuContent class="culmen-prompt-editor__menu" side="top">
-            <TriggerMenuList
-              aria-label={t(trigger() === "/" ? "promptEditor.commands" : "promptEditor.mentions")}
-            >
-              {(state) => (
-                <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
-                  {(option) => (
-                    <TriggerMenuItem
-                      class="culmen-prompt-editor__option"
-                      value={option().value}
-                      label={option().label}
-                    >
-                      <span class="culmen-prompt-editor__option-label">{option().label}</span>
-                      <Show when={option().description}>
-                        <span class="culmen-prompt-editor__option-detail">
-                          {option().description}
-                        </span>
-                      </Show>
-                    </TriggerMenuItem>
-                  )}
-                </For>
-              )}
-            </TriggerMenuList>
-          </TriggerMenuContent>
-          <TriggerMenuStatus class="culmen-prompt-editor__status">
-            {(state) => (
-              <Settled
-                text={
-                  state.loading
-                    ? t("promptEditor.loading")
-                    : state.open
-                      ? t("promptEditor.options", { count: state.count })
-                      : spoken()
-                }
-              />
+          <TokenInputEditor
+            {...rest}
+            class="culmen-prompt-editor__field"
+            aria-describedby={
+              [rest["aria-describedby"], completion() && description].filter(Boolean).join(" ") ||
+              undefined
+            }
+          />
+          <Show when={completion()}>
+            {(text) => (
+              <span id={description} hidden>
+                {label(text())}
+              </span>
             )}
-          </TriggerMenuStatus>
-        </TriggerMenu>
-      </TokenInput>
-      <div class="culmen-prompt-input__actions">
-        <Show when={merged.onAttach}>
-          <input
-            ref={picker}
-            class="culmen-prompt-input__picker"
-            type="file"
-            multiple
-            accept={merged.accept}
-            tabindex="-1"
-            aria-hidden="true"
-            onChange={(event) => {
-              attach(event.currentTarget.files ?? []);
-              event.currentTarget.value = "";
-            }}
-          />
-          <IconButton
-            class="culmen-prompt-input__attach"
-            icon={attachIcon}
-            aria-label={merged.attachLabel ?? t("promptInput.attach")}
-            disabled={merged.disabled}
-            onClick={() => picker.click()}
-          />
-        </Show>
-        <Show when={merged.formatting}>
-          <IconButton
-            class="culmen-prompt-editor__formatting-toggle"
-            icon={typographyIcon}
-            aria-label={t("promptEditor.formatting")}
-            aria-expanded={barOpen() ? "true" : "false"}
-            aria-controls={barOpen() && Bar() ? barId : undefined}
-            disabled={merged.disabled}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={() => setBarOpen((open) => !open)}
-          />
-        </Show>
-        {merged.start}
-        <div class="culmen-prompt-editor__end">
-          <Show when={merged.models.length > 0}>
-            <select
-              class="culmen-prompt-input__model"
-              aria-label={merged.modelLabel ?? t("promptInput.model")}
-              disabled={merged.disabled}
-              onChange={changeModel}
-            >
-              <For each={merged.models} keyed={(entry) => entry.value}>
-                {(model) => (
-                  <option value={model().value} selected={model().value === merged.model}>
-                    {model().label}
-                  </option>
+          </Show>
+          <TriggerMenu
+            controller={menu}
+            triggers={triggers()}
+            pendingAnnouncement={t("promptEditor.loading")}
+            onOpenChange={(open, details) => open && setTrigger(details.trigger)}
+          >
+            <TriggerMenuContent class="culmen-prompt-editor__menu" side="top">
+              <TriggerMenuList
+                aria-label={t(
+                  trigger() === "/" ? "promptEditor.commands" : "promptEditor.mentions",
                 )}
-              </For>
-            </select>
-          </Show>
-          {merged.end}
-          <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
-            <ActionMenu
-              class="culmen-prompt-editor__send-options"
-              icon={chevronDownIcon}
-              size="md"
-              aria-label={t("promptEditor.sendOptions")}
-              disabled={merged.disabled}
-              items={sendOptions().map(({ onSelect, ...option }) => ({
-                ...option,
-                disabled: option.disabled || !canSend(),
-                onSelect: () => onSelect(value(), promptToText(value())),
-              }))}
-            />
-          </Show>
-          <Show when={queueing()}>
-            <IconButton
-              class="culmen-prompt-input__queue-add"
-              icon={arrowUpIcon}
-              aria-label={t("promptInput.addToQueue")}
-              disabled={merged.disabled}
-              onClick={() => {
-                send();
-                controller.focus();
+              >
+                {(state) => (
+                  <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
+                    {(option) => (
+                      <TriggerMenuItem
+                        class="culmen-prompt-editor__option"
+                        value={option().value}
+                        label={option().label}
+                      >
+                        <span class="culmen-prompt-editor__option-label">{option().label}</span>
+                        <Show when={option().description}>
+                          <span class="culmen-prompt-editor__option-detail">
+                            {option().description}
+                          </span>
+                        </Show>
+                      </TriggerMenuItem>
+                    )}
+                  </For>
+                )}
+              </TriggerMenuList>
+            </TriggerMenuContent>
+            <TriggerMenuStatus class="culmen-prompt-editor__status">
+              {(state) => (
+                <Settled
+                  text={
+                    state.loading
+                      ? t("promptEditor.loading")
+                      : state.open
+                        ? t("promptEditor.options", { count: state.count })
+                        : spoken()
+                  }
+                />
+              )}
+            </TriggerMenuStatus>
+          </TriggerMenu>
+        </TokenInput>
+        <div ref={controls} class="culmen-prompt-input__actions">
+          <Show when={merged.onAttach}>
+            <input
+              ref={picker}
+              class="culmen-prompt-input__picker"
+              type="file"
+              multiple
+              accept={merged.accept}
+              tabindex="-1"
+              aria-hidden="true"
+              onChange={(event) => {
+                attach(event.currentTarget.files ?? []);
+                event.currentTarget.value = "";
               }}
             />
+            <IconButton
+              class="culmen-prompt-input__attach"
+              icon={attachIcon}
+              aria-label={merged.attachLabel ?? t("promptInput.attach")}
+              disabled={merged.disabled}
+              onClick={() => picker.click()}
+            />
           </Show>
-          <IconButton
-            class="culmen-prompt-input__submit"
-            type="submit"
-            variant="solid"
-            icon={merged.streaming ? stopIcon : arrowUpIcon}
-            aria-label={
-              merged.streaming
-                ? (merged.stopLabel ?? t("promptInput.stop"))
-                : (merged.submitLabel ?? t("promptInput.submit"))
-            }
-            disabled={merged.disabled}
-          />
+          <Show when={merged.formatting}>
+            <IconButton
+              class="culmen-prompt-editor__formatting-toggle"
+              icon={typographyIcon}
+              aria-label={t("promptEditor.formatting")}
+              aria-expanded={barOpen() ? "true" : "false"}
+              aria-controls={barOpen() && Bar() ? barId : undefined}
+              disabled={merged.disabled}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => setBarOpen((open) => !open)}
+            />
+          </Show>
+          {merged.start}
+          <div class="culmen-prompt-editor__end">
+            <Show when={merged.models.length > 0}>
+              <ModelPicker
+                class="culmen-prompt-editor__model"
+                aria-label={merged.modelLabel ?? t("promptInput.model")}
+                disabled={merged.disabled}
+                models={merged.models}
+                value={merged.model}
+                defaultValue={merged.models[0]!.value}
+                onValueChange={(model, details) => {
+                  if (model === null) details.cancel();
+                  else merged.onModelChange?.(model, details);
+                }}
+              />
+            </Show>
+            {merged.end}
+            <Show when={merged.sendOptions.length > 0 && !merged.streaming}>
+              <ActionMenu
+                class="culmen-prompt-editor__send-options"
+                icon={chevronDownIcon}
+                size="md"
+                aria-label={t("promptEditor.sendOptions")}
+                disabled={merged.disabled}
+                items={sendOptions().map(({ onSelect, ...option }) => ({
+                  ...option,
+                  disabled: option.disabled || !canSend(),
+                  onSelect: () => onSelect(value(), promptToText(value())),
+                }))}
+              />
+            </Show>
+            <Show when={queueing()}>
+              <IconButton
+                class="culmen-prompt-input__queue-add"
+                icon={arrowUpIcon}
+                aria-label={t("promptInput.addToQueue")}
+                disabled={merged.disabled}
+                onClick={() => {
+                  send();
+                  controller.focus();
+                }}
+              />
+            </Show>
+            <IconButton
+              class="culmen-prompt-input__submit"
+              type="submit"
+              variant="solid"
+              icon={merged.streaming ? stopIcon : arrowUpIcon}
+              aria-label={
+                merged.streaming
+                  ? (merged.stopLabel ?? t("promptInput.stop"))
+                  : (merged.submitLabel ?? t("promptInput.submit"))
+              }
+              aria-disabled={merged.streaming || canSend() ? undefined : "true"}
+              disabled={merged.disabled}
+            />
+          </div>
         </div>
+        <Show when={dragging()}>
+          <div class="culmen-prompt-editor__drop" aria-hidden="true">
+            <Icon icon={attachIcon} decorative />
+            {t("promptEditor.drop")}
+          </div>
+        </Show>
       </div>
       <Show when={rejected()} keyed>
         {(list) => (

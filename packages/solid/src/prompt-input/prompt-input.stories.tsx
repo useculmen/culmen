@@ -11,6 +11,7 @@ import { Button } from "../button/button.tsx";
 import { Conversation } from "../conversation/conversation.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 import { createReplay } from "../story-support/replay.tsx";
 import { turns, type Turn } from "../story-support/retry-chat.ts";
 import { PromptInput } from "./prompt-input.tsx";
@@ -48,7 +49,7 @@ const meta = {
     onReject: fn(),
   },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <PromptInput {...args} />
     </Stack>
   ),
@@ -95,7 +96,7 @@ export const AttachFiles: Story = {
         );
     };
     return (
-      <Stack gap="3" style={{ "inline-size": "22rem" }}>
+      <Stack gap="3" style={{ "inline-size": chatWidth }}>
         <Stack direction="row">
           <Button variant="outline" size="sm" onClick={drop}>
             Drop four files
@@ -114,7 +115,7 @@ export const PickModel: Story = {
   render: (args) => {
     const [model, setModel] = createSignal("fast");
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptInput
           {...args}
           model={model()}
@@ -149,7 +150,7 @@ export const SendAndStop: Story = {
     const [current, setCurrent] = createSignal(-1);
     const live = () => replies[current()];
     return (
-      <Stack gap="2" style={{ "inline-size": "22rem", "block-size": "26rem" }}>
+      <Stack gap="2" style={{ "inline-size": chatWidth, "block-size": "26rem" }}>
         <Conversation aria-label="Conversation about retrying uploads">
           <For each={history()}>
             {(turn) => (

@@ -13,6 +13,7 @@ import { Conversation } from "../conversation/conversation.tsx";
 import { LocaleProvider } from "../locale/locale.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { chatWidth } from "../story-support/chat-width.ts";
 import { createReplay } from "../story-support/replay.tsx";
 import { turns, type Turn } from "../story-support/retry-chat.ts";
 import { PromptEditor } from "./prompt-editor.tsx";
@@ -65,7 +66,7 @@ const meta = {
     onModelChange: fn(),
   },
   render: (args) => (
-    <Stack style={{ "inline-size": "22rem" }}>
+    <Stack style={{ "inline-size": chatWidth }}>
       <PromptEditor {...args} />
     </Stack>
   ),
@@ -85,6 +86,10 @@ export const MentionsAndCommands: Story = {
     model: "fast",
     placeholder: "Type @ to mention a file or a person, / for a command",
   },
+};
+
+export const Stacked: Story = {
+  args: { layout: "stacked", onAttach: fn(), models, model: "fast" },
 };
 
 export const DraftWithTokens: Story = {
@@ -122,7 +127,7 @@ export const UploadingAndFailedFiles: Story = {
     const [attachments, setAttachments] = createSignal<readonly Attachment[]>(uploads);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           attachments={attachments()}
@@ -175,7 +180,7 @@ export const QueuedMessages: Story = {
     ]);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           queue={queue()}
@@ -276,7 +281,7 @@ export const German: Story = {
   },
   render: (args) => (
     <LocaleProvider locale="de-DE" messages={german}>
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor {...args} />
       </Stack>
     </LocaleProvider>
@@ -314,7 +319,7 @@ export const LiveChat: Story = {
       timers.add(timer);
     };
     return (
-      <Stack gap="2" style={{ "inline-size": "22rem", "block-size": "28rem" }}>
+      <Stack gap="2" style={{ "inline-size": chatWidth, "block-size": "28rem" }}>
         <Conversation aria-label="Conversation about retrying uploads">
           <For each={history()}>
             {(turn) => (
@@ -394,7 +399,7 @@ export const History: Story = {
       ],
     ]);
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           mentions={mentions}
@@ -416,7 +421,7 @@ export const LongPaste: Story = {
     const [attachments, setAttachments] = createSignal<readonly Attachment[]>([]);
     let next = 0;
     return (
-      <Stack style={{ "inline-size": "22rem" }}>
+      <Stack style={{ "inline-size": chatWidth }}>
         <PromptEditor
           {...args}
           placeholder="Paste a log longer than 2,000 characters"
@@ -454,7 +459,7 @@ function FocusAtEnd(props: { children: JSX.Element }) {
     getSelection()!.collapseToEnd();
   });
   return (
-    <div ref={box} style={{ "inline-size": "22rem" }}>
+    <div ref={box} style={{ "inline-size": chatWidth }}>
       {props.children}
     </div>
   );

@@ -68,6 +68,8 @@ export type Render = (props: PromptEditorContract, container: HTMLElement) => ()
 export const renderPromptEditorMarkup: Render = ({ submitLabel, ...props }, container) => {
   const dispose = renderMarkup(spec)(props, container);
   markSubmit(container, submitLabel, props.streaming);
+  if (props.streaming)
+    container.querySelector(".culmen-prompt-input__submit")!.removeAttribute("aria-disabled");
   return dispose;
 };
 
@@ -152,6 +154,7 @@ const host = (width = "24rem") => {
 
 const parts = (root: HTMLFormElement) => ({
   root,
+  box: root.querySelector<HTMLElement>(".culmen-prompt-editor__box")!,
   field: root.querySelector<HTMLElement>(".culmen-prompt-editor__field")!,
   submit: root.querySelector<HTMLButtonElement>(".culmen-prompt-input__submit")!,
   status: root.querySelector<HTMLElement>(".culmen-prompt-editor__status"),
@@ -214,6 +217,14 @@ const ghostStart = () => {
   range.setStart(ghost()!.firstChild!, 0);
   return range.getBoundingClientRect();
 };
+
+const middle = (element: Element) => {
+  const { top, height } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+const inOneRow = ({ field, submit }: { field: HTMLElement; submit: HTMLElement }) =>
+  Math.abs(middle(field) - middle(submit)) < 2;
 
 const textRects = (element: Element) => {
   const range = document.createRange();
@@ -300,8 +311,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       async () => {
         await browserCommands.emulateForcedColors(true);
         try {
-          const { root, submit } = mount();
-          for (const element of [root, submit]) {
+          const { box, submit } = mount();
+          for (const element of [box, submit]) {
             const style = getComputedStyle(element);
             expect(style.borderTopStyle).toBe("solid");
             expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
@@ -389,7 +400,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         attachments: [{ ...ready("a.txt"), status: "uploading", progress: 0.5 }],
       });
       await typeInto(field, "   {Enter}");
-      await userEvent.click(submit);
+      submit.click();
       expect(onSubmit).not.toHaveBeenCalled();
       update({ attachments: [{ ...ready("a.txt"), status: "failed" }] });
       await typeInto(field, "{Enter}");
@@ -991,13 +1002,25 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
     test("reports the chosen model and places extra controls around it", async () => {
       const onModelChange = vi.fn();
       const { root } = live({ models, model: "fast", onModelChange, start: "Tools", end: "Voice" });
-      const select = root.querySelector("select")!;
-      expect(select.value).toBe("fast");
-      await userEvent.selectOptions(select, "deep");
-      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
+      const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
+      expect(model.getAttribute("aria-label")).toBe("Model: Fast");
       const actions = root.querySelector(".culmen-prompt-input__actions")!;
-      expect(actions.textContent).toBe("ToolsFastDeepVoice");
+      expect(actions.textContent).toBe("ToolsFastVoice");
+      await userEvent.click(model);
+      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await userEvent.click(options()[1]!);
+      expect(onModelChange).toHaveBeenCalledWith("deep", expect.anything());
       expect(actions.lastElementChild!.lastElementChild!.getAttribute("aria-label")).toBe("Send");
+    });
+
+    test("starts on the first model and keeps the pick when the app names none", async () => {
+      const { root } = live({ models });
+      const model = root.querySelector<HTMLElement>(".culmen-prompt-editor__model")!;
+      expect(model.getAttribute("aria-label")).toBe("Model: Fast");
+      await userEvent.click(model);
+      await vi.waitFor(() => expect(options()).toHaveLength(2));
+      await userEvent.click(options()[1]!);
+      expect(model.getAttribute("aria-label")).toBe("Model: Deep");
     });
 
     test("disables the field and every control", () => {
@@ -1011,10 +1034,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       });
       expect(field.getAttribute("contenteditable")).not.toBe("true");
       expect(field.getAttribute("aria-disabled")).toBe("true");
-      for (const control of root.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
-        "button, select",
-      ))
-        expect(control.disabled).toBe(true);
+      for (const control of root.querySelectorAll("button")) expect(control.disabled).toBe(true);
       root.requestSubmit();
       expect(onSubmit).not.toHaveBeenCalled();
       expect(submit.disabled).toBe(true);
@@ -1171,9 +1191,92 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
       const edge = root.getBoundingClientRect().right + 0.5;
       for (const element of root.querySelectorAll(
-        "[data-token-type], button, select, .culmen-attachments__item, .culmen-prompt-editor__field",
+        "[data-token-type], button, .culmen-attachments__item, .culmen-prompt-editor__field",
       ))
         expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+    });
+  });
+
+  describe("PromptEditor layout", () => {
+    test("keeps one row until the draft wraps, and again once it is empty", async () => {
+      const editor = live({ onAttach: () => {} });
+      const { root, field } = editor;
+      const attach = root.querySelector(".culmen-prompt-input__attach")!;
+      expect(inOneRow(editor)).toBe(true);
+      expect(attach.getBoundingClientRect().right).toBeLessThanOrEqual(
+        field.getBoundingClientRect().left,
+      );
+      await typeInto(field, "Short");
+      expect(inOneRow(editor)).toBe(true);
+      await typeInto(field, " and now long enough to need a second line");
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(false));
+      await typeInto(field, "{Backspace>38/}");
+      expect(root.hasAttribute("data-multiline")).toBe(true);
+      await typeInto(field, "{Control>}a{/Control}{Backspace}");
+      expect(inOneRow(editor)).toBe(true);
+      await typeInto(field, "One{Shift>}{Enter}{/Shift}");
+      await typeInto(field, "Two");
+      await vi.waitFor(() => expect(inOneRow(editor)).toBe(false));
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("gives the field its own row when stacked or when the controls leave little room", async () => {
+      expect(inOneRow(live({ layout: "stacked" }))).toBe(false);
+      const wide = live({ models, model: "fast", onAttach: () => {} }, "30rem");
+      expect(inOneRow(wide)).toBe(true);
+      wide.root.parentElement!.style.inlineSize = "17rem";
+      await vi.waitFor(() => expect(inOneRow(wide)).toBe(false));
+      wide.root.parentElement!.style.inlineSize = "30rem";
+      await vi.waitFor(() => expect(inOneRow(wide)).toBe(true));
+    });
+
+    test("shows Send as unavailable until there is something to send, and moves focus to the field", async () => {
+      const onSubmit = vi.fn();
+      const { field, submit, update } = live({ onSubmit });
+      expect(submit.getAttribute("aria-disabled")).toBe("true");
+      expect(submit.disabled).toBe(false);
+      submit.focus();
+      await userEvent.keyboard("{Enter}");
+      expect(document.activeElement).toBe(field);
+      expect(onSubmit).not.toHaveBeenCalled();
+      await typeInto(field, "Hi");
+      expect(submit.hasAttribute("aria-disabled")).toBe(false);
+      update({ attachments: [{ ...ready("a.txt"), status: "uploading" }] });
+      expect(submit.getAttribute("aria-disabled")).toBe("true");
+      update({ streaming: true });
+      expect(submit.hasAttribute("aria-disabled")).toBe(false);
+    });
+
+    test("shows where dragged files land, and nothing for other content", async () => {
+      const { root, field } = live({ onAttach: () => {} });
+      const drag = (type: string, data: DataTransfer, relatedTarget: Element | null = null) =>
+        field.dispatchEvent(
+          new DragEvent(type, {
+            dataTransfer: data,
+            relatedTarget,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      const words = new DataTransfer();
+      words.setData("text/plain", "words");
+      const marked = async () => {
+        await frame();
+        return root.hasAttribute("data-dragging");
+      };
+      const files = transfer(["a.txt"]);
+      drag("dragover", words);
+      expect(await marked()).toBe(false);
+      drag("dragover", files);
+      expect(await marked()).toBe(true);
+      expect(root.querySelector(".culmen-prompt-editor__drop")!.textContent).toBe("Drop to attach");
+      drag("dragleave", files, root.querySelector(".culmen-prompt-input__attach"));
+      expect(await marked()).toBe(true);
+      drag("dragleave", files, document.body);
+      expect(await marked()).toBe(false);
+      drag("dragover", files);
+      drag("drop", files);
+      expect(await marked()).toBe(false);
     });
   });
 
@@ -1356,7 +1459,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
 
     test("starts at the caret after a token and wraps like the accepted text", async () => {
       const completion = " and then a long run of words that has to wrap onto further lines";
-      const { field } = live(
+      const { root, field } = live(
         {
           complete: completes(completion),
           completionDelay: delay,
@@ -1367,6 +1470,8 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.click(field);
       await typeInto(field, "{Control>}{End}{/Control}");
       await ghostShows(completion);
+      await vi.waitFor(() => expect(root.hasAttribute("data-multiline")).toBe(true));
+      await frame();
       const caret = caretRect();
       const start = ghostStart();
       expect(Math.abs(start.x - caret.x)).toBeLessThan(1);
