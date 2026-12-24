@@ -316,6 +316,15 @@
       inset 0 var(--culmen-focus-ring-width) var(--culmen-color-focus-ring);
   }
 
+  .culmen-drawer:focus-visible
+    > .culmen-drawer__handle
+    + :is(.culmen-drawer__header, .culmen-drawer__title) {
+    border-radius: 0;
+    box-shadow:
+      inset var(--culmen-focus-ring-width) 0 var(--culmen-color-focus-ring),
+      inset calc(-1 * var(--culmen-focus-ring-width)) 0 var(--culmen-color-focus-ring);
+  }
+
   .culmen-drawer:focus-visible > .culmen-drawer__footer {
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;

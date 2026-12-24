@@ -12,7 +12,7 @@ import {
   expectBodyScrolls,
   tallContent,
 } from "./overlay.ts";
-import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
 
 export interface DrawerContract extends SpecProps<typeof spec> {
@@ -318,6 +318,35 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       trigger.focus();
       await userEvent.keyboard("{Enter}");
       await expect.poll(() => document.activeElement).toBe(drawer());
+    });
+
+    test("keeps long text at its start when a bottom drawer opens", async () => {
+      const trigger = await mount({
+        side: "bottom",
+        snapPoints: [0.5, 0.9],
+        text: "A long line of terms. ".repeat(400),
+      });
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => document.activeElement).toBe(drawerBody());
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      expect(drawerBody().scrollTop).toBe(0);
+    });
+
+    test("keeps long text at its start when a bottom drawer opens on a touch screen", async () => {
+      const { matchMedia } = window;
+      const spy = vi
+        .spyOn(window, "matchMedia")
+        .mockImplementation((query) =>
+          matchMedia.call(window, query.replace("(hover: none) and (pointer: coarse)", "all")),
+        );
+      onTestFinished(() => spy.mockRestore());
+      const trigger = await mount({ side: "bottom", text: "A long line of terms. ".repeat(400) });
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => document.activeElement).toBe(drawerBody());
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      expect(drawerBody().scrollTop).toBe(0);
     });
 
     test("opens its menu once while Enter is held", async () => {

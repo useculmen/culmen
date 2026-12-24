@@ -10,6 +10,8 @@ import {
   settle,
   shape,
   expectBodyScrolls,
+  tallContent,
+  visibleIn,
 } from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
@@ -155,6 +157,22 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       await userEvent.keyboard("{PageDown}");
       await expect.poll(() => body.scrollTop).toBeGreaterThan(100);
       await expectNoAxeViolations();
+    });
+
+    test.runIf(scripted)("shows the field that the focus wraps around to", async () => {
+      await page.viewport(1280, 800);
+      const { trigger, dialog } = await mount({ text: "Terms" });
+      await userEvent.click(trigger);
+      await expect.poll(() => isOpen(dialog())).toBe(true);
+      const body = dialog()!.querySelector<HTMLElement>(".culmen-dialog__body")!;
+      const content = tallContent();
+      body.append(content);
+      body.scrollTop = body.scrollHeight;
+      dialog()!.querySelector<HTMLElement>(".culmen-dialog__dismiss")!.focus();
+      await userEvent.keyboard("{Tab}");
+      const field = content.querySelector("input")!;
+      expect(document.activeElement).toBe(field);
+      await expect.poll(() => visibleIn(field, body)).toBe(true);
     });
 
     test.runIf(scripted)("moves the focus past text that fits, also in a small page", async () => {
