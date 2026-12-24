@@ -23,6 +23,13 @@
     font-size: var(--culmen-font-size-300);
     line-height: var(--culmen-font-line-height-normal);
 
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+
     &::backdrop {
       background: var(--culmen-command-palette-backdrop);
     }

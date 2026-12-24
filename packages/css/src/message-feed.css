@@ -99,6 +99,13 @@
     background: var(--culmen-color-bg-surface);
     box-shadow: var(--culmen-shadow-overlay);
     translate: -50% 0;
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
   }
 
   @keyframes culmen-message-feed-target {

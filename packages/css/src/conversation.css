@@ -69,6 +69,13 @@
     line-height: var(--culmen-font-line-height-normal);
     pointer-events: none;
     translate: -50% 0;
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
   }
 
   .culmen-button.culmen-conversation__jump {
@@ -78,6 +85,13 @@
     translate: -50% 0;
     border-radius: var(--culmen-button-height);
     box-shadow: var(--culmen-shadow-overlay);
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
 
     &[hidden] {
       display: none;

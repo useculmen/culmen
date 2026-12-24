@@ -50,10 +50,28 @@
           "components": [0.501, 0.025, 259.2]
         }
       },
+      "750": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.38, 0.016, 260]
+        }
+      },
+      "780": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.335, 0.016, 260]
+        }
+      },
       "800": {
         "$value": {
           "colorSpace": "oklch",
           "components": [0.32, 0.016, 260]
+        }
+      },
+      "820": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.3, 0.015, 261]
         }
       },
       "850": {

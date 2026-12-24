@@ -27,6 +27,9 @@ const everyBackground = [
   "color.bg.surface",
   "color.bg.hover",
   "color.bg.pressed",
+  "color.raised.bg",
+  "color.raised.bg-hover",
+  "color.raised.bg-pressed",
 ];
 const everyText = [
   "color.fg.default",
@@ -52,6 +55,11 @@ const pairs: [foreground: string, background: string, minimum: number][] = [
   ]),
   ["color.accent.fg", "color.accent.border", text],
   ["color.accent.border", "color.accent.subtle", graphic],
+  ["color.accent.border", "color.raised.bg", graphic],
+  ["color.danger.border", "color.raised.bg", graphic],
+  ["color.success.border", "color.raised.bg", graphic],
+  ["color.warning.border", "color.raised.bg", graphic],
+  ["color.focus.ring", "color.raised.bg", graphic],
   ["color.accent.fg", "color.accent.bg", text],
   ["color.accent.fg", "color.accent.bg-hover", text],
   ["color.accent.text", "color.accent.subtle", text],

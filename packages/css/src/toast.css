@@ -29,6 +29,13 @@
     color: var(--culmen-toast-fg);
     pointer-events: none;
 
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
+
     &[data-side="bottom"] {
       inset-block-end: var(--culmen-toast-inset);
 

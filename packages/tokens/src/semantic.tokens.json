@@ -34,7 +34,7 @@
         "$extensions": {
           "mode": {
             "light": "{color.neutral.150}",
-            "dark": "{color.neutral.800}"
+            "dark": "{color.neutral.820}"
           }
         }
       }
@@ -75,6 +75,44 @@
           "mode": {
             "light": "{color.neutral.500}",
             "dark": "{color.neutral.500}"
+          }
+        }
+      }
+    },
+    "raised": {
+      "bg": {
+        "$value": "{color.bg.surface}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.bg.surface}",
+            "dark": "{color.neutral.850}"
+          }
+        }
+      },
+      "bg-hover": {
+        "$value": "{color.bg.hover}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.bg.hover}",
+            "dark": "{color.neutral.820}"
+          }
+        }
+      },
+      "bg-pressed": {
+        "$value": "{color.bg.pressed}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.bg.pressed}",
+            "dark": "{color.neutral.780}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.border.default}",
+            "dark": "{color.neutral.750}"
           }
         }
       }

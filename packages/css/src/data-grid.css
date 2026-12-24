@@ -466,12 +466,19 @@
     inline-size: max-content;
     max-inline-size: 18rem;
     padding: var(--culmen-space-2) var(--culmen-space-3);
-    border: var(--culmen-border-width-hairline) solid var(--culmen-data-grid-rule);
+    border: var(--culmen-border-width-hairline) solid var(--culmen-color-border-default);
     border-radius: var(--culmen-radius-control);
     background: var(--culmen-color-bg-surface);
     box-shadow: var(--culmen-shadow-overlay);
     line-height: var(--culmen-font-line-height-normal);
     pointer-events: auto;
+
+    &:where(:not(.culmen)) {
+      --culmen-color-bg-surface: var(--culmen-color-raised-bg);
+      --culmen-color-bg-hover: var(--culmen-color-raised-bg-hover);
+      --culmen-color-bg-pressed: var(--culmen-color-raised-bg-pressed);
+      --culmen-color-border-default: var(--culmen-color-raised-border);
+    }
 
     [data-side="top"] > & {
       inset-block: auto calc(100% + var(--culmen-space-1));

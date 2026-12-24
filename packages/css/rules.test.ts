@@ -41,9 +41,9 @@ describe.each(sheets)("%s.css", (sheet, css) => {
     expect(used.filter((name) => !known.has(name))).toEqual([]);
   });
 
-  test("names every class with the culmen- prefix", () => {
+  test("names every class with the culmen- prefix, apart from the root", () => {
     const classes = unique(all(selectorsOnly(css), /\.(-?[a-zA-Z_][\w-]*)/g));
-    expect(classes.filter((name) => !name.startsWith("culmen-"))).toEqual([]);
+    expect(classes.filter((name) => name !== "culmen" && !name.startsWith("culmen-"))).toEqual([]);
   });
 
   test("takes colors from tokens and system colors, not literals", () => {
