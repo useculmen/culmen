@@ -317,6 +317,12 @@ export function createStagedChanges({
     return [{ cell, writing, write: version === undefined ? sent : { ...sent, version } }];
   };
 
+  const latestFirst = (asked: ReadonlySet<string>, found: readonly Cell[]) => {
+    const latest = ({ entries }: Cell) =>
+      entries.findLast((entry) => asked.has(idOf(entry)))!.order;
+    return found.toSorted((a, b) => latest(b) - latest(a));
+  };
+
   const settle = async (ids: readonly string[], reason: ChangeWrite["reason"]) => {
     const asked = new Set(ids);
     const isAsked = (entry: Entry) => asked.has(idOf(entry));
@@ -335,7 +341,8 @@ export function createStagedChanges({
     try {
       notify(found);
       await Promise.all(earlier);
-      jobs = found.flatMap((cell) => plan(cell, asked, reason));
+      const inOrder = reason === "undo" ? latestFirst(asked, found) : found;
+      jobs = inOrder.flatMap((cell) => plan(cell, asked, reason));
       await send(jobs);
     } finally {
       mark(-1);

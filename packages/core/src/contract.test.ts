@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { checkAction, checkData, dataType, type ActionSpec, type DataSpec } from "./contract.ts";
+import {
+  actionSchema,
+  checkAction,
+  checkData,
+  dataType,
+  type ActionSpec,
+  type DataSpec,
+} from "./contract.ts";
 
 const data = {
   title: { type: "string", required: true, holds: "The title" },
@@ -115,4 +122,40 @@ test("checks an agent's call against the action's inputs", () => {
   expect(checkAction(actions, "remove", {})[0]?.message).toBe(
     "There is no remove action. Actions: rename.",
   );
+});
+
+test("describes the inputs of an action as a JSON schema", () => {
+  const schema = actionSchema({
+    inputs: {
+      key: { type: "option", options: ["a", "b"], required: true, holds: "The key" },
+      values: { type: "list", of: "string", single: true, most: 3, holds: "The values" },
+      rows: {
+        type: "list",
+        of: { id: { type: "number", required: true, holds: "The id" } },
+        holds: "The rows",
+      },
+    },
+  });
+  expect(schema).toEqual({
+    type: "object",
+    properties: {
+      key: { enum: ["a", "b"], description: "The key" },
+      values: {
+        anyOf: [{ type: "string" }, { type: "array", items: { type: "string" }, maxItems: 3 }],
+        description: "The values",
+      },
+      rows: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { id: { type: "number", description: "The id" } },
+          required: ["id"],
+          additionalProperties: false,
+        },
+        description: "The rows",
+      },
+    },
+    required: ["key"],
+    additionalProperties: false,
+  });
 });

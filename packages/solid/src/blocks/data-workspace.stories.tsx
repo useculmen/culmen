@@ -1,6 +1,7 @@
 import "@culmen/css/app-shell.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/button.css";
+import "@culmen/css/change-review.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/filter-bar.css";
 import "@culmen/css/heading.css";
@@ -11,16 +12,39 @@ import "@culmen/css/text.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
+import { blocks, translate } from "@culmen/core";
+import { connectWebMcp } from "@culmen/core/adapters/webmcp";
 import type { DataTableSort } from "@culmen/core/data-table";
-import { createMemoryRows, writeToRows, type GridView } from "@culmen/core/engines/grid";
-import { createStagedChanges } from "@culmen/core/engines/operate";
-import type { FilterField, GridFilter } from "@culmen/core/filter";
+import {
+  createOperator,
+  defineAction,
+  type AppState,
+  type Operator,
+} from "@culmen/core/engines/bridge";
+import { createMemoryRows, offerGrid, writeToRows, type GridView } from "@culmen/core/engines/grid";
+import {
+  createStagedChanges,
+  isWaiting,
+  showChangeValue,
+  type StagedChange,
+} from "@culmen/core/engines/operate";
+import { filterText, type FilterField, type GridFilter } from "@culmen/core/filter";
 import { urlFilters, urlSort, urlText, type UrlCodec } from "@culmen/core/url-state";
-import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onSettled,
+  Show,
+  untrack,
+} from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Badge, type BadgeVariant } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
+import { ChangeReview } from "../change-review/change-review.tsx";
 import { DataGrid, type DataGridColumnProps } from "../data-grid/data-grid.tsx";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Heading } from "../heading/heading.tsx";
@@ -226,7 +250,50 @@ const openOrders = () => {
 
 const edge = "var(--culmen-space-4)";
 
-function DataWorkspace(props: { initial?: Partial<Place> }) {
+interface Shown extends Arrangement {
+  view: string;
+}
+
+const columnLabel = (key: string) => columns.find((column) => column.key === key)?.header ?? key;
+
+const showFilter = (filter: GridFilter) => {
+  const { type, options } = columns.find(({ key }) => key === filter.key)!;
+  const field = { key: filter.key, label: columnLabel(filter.key), type, options };
+  return filterText(filter, field as FilterField, translate, "en-US");
+};
+
+const showView = ({ view, ...arrangement }: Shown) => {
+  const saved = firstViews.find(({ value }) => value === view)!;
+  if (arrangementKey(arrangement) === arrangementKey(saved)) return saved.label;
+  const [sort] = arrangement.sorts;
+  const parts = [
+    ...arrangement.filters.map(showFilter),
+    ...(sort ? [`${columnLabel(sort.key)} ${sort.direction}`] : []),
+    ...groupings.filter(({ value }) => value === arrangement.groupBy).map(({ label }) => label),
+  ];
+  return `${saved.label}, changed: ${parts.join(", ")}`;
+};
+
+const showChange = (value: unknown, { target }: StagedChange) =>
+  target === "app" ? showView(value as Shown) : showChangeValue(value, translate);
+
+function AgentChanges(props: { operator: Operator }) {
+  const { changes } = untrack(() => props.operator);
+  const [open, setOpen] = createSignal<readonly StagedChange[]>([]);
+  onSettled(() => changes.subscribe(() => setOpen(changes.changes().filter(isWaiting))));
+  return (
+    <Show when={open().length > 0}>
+      <ChangeReview
+        changes={open()}
+        format={showChange}
+        onKeep={(ids) => void changes.keep(ids)}
+        onUndo={(ids) => void changes.undo(ids)}
+      />
+    </Show>
+  );
+}
+
+function DataWorkspace(props: { initial?: Partial<Place>; operator?: Operator | undefined }) {
   const url = { source: hashUrl };
   const initial = untrack(() => props.initial ?? {});
   const { source, staged } = openOrders();
@@ -269,6 +336,65 @@ function DataWorkspace(props: { initial?: Partial<Place> }) {
     setSaid(text);
     switcher.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
   };
+  const openView = (value: string) => {
+    setView(value);
+    showSaved();
+    setSaid("");
+  };
+  const savedView = (value: string): Shown => {
+    const {
+      filters: ruled,
+      sorts,
+      groupBy: key,
+    } = untrack(views).find((entry) => entry.value === value)!;
+    return { view: value, filters: ruled, sorts, groupBy: key };
+  };
+  const offerActions = ({ offer }: Operator) => {
+    const { showView: showSpec, groupBy } = blocks["data-workspace"].actions;
+    const arrangement: AppState<Shown> = {
+      key: "view",
+      label: "View",
+      read: () => ({ view: view().value, ...shown() }),
+      write: ({ view: next, ...arranged }) => {
+        const saved = views().find(({ value }) => value === next)!;
+        openView(next);
+        if (arrangementKey(arranged) === arrangementKey(saved)) return;
+        setFilters([...arranged.filters]);
+        setSort(arranged.sorts[0] ?? null);
+        setGroup(arranged.groupBy ?? "");
+      },
+    };
+    return offer({
+      showView: defineAction(
+        {
+          ...showSpec,
+          inputs: {
+            view: { ...showSpec.inputs.view, type: "option", options: ["all", "to-ship", "late"] },
+          },
+        },
+        (inputs, { change }) => change(arrangement, savedView(inputs.view)),
+      ),
+      groupBy: defineAction(
+        {
+          ...groupBy,
+          inputs: {
+            key: {
+              ...groupBy.inputs.key,
+              type: "option",
+              options: groupings.map(({ value }) => value),
+            },
+          },
+        },
+        ({ key }, { change }) =>
+          change(arrangement, { ...arrangement.read(), groupBy: key || null }),
+      ),
+      ...offerGrid({ source, columns, staged, view: arrangement }),
+    });
+  };
+  createEffect(
+    () => props.operator,
+    (operator) => operator && offerActions(operator),
+  );
   const save = () => {
     const { value, label } = view();
     const arrangement = shown();
@@ -305,9 +431,7 @@ function DataWorkspace(props: { initial?: Partial<Place> }) {
                 deselectable={false}
                 onValueChange={([value]: string[]) => {
                   if (value === undefined) return;
-                  setView(value);
-                  showSaved();
-                  setSaid("");
+                  openView(value);
                 }}
               >
                 <For each={views()} keyed={({ value }) => value}>
@@ -331,6 +455,7 @@ function DataWorkspace(props: { initial?: Partial<Place> }) {
               </Stack>
             </Show>
           </Stack>
+          <Show when={props.operator}>{(operator) => <AgentChanges operator={operator()} />}</Show>
         </Stack>
         <AppShell.Main
           style={{
@@ -432,4 +557,19 @@ export const OrdersNothingFound: Story = {
       initial={{ filters: [{ key: "shipBy", operator: "at-least", values: ["2027-01-01"] }] }}
     />
   ),
+};
+
+function WorkspaceForAgents() {
+  const [operator, setOperator] = createSignal<Operator>();
+  onSettled(() => {
+    const made = createOperator();
+    setOperator(() => made);
+    connectWebMcp(made);
+    return made.destroy;
+  });
+  return <DataWorkspace operator={operator()} />;
+}
+
+export const OrdersForAgents: Story = {
+  render: () => <WorkspaceForAgents />,
 };

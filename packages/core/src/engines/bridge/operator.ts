@@ -10,7 +10,10 @@ import {
   type WriteResult,
 } from "../operate/staged.ts";
 import type { Actor } from "../runs/events.ts";
+import { controlToolNames, controlTools } from "./control-tools.ts";
+import { createOffers, type AgentTool, type OfferedAction } from "./offers.ts";
 import { createPresence, type OperatorPresence } from "./presence.ts";
+import { createTurns } from "./turns.ts";
 import { watchControls } from "./watch.ts";
 
 type Bridge = ReturnType<typeof createAgent>;
@@ -23,17 +26,23 @@ export interface OperatorOptions {
   person?: Actor;
 }
 
-export type OperatorAgent = Pick<Bridge, "snapshot" | "act" | "query" | "tools">;
+export interface OperatorAgent extends Pick<Bridge, "snapshot" | "act" | "query"> {
+  tools: () => readonly AgentTool[];
+}
 
 export interface Operator {
   agent: (agent: { id: string; name?: string }) => OperatorAgent;
+  offer: (actions: Readonly<Record<string, OfferedAction>>) => () => void;
+  onOffersChange: (listener: () => void) => () => void;
   changes: StagedChanges;
   presence: OperatorPresence;
+  ended: AbortSignal;
   destroy: () => void;
 }
 
 interface Call {
   isOver: boolean;
+  isPlain?: boolean;
   release?: () => void;
   recorded: ProposedChange[];
 }
@@ -62,16 +71,6 @@ const withRanges = (input: ActInput): ActInput =>
         ),
       }
     : input;
-
-const createTurns = () => {
-  let turn = Promise.resolve();
-  return () => {
-    const { promise, resolve } = Promise.withResolvers<void>();
-    const earlier = turn;
-    turn = promise;
-    return earlier.then(() => resolve);
-  };
-};
 
 const takeTurn = createTurns();
 
@@ -142,6 +141,8 @@ export function createOperator({
   const restore = async (write: ChangeWrite): Promise<WriteResult> => {
     if (ended.signal.aborted)
       return { status: "rejected", message: "This operator was destroyed." };
+    const restored = await offers.restore(write);
+    if (restored) return restored;
     const { target, key, value, expected } = write;
     controls.refresh();
     const current = await valueOf(target, key);
@@ -176,6 +177,16 @@ export function createOperator({
       } finally {
         release();
       }
+    },
+  });
+
+  const offers = createOffers({
+    onWrite: () => {
+      agentChanges += 1;
+    },
+    onChange: (change) => {
+      agentChanges += 1;
+      changes.record([change]);
     },
   });
 
@@ -246,10 +257,17 @@ export function createOperator({
     const bridge = createAgent({
       allow: async (step, context) => {
         const call = current!;
+        if (call.isPlain && step.confirm)
+          throw new Error(
+            `"${step.confirm}" needs pressConsequential, because the person decides.`,
+          );
         if (!allow && step.confirm)
           throw new Error(`Needs a person: "${step.confirm}". Ask them to do it themselves.`);
         presence.show(by, step, call);
-        if (!allow) return true;
+        if (!allow) {
+          agentChanges += 1;
+          return true;
+        }
         const shown = controls.confirmed(step.confirm ?? "");
         pause(call);
         const { promise: aborted, resolve } = Promise.withResolvers<boolean>();
@@ -270,13 +288,14 @@ export function createOperator({
           throw new Error("The control changed while the person decided. Look again.");
         if (!now.isSameForm && agentChanges !== changesBefore)
           throw new Error("Another agent changed this form while the person decided. Look again.");
+        agentChanges += 1;
         return true;
       },
     });
 
-    const inCall = async <T>(run: (call: Call) => Promise<T>) => {
+    const inCall = async <T>(run: (call: Call) => Promise<T>, isPlain = false) => {
       const end = await takeCall();
-      const call: Call = { isOver: false, recorded: [] };
+      const call: Call = { isOver: false, isPlain, recorded: [] };
       try {
         ended.signal.throwIfAborted();
         current = call;
@@ -290,29 +309,76 @@ export function createOperator({
       }
     };
 
-    return {
+    const act = (input: ActInput, signal?: AbortSignal, isPlain?: boolean) =>
+      inCall(async (call) => {
+        const result = await bridge.act(withRanges(input), {
+          signal: signal ? AbortSignal.any([signal, ended.signal]) : ended.signal,
+        });
+        if (!result.ok && acting?.call === call) await dropUntaken(call);
+        return result;
+      }, isPlain);
+
+    const page: Pick<Bridge, "snapshot" | "act" | "query"> = {
       snapshot: () => {
         ended.signal.throwIfAborted();
         controls.refresh();
         return bridge.snapshot();
       },
-      act: (input, { signal } = {}) =>
-        inCall(async (call) => {
-          const result = await bridge.act(withRanges(input), {
-            signal: signal ? AbortSignal.any([signal, ended.signal]) : ended.signal,
-          });
-          if (!result.ok && acting?.call === call) await dropUntaken(call);
-          return result;
-        }),
+      act: (input, { signal } = {}) => act(input, signal),
       query: (input) => inCall(() => bridge.query(input)),
-      tools: bridge.tools,
+    };
+
+    const onControls = controlTools(page, (steps, { signal, plain }) =>
+      act({ steps }, signal, plain),
+    );
+
+    const askFor = async (
+      name: string,
+      { spec }: OfferedAction,
+      input: object,
+      signal: AbortSignal,
+    ) => {
+      if (spec.effect === "read") return;
+      const confirm = spec.effect === "consequential" ? spec.summary : undefined;
+      if (!allow) {
+        if (confirm === undefined) return;
+        throw new Error(`Needs a person: "${confirm}". Ask them to do it themselves.`);
+      }
+      const { promise: aborted, reject } = Promise.withResolvers<never>();
+      const stop = () => reject(signal.reason);
+      signal.addEventListener("abort", stop, { once: true });
+      const changesBefore = agentChanges;
+      const step = { ref: name, component: "app", action: name, args: [input], by };
+      try {
+        const answer = await Promise.race([
+          allow(confirm === undefined ? step : { ...step, confirm }, { signal }),
+          aborted,
+        ]);
+        if (!answer) throw new Error("The person refused. Do not look for another way.");
+        if (confirm !== undefined && agentChanges !== changesBefore)
+          throw new Error("An agent changed the page while the person decided. Look again.");
+      } finally {
+        signal.removeEventListener("abort", stop);
+      }
+    };
+
+    return {
+      ...page,
+      tools: () => [...offers.tools(by, askFor, ended.signal), ...onControls],
     };
   };
 
   return {
     agent,
+    offer: (actions) => {
+      const taken = controlToolNames.find((name) => Object.hasOwn(actions, name));
+      if (taken) throw new Error(`${taken} is the name of a control tool.`);
+      return offers.offer(actions);
+    },
+    onOffersChange: offers.subscribe,
     changes,
     presence: presence.view,
+    ended: ended.signal,
     destroy: () => {
       if (ended.signal.aborted) return;
       ended.abort(new Error("This operator was destroyed."));

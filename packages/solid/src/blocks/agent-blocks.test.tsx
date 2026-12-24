@@ -1,0 +1,109 @@
+import { render, type JSX } from "@solidjs/web";
+import { flush } from "solid-js";
+import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import preview from "../../.storybook/preview.ts";
+import * as workspace from "./data-workspace.stories.tsx";
+import * as form from "./form.stories.tsx";
+
+setProjectAnnotations(preview);
+
+interface Tool {
+  name: string;
+  execute: (input: object) => Promise<{ ok: boolean; result?: Record<string, unknown> }>;
+}
+
+const composed = {
+  ...composeStories(workspace),
+  ...composeStories(form),
+} as unknown as Record<string, () => JSX.Element>;
+
+const tools = new Map<string, Tool>();
+let dispose: (() => void) | undefined;
+
+const show = async (name: string) => {
+  const root = document.body.appendChild(document.createElement("div"));
+  dispose = render(() => composed[name]!(), root);
+  flush();
+  await expect.poll(() => tools.size).toBeGreaterThan(4);
+};
+
+const call = (name: string, input: object = {}) => tools.get(name)!.execute(input);
+
+beforeEach(async () => {
+  await page.viewport(1280, 760);
+  Object.defineProperty(document, "modelContext", {
+    configurable: true,
+    value: {
+      registerTool: async (tool: Tool, { signal }: { signal: AbortSignal }) => {
+        tools.set(tool.name, tool);
+        signal.addEventListener("abort", () => tools.delete(tool.name));
+      },
+    },
+  });
+});
+
+afterEach(async () => {
+  dispose?.();
+  Reflect.deleteProperty(document, "modelContext");
+  document.body.replaceChildren();
+  await page.viewport(414, 896);
+});
+
+test("an agent arranges the orders in one call each, and the person puts it back", async () => {
+  await show("OrdersForAgents");
+  expect(tools.size).toBeLessThanOrEqual(25);
+  await call("showView", { view: "late" });
+  await call("groupBy", { key: "packer" });
+  expect((await call("readRows", { limit: 1 })).result).toMatchObject({
+    total: 12,
+    groupBy: "packer",
+  });
+  await expect.element(page.getByText(/^Late, changed.*Group by packer$/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo: View" }).click();
+  await expect.element(page.getByRole("combobox", { name: "Groups" })).toHaveValue("");
+  await expect
+    .element(page.getByRole("button", { name: "All orders" }))
+    .toHaveAttribute("aria-pressed", "true");
+  expect((await call("readRows", { limit: 1 })).result).toMatchObject({ total: 2000 });
+});
+
+test("an agent cannot keep the values it proposes", async () => {
+  await show("OrdersForAgents");
+  await call("editCells", { cells: [{ rowId: "SO-6120", key: "note", value: "Mine" }] });
+  expect((await call("press", { control: "Keep all" })).ok).toBe(false);
+  expect((await call("readRows", { limit: 1 })).result).toMatchObject({
+    rows: [{ note: "", waitingForPerson: { note: "Mine" } }],
+  });
+});
+
+test("one undo puts back an answer that an agent changed in two ways", async () => {
+  await show("FormForAgents");
+  await call("fillRequest", { name: "Ann" });
+  await call("setControls", { controls: [{ control: "Full name", value: "Bob" }] });
+  const name = page.getByRole("textbox", { name: /Full name/ });
+  await expect.element(name).toHaveValue("Bob");
+  await page.getByRole("button", { name: "Undo all" }).click();
+  await expect.element(name).toHaveValue("");
+});
+
+test("an agent fills in every step, and only the person's answer sends the request", async () => {
+  await show("FormForAgents");
+  expect(tools.size).toBeLessThanOrEqual(25);
+  await call("fillRequest", {
+    name: "Mona Reed",
+    email: "mona@example.com",
+    team: "Design",
+    firstDay: "2026-11-02",
+    lastDay: "2026-11-06",
+    cover: "Omar",
+  });
+  const denied = call("sendRequest");
+  await page.getByRole("button", { name: "Deny" }).click();
+  expect((await denied).ok).toBe(false);
+  const sent = call("sendRequest");
+  await page.getByRole("button", { name: "Allow" }).click();
+  expect((await sent).ok).toBe(true);
+  await expect.element(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+});
