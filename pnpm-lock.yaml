@@ -871,6 +871,9 @@ importers:
       babel-plugin-react-compiler:
         specifier: 'catalog:'
         version: 1.0.0
+      mermaid:
+        specifier: 'catalog:'
+        version: 13.0.0
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -880,6 +883,9 @@ importers:
       storybook:
         specifier: 'catalog:'
         version: 11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
+      temml:
+        specifier: 'catalog:'
+        version: 0.14.1
 
   packages/solid:
     dependencies:

@@ -8,6 +8,7 @@ import { HoverCard } from "../hover-card/index.ts";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { useReplay, ReplayButton } from "../story-support/replay.tsx";
+import { diagramAnswer, mathAnswer } from "@culmen/conformance/samples/math-chat";
 import { answer, question } from "@culmen/conformance/samples/retry-chat";
 import { Markdown } from "./markdown.tsx";
 import { chatWidth } from "@culmen/conformance/samples/chat-width";
@@ -116,6 +117,43 @@ export const Mentions: Story = {
             </HoverCard.Root>
           )}
         >
+          {replay.text}
+        </Markdown>
+      </Stack>
+    );
+  },
+};
+
+export const MathFormulas: Story = {
+  parameters: { ready: "math" },
+  render: () => {
+    const replay = useReplay(mathAnswer);
+    return (
+      <Stack gap="4" style={{ inlineSize: chatWidth }}>
+        <div>
+          <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        </div>
+        <Markdown streaming={replay.streaming} math={() => import("temml")}>
+          {replay.text}
+        </Markdown>
+      </Stack>
+    );
+  },
+};
+
+export const Diagrams: Story = {
+  parameters: {
+    ready: "figure:nth-of-type(2) img",
+    screenshot: { width: 416, height: 1024 },
+  },
+  render: () => {
+    const replay = useReplay(diagramAnswer);
+    return (
+      <Stack gap="4" style={{ inlineSize: chatWidth }}>
+        <div>
+          <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        </div>
+        <Markdown streaming={replay.streaming} diagram={() => import("mermaid")}>
           {replay.text}
         </Markdown>
       </Stack>

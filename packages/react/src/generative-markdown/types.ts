@@ -21,4 +21,6 @@ export interface GenerativeMarkdownProps
   media?: A2uiMediaPolicy | undefined;
   mention?: MarkdownProps["mention"];
   citation?: MarkdownProps["citation"];
+  math?: MarkdownProps["math"];
+  diagram?: MarkdownProps["diagram"];
 }

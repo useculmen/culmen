@@ -1,17 +1,21 @@
 "use client";
 
-import { highlightCode, markdownMessages } from "@culmen/core";
+import { highlightCode, markdownMessages, type DiagramLoader, type MathLoader } from "@culmen/core";
 import {
   createMarkdownStream,
   type MarkdownAlign,
   type MarkdownBlock,
   type MarkdownInline,
+  type MarkdownMath,
 } from "@culmen/core/markdown";
-import { createContext, memo, use, useMemo, useState, type ReactNode } from "react";
+import { createContext, memo, use, useMemo, type ReactNode } from "react";
 import { classes } from "../classes.ts";
 import { ExactText } from "../hidden-text.tsx";
 import { CodeTokens } from "../code-block/code-tokens.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { Diagram } from "./diagram.tsx";
+import { Formula } from "./formula.tsx";
+import { useLoader, type Loader } from "./loader.ts";
 import type { MarkdownProps } from "./types.ts";
 
 type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
@@ -19,8 +23,40 @@ type Of<K extends MarkdownBlock["type"]> = Extract<MarkdownBlock, { type: K }>;
 const Drawing = createContext<
   Pick<MarkdownProps, "mention" | "citation" | "code"> & {
     highlight: NonNullable<MarkdownProps["highlight"]> | null;
+    math: Loader<MathLoader>;
+    diagram: Loader<DiagramLoader>;
   }
->({ highlight: highlightCode, mention: undefined, citation: undefined, code: undefined });
+>({
+  highlight: highlightCode,
+  mention: undefined,
+  citation: undefined,
+  code: undefined,
+  math: { library: undefined, load: () => {} },
+  diagram: { library: undefined, load: () => {} },
+});
+
+const KeptFormula = memo(Formula);
+const KeptDiagram = memo(Diagram);
+
+const DrawnMath = ({ node, block = false }: { node: MarkdownMath; block?: boolean }) => {
+  const { library, load } = use(Drawing).math;
+  return (
+    <KeptFormula
+      text={node.text}
+      source={node.source}
+      display={node.display}
+      open={Boolean(node.open)}
+      block={block}
+      library={library}
+      load={load}
+    />
+  );
+};
+
+const DrawnDiagram = ({ node }: { node: Of<"diagram"> }) => {
+  const { library, load } = use(Drawing).diagram;
+  return <KeptDiagram text={node.text} open={Boolean(node.open)} library={library} load={load} />;
+};
 
 const Reference = memo(function Reference({
   type,
@@ -41,7 +77,7 @@ const Reference = memo(function Reference({
 
 const drawInline = (node: MarkdownInline): ReactNode => {
   if (node.type === "text") return node.text;
-  if (node.type === "math") return node.source;
+  if (node.type === "math") return <DrawnMath node={node} />;
   if (node.type === "code")
     return (
       <code>
@@ -147,8 +183,8 @@ const Row = memo(function Row({
 
 const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
   if (node.type === "code") return <Code text={node.text} language={node.language} />;
-  if (node.type === "math") return <Source text={node.source} language="math" />;
-  if (node.type === "diagram") return <Source text={node.text} language="mermaid" />;
+  if (node.type === "math") return <DrawnMath node={node} block />;
+  if (node.type === "diagram") return <DrawnDiagram node={node} />;
   if (node.type === "list") return <List node={node} />;
   if (node.type === "table") return <Table node={node} />;
   if (node.type === "rule") return <hr />;
@@ -183,18 +219,34 @@ export function Markdown({
   mention,
   citation,
   code,
+  math,
+  diagram,
   className,
   children,
   ...rest
 }: MarkdownProps) {
-  const [read] = useState(createMarkdownStream);
+  const hasMath = Boolean(math);
+  const hasDiagrams = Boolean(diagram);
+  const read = useMemo(
+    () => createMarkdownStream({ math: hasMath, diagrams: hasDiagrams }),
+    [hasMath, hasDiagrams],
+  );
   const { settled, pending } = useMemo(
     () => read(children, !streaming),
     [read, children, streaming],
   );
+  const { library: mathLibrary, load: loadMath } = useLoader(math);
+  const { library: diagramLibrary, load: loadDiagram } = useLoader(diagram);
   const drawing = useMemo(
-    () => ({ highlight, mention, citation, code }),
-    [highlight, mention, citation, code],
+    () => ({
+      highlight,
+      mention,
+      citation,
+      code,
+      math: { library: mathLibrary, load: loadMath },
+      diagram: { library: diagramLibrary, load: loadDiagram },
+    }),
+    [highlight, mention, citation, code, mathLibrary, loadMath, diagramLibrary, loadDiagram],
   );
   return (
     <div

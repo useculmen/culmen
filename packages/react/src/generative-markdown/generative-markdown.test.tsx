@@ -15,7 +15,8 @@ describeGenerativeMarkdown(({ class: className, ...props }, container) =>
   draw(<GenerativeMarkdown {...props} className={className} />, container),
 );
 
-type Props = Omit<GenerativeMarkdownContract, "class"> & Pick<GenerativeMarkdownProps, "mention">;
+type Props = Omit<GenerativeMarkdownContract, "class"> &
+  Pick<GenerativeMarkdownProps, "mention" | "math" | "diagram">;
 
 const Both: A2uiRenderer = ({ node, setValue }) => (
   <button
@@ -178,5 +179,15 @@ describe("GenerativeMarkdown", () => {
     const button = container.querySelector("button")!;
     await userEvent.click(button);
     expect(button.textContent).toBe("1/2");
+  });
+
+  test("draws math and diagrams with the libraries the app passes", async () => {
+    const { container } = mount({
+      children: 'Take $x^2$\n\n<Badge>New</Badge>\n\n```mermaid\npie\n  "a" : 1\n```',
+      math: () => import("temml"),
+      diagram: () => import("mermaid"),
+    });
+    await expect.poll(() => container.querySelector("math msup")).not.toBeNull();
+    await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
   });
 });
