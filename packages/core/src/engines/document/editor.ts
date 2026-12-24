@@ -1,7 +1,7 @@
 import { closeHistory, history, redoDepth, undoDepth } from "prosemirror-history";
 import { keydownHandler } from "prosemirror-keymap";
 import { DOMSerializer, Fragment, Slice, type Node } from "prosemirror-model";
-import { EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { isInTable, tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
 import { changeFrom } from "../../controls.ts";
@@ -12,6 +12,7 @@ import {
   commandFor,
   documentInputRules,
   documentKeys,
+  imageAt,
   isInQuote,
   isStyled,
   linkHref,
@@ -106,6 +107,42 @@ const taskView =
     };
   };
 
+const imageView =
+  (resolve: (src: string) => string | null) =>
+  (first: Node): NodeView => {
+    const root = document.createElement("span");
+    root.className = "culmen-document-editor__image";
+    const show = ({ attrs: { src, alt } }: Node) => {
+      const address = resolve(src);
+      const label = () => {
+        root.toggleAttribute("data-loaded", false);
+        root.title = src;
+        root.replaceChildren(alt || src);
+      };
+      if (address === null) return label();
+      const image = document.createElement("img");
+      image.alt = alt;
+      image.addEventListener("error", label);
+      image.src = address;
+      root.removeAttribute("title");
+      root.toggleAttribute("data-loaded", true);
+      root.replaceChildren(image);
+    };
+    let node = first;
+    show(node);
+    return {
+      dom: root,
+      update: (next) => {
+        if (next.type !== node.type) return false;
+        if (next.attrs["src"] !== node.attrs["src"] || next.attrs["alt"] !== node.attrs["alt"])
+          show(next);
+        node = next;
+        return true;
+      },
+      ignoreMutation: () => true,
+    };
+  };
+
 const replaceContent = (tr: Transaction, from: number, to: number, next: Fragment) => {
   const old = tr.doc.slice(from, to).content;
   const start = old.findDiffStart(next);
@@ -167,6 +204,9 @@ const isEmptyDoc = (doc: Node) =>
   doc.childCount === 1 &&
   doc.firstChild!.type === nodes.paragraph &&
   doc.firstChild!.childCount === 0;
+
+const imagesIn = (data: DataTransfer | null) =>
+  [...(data?.files ?? [])].filter(({ type }) => type.startsWith("image/"));
 
 const isWebAddress = (text: string) => /^https?:\/\/\S+$/i.test(text);
 
@@ -262,6 +302,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     isQuote: isInQuote(state),
     isTable: isInTable(state),
     link: linkHref(state),
+    image: imageAt(state),
     canUndo: undoDepth(state) > 0,
     canRedo: redoDepth(state) > 0,
     isEmpty: isEmptyDoc(state.doc),
@@ -363,7 +404,10 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       }),
       editable: () => !readOnly,
       attributes: (state) => (isEmptyDoc(state.doc) ? { "data-empty": "" } : {}) as {},
-      nodeViews: { listItem: taskView(options.taskLabel) },
+      nodeViews: {
+        listItem: taskView(options.taskLabel),
+        image: imageView(options.resolveImage),
+      },
       dispatchTransaction: (tr) => dispatch(tr),
       clipboardTextParser: (pasted, $context, isPlain) => {
         if (isPlain || $context.parent.type.spec.code) return null as unknown as Slice;
@@ -382,8 +426,25 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
           ? format.writeBlocks(content.content)
           : content.textBetween(0, content.size, "\n");
       },
+      handleDrop: (editor, event) => {
+        if (!event.dataTransfer?.types.includes("Files")) return false;
+        const images = imagesIn(event.dataTransfer);
+        const at = editor.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (images.length === 0 || !at) return true;
+        const { tr } = editor.state;
+        editor.dispatch(tr.setSelection(Selection.near(tr.doc.resolve(at.pos))));
+        options.onImages(images);
+        return true;
+      },
+      handleDoubleClickOn: (_, __, node) => {
+        if (node.type !== nodes.image || readOnly) return false;
+        options.onImagePress();
+        return true;
+      },
       handlePaste: (editor, event) => {
+        const images = imagesIn(event.clipboardData);
         const pasted = event.clipboardData?.getData("text/plain").trim() ?? "";
+        if (pasted === "" && images.length > 0 && options.onImages(images)) return true;
         const { empty, $from, $to } = editor.state.selection;
         if (empty || !isWebAddress(pasted) || !$from.sameParent($to)) return false;
         return commandFor({ type: "link", href: pasted })(editor.state, (tr) =>

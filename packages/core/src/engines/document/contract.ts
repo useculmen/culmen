@@ -19,6 +19,7 @@ export type DocumentCommand =
   | { type: "list"; list: DocumentList }
   | { type: "quote" }
   | { type: "link"; href: string | null }
+  | { type: "image"; src: string; alt: string }
   | { type: "table" }
   | { type: "rule" }
   | { type: "row" }
@@ -46,6 +47,11 @@ export type DocumentChangeReason =
   | "keep-press"
   | "undo-press";
 
+export interface DocumentImage {
+  src: string;
+  alt: string;
+}
+
 export interface DocumentState {
   styles: Readonly<Record<DocumentTextStyle, boolean>>;
   block: DocumentBlock;
@@ -53,6 +59,7 @@ export interface DocumentState {
   isQuote: boolean;
   isTable: boolean;
   link: string | null;
+  image: DocumentImage | null;
   canUndo: boolean;
   canRedo: boolean;
   isEmpty: boolean;
@@ -67,6 +74,9 @@ export interface DocumentEditorOptions {
   onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onState: (state: DocumentState) => void;
   onChangePress: (id: string, event: MouseEvent) => void;
+  resolveImage: (src: string) => string | null;
+  onImages: (files: readonly File[]) => boolean;
+  onImagePress: () => void;
   onLink: () => void;
   onLeave: () => boolean;
 }

@@ -12,6 +12,7 @@ import { changeFrom } from "../change.ts";
 import { Markdown } from "../markdown/markdown.tsx";
 import { DocumentField } from "./document-field.tsx";
 import { EditorToolbar } from "./editor-toolbar.tsx";
+import type { ImagePanel } from "./image-panel.tsx";
 import type { LinkPanel } from "./link-panel.tsx";
 import { ReviewBar } from "./review-bar.tsx";
 
@@ -27,6 +28,8 @@ export interface DocumentEditorProps extends Omit<
   placeholder?: string;
   readOnly?: boolean;
   changes?: readonly DocumentChange[];
+  resolveImage?: (src: string) => string | null;
+  uploadImage?: (file: File) => Promise<string>;
   onValueChange?: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onKeep?: (ids: readonly string[], details: ChangeDetails) => void;
   onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
@@ -45,6 +48,8 @@ export function DocumentEditor(props: DocumentEditorProps) {
     "placeholder",
     "readOnly",
     "changes",
+    "resolveImage",
+    "uploadImage",
     "onValueChange",
     "onKeep",
     "onUndo",
@@ -57,6 +62,9 @@ export function DocumentEditor(props: DocumentEditorProps) {
   const [chosen, setChosen] = createSignal<string>();
   const [link, setLink] = createSignal<typeof LinkPanel>();
   const [linking, setLinking] = createSignal<HTMLElement>();
+  const [imagePanel, setImagePanel] = createSignal<typeof ImagePanel>();
+  const [placing, setPlacing] = createSignal<HTMLElement>();
+  const [files, setFiles] = createSignal<readonly File[]>([]);
   const waiting: ((ready: DocumentEditorHandle) => void)[] = [];
   let root!: HTMLDivElement;
   let linkButton!: HTMLButtonElement;
@@ -113,12 +121,20 @@ export function DocumentEditor(props: DocumentEditorProps) {
       if (root.contains(document.activeElement)) return;
       ready.focus();
     });
-  const openLink = () => {
+  const caretPart = () => {
     const { anchorNode } = getSelection() ?? {};
     const text = anchorNode?.parentElement?.closest<HTMLElement>(
       "p, h1, h2, h3, h4, h5, h6, td, th",
     );
-    setLinking(text && field()?.contains(text) ? text : linkButton);
+    return text && field()?.contains(text) ? text : linkButton;
+  };
+  const openImage = (added: readonly File[] = []) => {
+    setFiles(added);
+    setPlacing(caretPart());
+    void import("./image-panel.tsx").then(({ ImagePanel: Panel }) => setImagePanel(() => Panel));
+  };
+  const openLink = () => {
+    setLinking(caretPart());
     void import("./link-panel.tsx").then(({ LinkPanel: Panel }) => setLink(() => Panel));
   };
 
@@ -157,6 +173,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
               state={state()}
               onRun={run}
               onLink={openLink}
+              onImage={() => openImage()}
               onEscape={() => field()?.focus()}
               linkRef={(button) => {
                 linkButton = button;
@@ -212,6 +229,13 @@ export function DocumentEditor(props: DocumentEditorProps) {
             }}
             onState={setState}
             onChangePress={setChosen}
+            resolveImage={(src) => props.resolveImage?.(src) ?? null}
+            onImages={(added) => {
+              if (!props.uploadImage || props.readOnly) return false;
+              openImage(added);
+              return true;
+            }}
+            onImage={() => openImage()}
             onLink={openLink}
             onLeave={() => {
               const first = root.querySelector<HTMLElement>(
@@ -220,6 +244,25 @@ export function DocumentEditor(props: DocumentEditorProps) {
               first?.focus();
               return first !== null;
             }}
+          />
+        )}
+      </Show>
+      <Show when={imagePanel()} keyed>
+        {(Panel) => (
+          <Panel
+            anchor={placing() ?? linkButton}
+            open={placing() !== undefined}
+            image={files().length > 0 ? null : (state()?.image ?? null)}
+            file={files()[0]}
+            finalFocus={field}
+            onUpload={props.uploadImage}
+            onApply={(image, event) => {
+              if (!handle()?.run({ type: "image", ...image }, event)) return false;
+              setFiles((left) => left.slice(1));
+              if (files().length <= 1) setPlacing(undefined);
+              return true;
+            }}
+            onClose={() => setPlacing(undefined)}
           />
         )}
       </Show>

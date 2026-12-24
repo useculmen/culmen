@@ -17,6 +17,8 @@ export interface DocumentEditorContract {
   placeholder?: string;
   readOnly?: boolean;
   changes?: readonly DocumentChange[];
+  resolveImage?: (src: string) => string | null;
+  uploadImage?: (file: File) => Promise<string>;
   onValueChange?: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onKeep?: (ids: readonly string[], details: ChangeDetails) => void;
   onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
@@ -61,6 +63,23 @@ const paste = (field: HTMLElement, data: Record<string, string>) => {
   field.dispatchEvent(clipboardEvent("paste", transfer));
 };
 
+const pasteFile = (field: HTMLElement, name: string) => {
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(["x"], name, { type: "image/png" }));
+  field.dispatchEvent(clipboardEvent("paste", transfer));
+};
+
+const dot = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+const input = (label: string) =>
+  vi.waitFor(() => {
+    const found = [...document.querySelectorAll("label")].find(
+      ({ textContent }) => textContent === label,
+    )?.control;
+    if (!found) throw new Error(`no ${label}`);
+    return found;
+  });
+
 const named = (name: string) =>
   vi.waitFor(() => {
     const found = [
@@ -92,7 +111,7 @@ const select = (field: HTMLElement, text: string) => {
 
 const address = () =>
   vi.waitFor(() =>
-    document.querySelector<HTMLInputElement>(".culmen-document-editor__link input")!,
+    document.querySelector<HTMLInputElement>(".culmen-document-editor__form input")!,
   );
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 30));
@@ -274,6 +293,49 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(text()).toBe("- [x] Call Tom\n- [x] Write");
     });
 
+    test("adds an image with its description, and refuses an address it cannot show", async () => {
+      const { field: page, text } = await live({ value: "" });
+      await userEvent.click(page);
+      await press("Image");
+      await userEvent.fill(await input("Address"), "javascript:alert(1)");
+      await userEvent.fill(await input("Description"), "A chart");
+      await press("Add");
+      await vi.waitFor(() => expect(document.body.textContent).toContain("starts with https://"));
+      await userEvent.fill(await input("Address"), "https://example.com/a.png");
+      await press("Add");
+      expect(text()).toBe("![A chart](https://example.com/a.png)");
+      await vi.waitFor(() => expect(document.activeElement).toBe(page));
+    });
+
+    test("uploads a pasted image and says when that fails", async () => {
+      const uploadImage = vi
+        .fn<(file: File) => Promise<string>>()
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValue("/files/chart.png");
+      const { field: page, text } = await live({ value: "", uploadImage });
+      page.focus();
+      pasteFile(page, "chart.png");
+      await userEvent.fill(await input("Description"), "A chart");
+      await press("Add");
+      await vi.waitFor(() => expect(document.body.textContent).toContain("wasn't uploaded"));
+      await press("Add");
+      await vi.waitFor(() => expect(text()).toBe("![A chart](/files/chart.png)"));
+      expect(uploadImage.mock.calls.map(([{ name }]) => name)).toEqual(["chart.png", "chart.png"]);
+    });
+
+    test("loads only the images that the app allows, and none that an agent suggests", async () => {
+      const { field: page } = await live({
+        value: "![Ours](/ours.png) and ![Theirs](https://example.com/b.png)\n\nEnd.",
+        resolveImage: (src) => (src.startsWith("/") ? dot : null),
+        changes: [change("a", "End.", "End. ![New](/new.png)")],
+      });
+      expect(
+        [...page.querySelectorAll<HTMLImageElement>("img:not([class])")].map(({ alt }) => alt),
+      ).toEqual(["Ours"]);
+      expect(page.textContent).toContain("Theirs");
+      expect(page.querySelector("ins")!.textContent).toContain("New");
+    });
+
     test("reads pasted rich text and pasted Markdown", async () => {
       const { field, text } = await live();
       await userEvent.click(field);
@@ -338,7 +400,7 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       await press("Undo: Change 1 of 1");
       expect(undone).toEqual([{ ids: ["who"], reason: "press" }]);
       expect(text()).toBe(value.replace("Tuesday", "Friday"));
-      expect(root.querySelector("ins, del, [role=status]")).toBeNull();
+      expect(root.querySelector("ins, del, .culmen-document-editor__review")).toBeNull();
       await vi.waitFor(() => expect(document.activeElement).toBe(field));
     });
 
@@ -368,7 +430,9 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(text()).toBe("1 2 three");
       expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
       await vi.waitFor(() =>
-        expect(root.querySelector("[role=status]")!.textContent).toContain("no longer there"),
+        expect(root.querySelector(".culmen-document-editor__change")!.textContent).toContain(
+          "no longer there",
+        ),
       );
     });
 
@@ -380,7 +444,7 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       await press("Keep: Change 1 of 1");
       expect(kept).toEqual([{ ids: ["a"], reason: "keep-press" }]);
       expect(seen).toEqual([]);
-      expect(root.querySelector("[role=status]")).toBeNull();
+      expect(root.querySelector(".culmen-document-editor__change")).toBeNull();
     });
 
     test("loses neither the typing nor the changes when a person types meanwhile", async () => {
@@ -397,7 +461,9 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       caretAfter(field, "Tues");
       await userEvent.keyboard("{Backspace}");
       await vi.waitFor(() =>
-        expect(root.querySelector("[role=status]")!.textContent).toContain("no longer there"),
+        expect(root.querySelector(".culmen-document-editor__change")!.textContent).toContain(
+          "no longer there",
+        ),
       );
       expect(await named("Keep: Change 1 of 1")).toHaveProperty("disabled", true);
       await press("Undo: Change 1 of 1");

@@ -21,6 +21,9 @@ export interface DocumentFieldProps {
   onChange: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onState: (state: DocumentState) => void;
   onChangePress: (id: string) => void;
+  resolveImage: (src: string) => string | null;
+  onImages: (files: readonly File[]) => boolean;
+  onImage: () => void;
   onLink: () => void;
   onLeave: () => boolean;
 }
@@ -39,6 +42,9 @@ export function DocumentField(props: DocumentFieldProps) {
       onChange: (value, details) => props.onChange(value, details),
       onState: (state) => props.onState(state),
       onChangePress: (id) => props.onChangePress(id),
+      resolveImage: (src) => props.resolveImage(src),
+      onImages: (files) => props.onImages(files),
+      onImagePress: () => props.onImage(),
       onLink: () => props.onLink(),
       onLeave: () => props.onLeave(),
     });

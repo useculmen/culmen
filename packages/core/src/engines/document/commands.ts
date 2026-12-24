@@ -16,7 +16,7 @@ import {
 } from "prosemirror-inputrules";
 import type { MarkType, Node, NodeType, ResolvedPos } from "prosemirror-model";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
-import { TextSelection, type Command, type EditorState } from "prosemirror-state";
+import { NodeSelection, TextSelection, type Command, type EditorState } from "prosemirror-state";
 import {
   addColumnAfter,
   addRowAfter,
@@ -29,6 +29,7 @@ import {
 import type {
   DocumentBlock,
   DocumentCommand,
+  DocumentImage,
   DocumentList,
   DocumentTextStyle,
 } from "./contract.ts";
@@ -122,6 +123,35 @@ const setLink =
     if (range) tr.addMark(range.from, range.to, link);
     else tr.replaceSelectionWith(schema.text(safeAddress(href)!, [link]), false);
     dispatch?.(tr.removeStoredMark(marks.link).scrollIntoView());
+    return true;
+  };
+
+export const imageAt = ({ selection }: EditorState): DocumentImage | null => {
+  if (!(selection instanceof NodeSelection) || selection.node.type !== nodes.image) return null;
+  const { src, alt } = selection.node.attrs;
+  return { src, alt };
+};
+
+const otherScheme = /^(?!https?:)[a-z][a-z\d+.-]*:/i;
+
+const setImage =
+  ({ src, alt }: DocumentImage): Command =>
+  (state, dispatch) => {
+    const address = src.trim();
+    if (address === "" || otherScheme.test(address)) return false;
+    const { selection, tr } = state;
+    if (imageAt(state)) {
+      const { node, from } = selection as NodeSelection;
+      const kept = src === node.attrs["src"] ? src : address;
+      tr.setNodeMarkup(from, null, { ...node.attrs, src: kept, alt });
+      tr.setSelection(NodeSelection.create(tr.doc, from));
+    } else {
+      const { parent } = selection.$from;
+      const index = selection.$from.index();
+      if (!parent.canReplaceWith(index, index, nodes.image)) return false;
+      tr.replaceSelectionWith(nodes.image.create({ src: address, alt }), false);
+    }
+    dispatch?.(tr.scrollIntoView());
     return true;
   };
 
@@ -219,6 +249,8 @@ export const commandFor = (command: DocumentCommand): Command => {
       return toggleQuote;
     case "link":
       return setLink(command.href);
+    case "image":
+      return setImage(command);
     case "table":
       return insertBlock(newTable, true);
     case "rule":
