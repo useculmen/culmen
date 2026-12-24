@@ -2,9 +2,9 @@ const frame = () => new Promise(requestAnimationFrame);
 
 export const heightsAfter = async (element: HTMLElement, act: () => Promise<void>) => {
   const heights = [element.getBoundingClientRect().height];
-  let watching = true;
+  const watching = new AbortController();
   const watch = (async () => {
-    while (watching) {
+    while (!watching.signal.aborted) {
       await frame();
       heights.push(element.getBoundingClientRect().height);
     }
@@ -16,7 +16,7 @@ export const heightsAfter = async (element: HTMLElement, act: () => Promise<void
   );
   await frame();
   await frame();
-  watching = false;
+  watching.abort();
   await watch;
   return heights.filter((height, index) => height !== heights[index - 1]);
 };
