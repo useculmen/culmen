@@ -52,7 +52,7 @@ describe("the surfaces on screen", () => {
     expect(await references.reveal(cells)).toBe("outdated");
     expect(reveal).toHaveBeenCalledExactlyOnceWith(cells);
     remove();
-    expect(await references.reveal(cells)).toBe("missing");
+    expect(await references.reveal(cells)).toBe("unknown");
     expect(reveal).toHaveBeenCalledTimes(1);
   });
 

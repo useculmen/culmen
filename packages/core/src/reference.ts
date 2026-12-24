@@ -18,7 +18,7 @@ export type Reference = ReferenceBase &
 
 export type ReferenceKind = Reference["kind"];
 
-export type ReferenceStatus = "current" | "outdated" | "missing";
+export type ReferenceStatus = "current" | "outdated" | "missing" | "unknown";
 
 const scheme = "culmen-reference:";
 
@@ -145,7 +145,7 @@ export interface References {
 export const createReferences = (): References => {
   const surfaces = new Map<string, ReferenceSurface>();
   const statusOf = (reference: Reference) =>
-    surfaces.get(reference.surface)?.statusOf(reference) ?? "missing";
+    surfaces.get(reference.surface)?.statusOf(reference) ?? "unknown";
   return {
     add: (name, surface) => {
       if (surfaces.has(name)) throw new Error(`Two surfaces are named "${name}".`);
@@ -157,7 +157,7 @@ export const createReferences = (): References => {
     statusOf,
     reveal: async (reference) => {
       const status = statusOf(reference);
-      if (status !== "missing") await surfaces.get(reference.surface)!.reveal(reference);
+      if (status !== "missing") await surfaces.get(reference.surface)?.reveal(reference);
       return status;
     },
   };
