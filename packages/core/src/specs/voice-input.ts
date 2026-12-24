@@ -8,7 +8,8 @@ export default defineSpec({
     "Lets a person speak instead of type: one button records, a second press hands the sound to the app, which turns it into text.",
   behavior: [
     "`onRecord` gets the sound as a Blob and its length in seconds. The app sends it to its own speech service and puts the text in a field the person can still change. No sound leaves the page by itself.",
-    "While the promise that `onRecord` returns is open, the status says that the text is being written and the button takes no press. A promise that fails shows a message, and the next press starts again.",
+    "`onListen` gets the sound while the person speaks, as pieces of one recording to join in order, about four each second. They end when the person stops, and the signal aborts when they discard it. When its promise settles first, recording stops. `onRecord` still gets the whole sound at the end, if it is given.",
+    "While the promise that `onRecord` or `onListen` returns is open after the person stops, the status says that the text is being written and the button takes no press. A promise that fails shows a message, and the next press starts again.",
     "`disabled` takes no new recording. One that runs can still be stopped or discarded.",
     "Discard, or Escape while it records, drops the sound. So does removing the component.",
     "The browser asks for the microphone on the first press. A second press then stops waiting. The message says when the browser refuses, or when there is no microphone.",

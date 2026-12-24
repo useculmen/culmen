@@ -229,7 +229,12 @@ export const SpeakOrImprove: Story = {
     defaultValue: ["make upload retry better"],
     maxPasteLength: 2000,
     formatting: true,
-    transcribe: async () => "and add a test for the longest wait",
+    dictate: async function* (sound) {
+      let text = "";
+      const words = "and add a test for the longest wait".split(" ");
+      for await (const _ of sound) yield (text = `${text} ${words.shift() ?? ""}`.trim());
+      yield [text, ...words].join(" ");
+    },
     improve: async function* () {
       for (const word of better.split(/(?<= )/)) {
         await new Promise((resolve) => setTimeout(resolve, 60));
