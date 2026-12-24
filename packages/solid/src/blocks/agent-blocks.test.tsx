@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import preview from "../../.storybook/preview.ts";
 import * as workspace from "./data-workspace.stories.tsx";
+import * as documents from "./document.stories.tsx";
 import * as form from "./form.stories.tsx";
 
 setProjectAnnotations(preview);
@@ -16,6 +17,7 @@ interface Tool {
 
 const composed = {
   ...composeStories(workspace),
+  ...composeStories(documents),
   ...composeStories(form),
 } as unknown as Record<string, () => JSX.Element>;
 
@@ -106,4 +108,21 @@ test("an agent fills in every step, and only the person's answer sends the reque
   await page.getByRole("button", { name: "Allow" }).click();
   expect((await sent).ok).toBe(true);
   await expect.element(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+});
+
+test("an agent suggests a change to a document, and only the person puts it in", async () => {
+  await show("DocumentForAgents");
+  expect(tools.size).toBeLessThanOrEqual(25);
+  const change = { before: "Turn it on for staff", after: "Turn it on for the support team" };
+  expect((await call("suggestChanges", { changes: [change] })).ok).toBe(true);
+  expect((await call("suggestChanges", { changes: [{ before: "Nowhere", after: "" }] })).ok).toBe(
+    false,
+  );
+  expect((await call("press", { control: "Keep: Change 1 of 1" })).ok).toBe(false);
+  const read = async () => (await call("readDocument")).result as { text: string };
+  expect(await read()).toMatchObject({ waiting: [change] });
+  expect((await read()).text).toContain(change.before);
+  await page.getByRole("button", { name: "Keep: Change 1 of 1" }).click();
+  await expect.poll(async () => (await read()).text).toContain(change.after);
+  expect(await read()).toMatchObject({ waiting: [] });
 });
