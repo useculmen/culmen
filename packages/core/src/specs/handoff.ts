@@ -43,6 +43,13 @@ export default defineSpec({
     note: { type: "string", holds: "What came back with the work, once it is done" },
     status: { type: "option", options: handoffStatuses, holds: "How far the handoff is" },
   },
+  spoken: {
+    "The handoff is taken over, given back or declined": {
+      says: { holds: "The status line" },
+      priority: "next",
+      level: "brief",
+    },
+  },
   markup: {
     html: `<section class="culmen-handoff" aria-labelledby="title" data-status="waiting"><p class="culmen-handoff__title" id="title">Sign in to the supplier portal</p><p class="culmen-handoff__people"><span class="culmen-handoff__from">Order agent</span><svg class="culmen-icon" data-size="sm" role="img" aria-label="to"><use href="#arrow-right"></use></svg><span class="culmen-handoff__to">You</span></p><p class="culmen-handoff__status" role="status" tabindex="-1">${icon("pending")}<span>Waiting for you</span></p><p class="culmen-handoff__detail">The portal asks for a code from your phone.</p><div class="culmen-handoff__actions">${button("primary", "solid", "Take over")}${button("decline", "ghost", "Decline")}</div></section>`,
     slots: {},

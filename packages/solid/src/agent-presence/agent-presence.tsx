@@ -1,8 +1,9 @@
-import { createEffect, createMemo, For, omit } from "solid-js";
+import { createEffect, createMemo, For, omit, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { agentPresenceMessages } from "@culmen/core";
 import type { AgentPosition } from "@culmen/core/engines/bridge";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export interface AgentPresenceProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   agents: readonly AgentPosition[];
@@ -21,6 +22,11 @@ const place = (frame: HTMLElement, target: HTMLElement) => {
 
 export function AgentPresence(props: AgentPresenceProps) {
   const { t } = useMessages(agentPresenceMessages);
+  const speaker = createSpeaker(() => ({
+    priority: untrack(() => props.agents.some(({ status }) => status === "waiting"))
+      ? "next"
+      : "whenever",
+  }));
   const rest = omit(props, "agents", "class");
   let root!: HTMLDivElement;
   const nameOf = ({ agent }: AgentPosition) => agent.name ?? t("agentPresence.unnamed");
@@ -49,7 +55,7 @@ export function AgentPresence(props: AgentPresenceProps) {
 
   return (
     <div {...rest} ref={root} class={["culmen-agent-presence", props.class]} popover="manual">
-      <p class="culmen-agent-presence__status" role="status">
+      <p class="culmen-agent-presence__status" role="status" ref={speaker}>
         {status()}
       </p>
       <For each={props.agents} keyed={({ agent }) => agent.id}>

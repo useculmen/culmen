@@ -5,6 +5,8 @@ import { render, type JSX } from "@solidjs/web";
 import { createSignal, flush, For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
+import { AgentPresence } from "./agent-presence/agent-presence.tsx";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { AgentStatus } from "./agent-status/agent-status.tsx";
 import {
   ApprovalRequest,
@@ -259,4 +261,35 @@ test("a long response without full stops is cut at a word", async () => {
   const [line] = await hear(() => setStreaming(false));
   expect(line!.length).toBeLessThan(260);
   expect(line).toMatch(/invoice( \d+)? \d+ more words\.$/);
+});
+
+test("an agent that uses the page is read, and at the level quiet only what the person did", async () => {
+  const target = document.body.appendChild(document.createElement("button"));
+  const [using, setUsing] = createSignal(false);
+  show(() => (
+    <>
+      <AgentPresence
+        agents={
+          using()
+            ? [
+                {
+                  agent: { kind: "agent", id: "a", name: "Order agent" },
+                  element: target,
+                  status: "running",
+                },
+              ]
+            : []
+        }
+      />
+      <MessageVersions total={3} />
+    </>
+  ));
+  expect(await hear(() => setUsing(true))).toEqual(["whenever: Order agent is using this page"]);
+  setUsing(false);
+  sharedAnnouncer().setLevel("quiet");
+  const words = await hear(() => {
+    setUsing(true);
+    document.querySelector<HTMLElement>(".culmen-message-versions__next")!.click();
+  });
+  expect(words.slice(1)).toEqual(["next: Version 2 of 3"]);
 });

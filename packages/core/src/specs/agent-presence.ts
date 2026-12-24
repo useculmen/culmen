@@ -22,6 +22,18 @@ export default defineSpec({
     name: { element: "span" },
   },
   props: {},
+  spoken: {
+    "An agent waits for the person": {
+      says: "agentPresence.waiting",
+      priority: "next",
+      level: "brief",
+    },
+    "An agent starts to use the page": {
+      says: "agentPresence.running",
+      priority: "whenever",
+      level: "brief",
+    },
+  },
   markup: {
     html: `<div class="culmen-agent-presence" popover="manual"><p class="culmen-agent-presence__status" role="status">Planner is using this page. Buyer is waiting for you</p>${agent("running", "Planner", 48)}${agent("waiting", "Buyer", 120)}</div>`,
     slots: {},

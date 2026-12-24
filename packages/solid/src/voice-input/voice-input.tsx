@@ -14,6 +14,7 @@ import { callHandler } from "../change.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type VoiceInputSpecProps = SpecProps<typeof spec>;
 
@@ -28,6 +29,7 @@ export interface VoiceInputProps
 
 export function VoiceInput(props: VoiceInputProps) {
   const { t } = useMessages(voiceInputMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge({ disabled: false } as const, props);
   const rest = omit(
     merged,
@@ -188,7 +190,7 @@ export function VoiceInput(props: VoiceInputProps) {
           onClick={discard}
         />
       </Show>
-      <span class="culmen-voice-input__status" role="status">
+      <span class="culmen-voice-input__status" role="status" ref={speaker}>
         {statusText()}
       </span>
     </div>

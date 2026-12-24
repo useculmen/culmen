@@ -23,6 +23,7 @@ import type spec from "@culmen/core/specs/diff-view";
 import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type DiffViewSpecProps = SpecProps<typeof spec>;
 
@@ -116,6 +117,7 @@ const linesOf = ({ cells, parts }: { cells: readonly Cell[]; parts: DiffParts })
 
 export function DiffView(props: DiffViewProps) {
   const { t } = useMessages(diffViewMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge(
     { layout: "unified", words: false, fold: false, highlight: highlightCode } as const,
     props,
@@ -315,7 +317,7 @@ export function DiffView(props: DiffViewProps) {
         </code>
       </pre>
       <Show when={merged.changes}>
-        <span class="culmen-diff-view__status" role="status">
+        <span class="culmen-diff-view__status" role="status" ref={speaker}>
           {announcement()}
         </span>
       </Show>
