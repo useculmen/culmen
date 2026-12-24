@@ -7,7 +7,7 @@ const sources = import.meta.glob<string>("./*/*.tsx", {
 });
 
 const modules = import.meta.glob<Record<string, unknown>>(
-  ["./*/*.tsx", "!./**/*.{test,stories}.tsx", "!./story-support/*"],
+  ["./*/*.tsx", "!./**/*.{test,stories}.tsx", "!./*/example.tsx", "!./story-support/*"],
   { eager: true },
 );
 
