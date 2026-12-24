@@ -40,6 +40,15 @@ const code = (value: string) => `\`${value}\``;
 const list = (items: readonly string[]) =>
   items.length === 0 ? "None." : items.map((item) => `- ${item}`).join("\n");
 
+const noLookProps = ({ data, state }: ComponentSpec) => {
+  const others = [
+    ...(Object.keys(data ?? {}).length > 0 ? [headings.data] : []),
+    ...(Object.keys(state ?? {}).length > 0 ? [headings.state] : []),
+  ];
+  const listed = others.length > 0 ? ` What it takes is under ${others.join(" and ")}.` : "";
+  return `No prop changes how it looks.${listed} Its types name the props of every part.`;
+};
+
 const propValues = (prop: ComponentSpec["props"][string]) =>
   prop.type === "boolean" ? code("boolean") : prop.type.map(code).join(", ");
 
@@ -107,14 +116,17 @@ const body = (
       spec.markup.html,
       "```",
     ].join("\n"),
-    props: table(
-      ["Prop", "Values", "Default"],
-      Object.entries(spec.props).map(([name, prop]) => [
-        code(name),
-        propValues(prop),
-        code(String(prop.default)),
-      ]),
-    ),
+    props:
+      Object.keys(spec.props).length === 0
+        ? noLookProps(spec)
+        : table(
+            ["Prop", "Values", "Default"],
+            Object.entries(spec.props).map(([name, prop]) => [
+              code(name),
+              propValues(prop),
+              code(String(prop.default)),
+            ]),
+          ),
     data:
       spec.data &&
       [

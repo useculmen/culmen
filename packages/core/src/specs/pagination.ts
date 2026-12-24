@@ -6,6 +6,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "Moves through a set split into pages, with previous and next steps, the current page marked and gaps shown as an ellipsis.",
+  behavior: [
+    "Without getHref, the pages and steps are buttons and onPageChange tells the app the page. With getHref, which returns the address of a page, they are links, so a page opens in a new tab and works before JavaScript loads.",
+  ],
   parts: {
     root: { element: "nav" },
     list: { element: "ul" },
@@ -15,6 +18,17 @@ export default defineSpec({
     ellipsis: { element: "span" },
   },
   props: {},
+  data: {
+    pageCount: { type: "number", holds: "How many pages there are. Pass this, or total" },
+    total: { type: "number", holds: "How many items there are, from which it counts the pages" },
+    pageSize: { type: "number", holds: "How many items fit on a page, 10 at first" },
+    siblings: {
+      type: "number",
+      holds: "How many pages show on each side of the current one, 1 at first",
+    },
+    boundaries: { type: "number", holds: "How many pages always show at each end, 1 at first" },
+  },
+  needsApp: true,
   state: {
     page: { type: "number", holds: "The current page, counting from 1" },
   },
