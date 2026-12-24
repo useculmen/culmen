@@ -88,6 +88,7 @@ export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps
   sort?: DataTableSort | null;
   filters?: readonly GridFilter[];
   staged?: StagedChanges;
+  defaultCollapsedGroups?: readonly string[];
   groupBy?: string | null;
   collapsedGroups?: readonly string[];
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
@@ -139,6 +140,17 @@ const pointAt = (target: Element) => {
   const box = target.getBoundingClientRect();
   return { clientX: box.left + 8, clientY: box.top + 8, bubbles: true };
 };
+
+const suggestAs = (rowId: string, key: string, before: unknown, after: unknown) => ({
+  target: rowId,
+  key,
+  label: key,
+  before,
+  after,
+  by: { kind: "agent", id: "a1", name: "Triage" } as const,
+});
+
+const focusedText = () => document.activeElement!.textContent;
 
 const inView = (cell: Element, grid: Element) => {
   const box = cell.getBoundingClientRect();
@@ -910,6 +922,42 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(root.querySelector(".culmen-data-grid__staged")).toBeNull();
       const rows = await source.get(["T-1", "T-2", "T-3", "T-4"], new AbortController().signal);
       expect(rows.map(({ data }) => data.title)).toEqual(["First", "Task 2", "Mine", "Fourth"]);
+    });
+
+    test("goes to the next suggested change, also out of view, in a closed group or filtered out", async () => {
+      const source = memory();
+      const staged = createStagedChanges({ write: writeToRows(source) });
+      const { click, choice, problem, said, setProps } = await mount({
+        source,
+        staged,
+        groupBy: "status",
+        defaultCollapsedGroups: ["todo"],
+      });
+      const showNext = () => click(choice("Show next"));
+      staged.stage([suggestAs("T-901", "title", "Task 901", "Far away")]);
+      await settle();
+      await showNext();
+      await expect.poll(focusedText).toBe("Far away");
+      expect(problem()!.textContent).toContain("Triage suggested this. It was Task 901.");
+
+      staged.stage([
+        suggestAs("T-3", "points", 1, 3),
+        suggestAs("T-3", "title", "Task 3", "Third"),
+      ]);
+      await settle();
+      await showNext();
+      await expect.poll(focusedText).toBe("Third");
+      await showNext();
+      expect(focusedText()).toBe("3");
+      await showNext();
+      await expect.poll(focusedText).toBe("Far away");
+
+      setProps({ filters: [{ key: "title", operator: "is", values: ["Task 2"] }] });
+      await settle();
+      await showNext();
+      await expect
+        .poll(said)
+        .toBe("The suggested changes are in rows or columns that are not shown.");
     });
 
     test("puts rows in groups that open and close where they are", async () => {

@@ -1098,6 +1098,40 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return hideReferred("unloaded", t("dataGrid.referredUnloaded", { label }));
   };
 
+  const stagedPlaces = async (signal: AbortSignal) => {
+    const ids = [...state.stagedCells.keys()].slice(0, mostReferred);
+    const places = (await placesOf(ids, signal)) ?? [];
+    signal.throwIfAborted();
+    const cells = places.flatMap((found, at) => {
+      const changed = state.stagedCells.get(ids[at]!);
+      return found && "index" in found && changed
+        ? state.columns.flatMap(({ key }, column) =>
+            changed.has(key) ? [{ row: state.lines.lineOf(found.index), key, column }] : [],
+          )
+        : [];
+    });
+    return {
+      cells: cells.toSorted((a, b) => a.row - b.row || a.column - b.column),
+      closedIn: places.flatMap((found) => (found && "closedIn" in found ? found.closedIn : [])),
+    };
+  };
+
+  const nextStaged = async (details: ChangeDetails, signal: AbortSignal): Promise<boolean> => {
+    for (let tries = 0; tries < revealAttempts; tries += 1) {
+      await loaded(signal);
+      const { cells, closedIn } = await stagedPlaces(signal);
+      const { row, key } = state.active;
+      const from = state.columns.findIndex((column) => column.key === key);
+      const next =
+        cells.find((cell) => cell.row > row || (cell.row === row && cell.column > from)) ??
+        cells[0];
+      if (next) return activate({ row: next.row, key: next.key }, details);
+      if (!(await openGroup(closedIn))) break;
+    }
+    if (state.stagedCells.size > 0) say(t("dataGrid.stagedHidden"));
+    return false;
+  };
+
   const saySelected = () => {
     const area = range();
     if (!area) return;
@@ -1425,6 +1459,7 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     problem,
     keepChange: () => settleChange("keep"),
     undoChange: () => settleChange("undo"),
+    nextStaged,
     keepChanges: () => settleChanges("keep"),
     undoChanges: () => settleChanges("undo"),
     keepMine: () => settleActive(keepDrafts),

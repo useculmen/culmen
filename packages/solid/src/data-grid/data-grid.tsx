@@ -8,6 +8,7 @@ import {
   createUniqueId,
   deep,
   flush,
+  onCleanup,
   onSettled,
   untrack,
 } from "solid-js";
@@ -345,6 +346,18 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const act = (run: () => void) => () => {
     run();
     showActive();
+  };
+
+  let search: AbortController | undefined;
+  onCleanup(() => search?.abort());
+  const showNextStaged = async (event: Event) => {
+    search?.abort();
+    const { signal } = (search = new AbortController());
+    try {
+      if (await grid.nextStaged(changeFrom("next-change-press", event), signal)) showActive();
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    }
   };
 
   createReferenceSurface(props, {
@@ -964,6 +977,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         <div class="culmen-data-grid__staged">
           <span>{t("dataGrid.stagedCount", { count: waiting() })}</span>
           <span class="culmen-data-grid__choices">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(event: MouseEvent) => void showNextStaged(event)}
+            >
+              {t("dataGrid.showNext")}
+            </Button>
             <Button size="sm" variant="outline" onClick={act(grid.keepChanges)}>
               {t("dataGrid.keepAll")}
             </Button>
