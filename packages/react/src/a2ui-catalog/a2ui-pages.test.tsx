@@ -4,8 +4,8 @@ import { outline } from "@culmen/conformance/outline";
 import { sharedAnnouncer } from "@culmen/core";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { afterEach, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { commands, userEvent } from "vitest/browser";
 import { pages } from "virtual:a2ui-pages";
 import { A2uiSurface, a2uiCatalogs } from "../a2ui-surface/index.ts";
 import { mount as draw } from "../story-support/mount.tsx";
@@ -14,6 +14,8 @@ import { culmenCatalogs, loadA2uiSpecs } from "./index.ts";
 const catalogs = { ...a2uiCatalogs, ...culmenCatalogs };
 
 const disposers: (() => void)[] = [];
+
+beforeEach(() => commands.movePointerAway());
 
 afterEach(() => {
   for (const dispose of disposers.splice(0)) dispose();
