@@ -52,6 +52,7 @@ export * from "./frame-address.ts";
 export { safeUrl } from "./message-files.ts";
 export * from "./emoji-picker.ts";
 export * from "./media.ts";
+export * from "./media-policy.ts";
 export * from "./models.ts";
 export * from "./scopes.ts";
 export * from "./reactions.ts";

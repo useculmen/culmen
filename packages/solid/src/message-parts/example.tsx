@@ -16,7 +16,7 @@ const message: ChatMessage = {
 export function Example() {
   return (
     <Message author="Assistant">
-      <MessageParts parts={message.parts} />
+      <MessageParts parts={message.parts} media={["https://files.example.com"]} />
     </Message>
   );
 }

@@ -1,8 +1,10 @@
 import { createMemo, createSignal, For, Match, merge, omit, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  allowedMediaUrl,
   groupToolCalls,
   highlightCode,
+  holdsMedia,
   keepEqualItems,
   messagePartsMessages,
   readableJson,
@@ -10,6 +12,7 @@ import {
   shownParts,
   sourcesIn,
   type CodeHighlighter,
+  type MediaPolicy,
   type MessageFile,
   type MessagePart,
   type MessageSection,
@@ -38,11 +41,13 @@ export interface MessagePartsProps
   plain?: boolean | undefined;
   toolCall?: ((call: () => ToolCallPart) => JSX.Element) | undefined;
   toolCallSeconds?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
+  media?: MediaPolicy | undefined;
   onOpenFile?: ((id: string) => void) | undefined;
 }
 
 interface FileProps {
   file: MessageFile;
+  media: MediaPolicy | undefined;
   onOpen: ((id: string) => void) | undefined;
 }
 
@@ -51,14 +56,19 @@ function File(props: FileProps) {
   const [broken, setBroken] = createSignal<string>();
   const url = createMemo(() => safeUrl(props.file.url));
   const name = () => props.file.name ?? t(`messageParts.${props.file.kind}`);
-  const picture = () =>
-    props.file.kind === "image" && url() !== undefined && url() !== broken() ? url() : undefined;
+  const shown = createMemo(() => {
+    const { kind } = props.file;
+    const address = url();
+    if (!address || kind === "document") return undefined;
+    return holdsMedia(address, kind) ? address : allowedMediaUrl(address, kind, props.media);
+  });
+  const picture = () => (props.file.kind === "image" && shown() !== broken() ? shown() : undefined);
   const image = (src: () => string, alt: () => string) => (
     <img
       class="culmen-message-parts__image"
       src={src()}
       alt={alt()}
-      onError={() => setBroken(url())}
+      onError={() => setBroken(shown())}
     />
   );
   const row = () => (
@@ -112,10 +122,10 @@ function File(props: FileProps) {
           </Show>
         )}
       </Match>
-      <Match when={props.file.kind === "audio" && url()}>
+      <Match when={props.file.kind === "audio" && shown()}>
         {(src) => <AudioClip aria-label={name()} src={src()} />}
       </Match>
-      <Match when={props.file.kind === "video" && url()}>
+      <Match when={props.file.kind === "video" && shown()}>
         {(src) => (
           <video
             class="culmen-message-parts__video"
@@ -133,6 +143,7 @@ function File(props: FileProps) {
 interface CallProps {
   call: ToolCallPart;
   highlight: CodeHighlighter | null;
+  media: MediaPolicy | undefined;
   onOpenFile: MessagePartsProps["onOpenFile"];
 }
 
@@ -172,7 +183,7 @@ function Call(props: CallProps) {
           {(output) => block(() => t("messageParts.output"), output)}
         </Show>
         <For each={props.call.files ?? []} keyed={(file) => file.id}>
-          {(file) => <File file={file()} onOpen={props.onOpenFile} />}
+          {(file) => <File file={file()} media={props.media} onOpen={props.onOpenFile} />}
         </For>
         <Show when={props.call.error}>
           {(error) => <p class="culmen-message-parts__error">{error()}</p>}
@@ -198,6 +209,7 @@ export function MessageParts(props: MessagePartsProps) {
     "diagram",
     "toolCall",
     "toolCallSeconds",
+    "media",
     "onOpenFile",
     "class",
   );
@@ -237,7 +249,7 @@ export function MessageParts(props: MessagePartsProps) {
                 )}
               </Match>
               <Match when={only(part(), "file")}>
-                {(file) => <File file={file()} onOpen={merged.onOpenFile} />}
+                {(file) => <File file={file()} media={merged.media} onOpen={merged.onOpenFile} />}
               </Match>
               <Match when={only(part(), "tool-calls")}>
                 {(run) => (
@@ -252,6 +264,7 @@ export function MessageParts(props: MessagePartsProps) {
                           <Call
                             call={call()}
                             highlight={merged.highlight}
+                            media={merged.media}
                             onOpenFile={merged.onOpenFile}
                           />
                         }

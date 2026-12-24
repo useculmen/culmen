@@ -13,7 +13,8 @@ export default defineSpec({
     "A tool call shows its input, output, files and error when it is opened. JSON is indented, with every number and key as the agent sent it. Give `toolCall` to draw a call yourself, for example with ApprovalRequest while it waits for a person.",
     "Two or more tool calls in a row fold into the line of a ToolCallGroup, and open from there. A call that waits for a person stays in view, and so does the call of yours that `toolCall` draws for it. A call that a person has open, or has the focus in, stays in view too when more calls join it.",
     "A message holds no times, so the line says how long the calls took only when `toolCallSeconds` gives it. It gets the calls of one line. `toolCallSeconds` from `@culmen/core/engines/runs` works it out from a run log.",
-    "A picture, a sound and a video show in place. Any other file is a link, and so is a picture that does not load. With `onOpenFile`, pressing a picture or a file calls the app, for example to open a MediaViewer. An address that could run code is never used.",
+    'A picture, a sound or a video that comes with its data, in a `data:` or `blob:` address, shows in place. One from any other address, the app\'s own included, is a link until `media` allows it, because loading it tells its server who reads the message. This is so for the files of an agent and of a person. Give `media` a list of origins, such as `["https://files.example.com"]`, or a function that gets the address and the kind and returns the address to load, for example through your own proxy.',
+    "Any other file is a link, and so is a picture that does not load. With `onOpenFile`, pressing a picture or a file calls the app, for example to open a MediaViewer. An address that could run code is never used.",
   ],
   parts: {
     root: { element: "div" },

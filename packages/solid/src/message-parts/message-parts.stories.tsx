@@ -62,6 +62,32 @@ const answered: readonly MessagePart[] = [
 
 export const Playground: Story = {};
 
+const picturesWith = (text: string): readonly MessagePart[] => [
+  { type: "text", id: "made", text, streaming: false },
+  {
+    type: "file",
+    id: "week",
+    kind: "image",
+    name: "Uploads this week",
+    url: "https://files.example.com/week.svg",
+  },
+];
+
+export const FilesFromAnAddress: Story = {
+  render: () => (
+    <Stack gap="4" style={{ "inline-size": chatWidth }}>
+      <Message author="Assistant">
+        <MessageParts
+          parts={picturesWith("The app has not allowed the address of this picture.")}
+        />
+      </Message>
+      <Message author="Assistant">
+        <MessageParts parts={picturesWith("The app allows this one.")} media={() => chart} />
+      </Message>
+    </Stack>
+  ),
+};
+
 export const WholeExchange: Story = {
   parameters: { screenshot: { width: 480, height: 1400 } },
   render: () => (

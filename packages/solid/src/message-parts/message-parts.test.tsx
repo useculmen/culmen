@@ -210,6 +210,61 @@ test("draws math and diagrams with the libraries the app passes", async () => {
   await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
 });
 
+const picture = "https://a.example/chart.png?user=1";
+
+const loadedBy = (container: Element) =>
+  [...container.querySelectorAll("img, video, audio, source")].map((element) =>
+    element.getAttribute("src"),
+  );
+
+test("loads no file from an address the app has not allowed, on a prompt or in a closed call", () => {
+  const container = mount({
+    parts: [
+      file({ id: "a", kind: "image", name: "chart.png", url: picture }),
+      file({ id: "b", kind: "image", name: "own.png", url: "/own.png" }),
+      file({ id: "c", kind: "audio", name: "talk.mp3", url: "https://a.example/talk.mp3" }),
+      {
+        ...call("done"),
+        files: [{ id: "d", kind: "video", name: "run.mp4", url: "https://a.example/run.mp4" }],
+      } as MessagePart,
+    ],
+  });
+  expect(loadedBy(container)).toEqual([]);
+  expect(
+    [...container.querySelectorAll("a")].map((link) => [
+      link.textContent,
+      link.getAttribute("href"),
+    ]),
+  ).toEqual([
+    ["chart.png", picture],
+    ["own.png", "/own.png"],
+    ["talk.mp3", "https://a.example/talk.mp3"],
+    ["run.mp4", "https://a.example/run.mp4"],
+  ]);
+});
+
+test("shows a file in place when the app allows its origin or gives another address", () => {
+  const [media, setMedia] = createSignal<MessagePartsProps["media"]>(["https://a.example"]);
+  const container = mount({
+    get media() {
+      return media();
+    },
+    parts: [
+      file({ id: "a", kind: "image", url: picture }),
+      file({ id: "b", kind: "video", url: "https://b.example/run.mp4" }),
+    ],
+  });
+  expect(loadedBy(container)).toEqual([picture]);
+  setMedia(() => (_: string, kind: string) => (kind === "video" ? "/proxy/run.mp4" : undefined));
+  flush();
+  expect(loadedBy(container)).toEqual(["/proxy/run.mp4"]);
+});
+
+test("plays a recording that its address holds", () => {
+  const url = "data:audio/mpeg;base64,SUQzBAAAAAAAAAAA";
+  expect(loadedBy(mount({ parts: [file({ kind: "audio", url })] }))).toEqual([url]);
+});
+
 const streamed = (input: string, waiting: "waiting" | "running" = "waiting"): MessagePart[] => [
   { ...call("done"), id: "ask", status: waiting } as MessagePart,
   { ...call("done"), id: "other", status: "preparing", input } as MessagePart,

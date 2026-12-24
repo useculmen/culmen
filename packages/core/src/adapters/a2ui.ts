@@ -25,6 +25,11 @@ import { fillA2uiTemplate } from "./a2ui-template.ts";
 
 export { readA2uiData, resolveA2uiPath, toA2uiBoolean, toA2uiText, writeA2uiData };
 export type { A2uiValue };
+export {
+  allowedMediaUrl as a2uiMediaUrl,
+  type MediaKind as A2uiMediaKind,
+  type MediaPolicy as A2uiMediaPolicy,
+} from "../media-policy.ts";
 
 export interface A2uiSurface {
   readonly id: string;
@@ -689,29 +694,6 @@ export const a2uiDataModel = (surfaces: A2uiSurfaces) => ({
       .map(({ id, data }) => [id, data]),
   ),
 });
-
-export type A2uiMediaKind = "image" | "video" | "audio";
-
-export type A2uiMediaPolicy =
-  | readonly string[]
-  | ((url: string, kind: A2uiMediaKind) => string | undefined);
-
-export const a2uiMediaUrl = (
-  url: unknown,
-  kind: A2uiMediaKind,
-  policy: A2uiMediaPolicy = [],
-): string | undefined => {
-  if (typeof url !== "string") return undefined;
-  if (typeof policy === "function") return policy(url, kind);
-  try {
-    const { protocol, origin } = new URL(url);
-    return (protocol === "https:" || protocol === "http:") && policy.includes(origin)
-      ? url
-      : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 export const a2uiIcons = {
   accountCircle: "account",
