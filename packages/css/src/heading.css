@@ -1,6 +1,7 @@
 @layer culmen.components {
   .culmen-heading {
     --culmen-heading-size: var(--culmen-font-size-600);
+    --culmen-heading-spacing: var(--culmen-font-letter-spacing-600);
 
     margin: 0;
     color: var(--culmen-color-fg-default);
@@ -8,22 +9,27 @@
     font-size: var(--culmen-heading-size);
     font-weight: var(--culmen-font-weight-semibold);
     line-height: var(--culmen-font-line-height-tight);
+    letter-spacing: var(--culmen-heading-spacing);
     text-wrap: balance;
 
     &[data-size="sm"] {
       --culmen-heading-size: var(--culmen-font-size-400);
+      --culmen-heading-spacing: normal;
     }
 
     &[data-size="md"] {
       --culmen-heading-size: var(--culmen-font-size-500);
+      --culmen-heading-spacing: normal;
     }
 
     &[data-size="xl"] {
       --culmen-heading-size: var(--culmen-font-size-700);
+      --culmen-heading-spacing: var(--culmen-font-letter-spacing-700);
     }
 
     &[data-size="2xl"] {
       --culmen-heading-size: var(--culmen-font-size-800);
+      --culmen-heading-spacing: var(--culmen-font-letter-spacing-800);
     }
   }
 }
