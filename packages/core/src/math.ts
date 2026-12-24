@@ -1,4 +1,23 @@
+interface MathPiece {
+  text: string;
+}
+
+interface MacroBody {
+  tokens: MathPiece[];
+  numArgs: number;
+  delimiters?: string[][];
+  unexpandable?: boolean;
+}
+
+interface MacroContext {
+  consumeArgs: (count: number, delimiters?: string[][]) => MathPiece[][];
+  pushTokens: (tokens: MathPiece[]) => void;
+}
+
+type Macro = string | MacroBody | ((context: MacroContext) => MacroBody);
+
 export interface MathOptions {
+  macros: Record<string, Macro>;
   displayMode: boolean;
   throwOnError: true;
   trust: false;
@@ -15,6 +34,36 @@ export type MathLoader = () => Promise<{ default: MathRenderer }>;
 const mathNamespace = "http://www.w3.org/1998/Math/MathML";
 
 const longestFormula = 10_000;
+
+const longestMarkup = 500_000;
+
+const expandedLength = (body: MathPiece[], given: MathPiece[][]) =>
+  body.reduce((length, { text }, index) => {
+    const argument = body[index + 1]?.text === "#" ? given[Number(text) - 1] : undefined;
+    return length + (argument?.length ?? 1);
+  }, 0);
+
+const boundedMacros = (longest: number): Record<string, Macro> => {
+  let left = longest;
+  const bounded =
+    ({ tokens, numArgs, delimiters }: MacroBody): Macro =>
+    (context) => {
+      const given = context.consumeArgs(numArgs, delimiters);
+      left -= expandedLength(tokens, given);
+      if (left < 0) throw new Error("The macros make the formula too long.");
+      for (const argument of given.toReversed())
+        context.pushTokens([{ text: "}" }, ...argument, { text: "{" }]);
+      return { tokens, numArgs };
+    };
+  const macros: Record<string, Macro> = { "\\cancelto": "{{\\cancel{#2}}^{#1}}" };
+  return new Proxy(macros, {
+    set(_, name: string, macro: Macro) {
+      const isWritten = typeof macro === "object" && !macro.unexpandable;
+      macros[name] = isWritten ? bounded(macro) : macro;
+      return true;
+    },
+  });
+};
 
 const elements = new Set(
   "math merror mfrac mi mmultiscripts mn mo mover mpadded mphantom mprescripts mroot mrow ms mspace msqrt mstyle msub msubsup msup mtable mtd mtext mtr munder munderover none menclose".split(
@@ -75,12 +124,14 @@ export const drawMath = (
   if (tex.length > longestFormula) return null;
   try {
     const markup = renderer.renderToString(tex, {
+      macros: boundedMacros(longestFormula - tex.length),
       displayMode,
       throwOnError: true,
       trust: false,
       maxExpand: 1000,
       maxSize: [50, 500],
     });
+    if (markup.length > longestMarkup) return null;
     const math = new DOMParser().parseFromString(markup, "text/html").querySelector("math");
     return math && copy(math);
   } catch {
