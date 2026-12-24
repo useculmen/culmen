@@ -112,7 +112,9 @@ export function describeQueryBuilder(render: Render, { scripted = true } = {}) {
         ],
       });
       expect(rules()[3]!.contains(document.activeElement)).toBe(true);
-      expect(root.querySelector('[aria-live="polite"]')!.textContent).toBe("Condition 3 added");
+      expect(root.querySelector(".culmen-query-builder__status")!.textContent).toBe(
+        "Condition 3 added",
+      );
     });
 
     test("adds a group that starts with one condition", async () => {

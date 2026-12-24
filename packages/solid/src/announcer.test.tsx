@@ -1,9 +1,11 @@
 import "@culmen/css/dialog.css";
+import { announce as notice } from "@culmen/core/engines/time-primitive";
 import { announce, readableText, sharedAnnouncer } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { Dialog } from "./dialog/dialog.tsx";
+import { createToaster, Toaster } from "./toast/toast.tsx";
 import { LiveRegion } from "./live-region/live-region.tsx";
 
 let dispose: (() => void) | undefined;
@@ -134,3 +136,31 @@ test("reads a line break as a space", () => {
   onTestFinished(() => address.remove());
   expect(readableText(address).trim()).toBe("12 Hill Road Pune");
 });
+
+test("reads every toast in the same queue, and only the newest text of other parts", async () => {
+  useLiveRegions();
+  const toaster = createToaster();
+  dispose = render(() => <Toaster toaster={toaster} />, document.body);
+  flush();
+  announce("A message that is read before all of the others", { priority: "now" });
+  for (const say of [
+    () => toaster("Saved"),
+    () => notice("5 results"),
+    () => toaster("Sent"),
+    () => notice("4 results"),
+  ]) {
+    say();
+    await new Promise((done) => setTimeout(done, 300));
+  }
+  expect(document.querySelectorAll("[data-ui-sdk-announcer][aria-live='off']")).toHaveLength(2);
+  await expect
+    .poll(
+      () =>
+        sharedAnnouncer()
+          .history()
+          .map(({ text }) => text)
+          .slice(-4),
+      { timeout: 15_000 },
+    )
+    .toEqual(["A message that is read before all of the others", "Saved", "4 results", "Sent"]);
+}, 20_000);

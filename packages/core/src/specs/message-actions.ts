@@ -36,6 +36,9 @@ export default defineSpec({
     },
   },
   needsApp: true,
+  spoken: {
+    "The message is copied": { says: "messageActions.copied", priority: "next", level: "quiet" },
+  },
   markup: {
     html: `<div class="culmen-message-actions" role="group">${action("copy", "Copy", "copy")}${action("retry", "Retry", "refresh")}${action("like", "Helpful", "like", true)}${action("dislike", "Not helpful", "dislike", true)}<span class="culmen-message-actions__status" role="status"></span></div>`,
     slots: {},

@@ -15,6 +15,7 @@ import { chartMessages, type ChangeDetails, type SpecProps } from "@culmen/core"
 import type spec from "@culmen/core/specs/chart";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type ChartSpecProps = SpecProps<typeof spec>;
 
@@ -48,6 +49,7 @@ const moves: Record<string, (index: number, last: number) => number> = {
 
 export function Chart(props: ChartProps) {
   const { t } = useMessages(chartMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [size, setSize] = createSignal({ width: 0, height: 0 });
   const [active, setActive] = createSignal<number | null>(null);
   const [aimed, setAimed] = createSignal(0);
@@ -388,7 +390,7 @@ export function Chart(props: ChartProps) {
           </For>
         </ul>
       </Show>
-      <div class="culmen-chart__status" aria-live="polite">
+      <div class="culmen-chart__status" aria-live="polite" ref={speaker}>
         {status()}
       </div>
       <details class="culmen-chart__data">

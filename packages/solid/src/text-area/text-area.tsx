@@ -5,6 +5,7 @@ import type spec from "@culmen/core/specs/text-area";
 import { Field } from "../field/field.tsx";
 import { callHandler, createResetEffect, createTextChange, textChangeKeys } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type TextAreaSpecProps = SpecProps<typeof spec>;
 
@@ -147,7 +148,11 @@ export function TextArea(props: TextAreaProps) {
             >
               {countOf(left()!)}
             </p>
-            <p class="culmen-text-area__status" role="status">
+            <p
+              class="culmen-text-area__status"
+              role="status"
+              ref={createSpeaker(() => ({ level: "quiet" }))}
+            >
               {announced()}
             </p>
           </Show>

@@ -27,6 +27,10 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the app is loaded and shown" },
   },
+  spoken: {
+    "The app did not load": { says: "mcpAppFrame.failed", priority: "next", level: "brief" },
+    "The app starts to load": { says: "mcpAppFrame.loading", priority: "next", level: "full" },
+  },
   markup: {
     html: '<div class="culmen-mcp-app-frame" data-state="loading"><iframe class="culmen-mcp-app-frame__app" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="culmen-mcp-app-frame__status" role="status">Loading the app</p></div>',
     slots: {},

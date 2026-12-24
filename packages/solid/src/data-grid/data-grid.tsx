@@ -54,6 +54,7 @@ import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createReferenceSurface } from "../references.ts";
 import type { DataGridMenuProps } from "./data-grid-menu.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type DataGridSpecProps = SpecProps<typeof spec>;
 
@@ -177,6 +178,7 @@ function Editor<T extends object>(props: {
 
 export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const { t, locale } = useMessages(dataGridMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const id = createUniqueId();
   const given = createMemo<readonly DataGridColumnProps<T>[]>((last) =>
     keepEqual(last, deep(props.columns)),
@@ -954,7 +956,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
           </Button>
         </div>
       </Show>
-      <div class="culmen-data-grid__status" aria-live="polite">
+      <div class="culmen-data-grid__status" aria-live="polite" ref={speaker}>
         {state().announcement}
       </div>
       <Show when={menuAnchor() && Menu()}>

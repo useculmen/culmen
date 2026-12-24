@@ -43,6 +43,7 @@ import { DataGrid } from "../data-grid/data-grid.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { PivotChoice, PivotMenuPlace, PivotMenuProps } from "./pivot-menu.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type PivotTableSpecProps = SpecProps<typeof spec>;
 
@@ -79,6 +80,7 @@ const noFilters: readonly FilterRule[] = [];
 
 export function PivotTable(props: PivotTableProps) {
   const { t, locale } = useMessages(pivotTableMessages);
+  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [ownLayout, setOwnLayout] = createSignal(untrack(() => props.defaultLayout ?? emptyLayout));
   const [ownSort, setOwnSort] = createSignal(untrack(() => props.defaultSort ?? null));
   const [ownCollapsed, setOwnCollapsed] = createSignal(
@@ -390,7 +392,7 @@ export function PivotTable(props: PivotTableProps) {
           {t("pivotTable.leftOut", { count: table().leftOut })}
         </div>
       </Show>
-      <div class="culmen-pivot-table__status" aria-live="polite">
+      <div class="culmen-pivot-table__status" aria-live="polite" ref={speaker}>
         {status()}
       </div>
       <Show when={Menu()}>

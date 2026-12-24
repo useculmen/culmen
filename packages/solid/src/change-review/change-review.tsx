@@ -10,6 +10,7 @@ import {
 import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 type Decision = "undo" | "keep";
 
@@ -26,6 +27,8 @@ export interface ChangeReviewProps extends Omit<
 
 export function ChangeReview(props: ChangeReviewProps) {
   const { t } = useMessages(changeReviewMessages);
+  const waitingSpeaker = createSpeaker();
+  const problemSpeaker = createSpeaker();
   const rest = omit(props, "changes", "title", "format", "onKeep", "onUndo", "class");
   const titleId = createUniqueId();
   let root!: HTMLElement;
@@ -111,7 +114,7 @@ export function ChangeReview(props: ChangeReviewProps) {
       aria-labelledby={titleId}
     >
       <div class="culmen-change-review__header">
-        <p class="culmen-change-review__title" id={titleId} role="status">
+        <p class="culmen-change-review__title" id={titleId} role="status" ref={waitingSpeaker}>
           {props.title ??
             (waiting().length > 0
               ? t("changeReview.waiting", { count: waiting().length })
@@ -123,7 +126,7 @@ export function ChangeReview(props: ChangeReviewProps) {
           </div>
         </Show>
       </div>
-      <p class="culmen-change-review__problems" role="status">
+      <p class="culmen-change-review__problems" role="status" ref={problemSpeaker}>
         {problems()}
       </p>
       <Show when={shown().length > 0}>

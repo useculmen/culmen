@@ -47,7 +47,11 @@ const contract = (node: Structure): Structure => ({
 const watch = () => vi.fn<NonNullable<SchedulerContract["onEventsChange"]>>();
 
 const heard = () =>
-  [...document.querySelectorAll('[aria-live="assertive"], [role="alert"]')]
+  [
+    ...document.querySelectorAll(
+      '[aria-live="assertive"], [role="alert"], [data-ui-sdk-announcer="assertive"]',
+    ),
+  ]
     .map((region) => region.textContent)
     .join(" ");
 

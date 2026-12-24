@@ -14,6 +14,7 @@ import { ignoreHeldEnter } from "../held-enter.ts";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
+import { createSpeaker } from "../speaker.ts";
 
 export type HandoffChangeReason = "take-over-press" | "give-back-press" | "decline-press";
 
@@ -35,6 +36,7 @@ export interface HandoffProps extends Omit<
 
 export function Handoff(props: HandoffProps) {
   const { t } = useMessages(handoffMessages);
+  const speaker = createSpeaker();
   const rest = omit(
     props,
     "title",
@@ -111,7 +113,12 @@ export function Handoff(props: HandoffProps) {
         <Icon icon={arrowRightIcon} size="sm" label={t("handoff.to")} />
         <span class="culmen-handoff__to">{props.to ?? t("handoff.you")}</span>
       </p>
-      <p class="culmen-handoff__status" role="status" tabindex="-1" ref={text}>
+      <p
+        class="culmen-handoff__status"
+        role="status"
+        tabindex="-1"
+        ref={[(element) => (text = element), speaker]}
+      >
         <Icon icon={handoffIcons[status()]} size="sm" decorative />
         <span>{statusText()}</span>
       </p>

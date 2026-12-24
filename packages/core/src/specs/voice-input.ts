@@ -29,6 +29,13 @@ export default defineSpec({
   data: {
     maxDuration: { type: "number", holds: "The seconds after which recording stops by itself" },
   },
+  spoken: {
+    "The recording starts, ends or fails": {
+      says: { holds: "The status line" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-voice-input" role="group" aria-label="Voice input" data-status="idle"><button aria-label="Speak" type="button" class="culmen-button culmen-icon-button culmen-voice-input__toggle" data-variant="ghost" data-size="md"><span class="culmen-button__label"><svg class="culmen-icon" data-size="md" aria-hidden="true"><use href="#microphone"></use></svg></span></button><span class="culmen-voice-input__status" role="status"></span></div>',
     slots: {},
