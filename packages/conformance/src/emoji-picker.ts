@@ -65,6 +65,24 @@ export function describeEmojiPicker(render: Render, { scripted = true } = {}) {
       expect(trigger.getAttribute("aria-expanded")).toBe("false");
     });
 
+    test("starts an empty search when it opens again while it still closes", async () => {
+      const slow = document.head.appendChild(document.createElement("style"));
+      slow.textContent = `
+        .culmen-emoji-picker__panel { opacity: 1; transition: opacity 1s !important }
+        .culmen-emoji-picker__panel[data-ending-style] { opacity: 0 !important }
+      `;
+      const onSelect = vi.fn();
+      const trigger = await openWith({ onSelect });
+      await userEvent.keyboard("pizza{Enter}");
+      expect(grid()).not.toBeNull();
+      await userEvent.click(trigger);
+      await expect.poll(() => document.activeElement === search()).toBe(true);
+      expect(search().value).toBe("");
+      await userEvent.keyboard("tada{Enter}");
+      expect(onSelect.mock.calls.map(([{ character }]) => character)).toEqual(["🍕", "🎉"]);
+      slow.remove();
+    });
+
     test("says when nothing matches and picks nothing", async () => {
       const onSelect = vi.fn();
       await openWith({ onSelect });
