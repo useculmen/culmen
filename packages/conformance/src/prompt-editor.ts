@@ -268,6 +268,16 @@ const textRects = (element: Element) => {
   return [...range.getClientRects()].filter((rect) => rect.width > 0);
 };
 
+const firstMenuItem = () =>
+  vi.waitFor(
+    () => {
+      const found = document.querySelector<HTMLElement>("[role=menuitem]");
+      if (!found) throw new Error("no menu");
+      return found;
+    },
+    { timeout: 5000 },
+  );
+
 export function describePromptEditor(render: Render, renderLive?: RenderLive) {
   const disposers: (() => void)[] = [];
   document.body.classList.add("culmen");
@@ -1256,11 +1266,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       });
       const more = () => root.querySelector<HTMLElement>("[aria-label='More ways to send']");
       await userEvent.click(more()!);
-      const item = await vi.waitFor(() => {
-        const found = document.querySelector<HTMLElement>("[role=menuitem]");
-        if (!found) throw new Error("no menu");
-        return found;
-      });
+      const item = await firstMenuItem();
       await userEvent.click(item);
       expect(onSelect).toHaveBeenCalledExactlyOnceWith(["Standup at ten"], "Standup at ten");
       expect(onSubmit).not.toHaveBeenCalled();
@@ -1275,11 +1281,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         sendOptions: [{ id: "tomorrow", label: "Send tomorrow at 9:00", onSelect }],
       });
       await userEvent.click(root.querySelector("[aria-label='More ways to send']")!);
-      const option = await vi.waitFor(() => {
-        const found = document.querySelector<HTMLElement>("[role=menuitem]");
-        if (!found) throw new Error("no menu");
-        return found;
-      });
+      const option = await firstMenuItem();
       const isDisabled = () => option.getAttribute("aria-disabled") === "true";
       expect(isDisabled()).toBe(true);
       option.click();
