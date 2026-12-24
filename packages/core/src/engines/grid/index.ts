@@ -16,3 +16,5 @@ export type { StagedCells } from "./staged-cells.ts";
 export { connectRows, serveRows } from "./remote.ts";
 export type { RowPort, WorkerPort } from "./remote.ts";
 export * from "./window.ts";
+export { offerGrid } from "./offers.ts";
+export type { GridOffer } from "./offers.ts";
