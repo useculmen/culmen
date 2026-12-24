@@ -1,8 +1,8 @@
 import "@culmen/css/dialog.css";
-import { announce, sharedAnnouncer } from "@culmen/core";
+import { announce, readableText, sharedAnnouncer } from "@culmen/core";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { Dialog } from "./dialog/dialog.tsx";
 
 let dispose: (() => void) | undefined;
@@ -40,7 +40,8 @@ test("writes to one shared live region where it cannot", async () => {
 
 test("speaks from inside an open modal dialog, and from the page once it closes", async () => {
   useLiveRegions();
-  sharedAnnouncer();
+  announce("Opened", { priority: "now" });
+  await vi.waitFor(() => expect(region("assertive")!.textContent).toBe("Opened"));
   dispose = render(
     () => (
       <Dialog.Root defaultOpen>
@@ -71,4 +72,12 @@ test("gives two copies of the package one queue", async () => {
   )) as typeof import("@culmen/core");
   expect(copy.sharedAnnouncer).not.toBe(sharedAnnouncer);
   expect(copy.sharedAnnouncer()).toBe(sharedAnnouncer());
+});
+
+test("reads a line break as a space", () => {
+  const address = document.createElement("p");
+  address.innerHTML = "12 Hill Road<br>Pune";
+  document.body.append(address);
+  onTestFinished(() => address.remove());
+  expect(readableText(address).trim()).toBe("12 Hill Road Pune");
 });
