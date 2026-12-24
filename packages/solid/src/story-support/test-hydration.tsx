@@ -22,6 +22,8 @@ const changesAfterMount: Record<string, string> = {
     "draws math and diagrams once the browser has loaded their library",
   ".culmen-mcp-app-frame__app": "loads the app once the page listens to it",
   ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
+  ".culmen-comment-layer__marks, .culmen-comment-layer__picks":
+    "stand on parts of the app, which it can only measure in the browser",
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",
   ".culmen-data-table:has([aria-busy]) > .culmen-data-table__status":
     "says that rows are loading after mount, because a live region announces only changes",

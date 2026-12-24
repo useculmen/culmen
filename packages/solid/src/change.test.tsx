@@ -12,6 +12,7 @@ import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
 import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import {
+  commentTarget,
   diffHunks,
   type Annotation,
   type ChangeDetails,
@@ -28,6 +29,7 @@ import { userEvent } from "vitest/browser";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { Accordion } from "./accordion/accordion.tsx";
 import { AlertDialog } from "./alert-dialog/alert-dialog.tsx";
+import { CommentLayer } from "./comment-layer/comment-layer.tsx";
 import { Annotations } from "./annotations/annotations.tsx";
 import { ArtifactPanel, type ArtifactPanelProps } from "./artifact-panel/artifact-panel.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
@@ -231,6 +233,9 @@ const answerButton = (container: HTMLElement, answer: "keep" | "undo") =>
   container.querySelector<HTMLElement>(`.culmen-diff-view__${answer}`)!;
 
 const comment: Annotation = { id: "a", author: "Maya", body: "Why?", start: 0, end: 3 };
+
+const pinButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-comment-layer__pin")!;
 
 const quoteButton = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-annotations__quote")!;
@@ -1224,6 +1229,22 @@ start();`)}
     shown: (container) => container.querySelector("code")!.textContent,
     ...view((change) => (
       <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
+  },
+  {
+    name: "CommentLayer",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(pinButton(container)),
+    press: pinButton,
+    shown: (container) => pinButton(container).getAttribute("aria-pressed"),
+    ...view((change) => (
+      <CommentLayer
+        threads={[{ id: "a", target: "late", comments: [{ author: "Maya" }] }]}
+        onCurrentChange={change}
+      >
+        <p {...commentTarget("late", "Late figure")}>Late: $5,400</p>
+      </CommentLayer>
     )),
   },
   {
