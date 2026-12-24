@@ -2,6 +2,7 @@ import "@culmen/css/a2ui-surface.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/media-viewer.css";
 import "@culmen/css/message.css";
+import { documentChanges, documentText } from "@culmen/conformance/samples/document";
 import { sharedAnnouncer } from "@culmen/core";
 import {
   a2uiBasicCatalogId,
@@ -16,6 +17,7 @@ import { createRunLog } from "@culmen/core/engines/runs";
 import { A2uiSurface } from "./a2ui-surface/a2ui-surface.tsx";
 import { ActivityLog } from "./activity-log/activity-log.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { FileUpload } from "./file-upload/file-upload.tsx";
 import { FileViewer } from "./file-viewer/file-viewer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
@@ -551,4 +553,28 @@ test("a live part of an agent's screen is read when its text changes, and never 
     setSurfaces((all) => withTotal(all, "6"));
   });
   expect(words).toEqual(["now: Allow bash?", "next: 6 euros"]);
+});
+
+test("the review bar of a document says the change that a person moves to", async () => {
+  show(() => (
+    <DocumentEditor
+      aria-label="Report"
+      value={documentText}
+      onValueChange={() => {}}
+      changes={documentChanges}
+      onKeep={() => {}}
+      onUndo={() => {}}
+    />
+  ));
+  const next = await vi.waitFor(() => {
+    vi.advanceTimersByTime(1000);
+    const button = document.querySelectorAll<HTMLElement>(
+      ".culmen-document-editor__steps button",
+    )[1];
+    expect(button).toBeDefined();
+    return button!;
+  });
+  before = heard().length;
+  const words = await hear(() => next.click());
+  expect(words).toEqual([expect.stringMatching(/^next: .*Add a week at half of the customers/)]);
 });

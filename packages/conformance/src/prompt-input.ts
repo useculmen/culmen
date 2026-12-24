@@ -18,6 +18,7 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   "aria-label": string;
   submitLabel: string;
   placeholder?: string;
+  defaultValue?: string;
   class?: string;
   attachable?: boolean;
   accept?: string;
@@ -237,6 +238,38 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
         new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
       );
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    test("leaves the keys to an input method while options are open", async () => {
+      const { field, root } = mount({
+        commands: ["plan", "review"].map((value) => ({ value, label: value })),
+      });
+      await userEvent.type(field, "/");
+      await expect.poll(() => root.querySelectorAll("[role=option]").length).toBe(2);
+      const chosen = field.getAttribute("aria-activedescendant");
+      for (const key of ["ArrowDown", "Enter"]) {
+        const event = new KeyboardEvent("keydown", {
+          key,
+          isComposing: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        field.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      await Promise.resolve();
+      expect(field.value).toBe("/");
+      expect(field.getAttribute("aria-activedescendant")).toBe(chosen);
+    });
+
+    test("sends what it shows after its form is reset", async () => {
+      const onSubmit = vi.fn();
+      const { field, root } = mount({ onSubmit, defaultValue: "Hello" });
+      await userEvent.type(field, " there");
+      root.closest("form")!.reset();
+      await expect.poll(() => field.value).toBe("Hello");
+      await userEvent.type(field, "{Enter}");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith("Hello", []);
     });
 
     test("does not send an empty prompt", async () => {

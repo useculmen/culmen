@@ -1,3 +1,4 @@
+import { sharedAnnouncer } from "@culmen/core";
 import { useState, type ComponentType } from "react";
 import { pages } from "virtual:a2ui-pages";
 import { afterEach, expect, test, vi } from "vitest";
@@ -22,7 +23,7 @@ const open = async (name: string, callbacks: Record<string, unknown> = {}) => {
     return <View data={data} onDataChange={onDataChange} {...callbacks} />;
   };
   dispose = mount(<App />, container);
-  return { container, onDataChange };
+  return { container, onDataChange, setData: (data: unknown) => onDataChange(data) };
 };
 
 test("shows a failed check once edited and hands a press to the app", async () => {
@@ -56,4 +57,15 @@ test("opens the dialog of a page and closes it", async () => {
   await expect.poll(dialog).toContain("Stew");
   await userEvent.keyboard("{Escape}");
   await expect.poll(dialog).toBeUndefined();
+});
+
+test("queues what changes in the live parts of a page", async () => {
+  const { container, setData } = await open("ParcelPage");
+  const live = [...container.querySelectorAll("[aria-live]")];
+  expect(live.map((part) => part.getAttribute("aria-live"))).toEqual(["off", "off"]);
+  await new Promise((done) => setTimeout(done, 50));
+  setData({ place: "In Pune", delay: "Two hours late" });
+  await expect
+    .poll(() => sharedAnnouncer().history().at(-1))
+    .toEqual({ text: "Two hours late", priority: "next" });
 });
