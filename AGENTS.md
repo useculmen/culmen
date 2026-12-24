@@ -101,7 +101,7 @@ Evidence: 14 tests pass. Button is 1.8 kB gzip, under the 2 kB budget.
 ## Releases
 
 - A change to a published package includes a changeset from `pnpm changeset`. Changesets sets versions and writes changelogs.
-- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/solid` and `@culmen/mcp` form one fixed group and always share a version.
+- `@culmen/tokens`, `@culmen/icons`, `@culmen/css`, `@culmen/core`, `@culmen/solid`, `@culmen/react` and `@culmen/mcp` form one fixed group and always share a version. Changesets skips a package that is private, so `@culmen/react` joins the others with its first release.
 - A release is a pull request whose only change is the output of `pnpm changeset version`.
 - Merging that pull request publishes the release. The Release workflow starts when a push to `main` changes `packages/core/package.json`, and stops there when the version already has its `vX.Y.Z` tag. Otherwise it builds, runs the full test suite, publishes any package version not yet on npm, with provenance through npm trusted publishing, and pushes the `v` tag and the per-package tags. It fails when `main` holds a changeset that the version leaves out, so nothing else merges between the version pull request's last rebase and its merge. When a run fails on something that does not repeat, run its failed job again. After a fix that needs no changeset, start the workflow by hand on `main`. A fix with a changeset needs a new version pull request. The repository holds no npm token.
 

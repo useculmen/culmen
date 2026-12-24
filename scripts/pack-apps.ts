@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const packed = mkdtempSync(join(tmpdir(), "culmen-apps-"));
-const packages = ["tokens", "icons", "css", "core", "solid"];
+const packages = ["tokens", "icons", "css", "core", "solid", "react"];
 
 const pnpm = (cwd: string, ...args: string[]) =>
   execFileSync("pnpm", args, { cwd, stdio: "inherit" });
