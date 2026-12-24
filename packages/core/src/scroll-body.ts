@@ -1,11 +1,19 @@
 import { tabbable } from "./tabbable.ts";
 
+const madeFocusable = new WeakSet<HTMLElement>();
+
 export function updateScrollBody(body: HTMLElement) {
+  if (body.hasAttribute("tabindex") && !madeFocusable.has(body)) return;
   const isScroller = getComputedStyle(body).overflowY !== "visible";
   const needsFocus =
     isScroller && body.scrollHeight > body.clientHeight + 1 && tabbable(body).length === 0;
-  if (needsFocus) body.tabIndex = 0;
-  else if (document.activeElement !== body) body.removeAttribute("tabindex");
+  if (needsFocus) {
+    body.tabIndex = 0;
+    madeFocusable.add(body);
+  } else if (document.activeElement !== body) {
+    body.removeAttribute("tabindex");
+    madeFocusable.delete(body);
+  }
 }
 
 export function watchScrollBody(body: HTMLElement) {
