@@ -354,6 +354,30 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       expect(uploadImage.mock.calls.map(([{ name }]) => name)).toEqual(["chart.png", "chart.png"]);
     });
 
+    test.each([
+      ["while it closes", false],
+      ["after it closed", true],
+    ])("drops the upload of a closed panel that opens again %s", async (_, waits) => {
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const { field: page, text } = await live({ value: "", uploadImage: () => promise });
+      await userEvent.click(page);
+      await press("Image");
+      await input("Address");
+      await userEvent.upload(
+        document.querySelector<HTMLInputElement>("input[type=file]")!,
+        new File(["x"], "chart.png", { type: "image/png" }),
+      );
+      await press("Add");
+      await userEvent.keyboard("{Escape}");
+      if (waits) await vi.waitFor(() => expect(document.querySelector("form")).toBeNull());
+      await press("Image");
+      const description = await input("Description");
+      resolve("/files/chart.png");
+      await settled();
+      expect(text()).toBe("");
+      expect(description).toBeVisible();
+    });
+
     test("moves an image dragged inside the text when the browser adds a file of it", async () => {
       const uploadImage = vi.fn<(file: File) => Promise<string>>();
       const { field: page, text } = await live({

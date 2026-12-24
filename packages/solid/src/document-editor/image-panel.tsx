@@ -1,4 +1,4 @@
-import { createSignal, For, Show, untrack } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { documentEditorMessages } from "@culmen/core";
 import type { DocumentImage } from "@culmen/core/engines/document";
 import { Button } from "../button/button.tsx";
@@ -24,6 +24,20 @@ function ImageForm(props: ImagePanelProps) {
   const [problem, setProblem] = createSignal<Problem>();
   const [isUploading, setUploading] = createSignal(false);
   let picker!: HTMLInputElement;
+  let upload: symbol | undefined;
+
+  const leave = () => {
+    upload = undefined;
+  };
+  onCleanup(leave);
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (open) return;
+      leave();
+      setUploading(false);
+    },
+  );
 
   const apply = async (event: Event) => {
     const chosen = file();
@@ -33,11 +47,12 @@ function ImageForm(props: ImagePanelProps) {
       if (!onApply({ src: address(), alt }, event)) setProblem("documentEditor.badImage");
       return;
     }
+    const mine = (upload = Symbol());
     setUploading(true);
     const src = await onUpload(chosen).catch(() => null);
+    if (upload !== mine) return;
     setUploading(false);
-    if (props.open && props.file === start.file && (src === null || !onApply({ src, alt }, event)))
-      setProblem("documentEditor.failedImage");
+    if (src === null || !onApply({ src, alt }, event)) setProblem("documentEditor.failedImage");
   };
 
   return (
