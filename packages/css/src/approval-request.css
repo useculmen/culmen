@@ -1,5 +1,7 @@
+@import "./button.css";
 @import "./code-block.css";
 @import "./icon.css";
+@import "./text-area.css";
 
 @layer culmen.components {
   .culmen-approval-request {
@@ -98,6 +100,13 @@
 
   .culmen-approval-request__action {
     min-inline-size: 0;
+  }
+
+  .culmen-approval-request__edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
   }
 
   .culmen-approval-request__hidden,

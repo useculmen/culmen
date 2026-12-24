@@ -20,7 +20,7 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   neverAllowLabel?: string;
   rule?: string;
   class?: string;
-  onApprove?: () => void;
+  onApprove?: (action: string | undefined) => void;
   onDeny?: () => void;
   onRevise?: () => void;
   onAlwaysAllow?: () => void;
@@ -333,6 +333,39 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       expect(partOf(risky.root, "never")).not.toBeNull();
       const { onNeverAllow: _, ...withoutNever } = given;
       expect(partOf(mount({ ...withoutNever, risk: "high" }).root, "rule")).toBeNull();
+    });
+
+    test("lets the person change the action, and shows it exactly before it is allowed", async () => {
+      const onApprove = vi.fn();
+      const { root, approve } = mount({
+        action: "rm -rf ./build",
+        editable: true,
+        alwaysAllowLabel: "Always allow",
+        onApprove,
+      });
+      const press = async (name: string) => {
+        const buttons = [...root.querySelectorAll("button")];
+        await userEvent.click(buttons.find(({ textContent }) => textContent === name)!);
+      };
+      await press("Edit");
+      const field = root.querySelector("textarea")!;
+      expect(document.activeElement).toBe(field);
+      await userEvent.fill(field, "rm -rf ./build/cache\u200B");
+      expect((await axe.run(root)).violations).toEqual([]);
+      expect(approve.getAttribute("aria-disabled")).toBe("true");
+      approve.click();
+      expect(onApprove).not.toHaveBeenCalled();
+      await press("Done");
+      await expect.poll(() => root.querySelector("textarea")).toBeNull();
+      expect(document.activeElement!.textContent).toBe("Edit");
+      expect(root.textContent).toContain("You changed this.");
+      expect(root.querySelector("[data-code]")!.getAttribute("data-code")).toBe("U+200B");
+      expect(partOf(root, "always")).toBeNull();
+      await press("Allow");
+      expect(onApprove).toHaveBeenLastCalledWith("rm -rf ./build/cache\u200B");
+      await press("Use the original");
+      await press("Allow");
+      expect(onApprove).toHaveBeenLastCalledWith("rm -rf ./build");
     });
 
     test("says nothing of hidden characters for ordinary text", () => {

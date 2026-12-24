@@ -86,3 +86,14 @@ export const LastingChoice: Story = {
     onNeverAllow: fn(),
   },
 };
+
+export const Editable: Story = {
+  args: {
+    risk: "high",
+    title: "Allow run_command to run?",
+    children: "Removes the build output of this project.",
+    action: "rm -rf ./dist",
+    actionLanguage: "sh",
+    editable: true,
+  },
+};

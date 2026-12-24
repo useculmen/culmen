@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  flush,
   merge,
   omit,
   onSettled,
@@ -19,10 +20,12 @@ import {
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/approval-request";
 import { warningIcon } from "@culmen/icons";
+import { Button } from "../button/button.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
 import { exactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { TextArea } from "../text-area/text-area.tsx";
 
 type ApprovalRequestSpecProps = SpecProps<typeof spec>;
 
@@ -46,7 +49,7 @@ export interface ApprovalRequestProps
   alwaysAllowLabel?: string;
   neverAllowLabel?: string;
   rule?: string;
-  onApprove: () => void;
+  onApprove: (action: string | undefined) => void;
   onDeny: () => void;
   onRevise?: () => void;
   onAlwaysAllow?: () => void;
@@ -77,6 +80,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "title",
     "action",
     "actionLanguage",
+    "editable",
     "approveLabel",
     "denyLabel",
     "alwaysAllowLabel",
@@ -93,7 +97,24 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const targetId = createUniqueId();
   const hiddenId = createUniqueId();
   const ruleId = createUniqueId();
-  const hidden = createMemo(() => hasHidden([merged.title, merged.action, merged.rule].join(" ")));
+  const editedId = createUniqueId();
+  const [draft, setDraft] = createSignal<string>();
+  const [editing, setEditing] = createSignal(false);
+  const action = () => draft() ?? merged.action;
+  const edited = () => draft() !== undefined && draft() !== merged.action;
+  let editButton: HTMLButtonElement | undefined;
+  let field: HTMLTextAreaElement | undefined;
+  const edit = (open: boolean) => {
+    setEditing(open);
+    flush();
+    (open ? field : editButton)?.focus();
+  };
+  const restore = () => {
+    setDraft(undefined);
+    flush();
+    editButton?.focus();
+  };
+  const hidden = createMemo(() => hasHidden([merged.title, action(), merged.rule].join(" ")));
   const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal(false);
@@ -105,15 +126,16 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     setConfirming(false);
   };
   createEffect(
-    () => [
-      merged.title,
-      merged.action,
-      merged.risk,
-      merged.undo,
-      merged.targetStatus,
-      merged.onApprove,
-    ],
+    () => [merged.title, action(), merged.risk, merged.undo, merged.targetStatus, merged.onApprove],
     disarm,
+  );
+  createEffect(
+    () => merged.action,
+    () => {
+      setDraft(undefined);
+      setEditing(false);
+    },
+    { defer: true },
   );
   onSettled(() => muteLiveRegion(title));
   createEffect(
@@ -159,7 +181,11 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     });
   });
   const always = () =>
-    merged.risk === "low" && merged.targetStatus === "current" && !hidden()
+    merged.risk === "low" &&
+    merged.targetStatus === "current" &&
+    !hidden() &&
+    !edited() &&
+    !editing()
       ? merged.onAlwaysAllow
       : undefined;
   const rule = () => (always() || merged.onNeverAllow ? merged.rule : undefined);
@@ -174,7 +200,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
         });
   };
   const approve = (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
-    if (refused()) return;
+    if (refused() || editing()) return;
     if (careful()) {
       if (event.detail > 1) return;
       if (!confirming()) {
@@ -184,7 +210,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       }
     }
     disarm();
-    merged.onApprove();
+    merged.onApprove(action());
   };
   return (
     <section
@@ -207,13 +233,50 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       <div class="culmen-approval-request__details" ref={details}>
         {merged.children}
       </div>
-      <Show when={merged.action !== undefined}>
-        <CodeBlock
-          class="culmen-approval-request__action"
-          code={merged.action!}
-          {...(merged.actionLanguage === undefined ? {} : { language: merged.actionLanguage })}
-          wrap
-        />
+      <Show when={action() !== undefined}>
+        <Show
+          when={editing()}
+          fallback={
+            <CodeBlock
+              class="culmen-approval-request__action"
+              code={action()!}
+              {...(merged.actionLanguage === undefined ? {} : { language: merged.actionLanguage })}
+              wrap
+            />
+          }
+        >
+          <TextArea
+            ref={(element: HTMLTextAreaElement) => {
+              field = element;
+            }}
+            label={t("approvalRequest.editField")}
+            description={t("approvalRequest.editHelp")}
+            value={action()!}
+            onValueChange={(text) => setDraft(text)}
+            spellcheck="false"
+            grow
+          />
+        </Show>
+      </Show>
+      <Show when={merged.editable && action() !== undefined && !refused()}>
+        <div class="culmen-approval-request__edit">
+          <Button
+            ref={(element: HTMLButtonElement) => {
+              editButton = element;
+            }}
+            size="sm"
+            variant="outline"
+            onClick={() => edit(!editing())}
+          >
+            {t(editing() ? "approvalRequest.editDone" : "approvalRequest.edit")}
+          </Button>
+          <Show when={edited() && !editing()}>
+            <span id={editedId}>{t("approvalRequest.edited")}</span>
+            <Button size="sm" variant="outline" onClick={restore}>
+              {t("approvalRequest.restore")}
+            </Button>
+          </Show>
+        </div>
       </Show>
       <Show when={hidden()}>
         <p class="culmen-approval-request__hidden" id={hiddenId}>
@@ -245,9 +308,11 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           class="culmen-approval-request__approve"
           type="button"
           aria-describedby={
-            [hidden() && hiddenId, targetLabel() && targetId].filter(Boolean).join(" ") || undefined
+            [edited() && !editing() && editedId, hidden() && hiddenId, targetLabel() && targetId]
+              .filter(Boolean)
+              .join(" ") || undefined
           }
-          aria-disabled={refused() ? "true" : undefined}
+          aria-disabled={refused() || editing() ? "true" : undefined}
           onClick={approve}
           onKeyDown={(event) => {
             if (event.repeat && event.key === "Enter") event.preventDefault();

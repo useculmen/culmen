@@ -24,7 +24,7 @@ export interface ApprovalRequestProps
   alwaysAllowLabel?: string | undefined;
   neverAllowLabel?: string | undefined;
   rule?: string | undefined;
-  onApprove: () => void;
+  onApprove: (action: string | undefined) => void;
   onDeny: () => void;
   onRevise?: (() => void) | undefined;
   onAlwaysAllow?: (() => void) | undefined;

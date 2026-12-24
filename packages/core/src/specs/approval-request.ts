@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone.",
   behavior: [
+    "With editable, the person can change the action before allowing it. onApprove gets the action as it stands, so run that and not the one the agent sent, and check it as you checked the first. While the field is open the request cannot be allowed, so the person always sees the exact text first. A changed action cannot be allowed always.",
     "onAlwaysAllow and onNeverAllow offer a lasting choice. Pass rule with them, in words, such as “git push to any branch”, so the person knows what the choice covers. Allowing always is offered only at low risk, and never allowing at any risk. Show the saved choices in PermissionRules, where a person can change them.",
     "Pass what will run as action: the command, the arguments or the text, exactly. It shows as a CodeBlock, and actionLanguage picks its colors. The details explain it in words.",
     "Invisible characters, characters that change the direction of text and unusual spaces in the title or the action show as codes, such as U+202E. A line under the action says so, and the request cannot be allowed always.",
@@ -24,6 +25,7 @@ export default defineSpec({
     details: { element: "div" },
     action: { element: "figure" },
     hidden: { element: "p" },
+    edit: { element: "div" },
     outside: { element: "p" },
     target: { element: "p" },
     undo: { element: "p" },
@@ -38,6 +40,7 @@ export default defineSpec({
     rule: { element: "p" },
   },
   props: {
+    editable: { type: "boolean", default: false },
     risk: { type: ["low", "high"], default: "low" },
     undo: { type: ["unknown", "possible", "impossible"], default: "unknown" },
     targetStatus: {
