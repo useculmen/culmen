@@ -2,7 +2,7 @@
 
 import { attachmentsMessages, formatFileSize, type Attachment } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
-import { closeIcon, fileTypeIcon } from "@culmen/icons";
+import { closeIcon, fileTypeIcon, textFieldIcon } from "@culmen/icons";
 import { Fragment, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { classes } from "../classes.ts";
 import { FilePreview } from "../file-preview/file-preview.tsx";
@@ -16,6 +16,7 @@ export function Attachments({
   disabled = false,
   attachments,
   onOpen,
+  showText,
   onRemove,
   label,
   removeLabel,
@@ -85,6 +86,7 @@ export function Attachments({
           {attachments.map((attachment, index) => {
             const { name, preview, progress, status = "ready" } = attachment;
             const nameId = `${id}-${index}`;
+            const show = showText?.(attachment);
             return (
               <li key={attachment.id} className="culmen-attachments__item" data-status={status}>
                 {preview ? (
@@ -113,6 +115,17 @@ export function Attachments({
                     className="culmen-attachments__progress"
                     aria-labelledby={nameId}
                     value={progress}
+                  />
+                )}
+                {show && (
+                  <IconButton
+                    className="culmen-attachments__show-text"
+                    icon={textFieldIcon}
+                    size="sm"
+                    tooltip={t("attachments.showText")}
+                    aria-label={t("attachments.showTextOf", { name })}
+                    disabled={disabled}
+                    onClick={(event) => show(event.nativeEvent)}
                   />
                 )}
                 {onRemove && (
