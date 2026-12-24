@@ -1,6 +1,12 @@
 "use client";
 
-import { listenForUndo, pressToastAction, toastIcons, toastMessages } from "@culmen/core";
+import {
+  listenForUndo,
+  pressToastAction,
+  sharedAnnouncer,
+  toastIcons,
+  toastMessages,
+} from "@culmen/core";
 import { closeIcon } from "@culmen/icons";
 import {
   Toast as ToastPart,
@@ -29,6 +35,7 @@ export function Toaster({
 }: ToasterProps) {
   const { t } = useMessages(toastMessages);
   const closeName = closeLabel ?? t("toast.close");
+  useEffect(() => void sharedAnnouncer(), []);
   useEffect(() => listenForUndo(() => toaster), [toaster]);
   return (
     <ToastRegion

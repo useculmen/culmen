@@ -57,11 +57,12 @@ export function createAnnouncer(speak: Speak): Announcer {
   let past: Speech[] = [];
   let holds = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let current: { urgent: boolean; from: number; until: number } | undefined;
+  let current: { urgent: boolean; topic: unknown; from: number; until: number } | undefined;
 
-  const freeAt = ({ priority }: Speech) => {
+  const freeAt = ({ priority, topic }: Speech) => {
     if (!current) return 0;
     if (priority !== "now") return current.until;
+    if (topic !== undefined && topic === current.topic) return 0;
     return current.urgent ? Math.min(current.until, current.from + longestUrgentWait) : 0;
   };
 
@@ -89,7 +90,7 @@ export function createAnnouncer(speak: Speak): Announcer {
       waiting = waiting.filter((other) => other !== speech);
       past = [...past, speech].slice(-kept);
       const urgent = speech.priority === "now";
-      current = { urgent, from: now, until: now + readingTime(speech.text) };
+      current = { urgent, topic: speech.topic, from: now, until: now + readingTime(speech.text) };
       speak(speech.text, { urgent, ...(speech.lang && { lang: speech.lang }) });
     }
     schedule();
@@ -199,6 +200,38 @@ const createVoice = (doc: Document) => {
   return { place, speak };
 };
 
+const joinPrimitives = (doc: Document, announcer: Announcer) => {
+  const name = "data-ui-sdk-announcer";
+  const isToast = (text: string) =>
+    [...doc.querySelectorAll(".culmen-toast__title")].some(
+      ({ textContent: title }) => title && text.includes(title.trim()),
+    );
+  const texts = new MutationObserver((records) => {
+    for (const region of new Set(records.map(({ target }) => target as Element))) {
+      const text = region.textContent;
+      if (!text) continue;
+      const priority = region.getAttribute(name) === "assertive" ? "now" : "next";
+      announcer.say(text, {
+        priority,
+        ...(!isToast(text) && { topic: `${name}-${priority}` }),
+      });
+    }
+  });
+  const join = (nodes: Iterable<Node>) => {
+    for (const node of nodes) {
+      if (!(node instanceof Element) || !node.hasAttribute(name)) continue;
+      node.removeAttribute("role");
+      node.setAttribute("aria-live", "off");
+      node.setAttribute("aria-hidden", "true");
+      texts.observe(node, { childList: true });
+    }
+  };
+  join(doc.body.children);
+  new MutationObserver((records) => {
+    for (const { addedNodes } of records) join(addedNodes);
+  }).observe(doc.body, { childList: true });
+};
+
 const shared = Symbol.for("@culmen/core/announcer");
 
 export const sharedAnnouncer = (doc: Document = document): Announcer => {
@@ -207,6 +240,7 @@ export const sharedAnnouncer = (doc: Document = document): Announcer => {
     const voice = createVoice(doc);
     voice.place();
     holder[shared] = createAnnouncer(voice.speak);
+    joinPrimitives(doc, holder[shared]);
   }
   return holder[shared];
 };

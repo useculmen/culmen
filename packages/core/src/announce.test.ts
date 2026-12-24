@@ -59,6 +59,15 @@ it("withdraws only the message it was given, and not the one that took its place
   expect(said).toEqual(["Allow bash?"]);
 });
 
+it("lets newer urgent text of a topic interrupt the older one", () => {
+  const { said, announcer } = setUp();
+  announcer.say("Moved to Monday, 9 o'clock in the morning", { topic: "move", priority: "now" });
+  vi.advanceTimersByTime(100);
+  announcer.say("Moved to Tuesday", { topic: "move", priority: "now" });
+  vi.advanceTimersByTime(100);
+  expect(said.at(-1)).toBe("! Moved to Tuesday");
+});
+
 it("reads a topic that never stops changing", () => {
   const { said, announcer } = setUp();
   for (let count = 1; count <= 10; count++) {
