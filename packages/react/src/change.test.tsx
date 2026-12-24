@@ -20,6 +20,7 @@ import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { Menu } from "./menu/index.ts";
+import { MessageVersions } from "./message-versions/message-versions.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
@@ -61,7 +62,7 @@ function Controlled<T>({
 }
 
 const { type, toggle, pickNext, pickLast, pickLastRadio, arrowUp, pressLastButton } = changeActions;
-const { value, checked } = shownState;
+const { value, checked, text } = shownState;
 const items = ["Viewer", "Editor", "Admin"];
 const typed = { reason: "input-change", source: "keyboard", act: type, shown: value } as const;
 const stepped = { ...typed, act: arrowUp } as const;
@@ -373,6 +374,13 @@ describeChanges([
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
     )),
+  },
+  {
+    ...triggered,
+    name: "MessageVersions",
+    reason: "next-press",
+    shown: text,
+    ...view((change) => <MessageVersions total={5} onValueChange={change} />),
   },
   {
     ...triggered,
