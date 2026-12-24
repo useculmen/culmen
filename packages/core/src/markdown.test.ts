@@ -38,6 +38,15 @@ describe("createMarkdownStream", () => {
   });
 });
 
+describe("Markdown with a code block in a list", () => {
+  it("adds nothing to code that is still arriving", () => {
+    const { pending } = createMarkdownStream()("- Run\n  ```sh\n  pnpm check");
+    expect(pending).toMatchObject([
+      { items: [{ children: [{ type: "text" }, { type: "code", text: "pnpm check" }] }] },
+    ]);
+  });
+});
+
 describe("Markdown that nests deeply", () => {
   it.each([">".repeat(3000), "- ".repeat(2000), "> ".repeat(60)])(
     "shows it as the text it is",

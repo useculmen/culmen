@@ -278,7 +278,8 @@ const showOpenReference = (source: string) => {
 
 export const repairMarkdown = (source: string): string => {
   let repaired = showOpenReference(source);
-  if ((repaired.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
+  const read = repaired.replace(/`{3,}/g, "");
+  if ((read.match(/`/g)?.length ?? 0) % 2 === 1) repaired += "`";
   const outsideCode = repaired.replace(/`[^`]*`/g, "");
   for (const marker of ["**", "~~", "__"])
     if (outsideCode.split(marker).length % 2 === 0) repaired += marker;
