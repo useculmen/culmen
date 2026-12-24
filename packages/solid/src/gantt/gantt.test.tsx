@@ -5,7 +5,7 @@ import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { Gantt } from "./gantt.tsx";
+import { Gantt, type GanttProps } from "./gantt.tsx";
 
 describeGantt((props, container) => {
   const dispose = render(() => <Gantt {...ganttFixture} {...props} />, container);
@@ -157,4 +157,46 @@ test("a task moved to the left by keyboard stays in view as the timeline grows",
     expect(bar.getBoundingClientRect().right).toBeGreaterThan(edge);
     expect(bar.getBoundingClientRect().left).toBeLessThan(viewport.getBoundingClientRect().right);
   }
+});
+
+const show = (props: Partial<GanttProps<GanttTask>>) => {
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "inline-size: 60rem; block-size: 40rem";
+  const dispose = render(() => <Gantt {...ganttFixture} {...props} />, host);
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  return host;
+};
+
+const dialog = () => document.querySelector('[role="dialog"]');
+
+test("the app can show a task in its own way, or close what it added", async () => {
+  const pressed = vi.fn();
+  const host = show({
+    onTaskPress: (task, details) => {
+      pressed(task.id, details.source);
+      if (task.id === "design") details.cancel();
+    },
+    children: (task, { close }) => <button onClick={close}>Leave {task.label}</button>,
+  });
+  const cell = (task: string) =>
+    host.querySelector<HTMLElement>(`[data-task="${task}"] > [data-column="task"]`)!;
+  await userEvent.click(cell("build").querySelector("span")!);
+  await expect
+    .poll(() => [...(dialog()?.querySelectorAll("button") ?? [])].map((part) => part.textContent))
+    .toContain("Leave Build");
+  await userEvent.click(
+    [...dialog()!.querySelectorAll("button")].find((part) => part.textContent === "Leave Build")!,
+  );
+  await expect.poll(dialog).toBeNull();
+  cell("design").focus();
+  await userEvent.keyboard("{Enter}");
+  expect(dialog()).toBeNull();
+  expect(pressed.mock.calls).toEqual([
+    ["build", "mouse"],
+    ["design", "keyboard"],
+  ]);
 });

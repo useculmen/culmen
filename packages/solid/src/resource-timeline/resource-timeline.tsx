@@ -94,6 +94,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
     "startHour",
     "now",
     "editable",
+    "onEventPress",
     "onSlotSelect",
     "toolbar",
     "children",
@@ -320,7 +321,7 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
               startsBefore={part()?.startsBefore}
               endsAfter={part()?.endsAfter}
               resizable={canMove(shown()) && byHour() === shown().start.includes("T")}
-              onOpen={(target) => calendar.open(shown().id, target)}
+              onOpen={(target, pressed) => calendar.open(shown().id, target, pressed)}
             />
           </li>
         )}

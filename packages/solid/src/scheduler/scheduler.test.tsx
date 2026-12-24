@@ -188,3 +188,18 @@ test("a drop says the times that the app gave the event", async () => {
     .poll(() => document.querySelector('[data-ui-sdk-announcer="assertive"]')?.textContent)
     .toContain("2:00 – 2:30 PM");
 });
+
+const dialog = () => document.querySelector('[role="dialog"]');
+
+test("the app can show an event in its own way, or close what it added", async () => {
+  const { part } = show({
+    onEventPress: (event, details) => event.id === "lunch" && details.cancel(),
+    children: (event, { close }) => <button onClick={close}>Leave {event.title}</button>,
+  });
+  await userEvent.click(part("standup"));
+  await expect.poll(dialog).not.toBeNull();
+  await userEvent.click(dialog()!.querySelector("button")!);
+  await expect.poll(dialog).toBeNull();
+  await userEvent.click(part("lunch"));
+  expect(dialog()).toBeNull();
+});

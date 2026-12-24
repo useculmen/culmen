@@ -52,7 +52,8 @@ export interface ScheduleProps<T extends ScheduledEvent> {
   now?: string;
   editable?: boolean | ((event: T) => boolean);
   toolbar?: JSX.Element;
-  children?: (event: T) => JSX.Element;
+  onEventPress?: (event: T, details: ChangeDetails) => void;
+  children?: (event: T, popover: { close: () => void }) => JSX.Element;
 }
 
 export const sameFields = <T extends object>(one: T | undefined, other: T | undefined) =>
@@ -167,7 +168,10 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
     setOpened,
     anchor,
     Editor,
-    open: (event: string, from: HTMLElement) => {
+    open: (event: string, from: HTMLElement, pressed: MouseEvent) => {
+      const details = press(pressed);
+      props.onEventPress?.(byId().get(event)!, details);
+      if (details.canceled) return;
       setAnchor(from);
       setOpened(event);
       if (untrack(Editor)) return;
@@ -225,7 +229,7 @@ export function EventButton(props: {
   startsBefore: boolean | undefined;
   endsAfter: boolean | undefined;
   resizable: boolean;
-  onOpen: (target: HTMLElement) => void;
+  onOpen: (target: HTMLElement, pressed: MouseEvent) => void;
 }) {
   return (
     <button
@@ -238,7 +242,7 @@ export function EventButton(props: {
       data-tone={props.event.tone ?? "neutral"}
       data-starts-before={props.startsBefore ? "" : undefined}
       data-ends-after={props.endsAfter ? "" : undefined}
-      onClick={(pressed) => props.onOpen(pressed.currentTarget)}
+      onClick={(pressed) => props.onOpen(pressed.currentTarget, pressed)}
     >
       <Show when={props.resizable && !props.startsBefore}>
         <span class="culmen-scheduler__edge" data-span-edge="start" />
@@ -328,11 +332,11 @@ export function ScheduleDetails<T extends ScheduledEvent>(props: {
   resourceLabel?: string;
   returnTo: (event: string) => HTMLElement | undefined;
   onClose?: (cause: Event | undefined) => void;
-  children: ((event: T) => JSX.Element) | undefined;
+  children: ScheduleProps<T>["children"];
 }) {
-  const content = (event: () => T) => {
+  const content = (event: () => T, close: () => void) => {
     const current = merge(event) as T;
-    return props.children?.(current);
+    return props.children?.(current, { close });
   };
   return (
     <Show when={props.schedule.Editor()}>
@@ -362,7 +366,7 @@ export function ScheduleDetails<T extends ScheduledEvent>(props: {
                     if (props.schedule.opened() === opened) props.schedule.setOpened(null);
                   }}
                 >
-                  {content(event)}
+                  {(close: () => void) => content(event, close)}
                 </Dynamic>
               )}
             </Show>

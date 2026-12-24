@@ -94,6 +94,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
     "startHour",
     "now",
     "editable",
+    "onEventPress",
     "onSlotSelect",
     "toolbar",
     "children",
@@ -333,7 +334,7 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
               resizable={
                 canMove(shown()) && (item.layer === "timed" || !shown().start.includes("T"))
               }
-              onOpen={(target) => calendar.open(shown().id, target)}
+              onOpen={(target, pressed) => calendar.open(shown().id, target, pressed)}
             />
           </li>
         )}

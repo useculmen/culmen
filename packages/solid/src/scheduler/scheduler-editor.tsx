@@ -30,7 +30,7 @@ export interface SchedulerEditorProps {
   resourceLabel?: string | undefined;
   onMove: (request: EventMoveRequest, event: Event) => "moved" | "same" | "refused" | "asks";
   onClose: (event: Event | undefined) => void;
-  children?: JSX.Element;
+  children?: (close: () => void) => JSX.Element;
 }
 
 type FieldName = "resource" | "start" | "startTime" | "end" | "endTime";
@@ -125,7 +125,7 @@ export function SchedulerEditor(props: SchedulerEditorProps) {
       >
         <Popover.Title>{props.event.title}</Popover.Title>
         <Popover.Description>{props.when}</Popover.Description>
-        {props.children}
+        {props.children?.(() => void controller.close())}
         <Show when={props.editable && fields()}>
           {(shown) => (
             <form class="culmen-scheduler__form" onSubmit={submit}>
