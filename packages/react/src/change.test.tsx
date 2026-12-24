@@ -45,6 +45,7 @@ import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SignaturePad } from "./signature-pad/signature-pad.tsx";
+import { Sidebar } from "./sidebar/index.ts";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
@@ -546,6 +547,19 @@ start();`)}
     ...picked,
     ...view((change) => (
       <Select label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Sidebar",
+    reason: "trigger-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) => container.querySelector("button")!.getAttribute("aria-expanded"),
+    ...view((change) => (
+      <Sidebar.Provider onOpenChange={change}>
+        <Sidebar.Trigger />
+      </Sidebar.Provider>
     )),
   },
   {
