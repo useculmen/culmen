@@ -10,6 +10,8 @@ import {
   type SidebarSectionsContract,
 } from "@culmen/conformance/sidebar";
 import type { ChangeDetails } from "@culmen/core";
+import { searchIcon } from "@culmen/icons";
+import { IconButton } from "../icon-button/index.ts";
 import { memo, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -159,6 +161,32 @@ test("keeps the focus on an entry when the sidebar shrinks to icons and grows ag
   dispose();
 });
 
+const tooltip = () => document.querySelector('[role="tooltip"]:not([hidden])')?.textContent ?? null;
+
+test("names an entry by its own tooltip while only its icon shows", async () => {
+  const dispose = mount(
+    <Sidebar.Provider style={{ inlineSize: "64rem" }}>
+      <Sidebar.Root collapsible="icon">
+        <Sidebar.MenuLink href="#inbox" icon="" tooltip="Inbox of the team">
+          Inbox
+        </Sidebar.MenuLink>
+      </Sidebar.Root>
+      <Sidebar.Trigger />
+    </Sidebar.Provider>,
+    document.body,
+  );
+  const link = document.querySelector<HTMLElement>("a")!;
+  expect(link.getAttribute("aria-label")).toBeNull();
+  await userEvent.click(document.querySelector<HTMLElement>(".culmen-sidebar__trigger")!);
+  expect(link.getAttribute("aria-label")).toBe("Inbox of the team");
+  await userEvent.hover(link);
+  await expect.poll(tooltip, { timeout: 2000 }).toBe("Inbox of the team");
+  await userEvent.keyboard("{Control>}b{/Control}");
+  await expect.poll(tooltip).toBeNull();
+  expect(link.getAttribute("aria-label")).toBeNull();
+  dispose();
+});
+
 test("leaves a memoized list of entries alone when the app draws again", () => {
   const drawn = vi.fn();
   function Entry() {
@@ -196,4 +224,23 @@ test("is narrow from its first paint in a narrow place", () => {
   expect(document.querySelector(".culmen-sidebar")).toBeNull();
   dispose();
   host.remove();
+});
+
+test("leaves the wait for the next tooltip alone after an entry that shows none", async () => {
+  const dispose = mount(
+    <Sidebar.Provider style={{ inlineSize: "64rem" }}>
+      <Sidebar.Root collapsible="icon">
+        <Sidebar.MenuLink href="#inbox">Inbox</Sidebar.MenuLink>
+      </Sidebar.Root>
+      <IconButton icon={searchIcon} aria-label="Search" />
+    </Sidebar.Provider>,
+    document.body,
+  );
+  await userEvent.hover(document.querySelector("a")!);
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await userEvent.hover(document.querySelector(".culmen-icon-button")!);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(tooltip()).toBeNull();
+  await expect.poll(tooltip, { timeout: 2000 }).toBe("Search");
+  dispose();
 });

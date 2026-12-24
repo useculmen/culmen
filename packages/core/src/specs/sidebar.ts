@@ -14,6 +14,8 @@ export default defineSpec({
     "Inside `Sidebar.Selection`, each `Sidebar.Select` shows a checkbox over its whole row while `active` is set. Holding Shift selects every row since the last one.",
     "The app holds the order and the selected rows.",
     "In the drawer of a narrow screen, a press on `Sidebar.MenuLink` or `Sidebar.MenuButton` closes the drawer, except on a button with `aria-expanded` or `aria-haspopup`, or when the app prevents the default. The focus goes back to what opened the drawer. To send it elsewhere, such as to a new prompt, call `useSidebar().setOpenNarrow(false, () => element)` in the press.",
+    "The code of the drawer loads when the sidebar first becomes narrow. A press on the trigger before then opens the drawer once it is there, unless the person presses Escape or moves the focus first.",
+    "While only icons show, an entry shows its label in a tooltip on hover and keyboard focus. The code of the tooltip loads the first time. `tooltip` sets another text, which then also names the entry.",
   ],
   parts: {
     provider: { element: "div" },

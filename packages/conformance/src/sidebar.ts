@@ -4,7 +4,7 @@ import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { commands, server, userEvent } from "vitest/browser";
+import { commands, page, server, userEvent } from "vitest/browser";
 
 export const sidebarFixture = {
   group: "Workspace",
@@ -193,7 +193,7 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
         .not.toBeNull()
         .then(() => document.querySelector<HTMLElement>('[role="tooltip"]:not([hidden])')!);
       expect(tooltip.textContent).toBe(sidebarFixture.items[0].label);
-      expect(inbox!.getAttribute("aria-labelledby")).toBe(tooltip.id);
+      expect(page.getByRole("link", { name: sidebarFixture.items[0].label }).element()).toBe(inbox);
     });
 
     test("never collapses when collapsible is none", async () => {

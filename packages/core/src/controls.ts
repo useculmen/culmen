@@ -113,6 +113,20 @@ export function watchHint(button: HTMLElement, show: (shown: boolean) => boolean
   };
 }
 
+export function onLeaveOrEscape(cancel: () => void) {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  document.addEventListener("focusin", cancel, { signal });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") cancel();
+    },
+    { signal },
+  );
+  return () => listeners.abort();
+}
+
 let pixel: CanvasRenderingContext2D | null | undefined;
 
 const hexByte = (byte: number) => byte.toString(16).padStart(2, "0");
