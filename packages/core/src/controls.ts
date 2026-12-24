@@ -1,5 +1,6 @@
 import { sourceOf } from "@ui-sdk/core";
 import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
+import { forgetRefusedPicks } from "./refused-pick.ts";
 
 export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
 export { watchScrollBody } from "./scroll-body.ts";
@@ -8,7 +9,10 @@ export { createDateReset, watchDateProblem } from "./date-problem.ts";
 export { closeTab } from "./tab-close.ts";
 export { watchClipboard } from "./focused-clipboard.ts";
 
-if (typeof document !== "undefined") sourceOf();
+if (typeof document !== "undefined") {
+  sourceOf();
+  forgetRefusedPicks();
+}
 
 export const changeFrom = <const Reason extends string>(reason: Reason, event?: Event) =>
   createChange(reason, { source: sourceOf(event), event });
