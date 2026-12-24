@@ -5,6 +5,7 @@ export function Example() {
   return (
     <Combobox
       label="Country"
+      name="country"
       description="Where the invoice is sent."
       placeholder="Search countries"
       items={[

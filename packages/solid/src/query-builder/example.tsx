@@ -1,5 +1,6 @@
 import "@culmen/css/query-builder.css";
-import type { FilterField } from "@culmen/core/filter";
+import type { FilterField, FilterGroup } from "@culmen/core/filter";
+import { createSignal } from "solid-js";
 import { QueryBuilder } from "./query-builder.tsx";
 
 const fields: FilterField[] = [
@@ -8,16 +9,12 @@ const fields: FilterField[] = [
 ];
 
 export function Example() {
-  return (
-    <QueryBuilder
-      fields={fields}
-      defaultValue={{
-        match: "all",
-        rules: [
-          { key: "status", operator: "is", values: ["Sent"] },
-          { key: "total", operator: "between", values: ["500", "2000"] },
-        ],
-      }}
-    />
-  );
+  const [filter, setFilter] = createSignal<FilterGroup>({
+    match: "all",
+    rules: [
+      { key: "status", operator: "is", values: ["Sent"] },
+      { key: "total", operator: "between", values: ["500", "2000"] },
+    ],
+  });
+  return <QueryBuilder fields={fields} value={filter()} onValueChange={setFilter} />;
 }

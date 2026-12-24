@@ -18,7 +18,7 @@ export function Example() {
             type: "group",
             label: "Navigation",
             items: [
-              { value: "home", label: "Go home", icon: homeIcon, shortcut: "mod+h" },
+              { value: "home", label: "Go home", icon: homeIcon, shortcut: "mod+e" },
               { value: "projects", label: "Open projects", icon: folderIcon, keywords: ["work"] },
             ],
           },

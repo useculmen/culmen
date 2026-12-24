@@ -5,6 +5,7 @@ export function Example() {
   return (
     <InputGroup
       label="Website"
+      name="website"
       description="Shown on your public profile."
       start="https://"
       end=".com"

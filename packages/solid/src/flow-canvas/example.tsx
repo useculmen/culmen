@@ -1,5 +1,6 @@
 import "@culmen/css/flow-canvas.css";
 import { messageIcon, triggerIcon } from "@culmen/icons";
+import { createSignal } from "solid-js";
 import { type Flow, FlowCanvas, type FlowCanvasKind } from "./flow-canvas.tsx";
 
 const kinds: FlowCanvasKind[] = [
@@ -17,7 +18,7 @@ const kinds: FlowCanvasKind[] = [
   },
 ];
 
-const flow: Flow = {
+const saved: Flow = {
   nodes: [
     { id: "new", kind: "trigger", label: "New ticket", x: 0, y: 80 },
     { id: "team", kind: "message", label: "Tell the team", x: 320, y: 80 },
@@ -26,5 +27,8 @@ const flow: Flow = {
 };
 
 export function Example() {
-  return <FlowCanvas aria-label="Ticket workflow" kinds={kinds} defaultFlow={flow} />;
+  const [flow, setFlow] = createSignal(saved);
+  return (
+    <FlowCanvas aria-label="Ticket workflow" kinds={kinds} flow={flow()} onFlowChange={setFlow} />
+  );
 }

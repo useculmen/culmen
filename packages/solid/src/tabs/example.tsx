@@ -13,7 +13,7 @@ export function Example() {
         <Tabs.Tab value="billing">Billing</Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="profile">
-        <TextField label="Display name" defaultValue="Ada Lovelace" />
+        <TextField label="Display name" name="displayName" defaultValue="Ada Lovelace" />
       </Tabs.Panel>
       <Tabs.Panel value="billing">
         <Text>Manage your plan and invoices.</Text>

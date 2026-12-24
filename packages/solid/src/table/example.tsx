@@ -20,12 +20,12 @@ export function Example() {
           </Table.Row>
         </Table.Head>
         <Table.Body>
-          <For each={invoices}>
+          <For each={invoices} keyed={(invoice) => invoice.id}>
             {(invoice) => (
               <Table.Row>
-                <Table.Cell>{invoice.id}</Table.Cell>
-                <Table.Cell>{invoice.status}</Table.Cell>
-                <Table.Cell align="end">{invoice.amount}</Table.Cell>
+                <Table.Cell>{invoice().id}</Table.Cell>
+                <Table.Cell>{invoice().status}</Table.Cell>
+                <Table.Cell align="end">{invoice().amount}</Table.Cell>
               </Table.Row>
             )}
           </For>
