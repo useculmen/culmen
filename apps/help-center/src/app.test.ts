@@ -44,7 +44,7 @@ beforeAll(async () => {
   server = await createServer({
     root: join(import.meta.dirname, ".."),
     logLevel: "error",
-    server: { port: 0 },
+    server: { host: "127.0.0.1", port: 0 },
   });
   await server.listen();
   origin = server.resolvedUrls!.local[0]!.replace(/\/$/, "");
