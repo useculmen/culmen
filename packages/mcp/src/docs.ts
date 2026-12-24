@@ -263,7 +263,7 @@ const extras: Record<Framework, string> = {
   solid:
     " `ThemeProvider` and `useTheme` from `@culmen/solid/theme` switch between light and dark, and `@culmen/solid/tanstack-form` connects fields to TanStack Form.",
   react:
-    " Set `data-mode` on that root to `light` or `dark` to fix the color mode. This index lists every component that React has so far. A page can name one that only Solid has.",
+    " `ThemeProvider` and `useTheme` from `@culmen/react/theme` switch between light and dark, and `@culmen/core/adapters/tanstack-form` connects fields to TanStack Form. This index lists every component that React has so far. A page can name one that only Solid has.",
 };
 
 const names: Record<Framework, string> = { solid: "SolidJS 2", react: "React" };

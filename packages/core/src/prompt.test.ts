@@ -8,6 +8,7 @@ import {
   promptLength,
   matchesPromptOption,
   moveQueued,
+  promptFromText,
   promptToText,
 } from "./prompt.ts";
 
@@ -56,6 +57,30 @@ describe("prompt values", () => {
         { type: "file", value: "a(1).ts", label: "[draft] a\\b" },
       ]),
     ).toBe("see \\[@x](y:z) and C:\\\\[@\\[draft\\] a\\\\b](file:a\\(1\\).ts)");
+  });
+
+  it.each([
+    [[]],
+    [["Ask ", ada, " about /fix"]],
+    [[ada, ada]],
+    [["see [@x](y:z) and C:\\", { type: "file", value: "a(1).ts", label: "[draft] a\\b" }, "\\"]],
+    [["\\\\[@x](y:z)\\\\", ada, "\n[@"]],
+  ])("reads back the value that it wrote: %j", (value) => {
+    expect(promptFromText(promptToText(value))).toEqual(value);
+  });
+
+  it("leaves a half-written token and ordinary Markdown as text", () => {
+    const text = "[@Ada](mention:ada and [a link](https://example.com)";
+    expect(promptFromText(`${text} \\[@`)).toEqual([`${text} [@`]);
+    expect(promptFromText("a\\\\ [@Ada")).toEqual(["a\\\\ [@Ada"]);
+  });
+
+  it("reads a long run of brackets and slashes in little time", () => {
+    const started = performance.now();
+    promptFromText("[@a](x:".repeat(20_000) + "\\".repeat(50_000));
+    promptFromText(`${"[@".repeat(50_000)}${"\\".repeat(50_000)}`);
+    promptFromText(`[@${"\\[@Z".repeat(50_000)}`);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 
   it("counts each token as one place in the length", () => {

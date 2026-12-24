@@ -26,6 +26,7 @@ export default defineSpec({
     "Suggestions show as buttons above the field while nothing is typed or attached and no response streams. Choosing one fills the field without sending and puts the caret at its end.",
     "Each earlier prompt that the arrow keys bring back is one undo step, with the caret at the end.",
     "It checks files against type, size and count limits and lists them with Attachments while the app uploads them.",
+    "onSubmit gives the value, and its text with each token as [@Ada](mention:ada). To let a person edit a sent message, pass that text through promptFromText from @culmen/core and give the result to defaultValue.",
     "Pasting inserts plain text, and token text such as [@Ada](mention:ada) becomes tokens. Given maxPasteLength, a longer paste becomes a text file, checked like a dropped one, and the status says so once. Given onRemoveAttachment as well, a button on that file puts the text back in the field and takes the file out.",
     "Given formatting, pasting from a page or a document keeps its bold, links, lists, headings, code and tables as Markdown. Pasting as plain text, with Control or Command, Shift and V, leaves them out.",
     "Given a completion provider, it shows the completion as gray ghost text after the caret once typing pauses, only while the caret is at the end of the prompt and no options are open. Accepting all of it or one word is one undo step.",
