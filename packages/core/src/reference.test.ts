@@ -44,6 +44,12 @@ describe("a reference as an address", () => {
   });
 });
 
+test("an address fits in a Markdown link when the surface name has brackets", () => {
+  const uri = referenceToUri({ surface: "Q1 (draft)", kind: "surface", label: "(a)" });
+  expect(uri).not.toMatch(/[()\s]/);
+  expect(uriToReference(uri)?.surface).toBe("Q1 (draft)");
+});
+
 describe("the surfaces on screen", () => {
   test("answer for their own references until they leave", async () => {
     const references = createReferences();

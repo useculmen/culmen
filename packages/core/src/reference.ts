@@ -56,12 +56,15 @@ const fieldsOf = (reference: Reference): [string, string][] => {
 export const isSameReference = (a: Reference, b: Reference): boolean =>
   a.surface === b.surface && a.kind === b.kind && sameValue(fieldsOf(a), fieldsOf(b));
 
+const encode = (text: string) =>
+  encodeURIComponent(text).replace(/[()]/g, (bracket) => (bracket === "(" ? "%28" : "%29"));
+
 export const referenceToUri = (reference: Reference): string => {
   const { surface, kind, label, version } = reference;
   const fields = new URLSearchParams(fieldsOf(reference));
   fields.append("label", label);
   if (version !== undefined) fields.append("version", version);
-  return `${scheme}${encodeURIComponent(surface)}/${kind}?${fields}`;
+  return `${scheme}${encode(surface)}/${kind}?${fields}`;
 };
 
 const placeIn = (text: string | null): number | undefined =>
