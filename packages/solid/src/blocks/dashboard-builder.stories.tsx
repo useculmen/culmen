@@ -13,24 +13,25 @@ import "@culmen/css/toast.css";
 import "@culmen/css/toggle.css";
 import "@culmen/css/toggle-group.css";
 import {
-  chartIcon,
-  chartLineIcon,
-  chartPieIcon,
-  editIcon,
-  metricIcon,
-  tableIcon,
-} from "@culmen/icons";
+  channels,
+  metrics,
+  ranges,
+  saved,
+  shape,
+  tileOf,
+  views,
+  type Metric,
+  type Tile,
+  type View,
+} from "@culmen/conformance/samples/dashboard-builder";
+import { editIcon } from "@culmen/icons";
 import { findTilePlace, returnTile } from "@culmen/core/engines/dashboard";
 import { createMemo, createSignal, For, Match, Show, Switch, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Button } from "../button/button.tsx";
 import { Chart } from "../chart/chart.tsx";
-import {
-  DashboardGrid,
-  type DashboardChangeDetails,
-  type DashboardTile,
-} from "../dashboard-grid/dashboard-grid.tsx";
+import { DashboardGrid, type DashboardChangeDetails } from "../dashboard-grid/dashboard-grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Menu } from "../menu/menu.tsx";
@@ -41,94 +42,6 @@ import { Text } from "../text/text.tsx";
 import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { Toggle } from "../toggle/toggle.tsx";
-
-const views = {
-  figure: { label: "Figure", icon: metricIcon, width: 3, height: 2, minWidth: 2, minHeight: 2 },
-  line: {
-    label: "Line chart",
-    icon: chartLineIcon,
-    width: 6,
-    height: 5,
-    minWidth: 3,
-    minHeight: 4,
-  },
-  bar: { label: "Bar chart", icon: chartIcon, width: 6, height: 5, minWidth: 3, minHeight: 4 },
-  donut: {
-    label: "Donut chart",
-    icon: chartPieIcon,
-    width: 4,
-    height: 5,
-    minWidth: 3,
-    minHeight: 4,
-  },
-  table: { label: "Table", icon: tableIcon, width: 4, height: 5, minWidth: 3, minHeight: 3 },
-} as const;
-
-type View = keyof typeof views;
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
-const metrics = {
-  revenue: { label: "Revenue", perDay: 1608, format: usd, change: "12% more than before" },
-  orders: { label: "Orders", perDay: 43, format: whole, change: "8% more than before" },
-  visitors: { label: "Visitors", perDay: 1290, format: whole, change: "5% more than before" },
-} as const;
-
-type Metric = keyof typeof metrics;
-
-interface Tile extends DashboardTile {
-  metric: Metric;
-  view: View;
-}
-
-const channels = [
-  { channel: "Search", share: 0.46 },
-  { channel: "Email", share: 0.31 },
-  { channel: "Social", share: 0.23 },
-];
-
-const shape = [0.8, 0.94, 0.88, 1.02, 0.97, 1.12, 1.27];
-
-const ranges = [
-  { value: "7", label: "7 days" },
-  { value: "30", label: "30 days" },
-  { value: "90", label: "90 days" },
-];
-
-const titles: Record<View, (label: string) => string> = {
-  figure: (label) => label,
-  line: (label) => `${label} over time`,
-  bar: (label) => `${label} over time`,
-  donut: (label) => `${label} by channel`,
-  table: (label) => `${label} by channel`,
-};
-
-const tileOf = (metric: Metric, view: View, x: number, y: number, size = {}): Tile => {
-  const { label: _label, icon: _icon, ...sizes } = views[view];
-  return {
-    id: `${metric}-${view}`,
-    label: titles[view](metrics[metric].label),
-    metric,
-    view,
-    x,
-    y,
-    ...sizes,
-    ...size,
-  };
-};
-
-const saved: readonly Tile[] = [
-  tileOf("revenue", "figure", 0, 0, { width: 4 }),
-  tileOf("orders", "figure", 4, 0, { width: 4 }),
-  tileOf("visitors", "figure", 8, 0, { width: 4 }),
-  tileOf("revenue", "line", 0, 2, { width: 8 }),
-  tileOf("orders", "donut", 8, 2),
-];
 
 function TileContent(props: { tile: Tile; days: number }) {
   const metric = createMemo(() => metrics[props.tile.metric]);
