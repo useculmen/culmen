@@ -1,7 +1,9 @@
 import "@culmen/css/model-picker.css";
+import "@culmen/css/prompt-editor.css";
 import type { Model } from "@culmen/core";
 import spec from "@culmen/core/specs/model-picker";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { PromptEditor } from "../prompt-editor/prompt-editor.tsx";
 import { ModelPicker } from "./model-picker.tsx";
 
 const models: readonly Model[] = [
@@ -59,4 +61,15 @@ export const Playground: Story = {};
 
 export const SeveralModels: Story = {
   render: () => <ModelPicker multiple models={models} defaultValue={["swift", "deep", "draft"]} />,
+};
+
+export const InThePrompt: Story = {
+  render: () => (
+    <PromptEditor
+      aria-label="Message"
+      placeholder="Ask anything"
+      onAttach={() => {}}
+      end={<ModelPicker models={models} defaultValue="deep" />}
+    />
+  ),
 };
