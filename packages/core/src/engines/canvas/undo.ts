@@ -1,10 +1,9 @@
+import { restoreFields, type Together } from "../../restore-fields.ts";
 import { sameValue } from "../../same-value.ts";
 import type { FlowChange, FlowLinkPatch } from "./change.ts";
 import type { Flow, FlowLink, FlowNode, FlowRules } from "./contract.ts";
 import { flowEditResult, type FlowEditResult } from "./edit.ts";
 import { flowLinkEnds, linkProblem, unusedFlowId } from "./links.ts";
-
-type Together<T> = readonly (readonly (keyof T)[])[];
 
 const nodePlace: Together<FlowNode> = [["x", "y"]];
 
@@ -12,25 +11,6 @@ const linkEnds: Together<FlowLink> = [
   ["from", "output"],
   ["to", "input"],
 ];
-
-const restoreFields = <T extends object>(
-  now: T,
-  { before, after }: { before: T; after: T },
-  together: Together<T>,
-): T => {
-  const restored = { ...now };
-  const grouped = new Set(together.flat());
-  const names = new Set([...Object.keys(before), ...Object.keys(after)] as (keyof T)[]);
-  const alone = [...names].filter((name) => !grouped.has(name)).map((name) => [name]);
-  for (const fields of [...together, ...alone]) {
-    const isSame = (a: T, b: T) => fields.every((name) => sameValue(a[name], b[name]));
-    if (isSame(before, after) || !isSame(now, after)) continue;
-    for (const name of fields)
-      if (Object.hasOwn(before, name)) restored[name] = before[name];
-      else delete restored[name];
-  }
-  return restored;
-};
 
 const keepEnds = (link: FlowLink, { from, output, to, input }: FlowLink): FlowLink => {
   const { output: _output, input: _input, ...rest } = link;
