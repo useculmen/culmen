@@ -18,17 +18,26 @@ export const keepEqual = <T>(last: unknown, next: T): T => {
     : (kept as T);
 };
 
+const outlineOf = (value: unknown): string => {
+  if (typeof value !== "object" || value === null) return `${typeof value} ${String(value)}`;
+  if (!isPlain(value)) return "";
+  return Object.keys(value)
+    .toSorted()
+    .map((key) => {
+      const part = value[key];
+      return typeof part === "object" ? key : `${key} ${typeof part} ${String(part)}`;
+    })
+    .join("\n");
+};
+
 export const keepEqualItems = <T>(last: readonly T[] | undefined, next: readonly T[]): T[] => {
   const known = new Set(last);
   const given = new Set(next);
-  const unused = new Set(last?.filter((item) => !given.has(item)));
+  const unused = Map.groupBy(last?.filter((item) => !given.has(item)) ?? [], outlineOf);
   return next.map((item) => {
     if (known.has(item)) return item;
-    for (const candidate of unused) {
-      if (!Object.is(keepEqual(candidate, item), candidate)) continue;
-      unused.delete(candidate);
-      return candidate;
-    }
-    return item;
+    const alike = unused.get(outlineOf(item)) ?? [];
+    const at = alike.findIndex((candidate) => Object.is(keepEqual(candidate, item), candidate));
+    return at < 0 ? item : alike.splice(at, 1)[0]!;
   });
 };
