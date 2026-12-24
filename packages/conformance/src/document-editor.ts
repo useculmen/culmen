@@ -1,7 +1,11 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/document-editor";
-import type { ChangeDetails } from "@culmen/core";
-import type { DocumentChange, DocumentChangeReason } from "@culmen/core/engines/document";
+import type { ChangeDetails, QuotedPassage } from "@culmen/core";
+import type {
+  DocumentChange,
+  DocumentChangeReason,
+  DocumentComment,
+} from "@culmen/core/engines/document";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { clipboardEvent } from "./clipboard.ts";
@@ -22,6 +26,11 @@ export interface DocumentEditorContract {
   onValueChange?: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onKeep?: (ids: readonly string[], details: ChangeDetails) => void;
   onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
+  comments?: readonly DocumentComment[];
+  currentComment?: string | null;
+  onComment?: (passage: QuotedPassage, details: ChangeDetails) => void;
+  onCommentPress?: (id: string, details: ChangeDetails) => void;
+  onCommentsChange?: (comments: readonly DocumentComment[]) => void;
 }
 
 export type Render = (props: DocumentEditorContract, container: HTMLElement) => () => void;
@@ -76,6 +85,11 @@ const options = () =>
 
 const wordItem = (level: number, name: string) =>
   `<p style="mso-list:l0 level${level} lfo1"><span style="mso-list:Ignore">·</span>${name}</p>`;
+
+const marked = (field: HTMLElement) =>
+  [...field.querySelectorAll<HTMLElement>("[data-comment]")].map(
+    (element) => `${element.dataset["comment"]}: ${element.textContent}`,
+  );
 
 const input = (label: string) =>
   vi.waitFor(() => {
@@ -455,6 +469,174 @@ export function describeDocumentEditor(render: Render, renderLive?: RenderLive) 
       await userEvent.click(field.querySelector("input")!);
       expect(field.querySelector("input")!.checked).toBe(false);
       expect(seen).toEqual([]);
+    });
+  });
+
+  describe("DocumentEditor comments", () => {
+    const value = "# Plan\n\nWe launch on Tuesday.\n\nTom calls on Tuesday too.\n";
+    const day = { id: "day", quote: "Tuesday", before: "We launch on ", after: "." };
+    const commented = async (props: Partial<DocumentEditorContract> = {}) => {
+      const told: (readonly DocumentComment[])[] = [];
+      let update: ((props: Partial<DocumentEditorContract>) => void) | undefined;
+      const editor = await live({
+        value,
+        comments: [day],
+        onCommentsChange: (comments) => {
+          told.push(comments);
+          update?.({ comments });
+        },
+        ...props,
+      });
+      ({ update } = editor);
+      return { ...editor, told };
+    };
+
+    test("marks the passage whose surroundings fit, not the first one with its words", async () => {
+      const { field, told } = await commented({
+        comments: [{ id: "call", quote: "Tuesday", before: "Tom calls on ", after: " too." }, day],
+        currentComment: "call",
+      });
+      expect(marked(field)).toEqual(["day: Tuesday", "call: Tuesday"]);
+      expect(field.querySelector("[data-comment][data-current]")!.parentElement!.textContent).toBe(
+        "Tom calls on Tuesday too.",
+      );
+      expect(told).toEqual([]);
+      await expectNoAxeViolations();
+    });
+
+    test("keeps a comment with its words while a person writes in and around them", async () => {
+      const { field, told } = await commented();
+      caretAfter(field, "We launch");
+      await userEvent.keyboard(" early");
+      caretAfter(field, "Tues");
+      await userEvent.keyboard("!");
+      expect(marked(field)).toEqual(["day: Tues!day"]);
+      expect(told.at(-1)).toEqual([
+        {
+          id: "day",
+          quote: "Tues!day",
+          before: "Plan\nWe launch early on ",
+          after: ".\nTom calls on Tuesday too.",
+        },
+      ]);
+    });
+
+    test("says that a comment lost its words, and finds them again after undo", async () => {
+      const { field, told } = await commented();
+      const words = field.querySelector("[data-comment]")!.firstChild!;
+      field.focus();
+      getSelection()!.setBaseAndExtent(words, 0, words, 7);
+      await settled();
+      await userEvent.keyboard("{Backspace}");
+      expect(marked(field)).toEqual([]);
+      expect(told.at(-1)).toMatchObject([{ id: "day", quote: "Tuesday", outdated: true }]);
+      await userEvent.keyboard(withMod("z"));
+      expect(marked(field)).toEqual(["day: Tuesday"]);
+      expect(told.at(-1)![0]).not.toHaveProperty("outdated");
+    });
+
+    test("comments on the selection, or on the paragraph when nothing is selected", async () => {
+      const onComment = vi.fn<NonNullable<DocumentEditorContract["onComment"]>>();
+      const { field } = await live({ value, onComment });
+      field.focus();
+      const text = field.querySelector("p")!.firstChild!;
+      getSelection()!.setBaseAndExtent(text, 3, text, 9);
+      await settled();
+      await press("Comment");
+      expect(onComment.mock.lastCall![0]).toEqual({
+        quote: "launch",
+        before: "Plan\nWe ",
+        after: " on Tuesday.\nTom calls on Tuesda",
+      });
+      expect(onComment.mock.lastCall![1].reason).toBe("press");
+      caretAfter(field, "Tom");
+      await userEvent.keyboard(
+        isMac ? "{Meta>}{Alt>}m{/Alt}{/Meta}" : "{Control>}{Alt>}m{/Alt}{/Control}",
+      );
+      expect(onComment.mock.lastCall![0].quote).toBe("Tom calls on Tuesday too.");
+      expect(onComment).toHaveBeenCalledTimes(2);
+    });
+
+    test("says which comment was pressed, also when it is read only", async () => {
+      const onCommentPress = vi.fn<NonNullable<DocumentEditorContract["onCommentPress"]>>();
+      const { root, field } = await commented({
+        readOnly: true,
+        onCommentPress,
+        onComment: () => {},
+      });
+      await userEvent.click(field.querySelector("[data-comment]")!);
+      expect(onCommentPress.mock.calls.map(([id]) => id)).toEqual(["day"]);
+      expect(root.querySelector("[role=toolbar]")).toBeNull();
+      expect(await named("Comment")).toBeEnabled();
+    });
+
+    test("marks a comment that has only a quote when its words occur once", async () => {
+      const { field, told } = await commented({
+        comments: [
+          { id: "once", quote: "We launch" },
+          { id: "twice", quote: "Tuesday" },
+        ],
+      });
+      expect(marked(field)).toEqual(["once: We launch"]);
+      expect(told).toEqual([
+        [
+          { id: "once", quote: "We launch" },
+          { id: "twice", quote: "Tuesday", outdated: true },
+        ],
+      ]);
+    });
+
+    test("reports every comment when the app sets a value and a new comment at once", async () => {
+      const { field, update, told } = await commented();
+      const early = { id: "early", quote: "very early" };
+      update({ value: value.replace("We launch", "We launch very early"), comments: [day, early] });
+      await settled();
+      expect(marked(field)).toEqual(["early: very early", "day: Tuesday"]);
+      expect(told).toHaveLength(1);
+      expect(told[0]).toMatchObject([
+        { id: "day", before: "Plan\nWe launch very early on " },
+        { id: "early", quote: "very early" },
+      ]);
+    });
+
+    test("keeps typed text that the app has not stored when only the comments change", async () => {
+      const container = host();
+      const { update, dispose } = renderLive!({ "aria-label": "Notes", value: "" }, container);
+      disposers.push(dispose);
+      const { field } = await ready(container);
+      await userEvent.click(field);
+      await userEvent.keyboard("One plan");
+      update({ comments: [{ id: "a", quote: "plan" }] });
+      await settled();
+      expect(marked(field)).toEqual(["a: plan"]);
+      expect(field.textContent).toBe("One plan");
+    });
+
+    test("marks the words a person chose among equal lines", async () => {
+      const editor: { update?: (props: Partial<DocumentEditorContract>) => void } = {};
+      const { field, update } = await live({
+        value: "- Owner: nobody yet\n".repeat(6),
+        onComment: (passage) => editor.update?.({ comments: [{ id: "fourth", ...passage }] }),
+      });
+      editor.update = update;
+      const text = field.querySelectorAll("p")[3]!.firstChild!;
+      field.focus();
+      getSelection()!.setBaseAndExtent(text, 7, text, 13);
+      await settled();
+      await press("Comment");
+      await settled();
+      expect(marked(field)).toEqual(["fourth: nobody"]);
+      expect(field.querySelectorAll("p")[3]!.querySelector("[data-comment]")).not.toBeNull();
+    });
+
+    test("keeps the place of a comment when the app sets a new value", async () => {
+      const { field, update } = await commented();
+      update({ value: `# Plan\n\nNew first line.\n\n${value.slice(8)}` });
+      await settled();
+      expect(marked(field)).toEqual(["day: Tuesday"]);
+      expect(field.querySelector("[data-comment]")!.parentElement!.textContent).toBe(
+        "We launch on Tuesday.",
+      );
     });
   });
 

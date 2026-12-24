@@ -5,6 +5,7 @@ import {
   boldIcon,
   chevronDownIcon,
   codeIcon,
+  commentIcon,
   imageIcon,
   italicIcon,
   linkIcon,
@@ -42,6 +43,7 @@ export interface EditorToolbarProps {
   state: DocumentState | undefined;
   onRun: (command: DocumentCommand, event: Event | undefined) => void;
   onLink: () => void;
+  onComment: ((event: Event) => void) | undefined;
   onImage: () => void;
   onEscape: () => void;
   linkRef: (button: HTMLButtonElement) => void;
@@ -131,6 +133,15 @@ export function EditorToolbar(props: EditorToolbarProps) {
         disabled={isCode()}
         onClick={() => props.onLink()}
       />
+      <Show when={props.onComment}>
+        <ToolButton
+          icon={commentIcon}
+          aria-label={t("documentEditor.comment")}
+          aria-keyshortcuts="Control+Alt+M Meta+Alt+M"
+          disabled={!props.state?.canComment}
+          onClick={(event) => props.onComment?.(event)}
+        />
+      </Show>
       <Toolbar.Separator />
       <For each={lists}>
         {({ list, icon, keys }) => (

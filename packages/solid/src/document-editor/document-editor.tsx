@@ -1,14 +1,24 @@
 import { createEffect, createMemo, createSignal, omit, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { keepEqual, type ChangeDetails } from "@culmen/core";
+import {
+  documentEditorMessages,
+  keepEqual,
+  type ChangeDetails,
+  type QuotedPassage,
+} from "@culmen/core";
 import type {
   DocumentChange,
   DocumentChangeReason,
   DocumentCommand,
+  DocumentComment,
   DocumentEditorHandle,
   DocumentState,
 } from "@culmen/core/engines/document";
+import { commentIcon } from "@culmen/icons";
+import { Button } from "../button/button.tsx";
 import { changeFrom } from "../change.ts";
+import { Icon } from "../icon/icon.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { Markdown } from "../markdown/markdown.tsx";
 import { DocumentField } from "./document-field.tsx";
 import { EditorToolbar } from "./editor-toolbar.tsx";
@@ -17,7 +27,7 @@ import type { InsertMenu } from "./insert-menu.tsx";
 import type { LinkPanel } from "./link-panel.tsx";
 import { ReviewBar } from "./review-bar.tsx";
 
-export type { DocumentChange, DocumentChangeReason };
+export type { DocumentChange, DocumentChangeReason, DocumentComment };
 
 export interface DocumentEditorProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
@@ -34,11 +44,17 @@ export interface DocumentEditorProps extends Omit<
   onValueChange?: (value: string, details: ChangeDetails<DocumentChangeReason>) => void;
   onKeep?: (ids: readonly string[], details: ChangeDetails) => void;
   onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
+  comments?: readonly DocumentComment[];
+  currentComment?: string | null;
+  onComment?: (passage: QuotedPassage, details: ChangeDetails) => void;
+  onCommentPress?: (id: string, details: ChangeDetails) => void;
+  onCommentsChange?: (comments: readonly DocumentComment[]) => void;
 }
 
 type Engine = typeof import("@culmen/core/engines/document");
 
 const noChanges: readonly DocumentChange[] = [];
+const noComments: readonly DocumentComment[] = [];
 
 export function DocumentEditor(props: DocumentEditorProps) {
   const rest = omit(
@@ -54,8 +70,14 @@ export function DocumentEditor(props: DocumentEditorProps) {
     "onValueChange",
     "onKeep",
     "onUndo",
+    "comments",
+    "currentComment",
+    "onComment",
+    "onCommentPress",
+    "onCommentsChange",
     "class",
   );
+  const { t } = useMessages(documentEditorMessages);
   const [engine, setEngine] = createSignal<Engine>();
   const [handle, setHandle] = createSignal<DocumentEditorHandle>();
   const [state, setState] = createSignal<DocumentState>();
@@ -97,6 +119,9 @@ export function DocumentEditor(props: DocumentEditorProps) {
   const given = createMemo<readonly DocumentChange[]>((last) =>
     keepEqual(last, props.changes ?? noChanges),
   );
+  const comments = createMemo<readonly DocumentComment[]>((last) =>
+    keepEqual(last, props.comments ?? noComments),
+  );
   const isPlaced = (id: string) => state()?.placed.includes(id) ?? false;
   const changes = createMemo(() => {
     const placed = state()?.placed ?? [];
@@ -123,6 +148,12 @@ export function DocumentEditor(props: DocumentEditorProps) {
       if (root.contains(document.activeElement)) return;
       ready.focus();
     });
+  const comment = (event: Event | undefined) => {
+    const passage = handle()?.passage();
+    if (!props.onComment || !passage) return false;
+    props.onComment(passage, changeFrom("press", event));
+    return true;
+  };
   const loadInsertMenu = () => {
     if (props.readOnly || insertMenu()) return;
     void import("./insert-menu.tsx").then(({ InsertMenu: Menu }) => setInsertMenu(() => Menu));
@@ -177,13 +208,14 @@ export function DocumentEditor(props: DocumentEditorProps) {
       class={["culmen-document-editor", props.class]}
       onFocusIn={loadInsertMenu}
     >
-      <Show when={!props.readOnly || current()}>
+      <Show when={!props.readOnly || current() || props.onComment}>
         <div class="culmen-document-editor__bars">
           <Show when={!props.readOnly}>
             <EditorToolbar
               state={state()}
               onRun={run}
               onLink={openLink}
+              onComment={props.onComment && comment}
               onImage={() => openImage()}
               onEscape={() => field()?.focus()}
               linkRef={(button) => {
@@ -191,6 +223,20 @@ export function DocumentEditor(props: DocumentEditorProps) {
               }}
               finalFocus={field}
             />
+          </Show>
+          <Show when={props.readOnly && props.onComment}>
+            <div class="culmen-document-editor__reading">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!state()?.canComment}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={comment}
+              >
+                <Icon icon={commentIcon} size="sm" decorative />
+                {t("documentEditor.comment")}
+              </Button>
+            </div>
           </Show>
           <Show when={current()}>
             {(shown) => (
@@ -248,6 +294,11 @@ export function DocumentEditor(props: DocumentEditorProps) {
             }}
             onImage={() => openImage()}
             onLink={openLink}
+            comments={comments()}
+            currentComment={props.currentComment ?? null}
+            onComment={comment}
+            onCommentPress={(id, event) => props.onCommentPress?.(id, changeFrom("press", event))}
+            onCommentsChange={(next) => props.onCommentsChange?.(next)}
             onLeave={() => {
               const first = root.querySelector<HTMLElement>(
                 '.culmen-document-editor__toolbar [tabindex="0"]',

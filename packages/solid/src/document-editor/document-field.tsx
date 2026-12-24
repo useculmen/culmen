@@ -4,6 +4,7 @@ import type {
   createDocumentEditor,
   DocumentChange,
   DocumentChangeReason,
+  DocumentComment,
   DocumentEditorHandle,
   DocumentState,
 } from "@culmen/core/engines/document";
@@ -26,6 +27,11 @@ export interface DocumentFieldProps {
   onImage: () => void;
   onLink: () => void;
   onLeave: () => boolean;
+  comments: readonly DocumentComment[];
+  currentComment: string | null;
+  onComment: (event: Event | undefined) => boolean;
+  onCommentPress: (id: string, event: Event) => void;
+  onCommentsChange: (comments: readonly DocumentComment[]) => void;
 }
 
 export function DocumentField(props: DocumentFieldProps) {
@@ -47,8 +53,12 @@ export function DocumentField(props: DocumentFieldProps) {
       onImagePress: () => props.onImage(),
       onLink: () => props.onLink(),
       onLeave: () => props.onLeave(),
+      onCommentKey: (event) => props.onComment(event),
+      onCommentPress: (id, event) => props.onCommentPress(id, event),
+      onCommentsChange: (comments) => props.onCommentsChange(comments),
     });
     made.setChanges(props.changes, props.current);
+    made.setContent(props.value, props.comments, props.currentComment);
     handle = made;
     props.onReady(made);
     return () => {
@@ -58,8 +68,8 @@ export function DocumentField(props: DocumentFieldProps) {
     };
   });
   createEffect(
-    () => props.value,
-    (value) => handle?.setValue(value),
+    () => ({ value: props.value, comments: props.comments, comment: props.currentComment }),
+    ({ value, comments, comment }) => handle?.setContent(value, comments, comment),
   );
   createEffect(
     () => props.readOnly,

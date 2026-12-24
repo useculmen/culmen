@@ -23,10 +23,20 @@ import {
 import type {
   DocumentChange,
   DocumentChangeReason,
+  DocumentComment,
   DocumentEditorHandle,
   DocumentEditorOptions,
   DocumentState,
 } from "./contract.ts";
+import {
+  followComments,
+  followOffer,
+  noComments,
+  passageToComment,
+  setComments,
+  type CommentsState,
+  type OfferedPassage,
+} from "./comments.ts";
 import { createDocumentFormat, type DocumentText } from "./format.ts";
 import { documentSchema as schema, safeAddress } from "./schema.ts";
 
@@ -35,6 +45,7 @@ const { marks, nodes } = schema;
 const changesKey = new PluginKey<{ changes: readonly DocumentChange[]; current: string | null }>(
   "culmen-document-changes",
 );
+const commentsKey = new PluginKey<CommentsState>("culmen-document-comments");
 const blurredKey = new PluginKey<boolean>("culmen-document-blurred");
 const pressMeta = "culmen-press";
 const givenMeta = "culmen-given";
@@ -292,6 +303,31 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     return drawn.set;
   };
 
+  let marked: { doc: Node; comments: CommentsState; set: DecorationSet } | undefined;
+  const mark = (state: EditorState) => {
+    const comments = commentsKey.getState(state)!;
+    if (marked?.doc !== state.doc || marked.comments !== comments) {
+      const decorations = [...comments.places].map(([id, { from, to }]) =>
+        Decoration.inline(from, to, {
+          nodeName: "span",
+          "data-comment": id,
+          ...(id === comments.current ? { "data-current": "" } : {}),
+        }),
+      );
+      marked = { doc: state.doc, comments, set: DecorationSet.create(state.doc, decorations) };
+    }
+    return marked.set;
+  };
+  let given: readonly DocumentComment[] = [];
+  let givenValue = options.value;
+  let isSetting = false;
+  let offer: OfferedPassage | undefined;
+  const tellComments = (before: readonly DocumentComment[]) => {
+    if (isSetting) return;
+    const { comments } = commentsKey.getState(view.state)!;
+    if (comments !== before) options.onCommentsChange(comments);
+  };
+
   const stateOf = (state: EditorState): DocumentState => ({
     styles: {
       strong: isStyled(state, marks.strong),
@@ -308,6 +344,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     canUndo: undoDepth(state) > 0,
     canRedo: redoDepth(state) > 0,
     isEmpty: isEmptyDoc(state.doc),
+    canComment: passageToComment(state) !== null,
     placed: place(state)
       .toSorted((a, b) => a.from - b.from)
       .map(({ id }) => id),
@@ -360,7 +397,9 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       }
     }
     view.updateState(next);
+    offer &&= followOffer(offer, tr);
     options.onState(stateOf(next));
+    if (next.doc !== before.doc) tellComments(commentsKey.getState(before)!.comments);
     if (next.doc !== before.doc)
       tellEdit(before.doc, next.doc, !tr.getMeta(givenMeta) && !tr.getMeta(pressMeta));
     else if (!next.selection.eq(before.selection)) tell({ type: "selection" });
@@ -373,6 +412,7 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
       return true;
     },
     "Alt-F10": () => options.onLeave(),
+    "Mod-Alt-m": () => options.onCommentKey(lastEvent),
   });
 
   const readDocument = (source: string) => {
@@ -423,6 +463,14 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
               apply: (tr, value) => tr.getMeta(changesKey) ?? value,
             },
             props: { decorations: draw },
+          }),
+          new Plugin({
+            key: commentsKey,
+            state: {
+              init: () => noComments,
+              apply: (tr, value) => followComments(tr.getMeta(commentsKey) ?? value, tr),
+            },
+            props: { decorations: mark },
           }),
         ],
       }),
@@ -491,6 +539,8 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
         const target = event.target instanceof Element ? event.target : null;
         const id = target?.closest<HTMLElement>("[data-change]")?.dataset["change"];
         if (id !== undefined) options.onChangePress(id, event);
+        const comment = target?.closest<HTMLElement>("[data-comment]")?.dataset["comment"];
+        if (comment !== undefined) options.onCommentPress(comment, event);
         const href = target?.closest("a[href]")?.getAttribute("href");
         const address = href ? safeAddress(href) : null;
         if (!address || !(event.ctrlKey || event.metaKey || readOnly)) return false;
@@ -559,12 +609,31 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
 
   return {
     value: () => sourceOf(view.state.doc).source,
-    setValue: (value) => {
-      if (view.composing) waiting = value;
-      else {
-        waiting = undefined;
-        apply(value);
+    setContent: (value, comments, currentComment) => {
+      const { doc } = view.state;
+      const before = commentsKey.getState(view.state)!.comments;
+      isSetting = true;
+      if (value !== givenValue) {
+        givenValue = value;
+        waiting = view.composing ? value : undefined;
+        if (waiting === undefined) apply(value);
       }
+      isSetting = false;
+      const state = commentsKey.getState(view.state)!;
+      const isNew = comments !== given;
+      given = comments;
+      if (isNew || state.current !== currentComment) {
+        const next = setComments(
+          state,
+          view.state.doc,
+          isNew ? comments : state.comments,
+          currentComment,
+          offer,
+          view.state.doc !== doc,
+        );
+        view.dispatch(view.state.tr.setMeta(commentsKey, next));
+      }
+      tellComments(isNew ? comments : before);
     },
     setReadOnly: (next) => {
       readOnly = next;
@@ -626,6 +695,10 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     showChange: (id) => {
       const [first] = view.dom.querySelectorAll(`[data-change="${CSS.escape(id)}"]`);
       first?.scrollIntoView({ block: "nearest" });
+    },
+    passage: () => {
+      offer = passageToComment(view.state) ?? undefined;
+      return offer?.passage ?? null;
     },
     focus: () => view.focus(),
     destroy: () => {
