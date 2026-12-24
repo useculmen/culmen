@@ -143,3 +143,23 @@ test("keeps what a person types in a waiting call while another call changes", (
   flush();
   expect(document.querySelector("input")).toBeNull();
 });
+
+test("keeps a call in view after a person answers it, until the next change", () => {
+  const [calls, setCalls] = createSignal(groupedCalls("done", "waiting"));
+  dispose = render(
+    () => (
+      <ToolCallGroup calls={calls()}>
+        {(call) => (call().status === "waiting" ? <button>Allow</button> : draw(call))}
+      </ToolCallGroup>
+    ),
+    document.body,
+  );
+  flush();
+  document.querySelector<HTMLButtonElement>(".culmen-tool-call-group__call button")!.focus();
+  setCalls(groupedCalls("done", "running"));
+  flush();
+  expect(shown()).toEqual([false, true]);
+  setCalls(groupedCalls("done", "done"));
+  flush();
+  expect(shown()).toEqual([false, false]);
+});

@@ -7,7 +7,6 @@ const notInReact = new Set([
   "question",
   "request-form",
   "request-inbox",
-  "tool-call-group",
 ]);
 
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
