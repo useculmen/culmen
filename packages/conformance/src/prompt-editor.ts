@@ -212,7 +212,13 @@ const ghost = () => document.querySelector<HTMLElement>(".culmen-prompt-editor__
 
 const ghostShows = (text: string) => vi.waitFor(() => expect(ghost()?.textContent).toBe(text));
 
-const completes = (text: string | undefined) => vi.fn(async () => text);
+const completes = (text: string | undefined) =>
+  vi.fn<(prompt: { text: string }, signal: AbortSignal) => Promise<string | undefined>>(
+    async () => text,
+  );
+
+const asksFor = (complete: ReturnType<typeof completes>, text: string) =>
+  vi.waitFor(() => expect(complete.mock.lastCall?.[0].text).toBe(text));
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -2083,34 +2089,37 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
+      complete.mockClear();
       await typeInto(field, "{Escape}");
       expect(ghost()).toBeNull();
       await pause(delay * 3);
-      expect(complete).toHaveBeenCalledOnce();
+      expect(complete).not.toHaveBeenCalled();
       await typeInto(field, "!");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
+      await asksFor(complete, "Hello!");
     });
 
     test("clears on typing, aborts the request in flight and never shows a stale result", async () => {
       const replies: ((text: string) => void)[] = [];
       const signals: AbortSignal[] = [];
       const complete = vi.fn(
-        (_: unknown, signal: AbortSignal) =>
-          new Promise<string>((resolve) => {
+        (_: { text: string }, signal: AbortSignal) =>
+          new Promise<string | undefined>((resolve) => {
             signals.push(signal);
             replies.push(resolve);
           }),
       );
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await asksFor(complete, "Hello");
+      const stale = replies.length - 1;
+      expect(signals[stale]!.aborted).toBe(false);
       await typeInto(field, " there");
-      expect(signals[0]!.aborted).toBe(true);
-      replies[0]!(" world");
+      expect(signals[stale]!.aborted).toBe(true);
+      replies[stale]!(" world");
       await pause(delay * 2);
       expect(ghost()).toBeNull();
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
-      replies[1]!(", friend");
+      await asksFor(complete, "Hello there");
+      replies.at(-1)!(", friend");
       await ghostShows(", friend");
       await typeInto(field, "?");
       expect(ghost()).toBeNull();
@@ -2121,16 +2130,17 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
+      complete.mockClear();
       await typeInto(field, " wo");
       expect(ghost()!.textContent).toBe("rld");
-      expect(complete).toHaveBeenCalledOnce();
+      expect(complete).not.toHaveBeenCalled();
     });
 
     test("leaves Tab to move focus when no completion shows", async () => {
       const complete = completes(undefined);
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await asksFor(complete, "Hello");
       await userEvent.keyboard("{Tab}");
       expect(document.activeElement).not.toBe(field);
       expect(field.textContent).toBe("Hello");
