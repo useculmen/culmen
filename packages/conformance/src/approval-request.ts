@@ -483,6 +483,19 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       expect(document.activeElement).toBe(partOf(root, "status"));
     });
 
+    test("an action cannot be edited while its answer can be sent again", () => {
+      const failed = {
+        status: "failed",
+        decision: "approve",
+        action: "rm a",
+        editable: true,
+      } as const;
+      const { root } = mount({ ...failed, onRetry: () => {} });
+      expect(partOf(root, "edit")).toBeNull();
+      expect(partOf(mount({ ...failed, status: "sending" }).root, "edit")).toBeNull();
+      expect(partOf(mount(failed).root, "edit")).not.toBeNull();
+    });
+
     test("without a way to send it again, the person answers again", async () => {
       const onDeny = vi.fn();
       const { root, deny } = mount({ status: "failed", onDeny });

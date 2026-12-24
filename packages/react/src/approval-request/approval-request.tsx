@@ -60,7 +60,7 @@ export function ApprovalRequest({
   const ruleId = useId();
   const editedId = useId();
   const [draft, setDraft] = useState<string>();
-  const [editing, setEditing] = useState(false);
+  const [isOpen, setEditing] = useState(false);
   const received = JSON.stringify([title, given]);
   const [sent, setSent] = useState(received);
   if (sent !== received) {
@@ -68,6 +68,13 @@ export function ApprovalRequest({
     setDraft(undefined);
     setEditing(false);
   }
+  const [answered, setAnswered] = useState({ status, request: received });
+  if (answered.status !== status) setAnswered({ status, request: received });
+  const hasFailed = status === "failed" && answered.request === received;
+  const refused = targetStatus === "outdated" || targetStatus === "missing";
+  const retry = hasFailed && !(refused && decision === "approve") ? onRetry : undefined;
+  const settled = status === "sending" || retry !== undefined;
+  const editing = isOpen && !settled;
   const action = draft ?? given;
   const edited = draft !== undefined && draft !== given;
   const editButton = useRef<HTMLButtonElement>(null);
@@ -85,7 +92,16 @@ export function ApprovalRequest({
   };
   const hidden = hasHidden(action ?? "") || hasHidden([title, rule].join(" "), "prose");
   const [confirming, setConfirming] = useState<string>();
-  const request = JSON.stringify([title, action, risk, undo, targetStatus, status]);
+  const request = JSON.stringify([
+    title,
+    action,
+    risk,
+    undo,
+    targetStatus,
+    status,
+    options,
+    approveLabel,
+  ]);
   const [asked, setAsked] = useState(request);
   if (asked !== request) {
     setAsked(request);
@@ -95,7 +111,6 @@ export function ApprovalRequest({
   const targetLine = useRef<HTMLParagraphElement>(null);
   const statusLine = useRef<HTMLParagraphElement>(null);
   const details = useRef<HTMLDivElement>(null);
-  const refused = targetStatus === "outdated" || targetStatus === "missing";
   const careful = !refused && (risk === "high" || targetStatus === "unknown");
   const isOffered = (part: ApprovalPart) => {
     if (part === "revise") return onRevise !== undefined;
@@ -114,8 +129,6 @@ export function ApprovalRequest({
   const ruleShown = choices.some(({ part }) => part === "always" || part === "never") && rule;
   const armed = careful ? confirming : undefined;
   const isArmed = armed !== undefined;
-  const retry = status === "failed" && !(refused && decision === "approve") ? onRetry : undefined;
-  const settled = status === "sending" || retry !== undefined;
   const prompt = t("approvalRequest.confirmPrompt");
   const labels = {
     approve: approveLabel,
@@ -131,11 +144,11 @@ export function ApprovalRequest({
   const confirmLabel = (choice: ApprovalChoice) =>
     t("approvalRequest.confirm", { action: labelOf(choice) });
   const statusText =
-    status === "open"
-      ? undefined
-      : status === "sending"
-        ? t("approvalRequest.sending")
-        : t(decision ? `approvalRequest.${decision}Failed` : "approvalRequest.failed");
+    status === "sending"
+      ? t("approvalRequest.sending")
+      : hasFailed
+        ? t(decision ? `approvalRequest.${decision}Failed` : "approvalRequest.failed")
+        : undefined;
   const targetText =
     targetStatus === "current" ? undefined : (targetLabel ?? t(`approvalRequest.${targetStatus}`));
   const undoText =
@@ -264,7 +277,7 @@ export function ApprovalRequest({
             wrap
           />
         ))}
-      {editable && action !== undefined && !refused && (
+      {editable && action !== undefined && !refused && !settled && (
         <div className="culmen-approval-request__edit">
           <Button ref={editButton} size="sm" variant="outline" onClick={() => edit(!editing)}>
             {t(editing ? "approvalRequest.editDone" : "approvalRequest.edit")}

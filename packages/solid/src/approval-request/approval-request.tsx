@@ -117,7 +117,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const editedId = createUniqueId();
   const request = createMemo(() => JSON.stringify([merged.title, merged.action]));
   const [draft, setDraft] = createSignal<string>();
-  const [editing, setEditing] = createSignal(false);
+  const [isOpen, setEditing] = createSignal(false);
+  const editing = () => isOpen() && !settled();
   const action = () => draft() ?? merged.action;
   const edited = () => draft() !== undefined && draft() !== merged.action;
   let editButton: HTMLButtonElement | undefined;
@@ -140,10 +141,12 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal<string>();
   const armed = () => (careful() ? confirming() : undefined);
+  const answered = createMemo<{ status: ApprovalStatus; request: string }>((last) =>
+    last?.status === merged.status ? last : { status: merged.status, request: request() },
+  );
+  const hasFailed = () => merged.status === "failed" && answered().request === request();
   const retry = () =>
-    merged.status === "failed" && !(refused() && merged.decision === "approve")
-      ? merged.onRetry
-      : undefined;
+    hasFailed() && !(refused() && merged.decision === "approve") ? merged.onRetry : undefined;
   const settled = () => merged.status === "sending" || retry() !== undefined;
   let title!: HTMLParagraphElement;
   let target!: HTMLParagraphElement;
@@ -161,6 +164,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       merged.targetStatus,
       merged.status,
       merged.onApprove,
+      JSON.stringify([merged.options, merged.approveLabel]),
     ],
     disarm,
   );
@@ -191,8 +195,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     return () => observer.disconnect();
   });
   const statusLabel = () => {
-    if (merged.status === "open") return undefined;
     if (merged.status === "sending") return t("approvalRequest.sending");
+    if (!hasFailed()) return undefined;
     return t(
       merged.decision ? `approvalRequest.${merged.decision}Failed` : "approvalRequest.failed",
     );
@@ -353,7 +357,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
           />
         </Show>
       </Show>
-      <Show when={merged.editable && action() !== undefined && !refused()}>
+      <Show when={merged.editable && action() !== undefined && !refused() && !settled()}>
         <div class="culmen-approval-request__edit">
           <Button
             ref={(element: HTMLButtonElement) => {
