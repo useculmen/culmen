@@ -1,5 +1,6 @@
-import type { SpecProps } from "@culmen/core";
+import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/drawer";
+import type { IconSource } from "@culmen/icons";
 import type {
   DrawerClose,
   DrawerContent,
@@ -8,15 +9,35 @@ import type {
   DrawerTitle,
   DrawerTrigger,
 } from "@ui-sdk/react/drawer";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentPropsWithRef } from "react";
 import type { ButtonPart } from "../button/types.ts";
 import type { Classed } from "../classes.ts";
+import type { MenuAction } from "../menu/types.ts";
 
 type DrawerSpecProps = SpecProps<typeof spec>;
 
 export type DrawerSide = NonNullable<DrawerSpecProps["side"]>;
 
-export type DrawerRootProps = DrawerSpecProps & Omit<DrawerProps, "side">;
+export type DrawerSize = NonNullable<DrawerSpecProps["size"]>;
+
+export type DrawerRootProps = DrawerSpecProps &
+  Omit<DrawerProps, "side"> & {
+    expanded?: boolean;
+    defaultExpanded?: boolean;
+    onExpandedChange?: (expanded: boolean, details: ChangeDetails) => void;
+  };
+
+export interface DrawerAction extends MenuAction {
+  icon: IconSource;
+}
+
+export interface DrawerHeaderProps extends ComponentPropsWithRef<"div"> {
+  actions?: readonly DrawerAction[];
+  expandable?: boolean;
+  closeLabel?: string;
+}
+
+export type DrawerFooterProps = ComponentPropsWithRef<"div">;
 
 export type DrawerContentProps = Classed<ComponentProps<typeof DrawerContent>>;
 

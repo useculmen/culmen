@@ -1,6 +1,6 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/drawer";
-import { propCases, type SpecProps } from "@culmen/core";
+import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
 import {
   animationsDone,
@@ -19,6 +19,12 @@ export interface DrawerContract extends SpecProps<typeof spec> {
   title: string;
   description: string;
   defaultOpen?: boolean;
+  isPlain?: boolean;
+  isKeptMounted?: boolean;
+  nested?: string;
+  actions?: readonly string[];
+  onAction?: (action: string) => void;
+  onExpandedChange?: (expanded: boolean, details: ChangeDetails) => void;
   snapPoints?: number[];
   onSnapPointChange?: (point: unknown) => void;
 }
@@ -26,10 +32,20 @@ export interface DrawerContract extends SpecProps<typeof spec> {
 export type Render = (props: DrawerContract, container: HTMLElement) => () => void;
 
 export const renderDrawerMarkup: Render = (props, container) => {
-  const { defaultOpen, ...given } = props;
+  const { defaultOpen, isPlain, ...given } = props;
   const dispose = renderMarkup(spec)(given, container);
   const root = container.querySelector<HTMLElement>(".culmen-drawer")!;
-  root.append(button("Close", { popovertarget: root.id, popovertargetaction: "hide" }));
+  const header = root.querySelector(".culmen-drawer__header")!;
+  const dismiss = header.querySelector(".culmen-drawer__dismiss")!;
+  const footer = root.querySelector(".culmen-drawer__footer")!;
+  if (isPlain) {
+    header.replaceWith(...header.querySelector(".culmen-drawer__heading")!.children);
+    footer.replaceWith(button("Done", { popovertarget: root.id, popovertargetaction: "hide" }));
+  } else {
+    dismiss.setAttribute("popovertarget", root.id);
+    dismiss.setAttribute("popovertargetaction", "hide");
+    footer.append(button("Done", { popovertarget: root.id, popovertargetaction: "hide" }));
+  }
   container.prepend(button("Filters", { popovertarget: root.id }));
   if (defaultOpen) root.showPopover();
   return () => {
@@ -45,7 +61,14 @@ const drawer = () => document.querySelector<HTMLElement>(".culmen-drawer");
 const heightInTenths = () =>
   Math.round(10 * (1 - drawer()!.getBoundingClientRect().top / innerHeight));
 
+const footerEnd = () =>
+  Math.round(drawer()!.querySelector(".culmen-drawer__footer")!.getBoundingClientRect().bottom);
+
 const open = () => isOpen(drawer()?.closest("[popover]") ?? null);
+
+const pressAt = (x: number, y: number) =>
+  userEvent.click(document.documentElement, { position: { x, y } });
+const shownAction = (name: string) => page.getByRole("button", { name, exact: true });
 
 export function describeDrawer(render: Render, { scripted = true } = {}) {
   const disposers: (() => void)[] = [];
@@ -96,21 +119,57 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       expect(drawer()).toHaveAccessibleDescription("Narrow the list of projects.");
     });
 
-    test.each(sides)("sits against the %s edge of the viewport", async (side) => {
+    test.each(sides)("sits at the %s edge of the viewport", async (side) => {
       await mount({ side, defaultOpen: true });
+      const gap = side === "left" || side === "right" ? 8 : 0;
       const edge = () => {
         const rect = drawer()!.getBoundingClientRect();
         return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }[side];
       };
-      const expected = { left: 0, right: innerWidth, top: 0, bottom: innerHeight }[side];
+      const expected = { left: gap, right: innerWidth - gap, top: 0, bottom: innerHeight }[side];
       await expect.poll(() => Math.round(edge())).toBe(expected);
     });
 
-    test("keeps a side drawer narrower than the viewport", async () => {
+    test("keeps the same space on the free sides of a side drawer", async () => {
+      await mount({ defaultOpen: true });
+      await animationsDone();
+      const { top, bottom } = drawer()!.getBoundingClientRect();
+      expect([top, bottom]).toEqual([8, innerHeight - 8]);
+    });
+
+    test("widens with its size", async () => {
+      const widths: number[] = [];
+      for (const size of spec.props.size.type) {
+        await mount({ size, defaultOpen: true });
+        widths.push(drawer()!.offsetWidth);
+        disposers.pop()!();
+        document.body.replaceChildren();
+      }
+      expect(widths).toEqual([320, 384, 704, 1280]);
+    });
+
+    test.each(sides)("covers the screen from the %s at full size", async (side) => {
+      await mount({ side, size: "full", defaultOpen: true });
+      await animationsDone();
+      const { left, top, width, height } = drawer()!.getBoundingClientRect();
+      expect([left, top, width, height]).toEqual([0, 0, innerWidth, innerHeight]);
+    });
+
+    test("covers the screen at full size when an app sets its own space", async () => {
+      await mount({ size: "full", defaultOpen: true });
+      drawer()!.style.setProperty("--culmen-drawer-gap", "1rem");
+      await animationsDone();
+      expect(drawer()!.getBoundingClientRect().top).toBe(0);
+    });
+
+    test("sits against the edge of a phone, narrower than the screen", async () => {
       await page.viewport(360, 640);
       try {
         await mount({ defaultOpen: true });
-        expect(drawer()!.getBoundingClientRect().width).toBeLessThan(360);
+        await animationsDone();
+        const { width, right } = drawer()!.getBoundingClientRect();
+        expect(width).toBeLessThan(360);
+        expect(right).toBe(360);
       } finally {
         await page.viewport(1280, 800);
       }
@@ -130,16 +189,20 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       expect(getComputedStyle(root).transitionProperty).toBe("none");
     });
 
-    test("keeps the title in view while long content scrolls", async () => {
+    test.each([
+      ["header and footer", false, ["header", "footer"]],
+      ["title without a header", true, ["title"]],
+    ])("keeps the %s in view while long content scrolls", async (_, isPlain, names) => {
       await page.viewport(1280, 800);
-      await mount({ defaultOpen: true });
+      await mount({ defaultOpen: true, isPlain });
       const root = document.querySelector<HTMLElement>(".culmen-drawer")!;
       await animationsDone();
       const content = document.createElement("div");
       content.innerHTML =
         '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
-      root.querySelector(".culmen-drawer__description")!.after(content);
-      const pinned = ["title"].map((part) => root.querySelector(`.culmen-drawer__${part}`)!);
+      const above = root.querySelector(`.culmen-drawer__${isPlain ? "description" : "header"}`)!;
+      above.after(content);
+      const pinned = names.map((part) => root.querySelector(`.culmen-drawer__${part}`)!);
       root.scrollTop = root.scrollHeight / 2;
       for (const part of pinned) expect(visibleIn(part, root)).toBe(true);
       const { top } = root.getBoundingClientRect();
@@ -191,6 +254,84 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
     );
   });
 
+  describe.runIf(scripted)("Drawer header", () => {
+    test("stays open when the space beside it is pressed, and closes from the page", async () => {
+      await mount({ defaultOpen: true });
+      await animationsDone();
+      await pressAt(innerWidth - 3, 400);
+      await pressAt(innerWidth - 200, 3);
+      await animationsDone();
+      expect(open()).toBe(true);
+      await pressAt(200, 400);
+      await expect.poll(open).toBe(false);
+    });
+
+    test("covers the screen and goes back, from the same button", async () => {
+      const onExpandedChange = vi.fn();
+      await mount({ defaultOpen: true, onExpandedChange });
+      const width = drawer()!.offsetWidth;
+      await userEvent.click(shownAction("Expand"));
+      await expect.poll(() => drawer()!.offsetWidth).toBe(innerWidth);
+      expect(document.activeElement).toBe(shownAction("Exit full screen").element());
+      await userEvent.click(shownAction("Exit full screen"));
+      await expect.poll(() => drawer()!.offsetWidth).toBe(width);
+      expect(onExpandedChange.mock.calls.map(([expanded]) => expanded)).toEqual([true, false]);
+    });
+
+    test("keeps its size when the app refuses", async () => {
+      await mount({
+        defaultOpen: true,
+        onExpandedChange: (_, details) => details.cancel(),
+      });
+      await userEvent.click(shownAction("Expand"));
+      await settle();
+      expect(drawer()!.dataset.size).toBe("md");
+    });
+
+    test("opens at its own size after it was closed at full screen", async () => {
+      const trigger = await mount({ onExpandedChange: vi.fn() });
+      await userEvent.click(trigger);
+      await userEvent.click(shownAction("Expand"));
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(open).toBe(false);
+      await userEvent.click(trigger);
+      await expect.poll(() => drawer()?.dataset.size).toBe("md");
+    });
+
+    test("starts focus on the drawer, not on a header or footer button", async () => {
+      const trigger = await mount({ actions: ["Download"] });
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => document.activeElement).toBe(drawer());
+    });
+
+    test("opens its menu once while Enter is held", async () => {
+      const onAction = vi.fn();
+      await mount({ defaultOpen: true, size: "sm", actions: ["Download", "Print"], onAction });
+      const more = shownAction("More actions").element() as HTMLElement;
+      more.focus();
+      await userEvent.keyboard("{Enter>12/}");
+      await expect.element(page.getByRole("menu")).toBeVisible();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    test("runs its actions, which fold into a menu when it is narrow", async () => {
+      const onAction = vi.fn();
+      await mount({ defaultOpen: true, actions: ["Download", "Print"], onAction });
+      await userEvent.click(shownAction("Download"));
+      expect(shownAction("More actions").query()).toBeNull();
+      disposers.pop()!();
+      document.body.replaceChildren();
+      await mount({ defaultOpen: true, size: "sm", actions: ["Download", "Print"], onAction });
+      expect(shownAction("Download").query()).toBeNull();
+      await userEvent.click(shownAction("More actions"));
+      await userEvent.click(page.getByRole("menuitem", { name: "Print" }));
+      expect(onAction.mock.calls.flat()).toEqual(["Download", "Print"]);
+      expect(open()).toBe(true);
+      await expect.poll(() => document.activeElement).toBe(shownAction("More actions").element());
+    });
+  });
+
   test.runIf(scripted)("rests at its set heights, moved by its handle and arrow keys", async () => {
     const onSnapPointChange = vi.fn();
     await mount({ defaultOpen: true, side: "bottom", snapPoints: [0.4, 0.8], onSnapPointChange });
@@ -203,6 +344,90 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
     await expect.poll(heightInTenths).toBe(4);
     expect(onSnapPointChange.mock.calls.flat()).toEqual([0.8, 0.4]);
   });
+
+  test.runIf(scripted)(
+    "keeps the footer on screen at each height, and expands from it",
+    async () => {
+      const onSnapPointChange = vi.fn();
+      await mount({
+        defaultOpen: true,
+        side: "bottom",
+        snapPoints: [0.4, 0.8],
+        onSnapPointChange,
+        onExpandedChange: vi.fn(),
+      });
+      await expect.poll(heightInTenths).toBe(4);
+      await expect.poll(footerEnd).toBe(innerHeight);
+      await userEvent.click(shownAction("Expand"));
+      await expect.poll(heightInTenths).toBe(10);
+      await expect.poll(footerEnd).toBe(innerHeight);
+      await userEvent.click(shownAction("Exit full screen"));
+      await expect.poll(heightInTenths).toBe(4);
+      expect(onSnapPointChange).not.toHaveBeenCalled();
+      await userEvent.click(shownAction("Resize"));
+      await expect.poll(heightInTenths).toBe(8);
+      await expect.poll(footerEnd).toBe(innerHeight);
+      await userEvent.click(shownAction("Expand"));
+      await expect.poll(heightInTenths).toBe(10);
+      await userEvent.click(shownAction("Exit full screen"));
+      await expect.poll(heightInTenths).toBeLessThan(10);
+      await animationsDone();
+      await expect.poll(footerEnd).toBe(innerHeight);
+    },
+  );
+
+  test.runIf(scripted)(
+    "starts again at its own size and first height when kept mounted",
+    async () => {
+      const trigger = await mount({
+        side: "bottom",
+        snapPoints: [0.4, 0.8],
+        isKeptMounted: true,
+        onExpandedChange: vi.fn(),
+      });
+      await userEvent.click(trigger);
+      await expect.poll(heightInTenths).toBe(4);
+      for (const change of ["Resize", "Expand"]) {
+        await userEvent.click(shownAction(change));
+        await expect.poll(heightInTenths).toBeGreaterThan(4);
+        await userEvent.keyboard("{Escape}");
+        await expect.poll(open).toBe(false);
+        await userEvent.click(trigger);
+        await expect.poll(heightInTenths).toBe(4);
+        await expect.poll(footerEnd).toBe(innerHeight);
+      }
+    },
+  );
+
+  test.runIf(scripted)(
+    "keeps its footer on screen when a height is taller than the screen",
+    async () => {
+      await mount({ defaultOpen: true, side: "bottom", snapPoints: [300, 2000] });
+      await expect.poll(footerEnd).toBe(innerHeight);
+    },
+  );
+
+  test.runIf(scripted)(
+    "closes only the top drawer, and returns focus to the one below",
+    async () => {
+      await mount({ defaultOpen: true, nested: "Edit owner" });
+      const inner = page.getByRole("dialog", { name: "Edit owner" });
+      const opener = drawer()!.querySelector<HTMLElement>("[data-opens-nested]")!;
+      for (const close of [
+        () => userEvent.keyboard("{Escape}"),
+        () => userEvent.click(inner.getByRole("button", { name: "Close" })),
+      ]) {
+        opener.focus();
+        await userEvent.keyboard("{Enter}");
+        await expect.element(inner).toBeVisible();
+        await animationsDone();
+        await close();
+        await expect.poll(() => inner.query()).toBeNull();
+        expect(open()).toBe(true);
+        expect(document.activeElement).toBe(opener);
+      }
+    },
+  );
 
   describe("Drawer in forced colors", () => {
     test.runIf(server.browser === "chromium")(

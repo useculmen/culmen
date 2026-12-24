@@ -87,7 +87,10 @@ test("a status changed in the list's drawer moves the card on the board", async 
     page.getByRole("dialog", { name: "Draw the pages" }).getByLabelText("Status"),
     "Done",
   );
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Draw the pages" })
+    .getByRole("button", { name: "Close" })
+    .click();
   await expect.element(page.getByText("3 of 7 tasks done")).toBeVisible();
   await view("Board").click();
   await expect.element(page.getByText("3 cards").first()).toBeVisible();

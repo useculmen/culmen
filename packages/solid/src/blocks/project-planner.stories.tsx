@@ -410,12 +410,14 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
           <Show when={openTask()}>
             {(entry) => (
               <>
-                <Drawer.Title>{entry().label}</Drawer.Title>
-                <Drawer.Description>
-                  {entry().waitsFor?.length
-                    ? `Waits for ${entry().waitsFor!.map(labelOf).join(" and ")}`
-                    : "Waits for nothing"}
-                </Drawer.Description>
+                <Drawer.Header>
+                  <Drawer.Title>{entry().label}</Drawer.Title>
+                  <Drawer.Description>
+                    {entry().waitsFor?.length
+                      ? `Waits for ${entry().waitsFor!.map(labelOf).join(" and ")}`
+                      : "Waits for nothing"}
+                  </Drawer.Description>
+                </Drawer.Header>
                 <Stack gap="4">
                   <Fields task={entry()} />
                   <DatePicker
@@ -438,7 +440,6 @@ function ProjectPlanner(props: { view: View; tasks?: PlanTask[] }) {
                       />
                     )}
                   </Show>
-                  <Drawer.Close variant="outline">Done</Drawer.Close>
                 </Stack>
               </>
             )}
