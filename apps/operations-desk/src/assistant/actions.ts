@@ -52,10 +52,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
         },
         effect: "consequential",
       },
-      ({ orders: ids, message }) => {
-        for (const id of ids) orders.email(id, message);
-        return { sent: ids.length };
-      },
+      ({ orders: ids, message }) => ({ sent: ids.length, request: orders.email(ids, message) }),
     ),
     ...offerGrid({ source: orders.source, columns, staged: orders.staged, view: view.state }),
   });

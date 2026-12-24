@@ -8,6 +8,7 @@ export interface ToolRun {
   tool: string;
   input: string;
   status: ToolCallStatus;
+  emails?: string;
 }
 
 export interface Turn {
@@ -74,16 +75,19 @@ export const createAssistant = () => {
         input: JSON.stringify(input, null, 2),
         status: "running",
       };
-      setStatus = (status: ToolCallStatus) =>
+      const update = (next: Partial<ToolRun>) =>
         change(id, (turn) => ({
           ...turn,
-          runs: turn.runs.map((entry) => (entry.id === run.id ? { ...entry, status } : entry)),
+          runs: turn.runs.map((entry) => (entry.id === run.id ? { ...entry, ...next } : entry)),
         }));
+      setStatus = (status: ToolCallStatus) => update({ status });
       change(id, (turn) => ({ ...turn, runs: [...turn.runs, run] }));
       isRefused = false;
       const found = agent.tools().find(({ name }) => name === tool)!;
       const result = await found.run(input, { signal });
       setStatus(result.ok ? "done" : isRefused || signal.aborted ? "denied" : "failed");
+      if (tool === "emailCustomers" && result.ok)
+        update({ emails: (result.result as { request: string }).request });
       return result;
     };
 

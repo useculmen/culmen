@@ -145,8 +145,8 @@ export function OrderPage(props: { order: Order }) {
               <ActivityLog
                 aria-labelledby="timeline"
                 entries={orders.historyOf(props.order.id)}
-                onUndo={({ id }) => void orders.undoEmail(props.order.id, id!)}
-                onExtend={({ id }) => void orders.holdEmail(props.order.id, id!)}
+                onUndo={({ id }) => void orders.undoEmails([id!])}
+                onExtend={({ id }) => void orders.holdEmails([id!])}
               />
             </Stack>
           </Stack>
