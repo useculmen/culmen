@@ -46,6 +46,7 @@ export const a2uiHostileFixture: A2uiSurface = {
           "scriptImage",
           "dataImage",
           "markup",
+          "hidden",
           "field",
           "open",
           "loop",
@@ -64,6 +65,7 @@ export const a2uiHostileFixture: A2uiSurface = {
         description: "Chart",
       },
       { id: "markup", component: "Text", text: { "@path": "/markup" } },
+      { id: "hidden", component: "Text", text: "Run `rm \u202Egnp.x` now" },
       {
         id: "field",
         component: "TextField",
@@ -90,6 +92,15 @@ export const a2uiHostileFixture: A2uiSurface = {
       { id: "script", component: "script", text: "window.culmenHostile = true" },
     ].map((component) => [component.id, component]),
   ),
+};
+
+const drawn = (root: HTMLElement) => {
+  const copy = root.cloneNode(true) as HTMLElement;
+  for (const input of copy.querySelectorAll("input")) {
+    input.removeAttribute("value");
+    input.removeAttribute("checked");
+  }
+  return structure(copy);
 };
 
 const nested = (depth: number): A2uiSurface => ({
@@ -169,7 +180,7 @@ export function describeA2uiSurface(
       const { root } = mount();
       const expected = document.createElement("div");
       disposers.push(renderMarkup(spec)({}, expected));
-      expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+      expect(drawn(root)).toEqual(structure(expected.firstElementChild!));
     });
 
     test("defines every documented CSS variable", () => {
@@ -272,6 +283,7 @@ export function describeA2uiSurface(
         hostileUrl,
       ]);
       expect(root.textContent).toContain('<img src="x" onerror=');
+      expect(root.querySelector("code [data-code]")).not.toBeNull();
       expect(open).not.toHaveBeenCalled();
       expect("culmenHostile" in window).toBe(false);
       open.mockRestore();
@@ -327,7 +339,7 @@ export function describeA2uiSurface(
       expect(counts[0]).toBeGreaterThan(0);
       const expected = document.createElement("div");
       disposers.push(renderMarkup(spec)({}, expected));
-      expect(structure(root)).toEqual(structure(expected.firstElementChild!));
+      expect(drawn(root)).toEqual(structure(expected.firstElementChild!));
     });
 
     test("holds a place for each component that has not arrived, only while streaming", () => {

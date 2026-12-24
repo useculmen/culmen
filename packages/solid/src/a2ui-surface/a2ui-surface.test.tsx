@@ -248,8 +248,11 @@ test("runs a button's local function call with the app's own function", async ()
     container,
   );
   flush();
-  await userEvent.click(container.querySelector("button")!);
-  expect(share).toHaveBeenCalledWith({ who: "Ada" });
+  const button = container.querySelector("button")!;
+  button.click();
+  expect(share).not.toHaveBeenCalled();
+  await userEvent.click(button);
+  expect(share).toHaveBeenCalledExactlyOnceWith({ who: "Ada" });
   dispose();
 });
 

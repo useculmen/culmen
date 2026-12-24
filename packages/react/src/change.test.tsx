@@ -1,3 +1,5 @@
+import { a2uiSurfaceFixture } from "@culmen/conformance/a2ui-fixtures";
+import type { A2uiValue } from "@culmen/core/adapters/a2ui";
 import {
   changeActions,
   describeChanges,
@@ -11,6 +13,7 @@ import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { A2uiSurface } from "./a2ui-surface/index.ts";
 import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
 import { Board } from "./board/board.tsx";
@@ -83,6 +86,7 @@ import { createMemoryRows } from "@culmen/core/engines/grid";
 import type { StagedChange } from "@culmen/core/engines/operate";
 import { mcpAppFixture, mcpAppProbe } from "@culmen/conformance/mcp-app-fixtures";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
+import { GenerativeMarkdown } from "./generative-markdown/index.ts";
 import { Handoff } from "./handoff/handoff.tsx";
 import { McpAppFrame } from "./mcp-app-frame/mcp-app-frame.tsx";
 import { Tree } from "./tree/index.ts";
@@ -265,6 +269,31 @@ const AnswerableDiff = ({
   );
 };
 
+const AgentForm = ({
+  component,
+  start,
+  onChange,
+}: {
+  component: string;
+  start: A2uiValue;
+  onChange: OnChange;
+}) => (
+  <Controlled<A2uiValue> start={start} onChange={onChange}>
+    {(given, change) => (
+      <A2uiSurface
+        surface={{
+          ...a2uiSurfaceFixture,
+          data: { value: given },
+          components: {
+            root: { id: "root", component, label: "Name", value: { "@path": "/value" } },
+          },
+        }}
+        onDataChange={(_path, next, details) => change(next, details)}
+      />
+    )}
+  </Controlled>
+);
+
 const handoffDecline = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-handoff__decline")!;
 
@@ -360,6 +389,30 @@ start();`)}
     press: closePanel,
     shown: text,
     ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
+  {
+    name: "A2uiSurface text field",
+    ...typed,
+    ...view((change) => <AgentForm component="TextField" start="Ada" onChange={change} />),
+  },
+  {
+    name: "A2uiSurface checkbox",
+    ...pressed,
+    ...view((change) => <AgentForm component="CheckBox" start onChange={change} />),
+  },
+  {
+    name: "GenerativeMarkdown field",
+    ...typed,
+    act: async (container) => {
+      await expect.poll(() => container.querySelector("input")).not.toBeNull();
+      await type(container);
+    },
+    shown: (container) => container.querySelector("input")?.value ?? "",
+    ...view((change) => (
+      <GenerativeMarkdown onDataChange={change}>
+        {`<TextField label="Name" value={{"@path": "/name"}} />`}
+      </GenerativeMarkdown>
+    )),
   },
   {
     name: "TerminalOutput",

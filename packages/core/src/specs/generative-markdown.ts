@@ -13,6 +13,7 @@ export default defineSpec({
     "While `streaming`, a tag that is not complete shows a placeholder, and a component that is still open shows what it holds so far. A person can use a field before the rest arrives.",
     "When a person stops the response inside a tag, the tag is left out once `streaming` is false, and what came before it stays.",
     'An input whose value is bound, as in `value={{"@path": "/email"}}`, writes to `data`. Without a `data` prop the component keeps the data itself, from `defaultData` on.',
+    "When a press changes two values, `onDataChange` runs once for each, and each call starts from the `data` that the app last gave. So an app that holds `data` copies only the value at the given `path` into its newest data, with `readA2uiData` and `writeA2uiData`.",
     'A press sends an `action` message to `onMessage`. `action="buy"` is short for an event named buy, which can carry a `context` in its long form.',
     "A link to the `mention:` scheme shows as a mention, and `mention` draws it, as in Markdown. `citation` draws a link to the `cite:` scheme, and `math` and `diagram` take the libraries that draw formulas and diagrams.",
     "Images, video and audio load only as far as `media` allows, as in A2uiSurface.",

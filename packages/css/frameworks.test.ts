@@ -2,15 +2,12 @@ import { basename, dirname } from "node:path";
 import { expect, test } from "vitest";
 
 const notInReact = new Set([
-  "a2ui-surface",
   "file-viewer",
-  "generative-markdown",
   "message-parts",
   "pivot-table",
   "question",
   "request-form",
   "request-inbox",
-  "scope-switcher",
   "tool-call-group",
 ]);
 
@@ -35,6 +32,7 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
   "document-editor": ["shows a change that the app adds in place"],
+  "generative-markdown": ["draws math and diagrams with the libraries the app passes"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
   "live-view": ["follows a screen that the app changes in place"],
