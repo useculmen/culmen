@@ -24,7 +24,7 @@ export const voiceProblem = (error: unknown): VoiceProblem =>
   (error instanceof DOMException ? problems[error.name] : undefined) ?? "failed";
 
 const partLength = 250;
-const longestStart = 1000;
+const longestStart = 500;
 
 const loudest = 0.25;
 
