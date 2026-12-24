@@ -12,6 +12,11 @@ import { createChange, type ChangeDetails, type ChangeSource } from "../../chang
 
 export * from "./arrange-resources.ts";
 export * from "./arrange.ts";
+export * from "./draw-guard.ts";
+export * from "./kept-focus.ts";
+export * from "./plan-resources.ts";
+export * from "./plan-schedule.ts";
+export * from "./span-plan.ts";
 export { announce, keepFocus } from "@ui-sdk/core";
 
 export interface SpanLayer {

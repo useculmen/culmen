@@ -20,13 +20,21 @@ import {
 } from "@culmen/core";
 import {
   arrangeSteps,
+  boxStyle,
+  firstWalkthroughRoom,
+  isNarrowRoom,
+  isTooSmallToRead,
   readingTime,
   stagesOf,
   stageCards,
   stepLinks,
+  travelAlong,
   uniqueSteps,
-  zoomToFit,
-  type Box,
+  walkthroughAnswerTime,
+  walkthroughCamera,
+  walkthroughScreens,
+  walkthroughStageCard,
+  walkthroughTravelTime,
   type FlowStep,
   type LinkPlace,
   type StageCard,
@@ -72,44 +80,7 @@ interface StepMove {
   link?: string;
 }
 
-const screens = {
-  portrait: { width: 320, height: 456 },
-  landscape: { width: 640, height: 448 },
-} as const;
-
-const stageCard = { width: 320, height: 300 };
-const narrow = 640;
-const tooSmall = 0.3;
-const travelTime = 1_200;
-const answerTime = 5_000;
-
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const placed = ({ x, y, width, height }: Box) => ({
-  transform: `translate(${x}px,${y}px)`,
-  width: `${width}px`,
-  height: `${height}px`,
-});
-
-const travel = (element: HTMLElement, { points }: LinkPlace) => {
-  const lengths = points.map((point, index) => {
-    const before = points[index - 1] ?? point;
-    return Math.hypot(point[0] - before[0], point[1] - before[1]);
-  });
-  const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
-  let done = 0;
-  return element.animate(
-    points.map(([x, y], index) => {
-      done += lengths[index]!;
-      return {
-        transform: `translate(${x}px,${y}px) translate(-50%,-50%)`,
-        opacity: 1,
-        offset: Math.min(1, done / total),
-      };
-    }),
-    { duration: travelTime, easing: "ease-in-out" },
-  );
-};
 
 export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkthroughProps<T>) {
   const { t, locale } = useMessages(flowWalkthroughMessages);
@@ -133,7 +104,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
   let traveler!: HTMLSpanElement;
   let play!: HTMLButtonElement;
 
-  const [room, setRoom] = createSignal({ width: 1200, height: 560 });
+  const [room, setRoom] = createSignal(firstWalkthroughRoom);
   const [ownStep, setOwnStep] = createSignal(untrack(() => props.defaultStep ?? null));
   const [trail, setTrail] = createSignal<readonly string[]>([]);
   const [playing, setPlaying] = createSignal(false);
@@ -153,12 +124,14 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
   const currentId = createMemo(() => current()?.id ?? null);
   const stages = createMemo(() => stagesOf(steps()));
   const stage = createMemo(() => stages().find((name) => name === ownStage()) ?? null);
-  const isNarrow = createMemo(() => room().width < narrow);
-  const options = () => ({ screen: screens[merged.shape], room: room(), down: isNarrow() });
+  const isNarrow = createMemo(() => isNarrowRoom(room()));
+  const options = () => ({
+    screen: walkthroughScreens[merged.shape],
+    room: room(),
+    down: isNarrow(),
+  });
   const whole = createMemo(() => arrangeSteps(steps(), options()));
-  const overviewZoom = (flow: { width: number; height: number }) =>
-    zoomToFit(flow, isNarrow() ? { ...room(), height: Infinity } : room());
-  const isLong = createMemo(() => stages().length > 1 && overviewZoom(whole()) < tooSmall);
+  const isLong = createMemo(() => stages().length > 1 && isTooSmallToRead(whole(), room()));
   const isOverview = createMemo(() => currentId() === null && stage() === null);
   const inStages = createMemo(() => isOverview() && isLong() && (asked() ?? "stages") === "stages");
   const cards = createMemo(
@@ -169,33 +142,16 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
   );
   const flow = createMemo(() =>
     inStages()
-      ? arrangeSteps(shown(), { ...options(), screen: stageCard, leastZoom: 0.5 })
+      ? arrangeSteps(shown(), { ...options(), screen: walkthroughStageCard, leastZoom: 0.5 })
       : whole(),
   );
   const links = createMemo(() => Map.groupBy(stepLinks(shown()), ({ from }) => from));
   const next = createMemo(() => links().get(currentId() ?? "") ?? []);
   const places = createMemo(() => new Map(flow().steps.map((place) => [place.id, place])));
 
-  const camera = createMemo(() => {
-    const { width, height } = room();
-    const step = places().get(currentId() ?? "");
-    const near = step ?? flow().stages.find((place) => place.stage === stage());
-    if (!near) {
-      const zoom = overviewZoom(flow());
-      return {
-        zoom,
-        x: (width - flow().width * zoom) / 2,
-        y: Math.max(0, (height - flow().height * zoom) / 2),
-      };
-    }
-    const above = step ? 36 : 0;
-    const zoom = zoomToFit(near, { width: width - 32, height: height - 40 - 2 * above });
-    return {
-      zoom,
-      x: width / 2 - (near.x + near.width / 2) * zoom,
-      y: (height + above) / 2 - (near.y + near.height / 2) * zoom,
-    };
-  });
+  const camera = createMemo(() =>
+    walkthroughCamera(flow(), room(), { step: currentId(), stage: stage() }),
+  );
 
   onSettled(() => {
     let frame = 0;
@@ -257,15 +213,15 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
   createEffect(lit, (link) => {
     const line = link !== null && flow().links.find((each) => each.id === link);
     if (!line || isStill()) return;
-    const animation = travel(traveler, line);
-    const timer = setTimeout(() => setLit(null), travelTime);
+    const animation = travelAlong(traveler, line);
+    const timer = setTimeout(() => setLit(null), walkthroughTravelTime);
     return () => {
       clearTimeout(timer);
       animation.cancel();
     };
   });
 
-  const stopLater = () => setTimeout(() => setPlaying(false), answerTime);
+  const stopLater = () => setTimeout(() => setPlaying(false), walkthroughAnswerTime);
 
   createEffect(
     () => ({ isOn: playing(), step: current(), ways: next() }),
@@ -400,7 +356,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
           <Show when={!inStages()}>
             <For each={flow().stages} keyed={(place) => place.stage}>
               {(place) => (
-                <div class="culmen-flow-walkthrough__stage" style={placed(place())}>
+                <div class="culmen-flow-walkthrough__stage" style={boxStyle(place())}>
                   <span class="culmen-flow-walkthrough__stage-name">{place().stage}</span>
                   <Show when={isOverview()}>
                     <button
@@ -431,7 +387,7 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
               {(step, index) => (
                 <li
                   class="culmen-flow-walkthrough__step"
-                  style={placed(places().get(step().id)!)}
+                  style={boxStyle(places().get(step().id)!)}
                   aria-current={currentId() === step().id ? "step" : undefined}
                   data-current={currentId() === step().id ? "" : undefined}
                   data-quiet={isAside(step()) ? "" : undefined}

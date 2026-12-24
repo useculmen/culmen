@@ -1,12 +1,10 @@
 import { flowCanvasMessages } from "@culmen/core";
-import type { AddRequest } from "@culmen/core/engines/canvas";
+import { flowMoves, type AddTarget, type FlowMenuPlace } from "@culmen/core/engines/canvas";
 import type { IconSource } from "@culmen/icons";
 import { createMenuController } from "@ui-sdk/core/menu";
 import { createEffect, For, Show } from "solid-js";
 import { useMessages } from "../locale/locale.tsx";
 import { Menu } from "../menu/menu.tsx";
-
-export type AddTarget = Omit<AddRequest, "kind" | "label">;
 
 export interface MenuKind {
   id: string;
@@ -14,41 +12,17 @@ export interface MenuKind {
   icon?: IconSource;
 }
 
-interface MenuLink {
-  id: string;
-  node: string;
-  way: "from" | "to";
-}
-
-export type FlowMenuPlace = { anchor: HTMLElement | { x: number; y: number } } & (
-  | { type: "add"; target: AddTarget; title: string }
-  | { type: "link"; link: string; target: AddTarget }
-  | {
-      type: "node";
-      node: string;
-      outputs: readonly { id: string; label: string; target: AddTarget; connects: boolean }[];
-      links: readonly MenuLink[];
-    }
-);
-
 export interface FlowCanvasMenuProps {
   place: FlowMenuPlace;
   kindsFor: (target: AddTarget) => readonly MenuKind[];
   onAdd: (kind: string, target: AddTarget, event: Event) => void;
   onConnect: (node: string, output: string) => void;
   onDisconnect: (link: string, event: Event) => void;
-  onMove: (node: string, x: -1 | 0 | 1, y: -1 | 0 | 1, event: Event) => void;
+  onMove: (node: string, x: number, y: number, event: Event) => void;
   onRemove: (node: string, event: Event) => void;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
 }
-
-const directions = [
-  ["flowCanvas.moveLeft", -1, 0],
-  ["flowCanvas.moveRight", 1, 0],
-  ["flowCanvas.moveUp", 0, -1],
-  ["flowCanvas.moveDown", 0, 1],
-] as const;
 
 export function FlowCanvasMenu(props: FlowCanvasMenuProps) {
   const { t } = useMessages(flowCanvasMessages);
@@ -158,7 +132,7 @@ export function FlowCanvasMenu(props: FlowCanvasMenuProps) {
                 <Menu.Sub>
                   <Menu.SubTrigger>{t("flowCanvas.move")}</Menu.SubTrigger>
                   <Menu.SubContent>
-                    <For each={directions}>
+                    <For each={flowMoves}>
                       {([label, x, y]) => (
                         <Menu.Item
                           closeOnSelect={false}

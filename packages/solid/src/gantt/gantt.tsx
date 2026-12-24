@@ -15,27 +15,40 @@ import {
 import { Dynamic, type JSX } from "@solidjs/web";
 import { attributeChange, createChange, ganttMessages, type ChangeDetails } from "@culmen/core";
 import {
-  createWorkDays,
-  dateOfDay,
+  activeGanttCell,
+  createGanttKeys,
+  createGanttText,
+  createTaskMoves,
   dayOf,
+  daysInWindow,
+  firstGanttWindow,
+  focusGanttCell,
   freeDays,
+  ganttCell,
+  ganttColumns,
   ganttDaySize,
+  ganttLinks,
   ganttRange,
   ganttRowSize,
   ganttScales,
   ganttTicks,
-  linkPath,
-  nextCell,
-  planTasks,
+  ganttWindow,
+  isLate,
+  rowsInWindow,
+  scrollByDays,
+  scrollToDay,
   shownTasks,
+  visibleTask,
+  waitsOf,
   type DaySpan,
   type GanttChangeDetails,
+  type GanttColumn,
+  type GanttPlace,
   type GanttScale,
   type GanttTask,
   type PlannedTask,
+  type TaskBlock,
   type TaskMoveRequest,
-  type TaskMoveResult,
-  type TaskPlan,
   type Weekday,
   type WorkCalendar,
 } from "@culmen/core/engines/time";
@@ -81,16 +94,8 @@ export interface GanttProps<T extends GanttTask> extends Omit<
   children?: (task: T, popover: { close: () => void }) => JSX.Element;
 }
 
-const columns = ["task", "dates", "waitsFor", "timeline"] as const;
-
-type Column = (typeof columns)[number];
-
 const layer = "bars";
 const track = "all";
-const overscan = 10;
-const still: SpanShift = { across: 0, start: 0, end: 0 };
-
-const unit = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 
 const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
   one.length === other.length && one.every((entry, index) => entry === other[index]);
@@ -172,78 +177,18 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   const collapsed = createMemo(() => new Set(props.collapsed ?? ownCollapsed()));
   const today = createMemo(() => dayOf((props.now ?? clock() ?? "").slice(0, 10)));
 
-  const work = createMemo(() => createWorkDays(merged.calendar));
-  const plan = createMemo(() => planTasks(tasks(), merged.calendar));
+  const moves = createMemo(() => createTaskMoves(tasks(), merged.calendar));
+  const plan = () => moves().plan;
+  const words = createMemo(() => createGanttText(t, locale()));
   const canMove = (task: T) =>
     typeof merged.editable === "function" ? merged.editable(task) : merged.editable;
 
   const [pending, setPending] = createSignal<TaskMoveRequest | null>(null);
-  const [problem, setProblem] = createSignal<{ task: string; by: readonly string[] } | null>(null);
-
-  const requestOf = (task: string, { start, end }: SpanShift): TaskMoveRequest | undefined => {
-    const span = plan().row(task)?.span;
-    if (!span) return undefined;
-    const { milestone, children } = plan().row(task)!;
-    if (milestone || children.length > 0 || (start === 0 && end === 0))
-      return { task, start: dateOfDay(span.start + start) };
-    return {
-      task,
-      ...(start !== 0 && { start: dateOfDay(span.start + start) }),
-      end: dateOfDay(span.end - 1 + end),
-    };
-  };
-  let lastMove: { plan: TaskPlan<T>; key: string; result: TaskMoveResult<T> | undefined } | null =
-    null;
-  const moveOf = (request: TaskMoveRequest | undefined) => {
-    const current = plan();
-    if (!request) return undefined;
-    const key = [request.task, request.start, request.end].join(" ");
-    if (lastMove?.plan !== current || lastMove.key !== key)
-      lastMove = { plan: current, key, result: current.move(request) };
-    return lastMove.result;
-  };
-  const movedPlans = new WeakMap<readonly T[], TaskPlan<T>>();
-  const movedPlan = (moved: T[]) => {
-    const known = movedPlans.get(moved);
-    if (known) return known;
-    const next = planTasks(moved, merged.calendar);
-    movedPlans.set(moved, next);
-    return next;
-  };
-  const under = (task: string): Set<string> => {
-    const all = new Set([task]);
-    for (const entry of all) for (const child of plan().row(entry)?.children ?? []) all.add(child);
-    return all;
-  };
-  const othersIn = (request: TaskMoveRequest) => {
-    const result = moveOf(request);
-    if (result?.status !== "moved") return [];
-    const own = under(request.task);
-    return result.move.changes.map(({ task }) => task).filter((task) => !own.has(task));
-  };
-
-  const names = (ids: readonly string[]) => {
-    const labels = ids.map((task) => plan().row(task)?.task.label ?? task);
-    return labels.length <= 3
-      ? new Intl.ListFormat(locale()).format(labels)
-      : t("gantt.others", {
-          names: labels.slice(0, 2).join(", "),
-          count: labels.length - 2,
-        });
-  };
-  const dates = createMemo(
-    () => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }),
-  );
-  const when = (span: DaySpan | undefined) =>
-    span
-      ? dates().formatRange(span.start * 86_400_000, (span.end - 1) * 86_400_000)
-      : t("gantt.noDates");
-  const blocked = ({ task, by }: { task: string; by: readonly string[] }) =>
-    t("gantt.blocked", { task: plan().row(task)?.task.label ?? task, tasks: names(by) });
+  const [problem, setProblem] = createSignal<TaskBlock | null>(null);
 
   type Answer = "moved" | "same" | "refused" | "blocked" | "asks";
   const apply = (request: TaskMoveRequest, details: ChangeDetails): Answer => {
-    const result = moveOf(request);
+    const result = moves().result(request);
     if (!result) return "same";
     if (result.status === "blocked") return "blocked";
     const attributed = Object.defineProperty(attributeChange(details), "move", {
@@ -256,7 +201,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     return "moved";
   };
   const change = (request: TaskMoveRequest, details: ChangeDetails): Answer => {
-    if (othersIn(request).length === 0) return apply(request, details);
+    if (moves().others(request).length === 0) return apply(request, details);
     setPending(request);
     return "asks";
   };
@@ -280,69 +225,25 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     layerOf: (task: string): string | undefined => (plan().row(task)?.span ? layer : undefined),
     fit: (task: string, shift: SpanShift, from: SpanShift, by: MovingSpan["by"]) => {
       const row = plan().row(task);
-      if (!row?.span || !canMove(row.task) || saving()?.from === tasks()) return undefined;
-      if (shift.start === 0 && shift.end === 0) {
+      if (!row || !canMove(row.task) || saving()?.from === tasks()) return undefined;
+      const fitted = moves().fit(task, shift, from, by);
+      if (!fitted) return undefined;
+      if ("shift" in fitted) {
         setProblem(null);
-        return still;
+        return fitted.shift;
       }
-      const resizes = by === "key" ? shift.start === from.start : shift.start !== shift.end;
-      if (resizes && (row.milestone || row.children.length > 0)) return undefined;
-      const outcome = (at: SpanShift) => {
-        const result = moveOf(requestOf(task, at));
-        return result?.status === "moved" ? JSON.stringify(result.move.changes) : "";
-      };
-      const step = Math.sign(shift.start - from.start || shift.end - from.end);
-      const before = by === "key" ? outcome(from) : undefined;
-      const { span } = row;
-      const kept = by === "key" ? from : still;
-      const length = Math.max(work().between(span.start + kept.start, span.end + kept.end), 1);
-      const place = (at: SpanShift): SpanShift => {
-        if (resizes || row.milestone || row.children.length > 0) return { ...at, across: 0 };
-        const wanted = span.start + at.start;
-        const start =
-          by === "key" && step < 0 ? work().onOrBefore(wanted) : work().onOrAfter(wanted);
-        return {
-          across: 0,
-          start: start - span.start,
-          end: work().endAfter(start, length) - span.end,
-        };
-      };
-      let next = place(shift);
-      for (let tries = 0; tries < 31; tries += 1) {
-        if (span.start + next.start >= span.end + next.end) return undefined;
-        const result = moveOf(requestOf(task, next));
-        if (result?.status === "blocked") {
-          const reason = { task, by: result.by };
-          setProblem(reason);
-          if (by === "key") announce(blocked(reason), { priority: "assertive" });
-          return undefined;
-        }
-        if (before === undefined || outcome(next) !== before) break;
-        next = place({
-          across: 0,
-          start: next.start + (resizes ? 0 : step),
-          end: next.end + step,
-        });
-      }
-      setProblem(null);
-      return next;
+      setProblem(fitted.blocked);
+      if (by === "key")
+        announce(words().blocked(plan(), fitted.blocked), { priority: "assertive" });
+      return undefined;
     },
     shift: (task: string, shift: SpanShift, details: ChangeDetails) => {
-      const request = requestOf(task, shift);
+      const request = moves().request(task, shift);
       const answer = request ? change(request, details) : "same";
       return answer === "asks" ? ("asks" as const) : answer === "moved";
     },
-    message: (type: "grab" | "move" | "drop" | "cancel", task: string, shift: SpanShift) => {
-      const request = requestOf(task, shift);
-      const result = moveOf(request);
-      const next = result?.status === "moved" ? movedPlan(result.tasks) : plan();
-      const text = t(`gantt.${type}`, {
-        task: plan().row(task)?.task.label ?? task,
-        when: when(next.row(task)?.span),
-      });
-      const others = type === "move" && request ? othersIn(request) : [];
-      return others.length > 0 ? `${text} ${t("gantt.alsoMoves", { tasks: names(others) })}` : text;
-    },
+    message: (type: "grab" | "move" | "drop" | "cancel", task: string, shift: SpanShift) =>
+      words().spoken(type, moves(), task, moves().request(task, shift)),
   }));
   const { slot: useSlot, api } = gantt;
 
@@ -356,31 +257,11 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   );
   const previewed = createMemo((): TaskMoveRequest | undefined => {
     const current = moving();
-    if (current) return requestOf(current.id, current.shift);
+    if (current) return moves().request(current.id, current.shift);
     const saved = saving();
     return pending() ?? (saved?.from === tasks() ? saved.request : undefined);
   });
-  const preview = createMemo(() => {
-    const request = previewed();
-    const result = moveOf(request);
-    if (!request || result?.status !== "moved") return undefined;
-    const next = movedPlan(result.tasks);
-    const changed = new Set<string>();
-    for (const { task } of result.move.changes) {
-      let at: string | undefined = task;
-      while (at !== undefined && !changed.has(at)) {
-        changed.add(at);
-        at = plan().row(at)?.task.parent;
-      }
-    }
-    return {
-      task: request.task,
-      others: othersIn(request),
-      moves: result.move.changes.map(({ task }) => task),
-      changed,
-      plan: next,
-    };
-  });
+  const preview = createMemo(() => moves().preview(previewed()));
   const stretch = createMemo(
     (before: DaySpan | undefined) => {
       const current = moving();
@@ -409,114 +290,59 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   const rowIds = createMemo(() => rows().map(({ task }) => task.id), { equals: sameList });
   const indexOf = createMemo(() => new Map(rowIds().map((task, index) => [task, index])));
 
-  const [activeCell, setActiveCell] = createSignal<{ task: string; column: Column } | null>(null);
+  const [activeCell, setActiveCell] = createSignal<{ task: string; column: GanttColumn } | null>(
+    null,
+  );
   const active = createMemo(
-    (before: { task: string; column: Column; at: number } | undefined) => {
-      const current = activeCell();
-      const column = current?.column ?? "task";
-      let task = current?.task;
-      while (task !== undefined && !indexOf().has(task)) task = plan().row(task)?.task.parent;
-      task ??=
-        before && indexOf().has(before.task)
-          ? before.task
-          : rowIds()[Math.min(before?.at ?? 0, rowIds().length - 1)];
-      return task === undefined ? undefined : { task, column, at: indexOf().get(task)! };
-    },
+    (before: GanttPlace | undefined) => activeGanttCell(plan(), indexOf(), activeCell(), before),
     {
       equals: (one, other) =>
         one?.task === other?.task && one?.column === other?.column && one?.at === other?.at,
     },
   );
 
-  const [firstRow, setFirstRow] = createSignal(0);
-  const [rowCount, setRowCount] = createSignal(30);
-  const [days, setDays] = createSignal<DaySpan>({ start: 0, end: 90 }, { equals: sameSpan });
+  const [firstRow, setFirstRow] = createSignal(firstGanttWindow.firstRow);
+  const [rowCount, setRowCount] = createSignal(firstGanttWindow.rowCount);
+  const [days, setDays] = createSignal<DaySpan>(firstGanttWindow.days, { equals: sameSpan });
   let seen = { top: 0, left: 0 };
   const look = () => {
-    if (!viewport || viewport.clientWidth === 0) return;
-    const row = ganttRowSize * unit();
-    const day = ganttDaySize[untrack(scale)] * unit();
-    const { scrollTop, scrollLeft, clientHeight, clientWidth } = viewport;
-    seen = { top: scrollTop, left: scrollLeft };
-    const part = Math.ceil(clientWidth / day / 56) * 28;
-    const from = Math.floor(Math.abs(scrollLeft) / day / part) * part;
-    setFirstRow(Math.max(Math.floor(scrollTop / row / overscan) * overscan - overscan, 0));
-    setRowCount((Math.ceil(clientHeight / row / overscan) + 3) * overscan);
-    setDays({ start: from - part, end: from + part * 4 });
+    const view = ganttWindow(viewport, untrack(scale));
+    if (!viewport || !view) return;
+    seen = { top: viewport.scrollTop, left: viewport.scrollLeft };
+    setFirstRow(view.firstRow);
+    setRowCount(view.rowCount);
+    setDays(view.days);
   };
   const windowIds = createMemo(
-    () => {
-      const shown = rowIds().slice(firstRow(), firstRow() + rowCount());
-      const current = active();
-      if (!current || shown.includes(current.task)) return shown;
-      return current.at < firstRow() ? [current.task, ...shown] : [...shown, current.task];
-    },
+    () => rowsInWindow(rowIds(), { firstRow: firstRow(), rowCount: rowCount() }, active()),
     { equals: sameList },
   );
   createEffect(windowIds, () => {
     if (viewport?.contains(document.activeElement)) viewport.scrollTo(seen);
   });
-  const within = createMemo(
-    () => ({
-      start: Math.min(Math.max(range().start + days().start, range().start), range().end),
-      end: Math.min(range().start + days().end, range().end),
-    }),
-    { equals: sameSpan },
-  );
+  const within = createMemo(() => daysInWindow(range(), days()), { equals: sameSpan });
   const ticks = createMemo(() =>
     ganttTicks(within(), scale(), { locale: locale(), weekStartsOn: merged.weekStartsOn }),
   );
-  const free = createMemo(() => (scale() === "month" ? [] : freeDays(within(), work().works)));
+  const free = createMemo(() => (scale() === "month" ? [] : freeDays(within(), moves().works)));
 
-  const visibleOf = (task: string) => {
-    let at: string | undefined = task;
-    while (at !== undefined && !indexOf().has(at)) at = plan().row(at)?.task.parent;
-    return at;
-  };
-  const links = createMemo(() => {
-    const found = new Map<string, { d: string; early: boolean }>();
-    const first = firstRow();
-    const last = first + rowCount();
-    for (const { task } of plan().rows) {
-      if (!task.waitsFor?.length) continue;
-      const to = visibleOf(task.id);
-      for (const from of task.waitsFor) {
-        const start = plan().row(from) && visibleOf(from);
-        if (to === undefined || start === undefined || start === to) continue;
-        const [one, two] = [indexOf().get(start)!, indexOf().get(to)!];
-        if (Math.max(one, two) < first || Math.min(one, two) > last) continue;
-        const [before, after] = [shownPlan().row(start), shownPlan().row(to)];
-        if (!before?.span || !after?.span) continue;
-        found.set(`${start} ${to}`, {
-          early: shownPlan().row(task.id)!.startsBeforeEndOf.includes(from),
-          d: linkPath(
-            { row: one, span: before.span, milestone: before.milestone },
-            { row: two, span: after.span, milestone: after.milestone },
-            scale(),
-            range().start,
-          ),
-        });
-      }
-    }
-    return found;
-  });
+  const visibleOf = (task: string) => visibleTask(plan(), indexOf(), task);
+  const links = createMemo(() =>
+    ganttLinks(
+      plan(),
+      shownPlan(),
+      indexOf(),
+      { firstRow: firstRow(), rowCount: rowCount() },
+      scale(),
+      range().start,
+    ),
+  );
   const linkIds = createMemo(() => [...links().keys()], { equals: sameList });
 
-  const cell = (task: string, column: Column) =>
-    [...(root?.querySelectorAll<HTMLElement>(".culmen-gantt__row") ?? [])]
-      .find((row) => row.dataset["task"] === task)
-      ?.querySelector<HTMLElement>(`[data-column="${column}"]`) ?? undefined;
-  const focusCell = (task: string, column: Column) => {
+  const cell = (task: string, column: GanttColumn) => ganttCell(root, task, column);
+  const focusCell = (task: string, column: GanttColumn) => {
     setActiveCell({ task, column });
-    queueMicrotask(() => {
-      const target = cell(task, column);
-      target?.focus({ preventScroll: true });
-      reveal(target, column);
-    });
-  };
-  const reveal = (target: HTMLElement | undefined, column: Column) => {
-    const bar = column === "timeline" && target?.querySelector(".culmen-gantt__bar");
-    (bar || target)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    queueMicrotask(() => focusGanttCell(root, task, column));
   };
   let focusWithin = false;
   createEffect(
@@ -540,27 +366,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     if (!details.canceled) setOwnScale(next);
   };
 
-  const visits: string[] = [];
-  const goTo = (task: string, from: string) => {
-    const target = visibleOf(task);
-    if (target === undefined) return;
-    visits.push(from);
-    focusCell(target, "task");
-  };
-
   let visiting: string | undefined;
-  const endFrom = ({ span }: PlannedTask<T>, from: string) => {
-    const day = dayOf(from);
-    if (!span || day === undefined || day === span.start) return undefined;
-    const length = Math.max(work().between(span.start, span.end), 1);
-    return dateOfDay(work().endAfter(work().onOrAfter(day), length) - 1);
-  };
-
-  const workday = (date: string, side: "start" | "end") => {
-    const day = dayOf(date);
-    if (day === undefined) return date;
-    return dateOfDay(side === "start" ? work().onOrAfter(day) : work().onOrBefore(day));
-  };
 
   const [opened, setOpened] = createSignal<string | null>(null);
   const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
@@ -580,94 +386,26 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     );
   };
 
-  let typed = { text: "", at: 0 };
-  const find = (key: string, from: string) => {
-    typed = {
-      text: performance.now() - typed.at < 700 ? typed.text + key : key,
-      at: performance.now(),
-    };
-    const all = rows();
-    const at = indexOf().get(from) ?? 0;
-    const offset = typed.text.length === 1 ? 1 : 0;
-    for (let step = offset; step < all.length + offset; step += 1) {
-      const { task } = all[(at + step) % all.length]!;
-      if (task.label.toLocaleLowerCase().startsWith(typed.text.toLocaleLowerCase())) return task.id;
-    }
-    return undefined;
-  };
-
-  const keydown = (event: KeyboardEvent, task: string, column: Column) => {
-    const target = event.currentTarget as HTMLElement;
-    if (event.target !== target) return;
-    if (event.repeat && (event.key === " " || event.key === "Enter")) return event.preventDefault();
-    if (column === "timeline" && api.keydown(event, task, target)) return;
-    if (event.altKey || (event.metaKey && event.key !== "Home" && event.key !== "End")) return;
-    const done = () => {
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    const row = plan().row(task)!;
-    const parent = row.children.length > 0;
-    const rtl = getComputedStyle(target).direction === "rtl";
-    const key =
-      rtl && event.key === "ArrowLeft"
-        ? "ArrowRight"
-        : rtl && event.key === "ArrowRight"
-          ? "ArrowLeft"
-          : event.key;
-    if (key === "Enter") {
-      done();
-      const waits = waitsOf(row);
-      if (column === "waitsFor" && waits.length === 1) return goTo(waits[0]!, task);
-      return open(task, target, createChange("press", { source: "keyboard", event }));
-    }
-    if (key === " ") {
-      done();
-      if (column === "timeline") api.hold(task);
-      else if (parent) toggle(task, createChange("toggle-key", { source: "keyboard", event }));
-      return;
-    }
-    if (key === "Backspace") {
-      const back = visits.pop();
-      if (back !== undefined && indexOf().has(back)) {
-        done();
-        focusCell(back, "waitsFor");
-      }
-      return;
-    }
-    if (column === "task" && parent) {
-      const isClosed = collapsed().has(task);
-      if ((key === "ArrowRight" && isClosed) || (key === "ArrowLeft" && !isClosed)) {
-        done();
-        return toggle(task, createChange("toggle-key", { source: "keyboard", event }));
-      }
-    }
-    if (column === "task" && key === "ArrowLeft" && row.task.parent !== undefined) {
-      done();
-      const above = visibleOf(row.task.parent);
-      return above === undefined ? undefined : focusCell(above, "task");
-    }
-    const shown = columns.filter((entry) => (cell(task, entry)?.offsetWidth ?? 0) > 0);
-    const next = nextCell({ row: indexOf().get(task)!, column: shown.indexOf(column) }, key, {
-      rows: rowIds().length,
-      columns: shown.length,
-      page: Math.max(Math.floor((viewport?.clientHeight ?? 0) / (ganttRowSize * unit())) - 2, 1),
-      jump: event.ctrlKey || event.metaKey,
-    });
-    if (next) {
-      done();
-      return focusCell(rowIds()[next.row]!, shown[next.column]!);
-    }
-    if (event.key.length === 1 && !event.ctrlKey) {
-      const match = find(event.key, task);
-      if (match === undefined) return;
-      done();
-      focusCell(match, column);
-    }
-  };
+  const keys = createGanttKeys({
+    move: (event, task, target) => api.keydown(event, task, target),
+    hold: (task) => api.hold(task),
+    root: () => root,
+    viewport: () => viewport,
+    plan,
+    rows,
+    shown: indexOf,
+    isCollapsed: (task) => collapsed().has(task),
+    toggle: (task, event) =>
+      toggle(task, createChange("toggle-key", { source: "keyboard", event })),
+    open: (task, target, event) =>
+      open(task, target, createChange("press", { source: "keyboard", event })),
+    focus: focusCell,
+  });
 
   const announceBack = ({ task, span }: PlannedTask<T>) =>
-    announce(t("gantt.cancel", { task: task.label, when: when(span) }), { priority: "assertive" });
+    announce(t("gantt.cancel", { task: task.label, when: words().when(span) }), {
+      priority: "assertive",
+    });
   const answer = (confirmed: boolean, event: MouseEvent | KeyboardEvent) => {
     const request = pending();
     setPending(null);
@@ -687,7 +425,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     const row = plan().row(request.task);
     if (!row) return;
     if (moved)
-      announce(t("gantt.drop", { task: row.task.label, when: when(next) }), {
+      announce(t("gantt.drop", { task: row.task.label, when: words().when(next) }), {
         priority: "assertive",
       });
     else announceBack(row);
@@ -714,20 +452,13 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
 
   const showToday = () => {
     const at = today();
-    if (at === undefined || !viewport) return;
-    const day = ganttDaySize[scale()] * unit();
-    const across = Math.max((at - range().start) * day - viewport.clientWidth / 4, 0);
-    viewport.scrollTo({
-      left: getComputedStyle(viewport).direction === "rtl" ? -across : across,
-    });
+    if (at !== undefined && viewport) scrollToDay(viewport, at - range().start, scale());
   };
   createEffect(
-    () => ({ start: range().start, size: ganttDaySize[scale()] }),
-    ({ start, size }, before) => {
-      if (before && viewport && before.size === size) {
-        const by = (before.start - start) * size * unit();
-        viewport.scrollLeft += getComputedStyle(viewport).direction === "rtl" ? -by : by;
-      }
+    () => ({ start: range().start, scale: scale() }),
+    ({ start, scale: size }, before) => {
+      if (before && viewport && before.scale === size)
+        scrollByDays(viewport, before.start - start, size);
       look();
     },
   );
@@ -764,7 +495,9 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
           "--size": bar.row.span!.end - bar.row.span!.start,
         }}
         data-kind={bar.row.milestone ? "milestone" : bar.row.children.length > 0 ? "group" : "task"}
-        data-tone={bar.row.startsBeforeEndOf.length > 0 || late(bar.row) ? "danger" : undefined}
+        data-tone={
+          bar.row.startsBeforeEndOf.length > 0 || isLate(bar.row, today()) ? "danger" : undefined
+        }
         data-critical={merged.critical && bar.row.critical ? "" : undefined}
         data-changed={preview()?.changed.has(bar.task) ? "" : undefined}
         onClick={(event) => {
@@ -784,41 +517,8 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     );
   };
 
-  const late = (row: PlannedTask<T>) => {
-    const at = today();
-    return (
-      at !== undefined &&
-      row.span !== undefined &&
-      row.children.length === 0 &&
-      row.span.end <= at &&
-      (row.task.progress ?? 0) < 100
-    );
-  };
-  const note = (row: PlannedTask<T>) => {
-    if (!row.span) return t("gantt.noDates");
-    const done = row.task.progress;
-    const slack = row.slack ?? 0;
-    return [
-      row.startsBeforeEndOf.length > 0 && t("gantt.early", { tasks: names(row.startsBeforeEndOf) }),
-      late(row) && t("gantt.late"),
-      done !== undefined &&
-        t("gantt.done", {
-          percent: new Intl.NumberFormat(locale(), { style: "percent" }).format(done / 100),
-        }),
-      slack > 0 ? t("gantt.spare", { count: slack }) : t("gantt.critical"),
-    ]
-      .filter(Boolean)
-      .join(", ");
-  };
-
-  const waitsOf = (row: PlannedTask<T>) =>
-    row.task.waitsFor?.filter((entry) => plan().row(entry)) ?? [];
-  const brief = (row: PlannedTask<T>) => {
-    const waits = waitsOf(row);
-    return `${[when(row.span), waits.length > 0 && t("gantt.after", { tasks: names(waits) })]
-      .filter(Boolean)
-      .join(", ")}, `;
-  };
+  const note = (row: PlannedTask<T>) => words().note(plan(), row, isLate(row, today()));
+  const when = (span: DaySpan | undefined) => words().when(span);
 
   const Row = (item: { id: string }) => {
     const row = createMemo(() => shownPlan().row(item.id), { equals: sameRow });
@@ -833,17 +533,17 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
       active()?.task === item.id ? active()!.column : undefined,
     );
     const closed = createMemo(() => collapsed().has(item.id));
-    const waits = createMemo(
-      () => row()?.task.waitsFor?.filter((entry) => plan().row(entry)) ?? [],
-      { equals: sameList },
-    );
-    const cellProps = (column: Column) => ({
+    const waits = createMemo(() => (row() ? waitsOf(plan(), row()!).map((task) => task.id) : []), {
+      equals: sameList,
+    });
+    const cellProps = (column: GanttColumn) => ({
       class: "culmen-gantt__cell",
       "data-column": column,
       get tabindex() {
         return activeColumn() === column ? 0 : -1;
       },
-      onKeyDown: (event: KeyboardEvent) => keydown(event, item.id, column),
+      onKeyDown: (event: KeyboardEvent) =>
+        keys.keydown(event, event.currentTarget as HTMLElement, item.id, column),
       onFocus: () => setActiveCell({ task: item.id, column }),
     });
     return (
@@ -890,7 +590,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                 {(entry, index) => (
                   <>
                     {index() > 0 ? ", " : ""}
-                    <span class="culmen-gantt__link" onClick={() => goTo(entry, item.id)}>
+                    <span class="culmen-gantt__link" onClick={() => keys.goTo(entry, item.id)}>
                       {plan().row(entry)?.task.label}
                     </span>
                   </>
@@ -898,7 +598,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               </For>
             </div>
             <div {...cellProps("timeline")} role="gridcell" onFocusOut={() => api.release()}>
-              <span class="culmen-gantt__brief">{brief(shown())}</span>
+              <span class="culmen-gantt__brief">{words().brief(plan(), shown(), waits())}</span>
               <span class="culmen-gantt__note">
                 {[
                   ghost()
@@ -959,17 +659,13 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   const chart = useSlot("track", () => ({ value: trackKey(layer, track) }));
   const status = () => {
     const reason = problem();
-    if (reason) return blocked(reason);
+    if (reason) return words().blocked(plan(), reason);
     const current = preview();
     if (!current || current.others.length === 0 || (saving() && !pending() && !moving()))
       return undefined;
     return pending()
-      ? t("gantt.question", {
-          task: plan().row(current.task)!.task.label,
-          when: when(current.plan.row(current.task)?.span),
-          tasks: names(current.others),
-        })
-      : t("gantt.alsoMoves", { tasks: names(current.others) });
+      ? words().question(plan(), current)
+      : words().alsoMoves(plan(), current.others);
   };
 
   return (
@@ -1044,7 +740,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
         >
           <div class="culmen-gantt__head" role="rowgroup">
             <div class="culmen-gantt__headings" role="row" aria-rowindex="1">
-              <For each={columns}>
+              <For each={ganttColumns}>
                 {(column) => (
                   <div class="culmen-gantt__heading" role="columnheader" data-column={column}>
                     <span class={column === "timeline" ? "culmen-gantt__note" : undefined}>
@@ -1178,17 +874,13 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                     row={row()}
                     when={when(row().span)}
                     note={note(row())}
-                    waits={waitsOf(row()).map((entry) => ({
-                      id: entry,
-                      label: plan().row(entry)!.task.label,
-                    }))}
+                    waits={waitsOf(plan(), row())}
                     onVisit={(task) => {
-                      visits.push(row().task.id);
-                      visiting = visibleOf(task);
+                      visiting = keys.visit(task, row().task.id);
                       if (visiting !== undefined) setActiveCell({ task: visiting, column: "task" });
                     }}
-                    endFrom={(from) => endFrom(row(), from)}
-                    workday={workday}
+                    endFrom={(from) => moves().endFrom(row().task.id, from)}
+                    workday={(date, side) => moves().workday(date, side)}
                     anchor={anchor()!}
                     returnTo={() => {
                       const visited = visiting !== undefined && cell(visiting, "task");
@@ -1203,9 +895,9 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                         request,
                         createChange("submit", { source: "keyboard", event }),
                       );
-                      const reason = moveOf(request);
+                      const reason = moves().result(request);
                       return result === "blocked" && reason?.status === "blocked"
-                        ? blocked({ task: request.task, by: reason.by })
+                        ? words().blocked(plan(), { task: request.task, by: reason.by })
                         : result === "refused"
                           ? t("gantt.refused")
                           : undefined;

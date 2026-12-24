@@ -14,14 +14,17 @@ import type { Component } from "solid-js";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { attributeChange, flowCanvasMessages, type SpecProps } from "@culmen/core";
 import {
-  flowStep,
   hasPortRows,
+  indexFlow,
+  looseEndTarget,
   portKeyOf,
   sameValue,
+  type AddTarget,
   type Flow,
   type FlowChangeDetails,
   type FlowKind,
   type FlowLink,
+  type FlowMenuPlace,
   type FlowNode,
   type FlowPort,
   type PortSide,
@@ -48,7 +51,7 @@ import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import type { AddTarget, FlowCanvasMenuProps, FlowMenuPlace } from "./flow-canvas-menu.tsx";
+import type { FlowCanvasMenuProps } from "./flow-canvas-menu.tsx";
 
 export type { Flow, FlowChangeDetails, FlowLink, FlowNode, FlowPort, FlowView };
 
@@ -107,12 +110,8 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
     untrack(() => props.defaultFlow ?? { nodes: [], links: [] }),
   );
   const flow = createMemo(() => deep(props.flow ?? own()));
-  const nodes = createMemo(() => new Map(flow().nodes.map((node) => [node.id, node])));
-  const links = createMemo(() => new Map(flow().links.map((link) => [link.id, link])));
-  const kinds = createMemo(() => new Map(merged.kinds.map((kind) => [kind.id, kind])));
-  const incoming = createMemo(() => Map.groupBy(flow().links, (link) => link.to));
-  const outgoing = createMemo(() => Map.groupBy(flow().links, (link) => link.from));
-  const labelOf = (node: string) => nodes().get(node)?.label ?? node;
+  const index = createMemo(() => indexFlow(flow(), merged.kinds));
+  const describe = createMemo(() => index().describe(t, locale()));
 
   const [menu, setMenu] = createSignal<FlowMenuPlace | null>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -155,18 +154,15 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
         defaultView: untrack(() => props.defaultView),
         onViewChange: (view, details) => props.onViewChange?.(view, attributeChange(details)),
         createNode: props.createNode,
-        onLooseEnd: ({ node, output, x, y, event }) =>
+        onLooseEnd: ({ event, ...end }) => {
+          returnTo = handleOf(end.node);
           openMenu({
             type: "add",
             title: t("flowCanvas.add"),
             anchor: { x: event.clientX, y: event.clientY },
-            target: {
-              after: node,
-              output,
-              x: Math.round(x / flowStep) * flowStep,
-              y: Math.round(y / flowStep - 1.5) * flowStep,
-            },
-          }),
+            target: looseEndTarget(end),
+          });
+        },
         message: ({ type, ...values }) =>
           t(
             `flowCanvas.${type}`,
@@ -194,57 +190,22 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
     returnTo = anchor;
     openMenu({ type: "add", anchor, target: {}, title: t("flowCanvas.add") });
   };
-  const openNode = (node: FlowNode, anchor: HTMLElement) => {
+  const openNode = (node: string, anchor: HTMLElement) => {
     returnTo = anchor;
     openMenu({
-      type: "node",
-      node: node.id,
+      ...index().menuOf(node, (output) => api.targetsFrom(node, output).length > 0),
       anchor,
-      outputs: (kinds().get(node.kind)?.outputs ?? []).map((port) => ({
-        id: port.id,
-        label: port.label,
-        target: { after: node.id, output: port.id },
-        connects: api.targetsFrom(node.id, port.id).length > 0,
-      })),
-      links: [
-        ...(incoming().get(node.id) ?? []).map((link) => ({
-          id: link.id,
-          node: labelOf(link.from),
-          way: "from" as const,
-        })),
-        ...(outgoing().get(node.id) ?? []).map((link) => ({
-          id: link.id,
-          node: labelOf(link.to),
-          way: "to" as const,
-        })),
-      ],
     });
   };
   const openLink = (link: string, event: MouseEvent) => {
     if (merged.readOnly || api.connecting.active()) return;
-    returnTo = handleOf(links().get(link)?.from ?? "");
+    returnTo = handleOf(index().links.get(link)?.from ?? "");
     openMenu({
       type: "link",
       link,
       anchor: { x: event.clientX, y: event.clientY },
       target: { on: link },
     });
-  };
-  const list = (names: string[]) =>
-    new Intl.ListFormat(locale() ?? "en", { type: "conjunction" }).format(names);
-  const linksOf = (node: string) => {
-    const from = (incoming().get(node) ?? []).map((link) => labelOf(link.from));
-    const outputs = kinds().get(nodes().get(node)?.kind ?? "")?.outputs ?? [];
-    const to = (outgoing().get(node) ?? []).map((link) => {
-      const port = outputs.find((output) => output.id === (link.output ?? outputs[0]?.id));
-      return outputs.length > 1 && port
-        ? t("flowCanvas.portTo", { node: labelOf(link.to), port: port.label })
-        : labelOf(link.to);
-    });
-    return [
-      from.length > 0 && t("flowCanvas.linkedFrom", { nodes: list(from) }),
-      to.length > 0 && t("flowCanvas.linkedTo", { nodes: list(to) }),
-    ];
   };
 
   const Port = (portProps: { node: string; side: PortSide; port: FlowPort; labelled: boolean }) => {
@@ -259,8 +220,8 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
   };
 
   const Node = (nodeProps: { id: string }) => {
-    const node = createMemo(() => nodes().get(nodeProps.id), itself);
-    const kind = createMemo(() => kinds().get(node()?.kind ?? ""));
+    const node = createMemo(() => index().nodes.get(nodeProps.id), itself);
+    const kind = createMemo(() => index().kindOf(nodeProps.id));
     const inRows = () => {
       const now = kind();
       return now !== undefined && hasPortRows(now);
@@ -276,10 +237,6 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
       },
     });
     const menuButton = useSlot("menu", part);
-    const kindLabel = () => {
-      const label = kind()?.label;
-      return label === node()?.label ? undefined : label;
-    };
     return (
       <Show when={node()}>
         {(shown) => (
@@ -308,12 +265,12 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
                       : "false"
                   }
                   onPointerEnter={loadMenu}
-                  onClick={(event) => openNode(shown(), event.currentTarget)}
+                  onClick={(event) => openNode(nodeProps.id, event.currentTarget)}
                 />
               </Show>
             </div>
             <span class="culmen-flow-canvas__hint" id={name}>
-              {[kindLabel(), ...linksOf(nodeProps.id)].filter(Boolean).join("; ")}
+              {describe()(nodeProps.id)}
             </span>
             <div
               class="culmen-flow-canvas__ports"
@@ -342,7 +299,7 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
 
   const Link = (linkProps: { id: string }) => {
     const link = createMemo<FlowLink>(
-      (previous) => links().get(linkProps.id) ?? previous!,
+      (previous) => index().links.get(linkProps.id) ?? previous!,
       itself as never,
     );
     const part = () => ({ value: linkProps.id, link: link() });
@@ -473,7 +430,7 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
                 component={Ready()}
                 place={place()}
                 kindsFor={(target: AddTarget) =>
-                  api.kindsFor(target).map(({ id: kind }) => kinds().get(kind)!)
+                  api.kindsFor(target).map(({ id: kind }) => index().kinds.get(kind)!)
                 }
                 onAdd={(kind: string, target: AddTarget, event: Event) => {
                   returnTo = null;
@@ -485,7 +442,7 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
                 }}
                 onDisconnect={(link: string, event: Event) => api.disconnect({ link }, event)}
                 onMove={(node: string, x: number, y: number, event: Event) =>
-                  api.moveBy(node, 2 * x * flowStep, 2 * y * flowStep, event)
+                  api.moveBy(node, x, y, event)
                 }
                 onRemove={(node: string, event: Event) => {
                   returnTo = null;

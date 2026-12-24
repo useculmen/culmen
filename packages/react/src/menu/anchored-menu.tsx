@@ -9,14 +9,15 @@ import type { MenuContentProps } from "./types.ts";
 
 export interface AnchoredMenuProps extends Omit<
   MenuContentProps,
-  "anchor" | "finalFocus" | "onKeyDown"
+  "anchor" | "onKeyDown" | "finalFocus"
 > {
-  anchor: HTMLElement;
+  anchor: HTMLElement | { x: number; y: number };
   focus: MenuFocus | null;
+  finalFocus?: () => HTMLElement | null;
   onClose: () => void;
 }
 
-export function AnchoredMenu({ anchor, focus, onClose, ...rest }: AnchoredMenuProps) {
+export function AnchoredMenu({ anchor, focus, onClose, finalFocus, ...rest }: AnchoredMenuProps) {
   const [controller] = useState(() => createMenuController());
   useEffect(() => {
     if (!focus) {
@@ -31,9 +32,16 @@ export function AnchoredMenu({ anchor, focus, onClose, ...rest }: AnchoredMenuPr
       isMounted = false;
     };
   }, [controller, focus]);
+  const focusTarget = finalFocus ?? (() => (anchor instanceof HTMLElement ? anchor : null));
   return (
-    <Root controller={controller} onOpenChange={(open) => !open && onClose()}>
-      <Content {...rest} anchor={anchor} onKeyDown={ignoreHeldEnter} finalFocus={() => anchor} />
+    <Root
+      controller={controller}
+      onOpenChange={(open) => !open && onClose()}
+      onOpenChangeComplete={(open) => {
+        if (!open && document.activeElement === document.body) focusTarget()?.focus();
+      }}
+    >
+      <Content {...rest} anchor={anchor} onKeyDown={ignoreHeldEnter} finalFocus={focusTarget} />
     </Root>
   );
 }

@@ -70,3 +70,30 @@ export const moveCard = <T extends Placed>(
     },
   };
 };
+
+export interface BoardDrop {
+  card: string;
+  column: string;
+  index: number;
+}
+
+export const dropCard = <T extends Placed>(
+  columns: readonly Pick<BoardColumn, "id">[],
+  cards: readonly T[],
+  next: Readonly<Record<string, readonly string[]>>,
+  { card, column, index }: BoardDrop,
+) => {
+  const lists = cardsByColumn(columns, cards);
+  const from = cards.find(({ id }) => id === card)?.column;
+  const earlier = Object.fromEntries(
+    Object.entries(next).map(([list, ids]) => {
+      const others = ids.filter((id) => id !== card);
+      const at = list === from ? lists.get(list)!.findIndex(({ id }) => id === card) : -1;
+      return [list, at < 0 ? others : others.toSpliced(at, 0, card)];
+    }),
+  );
+  const isLate = [...lists].some(
+    ([list, held]) => held.map(({ id }) => id).join() !== earlier[list]?.join(),
+  );
+  return moveCard(columns, isLate ? placeCards(cards, earlier) : cards, { card, column, index });
+};

@@ -265,3 +265,18 @@ test("a canvas that was hidden, or whose flow comes later, starts by showing its
   };
   await expect.poll(isShown).toBe(true);
 });
+
+test("closing the menu of a line dropped on the canvas goes back to its node", async () => {
+  const { host, node, handle } = renderFlow(() => (
+    <FlowCanvas kinds={kinds} defaultFlow={flowFixture.flow} />
+  ));
+  host.querySelector<HTMLElement>(".culmen-flow-canvas__add")!.focus();
+  await userEvent.dragAndDrop(node("reply").querySelectorAll("[data-port]")[1]!, host, {
+    steps: 8,
+    targetPosition: { x: 500, y: 330 },
+  } as object);
+  await expect.poll(item).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(item).toBeNull();
+  await expect.poll(() => document.activeElement).toBe(handle("reply"));
+});

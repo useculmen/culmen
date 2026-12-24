@@ -1,15 +1,17 @@
 import { createSignal, flush, For, Match, omit, Show, Switch, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
-  filterFieldOperators,
   filterFieldOptions,
   filterFieldType,
   filterOperators,
+  filterRuleOperators,
   isFilterGroup,
+  newFilterRule,
   operatorText,
   removeRule,
   replaceRule,
   ruleAt,
+  ruleFocusAfterRemove,
   withOperator,
   type FilterField,
   type FilterGroup,
@@ -46,15 +48,6 @@ export interface QueryBuilderProps extends Omit<JSX.HTMLAttributes<HTMLDivElemen
 
 const noRules: FilterGroup = { match: "all", rules: [] };
 
-const operatorsOf = (field: FilterField): readonly FilterOperator[] =>
-  field.operators ?? [...filterFieldOperators(field), "empty", "not-empty"];
-
-const newRule = (field: FilterField): GridFilter => ({
-  key: field.key,
-  operator: operatorsOf(field)[0]!,
-  values: [],
-});
-
 export function QueryBuilder(props: QueryBuilderProps) {
   const { t } = useMessages(messages);
   const speaker = createSpeaker(() => ({ level: "quiet" }));
@@ -88,7 +81,9 @@ export function QueryBuilder(props: QueryBuilderProps) {
     const group = ruleAt(value(), path);
     const [field] = props.fields;
     if (!group || !isFilterGroup(group) || !field) return;
-    const rule = isGroup ? { match: "any" as const, rules: [newRule(field)] } : newRule(field);
+    const rule = isGroup
+      ? { match: "any" as const, rules: [newFilterRule(field)] }
+      : newFilterRule(field);
     const next = { ...group, rules: [...group.rules, rule] };
     const before = value();
     if (!replace(path, next, changeFrom("rule-add", event))) return;
@@ -116,15 +111,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
       }),
     );
     flush();
-    let above = path;
-    let target: HTMLElement | null | undefined;
-    while (!target && above.length > 0) {
-      const parent = above.slice(0, -1);
-      const near = elementAt(above) ?? elementAt([...parent, above.at(-1)! - 1]);
-      target = near?.querySelector<HTMLElement>(":scope > .culmen-query-builder__remove");
-      above = parent;
-    }
-    (target ?? root.querySelector<HTMLElement>(".culmen-query-builder__add"))?.focus();
+    ruleFocusAfterRemove(root, path)?.focus();
   };
 
   const Rule = (rule: { filter: GridFilter; path: RulePath }) => {
@@ -137,7 +124,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
       return Array.from({ length: Math.max(rule.filter.values.length, 1) }, () => "value" as const);
     };
     const operators = () => {
-      const all = operatorsOf(field());
+      const all = filterRuleOperators(field());
       return all.includes(rule.filter.operator) ? all : [rule.filter.operator, ...all];
     };
     const operatorLabel = (operator: FilterOperator) => {
@@ -167,7 +154,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
           }))}
           onValueChange={(key, details) => {
             const next = props.fields.find((entry) => entry.key === key);
-            if (next) replace(rule.path, newRule(next), details);
+            if (next) replace(rule.path, newFilterRule(next), details);
           }}
         />
         <NativeSelect

@@ -1,7 +1,8 @@
-import type { TimeCalendar } from "./calendar.ts";
+import { readTime, type TimeCalendar } from "./calendar.ts";
 import type { Weekday } from "./days.ts";
 import {
   dayMinutes,
+  formatHours,
   layoutSchedule,
   shownWeeks,
   type SchedulePart,
@@ -26,7 +27,7 @@ export const layoutResources = (
   { resources, timeZone }: { resources: ReadonlySet<string> } & Pick<TimeCalendar, "timeZone">,
 ): SchedulePart[] => {
   const byHour = days.length === 1;
-  const { bars, timed } = layoutSchedule(events, [days], {
+  const { bars, timed } = layoutSchedule(events, days.length > 0 ? [days] : [], {
     timeZone,
     show: byHour ? "hours" : "bars",
   });
@@ -42,4 +43,20 @@ export const layoutResources = (
       track: resource !== undefined && resources.has(resource) ? resource : unassigned,
     };
   });
+};
+
+export const timelineTicks = (
+  days: readonly string[],
+  locale?: string,
+): { key: string; label: string }[] => {
+  if (days.length === 1)
+    return formatHours(locale).map((label, hour) => ({ key: String(hour), label }));
+  const weekday = new Intl.DateTimeFormat(locale, {
+    weekday: days.length > 7 ? "narrow" : "short",
+    timeZone: "UTC",
+  });
+  return days.map((day) => ({
+    key: day,
+    label: `${weekday.format(readTime(day))} ${Number(day.slice(8))}`,
+  }));
 };

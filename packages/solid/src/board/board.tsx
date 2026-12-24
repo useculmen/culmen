@@ -14,8 +14,7 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { attributeChange, boardMessages } from "@culmen/core";
 import {
   cardsByColumn,
-  moveCard,
-  placeCards,
+  dropCard,
   type BoardCard,
   type BoardChangeDetails,
   type BoardColumn,
@@ -90,18 +89,7 @@ export function Board<T extends BoardCard>(props: BoardProps<T>) {
     merged.columns.find((entry) => entry.id === column)?.label;
 
   const change = (next: TransferLists, details: BoardListsDetails) => {
-    const from = byId().get(details.key)?.column;
-    const earlier = Object.fromEntries(
-      Object.entries(next).map(([column, ids]) => {
-        const others = ids.filter((card) => card !== details.key);
-        if (column !== from) return [column, others];
-        return [column, others.toSpliced(lists()[column]!.indexOf(details.key), 0, details.key)];
-      }),
-    );
-    const late = Object.entries(lists()).some(
-      ([column, ids]) => ids.join() !== earlier[column]?.join(),
-    );
-    const result = moveCard(merged.columns, late ? placeCards(cards(), earlier) : cards(), {
+    const result = dropCard(merged.columns, cards(), next, {
       card: details.key,
       column: details.to,
       index: details.index,
