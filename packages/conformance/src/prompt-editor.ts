@@ -34,7 +34,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
   onQueue?: (value: PromptValue, text: string) => void;
-  onRemoveQueued?: (id: string) => void;
+  onRemoveQueued?: (id: string, details: ChangeDetails) => void;
   onEditQueued?: (id: string) => void;
   onSendQueued?: (id: string) => void;
   onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
@@ -62,7 +62,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   maxPasteLength?: number;
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
-  onRemoveAttachment?: (id: string) => void;
+  onRemoveAttachment?: (id: string, details: ChangeDetails) => void;
   models?: readonly { value: string; label: string }[];
   model?: string;
   onModelChange?: (model: string) => void;
@@ -897,7 +897,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const remove = (name: string) =>
         handle.root.querySelector<HTMLElement>(`[aria-label='Remove ${name}']`)!;
       await userEvent.click(remove("b.txt"));
-      expect(onRemoveAttachment).toHaveBeenCalledWith("b.txt");
+      expect(onRemoveAttachment).toHaveBeenCalledWith(
+        "b.txt",
+        expect.objectContaining({ reason: "remove-press" }),
+      );
       expect(document.activeElement).toBe(remove("a.txt"));
       await userEvent.click(remove("a.txt"));
       await frame();
@@ -1089,7 +1092,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await userEvent.click(
         root.querySelector("[aria-label='Remove from the queue: Next question']")!,
       );
-      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith(
+        "one",
+        expect.objectContaining({ reason: "remove-press" }),
+      );
       expect(document.activeElement).toBe(field);
       await typeInto(field, "Not yet");
       const sent = onQueue.mock.calls.length;

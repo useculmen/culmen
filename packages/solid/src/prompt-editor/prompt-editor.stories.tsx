@@ -199,9 +199,9 @@ export const QueuedMessages: Story = {
             ]);
             args.onQueue?.(value, text);
           }}
-          onRemoveQueued={(id) => {
+          onRemoveQueued={(id, details) => {
             setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
-            args.onRemoveQueued?.(id);
+            args.onRemoveQueued?.(id, details);
           }}
         />
       </Stack>

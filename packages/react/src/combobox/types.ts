@@ -33,6 +33,6 @@ export interface ComboboxProps<Multiple extends boolean = false>
   onValueChange?: (value: ComboboxValue<Multiple>, details: ChangeDetails) => void;
   search?: (text: string, options: { signal: AbortSignal }) => Promise<Choices>;
   onCreate?: (text: string) => ComboboxCreated | Promise<ComboboxCreated>;
-  emptyMessage?: ReactNode;
+  empty?: ReactNode;
   triggerLabel?: string;
 }

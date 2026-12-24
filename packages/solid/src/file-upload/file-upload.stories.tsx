@@ -36,7 +36,7 @@ export const Uploading: Story = {
       { id: "1", name: "passport.pdf", size: 412_000, href: "#passport" },
       { id: "2", name: "kitchen.jpg", size: 96_000, src: photo },
     ],
-    onSavedFileRemove: fn(),
+    onRemoveSavedFile: fn(),
     onRetry: fn(),
     status: (sent) => (sent === lease ? { progress: 0.6 } : { error: "The connection was lost." }),
   },
