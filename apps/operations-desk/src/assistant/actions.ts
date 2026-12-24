@@ -53,8 +53,7 @@ export const offerDesk = ({ orders, view, go, assistant }: Desk) =>
         effect: "consequential",
       },
       ({ orders: ids, message }) => {
-        for (const id of ids)
-          orders.log(id, { title: "The assistant emailed the customer", detail: message });
+        for (const id of ids) orders.email(id, message);
         return { sent: ids.length };
       },
     ),

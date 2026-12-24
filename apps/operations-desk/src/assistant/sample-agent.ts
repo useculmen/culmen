@@ -53,7 +53,7 @@ const tasks: readonly Task[] = [
         message: "Your order is on its way later than planned. We are sorry for the wait.",
       });
       return ok
-        ? `I emailed the customers of ${orders(late.length)}. Each email is in the timeline of its order.`
+        ? `I wrote to the customers of ${orders(late.length)}. Until an email leaves, you can undo it in the timeline of its order.`
         : "I did not send any email.";
     },
   },
