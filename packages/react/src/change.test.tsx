@@ -25,6 +25,7 @@ import { NativeSelect } from "./native-select/native-select.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
@@ -111,6 +112,13 @@ describeChanges([
       <Controlled start="Ada" onChange={change}>
         {(name, setName) => <TextField label="Name" value={name} onValueChange={setName} />}
       </Controlled>
+    )),
+  },
+  {
+    name: "PromptInput",
+    ...typed,
+    ...view((change) => (
+      <PromptInput aria-label="Prompt" defaultValue="Ada" onValueChange={change} />
     )),
   },
   {
@@ -427,6 +435,12 @@ describeChanges([
 describeTextRefusal(
   "TextField",
   view((change) => <TextField label="Code" onValueChange={change} defaultValue="1234" />).render,
+);
+
+describeTextRefusal(
+  "PromptInput",
+  view((change) => <PromptInput aria-label="Prompt" defaultValue="1234" onValueChange={change} />)
+    .render,
 );
 
 describeTextRefusal(
