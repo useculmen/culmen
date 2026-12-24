@@ -109,14 +109,14 @@ start().then(async () => {
       ]);
   });
 
-  test("gives the built-in page and the app no origin, whatever is asked for", async () => {
+  test("gives the built-in page and the app no origin and no address of the host, whatever is asked for", async () => {
     const asked = { sandbox: "allow-scripts allow-same-origin", permissions: { camera: {} } };
     const { said, root } = run(
       `parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/sandbox-resource-ready", params: { html: "", sandbox: "allow-same-origin" } }, "*");
-start().then(() => say([origin, location.ancestorOrigins?.[0] ?? "null"]));`,
+start().then(() => say([origin, location.ancestorOrigins?.[0] ?? "null", document.baseURI, document.referrer]));`,
       { policy: { ...asked, connectDomains: [] } },
     );
-    await expect.poll(() => said).toEqual([["null", "null"]]);
+    await expect.poll(() => said).toEqual([["null", "null", "about:srcdoc", ""]]);
     const frame = root.querySelector("iframe")!;
     expect([...frame.sandbox]).toEqual(["allow-scripts"]);
     expect(frame.allow).toBe("");

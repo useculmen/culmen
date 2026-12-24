@@ -1007,20 +1007,21 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
             <Dialog.Title>New issue</Dialog.Title>
             <Dialog.Description>It is added to the top of Todo.</Dialog.Description>
             <form
-              style={{ display: "grid", gap: "1rem" }}
               onSubmit={(event) => {
                 event.preventDefault();
                 create(event.currentTarget);
               }}
             >
-              <TextField label="Title" name="title" pattern=".*\S.*" required />
-              <NativeSelect
-                label="Priority"
-                name="priority"
-                defaultValue="Medium"
-                items={[...priorities]}
-              />
-              <NativeSelect label="Assignee" name="assignee" items={[...people]} />
+              <Dialog.Body>
+                <TextField label="Title" name="title" pattern=".*\S.*" required />
+                <NativeSelect
+                  label="Priority"
+                  name="priority"
+                  defaultValue="Medium"
+                  items={[...priorities]}
+                />
+                <NativeSelect label="Assignee" name="assignee" items={[...people]} />
+              </Dialog.Body>
               <Dialog.Actions>
                 <Dialog.Close variant="outline">Cancel</Dialog.Close>
                 <Button type="submit">Create issue</Button>
@@ -1032,9 +1033,11 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
           <Dialog.Content size="sm">
             <Dialog.Title>Keyboard shortcuts</Dialog.Title>
             <Dialog.Description>They pause while you type in a field.</Dialog.Description>
-            <Show when={help()}>
-              <ShortcutList />
-            </Show>
+            <Dialog.Body>
+              <Show when={help()}>
+                <ShortcutList />
+              </Show>
+            </Dialog.Body>
             <Dialog.Actions>
               <Dialog.Close>Done</Dialog.Close>
             </Dialog.Actions>

@@ -538,9 +538,11 @@ function Assistant(props: { initial?: Partial<Place> }) {
           <Dialog.Content size="sm">
             <Dialog.Title>Keyboard shortcuts</Dialog.Title>
             <Dialog.Description>Single keys pause while you type a message.</Dialog.Description>
-            <Show when={help()}>
-              <ShortcutList />
-            </Show>
+            <Dialog.Body>
+              <Show when={help()}>
+                <ShortcutList />
+              </Show>
+            </Dialog.Body>
             <Dialog.Actions>
               <Dialog.Close>Done</Dialog.Close>
             </Dialog.Actions>

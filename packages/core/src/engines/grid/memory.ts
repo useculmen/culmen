@@ -1,6 +1,6 @@
 import type { DataTableSort } from "../../data-table.ts";
 import { matchesFilters } from "../../filter.ts";
-import type { CellEdit, EditResult, GridGroup, GridQuery, GridRow, RowSource } from "./source.ts";
+import type { CellEdit, EditResult, GridGroup, GridOrder, GridRow, RowSource } from "./source.ts";
 
 export interface MemoryRowsOptions<T extends object> {
   rows: readonly T[];
@@ -9,8 +9,6 @@ export interface MemoryRowsOptions<T extends object> {
   setValue?: (row: T, key: string, value: unknown) => T;
   validate?: (edit: CellEdit, row: T) => string | undefined;
 }
-
-type Order = Omit<GridQuery, "offset" | "limit">;
 
 interface Found {
   ids: readonly string[];
@@ -55,14 +53,20 @@ export function createMemoryRows<T extends object>(
     return 0;
   };
 
-  const find = ({ filters, sorts, groupBy, collapsedGroups = [] }: Order): Found => {
-    const found = [...rows.values()].filter(({ data }) =>
-      matchesFilters((key) => getValue(data, key), filters),
-    );
+  const groupsBy =
+    (key: string) =>
+    ({ data }: GridRow<T>) =>
+      String(getValue(data, key) ?? "");
+
+  const matching = ({ data }: GridRow<T>, filters: GridOrder["filters"]) =>
+    matchesFilters((key) => getValue(data, key), filters);
+
+  const find = ({ filters, sorts, groupBy, collapsedGroups = [] }: GridOrder): Found => {
+    const found = [...rows.values()].filter((row) => matching(row, filters));
     const sorted = sorts.length === 0 ? found : found.toSorted(bySorts(sorts));
     if (!groupBy) return { ids: sorted.map(({ id }) => id) };
     const collapsed = new Set(collapsedGroups);
-    const groupOf = ({ data }: GridRow<T>) => String(getValue(data, groupBy) ?? "");
+    const groupOf = groupsBy(groupBy);
     const members = new Map(found.map((row): [string, GridRow<T>[]] => [groupOf(row), []]));
     for (const row of sorted) members.get(groupOf(row))!.push(row);
     return {
@@ -77,8 +81,8 @@ export function createMemoryRows<T extends object>(
     };
   };
 
-  let last: { order: Order; found: Found } | undefined;
-  const findOnce = (order: Order) => {
+  let last: { order: GridOrder; found: Found } | undefined;
+  const findOnce = (order: GridOrder) => {
     if (!last || orderKeys.some((key) => last!.order[key] !== order[key]))
       last = { order, found: find(order) };
     return last.found;
@@ -94,6 +98,20 @@ export function createMemoryRows<T extends object>(
       };
     },
     get: (ids) => ids.flatMap((id) => rows.get(id) ?? []),
+    locate: (wanted, order) => {
+      const asked = new Set(wanted);
+      const places = new Map<string, number>();
+      for (const [index, id] of findOnce(order).ids.entries())
+        if (asked.has(id)) places.set(id, index);
+      return wanted.map((id) => {
+        const index = places.get(id);
+        if (index !== undefined) return { index };
+        const row = rows.get(id);
+        return row && order.groupBy && matching(row, order.filters)
+          ? { closedIn: [groupsBy(order.groupBy)(row)] }
+          : null;
+      });
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

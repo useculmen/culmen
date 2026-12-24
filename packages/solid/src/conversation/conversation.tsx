@@ -1,8 +1,16 @@
 import { createSignal, merge, omit, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { conversationMessages, followScroll, scrollToEnd, type SpecProps } from "@culmen/core";
+import {
+  announceMessages,
+  conversationMessages,
+  followScroll,
+  scrollToEnd,
+  type SpecProps,
+} from "@culmen/core";
+import type { RunConnection } from "@culmen/core/engines/runs";
 import type spec from "@culmen/core/specs/conversation";
 import { arrowDownIcon } from "@culmen/icons";
+import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
@@ -10,17 +18,19 @@ export interface ConversationProps
   extends SpecProps<typeof spec>, Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"> {
   "aria-label": string;
   jumpLabel?: string;
+  connection?: RunConnection;
   children?: JSX.Element;
 }
 
 export function Conversation(props: ConversationProps) {
-  const { t } = useMessages(conversationMessages);
+  const { t, locale } = useMessages(conversationMessages);
   const merged = merge({ virtual: false } as const, props);
-  const rest = omit(merged, "jumpLabel", "virtual", "class", "children");
+  const rest = omit(merged, "jumpLabel", "connection", "virtual", "class", "children");
   const [away, setAway] = createSignal(false);
   let viewport!: HTMLDivElement;
   let content!: HTMLDivElement;
   onSettled(() => followScroll(viewport, content, (following) => setAway(!following)));
+  onSettled(() => announceMessages(content, t, locale));
   return (
     <div
       class={["culmen-conversation", merged.class]}
@@ -32,6 +42,7 @@ export function Conversation(props: ConversationProps) {
           {merged.children}
         </div>
       </div>
+      <ConnectionLine class="culmen-conversation__connection" connection={merged.connection} />
       <IconButton
         class="culmen-conversation__jump"
         icon={arrowDownIcon}

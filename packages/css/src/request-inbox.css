@@ -135,6 +135,16 @@
     font-weight: var(--culmen-font-weight-medium);
   }
 
+  .culmen-request-inbox__connection {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    margin: 0;
+    padding: var(--culmen-space-2) var(--culmen-request-inbox-padding);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
   .culmen-request-inbox__empty {
     margin: 0;
     padding: var(--culmen-request-inbox-padding);

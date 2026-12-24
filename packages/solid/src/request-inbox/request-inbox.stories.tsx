@@ -120,3 +120,5 @@ export const AnswerInTurn: Story = {
     );
   },
 };
+
+export const LostConnection: Story = { args: { connection: "offline" } };

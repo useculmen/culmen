@@ -227,6 +227,9 @@ const reactDeps = {
     "react-dom/client",
     "react-dom/server",
     "axe-core",
+    "@culmen/core > marked",
+    "@culmen/core > qr",
+    "@culmen/conformance > qr/decode.js",
   ],
 };
 

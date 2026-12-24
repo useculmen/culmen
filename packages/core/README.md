@@ -40,6 +40,8 @@ log.subscribe(() => render(log.state()));
 - The store keeps the first answer to a request, so two devices that answer the same request end with one answer.
 - When several tabs could write what an agent does, `whileOnlyWriter(name, write, signal)` runs `write` in one of them, and in the next one when that tab closes. The AG-UI adapter needs the whole history to go on with a run, so call `loadHistory()` before you start it.
 
+The Agent Client Protocol adapter keeps a run over a lost connection too. Give `createAcpClient` the `connection` signal that aborts when the connection ends, and make a new client for the next one. `client.resume(sessionId, resume)` goes on without a replay, and `client.load(sessionId, load)` adds only what the log missed. An answer a person gave in between goes to the agent when it asks exactly the same again in the same turn. Once that turn has ended or a new prompt was sent, the person is asked again. When anything about the request has changed, the person is asked again. What the agent sent while the connection broke may be missing after `resume`, and `load` brings it back.
+
 Your server answers three requests:
 
 | Request                      | Answer                                                                                                                                                                             |
@@ -51,6 +53,36 @@ Your server answers three requests:
 Positions start at 1 and skip none. Two events are the same when `runEventKey` gives the same text. Send a comment line, such as `: still here`, at least every 30 seconds, because the client reconnects after 45 seconds of silence. Answer 410 when the events after a position are gone, and any other 4xx status, except 401, 408, 425 and 429, to refuse an event. Set `by` on your server from the person who is signed in, and never trust the one in the request.
 
 For another transport, write a `RunStore`. `createMemoryRunStore` from `@culmen/core/adapters/memory-run-store` is one for tests and demos.
+
+## Talk with an agent
+
+`createVoiceSession` from `@culmen/core/engines/voice-session` runs a live spoken conversation. It opens the microphone, plays the agent and writes what both sides say into a run log as messages, so a spoken turn looks like a typed one everywhere else.
+
+```ts
+import { createWebRtcVoice } from "@culmen/core/adapters/webrtc-voice";
+import { createRunLog } from "@culmen/core/engines/runs";
+import { createVoiceSession } from "@culmen/core/engines/voice-session";
+
+const session = createVoiceSession({
+  log: createRunLog(),
+  runId: "invoices",
+  transport: createWebRtcVoice({
+    exchange: (offer, signal) =>
+      fetch("/api/voice", { method: "POST", body: offer, signal }).then((answer) => answer.text()),
+    read: (message) => toVoiceEvents(message),
+    cut: ({ id, playedFor }) => [{ type: "cut", id, playedFor }],
+  }),
+});
+
+button.addEventListener("click", () => session.start());
+```
+
+- `exchange` gives the browser's offer to your server, which passes it to the voice service with its own key and returns the answer.
+- `read` turns one message of the service into a list of `VoiceEvent`. `cut` makes the messages that tell the service how much of a response the person heard, in milliseconds.
+- An adapter sends `person-started` as soon as a person speaks, because that puts their message before the answer. `person-text` has the whole text so far, and `agent-text` has only what is new in `delta`. `agent-started` and `agent-stopped` say when the sound plays, and text may come after both.
+- When the person speaks over the agent, the message keeps only the words that were played. When the service sends the time of each word, pass them as `words` and the cut is exact. Without them the session compares the pauses in the sound with the sentences in the text. A cut can then be a word or two early or late.
+- A spoken word never answers a request. Close it from a press.
+- For another connection, write a `VoiceTransport`.
 
 ## License
 

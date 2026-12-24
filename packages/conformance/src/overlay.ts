@@ -81,6 +81,33 @@ export const visibleIn = (part: Element, scroller: Element) => {
   return inner.top >= outer.top && inner.bottom <= outer.bottom;
 };
 
+export const tallContent = () => {
+  const content = document.createElement("div");
+  content.innerHTML =
+    '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
+  return content;
+};
+
+export const expectBodyScrolls = async (
+  root: HTMLElement,
+  body: HTMLElement,
+  fixed: readonly Element[],
+) => {
+  const content = tallContent();
+  body.append(content);
+  const places = () => fixed.map((part) => part.getBoundingClientRect().top);
+  const before = places();
+  body.scrollTop = body.scrollHeight;
+  expect(body.scrollTop).toBeGreaterThan(1000);
+  expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+  expect(places()).toEqual(before);
+  for (const part of fixed) expect(visibleIn(part, root)).toBe(true);
+  body.scrollTop = 0;
+  const field = content.querySelector("input")!;
+  field.focus();
+  await expect.poll(() => visibleIn(field, body)).toBe(true);
+};
+
 export const scrollPast = (part: Element, scroller: HTMLElement, filler: HTMLElement) => {
   scroller.style.blockSize = "20rem";
   scroller.style.overflow = "auto";

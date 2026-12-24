@@ -8,7 +8,7 @@ import {
   isOpen,
   settle,
   shape,
-  visibleIn,
+  expectBodyScrolls,
 } from "./overlay.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
@@ -17,6 +17,7 @@ export interface AlertDialogContract {
   class?: string;
   title: string;
   description: string;
+  text?: string;
   defaultOpen?: boolean;
 }
 
@@ -106,30 +107,19 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
       expect(top).toBeGreaterThan(document.documentElement.clientHeight / 4);
     });
 
-    test("keeps the question and its answers in view while long content scrolls", async () => {
+    test("scrolls only its body, between the title and the actions", async () => {
       await page.viewport(1280, 800);
       await mount({ defaultOpen: true });
       const root = document.querySelector<HTMLElement>(".culmen-alert-dialog")!;
+      const body = document.createElement("div");
+      body.className = "culmen-alert-dialog__body";
+      root.querySelector(".culmen-alert-dialog__actions")!.before(body);
       await animationsDone();
-      const content = document.createElement("div");
-      content.innerHTML =
-        '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
-      root.querySelector(".culmen-alert-dialog__description")!.after(content);
-      const pinned = ["title", "actions"].map((part) =>
-        root.querySelector(`.culmen-alert-dialog__${part}`)!,
+      await expectBodyScrolls(
+        root,
+        body,
+        ["title", "actions"].map((part) => root.querySelector(`.culmen-alert-dialog__${part}`)!),
       );
-      root.scrollTop = root.scrollHeight / 2;
-      for (const part of pinned) expect(visibleIn(part, root)).toBe(true);
-      const { top, bottom } = root.getBoundingClientRect();
-      expect(pinned[0]!.getBoundingClientRect().top - top).toBeLessThanOrEqual(1);
-      expect(bottom - pinned[1]!.getBoundingClientRect().bottom).toBeLessThanOrEqual(1);
-      root.scrollTop = 0;
-      content.querySelector("input")!.focus();
-      const field = content.querySelector("input")!.getBoundingClientRect();
-      for (const part of pinned) {
-        const box = part.getBoundingClientRect();
-        expect(field.top >= box.bottom || field.bottom <= box.top).toBe(true);
-      }
     });
 
     test("defines every documented CSS variable", async () => {
@@ -145,6 +135,21 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
   });
 
   describe("AlertDialog behavior", () => {
+    test.runIf(scripted)("lets a keyboard scroll its long text", async () => {
+      await page.viewport(1280, 800);
+      const { trigger, dialog } = await mount({ text: "A long line of terms. ".repeat(400) });
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => isOpen(dialog())).toBe(true);
+      const body = dialog()!.querySelector<HTMLElement>(".culmen-alert-dialog__body")!;
+      await expect.poll(() => body.tabIndex).toBe(0);
+      for (let step = 0; step < 4 && document.activeElement !== body; step++)
+        await userEvent.keyboard("{Tab}");
+      await userEvent.keyboard("{PageDown}");
+      await expect.poll(() => body.scrollTop).toBeGreaterThan(100);
+      await expectNoAxeViolations();
+    });
+
     test("opens from its trigger and closes with an answer", async () => {
       const { trigger, dialog } = await mount();
       await userEvent.click(trigger);

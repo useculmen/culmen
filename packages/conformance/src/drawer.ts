@@ -9,7 +9,8 @@ import {
   isOpen,
   settle,
   shape,
-  visibleIn,
+  expectBodyScrolls,
+  tallContent,
 } from "./overlay.ts";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { commands, page, server, userEvent } from "vitest/browser";
@@ -23,6 +24,7 @@ export interface DrawerContract extends SpecProps<typeof spec> {
   isKeptMounted?: boolean;
   nested?: string;
   toast?: string;
+  text?: string;
   actions?: readonly string[];
   onAction?: (action: string) => void;
   onExpandedChange?: (expanded: boolean, details: ChangeDetails) => void;
@@ -64,6 +66,8 @@ const heightInTenths = () =>
 
 const footerEnd = () =>
   Math.round(drawer()!.querySelector(".culmen-drawer__footer")!.getBoundingClientRect().bottom);
+
+const drawerBody = () => drawer()!.querySelector<HTMLElement>(".culmen-drawer__body")!;
 
 const open = () => isOpen(drawer()?.closest("[popover]") ?? null);
 
@@ -190,30 +194,31 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
       expect(getComputedStyle(root).transitionProperty).toBe("none");
     });
 
-    test.each([
-      ["header and footer", false, ["header", "footer"]],
-      ["title without a header", true, ["title"]],
-    ])("keeps the %s in view while long content scrolls", async (_, isPlain, names) => {
-      await page.viewport(1280, 800);
-      await mount({ defaultOpen: true, isPlain });
-      const root = document.querySelector<HTMLElement>(".culmen-drawer")!;
+    test("scrolls only its body, between the header and the footer", async () => {
+      await mount({ defaultOpen: true });
+      const root = drawer()!;
       await animationsDone();
-      const content = document.createElement("div");
-      content.innerHTML =
-        '<div style="block-size: 100rem"></div><input aria-label="Name" /><div style="block-size: 100rem"></div>';
-      const above = root.querySelector(`.culmen-drawer__${isPlain ? "description" : "header"}`)!;
-      above.after(content);
-      const pinned = names.map((part) => root.querySelector(`.culmen-drawer__${part}`)!);
-      root.scrollTop = root.scrollHeight / 2;
-      for (const part of pinned) expect(visibleIn(part, root)).toBe(true);
-      const { top } = root.getBoundingClientRect();
-      expect(pinned[0]!.getBoundingClientRect().top - top).toBeLessThanOrEqual(1);
-      root.scrollTop = 0;
-      content.querySelector("input")!.focus();
-      const field = content.querySelector("input")!.getBoundingClientRect();
-      for (const part of pinned) {
-        const box = part.getBoundingClientRect();
-        expect(field.top >= box.bottom || field.bottom <= box.top).toBe(true);
+      const body = root.querySelector<HTMLElement>(".culmen-drawer__body")!;
+      const [header, footer] = ["header", "footer"].map((part) =>
+        root.querySelector(`.culmen-drawer__${part}`)!,
+      );
+      await expectBodyScrolls(root, body, [header!, footer!]);
+      const { top, bottom } = body.getBoundingClientRect();
+      expect(top).toBeCloseTo(header!.getBoundingClientRect().bottom, 0);
+      expect(bottom).toBeCloseTo(footer!.getBoundingClientRect().top, 0);
+    });
+
+    test("scrolls as a whole on a short screen", async () => {
+      await page.viewport(640, 320);
+      try {
+        await mount({ defaultOpen: true });
+        const root = drawer()!;
+        const body = root.querySelector<HTMLElement>(".culmen-drawer__body")!;
+        body.append(tallContent());
+        expect(root.scrollHeight).toBeGreaterThan(root.clientHeight);
+        expect(body.scrollHeight).toBe(body.clientHeight);
+      } finally {
+        await page.viewport(1280, 800);
       }
     });
 
@@ -253,6 +258,15 @@ export function describeDrawer(render: Render, { scripted = true } = {}) {
         expect(document.activeElement).toBe(trigger);
       },
     );
+  });
+
+  test.runIf(scripted)("reads its long text from the keyboard as soon as it opens", async () => {
+    const trigger = await mount({ text: "A long line of terms. ".repeat(400) });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.activeElement).toBe(drawerBody());
+    await userEvent.keyboard("{PageDown}");
+    await expect.poll(() => drawerBody().scrollTop).toBeGreaterThan(100);
   });
 
   describe.runIf(scripted)("Drawer header", () => {

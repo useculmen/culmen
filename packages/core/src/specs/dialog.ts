@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
   behavior: [
+    "Put the content in a body between the title and the actions. The body scrolls when it is too tall, and the title, close button and actions stay in place. On a screen under 30rem tall the whole dialog scrolls instead.",
     "A close button sits in the top corner and comes last in the tab order, so focus starts on the content.",
     "A press outside closes it, until someone changes a field in it. Then only Escape, a close button or the app closes it. closeOnOutsidePress overrides this, and onDismissAttempt reports a refused press.",
   ],
@@ -14,6 +15,7 @@ export default defineSpec({
     root: { element: "div" },
     title: { element: "h2" },
     description: { element: "p" },
+    body: { element: "div" },
     actions: { element: "div" },
     trigger: { element: "button" },
     close: { element: "button" },
@@ -26,7 +28,7 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the dialog is open" },
   },
   markup: {
-    html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__actions"></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div>',
+    html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__body"></div><div class="culmen-dialog__actions"></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div>',
     slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },
     attributes: { size: "data-size" },
   },

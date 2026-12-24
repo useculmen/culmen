@@ -19,12 +19,14 @@ export default defineSpec({
   ],
   parts: { root: { element: "div" } },
   props: {
+    size: { type: ["md", "lg"], default: "md" },
     streaming: { type: "boolean", default: false },
   },
   markup: {
-    html: '<div class="culmen-a2ui-surface culmen-generative-markdown" data-surface-id="generative-markdown"><div class="culmen-markdown"><p>Two plans fit your team.</p></div></div>',
+    html: '<div class="culmen-a2ui-surface culmen-generative-markdown" data-surface-id="generative-markdown"><div class="culmen-prose culmen-markdown"><p>Two plans fit your team.</p></div></div>',
     slots: { children: ".culmen-markdown p" },
     attributes: {
+      size: ["data-size", { on: ".culmen-markdown", name: "data-size" }],
       streaming: [
         "data-streaming",
         "aria-busy",
@@ -33,7 +35,7 @@ export default defineSpec({
       ],
     },
   },
-  dataAttributes: ["data-streaming"],
+  dataAttributes: ["data-size", "data-streaming"],
   cssVars: ["--culmen-generative-markdown-gap"],
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.3.2", "1.4.3", "1.4.10", "2.4.3", "4.1.2", "4.1.3"] },

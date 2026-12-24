@@ -1,5 +1,128 @@
 # @culmen/mcp
 
+## 0.5.0
+
+### Minor Changes
+
+- 5710eaf: Each component's docs page opens its usage with a complete Solid example in JSX, which names every import and stylesheet it needs. The MCP server and the docs in the `@culmen/solid` package show it too.
+- a24573f: A spec can list what a component says to a screen reader in `spoken`, and the docs show it in a Speech section.
+
+### Patch Changes
+
+- 6e3f3de: The docs describe a new block, Dashboard builder: figures, charts and tables that people add, arrange and save.
+- 5409c91: The install steps include `@culmen/core`, and the agent docs name `ThemeProvider` and the TanStack Form adapter.
+- 8b72548: Agents can use Markdown in an A2UI surface through Culmen's catalog.
+- 5c81dc0: The `culmen` skill says how to show a chat from the AI SDK, TanStack AI, Pi or AG-UI.
+- 6b61cce: The `culmen` skill tells agents to put a scene in the media of `Empty` on an empty screen.
+- 2549537: The docs describe a new block, Workflow builder: steps on a canvas with their settings beside them, a test run and publishing.
+- Updated dependencies [ec645db]
+- Updated dependencies [99270f9]
+- Updated dependencies [52043bd]
+- Updated dependencies [eb5325f]
+- Updated dependencies [17d8d7f]
+- Updated dependencies [da90e22]
+- Updated dependencies [67e6a6d]
+- Updated dependencies [00beab1]
+- Updated dependencies [44df336]
+- Updated dependencies [0dcd5f3]
+- Updated dependencies [a8bb541]
+- Updated dependencies [442cb9e]
+- Updated dependencies [227af9a]
+- Updated dependencies [f60be8b]
+- Updated dependencies [aec09b2]
+- Updated dependencies [c1900eb]
+- Updated dependencies [c1d4641]
+- Updated dependencies [4da8e62]
+- Updated dependencies [f06bb65]
+- Updated dependencies [7fce005]
+- Updated dependencies [e11a0b5]
+- Updated dependencies [c5b7243]
+- Updated dependencies [ff9e515]
+- Updated dependencies [7bc2272]
+- Updated dependencies [e9bcacd]
+- Updated dependencies [1469a02]
+- Updated dependencies [c0478a0]
+- Updated dependencies [30babea]
+- Updated dependencies [5bb9b98]
+- Updated dependencies [a4369fb]
+- Updated dependencies [57081cb]
+- Updated dependencies [194bcde]
+- Updated dependencies [96d5c8b]
+- Updated dependencies [4f1f1e6]
+- Updated dependencies [ae02109]
+- Updated dependencies [7dc56b9]
+- Updated dependencies [938b362]
+- Updated dependencies [609cf34]
+- Updated dependencies [2143dbd]
+- Updated dependencies [5387634]
+- Updated dependencies [d62d922]
+- Updated dependencies [f856ac9]
+- Updated dependencies [b45d360]
+- Updated dependencies [30a5dee]
+- Updated dependencies [5d45072]
+- Updated dependencies [f8ec4f6]
+- Updated dependencies [1cae1c6]
+- Updated dependencies [0487481]
+- Updated dependencies [fc9684a]
+- Updated dependencies [7180d96]
+- Updated dependencies [ea70df4]
+- Updated dependencies [bb00e58]
+- Updated dependencies [0a552e4]
+- Updated dependencies [3464bcd]
+- Updated dependencies [a1ffe70]
+- Updated dependencies [dda6663]
+- Updated dependencies [25382f7]
+- Updated dependencies [2eefe29]
+- Updated dependencies [9f3d9da]
+- Updated dependencies [c982969]
+- Updated dependencies [535d872]
+- Updated dependencies [6e3f3de]
+- Updated dependencies [f556182]
+- Updated dependencies [d077afc]
+- Updated dependencies [aa57fb5]
+- Updated dependencies [61a4fca]
+- Updated dependencies [20704ca]
+- Updated dependencies [bf4b130]
+- Updated dependencies [0b6f582]
+- Updated dependencies [4b8edb7]
+- Updated dependencies [f51dc35]
+- Updated dependencies [384140d]
+- Updated dependencies [ff8426e]
+- Updated dependencies [8b72548]
+- Updated dependencies [f494020]
+- Updated dependencies [8354170]
+- Updated dependencies [7690d2d]
+- Updated dependencies [a22187e]
+- Updated dependencies [d77a6ed]
+- Updated dependencies [f9401e8]
+- Updated dependencies [cf3a98f]
+- Updated dependencies [f9b3e68]
+- Updated dependencies [877ffbd]
+- Updated dependencies [1f5a259]
+- Updated dependencies [f914b59]
+- Updated dependencies [e35d32f]
+- Updated dependencies [83cd627]
+- Updated dependencies [e35d32f]
+- Updated dependencies [1720792]
+- Updated dependencies [9863e83]
+- Updated dependencies [366b8f5]
+- Updated dependencies [932b49b]
+- Updated dependencies [cc2e955]
+- Updated dependencies [643f69e]
+- Updated dependencies [43e298a]
+- Updated dependencies [4ff7593]
+- Updated dependencies [33f30af]
+- Updated dependencies [a24573f]
+- Updated dependencies [56c36d2]
+- Updated dependencies [db3f0cb]
+- Updated dependencies [cc88227]
+- Updated dependencies [34e1ed1]
+- Updated dependencies [807e259]
+- Updated dependencies [2549537]
+  - @culmen/core@0.5.0
+  - @culmen/icons@0.5.0
+  - @culmen/tokens@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

@@ -162,9 +162,9 @@ export const FinishAnUpload: Story = {
         <Attachments
           {...args}
           attachments={files()}
-          onRemove={(id) => {
+          onRemove={(id, details) => {
             setFiles((current) => current.filter((file) => file.id !== id));
-            args.onRemove?.(id);
+            args.onRemove?.(id, details);
           }}
         />
       </Stack>

@@ -1,5 +1,5 @@
 import { cellsToText, textToCells } from "@ui-sdk/core";
-import { indexOfRow, rowAt, type GridBlocks, type GridOrder } from "./blocks.ts";
+import { indexOfRow, rowAt, type GridBlocks } from "./blocks.ts";
 import {
   columnOptions,
   columnType,
@@ -10,7 +10,7 @@ import {
   type GridTranslate,
 } from "./columns.ts";
 import type { GridPosition } from "./move.ts";
-import type { GridRow, RowSource } from "./source.ts";
+import type { GridOrder, GridRow, RowSource } from "./source.ts";
 import type { GridColumn } from "./view.ts";
 
 export { cellsToText, textToCells };

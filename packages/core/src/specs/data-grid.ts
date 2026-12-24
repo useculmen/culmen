@@ -28,6 +28,9 @@ export default defineSpec({
     "With isOutline the rows are a tree. The source gives each row an outline with its level, and isOpen when it has rows inside. Closing one adds its id to collapsedGroups, and the source leaves out the rows inside.",
     "parse on a column returns the value for a text. It throws an Error with a message for the person when it cannot, or returns undefined.",
     "width and minWidth of a column are in rem. A column without a width shares the space that is left, except when it is pinned.",
+    "With onRefer and a surface name, a person can refer to the selected cells or rows. A reference holds ids, so it means the same rows after a sort or a filter, and at most 1,000 cells.",
+    "With references from createReferences, a reference can be shown in the grid: it scrolls there, opens a closed group and draws a dashed outline. The focus moves only when a person pressed. A target that a filter hides stays hidden, and the grid says so.",
+    "Showing a row that is not loaded yet needs locate on the source. It gives the position of each row id in the given order, and the groups that hide it. createMemoryRows has it.",
     "Rows out of view are not in the page, so the browser's find in page does not see them. Offer a FilterBar when people need to search.",
   ],
   parts: {
@@ -57,6 +60,7 @@ export default defineSpec({
     notice: { element: "div" },
     failure: { element: "div" },
     status: { element: "div" },
+    refer: { element: "div" },
   },
   props: {
     density: { type: ["comfortable", "compact"], default: "comfortable" },
@@ -67,6 +71,16 @@ export default defineSpec({
     collapsedGroups: { type: "readonly string[]", holds: "The keys of the groups that are closed" },
   },
   actions: { sort, filter, editCells },
+  references: {
+    cells: {
+      holds: "The selected cells, by row id and column key",
+      version: "The saved values of those cells. An edit that is not saved yet does not count",
+    },
+    items: {
+      holds: "Whole rows, by row id",
+      version: "The version of each row, so a change in any column counts",
+    },
+  },
   markup: {
     html: '<div class="culmen-data-grid" data-density="comfortable"><div class="culmen-data-grid__viewport" role="grid" aria-label="Tasks" aria-rowcount="3" aria-colcount="6" aria-multiselectable="true" tabindex="-1"><div class="culmen-data-grid__head" role="rowgroup"><div class="culmen-data-grid__row" role="row" aria-rowindex="1"><div class="culmen-data-grid__header" role="columnheader" aria-colindex="1" tabindex="-1" data-align="start" data-pin="start"><span class="culmen-data-grid__label">Id</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="2" aria-sort="none" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Title</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="3" aria-sort="none" tabindex="-1" data-align="end"><span class="culmen-data-grid__label">Points</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="4" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Due</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="5" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Status</span></div><div class="culmen-data-grid__header" role="columnheader" aria-colindex="6" tabindex="-1" data-align="start"><span class="culmen-data-grid__label">Team</span></div></div></div><div class="culmen-data-grid__body" role="rowgroup"><div class="culmen-data-grid__rows" role="presentation"><div class="culmen-data-grid__row" role="row" aria-rowindex="2"><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="1" aria-readonly="true" tabindex="0" data-align="start" data-pin="start">T-1</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="2" tabindex="-1" data-align="start">Task 1</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="3" tabindex="-1" data-align="end">0</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="4" tabindex="-1" data-align="start">Dec 1, 2026</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="5" tabindex="-1" data-align="start">To do</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="6" aria-readonly="true" tabindex="-1" data-align="start">Platform</div></div><div class="culmen-data-grid__row" role="row" aria-rowindex="3"><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="1" aria-readonly="true" tabindex="-1" data-align="start" data-pin="start">T-2</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="2" tabindex="-1" data-align="start">Task 2</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="3" tabindex="-1" data-align="end">7</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="4" tabindex="-1" data-align="start">Dec 1, 2026</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="5" tabindex="-1" data-align="start">Done</div><div class="culmen-data-grid__cell" role="gridcell" aria-colindex="6" aria-readonly="true" tabindex="-1" data-align="start">Platform</div></div></div></div></div><div class="culmen-data-grid__status" aria-live="polite"></div></div>',
     slots: {},
@@ -77,6 +91,7 @@ export default defineSpec({
     "data-density",
     "data-align",
     "data-pin",
+    "data-referred",
     "data-side",
     "data-status",
     "data-total",
@@ -109,6 +124,8 @@ export default defineSpec({
       "edit the cell, sort by the focused header, or open or close the focused group. In an editor, save and move down",
     Space: "open or close the focused group",
     F2: "edit the cell",
+    "Alt+Enter": "refer to the selected cells, when the app takes references",
+    ContextMenu: "open a menu that refers to the selected cells or rows",
     Escape:
       "close the editor without saving, select only the active cell, or go from the message of a cell back to it",
     Delete: "clear the selected cells",

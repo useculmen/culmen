@@ -138,3 +138,5 @@ export const AnsweredTurn: Story = {
     );
   },
 };
+
+export const LostConnection: Story = { args: { connection: "offline" } };

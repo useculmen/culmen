@@ -32,3 +32,5 @@ export interface DialogTextProps {
 }
 
 export type DialogActionsProps = ComponentPropsWithRef<"div">;
+
+export type DialogBodyProps = ComponentPropsWithRef<"div">;

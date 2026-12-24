@@ -21,7 +21,8 @@ export default defineSpec({
     "Rows keep the order of `items`. `requestRows` from `@culmen/core/engines/runs` puts first the request that holds up the most runs.",
     'When the open request leaves `items`, the row that followed it opens, or the last row. `onValueChange` gets the reason "item-removed", and null when no row is left. A press has the reason "item-press".',
     "When the row with keyboard focus leaves, focus moves to the row that opens in its place, or to the empty text. When a request arrives while the empty text has focus, focus moves to its row. Focus anywhere else stays where it is.",
-    "New requests are announced politely: one by its title, several by how many there are.",
+    "New requests are read before anything else: one by its title, several by how many there are.",
+    "Give `connection` the state of a connected run log: `live`, `catching-up` or `offline`. A line says so once it has lasted a second, so a short break shows nothing. It moves no focus and no row, and only going offline and coming back are announced.",
   ],
   parts: {
     root: { element: "div" },
@@ -78,8 +79,16 @@ export default defineSpec({
       effect: "change",
     },
   },
+  spoken: {
+    "One request arrives": { says: "requestInbox.arrived", priority: "now", level: "quiet" },
+    "Several requests arrive together": {
+      says: "requestInbox.arrivedMany",
+      priority: "now",
+      level: "quiet",
+    },
+  },
   markup: {
-    html: `<div class="culmen-request-inbox" role="group" aria-label="Requests for you"><ul class="culmen-request-inbox__list">${row("approval", "Approval", "Run the database migration", { detail: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { detail: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="polite"></div></div>`,
+    html: `<div class="culmen-request-inbox" role="group" aria-label="Requests for you"><ul class="culmen-request-inbox__list">${row("approval", "Approval", "Run the database migration", { detail: "Adds a column to 2 million rows", agent: "Release agent", note: "Expires in 4 min", blocks: "2 runs wait for this" }, true)}${row("question", "Question", "Which region should the test use?", { detail: "", agent: "Test agent", note: "", blocks: "" }, false)}</ul><div class="culmen-live-region" aria-atomic="true" aria-live="assertive"></div></div>`,
     slots: {},
     attributes: {},
   },

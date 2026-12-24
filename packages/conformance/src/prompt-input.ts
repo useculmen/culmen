@@ -6,6 +6,7 @@ import {
   type PromptOption,
   type QueuedPrompt,
   type SpecProps,
+  type ChangeDetails,
 } from "@culmen/core";
 import axe from "axe-core";
 import { drawnIcon, renderMarkup, structure } from "./markup.ts";
@@ -32,7 +33,7 @@ export interface PromptInputContract extends SpecProps<typeof spec> {
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
   onQueue?: (prompt: string, files: readonly File[]) => void;
-  onRemoveQueued?: (id: string) => void;
+  onRemoveQueued?: (id: string, details: ChangeDetails) => void;
 }
 
 const extras = {
@@ -391,7 +392,10 @@ export function describePromptInput(render: Render, { scripted = true } = {}) {
       await userEvent.click(
         root.querySelector("[aria-label='Remove from the queue: Then run the tests']")!,
       );
-      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith("one");
+      expect(onRemoveQueued).toHaveBeenCalledExactlyOnceWith(
+        "one",
+        expect.objectContaining({ reason: "remove-press" }),
+      );
       expect(document.activeElement).toBe(field);
       await userEvent.type(field, "Not yet");
       const sent = onQueue.mock.calls.length;

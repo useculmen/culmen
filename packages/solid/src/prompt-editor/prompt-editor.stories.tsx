@@ -199,9 +199,9 @@ export const QueuedMessages: Story = {
             ]);
             args.onQueue?.(value, text);
           }}
-          onRemoveQueued={(id) => {
+          onRemoveQueued={(id, details) => {
             setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));
-            args.onRemoveQueued?.(id);
+            args.onRemoveQueued?.(id, details);
           }}
         />
       </Stack>
@@ -218,6 +218,29 @@ export const Tools: Story = {
       { id: "image", label: "Create an image", icon: imageIcon },
     ],
     defaultActiveTools: ["web"],
+  },
+};
+
+const better =
+  "Rewrite the upload retry so that it waits longer after each failure, stops after five tries, and tells the person when it gives up.";
+
+export const SpeakOrImprove: Story = {
+  args: {
+    defaultValue: ["make upload retry better"],
+    maxPasteLength: 2000,
+    formatting: true,
+    dictate: async function* (sound) {
+      let text = "";
+      const words = "and add a test for the longest wait".split(" ");
+      for await (const _ of sound) yield (text = `${text} ${words.shift() ?? ""}`.trim());
+      yield [text, ...words].join(" ");
+    },
+    improve: async function* () {
+      for (const word of better.split(/(?<= )/)) {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        yield word;
+      }
+    },
   },
 };
 

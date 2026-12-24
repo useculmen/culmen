@@ -1,8 +1,15 @@
 import { createEffect, createSignal, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { attachmentsMessages, formatFileSize, type Attachment, type SpecProps } from "@culmen/core";
+import {
+  attachmentsMessages,
+  formatFileSize,
+  type Attachment,
+  type ChangeDetails,
+  type SpecProps,
+} from "@culmen/core";
 import type spec from "@culmen/core/specs/attachments";
-import { closeIcon, fileTypeIcon } from "@culmen/icons";
+import { closeIcon, fileTypeIcon, textFieldIcon } from "@culmen/icons";
+import { changeFrom } from "../change.ts";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
@@ -17,7 +24,8 @@ export interface AttachmentsProps
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof AttachmentsSpecProps | "children"> {
   attachments: readonly Attachment[];
   onOpen?: ((id: string) => void) | undefined;
-  onRemove?: ((id: string) => void) | undefined;
+  showText?: ((attachment: Attachment) => ((event: MouseEvent) => void) | undefined) | undefined;
+  onRemove?: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
   label?: string | undefined;
   removeLabel?: ((name: string) => string) | undefined;
 }
@@ -30,6 +38,7 @@ export function Attachments(props: AttachmentsProps) {
     "attachments",
     "onOpen",
     "onRemove",
+    "showText",
     "label",
     "removeLabel",
     "disabled",
@@ -85,11 +94,13 @@ export function Attachments(props: AttachmentsProps) {
     },
   );
 
-  const remove = (id: string) => {
+  const remove = (id: string, event: MouseEvent) => {
     const ids = merged.attachments.map((attachment) => attachment.id);
     const index = ids.indexOf(id);
     removing = { id, neighbors: [ids[index + 1], ids[index - 1]] };
-    merged.onRemove?.(id);
+    const details = changeFrom("remove-press", event);
+    merged.onRemove?.(id, details);
+    if (details.canceled) removing = undefined;
   };
 
   return (
@@ -136,6 +147,19 @@ export function Attachments(props: AttachmentsProps) {
                       value={attachment().progress}
                     />
                   </Show>
+                  <Show when={merged.showText?.(attachment())}>
+                    {(show) => (
+                      <IconButton
+                        class="culmen-attachments__show-text"
+                        icon={textFieldIcon}
+                        size="sm"
+                        tooltip={t("attachments.showText")}
+                        aria-label={t("attachments.showTextOf", { name: attachment().name })}
+                        disabled={merged.disabled}
+                        onClick={(event) => show()(event)}
+                      />
+                    )}
+                  </Show>
                   <Show when={merged.onRemove}>
                     <IconButton
                       class="culmen-attachments__remove"
@@ -146,7 +170,7 @@ export function Attachments(props: AttachmentsProps) {
                         t("attachments.remove", { name: attachment().name })
                       }
                       disabled={merged.disabled}
-                      onClick={() => remove(attachment().id)}
+                      onClick={(event) => remove(attachment().id, event)}
                     />
                   </Show>
                 </li>

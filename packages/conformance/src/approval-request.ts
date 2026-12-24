@@ -11,6 +11,8 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   approveLabel: string;
   denyLabel: string;
   undoLabel?: string;
+  outsideContent?: readonly string[];
+  targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
   class?: string;
@@ -36,6 +38,16 @@ const box = (element: Element) => {
   return { x, y, width, height };
 };
 
+const outsideText = (root: Element) =>
+  root.querySelector(".culmen-approval-request__outside")?.textContent;
+
+const targetLabels = {
+  outdated:
+    "You can't allow this, because what it is about has changed. Ask the agent to check it again.",
+  missing: "You can't allow this, because what it is about is gone.",
+  unknown: "What this is about can't be checked here. It may have changed.",
+};
+
 const defaults = (given: Partial<ApprovalRequestContract>): ApprovalRequestContract => ({
   title: "Allow write_file to run?",
   approveLabel: "Allow",
@@ -43,8 +55,13 @@ const defaults = (given: Partial<ApprovalRequestContract>): ApprovalRequestContr
   reviseLabel: "Request changes",
   ...(given.undo === "possible" ? { undoLabel: "This can be undone." } : {}),
   ...(given.undo === "impossible" ? { undoLabel: "This cannot be undone." } : {}),
+  ...(given.targetStatus && given.targetStatus !== "current"
+    ? { targetLabel: targetLabels[given.targetStatus] }
+    : {}),
   children: "Writes src/tabs.tsx, replacing 42 lines.",
-  ...(given.risk === "high" ? {} : { alwaysAllowLabel: "Always allow" }),
+  ...(given.risk === "high" || (given.targetStatus ?? "current") !== "current"
+    ? {}
+    : { alwaysAllowLabel: "Always allow" }),
   ...given,
 });
 
@@ -95,6 +112,7 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
         const expected = document.createElement("div");
         disposers.push(renderMarkup(spec)(defaults(props), expected));
         root.querySelector(".culmen-approval-request__reserve")?.remove();
+        root.querySelector(".culmen-approval-request__approve")!.removeAttribute("aria-disabled");
         expect(structure(root)).toEqual(structure(expected.firstElementChild!));
       },
     );
@@ -214,6 +232,55 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
     test("offers no standing permission for a high-risk request", () => {
       const { always } = mount({ risk: "high", alwaysAllowLabel: "Always allow" });
       expect(always).toBeNull();
+    });
+
+    test("lists what the agent read from outside on a high-risk request only", () => {
+      const outsideContent = ["bill.pdf", "example.com"];
+      expect(outsideText(mount({ risk: "high", outsideContent }).root)).toBe(
+        "Since your last prompt, the agent read: bill.pdf and example.com",
+      );
+      expect(outsideText(mount({ risk: "high", outsideContent: [] }).root)).toBeUndefined();
+      expect(outsideText(mount({ risk: "low", outsideContent }).root)).toBeUndefined();
+    });
+
+    test.each(["outdated", "missing"] as const)(
+      "refuses to allow a request whose target is %s, and says why",
+      async (targetStatus) => {
+        const onApprove = vi.fn();
+        const onDeny = vi.fn();
+        const { approve, deny, always } = mount({
+          targetStatus,
+          onApprove,
+          onDeny,
+          alwaysAllowLabel: "Always allow",
+        });
+        approve.focus();
+        expect(document.activeElement).toBe(approve);
+        await userEvent.keyboard("{Enter}");
+        await userEvent.keyboard("{Enter}");
+        expect(onApprove).not.toHaveBeenCalled();
+        expect(approve.getAttribute("aria-disabled")).toBe("true");
+        const reason = document.getElementById(approve.getAttribute("aria-describedby")!)!;
+        expect(reason.textContent).toBe(targetLabels[targetStatus]);
+        expect(always).toBeNull();
+        await userEvent.click(deny);
+        expect(onDeny).toHaveBeenCalledOnce();
+      },
+    );
+
+    test("asks for a second press when the target cannot be checked", async () => {
+      const onApprove = vi.fn();
+      const { approve, always } = mount({
+        targetStatus: "unknown",
+        onApprove,
+        alwaysAllowLabel: "Always allow",
+      });
+      expect(always).toBeNull();
+      await userEvent.click(approve);
+      expect(onApprove).not.toHaveBeenCalled();
+      await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
+      await userEvent.click(approve);
+      expect(onApprove).toHaveBeenCalledOnce();
     });
 
     test("reaches allow before deny with Tab", async () => {

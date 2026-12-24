@@ -124,7 +124,7 @@ export function Select<Multiple extends boolean = false>({
                     aria-label={t("select.search")}
                     placeholder={t("select.search")}
                   />
-                  <SelectList>{options}</SelectList>
+                  <SelectList className="culmen-select__list">{options}</SelectList>
                   <SelectEmpty className="culmen-select__empty">{t("select.empty")}</SelectEmpty>
                 </>
               ) : (

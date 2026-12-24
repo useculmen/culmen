@@ -45,7 +45,7 @@ export default defineSpec({
       type: "boolean",
       holds: "Whether several choices can be picked, shown as removable chips",
     },
-    emptyMessage: { type: "content", holds: "Shown when no choice matches the typed text" },
+    empty: { type: "content", holds: "Shown when no choice matches the typed text" },
   },
   state: {
     value: {

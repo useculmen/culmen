@@ -16,6 +16,7 @@ export interface Actor {
 export type MessageChange =
   | { type: "messages"; messages: readonly ChatMessage[] }
   | { type: "message"; message: ChatMessage }
+  | { type: "removed"; messageId: string }
   | { type: "part"; messageId: string; part: MessagePart }
   | { type: "delta"; messageId: string; partId: string; delta: string; done?: boolean };
 
@@ -111,6 +112,8 @@ type Change =
   | { type: "artifact"; artifact: ArtifactRef }
   | { type: "request"; request: RunRequest; expiresAt?: number }
   | { type: "request.closed"; requestId: string; how: "expired" | "withdrawn" }
+  | { type: "request.delivered"; requestId: string }
+  | { type: "request.undelivered"; requestId: string }
   | {
       type: "usage";
       tokens?: number;

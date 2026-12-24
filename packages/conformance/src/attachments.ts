@@ -1,4 +1,4 @@
-import type { Attachment } from "@culmen/core";
+import type { Attachment, ChangeDetails } from "@culmen/core";
 import spec from "@culmen/core/specs/attachments";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
@@ -7,10 +7,12 @@ import { describeStatic, type StaticContract } from "./static.ts";
 
 export interface AttachmentsContract extends StaticContract<typeof spec> {
   onOpen?: ((id: string) => void) | undefined;
-  onRemove?: ((id: string) => void) | undefined;
+  onRemove?: ((id: string, details: ChangeDetails) => void) | undefined;
   label?: string;
   removeLabel?: (name: string) => string;
 }
+
+const removed = expect.objectContaining({ reason: "remove-press" });
 
 export type Render = (props: AttachmentsContract, container: HTMLElement) => () => void;
 
@@ -194,7 +196,7 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
       await userEvent.click(root.querySelector(".culmen-attachments__meta")!, { force: true });
       expect(onOpen.mock.calls).toEqual([["brief"]]);
       await userEvent.click(removeButtons(root)[0]!);
-      expect(onRemove.mock.calls).toEqual([["brief"]]);
+      expect(onRemove.mock.calls).toEqual([["brief", removed]]);
       expect(onOpen).toHaveBeenCalledOnce();
     });
 
@@ -217,15 +219,25 @@ export function describeAttachments(render: Render, renderLive?: RenderLive) {
         handle.update(current);
       });
       await userEvent.click(removeButtons(handle.root)[1]!);
-      expect(onRemove).toHaveBeenLastCalledWith("chart");
+      expect(onRemove).toHaveBeenLastCalledWith("chart", removed);
       expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove server.log");
       await userEvent.keyboard("{Enter}");
-      expect(onRemove).toHaveBeenLastCalledWith("log");
+      expect(onRemove).toHaveBeenLastCalledWith("log", removed);
       expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove design-brief.pdf");
       await userEvent.keyboard("{Enter}");
-      expect(onRemove).toHaveBeenLastCalledWith("brief");
+      expect(onRemove).toHaveBeenLastCalledWith("brief", removed);
       expect(handle.root.querySelector("ul")).toBeNull();
       expect(handle.root.contains(document.activeElement)).toBe(false);
+    });
+
+    test("leaves focus alone when a file goes after its removal was refused", async () => {
+      const onRemove = vi.fn((_id: string, details: ChangeDetails) => details.cancel());
+      const { root, update } = live({ onRemove });
+      await userEvent.click(removeButtons(root)[1]!);
+      const other = removeButtons(root)[0]!;
+      other.focus();
+      update(attachmentsFixture.filter(({ id }) => id !== "chart"));
+      expect(document.activeElement).toBe(other);
     });
 
     test("announces once when an upload finishes or fails, and not on progress, add or remove", () => {

@@ -20,6 +20,18 @@ export default defineSpec({
     detail: { element: "span" },
   },
   props: {},
+  spoken: {
+    "An entry joins": {
+      says: { holds: "Its title and detail. A newer entry replaces one that waits" },
+      priority: "whenever",
+      level: "brief",
+    },
+    "An entry with the tone `danger` joins": {
+      says: { holds: "Its title and detail" },
+      priority: "next",
+      level: "brief",
+    },
+  },
   markup: {
     html: `<div class="culmen-activity-log" role="log"><ol class="culmen-activity-log__entries">${entry("neutral", "Read the failing test", "upload.test.ts", "10:41")}${entry("success", "Fixed the retry loop", "2 files changed", "10:43")}${entry("danger", "Test run failed", "3 of 128 tests failed", "10:44")}</ol></div>`,
     slots: {},

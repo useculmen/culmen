@@ -23,6 +23,7 @@ import {
   DialogTitle as DialogTitlePart,
   DialogTrigger as DialogTriggerPart,
 } from "@ui-sdk/solid/dialog";
+import { ScrollBody, type ScrollBodyProps } from "../scroll-body.tsx";
 
 type DialogSpecProps = SpecProps<typeof spec>;
 
@@ -44,6 +45,8 @@ export interface DialogTextProps {
   class?: string;
   children: ComponentProps<typeof DialogTitlePart>["children"];
 }
+
+export type DialogBodyProps = ScrollBodyProps;
 
 export interface DialogActionsProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
@@ -128,6 +131,10 @@ function Description(props: DialogTextProps) {
   );
 }
 
+function Body(props: DialogBodyProps) {
+  return <ScrollBody {...props} part="culmen-dialog__body" />;
+}
+
 function Actions(props: DialogActionsProps) {
   const rest = omit(props, "class");
   return <div {...rest} class={["culmen-dialog__actions", props.class]} />;
@@ -139,6 +146,7 @@ export const Dialog = {
   Content,
   Title,
   Description,
+  Body,
   Actions,
   Close,
 };

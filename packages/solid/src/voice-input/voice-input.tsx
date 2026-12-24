@@ -22,19 +22,30 @@ export interface VoiceInputProps
     VoiceInputSpecProps,
     Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof VoiceInputSpecProps | "children"> {
   maxDuration?: number;
-  onRecord?: (sound: Blob, duration: number) => void | Promise<void>;
+  onRecord?: ((sound: Blob, duration: number) => void | Promise<void>) | undefined;
+  onListen?: ((sound: AsyncIterable<Blob>, signal: AbortSignal) => Promise<void>) | undefined;
 }
 
 export function VoiceInput(props: VoiceInputProps) {
   const { t } = useMessages(voiceInputMessages);
   const merged = merge({ disabled: false } as const, props);
-  const rest = omit(merged, "disabled", "maxDuration", "onRecord", "class", "onKeyDown");
+  const rest = omit(
+    merged,
+    "disabled",
+    "maxDuration",
+    "onRecord",
+    "onListen",
+    "class",
+    "onKeyDown",
+  );
   const [status, setStatus] = createSignal<VoiceInputStatus>("idle");
   const [problem, setProblem] = createSignal<VoiceProblem>("failed");
   const [seconds, setSeconds] = createSignal(0);
   let root!: HTMLDivElement;
   let toggle!: HTMLButtonElement;
   let recording: VoiceRecording | undefined;
+  let listener: AbortController | undefined;
+  let heard: Promise<void> | undefined;
   let attempt = 0;
   let startedAt = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -46,11 +57,24 @@ export function VoiceInput(props: VoiceInputProps) {
     recording = undefined;
     return last;
   };
-  onCleanup(() => release()?.discard());
+  const drop = () => {
+    release()?.discard();
+    listener?.abort();
+  };
+  onCleanup(drop);
 
   const fail = (reason: VoiceProblem) => {
     setProblem(reason);
     setStatus("failed");
+  };
+
+  const listen = ({ sound }: VoiceRecording, mine: number) => {
+    const { onListen } = merged;
+    if (!onListen) return (heard = undefined);
+    const { signal } = (listener = new AbortController());
+    heard = (async () => onListen(sound, signal))();
+    const ended = () => mine === attempt && void finish();
+    heard.then(ended, ended);
   };
 
   const start = async () => {
@@ -63,6 +87,7 @@ export function VoiceInput(props: VoiceInputProps) {
       const next = await engine.recordVoice({
         onLevel: (level) => root.style.setProperty("--culmen-voice-input-level", level.toFixed(2)),
         onEnded: () => void finish(),
+        live: merged.onListen !== undefined,
       });
       if (mine !== attempt) return next.discard();
       recording = next;
@@ -73,6 +98,7 @@ export function VoiceInput(props: VoiceInputProps) {
     startedAt = performance.now();
     setSeconds(0);
     setStatus("running");
+    listen(recording, mine);
     timer = setInterval(() => {
       const passed = (performance.now() - startedAt) / 1000;
       setSeconds(Math.floor(passed));
@@ -88,7 +114,8 @@ export function VoiceInput(props: VoiceInputProps) {
     if (root.contains(document.activeElement)) toggle.focus();
     setStatus("writing");
     try {
-      await merged.onRecord?.(await last.stop(), duration);
+      const sound = last.stop();
+      await Promise.all([heard, sound.then((whole) => merged.onRecord?.(whole, duration))]);
       if (mine === attempt) setStatus("idle");
     } catch {
       if (mine === attempt) fail("failed");
@@ -96,7 +123,7 @@ export function VoiceInput(props: VoiceInputProps) {
   };
 
   const discard = () => {
-    release()?.discard();
+    drop();
     if (root.contains(document.activeElement)) toggle.focus();
     setStatus("idle");
   };

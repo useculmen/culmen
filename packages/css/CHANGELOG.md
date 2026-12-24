@@ -1,5 +1,101 @@
 # @culmen/css
 
+## 0.5.0
+
+### Minor Changes
+
+- 52043bd: Alert has a solid status icon, a dark title, a soft outline and no side stripe. It takes `actions` for buttons and `onClose` for a close button, with `Alert.Actions` and `Alert.Close` for other layouts.
+
+  **Breaking:** `--culmen-alert-icon` replaces `--culmen-alert-title`. In HTML you wrote by hand, put `data-own-icon` on an alert whose icon is not a status icon.
+
+- eb5325f: ApprovalRequest has a soft outline and no side stripe. A high-risk request sits on a light danger background and leads with a solid warning icon in place of the diamond. `--culmen-approval-request-icon` sets the color of the icon and the outline.
+
+  **Breaking:** the markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 17d8d7f: Attachments opens a file that is ready when the app gives `onOpen`, for example in a MediaViewer.
+- 00beab1: Chart draws lines over bars when a series sets its own `kind`, a second axis with `axis: "end"`, and labelled lines for `targets`. `onPointPress` gives the row and series of a pressed point, by pointer, by keyboard and from the data table.
+- 0dcd5f3: Conversation keeps its messages in a centered column of at most 48rem, so lines stay readable on a wide screen, and the log still scrolls from anywhere in it. Set `--culmen-conversation-max` to change the width, or to 100% to use all of it. MessageFeed keeps the full width unless the variable is set.
+- c1900eb: Add `audio-clip.css`.
+- 4da8e62: Draw radios and checkboxes as cards with `data-card`.
+- e11a0b5: Style the presets and the clear button of the date pickers, and the month and year menus of Calendar.
+- c5b7243: Give Drawer sizes, a header and a footer, and keep a small space around a left or right drawer on a wide screen. Set `--culmen-drawer-gap: 0rem` to put it against the edge.
+- ff9e515: Style the Drawer handle, and keep Drawer, Toast and AppShell clear of the notch and home bar.
+- 7bc2272: Add `emoji-picker.css`.
+- d35228d: Add `file-viewer.css`, for FileViewer. In ArtifactPanel, an HTML page, a PDF, an image or a video fills the panel.
+- 86a2b13: Add `flow-walkthrough.css`.
+- 5bb9b98: Add `funnel.css`, which styles an ordered list of steps with a bar for each.
+- a4369fb: Add `heatmap.css`, which styles a table with five color steps, a legend and row headers that stay in view while it scrolls.
+- 57081cb: Add `image-cropper.css`.
+- 96d5c8b: Add `link-preview.css`.
+- 4f1f1e6: Style `culmen-markdown__mention` in `markdown.css`, with `--culmen-markdown-mention-bg` and `--culmen-markdown-mention-fg`.
+- ae02109: Add `media-viewer.css`.
+- 938b362: Style the days, the unread line and the loading sign of MessageFeed.
+- 2143dbd: Style messages from several people.
+- 5387634: Add `model-picker.css`.
+- b45d360: Style the status of a server search in CommandPalette.
+- 30a5dee: Style Menu and Select as bottom sheets on small touch screens.
+- f8ec4f6: Add `qr-code.css`, which keeps every module of a QR code wide enough to scan.
+- 1cae1c6: Add `query-builder.css`.
+- fc9684a: Add `response-compare.css`.
+- ea70df4: Add `scene.css`, which colors a scene from the theme and sizes it with `--culmen-scene-size`.
+- bb00e58: Add `scope-switcher.css`.
+- 0a552e4: Add `signature-pad.css`.
+- a1ffe70: Style Stepper steps that can be pressed, have a description or need attention.
+- dda6663: Let a row of tabs scroll sideways with a fading edge, and style the mark that closes a tab.
+- c982969: Add `tour.css`.
+- 535d872: Style the progress, problem and saved files of FileUpload.
+- aa57fb5: ErrorSummary leads with a solid error icon and has dark text, a soft outline and no side stripe.
+
+  **Breaking:** `--culmen-error-summary-icon` replaces `--culmen-error-summary-title`. The markup now starts with an icon, so add that to HTML you wrote by hand.
+
+- 4b8edb7: The button that goes back to the newest output in Conversation, MessageFeed and TerminalOutput is now a round arrow with an accessible name and a tooltip. MessageFeed shows the number of new messages beside the arrow. `jumpLabel` sets the accessible name.
+- 384140d: LiveView takes a `tree` of what the screen shows and draws it as real controls over the picture, so a person can read the screen with a screen reader and use it by keyboard. Their input goes out through `onScreenInput`, and `focused` moves focus with the real screen.
+- ff8426e: Markdown reads a link to the `cite:` scheme, such as `[1](cite:retry-guide)`, as a citation. Pass `citation` to Markdown or GenerativeMarkdown to draw it, for example as an InlineCitation that previews its source.
+- 7690d2d: Message says when it is `sending` or `failed`, with the reason in `error` and a button to try again when the app gives `onRetry`.
+- d77a6ed: Add `Drawer.Body`, `Dialog.Body` and `AlertDialog.Body`. Put the content in one, and only the content scrolls, between the title and the buttons.
+
+  **Breaking:** Content outside a body scrolls the whole panel, with its title and buttons. Put it in a body to keep them in place.
+
+- 58893c0: The panels of Accordion and Collapsible open and close smoothly, and turn back from where they are when a person changes their mind halfway. With reduced motion they open and close at once.
+- f9401e8: Every control that has a hover color now has a pressed color too, from the new `--culmen-color-bg-pressed` token. On a touch screen it takes the place of the browser's tap flash.
+- cf3a98f: PromptEditor takes emoji with `emoji`: a picker that inserts at the caret, and a list by name after a colon, such as `:rocket`. Pass a function to load the names in another language.
+- f9b3e68: PromptEditor has a formatting bar, turned on with `formatting` and shown from the start with `formatting="open"`, that writes Markdown marks around the selection, with shortcuts for bold, italic and code. `formatPrompt` in `@culmen/core` makes the same edit without a page.
+- 877ffbd: PromptEditor takes `improve`: a button asks for a better version of the prompt, shows it while it is written, replaces the prompt and offers Undo.
+- 1f5a259: PromptEditor is one row until the prompt needs more. `layout="stacked"` keeps the field on its own row as before. The model choice is a ModelPicker, so `models` also takes a provider, a description and abilities. Send reads as disabled until there is something to send, files dragged over the field show where they land, and suggestions and queued messages sit above the box.
+
+  **Breaking:** a `culmen-prompt-editor__box` element now holds the border, the background and the padding, so a class on the form that styled those moves to it. `.culmen-prompt-editor__model` replaces `.culmen-prompt-input__model` here.
+
+- f914b59: With `formatting`, PromptEditor keeps the formatting of pasted text as Markdown. A long paste that became a file gets a button that puts it back in the field, and Attachments takes `showText` for it.
+- e35d32f: A message in PromptEditor's queue can be edited, moved and sent now, with `onEditQueued`, `onQueueOrderChange` and `onSendQueued`. ArrowUp in an empty prompt takes back the last one. Give a queued prompt its `value` to keep its mentions when it is edited.
+- 83cd627: PromptEditor takes `sendOptions`, other ways to send that open from a button beside Send, such as sending later.
+- e35d32f: PromptEditor can send a message into the response that streams, with `onSteer`. With `onQueue` as well, `whileStreaming` says what Enter does, and Enter with Control or Command does the other.
+- 1720792: PromptEditor takes `tools`: a plus button opens a menu with Attach files and the tools, and each tool that is on shows beside it. `activeTools`, `defaultActiveTools` and `onActiveToolsChange` hold which are on.
+- 9863e83: PromptEditor takes `transcribe`: a person can speak, and the text goes in at the caret.
+- 366b8f5: PromptInput and PromptEditor take the next message while a response streams: `onQueue` receives it, `queue` lists the messages that wait and `onRemoveQueued` takes one back.
+- 43e298a: Reactions opens the whole EmojiPicker with `anyEmoji`. `onReact` then gets the name of the emoji as `label`.
+- a42ace6: PlanReview and Handoff have a soft outline and rounder corners, and no side stripe.
+- 6b61cce: Empty shows a scene in its media at the scene's own size, without the tile behind it.
+- 33f30af: Sidebar suits a list of chats: groups collapse from their label, `SidebarSections` lets people reorder them, links can be `unread`, `Sidebar.ItemMenu` gives a row a menu that appears when needed, and `Sidebar.Selection` selects several rows.
+- f06bb65: Conversation, MessageFeed and RequestInbox take a `connection` of `live`, `catching-up` or `offline`, and say so once a break has lasted a second.
+- db3f0cb: Keep toasts at the bottom of the screen above the footer of an open Drawer.
+- cc88227: Toast has a solid status icon and rounder corners in place of the colored side stripe.
+
+  **Breaking:** `--culmen-toast-accent` is gone.
+
+### Patch Changes
+
+- 99270f9: A screen reader no longer runs the time of an ActivityLog entry into its detail.
+- 87470b1: Keep the title and the button of the Annotations panel in place while its comments scroll.
+- aa526ab: A button on a touch screen shows its own pressed color instead of the browser's tap flash, and a long press no longer selects its label.
+- 1f3bcca: A class on `Collapsible.Trigger` now overrides its styles whichever stylesheet loads first.
+- b802de3: Keep the page still when a Select, Combobox, Sidebar or prompt menu is scrolled to its end.
+- b9324d6: The agent's pointer in LiveView moves with the `normal` duration and `standard` easing tokens, so a theme can change it.
+- 643f69e: MessageActions and the add button of Reactions also wait for hover on a laptop with a touch screen, where they were always shown. A tap on the message or keyboard focus shows them. Phones and tablets still always show them.
+- c8e549a: Scroll only the options of a searchable Select, below its search field.
+- Updated dependencies [f9401e8]
+- Updated dependencies [807e259]
+  - @culmen/tokens@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

@@ -24,8 +24,10 @@ import {
   windowMessages,
   type MessageTime,
 } from "@culmen/core";
+import type { RunConnection } from "@culmen/core/engines/runs";
 import { arrowDownIcon } from "@culmen/icons";
 import { callHandler } from "../change.ts";
+import { ConnectionLine } from "../connection-line.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -50,6 +52,7 @@ export interface MessageFeedProps<T> extends Omit<
   estimateSize?: number;
   overscan?: number;
   jumpLabel?: string;
+  connection?: RunConnection;
 }
 
 interface Anchor {
@@ -134,6 +137,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
     "estimateSize",
     "overscan",
     "jumpLabel",
+    "connection",
     "class",
     "onKeyDown",
     "onFocusIn",
@@ -556,6 +560,7 @@ export function MessageFeed<T>(props: MessageFeedProps<T>) {
           <Spinner size="sm" label={t("messageFeed.loading")} />
         </div>
       </Show>
+      <ConnectionLine class="culmen-conversation__connection" connection={merged.connection} />
       <IconButton
         class="culmen-conversation__jump"
         icon={arrowDownIcon}

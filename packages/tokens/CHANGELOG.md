@@ -1,5 +1,12 @@
 # @culmen/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- f9401e8: Every control that has a hover color now has a pressed color too, from the new `--culmen-color-bg-pressed` token. On a touch screen it takes the place of the browser's tap flash.
+- 807e259: Warnings are a warmer yellow in light mode, with a clearer orange for their edges and icons.
+
 ## 0.4.0
 
 ### Minor Changes

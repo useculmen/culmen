@@ -61,14 +61,17 @@ export interface FlowCanvasKind extends FlowKind {
 export interface FlowCanvasProps<T extends FlowNode>
   extends
     FlowCanvasSpecProps,
-    Omit<JSX.HTMLAttributes<HTMLDivElement>, "children" | keyof FlowCanvasSpecProps> {
+    Omit<
+      JSX.HTMLAttributes<HTMLDivElement>,
+      "children" | "onSelectionChange" | keyof FlowCanvasSpecProps
+    > {
   kinds: readonly FlowCanvasKind[];
   flow?: Flow<T>;
   defaultFlow?: Flow<T>;
   onFlowChange?: (flow: Flow<T>, details: FlowChangeDetails<T>) => void;
-  selected?: readonly string[];
-  defaultSelected?: readonly string[];
-  onSelectedChange?: (selected: string[], details: ChangeDetails) => void;
+  selection?: readonly string[];
+  defaultSelection?: readonly string[];
+  onSelectionChange?: (selection: string[], details: ChangeDetails) => void;
   view?: FlowView;
   defaultView?: FlowView;
   onViewChange?: (view: FlowView, details: ChangeDetails) => void;
@@ -89,9 +92,9 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
     "flow",
     "defaultFlow",
     "onFlowChange",
-    "selected",
-    "defaultSelected",
-    "onSelectedChange",
+    "selection",
+    "defaultSelection",
+    "onSelectionChange",
     "view",
     "defaultView",
     "onViewChange",
@@ -144,10 +147,10 @@ export function FlowCanvas<T extends FlowNode>(props: FlowCanvasProps<T>) {
           props.onFlowChange?.(next as Flow<T>, attributed);
           if (!details.canceled) setOwn(() => next as Flow<T>);
         },
-        selected: props.selected,
-        defaultSelected: untrack(() => props.defaultSelected),
-        onSelectedChange: (selected, details) =>
-          props.onSelectedChange?.(selected, attributeChange(details)),
+        selection: props.selection,
+        defaultSelection: untrack(() => props.defaultSelection),
+        onSelectionChange: (selection, details) =>
+          props.onSelectionChange?.(selection, attributeChange(details)),
         view: props.view,
         defaultView: untrack(() => props.defaultView),
         onViewChange: (view, details) => props.onViewChange?.(view, attributeChange(details)),

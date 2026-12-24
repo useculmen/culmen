@@ -8,12 +8,15 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { TextField } from "../text-field/text-field.tsx";
 import { Drawer, type DrawerRootProps } from "./drawer.tsx";
 
-const Body = () => (
+const Filters = () => (
   <>
     <Drawer.Header>
       <Drawer.Title>Filters</Drawer.Title>
       <Drawer.Description>Narrow the list of projects by owner and status.</Drawer.Description>
     </Drawer.Header>
+    <Drawer.Body>
+      <TextField label="Owner" name="owner" />
+    </Drawer.Body>
     <Drawer.Footer>
       <Drawer.Close variant="outline">Done</Drawer.Close>
     </Drawer.Footer>
@@ -44,7 +47,9 @@ const Terms = () => (
       <Drawer.Title>Terms of use</Drawer.Title>
       <Drawer.Description>Read the terms before you accept them.</Drawer.Description>
     </Drawer.Header>
-    <For each={terms}>{(term) => <p style={{ margin: 0 }}>{term}</p>}</For>
+    <Drawer.Body>
+      <For each={terms}>{(term) => <p style={{ margin: 0 }}>{term}</p>}</For>
+    </Drawer.Body>
     <Drawer.Footer>
       <Drawer.Close variant="outline">Decline</Drawer.Close>
       <Drawer.Close>Accept</Drawer.Close>
@@ -61,7 +66,7 @@ const meta = {
     <Drawer.Root {...args}>
       <Drawer.Trigger variant="outline">Filters</Drawer.Trigger>
       <Drawer.Content>
-        <Body />
+        <Filters />
       </Drawer.Content>
     </Drawer.Root>
   ),
@@ -113,20 +118,24 @@ export const Nested: Story = {
           <Drawer.Title>Invoice 1041</Drawer.Title>
           <Drawer.Description>Paid on October 21, 2026</Drawer.Description>
         </Drawer.Header>
-        <p style={{ margin: 0 }}>Design review for Acme Studio, $1,555.00.</p>
-        <Drawer.Root size="sm">
-          <Drawer.Trigger variant="outline">Edit customer</Drawer.Trigger>
-          <Drawer.Content>
-            <Drawer.Header>
-              <Drawer.Title>Edit customer</Drawer.Title>
-            </Drawer.Header>
-            <TextField label="Name" name="name" defaultValue="Acme Studio" />
-            <Drawer.Footer>
-              <Drawer.Close variant="outline">Cancel</Drawer.Close>
-              <Drawer.Close>Save</Drawer.Close>
-            </Drawer.Footer>
-          </Drawer.Content>
-        </Drawer.Root>
+        <Drawer.Body>
+          <p style={{ margin: 0 }}>Design review for Acme Studio, $1,555.00.</p>
+          <Drawer.Root size="sm">
+            <Drawer.Trigger variant="outline">Edit customer</Drawer.Trigger>
+            <Drawer.Content>
+              <Drawer.Header>
+                <Drawer.Title>Edit customer</Drawer.Title>
+              </Drawer.Header>
+              <Drawer.Body>
+                <TextField label="Name" name="name" defaultValue="Acme Studio" />
+              </Drawer.Body>
+              <Drawer.Footer>
+                <Drawer.Close variant="outline">Cancel</Drawer.Close>
+                <Drawer.Close>Save</Drawer.Close>
+              </Drawer.Footer>
+            </Drawer.Content>
+          </Drawer.Root>
+        </Drawer.Body>
         <Drawer.Footer>
           <Drawer.Close variant="outline">Done</Drawer.Close>
         </Drawer.Footer>
@@ -146,10 +155,12 @@ export const Details: Story = {
           <Drawer.Title>Invoice 1041</Drawer.Title>
           <Drawer.Description>Paid on October 21, 2026</Drawer.Description>
         </Drawer.Header>
-        <p style={{ margin: 0 }}>Design review for Acme Studio, $1,555.00.</p>
-        <p style={{ margin: 0 }}>
-          The receipt goes to billing@example.com when the payment clears.
-        </p>
+        <Drawer.Body>
+          <p style={{ margin: 0 }}>Design review for Acme Studio, $1,555.00.</p>
+          <p style={{ margin: 0 }}>
+            The receipt goes to billing@example.com when the payment clears.
+          </p>
+        </Drawer.Body>
         <Drawer.Footer>
           <Drawer.Close variant="outline">Refund</Drawer.Close>
           <Drawer.Close>Send receipt</Drawer.Close>
@@ -170,8 +181,10 @@ export const Form: Story = {
           <Drawer.Title>Edit customer</Drawer.Title>
         </Drawer.Header>
         <form>
-          <TextField label="Name" name="name" defaultValue="Acme Studio" />
-          <TextField label="Email" name="email" type="email" defaultValue="billing@example.com" />
+          <Drawer.Body>
+            <TextField label="Name" name="name" defaultValue="Acme Studio" />
+            <TextField label="Email" name="email" type="email" defaultValue="billing@example.com" />
+          </Drawer.Body>
           <Drawer.Footer>
             <Drawer.Close variant="outline">Cancel</Drawer.Close>
             <Drawer.Close>Save</Drawer.Close>

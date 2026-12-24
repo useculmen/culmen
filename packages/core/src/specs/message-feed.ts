@@ -17,6 +17,7 @@ export default defineSpec({
     "Each message is announced once. While a response streams, `describe` returns undefined, and the message is announced whole when it has a description. `announce` set to false turns the announcements off, so give people that choice.",
     "A message that holds the focus stays in the page when it scrolls out of view.",
     "Messages out of view are not in the page, so the browser's find in page does not see them. Offer a search.",
+    "Give `connection` the state of a connected run log: `live`, `catching-up` or `offline`. A line says so once it has lasted a second, so a short break shows nothing. It moves no focus and no message, and only going offline and coming back are announced.",
   ],
   parts: {
     root: { element: "div" },

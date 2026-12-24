@@ -65,7 +65,7 @@ export interface PromptInputProps
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
   onQueue?: ((prompt: string, files: readonly File[]) => void) | undefined;
-  onRemoveQueued?: ((id: string) => void) | undefined;
+  onRemoveQueued?: ((id: string, details: ChangeDetails<"remove-press">) => void) | undefined;
 }
 
 export function PromptInput(props: PromptInputProps) {
@@ -249,8 +249,8 @@ export function PromptInput(props: PromptInputProps) {
           queue={merged.queue}
           onRemove={
             merged.onRemoveQueued &&
-            ((removed) => {
-              merged.onRemoveQueued?.(removed);
+            ((removed, details) => {
+              merged.onRemoveQueued?.(removed, details);
               field.focus();
             })
           }

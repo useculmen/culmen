@@ -1,9 +1,7 @@
 import "@culmen/css/artifact-panel.css";
-import "@culmen/css/markdown.css";
+import "@culmen/css/file-viewer.css";
 import type { ArtifactRow } from "@culmen/core";
-import { Show } from "solid-js";
-import { CodeBlock } from "../code-block/code-block.tsx";
-import { Markdown } from "../markdown/markdown.tsx";
+import { FileViewer } from "../file-viewer/file-viewer.tsx";
 import { ArtifactPanel } from "./artifact-panel.tsx";
 
 const notes: Record<number, string> = {
@@ -31,9 +29,7 @@ export function Example() {
   return (
     <ArtifactPanel items={artifacts}>
       {({ version, view }) => (
-        <Show when={view === "source"} fallback={<Markdown>{notes[version ?? 2]!}</Markdown>}>
-          <CodeBlock language="md" code={notes[version ?? 2]!} />
-        </Show>
+        <FileViewer name="release-notes.md" text={notes[version ?? 2]} view={view} />
       )}
     </ArtifactPanel>
   );

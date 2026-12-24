@@ -23,3 +23,5 @@ export interface AlertDialogTextProps {
 }
 
 export type AlertDialogActionsProps = ComponentPropsWithRef<"div">;
+
+export type AlertDialogBodyProps = ComponentPropsWithRef<"div">;

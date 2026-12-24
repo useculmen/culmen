@@ -18,6 +18,18 @@ export default defineSpec({
   props: {
     status: { type: runStatuses, default: "idle" },
   },
+  spoken: {
+    "The agent waits, finishes or fails": {
+      says: { holds: "The label" },
+      priority: "next",
+      level: "brief",
+    },
+    "The status changes in another way": {
+      says: { holds: "The label" },
+      priority: "next",
+      level: "full",
+    },
+  },
   markup: {
     html: `<span class="culmen-agent-status" role="status"><svg class="culmen-icon culmen-agent-status__icon" data-size="sm" aria-hidden="true"><use href="#${agentStatusIcons.idle.name}"></use></svg><span class="culmen-agent-status__label"></span></span>`,
     slots: { label: ".culmen-agent-status__label" },
