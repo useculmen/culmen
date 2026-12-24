@@ -32,6 +32,10 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Reactions } from "./reactions/reactions.tsx";
+import { RunTimeline } from "./run-timeline/run-timeline.tsx";
+import type { RunTimelineProps } from "./run-timeline/types.ts";
+import { RunTree } from "./run-tree/run-tree.tsx";
+import type { RunTreeProps } from "./run-tree/types.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -39,6 +43,7 @@ import { Tabs } from "./tabs/index.ts";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
+import { Tree } from "./tree/index.ts";
 import { Toggle } from "./toggle/toggle.tsx";
 
 type OnChange = (value: unknown, details: ChangeDetails) => void;
@@ -98,6 +103,43 @@ const lastPressed = (container: HTMLElement) =>
 
 const reactionIn = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".culmen-reactions__reaction")!;
+
+const treeItem = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-tree__label")!;
+const timelineRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-timeline__title")!;
+const runTimeline = (props: Partial<RunTimelineProps>) => (
+  <RunTimeline
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "done",
+        start: 0,
+        spans: [{ status: "running", start: 0, end: 60_000 }],
+        children: [{ id: "tests", title: "Run the tests", status: "done", start: 0, spans: [] }],
+      },
+    ]}
+    defaultTime={30_000}
+    {...props}
+  />
+);
+
+const runRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(".culmen-run-tree__run")!;
+const runTree = (props: Partial<RunTreeProps>) => (
+  <RunTree
+    items={[
+      {
+        id: "lead",
+        title: "Prepare the release",
+        status: "running",
+        children: [{ id: "tests", title: "Run the tests", status: "done" }],
+      },
+    ]}
+    {...props}
+  />
+);
 
 describeChanges([
   {
@@ -386,6 +428,66 @@ describeChanges([
         <Tabs.Panel value="b">Board</Tabs.Panel>
       </Tabs.Root>
     )),
+  },
+  {
+    name: "Tree",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(treeItem(container)),
+    press: treeItem,
+    shown: (container) => container.querySelector('[role="treeitem"]')!.ariaSelected,
+    ...view((change) => (
+      <Tree.Root
+        aria-label="Files"
+        items={[{ value: "a", label: "a.ts" }]}
+        onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "RunTimeline",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(timelineRow(container)),
+    press: timelineRow,
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-selected"),
+    ...view((change) => runTimeline({ onValueChange: change })),
+  },
+  {
+    name: "RunTimeline branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=row]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=row]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTimeline({ onExpandedChange: change })),
+  },
+  {
+    name: "RunTimeline moment",
+    ...stepped,
+    ...view((change) => runTimeline({ onTimeChange: change })),
+  },
+  {
+    name: "RunTree",
+    reason: "item-press",
+    source: "mouse",
+    act: (container) => userEvent.click(runRow(container)),
+    press: runRow,
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-selected"),
+    ...view((change) => runTree({ onValueChange: change })),
+  },
+  {
+    name: "RunTree branch",
+    reason: "list-navigation",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=treeitem]")!.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+    },
+    shown: (container) => container.querySelector("[role=treeitem]")!.getAttribute("aria-expanded"),
+    ...view((change) => runTree({ onExpandedChange: change })),
   },
   {
     ...triggered,
