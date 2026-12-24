@@ -1,5 +1,70 @@
 # @culmen/css
 
+## 0.6.0
+
+### Minor Changes
+
+- d1a7725: ApprovalRequest and PlanReview say when an answer did not reach the agent, with `status="failed"` and `decision`, and `onRetry` sends the same answer again.
+- d1a7725: ApprovalRequest takes the agent's own answers as `options`, and tells `onApprove`, `onDeny` and `onRevise` which one was pressed.
+- 5f09e03: `ApprovalRequest` takes `targetStatus`, so a request about something that changed or is gone cannot be allowed and says why, and one that cannot be checked needs a second press. `outsideContent` lists what the agent read from outside the app on a high-risk request.
+- 2f6e8cd: Checkbox takes an `error`, shown under its label and read out after it.
+- b175ea8: CommandPalette takes a `model` that turns words into the actions an app offers with `operator.offer`. The answer is checked, the last row says what will happen, and nothing runs until the person chooses it. Each tool from `operator.agent().tools()` that an app offers now has `offered`, with its summary and a check for its inputs.
+- 3b3861b: Add `Comments`, a panel of comment threads for people and agents. A thread stands beside the thing it is about, takes replies, mentions and reactions, and can be resolved and reopened. `createElementPlaces` tells the panel where things are on a page, and an app can give places of its own, such as for a canvas or an editor.
+- 36e70c5: `--culmen-conversation-max` also works on an element around the Conversation, so a prompt box can share the width of the messages.
+- 173cc15: People can refer to cells and rows of DataGrid with Alt+Enter, a button or a menu, through `surface` and `onRefer`. `createReferences().reveal` shows a reference in the grid after a sort, a filter or a page change, and moves the focus only for a person's press. A surface now gives the version of a target, and a reference that cannot be checked on this screen is `unknown` and not `missing`. A row source can give the position of a row with `locate`. A spec lists what people can refer to in `references`, and the docs show it.
+- f6e67c1: Edges, lines and marks in the accent color use `--culmen-color-accent-border`, so a theme with a pale accent keeps them visible. It follows `--culmen-color-accent-bg` on the `.culmen` root, and a section below the root that overrides the accent sets both. An app that overrides `--culmen-checkbox-checked-bg`, `--culmen-radio-checked-bg`, `--culmen-switch-on-bg`, `--culmen-calendar-selected-bg` or `--culmen-approval-request-approve-bg` sets the matching `-border` property too.
+- 1c999da: Add `button-link.css`, which gives a link the look of a button. In HTML you write by hand, use the classes `culmen-button culmen-button-link`.
+- 033e390: Add `captions.css`.
+- b2a2c89: Add `document-editor.css`.
+- 629b7a6: Add `message-parts.css`, which also brings the styles of every component that MessageParts draws.
+- 2fcede5: Add `prose.css`, which styles the plain HTML in a `culmen-prose` element.
+- 1e9825f: Menus, dialogs and other popups are lighter than a card in dark mode. An app that overrides `--culmen-color-bg-surface`, `-bg-hover`, `-bg-pressed` or `--culmen-color-border-default` in dark mode, or on a section below the `.culmen` root, sets `--culmen-color-raised-bg`, `-raised-bg-hover`, `-raised-bg-pressed` or `-raised-border` too. The problem message of DataGrid and the status bar of Gantt take these colors as well, and no longer `--culmen-data-grid-rule`, `--culmen-gantt-rule` or `--culmen-gantt-bg`.
+- e231775: Add `request-form.css`, for a form that an agent asks a person to fill in.
+- 2b51c96: Add `tool-call-group.css`, which `message-parts.css` brings too.
+- 04ce9fa: Add `voice-session.css`.
+- 4b863e4: DataGrid opens rows. `href` on a column turns its cells into links: Enter opens one, F2 still edits the cell, and the links add no tab stops.
+- 1528b8f: DocumentEditor marks the passages that people and agents comment on, and keeps each comment with its words while the text changes. A screen reader says which words are commented. Use it with `comments`, `onComment` and `onCommentsChange`, and with Comments beside it.
+- 85be05b: DocumentEditor adds images from an address, and from files that a person chooses, pastes or drops when it gets `uploadImage`. It loads an image only from the address that `resolveImage` gives.
+- 722311d: Typing / at the start of a line in DocumentEditor opens a menu that adds a heading, a list, a table and more.
+- d564e41: With `editable`, a person can change the `action` of an ApprovalRequest before allowing it. `onApprove` now gets the action as it stands, so run that text.
+- e404325: Invisible characters, characters that change the direction of text and unusual spaces show as codes, such as `U+202E`, in CodeBlock, DiffView, the code of Markdown, and the names in ToolCall and ApprovalRequest. Copying a CodeBlock gives the original text. ApprovalRequest takes the exact `action`, with an `actionLanguage` for its colors, says when it holds such characters, and then does not offer to allow it always. `splitHidden`, `hasHidden` and `writeHidden` in `@culmen/core` do the same for an app's own text.
+- fbc0179: A month name in the Gantt that does not fit its part of the scale is left out instead of covering the next one.
+- fde038d: The letters of large headings sit slightly closer together in Heading, Prose, Markdown and A2uiSurface. New tokens, `--culmen-font-letter-spacing-600`, `-700` and `-800`, go with the three font sizes of the same name.
+- ab9e897: Markdown takes `code`, which draws each code fence, for example as a CodeBlock with a Copy button: `code={(block) => <CodeBlock {...block} />}`. The block keeps its element and its focus while the code streams. MessageParts in `@culmen/solid` shows code this way without being asked.
+- 0793329: Markdown takes `diagram`, which draws `mermaid` fences in token colors. Pass `() => import("mermaid")`, version 13, which loads when a text first holds a diagram. MessageParts and GenerativeMarkdown pass it on.
+- 0793329: Markdown takes `math`, which draws formulas as MathML. Pass `() => import("temml")`, which loads when a text first holds a formula. MessageParts and GenerativeMarkdown pass it on.
+- 7e2c905: Markdown and GenerativeMarkdown take `size="lg"`, a reading size for documents. Markdown now takes its look from Prose. A Culmen component inside Markdown keeps its own look.
+
+  **Breaking:** `--culmen-prose-code-bg`, `--culmen-prose-rule` and `--culmen-prose-link` replace the same three variables of Markdown. In HTML you wrote by hand, a `culmen-markdown` element needs the `culmen-prose` class too.
+
+- 9ded0ca: MessageParts folds two or more tool calls in a row into the line of a ToolCallGroup. Give `toolCallSeconds` to say how long the calls of a line took. Calls that your own `toolCall` draws fold too, and stay in view while they wait for a person. `groupToolCalls` in the core puts the calls together.
+- e461270: ApprovalRequest takes `onNeverAllow` beside `onAlwaysAllow`, and `rule`, which says in words what a lasting choice covers.
+- 91d41b5: A step of a Plan can be `waiting` for the person or `canceled`.
+- f329773: PromptEditor takes `dictate`, which shows the words in the field while a person speaks.
+- 21a3c19: A DataTable column takes `nowrap`, which keeps its text on one line, so an id or a date does not break on a phone.
+- e257529: Set `--culmen-toast-inset` on the toast region to keep toasts clear of something at the bottom of the screen, such as a prompt box on a phone.
+- 3cef4ea: ToolCall has the status `canceled`. When a person stops a run, the Agent Client Protocol, AG-UI and chat adapters give it to every call that had not finished, so none of them seems to run on. The status stays after the next prompt, until the source sends a real result. `fromPiState` gives it to a call that Pi aborted. A stored AG-UI or TanStack call without a result shows as failed once the person has gone on, as it does with the AI SDK. Code that handles every `ToolCallStatus` now needs a case for it.
+- b11d972: A ToolCall that is done shows a check without the word Done, which a screen reader still reads. The other statuses keep their words, and so does a `statusLabel` of your own. In your own markup, add `data-quiet` to hide the word.
+- fd52939: VoiceInput takes `onListen`, which gets the sound in pieces while the person speaks.
+
+### Patch Changes
+
+- b0c135a: CodeBlock draws no empty bar over code that has neither a file name nor a language, such as the action of an ApprovalRequest.
+- 841e50c: The thumbs of an open ColorPicker sit on the color they show.
+- 6a2630a: Lay out a long text pasted into PromptEditor once instead of twice.
+- d5e4269: InputGroup and NumberField keep room to type in a row that does not stretch them.
+- c621e92: A field whose label is visually hidden no longer keeps an empty gap above the control, so it lines up with the buttons beside it.
+- b134bf2: Markdown keeps its bullets and numbers in an app that uses Tailwind's reset. While a response streams, the caret sits at the end of the last line of a list, a table or a quote, so the page no longer moves when the response ends. Blocks inside a quote or a list item follow Culmen's spacing, and the gap after a task's checkbox is on the right side in right-to-left text.
+- aa0142a: The `Body` of Drawer, Dialog and AlertDialog keeps a `tabindex` that the app sets, and a field that takes the focus stays clear of the edge of the scrolling content.
+- 3435cb8: Prose and Markdown no longer slow down the rest of a large page. The browser skips their element rules for everything outside them.
+- e65665a: A table in Markdown or Prose no longer breaks inside a word when its columns are narrow. It scrolls sideways instead.
+- fe07bcb: Keep each part of a TimeField at least 24 pixels wide in every font.
+- 4650bf0: A disabled button in a Toolbar looks disabled.
+- Updated dependencies [fde038d]
+- Updated dependencies [91ff13b]
+- Updated dependencies [1e9825f]
+  - @culmen/tokens@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

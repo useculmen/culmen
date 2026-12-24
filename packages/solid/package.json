@@ -1,6 +1,6 @@
 {
   "name": "@culmen/solid",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Styled, accessible SolidJS 2 components for Culmen",
   "keywords": [
     "accessibility",

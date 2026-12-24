@@ -1,5 +1,135 @@
 # @culmen/mcp
 
+## 0.6.0
+
+### Minor Changes
+
+- 173cc15: People can refer to cells and rows of DataGrid with Alt+Enter, a button or a menu, through `surface` and `onRefer`. `createReferences().reveal` shows a reference in the grid after a sort, a filter or a page change, and moves the focus only for a person's press. A surface now gives the version of a target, and a reference that cannot be checked on this screen is `unknown` and not `missing`. A row source can give the position of a row with `locate`. A spec lists what people can refer to in `references`, and the docs show it.
+- a465936: The `export_surface` tool turns the A2UI messages of a surface into the source of a Solid or React component.
+- 68cd0a9: Describe the React components as well. `search_components`, `compare_components`, `get_component` and `check_plan` take `framework`, the docs have an index and pages for React, and the `culmen` skill has one file for each framework. In code, an `Entry` has `examples` in place of `example`.
+- 17698c2: The skill says which color, edge and shadow a surface takes, and how to match a brand.
+- 341dbaa: `createStoreSignal(subscribe, read)` from `@culmen/solid/store-signal` turns a store of `@culmen/core`, such as staged changes, into a Solid signal. The skill for agents also covers the Vite setting and the page margin that an app needs.
+
+### Patch Changes
+
+- 26f7935: Say in the README and the skill which tag a page with a strict content security policy needs.
+- f1c64fd: The docs say how to focus a field from code, how a DataTable column takes its value, how to open a Dialog without a trigger, and that an Item title stays on one line.
+- 58e7705: The docs say how NumberField treats a number outside its limits, and how to let a wide Table scroll on a phone.
+- fa5fc9e: The docs say when SplitView shows one pane, why a Chart always offers its data as a table, and how to let a person say why they send a request back.
+- 85ea7f5: A page written from an agent's surface passes what changes in its live parts to the shared announcer, as the surface itself does, so a screen reader does not read it over an approval. The page calls `queueA2uiLive` from `@culmen/core/adapters/a2ui-page`.
+- 91d41b5: A step of a Plan can be `waiting` for the person or `canceled`.
+- dd86490: The first version of `@culmen/react` on npm: styled, accessible components for React 19.3 and later, compiled by the React Compiler. It has every component of `@culmen/solid`.
+- f3517d3: The React part of the `culmen` skill covers ThemeProvider, `useUrlState`, `useLoading`, TanStack Form and how to avoid needless redraws.
+- Updated dependencies [f459942]
+- Updated dependencies [d1a7725]
+- Updated dependencies [d1a7725]
+- Updated dependencies [5f09e03]
+- Updated dependencies [50beba2]
+- Updated dependencies [4131b3c]
+- Updated dependencies [0cd9aca]
+- Updated dependencies [2f6e8cd]
+- Updated dependencies [739dfa4]
+- Updated dependencies [b175ea8]
+- Updated dependencies [3b3861b]
+- Updated dependencies [36e70c5]
+- Updated dependencies [f2bcc0f]
+- Updated dependencies [77d30b3]
+- Updated dependencies [e26f13a]
+- Updated dependencies [1c999da]
+- Updated dependencies [033e390]
+- Updated dependencies [c6c6d19]
+- Updated dependencies [f55e122]
+- Updated dependencies [68185ca]
+- Updated dependencies [4233e8c]
+- Updated dependencies [63c638b]
+- Updated dependencies [629b7a6]
+- Updated dependencies [173cc15]
+- Updated dependencies [1bacbfa]
+- Updated dependencies [2fcede5]
+- Updated dependencies [e6c6218]
+- Updated dependencies [fa3099e]
+- Updated dependencies [2fdc498]
+- Updated dependencies [2b51c96]
+- Updated dependencies [16d7989]
+- Updated dependencies [d058a31]
+- Updated dependencies [0af0afe]
+- Updated dependencies [1feb1e2]
+- Updated dependencies [f6e67c1]
+- Updated dependencies [03e0ca5]
+- Updated dependencies [8360184]
+- Updated dependencies [4b863e4]
+- Updated dependencies [08493e0]
+- Updated dependencies [f1c64fd]
+- Updated dependencies [58e7705]
+- Updated dependencies [fa5fc9e]
+- Updated dependencies [d58236f]
+- Updated dependencies [1528b8f]
+- Updated dependencies [85be05b]
+- Updated dependencies [722311d]
+- Updated dependencies [320c10e]
+- Updated dependencies [e63fb03]
+- Updated dependencies [2a704a1]
+- Updated dependencies [30eda8b]
+- Updated dependencies [d564e41]
+- Updated dependencies [97939e5]
+- Updated dependencies [a71c793]
+- Updated dependencies [e21c8c9]
+- Updated dependencies [e404325]
+- Updated dependencies [baaef15]
+- Updated dependencies [1b96103]
+- Updated dependencies [3f3cc75]
+- Updated dependencies [bf24492]
+- Updated dependencies [63a8af1]
+- Updated dependencies [713ab00]
+- Updated dependencies [0e60ec4]
+- Updated dependencies [9115533]
+- Updated dependencies [fde038d]
+- Updated dependencies [d248753]
+- Updated dependencies [ab9e897]
+- Updated dependencies [0793329]
+- Updated dependencies [0793329]
+- Updated dependencies [26ec4c6]
+- Updated dependencies [7e2c905]
+- Updated dependencies [9ded0ca]
+- Updated dependencies [86a1db2]
+- Updated dependencies [e461270]
+- Updated dependencies [bb1d988]
+- Updated dependencies [aa0142a]
+- Updated dependencies [58a3217]
+- Updated dependencies [85ea7f5]
+- Updated dependencies [809939a]
+- Updated dependencies [a6fa48a]
+- Updated dependencies [1de355d]
+- Updated dependencies [dc46347]
+- Updated dependencies [91d41b5]
+- Updated dependencies [6f1726c]
+- Updated dependencies [f329773]
+- Updated dependencies [e7318ab]
+- Updated dependencies [c71199f]
+- Updated dependencies [f3e1818]
+- Updated dependencies [881d0e5]
+- Updated dependencies [30f9a83]
+- Updated dependencies [cb48b7b]
+- Updated dependencies [72ebaa9]
+- Updated dependencies [4d59563]
+- Updated dependencies [cdb7f1a]
+- Updated dependencies [21a3c19]
+- Updated dependencies [c9dbf5a]
+- Updated dependencies [e257529]
+- Updated dependencies [ce7a944]
+- Updated dependencies [91ff13b]
+- Updated dependencies [1e9825f]
+- Updated dependencies [3cef4ea]
+- Updated dependencies [b11d972]
+- Updated dependencies [5ba36c1]
+- Updated dependencies [fd52939]
+- Updated dependencies [4c403e0]
+- Updated dependencies [c5fd8fe]
+- Updated dependencies [fc1ca22]
+  - @culmen/core@0.6.0
+  - @culmen/tokens@0.6.0
+  - @culmen/icons@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,235 @@
 # @culmen/solid
 
+## 0.6.0
+
+### Minor Changes
+
+- f459942: A part of an A2UI screen that the agent marks as live is read in turn, after any approval, and only when its text changes.
+- d1a7725: ApprovalRequest and PlanReview say when an answer did not reach the agent, with `status="failed"` and `decision`, and `onRetry` sends the same answer again.
+- d1a7725: ApprovalRequest takes the agent's own answers as `options`, and tells `onApprove`, `onDeny` and `onRevise` which one was pressed.
+- 5f09e03: `ApprovalRequest` takes `targetStatus`, so a request about something that changed or is gone cannot be allowed and says why, and one that cannot be checked needs a second press. `outsideContent` lists what the agent read from outside the app on a high-risk request.
+- 4131b3c: Scheduler and ResourceTimeline use the browser's time zone unless `timeZone` is set. On the server it is UTC until the page is ready.
+- 0cd9aca: Card takes `headingLevel` for its `title`.
+- 2f6e8cd: Checkbox takes an `error`, shown under its label and read out after it.
+- b175ea8: CommandPalette takes a `model` that turns words into the actions an app offers with `operator.offer`. The answer is checked, the last row says what will happen, and nothing runs until the person chooses it. Each tool from `operator.agent().tools()` that an app offers now has `offered`, with its summary and a check for its inputs.
+- 3b3861b: Add `Comments`, a panel of comment threads for people and agents. A thread stands beside the thing it is about, takes replies, mentions and reactions, and can be resolved and reopened. `createElementPlaces` tells the panel where things are on a page, and an app can give places of its own, such as for a canvas or an editor.
+- 173cc15: People can refer to cells and rows of DataGrid with Alt+Enter, a button or a menu, through `surface` and `onRefer`. `createReferences().reveal` shows a reference in the grid after a sort, a filter or a page change, and moves the focus only for a person's press. A surface now gives the version of a target, and a reference that cannot be checked on this screen is `unknown` and not `missing`. A row source can give the position of a row with `locate`. A spec lists what people can refer to in `references`, and the docs show it.
+- 03e0ca5: GenerativeMarkdown leaves out a tag that was cut off because a person stopped the response.
+- 4b863e4: DataGrid opens rows. `href` on a column turns its cells into links: Enter opens one, F2 still edits the cell, and the links add no tab stops.
+- 1528b8f: DocumentEditor marks the passages that people and agents comment on, and keeps each comment with its words while the text changes. A screen reader says which words are commented. Use it with `comments`, `onComment` and `onCommentsChange`, and with Comments beside it.
+- 85be05b: DocumentEditor adds images from an address, and from files that a person chooses, pastes or drops when it gets `uploadImage`. It loads an image only from the address that `resolveImage` gives.
+- 722311d: Typing / at the start of a line in DocumentEditor opens a menu that adds a heading, a list, a table and more.
+- 2a704a1: A drop in Scheduler or ResourceTimeline tells a screen reader the times that the app gave the event.
+- 30eda8b: The Enter that opens a dialog, drawer or popover from a field no longer presses the button that gets focus in it.
+- d564e41: With `editable`, a person can change the `action` of an ApprovalRequest before allowing it. `onApprove` now gets the action as it stands, so run that text.
+- a71c793: Empty takes `headingLevel` for its `title`.
+- e21c8c9: Errors that appear in FileUpload, InlineEdit, PromptInput, PromptEditor, Annotations, AudioClip, ImageCropper and MemoryPanel wait for their turn in the queue of the page, so they no longer talk over an approval. FileUpload also says which file it was. An error that is gone before its turn is not read. The new `announceContents` in core does this for any element.
+
+  These errors now have the role `status` instead of `alert`. A test that finds one by its role needs that change.
+
+- e404325: Invisible characters, characters that change the direction of text and unusual spaces show as codes, such as `U+202E`, in CodeBlock, DiffView, the code of Markdown, and the names in ToolCall and ApprovalRequest. Copying a CodeBlock gives the original text. ApprovalRequest takes the exact `action`, with an `actionLanguage` for its colors, says when it holds such characters, and then does not offer to allow it always. `splitHidden`, `hasHidden` and `writeHidden` in `@culmen/core` do the same for an app's own text.
+- 713ab00: `href` on a DataGrid column can return an `href` with an `onClick`, such as `linkTo` of `createUrlState` gives. Then a click or Enter on the cell changes the page without a reload.
+- 0e60ec4: A DataGrid with suggested changes has a Show next button beside Keep all and Undo all. It goes to the next suggested change in the order of the rows, also when that cell is scrolled out of view or in a closed group.
+- 9115533: An event with `keepsLength` can move in Scheduler and ResourceTimeline but not change its length.
+- ab9e897: Markdown takes `code`, which draws each code fence, for example as a CodeBlock with a Copy button: `code={(block) => <CodeBlock {...block} />}`. The block keeps its element and its focus while the code streams. MessageParts in `@culmen/solid` shows code this way without being asked.
+- 0793329: Markdown takes `diagram`, which draws `mermaid` fences in token colors. Pass `() => import("mermaid")`, version 13, which loads when a text first holds a diagram. MessageParts and GenerativeMarkdown pass it on.
+- 0793329: Markdown takes `math`, which draws formulas as MathML. Pass `() => import("temml")`, which loads when a text first holds a formula. MessageParts and GenerativeMarkdown pass it on.
+- 7e2c905: Markdown and GenerativeMarkdown take `size="lg"`, a reading size for documents. Markdown now takes its look from Prose. A Culmen component inside Markdown keeps its own look.
+
+  **Breaking:** `--culmen-prose-code-bg`, `--culmen-prose-rule` and `--culmen-prose-link` replace the same three variables of Markdown. In HTML you wrote by hand, a `culmen-markdown` element needs the `culmen-prose` class too.
+
+- 9ded0ca: MessageParts folds two or more tool calls in a row into the line of a ToolCallGroup. Give `toolCallSeconds` to say how long the calls of a line took. Calls that your own `toolCall` draws fold too, and stay in view while they wait for a person. `groupToolCalls` in the core puts the calls together.
+- e461270: ApprovalRequest takes `onNeverAllow` beside `onAlwaysAllow`, and `rule`, which says in words what a lasting choice covers.
+- 58a3217: Scheduler, ResourceTimeline and Gantt report a press on an event or a task, which the app can cancel to show it in its own way. Their `children` get a `close` function.
+- 809939a: CommandPalette takes `finalFocus`, so focus can go to the page that an action opened.
+- 91d41b5: A step of a Plan can be `waiting` for the person or `canceled`.
+- 6f1726c: PromptEditor passes `onSubmit`, `onQueue` and `onSteer` a third argument with the `attachments`, the active `tools` and the chosen `model`, so a message that waits keeps them. It passes only tools and a model that it still offers, and shows the first model when the chosen one is gone.
+- f329773: PromptEditor takes `dictate`, which shows the words in the field while a person speaks.
+- c2f1148: A cell or the details of a DataTable row update in place when the row gets new data, so a button in them keeps focus. `cell` and `rowDetail` get a row that always reads the newest data: compare rows by id, not by identity.
+- cb48b7b: AgentPresence, ChangeReview, Handoff, PlanReview, McpAppFrame, MessageVersions, MessageActions, VoiceInput, CodeBlock, DiffView and the queued prompts speak through the shared announcer. The answer to a person's own press, such as "Copied", is read at every level.
+- 72ebaa9: On a narrow screen, pressing `Sidebar.MenuButton` closes the drawer, as a link does. A button with `aria-expanded` or `aria-haspopup` keeps it open, and so does preventing the default. `setOpenNarrow(false, () => element)` of `useSidebar` says where the focus goes.
+- d50d8eb: `loadA2uiSpecs` from `@culmen/solid/a2ui-catalog` loads the specs of the Culmen components on a surface, which `a2uiSource` needs to keep that surface as a page.
+- 1c999da: Add ButtonLink, a link that looks like a button.
+- 033e390: Add Captions, which shows the newest words of a spoken conversation in large text.
+- b2a2c89: Add DocumentEditor, a rich text editor for a document whose value is Markdown. Given `changes`, it shows what an agent wants to change inside the text, and a person keeps or undoes each one.
+- 629b7a6: Add MessageParts, which draws everything a message holds from its data: text, reasoning, tool calls, files and sources. Give it the `parts` of a `ChatMessage` inside a Message. With `toolCall` you draw a tool call yourself, and with `onOpenFile` a picture or a file opens in your app. A picture, a sound or a video from an address shows as a link until `media` allows its origin, your own included, so an agent cannot make the browser load an address of its choice.
+- 2fcede5: Add Prose, for articles, help pages and other plain HTML. `size="lg"` is a reading size whose headings get smaller in a narrow column.
+- e231775: Add RequestForm, which draws the fields an agent asks for, checks them and hands the typed values to `onAnswer`. RequestInbox lists such a request as a form.
+- 2b51c96: Add ToolCallGroup, which folds several tool calls into one line, such as "6 steps, 12s". The line names the tool that runs and says how many calls failed, were denied or canceled, or need approval. A call that waits for a person stays in view, and keeps its element while the other calls change.
+- 04ce9fa: Add VoiceSession, a live spoken conversation with an agent. Its captions are on by default and follow the voice to within about a word.
+- 341dbaa: `createStoreSignal(subscribe, read)` from `@culmen/solid/store-signal` turns a store of `@culmen/core`, such as staged changes, into a Solid signal. The skill for agents also covers the Vite setting and the page margin that an app needs.
+- 21a3c19: A DataTable column takes `nowrap`, which keeps its text on one line, so an id or a date does not break on a phone.
+- c9dbf5a: DataTable, DataGrid, PivotTable, Chart, QueryBuilder, FilterBar, TagsInput, TextArea, EmojiPicker and the period of the schedules speak through the shared announcer. After a key press a newer text about the same thing is read at once, because the key already cut the older one short.
+- ce7a944: What Toast, Select, the boards, the schedules and other parts built on UI SDK say goes through the shared announcer, so a notice no longer talks over an approval. A newer urgent text about the same thing interrupts the older one.
+- 3cef4ea: ToolCall has the status `canceled`. When a person stops a run, the Agent Client Protocol, AG-UI and chat adapters give it to every call that had not finished, so none of them seems to run on. The status stays after the next prompt, until the source sends a real result. `fromPiState` gives it to a call that Pi aborted. A stored AG-UI or TanStack call without a result shows as failed once the person has gone on, as it does with the AI SDK. Code that handles every `ToolCallStatus` now needs a case for it.
+- b11d972: A ToolCall that is done shows a check without the word Done, which a screen reader still reads. The other statuses keep their words, and so does a `statusLabel` of your own. In your own markup, add `data-quiet` to hide the word.
+- 5ba36c1: `createUrlState` returns a third function, `linkTo`. Spread `linkTo(value)` on a link, and a press changes the page without a reload, while a new tab, a copied address and the keyboard keep working.
+- b50414e: VoiceSession, MediaViewer, FileViewer, Tour, FlowWalkthrough, PivotTable, Spinner and the option menus of PromptEditor and CommandPalette speak through the queue of the page. Spinner is read only once it shows, and once for all spinners that show together.
+- fd52939: VoiceInput takes `onListen`, which gets the sound in pieces while the person speaks.
+
+### Patch Changes
+
+- acfd1a0: Resolved comments in Annotations and PlanReview stay folded when the app passes its data again.
+- 721d2d3: AudioClip keeps the `style` an app gives it.
+- c4484ed: Autocomplete waits until an input method has finished a word before it searches.
+- 50beba2: `dropCard` in `@culmen/core/engines/board` works out the cards after a drop on a board, also when an earlier move is still on its way.
+- 64e9da1: ChangeReview no longer warns in development after a change is kept or undone.
+- b1a18fe: The arrow keys keep working on a Chart whose data got shorter.
+- 739dfa4: The ranking and grouping of CommandPalette's commands moved to `@culmen/core`, so every framework ranks them the same way.
+- 26f7935: Say in the README and the skill which tag a page with a strict content security policy needs.
+- 8360184: `tileSteps` in `@culmen/core/engines/dashboard` lists the moves and sizes that the menu of a dashboard tile offers.
+- 08493e0: DatePicker and DateRangePicker say in the field that a typed date cannot be read or chosen.
+- 320c10e: DocumentEditor says the change that a person moves to through the queue of the page.
+- 40b0362: EmojiPicker and Reactions start with an empty search when the picker opens again while it still closes.
+- 58bd706: A second press of the button of EmojiPicker closes its panel. Before, the panel closed and opened again.
+- baaef15: Closing the menu of a line that was dropped on a FlowCanvas returns the focus to the node the line came from. `@culmen/core/engines/canvas` holds what the menu offers.
+- 1b96103: A line of a FlowCanvas keeps to its node when the node changes size while a person moves it.
+- bf24492: `createTaskMoves`, `createGanttText` and `createGanttKeys` in `@culmen/core/engines/time` work out the moves, the words and the keyboard of a Gantt chart for any framework.
+- 25aa50e: Copy, cut and paste in a field that a DataGrid cell draws, also in a popover opened from the cell, act on the field and no longer on the cells.
+- b134bf2: Markdown keeps its bullets and numbers in an app that uses Tailwind's reset. While a response streams, the caret sits at the end of the last line of a list, a table or a quote, so the page no longer moves when the response ends. Blocks inside a quote or a list item follow Culmen's spacing, and the gap after a task's checkbox is on the right side in right-to-left text.
+- 095aba8: MessageFeed keeps a message that has the focus when the focus moves to another control in it, or when the window loses the focus, also while the message is scrolled out of view.
+- 86a1db2: A long conversation shows sooner, because messages share the formatter of their times.
+- aa0142a: The `Body` of Drawer, Dialog and AlertDialog keeps a `tabindex` that the app sets, and a field that takes the focus stays clear of the edge of the scrolling content.
+- 39ac3d8: CommandPalette draws its rows once for each new search text, so Solid no longer logs `EFFECT_RELAY_TEAR` in development while a person searches.
+- 4f89c8f: The shortcut of CommandPalette closes it too.
+- a6fa48a: PivotTable returns the focus to a field when a press closes its menu before the menu has faded in.
+- 1de355d: `pivotFieldMenu` and `pivotAddMenu` in `@culmen/core/engines/pivot` list what the menus of a pivot table offer, with the layout that each choice gives.
+- dc46347: Scheduler, ResourceTimeline and Gantt write dates with the same spaces on the server and in the browser. The plans, moves and forms behind Scheduler and ResourceTimeline are in `@culmen/core`, for any framework.
+- a6cfe9c: PromptInput leaves the keys to an input method while its options are open, so Enter confirms a word in Japanese or Chinese and does not choose a command. After its form is reset it shows its default text and sends that text.
+- c71199f: The steps of a query builder that need no framework are in `@culmen/core/filter`, so each framework uses the same ones.
+- 68cd0a9: The `culmen` skill in the package keeps the setup steps and rules for Solid in `solid.md`.
+- b65be0e: DataTable says how many rows are selected after each choice. Before, only a table with bulk actions or with the offer to select all rows did.
+- 00ab27b: A DataTable column whose `cell` returns nothing leaves the cell empty instead of showing the raw value.
+- cdb7f1a: DataTable stays on its page when new data still has most of the rows on it, so a live list no longer sends a person back to the first page. This needs `getRowId`.
+- c5fd8fe: `@culmen/core/engines/walkthrough` works out where the camera of a FlowWalkthrough looks, for any framework.
+- Updated dependencies [f459942]
+- Updated dependencies [d1a7725]
+- Updated dependencies [d1a7725]
+- Updated dependencies [5f09e03]
+- Updated dependencies [50beba2]
+- Updated dependencies [4131b3c]
+- Updated dependencies [0cd9aca]
+- Updated dependencies [2f6e8cd]
+- Updated dependencies [b0c135a]
+- Updated dependencies [841e50c]
+- Updated dependencies [739dfa4]
+- Updated dependencies [b175ea8]
+- Updated dependencies [3b3861b]
+- Updated dependencies [36e70c5]
+- Updated dependencies [f2bcc0f]
+- Updated dependencies [77d30b3]
+- Updated dependencies [e26f13a]
+- Updated dependencies [1c999da]
+- Updated dependencies [033e390]
+- Updated dependencies [c6c6d19]
+- Updated dependencies [f55e122]
+- Updated dependencies [68185ca]
+- Updated dependencies [4233e8c]
+- Updated dependencies [63c638b]
+- Updated dependencies [629b7a6]
+- Updated dependencies [173cc15]
+- Updated dependencies [1bacbfa]
+- Updated dependencies [2fcede5]
+- Updated dependencies [e6c6218]
+- Updated dependencies [fa3099e]
+- Updated dependencies [2fdc498]
+- Updated dependencies [2b51c96]
+- Updated dependencies [16d7989]
+- Updated dependencies [d058a31]
+- Updated dependencies [0af0afe]
+- Updated dependencies [1feb1e2]
+- Updated dependencies [f6e67c1]
+- Updated dependencies [1c999da]
+- Updated dependencies [033e390]
+- Updated dependencies [b2a2c89]
+- Updated dependencies [629b7a6]
+- Updated dependencies [6a2630a]
+- Updated dependencies [2fcede5]
+- Updated dependencies [1e9825f]
+- Updated dependencies [e231775]
+- Updated dependencies [2b51c96]
+- Updated dependencies [04ce9fa]
+- Updated dependencies [03e0ca5]
+- Updated dependencies [8360184]
+- Updated dependencies [4b863e4]
+- Updated dependencies [08493e0]
+- Updated dependencies [f1c64fd]
+- Updated dependencies [58e7705]
+- Updated dependencies [fa5fc9e]
+- Updated dependencies [d58236f]
+- Updated dependencies [1528b8f]
+- Updated dependencies [85be05b]
+- Updated dependencies [722311d]
+- Updated dependencies [320c10e]
+- Updated dependencies [e63fb03]
+- Updated dependencies [2a704a1]
+- Updated dependencies [30eda8b]
+- Updated dependencies [d564e41]
+- Updated dependencies [97939e5]
+- Updated dependencies [a71c793]
+- Updated dependencies [e21c8c9]
+- Updated dependencies [e404325]
+- Updated dependencies [d5e4269]
+- Updated dependencies [baaef15]
+- Updated dependencies [1b96103]
+- Updated dependencies [3f3cc75]
+- Updated dependencies [fbc0179]
+- Updated dependencies [bf24492]
+- Updated dependencies [63a8af1]
+- Updated dependencies [713ab00]
+- Updated dependencies [0e60ec4]
+- Updated dependencies [c621e92]
+- Updated dependencies [9115533]
+- Updated dependencies [fde038d]
+- Updated dependencies [d248753]
+- Updated dependencies [ab9e897]
+- Updated dependencies [0793329]
+- Updated dependencies [b134bf2]
+- Updated dependencies [0793329]
+- Updated dependencies [26ec4c6]
+- Updated dependencies [7e2c905]
+- Updated dependencies [9ded0ca]
+- Updated dependencies [86a1db2]
+- Updated dependencies [e461270]
+- Updated dependencies [bb1d988]
+- Updated dependencies [aa0142a]
+- Updated dependencies [58a3217]
+- Updated dependencies [85ea7f5]
+- Updated dependencies [809939a]
+- Updated dependencies [a6fa48a]
+- Updated dependencies [1de355d]
+- Updated dependencies [dc46347]
+- Updated dependencies [91d41b5]
+- Updated dependencies [6f1726c]
+- Updated dependencies [f329773]
+- Updated dependencies [e7318ab]
+- Updated dependencies [3435cb8]
+- Updated dependencies [c71199f]
+- Updated dependencies [f3e1818]
+- Updated dependencies [881d0e5]
+- Updated dependencies [30f9a83]
+- Updated dependencies [cb48b7b]
+- Updated dependencies [72ebaa9]
+- Updated dependencies [4d59563]
+- Updated dependencies [cdb7f1a]
+- Updated dependencies [21a3c19]
+- Updated dependencies [e65665a]
+- Updated dependencies [c9dbf5a]
+- Updated dependencies [fe07bcb]
+- Updated dependencies [e257529]
+- Updated dependencies [ce7a944]
+- Updated dependencies [3cef4ea]
+- Updated dependencies [b11d972]
+- Updated dependencies [4650bf0]
+- Updated dependencies [5ba36c1]
+- Updated dependencies [fd52939]
+- Updated dependencies [4c403e0]
+- Updated dependencies [c5fd8fe]
+- Updated dependencies [fc1ca22]
+  - @culmen/core@0.6.0
+  - @culmen/css@0.6.0
+  - @culmen/icons@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
