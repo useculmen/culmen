@@ -10,7 +10,6 @@ const notInReact = new Set([
   "question",
   "request-form",
   "request-inbox",
-  "scope-switcher",
   "tool-call-group",
 ]);
 
