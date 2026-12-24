@@ -159,7 +159,11 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
       const event = partEvent(part);
       if (!event || !canMove(event)) return undefined;
       const resizes = shift.start === from.start && shift.end !== from.end;
-      if (by === "key" && resizes && layerOf(part) === "bars" && event.start.includes("T")) {
+      if (
+        by === "key" &&
+        resizes &&
+        (event.keepsLength || (layerOf(part) === "bars" && event.start.includes("T")))
+      ) {
         announce(t("scheduler.sameLength", { event: event.title }), { priority: "assertive" });
         return undefined;
       }
@@ -188,15 +192,15 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
             );
           }
         : undefined,
+    landed: () => {
+      const event = calendar.landed();
+      return event && t("scheduler.drop", { event: event.title, when: format().when(event) });
+    },
     beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
     message: (type, part, shift) => {
       const event = shiftedTo(part, shift);
       return event
         ? t(`scheduler.${type}`, { event: event.title, when: format().when(event) })
-    landed: () => {
-      const event = calendar.landed();
-      return event && t("scheduler.drop", { event: event.title, when: format().when(event) });
-    },
         : "";
     },
   }));
@@ -332,7 +336,9 @@ export function Scheduler<T extends ScheduledEvent>(props: SchedulerProps<T>) {
               startsBefore={part()?.startsBefore}
               endsAfter={part()?.endsAfter}
               resizable={
-                canMove(shown()) && (item.layer === "timed" || !shown().start.includes("T"))
+                canMove(shown()) &&
+                !shown().keepsLength &&
+                (item.layer === "timed" || !shown().start.includes("T"))
               }
               onOpen={(target, pressed) => calendar.open(shown().id, target, pressed)}
             />

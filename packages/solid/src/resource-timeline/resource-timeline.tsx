@@ -161,7 +161,8 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
       const fixed = fixedTimes(event);
       if (
         by === "key" &&
-        ((fixed && (moves || resizes)) || (!byHour() && resizes && event.start.includes("T")))
+        ((fixed && (moves || resizes)) ||
+          (resizes && (event.keepsLength || (!byHour() && event.start.includes("T")))))
       ) {
         announce(
           t(moves ? "scheduler.sameTimes" : "scheduler.sameLength", { event: event.title }),
@@ -195,12 +196,12 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
             );
           }
         : undefined,
-    beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
-    message: (type, part, shift) => {
     landed: () => {
       const event = calendar.landed();
       return event && t("scheduler.drop", { event: event.title, when: when(event) });
     },
+    beside: (part, key): string | undefined => untrack(arrangement).beside(part, key),
+    message: (type, part, shift) => {
       const event = shiftedTo(part, shift);
       return event ? t(`scheduler.${type}`, { event: event.title, when: when(event) }) : "";
     },
@@ -320,7 +321,9 @@ export function ResourceTimeline<T extends ScheduledEvent, R extends ScheduleRes
               short
               startsBefore={part()?.startsBefore}
               endsAfter={part()?.endsAfter}
-              resizable={canMove(shown()) && byHour() === shown().start.includes("T")}
+              resizable={
+                canMove(shown()) && !shown().keepsLength && byHour() === shown().start.includes("T")
+              }
               onOpen={(target, pressed) => calendar.open(shown().id, target, pressed)}
             />
           </li>

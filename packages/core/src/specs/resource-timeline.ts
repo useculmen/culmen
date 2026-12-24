@@ -16,6 +16,7 @@ export default defineSpec({
     "Times without an offset are on the clock of timeZone, which is the time zone of the browser unless it is set. On the server it is UTC, so set it when the page is drawn there. A move writes the new times the way the booking had them",
     "Every way to move a booking makes one change, which says where it was and where it goes. The app can refuse it, or call ask on the change when it has a question first, and make the change itself once that is answered. editable turns moving off, for all bookings or for some",
     "Pressing a booking opens it with its times, its row and a form to change them. Return more content, such as a link to its page, from children, which also gets a way to close it. onEventPress hears the press first, and canceling it keeps the app free to show something else",
+    "A booking with keepsLength moves without changing its length, and its form asks only for the start",
     "A finger scrolls the timeline instead of dragging a booking, so on a touch screen a booking moves with its form",
     "resourceLabel names the rows, such as Team or Rooms. Return more for a row, such as an Avatar beside the name, from resourceContent",
     "onSlotSelect is called when a mouse presses or draws on empty time of a resource. Put a button that adds a booking in toolbar too, because not everyone can use a mouse",

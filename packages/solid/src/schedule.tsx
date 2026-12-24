@@ -28,8 +28,8 @@ import {
   untrack,
   type Component,
 } from "solid-js";
-import { Button } from "./button/button.tsx";
 import { sharedConfig } from "solid-js/internal";
+import { Button } from "./button/button.tsx";
 import { IconButton } from "./icon-button/icon-button.tsx";
 import { useMessages } from "./locale/locale.tsx";
 import type { SchedulerEditorProps } from "./scheduler/scheduler-editor.tsx";
@@ -68,10 +68,10 @@ export const sameList = (one: readonly unknown[], other: readonly unknown[]) =>
 export const press = (event: MouseEvent) =>
   createChange("press", { source: event.detail === 0 ? "keyboard" : "mouse", event });
 
-export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
-  const { locale } = useMessages(schedulerMessages);
 const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+export const createSchedule = <T extends ScheduledEvent>(props: ScheduleProps<T>) => {
+  const { locale } = useMessages(schedulerMessages);
   const [ownZone, setOwnZone] = createSignal(
     sharedConfig.hydrating || isServer ? "UTC" : localZone(),
   );
@@ -97,9 +97,9 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
   );
   const events = () => props.events ?? ownEvents();
   onSettled(() => {
+    setOwnZone(localZone());
     if (props.now !== undefined) return;
     setClock(Date.now());
-    setOwnZone(localZone());
     const timer = setInterval(() => setClock(Date.now()), 60_000);
     return () => clearInterval(timer);
   });
@@ -108,8 +108,8 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [anchor, setAnchor] = createSignal<HTMLElement | undefined>(undefined);
   const [Editor, setEditor] = createSignal<Component<SchedulerEditorProps> | null>(null);
 
-  const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
   let last: EventMove | undefined;
+  const byId = createMemo(() => new Map(events().map((event) => [event.id, event])));
   const format = createMemo(() => formatEvents({ ...zone(), locale: locale() }));
 
   return {
@@ -130,8 +130,8 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
       details: D,
     ): "moved" | "same" | "refused" | "asks" => {
       const result = request && moveEvent(events(), request, zone());
-      if (!result) return "same";
       last = result?.move;
+      if (!result) return "same";
       let asks = false;
       const ask = () => {
         asks = true;
@@ -146,7 +146,6 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
       setOwnEvents(result.events);
       return "moved";
     },
-    setDate: (next: string, details: ChangeDetails) => {
     landed: () => {
       const event = last && byId().get(last.event);
       return event &&
@@ -157,6 +156,7 @@ const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
         ? event
         : undefined;
     },
+    setDate: (next: string, details: ChangeDetails) => {
       props.onDateChange?.(next, details);
       if (!details.canceled) setOwnDate(next);
     },

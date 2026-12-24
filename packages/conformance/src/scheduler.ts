@@ -222,6 +222,31 @@ export function describeScheduler(render: Render, { scripted = true } = {}) {
       expect(onEventsChange.mock.calls[1]![1].move.to.end).toBe("2027-03-27");
     });
 
+    test("an event that keeps its length moves, by keyboard and with its form", async () => {
+      const onEventsChange = watch();
+      const defaultEvents = schedulerFixture.defaultEvents.map((event) =>
+        event.id === "standup" ? { ...event, keepsLength: true } : event,
+      );
+      const { event } = mount({ defaultEvents, onEventsChange });
+      expect(event("Standup").querySelector(".culmen-scheduler__edge")).toBeNull();
+      event("Standup").focus();
+      await userEvent.keyboard(" {Shift>}{ArrowDown}{/Shift}{Escape}");
+      await expect.poll(heard).toContain("Standup");
+      expect(onEventsChange).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(dialog).not.toBeNull();
+      const dates = dialog()!.querySelectorAll<HTMLInputElement>(".culmen-date-picker__input");
+      expect(dates).toHaveLength(1);
+      await userEvent.fill(dates[0]!, "3/24/2027");
+      await userEvent.keyboard("{Tab}");
+      await userEvent.click([...dialog()!.querySelectorAll("button")].at(-1)!);
+      await expect.poll(() => onEventsChange.mock.calls.length).toBe(1);
+      expect(onEventsChange.mock.calls[0]![1].move.to).toEqual({
+        start: "2027-03-24T09:00",
+        end: "2027-03-24T09:30",
+      });
+    });
+
     test("one pick up can move an event and change its length", async () => {
       const onEventsChange = watch();
       const { event } = mount({ onEventsChange });
