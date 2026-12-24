@@ -1,0 +1,147 @@
+import "@culmen/css/message.css";
+import "@culmen/css/message-parts.css";
+import { describeMessageParts } from "@culmen/conformance/message-parts";
+import { messagePartsFixture } from "@culmen/conformance/samples/message-parts";
+import type { MessageFile, MessagePart } from "@culmen/core";
+import { render } from "@solidjs/web";
+import { createSignal, flush } from "solid-js";
+import { afterEach, expect, test, vi } from "vitest";
+import { Message } from "../message/message.tsx";
+import { MessageParts, type MessagePartsProps } from "./message-parts.tsx";
+
+describeMessageParts((props, container) => {
+  const dispose = render(() => <MessageParts parts={messagePartsFixture} {...props} />, container);
+  flush();
+  return dispose;
+});
+
+let cleanUp: (() => void) | undefined;
+afterEach(() => cleanUp?.());
+
+const mount = (props: MessagePartsProps) => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const dispose = render(
+    () => (
+      <Message author="Assistant" streaming>
+        <MessageParts {...props} />
+      </Message>
+    ),
+    container,
+  );
+  flush();
+  cleanUp = () => {
+    dispose();
+    container.remove();
+  };
+  return container;
+};
+
+const text = (value: string, streaming = true): MessagePart => ({
+  type: "text",
+  id: "text",
+  text: value,
+  streaming,
+});
+
+const file = (fields: Partial<MessageFile>): MessagePart => ({
+  type: "file",
+  id: "file",
+  kind: "document",
+  name: "notes.txt",
+  ...fields,
+});
+
+test("leaves the message empty until there is something to show, so it can say it is working", () => {
+  const [parts, setParts] = createSignal<readonly MessagePart[]>([text("")]);
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+  });
+  const content = container.querySelector(".culmen-message__content")!;
+  expect(content.matches(":empty")).toBe(true);
+  setParts([text("Hello")]);
+  flush();
+  expect(content.textContent).toBe("Hello");
+});
+
+const call = (status: "running" | "done", output?: string): MessagePart => ({
+  type: "tool-call",
+  id: "read",
+  tool: "read_file",
+  status,
+  input: '{"path":"a.ts"}',
+  ...(output === undefined ? {} : { output }),
+});
+
+test("keeps an open tool call and its element while the call goes on", () => {
+  const [parts, setParts] = createSignal<readonly MessagePart[]>([call("running")]);
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+  });
+  const details = container.querySelector("details")!;
+  details.querySelector("summary")!.click();
+  flush();
+  setParts([call("done", "42 lines")]);
+  flush();
+  expect(container.querySelector("details")).toBe(details);
+  expect(details.open).toBe(true);
+  expect([...details.querySelectorAll("code")].map((code) => code.textContent)).toEqual([
+    '{\n  "path": "a.ts"\n}',
+    "42 lines",
+  ]);
+});
+
+test("shows a prompt as it was typed", () => {
+  const container = mount({ plain: true, parts: [text("Use **two**\nlines", false)] });
+  expect(container.querySelector("strong")).toBeNull();
+  expect(container.querySelector("p")!.textContent).toBe("Use **two**\nlines");
+});
+
+test("lets the app draw a tool call, such as one that waits for a person", () => {
+  const container = mount({
+    parts: messagePartsFixture,
+    toolCall: (asked) => <button type="button">Allow {asked().tool}</button>,
+  });
+  expect(container.querySelector("button")!.textContent).toBe("Allow read_file");
+  expect(container.querySelector(".culmen-tool-call")).toBeNull();
+});
+
+test("never links to an address that runs code", () => {
+  const container = mount({ parts: [file({ url: "javascript:alert(1)" })] });
+  expect(container.querySelector("a")).toBeNull();
+  expect(container.textContent).toContain("notes.txt");
+});
+
+test("downloads a file whose address holds its content, because a browser does not open it", () => {
+  const container = mount({ parts: [file({ url: "data:text/plain,Hello" })] });
+  expect(container.querySelector("a")!.download).toBe("notes.txt");
+});
+
+test("shows a link in place of a picture that does not load", async () => {
+  const container = mount({
+    parts: [file({ kind: "image", name: "chart.png", url: "data:image/png;base64,AAAA" })],
+  });
+  await vi.waitFor(() => {
+    flush();
+    expect(container.querySelector("a")?.textContent).toBe("chart.png");
+  });
+});
+
+test("opens a picture and a file through the app", () => {
+  const onOpenFile = vi.fn();
+  const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>')}`;
+  const container = mount({
+    onOpenFile,
+    parts: [
+      file({ id: "a", kind: "image", name: "chart.svg", url: picture }),
+      file({ id: "b", url: "https://a.example/notes.txt" }),
+    ],
+  });
+  const buttons = [...container.querySelectorAll("button")];
+  expect(buttons[0]!.getAttribute("aria-label")).toBe("Open chart.svg");
+  for (const button of buttons) button.click();
+  expect(onOpenFile.mock.calls).toEqual([["a"], ["b"]]);
+});

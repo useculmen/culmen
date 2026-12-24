@@ -96,3 +96,4 @@ export * from "./file-viewer.ts";
 export * from "./connection.ts";
 export * from "./captions.ts";
 export * from "./voice-session.ts";
+export * from "./message-parts.ts";
