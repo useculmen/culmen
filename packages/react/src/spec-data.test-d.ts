@@ -60,6 +60,13 @@ import type tabsSpec from "@culmen/core/specs/tabs";
 import type qrCodeSpec from "@culmen/core/specs/qr-code";
 import type filterBarSpec from "@culmen/core/specs/filter-bar";
 import type queryBuilderSpec from "@culmen/core/specs/query-builder";
+import type boardSpec from "@culmen/core/specs/board";
+import type dashboardGridSpec from "@culmen/core/specs/dashboard-grid";
+import type flowCanvasSpec from "@culmen/core/specs/flow-canvas";
+import type flowWalkthroughSpec from "@culmen/core/specs/flow-walkthrough";
+import type ganttSpec from "@culmen/core/specs/gantt";
+import type resourceTimelineSpec from "@culmen/core/specs/resource-timeline";
+import type schedulerSpec from "@culmen/core/specs/scheduler";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type attachmentsSpec from "@culmen/core/specs/attachments";
 import type badgeSpec from "@culmen/core/specs/badge";
@@ -167,6 +174,13 @@ import type { TabsProps } from "./tabs/types.ts";
 import type { QrCodeProps } from "./qr-code/types.ts";
 import type { FilterBarProps } from "./filter-bar/types.ts";
 import type { QueryBuilderProps } from "./query-builder/types.ts";
+import type { BoardCard, BoardProps } from "./board/types.ts";
+import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/types.ts";
+import type { FlowCanvasProps, FlowNode } from "./flow-canvas/types.ts";
+import type { FlowWalkthroughProps } from "./flow-walkthrough/types.ts";
+import type { GanttProps, GanttTask } from "./gantt/types.ts";
+import type { ResourceTimelineProps, ScheduleResource } from "./resource-timeline/types.ts";
+import type { ScheduledEvent, SchedulerProps } from "./scheduler/types.ts";
 import type { FileUploadProps } from "./file-upload/types.ts";
 import type { AttachmentsProps } from "./attachments/types.ts";
 import type { BadgeProps } from "./badge/types.ts";
@@ -261,6 +275,19 @@ export type SpecDataMatchesProps = AllMatch<{
   QrCode: Matches<typeof qrCodeSpec, QrCodeProps>;
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
   QueryBuilder: Matches<typeof queryBuilderSpec, QueryBuilderProps>;
+  Board: Matches<typeof boardSpec, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  DashboardGrid: Matches<
+    typeof dashboardGridSpec,
+    DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }
+  >;
+  FlowCanvas: Matches<typeof flowCanvasSpec, FlowCanvasProps<FlowNode>>;
+  FlowWalkthrough: Matches<typeof flowWalkthroughSpec, FlowWalkthroughProps>;
+  Gantt: Matches<typeof ganttSpec, GanttProps<GanttTask>>;
+  ResourceTimeline: Matches<
+    typeof resourceTimelineSpec,
+    ResourceTimelineProps<ScheduledEvent, ScheduleResource>
+  >;
+  Scheduler: Matches<typeof schedulerSpec, SchedulerProps<ScheduledEvent>>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Attachments: Matches<typeof attachmentsSpec, AttachmentsProps>;
   Badge: Matches<typeof badgeSpec, BadgeProps>;

@@ -13,6 +13,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
+import { Board } from "./board/board.tsx";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Carousel } from "./carousel/index.ts";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
@@ -30,10 +31,13 @@ import { Checkbox } from "./checkbox/checkbox.tsx";
 import { DataGrid } from "./data-grid/data-grid.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableProps } from "./data-table/types.ts";
+import { DashboardGrid } from "./dashboard-grid/dashboard-grid.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
 import { ImageCropper } from "./image-cropper/image-cropper.tsx";
 import { InlineEdit } from "./inline-edit/inline-edit.tsx";
+import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
+import { Gantt } from "./gantt/gantt.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
@@ -42,6 +46,7 @@ import { InputGroup } from "./input-group/input-group.tsx";
 import { NavigationMenu } from "./navigation-menu/index.ts";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { QueryBuilder } from "./query-builder/query-builder.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Rating } from "./rating/rating.tsx";
@@ -52,10 +57,12 @@ import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Reactions } from "./reactions/reactions.tsx";
+import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import type { RunTimelineProps } from "./run-timeline/types.ts";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import type { RunTreeProps } from "./run-tree/types.ts";
+import { Scheduler } from "./scheduler/scheduler.tsx";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
@@ -546,6 +553,27 @@ start();`)}
     )),
   },
   {
+    name: "Scheduler",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-scheduler__event")!.focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+    },
+    shown: (container) =>
+      container.querySelector(".culmen-scheduler__event")!.getAttribute("aria-label"),
+    ...view((change) => (
+      <Scheduler
+        defaultDate="2027-03-22"
+        now="2027-03-22T10:00"
+        defaultEvents={[
+          { id: "call", title: "Call", start: "2027-03-22T09:00", end: "2027-03-22T10:00" },
+        ]}
+        onEventsChange={change}
+      />
+    )),
+  },
+  {
     name: "Select",
     ...picked,
     ...view((change) => (
@@ -703,6 +731,18 @@ start();`)}
     ...view((change) => <CheckboxGroup label="Role" items={["Viewer"]} onValueChange={change} />),
   },
   {
+    name: "QueryBuilder",
+    reason: "rule-add",
+    source: "mouse",
+    act: async (container) =>
+      userEvent.click(container.querySelector<HTMLElement>(".culmen-query-builder__add")!),
+    press: (container) => container.querySelector(".culmen-query-builder__add")!,
+    shown: (container) => container.querySelectorAll(".culmen-query-builder__rule").length,
+    ...view((change) => (
+      <QueryBuilder fields={[{ key: "name", label: "Name" }]} onValueChange={change} />
+    )),
+  },
+  {
     name: "RadioGroup",
     ...pressed,
     reason: "item-press",
@@ -769,6 +809,63 @@ start();`)}
     press: pressTargets.button,
     shown: (container) => container.querySelector("input")!.type,
     ...view((change) => <PasswordField label="Password" onVisibleChange={change} />),
+  },
+  {
+    name: "Gantt",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[role=gridcell][data-column=timeline]")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+    },
+    shown: (container) =>
+      container.querySelector("[role=gridcell][data-column=dates]")!.textContent,
+    ...view((change) => (
+      <Gantt
+        now="2027-03-22"
+        defaultTasks={[{ id: "copy", label: "Copy", start: "2027-03-22", end: "2027-03-23" }]}
+        onTasksChange={change}
+      />
+    )),
+  },
+  {
+    name: "FlowCanvas",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-flow-canvas__handle")!.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    },
+    shown: (container) => container.querySelector<HTMLElement>("[data-node]")!.style.transform,
+    ...view((change) => (
+      <FlowCanvas
+        kinds={[{ id: "mail", label: "Send an email" }]}
+        defaultFlow={{
+          nodes: [{ id: "reply", kind: "mail", label: "Send a reply", x: 0, y: 0 }],
+          links: [],
+        }}
+        onFlowChange={change}
+      />
+    )),
+  },
+  {
+    name: "DashboardGrid",
+    reason: "resize-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-dashboard-grid__menu")!.focus();
+      await userEvent.keyboard("{Alt>}{Shift>}{ArrowDown}{/Shift}{/Alt}");
+    },
+    shown: (container) =>
+      container
+        .querySelector<HTMLElement>("[data-tile]")!
+        .style.getPropertyValue("--culmen-dashboard-grid-height"),
+    ...view((change) => (
+      <DashboardGrid
+        defaultTiles={[{ id: "sales", label: "Sales", x: 0, y: 0, width: 4, height: 2 }]}
+        onTilesChange={change}
+      />
+    )),
   },
   {
     name: "ImageCropper",
@@ -881,6 +978,27 @@ start();`)}
     shown: value,
     ...view((change) => (
       <Combobox label="Role" items={items} defaultValue="Viewer" onValueChange={change} />
+    )),
+  },
+  {
+    name: "Board",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-board__handle")!.focus();
+      await userEvent.keyboard(" {ArrowRight} ");
+    },
+    shown: (container) =>
+      [...container.querySelectorAll("section")].map((column) => column.textContent),
+    ...view((change) => (
+      <Board
+        columns={[
+          { id: "todo", label: "To do" },
+          { id: "done", label: "Done" },
+        ]}
+        defaultCards={[{ id: "copy", label: "Write the email", column: "todo" }]}
+        onCardsChange={change}
+      />
     )),
   },
   {
@@ -1031,6 +1149,28 @@ start();`)}
         aria-label="Files"
         items={[{ value: "a", label: "a.ts" }]}
         onValueChange={change}
+      />
+    )),
+  },
+  {
+    name: "ResourceTimeline",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>(".culmen-scheduler__event")!.focus();
+      await userEvent.keyboard(" {ArrowDown} ");
+    },
+    shown: (container) =>
+      container.querySelector(".culmen-scheduler__event")!.getAttribute("aria-label"),
+    ...view((change) => (
+      <ResourceTimeline
+        defaultDate="2027-03-22"
+        now="2027-03-22T10:00"
+        resources={[{ id: "ana", label: "Ana" }]}
+        defaultEvents={[
+          { id: "call", title: "Call", start: "2027-03-22T09:00", end: "2027-03-22T10:00" },
+        ]}
+        onEventsChange={change}
       />
     )),
   },
