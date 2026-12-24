@@ -16,4 +16,6 @@ export const approvalRequestMessages = {
   "approvalRequest.hidden":
     "This has characters that are normally invisible. They show here as codes, such as U+200B.",
   "approvalRequest.alwaysAllow": "Always allow",
+  "approvalRequest.neverAllow": "Never allow",
+  "approvalRequest.rule": "A lasting choice applies to: {rule}",
 } as const satisfies MessageGroup;

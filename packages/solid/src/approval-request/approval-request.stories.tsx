@@ -75,3 +75,14 @@ export const HiddenCharacters: Story = {
     actionLanguage: "sh",
   },
 };
+
+export const LastingChoice: Story = {
+  args: {
+    title: "Allow run_command to run?",
+    children: "Runs the tests of this project.",
+    action: "pnpm test",
+    actionLanguage: "sh",
+    rule: "pnpm test in this project",
+    onNeverAllow: fn(),
+  },
+};

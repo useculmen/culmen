@@ -112,6 +112,11 @@
     font-weight: var(--culmen-font-weight-semibold);
   }
 
+  .culmen-approval-request__rule {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
   .culmen-approval-request__undo {
     margin: 0;
 
@@ -130,7 +135,8 @@
     .culmen-approval-request__approve,
     .culmen-approval-request__deny,
     .culmen-approval-request__revise,
-    .culmen-approval-request__always
+    .culmen-approval-request__always,
+    .culmen-approval-request__never
   ) {
     display: inline-flex;
     align-items: center;

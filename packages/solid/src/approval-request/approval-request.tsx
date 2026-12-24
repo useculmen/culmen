@@ -44,10 +44,13 @@ export interface ApprovalRequestProps
   targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
+  neverAllowLabel?: string;
+  rule?: string;
   onApprove: () => void;
   onDeny: () => void;
   onRevise?: () => void;
   onAlwaysAllow?: () => void;
+  onNeverAllow?: () => void;
   children?: JSX.Element;
 }
 
@@ -80,13 +83,17 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
     "onApprove",
     "onDeny",
     "onAlwaysAllow",
+    "neverAllowLabel",
+    "onNeverAllow",
+    "rule",
     "class",
     "children",
   );
   const titleId = createUniqueId();
   const targetId = createUniqueId();
   const hiddenId = createUniqueId();
-  const hidden = createMemo(() => hasHidden(`${merged.title}${merged.action ?? ""}`));
+  const ruleId = createUniqueId();
+  const hidden = createMemo(() => hasHidden([merged.title, merged.action, merged.rule].join(" ")));
   const refused = () => merged.targetStatus === "outdated" || merged.targetStatus === "missing";
   const careful = () => !refused() && (merged.risk === "high" || merged.targetStatus === "unknown");
   const [confirming, setConfirming] = createSignal(false);
@@ -151,6 +158,11 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       from: target,
     });
   });
+  const always = () =>
+    merged.risk === "low" && merged.targetStatus === "current" && !hidden()
+      ? merged.onAlwaysAllow
+      : undefined;
+  const rule = () => (always() || merged.onNeverAllow ? merged.rule : undefined);
   const outside = () => {
     const sources = merged.risk === "high" ? (merged.outsideContent ?? []) : [];
     return sources.length === 0
@@ -221,6 +233,13 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
       <Show when={undoLabel()}>
         {(label) => <p class="culmen-approval-request__undo">{label()}</p>}
       </Show>
+      <Show when={rule()}>
+        {(text) => (
+          <p class="culmen-approval-request__rule" id={ruleId}>
+            {exactText(() => t("approvalRequest.rule", { rule: text() }))}
+          </p>
+        )}
+      </Show>
       <div class="culmen-approval-request__actions">
         <button
           class="culmen-approval-request__approve"
@@ -258,21 +277,27 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
             </button>
           )}
         </Show>
-        <Show
-          when={
-            merged.risk === "low" &&
-            merged.targetStatus === "current" &&
-            !hidden() &&
-            merged.onAlwaysAllow
-          }
-        >
+        <Show when={always()}>
           {(onAlwaysAllow) => (
             <button
               class="culmen-approval-request__always"
               type="button"
+              aria-describedby={rule() ? ruleId : undefined}
               onClick={() => onAlwaysAllow()()}
             >
               {merged.alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
+            </button>
+          )}
+        </Show>
+        <Show when={merged.onNeverAllow}>
+          {(onNeverAllow) => (
+            <button
+              class="culmen-approval-request__never"
+              type="button"
+              aria-describedby={rule() ? ruleId : undefined}
+              onClick={() => onNeverAllow()()}
+            >
+              {merged.neverAllowLabel ?? t("approvalRequest.neverAllow")}
             </button>
           )}
         </Show>

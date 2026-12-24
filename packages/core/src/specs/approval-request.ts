@@ -7,6 +7,7 @@ export default defineSpec({
   summary:
     "Asks the person to allow or deny an action before the agent takes it, showing what will run, with which arguments, what it affects and whether it can be undone.",
   behavior: [
+    "onAlwaysAllow and onNeverAllow offer a lasting choice. Pass rule with them, in words, such as “git push to any branch”, so the person knows what the choice covers. Allowing always is offered only at low risk, and never allowing at any risk. Show the saved choices in PermissionRules, where a person can change them.",
     "Pass what will run as action: the command, the arguments or the text, exactly. It shows as a CodeBlock, and actionLanguage picks its colors. The details explain it in words.",
     "Invisible characters, characters that change the direction of text and unusual spaces in the title or the action show as codes, such as U+202E. A line under the action says so, and the request cannot be allowed always.",
     "The person can also send the agent back to change its approach.",
@@ -33,6 +34,8 @@ export default defineSpec({
     deny: { element: "button" },
     revise: { element: "button" },
     always: { element: "button" },
+    never: { element: "button" },
+    rule: { element: "p" },
   },
   props: {
     risk: { type: ["low", "high"], default: "low" },
@@ -60,7 +63,7 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<section class="culmen-approval-request" aria-labelledby="approval-title"><svg class="culmen-icon culmen-approval-request__icon" data-size="md" aria-hidden="true"><use href="#warning"></use></svg><p class="culmen-approval-request__title" id="approval-title" role="status"></p><div class="culmen-approval-request__details"></div><p class="culmen-approval-request__outside"></p><p class="culmen-approval-request__target" id="approval-target" role="status"></p><p class="culmen-approval-request__undo"></p><div class="culmen-approval-request__actions"><button class="culmen-approval-request__approve" type="button" aria-describedby="approval-target"></button><button class="culmen-approval-request__deny" type="button"></button><button class="culmen-approval-request__revise" type="button"></button><button class="culmen-approval-request__always" type="button"></button></div></section>',
+    html: '<section class="culmen-approval-request" aria-labelledby="approval-title"><svg class="culmen-icon culmen-approval-request__icon" data-size="md" aria-hidden="true"><use href="#warning"></use></svg><p class="culmen-approval-request__title" id="approval-title" role="status"></p><div class="culmen-approval-request__details"></div><p class="culmen-approval-request__outside"></p><p class="culmen-approval-request__target" id="approval-target" role="status"></p><p class="culmen-approval-request__undo"></p><p class="culmen-approval-request__rule" id="approval-rule"></p><div class="culmen-approval-request__actions"><button class="culmen-approval-request__approve" type="button" aria-describedby="approval-target"></button><button class="culmen-approval-request__deny" type="button"></button><button class="culmen-approval-request__revise" type="button"></button><button class="culmen-approval-request__always" type="button" aria-describedby="approval-rule"></button><button class="culmen-approval-request__never" type="button" aria-describedby="approval-rule"></button></div></section>',
     slots: {
       title: ".culmen-approval-request__title",
       children: ".culmen-approval-request__details",
@@ -71,6 +74,8 @@ export default defineSpec({
       denyLabel: ".culmen-approval-request__deny",
       reviseLabel: ".culmen-approval-request__revise",
       alwaysAllowLabel: ".culmen-approval-request__always",
+      neverAllowLabel: ".culmen-approval-request__never",
+      rule: ".culmen-approval-request__rule",
     },
     attributes: { risk: "data-risk", undo: "data-undo", targetStatus: "data-target-status" },
   },

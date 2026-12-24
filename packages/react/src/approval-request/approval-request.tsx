@@ -32,10 +32,13 @@ export function ApprovalRequest({
   targetLabel,
   reviseLabel,
   alwaysAllowLabel,
+  neverAllowLabel,
+  rule,
   onApprove,
   onDeny,
   onRevise,
   onAlwaysAllow,
+  onNeverAllow,
   className,
   children,
   ...rest
@@ -44,7 +47,8 @@ export function ApprovalRequest({
   const titleId = useId();
   const targetId = useId();
   const hiddenId = useId();
-  const hidden = hasHidden(`${title}${action ?? ""}`);
+  const ruleId = useId();
+  const hidden = hasHidden([title, action, rule].join(" "));
   const [confirming, setConfirming] = useState(false);
   const request = JSON.stringify([title, action, risk, undo, targetStatus]);
   const [asked, setAsked] = useState(request);
@@ -57,6 +61,8 @@ export function ApprovalRequest({
   const details = useRef<HTMLDivElement>(null);
   const refused = targetStatus === "outdated" || targetStatus === "missing";
   const careful = !refused && (risk === "high" || targetStatus === "unknown");
+  const always = risk === "low" && targetStatus === "current" && !hidden && onAlwaysAllow;
+  const ruleShown = (always || onNeverAllow) && rule;
   const armed = confirming && careful;
   const prompt = t("approvalRequest.confirmPrompt");
   const approveText = approveLabel ?? t("approvalRequest.approve");
@@ -165,6 +171,11 @@ export function ApprovalRequest({
         </p>
       )}
       {undoText && <p className="culmen-approval-request__undo">{undoText}</p>}
+      {ruleShown && (
+        <p className="culmen-approval-request__rule" id={ruleId}>
+          <ExactText text={t("approvalRequest.rule", { rule })} />
+        </p>
+      )}
       <div className="culmen-approval-request__actions">
         <button
           className="culmen-approval-request__approve"
@@ -198,13 +209,24 @@ export function ApprovalRequest({
             {reviseLabel ?? t("approvalRequest.revise")}
           </button>
         )}
-        {risk === "low" && targetStatus === "current" && !hidden && onAlwaysAllow && (
+        {always && (
           <button
             className="culmen-approval-request__always"
             type="button"
-            onClick={() => onAlwaysAllow()}
+            aria-describedby={ruleShown ? ruleId : undefined}
+            onClick={() => always()}
           >
             {alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
+          </button>
+        )}
+        {onNeverAllow && (
+          <button
+            className="culmen-approval-request__never"
+            type="button"
+            aria-describedby={ruleShown ? ruleId : undefined}
+            onClick={() => onNeverAllow()}
+          >
+            {neverAllowLabel ?? t("approvalRequest.neverAllow")}
           </button>
         )}
       </div>

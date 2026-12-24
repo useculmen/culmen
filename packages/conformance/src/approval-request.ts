@@ -17,11 +17,14 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
+  neverAllowLabel?: string;
+  rule?: string;
   class?: string;
   onApprove?: () => void;
   onDeny?: () => void;
   onRevise?: () => void;
   onAlwaysAllow?: () => void;
+  onNeverAllow?: () => void;
   children: string;
 }
 
@@ -39,6 +42,9 @@ const box = (element: Element) => {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
 };
+
+const partOf = (root: Element, part: string) =>
+  root.querySelector<HTMLElement>(`.culmen-approval-request__${part}`);
 
 const outsideText = (root: Element) =>
   root.querySelector(".culmen-approval-request__outside")?.textContent;
@@ -306,6 +312,27 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       expect(approve.getAttribute("aria-describedby")).toBe(note.id);
       expect(always).toBeNull();
       expect((await axe.run(root)).violations).toEqual([]);
+    });
+
+    test("offers a lasting choice with the rule it covers", async () => {
+      const onNeverAllow = vi.fn();
+      const given = {
+        rule: "git push to any branch",
+        alwaysAllowLabel: "Always allow",
+        onNeverAllow,
+      };
+      const { root, always } = mount(given);
+      const rule = partOf(root, "rule")!;
+      expect(rule.textContent).toBe("A lasting choice applies to: git push to any branch");
+      expect(always.getAttribute("aria-describedby")).toBe(rule.id);
+      expect(partOf(root, "never")!.getAttribute("aria-describedby")).toBe(rule.id);
+      await userEvent.click(partOf(root, "never")!);
+      expect(onNeverAllow).toHaveBeenCalledOnce();
+      const risky = mount({ ...given, risk: "high" });
+      expect(risky.always).toBeNull();
+      expect(partOf(risky.root, "never")).not.toBeNull();
+      const { onNeverAllow: _, ...withoutNever } = given;
+      expect(partOf(mount({ ...withoutNever, risk: "high" }).root, "rule")).toBeNull();
     });
 
     test("says nothing of hidden characters for ordinary text", () => {

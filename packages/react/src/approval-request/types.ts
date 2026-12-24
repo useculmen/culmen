@@ -22,8 +22,11 @@ export interface ApprovalRequestProps
   targetLabel?: string | undefined;
   reviseLabel?: string | undefined;
   alwaysAllowLabel?: string | undefined;
+  neverAllowLabel?: string | undefined;
+  rule?: string | undefined;
   onApprove: () => void;
   onDeny: () => void;
   onRevise?: (() => void) | undefined;
   onAlwaysAllow?: (() => void) | undefined;
+  onNeverAllow?: (() => void) | undefined;
 }
