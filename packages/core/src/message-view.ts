@@ -21,9 +21,13 @@ export interface ToolCallRun {
 
 export type MessageSection = Exclude<ShownPart, ToolCallPart> | ToolCallRun;
 
+const isEmptyThought = (section: MessageSection | undefined) =>
+  section?.type === "reasoning" && section.text.trim() === "";
+
 export const groupToolCalls = (parts: readonly ShownPart[]): readonly MessageSection[] => {
   const sections: MessageSection[] = [];
   for (const part of parts) {
+    if (part.type === "tool-call") while (isEmptyThought(sections.at(-1))) sections.pop();
     const last = sections.at(-1);
     if (part.type !== "tool-call") sections.push(part);
     else if (last?.type === "tool-calls")

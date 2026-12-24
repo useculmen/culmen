@@ -65,6 +65,18 @@ test("puts tool calls in a row together, and nothing drawn does not part them", 
   expect(sections.map(({ id }) => id)).toEqual(["a", "t", "c"]);
 });
 
+test("groups calls the same way before and after an empty thought between them ends", () => {
+  const ids = (streaming: boolean) =>
+    groupToolCalls(shownParts([call("a"), part("reasoning", "r", "", streaming), call("b")])).map(
+      (section) => (section.type === "tool-calls" ? section.calls.map(({ id }) => id) : section.id),
+    );
+  expect(ids(true)).toEqual([["a", "b"]]);
+  expect(ids(false)).toEqual(ids(true));
+  expect(
+    groupToolCalls(shownParts([call("a"), part("reasoning", "r", "", true)])).map(({ id }) => id),
+  ).toEqual(["a", "r"]);
+});
+
 const codeOf = (text: string) => readableJson(text).code;
 
 test("shows JSON as the agent sent it", () => {

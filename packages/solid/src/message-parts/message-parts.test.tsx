@@ -209,3 +209,24 @@ test("draws math and diagrams with the libraries the app passes", async () => {
   await expect.poll(() => container.querySelector("math msup")).not.toBeNull();
   await expect.poll(() => container.querySelector("figure img")).not.toBeNull();
 });
+
+const thinking = (streaming: boolean): MessagePart[] => [
+  { ...call("done"), id: "a" } as MessagePart,
+  { type: "reasoning", id: "r", text: "", streaming },
+  { ...call("running"), id: "b" } as MessagePart,
+];
+
+test("keeps an open call when an empty thought before it ends", () => {
+  const [parts, setParts] = createSignal(thinking(true));
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+  });
+  const last = () => [...container.querySelectorAll("details")].at(-1)!;
+  const details = last();
+  details.open = true;
+  setParts(thinking(false));
+  flush();
+  expect(last()).toBe(details);
+});
