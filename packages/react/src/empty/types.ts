@@ -10,6 +10,7 @@ export type EmptyDescriptionProps = ComponentPropsWithRef<"p">;
 
 export interface EmptyProps extends Omit<EmptyPartProps, "title" | "children"> {
   title: ReactNode;
+  headingLevel?: NonNullable<EmptyTitleProps["level"]> | undefined;
   description?: ReactNode;
   media?: ReactNode;
   actions?: ReactNode;

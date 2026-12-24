@@ -10,6 +10,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "Lists every error in a form at the top of it after a failed submit. Each error links to its field, and the summary takes focus when it appears so the errors are read out.",
+  behavior: [
+    "The summary takes focus once, when it appears. When a later submit fails while it is still on the page, move the focus to it again through its ref, so the new list is read out.",
+  ],
   parts: {
     root: { element: "div" },
     icon: { element: "svg" },

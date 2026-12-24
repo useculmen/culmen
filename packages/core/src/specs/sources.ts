@@ -9,7 +9,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Lists the sources a response drew on under a short summary, each with the passage that supports the response when there is one.",
-  behavior: ["The list is open until the person collapses it."],
+  behavior: [
+    "The list is open until the person collapses it.",
+    "Each source is a plain link, so the browser loads its page. When a source is a page of the app itself, handle the click on Sources and let the router open it.",
+  ],
   parts: {
     root: { element: "details" },
     summary: { element: "summary" },

@@ -139,6 +139,16 @@ export function describeCodeBlock(render: Render, { scripted = true } = {}) {
       expect(scrollPast(header, root.parentElement!, body)).toBe(true);
     });
 
+    test("draws no empty bar over code without a file name or a language", () => {
+      const { root, pre } = mount({ language: "" });
+      const copy = root.querySelector(".culmen-code-block__copy")!.getBoundingClientRect();
+      const { top, bottom, right } = pre.getBoundingClientRect();
+      expect(top - root.getBoundingClientRect().top).toBeLessThan(2);
+      expect(copy.top).toBeGreaterThan(top);
+      expect(copy.bottom).toBeLessThan(bottom);
+      expect(copy.left).toBeGreaterThanOrEqual(right);
+    });
+
     test("defines every documented CSS variable", () => {
       const style = getComputedStyle(mount().root);
       for (const name of spec.cssVars) expect(style.getPropertyValue(name)).not.toBe("");

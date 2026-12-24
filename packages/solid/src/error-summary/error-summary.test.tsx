@@ -87,3 +87,20 @@ test("moves focus to the text of a number field, not to its Decrease button", ()
 test("names itself with the default title", () => {
   expect(mount().querySelector("h2")!.textContent).toBe("There is a problem");
 });
+
+test("gives the app its element, to focus it after another failed submit", () => {
+  let given: HTMLDivElement | undefined;
+  dispose = render(
+    () => (
+      <ErrorSummary
+        ref={(element) => (given = element)}
+        errors={errorSummaryFixture}
+        autoFocus={false}
+      />
+    ),
+    document.body,
+  );
+  flush();
+  given!.focus();
+  expect(document.activeElement).toBe(document.querySelector(".culmen-error-summary"));
+});
