@@ -181,27 +181,28 @@ const ChannelPrompt = memo(function ChannelPrompt({
   onSend,
 }: {
   channel: string;
-  onSend: (text: string) => void;
+  onSend: (channel: string, text: string) => void;
 }) {
   return (
     <div style={{ padding: "0 1rem 0.75rem" }}>
       <PromptEditor
         aria-label={`Message ${channel}`}
         placeholder={`Message #${channel}`}
-        onSubmit={(_, text) => onSend(text)}
+        onSubmit={(_, text) => onSend(channel, text)}
       />
     </div>
   );
 });
 
 const createSent = () => {
-  const store = createScreenStore<{ sent: readonly Entry[] }>({ sent: [] });
+  const store = createScreenStore<{ sent: readonly (Entry & { channel: string })[] }>({ sent: [] });
   return {
     ...store,
-    send: (text: string) => {
+    send: (channel: string, text: string) => {
       const { sent } = store.get();
       const entry = {
         id: `sent-${sent.length}`,
+        channel,
         author: "You",
         time: new Date().toISOString(),
         text,
@@ -223,7 +224,7 @@ function Discussion({ channel, message }: DiscussionProps) {
     <>
       <MessageFeed
         aria-label={`Messages in ${channel}`}
-        items={[...channels[channel]!, ...sent]}
+        items={[...channels[channel]!, ...sent.filter((entry) => entry.channel === channel)]}
         itemKey={keyOf}
         time={timeOf}
         describe={describe}

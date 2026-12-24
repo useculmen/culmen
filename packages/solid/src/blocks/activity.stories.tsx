@@ -96,7 +96,7 @@ function Rows(props: {
 }
 
 function Detail(props: { item: Happening; onSave: (saved: boolean) => void; onBack: () => void }) {
-  const [sent, setSent] = createSignal<readonly Entry[]>([]);
+  const [sent, setSent] = createSignal<readonly (Entry & { channel: string })[]>([]);
   return (
     <section
       aria-label={`#${props.item.channel}`}
@@ -120,7 +120,10 @@ function Detail(props: { item: Happening; onSave: (saved: boolean) => void; onBa
       </header>
       <MessageFeed
         aria-label={`Messages in ${props.item.channel}`}
-        items={[...channels[props.item.channel]!, ...sent()]}
+        items={[
+          ...channels[props.item.channel]!,
+          ...sent().filter(({ channel }) => channel === props.item.channel),
+        ]}
         itemKey={(entry) => entry.id}
         time={(entry) => entry.time}
         describe={(entry) => `${entry.author}: ${plain(entry.text)}`}
@@ -146,6 +149,7 @@ function Detail(props: { item: Happening; onSave: (saved: boolean) => void; onBa
               ...earlier,
               {
                 id: `sent-${earlier.length}`,
+                channel: props.item.channel,
                 author: "You",
                 time: new Date().toISOString(),
                 text,
