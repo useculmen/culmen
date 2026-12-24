@@ -49,6 +49,7 @@ import type { RunTreeProps } from "./run-tree/types.ts";
 import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
+import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Tabs } from "./tabs/index.ts";
 import { TagsInput } from "./tags-input/tags-input.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
@@ -310,6 +311,14 @@ start();`)}
     press: closePanel,
     shown: text,
     ...view((change) => artifactPanel({ onOpenChange: change })),
+  },
+  {
+    name: "TerminalOutput",
+    ...triggered,
+    shown: (container) => container.querySelector("code")!.textContent,
+    ...view((change) => (
+      <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
   },
   {
     name: "TextField",

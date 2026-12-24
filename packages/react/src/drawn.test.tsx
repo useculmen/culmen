@@ -5,8 +5,10 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
+import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { Message } from "./message/message.tsx";
+import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
@@ -14,6 +16,7 @@ import { componentsDrawn, settle } from "./story-support/drawn.ts";
 import { mountWith } from "./story-support/mount.tsx";
 import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
+import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
@@ -221,4 +224,35 @@ test("VirtualList draws the rows that scroll into view and the row that is now f
   const list = host.querySelector<HTMLElement>(".culmen-virtual-list")!;
   const drawn = await componentsDrawn(() => list.scrollBy({ top: 80, behavior: "instant" }));
   expect(timesDrawn(drawn, "VirtualList", "ListRow", "RowContent")).toEqual([1, 3, 2]);
+});
+
+const rules = (decision: "ask" | "deny") =>
+  ten.map((id) => ({ id: `${id}`, title: `Rule ${id}`, decision: id === 3 ? decision : "ask" }));
+
+test("PermissionRules draws only the rule that changes", async () => {
+  const set = await show<"ask" | "deny">("ask", (decision) => (
+    <PermissionRules items={rules(decision)} onDecisionChange={() => {}} onRemove={() => {}} />
+  ));
+  expect(timesDrawn(await set("deny"), "Rule")).toEqual([1]);
+});
+
+test("MemoryPanel draws only the memory that changes", async () => {
+  const set = await show("First", (first) => (
+    <MemoryPanel
+      items={ten.map((id) => ({ id: `${id}`, text: id === 0 ? first : `Memory ${id}` }))}
+      onEdit={() => {}}
+      onForget={() => {}}
+    />
+  ));
+  expect(timesDrawn(await set("Second"), "Row")).toEqual([1]);
+});
+
+test("TerminalOutput draws only the text that arrives", async () => {
+  const escape = String.fromCharCode(27);
+  const print = (count: number) =>
+    Array.from({ length: count }, (_, index) => `${escape}[32mPASS${escape}[0m ${index}\n`).join(
+      "",
+    );
+  const set = await show(20, (count) => <TerminalOutput output={print(count)} />);
+  expect(timesDrawn(await set(21), "Segment")).toEqual([2]);
 });
