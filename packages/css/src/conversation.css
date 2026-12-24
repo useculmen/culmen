@@ -3,9 +3,12 @@
 @import "./live-region.css";
 
 @layer culmen.components {
+  :root {
+    --culmen-conversation-max: 48rem;
+  }
+
   .culmen-conversation {
     --culmen-conversation-gap: var(--culmen-space-6);
-    --culmen-conversation-max: 48rem;
     --culmen-conversation-padding: var(--culmen-space-4);
     --culmen-conversation-turn-size: calc(var(--culmen-space-12) * 2);
 

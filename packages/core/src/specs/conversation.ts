@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "A scrolling log of messages that follows new output while the reader is at the end, and offers a jump back once they scroll away.",
   behavior: [
-    "The messages sit in a centered column of at most `--culmen-conversation-max`, 48rem by default, so lines stay short enough to read. The log itself fills the space it gets, so it scrolls from anywhere in it. Set the variable to 100% to use the full width.",
+    "The messages sit in a centered column of at most `--culmen-conversation-max`, 48rem by default, so lines stay short enough to read. The log itself fills the space it gets, so it scrolls from anywhere in it. Set the variable to 100% to use the full width. It can sit on the conversation or on anything around it, so a prompt box can share it.",
     "The button that goes back to the newest message shows only an arrow. `jumpLabel` is its accessible name and its tooltip.",
     "Give `connection` the state of a connected run log: `live`, `catching-up` or `offline`. A line says so once it has lasted a second, so a short break shows nothing. It moves no focus and no message, and only going offline and coming back are announced.",
   ],
