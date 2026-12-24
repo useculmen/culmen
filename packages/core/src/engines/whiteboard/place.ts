@@ -1,0 +1,239 @@
+import type { WhiteboardItem, WhiteboardPoint } from "./contract.ts";
+import type { WhiteboardChildren } from "./read.ts";
+
+export interface WhiteboardSize {
+  width: number;
+  height: number;
+}
+
+export interface WhiteboardArea extends WhiteboardPoint, WhiteboardSize {}
+
+export interface WhiteboardGuide {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export type WhiteboardDirection = "left" | "right" | "up" | "down";
+
+const middleOf = ({ x, y, width, height }: WhiteboardArea): WhiteboardPoint => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+export const areaAround = (areas: readonly WhiteboardArea[]): WhiteboardArea | undefined => {
+  if (areas.length === 0) return undefined;
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { x, y, width, height } of areas) {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x + width);
+    bottom = Math.max(bottom, y + height);
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top };
+};
+
+export const areasTouch = (a: WhiteboardArea, b: WhiteboardArea) =>
+  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+export const isAreaInside = (inner: WhiteboardArea, outer: WhiteboardArea) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;
+
+export const isPointInside = (
+  { x, y }: WhiteboardPoint,
+  { x: left, y: top, width, height }: WhiteboardArea,
+) => x >= left && x <= left + width && y >= top && y <= top + height;
+
+export const areaWith = ({ x, y, width, height }: WhiteboardArea, margin: number) => ({
+  x: x - margin * width,
+  y: y - margin * height,
+  width: (1 + 2 * margin) * width,
+  height: (1 + 2 * margin) * height,
+});
+
+export const scaledArea = (
+  { x, y, width, height }: WhiteboardArea,
+  from: WhiteboardArea,
+  to: WhiteboardArea,
+): WhiteboardArea => {
+  const across = to.width / (from.width || 1);
+  const down = to.height / (from.height || 1);
+  return {
+    x: Math.round(to.x + (x - from.x) * across),
+    y: Math.round(to.y + (y - from.y) * down),
+    width: Math.max(1, Math.round(width * across)),
+    height: Math.max(1, Math.round(height * down)),
+  };
+};
+
+const byPosition = <O extends WhiteboardItem>(items: readonly O[]): O[] => {
+  const rows: O[][] = [];
+  for (const item of items.toSorted((a, b) => a.y - b.y || a.x - b.x)) {
+    const row = rows.at(-1);
+    if (row && item.y < middleOf(row[0]!).y) row.push(item);
+    else rows.push([item]);
+  }
+  return rows.flatMap((row) => row.toSorted((a, b) => a.x - b.x));
+};
+
+export const whiteboardReadingOrder = <O extends WhiteboardItem>(
+  children: WhiteboardChildren<O>,
+  parent?: string,
+): O[] =>
+  byPosition(children.get(parent) ?? []).flatMap((item) => [
+    item,
+    ...whiteboardReadingOrder(children, item.id),
+  ]);
+
+export const nextItem = <O extends WhiteboardItem>(
+  items: readonly O[],
+  from: O,
+  direction: WhiteboardDirection,
+): O | undefined => {
+  const start = middleOf(from);
+  const isOnward = direction === "right" || direction === "down";
+  const place = items.findIndex(({ id }) => id === from.id);
+  const shared = items.filter((item, index) => {
+    const { x, y } = middleOf(item);
+    return x === start.x && y === start.y && (isOnward ? index > place : index < place);
+  });
+  const beside = isOnward ? shared[0] : shared.at(-1);
+  if (beside) return beside;
+  let found: O | undefined;
+  let least = Infinity;
+  for (const item of items) {
+    if (item.id === from.id) continue;
+    const middle = middleOf(item);
+    const x = middle.x - start.x;
+    const y = middle.y - start.y;
+    const isAcross = direction === "left" || direction === "right";
+    const along = (isAcross ? x : y) * (direction === "left" || direction === "up" ? -1 : 1);
+    const aside = Math.abs(isAcross ? y : x);
+    if (along <= 0 || aside > 2 * along) continue;
+    const away = along + 2 * aside;
+    if (away >= least) continue;
+    least = away;
+    found = item;
+  }
+  return found;
+};
+
+export const frameAt = <O extends WhiteboardItem>(
+  stack: readonly O[],
+  point: WhiteboardPoint,
+  except: ReadonlySet<string> = new Set(),
+): O | undefined =>
+  stack.findLast(
+    (item) => item.kind === "frame" && !except.has(item.id) && isPointInside(point, item),
+  );
+
+interface Line {
+  at: number;
+  from: number;
+  to: number;
+}
+
+const linesOf = (
+  { x, y, width, height }: WhiteboardArea,
+  axis: "x" | "y",
+  places: readonly number[] = [0, 0.5, 1],
+): Line[] =>
+  axis === "x"
+    ? places.map((place) => ({ at: x + place * width, from: y, to: y + height }))
+    : places.map((place) => ({ at: y + place * height, from: x, to: x + width }));
+
+const nearestLine = (own: readonly Line[], others: readonly Line[], reach: number) => {
+  let found: { by: number; line: Line; other: Line } | undefined;
+  for (const line of own)
+    for (const other of others) {
+      const by = other.at - line.at;
+      if (Math.abs(by) <= reach && (!found || Math.abs(by) < Math.abs(found.by)))
+        found = { by, line, other };
+    }
+  return found;
+};
+
+const guideOf = (axis: "x" | "y", { at, from, to }: Line, other: Line): WhiteboardGuide => {
+  const start = Math.min(from, other.from);
+  const end = Math.max(to, other.to);
+  return axis === "x"
+    ? { x1: at, y1: start, x2: at, y2: end }
+    : { x1: start, y1: at, x2: end, y2: at };
+};
+
+export const snapToItems = (
+  area: WhiteboardArea,
+  others: readonly WhiteboardArea[],
+  reach: number,
+  places: { x?: readonly number[]; y?: readonly number[] } = {},
+): WhiteboardPoint & { guides: WhiteboardGuide[] } => {
+  const x = nearestLine(
+    linesOf(area, "x", places.x),
+    others.flatMap((other) => linesOf(other, "x")),
+    reach,
+  );
+  const y = nearestLine(
+    linesOf(area, "y", places.y),
+    others.flatMap((other) => linesOf(other, "y")),
+    reach,
+  );
+  const by = { x: x?.by ?? 0, y: y?.by ?? 0 };
+  return {
+    ...by,
+    guides: [
+      ...(x
+        ? [
+            guideOf(
+              "x",
+              { at: x.other.at, from: x.line.from + by.y, to: x.line.to + by.y },
+              x.other,
+            ),
+          ]
+        : []),
+      ...(y
+        ? [
+            guideOf(
+              "y",
+              { at: y.other.at, from: y.line.from + by.x, to: y.line.to + by.x },
+              y.other,
+            ),
+          ]
+        : []),
+    ],
+  };
+};
+
+const textSizes = { note: [24, 20, 16, 14, 12, 10], shape: [16, 14, 12, 10] };
+
+const textRoom = { rectangle: 1, ellipse: 0.7, diamond: 0.5 };
+
+const inset = 12;
+const letterWidth = 0.56;
+const lineHeight = 1.4;
+
+export const itemTextSize = (item: WhiteboardItem, { width, height }: WhiteboardSize = item) => {
+  if (item.kind === "text") return 20;
+  if (item.kind === "frame") return 14;
+  const share = item.kind === "shape" ? textRoom[item.form] : 1;
+  const across = Math.max(width * share - 2 * inset, 1);
+  const down = Math.max(height * share - 2 * inset, 1);
+  const lines = (item.text ?? "").split("\n");
+  const longest = Math.max(
+    ...lines.flatMap((line) => line.split(/\s/)).map(({ length }) => length),
+  );
+  const sizes = textSizes[item.kind];
+  return (
+    sizes.find((size) => {
+      const letters = Math.max(Math.floor(across / (size * letterWidth)), 1);
+      const count = lines.reduce(
+        (all, line) => all + Math.max(Math.ceil((line.length * 1.1) / letters), 1),
+        0,
+      );
+      return longest <= letters && count * size * lineHeight <= down;
+    }) ?? sizes.at(-1)!
+  );
+};

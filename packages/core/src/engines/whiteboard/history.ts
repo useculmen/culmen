@@ -28,6 +28,7 @@ export interface WhiteboardHistory<O extends WhiteboardObject> {
       replay: (board: WhiteboardContent<O>) => WhiteboardEditResult<O>,
     ) => boolean,
   ) => boolean;
+  forgetNew: (id: string) => boolean;
   has: (way: "undo" | "redo") => boolean;
 }
 
@@ -76,6 +77,12 @@ export const createWhiteboardHistory = <O extends WhiteboardObject>(
         return true;
       }
       return false;
+    },
+    forgetNew: (id) => {
+      const last = stacks.undo.at(-1)?.change.objects;
+      if (last?.length !== 1 || last[0]!.type !== "added" || last[0]!.id !== id) return false;
+      stacks.undo.pop();
+      return true;
     },
     has: (way) => stacks[way].length > 0,
   };
