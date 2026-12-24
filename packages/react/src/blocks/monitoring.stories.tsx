@@ -517,7 +517,7 @@ function Monitoring({
 const meta = {
   title: "Blocks/Monitoring dashboard",
   parameters: {
-    screenshot: { width: 1280, height: 1100 },
+    screenshot: { width: 1280, height: 1300 },
     layout: "fullscreen",
     docs: { story: { height: "54rem" } },
   },
@@ -528,7 +528,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const MonitoringIncident: Story = {
-  parameters: { phoneHeight: 896 },
+  parameters: { phoneHeight: 2500 },
   render: () => <Monitoring reading={incident} />,
 };
 
