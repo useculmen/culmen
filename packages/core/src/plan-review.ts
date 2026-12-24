@@ -1,5 +1,6 @@
 import type { Annotation } from "./annotations.ts";
 import type { ApprovalDecision, ApprovalOption } from "./engines/runs/events.ts";
+import type { Translate } from "./messages.ts";
 
 export interface PlanReviewStep {
   id: string;
@@ -113,4 +114,103 @@ export const planChoices = (options?: readonly ApprovalOption[]): readonly PlanC
   return options.some(({ decision }) => decision === "deny")
     ? options
     : [...options, { decision: "deny" }];
+};
+
+export interface ShownPlan extends PlanVersion {
+  before?: PlanVersion;
+}
+
+const stepsOf = (versions: readonly PlanVersion[], wanted: number) =>
+  versions.find(({ version }) => version === wanted)?.steps;
+
+export const showPlan = (
+  last: ShownPlan | undefined,
+  versions: readonly PlanVersion[],
+  version: number,
+): ShownPlan => {
+  const steps = stepsOf(versions, version);
+  if (last?.version === version) return { ...last, steps: steps ?? last.steps };
+  const next = { version, steps: steps ?? [] };
+  return last && last.version > 0 && last.version < version
+    ? { ...next, before: { version: last.version, steps: last.steps } }
+    : next;
+};
+
+export const planBefore = (
+  { version, before }: ShownPlan,
+  versions: readonly PlanVersion[],
+  seen: number | undefined,
+): PlanVersion | undefined => {
+  if (before) return before;
+  if (seen === undefined || seen >= version) return undefined;
+  const steps = stepsOf(versions, seen);
+  return steps && { version: seen, steps };
+};
+
+export const planAnswer = (
+  version: number,
+  { id, decision }: PlanChoice,
+  note: string,
+  comments: readonly string[],
+): PlanAnswer | undefined => {
+  const written = note.trim();
+  if (decision === "revise" && written === "" && comments.length === 0) return undefined;
+  return {
+    version,
+    decision,
+    ...(id !== undefined && { optionId: id }),
+    ...(written !== "" && { note: written }),
+    ...(decision === "revise" && comments.length > 0 && { comments }),
+  };
+};
+
+const listed = (texts: readonly string[], locale: string | undefined) =>
+  new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(texts);
+
+export const describePlanStep = (
+  { changes, before }: Pick<ComparedStep, "changes" | "before">,
+  t: Translate,
+  locale?: string,
+): string =>
+  listed(
+    changes.map((change) =>
+      change === "moved"
+        ? t("planReview.moved", { place: before!.place })
+        : t(`planReview.${change}`),
+    ),
+    locale,
+  );
+
+export const describePlanChanges = (
+  steps: readonly ComparedStep[],
+  version: number,
+  t: Translate,
+  locale?: string,
+): string => {
+  const counts = countPlanChanges(steps);
+  return counts.length === 0
+    ? t("planReview.same", { version })
+    : t("planReview.since", {
+        version,
+        changes: listed(
+          counts.map(([change, count]) => t(`planReview.${change}Count`, { count })),
+          locale,
+        ),
+      });
+};
+
+const decided = {
+  approve: "planReview.approved",
+  revise: "planReview.revised",
+  deny: "planReview.denied",
+} as const satisfies Record<ApprovalDecision, string>;
+
+export const describePlanStatus = (
+  status: PlanReviewStatus,
+  decision: ApprovalDecision | undefined,
+  t: Translate,
+): string | undefined => {
+  if (status === "open") return undefined;
+  if (status === "failed" && decision) return t(`planReview.${decision}Failed`);
+  return t(status === "answered" && decision ? decided[decision] : `planReview.${status}`);
 };

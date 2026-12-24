@@ -1,5 +1,17 @@
 import { describe, expect, test } from "vitest";
-import { comparePlans, countPlanChanges, planChoices, type PlanReviewStep } from "./plan-review.ts";
+import { translate } from "./messages.ts";
+import {
+  comparePlans,
+  countPlanChanges,
+  describePlanChanges,
+  describePlanStatus,
+  describePlanStep,
+  planAnswer,
+  planBefore,
+  planChoices,
+  showPlan,
+  type PlanReviewStep,
+} from "./plan-review.ts";
 
 const plan = (...steps: string[]): PlanReviewStep[] =>
   steps.map((step) => {
@@ -82,4 +94,58 @@ test("offers the options of the request, and always a way to reject", () => {
   const never = { id: "never", label: "Stop", decision: "deny", lasting: true } as const;
   expect(planChoices([once])).toEqual([once, { decision: "deny" }]);
   expect(planChoices([once, never])).toEqual([once, never]);
+});
+
+describe("showPlan", () => {
+  const versions = [1, 2, 3].map((version) => ({
+    version,
+    steps: plan(...["a", "b", "c"].slice(0, version)),
+  }));
+
+  test("counts from the version that was on screen, and only forward", () => {
+    const first = showPlan(undefined, versions, 1);
+    const third = showPlan(first, versions, 3);
+    expect(third).toEqual({ ...versions[2], before: versions[0] });
+    expect(showPlan(third, versions, 3)).toEqual(third);
+    expect(showPlan(third, versions, 2)).toEqual(versions[1]);
+  });
+
+  test("keeps the steps of a version the app has dropped", () => {
+    const first = showPlan(undefined, versions, 1);
+    expect(showPlan(first, versions.slice(1), 1)).toEqual(first);
+    expect(showPlan(undefined, [], 0)).toEqual({ version: 0, steps: [] });
+  });
+
+  test("counts from the version the person has seen when none was on screen", () => {
+    const third = showPlan(undefined, versions, 3);
+    expect(planBefore(third, versions, 2)).toEqual(versions[1]);
+    expect(planBefore(third, versions, 3)).toBeUndefined();
+    expect(planBefore(third, versions, undefined)).toBeUndefined();
+    expect(planBefore(showPlan(third, versions, 3), versions.slice(2), 2)).toBeUndefined();
+  });
+});
+
+test("answers with a note and the open comments, and asks for one of them", () => {
+  const revise = { id: "edit", decision: "revise" } as const;
+  expect(planAnswer(2, revise, " ", [])).toBeUndefined();
+  expect(planAnswer(2, revise, " Slower ", ["a"])).toEqual({
+    version: 2,
+    decision: "revise",
+    optionId: "edit",
+    note: "Slower",
+    comments: ["a"],
+  });
+  expect(planAnswer(2, { decision: "deny" }, "", ["a"])).toEqual({ version: 2, decision: "deny" });
+});
+
+test("says in words what changed and how the plan stands", () => {
+  const steps = comparePlans(plan("a", "b", "c"), plan("c:New", "a", "x"));
+  expect(describePlanStep(steps[1]!, translate, "en")).toBe("Moved from 1");
+  expect(describePlanChanges(steps, 1, translate, "en")).toBe(
+    "Changes since version 1: 1 added, 1 removed, 1 reworded, 1 moved",
+  );
+  expect(describePlanChanges([], 1, translate)).toBe("No step changed since version 1.");
+  expect(describePlanStatus("open", "approve", translate)).toBeUndefined();
+  expect(describePlanStatus("answered", "deny", translate)).toBe("Rejected");
+  expect(describePlanStatus("answered", undefined, translate)).toBe("Answered");
 });

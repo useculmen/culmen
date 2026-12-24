@@ -1,5 +1,13 @@
 import type { AllMatch, Controls, DataMatches } from "@culmen/conformance/spec-data";
 import type { ComponentSpec } from "@culmen/core";
+import type annotations from "@culmen/core/specs/annotations";
+import type { AnnotationsProps } from "./annotations/types.ts";
+import type audioClip from "@culmen/core/specs/audio-clip";
+import type { AudioClipProps } from "./audio-clip/types.ts";
+import type planReview from "@culmen/core/specs/plan-review";
+import type { PlanReviewProps } from "./plan-review/types.ts";
+import type segmentedControl from "@culmen/core/specs/segmented-control";
+import type { SegmentedControlProps } from "./segmented-control/types.ts";
 import type alertDialog from "@culmen/core/specs/alert-dialog";
 import type autocompleteSpec from "@culmen/core/specs/autocomplete";
 import type button from "@culmen/core/specs/button";
@@ -193,6 +201,8 @@ import type { TypingIndicatorProps } from "./typing-indicator/types.ts";
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, ReactNode>;
 
 export type SpecDataMatchesProps = AllMatch<{
+  Annotations: Matches<typeof annotations, AnnotationsProps>;
+  AudioClip: Matches<typeof audioClip, AudioClipProps>;
   Autocomplete: Matches<typeof autocompleteSpec, AutocompleteProps>;
   Button: Matches<typeof button, ButtonProps>;
   Chart: Matches<typeof chartSpec, ChartProps>;
@@ -208,7 +218,9 @@ export type SpecDataMatchesProps = AllMatch<{
   LinkPreview: Matches<typeof linkPreviewSpec, LinkPreviewProps>;
   Listbox: Matches<typeof listboxSpec, ListboxProps<boolean>>;
   Meter: Matches<typeof meterSpec, MeterProps>;
+  PlanReview: Matches<typeof planReview, PlanReviewProps>;
   Rating: Matches<typeof ratingSpec, RatingProps>;
+  SegmentedControl: Matches<typeof segmentedControl, SegmentedControlProps>;
   Select: Matches<typeof select, SelectProps<boolean>>;
   CheckboxGroup: Matches<typeof checkboxGroup, CheckboxGroupProps>;
   NativeSelect: Matches<typeof nativeSelect, NativeSelectProps>;
@@ -300,6 +312,7 @@ export type SpecStateMatchesProps = AllMatch<{
   Popover: Controls<typeof popover, PopoverRootProps>;
   Rating: Controls<typeof ratingSpec, RatingProps>;
   Reasoning: Controls<typeof reasoningSpec, ReasoningProps>;
+  SegmentedControl: Controls<typeof segmentedControl, SegmentedControlProps>;
   Select: Controls<typeof select, SelectProps<boolean>>;
   NativeSelect: Controls<typeof nativeSelect, NativeSelectProps>;
   NumberField: Controls<typeof numberField, NumberFieldProps>;

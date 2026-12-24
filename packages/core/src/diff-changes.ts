@@ -1,4 +1,5 @@
 import type { StagedChange } from "./engines/operate/index.ts";
+import type { Translate } from "./messages.ts";
 
 export type HunkState = "open" | "kept" | "undone" | "saving" | "problem";
 
@@ -46,3 +47,61 @@ export const hunkNews = (
     }),
   };
 };
+
+export const changeProblems = (
+  waiting: readonly StagedChange[],
+  t: Translate,
+  noteOf: (change: StagedChange) => string | undefined,
+): string =>
+  waiting
+    .filter(({ problem, saving }) => problem && !saving)
+    .map((change) =>
+      t("changeReview.problem", {
+        label: change.label,
+        problem: (noteOf(change) ?? "").replace(/[.!?。]$/, ""),
+      }),
+    )
+    .join(" ");
+
+export const changesAfter = (
+  waiting: readonly Pick<StagedChange, "id">[],
+  ids: readonly string[],
+): readonly string[] => {
+  const left = waiting.map(({ id }) => id);
+  const at = left.indexOf(ids[0]!);
+  return [...left.slice(at), ...left.slice(0, at).toReversed()].filter((id) => !ids.includes(id));
+};
+
+export type ChangeDecision = "undo" | "keep";
+
+export function createChangeFocus() {
+  let decided:
+    | { ids: readonly string[]; next: readonly string[]; decision: ChangeDecision }
+    | undefined;
+  return {
+    decide(
+      decision: ChangeDecision,
+      ids: readonly string[],
+      waiting: readonly StagedChange[],
+    ): void {
+      decided = { ids, next: changesAfter(waiting, ids), decision };
+    },
+    follow(
+      root: HTMLElement,
+      order: readonly string[],
+      waiting: readonly Pick<StagedChange, "id" | "saving">[],
+    ): void {
+      if (!decided) return;
+      const { ids, next, decision } = decided;
+      const own = waiting.filter(({ id }) => ids.includes(id));
+      if (own.some(({ saving }) => saving)) return;
+      decided = undefined;
+      if (document.activeElement !== document.body) return;
+      const target = own[0]?.id ?? next.find((id) => waiting.some((change) => change.id === id));
+      const row = root.querySelectorAll("li")[order.indexOf(target ?? "")];
+      const actions = row?.querySelector(".culmen-change-review__actions");
+      const button = decision === "undo" ? actions?.firstElementChild : actions?.lastElementChild;
+      ((button as HTMLElement | null | undefined) ?? root).focus();
+    },
+  };
+}

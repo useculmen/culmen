@@ -1,0 +1,140 @@
+import "@culmen/css/annotations.css";
+import spec from "@culmen/core/specs/annotations";
+import type { Annotation, NewAnnotation } from "@culmen/core";
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Annotations } from "./annotations.tsx";
+import type { AnnotationsProps } from "./types.ts";
+
+const article = (
+  <>
+    <p style={{ marginBlockStart: 0 }}>
+      The migration will add a column to 2 million rows. It runs in batches of 5,000, so other
+      queries keep working.
+    </p>
+    <p>
+      If a batch fails, the job stops and leaves the rows it has finished. Running it again carries
+      on from there.
+    </p>
+  </>
+);
+
+const comments: Annotation[] = [
+  {
+    id: "rows",
+    author: "Maya",
+    time: "10:24",
+    body: "Can we do this at night? Orders come in all day.",
+    start: 14,
+    end: 49,
+    quote: "will add a column to 2 million rows",
+  },
+  {
+    id: "fail",
+    author: "Review agent",
+    agent: true,
+    time: "10:26",
+    body: "Nothing tells the team when the job stops. An alert here would help.",
+    start: 110,
+    end: 141,
+    quote: "If a batch fails, the job stops",
+  },
+  {
+    id: "all",
+    author: "Tom",
+    time: "10:31",
+    body: "Reads well. Thanks for writing it down.",
+  },
+  {
+    id: "batches",
+    author: "Maya",
+    time: "09:50",
+    body: "How large is a batch?",
+    start: 51,
+    end: 78,
+    quote: "It runs in batches of 5,000",
+    resolved: true,
+  },
+];
+
+const wide = { inlineSize: "calc(100vw - 2rem)", maxInlineSize: "56rem" };
+
+function AnnotatedArticle(args: Omit<AnnotationsProps, "children">) {
+  const [shown, setShown] = useState(args.items);
+  const settle = (resolved: boolean) => (id: string) =>
+    setShown((all) => all.map((item) => (item.id === id ? { ...item, resolved } : item)));
+  const add = (comment: NewAnnotation) =>
+    setShown((all) => [
+      ...all,
+      { id: `own-${all.length}`, author: "You", time: "Now", ...comment },
+    ]);
+  return (
+    <div style={wide}>
+      <Annotations
+        {...args}
+        items={shown}
+        onAdd={add}
+        onResolve={settle(true)}
+        onReopen={settle(false)}
+      >
+        {article}
+      </Annotations>
+    </div>
+  );
+}
+
+const meta = {
+  title: "Components/Data display/Annotations",
+  component: Annotations,
+  parameters: { spec },
+  args: { items: comments, children: null },
+  render: (args) => <AnnotatedArticle {...args} />,
+} satisfies Meta<typeof Annotations>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Current: Story = { args: { defaultCurrent: "fail" } };
+
+export const Empty: Story = { args: { items: [] } };
+
+export const SavingAndOutdated: Story = {
+  args: {
+    items: [
+      { ...comments[0]!, id: "saving", author: "You", time: "Now", saving: true },
+      {
+        id: "old",
+        author: "Tom",
+        time: "Yesterday",
+        body: "This number is out of date.",
+        start: 14,
+        end: 33,
+        quote: "will touch 900,000 rows",
+        outdated: true,
+      },
+    ],
+  },
+};
+
+export const ReadOnly: Story = {
+  render: (args) => (
+    <div style={wide}>
+      <Annotations items={args.items}>{article}</Annotations>
+    </div>
+  ),
+};
+
+export const LongText: Story = {
+  args: {
+    items: [
+      {
+        ...comments[1]!,
+        author: "Refactoring agent for the upload service",
+        body: `See packages/upload/src/${"resumable-".repeat(8)}controller.ts.\n\nIt retries without a limit.`,
+      },
+    ],
+  },
+};
