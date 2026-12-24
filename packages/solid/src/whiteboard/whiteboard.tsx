@@ -1,0 +1,431 @@
+import { attributeChange, whiteboardMessages, type ChangeDetails } from "@culmen/core";
+import {
+  itemLabel,
+  kindNameOf,
+  sameValue,
+  whiteboardToolNames,
+  whiteboardTools,
+  type WhiteboardColor,
+  type WhiteboardContent,
+  type WhiteboardForm,
+  type WhiteboardFrame,
+  type WhiteboardItem,
+  type WhiteboardMenuAction,
+  type WhiteboardNote,
+  type WhiteboardPoint,
+  type WhiteboardShape,
+  type WhiteboardText,
+  type WhiteboardTool,
+} from "@culmen/core/engines/whiteboard";
+import {
+  readWhiteboard,
+  whiteboardHandles,
+  whiteboardPrimitive,
+  type WhiteboardChangeDetails,
+  type WhiteboardPrimitiveOptions,
+  type WhiteboardView,
+} from "@culmen/core/engines/whiteboard-primitive";
+import type spec from "@culmen/core/specs/whiteboard";
+import type { SpecProps } from "@culmen/core";
+import {
+  circleIcon,
+  cropIcon,
+  maximizeIcon,
+  moreHorizontalIcon,
+  navigationIcon,
+  notesIcon,
+  redoIcon,
+  squareIcon,
+  typographyIcon,
+  undoIcon,
+  zoomInIcon,
+  zoomOutIcon,
+} from "@culmen/icons";
+import { Dynamic, type JSX } from "@solidjs/web";
+import { usePrimitive } from "@ui-sdk/solid/primitive";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  deep,
+  For,
+  merge,
+  omit,
+  onCleanup,
+  Show,
+  untrack,
+  type Component,
+} from "solid-js";
+import { IconButton } from "../icon-button/icon-button.tsx";
+import { useMessages } from "../locale/locale.tsx";
+import type { WhiteboardMenuProps } from "./whiteboard-menu.tsx";
+
+export type {
+  WhiteboardChangeDetails,
+  WhiteboardColor,
+  WhiteboardContent,
+  WhiteboardForm,
+  WhiteboardFrame,
+  WhiteboardItem,
+  WhiteboardNote,
+  WhiteboardShape,
+  WhiteboardText,
+  WhiteboardTool,
+  WhiteboardView,
+};
+
+type WhiteboardSpecProps = SpecProps<typeof spec>;
+
+export interface WhiteboardProps
+  extends
+    WhiteboardSpecProps,
+    Omit<
+      JSX.HTMLAttributes<HTMLDivElement>,
+      "children" | "onSelectionChange" | keyof WhiteboardSpecProps
+    > {
+  board?: WhiteboardContent<WhiteboardItem>;
+  defaultBoard?: WhiteboardContent<WhiteboardItem>;
+  onBoardChange?: (
+    board: WhiteboardContent<WhiteboardItem>,
+    details: WhiteboardChangeDetails,
+  ) => void;
+  selection?: readonly string[];
+  defaultSelection?: readonly string[];
+  onSelectionChange?: (selection: string[], details: ChangeDetails) => void;
+  view?: WhiteboardView;
+  defaultView?: WhiteboardView;
+  onViewChange?: (view: WhiteboardView, details: ChangeDetails) => void;
+  tool?: WhiteboardTool;
+  defaultTool?: WhiteboardTool;
+  onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
+}
+
+const toolIcons = {
+  select: navigationIcon,
+  note: notesIcon,
+  text: typographyIcon,
+  rectangle: squareIcon,
+  ellipse: circleIcon,
+  diamond: squareIcon,
+  frame: cropIcon,
+};
+
+const itself = { equals: sameValue };
+
+export function Whiteboard(props: WhiteboardProps) {
+  const { t } = useMessages(whiteboardMessages);
+  const merged = merge({ readOnly: false } as const, props);
+  const rest = omit(
+    merged,
+    "readOnly",
+    "board",
+    "defaultBoard",
+    "onBoardChange",
+    "selection",
+    "defaultSelection",
+    "onSelectionChange",
+    "view",
+    "defaultView",
+    "onViewChange",
+    "tool",
+    "defaultTool",
+    "onToolChange",
+    "class",
+  );
+  const hintId = createUniqueId();
+  const [own, setOwn] = createSignal<WhiteboardContent<WhiteboardItem>>(
+    untrack(() => props.defaultBoard ?? { version: 1, objects: [] }),
+  );
+  const board = createMemo(() => deep(props.board ?? own()));
+  const places = createMemo(() => readWhiteboard(board()).places);
+  const positions = createMemo(
+    () => new Map(readWhiteboard(board()).reading.map(({ id }, index) => [id, index + 1])),
+  );
+
+  const [place, setPlace] = createSignal<WhiteboardMenuProps["place"] | null>(null);
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [Loaded, setLoaded] = createSignal<Component<WhiteboardMenuProps> | null>(null);
+  let loading = false;
+  const loadMenu = () => {
+    if (loading) return;
+    loading = true;
+    void import("./whiteboard-menu.tsx").then(
+      ({ WhiteboardMenu }) => setLoaded(() => WhiteboardMenu),
+      () => {
+        loading = false;
+        setMenuOpen(false);
+      },
+    );
+  };
+  const openMenu = (anchor: HTMLElement | WhiteboardPoint) => {
+    setPlace({ anchor });
+    setMenuOpen(true);
+    loadMenu();
+  };
+
+  const canvas = usePrimitive(
+    whiteboardPrimitive,
+    () =>
+      ({
+        board: board(),
+        readOnly: merged.readOnly,
+        onBoardChange: (next, details) => {
+          props.onBoardChange?.(next, attributeChange(details));
+          if (!details.canceled) setOwn(() => next);
+        },
+        selection: props.selection,
+        defaultSelection: untrack(() => props.defaultSelection),
+        onSelectionChange: (selection, details) =>
+          props.onSelectionChange?.(selection, attributeChange(details)),
+        view: props.view,
+        defaultView: untrack(() => props.defaultView),
+        onViewChange: (view, details) => props.onViewChange?.(view, attributeChange(details)),
+        tool: props.tool,
+        defaultTool: untrack(() => props.defaultTool),
+        onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
+        onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
+        label: (item) => itemLabel(item, t),
+        message: (said) => {
+          if (said.type === "placing")
+            return t("whiteboard.placing", { tool: t(whiteboardToolNames[said.tool]) });
+          const { type, ...values } = said;
+          return t(
+            `whiteboard.${type}`,
+            ("zoom" in values ? { zoom: Math.round(values.zoom * 100) } : values) as never,
+          );
+        },
+      }) satisfies WhiteboardPrimitiveOptions,
+  );
+  const { api, instance, slot: useSlot } = canvas;
+  const pick = () => {
+    const { drawn, editing, draft, selection } = instance.get();
+    return { drawn, editing, draft, selection };
+  };
+  const [shown, setShown] = createSignal<ReturnType<typeof pick>>(untrack(pick), {
+    ownedWrite: true,
+    equals: sameValue,
+  });
+  onCleanup(instance.subscribe(() => setShown(pick())));
+  const drawn = createMemo(() => shown().drawn);
+  const editing = createMemo(() => shown().editing);
+  const selected = createMemo(
+    () => shown().selection.flatMap((id) => places()[id] ?? []),
+    itself as never,
+  );
+  const Item = (itemProps: { id: string }) => {
+    const item = createMemo(() => places()[itemProps.id], itself);
+    const object = useSlot("object", () => ({ value: itemProps.id }), {
+      class: "culmen-whiteboard__object",
+    });
+    const text = () => item()?.text;
+    return (
+      <Show when={item()}>
+        {(now) => (
+          <div
+            {...object}
+            role="option"
+            aria-label={itemLabel(now(), t)}
+            aria-posinset={positions().get(itemProps.id)}
+            aria-setsize={positions().size}
+            data-object={itemProps.id}
+            data-kind={now().kind}
+            data-form={(now() as WhiteboardShape).form}
+            data-color={(now() as WhiteboardNote).color}
+          >
+            <Show
+              when={now().kind === "frame"}
+              fallback={<span class="culmen-whiteboard__text">{text()}</span>}
+            >
+              <span class="culmen-whiteboard__title" data-title="">
+                {text() || kindNameOf(now(), t)}
+              </span>
+            </Show>
+          </div>
+        )}
+      </Show>
+    );
+  };
+
+  const Editor = (editorProps: { item: WhiteboardItem }) => {
+    const editor = useSlot("editor", () => ({}), { class: "culmen-whiteboard__editor" });
+    const field = useSlot("field", () => ({}), { class: "culmen-whiteboard__field" });
+    return (
+      <div
+        {...editor}
+        data-kind={editorProps.item.kind}
+        data-form={(editorProps.item as WhiteboardShape).form}
+        data-color={(editorProps.item as WhiteboardNote).color}
+      >
+        <div class="culmen-whiteboard__writing">
+          <span class="culmen-whiteboard__measure" aria-hidden="true">
+            {`${shown().draft}\u200b`}
+          </span>
+          <textarea
+            {...field}
+            rows={1}
+            aria-label={t("whiteboard.edit", { kind: kindNameOf(editorProps.item, t) })}
+            value={untrack(() => editorProps.item.text ?? "")}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const Handle = (handleProps: { side: (typeof whiteboardHandles)[number] }) => {
+    const handle = useSlot("handle", () => ({ value: handleProps.side }), {
+      class: "culmen-whiteboard__handle",
+    });
+    return (
+      <Show
+        when={handleProps.side === "se"}
+        fallback={<span {...handle} data-side={handleProps.side} aria-hidden="true" />}
+      >
+        <button
+          type="button"
+          {...handle}
+          data-side={handleProps.side}
+          aria-label={t("whiteboard.resize")}
+        />
+      </Show>
+    );
+  };
+
+  const Tool = (toolProps: { tool: WhiteboardTool }) => {
+    const tool = useSlot("tool", () => ({ value: toolProps.tool }));
+    return (
+      <IconButton
+        {...tool}
+        class="culmen-whiteboard__tool"
+        data-tool={toolProps.tool}
+        size="sm"
+        icon={toolIcons[toolProps.tool]}
+        aria-label={t(whiteboardToolNames[toolProps.tool])}
+      />
+    );
+  };
+
+  const group = useSlot("root", () => ({}), rest);
+  const surface = useSlot("surface", () => ({}), { class: "culmen-whiteboard__surface" });
+  const pane = useSlot("pane", () => ({}), { class: "culmen-whiteboard__pane" });
+  const world = useSlot("world", () => ({}), { class: "culmen-whiteboard__world" });
+  const objects = useSlot("objects", () => ({}), { class: "culmen-whiteboard__objects" });
+  const guides = useSlot("guides", () => ({}), { class: "culmen-whiteboard__guide" });
+  const lasso = useSlot("lasso", () => ({}), { class: "culmen-whiteboard__lasso" });
+  const drawing = useSlot("new", () => ({}), { class: "culmen-whiteboard__new" });
+  const selection = useSlot("selection", () => ({}), { class: "culmen-whiteboard__selection" });
+  const undo = useSlot("undo");
+  const redo = useSlot("redo");
+
+  return (
+    <div
+      role="group"
+      {...group}
+      class={["culmen-whiteboard", merged.class]}
+      data-read-only={merged.readOnly ? "" : undefined}
+    >
+      <span class="culmen-whiteboard__hint" id={hintId}>
+        {t(merged.readOnly ? "whiteboard.readOnlyHint" : "whiteboard.hint")}
+      </span>
+      <Show when={!merged.readOnly}>
+        <div class="culmen-whiteboard__tools" role="group" aria-label={t("whiteboard.tools")}>
+          <For each={whiteboardTools}>{(tool) => <Tool tool={tool} />}</For>
+        </div>
+      </Show>
+      <div {...surface}>
+        <div {...pane}>
+          <div {...world}>
+            <div
+              {...objects}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label={t("whiteboard.objects")}
+              aria-describedby={hintId}
+            >
+              <For each={drawn()}>{(id) => <Item id={id} />}</For>
+            </div>
+            <Show when={editing()} keyed>
+              {(id) => <Show when={places()[id]}>{(item) => <Editor item={item()} />}</Show>}
+            </Show>
+          </div>
+        </div>
+        <svg class="culmen-whiteboard__guides" aria-hidden="true">
+          <path {...guides} />
+        </svg>
+        <div {...drawing} />
+        <div {...lasso} />
+        <Show when={selected().length > 0}>
+          <div {...selection}>
+            <Show when={!merged.readOnly}>
+              <For each={whiteboardHandles}>{(side) => <Handle side={side} />}</For>
+              <IconButton
+                class="culmen-whiteboard__menu"
+                icon={moreHorizontalIcon}
+                size="sm"
+                variant="outline"
+                tooltip={false}
+                aria-label={t("whiteboard.actions")}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen() ? "true" : "false"}
+                onPointerEnter={loadMenu}
+                onClick={(event) => openMenu(event.currentTarget)}
+              />
+            </Show>
+          </div>
+        </Show>
+      </div>
+      <Show when={board().objects.length === 0}>
+        <div class="culmen-whiteboard__empty">
+          <p class="culmen-whiteboard__empty-text">{t("whiteboard.empty")}</p>
+          <Show when={!merged.readOnly}>
+            <p class="culmen-whiteboard__empty-text">{t("whiteboard.emptyHint")}</p>
+          </Show>
+        </div>
+      </Show>
+      <div class="culmen-whiteboard__controls" role="group" aria-label={t("whiteboard.controls")}>
+        <Show when={!merged.readOnly}>
+          <IconButton {...undo} size="sm" icon={undoIcon} aria-label={t("whiteboard.undo")} />
+          <IconButton {...redo} size="sm" icon={redoIcon} aria-label={t("whiteboard.redo")} />
+        </Show>
+        <IconButton
+          size="sm"
+          icon={zoomOutIcon}
+          aria-label={t("whiteboard.zoomOut")}
+          onClick={() => api.viewport.zoomBy(0.8)}
+        />
+        <IconButton
+          size="sm"
+          icon={zoomInIcon}
+          aria-label={t("whiteboard.zoomIn")}
+          onClick={() => api.viewport.zoomBy(1.25)}
+        />
+        <IconButton
+          size="sm"
+          icon={maximizeIcon}
+          aria-label={t("whiteboard.fit")}
+          onClick={(event) => api.fit(event)}
+        />
+      </div>
+      <Show when={Loaded()}>
+        {(Ready) => (
+          <Show when={place()}>
+            {(now) => (
+              <Dynamic
+                component={Ready()}
+                place={now()}
+                items={selected()}
+                onAct={(action: WhiteboardMenuAction, event: Event) => api.act(action, event)}
+                onEdit={() => {
+                  const [first] = selected();
+                  if (first) api.startEditing(first.id);
+                }}
+                onRemove={(event: Event) => api.remove(instance.get().selection, event)}
+                onClose={() => setMenuOpen(false)}
+                finalFocus={api.focusAfterMenu}
+              />
+            )}
+          </Show>
+        )}
+      </Show>
+    </div>
+  );
+}
