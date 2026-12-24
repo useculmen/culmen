@@ -33,12 +33,15 @@ export type SidebarSide = NonNullable<SidebarSpecProps["side"]>;
 export type SidebarVariant = NonNullable<SidebarSpecProps["variant"]>;
 export type SidebarCollapsible = NonNullable<SidebarSpecProps["collapsible"]>;
 
+type FinalFocus = () => HTMLElement | null | undefined;
+
 interface ProviderState {
   open: () => boolean;
   setOpen: (open: boolean, details?: ChangeDetails) => void;
   narrow: () => boolean;
   openNarrow: () => boolean;
-  setOpenNarrow: (open: boolean) => void;
+  setOpenNarrow: (open: boolean, finalFocus?: FinalFocus) => void;
+  finalFocus: () => HTMLElement | null;
   toggle: (details?: ChangeDetails) => void;
   panelId: string;
   shortcut: () => string | null;
@@ -81,7 +84,12 @@ export interface SidebarProviderProps extends JSX.HTMLAttributes<HTMLDivElement>
 function Provider(props: SidebarProviderProps) {
   const [ownOpen, setOwnOpen] = createSignal(props.defaultOpen ?? true);
   const [narrow, setNarrow] = createSignal(false);
-  const [openNarrow, setOpenNarrow] = createSignal(false);
+  const [openNarrow, setOwnOpenNarrow] = createSignal(false);
+  let finalFocus: FinalFocus | undefined;
+  const setOpenNarrow: ProviderState["setOpenNarrow"] = (next, focus) => {
+    finalFocus = next ? undefined : (focus ?? finalFocus);
+    setOwnOpenNarrow(next);
+  };
   const open = () => props.open ?? ownOpen();
   let requests = 0;
   const setOpen = (next: boolean, details: ChangeDetails = createChange("imperative")) => {
@@ -95,6 +103,7 @@ function Provider(props: SidebarProviderProps) {
     narrow,
     openNarrow,
     setOpenNarrow,
+    finalFocus: () => finalFocus?.() ?? null,
     toggle: (details) => (narrow() ? setOpenNarrow(!openNarrow()) : setOpen(!open(), details)),
     panelId: createUniqueId(),
     shortcut: () => (props.shortcut === undefined ? "mod+b" : props.shortcut),
@@ -170,7 +179,11 @@ function Root(props: SidebarRootProps) {
           open={state.openNarrow()}
           onOpenChange={(open) => state.setOpenNarrow(open)}
         >
-          <Drawer.Content class="culmen-sidebar__drawer" aria-label={label()}>
+          <Drawer.Content
+            class="culmen-sidebar__drawer"
+            aria-label={label()}
+            finalFocus={() => state.finalFocus()}
+          >
             <nav
               {...rest}
               aria-label={label()}
@@ -389,7 +402,12 @@ function menuEntry(part: string, tag: "a" | "button") {
         },
         onClick: (event: MouseEvent) => {
           if (typeof props.onClick === "function") props.onClick(event);
-          if (state.narrow() && tag === "a") state.setOpenNarrow(false);
+          const opensMore =
+            tag === "button" &&
+            (event.defaultPrevented ||
+              props["aria-expanded"] !== undefined ||
+              props["aria-haspopup"] !== undefined);
+          if (state.narrow() && !opensMore) state.setOpenNarrow(false);
           if (typeof attributes.onClick === "function") attributes.onClick(event);
         },
       });

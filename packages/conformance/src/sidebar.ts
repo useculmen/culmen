@@ -19,6 +19,7 @@ export interface SidebarContract extends SpecProps<typeof spec> {
   class?: string;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  action?: { focus?: () => HTMLElement; expanded?: boolean };
 }
 
 export type Render = (props: SidebarContract, container: HTMLElement) => () => void;
@@ -67,6 +68,14 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
     document.body.append(host);
     disposers.push(render(props, host));
     return host.querySelector<HTMLElement>(".culmen-sidebar-provider")!;
+  };
+
+  const openDrawer = async (props: SidebarContract) => {
+    const root = mount(props, "30rem");
+    await expect.poll(() => sidebar(root)).toBeNull();
+    await userEvent.click(trigger(root));
+    await expect.poll(drawn).not.toBeNull();
+    return { root, button: drawn()!.querySelector<HTMLElement>("button.culmen-sidebar__entry")! };
   };
 
   afterEach(async () => {
@@ -208,6 +217,31 @@ export function describeSidebar(render: Render, { scripted = true } = {}) {
       disposers.push(() => window.removeEventListener("click", stay));
       await userEvent.click(drawn()!.querySelector("a")!);
       await expect.poll(drawn).toBeNull();
+    });
+  });
+
+  describe.runIf(scripted)("Sidebar buttons in the drawer", () => {
+    test("closes on a button and gives the focus back to the trigger", async () => {
+      const { root, button } = await openDrawer({ action: {} });
+      await userEvent.click(button);
+      await expect.poll(drawn).toBeNull();
+      expect(document.activeElement).toBe(trigger(root));
+    });
+
+    test("puts the focus where the app wants it", async () => {
+      const field = document.body.appendChild(document.createElement("input"));
+      const { button } = await openDrawer({ action: { focus: () => field } });
+      await userEvent.click(button);
+      await expect.poll(drawn).toBeNull();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(document.activeElement).toBe(field);
+    });
+
+    test("stays open for a button that opens more", async () => {
+      const { button } = await openDrawer({ action: { expanded: false } });
+      await userEvent.click(button);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(drawn()).not.toBeNull();
     });
   });
 
