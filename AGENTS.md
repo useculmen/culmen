@@ -39,7 +39,7 @@ Specs, props, stories and docs use one word for each idea.
 - An **agent** acts or responds and is not a person. A **model** is what an agent runs on. `from="assistant"` on Message is the one exception, because the protocols send that word.
 - A **conversation** holds **messages**. A person writes a **prompt**, the agent's message back is a **response**, and a **reply** is a message in the thread under another message.
 - A **suggestion** is a whole prompt offered for one click. A **change** is what an agent edited or wants to edit, and a person keeps or undoes it.
-- A **run** is one piece of work by an agent. A **request** is an approval or a question that waits for a person, and an **answer** is what the person decides.
+- A **run** is one piece of work by an agent. A **request** is an approval, a question or a form that waits for a person, and an **answer** is what the person decides.
 - A **version** is one of several forms of a message, a plan or an **artifact**, which is something an agent made.
 - How far work has got is its `status`: `idle`, `pending` (not started), `preparing` (input still being written), `waiting` (for a person), `running`, `paused`, `done`, `failed`, `denied`, `skipped` or `canceled`. A component takes only those that apply, and adds a word only for a stage that these do not cover, such as `uploading` for a file. `state` is for what a person changes, such as open or selected.
 

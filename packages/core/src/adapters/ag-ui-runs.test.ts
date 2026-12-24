@@ -115,7 +115,8 @@ test("abandons a form it cannot show once the person refuses it", async () => {
   const { receive, resumed, answer } = setup();
   const responseSchema = {
     type: "object",
-    properties: { from: { type: "string" }, to: { type: "string" } },
+    properties: { from: { type: "string" }, to: { type: "object" } },
+    required: ["to"],
   };
   receive(start("1"));
   receive(interrupt({ id: "form", reason: "input_required", responseSchema }));

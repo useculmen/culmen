@@ -4,6 +4,7 @@ import {
   requestRows,
   createRunLog,
   createRunReplay,
+  formFrom,
   runTimelineRows,
   type Actor,
   type Answer,
@@ -438,4 +439,136 @@ test("withdraws an approval when the tool call it asks about changes", async () 
   await client.prompt("t", "Go");
   expect(outcome).toEqual({ outcome: { outcome: "cancelled" } });
   expect(log.state().runs.get("t")!.requests[0]!.closed?.how).toBe("withdrawn");
+});
+
+test("asks for several fields at once, and sends them back typed", async () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, options);
+  const resumed: AgUiResume[][] = [];
+  const port = createAgUiPort(log, { resume: ({ resume }) => void resumed.push(resume) });
+  const responseSchema = {
+    type: "object",
+    properties: {
+      name: { type: "string", title: "Name", description: "Shows in the address", minLength: 2 },
+      region: { type: "string", oneOf: [{ const: "eu", title: "Europe" }, { const: "us" }] },
+      copies: { type: "integer", minimum: 1, maximum: 5, default: 2 },
+      checks: { type: "array", items: { type: "string", enum: ["lint", "types"] } },
+      owner: { type: "string", format: "email" },
+      extra: { type: "object" },
+    },
+    required: ["name", "copies"],
+  };
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({
+    type: "RUN_FINISHED",
+    outcome: {
+      type: "interrupt",
+      interrupts: [
+        { id: "a", reason: "input_required", message: "Where to?", responseSchema },
+        { id: "b", reason: "input_required", message: "Where to?", responseSchema },
+      ],
+    },
+  });
+  const request = log.state().runs.get("t")!.requests[0]!.request;
+  expect(request).toMatchObject({ kind: "form", title: "Where to?" });
+  expect(request.kind === "form" && request.fields).toEqual([
+    {
+      name: "name",
+      label: "Name",
+      type: "text",
+      detail: "Shows in the address",
+      required: true,
+      min: 2,
+    },
+    {
+      name: "region",
+      label: "region",
+      type: "choice",
+      options: [
+        { value: "eu", label: "Europe" },
+        { value: "us", label: "us" },
+      ],
+    },
+    {
+      name: "copies",
+      label: "copies",
+      type: "integer",
+      required: true,
+      min: 1,
+      max: 5,
+      value: 2,
+    },
+    {
+      name: "checks",
+      label: "checks",
+      type: "choices",
+      options: [
+        { value: "lint", label: "lint" },
+        { value: "types", label: "types" },
+      ],
+    },
+    { name: "owner", label: "owner", type: "email" },
+  ]);
+  const wrong = { runId: "t", type: "request.closed", requestId: "a", how: "answered" } as const;
+  const by = { kind: "person", id: "ada" } as const;
+  expect(
+    log.decide(by, { ...wrong, answer: { kind: "form", values: { name: "x", copies: 9 } } }),
+  ).toBeUndefined();
+  const values = { name: "shop", copies: 3, checks: ["lint"] };
+  await port.send(decide(log, "t", "a", { kind: "form", values }));
+  await port.send(decide(log, "t", "b", { kind: "form" }));
+  expect(resumed).toEqual([
+    [
+      { interruptId: "a", status: "resolved", payload: values },
+      { interruptId: "b", status: "cancelled" },
+    ],
+  ]);
+});
+
+test("reads the schemas that common libraries write", () => {
+  const schema = {
+    type: "object",
+    $defs: { Region: { enum: ["eu", "us"], title: "Region" }, Loop: { $ref: "#/$defs/Loop" } },
+    properties: {
+      region: { $ref: "#/$defs/Region" },
+      note: { anyOf: [{ type: "string" }, { type: "null" }], default: null, title: "Note" },
+      seats: { type: ["integer", "null"], exclusiveMinimum: 0, exclusiveMaximum: 10 },
+      level: { type: "integer", enum: [1, 2] },
+      loop: { $ref: "#/$defs/Loop" },
+    },
+    required: ["region"],
+  };
+  expect(formFrom(schema)).toEqual([
+    {
+      name: "region",
+      label: "Region",
+      type: "choice",
+      required: true,
+      options: [
+        { value: "eu", label: "eu" },
+        { value: "us", label: "us" },
+      ],
+    },
+    { name: "note", label: "Note", type: "text" },
+    { name: "seats", label: "seats", type: "integer", min: 1, max: 9 },
+  ]);
+  expect(formFrom({ ...schema, required: ["level"] })).toBeUndefined();
+});
+
+test("asks for one date with a form and not as free text", () => {
+  const log = createRunLog({ now: at });
+  const receive = createAgUiStream(log, options);
+  const responseSchema = {
+    type: "object",
+    properties: { when: { type: "string", format: "date" } },
+  };
+  receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({
+    type: "RUN_FINISHED",
+    outcome: { type: "interrupt", interrupts: [{ id: "a", responseSchema }] },
+  });
+  expect(log.state().runs.get("t")!.requests[0]!.request).toMatchObject({
+    kind: "form",
+    fields: [{ name: "when", type: "date" }],
+  });
 });

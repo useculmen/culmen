@@ -55,6 +55,7 @@ export * from "./prompt-editor.ts";
 export * from "./prompt-input.ts";
 export * from "./query-builder.ts";
 export * from "./question.ts";
+export * from "./request-form.ts";
 export * from "./range-slider.ts";
 export * from "./reactions.ts";
 export * from "./rating.ts";

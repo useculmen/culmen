@@ -1,5 +1,6 @@
 import type { Reference } from "../../reference.ts";
 import type { QuestionAnswer, QuestionOption, RunStatus } from "../../agent-progress.ts";
+import type { FormField, FormValues } from "../../request-form.ts";
 import type { ActionEffect } from "../../contract.ts";
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
 import type { PlanStep } from "../../plan.ts";
@@ -76,11 +77,20 @@ export interface QuestionRequest {
   source?: RequestSource;
 }
 
-export type RunRequest = ApprovalRequest | QuestionRequest;
+export interface FormRequest {
+  kind: "form";
+  id: string;
+  title: string;
+  fields: readonly FormField[];
+  source?: RequestSource;
+}
+
+export type RunRequest = ApprovalRequest | QuestionRequest | FormRequest;
 
 export type Answer =
   | { kind: "approval"; decision: ApprovalDecision; optionId?: string; note?: string }
-  | ({ kind: "question" } & QuestionAnswer);
+  | ({ kind: "question" } & QuestionAnswer)
+  | { kind: "form"; values?: FormValues };
 
 export interface Cost {
   amount: number;

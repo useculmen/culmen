@@ -14,6 +14,7 @@ export type * from "./message-parts.ts";
 export * from "./plan.ts";
 export * from "./question.ts";
 export * from "./agent-progress.ts";
+export * from "./request-form.ts";
 export * from "./request-inbox.ts";
 export * from "./artifact-panel.ts";
 export * from "./scroll-places.ts";

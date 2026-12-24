@@ -1,5 +1,6 @@
 import {
   answerValue,
+  formFrom,
   messageChanges,
   planChanges,
   questionFrom,
@@ -21,6 +22,7 @@ import {
   type RunStatus,
 } from "../engines/runs/index.ts";
 import { patch } from "../message-fold.ts";
+import type { FormField } from "../request-form.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
@@ -73,6 +75,9 @@ const approvalField = ({ reason, responseSchema }: AgUiInterrupt): string | true
     : undefined;
 };
 
+const hasFormat = ([field]: readonly FormField[]) =>
+  field !== undefined && !["text", "choice", "choices"].includes(field.type);
+
 const requestFrom = (
   id: string,
   interrupt: AgUiInterrupt,
@@ -86,9 +91,14 @@ const requestFrom = (
     .find((part) => part.type === "tool-call" && part.id === toolCallId);
   const title = message ?? (tool?.type === "tool-call" ? tool.tool : undefined) ?? reason ?? id;
   const approves = approvalField(interrupt);
-  const question = approves === undefined ? questionFrom(responseSchema) : undefined;
+  const fields = approves === undefined ? formFrom(responseSchema) : undefined;
+  const question =
+    approves === undefined && (!fields || !hasFormat(fields))
+      ? questionFrom(responseSchema)
+      : undefined;
   if (question)
     return { kind: "question", id, title, ...question, source: { ...question.source, ...source } };
+  if (fields) return { kind: "form", id, title, fields, source };
   return {
     kind: "approval",
     id,
@@ -443,6 +453,7 @@ export interface AgUiPortOptions {
 const payloadOf = (request: RunRequest, answer: Answer): unknown => {
   if (answer.kind === "question")
     return request.kind === "question" ? answerValue(request, answer) : undefined;
+  if (answer.kind === "form") return answer.values;
   const approves = request.source?.approves;
   const approved = answer.decision === "approve";
   if (approves === true) return approved;
