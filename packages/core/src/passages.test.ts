@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { passageFinder } from "./passages.ts";
+import { passageFinder, quoteFinder } from "./passages.ts";
 
 const text = "The cat sat. The dog ran. The cat slept.";
 
@@ -54,5 +54,32 @@ describe("passageFinder", () => {
   test("counts characters outside the basic plane as the DOM does", () => {
     const found = passageFinder("😀😀 cat")({ start: 0, end: 3, quote: "cat" })!;
     expect("😀😀 cat".slice(found.start, found.end)).toBe("cat");
+  });
+});
+
+describe("quoteFinder", () => {
+  const find = quoteFinder(text);
+
+  test("takes the occurrence whose surroundings fit best", () => {
+    expect(find({ quote: "The cat", before: "The dog ran. ", after: " slept." })).toEqual({
+      start: 26,
+      end: 33,
+    });
+    expect(find({ quote: "The cat", before: "", after: " sat. The" })?.start).toBe(0);
+  });
+
+  test("gives null when the same words stand somewhere else", () => {
+    expect(find({ quote: "dog", before: "Nobody saw a ", after: " anywhere" })).toBeNull();
+    expect(find({ quote: "The cat" })).toBeNull();
+    expect(find({ quote: "bird" })).toBeNull();
+  });
+
+  test("finds words that occur once when nothing else is known, or when they are many", () => {
+    expect(find({ quote: "dog  ran" })).toEqual({ start: 17, end: 24 });
+    const long = "The cat sat. The dog ran. The cat slept.";
+    expect(find({ quote: long, before: "Once ", after: " The end." })).toEqual({
+      start: 0,
+      end: 40,
+    });
   });
 });
