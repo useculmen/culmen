@@ -5,6 +5,7 @@
 @layer culmen.components {
   .culmen-toast-region {
     --culmen-toast-width: 22rem;
+    --culmen-toast-inset: 0rem;
     --culmen-toast-bg: var(--culmen-color-bg-surface);
     --culmen-toast-fg: var(--culmen-color-fg-default);
     --culmen-toast-border: var(--culmen-color-border-default);
@@ -29,7 +30,7 @@
     pointer-events: none;
 
     &[data-side="bottom"] {
-      inset-block-end: 0;
+      inset-block-end: var(--culmen-toast-inset);
 
       @media (prefers-reduced-motion: no-preference) {
         transition: inset-block-end var(--culmen-duration-normal) var(--culmen-easing-standard);

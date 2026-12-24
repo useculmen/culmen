@@ -1,8 +1,9 @@
-import { children, merge, omit, onSettled, Show, untrack } from "solid-js";
+import { children, merge, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { announceChanges, toolCallMessages, toolCallIcons, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/tool-call";
 import { createDisclosure, disclosureKeys, type DisclosureProps } from "../disclosure.ts";
+import { GroupSpeaks } from "../group-speaks.ts";
 import { exactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -38,6 +39,8 @@ export function ToolCall(props: ToolCallProps) {
   );
   const disclosure = createDisclosure(merged);
   const body = children(() => merged.children);
+  const groupSpeaks = useContext(GroupSpeaks);
+  const isSpoken = () => merged.status === "waiting" || !groupSpeaks();
   let status!: HTMLSpanElement;
   onSettled(() =>
     announceChanges(
@@ -47,7 +50,7 @@ export function ToolCall(props: ToolCallProps) {
           ? "brief"
           : "full",
       }),
-      () => `${untrack(() => merged.tool)}: ${status.textContent}`,
+      () => untrack(() => (isSpoken() ? `${merged.tool}: ${status.textContent}` : "")),
     ),
   );
   return (
@@ -55,6 +58,7 @@ export function ToolCall(props: ToolCallProps) {
       {...rest}
       class={["culmen-tool-call", merged.class]}
       data-status={merged.status}
+      data-quiet={merged.status === "done" && merged.statusLabel === undefined ? "" : undefined}
       open={disclosure.open()}
       onToggle={disclosure.onToggle}
     >

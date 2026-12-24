@@ -41,6 +41,7 @@ const Reference = memo(function Reference({
 
 const drawInline = (node: MarkdownInline): ReactNode => {
   if (node.type === "text") return node.text;
+  if (node.type === "math") return node.source;
   if (node.type === "code")
     return (
       <code>
@@ -71,10 +72,10 @@ const Inlines = memo(function Inlines({ nodes }: { nodes: readonly MarkdownInlin
   );
 });
 
-const Code = ({ node }: { node: Of<"code"> }) => (
+const Code = ({ text, language }: { text: string; language: string | null }) => (
   <pre tabIndex={0}>
-    <code data-language={node.language ?? undefined}>
-      <CodeTokens code={node.text} language={node.language} highlight={use(Drawing).highlight} />
+    <code data-language={language ?? undefined}>
+      <CodeTokens code={text} language={language} highlight={use(Drawing).highlight} />
     </code>
   </pre>
 );
@@ -134,7 +135,9 @@ const Row = memo(function Row({
 });
 
 const Block = memo(function Block({ node }: { node: MarkdownBlock }) {
-  if (node.type === "code") return <Code node={node} />;
+  if (node.type === "code") return <Code text={node.text} language={node.language} />;
+  if (node.type === "math") return <Code text={node.source} language="math" />;
+  if (node.type === "diagram") return <Code text={node.text} language="mermaid" />;
   if (node.type === "list") return <List node={node} />;
   if (node.type === "table") return <Table node={node} />;
   if (node.type === "rule") return <hr />;

@@ -128,6 +128,26 @@ export const runTimelineRows = (state: RunsState): RunTimelineRow[] => {
   return rowsUnder();
 };
 
+export const toolCallSeconds = (
+  { toolCalls }: Pick<RunState, "toolCalls">,
+  calls: readonly { id: string }[],
+): number | undefined => {
+  const timings = calls.map(({ id }) => toolCalls.findLast((timing) => timing.id === id)?.statuses);
+  const spans: RunSpan[] = [];
+  for (const statuses of timings) {
+    if (!statuses || isRunEnded(statuses[0]!.status) || !isRunEnded(statuses.at(-1)!.status))
+      return undefined;
+    spans.push(...spansOf(statuses).filter(({ status }) => status === "running"));
+  }
+  let busy = 0;
+  let until = -Infinity;
+  for (const { start, end = start } of spans.toSorted((a, b) => a.start - b.start)) {
+    busy += Math.max(0, end - Math.max(start, until));
+    until = Math.max(until, end);
+  }
+  return calls.length === 0 ? undefined : busy / 1000;
+};
+
 const currencyCode = /^[a-z]{3}$/i;
 
 export const usageRow = (

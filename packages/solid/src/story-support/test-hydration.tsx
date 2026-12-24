@@ -18,6 +18,8 @@ const changesAfterMount: Record<string, string> = {
   canvas: "is set up by the 3D icon viewer, which needs the browser to draw",
   ".culmen-carousel": "marks the current slide from its measured scroll position",
   ".culmen-chart": "draws its plot at its measured size",
+  ".culmen-markdown__formula, .culmen-markdown figure":
+    "draws math and diagrams once the browser has loaded their library",
   ".culmen-mcp-app-frame__app": "loads the app once the page listens to it",
   ".culmen-message-feed": "shows the turns that fit its measured height, scrolled to the end",
   ".culmen-data-grid": "loads and shows the rows that fit its measured height",

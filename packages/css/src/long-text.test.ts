@@ -64,6 +64,7 @@ const freeText = {
   "plan-review": ".culmen-plan-review__title, .culmen-plan-review__label",
   progress: ".culmen-progress__label",
   "request-form": ".culmen-request-form__title, .culmen-request-form__detail",
+  "message-parts": ".culmen-message-parts__name",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
   prose: ".culmen-prose",
@@ -88,6 +89,7 @@ const freeText = {
   "text-field": ".culmen-field__label, .culmen-field__description, .culmen-field__error",
   timeline: ".culmen-timeline__title, .culmen-timeline__detail",
   "tool-call": ".culmen-tool-call__tool",
+  "tool-call-group": ".culmen-tool-call-group__label",
   tree: ".culmen-tree__text",
   "typing-indicator": ".culmen-typing-indicator__label",
   "usage-budget": ".culmen-meter__label",

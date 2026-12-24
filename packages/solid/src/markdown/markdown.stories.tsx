@@ -8,6 +8,7 @@ import { HoverCard } from "../hover-card/hover-card.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
+import { diagramAnswer, mathAnswer } from "../story-support/math-chat.ts";
 import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
 import { chatWidth } from "../story-support/chat-width.ts";
@@ -116,6 +117,43 @@ export const Mentions: Story = {
             </HoverCard.Root>
           )}
         >
+          {replay.text()}
+        </Markdown>
+      </Stack>
+    );
+  },
+};
+
+export const MathFormulas: Story = {
+  parameters: { ready: "math" },
+  render: () => {
+    const replay = createReplay(mathAnswer);
+    return (
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
+        <div>
+          <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        </div>
+        <Markdown streaming={replay.streaming()} math={() => import("temml")}>
+          {replay.text()}
+        </Markdown>
+      </Stack>
+    );
+  },
+};
+
+export const Diagrams: Story = {
+  parameters: {
+    ready: "figure:nth-of-type(2) img",
+    screenshot: { width: 416, height: 1024 },
+  },
+  render: () => {
+    const replay = createReplay(diagramAnswer);
+    return (
+      <Stack gap="4" style={{ "inline-size": chatWidth }}>
+        <div>
+          <ReplayButton replay={replay}>Stream the answer</ReplayButton>
+        </div>
+        <Markdown streaming={replay.streaming()} diagram={() => import("mermaid")}>
           {replay.text()}
         </Markdown>
       </Stack>

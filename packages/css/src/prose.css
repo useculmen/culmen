@@ -274,6 +274,7 @@
     }
 
     .culmen-prose :where(th, td)& {
+      overflow-wrap: break-word;
       padding: var(--culmen-space-1-5) var(--culmen-space-3);
       border: var(--culmen-border-width-hairline) solid var(--culmen-prose-rule);
     }

@@ -313,8 +313,11 @@ test("ends an AG-UI run as canceled or failed", () => {
   const log = createRunLog({ now: at });
   const receive = createAgUiStream(log, options);
   receive({ type: "RUN_STARTED", threadId: "t", runId: "run-1" });
+  receive({ type: "TOOL_CALL_START", toolCallId: "call", toolCallName: "run_tests" });
   receive({ type: "RUN_FINISHED", outcome: { type: "cancelled" } });
-  expect(log.state().runs.get("t")!.status).toBe("canceled");
+  const stopped = log.state().runs.get("t")!;
+  expect(stopped.status).toBe("canceled");
+  expect(stopped.messages[0]!.parts).toMatchObject([{ id: "call", status: "canceled" }]);
   receive({ type: "RUN_STARTED", threadId: "t", runId: "run-2" });
   receive({ type: "RUN_ERROR", message: "Rate limited" });
   expect(log.state().runs.get("t")).toMatchObject({ status: "failed", reason: "Rate limited" });

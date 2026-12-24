@@ -171,3 +171,30 @@ test("shows a waiting call that another tool made", async () => {
     { id: "inner", tool: "pay", input: '{"amount":2}', status: "waiting" },
   ]);
 });
+
+const failure = (said: string) => ({
+  role: "toolResult",
+  toolCallId: "c1",
+  content: [{ type: "text", text: said }],
+  isError: true,
+});
+
+test("tells a call that the person stopped from one that failed", async () => {
+  const stopped = { role: "assistant", content: [call("c1")], stopReason: "aborted" };
+  expect(statusOf({ messages: [stopped] })).toMatchObject({ status: "canceled" });
+
+  const approvals = createPiApprovals({ ask: () => true, onChange: () => undefined });
+  const abort = new AbortController();
+  const answer = approvals.beforeToolCall(
+    { toolCall: { id: "c1", name: "remove" }, args: {} },
+    abort.signal,
+  );
+  abort.abort();
+  const text = (await answer)!.reason;
+  const turn = { role: "assistant", content: [call("c1")], stopReason: "toolUse" };
+  expect(statusOf({ messages: [turn, failure(text)] })).toMatchObject({ status: "canceled" });
+  expect(statusOf({ messages: [turn, failure("Not found")] })).toMatchObject({
+    status: "failed",
+    error: "Not found",
+  });
+});

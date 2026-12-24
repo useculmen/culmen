@@ -35,6 +35,8 @@ export interface GenerativeMarkdownProps
   media?: A2uiMediaPolicy;
   mention?: MarkdownProps["mention"];
   citation?: MarkdownProps["citation"];
+  math?: MarkdownProps["math"];
+  diagram?: MarkdownProps["diagram"];
 }
 
 const catalogId = "generative-markdown";
@@ -50,6 +52,8 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
     "onDataChange",
     "mention",
     "citation",
+    "math",
+    "diagram",
     "size",
     "class",
   );
@@ -69,6 +73,8 @@ export function GenerativeMarkdown(props: GenerativeMarkdownProps) {
             streaming={toA2uiBoolean(text.node.props["streaming"])}
             mention={merged.mention}
             citation={merged.citation}
+            math={merged.math}
+            diagram={merged.diagram}
           >
             {toA2uiText(text.node.props["text"])}
           </Markdown>

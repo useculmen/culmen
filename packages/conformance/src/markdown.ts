@@ -150,6 +150,18 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
   });
 
   describe("Markdown layout", () => {
+    test("scrolls a wide table instead of breaking its words", () => {
+      const cells = ["Afternoon", "Wednesday", "Presentation", "Understanding"];
+      const row = cells.map((word) => `<td>${word}</td>`).join("");
+      const root = layout(`<table><tbody><tr>${row}</tr></tbody></table>`);
+      root.parentElement!.style.inlineSize = "12rem";
+      const table = root.querySelector("table")!;
+      expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      const heights = [...table.querySelectorAll("td")].map((cell) => cell.clientHeight);
+      expect(Math.max(...heights)).toBeLessThan(2 * parseFloat(getComputedStyle(table).lineHeight));
+    });
+
     test("keeps bullets and numbers in an app that resets lists", () => {
       const reset = document.createElement("style");
       reset.textContent = "@layer base { ul, ol { list-style: none; } }";
@@ -169,6 +181,12 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       ["heading in a list", "<ul><li><h2>One</h2></li></ul>", "h2"],
       ["quote", "<blockquote><p>One</p><p>Two</p></blockquote>", "p:last-child"],
       ["code block", "<pre><code>One</code></pre>", "pre"],
+      ["diagram", "<figure><pre><code>One</code></pre></figure>", "pre"],
+      [
+        "formula",
+        '<ul><li>One<span class="culmen-markdown__formula" data-display>$$x</span></li></ul>',
+        "span",
+      ],
       [
         "table",
         "<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>",
@@ -255,5 +273,294 @@ export function describeMarkdown(render: Render, renderStream?: RenderStream) {
       await write("Some **bold**\n\n```js\nlet x", false);
       expect(element.querySelector("pre code")!.textContent).toBe("let x");
     });
+  });
+}
+
+const drawnSource = [
+  "Take $x^2$ and \\(y_1\\), at $5 each or $10 for two.",
+  "",
+  "$$",
+  "\\frac{a}{b}",
+  "$$",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  "  accTitle: Two steps",
+  "  A --> B",
+  "```",
+  "",
+  "Then <b>done</b>.",
+].join("\n");
+
+const address = "https://culmen.invalid/";
+
+const refusedFormulas = [
+  "\\href{javascript:alert(1)}{x}",
+  `\\url{${address}}`,
+  `\\includegraphics{${address}a.png}`,
+  "\\htmlData{onclick=alert(1)}{x}",
+  "\\class{culmen-button}{x}",
+  "\\id{root}{x}",
+  `\\style{background: url(${address})}{x}`,
+  "\\ref{root}",
+  "\\def\\a{\\a\\a}\\a",
+];
+
+const longBody = "x".repeat(1000);
+
+const growingFormulas = {
+  "a long macro": `\\def\\a{${longBody}}${"\\a".repeat(60)}`,
+  "a longer macro": `\\def\\a{${longBody.repeat(5)}}${"\\a".repeat(60)}`,
+  "a long command": `\\newcommand{\\longer}{${longBody}}${"\\longer ".repeat(60)}`,
+  "a global macro in another": `{\\gdef\\a{${longBody}}}\\def\\b{\\a\\a\\a\\a}${"\\b".repeat(20)}`,
+  "a macro with a second name": `\\def\\a{${longBody}}\\let\\b\\a${"\\b".repeat(60)}`,
+  "a repeated long argument": `\\def\\a#1{${"#1".repeat(2000)}}\\a{${longBody.repeat(5)}}`,
+  "an argument that doubles": "\\def\\a#1{\\a{#1#1}}\\a{x}",
+  "an expanded macro that doubles": `\\edef\\a{xx}${"\\edef\\a{\\a\\a}".repeat(8)}${"\\a".repeat(60)}`,
+};
+
+const formulasWithMacros = [
+  ["\\newcommand{\\size}[1]{\\left\\|#1\\right\\|}\\size{\\size{x}+y}", "‖‖x‖+y‖"],
+  ["\\def\\sq#1{#1^2+#1}\\sq{a}+\\sq b", "a2+a+b2+b"],
+  ["\\def\\pair#1;#2.{#2#1}\\pair{a}{b};c.", "cab"],
+  ["\\def\\f#1{\\def\\g##1{#1##1}}\\f{a}\\g{b}{\\gdef\\h{c}}\\h", "abc"],
+  ["\\let\\b\\alpha\\b", "α"],
+];
+
+const tamedFormulas = [
+  "\\text{<img src=x onerror=alert(1)>}",
+  "\\color{white}{x}",
+  "\\colorbox{black}{x}",
+  "\\rule{9999em}{9999em}",
+];
+
+const hostileDiagrams = [
+  `flowchart LR\n  A["<img src=${address}a.png onerror=alert(1)><script>alert(1)</script>"] --> B`,
+  `flowchart LR\n  A --> B\n  click A "javascript:alert(1)"\n  click B href "${address}"`,
+  "flowchart LR\n  A --> B\n  click A call alert(1)",
+  `flowchart LR\n  A@{ img: "${address}a.png", label: "x" }`,
+  `%%{init: {"securityLevel": "loose", "theme": "forest", "htmlLabels": true, "themeCSS": "@import url(${address})", "themeVariables": {"primaryColor": "#ff0000"}}}%%\nflowchart LR\n  A --> B`,
+  "---\nconfig:\n  securityLevel: loose\n  theme: dark\n---\nflowchart LR\n  A --> B",
+];
+
+const pictureOf = async (element: Element) => {
+  const { src } = element.querySelector("img")!;
+  expect(src).toMatch(/^data:image\/svg\+xml,/);
+  const markup = await (await fetch(src)).text();
+  return new DOMParser().parseFromString(markup, "image/svg+xml");
+};
+
+const fills = (picture: Document) =>
+  [...picture.querySelectorAll(".node rect")].map((node) => node.getAttribute("fill"));
+
+const shows = (element: Element, selector: string, count = 1) =>
+  expect.poll(() => element.querySelectorAll(selector).length, { timeout: 10_000 }).toBe(count);
+
+export function describeDrawnMarkdown(renderer: RenderStream) {
+  const disposers: (() => void)[] = [];
+
+  const start = () => {
+    document.body.classList.add("culmen");
+    const element = host();
+    const { write, dispose } = renderer(element);
+    disposers.push(dispose);
+    return { element, write };
+  };
+
+  const draw = async (source: string) => {
+    const { element, write } = start();
+    await write(source, true);
+    return element;
+  };
+
+  afterEach(() => {
+    for (const dispose of disposers.splice(0)) dispose();
+    document.body.replaceChildren();
+    delete document.body.dataset.mode;
+  });
+
+  describe("Markdown math", () => {
+    test("draws formulas as MathML and leaves prices as text", async () => {
+      const element = await draw(drawnSource);
+      await shows(element, "math", 3);
+      expect(element.querySelector("p")!.textContent).toMatch(/at \$5 each or \$10 for two\.$/);
+      expect(element.querySelectorAll("msup, msub, mfrac")).toHaveLength(3);
+      expect(element.querySelector("math[display=block] mfrac")).not.toBeNull();
+      expect(element.querySelector("b")).toBeNull();
+      expect(element.textContent).toContain("<b>done</b>");
+    });
+
+    test.each(refusedFormulas)("shows %s as its source", async (formula) => {
+      const element = await draw(`$1$\n\n$$${formula}$$`);
+      await shows(element, "pre");
+      expect(element.querySelector("pre")!.textContent).toBe(`$$${formula}$$`);
+      expect(element.querySelectorAll("math")).toHaveLength(1);
+      expect(element.querySelector("a, img, [id], [class=culmen-button]")).toBeNull();
+    });
+
+    test.each(Object.entries(growingFormulas))(
+      "shows a formula with %s as its source in good time",
+      async (_, formula) => {
+        await shows(await draw("$1$"), "math");
+        const before = performance.now();
+        const element = await draw(`$$${formula}$$`);
+        await shows(element, "pre");
+        expect(performance.now() - before).toBeLessThan(3000);
+        expect(element.textContent).toBe(`$$${formula}$$`);
+      },
+      60_000,
+    );
+
+    test.each(formulasWithMacros)("draws the macros of %s", async (formula, text) => {
+      const element = await draw(`$$${formula}$$`);
+      await shows(element, "math");
+      expect(element.textContent!.replace(/[\s\u2061-\u2064]/g, "")).toBe(text);
+    });
+
+    test("strikes out nested terms in good time", async () => {
+      await shows(await draw("$1$"), "math");
+      const depth = 12;
+      const before = performance.now();
+      const element = await draw(`$$${"\\cancelto{0}{".repeat(depth)}x${"}".repeat(depth)}$$`);
+      await shows(element, "math");
+      expect(performance.now() - before).toBeLessThan(3000);
+      expect(element.querySelectorAll("[data-math~=upstrike]")).toHaveLength(depth);
+    }, 60_000);
+
+    test.each(tamedFormulas)("draws %s with nothing but plain MathML", async (formula) => {
+      const element = await draw(`$$${formula}$$`);
+      await shows(element, "math");
+      const math = element.querySelector("math")!;
+      for (const part of [math, ...math.querySelectorAll("*")]) {
+        expect(part.namespaceURI).toBe("http://www.w3.org/1998/Math/MathML");
+        expect(part.getAttributeNames().join(" ")).not.toMatch(/\bon|class|color|mathb/);
+        expect(part.getAttribute("style") ?? "").not.toMatch(/url|(?<!-)color:/i);
+      }
+      expect(math.parentElement!.getBoundingClientRect().width).toBeLessThanOrEqual(480);
+    });
+
+    test("shows a formula that is not valid as its source", async () => {
+      const element = await draw("A $\\frac{1}{$ and $1$\n\n$$\n\\nothing\n$$");
+      await shows(element, "math");
+      expect(element.querySelector("p code")!.textContent).toBe("$\\frac{1}{$");
+      expect(element.querySelector("pre")!.textContent).toBe("$$\n\\nothing\n$$");
+    });
+
+    test("keeps drawn formulas while an unfinished one shows its source", async () => {
+      const { element, write } = start();
+      await write("So $x^2$.\n\n$$\n\\frac{a}", false);
+      await shows(element, "math");
+      const [first] = element.querySelectorAll("math");
+      const last = element.querySelector("[data-display]")!;
+      expect(last.textContent).toBe("$$\n\\frac{a}");
+      expect(element.querySelector("code, merror")).toBeNull();
+      await write("So $x^2$.\n\n$$\n\\frac{a}{b}\n$$\n\nThen", false);
+      await shows(element, "math", 2);
+      const [, second] = element.querySelectorAll("math");
+      await write("So $x^2$.\n\n$$\n\\frac{a}{b}\n$$\n\nThen $y$ is", false);
+      expect([...element.querySelectorAll("math")].slice(0, 2)).toEqual([first, second]);
+      expect(element.querySelector("[data-display]")).toBe(last);
+      expect(first!.isConnected && second!.isConnected).toBe(true);
+    });
+
+    test("leaves room above and below a formula in a line, which keeps its height", async () => {
+      const element = await draw("Retry $n$ and $a$\n\nRetry n and a");
+      await shows(element, "math", 2);
+      for (const formula of element.querySelectorAll(".culmen-markdown__formula")) {
+        const box = formula.getBoundingClientRect();
+        const math = formula.querySelector("math")!.getBoundingClientRect();
+        expect(math.top - box.top).toBeGreaterThan(1.5);
+        expect(box.bottom - math.bottom).toBeGreaterThan(1.5);
+      }
+      const [drawn, plain] = [...element.querySelectorAll("p")].map((line) => line.offsetHeight);
+      expect(drawn! - plain!).toBeLessThanOrEqual(1);
+    });
+
+    test("scrolls a wide formula in its own box, which then takes the focus", async () => {
+      const wide = Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ");
+      const element = await draw(`So $${wide}$ and $x$\n\n$$${wide}$$`);
+      element.style.inlineSize = "18rem";
+      await shows(element, ".culmen-markdown__formula[tabindex='0']", 2);
+      expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+      element.style.inlineSize = "400rem";
+      await shows(element, ".culmen-markdown__formula[tabindex]", 0);
+    });
+  });
+
+  describe("Markdown diagrams", () => {
+    test("draws a named picture and keeps the source at hand", async () => {
+      const element = await draw(drawnSource);
+      await shows(element, "img");
+      const image = element.querySelector("img")!;
+      expect(image.alt).toBe("Two steps");
+      await expect.poll(() => image.naturalWidth).toBeGreaterThan(0);
+      expect(element.querySelector("details:not([open]) code")!.textContent).toContain("A --> B");
+      expect(element.querySelector("svg")).toBeNull();
+    });
+
+    test.each(hostileDiagrams)("draws only an inert picture for %j", async (diagram) => {
+      const plain = await draw("```mermaid\nflowchart LR\n  A --> B\n```");
+      await shows(plain, "img");
+      const element = await draw(`\`\`\`mermaid\n${diagram}\n\`\`\``);
+      await shows(element, "img");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const names = performance.getEntriesByType("resource").map(({ name }) => name);
+      expect(names.filter((name) => name.startsWith(address))).toEqual([]);
+      expect(element.querySelector("a, svg, script, iframe")).toBeNull();
+      const picture = await pictureOf(element);
+      expect(picture.querySelector("script, foreignObject, style, iframe")).toBeNull();
+      for (const part of picture.querySelectorAll("*")) {
+        expect(part.getAttributeNames().filter((name) => name.startsWith("on"))).toEqual([]);
+        expect(part.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
+      }
+      const [usual] = fills(await pictureOf(plain));
+      expect(fills(picture).every((fill) => fill === usual)).toBe(true);
+    });
+
+    test("shows a diagram that is unfinished or not valid as its source", async () => {
+      const { element, write } = start();
+      await write("```mermaid\nflowchart LR\n  A --", false);
+      expect(element.querySelector("pre")!.textContent).toBe("flowchart LR\n  A --");
+      await write(
+        "```mermaid\nflowchart LR\n  A --\n```\n\n```mermaid\nflowchart LR\n  A\n```",
+        true,
+      );
+      await shows(element, "img");
+      expect(element.querySelector("figure:first-child > pre")!.textContent).toBe(
+        "flowchart LR\n  A --",
+      );
+    });
+
+    test("draws again for the other mode, and not for more text", async () => {
+      document.body.dataset.mode = "light";
+      const { element, write } = start();
+      await write(drawnSource, false);
+      await shows(element, "img");
+      const image = element.querySelector("img")!;
+      const light = image.src;
+      await write(`${drawnSource}\n\nMore`, false);
+      expect(element.querySelector("img")).toBe(image);
+      document.body.dataset.mode = "dark";
+      await expect.poll(() => image.src).not.toBe(light);
+      expect(element.querySelector("img")).toBe(image);
+    });
+
+    test("scrolls a wide diagram in its own box, which then takes the focus", async () => {
+      const element = await draw(
+        "```mermaid\nflowchart LR\n  A --> B --> C --> D --> E --> F\n```",
+      );
+      element.style.inlineSize = "18rem";
+      await shows(element, ".culmen-markdown__diagram[tabindex='0']");
+      expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+    });
+  });
+
+  test.each(["light", "dark"])("drawn Markdown passes axe in %s mode", async (mode) => {
+    document.body.dataset.mode = mode;
+    const element = await draw(drawnSource);
+    element.style.inlineSize = "18rem";
+    await shows(element, "math, img", 4);
+    const { violations } = await axe.run(document.body);
+    expect(violations.map(({ id }) => id)).toEqual([]);
   });
 }

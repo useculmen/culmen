@@ -94,6 +94,23 @@ test("does not start again after the person cancels", async () => {
   expect(log.state().runs.get("t")!.status).toBe("canceled");
 });
 
+test("marks the tool calls that a stop cut short, and leaves the finished ones", async () => {
+  const { log, client } = setup(async (agent) => {
+    update(agent, "t", "tool_call", { toolCallId: "a", title: "Read", status: "completed" });
+    update(agent, "t", "tool_call", { toolCallId: "b", title: "Test", status: "in_progress" });
+    return "cancelled";
+  });
+  await client.prompt("t", "Go");
+  expect(partsIn(log).slice(1)).toMatchObject([
+    { id: "a", status: "done" },
+    { id: "b", status: "canceled" },
+  ]);
+  update(client, "t", "tool_call_update", { toolCallId: "b", status: "failed" });
+  expect(partsIn(log)[2]).toMatchObject({ id: "b", status: "canceled" });
+  update(client, "t", "tool_call_update", { toolCallId: "b", status: "completed" });
+  expect(partsIn(log)[2]).toMatchObject({ id: "b", status: "done" });
+});
+
 test("sends every note of a turn together", async () => {
   const { log, client, sent } = setup(async (agent, prompted) => {
     if (prompted !== "Go") return "end_turn";
@@ -530,28 +547,70 @@ const question = {
   },
 };
 
-test("gives a question the answer from while the connection was lost, once", async () => {
-  const { again } = await loseConnection(async (agent) => {
-    await agent.elicit(question);
+const form = {
+  mode: "form",
+  message: "Where should it go?",
+  sessionId: "t",
+  requestedSchema: {
+    type: "object",
+    properties: {
+      name: { type: "string", title: "Name" },
+      copies: { type: "integer", minimum: 1 },
+      tags: { type: "array", items: { type: "string", enum: ["a", "b"] } },
+      notify: { type: "boolean" },
+    },
+    required: ["name", "copies"],
+  },
+};
+
+const values = { name: "Ada", copies: 2, tags: ["b"], notify: false };
+
+test.each([
+  ["the values", { kind: "form", values }, { action: "accept", content: values }],
+  ["that the person skipped it", { kind: "form" }, { action: "decline" }],
+] as const)("asks for several fields and tells the agent %s", async (_, given, reply) => {
+  let replied: unknown;
+  const { log, client } = setup(async (agent) => {
+    replied = await agent.elicit(form);
     return "end_turn";
   });
-  const { log, client } = again;
-  const [open] = requestItems(log.state(), 2);
+  const done = client.prompt("t", "Go");
+  await settled();
+  const [open] = requestItems(log.state(), 1);
+  expect(open!.request).toMatchObject({
+    kind: "form",
+    title: "Where should it go?",
+    fields: [{ label: "Name" }, { type: "integer", min: 1 }, { type: "choices" }, {}],
+  });
+  const requestId = open!.request.id;
   log.decide(ada, {
     runId: "t",
     type: "request.closed",
-    requestId: open!.request.id,
+    requestId,
     how: "answered",
-    answer: { kind: "question", values: ["a"] },
+    answer: given,
   });
-  await client.resume("t", async () => state(client, "requires_action"));
-  expect(await client.elicit(question)).toEqual({ action: "accept", content: { pick: "a" } });
-  void client.elicit(question);
-  expect(requestItems(log.state(), 2)).toHaveLength(1);
+  await client.port.send({ type: "answer", runId: "t", requestId, answer: given });
+  await done;
+  expect(replied).toEqual(reply);
+});
+
+test("leaves a form it cannot draw to the app", async () => {
+  const nested = {
+    ...form,
+    requestedSchema: {
+      type: "object",
+      properties: { address: { type: "object" }, name: { type: "string" } },
+      required: ["address"],
+    },
+  };
+  const { log, client } = setup();
+  expect(await client.elicit(nested)).toEqual({ action: "cancel" });
+  expect(log.state().runs.size).toBe(0);
 });
 
 const kinds: Record<
-  "approval" | "question",
+  "approval" | "question" | "form",
   { ask: (client: AcpClient) => Promise<unknown>; given: Answer }
 > = {
   approval: {
@@ -562,7 +621,37 @@ const kinds: Record<
     ask: (client: AcpClient) => client.elicit(question),
     given: { kind: "question", values: ["a"] },
   },
+  form: {
+    ask: (client: AcpClient) => client.elicit(form),
+    given: { kind: "form", values },
+  },
 };
+
+test.each([
+  ["question", question, { pick: "a" }],
+  ["form", form, values],
+] as const)(
+  "gives a %s the answer from while the connection was lost, once",
+  async (kind, asked, content) => {
+    const { again } = await loseConnection(async (agent) => {
+      await agent.elicit(asked);
+      return "end_turn";
+    });
+    const { log, client } = again;
+    const [open] = requestItems(log.state(), 2);
+    log.decide(ada, {
+      runId: "t",
+      type: "request.closed",
+      requestId: open!.request.id,
+      how: "answered",
+      answer: kinds[kind].given,
+    });
+    await client.resume("t", async () => state(client, "requires_action"));
+    expect(await client.elicit(asked)).toEqual({ action: "accept", content });
+    void client.elicit(asked);
+    expect(requestItems(log.state(), 2)).toHaveLength(1);
+  },
+);
 
 const laterTurns: Record<string, (client: AcpClient, log: RunLog) => Promise<AcpClient>> = {
   "the turn has ended": async (client) => {
@@ -600,7 +689,7 @@ const reconnectTo = (log: RunLog) =>
 
 test.each(
   Object.keys(laterTurns).flatMap((when) =>
-    (["approval", "question"] as const).map((kind) => [kind, when] as const),
+    (["approval", "question", "form"] as const).map((kind) => [kind, when] as const),
   ),
 )("asks again instead of reusing the answer to an old %s after %s", async (kind, when) => {
   const { ask, given } = kinds[kind];

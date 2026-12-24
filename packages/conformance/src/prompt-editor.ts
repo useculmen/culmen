@@ -8,6 +8,7 @@ import {
   type InlineCompletionRequest,
   type PromptOption,
   type ChangeDetails,
+  type PromptChoices,
   type PromptValue,
   type QueuedPrompt,
   type SpecProps,
@@ -32,15 +33,15 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
   value?: PromptValue;
   defaultValue?: PromptValue;
   onValueChange?: (value: PromptValue, details: ChangeDetails) => void;
-  onSubmit?: (value: PromptValue, text: string) => void;
+  onSubmit?: (value: PromptValue, text: string, choices: PromptChoices) => void;
   onStop?: () => void;
   queue?: readonly QueuedPrompt[];
-  onQueue?: (value: PromptValue, text: string) => void;
+  onQueue?: (value: PromptValue, text: string, choices: PromptChoices) => void;
   onRemoveQueued?: (id: string, details: ChangeDetails) => void;
   onEditQueued?: (id: string) => void;
   onSendQueued?: (id: string) => void;
   onQueueOrderChange?: (order: string[], details: ChangeDetails) => void;
-  onSteer?: (value: PromptValue, text: string) => void;
+  onSteer?: (value: PromptValue, text: string, choices: PromptChoices) => void;
   whileStreaming?: "queue" | "steer";
   tools?: readonly { id: string; label: string; description?: string; disabled?: boolean }[];
   activeTools?: readonly string[];
@@ -110,6 +111,8 @@ const models = [
   { value: "fast", label: "Fast" },
   { value: "deep", label: "Deep" },
 ];
+
+const noChoices: PromptChoices = { attachments: [], tools: [] };
 
 const ready = (name: string): Attachment => ({ id: name, name, size: 1000, type: "text/plain" });
 
@@ -209,7 +212,13 @@ const ghost = () => document.querySelector<HTMLElement>(".culmen-prompt-editor__
 
 const ghostShows = (text: string) => vi.waitFor(() => expect(ghost()?.textContent).toBe(text));
 
-const completes = (text: string | undefined) => vi.fn(async () => text);
+const completes = (text: string | undefined) =>
+  vi.fn<(prompt: { text: string }, signal: AbortSignal) => Promise<string | undefined>>(
+    async () => text,
+  );
+
+const asksFor = (complete: ReturnType<typeof completes>, text: string) =>
+  vi.waitFor(() => expect(complete.mock.lastCall?.[0].text).toBe(text));
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -437,7 +446,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
         expect.objectContaining({ reason: "input-change" }),
       );
       await userEvent.keyboard("{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello", noChoices);
       expect(onValueChange).toHaveBeenLastCalledWith(
         [],
         expect.objectContaining({ reason: "submit" }),
@@ -483,7 +492,10 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(onSubmit).not.toHaveBeenCalled();
       update({ attachments: [ready("a.txt")] });
       await typeInto(field, "{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["   "], "   ");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["   "], "   ", {
+        attachments: [ready("a.txt")],
+        tools: [],
+      });
     });
 
     test("stops a streaming reply from its button and never on Enter", async () => {
@@ -699,7 +711,11 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const onSubmit = vi.fn();
       const { field, update } = live({ history: sent, onSubmit });
       await typeInto(field, "{ArrowUp}{ArrowUp}{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["First question"], "First question");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        ["First question"],
+        "First question",
+        noChoices,
+      );
       update({ history: [...sent, ["First question"]] });
       await typeInto(field, "{ArrowUp}{ArrowUp}");
       expect(shown(field)).toBe("Ask Ada Lovelace mention again");
@@ -824,7 +840,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "{Escape}");
       await closed();
       await typeInto(field, "{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["@ad"], "@ad");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["@ad"], "@ad", noChoices);
     });
 
     test("speaks the option count once typing pauses, not on every keystroke", async () => {
@@ -1171,6 +1187,41 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(submit.disabled).toBe(true);
     });
 
+    test("passes the files, tools and model with a queued message", async () => {
+      const onQueue = vi.fn();
+      const attachments = [ready("upload.log")];
+      const { field, update } = live({
+        streaming: true,
+        onQueue,
+        attachments,
+        models,
+        tools: [
+          { id: "web", label: "Web search" },
+          { id: "tests", label: "Run tests" },
+        ],
+        defaultActiveTools: ["tests", "gone"],
+      });
+      await typeInto(field, "Next{Enter}");
+      const choices = { attachments, tools: ["tests"], model: "fast" };
+      expect(onQueue).toHaveBeenLastCalledWith(["Next"], "Next", choices);
+      update({ model: "deep" });
+      await typeInto(field, "Again{Enter}");
+      expect(onQueue).toHaveBeenLastCalledWith(["Again"], "Again", { ...choices, model: "deep" });
+    });
+
+    test("shows and passes only a model that is still offered", async () => {
+      const onSubmit = vi.fn();
+      const { root, field, update } = live({ onSubmit, models, model: "deep" });
+      const shownModel = () => root.querySelector(".culmen-model-picker__value")!.textContent;
+      update({ models: models.filter(({ value }) => value !== "deep") });
+      expect(shownModel()).toBe(models.find(({ value }) => value === "fast")!.label);
+      await typeInto(field, "Go{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["Go"], "Go", { ...noChoices, model: "fast" });
+      update({ models: [] });
+      await typeInto(field, "On{Enter}");
+      expect(onSubmit).toHaveBeenLastCalledWith(["On"], "On", noChoices);
+    });
+
     test("queues the next message while a response streams and takes one back", async () => {
       const onQueue = vi.fn();
       const onStop = vi.fn();
@@ -1180,7 +1231,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const add = () => root.querySelector<HTMLElement>("[aria-label='Send after this response']");
       expect(add()).toBeNull();
       await typeInto(field, "Next question{Enter}");
-      expect(onQueue).toHaveBeenLastCalledWith(["Next question"], "Next question");
+      expect(onQueue).toHaveBeenLastCalledWith(["Next question"], "Next question", noChoices);
       expect(shown(field)).toBe("");
       expect(status()).toBe("");
       update({
@@ -1193,7 +1244,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
       await typeInto(field, "And one more");
       await userEvent.click(add()!);
-      expect(onQueue).toHaveBeenLastCalledWith(["And one more"], "And one more");
+      expect(onQueue).toHaveBeenLastCalledWith(["And one more"], "And one more", noChoices);
       expect(document.activeElement).toBe(field);
       await userEvent.click(
         root.querySelector("[aria-label='Remove from the queue: Next question']")!,
@@ -1818,18 +1869,18 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const mod = server.platform === "darwin" ? "Meta" : "Control";
       const { root, field, update } = live({ streaming: true, onQueue, onSteer });
       await typeInto(field, "a{Enter}");
-      expect(onQueue).toHaveBeenLastCalledWith(["a"], "a");
+      expect(onQueue).toHaveBeenLastCalledWith(["a"], "a", noChoices);
       await typeInto(field, `b{${mod}>}{Enter}{/${mod}}`);
-      expect(onSteer).toHaveBeenLastCalledWith(["b"], "b");
+      expect(onSteer).toHaveBeenLastCalledWith(["b"], "b", noChoices);
       update({ whileStreaming: "steer" });
       await typeInto(field, "c{Enter}");
-      expect(onSteer).toHaveBeenLastCalledWith(["c"], "c");
+      expect(onSteer).toHaveBeenLastCalledWith(["c"], "c", noChoices);
       await typeInto(field, `d{${mod}>}{Enter}{/${mod}}`);
-      expect(onQueue).toHaveBeenLastCalledWith(["d"], "d");
+      expect(onQueue).toHaveBeenLastCalledWith(["d"], "d", noChoices);
       await typeInto(field, "e");
       await userEvent.click(root.querySelector("[aria-label='Choose when to send']")!);
       await userEvent.click(await menuItem("Send after this response"));
-      expect(onQueue).toHaveBeenLastCalledWith(["e"], "e");
+      expect(onQueue).toHaveBeenLastCalledWith(["e"], "e", noChoices);
       expect(onQueue).toHaveBeenCalledTimes(3);
       expect(onSteer).toHaveBeenCalledTimes(2);
     });
@@ -1941,7 +1992,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ emoji: true, onSubmit });
       for (const text of ["haha :p", "list :", "ok :zq"]) {
         await typeInto(field, `${text}{Enter}`);
-        expect(onSubmit).toHaveBeenLastCalledWith([text], text);
+        expect(onSubmit).toHaveBeenLastCalledWith([text], text, noChoices);
         expect(shown(field)).toBe("");
       }
     });
@@ -2038,34 +2089,37 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
+      complete.mockClear();
       await typeInto(field, "{Escape}");
       expect(ghost()).toBeNull();
       await pause(delay * 3);
-      expect(complete).toHaveBeenCalledOnce();
+      expect(complete).not.toHaveBeenCalled();
       await typeInto(field, "!");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
+      await asksFor(complete, "Hello!");
     });
 
     test("clears on typing, aborts the request in flight and never shows a stale result", async () => {
       const replies: ((text: string) => void)[] = [];
       const signals: AbortSignal[] = [];
       const complete = vi.fn(
-        (_: unknown, signal: AbortSignal) =>
-          new Promise<string>((resolve) => {
+        (_: { text: string }, signal: AbortSignal) =>
+          new Promise<string | undefined>((resolve) => {
             signals.push(signal);
             replies.push(resolve);
           }),
       );
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await asksFor(complete, "Hello");
+      const stale = replies.length - 1;
+      expect(signals[stale]!.aborted).toBe(false);
       await typeInto(field, " there");
-      expect(signals[0]!.aborted).toBe(true);
-      replies[0]!(" world");
+      expect(signals[stale]!.aborted).toBe(true);
+      replies[stale]!(" world");
       await pause(delay * 2);
       expect(ghost()).toBeNull();
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(2));
-      replies[1]!(", friend");
+      await asksFor(complete, "Hello there");
+      replies.at(-1)!(", friend");
       await ghostShows(", friend");
       await typeInto(field, "?");
       expect(ghost()).toBeNull();
@@ -2076,16 +2130,17 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
       await ghostShows(" world");
+      complete.mockClear();
       await typeInto(field, " wo");
       expect(ghost()!.textContent).toBe("rld");
-      expect(complete).toHaveBeenCalledOnce();
+      expect(complete).not.toHaveBeenCalled();
     });
 
     test("leaves Tab to move focus when no completion shows", async () => {
       const complete = completes(undefined);
       const { field } = live({ complete, completionDelay: delay });
       await typeInto(field, "Hello");
-      await vi.waitFor(() => expect(complete).toHaveBeenCalledOnce());
+      await asksFor(complete, "Hello");
       await userEvent.keyboard("{Tab}");
       expect(document.activeElement).not.toBe(field);
       expect(field.textContent).toBe("Hello");
@@ -2142,7 +2197,7 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       await typeInto(field, "{Control>}{End}{/Control}");
       await ghostShows(" world");
       await typeInto(field, "{Enter}");
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello");
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(["Hello"], "Hello", noChoices);
       expect(ghost()).toBeNull();
       expect(root.querySelector(".culmen-prompt-editor__completion")).toBeNull();
     });

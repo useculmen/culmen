@@ -1,7 +1,13 @@
 import type { ChatMessage, MessagePart } from "../../message-parts.ts";
 import type { PlanStepStatus } from "../../plan.ts";
 import type { FormField, FormFieldType, FormValue } from "../../request-form.ts";
-import type { MessageChange, QuestionRequest, ReportedEvent, RunPlanStep } from "./events.ts";
+import type {
+  FormRequest,
+  MessageChange,
+  QuestionRequest,
+  ReportedEvent,
+  RunPlanStep,
+} from "./events.ts";
 import type { RunState } from "./state.ts";
 
 type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -152,7 +158,7 @@ const isUnchecked = (schema: Schema) =>
       schema[key] !== undefined && (schema.type !== "integer" || typeof schema[key] !== "number"),
   );
 
-export const questionFrom = (
+const questionFrom = (
   schema: unknown,
 ): Pick<QuestionRequest, "options" | "multiple" | "other" | "source"> | undefined => {
   if (!isSchema(schema) || isUnchecked(schema)) return undefined;
@@ -313,6 +319,25 @@ export const formFrom = (schema: unknown): readonly FormField[] | undefined => {
     else if (required.has(name)) return undefined;
   }
   return fields.length > 0 ? fields : undefined;
+};
+
+const isPlainQuestion = ([field]: readonly FormField[]) =>
+  field === undefined ||
+  (["text", "choice", "choices"].includes(field.type) &&
+    (field.min ?? 0) <= 1 &&
+    field.max === undefined &&
+    field.pattern === undefined);
+
+export const askedIn = (
+  schema: unknown,
+):
+  | Pick<QuestionRequest, "kind" | "options" | "multiple" | "other" | "source">
+  | Pick<FormRequest, "kind" | "fields" | "source">
+  | undefined => {
+  const fields = formFrom(schema);
+  const question = !fields || isPlainQuestion(fields) ? questionFrom(schema) : undefined;
+  if (question) return { kind: "question", ...question };
+  return fields && { kind: "form", fields };
 };
 
 export const answerValue = (

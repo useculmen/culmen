@@ -115,6 +115,12 @@ export const promptLength = (value: PromptValue): number =>
 export const isPromptEmpty = (value: PromptValue): boolean =>
   value.every((segment) => typeof segment === "string" && segment.trim() === "");
 
+export interface PromptChoices {
+  attachments: readonly Attachment[];
+  tools: readonly string[];
+  model?: string;
+}
+
 export interface QueuedPrompt {
   id: string;
   text: string;

@@ -14,6 +14,7 @@ const notInReact = new Set([
   "generative-markdown",
   "live-view",
   "media-viewer",
+  "message-parts",
   "pivot-table",
   "prompt-editor",
   "query-builder",
@@ -23,6 +24,7 @@ const notInReact = new Set([
   "resource-timeline",
   "scheduler",
   "scope-switcher",
+  "tool-call-group",
 ]);
 
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
@@ -55,6 +57,11 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   markdown: [
     "gives the app what PromptEditor wrote",
     "leaves the alignment of what the app draws alone",
+    "loads each library once, and only when the text needs it",
+    "reads math and diagrams as plain Markdown without a loader",
+    "keeps the source when a library does not load, and tries again for the next one",
+    "shows the source when a loader gives something else than the library",
+    "never shows a late picture of old text",
   ],
   "otp-field": ["submits the code from the app after a form reset"],
   "run-timeline": ["follows a store that changes in place after it was filled again"],

@@ -9,8 +9,10 @@ import {
 } from "../engines/runs/index.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import type { ToolCallStatus } from "../tool-call.ts";
+import { fromAiSdkMessages } from "./ai-sdk.ts";
 import { createChatRun, type ChatRunSnapshot } from "./chat-runs.ts";
 import { createMemoryRunStore } from "./memory-run-store.ts";
+import { fromTanStackMessages } from "./tanstack-ai.ts";
 
 const ada: Actor = { kind: "person", id: "ada" };
 
@@ -146,6 +148,7 @@ test("cancels a run that is busy or waits for a person, and starts it again", as
   expect(run()).toMatchObject({
     status: "canceled",
     requests: [{ closed: { how: "withdrawn" } }],
+    messages: [{ parts: [{ id: "c1", status: "canceled" }] }],
   });
   show("streaming", say("Pay"));
   expect(run().status).toBe("running");
@@ -205,4 +208,90 @@ test("keeps the reason of a failure", () => {
   const { run, update } = setUp();
   update({ messages: [say("Pay", false)], status: "error", error: new Error("Overloaded") });
   expect(run()).toMatchObject({ status: "failed", reason: "Overloaded" });
+});
+
+const prompt = (id: string): ChatMessage => ({ id, from: "user", parts: [] });
+
+const callStatus = (log: RunLog) =>
+  log
+    .state()
+    .runs.get("r")!
+    .messages.flatMap(({ parts }) =>
+      parts.flatMap((part) => (part.type === "tool-call" ? [part.status] : [])),
+    );
+
+const tanStack = (state: string, result?: string): ChatMessage[] =>
+  fromTanStackMessages([
+    {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        { type: "tool-call", id: "c1", name: "pay", arguments: "{}", state },
+        ...(result === undefined
+          ? []
+          : [{ type: "tool-result", toolCallId: "c1", state: "complete", content: result }]),
+      ],
+    },
+  ]);
+
+const aiSdk =
+  (state: string) =>
+  (...more: { id: string; role: string; parts: [] }[]) =>
+    fromAiSdkMessages([
+      { id: "a1", role: "assistant", parts: [{ type: "tool-pay", toolCallId: "c1", state }] },
+      ...more,
+    ]);
+
+test.each([
+  ["a TanStack call", () => [...tanStack("input-complete"), prompt("u2")]],
+  ["an AI SDK call", () => aiSdk("input-available")({ id: "u2", role: "user", parts: [] })],
+  [
+    "an AI SDK call cut in its input",
+    () => aiSdk("input-streaming")({ id: "u2", role: "user", parts: [] }),
+  ],
+])("keeps %s canceled after the next prompt", async (_, given) => {
+  const { log, run, show, port } = setUp();
+  const messages = given();
+  show("streaming", { ...pay("running"), id: "a1" });
+  await port.send({ type: "cancel", runId: "r" });
+  show("ready", ...messages.slice(0, 1));
+  expect(callStatus(log)).toEqual(["canceled"]);
+  expect(run().status).toBe("canceled");
+  show("submitted", ...messages);
+  show("streaming", ...messages, { ...say("Paid"), id: "a3" });
+  expect(callStatus(log)).toEqual(["canceled"]);
+  show("ready", ...messages, { ...say("Paid", false), id: "a3" });
+  expect(callStatus(log)).toEqual(["canceled"]);
+  expect(run().status).toBe("done");
+});
+
+test("lets a real result replace a canceled call", async () => {
+  const { log, show, port } = setUp();
+  show("streaming", ...tanStack("input-complete"));
+  await port.send({ type: "cancel", runId: "r" });
+  show("ready", ...tanStack("input-complete"));
+  expect(callStatus(log)).toEqual(["canceled"]);
+  show("submitted", ...tanStack("input-complete", "Paid"), prompt("u2"));
+  expect(callStatus(log)).toEqual(["done"]);
+});
+
+test("does not call a call that failed in an earlier turn canceled", async () => {
+  const { log, show, port } = setUp();
+  const messages = aiSdk("input-available")({ id: "u2", role: "user", parts: [] });
+  show("submitted", ...messages);
+  expect(callStatus(log)).toEqual(["failed"]);
+  await port.send({ type: "cancel", runId: "r" });
+  show("ready", ...messages);
+  expect(callStatus(log)).toEqual(["failed"]);
+});
+
+test("stays canceled when the same chat is loaded again", async () => {
+  const { log, show, port } = setUp();
+  show("streaming", pay("waiting"));
+  await port.send({ type: "cancel", runId: "r" });
+  show("ready", pay("waiting"));
+  const again = setUp(createRunLog({ events: log.events() }));
+  again.show("ready", pay("waiting"));
+  expect(again.run().status).toBe("canceled");
+  expect(openRequests(again.log.state(), 0)).toEqual([]);
 });

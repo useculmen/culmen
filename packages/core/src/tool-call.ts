@@ -3,6 +3,7 @@ import {
   errorIcon,
   loadingIcon,
   pendingIcon,
+  stopIcon,
   successIcon,
   type IconDrawing,
 } from "@culmen/icons";
@@ -15,17 +16,19 @@ export const toolCallStatuses = [
   "done",
   "failed",
   "denied",
+  "canceled",
 ] as const;
 
 export type ToolCallStatus = (typeof toolCallStatuses)[number];
 
 export const toolCallTransitions = {
-  preparing: ["waiting", "running", "failed"],
-  waiting: ["running", "denied"],
-  running: ["done", "failed"],
+  preparing: ["waiting", "running", "failed", "canceled"],
+  waiting: ["running", "denied", "canceled"],
+  running: ["done", "failed", "canceled"],
   done: [],
   failed: [],
   denied: [],
+  canceled: [],
 } as const satisfies Record<ToolCallStatus, readonly ToolCallStatus[]>;
 
 export type ToolCallNextStatus<S extends ToolCallStatus> = (typeof toolCallTransitions)[S][number];
@@ -37,6 +40,7 @@ export const toolCallLabels: Record<ToolCallStatus, string> = {
   done: messages["toolCall.done"],
   failed: messages["toolCall.failed"],
   denied: messages["toolCall.denied"],
+  canceled: messages["toolCall.canceled"],
 };
 
 export const toolCallIcons = {
@@ -46,6 +50,7 @@ export const toolCallIcons = {
   done: successIcon,
   failed: errorIcon,
   denied: blockedIcon,
+  canceled: stopIcon,
 } as const satisfies Record<ToolCallStatus, IconDrawing>;
 
 export const isToolCallSettled = (status: ToolCallStatus): boolean =>

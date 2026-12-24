@@ -1,9 +1,9 @@
 import type { ActionEffect } from "../contract.ts";
 import {
   answerValue,
+  askedIn,
   messageChanges,
   planChanges,
-  questionFrom,
   type RunChange,
 } from "../engines/runs/changes.ts";
 import {
@@ -13,7 +13,6 @@ import {
   type ArtifactRef,
   type ApprovalOption,
   type ApprovalRequest,
-  type QuestionRequest,
   type RunLog,
   type RunPort,
   type RunRequest,
@@ -24,6 +23,7 @@ import {
 } from "../engines/runs/index.ts";
 import {
   addFile,
+  cancelCall,
   everyPart,
   endStreaming,
   grow,
@@ -228,8 +228,9 @@ const withToolCall = (
   { title, name, status, content, rawInput, rawOutput }: Omit<AcpToolCall, "toolCallId">,
 ): readonly ChatMessage[] =>
   patch(startToolCall(messages, id, name ?? title ?? id, undefined), "tool-call", id, (part) => {
-    if (isToolCallSettled(part.status)) return part;
     const wanted = toolStatuses[status ?? ""];
+    const isLateResult = part.status === "canceled" && wanted === "done";
+    if (isToolCallSettled(part.status) && !isLateResult) return part;
     const next =
       wanted === undefined || (wanted === "preparing" && part.status !== wanted)
         ? part.status
@@ -452,8 +453,12 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
   const finish = (runId: string, state: Pick<AcpState, "stopReason" | "error">) => {
     settleAll(runId);
     endTurn(runId);
-    say(runId, (messages) => endAll(messages));
-    enter(runId, endState(state.stopReason), endReason(state));
+    const status = endState(state.stopReason);
+    say(runId, (messages) => {
+      const settled = endAll(messages);
+      return status === "canceled" ? everyPart(settled, cancelCall) : settled;
+    });
+    enter(runId, status, endReason(state));
   };
 
   const withdrawUnasked = (runId: string) => {
@@ -774,25 +779,32 @@ const createClient = (log: RunLog, options: AcpClientOptions): AcpClient => {
 
   const elicit = async (asked: AcpElicitationRequest): Promise<AcpElicitationResponse> => {
     const { mode, message, sessionId, requestedSchema } = asked;
-    const question = mode === "form" ? questionFrom(requestedSchema) : undefined;
-    if (!question || !sessionId) return options.elicit?.(asked) ?? { action: "cancel" };
+    const wanted = mode === "form" ? askedIn(requestedSchema) : undefined;
+    if (!wanted || !sessionId) return options.elicit?.(asked) ?? { action: "cancel" };
     if (isLost()) return { action: "cancel" };
     ensure(sessionId);
-    const request: QuestionRequest = {
-      kind: "question",
-      id: newRequestId(sessionId, `question-${newId()}`),
+    const request = {
+      id: newRequestId(sessionId, `${wanted.kind}-${newId()}`),
       title: message,
-      ...question,
-      source: { ...question.source, ...source },
+      ...wanted,
+      source: { ...wanted.source, ...source },
     };
     const before = askedBefore(sessionId, request);
     const id = before?.request.id ?? request.id;
     const answer = await askOnce(sessionId, { ...request, id }, before);
-    if (answer?.kind !== "question") return { action: "cancel" };
-    const content = answerValue(request, answer);
+    if (!answer || answer.kind === "approval") return { action: "cancel" };
+    const content =
+      answer.kind === "form"
+        ? answer.values
+        : request.kind === "question"
+          ? answerValue(request, answer)
+          : undefined;
     return content === undefined
       ? { action: "decline" }
-      : { action: "accept", content: content as Record<string, string | string[]> };
+      : {
+          action: "accept",
+          content: content as Record<string, string | number | boolean | string[]>,
+        };
   };
 
   const send = async (sessionId: string, text: string): Promise<void> => {

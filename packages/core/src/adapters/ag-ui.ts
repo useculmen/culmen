@@ -1,4 +1,5 @@
 import {
+  endPastCalls,
   textOf,
   startText,
   startReasoning,
@@ -168,9 +169,13 @@ export const applyAgUiEvent = (
     case "TOOL_CALL_RESULT":
       return toolCallId === undefined
         ? messages
-        : settle(messages, toolCallId, { status: "done", ...resultOf(toolCallId, event.content) });
+        : patch(messages, "tool-call", toolCallId, (part) =>
+            isToolCallSettled(part.status) && part.status !== "canceled"
+              ? part
+              : { ...part, status: "done", ...resultOf(toolCallId, event.content) },
+          );
     case "MESSAGES_SNAPSHOT":
-      return fromSnapshot(event.messages ?? []);
+      return endPastCalls(fromSnapshot(event.messages ?? []));
     case "RUN_FINISHED":
       return (event.outcome?.interrupts ?? []).reduce(
         (next, { id, message, toolCallId: call }) =>

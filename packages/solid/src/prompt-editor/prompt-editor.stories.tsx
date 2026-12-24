@@ -192,12 +192,12 @@ export const QueuedMessages: Story = {
         <PromptEditor
           {...args}
           queue={queue()}
-          onQueue={(value, text) => {
+          onQueue={(value, text, choices) => {
             setQueue((waiting) => [
               ...waiting,
               { id: `next-${next++}`, text: value.map(segmentText).join("") },
             ]);
-            args.onQueue?.(value, text);
+            args.onQueue?.(value, text, choices);
           }}
           onRemoveQueued={(id, details) => {
             setQueue((waiting) => waiting.filter((prompt) => prompt.id !== id));

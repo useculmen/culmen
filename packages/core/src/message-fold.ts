@@ -150,5 +150,51 @@ export const everyPart = (
 ): readonly ChatMessage[] =>
   messages.map((message) => ({ ...message, parts: message.parts.map(change) }));
 
+export const cancelCall = (part: MessagePart): MessagePart =>
+  part.type !== "tool-call" || isToolCallSettled(part.status)
+    ? part
+    : { ...part, status: "canceled" };
+
+export const hasNoResult = ({ status, error }: ToolCallPart) =>
+  !isToolCallSettled(status) || (status === "failed" && error === undefined);
+
+export const callsById = (messages: readonly ChatMessage[]): ReadonlyMap<string, ToolCallPart> =>
+  new Map(
+    messages.flatMap(({ parts }) =>
+      parts.flatMap((part) => (part.type === "tool-call" ? [[part.id, part] as const] : [])),
+    ),
+  );
+
+export const keepCanceled = (
+  messages: readonly ChatMessage[],
+  before: readonly ChatMessage[],
+  isStopped = false,
+): readonly ChatMessage[] => {
+  const known = callsById(before);
+  return everyPart(messages, (part) => {
+    if (part.type !== "tool-call" || !hasNoResult(part)) return part;
+    const status = known.get(part.id)?.status;
+    return status === "canceled" || (isStopped && status !== "failed")
+      ? { ...part, status: "canceled" }
+      : part;
+  });
+};
+
+export const endPastCalls = (messages: readonly ChatMessage[]): readonly ChatMessage[] => {
+  const prompt = messages.findLastIndex(({ from }) => from === "user");
+  return messages.map((message, index) =>
+    index > prompt
+      ? message
+      : {
+          ...message,
+          parts: message.parts.map((part) =>
+            part.type === "tool-call" && (part.status === "preparing" || part.status === "running")
+              ? { ...part, status: "failed" }
+              : part,
+          ),
+        },
+  );
+};
+
 export const endStreaming = (part: MessagePart): MessagePart =>
   !("streaming" in part) || !part.streaming ? part : { ...part, streaming: false };

@@ -138,6 +138,8 @@ export function describeConversation(render: Render, renderLive?: RenderLive) {
       expect(wide.size).toBe(46 * 16);
       expect(wide.start).toBe(wide.end);
       expect(column("80rem", "100%").start).toBe(16);
+      root.parentElement!.style.setProperty("--culmen-conversation-max", "30rem");
+      expect(column("80rem").size).toBe(28 * 16);
     });
 
     test("defines every documented CSS variable", () => {

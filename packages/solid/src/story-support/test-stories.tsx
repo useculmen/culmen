@@ -19,7 +19,7 @@ interface Size {
 }
 
 type Story = (() => JSX.Element) & {
-  parameters: { layout?: string; screenshot?: Size; phoneHeight?: number };
+  parameters: { layout?: string; screenshot?: Size; phoneHeight?: number; ready?: string };
 };
 
 const frame = { width: 416, height: 896 };
@@ -57,6 +57,8 @@ const show = async (Story: Story, mode: string, size: Size) => {
   document.body.append(host);
   dispose = render(() => Story(), host);
   flush();
+  const { ready } = Story.parameters;
+  if (ready) await expect.poll(() => host.querySelector(ready), { timeout: 10_000 }).not.toBeNull();
   return host;
 };
 

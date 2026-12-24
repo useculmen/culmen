@@ -95,6 +95,8 @@ export const basicParts = (writer: Writer): Readonly<Record<string, Draw>> => {
       switch (item.type) {
         case "text":
           return split(item.text, expressions);
+        case "math":
+          return split(item.source, expressions);
         case "code":
           return [element("code", [], split(item.text, expressions))];
         case "strong":

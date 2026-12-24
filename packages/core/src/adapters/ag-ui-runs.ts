@@ -1,9 +1,8 @@
 import {
   answerValue,
-  formFrom,
+  askedIn,
   messageChanges,
   planChanges,
-  questionFrom,
   type PlanEntry,
   type RunChange,
 } from "../engines/runs/changes.ts";
@@ -21,10 +20,10 @@ import {
   type RunState,
   type RunStatus,
 } from "../engines/runs/index.ts";
-import { patch } from "../message-fold.ts";
-import type { FormField } from "../request-form.ts";
+import { callsById, cancelCall, everyPart, hasNoResult, patch } from "../message-fold.ts";
 import type { ChatMessage } from "../message-parts.ts";
 import { applyJsonPatch, type JsonPatchOperation } from "../json-patch.ts";
+import { isToolCallSettled } from "../tool-call.ts";
 import { applyAgUiEvent, type AgUiEvent, type AgUiInterrupt, type AgUiMessage } from "./ag-ui.ts";
 import { createNewIds } from "../new-ids.ts";
 
@@ -76,13 +75,6 @@ const approvalField = ({ reason, responseSchema }: AgUiInterrupt): string | true
     : undefined;
 };
 
-const needsForm = ([field]: readonly FormField[]) =>
-  field !== undefined &&
-  (!["text", "choice", "choices"].includes(field.type) ||
-    (field.min ?? 0) > 1 ||
-    field.max !== undefined ||
-    field.pattern !== undefined);
-
 const requestFrom = (
   id: string,
   interrupt: AgUiInterrupt,
@@ -96,22 +88,9 @@ const requestFrom = (
     .find((part) => part.type === "tool-call" && part.id === toolCallId);
   const title = message ?? (tool?.type === "tool-call" ? tool.tool : undefined) ?? reason ?? id;
   const approves = approvalField(interrupt);
-  const fields = approves === undefined ? formFrom(responseSchema) : undefined;
-  const question =
-    approves === undefined && (!fields || !needsForm(fields))
-      ? questionFrom(responseSchema)
-      : undefined;
+  const asked = approves === undefined ? askedIn(responseSchema) : undefined;
   const call = toolCallId === undefined ? {} : { toolCallId };
-  if (question)
-    return {
-      kind: "question",
-      id,
-      title,
-      ...question,
-      ...call,
-      source: { ...question.source, ...source },
-    };
-  if (fields) return { kind: "form", id, title, fields, ...call, source };
+  if (asked) return { id, title, ...asked, ...call, source: { ...asked.source, ...source } };
   return {
     kind: "approval",
     id,
@@ -149,23 +128,23 @@ const withDecisions = (
   messages: readonly ChatMessage[],
   before: readonly ChatMessage[],
 ): ChatMessage[] => {
-  const asked = new Map(
-    before.flatMap(({ parts }) =>
-      parts.flatMap((part) =>
-        part.type === "tool-call" && part.approval ? [[part.id, part] as const] : [],
-      ),
-    ),
-  );
+  const calls = callsById(before);
   return messages.map((message) => ({
     ...message,
     parts: message.parts.map((part) => {
-      const known = part.type === "tool-call" ? asked.get(part.id) : undefined;
-      if (!known?.approval || part.type !== "tool-call") return part;
+      const known = part.type === "tool-call" ? calls.get(part.id) : undefined;
+      if (part.type !== "tool-call" || !known) return part;
       if (known.status === "denied") return known;
+      const isOpen = hasNoResult(part);
+      if (known.status === "canceled" && isOpen) return { ...part, status: "canceled" };
+      if (!known.approval) return part;
       return {
         ...part,
         approval: known.approval,
-        status: part.status === "running" ? known.status : part.status,
+        status:
+          isOpen && (known.status === "waiting" || isToolCallSettled(known.status))
+            ? known.status
+            : part.status,
       };
     }),
   }));
@@ -285,8 +264,12 @@ export const createAgUiStream = (
       const messages = runOf(target)?.messages ?? [];
       report(target, messageChanges(messages, applyAgUiEvent(messages, change)));
     };
-    const enter = (target: string, status: RunStatus, reason?: string) =>
+    const enter = (target: string, status: RunStatus, reason?: string) => {
+      const messages = runOf(target)?.messages ?? [];
+      if (status === "canceled")
+        report(target, messageChanges(messages, everyPart(messages, cancelCall)));
       report(target, [{ type: "run.status", status, ...(reason === undefined ? {} : { reason }) }]);
+    };
     const show = (target: string, { plan, artifacts = [] }: AgUiShared) => {
       if (plan) report(target, planChanges(runOf(target), plan));
       const known = runOf(target)?.artifacts ?? [];

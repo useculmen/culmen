@@ -8,6 +8,7 @@ import {
 } from "../engines/runs/index.ts";
 import { keepEqual } from "../keep-equal.ts";
 import type { ChatMessage, MessagePart } from "../message-parts.ts";
+import { keepCanceled } from "../message-fold.ts";
 import { isToolCallSettled } from "../tool-call.ts";
 
 type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
@@ -71,12 +72,14 @@ export const createChatRun = (
     if (isBusy && !(last && isBusyIn(last))) isStopped = false;
     last = snapshot;
     if (!run()) start();
-    const calls = messages
+    const { messages: logged, status: known } = run()!;
+    const kept = keepEqual(logged, keepCanceled(messages, logged));
+    const calls = kept
       .slice(messages.findLastIndex(({ from }) => from === "user") + 1)
       .flatMap(({ parts }) => parts.filter((part) => part.type === "tool-call"));
     const waiting = calls.filter((call) => call.status === "waiting");
     const next: RunStatus =
-      isStopped && !isBusy
+      !isBusy && (isStopped || (known === "canceled" && kept === logged))
         ? "canceled"
         : status === "error"
           ? "failed"
@@ -88,8 +91,9 @@ export const createChatRun = (
                 ? "done"
                 : "idle";
     if (!isRunEnded(next)) enter(next);
-    const logged = run()!.messages;
-    report(messageChanges(logged, keepEqual(logged, messages)));
+    const shown =
+      next === "canceled" ? keepEqual(logged, keepCanceled(messages, logged, true)) : kept;
+    report(messageChanges(logged, shown));
     const asked = new Set(waiting.flatMap(({ approval }) => approval?.id ?? []));
     for (const { request, closed } of run()?.requests ?? [])
       if (!closed && !asked.has(request.id))
