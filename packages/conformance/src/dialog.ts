@@ -157,6 +157,16 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       await expectNoAxeViolations();
     });
 
+    test.runIf(scripted)("moves the focus past text that fits, also in a small page", async () => {
+      await page.viewport(1280, 800);
+      const { trigger, dialog } = await mount({ text: "A short line of terms. ".repeat(20) });
+      trigger.parentElement!.style.blockSize = "12rem";
+      trigger.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => dialog()!.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement!.matches("button")).toBe(true);
+    });
+
     test("opens from its trigger and closes with its close button", async () => {
       const { trigger, dialog } = await mount();
       await userEvent.click(trigger);

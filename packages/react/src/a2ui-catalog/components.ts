@@ -242,6 +242,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/toggle-group"), import("../toggle-group/index.ts")]),
   },
+  RequestInbox: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/request-inbox"),
+        import("../request-inbox/index.ts"),
+      ]),
+  },
   RunTimeline: {
     load: () =>
       Promise.all([import("@culmen/core/specs/run-timeline"), import("../run-timeline/index.ts")]),

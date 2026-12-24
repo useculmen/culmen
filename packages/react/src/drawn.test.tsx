@@ -21,6 +21,7 @@ import { Comments } from "./comments/comments.tsx";
 import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
+import { MessageActions } from "./message-actions/message-actions.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { MessageParts } from "./message-parts/message-parts.tsx";
 import { Message } from "./message/message.tsx";
@@ -28,6 +29,8 @@ import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { RequestForm } from "./request-form/request-form.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
@@ -236,6 +239,13 @@ test("MessageFeed draws only the message that arrives or streams", async () => {
   expect(timesDrawn(streamed, "Message")).toEqual([1]);
 });
 
+test("MessageActions draws no button for a word that streams in", async () => {
+  const draw = await show("The offsite", (copyText) => (
+    <MessageActions aria-label="Response actions" copyText={copyText} />
+  ));
+  expect(await draw("The offsite is")).not.toContain("IconButton");
+});
+
 test("PromptInput draws nothing inside it for a letter", async () => {
   await show(null, () => <PromptInput aria-label="Prompt" />);
   const field = host.querySelector("textarea")!;
@@ -429,4 +439,34 @@ test("PivotTable draws only itself for equal fields in new objects", async () =>
   expect(timesDrawn(drawn, "PivotTable", "PivotFields", "GridHead", "CellView")).toEqual([
     1, 0, 0, 0,
   ]);
+});
+
+const requests = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${index}`,
+    title: `Request ${index}`,
+    kind: "approval" as const,
+  }));
+
+test("RequestInbox draws the request that arrives and the two that open and close", async () => {
+  const set = await show({ count: 10, open: "0" }, ({ count, open }) => (
+    <RequestInbox items={requests(count)} value={open} onValueChange={() => {}} />
+  ));
+  expect(timesDrawn(await set({ count: 11, open: "0" }), "Request")).toEqual([1]);
+  expect(timesDrawn(await set({ count: 11, open: "3" }), "Request")).toEqual([2]);
+});
+
+test("RequestForm draws only the field whose problem goes away", async () => {
+  const fields = ten.map(
+    (index) =>
+      ({ name: `${index}`, label: `Field ${index}`, type: "text", required: true }) as const,
+  );
+  await show(null, () => <RequestForm title="Set up" fields={fields} />);
+  await componentsDrawn(() => host.querySelector("form")!.requestSubmit());
+  const field = host.querySelector("input")!;
+  field.value = "a";
+  const drawn = await componentsDrawn(() =>
+    field.dispatchEvent(new InputEvent("input", { bubbles: true })),
+  );
+  expect(timesDrawn(drawn, "FormControl")).toEqual([1]);
 });

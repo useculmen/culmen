@@ -165,7 +165,8 @@ test("ignores keys with a modifier, during composition and when disabled", async
   dispose();
   document.body.replaceChildren();
   const disabled = mount({ multiple: true, disabled: true });
-  disabled.inputs[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true }));
+  const key = new KeyboardEvent("keydown", { key: "1", bubbles: true, cancelable: true });
+  expect(disabled.inputs[0]!.dispatchEvent(key)).toBe(true);
   expect(chosen(disabled.inputs)).toEqual([]);
 });
 

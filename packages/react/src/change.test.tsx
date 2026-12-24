@@ -64,6 +64,7 @@ import { Popover } from "./popover/index.ts";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { Reactions } from "./reactions/reactions.tsx";
 import { ResourceTimeline } from "./resource-timeline/resource-timeline.tsx";
+import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import type { RunTimelineProps } from "./run-timeline/types.ts";
 import { RunTree } from "./run-tree/run-tree.tsx";
@@ -422,6 +423,22 @@ start();`)}
     shown: (container) => container.querySelector("code")!.textContent,
     ...view((change) => (
       <TerminalOutput output={"a\nb\nc"} foldAfter={1} onExpandedChange={change} />
+    )),
+  },
+  {
+    name: "RequestInbox",
+    reason: "item-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) =>
+      [...container.querySelectorAll("button")].map((row) => row.getAttribute("aria-current")),
+    ...view((change) => (
+      <RequestInbox
+        items={["Viewer", "Editor"].map((title) => ({ id: title, title, kind: "approval" }))}
+        defaultValue="Viewer"
+        onValueChange={change}
+      />
     )),
   },
   {

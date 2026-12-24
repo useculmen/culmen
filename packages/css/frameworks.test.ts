@@ -1,8 +1,6 @@
 import { basename, dirname } from "node:path";
 import { expect, test } from "vitest";
 
-const notInReact = new Set(["question", "request-form", "request-inbox"]);
-
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
   "approval-request": ["asks again when the action changes before the second press"],
   "artifact-panel": ["follows content that changes by itself, without a warning"],
@@ -83,11 +81,11 @@ const specs = Object.keys(import.meta.glob("../core/src/specs/*.ts")).map((file)
 const titles = (source: string) =>
   Array.from(source.matchAll(/^ *test\(\s*"(.*)",/gm), ([, title]) => title!);
 
-test("a component without a React version is on the list", () => {
-  expect(specs.filter((name) => !react.has(name) && !notInReact.has(name))).toEqual([]);
+test("every component has a React version", () => {
+  expect(specs.filter((name) => !react.has(name))).toEqual([]);
 });
 
-test("the lists name only what React still lacks", () => {
+test("the list names only tests that React lacks", () => {
   const settled = Object.entries(testedOtherwiseInReact).flatMap(([name, listed]) => {
     const inSolid = titles(solid.get(name) ?? "");
     const inReact = titles(react.get(name) ?? "");
@@ -95,10 +93,7 @@ test("the lists name only what React still lacks", () => {
       .filter((title) => !inSolid.includes(title) || inReact.includes(title))
       .map((title) => `${name}: ${title}`);
   });
-  expect([
-    ...Array.from(notInReact).filter((name) => react.has(name) || !specs.includes(name)),
-    ...settled,
-  ]).toEqual([]);
+  expect(settled).toEqual([]);
 });
 
 test("every React component runs the shared suite", () => {

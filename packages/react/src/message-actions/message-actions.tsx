@@ -27,6 +27,7 @@ export function MessageActions({
 }: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
   const { status, copy } = useCopy(copyText ?? "", copiedLabel ?? t("messageActions.copied"));
+  const hasCopy = copyText !== undefined;
   return (
     <div
       {...rest}
@@ -34,7 +35,7 @@ export function MessageActions({
       role="group"
       data-visibility={visibility}
     >
-      {copyText !== undefined && (
+      {hasCopy && (
         <IconButton
           className="culmen-message-actions__copy"
           icon={status ? copiedIcon : copyIcon}
