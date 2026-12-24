@@ -11,7 +11,7 @@ export function describeMessageParts(render: Render) {
     test("shows the parts in order, and the sources last", () => {
       const classes = [...mount().children].map((part) => [...part.classList].at(-1));
       expect(classes).toEqual([
-        "culmen-tool-call",
+        "culmen-tool-call-group",
         "culmen-markdown",
         "culmen-message-parts__file",
         "culmen-sources",

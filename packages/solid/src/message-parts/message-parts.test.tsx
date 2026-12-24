@@ -94,6 +94,60 @@ test("keeps an open tool call and its element while the call goes on", () => {
   ]);
 });
 
+const calls = (...statuses: ("running" | "waiting" | "done")[]): readonly MessagePart[] =>
+  statuses.map(
+    (status, index) => ({ ...call("done"), id: `call-${index}`, status }) as MessagePart,
+  );
+
+test("folds tool calls in a row and keeps an open one, its element and the focus", () => {
+  const [parts, setParts] = createSignal(calls("running"));
+  const container = mount({
+    get parts() {
+      return parts();
+    },
+  });
+  const details = container.querySelector("details")!;
+  const summary = details.querySelector("summary")!;
+  summary.focus();
+  summary.click();
+  flush();
+  expect(container.querySelector(".culmen-tool-call-group__line")).toBeNull();
+  setParts(calls("done", "running"));
+  flush();
+  setParts(calls("done", "done", "done"));
+  flush();
+  expect(container.querySelector("details")).toBe(details);
+  expect(details.open).toBe(true);
+  expect(details.checkVisibility()).toBe(true);
+  expect(document.activeElement).toBe(summary);
+  expect(container.querySelector(".culmen-tool-call-group__label")!.textContent).toBe("3 steps");
+});
+
+test("says how long the calls of a line took when the app knows it", () => {
+  const toolCallSeconds = vi.fn((given: readonly { id: string }[]) => given.length * 2);
+  const container = mount({
+    parts: [...calls("done", "done"), text("Then", false)],
+    toolCallSeconds,
+  });
+  expect(container.querySelector(".culmen-tool-call-group__label")!.textContent).toBe(
+    "2 steps, 4s",
+  );
+});
+
+test("lets the app draw a call inside a group, in view while it waits for a person", () => {
+  const container = mount({
+    parts: calls("done", "waiting", "done"),
+    toolCall: (asked) => <button type="button">Allow {asked().id}</button>,
+  });
+  expect(container.querySelector(".culmen-tool-call")).toBeNull();
+  const buttons = [...container.querySelectorAll(".culmen-tool-call-group__call button")];
+  expect(buttons.map((button) => [button.textContent, button.checkVisibility()])).toEqual([
+    ["Allow call-0", false],
+    ["Allow call-1", true],
+    ["Allow call-2", false],
+  ]);
+});
+
 test("shows a prompt as it was typed", () => {
   const container = mount({ plain: true, parts: [text("Use **two**\nlines", false)] });
   expect(container.querySelector("strong")).toBeNull();

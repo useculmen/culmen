@@ -1,4 +1,5 @@
 import type { MessagePart } from "./message-parts.ts";
+import type { ToolCallPart } from "./outside-content.ts";
 import type { Source } from "./sources.ts";
 
 export type ShownPart = Exclude<MessagePart, { type: "source" }>;
@@ -11,6 +12,26 @@ const isShown = (part: MessagePart): part is ShownPart => {
 
 export const shownParts = (parts: readonly MessagePart[]): readonly ShownPart[] =>
   parts.filter(isShown);
+
+export interface ToolCallRun {
+  type: "tool-calls";
+  id: string;
+  calls: readonly ToolCallPart[];
+}
+
+export type MessageSection = Exclude<ShownPart, ToolCallPart> | ToolCallRun;
+
+export const groupToolCalls = (parts: readonly ShownPart[]): readonly MessageSection[] => {
+  const sections: MessageSection[] = [];
+  for (const part of parts) {
+    const last = sections.at(-1);
+    if (part.type !== "tool-call") sections.push(part);
+    else if (last?.type === "tool-calls")
+      sections[sections.length - 1] = { ...last, calls: [...last.calls, part] };
+    else sections.push({ type: "tool-calls", id: part.id, calls: [part] });
+  }
+  return sections;
+};
 
 export const sourcesIn = (parts: readonly MessagePart[]): readonly Source[] => {
   const seen = new Set<string>();

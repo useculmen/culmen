@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Match, merge, omit, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
+  groupToolCalls,
   highlightCode,
   messagePartsMessages,
   readableJson,
@@ -10,7 +11,8 @@ import {
   type CodeHighlighter,
   type MessageFile,
   type MessagePart,
-  type ShownPart,
+  type MessageSection,
+  type ToolCallPart,
 } from "@culmen/core";
 import { AudioClip } from "../audio-clip/audio-clip.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
@@ -20,16 +22,18 @@ import { Markdown, type MarkdownProps } from "../markdown/markdown.tsx";
 import { Reasoning } from "../reasoning/reasoning.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
+import { ToolCallGroup } from "../tool-call-group/tool-call-group.tsx";
 
 type MarkdownOptions = Pick<MarkdownProps, "highlight" | "mention" | "citation">;
 
-export type ToolCallPart = Extract<MessagePart, { type: "tool-call" }>;
+export type { ToolCallPart };
 
 export interface MessagePartsProps
   extends MarkdownOptions, Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   parts: readonly MessagePart[];
   plain?: boolean | undefined;
   toolCall?: ((call: () => ToolCallPart) => JSX.Element) | undefined;
+  toolCallSeconds?: ((calls: readonly ToolCallPart[]) => number | undefined) | undefined;
   onOpenFile?: ((id: string) => void) | undefined;
 }
 
@@ -174,8 +178,8 @@ function Call(props: CallProps) {
   );
 }
 
-const only = <T extends ShownPart["type"]>(part: ShownPart, type: T) =>
-  part.type === type ? (part as Extract<ShownPart, { type: T }>) : undefined;
+const only = <T extends MessageSection["type"]>(section: MessageSection, type: T) =>
+  section.type === type ? (section as Extract<MessageSection, { type: T }>) : undefined;
 
 export function MessageParts(props: MessagePartsProps) {
   const merged = merge({ plain: false, highlight: highlightCode } as const, props);
@@ -187,10 +191,11 @@ export function MessageParts(props: MessagePartsProps) {
     "mention",
     "citation",
     "toolCall",
+    "toolCallSeconds",
     "onOpenFile",
     "class",
   );
-  const shown = createMemo(() => shownParts(merged.parts));
+  const shown = createMemo(() => groupToolCalls(shownParts(merged.parts)));
   const sources = createMemo(() => sourcesIn(merged.parts));
   const markdown = (part: () => { text: string; streaming: boolean }) => (
     <Markdown
@@ -223,20 +228,27 @@ export function MessageParts(props: MessagePartsProps) {
               <Match when={only(part(), "file")}>
                 {(file) => <File file={file()} onOpen={merged.onOpenFile} />}
               </Match>
-              <Match when={only(part(), "tool-call")}>
-                {(call) => (
-                  <Show
-                    when={merged.toolCall}
-                    fallback={
-                      <Call
-                        call={call()}
-                        highlight={merged.highlight}
-                        onOpenFile={merged.onOpenFile}
-                      />
-                    }
+              <Match when={only(part(), "tool-calls")}>
+                {(run) => (
+                  <ToolCallGroup
+                    calls={run().calls}
+                    seconds={merged.toolCallSeconds?.(run().calls)}
                   >
-                    {merged.toolCall?.(call)}
-                  </Show>
+                    {(call) => (
+                      <Show
+                        when={merged.toolCall}
+                        fallback={
+                          <Call
+                            call={call()}
+                            highlight={merged.highlight}
+                            onOpenFile={merged.onOpenFile}
+                          />
+                        }
+                      >
+                        {merged.toolCall?.(call)}
+                      </Show>
+                    )}
+                  </ToolCallGroup>
                 )}
               </Match>
             </Switch>

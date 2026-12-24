@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { MessagePart } from "./message-parts.ts";
-import { readableJson, shownParts, sourcesIn } from "./message-view.ts";
+import { groupToolCalls, readableJson, shownParts, sourcesIn } from "./message-view.ts";
 
 const part = (type: "text" | "reasoning", id: string, text: string, streaming = false) =>
   ({ type, id, text, streaming }) satisfies MessagePart;
@@ -37,4 +37,30 @@ test("indents JSON and leaves other text as it is", () => {
   expect(readableJson('{"a":1}')).toEqual({ code: '{\n  "a": 1\n}', language: "json" });
   expect(readableJson('{"a":')).toEqual({ code: '{"a":' });
   expect(readableJson("42 files")).toEqual({ code: "42 files" });
+});
+
+const call = (id: string): MessagePart => ({
+  type: "tool-call",
+  id,
+  tool: "read_file",
+  status: "done",
+  input: "",
+});
+
+test("puts tool calls in a row together, and nothing drawn does not part them", () => {
+  const parts = [
+    call("a"),
+    part("text", "blank", " "),
+    source("s"),
+    call("b"),
+    part("text", "t", "Hello"),
+    call("c"),
+  ];
+  const sections = groupToolCalls(shownParts(parts));
+  expect(
+    sections.map((section) =>
+      section.type === "tool-calls" ? section.calls.map(({ id }) => id) : section.id,
+    ),
+  ).toEqual([["a", "b"], "t", ["c"]]);
+  expect(sections.map(({ id }) => id)).toEqual(["a", "t", "c"]);
 });
