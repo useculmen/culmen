@@ -1,20 +1,29 @@
-@import "./button.css";
+@import "./icon-button.css";
+@import "./menu.css";
 
 @layer culmen.components {
   .culmen-drawer {
     --culmen-drawer-size: 24rem;
+    --culmen-drawer-gap: 0rem;
+    --culmen-drawer-hidden: 0rem;
     --culmen-drawer-bg: var(--culmen-color-bg-surface);
     --culmen-drawer-fg: var(--culmen-color-fg-default);
     --culmen-drawer-border: var(--culmen-color-border-default);
     --culmen-drawer-backdrop: var(--culmen-color-backdrop);
     --culmen-drawer-shadow: var(--culmen-shadow-overlay);
     --culmen-drawer-space-start: var(--culmen-space-6);
+    --culmen-drawer-space-end: var(--culmen-space-6);
+    --culmen-drawer-space-inline: max(
+      var(--culmen-space-6),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
 
     box-sizing: border-box;
     gap: var(--culmen-space-4);
-    padding: var(--culmen-space-6)
-      max(var(--culmen-space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-    padding-block-start: var(--culmen-drawer-space-start);
+    margin: var(--culmen-drawer-gap);
+    padding: var(--culmen-drawer-space-start) var(--culmen-drawer-space-inline)
+      calc(var(--culmen-drawer-space-end) + var(--culmen-drawer-hidden));
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 0 solid var(--culmen-drawer-border);
@@ -36,7 +45,6 @@
 
     &:popover-open {
       position: fixed;
-      margin: 0;
       max-inline-size: none;
       max-block-size: none;
     }
@@ -57,7 +65,7 @@
     &[data-side="left"],
     &[data-side="right"] {
       inline-size: min(var(--culmen-drawer-size), 100% - var(--culmen-space-12));
-      block-size: 100%;
+      block-size: calc(100% - 2 * var(--culmen-drawer-gap));
     }
 
     &[data-side="top"],
@@ -71,7 +79,7 @@
     }
 
     &:not([data-side="top"]) {
-      padding-block-end: max(var(--culmen-space-6), env(safe-area-inset-bottom, 0px));
+      --culmen-drawer-space-end: max(var(--culmen-space-6), env(safe-area-inset-bottom, 0px));
     }
 
     &[data-side="right"] {
@@ -96,6 +104,41 @@
       border-radius: 0 0 var(--culmen-radius-control) var(--culmen-radius-control);
     }
 
+    &[data-size="sm"] {
+      --culmen-drawer-size: 20rem;
+    }
+
+    &[data-size="lg"] {
+      --culmen-drawer-size: 44rem;
+    }
+
+    @media (min-width: 40rem) {
+      &:is([data-side="left"], [data-side="right"]):not([data-size="full"]) {
+        --culmen-drawer-gap: var(--culmen-space-2);
+
+        border-width: var(--culmen-border-width-hairline);
+        border-radius: var(--culmen-radius-control);
+
+        &:focus-visible {
+          outline-offset: 0;
+
+          & > :is(.culmen-drawer__header, .culmen-drawer__title, .culmen-drawer__footer) {
+            box-shadow: none;
+          }
+        }
+      }
+    }
+
+    &[data-side][data-size="full"] {
+      --culmen-drawer-gap: 0rem !important;
+
+      inline-size: 100%;
+      block-size: 100% !important;
+      max-block-size: none;
+      border-width: 0;
+      border-radius: 0;
+    }
+
     &[data-starting-style],
     &[data-ending-style] {
       opacity: 0;
@@ -113,11 +156,11 @@
       }
 
       &[data-side="right"]:is([data-starting-style], [data-ending-style]) {
-        translate: 100% 0;
+        translate: calc(100% + var(--culmen-drawer-gap)) 0;
       }
 
       &[data-side="left"]:is([data-starting-style], [data-ending-style]) {
-        translate: -100% 0;
+        translate: calc(-100% - var(--culmen-drawer-gap)) 0;
       }
 
       &[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
@@ -194,6 +237,116 @@
     }
   }
 
+  .culmen-drawer__header {
+    container-type: inline-size;
+    margin-block-start: calc(-1 * var(--culmen-drawer-space-start));
+    margin-inline: calc(-1 * var(--culmen-drawer-space-inline));
+    border-block-end: var(--culmen-border-width-hairline) solid var(--culmen-drawer-border);
+    background: var(--culmen-drawer-bg);
+  }
+
+  .culmen-drawer__bar {
+    display: flex;
+    align-items: start;
+    gap: var(--culmen-space-1);
+    padding-block: calc(var(--culmen-drawer-space-start) - var(--culmen-space-2))
+      var(--culmen-space-3);
+    padding-inline: var(--culmen-drawer-space-inline)
+      calc(var(--culmen-drawer-space-inline) - var(--culmen-space-2));
+  }
+
+  .culmen-drawer__handle + .culmen-drawer__header > .culmen-drawer__bar {
+    padding-block-start: var(--culmen-drawer-space-start);
+  }
+
+  .culmen-drawer__heading {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: var(--culmen-space-1);
+    padding-inline-end: var(--culmen-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-drawer__actions {
+    display: flex;
+    flex: none;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-button.culmen-drawer__more {
+    display: none;
+  }
+
+  @container (inline-size < 23rem) {
+    .culmen-drawer__actions[data-collapsible] {
+      & > .culmen-button.culmen-drawer__action {
+        display: none;
+      }
+
+      & > .culmen-button.culmen-drawer__more {
+        display: inline-flex;
+      }
+    }
+  }
+
+  @container (inline-size < 30rem) {
+    .culmen-drawer__actions[data-collapsible="early"] {
+      & > .culmen-button.culmen-drawer__action {
+        display: none;
+      }
+
+      & > .culmen-button.culmen-drawer__more {
+        display: inline-flex;
+      }
+    }
+  }
+
+  .culmen-drawer:focus-visible > :is(.culmen-drawer__header, .culmen-drawer__title) {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    box-shadow:
+      inset var(--culmen-focus-ring-width) 0 var(--culmen-color-focus-ring),
+      inset calc(-1 * var(--culmen-focus-ring-width)) 0 var(--culmen-color-focus-ring),
+      inset 0 var(--culmen-focus-ring-width) var(--culmen-color-focus-ring);
+  }
+
+  .culmen-drawer:focus-visible > .culmen-drawer__footer {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+    box-shadow:
+      inset var(--culmen-focus-ring-width) 0 var(--culmen-color-focus-ring),
+      inset calc(-1 * var(--culmen-focus-ring-width)) 0 var(--culmen-color-focus-ring),
+      inset 0 calc(-1 * var(--culmen-focus-ring-width)) var(--culmen-color-focus-ring);
+  }
+
+  .culmen-drawer__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--culmen-space-2);
+    margin-block: auto calc(-1 * var(--culmen-drawer-space-end));
+    margin-inline: calc(-1 * var(--culmen-drawer-space-inline));
+    padding-block: var(--culmen-space-3)
+      calc(var(--culmen-drawer-space-end) - var(--culmen-space-3));
+    padding-inline: var(--culmen-drawer-space-inline);
+    border-block-start: var(--culmen-border-width-hairline) solid var(--culmen-drawer-border);
+    background: var(--culmen-drawer-bg);
+  }
+
+  .culmen-drawer > form:has(> .culmen-drawer__footer) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--culmen-space-4);
+  }
+
+  @media (max-width: 40rem) {
+    .culmen-drawer:is([data-side="left"], [data-side="right"]):not([data-size="full"])
+      .culmen-drawer__expand {
+      display: none;
+    }
+  }
+
   .culmen-drawer__title {
     margin: 0;
     font-family: var(--culmen-font-family-heading);
@@ -211,8 +364,8 @@
     .culmen-drawer > .culmen-drawer__title {
       position: sticky;
       z-index: 1;
-      margin-inline: calc(-1 * var(--culmen-space-6));
-      padding-inline: var(--culmen-space-6);
+      margin-inline: calc(-1 * var(--culmen-drawer-space-inline));
+      padding-inline: var(--culmen-drawer-space-inline);
       background: var(--culmen-drawer-bg);
     }
 
@@ -232,8 +385,24 @@
       pointer-events: none;
     }
 
+    .culmen-drawer__header {
+      position: sticky;
+      inset-block-start: calc(-1 * var(--culmen-drawer-space-start));
+      z-index: 1;
+    }
+
+    .culmen-drawer__footer {
+      position: sticky;
+      inset-block-end: calc(-1 * var(--culmen-drawer-space-end));
+      z-index: 1;
+    }
+
     .culmen-drawer
-      :is(a, button, input, select, textarea, [tabindex]):not(.culmen-drawer__title *) {
+      :is(a, button, input, select, textarea, [tabindex]):not(
+        .culmen-drawer__title *,
+        .culmen-drawer__header *,
+        .culmen-drawer__footer *
+      ) {
       scroll-margin-block: 5rem;
     }
   }

@@ -1,6 +1,7 @@
 import { sourceOf } from "@ui-sdk/core";
 import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 
+export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
 export { closeTab } from "./tab-close.ts";
 
 if (typeof document !== "undefined") sourceOf();
