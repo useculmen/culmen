@@ -9,6 +9,7 @@ import { commands, server, userEvent } from "vitest/browser";
 export interface DatePickerContract extends FieldContract, SpecProps<typeof spec> {
   placeholder?: string;
   name?: string;
+  min?: string;
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
@@ -133,6 +134,61 @@ export function describeDatePicker(render: Render<DatePickerContract>, { scripte
       await userEvent.type(input, "10/14/2026{Enter}");
       await expect.poll(message).toBe(false);
       expect(input.hasAttribute("aria-invalid")).toBe(false);
+    });
+
+    test.each([
+      ["without a name", {}, ""],
+      ["with a name", { name: "due" }, ""],
+      ["with a first date", { defaultValue: "2026-10-14" }, "10/14/2026"],
+      ["with a date the app holds", { value: "2026-10-14" }, "10/14/2026"],
+    ])("a form reset takes away the text and its message %s", async (_name, props, text) => {
+      const form = document.body.appendChild(document.createElement("form"));
+      const onValueChange = vi.fn();
+      const { input } = mount({ ...props, onValueChange }, form);
+      await userEvent.fill(input, "someday");
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => form.textContent).toContain("Enter a valid date.");
+      form.reset();
+      await expect.poll(() => input.value).toBe(text);
+      await expect.poll(() => form.textContent).not.toContain("Enter a valid date.");
+      expect(input.hasAttribute("aria-invalid")).toBe(false);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    test("a form reset goes back to a first date before the earliest one", async () => {
+      const form = document.body.appendChild(document.createElement("form"));
+      const onValueChange = vi.fn();
+      const { input } = mount(
+        { defaultValue: "2026-10-01", min: "2026-10-09", onValueChange },
+        form,
+      );
+      form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(input.value).toBe("10/01/2026");
+      expect(onValueChange).not.toHaveBeenCalled();
+      await userEvent.fill(input, "10/20/2026");
+      await userEvent.tab();
+      form.reset();
+      await expect
+        .poll(() => onValueChange.mock.calls.map(([value]) => value))
+        .toEqual(["2026-10-20", "2026-10-01"]);
+      expect(input.value).toBe("10/01/2026");
+      await userEvent.fill(input, "10/02/2026");
+      await userEvent.tab();
+      await expect.poll(() => form.textContent).toContain("Enter a valid date.");
+    });
+
+    test("a form reset goes back to the first date and reports it once", async () => {
+      const form = document.body.appendChild(document.createElement("form"));
+      const onValueChange = vi.fn();
+      const { input } = mount({ defaultValue: "2026-10-14", onValueChange }, form);
+      await userEvent.fill(input, "11/03/2026");
+      await userEvent.tab();
+      form.reset();
+      await expect
+        .poll(() => onValueChange.mock.calls.map(([value]) => value))
+        .toEqual(["2026-11-03", "2026-10-14"]);
+      expect(input.value).toBe("10/14/2026");
     });
 
     test("closes with Escape without choosing and returns focus", async () => {

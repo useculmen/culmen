@@ -38,7 +38,7 @@ export function DatePicker({
   onMonthChange,
   ...rest
 }: DatePickerProps) {
-  const problem = useDateProblem(error);
+  const problem = useDateProblem(error, value === undefined ? defaultValue : value);
   return (
     <Field
       className={className}
@@ -52,10 +52,10 @@ export function DatePicker({
       {(control) => (
         <UiDatePicker
           ref={problem.watch}
+          controller={problem.controller}
           {...defined({
             name,
-            min,
-            max,
+            ...(problem.isUnlimited ? {} : { min, max }),
             locale,
             weekStartsOn,
             today,
@@ -72,9 +72,10 @@ export function DatePicker({
           disabled={disabled}
           onOpenChange={(next, details) => onOpenChange?.(next, attributeChange(details))}
           onMonthChange={(next, details) => onMonthChange?.(next, attributeChange(details))}
-          onValueChange={(next, details) =>
-            onValueChange?.(next as string | null, attributeChange(details))
-          }
+          onValueChange={(next, details) => {
+            if (!problem.isResetting())
+              onValueChange?.(next as string | null, attributeChange(details));
+          }}
         >
           <DatePickerInput {...rest} {...control} className="culmen-date-picker__input" />
           <CalendarPopup
