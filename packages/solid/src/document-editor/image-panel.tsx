@@ -1,6 +1,7 @@
 import { createEffect, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { documentEditorMessages } from "@culmen/core";
 import type { DocumentImage } from "@culmen/core/engines/document";
+import { createImageUpload } from "@culmen/core/engines/document-session";
 import { Button } from "../button/button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { TextField } from "../text-field/text-field.tsx";
@@ -24,17 +25,14 @@ function ImageForm(props: ImagePanelProps) {
   const [problem, setProblem] = createSignal<Problem>();
   const [isUploading, setUploading] = createSignal(false);
   let picker!: HTMLInputElement;
-  let upload: symbol | undefined;
+  const upload = createImageUpload();
 
-  const leave = () => {
-    upload = undefined;
-  };
-  onCleanup(leave);
+  onCleanup(upload.leave);
   createEffect(
     () => props.open,
     (open) => {
       if (open) return;
-      leave();
+      upload.leave();
       setUploading(false);
     },
   );
@@ -47,11 +45,11 @@ function ImageForm(props: ImagePanelProps) {
       if (!onApply({ src: address(), alt }, event)) setProblem("documentEditor.badImage");
       return;
     }
-    const mine = (upload = Symbol());
     setUploading(true);
-    const src = await onUpload(chosen).catch(() => null);
-    if (upload !== mine) return;
+    const sent = await upload.send(chosen, onUpload);
+    if (!sent) return;
     setUploading(false);
+    const { src } = sent;
     if (src === null || !onApply({ src, alt }, event)) setProblem("documentEditor.failedImage");
   };
 

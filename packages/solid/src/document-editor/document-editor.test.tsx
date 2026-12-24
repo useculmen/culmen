@@ -4,8 +4,9 @@ import {
   type DocumentEditorContract,
 } from "@culmen/conformance/document-editor";
 import { render } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
-import { DocumentEditor } from "./document-editor.tsx";
+import { createSignal, createStore, flush } from "solid-js";
+import { expect, onTestFinished, test } from "vitest";
+import { DocumentEditor, type DocumentChange } from "./document-editor.tsx";
 
 describeDocumentEditor(
   (props, container) => render(() => <DocumentEditor {...props} />, container),
@@ -22,3 +23,37 @@ describeDocumentEditor(
     };
   },
 );
+
+const change = (id: string, before: string): DocumentChange => ({
+  id,
+  before,
+  after: "New",
+  by: { kind: "agent", id: "planner" },
+});
+
+test("shows a change that the app adds in place", () => {
+  const [draft, setDraft] = createStore({ changes: [change("one", "First")] });
+  const host = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => (
+      <DocumentEditor
+        aria-label="Notes"
+        value={"First\n\nSecond\n"}
+        changes={draft.changes}
+        onKeep={() => {}}
+      />
+    ),
+    host,
+  );
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  flush();
+  expect(host.textContent).toContain("Change 1 of 1");
+  setDraft((next) => {
+    next.changes.push(change("two", "Second"));
+  });
+  flush();
+  expect(host.textContent).toContain("Change 1 of 2");
+});

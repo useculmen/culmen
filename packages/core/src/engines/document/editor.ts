@@ -432,9 +432,16 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     view.dispatch(tr.setMeta(givenMeta, true).setMeta("addToHistory", false));
   };
 
+  const applyWaiting = () => {
+    if (waiting === undefined) return;
+    const next = waiting;
+    waiting = undefined;
+    apply(next);
+  };
+
   const startDoc = readDocument(options.value);
 
-  const view: EditorView = new EditorView(
+  let view: EditorView = new EditorView(
     { mount: options.field },
     {
       state: EditorState.create({
@@ -551,23 +558,24 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     },
   );
 
-  const listening = new AbortController();
-  for (const type of ["keydown", "beforeinput", "paste", "cut", "drop", "pointerdown"])
-    view.dom.addEventListener(type, (event) => (lastEvent = event), {
-      capture: true,
-      signal: listening.signal,
-    });
-  view.dom.addEventListener(
-    "compositionend",
-    () =>
-      setTimeout(() => {
-        if (waiting === undefined || view.isDestroyed) return;
-        const next = waiting;
-        waiting = undefined;
-        apply(next);
-      }),
-    { signal: listening.signal },
-  );
+  const listen = () => {
+    const listening = new AbortController();
+    for (const type of ["keydown", "beforeinput", "paste", "cut", "drop", "pointerdown"])
+      view.dom.addEventListener(type, (event) => (lastEvent = event), {
+        capture: true,
+        signal: listening.signal,
+      });
+    view.dom.addEventListener(
+      "compositionend",
+      () =>
+        setTimeout(() => {
+          if (!view.isDestroyed) applyWaiting();
+        }),
+      { signal: listening.signal },
+    );
+    return listening;
+  };
+  let listening = listen();
 
   const press = (reason: DocumentChangeReason, event: Event | undefined) => (tr: Transaction) =>
     view.dispatch(tr.setMeta(pressMeta, { reason, event }));
@@ -705,6 +713,12 @@ export const createDocumentEditor = (options: DocumentEditorOptions): DocumentEd
     destroy: () => {
       listening.abort();
       view.destroy();
+    },
+    restore: () => {
+      if (!view.isDestroyed) return;
+      view = new EditorView({ mount: options.field }, view.props);
+      listening = listen();
+      applyWaiting();
     },
   };
 };

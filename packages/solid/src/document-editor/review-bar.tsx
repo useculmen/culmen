@@ -1,19 +1,14 @@
 import { Show } from "solid-js";
 import { documentEditorMessages } from "@culmen/core";
-import type { DocumentChange } from "@culmen/core/engines/document";
+import type { DocumentReview } from "@culmen/core/engines/document-session";
 import { chevronDownIcon, chevronUpIcon } from "@culmen/icons";
 import { Button } from "../button/button.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
 
-export interface ReviewBarProps {
-  change: DocumentChange;
-  index: number;
-  total: number;
+export interface ReviewBarProps extends DocumentReview {
   isReady: boolean;
-  isPlaced: boolean;
-  hasPlaced: boolean;
   onStep: (by: -1 | 1) => void;
   onKeep: ((all: boolean, event: Event) => void) | undefined;
   onUndo: ((all: boolean, event: Event) => void) | undefined;

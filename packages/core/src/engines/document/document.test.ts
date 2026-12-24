@@ -154,7 +154,9 @@ test("nothing outside this folder imports ProseMirror or loads this engine at on
       const code = readFileSync(join(packages, file), "utf8");
       return (
         code.includes("prosemirror-") ||
-        /^(?:import|export) (?!type )[^;]*from "[^"]*engines\/document[^"]*"/m.test(code)
+        /^(?:import|export) (?!type )[^;]*from "[^"]*(?:engines|\.\.)\/document(?:\/[^"]*)?"/m.test(
+          code,
+        )
       );
     });
   expect(eager).toEqual([]);
