@@ -1,7 +1,9 @@
 import type { RunRow, RunTimelineRow } from "@culmen/core";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
+import { Listbox } from "./listbox/listbox.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { Message } from "./message/message.tsx";
@@ -10,11 +12,16 @@ import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
 import { componentsDrawn, settle } from "./story-support/drawn.ts";
 import { mountWith } from "./story-support/mount.tsx";
+import { TagsInput } from "./tags-input/tags-input.tsx";
+import { Timeline } from "./timeline/timeline.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
 import type { TreeItemData } from "./tree/types.ts";
+import { VirtualList } from "./virtual-list/virtual-list.tsx";
+import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
+import "@culmen/css/virtual-list.css";
 import "@culmen/tokens/theme.css";
 
 let host: HTMLElement;
@@ -162,4 +169,56 @@ test("PromptInput draws nothing inside it for a letter", async () => {
   );
   expect(timesDrawn(drawn, "PromptInput")).toEqual([1]);
   expect(next).toEqual(["PromptInput"]);
+});
+
+const choices = () => ten.map((index) => ({ value: `${index}`, label: `Choice ${index}` }));
+
+test("Listbox draws no option for equal items", async () => {
+  const set = await show(choices(), (items) => (
+    <Listbox label="Choice" items={items} onValueChange={() => {}} />
+  ));
+  expect(timesDrawn(await set(choices()), "Option", "ListboxItem")).toEqual([0, 0]);
+});
+
+test("TagsInput draws only the tag that is new", async () => {
+  const set = await show(["Red", "Green"], (value) => (
+    <TagsInput label="Colors" value={value} onValueChange={() => {}} />
+  ));
+  expect(timesDrawn(await set(["Red", "Green"]), "TagsInput", "Tag")).toEqual([1, 0]);
+  expect(timesDrawn(await set(["Red", "Green", "Blue"]), "Tag")).toEqual([1]);
+});
+
+const events = (last: string) =>
+  ten.map((index) => ({
+    id: `${index}`,
+    time: `2026-01-01T0${index}:00:00Z`,
+    title: index === 9 ? last : `Event ${index}`,
+  }));
+
+test("Timeline draws only the event that changed", async () => {
+  const set = await show(events("Paid"), (items) => <Timeline events={items} />);
+  expect(timesDrawn(await set(events("Paid")), "Timeline", "EventRow")).toEqual([1, 0]);
+  expect(timesDrawn(await set(events("Refunded")), "EventRow")).toEqual([1]);
+});
+
+test("ColorPicker draws its open panel for a new color and not the popup around it", async () => {
+  const set = await show("#0ea5e9", (value) => (
+    <ColorPicker label="Color" value={value} onValueChange={() => {}} />
+  ));
+  host.querySelector("button")!.click();
+  await expect.poll(() => document.querySelector(".culmen-color-picker__panel")).not.toBeNull();
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await set("#16a34a");
+  expect(timesDrawn(drawn, "ColorPopup", "Picker")).toEqual([0, 1]);
+});
+
+test("VirtualList draws the rows that scroll into view and the row that is now first", async () => {
+  await show(messages, (items) => (
+    <VirtualList aria-label="Log" items={items} itemKey={keyOf} estimateSize={40} overscan={0}>
+      {({ text }) => <div style={{ blockSize: 40 }}>{text}</div>}
+    </VirtualList>
+  ));
+  const list = host.querySelector<HTMLElement>(".culmen-virtual-list")!;
+  const drawn = await componentsDrawn(() => list.scrollBy({ top: 80, behavior: "instant" }));
+  expect(timesDrawn(drawn, "VirtualList", "ListRow", "RowContent")).toEqual([1, 3, 2]);
 });

@@ -108,9 +108,11 @@ export function describeSignaturePad(render: Render, { scripted = true } = {}) {
       const onValueChange = vi.fn();
       mount({ onValueChange });
       send("pointerdown", 0.25);
+      const line = ink().innerHTML;
       send("pointerdown", 0.9, 2);
       send("pointermove", 0.95, 2);
       send("pointerup", 0.95, 2);
+      expect(ink().innerHTML).toBe(line);
       expect(onValueChange).not.toHaveBeenCalled();
       send("pointermove", 0.5);
       send("pointercancel", 0.5);

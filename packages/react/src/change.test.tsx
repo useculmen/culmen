@@ -5,6 +5,7 @@ import {
   pressTargets,
   shownState,
 } from "@culmen/conformance/change";
+import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
 import { changeAs, type ChangeDetails } from "@culmen/core";
 import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -13,13 +14,17 @@ import { userEvent } from "vitest/browser";
 import { Accordion } from "./accordion/index.ts";
 import { AlertDialog } from "./alert-dialog/index.ts";
 import { Autocomplete } from "./autocomplete/autocomplete.tsx";
+import { Carousel } from "./carousel/index.ts";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
+import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { Dialog } from "./dialog/index.ts";
 import { Drawer } from "./drawer/index.ts";
+import { ImageCropper } from "./image-cropper/image-cropper.tsx";
+import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
 import { MessageVersions } from "./message-versions/message-versions.tsx";
@@ -31,6 +36,7 @@ import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { Rating } from "./rating/rating.tsx";
+import { SignaturePad } from "./signature-pad/signature-pad.tsx";
 import { Slider } from "./slider/slider.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { Popover } from "./popover/index.ts";
@@ -44,6 +50,7 @@ import { Select } from "./select/select.tsx";
 import { mount } from "./story-support/mount.tsx";
 import { Switch } from "./switch/switch.tsx";
 import { Tabs } from "./tabs/index.ts";
+import { TagsInput } from "./tags-input/tags-input.tsx";
 import { TextArea } from "./text-area/text-area.tsx";
 import { TextField } from "./text-field/text-field.tsx";
 import { ToggleGroup } from "./toggle-group/toggle-group.tsx";
@@ -326,6 +333,30 @@ start();`)}
     )),
   },
   {
+    name: "Carousel",
+    reason: "next-press",
+    source: "mouse",
+    act: pressLastButton,
+    press: pressTargets.button,
+    shown: (container) =>
+      container.querySelector("[role=tab]:last-child")!.getAttribute("aria-selected"),
+    ...view((change) => (
+      <Carousel.Root aria-label="Places" onPageChange={change}>
+        <Carousel.Viewport>
+          <Carousel.Content>
+            <Carousel.Item style={{ inlineSize: "100%" }}>Coast</Carousel.Item>
+            <Carousel.Item style={{ inlineSize: "100%" }}>Forest</Carousel.Item>
+          </Carousel.Content>
+        </Carousel.Viewport>
+        <Carousel.Indicators aria-label="Choose a place">
+          <Carousel.Indicator aria-label="Coast">1</Carousel.Indicator>
+          <Carousel.Indicator aria-label="Forest">2</Carousel.Indicator>
+        </Carousel.Indicators>
+        <Carousel.Next />
+      </Carousel.Root>
+    )),
+  },
+  {
     name: "Checkbox",
     ...pressed,
     ...view((change) => <Checkbox onCheckedChange={change}>Agree</Checkbox>),
@@ -464,6 +495,15 @@ start();`)}
     )),
   },
   {
+    name: "TagsInput",
+    reason: "remove-press",
+    source: "mouse",
+    act: pressLastButton,
+    shown: text,
+    press: pressTargets.button,
+    ...view((change) => <TagsInput label="Tags" defaultValue={["css"]} onValueChange={change} />),
+  },
+  {
     name: "TextArea",
     ...typed,
     ...view((change) => <TextArea label="Notes" defaultValue="Ada" onValueChange={change} />),
@@ -547,6 +587,50 @@ start();`)}
     ...view((change) => <PasswordField label="Password" onVisibleChange={change} />),
   },
   {
+    name: "ImageCropper",
+    reason: "zoom-input",
+    source: "keyboard",
+    act: async (container) => {
+      await expect.poll(() => container.querySelector("[data-loading]")).toBeNull();
+      container.querySelector("input")!.focus();
+      await userEvent.keyboard("{End}");
+    },
+    shown: (container) => container.querySelector("input")!.value,
+    ...view((change) => (
+      <ImageCropper
+        label="Photo"
+        src={cropperPicture}
+        alt="Mountains"
+        defaultCrop={{ x: 0, y: 0, width: 600, height: 400 }}
+        onCropChange={change}
+      />
+    )),
+  },
+  {
+    name: "InlineEdit",
+    reason: "enter-key",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.click(container.querySelector("button")!);
+      await userEvent.keyboard("Atlas{Enter}");
+    },
+    shown: text,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onValueChange={change} />
+    )),
+  },
+  {
+    name: "InlineEdit opening",
+    reason: "trigger-press",
+    source: "mouse",
+    act: (container) => userEvent.click(container.querySelector("button")!),
+    shown: (container) => container.querySelector("input") !== null,
+    press: pressTargets.button,
+    ...view((change) => (
+      <InlineEdit label="project name" defaultValue="Apollo" onEditingChange={change} />
+    )),
+  },
+  {
     name: "InputGroup",
     ...typed,
     ...view((change) => <InputGroup label="Site" defaultValue="ada" onValueChange={change} />),
@@ -555,6 +639,23 @@ start();`)}
     name: "OtpField",
     ...typed,
     ...view((change) => <OtpField label="Code" defaultValue="1" onValueChange={change} />),
+  },
+  {
+    name: "SignaturePad",
+    reason: "input-change",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLInputElement>(".culmen-signature-pad__text")!.focus();
+      await userEvent.keyboard("{End}!");
+    },
+    shown: value,
+    ...view((change) => (
+      <SignaturePad
+        label="Signature"
+        defaultValue={{ type: "typed", text: "Ada" }}
+        onValueChange={change}
+      />
+    )),
   },
   {
     name: "Slider",
@@ -573,6 +674,19 @@ start();`)}
     ...typed,
     ...view((change) => (
       <Autocomplete label="Role" items={items} defaultValue="View" onValueChange={change} />
+    )),
+  },
+  {
+    name: "ColorPicker",
+    reason: "input-commit",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.clear(container.querySelector("input")!);
+      await userEvent.keyboard("red{Enter}");
+    },
+    shown: value,
+    ...view((change) => (
+      <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
     )),
   },
   {
@@ -831,6 +945,22 @@ test("an agent's choice in a Select says which agent made it", async () => {
   changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
   await expect.poll(() => seen.length).toBe(1);
   expect(seen[0]).toMatchObject({ source: "agent", agentId: "a1" });
+  dispose();
+  container.remove();
+});
+
+test("an agent's choice in a Listbox says which agent made it", () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const seen = vi.fn();
+  const dispose = mount(
+    <Listbox label="Role" items={items} onValueChange={(_, details) => seen(details)} />,
+    container,
+  );
+  const option = container.querySelector<HTMLElement>('[role="option"]')!;
+  changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
+  expect(seen).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ source: "agent", agentId: "a1" }),
+  );
   dispose();
   container.remove();
 });

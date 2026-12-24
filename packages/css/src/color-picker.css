@@ -190,6 +190,7 @@
     box-sizing: border-box;
     inline-size: 1.25rem;
     block-size: 1.25rem;
+    margin: -0.625rem;
     border: 0.1875rem solid var(--culmen-color-bg-surface);
     border-radius: 50%;
     background: var(--color-picker-color);
@@ -202,6 +203,10 @@
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: var(--culmen-focus-ring-offset);
     }
+  }
+
+  .culmen-color-picker__slider > .culmen-color-picker__thumb {
+    inset-block-start: 50%;
   }
 
   .culmen-color-picker__screen[data-unsupported] {
