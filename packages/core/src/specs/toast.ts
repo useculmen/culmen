@@ -9,6 +9,7 @@ export default defineSpec({
     "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
   behavior: [
     "A decorative icon leads each toast: info for default and info, success, warning, error, and a spinner while loading.",
+    "Toasts at the bottom of the screen move above the footer of an open Drawer, so they never cover its buttons.",
     "Scripted bindings keep error toasts and toasts with an action until they are dismissed, unless given a duration.",
     "Scripted bindings run the newest action made with undoAction when the person presses the undo keys outside a text field.",
     "Scripted bindings stack newer toasts in front of older ones and expand the stack into a list while the pointer or keyboard focus is in it or when expanded is set. Without them the toasts show as a list.",
