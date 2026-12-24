@@ -1,6 +1,15 @@
 import type { DataTableSort } from "../../data-table.ts";
 import { matchesFilters } from "../../filter.ts";
-import type { CellEdit, EditResult, GridGroup, GridOrder, GridRow, RowSource } from "./source.ts";
+import type {
+  CellEdit,
+  EditResult,
+  GridGroup,
+  GridOrder,
+  GridPage,
+  GridQuery,
+  GridRow,
+  RowSource,
+} from "./source.ts";
 
 export interface MemoryRowsOptions<T extends object> {
   rows: readonly T[];
@@ -8,6 +17,11 @@ export interface MemoryRowsOptions<T extends object> {
   getValue?: (row: T, key: string) => unknown;
   setValue?: (row: T, key: string, value: unknown) => T;
   validate?: (edit: CellEdit, row: T) => string | undefined;
+}
+
+export interface MemoryRows<T extends object> extends Required<RowSource<T>> {
+  query: (query: GridQuery, signal?: AbortSignal) => GridPage<T>;
+  get: (ids: readonly string[], signal?: AbortSignal) => readonly GridRow<T>[];
 }
 
 interface Found {
@@ -26,9 +40,7 @@ const compare = (a: unknown, b: unknown) =>
     ? Number(a) - Number(b)
     : text.compare(String(a), String(b));
 
-export function createMemoryRows<T extends object>(
-  options: MemoryRowsOptions<T>,
-): Required<RowSource<T>> {
+export function createMemoryRows<T extends object>(options: MemoryRowsOptions<T>): MemoryRows<T> {
   const getValue =
     options.getValue ?? ((row: T, key: string) => (row as Record<string, unknown>)[key]);
   const setValue =

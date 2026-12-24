@@ -49,13 +49,14 @@ export const writeToRows =
         value,
         expected,
         version,
+        by,
       }): CellEdit | Exclude<WriteResult, { status: "saved" }> => {
-        if (version !== undefined) return { rowId: target, key, value, version };
+        if (version !== undefined) return { rowId: target, key, value, version, by };
         const row = rows.get(target);
         if (!row) return { status: "rejected", message: "This row no longer exists." };
         const current = valueOf(row.data, key);
         return isSame(current, expected)
-          ? { rowId: target, key, value, version: row.version }
+          ? { rowId: target, key, value, version: row.version, by }
           : { status: "conflict", current, version: row.version };
       },
     );

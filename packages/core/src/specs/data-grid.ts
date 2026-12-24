@@ -27,6 +27,7 @@ export default defineSpec({
     "bands on a column names the headers above its own, and columns side by side with the same band share it.",
     "With isOutline the rows are a tree. The source gives each row an outline with its level, and isOpen when it has rows inside. Closing one adds its id to collapsedGroups, and the source leaves out the rows inside.",
     "href on a column makes its cells links, which open the page of a row. The links add no tab stops: Enter on the cell opens one, and F2 still edits a cell that can be edited. An address that is not safe shows as text.",
+    "Each edit that reaches commit says in by who made it, a person or an agent with its id, so a history can name them. An agent's change that a person keeps still counts as the agent's.",
     "parse on a column returns the value for a text. It throws an Error with a message for the person when it cannot, or returns undefined.",
     "width and minWidth of a column are in rem. A column without a width shares the space that is left, except when it is pinned.",
     "With onRefer and a surface name, a person can refer to the selected cells or rows. A reference holds ids, so it means the same rows after a sort or a filter, and at most 1,000 cells.",
