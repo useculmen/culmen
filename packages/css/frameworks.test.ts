@@ -30,7 +30,6 @@ const notInReact = new Set([
   "media-viewer",
   "memory-panel",
   "pagination",
-  "permission-rules",
   "pivot-table",
   "plan-review",
   "prompt-editor",
