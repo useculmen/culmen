@@ -662,6 +662,7 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
   Badge: sampleText,
   Heading: { ...sampleText, level: 3 },
   Link: { ...sampleText, href: "https://a.example/" },
+  ButtonLink: { ...sampleText, href: "https://a.example/" },
   Stack: group,
   Grid: group,
   Card: { title: "Seat", footer: "seat" },

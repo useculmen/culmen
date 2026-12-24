@@ -50,7 +50,7 @@ export default defineSpec({
     "An icon helps the label be recognized: pass startIcon, or endIcon for a menu or a next step",
   ],
   doNotUseWhen: [
-    "Navigating to another URL: use Link",
+    "Navigating to another URL: use Link, or ButtonLink when it has to look like a button",
     "Showing only an icon: use IconButton, which requires a label",
   ],
 });
