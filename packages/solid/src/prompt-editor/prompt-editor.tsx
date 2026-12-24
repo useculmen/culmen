@@ -63,11 +63,13 @@ import {
 import type spec from "@culmen/core/specs/prompt-editor";
 import {
   arrowUpIcon,
+  autoFixIcon,
   attachIcon,
   closeIcon,
   chevronDownIcon,
   stopIcon,
   typographyIcon,
+  undoIcon,
   type IconSource,
 } from "@culmen/icons";
 import { Attachments } from "../attachments/attachments.tsx";
@@ -77,6 +79,11 @@ import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
 import { VoiceInput } from "../voice-input/voice-input.tsx";
+import {
+  createImprovement,
+  type ImprovementStage,
+  type PromptImprover,
+} from "./create-improvement.ts";
 import { AddMenu } from "./add-menu.tsx";
 import type { PromptTool } from "./add-list.tsx";
 import { Button } from "../button/button.tsx";
@@ -104,7 +111,8 @@ export type PromptEditorChangeReason =
   | "suggestion"
   | "emoji"
   | "queue"
-  | "dictation";
+  | "dictation"
+  | "improve";
 
 export interface PromptSendOption {
   id: string;
@@ -137,6 +145,7 @@ export interface PromptEditorProps
   onSteer?: ((value: PromptValue, text: string) => void) | undefined;
   whileStreaming?: "queue" | "steer";
   transcribe?: ((sound: Blob, duration: number) => Promise<string>) | undefined;
+  improve?: PromptImprover | undefined;
   tools?: readonly PromptTool[];
   activeTools?: readonly string[];
   defaultActiveTools?: readonly string[];
@@ -196,6 +205,14 @@ const rule = (char: string, type: string, source: PromptOptionSource): TriggerDe
 
 const formatted =
   /<(?:b|strong|i|em|s|del|strike|code|pre|a|ul|ol|blockquote|h[1-6]|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)|font-style:\s*italic|line-through/i;
+const improvementWords = {
+  running: "promptEditor.improving",
+  done: "promptEditor.improved",
+  unchanged: "promptEditor.improveUnchanged",
+  failed: "promptEditor.improveFailed",
+} as const;
+const beforeImproving = (stage: ImprovementStage) =>
+  stage.status === "done" ? stage.before : undefined;
 
 export function PromptEditor(props: PromptEditorProps) {
   const { locale, t } = useMessages(messages);
@@ -235,6 +252,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onSteer",
     "whileStreaming",
     "transcribe",
+    "improve",
     "tools",
     "activeTools",
     "defaultActiveTools",
@@ -434,6 +452,23 @@ export function PromptEditor(props: PromptEditorProps) {
     insert("dictation", `${before}${text}${after}`, at);
   };
 
+  const improvement = createImprovement({
+    value,
+    improver: () => merged.improve,
+    write: (next) => {
+      if (merged.disabled) return false;
+      refused = false;
+      write("improve", () => controller.setValue(next as TokenInputValue));
+      const end = promptLength(next);
+      if (!refused) selected = { start: end, end };
+      return !refused;
+    },
+    onStage: (status) => setSpoken(status ? t(improvementWords[status]) : ""),
+  });
+  const improvementText = (stage: ImprovementStage) =>
+    (stage.status === "running" && stage.text) || t(improvementWords[stage.status]);
+  const improving = () => improvement.stage()?.status === "running";
+
   const history = createInputHistory<PromptValue>({
     entries: () => merged.history,
     read: () => latest,
@@ -476,6 +511,7 @@ export function PromptEditor(props: PromptEditorProps) {
         ? merged.onSteer
         : merged.onQueue;
     submit?.(current, promptToText(current));
+    improvement.end();
     setRejected(undefined);
     history.reset();
     pastes.clear();
@@ -719,6 +755,7 @@ export function PromptEditor(props: PromptEditorProps) {
         else if (canSend()) send();
         else controller.focus();
       }}
+      onCompositionStart={() => improvement.end()}
       onDragOver={(event) => {
         if (!attachable() || !event.dataTransfer?.types.includes("Files")) return;
         event.preventDefault();
@@ -787,6 +824,31 @@ export function PromptEditor(props: PromptEditorProps) {
               disabled={merged.disabled}
               onFormat={(wanted) => void format(wanted)}
             />
+          )}
+        </Show>
+        <Show when={improvement.stage()}>
+          {(stage) => (
+            <div class="culmen-prompt-editor__improvement" data-status={stage().status}>
+              <span class="culmen-prompt-editor__improvement-text">{improvementText(stage())}</span>
+              <Show when={beforeImproving(stage())}>
+                {(before) => (
+                  <Button
+                    class="culmen-prompt-editor__undo-improve"
+                    variant="ghost"
+                    size="sm"
+                    startIcon={undoIcon}
+                    disabled={merged.disabled}
+                    onClick={() => {
+                      const earlier = before() as TokenInputValue;
+                      controller.focus();
+                      write("improve", () => controller.setValue(earlier));
+                    }}
+                  >
+                    {t("promptEditor.undoImprove")}
+                  </Button>
+                )}
+              </Show>
+            </div>
           )}
         </Show>
         <Show when={merged.attachments.length > 0}>
@@ -978,6 +1040,20 @@ export function PromptEditor(props: PromptEditorProps) {
                 const at = place();
                 controller.focus();
                 write("emoji", () => controller.insert(character, { at }));
+              }}
+            />
+          </Show>
+          <Show when={merged.improve}>
+            <IconButton
+              class="culmen-prompt-editor__improve"
+              icon={improving() ? stopIcon : autoFixIcon}
+              aria-label={t(improving() ? "promptEditor.stopImproving" : "promptEditor.improve")}
+              aria-disabled={improving() || !isPromptEmpty(value()) ? undefined : "true"}
+              disabled={merged.disabled}
+              onClick={() => {
+                if (improving()) improvement.end();
+                else if (isPromptEmpty(value())) controller.focus();
+                else void improvement.start();
               }}
             />
           </Show>
