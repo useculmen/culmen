@@ -48,8 +48,10 @@ export async function playSound(
     timer = setInterval(measure, 100);
     await Promise.all([audio.play(), context.resume()]);
   } catch (error) {
-    signal.removeEventListener("abort", stop);
-    stop();
+    if (!signal.aborted) {
+      signal.removeEventListener("abort", stop);
+      stop();
+    }
     throw error;
   }
   return {

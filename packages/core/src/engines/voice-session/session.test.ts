@@ -4,6 +4,7 @@ import { speak } from "./recorded-voice.ts";
 import {
   createVoiceSession,
   type HeardMessage,
+  type VoiceCall,
   type VoiceEvent,
   type VoiceSessionOptions,
 } from "./session.ts";
@@ -295,6 +296,21 @@ test("lets go of a microphone that opens after the person stopped", async () => 
   await starting;
   expect(track.stop).toHaveBeenCalledOnce();
   expect(session.state().status).toBe("done");
+});
+
+test("closes a call that connects after the person stopped", async () => {
+  const { promise, resolve } = Promise.withResolvers<VoiceCall>();
+  const play = vi.fn<NonNullable<VoiceSessionOptions["play"]>>();
+  const connect = vi.fn(() => promise);
+  const { session, close, cut } = setup({ play, transport: { connect } });
+  const started = session.start();
+  await vi.waitFor(() => expect(connect).toHaveBeenCalled());
+  session.stop();
+  expect(close).not.toHaveBeenCalled();
+  resolve({ sound: {} as MediaStream, cut, close });
+  await started;
+  expect(close).toHaveBeenCalledOnce();
+  expect(play).not.toHaveBeenCalled();
 });
 
 test("says why it could not start, and that a connection was lost", async () => {

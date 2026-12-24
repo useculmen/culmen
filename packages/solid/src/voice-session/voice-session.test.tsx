@@ -1,6 +1,6 @@
 import "@culmen/css/voice-session.css";
 import { createWebRtcVoice } from "@culmen/core/adapters/webrtc-voice";
-import type { VoiceEvent } from "@culmen/core/engines/voice-session";
+import { playSound, type VoiceEvent } from "@culmen/core/engines/voice-session";
 import { describeVoiceSession } from "@culmen/conformance/voice-session";
 import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import { render } from "@solidjs/web";
@@ -33,6 +33,20 @@ test("ends the conversation when it is removed", async () => {
   flush();
   expect(untrack(updates)).toBeGreaterThan(0);
   expect(microphones[0]!.getTracks()[0]!.readyState).toBe("ended");
+  vi.restoreAllMocks();
+});
+
+test("closes the sound once when the person stops while it starts", async () => {
+  const close = vi.spyOn(AudioContext.prototype, "close").mockResolvedValue();
+  const controller = new AbortController();
+  const starting = playSound(
+    await createVoiceFixture().openMicrophone(),
+    () => undefined,
+    controller.signal,
+  );
+  controller.abort();
+  await expect(starting).rejects.toThrow();
+  expect(close).toHaveBeenCalledOnce();
   vi.restoreAllMocks();
 });
 
