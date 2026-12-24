@@ -8,7 +8,7 @@ import { Content, Root } from "./menu.tsx";
 import type { MenuContentProps } from "./types.ts";
 
 export interface AnchoredMenuProps extends Omit<MenuContentProps, "anchor" | "onKeyDown"> {
-  anchor: HTMLElement;
+  anchor: HTMLElement | { x: number; y: number };
   focus: MenuFocus | null;
   onClose: () => void;
 }
@@ -17,7 +17,7 @@ export function AnchoredMenu({
   anchor,
   focus,
   onClose,
-  finalFocus = () => anchor,
+  finalFocus = () => (anchor instanceof HTMLElement ? anchor : null),
   ...rest
 }: AnchoredMenuProps) {
   const [controller] = useState(() => createMenuController());

@@ -4,6 +4,7 @@ export * from "./contract.ts";
 export * from "./edit.ts";
 export * from "./history.ts";
 export * from "./links.ts";
+export * from "./menu.ts";
 export * from "./place.ts";
 export * from "./undo.ts";
 export { sameValue } from "../../same-value.ts";
