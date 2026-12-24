@@ -274,6 +274,20 @@ const patient = (project: TestProjectInlineConfiguration): TestProjectInlineConf
   test: { ...project.test, expect: { poll: { timeout: 5000 } } },
 });
 
+const perfProject = (name: string) => ({
+  name,
+  include: ["src/**/*.perf.test.tsx"],
+  sequence: { groupOrder: 1 },
+  retry: 2,
+  browser: {
+    ...browser(),
+    provider: playwright({
+      launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] },
+    }),
+    instances: [{ browser: "chromium" as const }],
+  },
+});
+
 export default defineConfig({
   test: {
     projects: [
@@ -314,19 +328,7 @@ export default defineConfig({
         root: "packages/solid",
         optimizeDeps,
         plugins: [solid(), direct],
-        test: {
-          name: "perf",
-          include: ["src/**/*.perf.test.tsx"],
-          sequence: { groupOrder: 1 },
-          retry: 2,
-          browser: {
-            ...browser(),
-            provider: playwright({
-              launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] },
-            }),
-            instances: [{ browser: "chromium" as const }],
-          },
-        },
+        test: perfProject("perf"),
       },
       {
         root: "packages/solid",
@@ -389,9 +391,16 @@ export default defineConfig({
           name: "react",
           setupFiles: ["src/story-support/drawn.ts"],
           include: ["src/**/*.test.tsx"],
+          exclude: [...configDefaults.exclude, "src/**/*.perf.test.tsx"],
           browser: browser(renderReactStory),
           provide: { screenshots: existsSync("/ms-playwright"), specMarkup: "" },
         },
+      },
+      {
+        root: "packages/react",
+        optimizeDeps: reactDeps,
+        plugins: [direct],
+        test: perfProject("react-perf"),
       },
       {
         root: "packages/react",
