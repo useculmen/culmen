@@ -346,11 +346,13 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   };
   let focusWithin = false;
   createEffect(
-    () => active(),
-    (current) => {
+    () => [active(), windowIds()] as const,
+    ([current], last) => {
       if (!focusWithin || !current) return;
+      const preventScroll = current === last?.[0];
       queueMicrotask(() => {
-        if (document.activeElement === document.body) cell(current.task, current.column)?.focus();
+        if (document.activeElement === document.body)
+          cell(current.task, current.column)?.focus({ preventScroll });
       });
     },
   );

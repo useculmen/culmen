@@ -21,7 +21,8 @@ export const createKeptFocus = ({ element, eventOf, target }: KeptFocusOptions) 
         if (left instanceof Element && left.isConnected) last = undefined;
       }),
     restore: () => {
-      if (!last || element(last.part)?.isConnected) return;
+      const isLost = document.activeElement === document.body;
+      if (!last || (element(last.part)?.isConnected && !isLost)) return;
       const { event } = last;
       last = undefined;
       keepFocus(() => target(event));
