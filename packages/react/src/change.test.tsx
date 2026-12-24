@@ -949,6 +949,22 @@ test("an agent's choice in a Select says which agent made it", async () => {
   container.remove();
 });
 
+test("an agent's choice in a Listbox says which agent made it", () => {
+  const container = document.body.appendChild(document.createElement("main"));
+  const seen = vi.fn();
+  const dispose = mount(
+    <Listbox label="Role" items={items} onValueChange={(_, details) => seen(details)} />,
+    container,
+  );
+  const option = container.querySelector<HTMLElement>('[role="option"]')!;
+  changeAs({ source: "agent", agentId: "a1" }, () => flushSync(() => option.click()));
+  expect(seen).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ source: "agent", agentId: "a1" }),
+  );
+  dispose();
+  container.remove();
+});
+
 test("calls the app's own onChange on a Checkbox", async () => {
   const container = document.body.appendChild(document.createElement("main"));
   const onChange = vi.fn();
