@@ -1,6 +1,6 @@
 # Example apps
 
-Six whole apps built with Culmen, to run, read and copy from. They use sample data. Five are built with Solid and need no server. The help center is built with React and TanStack Start, and its pages are drawn on the server.
+Seven whole apps built with Culmen, to run, read and copy from. They use sample data. Five are built with Solid and two with React. Only the help center needs a server, because TanStack Start draws its pages there.
 
 | App                                  | What it shows                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -10,6 +10,7 @@ Six whole apps built with Culmen, to run, read and copy from. They use sample da
 | [`project-planner`](project-planner) | One project as a timeline, list, board, calendar and a view by person. A move shows which tasks follow before anything changes, and every change can be undone.                                     |
 | [`workflow-studio`](workflow-studio) | An agent workflow that people build on a canvas, test, publish and watch. Its results are tiles on a dashboard, and answers about them can add a tile.                                              |
 | [`help-center`](help-center)         | Articles with a search, a contact form that the server checks, and an assistant that streams its answers and asks before it sends anything. Built with React.                                       |
+| [`team-chat`](team-chat)             | Channels, direct messages and threads that people and agents share, with search, saved messages and what is new for you. An agent asks in the thread before it acts. Built with React.              |
 
 Run one from the root of the repository:
 
@@ -27,6 +28,7 @@ pnpm --filter operations-desk dev
 - The project planner reads and saves its tasks in `src/plan/saved.ts`. Replace those functions with calls to your server.
 - The workflow studio talks to a `Backend`, in `src/studio/backend.ts`. Your server runs the published workflow, so it goes on when nobody has the app open. The app reads the published workflow and the earlier runs, publishes, starts and stops runs, hears about each run and asks questions. A test run has `isTest`, so your server can leave out the emails. Pass `App` your own `createBackend` in `src/main.tsx`. The browser keeps the workflow and the dashboard. It does not keep the runs or the answers.
 - The help center reads its articles in `src/help/articles.server.ts`, and `src/help/assistant.server.ts` stands in for the assistant. Both run only on the server. `src/help/support.server.ts` checks a message but sends it nowhere, so send it there. The build makes `dist/client` for your file host, and `dist/server/server.js`, whose default export has the `fetch` function that your server calls.
+- Team chat talks to a `ChatService`, in `src/chat/service.ts`. It loads a conversation in pages, sends each change to your server, and hears what others do through `connect`. After a break in the connection, `connect` reports what the person missed. A message reported twice shows once, because the app knows it by its `id`. A change shows at once and goes back when its call rejects, and a message that did not go out can be sent again. Pass `App` your own service in `src/main.tsx`. An attached file is only kept in the browser, so upload it in `src/screens/composer.tsx`.
 
 To start an app outside this repository, copy its folder without its `src/app.test` file, and replace each `workspace:*` and `catalog:` version in `package.json` with the released one.
 
