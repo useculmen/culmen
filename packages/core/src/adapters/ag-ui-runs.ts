@@ -97,19 +97,33 @@ const requestFrom = (
     approves === undefined && (!fields || !hasFormat(fields))
       ? questionFrom(responseSchema)
       : undefined;
+  const call = toolCallId === undefined ? {} : { toolCallId };
   if (question)
-    return { kind: "question", id, title, ...question, source: { ...question.source, ...source } };
-  if (fields) return { kind: "form", id, title, fields, source };
+    return {
+      kind: "question",
+      id,
+      title,
+      ...question,
+      ...call,
+      source: { ...question.source, ...source },
+    };
+  if (fields) return { kind: "form", id, title, fields, ...call, source };
   return {
     kind: "approval",
     id,
     title,
     effect: "consequential",
-    ...(toolCallId === undefined ? {} : { toolCallId }),
+    ...call,
     ...describe?.(interrupt),
     ...(approves === undefined ? { options: [] } : {}),
     source: { ...source, ...(approves === undefined ? {} : { approves }) },
   };
+};
+
+const isGranted = (request: RunRequest, answer: Answer) => {
+  if (answer.kind === "approval") return answer.decision === "approve";
+  if (answer.kind === "form") return answer.values !== undefined;
+  return request.kind === "question" && answerValue(request, answer) !== undefined;
 };
 
 interface Activity {
@@ -291,9 +305,9 @@ export const createAgUiStream = (
         if (request.source?.threadId !== root) continue;
         if (!closed)
           report(run.id, [{ type: "request.closed", requestId: request.id, how: "withdrawn" }]);
-        const toolCallId = request.kind === "approval" ? request.toolCallId : undefined;
-        if (toolCallId === undefined || closed?.answer?.kind !== "approval") continue;
-        const status = closed.answer.decision === "approve" ? "running" : "denied";
+        const { toolCallId } = request;
+        if (toolCallId === undefined || !closed?.answer) continue;
+        const status = isGranted(request, closed.answer) ? "running" : "denied";
         const messages = runOf(run.id)!.messages;
         report(
           run.id,

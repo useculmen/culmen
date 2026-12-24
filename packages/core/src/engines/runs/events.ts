@@ -75,6 +75,7 @@ export interface QuestionRequest {
   options: readonly QuestionOption[];
   multiple?: boolean;
   other?: boolean;
+  toolCallId?: string;
   source?: RequestSource;
 }
 
@@ -83,6 +84,7 @@ export interface FormRequest {
   id: string;
   title: string;
   fields: readonly FormField[];
+  toolCallId?: string;
   source?: RequestSource;
 }
 
