@@ -62,7 +62,6 @@ export function TextArea(props: TextAreaProps) {
   );
   const text = createTextChange(merged);
   const { t } = useMessages(textAreaMessages);
-  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [typed, setTyped] = createSignal<string>();
   const [announced, setAnnounced] = createSignal("");
   let area!: HTMLTextAreaElement;
@@ -149,7 +148,11 @@ export function TextArea(props: TextAreaProps) {
             >
               {countOf(left()!)}
             </p>
-            <p class="culmen-text-area__status" role="status" ref={speaker}>
+            <p
+              class="culmen-text-area__status"
+              role="status"
+              ref={createSpeaker(() => ({ level: "quiet" }))}
+            >
               {announced()}
             </p>
           </Show>

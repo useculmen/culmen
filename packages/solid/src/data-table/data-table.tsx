@@ -29,6 +29,7 @@ import {
   type DataTableSort,
 } from "@culmen/core/data-table";
 import {
+  announce,
   createChange,
   dataTableMessages,
   keepEqual,
@@ -112,8 +113,17 @@ const placeOfRow = (_: object, index: number) => String(index);
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
   const { t } = useMessages(dataTableMessages);
-  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const [status, setStatus] = createSignal("");
+  let saidStatus = "";
+  const speaker = createSpeaker(
+    () => ({ level: "quiet" }),
+    () => {
+      const next = untrack(status);
+      if (next === saidStatus) return "";
+      saidStatus = next;
+      return next;
+    },
+  );
   const { table, control, update, change, selected } = untrack(() =>
     createDataTable<T>({
       defaultSort: props.sort === undefined ? props.defaultSort : props.sort,
@@ -329,6 +339,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     () => props.loading ?? false,
     (loading) => {
       setAnnounceLoading(loading);
+      if (loading) announce(t("dataTable.loading"), { level: "quiet", topic: setAnnounceLoading });
     },
   );
 

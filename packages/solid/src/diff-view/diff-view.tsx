@@ -117,7 +117,6 @@ const linesOf = ({ cells, parts }: { cells: readonly Cell[]; parts: DiffParts })
 
 export function DiffView(props: DiffViewProps) {
   const { t } = useMessages(diffViewMessages);
-  const speaker = createSpeaker(() => ({ level: "quiet" }));
   const merged = merge(
     { layout: "unified", words: false, fold: false, highlight: highlightCode } as const,
     props,
@@ -317,7 +316,11 @@ export function DiffView(props: DiffViewProps) {
         </code>
       </pre>
       <Show when={merged.changes}>
-        <span class="culmen-diff-view__status" role="status" ref={speaker}>
+        <span
+          class="culmen-diff-view__status"
+          role="status"
+          ref={createSpeaker(() => ({ level: "quiet" }))}
+        >
           {announcement()}
         </span>
       </Show>
