@@ -4,6 +4,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
-  "include": ["src", ".storybook", "../../vitest.config.ts"],
+  "include": ["src", ".storybook/*", "../../vitest.config.ts"],
   "exclude": ["dist"]
 }

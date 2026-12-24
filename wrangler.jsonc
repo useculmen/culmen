@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "culmen-storybook",
   "compatibility_date": "2026-12-16",
-  "assets": { "directory": "packages/solid/storybook-static" },
+  "assets": { "directory": "storybook-static" },
   "routes": [{ "pattern": "ui.veksh.com", "custom_domain": true }],
   "workers_dev": true,
   "previews": {},

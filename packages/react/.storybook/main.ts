@@ -5,7 +5,11 @@ const { previewAnnotations, storySorts, addons, core } = solid;
 
 export default {
   framework: "@storybook/react-vite",
-  stories: ["../src/**/*.stories.tsx"],
+  stories: [
+    "./getting-started.mdx",
+    "../../solid/.storybook/tokens.mdx",
+    "../src/**/*.stories.tsx",
+  ],
   previewAnnotations,
   storySorts,
   addons,

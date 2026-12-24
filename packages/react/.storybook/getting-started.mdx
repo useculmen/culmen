@@ -1,0 +1,50 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Getting started" />
+
+# Getting started
+
+Culmen for React is a set of accessible, themeable React 19 components. They look and work like the SolidJS ones, and more are on the way.
+
+`@culmen/react` is not on npm yet, so these pages are a preview. To try it in an app today, clone [the repository](https://github.com/useculmen/culmen) and add your app to the workspace.
+
+## Load the theme and a stylesheet
+
+Import the theme once, then the stylesheet of each component you use. A stylesheet already imports those of the components it renders, so `date-picker.css` also styles the Button, Calendar and Field inside it.
+
+```tsx
+import "@culmen/tokens/theme.css";
+import "@culmen/css/button.css";
+import "@culmen/css/date-picker.css";
+```
+
+## Render inside a Culmen root
+
+Components render inside an element with the `culmen` class. Put it on `<html>`, so that the page behind the components follows the color mode too. Set `data-mode` on it to fix the mode.
+
+```html
+<html class="culmen" data-mode="dark"></html>
+```
+
+## Use a component
+
+```tsx
+import { Button } from "@culmen/react/button";
+
+export const Save = () => <Button variant="outline">Save</Button>;
+```
+
+## Icons
+
+Every component that takes an icon accepts one imported from `@culmen/icons`, and an app ships only the icons it imports.
+
+```tsx
+import { approvalIcon } from "@culmen/icons";
+import { Button } from "@culmen/react/button";
+
+<Button startIcon={approvalIcon}>Allow</Button>;
+```
+
+## Find a component
+
+Each page in the sidebar says when to use the component and shows live samples, with their source in the code panel. The link in the toolbar opens the same component in the Solid Storybook.
