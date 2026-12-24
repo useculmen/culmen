@@ -54,6 +54,7 @@ const freeText = {
   listbox: ".culmen-field__label, .culmen-listbox__item",
   "live-view": ".culmen-live-view__title, .culmen-live-view__address, .culmen-live-view__status",
   "memory-panel": ".culmen-memory-panel__title, .culmen-memory-panel__text",
+  markdown: ".culmen-markdown",
   meter: ".culmen-meter__label",
   "permission-rules": ".culmen-permission-rules__rule, .culmen-permission-rules__detail",
   plan: ".culmen-plan__title, .culmen-plan__label",
@@ -61,6 +62,7 @@ const freeText = {
   progress: ".culmen-progress__label",
   question:
     ".culmen-question__prompt, .culmen-question__label, .culmen-question__detail, .culmen-question__note-label",
+  prose: ".culmen-prose",
   "radio-group": ".culmen-radio-group__label, .culmen-radio-group__text",
   "range-slider": ".culmen-range-slider__label",
   "run-timeline": ".culmen-run-timeline__title, .culmen-run-timeline__agent",
