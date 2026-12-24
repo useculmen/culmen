@@ -3,9 +3,10 @@ import { describeFlowCanvas, flowFixture } from "@culmen/conformance/flow-canvas
 import { Profiler, StrictMode, type ReactNode } from "react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { componentsDrawn } from "../story-support/drawn.ts";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { FlowCanvas } from "./flow-canvas.tsx";
-import type { Flow, FlowLink, FlowNode, FlowView } from "./types.ts";
+import type { Flow, FlowNode, FlowView } from "./types.ts";
 
 describeFlowCanvas(({ class: className, ...props }, container) =>
   mount(
@@ -120,7 +121,7 @@ test("a move updates what a node shows in place, and no other node", async () =>
   expect(drawn.mock.calls).toEqual([["new"]]);
 });
 
-test("a field on a node keeps its text and focus while the flow changes", async () => {
+test("a field on a node keeps its text and focus while a store changes the flow in place", async () => {
   const { host, change, node } = renderFlow<Flow>(flowFixture.flow, (flow) => (
     <FlowCanvas kinds={kinds} flow={flow}>
       {(shown) => <input className="note" aria-label={`Note for ${shown.id}`} />}
@@ -257,17 +258,6 @@ const point = (type: string, x: number, y: number) =>
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-const countLinks = () => {
-  const drawn = vi.fn<(id: string) => void>();
-  const links = flowFixture.flow.links.map((link) =>
-    Object.defineProperty<FlowLink>({ ...link }, "label", {
-      enumerable: true,
-      get: () => void drawn(link.id),
-    }),
-  );
-  return { drawn, flow: { nodes: flowFixture.flow.nodes, links } };
-};
-
 test("panning and zooming draw nothing again", async () => {
   const drawn = vi.fn<() => void>();
   const { host } = renderFlow(null, () => (
@@ -305,24 +295,30 @@ test("an app that holds the view draws no node and no line again on a pan", asyn
     nodes(id);
     return id;
   };
-  const { drawn, flow } = countLinks();
   const { host, now, set } = renderFlow<FlowView>({ x: 0, y: 0, zoom: 1 }, (view) => (
-    <FlowCanvas kinds={kinds} defaultFlow={flow} view={view} onViewChange={(next) => set(next)}>
+    <FlowCanvas
+      kinds={kinds}
+      defaultFlow={flowFixture.flow}
+      view={view}
+      onViewChange={(next) => set(next)}
+    >
       {content}
     </FlowCanvas>
   ));
   await nextFrame();
   nodes.mockClear();
-  drawn.mockClear();
   const surface = host.querySelector(".culmen-flow-canvas__surface")!;
   const world = host.querySelector<HTMLElement>(".culmen-flow-canvas__world")!;
   const down = () => new DOMMatrix(getComputedStyle(world).transform).f;
   const before = down();
-  surface.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 40 }));
-  await expect.poll(() => now().y).toBe(-40);
+  const drawn = await componentsDrawn(() =>
+    surface.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 40 })),
+  );
+  expect(now().y).toBe(-40);
   expect(down() - before).toBe(-40);
   expect(nodes).not.toHaveBeenCalled();
-  expect(drawn).not.toHaveBeenCalled();
+  expect(drawn).not.toContain("LinkParts");
+  expect(drawn).not.toContain("NodeParts");
 });
 
 test("moving a node draws that node once, and no line, by pointer and by key", async () => {
@@ -332,10 +328,9 @@ test("moving a node draws that node once, and no line, by pointer and by key", a
     nodes(id);
     return id;
   };
-  const { drawn, flow } = countLinks();
   const { host, node, handle } = renderFlow(null, () => (
     <Profiler id="flow" onRender={commits}>
-      <FlowCanvas kinds={kinds} defaultFlow={flow}>
+      <FlowCanvas kinds={kinds} defaultFlow={flowFixture.flow}>
         {content}
       </FlowCanvas>
     </Profiler>
@@ -347,7 +342,7 @@ test("moving a node draws that node once, and no line, by pointer and by key", a
   handle("urgent").dispatchEvent(point("pointerdown", x + 5, y + 5));
   handle("urgent").dispatchEvent(point("pointermove", x + 5, y + 25));
   await nextFrame();
-  for (const mock of [commits, nodes, drawn]) mock.mockClear();
+  for (const mock of [commits, nodes]) mock.mockClear();
   for (const by of [40, 60, 80]) {
     handle("urgent").dispatchEvent(point("pointermove", x + 5, y + 5 + by));
     await nextFrame();
@@ -355,14 +350,19 @@ test("moving a node draws that node once, and no line, by pointer and by key", a
   }
   expect(lines.size).toBe(4);
   expect(commits).not.toHaveBeenCalled();
-  handle("urgent").dispatchEvent(point("pointerup", x + 5, y + 85));
+  const dropped = await componentsDrawn(() =>
+    handle("urgent").dispatchEvent(point("pointerup", x + 5, y + 85)),
+  );
+  expect(dropped).not.toContain("LinkParts");
   await expect.poll(() => nodes.mock.calls).toEqual([["urgent"]]);
   nodes.mockClear();
   handle("team").focus();
-  await userEvent.keyboard("{Alt>}{ArrowDown}{ArrowDown}{/Alt}");
-  await expect.poll(() => node("team").style.transform).toBe("translate(640px, 48px)");
+  const pressed = await componentsDrawn(() =>
+    userEvent.keyboard("{Alt>}{ArrowDown}{ArrowDown}{/Alt}"),
+  );
+  expect(node("team").style.transform).toBe("translate(640px, 48px)");
   expect(nodes.mock.calls).toEqual([["team"], ["team"]]);
-  expect(drawn).not.toHaveBeenCalled();
+  expect(pressed).not.toContain("LinkParts");
   expect(node("urgent").style.transform).toBe("translate(320px, 160px)");
 });
 

@@ -9,14 +9,12 @@ import {
   resourceTimelineFixture,
 } from "@culmen/conformance/resource-timeline";
 import type { ScheduledEvent } from "@culmen/core/engines/time";
-import { jsxDEV } from "react/jsx-dev-runtime";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { componentsDrawn } from "../story-support/drawn.ts";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { ResourceTimeline } from "./resource-timeline.tsx";
 import type { ResourceTimelineProps, ScheduleResource } from "./types.ts";
-
-vi.mock("react/jsx-dev-runtime", { spy: true });
 
 describeResourceTimeline(({ class: className, ...props }, container) =>
   mount(
@@ -133,21 +131,8 @@ test("the form does not save a resource that is gone", async () => {
   expect(event("leave")!.getAttribute("aria-label")).toContain("Not assigned");
 });
 
-const drawn = () => {
-  const calls = vi
-    .mocked(jsxDEV)
-    .mock.calls.map(([, props]) => props as { className?: string; children?: unknown });
-  vi.mocked(jsxDEV).mockClear();
-  const names = calls.flatMap(({ className }) => className?.replace(/^culmen-[a-z-]+__/, "") ?? []);
-  return {
-    parts: [...new Set(names)].toSorted(),
-    titles: calls
-      .filter(({ className }) => className === "culmen-scheduler__title")
-      .map(({ children }) => children),
-  };
-};
-
-const eventParts = ["edge", "event", "events", "item", "title"];
+const eventsDrawn = async (change: () => unknown) =>
+  (await componentsDrawn(change)).filter((name) => ["Item", "EventButton", "Head"].includes(name));
 
 const press = (target: HTMLElement, x: number, y: number, type: string) =>
   target.dispatchEvent(
@@ -177,21 +162,20 @@ test("a move draws only the moved booking, with the pointer and with the keys", 
   named.mockClear();
   event("leave")!.focus();
   await userEvent.keyboard(" ");
-  drawn();
-  await userEvent.keyboard("{ArrowRight}");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Leave"] });
-  await userEvent.keyboard("{ArrowDown}");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Leave"] });
-  await userEvent.keyboard(" ");
-  await expect.poll(label).toContain("Chi");
-  expect(drawn().titles).toEqual([]);
+  for (const key of ["{ArrowRight}", "{ArrowDown}"])
+    expect(await eventsDrawn(() => userEvent.keyboard(key))).toEqual(["Item", "EventButton"]);
+  const stored = await eventsDrawn(() => userEvent.keyboard(" "));
+  expect(label()).toContain("Chi");
+  expect(stored).toEqual([]);
   const { x, y } = event("leave")!.getBoundingClientRect();
   const day = host.querySelector(".culmen-resource-timeline__track")!.clientWidth / 7;
-  press(event("leave")!, x + 5, y + 5, "pointerdown");
-  press(event("leave")!, x + 15, y + 5, "pointermove");
-  press(event("leave")!, x + 5 - day, y + 5, "pointermove");
-  await expect.poll(label).toContain("Wed, Mar 24");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Leave"] });
+  const dragged = await eventsDrawn(() => {
+    press(event("leave")!, x + 5, y + 5, "pointerdown");
+    press(event("leave")!, x + 15, y + 5, "pointermove");
+    press(event("leave")!, x + 5 - day, y + 5, "pointermove");
+  });
+  expect(label()).toContain("Wed, Mar 24");
+  expect(dragged).toEqual(["Item", "EventButton"]);
   expect(named).not.toHaveBeenCalled();
 });
 
@@ -199,13 +183,14 @@ test("drawing on empty time draws only the preview", async () => {
   const { host } = show({ onSlotSelect: vi.fn<() => void>() });
   const track = host.querySelectorAll<HTMLElement>(".culmen-resource-timeline__track")[3]!;
   const { x, y } = track.getBoundingClientRect();
-  drawn();
-  for (const [type, by] of [
-    ["pointerdown", 0],
-    ["pointermove", 10],
-    ["pointermove", 20],
-  ] as const)
-    press(track, x + 5 + by, y + 5, type);
-  await expect.poll(() => host.querySelector(".culmen-resource-timeline__drawn")).not.toBeNull();
-  expect(drawn()).toEqual({ parts: ["drawn"], titles: [] });
+  const drawn = await componentsDrawn(() => {
+    for (const [type, by] of [
+      ["pointerdown", 0],
+      ["pointermove", 10],
+      ["pointermove", 20],
+    ] as const)
+      press(track, x + 5 + by, y + 5, type);
+  });
+  expect(host.querySelector(".culmen-resource-timeline__drawn")).not.toBeNull();
+  expect(drawn).toEqual(["Drawn"]);
 });

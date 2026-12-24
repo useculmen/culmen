@@ -9,14 +9,12 @@ import { StrictMode, useEffect } from "react";
 import { flushSync } from "react-dom";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { jsxDEV } from "react/jsx-dev-runtime";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { componentsDrawn } from "../story-support/drawn.ts";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { Scheduler } from "./scheduler.tsx";
 import type { ScheduledEvent, SchedulerProps } from "./types.ts";
-
-vi.mock("react/jsx-dev-runtime", { spy: true });
 
 describeScheduler(({ class: className, ...props }, container) =>
   mount(<Scheduler {...schedulerFixture} {...props} className={className} />, container),
@@ -141,23 +139,8 @@ test("an event can be picked up while the app still saves another", async () => 
   await expect.poll(() => part("lunch").hasAttribute("data-moving")).toBe(true);
 });
 
-const drawn = () => {
-  const calls = vi
-    .mocked(jsxDEV)
-    .mock.calls.map(([, props]) => props as { className?: string; children?: unknown });
-  vi.mocked(jsxDEV).mockClear();
-  const names = calls.flatMap(
-    ({ className }) => className?.replace("culmen-scheduler__", "") ?? [],
-  );
-  return {
-    parts: [...new Set(names)].toSorted(),
-    titles: calls
-      .filter(({ className }) => className === "culmen-scheduler__title")
-      .map(({ children }) => children),
-  };
-};
-
-const eventParts = ["edge", "event", "events", "item", "time", "title"];
+const eventsDrawn = async (change: () => unknown) =>
+  (await componentsDrawn(change)).filter((name) => ["Item", "EventButton", "Head"].includes(name));
 
 test("a move draws only the moved event, with the pointer and with the keys", async () => {
   const { part, setEvents } = show(defaultEvents, (events) =>
@@ -166,40 +149,37 @@ test("a move draws only the moved event, with the pointer and with the keys", as
   const label = () => part("lunch").getAttribute("aria-label");
   part("lunch").focus();
   await userEvent.keyboard(" ");
-  drawn();
-  await userEvent.keyboard("{ArrowDown}");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Lunch"] });
-  await userEvent.keyboard("{ArrowRight}");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Lunch"] });
-  await userEvent.keyboard(" ");
-  await expect.poll(label).toContain("Mar 24");
-  expect(drawn().titles).toEqual([]);
+  for (const key of ["{ArrowDown}", "{ArrowRight}"])
+    expect(await eventsDrawn(() => userEvent.keyboard(key))).toEqual(["Item", "EventButton"]);
+  const stored = await eventsDrawn(() => userEvent.keyboard(" "));
+  expect(label()).toContain("Mar 24");
+  expect(stored).toEqual([]);
   expect(document.activeElement).toBe(part("lunch"));
-  drag(part("lunch"));
-  await expect.poll(label).not.toContain("12:15");
-  expect(drawn()).toEqual({ parts: eventParts, titles: ["Lunch"] });
+  const dragged = await eventsDrawn(() => drag(part("lunch")));
+  expect(label()).not.toContain("12:15");
+  expect(dragged).toEqual(["Item", "EventButton"]);
 });
 
 test("drawing on empty time draws only the preview", async () => {
   const { host } = show(defaultEvents, undefined, vi.fn<() => void>());
-  drawn();
-  drag(host.querySelectorAll<HTMLElement>(".culmen-scheduler__times .culmen-scheduler__track")[4]!);
-  await expect.poll(() => host.querySelector(".culmen-scheduler__drawn")).not.toBeNull();
-  expect(drawn()).toEqual({ parts: ["drawn"], titles: [] });
+  const track = host.querySelectorAll<HTMLElement>(
+    ".culmen-scheduler__times .culmen-scheduler__track",
+  )[4]!;
+  expect(await componentsDrawn(() => drag(track))).toEqual(["Drawn"]);
+  expect(host.querySelector(".culmen-scheduler__drawn")).not.toBeNull();
 });
 
-test("a minute that passes draws only the line of the time", () => {
-  vi.useFakeTimers({ now: Date.parse("2027-03-22T10:00Z") });
+test("a minute that passes draws only the line of the time", async () => {
+  vi.useFakeTimers({ now: Date.parse("2027-03-22T10:00Z"), toFake: ["Date", "setInterval"] });
   onTestFinished(() => void vi.useRealTimers());
   const host = document.body.appendChild(document.createElement("div"));
   onTestFinished(mount(<Scheduler defaultEvents={defaultEvents} />, host));
   const start = () =>
     host.querySelector<HTMLElement>(".culmen-scheduler__now")!.style.getPropertyValue("--start");
   const before = start();
-  drawn();
-  flushSync(() => vi.advanceTimersByTime(60_000));
+  const drawn = await componentsDrawn(() => flushSync(() => vi.advanceTimersByTime(60_000)));
   expect(start()).not.toBe(before);
-  expect(drawn()).toEqual({ parts: ["now"], titles: [] });
+  expect(drawn).toEqual(["Now"]);
 });
 
 test("a page made on another day shows the week of the reader without a warning", async () => {

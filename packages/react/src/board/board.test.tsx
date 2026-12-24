@@ -7,6 +7,7 @@ import { boardFixture, describeBoard } from "@culmen/conformance/board";
 import type { ReactNode } from "react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { componentsDrawn } from "../story-support/drawn.ts";
 import { mount, mountWith } from "../story-support/mount.tsx";
 import { Board } from "./board.tsx";
 import type { BoardCard } from "./types.ts";
@@ -87,7 +88,7 @@ test("a button on a card takes its own click", async () => {
   expect(onCardPress).not.toHaveBeenCalled();
 });
 
-test("a move draws only the moved card, also when the app builds new cards each time", async () => {
+test("a move draws only the moved card again when the app builds new cards each time", async () => {
   const drawn = vi.fn<(id: string) => void>();
   const content = (card: BoardCard) => {
     drawn(card.id);
@@ -104,7 +105,10 @@ test("a move draws only the moved card, also when the app builds new cards each 
   ));
   drawn.mockClear();
   handleOf("copy").focus();
-  await userEvent.keyboard(" {ArrowRight} ");
+  await userEvent.keyboard(" ");
+  const held = await componentsDrawn(() => userEvent.keyboard("{ArrowRight}"));
+  expect(held.filter((name) => name === "CardParts")).toHaveLength(1);
+  await userEvent.keyboard(" ");
   await expect
     .poll(() => host.querySelector('[data-card="copy"] .culmen-board__content')!.textContent)
     .toBe("doing");
