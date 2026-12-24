@@ -55,6 +55,7 @@ export * from "./reactions.ts";
 export * from "./responses.ts";
 export * from "./spoken-messages.ts";
 export * from "./typing.ts";
+export * from "./hidden-text.ts";
 export * from "./highlight.ts";
 export * from "./lines.ts";
 export * from "./keep-equal.ts";

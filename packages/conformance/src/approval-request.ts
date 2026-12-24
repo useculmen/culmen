@@ -8,6 +8,8 @@ import { commands, server, userEvent } from "vitest/browser";
 
 export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   title: string;
+  action?: string;
+  actionLanguage?: string;
   approveLabel: string;
   denyLabel: string;
   undoLabel?: string;
@@ -15,11 +17,14 @@ export interface ApprovalRequestContract extends SpecProps<typeof spec> {
   targetLabel?: string;
   reviseLabel?: string;
   alwaysAllowLabel?: string;
+  neverAllowLabel?: string;
+  rule?: string;
   class?: string;
-  onApprove?: () => void;
+  onApprove?: (action: string | undefined) => void;
   onDeny?: () => void;
   onRevise?: () => void;
   onAlwaysAllow?: () => void;
+  onNeverAllow?: () => void;
   children: string;
 }
 
@@ -37,6 +42,9 @@ const box = (element: Element) => {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
 };
+
+const partOf = (root: Element, part: string) =>
+  root.querySelector<HTMLElement>(`.culmen-approval-request__${part}`);
 
 const outsideText = (root: Element) =>
   root.querySelector(".culmen-approval-request__outside")?.textContent;
@@ -281,6 +289,96 @@ export function describeApprovalRequest(render: Render, { scripted = true } = {}
       await expect.poll(() => approve.textContent).toBe("Confirm: Allow");
       await userEvent.click(approve);
       expect(onApprove).toHaveBeenCalledOnce();
+    });
+
+    test("shows the exact action, and writes out what a person cannot see", async () => {
+      const action = "rm -rf ./cache\u202E # \u2066only old files";
+      const { root, approve, always } = mount({
+        action,
+        actionLanguage: "sh",
+        title: "Allow r\u200Bun to run?",
+        alwaysAllowLabel: "Always allow",
+      });
+      const code = root.querySelector(".culmen-approval-request__action code")!;
+      expect(code.textContent).toBe(action);
+      const shown = [...root.querySelectorAll<HTMLElement>("[data-code]")];
+      expect(shown.map(({ dataset }) => dataset.code)).toEqual(["U+200B", "U+202E", "U+2066"]);
+      for (const mark of shown) {
+        expect(getComputedStyle(mark, "::before").content).toBe(`"${mark.dataset.code}"`);
+        expect(getComputedStyle(mark).unicodeBidi).toBe("isolate");
+      }
+      const note = root.querySelector(".culmen-approval-request__hidden")!;
+      expect(note.textContent).toContain("normally invisible");
+      expect(approve.getAttribute("aria-describedby")).toBe(note.id);
+      expect(always).toBeNull();
+      expect((await axe.run(root)).violations).toEqual([]);
+    });
+
+    test("offers a lasting choice with the rule it covers", async () => {
+      const onNeverAllow = vi.fn();
+      const given = {
+        rule: "git push to any branch",
+        alwaysAllowLabel: "Always allow",
+        onNeverAllow,
+      };
+      const { root, always } = mount(given);
+      const rule = partOf(root, "rule")!;
+      expect(rule.textContent).toBe("A lasting choice applies to: git push to any branch");
+      expect(always.getAttribute("aria-describedby")).toBe(rule.id);
+      expect(partOf(root, "never")!.getAttribute("aria-describedby")).toBe(rule.id);
+      await userEvent.click(partOf(root, "never")!);
+      expect(onNeverAllow).toHaveBeenCalledOnce();
+      const risky = mount({ ...given, risk: "high" });
+      expect(risky.always).toBeNull();
+      expect(partOf(risky.root, "never")).not.toBeNull();
+      const { onNeverAllow: _, ...withoutNever } = given;
+      expect(partOf(mount({ ...withoutNever, risk: "high" }).root, "rule")).toBeNull();
+    });
+
+    test("lets the person change the action, and shows it exactly before it is allowed", async () => {
+      const onApprove = vi.fn();
+      const { root, approve } = mount({
+        action: "rm -rf ./build",
+        editable: true,
+        alwaysAllowLabel: "Always allow",
+        onApprove,
+      });
+      const press = async (name: string) => {
+        const buttons = [...root.querySelectorAll("button")];
+        await userEvent.click(buttons.find(({ textContent }) => textContent === name)!);
+      };
+      await press("Edit");
+      const field = root.querySelector("textarea")!;
+      expect(document.activeElement).toBe(field);
+      await userEvent.fill(field, "rm -rf ./build/cache\u200B");
+      expect((await axe.run(root)).violations).toEqual([]);
+      expect(approve.getAttribute("aria-disabled")).toBe("true");
+      approve.click();
+      expect(onApprove).not.toHaveBeenCalled();
+      await press("Done");
+      await expect.poll(() => root.querySelector("textarea")).toBeNull();
+      expect(document.activeElement!.textContent).toBe("Edit");
+      expect(root.textContent).toContain("You changed this.");
+      expect(root.querySelector("[data-code]")!.getAttribute("data-code")).toBe("U+200B");
+      expect(partOf(root, "always")).toBeNull();
+      await press("Allow");
+      expect(onApprove).toHaveBeenLastCalledWith("rm -rf ./build/cache\u200B");
+      await press("Use the original");
+      await press("Allow");
+      expect(onApprove).toHaveBeenLastCalledWith("rm -rf ./build");
+    });
+
+    test("leaves the spaces of a sentence alone in the title", () => {
+      const title = "1.250,00\u00A0€ an Mona zahlen?";
+      const { root, always } = mount({ title, alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector("[data-code]")).toBeNull();
+      expect(always).not.toBeNull();
+    });
+
+    test("says nothing of hidden characters for ordinary text", () => {
+      const { root, always } = mount({ action: "pnpm test", alwaysAllowLabel: "Always allow" });
+      expect(root.querySelector(".culmen-approval-request__hidden")).toBeNull();
+      expect(always).not.toBeNull();
     });
 
     test("reaches allow before deny with Tab", async () => {

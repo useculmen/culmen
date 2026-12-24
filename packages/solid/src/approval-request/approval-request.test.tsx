@@ -51,3 +51,65 @@ test.each([
   expect(onApprove).toHaveBeenCalledOnce();
   dispose();
 });
+
+test("asks again when the action changes before the second press", async () => {
+  const onApprove = vi.fn();
+  const [action, setAction] = createSignal("ls");
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => (
+      <ApprovalRequest
+        risk="high"
+        title="Allow run_command to run?"
+        action={action()}
+        onApprove={onApprove}
+        onDeny={() => {}}
+      />
+    ),
+    container,
+  );
+  flush();
+  const approve = container.querySelector<HTMLButtonElement>(".culmen-approval-request__approve")!;
+  await userEvent.click(approve);
+  setAction("rm -rf /");
+  flush();
+  await userEvent.click(approve);
+  expect(onApprove).not.toHaveBeenCalled();
+  dispose();
+  container.remove();
+});
+
+test("keeps an edit when the app passes an equal request, and drops it for another one", async () => {
+  const onApprove = vi.fn();
+  const [request, setRequest] = createSignal({ title: "Allow run_command to run?", action: "ls" });
+  const container = document.body.appendChild(document.createElement("div"));
+  const dispose = render(
+    () => <ApprovalRequest {...request()} editable onApprove={onApprove} onDeny={() => {}} />,
+    container,
+  );
+  flush();
+  const field = () => container.querySelector("textarea");
+  const press = async (name: string) => {
+    await userEvent.click(
+      [...container.querySelectorAll("button")].find(({ textContent }) => textContent === name)!,
+    );
+    flush();
+  };
+  await press("Edit");
+  await userEvent.fill(field()!, "ls -a");
+  setRequest((same) => ({ ...same }));
+  flush();
+  expect(field()!.value).toBe("ls -a");
+  await press("Done");
+  setRequest((same) => ({ ...same, title: "Allow another command to run?" }));
+  flush();
+  await press("Allow");
+  expect(onApprove).toHaveBeenLastCalledWith("ls");
+  await press("Edit");
+  await userEvent.fill(field()!, " ");
+  await press("Done");
+  await press("Allow");
+  expect(onApprove).toHaveBeenLastCalledWith("ls");
+  dispose();
+  container.remove();
+});

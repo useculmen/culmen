@@ -8,6 +8,7 @@ import {
   createUniqueId,
   deep,
   flush,
+  onCleanup,
   onSettled,
   untrack,
 } from "solid-js";
@@ -51,6 +52,7 @@ import {
 } from "@culmen/core/engines/grid";
 import type spec from "@culmen/core/specs/data-grid";
 import { Button } from "../button/button.tsx";
+import type { UrlLink } from "@culmen/core/url-state";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createReferenceSurface } from "../references.ts";
@@ -61,7 +63,7 @@ type DataGridSpecProps = SpecProps<typeof spec>;
 
 export interface DataGridColumnProps<T extends object> extends GridColumn<T> {
   cell?: (value: unknown, row: T) => JSX.Element;
-  href?: (row: T) => string | undefined;
+  href?: (row: T) => string | UrlLink | undefined;
 }
 
 export interface DataGridProps<T extends object> extends DataGridSpecProps, ReferenceProps {
@@ -345,6 +347,18 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   const act = (run: () => void) => () => {
     run();
     showActive();
+  };
+
+  let search: AbortController | undefined;
+  onCleanup(() => search?.abort());
+  const showNextStaged = async (event: Event) => {
+    search?.abort();
+    const { signal } = (search = new AbortController());
+    try {
+      if (await grid.nextStaged(changeFrom("next-change-press", event), signal)) showActive();
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    }
   };
 
   createReferenceSurface(props, {
@@ -701,9 +715,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
               const drawn = column.cell
                 ? column.cell(value, found.data)
                 : text()(column, value, found.data);
-              const href = column.href?.(found.data);
-              return href !== undefined && isSafeUrl(href) ? (
-                <a class="culmen-data-grid__link" href={href} tabindex="-1" draggable="false">
+              const target = column.href?.(found.data);
+              const link = typeof target === "string" ? { href: target } : target;
+              return link && isSafeUrl(link.href) ? (
+                <a {...link} class="culmen-data-grid__link" tabindex="-1" draggable="false">
                   {drawn}
                 </a>
               ) : (
@@ -964,6 +979,13 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         <div class="culmen-data-grid__staged">
           <span>{t("dataGrid.stagedCount", { count: waiting() })}</span>
           <span class="culmen-data-grid__choices">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(event: MouseEvent) => void showNextStaged(event)}
+            >
+              {t("dataGrid.showNext")}
+            </Button>
             <Button size="sm" variant="outline" onClick={act(grid.keepChanges)}>
               {t("dataGrid.keepAll")}
             </Button>

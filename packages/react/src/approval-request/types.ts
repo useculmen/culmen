@@ -13,6 +13,8 @@ export interface ApprovalRequestProps
     ApprovalRequestSpecProps,
     Omit<ComponentPropsWithRef<"section">, keyof ApprovalRequestSpecProps | "title"> {
   title: string;
+  action?: string | undefined;
+  actionLanguage?: string | undefined;
   approveLabel?: string | undefined;
   denyLabel?: string | undefined;
   undoLabel?: string | undefined;
@@ -20,8 +22,11 @@ export interface ApprovalRequestProps
   targetLabel?: string | undefined;
   reviseLabel?: string | undefined;
   alwaysAllowLabel?: string | undefined;
-  onApprove: () => void;
+  neverAllowLabel?: string | undefined;
+  rule?: string | undefined;
+  onApprove: (action: string | undefined) => void;
   onDeny: () => void;
   onRevise?: (() => void) | undefined;
   onAlwaysAllow?: (() => void) | undefined;
+  onNeverAllow?: (() => void) | undefined;
 }

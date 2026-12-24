@@ -1,7 +1,7 @@
 import "@culmen/css/tabs.css";
 import { render } from "@solidjs/web";
 import { flush, For } from "solid-js";
-import { urlText, type UrlHistory } from "@culmen/core/url-state";
+import { browserUrl, urlText, writeUrlParam, type UrlHistory } from "@culmen/core/url-state";
 import { afterEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Tabs } from "../tabs/tabs.tsx";
@@ -72,4 +72,43 @@ test("follows Back after a push", async () => {
   flush();
   expect(location.search).toBe("?tab=team");
   expect(selected()).toBe("team");
+});
+
+const shown = () => document.querySelector("output")!.textContent;
+
+test("a link changes the page in place, and keeps the browser's own ways to open it", async () => {
+  history.replaceState(history.state, "", "?q=shoes");
+  dispose = render(() => {
+    const [page, , linkTo] = createUrlState("page", urlText("home"), { history: "push" });
+    return (
+      <>
+        <a {...linkTo("team")}>Team</a>
+        <a {...linkTo("home")}>Home</a>
+        <output>{page()}</output>
+      </>
+    );
+  }, document.body);
+  flush();
+  const [team, home] = document.querySelectorAll("a");
+  expect(team!.getAttribute("href")).toBe("?q=shoes&page=team");
+  await userEvent.click(team!);
+  flush();
+  expect(shown()).toBe("team");
+  expect(location.search).toBe("?q=shoes&page=team");
+  writeUrlParam(browserUrl, "q", urlText(), "hats");
+  flush();
+  expect(home!.getAttribute("href")).toBe("?q=hats");
+  let leftToBrowser = false;
+  document.addEventListener(
+    "click",
+    (event) => {
+      leftToBrowser = !event.defaultPrevented;
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  home!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+  flush();
+  expect(leftToBrowser).toBe(true);
+  expect(shown()).toBe("team");
 });

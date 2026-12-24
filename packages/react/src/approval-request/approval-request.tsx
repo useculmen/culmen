@@ -1,13 +1,23 @@
 "use client";
 
-import { announce, approvalRequestMessages, muteLiveRegion } from "@culmen/core";
+import {
+  announce,
+  approvalRequestMessages,
+  hasHidden,
+  muteLiveRegion,
+  writeHidden,
+} from "@culmen/core";
 import { warningIcon } from "@culmen/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { classes } from "../classes.ts";
+import { Button } from "../button/button.tsx";
+import { CodeBlock } from "../code-block/code-block.tsx";
+import { ExactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ignoreHeldEnter } from "../menu/held-enter.ts";
+import { TextArea } from "../text-area/text-area.tsx";
 import type { ApprovalRequestProps } from "./types.ts";
 
 export function ApprovalRequest({
@@ -15,6 +25,9 @@ export function ApprovalRequest({
   undo = "unknown",
   targetStatus = "current",
   title,
+  action: given,
+  actionLanguage,
+  editable = false,
   approveLabel,
   denyLabel,
   undoLabel,
@@ -22,10 +35,13 @@ export function ApprovalRequest({
   targetLabel,
   reviseLabel,
   alwaysAllowLabel,
+  neverAllowLabel,
+  rule,
   onApprove,
   onDeny,
   onRevise,
   onAlwaysAllow,
+  onNeverAllow,
   className,
   children,
   ...rest
@@ -33,8 +49,36 @@ export function ApprovalRequest({
   const { locale, t } = useMessages(approvalRequestMessages);
   const titleId = useId();
   const targetId = useId();
+  const hiddenId = useId();
+  const ruleId = useId();
+  const editedId = useId();
+  const [draft, setDraft] = useState<string>();
+  const [editing, setEditing] = useState(false);
+  const received = JSON.stringify([title, given]);
+  const [sent, setSent] = useState(received);
+  if (sent !== received) {
+    setSent(received);
+    setDraft(undefined);
+    setEditing(false);
+  }
+  const action = draft ?? given;
+  const edited = draft !== undefined && draft !== given;
+  const editButton = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const edit = (open: boolean) => {
+    flushSync(() => {
+      if (!open && draft?.trim() === "") setDraft(undefined);
+      setEditing(open);
+    });
+    (open ? field : editButton).current?.focus();
+  };
+  const restore = () => {
+    flushSync(() => setDraft(undefined));
+    editButton.current?.focus();
+  };
+  const hidden = hasHidden(action ?? "") || hasHidden([title, rule].join(" "), "prose");
   const [confirming, setConfirming] = useState(false);
-  const request = JSON.stringify([title, risk, undo, targetStatus]);
+  const request = JSON.stringify([title, action, risk, undo, targetStatus]);
   const [asked, setAsked] = useState(request);
   if (asked !== request) {
     setAsked(request);
@@ -45,6 +89,9 @@ export function ApprovalRequest({
   const details = useRef<HTMLDivElement>(null);
   const refused = targetStatus === "outdated" || targetStatus === "missing";
   const careful = !refused && (risk === "high" || targetStatus === "unknown");
+  const always =
+    risk === "low" && targetStatus === "current" && !hidden && !edited && !editing && onAlwaysAllow;
+  const ruleShown = (always || onNeverAllow) && rule;
   const armed = confirming && careful;
   const prompt = t("approvalRequest.confirmPrompt");
   const approveText = approveLabel ?? t("approvalRequest.approve");
@@ -61,7 +108,7 @@ export function ApprovalRequest({
 
   useEffect(() => {
     muteLiveRegion(titleLine.current!);
-    return announce(title, {
+    return announce(writeHidden(title, "prose"), {
       priority: "now",
       level: "quiet",
       topic: `request:${title}`,
@@ -89,7 +136,7 @@ export function ApprovalRequest({
   }, [armed, prompt]);
 
   const approve = (event: MouseEvent<HTMLButtonElement>) => {
-    if (refused) return;
+    if (refused || editing) return;
     if (careful) {
       if (event.detail > 1) return;
       if (!confirming) {
@@ -99,7 +146,7 @@ export function ApprovalRequest({
       }
     }
     setConfirming(false);
-    onApprove();
+    onApprove(action);
   };
 
   return (
@@ -114,7 +161,7 @@ export function ApprovalRequest({
     >
       <Icon className="culmen-approval-request__icon" icon={warningIcon} decorative />
       <p className="culmen-approval-request__title" id={titleId} role="status" ref={titleLine}>
-        {title}
+        <ExactText text={title} kind="prose" />
         {armed && (
           <>
             {" "}
@@ -125,10 +172,51 @@ export function ApprovalRequest({
       <div className="culmen-approval-request__details" ref={details}>
         {children}
       </div>
+      {action !== undefined &&
+        (editing ? (
+          <TextArea
+            ref={field}
+            label={t("approvalRequest.editField")}
+            description={t("approvalRequest.editHelp")}
+            value={action}
+            onValueChange={(text) => setDraft(text)}
+            spellCheck={false}
+            grow
+          />
+        ) : (
+          <CodeBlock
+            className="culmen-approval-request__action"
+            code={action}
+            language={actionLanguage}
+            wrap
+          />
+        ))}
+      {editable && action !== undefined && !refused && (
+        <div className="culmen-approval-request__edit">
+          <Button ref={editButton} size="sm" variant="outline" onClick={() => edit(!editing)}>
+            {t(editing ? "approvalRequest.editDone" : "approvalRequest.edit")}
+          </Button>
+          {edited && !editing && (
+            <>
+              <span id={editedId}>{t("approvalRequest.edited")}</span>
+              <Button size="sm" variant="outline" onClick={restore}>
+                {t("approvalRequest.restore")}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      {hidden && (
+        <p className="culmen-approval-request__hidden" id={hiddenId}>
+          {t("approvalRequest.hidden")}
+        </p>
+      )}
       {risk === "high" && outsideContent.length > 0 && (
         <p className="culmen-approval-request__outside">
           {t("approvalRequest.outside", {
-            sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(outsideContent),
+            sources: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+              outsideContent.map((source) => writeHidden(source, "prose")),
+            ),
           })}
         </p>
       )}
@@ -138,12 +226,21 @@ export function ApprovalRequest({
         </p>
       )}
       {undoText && <p className="culmen-approval-request__undo">{undoText}</p>}
+      {ruleShown && (
+        <p className="culmen-approval-request__rule" id={ruleId}>
+          <ExactText text={t("approvalRequest.rule", { rule })} kind="prose" />
+        </p>
+      )}
       <div className="culmen-approval-request__actions">
         <button
           className="culmen-approval-request__approve"
           type="button"
-          aria-describedby={targetText ? targetId : undefined}
-          aria-disabled={refused ? "true" : undefined}
+          aria-describedby={
+            [edited && !editing && editedId, hidden && hiddenId, targetText && targetId]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          aria-disabled={refused || editing ? "true" : undefined}
           onClick={approve}
           onKeyDown={ignoreHeldEnter}
           onBlur={() => setConfirming(false)}
@@ -169,13 +266,24 @@ export function ApprovalRequest({
             {reviseLabel ?? t("approvalRequest.revise")}
           </button>
         )}
-        {risk === "low" && targetStatus === "current" && onAlwaysAllow && (
+        {always && (
           <button
             className="culmen-approval-request__always"
             type="button"
-            onClick={() => onAlwaysAllow()}
+            aria-describedby={ruleShown ? ruleId : undefined}
+            onClick={() => always()}
           >
             {alwaysAllowLabel ?? t("approvalRequest.alwaysAllow")}
+          </button>
+        )}
+        {onNeverAllow && (
+          <button
+            className="culmen-approval-request__never"
+            type="button"
+            aria-describedby={ruleShown ? ruleId : undefined}
+            onClick={() => onNeverAllow()}
+          >
+            {neverAllowLabel ?? t("approvalRequest.neverAllow")}
           </button>
         )}
       </div>

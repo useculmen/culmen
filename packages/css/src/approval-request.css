@@ -1,4 +1,7 @@
+@import "./button.css";
+@import "./code-block.css";
 @import "./icon.css";
+@import "./text-area.css";
 
 @layer culmen.components {
   .culmen-approval-request {
@@ -95,14 +98,32 @@
     overflow-wrap: anywhere;
   }
 
+  .culmen-approval-request__action {
+    min-inline-size: 0;
+  }
+
+  .culmen-approval-request__edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-approval-request__hidden,
   .culmen-approval-request__outside,
   .culmen-approval-request__target {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
+  .culmen-approval-request__hidden,
   .culmen-approval-request__target {
     font-weight: var(--culmen-font-weight-semibold);
+  }
+
+  .culmen-approval-request__rule {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .culmen-approval-request__undo {
@@ -123,7 +144,8 @@
     .culmen-approval-request__approve,
     .culmen-approval-request__deny,
     .culmen-approval-request__revise,
-    .culmen-approval-request__always
+    .culmen-approval-request__always,
+    .culmen-approval-request__never
   ) {
     display: inline-flex;
     align-items: center;
