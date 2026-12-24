@@ -115,7 +115,7 @@ export function describeAlertDialog(render: Render, { scripted = true } = {}) {
       body.className = "culmen-alert-dialog__body";
       root.querySelector(".culmen-alert-dialog__actions")!.before(body);
       await animationsDone();
-      expectBodyScrolls(
+      await expectBodyScrolls(
         root,
         body,
         ["title", "actions"].map((part) => root.querySelector(`.culmen-alert-dialog__${part}`)!),

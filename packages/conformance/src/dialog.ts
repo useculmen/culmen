@@ -120,7 +120,7 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       const root = document.querySelector<HTMLElement>(".culmen-dialog")!;
       const body = root.querySelector<HTMLElement>(".culmen-dialog__body")!;
       await animationsDone();
-      expectBodyScrolls(
+      await expectBodyScrolls(
         root,
         body,
         ["title", "actions", "dismiss"].map((part) =>
