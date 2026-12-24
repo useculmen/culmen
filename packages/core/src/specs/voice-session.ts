@@ -29,6 +29,13 @@ export default defineSpec({
   props: { disabled: { type: "boolean", default: false } },
   needsApp: true,
   state: { captions: { type: "boolean", holds: "Whether the captions show" } },
+  spoken: {
+    "The conversation starts, ends or is cut off": {
+      says: { holds: "The status, after anyone who is speaking" },
+      priority: "next",
+      level: "quiet",
+    },
+  },
   markup: {
     html: '<div class="culmen-voice-session" role="group" aria-label="Voice conversation" data-status="idle"><div class="culmen-voice-session__bar"><button type="button" class="culmen-button culmen-voice-session__toggle" data-variant="solid" data-size="md"><svg class="culmen-icon culmen-button__icon" data-size="md" aria-hidden="true"><use href="#microphone"></use></svg><span class="culmen-button__label">Start talking</span></button><span class="culmen-voice-session__status" role="status"></span></div></div>',
     slots: {},

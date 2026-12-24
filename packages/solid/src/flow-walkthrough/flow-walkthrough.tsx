@@ -38,6 +38,7 @@ import { callHandler, changeFrom } from "../change.ts";
 import { createFocusReturn } from "../focus-return.ts";
 import { ignoreHeldEnter } from "../held-enter.ts";
 import { useMessages } from "../locale/locale.tsx";
+import { createSpeaker } from "../speaker.ts";
 import { Stepper } from "../stepper/stepper.tsx";
 
 export type { FlowStep, FlowStepNext } from "@culmen/core/engines/walkthrough";
@@ -499,7 +500,11 @@ export function FlowWalkthrough<T extends FlowStep = FlowStep>(props: FlowWalkth
         </div>
       </div>
       <div class="culmen-flow-walkthrough__footer">
-        <div class="culmen-flow-walkthrough__caption" aria-live="polite">
+        <div
+          class="culmen-flow-walkthrough__caption"
+          aria-live="polite"
+          ref={createSpeaker(() => ({ level: "quiet", lasting: true }))}
+        >
           <Show when={current()?.stage}>
             {(name) => (
               <p class="culmen-flow-walkthrough__place">

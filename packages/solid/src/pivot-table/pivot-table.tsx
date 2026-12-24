@@ -43,7 +43,7 @@ import { DataGrid } from "../data-grid/data-grid.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import type { PivotChoice, PivotMenuPlace, PivotMenuProps } from "./pivot-menu.tsx";
-import { createSpeaker } from "../speaker.ts";
+import { createNotice, createSpeaker } from "../speaker.ts";
 
 type PivotTableSpecProps = SpecProps<typeof spec>;
 
@@ -388,7 +388,11 @@ export function PivotTable(props: PivotTableProps) {
         onCollapsedGroupsChange={changeCollapsed}
       />
       <Show when={table().leftOut > 0}>
-        <div class="culmen-pivot-table__notice" role="status">
+        <div
+          class="culmen-pivot-table__notice"
+          role="status"
+          ref={createNotice(() => ({ priority: "whenever" }))}
+        >
           {t("pivotTable.leftOut", { count: table().leftOut })}
         </div>
       </Show>

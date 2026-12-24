@@ -48,6 +48,11 @@ export default defineSpec({
   },
   actions: { arrange: pivotActions.arrange, sort: gridActions.sort },
   spoken: {
+    "Some columns are left out": {
+      says: "pivotTable.leftOut",
+      priority: "whenever",
+      level: "brief",
+    },
     "The table is sorted, opened or closed": {
       says: { holds: "What the change did" },
       priority: "next",
