@@ -463,6 +463,19 @@ export function describeDrawnMarkdown(renderer: RenderStream) {
       expect(first!.isConnected && second!.isConnected).toBe(true);
     });
 
+    test("leaves room above and below a formula in a line, which keeps its height", async () => {
+      const element = await draw("Retry $n$ and $a$\n\nRetry n and a");
+      await shows(element, "math", 2);
+      for (const formula of element.querySelectorAll(".culmen-markdown__formula")) {
+        const box = formula.getBoundingClientRect();
+        const math = formula.querySelector("math")!.getBoundingClientRect();
+        expect(math.top - box.top).toBeGreaterThan(1.5);
+        expect(box.bottom - math.bottom).toBeGreaterThan(1.5);
+      }
+      const [drawn, plain] = [...element.querySelectorAll("p")].map((line) => line.offsetHeight);
+      expect(drawn! - plain!).toBeLessThanOrEqual(1);
+    });
+
     test("scrolls a wide formula in its own box, which then takes the focus", async () => {
       const wide = Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ");
       const element = await draw(`So $${wide}$ and $x$\n\n$$${wide}$$`);

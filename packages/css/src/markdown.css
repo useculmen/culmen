@@ -63,6 +63,11 @@
       overflow: auto hidden;
       overflow-wrap: normal;
 
+      &:not([data-display]) {
+        padding-block: 0.15em;
+        margin-block: -0.15em;
+      }
+
       &:not(:has(> math)) {
         display: inline;
         overflow-wrap: anywhere;
