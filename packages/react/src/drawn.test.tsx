@@ -1,16 +1,20 @@
-import type { RunRow, RunTimelineRow } from "@culmen/core";
-import type { ReactNode } from "react";
+import type { CommentThread, FileChange, RunRow, RunTimelineRow } from "@culmen/core";
+import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { Conversation } from "./conversation/conversation.tsx";
+import { FileChanges } from "./file-changes/file-changes.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableColumnProps } from "./data-table/types.ts";
+import { Comments } from "./comments/comments.tsx";
+import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
 import { Message } from "./message/message.tsx";
 import { PermissionRules } from "./permission-rules/permission-rules.tsx";
+import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
 import { RunTree } from "./run-tree/run-tree.tsx";
@@ -25,6 +29,7 @@ import { VirtualList } from "./virtual-list/virtual-list.tsx";
 import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/data-table.css";
+import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/virtual-list.css";
@@ -277,4 +282,67 @@ test("TerminalOutput draws only the text that arrives", async () => {
     );
   const set = await show(20, (count) => <TerminalOutput output={print(count)} />);
   expect(timesDrawn(await set(21), "Segment")).toEqual([2]);
+});
+
+const type = (field: HTMLElement, text: string) => () => {
+  field.focus();
+  document.execCommand("insertText", false, text);
+};
+
+const longText = ten.map((part) => `## Part ${part}\n\nThe launch moves.\n`).join("\n");
+
+function ControlledDocument() {
+  const [text, setText] = useState(longText);
+  return <DocumentEditor aria-label="Notes" value={text} onValueChange={setText} />;
+}
+
+test("DocumentEditor draws neither its toolbar nor its page for a letter", async () => {
+  await show(null, () => <ControlledDocument />);
+  await expect.poll(() => host.querySelector('[contenteditable="true"]')).not.toBeNull();
+  const field = host.querySelector<HTMLElement>('[contenteditable="true"]')!;
+  await componentsDrawn(type(field, "a"));
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(type(field, "b"));
+  expect(timesDrawn(drawn, "ControlledDocument", "Bars", "EditorToolbar", "Page")).toEqual([
+    1, 0, 0, 0,
+  ]);
+});
+
+test("PromptEditor draws only its field for a letter", async () => {
+  await show(null, () => <PromptEditor aria-label="Prompt" />);
+  const field = host.querySelector<HTMLElement>("[contenteditable]")!;
+  await componentsDrawn(type(field, "a"));
+  await expect.poll(isQuiet).toBe(true);
+  expect(await componentsDrawn(type(field, "b"))).toEqual(["FormInput"]);
+});
+
+const threads = (first: string): CommentThread[] =>
+  ten.map((id) => ({
+    id: `${id}`,
+    about: `Part ${id}`,
+    comments: [{ id: "1", author: "Maya", time: "10:24", body: id === 0 ? first : "Fine" }],
+  }));
+
+test("Comments draws the thread that changed", async () => {
+  const set = await show(threads("One"), (given) => (
+    <Comments threads={given} onAdd={() => {}} onResolve={() => {}} />
+  ));
+  expect(await set(threads("One"))).toEqual(["Changing", "Comments"]);
+  const changed = await set(threads("Two"));
+  expect(timesDrawn(changed, "Thread")).toEqual([1]);
+});
+
+const fileChanges = (additions: number): FileChange[] =>
+  ten.map((index) => ({
+    path: `src/${index}.ts`,
+    status: "modified",
+    additions: index === 0 ? additions : 1,
+  }));
+
+test("FileChanges draws only the file that changed", async () => {
+  const set = await show(fileChanges(1), (files) => (
+    <FileChanges files={files} onSelect={() => {}} />
+  ));
+  expect(timesDrawn(await set(fileChanges(1)), "File")).toEqual([0]);
+  expect(timesDrawn(await set(fileChanges(2)), "File")).toEqual([1]);
 });
