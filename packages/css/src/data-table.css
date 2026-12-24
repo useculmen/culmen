@@ -11,6 +11,7 @@
 @layer culmen.components {
   .culmen-data-table {
     --culmen-data-table-sort-indicator: var(--culmen-color-fg-muted);
+    --culmen-data-table-indent: var(--culmen-space-5);
 
     display: flex;
     flex-direction: column;
@@ -144,8 +145,29 @@
     padding-inline-end: 0;
   }
 
+  .culmen-data-table__branch {
+    display: flex;
+    align-items: center;
+    gap: var(--culmen-space-1);
+    min-block-size: 1.5rem;
+    padding-inline-start: calc(
+      (var(--data-table-level) - 1) * var(--culmen-data-table-indent) + 1.5rem +
+        var(--culmen-space-1)
+    );
+
+    &:has(> .culmen-data-table__expand) {
+      padding-inline-start: calc((var(--data-table-level) - 1) * var(--culmen-data-table-indent));
+    }
+  }
+
+  .culmen-data-table__branch-content {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
   .culmen-data-table__expand {
     display: inline-grid;
+    flex: none;
     place-items: center;
     inline-size: 1.5rem;
     block-size: 1.5rem;

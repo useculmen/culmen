@@ -64,6 +64,7 @@ const createGroupedRowModel =
 
 interface TableMeta {
   groupOf: GroupOf | null;
+  isPlace: ((row: object) => boolean) | null;
 }
 
 export const dataTableFeatures = tableFeatures({
@@ -105,11 +106,14 @@ export interface DataTableColumn<T extends object> {
   value?: (row: T) => unknown;
 }
 
+export type SubRowsOf<T extends object> = (row: T) => readonly T[] | undefined;
+
 export interface DataTableSource<T extends object> {
   data: readonly T[];
   origin?: readonly T[];
   columns: readonly DataTableColumn<T>[];
   getRowId: (row: T, index: number) => string;
+  getSubRows?: SubRowsOf<T>;
   hasRowIds?: boolean;
   selectable?: boolean;
   manual?: boolean;
@@ -199,6 +203,45 @@ export function pageGroups<T extends object>(table: DataTable<T>): DataTableGrou
   }));
 }
 
+export const openRows = <T extends object>(
+  rows: readonly DataTableRow<T>[],
+  expanded: ReadonlySet<string>,
+): DataTableRow<T>[] =>
+  rows.flatMap((row) => (expanded.has(row.id) ? [row, ...openRows(row.subRows, expanded)] : [row]));
+
+export const branchIds = <T extends object>(row: DataTableRow<T>): string[] =>
+  [...row.getParentRows(), row, ...row.getLeafRows()].map(({ id }) => id);
+
+export const selectableRows = <T extends object>(table: DataTable<T>) =>
+  table.getCoreRowModel().flatRows.filter((row) => row.getCanSelect());
+
+export const countedRows = <T extends object>(table: DataTable<T>): readonly T[] => {
+  const isPlace = table.options.meta?.isPlace;
+  if (!isPlace) return table.options.data;
+  const counted = (rows: readonly DataTableRow<T>[]): T[] =>
+    rows.flatMap(({ original, subRows }) => (isPlace(original) ? counted(subRows) : [original]));
+  return counted(table.getCoreRowModel().rows);
+};
+
+export const isRowChecked = <T extends object>(row: DataTableRow<T>): boolean | "mixed" => {
+  const canSelect = row.getCanSelect();
+  if (canSelect && row.getIsSelected()) return true;
+  if (row.getIsAllSubRowsSelected()) return canSelect ? "mixed" : true;
+  return row.getIsSomeSelected() ? "mixed" : false;
+};
+
+export const checkRow = <T extends object>(row: DataTableRow<T>, checked: boolean) =>
+  row.toggleSelected(checked, { deselectParents: true });
+
+export const rowTotal = <T extends object>(table: DataTable<T>, rowCount: number | undefined) => {
+  const { rows, flatRows } = table.getCoreRowModel();
+  if (flatRows.length === rows.length) return rowCount ?? rows.length;
+  return (
+    (rowCount === undefined ? 0 : rowCount - rows.length) +
+    (table.options.enableRowSelection ? selectableRows(table).length : flatRows.length)
+  );
+};
+
 export const toggleColumn = (hidden: readonly string[], key: string, shown: boolean): string[] => {
   const others = hidden.filter((entry) => entry !== key);
   return shown ? others : [...others, key];
@@ -281,11 +324,29 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     }));
   }
 
+  function idOf(source: DataTableSource<T>, row: T, index: number, parentId?: string) {
+    return parentId === undefined || source.hasRowIds
+      ? source.getRowId(row, index)
+      : `${parentId}.${index}`;
+  }
+
+  function everyId(source: DataTableSource<T>) {
+    const ids = new Set<string>();
+    const add = (rows: readonly T[], parentId?: string) => {
+      for (const [index, row] of rows.entries()) {
+        const id = idOf(source, row, index, parentId);
+        ids.add(id);
+        add(source.getSubRows?.(row) ?? [], id);
+      }
+    };
+    add(source.data);
+    return ids;
+  }
+
   function presentIds(ids: string[]) {
     if (ids.length === 0 || !applied || applied.manual || controlled.selection !== undefined)
       return ids;
-    const { data, getRowId } = applied;
-    const known = new Set(data.map(getRowId));
+    const known = everyId(applied);
     return ids.filter((id) => known.has(id));
   }
 
@@ -338,19 +399,32 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
         key,
         source.columns.find((column) => column.key === key),
       );
-    const { filters = [], groupBy } = source;
-    const data =
-      source.manual || filters.length === 0
-        ? source.data
-        : source.data.filter((row) => matchesFilters((key) => read(row, key), filters));
+    const { filters = [], groupBy, getSubRows } = source;
+    const isFiltered = !source.manual && filters.length > 0;
+    const matches = (row: T) => matchesFilters((key) => read(row, key), filters);
+    const holdsMatch = (row: T): boolean =>
+      matches(row) || (getSubRows?.(row)?.some(holdsMatch) ?? false);
+    const matching = (rows: readonly T[]) => (isFiltered ? rows.filter(holdsMatch) : rows) as T[];
+    const isPlace = isFiltered && getSubRows ? (row: object) => !matches(row as T) : null;
+    const isSelectable = source.selectable ?? false;
+    const isSwitched =
+      previous !== undefined && Boolean(previous.getSubRows) !== Boolean(getSubRows);
     table.setOptions((current) => {
       const next = {
         ...current,
-        data: data as T[],
+        data: isSwitched ? [...matching(source.data)] : matching(source.data),
         columns: columnDefs(source.columns),
-        getRowId: source.getRowId,
-        meta: { groupOf: groupBy ? (row: object) => String(read(row as T, groupBy) ?? "") : null },
-        enableRowSelection: source.selectable ?? false,
+        getRowId: (row: T, index: number, parent?: DataTableRow<T>) =>
+          idOf(source, row, index, parent?.id),
+        meta: {
+          groupOf: groupBy ? (row: object) => String(read(row as T, groupBy) ?? "") : null,
+          isPlace,
+        },
+        getSubRows: (row: T) => matching(getSubRows?.(row) ?? []),
+        enableRowSelection:
+          isSelectable && isPlace
+            ? ({ original }: DataTableRow<T>) => !isPlace(original)
+            : isSelectable,
         manualSorting: source.manual ?? false,
         manualPagination: source.manual ?? false,
       };
@@ -376,7 +450,11 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     const ids = presentIds(selectedIds(table.atoms.rowSelection.get()));
     if (applied?.manual) return { ids, hidden: 0 };
     const shown = table.getCoreRowModel().rowsById;
-    return { ids, hidden: ids.filter((id) => !shown[id]).length };
+    return {
+      ids,
+      hidden: ids.filter((id) => !shown[id] || (applied?.selectable && !shown[id].getCanSelect()))
+        .length,
+    };
   }
 
   return { table, control, update, change, selected };

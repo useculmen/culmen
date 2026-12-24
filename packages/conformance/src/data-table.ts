@@ -1,6 +1,7 @@
 import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/data-table";
 import { propCases, type SpecProps } from "@culmen/core";
+import type { FilterRule } from "@culmen/core/filter";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -11,6 +12,7 @@ export interface Person {
   name: string;
   role: string;
   age: number;
+  reports?: readonly Person[];
 }
 
 export const dataTableFixture = {
@@ -22,6 +24,25 @@ export const dataTableFixture = {
     { id: "alan", name: "Alan Turing", role: "Researcher", age: 41 },
     { id: "katherine", name: "Katherine Johnson", role: "Mathematician", age: 101 },
     { id: "edsger", name: "Edsger Dijkstra", role: "Professor", age: 72 },
+  ] satisfies Person[],
+  nested: [
+    {
+      id: "ada",
+      name: "Ada",
+      role: "Lead",
+      age: 50,
+      reports: [
+        {
+          id: "grace",
+          name: "Grace",
+          role: "Manager",
+          age: 45,
+          reports: [{ id: "alan", name: "Alan", role: "Engineer", age: 30 }],
+        },
+        { id: "bea", name: "Bea", role: "Engineer", age: 28 },
+      ],
+    },
+    { id: "edsger", name: "Edsger", role: "Lead", age: 60 },
   ] satisfies Person[],
   columns: [
     { key: "name", header: "Name", sortable: true },
@@ -36,6 +57,9 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   onSelectionChange?: (ids: string[]) => void;
   pageSizes?: readonly number[];
   expandable?: boolean;
+  nested?: boolean;
+  defaultSelection?: readonly string[];
+  filters?: readonly FilterRule[];
   totals?: boolean;
   onPageSizeChange?: (size: number) => void;
 }
@@ -46,6 +70,24 @@ const part = (root: HTMLElement, name: string) =>
   root.querySelector<HTMLElement>(`.culmen-data-table__${name}`);
 const names = (root: HTMLElement) =>
   [...root.querySelectorAll("tbody tr")].map((row) => row.querySelectorAll("td")[0]!.textContent);
+const rowOf = (root: HTMLElement, name: string) =>
+  [...root.querySelectorAll<HTMLElement>("tbody tr")].find(
+    (row) =>
+      row.querySelector(".culmen-data-table__branch-content")?.textContent === name && !row.hidden,
+  )!;
+const shownNames = (root: HTMLElement) =>
+  [...root.querySelectorAll("tbody .culmen-data-table__branch-content")].map(
+    (cell) => cell.textContent,
+  );
+const toggleOf = (root: HTMLElement, name: string) =>
+  rowOf(root, name).querySelector<HTMLButtonElement>(".culmen-data-table__expand");
+const boxOf = (root: HTMLElement, name: string) => rowOf(root, name).querySelector("input")!;
+const openAll = async (root: HTMLElement, ...rows: string[]) => {
+  for (const name of rows) {
+    await userEvent.click(toggleOf(root, name)!);
+    await settle();
+  }
+};
 const header = (root: HTMLElement, text: string) =>
   [...root.querySelectorAll("th")].find((cell) => cell.textContent === text)!;
 const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
@@ -203,6 +245,120 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       expect(detail.checkVisibility()).toBe(false);
       const { width, height } = button.getBoundingClientRect();
       expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+    });
+
+    test("nests rows under a row, indents each level and says which one it is", async () => {
+      const root = await mount({ nested: true });
+      expect(shownNames(root)).toEqual(["Ada", "Edsger"]);
+      expect(toggleOf(root, "Edsger")).toBe(null);
+      const button = toggleOf(root, "Ada")!;
+      expect(button.getAttribute("aria-label")).toBe("Rows under Ada");
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+      button.focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+      expect(document.activeElement).toBe(button);
+      await openAll(root, "Grace");
+      expect(shownNames(root)).toEqual(["Ada", "Grace", "Alan", "Bea", "Edsger"]);
+      const starts = ["Ada", "Grace", "Alan"].map(
+        (name) =>
+          rowOf(root, name)
+            .querySelector(".culmen-data-table__branch-content")!
+            .getBoundingClientRect().x,
+      );
+      expect(starts[1]).toBeGreaterThan(starts[0]!);
+      expect(starts[2]).toBeGreaterThan(starts[1]!);
+      expect(rowOf(root, "Alan").querySelector("td")!.textContent).toBe("Level 3Alan");
+      expect(rowOf(root, "Ada").querySelector("td")!.textContent).toBe("Ada");
+      expect(root.querySelectorAll(".culmen-pagination__link")).toHaveLength(1);
+      await expectNoAxeViolations();
+      await userEvent.click(button);
+      await settle();
+      expect(shownNames(root)).toEqual(["Ada", "Edsger"]);
+    });
+
+    test("sorts nested rows inside their parent and totals only the top rows", async () => {
+      const root = await mount({ nested: true, totals: true });
+      await openAll(root, "Ada");
+      await userEvent.click(header(root, "Age").querySelector("button")!);
+      await settle();
+      expect(shownNames(root)).toEqual(["Ada", "Bea", "Grace", "Edsger"]);
+      expect(root.querySelector("tfoot td")!.textContent).toBe("110");
+    });
+
+    test("selects a row with the rows under it, and shows a mixed box above a part of them", async () => {
+      const onSelectionChange = vi.fn();
+      const root = await mount({ nested: true, selectable: true, onSelectionChange });
+      await openAll(root, "Ada", "Grace");
+      expect(part(root, "count")!.textContent).toBe("0 of 5 rows selected");
+      await userEvent.click(boxOf(root, "Ada"));
+      await settle();
+      expect(onSelectionChange.mock.lastCall![0].toSorted()).toEqual([
+        "ada",
+        "alan",
+        "bea",
+        "grace",
+      ]);
+      await userEvent.click(boxOf(root, "Alan"));
+      await settle();
+      expect(onSelectionChange.mock.lastCall![0]).toEqual(["bea"]);
+      expect(boxOf(root, "Ada").checked).toBe(false);
+      expect(boxOf(root, "Ada").indeterminate).toBe(true);
+      expect(boxOf(root, "Grace").indeterminate).toBe(false);
+      await userEvent.click(boxOf(root, "Ada"));
+      await settle();
+      expect(boxOf(root, "Ada").checked).toBe(true);
+      expect(boxOf(root, "Ada").indeterminate).toBe(false);
+      expect(part(root, "count")!.textContent).toBe("4 of 5 rows selected");
+    });
+
+    test("keeps the rows above a match in view, but never selects them", async () => {
+      const onSelectionChange = vi.fn();
+      const root = await mount({
+        nested: true,
+        selectable: true,
+        onSelectionChange,
+        filters: [{ key: "role", operator: "is", values: ["Engineer"] }],
+      });
+      expect(shownNames(root)).toEqual(["Ada"]);
+      await openAll(root, "Ada", "Grace");
+      expect(shownNames(root)).toEqual(["Ada", "Grace", "Alan", "Bea"]);
+      expect(part(root, "count")!.textContent).toBe("0 of 2 rows selected");
+      await userEvent.click(boxOf(root, "Ada"));
+      await settle();
+      expect(onSelectionChange.mock.lastCall![0].toSorted()).toEqual(["alan", "bea"]);
+      expect(boxOf(root, "Ada").checked).toBe(true);
+      await userEvent.click(boxOf(root, "Ada"));
+      await settle();
+      expect(onSelectionChange.mock.lastCall![0]).toEqual([]);
+    });
+
+    test("counts only the matches once a filter leaves selected rows in view for their place", async () => {
+      const root = await mount({
+        nested: true,
+        selectable: true,
+        totals: true,
+        defaultSelection: ["ada", "grace", "alan"],
+        filters: [{ key: "role", operator: "is", values: ["Engineer"] }],
+      });
+      expect(part(root, "count")!.textContent).toBe("1 of 2 rows selected");
+      expect(boxOf(root, "Ada").checked).toBe(false);
+      expect(boxOf(root, "Ada").indeterminate).toBe(true);
+      expect(root.querySelector("tfoot td")!.textContent).toBe("58");
+    });
+
+    test("one button shows a row's detail and its nested rows", async () => {
+      const root = await mount({ nested: true, expandable: true });
+      expect(root.querySelectorAll("thead th")).toHaveLength(3);
+      await openAll(root, "Ada");
+      expect(shownNames(root)).toEqual(["Ada", "Grace", "Bea", "Edsger"]);
+      const detail = document.getElementById(
+        toggleOf(root, "Ada")!.getAttribute("aria-controls")!,
+      )!;
+      expect(detail.textContent).toBe("Ada is 50");
+      expect(rowOf(root, "Ada").nextElementSibling).toBe(detail);
+      await expectNoAxeViolations();
     });
 
     test("shows placeholder rows, not an empty message, while the first rows load", async () => {

@@ -2,7 +2,7 @@
 
 import { announce, dataTableMessages } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
-import { ariaSort, columnValue } from "@culmen/core/data-table";
+import { ariaSort, columnValue, isRowChecked, openRows } from "@culmen/core/data-table";
 import { columnsIcon } from "@culmen/icons";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, type MouseEvent } from "react";
 import { Button } from "../button/button.tsx";
@@ -59,14 +59,16 @@ export function TableView<T extends object>({
     () => props.columns.filter(({ hideable, key }) => hideable === false || !hidden.includes(key)),
     [props.columns, hidden],
   );
-  const selected = new Set(ids);
-  const leading = (rowDetail ? 1 : 0) + (selectable ? 1 : 0);
+  const expanded = new Set(shown.expanded);
+  const isNested = props.getSubRows !== undefined;
+  const hasDetailColumn = Boolean(rowDetail) && !isNested;
+  const leading = (hasDetailColumn ? 1 : 0) + (selectable ? 1 : 0);
   const width = columns.length + leading;
 
   const hasTotal = ({ key, total: sum }: DataTableColumnProps<T>) =>
     key in totals || (!manual && sum !== undefined);
   const totalOf = ({ key, total: sum }: DataTableColumnProps<T>) =>
-    key in totals ? totals[key] : manual ? undefined : sum?.(rows);
+    key in totals ? totals[key] : manual ? undefined : sum?.(shown.counted);
   const firstTotal = columns.findIndex(hasTotal);
   const labelled = Math.max(firstTotal, 1);
 
@@ -108,7 +110,11 @@ export function TableView<T extends object>({
     return column?.cell?.(row) ?? String(value);
   };
 
-  const selectedCount = isEveryRow ? (props.rowCount ?? ids.length) : ids.length;
+  const selectedCount = isEveryRow
+    ? props.rowCount === undefined
+      ? ids.length
+      : total
+    : ids.length;
   const hasToolbar = present(props.toolbar);
 
   const pageSizes = [...new Set([...(props.pageSizes ?? []), shown.pageSize])].toSorted(
@@ -164,7 +170,7 @@ export function TableView<T extends object>({
           <Caption>{props.caption}</Caption>
           <Head>
             <Row>
-              {rowDetail && (
+              {hasDetailColumn && (
                 <Header className="culmen-data-table__expand-column">
                   <span className="culmen-visually-hidden">{t("dataTable.details")}</span>
                 </Header>
@@ -227,11 +233,13 @@ export function TableView<T extends object>({
                   </Header>
                 </Row>
               )}
-              {group.rows.map(({ id, original }) => (
+              {openRows(group.rows, expanded).map((row) => (
                 <KeptRow
-                  key={id}
-                  id={id}
-                  row={original}
+                  key={row.id}
+                  id={row.id}
+                  row={row.original}
+                  level={isNested ? row.depth + 1 : undefined}
+                  hasRows={row.subRows.length > 0}
                   labelKey={props.columns[0]!.key}
                   width={width}
                   columns={columns}
@@ -239,8 +247,8 @@ export function TableView<T extends object>({
                   rowDetail={rowDetail}
                   rowExpandable={props.rowExpandable}
                   selectable={selectable}
-                  isSelected={isEveryRow || selected.has(id)}
-                  isOpen={shown.expanded.includes(id)}
+                  checked={isEveryRow || isRowChecked(row)}
+                  isOpen={expanded.has(row.id)}
                   engine={engine}
                 />
               ))}

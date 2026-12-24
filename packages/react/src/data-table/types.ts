@@ -1,5 +1,5 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
-import type { DataTableColumn, DataTableSort } from "@culmen/core/data-table";
+import type { DataTableColumn, DataTableSort, SubRowsOf } from "@culmen/core/data-table";
 import type { FilterRule } from "@culmen/core/filter";
 import type spec from "@culmen/core/specs/data-table";
 import type { ReactNode } from "react";
@@ -18,6 +18,7 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   data: readonly T[];
   columns: readonly DataTableColumnProps<T>[];
   getRowId?: ((row: T, index: number) => string) | undefined;
+  getSubRows?: SubRowsOf<T> | undefined;
   sort?: DataTableSort | null | undefined;
   defaultSort?: DataTableSort | null | undefined;
   page?: number | undefined;

@@ -21,16 +21,17 @@ const totalled = dataTableFixture.columns.map((column) =>
 );
 
 describeDataTable((props, container) => {
-  const rest = omit(props, "people", "expandable", "totals");
+  const rest = omit(props, "people", "expandable", "nested", "totals");
   const dispose = render(
     () => (
       <DataTable
         {...rest}
         caption={dataTableFixture.caption}
-        data={props.people ?? dataTableFixture.people}
+        data={props.people ?? (props.nested ? dataTableFixture.nested : dataTableFixture.people)}
         columns={props.totals ? totalled : dataTableFixture.columns}
         getRowId={(person) => person.id}
         defaultPageSize={dataTableFixture.defaultPageSize}
+        {...(props.nested ? { getSubRows: (person: Person) => person.reports } : {})}
         {...(props.expandable
           ? { rowDetail: (person: Person) => `${person.name} is ${person.age}` }
           : {})}
@@ -973,6 +974,95 @@ describe("DataTable state", () => {
       draft.filters[0]!.values = ["ada"];
     });
     expect(texts()).toEqual(["Ada KingEngineer"]);
+    dispose();
+    container.remove();
+  });
+
+  test("follows nested rows that a store changes in place", async () => {
+    interface Part {
+      name: string;
+      parts?: Part[];
+    }
+    const [store, setStore] = createStore<{ parts: Part[] }>({
+      parts: [{ name: "Shop", parts: [{ name: "Cart" }] }],
+    });
+    const container = document.body.appendChild(document.createElement("div"));
+    const seen: Part[] = [];
+    const dispose = render(
+      () => (
+        <DataTable
+          caption="Parts"
+          data={store.parts}
+          getSubRows={(part) => part.parts}
+          defaultExpanded={["0"]}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              cell: (part) => (
+                <button type="button" onClick={() => seen.push(part)}>
+                  {part.name}
+                </button>
+              ),
+            },
+          ]}
+        />
+      ),
+      container,
+    );
+    flush();
+    const buttons = () => [
+      ...container.querySelectorAll<HTMLElement>(".culmen-data-table__branch-content button"),
+    ];
+    const [, cart] = buttons();
+    cart!.focus();
+    setStore((draft) => {
+      draft.parts[0]!.parts![0]!.name = "Basket";
+      draft.parts[0]!.parts!.push({ name: "Search" });
+    });
+    flush();
+    expect(buttons().map(({ textContent }) => textContent)).toEqual(["Shop", "Basket", "Search"]);
+    expect(document.activeElement).toBe(cart);
+    await userEvent.click(cart!);
+    expect(seen[0]!.name).toBe("Basket");
+    dispose();
+    container.remove();
+  });
+
+  test("opens a nested row while a store removes the row before it", () => {
+    interface Part {
+      name: string;
+      parts?: Part[];
+    }
+    const [store, setStore] = createStore<{ parts: Part[] }>({
+      parts: [{ name: "Old" }, { name: "Shop", parts: [{ name: "Cart" }] }],
+    });
+    const [expanded, setExpanded] = createSignal<readonly string[]>([]);
+    const container = document.body.appendChild(document.createElement("div"));
+    const dispose = render(
+      () => (
+        <DataTable
+          caption="Parts"
+          data={store.parts}
+          getRowId={(part) => part.name}
+          getSubRows={(part) => part.parts}
+          expanded={expanded()}
+          columns={[{ key: "name", header: "Name" }]}
+        />
+      ),
+      container,
+    );
+    flush();
+    setStore((draft) => {
+      draft.parts.splice(0, 1);
+    });
+    setExpanded(["Shop"]);
+    flush();
+    expect(
+      [...container.querySelectorAll(".culmen-data-table__branch-content")].map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(["Shop", "Cart"]);
     dispose();
     container.remove();
   });

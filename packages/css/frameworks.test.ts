@@ -18,6 +18,8 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   "data-table": [
     "creates its toolbar once and fills a column added later",
     "follows rows, columns and filters that a store changes in place",
+    "opens a nested row while a store removes the row before it",
+    "follows nested rows that a store changes in place",
     "keeps the page, the row and the focus of a field while a person types into a store",
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],

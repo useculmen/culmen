@@ -5,13 +5,18 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "A Table with sortable columns, filters, groups, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
+    "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose the columns, and selected rows can have actions.",
   behavior: [
     "cell and rowDetail update in place when a row gets new data, so a field or a button in them keeps its text and focus. The row they get always reads the newest data. Compare rows by id, not by identity.",
     "With getRowId, new data keeps the person on their page while at least half of the rows on it are still in the data, such as when a live list is refreshed or a row is deleted. When every row on the last page is deleted, the page before shows. A sort, a filter or other rows go back to the first page. An app that sets page decides for itself.",
     "A page holds 10 rows until the app passes defaultPageSize or pageSize.",
     "A column shows, sorts, filters and groups by the field its key names. Pass value for a column that has no such field or that sorts by something else, such as the minutes behind a formatted duration, and cell to draw it another way.",
     "With rowDetail, each row gets a button in a leading column that shows its detail in a full-width row under it. rowExpandable leaves the button out of a row that has none. A row stays open across sorting, filtering and paging.",
+    "With getSubRows, a row can hold rows under it, to any depth. Its first cell gets a button that shows and hides them, in the same list of open rows as rowDetail. Each level is indented, and a screen reader hears which level a row is on. With rowDetail too, the one button shows both, and rowExpandable decides only about the detail.",
+    "getSubRows reads the rows from the row it gets. Sorting orders the rows inside each parent. A page counts only the top rows, and a column's total gets only those, so a parent that already adds up its rows is not counted twice. Under a filter it gets the highest rows that match.",
+    "A filter keeps the nested rows that match and every row above them. Such a row above is there to show the place, so it is not selected or counted itself. Rows stay closed until someone opens them, so control expanded to open the way to a match.",
+    "Selecting a row selects every row under it, and unselecting one unselects the rows above it. A row with only some, or all, of the rows under it selected shows a mixed checkbox until it is selected itself.",
+    "To load nested rows when a row is opened, return true for it from rowExpandable, load them in onExpandedChange and set loading until they are there.",
     "Without getRowId, a row is known by its place in the data. Pass getRowId when rows can be added, removed or moved while some are selected or open.",
     "A controlled selection keeps every id the app passes, also when the app filters the rows itself, and the bar counts the ones that are not shown. Take the id of a deleted row out of it. Without selection, the table forgets rows that leave the data.",
     "While loading, the table is marked busy and the wait is announced. With no rows yet it shows placeholder rows instead of saying that there are none. Rows already shown stay, and a line under the header pulses.",
@@ -31,6 +36,8 @@ export default defineSpec({
     select: { element: "input" },
     expandColumn: { element: "td" },
     expand: { element: "button" },
+    branch: { element: "div" },
+    branchContent: { element: "div" },
     detail: { element: "tr" },
     group: { element: "tr" },
     groupCount: { element: "span" },
@@ -93,7 +100,10 @@ export default defineSpec({
     page: { type: "number", holds: "The shown page, counted from 1" },
     pageSize: { type: "number", holds: "The rows shown on each page" },
     selection: { type: "readonly string[]", holds: "The ids of the selected rows" },
-    expanded: { type: "readonly string[]", holds: "The ids of the rows whose detail is shown" },
+    expanded: {
+      type: "readonly string[]",
+      holds: "The ids of the open rows, which show their detail and nested rows",
+    },
     allRowsSelected: {
       type: "boolean",
       holds: "Whether every matching row of a manual table is selected",
@@ -126,12 +136,13 @@ export default defineSpec({
     "data-align",
     "data-direction",
   ],
-  cssVars: ["--culmen-data-table-sort-indicator"],
+  cssVars: ["--culmen-data-table-sort-indicator", "--culmen-data-table-indent"],
   keyboard: {
     Tab: "move between the column menu, the sort buttons, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
-    Enter: "sort by the focused column, then reverse it, or show and hide the focused row's detail",
+    Enter:
+      "sort by the focused column, then reverse it, or show and hide the focused row's detail or nested rows",
     Space:
-      "toggle the focused row, or every row on the page from the header checkbox, or show and hide the focused row's detail",
+      "toggle the focused row, or every row on the page from the header checkbox, or show and hide the focused row's detail or nested rows",
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
   useWhen: [
@@ -143,6 +154,7 @@ export default defineSpec({
     "Rows that take a moment to arrive, such as from a server: set loading",
     "A sum or a count under a column: give the column total, or pass totals when a server counts",
     "More about one row than fits in its cells: pass rowDetail",
+    "Rows that belong under other rows, such as services with their parts or accounts with their teams: pass getSubRows",
     "Many columns: set columnChoice so people can hide the ones they do not need, and hideable to false on a column that must stay",
     "Acting on several rows at once: set selectable and bulkActions. A selected row stays selected when a filter hides it, and the bar says how many are not shown",
     "Acting on more rows than one page holds: set selectAllRows",
@@ -151,5 +163,6 @@ export default defineSpec({
   doNotUseWhen: [
     "A short, fixed set of rows the user only reads: use Table",
     "Editing cells in place with arrow-key navigation: use a data grid",
+    "Browsing a hierarchy with nothing to compare in columns: use Tree",
   ],
 });

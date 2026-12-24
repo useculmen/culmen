@@ -1,10 +1,15 @@
 import { createChange, keepEqual, type ChangeDetails, type Translate } from "@culmen/core";
 import {
+  branchIds,
+  checkRow,
+  countedRows,
   createDataTable,
   currentSort,
   pageAnnouncement,
   pageGroups,
   pageSizeAnnouncement,
+  rowTotal,
+  selectableRows,
   sortAnnouncement,
   toggleColumn,
   toggleExpanded,
@@ -42,6 +47,7 @@ export interface TableShown<T extends object> {
   ids: string[];
   notShown: number;
   rows: readonly T[];
+  counted: readonly T[];
   total: number;
   isEveryRow: boolean;
   isPageSelected: boolean;
@@ -100,6 +106,7 @@ export function createTableEngine<T extends object>(
   let isActing = false;
   let askedPage: number | undefined;
   let idOf = first.getRowId;
+  let subRowsOf = first.getSubRows;
 
   const say = (status: string) => {
     own = { ...own, status };
@@ -131,6 +138,8 @@ export function createTableEngine<T extends object>(
 
   const getRowId = (row: T, index: number) => (idOf ?? placeOfRow)(row, index);
 
+  const getSubRows = (row: T) => subRowsOf?.(row);
+
   const sourceOf = (next: DataTableProps<T>, last?: DataTableSource<T>): DataTableSource<T> => {
     const source: DataTableSource<T> = {
       data: next.data,
@@ -146,6 +155,7 @@ export function createTableEngine<T extends object>(
       ),
       getRowId,
       hasRowIds: next.getRowId !== undefined,
+      ...(next.getSubRows && { getSubRows }),
       selectable: next.selectable ?? false,
       manual: next.manual ?? false,
       ...(next.rowCount === undefined ? {} : { rowCount: next.rowCount }),
@@ -163,8 +173,9 @@ export function createTableEngine<T extends object>(
   let applied = committed;
   update(committed);
 
-  const apply = (source: DataTableSource<T>, { getRowId: next }: DataTableProps<T>) => {
-    idOf = next;
+  const apply = (source: DataTableSource<T>, next: DataTableProps<T>) => {
+    idOf = next.getRowId;
+    subRowsOf = next.getSubRows;
     if (source === applied) return;
     applied = source;
     update(source);
@@ -190,7 +201,7 @@ export function createTableEngine<T extends object>(
   const requestEveryRow = (all: boolean, details: ChangeDetails) => {
     props.onAllRowsSelectedChange?.(all, details);
     if (details.canceled) return false;
-    const count = all ? (props.rowCount ?? 0) : selected().ids.length;
+    const count = all ? rowTotal(table, props.rowCount) : selected().ids.length;
     own = { ...own, allRows: all, status: t("dataTable.selectedCount", { count }) };
     return true;
   };
@@ -212,7 +223,7 @@ export function createTableEngine<T extends object>(
     request(details, () =>
       table.setRowSelection(Object.fromEntries([...ids].map((id) => [id, true]))),
     );
-  const pageIds = () => table.getRowModel().rows.map(({ id }) => id);
+  const pageIds = () => table.getRowModel().flatRows.map(({ id }) => id);
   const leaveEveryRow = (left: readonly string[], details: ChangeDetails) => {
     const kept = new Set([...selected().ids, ...pageIds()]);
     const isAllowed = flushSync(() => {
@@ -234,7 +245,7 @@ export function createTableEngine<T extends object>(
     const isPageSelected = table.getIsAllPageRowsSelected();
     const canSelectAll = Boolean(next.selectable && next.selectAllRows);
     const isAnyUnselected =
-      canSelectAll && table.getCoreRowModel().rows.some((row) => !row.getIsSelected());
+      canSelectAll && selectableRows(table).some((row) => !row.getIsSelected());
     const rows: readonly T[] = table.options.data;
     return {
       props: next,
@@ -251,7 +262,8 @@ export function createTableEngine<T extends object>(
       ids,
       notShown,
       rows,
-      total: next.rowCount ?? rows.length,
+      counted: countedRows(table),
+      total: rowTotal(table, next.rowCount),
       isEveryRow,
       isPageSelected: isEveryRow || isPageSelected,
       isMixed: !isEveryRow && !isPageSelected && table.getIsSomePageRowsSelected(),
@@ -315,9 +327,10 @@ export function createTableEngine<T extends object>(
     resize: act((size: number, details: ChangeDetails) =>
       request(details, () => table.setPageSize(size)),
     ),
-    toggleRow: act((id: string, event: Event, details: ChangeDetails) => {
-      if (hasEveryRow()) leaveEveryRow([id], details);
-      else request(details, () => table.getRow(id).getToggleSelectedHandler()(event));
+    toggleRow: act((id: string, isChecked: boolean, details: ChangeDetails) => {
+      const row = table.getRow(id);
+      if (hasEveryRow()) leaveEveryRow(branchIds(row), details);
+      else request(details, () => checkRow(row, isChecked));
     }),
     togglePage: act((isSelected: boolean, details: ChangeDetails) => {
       if (hasEveryRow()) leaveEveryRow(pageIds(), details);
@@ -325,8 +338,7 @@ export function createTableEngine<T extends object>(
     }),
     selectAll: act((details: ChangeDetails) => {
       if (props.manual) requestEveryRow(true, details);
-      else
-        select([...selected().ids, ...table.getCoreRowModel().rows.map(({ id }) => id)], details);
+      else select([...selected().ids, ...selectableRows(table).map(({ id }) => id)], details);
     }),
     clear: act((details: ChangeDetails) => {
       if (hasEveryRow() && !requestEveryRow(false, details)) return;
