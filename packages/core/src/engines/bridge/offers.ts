@@ -8,7 +8,13 @@ import {
   type JsonSchema,
 } from "../../contract.ts";
 import { sameValue } from "../../same-value.ts";
-import type { ChangeWrite, ProposedChange, StagedChanges, WriteResult } from "../operate/staged.ts";
+import type {
+  ChangeText,
+  ChangeWrite,
+  ProposedChange,
+  StagedChanges,
+  WriteResult,
+} from "../operate/staged.ts";
 import type { Actor } from "../runs/events.ts";
 import { createTurns } from "./turns.ts";
 
@@ -35,6 +41,7 @@ export interface AppState<V> {
   label: string;
   read: () => V;
   write: (value: V) => unknown;
+  text?: (value: V) => string;
 }
 
 export interface ActionContext {
@@ -94,6 +101,7 @@ interface Watch {
 export const createOffers = ({ onWrite, onChange }: Watch) => {
   const offered = new Map<string, OfferedAction>();
   const states = new Map<string, { state: AppState<unknown>; users: Set<OfferedAction> }>();
+  const texts = new Map<string, (value: unknown) => string>();
   const listeners = new Set<() => void>();
   const lateSaves = new Set<{ key: string; last: unknown }>();
   const takeTurn = createTurns();
@@ -123,7 +131,7 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
     signal: AbortSignal,
     ended: AbortSignal,
   ) => {
-    const { key, label, read, write } = state;
+    const { key, label, read, write, text } = state;
     const before = copy(read());
     if (sameValue(before, value)) return undefined;
     const isUnchanged = () => sameValue(read(), before);
@@ -143,6 +151,7 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
       const users = states.get(key)?.users ?? new Set();
       if ([...offered.values()].includes(action))
         states.set(key, { state: state as AppState<unknown>, users: users.add(action) });
+      if (text) texts.set(key, text as (value: unknown) => string);
       sawValue(key, change.after);
       onChange(change);
       return change;
@@ -189,7 +198,11 @@ export const createOffers = ({ onWrite, onChange }: Watch) => {
     return change;
   };
 
+  const text: ChangeText = (value, { target, key }) =>
+    target === appTarget ? texts.get(key)?.(value) : undefined;
+
   return {
+    text,
     offer: (actions: Readonly<Record<string, OfferedAction>>) => {
       const entries = Object.entries(actions);
       for (const [name] of entries)
