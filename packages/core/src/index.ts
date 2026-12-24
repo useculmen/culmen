@@ -36,6 +36,7 @@ export * from "./diff-sections.ts";
 export * from "./diff-changes.ts";
 export * from "./file-changes.ts";
 export * from "./sources.ts";
+export * from "./dictation.ts";
 export * from "./prompt-format.ts";
 export * from "./prompt.ts";
 export * from "./reference.ts";
