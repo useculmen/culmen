@@ -8,7 +8,7 @@ import { HoverCard } from "../hover-card/hover-card.tsx";
 import { Message } from "../message/message.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { createReplay, ReplayButton } from "../story-support/replay.tsx";
-import { diagramAnswer, mathAnswer } from "../story-support/math-chat.ts";
+import { diagramAnswer, mathAnswer } from "@culmen/conformance/samples/math-chat";
 import { answer, question } from "../story-support/retry-chat.ts";
 import { Markdown } from "./markdown.tsx";
 import { chatWidth } from "../story-support/chat-width.ts";

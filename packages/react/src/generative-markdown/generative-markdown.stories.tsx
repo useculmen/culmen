@@ -18,7 +18,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Answer: Story = {};
+export const Answer: Story = {
+  parameters: {
+    ready: ".culmen-generative-markdown:not(:has(.culmen-a2ui-surface__pending))",
+  },
+};
 
 export const Streaming: Story = {
   args: {

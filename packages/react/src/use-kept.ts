@@ -1,19 +1,24 @@
-import { keepEqual } from "@culmen/core";
+import { keepEqual, keepEqualItems } from "@culmen/core";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-const createKept = <T>() => {
+const createKept = <T>(keep: (last: T | undefined, next: T) => T) => {
   let given: T | undefined;
   let kept: T | undefined;
   return (next: T) => {
     if (kept !== undefined && Object.is(given, next)) return kept;
     given = next;
-    kept = keepEqual(kept, next);
+    kept = keep(kept, next);
     return kept;
   };
 };
 
 export function useKept<T>(next: T) {
-  const [keep] = useState(createKept<T>);
+  const [keep] = useState(() => createKept<T>(keepEqual));
+  return keep(next);
+}
+
+export function useKeptList<T>(next: readonly T[]) {
+  const [keep] = useState(() => createKept<readonly T[]>(keepEqualItems));
   return keep(next);
 }
 

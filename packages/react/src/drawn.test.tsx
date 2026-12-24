@@ -1,4 +1,12 @@
-import type { CommentThread, FileChange, RunRow, RunTimelineRow } from "@culmen/core";
+import { groupedCalls } from "@culmen/conformance/samples/tool-call-group";
+import type {
+  CommentThread,
+  FileChange,
+  GroupedToolCall,
+  MessagePart,
+  RunRow,
+  RunTimelineRow,
+} from "@culmen/core";
 import { createMemoryPivot, type PivotLayout } from "@culmen/core/engines/pivot";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -14,6 +22,7 @@ import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Markdown } from "./markdown/markdown.tsx";
 import { MemoryPanel } from "./memory-panel/memory-panel.tsx";
 import { MessageFeed } from "./message-feed/message-feed.tsx";
+import { MessageParts } from "./message-parts/message-parts.tsx";
 import { Message } from "./message/message.tsx";
 import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
@@ -27,6 +36,7 @@ import { TagsInput } from "./tags-input/tags-input.tsx";
 import { Timeline } from "./timeline/timeline.tsx";
 import { TerminalOutput } from "./terminal-output/terminal-output.tsx";
 import { Root as Tree } from "./tree/tree.tsx";
+import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
 import "@culmen/css/color-picker.css";
@@ -154,6 +164,43 @@ test("Conversation draws no text of the messages above the one that streams", as
   expect(timesDrawn(await set("Hello there"), "Block", "Time")).toEqual([1, 0]);
 });
 
+const partsOf = (said: string, output: string): MessagePart[] => [
+  ...["read", "search"].map((id): MessagePart => ({
+    type: "tool-call",
+    id,
+    tool: id,
+    status: "done",
+    input: "{}",
+  })),
+  { type: "tool-call", id: "test", tool: "test", status: "running", input: "{}", output },
+  { type: "text", id: "first", text: "Looking at it.", streaming: false },
+  { type: "source", id: "guide", title: "Guide", url: "https://a.example/guide" },
+  { type: "text", id: "last", text: said, streaming: true },
+];
+
+test("MessageParts draws only the part that streams, and the call that changed", async () => {
+  const set = await show(partsOf("Hello", "1"), (parts) => (
+    <MessageParts parts={parts} math={() => import("temml")} onOpenFile={() => {}} />
+  ));
+  const names = ["Section", "Block", "ToolCall", "Sources"] as const;
+  expect(timesDrawn(await set(partsOf("Hello there", "1")), ...names)).toEqual([1, 1, 0, 0]);
+  expect(timesDrawn(await set(partsOf("Hello there", "2")), ...names)).toEqual([1, 0, 1, 0]);
+});
+
+test("MessageParts draws no finished code again while the text after it streams", async () => {
+  const fence = "```sh\npnpm check\n```\n\n";
+  const set = await show(partsOf(`${fence}Then`, "1"), (parts) => <MessageParts parts={parts} />);
+  const drawn = await set(partsOf(`${fence}Then build`, "1"));
+  expect(timesDrawn(drawn, "Block", "CodeBlock")).toEqual([1, 0]);
+});
+
+test("MessageParts draws no text again for a new toolCall", async () => {
+  const set = await show(partsOf("Hello", "1"), (parts) => (
+    <MessageParts parts={parts} toolCall={({ id }) => <p>{id}</p>} />
+  ));
+  expect(timesDrawn(await set(partsOf("Hello there", "1")), "Section", "Markdown")).toEqual([2, 1]);
+});
+
 const keyOf = ({ id }: { id: string }) => id;
 
 const drawMessage = ({ text }: { text: string }) => <Message author="Ada">{text}</Message>;
@@ -219,6 +266,16 @@ test("TagsInput draws only the tag that is new", async () => {
   ));
   expect(timesDrawn(await set(["Red", "Green"]), "TagsInput", "Tag")).toEqual([1, 0]);
   expect(timesDrawn(await set(["Red", "Green", "Blue"]), "Tag")).toEqual([1]);
+});
+
+const drawCall = ({ tool }: GroupedToolCall) => <p>{tool}</p>;
+
+test("ToolCallGroup draws only the call that changed", async () => {
+  const set = await show(groupedCalls("done", "running"), (calls) => (
+    <ToolCallGroup calls={calls}>{drawCall}</ToolCallGroup>
+  ));
+  expect(timesDrawn(await set(groupedCalls("done", "running")), "Call")).toEqual([0]);
+  expect(timesDrawn(await set(groupedCalls("done", "failed")), "Call")).toEqual([1]);
 });
 
 const events = (last: string) =>

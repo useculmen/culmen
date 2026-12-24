@@ -1,8 +1,10 @@
 "use client";
 
 import { toolCallIcons, toolCallMessages } from "@culmen/core";
+import { use } from "react";
 import { classes } from "../classes.ts";
 import { useDisclosure } from "../disclosure.ts";
+import { GroupSpeaks } from "../group-speaks.ts";
 import { ExactText } from "../hidden-text.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -23,9 +25,11 @@ export function ToolCall({
 }: ToolCallProps) {
   const { t } = useMessages(toolCallMessages);
   const disclosure = useDisclosure({ open, defaultOpen, onOpenChange, onToggle });
+  const groupSpeaks = use(GroupSpeaks);
+  const isSpoken = status === "waiting" || !groupSpeaks;
   const speaker = useSpeaker<HTMLSpanElement>(
     () => ({ level: ["waiting", "failed", "denied"].includes(status) ? "brief" : "full" }),
-    ({ textContent }) => `${tool}: ${textContent}`,
+    ({ textContent }) => (isSpoken ? `${tool}: ${textContent}` : ""),
   );
   return (
     <details

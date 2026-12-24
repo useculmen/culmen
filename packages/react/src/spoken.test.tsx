@@ -1,10 +1,12 @@
 import "@culmen/css/media-viewer.css";
 import { cropperPicture } from "@culmen/conformance/image-cropper-fixture";
+import { groupedCalls } from "@culmen/conformance/samples/tool-call-group";
 import {
   sharedAnnouncer,
   type ActivityEntry,
   type ArtifactStatus,
   type LiveViewStatus,
+  type ToolCallStatus,
 } from "@culmen/core";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -34,6 +36,7 @@ import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { LiveView } from "./live-view/live-view.tsx";
 import { MediaViewer } from "./media-viewer/media-viewer.tsx";
 import { mountWith } from "./story-support/mount.tsx";
+import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import { ToolCall } from "./tool-call/tool-call.tsx";
 import { Tour } from "./tour/tour.tsx";
 
@@ -72,6 +75,73 @@ test("a tool reports only trouble, and every step at the level full", async () =
   expect(await hear(() => set("failed"))).toEqual(["next: search: Failed"]);
   sharedAnnouncer().setLevel("full");
   expect(await hear(() => set("done"))).toContain("next: search: Done");
+});
+
+const showCalls = (open: boolean, ...statuses: ToolCallStatus[]) => {
+  const set = show(groupedCalls(...statuses), (calls) => (
+    <ToolCallGroup calls={calls} seconds={12} defaultOpen={open}>
+      {(call) => <ToolCall tool={call.tool} status={call.status} />}
+    </ToolCallGroup>
+  ));
+  return (...next: ToolCallStatus[]) => set(groupedCalls(...next));
+};
+
+test.each([false, true])(
+  "six calls that fail are read as one, with the line open: %s",
+  async (open) => {
+    const change = showCalls(
+      open,
+      "running",
+      "running",
+      "running",
+      "running",
+      "running",
+      "running",
+    );
+    expect(
+      await hear(() => change("failed", "failed", "done", "failed", "denied", "failed")),
+    ).toEqual(["next: 4 failed, 1 denied"]);
+  },
+);
+
+test("a group of calls reads each problem once, and one that waits by itself", async () => {
+  const change = showCalls(false, "running");
+  expect(await hear(() => change("done", "running"))).toEqual([]);
+  expect(await hear(() => change("done", "waiting"))).toEqual([
+    "next: search_docs: Needs approval",
+  ]);
+  expect(await hear(() => change("done", "denied"))).toHaveLength(2);
+  expect(await hear(() => change("done", "denied", "running"))).toHaveLength(2);
+  expect((await hear(() => change("done", "denied", "done"))).slice(1)).toEqual([
+    "next: search_docs: Denied",
+  ]);
+});
+
+test("a call that failed alone is not read again when another joins", async () => {
+  const change = showCalls(false, "running");
+  expect(await hear(() => change("failed"))).toEqual(["next: read_file: Failed"]);
+  expect(await hear(() => change("failed", "running"))).toHaveLength(1);
+});
+
+test("a problem is still read when the next call starts right after it", async () => {
+  const change = showCalls(false, "done", "running");
+  const words = await hear(async () => {
+    change("done", "failed");
+    await Promise.resolve();
+    change("done", "failed", "running");
+  });
+  expect(words).toEqual(["next: search_docs: Failed"]);
+});
+
+test("at the level full a group reads what runs and how long it took", async () => {
+  const change = showCalls(false, "done", "running");
+  sharedAnnouncer().setLevel("full");
+  expect(await hear(() => change("done", "done", "running"))).toEqual([
+    "next: 3 steps, Running edit_file",
+  ]);
+  expect((await hear(() => change("done", "done", "done"))).slice(1)).toEqual([
+    "next: 3 steps, 12 seconds",
+  ]);
 });
 
 test("two agents with the same status are read once, and two that differ each", async () => {

@@ -1,14 +1,7 @@
 import { basename, dirname } from "node:path";
 import { expect, test } from "vitest";
 
-const notInReact = new Set([
-  "file-viewer",
-  "message-parts",
-  "question",
-  "request-form",
-  "request-inbox",
-  "tool-call-group",
-]);
+const notInReact = new Set(["file-viewer", "question", "request-form", "request-inbox"]);
 
 const testedOtherwiseInReact: Record<string, readonly string[]> = {
   "approval-request": ["asks again when the action changes before the second press"],
@@ -31,7 +24,6 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   dialog: ["an undefined closeOnOutsidePress keeps a changed field safe"],
   "document-editor": ["shows a change that the app adds in place"],
-  "generative-markdown": ["draws math and diagrams with the libraries the app passes"],
   "icon-button": ["its tooltip loads without a warning"],
   icon: ["scales an imported icon to its size"],
   "live-view": ["follows a screen that the app changes in place"],
@@ -43,11 +35,6 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   markdown: [
     "gives the app what PromptEditor wrote",
     "leaves the alignment of what the app draws alone",
-    "loads each library once, and only when the text needs it",
-    "reads math and diagrams as plain Markdown without a loader",
-    "keeps the source when a library does not load, and tries again for the next one",
-    "shows the source when a loader gives something else than the library",
-    "never shows a late picture of old text",
   ],
   "otp-field": ["submits the code from the app after a form reset"],
   "prompt-editor": ["writes a prompt as the text UI SDK's token codec writes"],

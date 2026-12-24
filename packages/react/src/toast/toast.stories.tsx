@@ -70,3 +70,24 @@ export const Stack: Story = {
   args: { side: "top", align: "start" },
   render: (args) => <FullToaster {...args} height="7rem" />,
 };
+
+function SyncFolder(args: ToasterProps) {
+  const [queue] = useState(() => createToaster());
+  const sync = () => {
+    queue.info("Sync started", { description: "12 files are on their way." });
+    queue.success("Draft saved", { description: "Only you can see it." });
+    queue.error("Upload failed", { description: "The file is larger than 25 MB." });
+  };
+  return (
+    <>
+      <Button variant="outline" onClick={sync}>
+        Sync the folder
+      </Button>
+      <Toaster {...args} toaster={queue} />
+    </>
+  );
+}
+
+export const ErrorGoesFirst: Story = {
+  render: (args) => <SyncFolder {...args} />,
+};
