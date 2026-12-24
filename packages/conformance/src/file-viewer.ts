@@ -174,11 +174,13 @@ export function describeFileViewer(render: Render, { scripted = true } = {}) {
     });
 
     test("reaches a page with the keyboard and leaves it again", async () => {
+      const ready = heard("ready");
       const news = heard("focused");
       const root = await open({
         name: "page.html",
-        text: `<button onfocus="parent.parent.postMessage({ type: 'focused' }, '*')">One</button>`,
+        text: `<button onfocus="parent.parent.postMessage({ type: 'focused' }, '*')">One</button><script>parent.parent.postMessage({ type: "ready" }, "*")</script>`,
       });
+      await ready;
       const after = document.createElement("button");
       root.after(after);
       await userEvent.tab();
