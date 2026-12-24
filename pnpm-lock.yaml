@@ -297,6 +297,9 @@ catalogs:
     fit-curve:
       specifier: 0.2.0
       version: 0.2.0
+    fractional-indexing:
+      specifier: 4.0.0
+      version: 4.0.0
     marked:
       specifier: 18.4.2
       version: 18.4.2
@@ -745,6 +748,9 @@ importers:
       d3-shape:
         specifier: 'catalog:'
         version: 3.2.1
+      fractional-indexing:
+        specifier: 'catalog:'
+        version: 4.0.0
       marked:
         specifier: 'catalog:'
         version: 18.4.2
@@ -3515,6 +3521,10 @@ packages:
   formdata-node@4.4.1:
     resolution: {integrity: sha512-0iirZp3uVDjVGt9p49aTaqjk84TrglENEDuqfdlZQ1roC9CWlPk6Avf8EEnZNcAqPonwkG35x4n3ww/1THYAeQ==}
     engines: {node: '>= 12.20'}
+
+  fractional-indexing@4.0.0:
+    resolution: {integrity: sha512-Nr2P1Yyaj2sy1Qdt/wI3GcByxrUdbSKg5+cGvw8f18hT2SkQt6V72iOjBpk7IO3UkzBsdlGRs2a4z6dLrJprgw==}
+    engines: {node: ^14.13.1 || >=16.0.0}
 
   fs-extra@11.3.1:
     resolution: {integrity: sha512-eXvGGwZ5CL17ZSwHWd3bbgk7UUpF6IFHtP57NYYakPvHOs8GDgDe5KJI36jIJzDkJ6eJjuzRA8eBQb6SkKue0g==}
@@ -6626,6 +6636,8 @@ snapshots:
     dependencies:
       node-domexception: 1.0.0
       web-streams-polyfill: 4.0.0-beta.3
+
+  fractional-indexing@4.0.0: {}
 
   fs-extra@11.3.1:
     dependencies:
