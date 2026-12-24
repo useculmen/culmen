@@ -71,8 +71,38 @@
   }
 
   .culmen-accordion__panel {
-    padding-block-end: var(--culmen-accordion-trigger-padding);
     color: var(--culmen-color-fg-muted);
+
+    &:not([hidden]) {
+      display: flow-root;
+    }
+
+    &::after {
+      content: "";
+      display: block;
+      block-size: var(--culmen-accordion-trigger-padding);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      block-size: var(--accordion-panel-height, auto);
+      transition:
+        block-size var(--culmen-duration-normal) var(--culmen-easing-standard),
+        opacity var(--culmen-duration-normal) var(--culmen-easing-standard),
+        overflow var(--culmen-duration-normal) step-end allow-discrete;
+
+      &[data-starting-style],
+      &[data-ending-style] {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+      }
+
+      &[data-ending-style] {
+        transition-duration: var(--culmen-duration-popup-exit);
+        transition-timing-function:
+          var(--culmen-easing-exit), var(--culmen-easing-exit), step-start;
+      }
+    }
   }
 
   @media (forced-colors: active) {
