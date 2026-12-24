@@ -7,6 +7,7 @@ import {
   isLate,
   rowsInWindow,
   waitsOf,
+  type DaySpan,
   type GanttColumn,
   type GanttTask,
 } from "@culmen/core/engines/time";
@@ -39,6 +40,9 @@ interface BodyProps<T extends GanttTask> {
 }
 
 const Row = memo(GanttRow, sameProps);
+
+const isSameSpan = (before: DaySpan | undefined, after: DaySpan | undefined) =>
+  before?.start === after?.start && before?.end === after?.end;
 
 export function GanttBody<T extends GanttTask>({
   chart,
@@ -88,10 +92,7 @@ export function GanttBody<T extends GanttTask>({
         const late = isLate(row, today);
         const waits = waitsOf(plan, row);
         const isMovable = typeof editable === "function" ? editable(row.task) : editable;
-        const was =
-          isChanged && (base.span?.start !== span?.start || base.span?.end !== span?.end)
-            ? base.span
-            : undefined;
+        const was = isChanged && !isSameSpan(base.span, span) ? base.span : undefined;
         const moved = was ? t("gantt.was", { when: text.when(was) }) : t("gantt.inside");
         const note = text.note(plan, row, late);
         return (
