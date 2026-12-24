@@ -74,6 +74,30 @@ describe("quoteFinder", () => {
     expect(find({ quote: "bird" })).toBeNull();
   });
 
+  test("gives null when two places fit equally well", () => {
+    const row = "Owner: nobody yet\n";
+    const at = row.length * 3 + 7;
+    const rows = row.repeat(6);
+    expect(
+      quoteFinder(rows)({
+        quote: "nobody",
+        before: rows.slice(at - 32, at),
+        after: rows.slice(at + 6, at + 38),
+      }),
+    ).toBeNull();
+  });
+
+  test("gives null when only the nearest words around a short quote agree", () => {
+    const rest = quoteFinder("Mona: status open today\nOmar: status closed today\n");
+    expect(
+      rest({
+        quote: "open",
+        before: "Mona: status open today\nLena: status ",
+        after: " today\nOmar: status closed today",
+      }),
+    ).toBeNull();
+  });
+
   test("finds words that occur once when nothing else is known, or when they are many", () => {
     expect(find({ quote: "dog  ran" })).toEqual({ start: 17, end: 24 });
     const long = "The cat sat. The dog ran. The cat slept.";
