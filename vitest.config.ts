@@ -384,6 +384,15 @@ export default defineConfig({
         plugins: [storiesAsTests("test-stories", "test-hydration"), direct],
         test: { ...storyProject, name: "react-stories", browser: browser(renderReactStory) },
       },
+      {
+        root: "packages/react",
+        optimizeDeps: {
+          ...reactDeps,
+          entries: ["src/*/example.tsx", "src/story-support/test-example.tsx"],
+        },
+        plugins: [filesAsTests(/\/example\.tsx$/, "test-example"), direct],
+        test: { name: "react-examples", include: ["src/*/example.tsx"], browser: browser() },
+      },
     ],
   },
 });

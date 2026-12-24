@@ -1,19 +1,20 @@
 # Culmen
 
-Culmen is an open source component library for SolidJS 2. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
+Culmen is an open source component library for SolidJS 2, with a React version in preview. It covers traditional applications and those where people work with agents, with accessible, themeable components that are built to be used correctly by developers and coding agents alike.
 
 Culmen is in early development, so expect breaking changes before 1.0. Browse every component, with live samples and usage, at [ui.veksh.com](https://ui.veksh.com). The React components, which are not on npm yet, are at [ui.veksh.com/react](https://ui.veksh.com/react/).
 
 ## Packages
 
-| Package                             | What it holds                                         |
-| ----------------------------------- | ----------------------------------------------------- |
-| [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components               |
-| [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML |
-| [`@culmen/tokens`](packages/tokens) | Design tokens, the theme stylesheet and Mona Sans     |
-| [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic       |
-| [`@culmen/icons`](packages/icons)   | 320 icons, as single imports and SVG sprites          |
-| [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents    |
+| Package                             | What it holds                                          |
+| ----------------------------------- | ------------------------------------------------------ |
+| [`@culmen/solid`](packages/solid)   | Styled, accessible SolidJS 2 components                |
+| [`@culmen/react`](packages/react)   | The React components, a preview that is not on npm yet |
+| [`@culmen/css`](packages/css)       | Component stylesheets for any framework or plain HTML  |
+| [`@culmen/tokens`](packages/tokens) | Design tokens, the theme stylesheet and Mona Sans      |
+| [`@culmen/core`](packages/core)     | Framework-free component specs and shared logic        |
+| [`@culmen/icons`](packages/icons)   | 320 icons, as single imports and SVG sprites           |
+| [`@culmen/mcp`](packages/mcp)       | An MCP server and generated docs for coding agents     |
 
 ## Quick start
 

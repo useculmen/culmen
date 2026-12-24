@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/listbox.css";
 import { useState } from "react";
 import { Listbox } from "./listbox.tsx";

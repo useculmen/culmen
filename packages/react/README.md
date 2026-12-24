@@ -12,6 +12,10 @@ export const Save = () => <Button variant="outline">Save</Button>;
 
 Render components inside an element with the `culmen` class, best on `<html>`. Each component has its own entry point and its own stylesheet.
 
+## Coding agents
+
+[ui.veksh.com/react/llms.txt](https://ui.veksh.com/react/llms.txt) lists every component that React has, each with a page that says when to use it and shows an example. The rules for building with Culmen are in [the skill](https://github.com/useculmen/culmen/blob/main/packages/mcp/skills/culmen/SKILL.md).
+
 ## Router links
 
 `Link` and `ButtonLink` render an `<a>` and pass every other prop to it, so a router can wrap them. With TanStack Router:

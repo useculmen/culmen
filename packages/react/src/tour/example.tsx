@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/tour.css";
 import { useState } from "react";
 import { Button } from "../button/button.tsx";

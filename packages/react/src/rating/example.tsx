@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/rating.css";
 import { Rating } from "./rating.tsx";
 

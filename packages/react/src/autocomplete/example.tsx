@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/autocomplete.css";
 import { Autocomplete } from "./autocomplete.tsx";
 

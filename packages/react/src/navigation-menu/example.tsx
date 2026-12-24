@@ -1,3 +1,5 @@
+"use client";
+
 import "@culmen/css/navigation-menu.css";
 import { NavigationMenu } from "./index.ts";
 
