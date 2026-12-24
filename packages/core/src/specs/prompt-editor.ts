@@ -5,11 +5,12 @@ export default defineSpec({
   category: "conversation",
   status: "beta",
   summary:
-    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, a model choice, suggestions, prompt history and inline completions.",
+    "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a model choice, suggestions, prompt history and inline completions.",
   behavior: [
     "In the compact layout the field and the controls share one row. The field takes the full width once the prompt needs a second line, or when the row leaves it too little room, and the draft stays that way until it is empty. In both layouts Tab reaches the field first, then the controls from start to end. The stacked layout always gives the field its own row.",
     "Send looks and reads as disabled while there is nothing to send or a file is not ready, and stays focusable. Pressing it then moves focus to the field.",
     "Files dragged over it show where they will land.",
+    "Given emoji, a button opens an EmojiPicker that inserts at the caret, and typing a colon and two letters, such as :ro, offers emoji by name. Both insert the character as text. The emoji load when they are first needed.",
     "The Send icon button becomes a Stop icon button while a response streams.",
     "Given onQueue, Enter while a response streams passes the next message to the app instead of doing nothing, and a button beside Stop does the same. The app lists the messages that wait in queue, each with a button that takes it back, and a status says how many wait.",
     "Given formatting, a button shows a bar that puts Markdown marks around the selected text or in front of its lines, or takes them away. The value open shows it from the start. Its code loads when it is first shown. The marks stay in the text, and each press is one undo step.",
@@ -37,10 +38,12 @@ export default defineSpec({
     picker: { element: "input" },
     attach: { element: "button" },
     model: { element: "button" },
+    emoji: { element: "button" },
     drop: { element: "div" },
     menu: { element: "div" },
     option: { element: "div" },
     optionLabel: { element: "span" },
+    optionEmoji: { element: "span" },
     optionDetail: { element: "span" },
     queue: { element: "ul" },
     queued: { element: "li" },
@@ -76,6 +79,7 @@ export default defineSpec({
       },
       holds: "The models to choose from",
     },
+    emoji: { type: "boolean", holds: "Whether people can pick emoji and type them by name" },
     model: { type: "string", holds: "The value of the chosen model" },
     queue: {
       type: "list",
@@ -123,6 +127,7 @@ export default defineSpec({
       "send the prompt; with options open, insert the highlighted one instead; while a response streams, add it to the queue when onQueue is given; nothing while an input method composes",
     "Shift+Enter": "add a line",
     "@": "open mention options when they are given",
+    ":": "open emoji options after two letters when emoji is on",
     "/": "open command options at the start of a line when they are given",
     "ArrowDown / ArrowUp":
       "move through open options; with none open, step back or forward through the earlier prompts in history when the caret is at the start (ArrowUp) or end (ArrowDown) of the prompt or an earlier prompt shows unchanged, and return to the draft after the newest; nothing while a completion shows or an input method composes",
@@ -154,7 +159,7 @@ export default defineSpec({
     ],
   },
   useWhen: [
-    "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, or start with a command",
+    "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, start with a command, or hold emoji",
   ],
   doNotUseWhen: [
     "A plain prompt with no tokens, or one where @ and / should stay text: use PromptInput, a native textarea with less code",

@@ -41,6 +41,7 @@ export interface PromptEditorContract extends SpecProps<typeof spec> {
     onSelect: (value: PromptValue, text: string) => void;
   }[];
   formatting?: boolean;
+  emoji?: boolean;
   history?: readonly PromptValue[];
   suggestions?: readonly string[];
   mentions?: Source;
@@ -1277,6 +1278,57 @@ export function describePromptEditor(render: Render, renderLive?: RenderLive) {
       drag("dragover", files);
       drag("drop", files);
       expect(await marked()).toBe(false);
+    });
+  });
+
+  describe("PromptEditor emoji", () => {
+    test("offers emoji by name after a colon and two letters and inserts the character", async () => {
+      const onValueChange = vi.fn();
+      const { field } = live({ emoji: true, onValueChange });
+      await typeInto(field, "Ship it :r");
+      expect(options()).toHaveLength(0);
+      await userEvent.keyboard("ocket");
+      await vi.waitFor(() => expect(optionLabels()[0]).toBe("rocket"));
+      expect(listbox()!.getAttribute("aria-label")).toBe("Emoji");
+      await expectNoViolations();
+      await typeInto(field, "{Enter}");
+      expect(onValueChange.mock.lastCall![0]).toEqual(["Ship it 🚀"]);
+      await closed();
+      await typeInto(field, " at 10:30 :)");
+      expect(listbox()).toBeNull();
+      expect(shown(field)).toBe("Ship it 🚀 at 10:30 :)");
+    });
+
+    test("sends on Enter right after a colon that names no emoji", async () => {
+      const onSubmit = vi.fn();
+      const { field } = live({ emoji: true, onSubmit });
+      for (const text of ["haha :p", "list :", "ok :zq"]) {
+        await typeInto(field, `${text}{Enter}`);
+        expect(onSubmit).toHaveBeenLastCalledWith([text], text);
+        expect(shown(field)).toBe("");
+      }
+    });
+
+    test("inserts a picked emoji at the caret as one undo step", async () => {
+      const onValueChange = vi.fn();
+      const { root, field } = live({ emoji: true, onValueChange });
+      await typeInto(field, "Thanks all{ArrowLeft>4/}");
+      await userEvent.click(root.querySelector(".culmen-prompt-editor__emoji")!);
+      const search = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>("[role=dialog] input");
+        if (!found) throw new Error("no picker");
+        return found;
+      });
+      await userEvent.type(search, "rocket{Enter}");
+      await vi.waitFor(() =>
+        expect(onValueChange).toHaveBeenLastCalledWith(
+          ["Thanks🚀 all"],
+          expect.objectContaining({ reason: "emoji" }),
+        ),
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      await typeInto(field, "!");
+      expect(shown(field)).toBe("Thanks🚀! all");
     });
   });
 

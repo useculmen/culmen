@@ -46,8 +46,10 @@ import {
   pastePolicy,
   promptLength,
   promptToText,
+  searchEmoji,
   type Attachment,
   type AttachmentRejection,
+  type EmojiGroup,
   type InlineCompletionProvider,
   type Model,
   type PromptFormat,
@@ -72,6 +74,7 @@ import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { ActionMenu } from "../menu/action-menu.tsx";
 import { QueuedPrompts } from "../prompt-input/queued-prompts.tsx";
+import { EmojiPicker } from "../emoji-picker/emoji-picker.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { ModelPicker } from "../model-picker/model-picker.tsx";
 import { controlsWidth, leavesTooLittle, wrapsLine } from "./row-fit.ts";
@@ -92,7 +95,8 @@ export type PromptEditorChangeReason =
   | "submit"
   | "completion"
   | "history"
-  | "suggestion";
+  | "suggestion"
+  | "emoji";
 
 export interface PromptSendOption {
   id: string;
@@ -133,6 +137,7 @@ export interface PromptEditorProps
   onAttach?: (files: File[]) => void;
   onReject?: (rejected: AttachmentRejection<File>[]) => void;
   onRemoveAttachment?: (id: string) => void;
+  emoji?: boolean | (() => Promise<readonly EmojiGroup[]>);
   models?: readonly Model[];
   model?: string;
   onModelChange?: (model: string, details: ChangeDetails) => void;
@@ -153,6 +158,12 @@ const statusDelay = 350;
 const longerThanARow = 80;
 
 const keyFormats: Readonly<Record<string, PromptFormat>> = { b: "bold", i: "italic", e: "code" };
+
+const listNames: Readonly<
+  Record<string, "promptEditor.mentions" | "promptEditor.commands" | "promptEditor.emoji">
+> = { "@": "promptEditor.mentions", "/": "promptEditor.commands", ":": "promptEditor.emoji" };
+
+const loadEnglish = () => import("@culmen/core/emoji").then(({ englishEmoji }) => englishEmoji);
 
 const rule = (char: string, type: string, source: PromptOptionSource): TriggerDefinition => ({
   char,
@@ -178,6 +189,7 @@ export function PromptEditor(props: PromptEditorProps) {
       queue: [],
       sendOptions: [],
       formatting: false,
+      emoji: false,
     } as const,
     props,
   );
@@ -208,6 +220,7 @@ export function PromptEditor(props: PromptEditorProps) {
     "onAttach",
     "onReject",
     "onRemoveAttachment",
+    "emoji",
     "models",
     "model",
     "onModelChange",
@@ -266,10 +279,26 @@ export function PromptEditor(props: PromptEditorProps) {
     cause = undefined;
   };
 
+  const loadEmoji = () => (typeof merged.emoji === "function" ? merged.emoji() : loadEnglish());
+  const findEmoji = async (query: string): Promise<PromptOption[]> =>
+    searchEmoji(await loadEmoji(), query)
+      .filter(({ image }) => image === undefined)
+      .slice(0, shown)
+      .map(({ character, name }) => ({ value: character, label: name }));
+
   const triggers = createMemo(() => [
     ...(merged.mentions ? [rule("@", "mention", merged.mentions)] : []),
     ...(merged.commands
       ? [{ ...rule("/", "command", merged.commands), boundary: "line" as const }]
+      : []),
+    ...(merged.emoji
+      ? [
+          {
+            char: ":",
+            items: (query: string) => (query.length < 2 ? [] : findEmoji(query)),
+            insert: (item: { value: string }) => item.value,
+          },
+        ]
       : []),
   ]);
 
@@ -349,7 +378,7 @@ export function PromptEditor(props: PromptEditorProps) {
   const barId = createUniqueId();
   let selected: PromptRange | undefined;
   createEffect(
-    () => Boolean(merged.formatting),
+    () => Boolean(merged.formatting || merged.emoji),
     (inserting) =>
       inserting
         ? controller.editor.subscribe(() => {
@@ -421,6 +450,25 @@ export function PromptEditor(props: PromptEditorProps) {
       resize.disconnect();
     };
   });
+
+  const sendPastEmoji = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    if (menu.getMatch()?.trigger !== ":") return;
+    const list = controller.editor.element?.getAttribute("aria-controls");
+    if (list && document.getElementById(list)?.querySelector("[role=option]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menu.close();
+    if (!event.repeat) send();
+  };
+  createEffect(
+    () => Boolean(merged.emoji),
+    (emoji) => {
+      if (!emoji) return;
+      form.addEventListener("keydown", sendPastEmoji, true);
+      return () => form.removeEventListener("keydown", sendPastEmoji, true);
+    },
+  );
 
   const [dragging, setDragging] = createSignal(false);
 
@@ -622,9 +670,7 @@ export function PromptEditor(props: PromptEditorProps) {
           >
             <TriggerMenuContent class="culmen-prompt-editor__menu" side="top">
               <TriggerMenuList
-                aria-label={t(
-                  trigger() === "/" ? "promptEditor.commands" : "promptEditor.mentions",
-                )}
+                aria-label={t(listNames[trigger() ?? "@"] ?? "promptEditor.mentions")}
               >
                 {(state) => (
                   <For each={state.items as PromptOption[]} keyed={(entry) => entry.value}>
@@ -634,6 +680,11 @@ export function PromptEditor(props: PromptEditorProps) {
                         value={option().value}
                         label={option().label}
                       >
+                        <Show when={trigger() === ":"}>
+                          <span class="culmen-prompt-editor__option-emoji" aria-hidden="true">
+                            {option().value}
+                          </span>
+                        </Show>
                         <span class="culmen-prompt-editor__option-label">{option().label}</span>
                         <Show when={option().description}>
                           <span class="culmen-prompt-editor__option-detail">
@@ -694,6 +745,18 @@ export function PromptEditor(props: PromptEditorProps) {
               disabled={merged.disabled}
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => setBarOpen((open) => !open)}
+            />
+          </Show>
+          <Show when={merged.emoji}>
+            <EmojiPicker
+              class="culmen-prompt-editor__emoji"
+              disabled={merged.disabled}
+              load={loadEmoji}
+              onSelect={({ character }) => {
+                const at = place();
+                controller.focus();
+                write("emoji", () => controller.insert(character, { at }));
+              }}
             />
           </Show>
           {merged.start}

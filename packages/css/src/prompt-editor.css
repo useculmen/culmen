@@ -1,5 +1,6 @@
 @import "./prompt-input.css";
 @import "./suggestions.css";
+@import "./emoji-picker.css";
 @import "./menu.css";
 @import "./model-picker.css";
 @import "./toolbar.css";
@@ -238,6 +239,10 @@
     &[data-ending-style] {
       opacity: 0;
     }
+
+    &:has(> [role="listbox"]:empty) {
+      visibility: hidden;
+    }
   }
 
   .culmen-prompt-editor__option {
@@ -253,6 +258,10 @@
     &[data-highlighted] {
       background: var(--culmen-color-bg-hover);
     }
+  }
+
+  .culmen-prompt-editor__option-emoji {
+    flex: none;
   }
 
   .culmen-prompt-editor__option-label {

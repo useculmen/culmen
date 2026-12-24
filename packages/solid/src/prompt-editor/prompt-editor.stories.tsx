@@ -92,6 +92,14 @@ export const Stacked: Story = {
   args: { layout: "stacked", onAttach: fn(), models, model: "fast" },
 };
 
+export const Emoji: Story = {
+  args: {
+    emoji: true,
+    onAttach: fn(),
+    placeholder: "Pick an emoji, or type :rocket",
+  },
+};
+
 export const DraftWithTokens: Story = {
   args: { mentions, commands, defaultValue: draft },
 };
