@@ -60,7 +60,11 @@ const dividers = { start: ":---", center: ":---:", end: "---:" } as const;
 const frontMatter = /^---\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?=\n|$)/;
 const itemStart = /^( {0,3})([-*+]|\d{1,9}[.)])( *)/;
 
-const blankTail = /(?:[ \t]*\n)*[ \t]*$/;
+const withoutBlankTail = (text: string) => {
+  let end = text.length;
+  while (end > 0 && " \t\n".includes(text[end - 1]!)) end -= 1;
+  return text.slice(0, end);
+};
 
 const isList = (node: Node) => node.type === nodes.bulletList || node.type === nodes.orderedList;
 
@@ -209,7 +213,7 @@ export const createDocumentFormat = (): DocumentFormat => {
   const readList = (token: Tokens.List): Node => {
     const items = token.items.map((item, index) => {
       const [, lead = "", marker = "-", space = ""] = itemStart.exec(item.raw) ?? [];
-      const source = item.raw.replace(blankTail, "");
+      const source = withoutBlankTail(item.raw);
       const emptyBox = /^\[([ xX])\]\s*$/.exec(item.text)?.[1];
       const isTask = item.task || emptyBox !== undefined;
       const content = emptyBox === undefined ? readTokens(item.tokens) : [];
@@ -329,7 +333,7 @@ export const createDocumentFormat = (): DocumentFormat => {
       const checkbox = box || (inner?.type === "checkbox" ? inner.raw : "");
       box = "";
       const raw = token.raw.startsWith(checkbox) ? token.raw.slice(checkbox.length) : token.raw;
-      const source = raw.replace(blankTail, "");
+      const source = withoutBlankTail(raw);
       const node = readBlock(token, source);
       remember(node, source);
       shapes.set(node, { ...shapes.get(node), gap: raw.slice(source.length) });
@@ -680,7 +684,7 @@ export const createDocumentFormat = (): DocumentFormat => {
     read: (source) => {
       given = source.includes("\r\n") ? source.split("\n") : [];
       const text = source.replaceAll("\r\n", "\n");
-      tail = blankTail.exec(text)?.[0] ?? "";
+      tail = text.slice(withoutBlankTail(text).length);
       head = "";
       links = {};
       const matter = frontMatter.exec(text)?.[0] ?? "";

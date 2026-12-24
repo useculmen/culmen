@@ -106,8 +106,9 @@ const splitEdges = (node: Node): Run[] => {
   if (!node.isText) return [{ node, text: "", marks: own }];
   const text = node.text!.replaceAll("\n", " ");
   if (marks.codeSpan.isInSet(own)) return [{ node, text, marks: own }];
-  const [, before = "", inner = "", after = ""] = /^(\s*)(.*?)(\s*)$/s.exec(text)!;
-  return [before, inner, after]
+  const rest = text.trimStart();
+  const inner = rest.trimEnd();
+  return [text.slice(0, text.length - rest.length), inner, rest.slice(inner.length)]
     .filter((part) => part !== "")
     .map((part) => ({ node, text: part, marks: own }));
 };
