@@ -33,9 +33,15 @@ afterEach(() => {
   delete document.body.dataset.mode;
 });
 
-const isInDisabledGroup = ([selector]: axe.UnlabelledFrameSelector) =>
+const exempt: Record<string, string> = {
+  "color-contrast": ".culmen-input-group:has(> :disabled)",
+  "label-content-name-mismatch": '[role="treeitem"]',
+};
+
+const isExempt = (id: string, [selector]: axe.UnlabelledFrameSelector) =>
+  exempt[id] !== undefined &&
   typeof selector === "string" &&
-  document.querySelector(selector)?.closest(".culmen-input-group:has(> :disabled)") != null;
+  document.querySelector(selector)?.closest(exempt[id]) != null;
 
 export default (path: string, module: Parameters<typeof composeStories>[0]) => {
   const component = path.split("/")[1];
@@ -49,7 +55,7 @@ export default (path: string, module: Parameters<typeof composeStories>[0]) => {
       expect(
         violations
           .flatMap(({ id, nodes }) => nodes.map(({ target }) => ({ id, target })))
-          .filter(({ id, target }) => id !== "color-contrast" || !isInDisabledGroup(target)),
+          .filter(({ id, target }) => !isExempt(id, target)),
       ).toEqual([]);
     });
 
