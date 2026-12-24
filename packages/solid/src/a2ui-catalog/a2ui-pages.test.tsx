@@ -1,3 +1,4 @@
+import { a2uiDeliveryFixture } from "@culmen/conformance/a2ui-fixtures";
 import { a2uiPageMedia } from "@culmen/conformance/a2ui-page-media";
 import { outline } from "@culmen/conformance/outline";
 import { render } from "@solidjs/web";
@@ -6,7 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { pages } from "virtual:a2ui-pages";
 import { A2uiSurface, a2uiCatalogs } from "../a2ui-surface/a2ui-surface.tsx";
-import { culmenCatalogs } from "./a2ui-catalog.tsx";
+import { culmenCatalogs, loadA2uiSpecs } from "./a2ui-catalog.tsx";
 
 const catalogs = { ...a2uiCatalogs, ...culmenCatalogs };
 
@@ -137,4 +138,9 @@ test("starts without the data that the surface lacks, and adds it as a person ty
   await userEvent.click(order);
   expect(onOrder).toHaveBeenCalledExactlyOnceWith({ address: { street: "High Street" } });
   expect(data()).toMatchObject({ home: { town: { city: "Pune" } } });
+});
+
+test("loads only the specs that a surface needs", async () => {
+  const specs = await loadA2uiSpecs(a2uiDeliveryFixture);
+  expect(specs.map(({ name }) => name).toSorted()).toEqual(["NumberField", "Select", "Switch"]);
 });

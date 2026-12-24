@@ -9,7 +9,7 @@ import {
   type Component,
 } from "solid-js";
 import { stateProps, type ChangeDetails, type ComponentSpec, type DataSpec } from "@culmen/core";
-import type { A2uiValue } from "@culmen/core/adapters/a2ui";
+import type { A2uiSurface, A2uiValue } from "@culmen/core/adapters/a2ui";
 import { culmenCatalogId } from "@culmen/core/adapters/a2ui-catalog";
 import { a2uiBasicFunctions } from "@culmen/core/adapters/a2ui-functions";
 import { a2uiProps, a2uiSlots } from "@culmen/core/adapters/a2ui-props";
@@ -129,3 +129,13 @@ export const culmenCatalog: A2uiCatalog = {
 };
 
 export const culmenCatalogs: A2uiCatalogs = { [culmenCatalogId]: culmenCatalog };
+
+export const loadA2uiSpecs = async (surface: Pick<A2uiSurface, "components">) => {
+  const names = new Set(Object.values(surface.components).map(({ component }) => component));
+  const loaded = await Promise.all(
+    Object.entries(culmenComponents)
+      .filter(([name]) => names.has(name))
+      .map(([, { load }]) => load()),
+  );
+  return loaded.map(([spec]) => spec.default);
+};
