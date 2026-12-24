@@ -38,7 +38,7 @@ export default defineSpec({
     ...nameData,
     ...placeholderData,
     items: { ...items, holds: "The suggestions, in order. A string is its own label" },
-    emptyMessage: { type: "content", holds: "Shown when no suggestion matches the typed text" },
+    empty: { type: "content", holds: "Shown when no suggestion matches the typed text" },
   },
   state: {
     value: { type: "string", holds: "The text in the field" },

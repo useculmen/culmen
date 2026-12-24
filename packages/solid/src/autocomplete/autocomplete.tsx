@@ -56,7 +56,7 @@ export interface AutocompleteProps
   defaultValue?: string;
   onValueChange?: (value: string, details: ChangeDetails) => void;
   search?: (text: string, options: { signal: AbortSignal }) => Promise<Choices>;
-  emptyMessage?: JSX.Element;
+  empty?: JSX.Element;
 }
 
 function Suggestion(props: { item: Choice }) {
@@ -108,7 +108,7 @@ export function Autocomplete(props: AutocompleteProps) {
     "defaultValue",
     "onValueChange",
     "search",
-    "emptyMessage",
+    "empty",
   );
   const found = useAsyncOptions(
     async (text: string, { signal }: { signal: AbortSignal }) => [
@@ -137,7 +137,7 @@ export function Autocomplete(props: AutocompleteProps) {
     if (searching() && found.status === "loading") return t("autocomplete.loading");
     if (searching() && found.status === "error") return t("autocomplete.error");
     if (merged.search && !searching()) return null;
-    return empty ? (merged.emptyMessage ?? t("autocomplete.empty")) : null;
+    return empty ? (merged.empty ?? t("autocomplete.empty")) : null;
   };
   return (
     <Field

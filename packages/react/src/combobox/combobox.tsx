@@ -72,7 +72,7 @@ export function Combobox<Multiple extends boolean = false>({
   onValueChange,
   search,
   onCreate,
-  emptyMessage,
+  empty,
   triggerLabel,
   placeholder,
   ...rest
@@ -133,7 +133,7 @@ export function Combobox<Multiple extends boolean = false>({
   const message = (isEmpty: boolean) => {
     if (status === "loading") return t("combobox.loading");
     if (status === "error") return t("combobox.error");
-    return isEmpty ? (emptyMessage ?? t("combobox.empty")) : null;
+    return isEmpty ? (empty ?? t("combobox.empty")) : null;
   };
   const options = useMemo(
     () =>
@@ -229,7 +229,7 @@ export function Combobox<Multiple extends boolean = false>({
                 )}
               </ComboboxList>
               <ComboboxEmpty className="culmen-combobox__empty">
-                {({ empty }) => message(empty)}
+                {(list) => message(list.empty)}
               </ComboboxEmpty>
             </ComboboxContent>
           </UiCombobox>

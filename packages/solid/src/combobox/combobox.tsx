@@ -62,7 +62,7 @@ export interface ComboboxProps<Multiple extends boolean = false>
   onValueChange?: (value: ComboboxValue<Multiple>, details: ChangeDetails) => void;
   search?: (text: string, options: { signal: AbortSignal }) => Promise<Choices>;
   onCreate?: (text: string) => ComboboxCreated | Promise<ComboboxCreated>;
-  emptyMessage?: JSX.Element;
+  empty?: JSX.Element;
   triggerLabel?: string;
 }
 
@@ -119,7 +119,7 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
     "value",
     "defaultValue",
     "onValueChange",
-    "emptyMessage",
+    "empty",
     "triggerLabel",
     "multiple",
     "search",
@@ -201,7 +201,7 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
   const message = (empty: boolean) => {
     if (searching() && found.status === "loading") return t("combobox.loading");
     if (searching() && found.status === "error") return t("combobox.error");
-    return empty ? (merged.emptyMessage ?? t("combobox.empty")) : null;
+    return empty ? (merged.empty ?? t("combobox.empty")) : null;
   };
   return (
     <Field
