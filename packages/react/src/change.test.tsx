@@ -44,6 +44,7 @@ import { Drawer } from "./drawer/index.ts";
 import { ImageCropper } from "./image-cropper/image-cropper.tsx";
 import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
+import { Whiteboard } from "./whiteboard/whiteboard.tsx";
 import { Gantt } from "./gantt/gantt.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { Menu } from "./menu/index.ts";
@@ -974,6 +975,25 @@ start();`)}
         now="2027-03-22"
         defaultTasks={[{ id: "copy", label: "Copy", start: "2027-03-22", end: "2027-03-23" }]}
         onTasksChange={change}
+      />
+    )),
+  },
+  {
+    name: "Whiteboard",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[data-object]")!.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    },
+    shown: (container) => container.querySelector<HTMLElement>("[data-object]")!.style.transform,
+    ...view((change) => (
+      <Whiteboard
+        defaultBoard={{
+          version: 1,
+          objects: [{ id: "idea", kind: "note", order: "a0", x: 0, y: 0, width: 96, height: 96 }],
+        }}
+        onBoardChange={change}
       />
     )),
   },

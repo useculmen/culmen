@@ -195,6 +195,8 @@ import type { FilterBarProps } from "./filter-bar/types.ts";
 import type { QueryBuilderProps } from "./query-builder/types.ts";
 import type { BoardCard, BoardProps } from "./board/types.ts";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/types.ts";
+import type whiteboardSpec from "@culmen/core/specs/whiteboard";
+import type { WhiteboardProps } from "./whiteboard/types.ts";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/types.ts";
 import type { FlowWalkthroughProps } from "./flow-walkthrough/types.ts";
 import type { GanttProps, GanttTask } from "./gantt/types.ts";
@@ -309,6 +311,7 @@ export type SpecDataMatchesProps = AllMatch<{
     typeof dashboardGridSpec,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }
   >;
+  Whiteboard: Matches<typeof whiteboardSpec, WhiteboardProps>;
   FlowCanvas: Matches<typeof flowCanvasSpec, FlowCanvasProps<FlowNode>>;
   FlowWalkthrough: Matches<typeof flowWalkthroughSpec, FlowWalkthroughProps>;
   Gantt: Matches<typeof ganttSpec, GanttProps<GanttTask>>;
