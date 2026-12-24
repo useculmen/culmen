@@ -214,6 +214,16 @@
     touch-action: none;
   }
 
+  @property --drag-x {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --drag-y {
+    syntax: "*";
+    inherits: false;
+  }
+
   .culmen-sidebar__section[data-dragging] {
     position: relative;
     z-index: 1;
