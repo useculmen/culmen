@@ -274,6 +274,13 @@ const patient = (project: TestProjectInlineConfiguration): TestProjectInlineConf
   test: { ...project.test, expect: { poll: { timeout: 5000 } } },
 });
 
+const shippedReactDeps = {
+  ...reactDeps,
+  rolldownOptions: {
+    transform: { define: { "process.env.NODE_ENV": JSON.stringify("production") } },
+  },
+};
+
 const perfProject = (name: string) => ({
   name,
   include: ["src/**/*.perf.test.tsx"],
@@ -398,7 +405,8 @@ export default defineConfig({
       },
       {
         root: "packages/react",
-        optimizeDeps: reactDeps,
+        optimizeDeps: shippedReactDeps,
+        oxc: { jsx: { development: false } },
         plugins: [direct],
         test: perfProject("react-perf"),
       },
