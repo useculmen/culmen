@@ -45,8 +45,8 @@ import { createToaster, Toaster, undoAction } from "../toast/toast.tsx";
 import { Toolbar } from "../toolbar/toolbar.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
-import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
-import { listClosed } from "./list-closed.ts";
+import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
+import { listClosed } from "@culmen/conformance/samples/list-closed";
 
 const accounts = [
   { value: "work", label: "Work", description: "sam@acme.example" },

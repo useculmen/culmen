@@ -57,7 +57,7 @@ import { Toggle } from "../toggle/toggle.tsx";
 import { createStoreSignal } from "../store-signal/store-signal.ts";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
-import { clearHash, hashUrl } from "./hash-url.ts";
+import { clearHash, hashUrl } from "@culmen/conformance/samples/hash-url";
 
 const statusVariant = {
   "To pack": "warning",

@@ -57,7 +57,7 @@ import { Toggle } from "../toggle/toggle.tsx";
 import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { clearHash, hashUrl } from "./hash-url.ts";
+import { clearHash, hashUrl } from "@culmen/conformance/samples/hash-url";
 
 const metrics = [
   { value: "revenue", total: 48250, change: 12.4, tone: "positive", money: true },

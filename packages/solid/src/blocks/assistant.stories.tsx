@@ -49,8 +49,8 @@ import { Suggestions } from "../suggestions/suggestions.tsx";
 import { ToolCall } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
-import { listClosed } from "./list-closed.ts";
+import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
+import { listClosed } from "@culmen/conformance/samples/list-closed";
 
 const workspaces = [
   { value: "acme", label: "Acme Inc", description: "Team plan" },

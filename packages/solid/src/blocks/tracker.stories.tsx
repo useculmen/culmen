@@ -78,8 +78,8 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
-import { listClosed } from "./list-closed.ts";
+import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
+import { listClosed } from "@culmen/conformance/samples/list-closed";
 
 const statuses = ["In progress", "Todo", "Backlog", "Done"] as const;
 const priorities = ["Urgent", "High", "Medium", "Low"] as const;

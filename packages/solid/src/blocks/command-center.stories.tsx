@@ -61,7 +61,7 @@ import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { ToolCall, type ToolCallStatusName } from "../tool-call/tool-call.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
-import { clearHash, hashLink, hashUrl } from "./hash-url.ts";
+import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
 
 type RunStatus = "running" | "waiting" | "paused" | "done" | "failed";
 
