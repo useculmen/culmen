@@ -448,6 +448,26 @@ test("keeps a list the same while another value of its component changes", () =>
   expect(seen.at(-1)!["stops"]).toBe(first["stops"]);
 });
 
+test("tells the agent that a person pressed a button that also copies", async () => {
+  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const { container, onMessage } = mount(
+    [
+      {
+        id: "root",
+        component: "CopyButton",
+        value: "sk-4f9a",
+        action: { event: { name: "copied" } },
+      },
+    ],
+    {},
+  );
+  await expect.poll(() => container.querySelector("button")).not.toBeNull();
+  await userEvent.click(container.querySelector("button")!);
+  expect(onMessage).toHaveBeenCalledOnce();
+  expect(navigator.clipboard.writeText).toHaveBeenCalledWith("sk-4f9a");
+  vi.restoreAllMocks();
+});
+
 test("tells the agent which button a person pressed, once its checks pass", async () => {
   const { container, onMessage, setData } = mount(
     [

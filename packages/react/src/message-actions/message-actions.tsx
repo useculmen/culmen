@@ -1,12 +1,13 @@
 "use client";
 
 import { messageActionsMessages } from "@culmen/core";
-import { copiedIcon, copyIcon, dislikeIcon, likeIcon, refreshIcon } from "@culmen/icons";
+import { dislikeIcon, likeIcon, refreshIcon } from "@culmen/icons";
+import { useRef, useState } from "react";
 import { classes } from "../classes.ts";
-import { useCopy } from "../copy.ts";
+import { CopyControl } from "../copy-control.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { speakQuietly } from "../speak.ts";
+import { useSpeaker } from "../speak.ts";
 import type { MessageActionsProps } from "./types.ts";
 
 export function MessageActions({
@@ -26,8 +27,14 @@ export function MessageActions({
   ...rest
 }: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
-  const { status, copy } = useCopy(copyText ?? "", copiedLabel ?? t("messageActions.copied"));
+  const [status, setStatus] = useState("");
+  const isRefused = useRef(false);
+  const speaker = useSpeaker<HTMLSpanElement>(() => ({
+    level: "quiet",
+    priority: isRefused.current ? "now" : "next",
+  }));
   const hasCopy = copyText !== undefined;
+  if (!hasCopy && status) setStatus("");
   return (
     <div
       {...rest}
@@ -36,12 +43,17 @@ export function MessageActions({
       data-visibility={visibility}
     >
       {hasCopy && (
-        <IconButton
+        <CopyControl
           className="culmen-message-actions__copy"
-          icon={status ? copiedIcon : copyIcon}
-          aria-label={copyLabel ?? t("messageActions.copy")}
+          value={copyText}
+          label={copyLabel ?? t("messageActions.copy")}
+          copiedLabel={copiedLabel ?? t("messageActions.copied")}
           size="sm"
-          onClick={copy}
+          isStreamed
+          onStatus={(text, refused) => {
+            isRefused.current = refused;
+            setStatus(text);
+          }}
         />
       )}
       {onRetry && (
@@ -83,7 +95,7 @@ export function MessageActions({
           onClick={() => action.onSelect()}
         />
       ))}
-      <span className="culmen-message-actions__status" role="status" ref={speakQuietly}>
+      <span className="culmen-message-actions__status" role="status" ref={speaker}>
         {status}
       </span>
     </div>

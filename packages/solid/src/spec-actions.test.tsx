@@ -7,6 +7,7 @@ import { Autocomplete } from "./autocomplete/autocomplete.tsx";
 import { Button } from "./button/button.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
 import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
+import { CopyButton } from "./copy-button/copy-button.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { DatePicker } from "./date-picker/date-picker.tsx";
 import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
@@ -44,6 +45,7 @@ const items = ["Viewer", "Editor"];
 const views: Record<string, () => JSX.Element> = {
   button: () => <Button>Field</Button>,
   "icon-button": () => <IconButton icon="close" aria-label="Field" />,
+  "copy-button": () => <CopyButton value="x" label="Field" />,
   toggle: () => <Toggle>Field</Toggle>,
   "toggle-group": () => (
     <ToggleGroup aria-label="Field">

@@ -306,6 +306,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/diff-view"), import("../diff-view/index.ts")]),
   },
+  CopyButton: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/copy-button"), import("../copy-button/index.ts")]),
+  },
   CodeBlock: {
     load: () =>
       Promise.all([import("@culmen/core/specs/code-block"), import("../code-block/index.ts")]),

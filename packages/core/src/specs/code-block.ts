@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "Characters that a person cannot see, or that change the order of the text around them, show as a code such as U+202E. Copying gives the original text.",
     "The copy button shows when the pointer or the focus is on the block. On a touch screen it always shows.",
+    "A browser that refuses to copy leaves an error icon on Copy, and the component says Not copied.",
     "A file name shows in the header, beside the language when both are given.",
     "Line numbers count from startLine and are not picked up when the code is selected. markedLines names lines by the number they would show, with or without numbers on screen, and marks them with a bar at their start as well as a tint. A wrapped line keeps its number at its first row.",
     "foldAfter shows that many lines of longer code, with a button that gives the line count and opens the rest. Copy always copies the whole code.",
@@ -55,6 +56,7 @@ export default defineSpec({
   },
   spoken: {
     "The code is copied": { says: "codeBlock.copied", priority: "next", level: "quiet" },
+    "The browser refuses to copy": { says: "copyButton.failed", priority: "now", level: "quiet" },
   },
   markup: {
     html: '<figure class="culmen-code-block"><figcaption class="culmen-code-block__header"><span class="culmen-code-block__file"></span><span class="culmen-code-block__language"></span><button class="culmen-button culmen-icon-button culmen-code-block__copy" type="button" aria-label="Copy" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#copy"></use></svg></span></button></figcaption><pre class="culmen-code-block__pre" tabindex="0"><code class="culmen-code-block__code"></code></pre><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button><span class="culmen-code-block__status" role="status"></span></figure>',

@@ -13,6 +13,7 @@ export default defineSpec({
     "Each action shows only when the app handles it: `copyText`, `onRetry`, `onFeedback` and its own `actions`.",
     "By default the row appears while the pointer is over the element that holds it, while focus is inside, or once the message is rated. Its place stays reserved, so nothing moves. On a phone or a tablet it is always shown. On a laptop with a touch screen a tap on the message shows it. Keep it shown under the newest response with `visibility`.",
     "Each button is named by its label, and the copy icon turns to a check while the copy is announced.",
+    "A browser that refuses to copy leaves an error icon on Copy, and the component says Not copied.",
   ],
   parts: {
     root: { element: "div" },
@@ -38,6 +39,7 @@ export default defineSpec({
   needsApp: true,
   spoken: {
     "The message is copied": { says: "messageActions.copied", priority: "next", level: "quiet" },
+    "The browser refuses to copy": { says: "copyButton.failed", priority: "now", level: "quiet" },
   },
   markup: {
     html: `<div class="culmen-message-actions" role="group">${action("copy", "Copy", "copy")}${action("retry", "Retry", "refresh")}${action("like", "Helpful", "like", true)}${action("dislike", "Not helpful", "dislike", true)}<span class="culmen-message-actions__status" role="status"></span></div>`,
