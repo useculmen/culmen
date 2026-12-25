@@ -1,4 +1,5 @@
-import type { WhiteboardItem, WhiteboardPoint } from "./contract.ts";
+import type { WhiteboardPoint } from "./contract.ts";
+import type { PlacedWhiteboardItem } from "./connector.ts";
 import type { WhiteboardChildren } from "./read.ts";
 
 export interface WhiteboardSize {
@@ -17,7 +18,7 @@ export interface WhiteboardGuide {
 
 export type WhiteboardDirection = "left" | "right" | "up" | "down";
 
-const middleOf = ({ x, y, width, height }: WhiteboardArea): WhiteboardPoint => ({
+export const middleOf = ({ x, y, width, height }: WhiteboardArea): WhiteboardPoint => ({
   x: x + width / 2,
   y: y + height / 2,
 });
@@ -70,7 +71,7 @@ export const scaledArea = (
   };
 };
 
-const byPosition = <O extends WhiteboardItem>(items: readonly O[]): O[] => {
+const byPosition = <O extends PlacedWhiteboardItem>(items: readonly O[]): O[] => {
   const rows: O[][] = [];
   for (const item of items.toSorted((a, b) => a.y - b.y || a.x - b.x)) {
     const row = rows.at(-1);
@@ -80,7 +81,7 @@ const byPosition = <O extends WhiteboardItem>(items: readonly O[]): O[] => {
   return rows.flatMap((row) => row.toSorted((a, b) => a.x - b.x));
 };
 
-export const whiteboardReadingOrder = <O extends WhiteboardItem>(
+export const whiteboardReadingOrder = <O extends PlacedWhiteboardItem>(
   children: WhiteboardChildren<O>,
   parent?: string,
 ): O[] =>
@@ -89,7 +90,7 @@ export const whiteboardReadingOrder = <O extends WhiteboardItem>(
     ...whiteboardReadingOrder(children, item.id),
   ]);
 
-export const nextItem = <O extends WhiteboardItem>(
+export const nextItem = <O extends PlacedWhiteboardItem>(
   items: readonly O[],
   from: O,
   direction: WhiteboardDirection,
@@ -122,7 +123,7 @@ export const nextItem = <O extends WhiteboardItem>(
   return found;
 };
 
-export const frameAt = <O extends WhiteboardItem>(
+export const frameAt = <O extends PlacedWhiteboardItem>(
   stack: readonly O[],
   point: WhiteboardPoint,
   except: ReadonlySet<string> = new Set(),
@@ -215,9 +216,12 @@ const inset = 12;
 const letterWidth = 0.56;
 const lineHeight = 1.4;
 
-export const itemTextSize = (item: WhiteboardItem, { width, height }: WhiteboardSize = item) => {
+export const itemTextSize = (
+  item: PlacedWhiteboardItem,
+  { width, height }: WhiteboardSize = item,
+) => {
   if (item.kind === "text") return 20;
-  if (item.kind === "frame") return 14;
+  if (item.kind === "frame" || item.kind === "connector") return 14;
   const share = item.kind === "shape" ? textRoom[item.form] : 1;
   const across = Math.max(width * share - 2 * inset, 1);
   const down = Math.max(height * share - 2 * inset, 1);

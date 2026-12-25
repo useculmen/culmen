@@ -24,12 +24,17 @@ import {
   areasTouch,
   areaWith,
   changedPart,
+  connectorPath,
   createWhiteboardHistory,
   editWhiteboard,
   frameAt,
   isAreaInside,
+  isPointInside,
   itemTextSize,
+  middleOf,
   nextItem,
+  placeConnector,
+  placeWhiteboardItems,
   sameValue,
   scaledArea,
   snapToItems,
@@ -38,14 +43,18 @@ import {
   whiteboardStack,
   withDescendants,
   type NewWhiteboardObject,
+  type PlacedWhiteboardConnector,
+  type PlacedWhiteboardItem,
   type WhiteboardAddTool,
   type WhiteboardArea,
   type WhiteboardChange,
   type WhiteboardColor,
   type WhiteboardContent,
+  type WhiteboardConnector,
   type WhiteboardDirection,
   type WhiteboardEdit,
   type WhiteboardEditResult,
+  type WhiteboardEnd,
   type WhiteboardForm,
   type WhiteboardItem,
   type WhiteboardLayer,
@@ -89,19 +98,21 @@ export interface WhiteboardPrimitiveOptions {
   defaultTool?: WhiteboardTool | undefined;
   onToolChange?: (tool: WhiteboardTool, details: ChangeDetails) => void;
   onMenu?: (event: MouseEvent) => void;
-  label: (item: WhiteboardItem) => string;
+  label: (item: WhiteboardItem, itemOf: (id: string) => WhiteboardItem | undefined) => string;
   message: (announcement: WhiteboardAnnouncement) => string;
 }
 
+type Side = "from" | "to";
+
 interface Drawing {
-  places: Record<string, WhiteboardItem>;
+  places: Record<string, PlacedWhiteboardItem>;
   focused: string | null;
   near: WhiteboardArea;
 }
 
 export interface WhiteboardPrimitiveState {
   board: Board;
-  places: Record<string, WhiteboardItem>;
+  places: Record<string, PlacedWhiteboardItem>;
   layers: Record<string, number>;
   selection: string[];
   view: WhiteboardView;
@@ -117,6 +128,9 @@ export interface WhiteboardPrimitiveState {
   moving: MoveDraft | null;
   resizing: ResizeDraft | null;
   lasso: LassoDraft | null;
+  ends: Partial<Record<Side, WhiteboardPoint>>;
+  joining: WhiteboardEnd | null;
+  pulling: MoveDraft | null;
   undoable: boolean;
   redoable: boolean;
   zoom: number;
@@ -126,7 +140,14 @@ interface Keyed {
   value: string;
 }
 
+interface Joined extends Keyed {
+  from?: string | undefined;
+  to?: string | undefined;
+}
+
 const keyed = { value: "string" } as const;
+
+const joined = { value: "string", from: "string", to: "string" } as const;
 
 export const whiteboardHandles = ["nw", "n", "ne", "w", "e", "sw", "s", "se"] as const;
 
@@ -138,8 +159,10 @@ const nudge = 8;
 const largeNudge = 5 * nudge;
 const smallestSize = { width: 16, height: 16 };
 
+type BoxTool = Exclude<WhiteboardAddTool, "connector">;
+
 const templates: Record<
-  WhiteboardAddTool,
+  BoxTool,
   WhiteboardSize & { kind: WhiteboardItem["kind"]; form?: WhiteboardForm; color?: WhiteboardColor }
 > = {
   note: { kind: "note", color: "yellow", width: 192, height: 192 },
@@ -157,6 +180,7 @@ const toolKeys: Record<string, WhiteboardTool> = {
   r: "rectangle",
   o: "ellipse",
   d: "diamond",
+  c: "connector",
   f: "frame",
 };
 
@@ -181,14 +205,32 @@ const sidesOf = ({ x, y, width, height }: WhiteboardArea) => ({
   bottom: y + height,
 });
 
+const newConnectorLength = 160;
+const connectorTextSize = { width: 192, height: 24 };
+
+const isBox = (
+  item: PlacedWhiteboardItem | undefined,
+): item is Exclude<PlacedWhiteboardItem, PlacedWhiteboardConnector> =>
+  item !== undefined && item.kind !== "connector";
+
+const takesConnector = (item: PlacedWhiteboardItem) => isBox(item) && item.kind !== "frame";
+
+const endOn = (item: PlacedWhiteboardItem): WhiteboardEnd => {
+  const { x, y } = middleOf(item);
+  return { object: item.id, x: Math.round(x), y: Math.round(y) };
+};
+
+const otherSide = (side: Side) => (side === "from" ? "to" : "from");
+
 const readBoard = (board: Board) => {
-  const children = whiteboardChildren(board);
-  const stack = whiteboardStack(board);
+  const placed = { ...board, objects: placeWhiteboardItems(board) };
+  const children = whiteboardChildren(placed);
+  const stack = whiteboardStack(placed);
   return {
     children,
     stack,
     reading: whiteboardReadingOrder(children),
-    places: Object.fromEntries(board.objects.map((item) => [item.id, item])),
+    places: Object.fromEntries(placed.objects.map((item) => [item.id, item])),
     layers: Object.fromEntries(stack.map(({ id }, index) => [id, index + 1])),
   };
 };
@@ -203,8 +245,8 @@ export const readWhiteboard = (board: Board) => {
   return read;
 };
 
-const firstView = ({ objects }: Board): WhiteboardView => {
-  const { x, y } = areaAround(objects) ?? { x: 0, y: 0 };
+const firstView = (board: Board): WhiteboardView => {
+  const { x, y } = areaAround(readWhiteboard(board).stack) ?? { x: 0, y: 0 };
   return { x: roomForTools.left - x, y: roomForTools.top - y, zoom: 1 };
 };
 
@@ -235,6 +277,8 @@ const redraw = (state: DrawingState) => {
   const ids = reading
     .filter((item) => {
       if (item.id === focused || areasTouch(item, near)) return true;
+      if (item.kind === "connector")
+        return moved.has(item.from.object ?? "") || moved.has(item.to.object ?? "");
       return (
         moving !== null &&
         moved.has(item.id) &&
@@ -277,6 +321,9 @@ const unread = {
   moving: nothing,
   resizing: nothing,
   lasso: nothing,
+  ends: nothing,
+  joining: nothing,
+  pulling: nothing,
   undoable: nothing,
   redoable: nothing,
   zoom: nothing,
@@ -287,8 +334,14 @@ const omitted = (...read: (keyof typeof unread)[]) =>
     Object.entries(unread).filter(([name]) => !(read as string[]).includes(name)),
   ) as Partial<typeof unread>;
 
+interface JoinedReader {
+  key: string;
+  props: Joined;
+}
+
 const ownMoving = {
-  values: ({ key }: { key: string }) => [key],
+  values: ({ key, props: { from, to } }: JoinedReader) =>
+    [key, from, to].filter((id) => id !== undefined),
   moved: (previous: MoveDraft | null, next: MoveDraft | null, notify: (name: string) => void) => {
     for (const key of new Set([...(previous?.keys ?? []), ...(next?.keys ?? [])])) notify(key);
   },
@@ -298,6 +351,26 @@ const ownResizing = {
   values: ({ key }: { key: string }) => [key],
   moved: (previous: ResizeDraft | null, next: ResizeDraft | null) =>
     previous?.key === "selection" || next?.key === "selection",
+};
+
+interface ConnectorReader {
+  key: string;
+  api: { itemOf: (id: string) => PlacedWhiteboardItem | undefined };
+}
+
+const ownPulling = {
+  values: ({ key, api }: ConnectorReader) =>
+    api.itemOf(key)?.kind === "connector" ? ["ends"] : [],
+  moved: (_previous: MoveDraft | null, _next: MoveDraft | null, notify: (name: string) => void) =>
+    notify("ends"),
+};
+
+const ofConnector = {
+  ...omitted("places", "moving", "resizing", "pulling", "ends"),
+  places: ({ key }: { key: string }) => [key],
+  moving: ownMoving,
+  resizing: ownResizing,
+  pulling: ownPulling,
 };
 
 const isTyping = (target: EventTarget | null) =>
@@ -330,7 +403,7 @@ export const whiteboardPrimitive = definePrimitive({
     message: "value",
   },
   controlled: ["board", "selection", "view", "tool"],
-  live: ["view", "moving", "resizing", "lasso", "drawing"],
+  live: ["view", "moving", "resizing", "lasso", "pulling", "drawing"],
   state: (options: WhiteboardPrimitiveOptions): WhiteboardPrimitiveState => {
     const view = options.view ?? options.defaultView ?? firstView(options.board);
     const state = {
@@ -349,6 +422,9 @@ export const whiteboardPrimitive = definePrimitive({
       moving: null,
       resizing: null,
       lasso: null,
+      ends: {},
+      joining: null,
+      pulling: null,
       undoable: false,
       redoable: false,
       zoom: view.zoom,
@@ -378,10 +454,10 @@ export const whiteboardPrimitive = definePrimitive({
     const boardNow = pending.value;
     context.onDestroy(store.subscribe(() => void boardNow()));
     const read = () => readWhiteboard(boardNow());
-    const itemOf = (id: string): WhiteboardItem | undefined => read().places[id];
+    const itemOf = (id: string): PlacedWhiteboardItem | undefined => read().places[id];
     const labelOf = (id: string) => {
       const item = itemOf(id);
-      return item ? options().label(item) : id;
+      return item ? options().label(item, itemOf) : id;
     };
 
     const history = createWhiteboardHistory<WhiteboardItem>();
@@ -487,7 +563,12 @@ export const whiteboardPrimitive = definePrimitive({
 
     const others = (() => {
       let known:
-        | { keys: readonly string[]; board: Board; view: WhiteboardView; items: WhiteboardItem[] }
+        | {
+            keys: readonly string[];
+            board: Board;
+            view: WhiteboardView;
+            items: PlacedWhiteboardItem[];
+          }
         | undefined;
       return (keys: readonly string[]) => {
         const board = boardNow();
@@ -495,8 +576,8 @@ export const whiteboardPrimitive = definePrimitive({
         if (known?.keys !== keys || known.board !== board || known.view !== view) {
           const moved = new Set(keys);
           const seen = seenArea(store.get());
-          const items = board.objects.filter(
-            (item) => !moved.has(item.id) && areasTouch(item, seen),
+          const items = read().stack.filter(
+            (item) => isBox(item) && !moved.has(item.id) && areasTouch(item, seen),
           );
           known = { keys, board, view, items };
         }
@@ -505,26 +586,54 @@ export const whiteboardPrimitive = definePrimitive({
     })();
     const reach = () => 6 / store.get().view.zoom;
 
-    const intoFrames = (ids: readonly string[], by: WhiteboardPoint): Edit[] => {
-      const { stack, places } = read();
-      const moved = new Set(wholeOf(ids).map(({ id }) => id));
-      const going = ids.flatMap((id) => {
-        const item = places[id]!;
+    const putsOf = (
+      { stack, places }: ReturnType<typeof read>,
+      items: readonly { item: PlacedWhiteboardItem; middle: WhiteboardPoint }[],
+      moved?: ReadonlySet<string>,
+    ): Edit[] => {
+      const going = items.flatMap(({ item, middle }) => {
         const parent = item.parent === undefined ? undefined : places[item.parent];
         if (parent && parent.kind !== "frame") return [];
-        const middle = {
-          x: item.x + by.x + item.width / 2,
-          y: item.y + by.y + item.height / 2,
-        };
         const frame = frameAt(stack, middle, moved)?.id;
-        return frame === parent?.id ? [] : [{ id, frame }];
+        return frame === parent?.id ? [] : [{ id: item.id, frame }];
       });
-      return [...Map.groupBy(going, ({ frame }) => frame)].map(([parent, items]) => ({
+      return [...Map.groupBy(going, ({ frame }) => frame)].map(([parent, group]) => ({
         type: "put",
-        ids: items.map(({ id }) => id),
+        ids: group.map(({ id }) => id),
         ...(parent !== undefined && { parent }),
       }));
     };
+
+    const intoFrames = (ids: readonly string[], by: WhiteboardPoint) => {
+      const items = ids.map((id) => {
+        const item = itemOf(id)!;
+        const { x, y } = middleOf(item);
+        return { item, middle: { x: x + by.x, y: y + by.y } };
+      });
+      return putsOf(read(), items, new Set(wholeOf(ids).map(({ id }) => id)));
+    };
+
+    const withConnectors = (
+      edits: readonly Edit[],
+      isTouched: (connector: PlacedWhiteboardConnector) => boolean,
+    ): Edit[] => {
+      const result = editWhiteboard(boardNow(), edits);
+      if ("problem" in result) return [...edits];
+      const next = readWhiteboard(result.board);
+      const items = next.stack
+        .filter((item) => item.kind === "connector")
+        .filter(isTouched)
+        .map((item) => ({ item, middle: middleOf(item) }));
+      return [...edits, ...putsOf(next, items)];
+    };
+
+    const isLoose = (item: PlacedWhiteboardItem | undefined) =>
+      item !== undefined &&
+      (isBox(item) || ![item.from, item.to].every(({ object }) => itemOf(object ?? "")));
+    const movable = (ids: readonly string[]) =>
+      wholeOf(rootsOf(ids))
+        .filter(isLoose)
+        .map(({ id }) => id);
 
     const move = createMove<WhiteboardPrimitiveState>(context, {
       key: "places",
@@ -532,21 +641,25 @@ export const whiteboardPrimitive = definePrimitive({
       set: (places, details) => {
         const now = store.get().places;
         const ids = rootsOf(Object.keys(places).filter((id) => places[id] !== now[id]));
-        const [first] = ids;
+        const first = ids.find((id) => isBox(now[id])) ?? ids[0];
         if (first === undefined) return false;
         const by = {
-          x: places[first]!.x - now[first]!.x,
-          y: places[first]!.y - now[first]!.y,
+          x: Math.round(places[first]!.x - now[first]!.x),
+          y: Math.round(places[first]!.y - now[first]!.y),
         };
+        const moved = new Set(wholeOf(ids).map(({ id }) => id));
         const series = details.reason === "drag" ? undefined : `move ${ids.join(" ")}`;
         return edit(
-          [{ type: "move", ids, by }, ...intoFrames(ids, by)],
+          withConnectors(
+            [{ type: "move", ids, by }, ...intoFrames(ids, by)],
+            ({ from, to }) => moved.has(from.object ?? "") || moved.has(to.object ?? ""),
+          ),
           details.reason,
           details.event,
           series,
         );
       },
-      group: (key) => wholeOf(rootsOf(selectedOr(key))).map(({ id }) => id),
+      group: (key) => movable(selectedOr(key)),
       scale: () => store.get().view.zoom,
       disabled: () => !canEdit(),
       snap: ({ dx, dy }, { keys, event }) => {
@@ -562,12 +675,7 @@ export const whiteboardPrimitive = definePrimitive({
     });
 
     const moveBy = (ids: readonly string[], x: number, y: number, event?: Event) =>
-      move.moveBy(
-        wholeOf(rootsOf(ids)).map(({ id }) => id),
-        x,
-        y,
-        { reason: "move-key", ...(event && { event }) },
-      );
+      move.moveBy(movable(ids), x, y, { reason: "move-key", ...(event && { event }) });
 
     const selectedArea = (state: WhiteboardPrimitiveState) =>
       areaAround(state.selection.flatMap((id) => state.places[id] ?? []));
@@ -602,8 +710,8 @@ export const whiteboardPrimitive = definePrimitive({
     };
 
     const nearestTo = ({ x, y }: WhiteboardPoint, gone: ReadonlySet<string> = new Set()) =>
-      boardNow()
-        .objects.filter(({ id }) => !gone.has(id))
+      read()
+        .stack.filter(({ id }) => !gone.has(id))
         .map((item) => ({ id: item.id, away: Math.hypot(item.x - x, item.y - y) }))
         .toSorted((a, b) => a.away - b.away)[0]?.id;
 
@@ -615,7 +723,7 @@ export const whiteboardPrimitive = definePrimitive({
 
     let textBefore = "";
     let newText: string | undefined;
-    let near: WhiteboardItem | undefined;
+    let near: PlacedWhiteboardItem | undefined;
     const recoverFocus = () => {
       const page = context.element("surface")?.ownerDocument;
       if (!near || !page || itemOf(near.id) || page.activeElement !== page.body) return;
@@ -649,6 +757,8 @@ export const whiteboardPrimitive = definePrimitive({
       const { editing } = store.get();
       if (editing !== null && !itemOf(editing)) store.set({ editing: null, draft: "" });
       if (near && !itemOf(near.id)) recoverSoon();
+      const ends = endsNow();
+      if (!sameValue(ends, store.get().ends)) store.set({ ends });
       placeAtFirst();
     };
     context.onDestroy(store.subscribe((isLiveOnly) => void (isLiveOnly || follow())));
@@ -686,16 +796,18 @@ export const whiteboardPrimitive = definePrimitive({
       }
       if (draft === textBefore || text === item.text) return;
       const height = item.kind === "frame" ? item.height : Math.max(item.height, needed);
-      edit(
-        { type: "change", ids: [item.id], fields: { text, width: item.width, height } } as Edit,
-        "edit-text",
-        event,
-      );
+      const fields = isBox(item) ? { text, width: item.width, height } : { text };
+      edit({ type: "change", ids: [item.id], fields } as Edit, "edit-text", event);
     };
 
     const newIds = createNewIds();
+    const finishAdding = (id: string, event?: Event) => {
+      change("tool", "select", { reason: "add" as never, event });
+      selection.choose(id, { reason: "add" as never, ...(event && { event }) });
+      say({ type: "added", label: labelOf(id) });
+    };
     const add = (
-      tool: WhiteboardAddTool,
+      tool: BoxTool,
       place: WhiteboardPoint & Partial<WhiteboardSize>,
       event?: Event,
     ) => {
@@ -727,23 +839,230 @@ export const whiteboardPrimitive = definePrimitive({
           { type: "put", ids: inside.map((other) => other.id), parent: id },
         );
       if (!edit(edits, "add", event)) return false;
-      change("tool", "select", { reason: "add" as never, event });
-      selection.choose(id, { reason: "add" as never, ...(event && { event }) });
-      say({ type: "added", label: labelOf(id) });
+      finishAdding(id, event);
       newText = id;
       if (tool === "frame") goTo(id);
       else startEditing(id);
       return true;
     };
 
+    const endAt = ({ x, y }: WhiteboardPoint, except?: string): WhiteboardEnd => {
+      const target = read().stack.findLast(
+        (item) => takesConnector(item) && item.id !== except && isPointInside({ x, y }, item),
+      );
+      return {
+        ...(target && { object: target.id }),
+        x: Math.round(x),
+        y: Math.round(y),
+      };
+    };
+    const connect = (from: WhiteboardEnd, to: WhiteboardEnd, event?: Event) => {
+      const id = newIds();
+      const { stack, places } = read();
+      const middle = middleOf(placeConnector({ from, to }, (end) => places[end]));
+      const parent = frameAt(stack, middle)?.id;
+      const connector: NewWhiteboardObject<WhiteboardConnector> = {
+        id,
+        kind: "connector",
+        from,
+        to,
+        ...(parent !== undefined && { parent }),
+      };
+      if (!edit({ type: "add", objects: [connector] }, "add", event)) return false;
+      finishAdding(id, event);
+      goTo(id);
+      return true;
+    };
+
+    const connectFrom = (item: PlacedWhiteboardItem, event?: Event) => {
+      const items = read().reading.filter((other) => takesConnector(other) || other === item);
+      const next = (["right", "down", "left", "up"] as const)
+        .map((direction) => nextItem(items, item, direction))
+        .find((found) => found !== undefined);
+      const { x, y } = middleOf(item);
+      return connect(
+        endOn(item),
+        next
+          ? endOn(next)
+          : { x: Math.round(x + item.width / 2 + newConnectorLength), y: Math.round(y) },
+        event,
+      );
+    };
+
+    const connectAround = ({ x, y }: WhiteboardPoint, event?: Event) =>
+      connect(
+        { x: Math.round(x - newConnectorLength / 2), y: Math.round(y) },
+        { x: Math.round(x + newConnectorLength / 2), y: Math.round(y) },
+        event,
+      );
+
+    const connectInView = (event?: Event) => {
+      const { selection: selected, focused, drawn } = store.get();
+      const chosen = selected.flatMap((id) => itemOf(id) ?? []).filter(takesConnector);
+      const [first, second] = chosen;
+      if (first && second) return connect(endOn(first), endOn(second), event);
+      const at =
+        first ??
+        (selected.length === 0 && drawn.includes(focused ?? "") ? itemOf(focused!) : undefined);
+      if (at && takesConnector(at)) return connectFrom(at, event);
+      return connectAround(middleOf(seenArea(store.get())), event);
+    };
+
+    const chosenConnector = ({ selection: selected, places }: WhiteboardPrimitiveState) => {
+      const [item, ...rest] = selected.flatMap((id) => places[id] ?? []);
+      return rest.length === 0 && item?.kind === "connector" ? item : undefined;
+    };
+
+    const endsNow = (): WhiteboardPrimitiveState["ends"] => {
+      const state = store.get();
+      if (state.joining) {
+        const { x, y } = state.joining;
+        return { from: { x, y }, to: { x, y } };
+      }
+      const connector = chosenConnector(state);
+      return connector ? { from: connector.points[0]!, to: connector.points.at(-1)! } : {};
+    };
+
+    const joinEnd = (
+      { id }: PlacedWhiteboardConnector,
+      side: Side,
+      end: WhiteboardEnd,
+      event?: Event,
+      series?: string,
+    ) =>
+      edit(
+        withConnectors(
+          [{ type: "change", ids: [id], fields: { [side]: end } } as Edit],
+          (other) => other.id === id,
+        ),
+        "connect",
+        event,
+        series,
+      );
+
+    let isJoining = false;
+    const pull = createMove<WhiteboardPrimitiveState>(context, {
+      key: "ends",
+      draft: "pulling",
+      set: (places, { event }) => {
+        const state = store.get();
+        const side = places["from"] === state.ends.from ? "to" : "from";
+        const point = places[side]!;
+        isJoining = state.joining !== null;
+        if (state.joining) {
+          const from = state.joining;
+          store.set({ joining: null });
+          return connect(from, endAt(point, from.object), event);
+        }
+        const connector = chosenConnector(state);
+        if (!connector) return false;
+        const done = joinEnd(
+          connector,
+          side,
+          endAt(point, connector[otherSide(side)].object),
+          event,
+        );
+        focusSelected();
+        return done;
+      },
+      scale: () => store.get().view.zoom,
+      disabled: () => !canEdit(),
+      message: () => {
+        const label = labelOf(store.get().selection[0] ?? "");
+        return options().message(
+          isJoining ? { type: "added", label } : { type: "changed", count: 1, label },
+        );
+      },
+    });
+
+    const pullKey = (event: KeyboardEvent, side: Side) => {
+      const direction = directions[event.key];
+      const connector = chosenConnector(store.get());
+      if (!direction || !connector || event.ctrlKey || event.metaKey) return false;
+      event.preventDefault();
+      const other = connector[otherSide(side)].object;
+      const point = connector.points.at(side === "from" ? 0 : -1)!;
+      const held = itemOf(connector[side].object ?? "");
+      const [way, x, y] = direction;
+      const by = event.shiftKey ? largeNudge : nudge;
+      const here = held ?? { ...connector, id: "", ...point, width: 0, height: 0 };
+      const items = read().reading.filter((item) => takesConnector(item) && item.id !== other);
+      const next = event.altKey ? undefined : nextItem(items, here, way);
+      if (!event.altKey && !next) return true;
+      const end = next
+        ? endOn(next)
+        : { x: Math.round(point.x + x * by), y: Math.round(point.y + y * by) };
+      const series = event.altKey ? `connect ${connector.id} ${side}` : undefined;
+      if (joinEnd(connector, side, end, event, series)) {
+        reveal({ x: end.x, y: end.y, width: 1, height: 1 });
+        say({ type: "changed", count: 1, label: labelOf(connector.id) });
+      }
+      return true;
+    };
+
+    const draftArea = (state: WhiteboardPrimitiveState, id: string) => {
+      const item = state.places[id];
+      if (!isBox(item)) return undefined;
+      const { moving, resizing, selection: selected } = state;
+      if (moving?.keys.includes(id))
+        return { ...item, x: item.x + moving.dx, y: item.y + moving.dy };
+      if (resizing?.key !== "selection" || !rootsOf(selected).includes(id)) return item;
+      const from = selectedArea(state);
+      return from ? { ...item, ...scaledArea(item, from, resizing.box) } : item;
+    };
+
+    const draftEnds = (
+      state: WhiteboardPrimitiveState,
+      connector: Pick<WhiteboardConnector, "from" | "to"> & { id?: string },
+    ) => {
+      const { moving, resizing, pulling, ends, selection: selected } = state;
+      const endOf = (side: Side): WhiteboardEnd => {
+        const end = connector[side];
+        const isOwn = state.joining
+          ? connector.id === undefined
+          : chosenConnector(state)?.id === connector.id;
+        const at = ends[side];
+        if (isOwn && at && pulling?.keys.includes(side))
+          return endAt(
+            { x: at.x + pulling.dx, y: at.y + pulling.dy },
+            connector[otherSide(side)].object,
+          );
+        if (state.places[end.object ?? ""] || connector.id === undefined) return end;
+        if (moving?.keys.includes(connector.id))
+          return { ...end, x: end.x + moving.dx, y: end.y + moving.dy };
+        const from =
+          resizing?.key === "selection" && rootsOf(selected).includes(connector.id)
+            ? selectedArea(state)
+            : undefined;
+        if (!from) return end;
+        const { x, y } = scaledArea(
+          { x: end.x, y: end.y, width: 0, height: 0 },
+          from,
+          resizing!.box,
+        );
+        return { ...end, x, y };
+      };
+      return { from: endOf("from"), to: endOf("to") };
+    };
+
+    const draftConnector = (
+      state: WhiteboardPrimitiveState,
+      connector: Pick<WhiteboardConnector, "from" | "to" | "line"> & { id?: string },
+    ) =>
+      placeConnector(
+        { ...draftEnds(state, connector), ...(connector.line && { line: connector.line }) },
+        (id) => draftArea(state, id),
+      );
+
     const addInView = (tool: WhiteboardAddTool, event?: Event) => {
+      if (tool === "connector") return connectInView(event);
       const { width, height } = templates[tool];
       const seen = seenArea(store.get());
       const at = freePlace(
         { x: seen.x + (seen.width - width) / 2, y: seen.y + (seen.height - height) / 2 },
         { width, height },
-        boardNow()
-          .objects.filter(({ kind }) => tool === "frame" || kind !== "frame")
+        read()
+          .stack.filter((item) => (tool === "frame" ? isBox(item) : takesConnector(item)))
           .map(sidesOf),
       );
       return add(tool, at, event);
@@ -753,11 +1072,20 @@ export const whiteboardPrimitive = definePrimitive({
       const from = selectedArea(store.get());
       if (!from) return false;
       return edit(
-        rootsOf(store.get().selection).map((id) => ({
-          type: "change",
-          ids: [id],
-          fields: scaledArea(itemOf(id)!, from, to),
-        })),
+        rootsOf(store.get().selection).map((id) => {
+          const item = itemOf(id)!;
+          if (isBox(item)) return { type: "change", ids: [id], fields: scaledArea(item, from, to) };
+          const moved = (end: WhiteboardEnd) => {
+            if (itemOf(end.object ?? "")) return end;
+            const { x, y } = scaledArea({ x: end.x, y: end.y, width: 0, height: 0 }, from, to);
+            return { ...end, x, y };
+          };
+          return {
+            type: "change",
+            ids: [id],
+            fields: { from: moved(item.from), to: moved(item.to) },
+          } as Edit;
+        }),
         reason,
         event,
         reason === "drag" ? undefined : `resize ${store.get().selection.join(" ")}`,
@@ -777,7 +1105,7 @@ export const whiteboardPrimitive = definePrimitive({
           if (reason === "drag") focusSelected();
           return done;
         }
-        return tool === "select" ? false : add(tool, drawn, event);
+        return tool === "select" || tool === "connector" ? false : add(tool, drawn, event);
       },
       min: () => smallestSize,
       scale: () => store.get().view.zoom,
@@ -844,7 +1172,7 @@ export const whiteboardPrimitive = definePrimitive({
       return true;
     };
 
-    const contentArea = () => areaAround(boardNow().objects);
+    const contentArea = () => areaAround(read().stack);
     const fitTo = (area: WhiteboardArea, event?: Event) =>
       viewport.fit(
         sidesOf(area),
@@ -892,7 +1220,9 @@ export const whiteboardPrimitive = definePrimitive({
       if (!canEdit()) return false;
       const isTitle =
         event.target instanceof Element && event.target.closest("[data-title]") !== null;
-      return itemOf(id)?.kind !== "frame" || isTitle || store.get().selection.includes(id);
+      const item = itemOf(id);
+      if (item?.kind !== "frame") return isLoose(item);
+      return isTitle || store.get().selection.includes(id);
     };
 
     const chooseTool = (tool: WhiteboardTool, event: Event) => {
@@ -946,16 +1276,28 @@ export const whiteboardPrimitive = definePrimitive({
         lasso.pointerdown(event, el);
       },
       startPlacing: (event: PointerEvent, el: HTMLElement) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || !event.isPrimary) return;
         const at = viewport.toCanvas(event.clientX, event.clientY);
+        if (store.get().tool === "connector") {
+          store.set({ joining: endAt(at) });
+          pull.pointerdown(event, "to", el);
+          return;
+        }
         resize.surfacePointerdown(event, "new", at, el);
       },
       openMenu: (event: MouseEvent) => options().onMenu?.(event),
       placeAt: (event: MouseEvent) => {
         const { tool } = store.get();
         if (tool === "select") return;
-        const { width, height } = templates[tool];
         const { x, y } = viewport.toCanvas(event.clientX, event.clientY);
+        if (tool === "connector") {
+          store.set({ joining: null });
+          const item = itemOf(endAt({ x, y }).object ?? "");
+          if (item) connectFrom(item, event);
+          else connectAround({ x, y }, event);
+          return;
+        }
+        const { width, height } = templates[tool];
         add(tool, { x: x - width / 2, y: y - height / 2 }, event);
       },
       act: (action: WhiteboardMenuAction, event?: Event) => {
@@ -968,8 +1310,11 @@ export const whiteboardPrimitive = definePrimitive({
                 ...(event && { event }),
               });
         if (action.type === "arrange") return arrange(action.layer, event);
-        const kinds = action.type === "color" ? ["note", "shape"] : ["shape"];
-        const fields = action.type === "color" ? { color: action.color } : { form: action.form };
+        const { type, ...fields } = action;
+        const kinds =
+          type === "color"
+            ? ["note", "shape", "connector"]
+            : [type === "form" ? "shape" : "connector"];
         return changeSelected(
           (ids) =>
             ({
@@ -982,6 +1327,11 @@ export const whiteboardPrimitive = definePrimitive({
         );
       },
       arrange,
+      pullKey,
+      pullEnd: (event: PointerEvent, side: Side, el: HTMLElement) => {
+        store.set({ joining: null });
+        pull.pointerdown(event, side, el);
+      },
       nudge: (event: KeyboardEvent, key: string) => {
         const [, x, y] = directions[event.key]!;
         const by = event.shiftKey ? largeNudge : nudge;
@@ -1034,12 +1384,21 @@ export const whiteboardPrimitive = definePrimitive({
       editorStyle: (state: WhiteboardPrimitiveState) => {
         const item = state.editing === null ? undefined : state.places[state.editing];
         if (!item) return undefined;
-        const { x, y, width, height } = item;
+        const middle = middleOf(item);
+        const { width, height } = isBox(item) ? item : connectorTextSize;
+        const x = middle.x - width / 2;
+        const y = middle.y - height / 2;
         return `transform:translate(${x}px,${y}px);width:${width}px;min-height:${height}px;z-index:${state.board.objects.length + 1};--write-size:${itemTextSize({ ...item, text: state.draft })}px`;
       },
       draftStyle: (state: WhiteboardPrimitiveState, id: string) => {
         const { resizing, selection: selected } = state;
         const item = state.places[id];
+        if (item?.kind === "connector") {
+          const { x, y, width, height } = draftConnector(state, item);
+          return x === item.x && y === item.y && width === item.width && height === item.height
+            ? undefined
+            : `translate:${x - item.x}px ${y - item.y}px;--resize-width:${width}px;--resize-height:${height}px`;
+        }
         if (!item || resizing?.key !== "selection" || !selected.includes(id))
           return move.style(state, id);
         const from = selectedArea(state);
@@ -1054,6 +1413,27 @@ export const whiteboardPrimitive = definePrimitive({
         const isMoving = moving !== null && selected.some((id) => moving.keys.includes(id));
         const { dx, dy } = isMoving ? moving : { dx: 0, dy: 0 };
         return `transform:translate(${view.x + (area.x + dx) * view.zoom}px,${view.y + (area.y + dy) * view.zoom}px);width:${area.width * view.zoom}px;height:${area.height * view.zoom}px`;
+      },
+      linePath: (state: WhiteboardPrimitiveState, id: string) => {
+        const item = state.places[id];
+        if (item?.kind !== "connector") return undefined;
+        const placed = draftConnector(state, item);
+        return connectorPath(placed.points, item, placed);
+      },
+      newLinePath: (state: WhiteboardPrimitiveState) => {
+        const { joining, pulling, view } = state;
+        if (!joining || !pulling) return "";
+        const { points } = draftConnector(state, { from: joining, to: joining });
+        const origin = { x: -view.x / view.zoom, y: -view.y / view.zoom };
+        return connectorPath(points, {}, origin, view.zoom);
+      },
+      endStyle: (state: WhiteboardPrimitiveState, side: Side) => {
+        const connector = chosenConnector(state);
+        if (!connector) return "display:none";
+        const { points } = draftConnector(state, connector);
+        const { x, y } = points.at(side === "from" ? 0 : -1)!;
+        const { zoom } = state.view;
+        return `transform:translate(${(x - connector.x) * zoom}px,${(y - connector.y) * zoom}px)`;
       },
       newStyle: (state: WhiteboardPrimitiveState) => {
         const area = resize.box(state, "new");
@@ -1185,8 +1565,8 @@ export const whiteboardPrimitive = definePrimitive({
         };
       },
     }),
-    object: slot<Keyed>({
-      props: keyed,
+    object: slot<Joined>({
+      props: joined,
       selects: selects({
         ...omitted(
           "places",
@@ -1197,6 +1577,7 @@ export const whiteboardPrimitive = definePrimitive({
           "resizing",
           "lasso",
           "editing",
+          "pulling",
         ),
         places: ({ key }) => [key],
         layers: ({ key }) => [key],
@@ -1205,6 +1586,7 @@ export const whiteboardPrimitive = definePrimitive({
         editing: ({ key }) => [key],
         moving: ownMoving,
         resizing: ownResizing,
+        pulling: ownPulling,
       }),
       attrs: (state, { api, key }) => ({
         tabindex: state.stop === key ? "0" : "-1",
@@ -1320,6 +1702,34 @@ export const whiteboardPrimitive = definePrimitive({
           if (api.resizeKey(event)) event.stopPropagation();
         },
       },
+    }),
+    line: slot<Joined>({
+      props: joined,
+      selects: selects(ofConnector),
+      live: live((state, { api, key }) => ({ d: api.linePath(state, key) })),
+    }),
+    reach: slot<Joined>({
+      props: joined,
+      selects: selects(ofConnector),
+      live: live((state, { api, key }) => ({ d: api.linePath(state, key) })),
+    }),
+    end: slot<Keyed>({
+      props: keyed,
+      selects: selects(omitted("view", "places", "selection", "moving", "resizing", "pulling")),
+      live: live((state, { api, key }) => ({ style: api.endStyle(state, key as Side) })),
+      on: {
+        pointerdown: (event, { el, api, key }) => {
+          event.stopPropagation();
+          api.pullEnd(event, key as Side, el!);
+        },
+        keydown: (event, { api, key }) => {
+          if (api.pullKey(event, key as Side)) event.stopPropagation();
+        },
+      },
+    }),
+    newLine: slot({
+      selects: selects(omitted("view", "joining", "pulling")),
+      live: live((state, { api }) => ({ d: api.newLinePath(state) })),
     }),
     new: slot({
       selects: selects(omitted("view", "resizing")),

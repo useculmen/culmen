@@ -1,11 +1,5 @@
 import { objectsById } from "./change.ts";
-import {
-  isWhiteboardConnector,
-  type WhiteboardContent,
-  type WhiteboardEnd,
-  type WhiteboardObject,
-  type WhiteboardPoint,
-} from "./contract.ts";
+import { type WhiteboardContent, type WhiteboardObject } from "./contract.ts";
 
 export const isInLoop = (objects: ReadonlyMap<string, WhiteboardObject>, id: string) => {
   const seen = new Set<string>();
@@ -51,13 +45,4 @@ export const withDescendants = <O extends WhiteboardObject>(
 export const whiteboardStack = <O extends WhiteboardObject>(board: WhiteboardContent<O>): O[] => {
   const children = whiteboardChildren(board);
   return withDescendants(children, children.get(undefined) ?? []);
-};
-
-export const whiteboardEndPoint = (
-  objects: ReadonlyMap<string, WhiteboardObject>,
-  { object: id, x, y }: WhiteboardEnd,
-): WhiteboardPoint => {
-  const object = id === undefined ? undefined : objects.get(id);
-  if (!object || isWhiteboardConnector(object)) return { x, y };
-  return { x: object.x + object.width / 2, y: object.y + object.height / 2 };
 };

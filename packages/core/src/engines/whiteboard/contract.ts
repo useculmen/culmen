@@ -20,12 +20,12 @@ export interface WhiteboardBox extends WhiteboardEntry, WhiteboardPoint {
   rotation?: number;
 }
 
-export interface WhiteboardConnector extends WhiteboardEntry {
+export interface WhiteboardEnds extends WhiteboardEntry {
   from: WhiteboardEnd;
   to: WhiteboardEnd;
 }
 
-export type WhiteboardObject = WhiteboardBox | WhiteboardConnector;
+export type WhiteboardObject = WhiteboardBox | WhiteboardEnds;
 
 export const whiteboardColors = [
   "gray",
@@ -42,6 +42,14 @@ export type WhiteboardColor = (typeof whiteboardColors)[number];
 export const whiteboardForms = ["rectangle", "ellipse", "diamond"] as const;
 
 export type WhiteboardForm = (typeof whiteboardForms)[number];
+
+export const whiteboardLines = ["elbow", "curved", "straight"] as const;
+
+export type WhiteboardLine = (typeof whiteboardLines)[number];
+
+export const whiteboardArrows = ["end", "both", "none"] as const;
+
+export type WhiteboardArrows = (typeof whiteboardArrows)[number];
 
 interface WhiteboardDrawing extends Omit<WhiteboardBox, "kind" | "rotation"> {
   text?: string;
@@ -66,12 +74,22 @@ export interface WhiteboardFrame extends WhiteboardDrawing {
   kind: "frame";
 }
 
-export type WhiteboardItem = WhiteboardNote | WhiteboardText | WhiteboardShape | WhiteboardFrame;
+export interface WhiteboardConnector extends WhiteboardEnds {
+  kind: "connector";
+  text?: string;
+  color?: WhiteboardColor;
+  line?: WhiteboardLine;
+  arrows?: WhiteboardArrows;
+}
+
+export type WhiteboardBoxItem = WhiteboardNote | WhiteboardText | WhiteboardShape | WhiteboardFrame;
+
+export type WhiteboardItem = WhiteboardBoxItem | WhiteboardConnector;
 
 export interface WhiteboardContent<O extends WhiteboardObject = WhiteboardObject> {
   version: 1;
   objects: readonly O[];
 }
 
-export const isWhiteboardConnector = (object: WhiteboardObject): object is WhiteboardConnector =>
+export const hasEnds = (object: WhiteboardObject): object is WhiteboardEnds =>
   "from" in object && "to" in object;

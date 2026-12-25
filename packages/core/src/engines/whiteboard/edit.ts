@@ -1,13 +1,14 @@
 import { compareWhiteboards, objectsById, type WhiteboardChange } from "./change.ts";
+import { placeConnector } from "./connector.ts";
 import {
-  isWhiteboardConnector,
+  hasEnds,
   type WhiteboardContent,
   type WhiteboardEnd,
   type WhiteboardObject,
   type WhiteboardPoint,
 } from "./contract.ts";
 import { ordersInLayer, ordersOnTop, type WhiteboardLayer } from "./order.ts";
-import { isInLoop, whiteboardChildren, whiteboardEndPoint, withDescendants } from "./read.ts";
+import { isInLoop, whiteboardChildren, withDescendants } from "./read.ts";
 
 export type WhiteboardProblem = "missing-object" | "used-id" | "loop" | "no-change";
 
@@ -78,7 +79,7 @@ const moved = <O extends WhiteboardObject>(
   by: WhiteboardPoint,
   objects: ReadonlyMap<string, O>,
 ): O => {
-  if (!isWhiteboardConnector(object)) return { ...object, x: object.x + by.x, y: object.y + by.y };
+  if (!hasEnds(object)) return { ...object, x: object.x + by.x, y: object.y + by.y };
   const movedEnd = (end: WhiteboardEnd) =>
     end.object !== undefined && objects.has(end.object)
       ? end
@@ -91,17 +92,23 @@ const remove = <O extends WhiteboardObject>(
   gone: ReadonlySet<string>,
 ): WhiteboardContent<O> => {
   const objects = objectsById(board);
-  const keptEnd = (end: WhiteboardEnd) =>
-    end.object !== undefined && gone.has(end.object) ? whiteboardEndPoint(objects, end) : end;
+  const boxOf = (id: string) => {
+    const object: WhiteboardObject | undefined = objects.get(id);
+    return object && !hasEnds(object) ? object : undefined;
+  };
+  const keptEnd = (end: WhiteboardEnd, { x, y }: WhiteboardPoint): WhiteboardEnd =>
+    end.object !== undefined && gone.has(end.object) ? { x: Math.round(x), y: Math.round(y) } : end;
   return {
     ...board,
     objects: board.objects
       .filter(({ id }) => !gone.has(id))
       .map((object) => {
-        if (!isWhiteboardConnector(object)) return object;
-        const from = keptEnd(object.from);
-        const to = keptEnd(object.to);
-        return from === object.from && to === object.to ? object : { ...object, from, to };
+        if (!hasEnds(object)) return object;
+        if (![object.from, object.to].some((end) => gone.has(end.object ?? ""))) return object;
+        const { points } = placeConnector(object, boxOf);
+        const from = keptEnd(object.from, points[0]!);
+        const to = keptEnd(object.to, points.at(-1)!);
+        return { ...object, from, to };
       }),
   };
 };
