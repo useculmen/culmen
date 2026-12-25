@@ -21,6 +21,8 @@ export interface CoachmarkContract extends StaticContract<typeof spec> {
   seen?: boolean;
   defaultSeen?: boolean;
   onSeenChange?: Change;
+  id?: string;
+  "data-testid"?: string;
 }
 
 export type Render = (props: CoachmarkContract, container: HTMLElement) => () => void;
@@ -44,6 +46,12 @@ export function describeCoachmark(render: Render, { scripted = true } = {}) {
     ({ children, class: className }, container) =>
       renderMarkup(spec)({ children, ...(className && { class: className }) }, container),
   );
+
+  test.runIf(scripted)("forwards an id and data attributes to the root", () => {
+    const root = mount({ id: "export-mark", "data-testid": "part" });
+    expect(root.id).toBe("export-mark");
+    expect(root.dataset["testid"]).toBe("part");
+  });
 
   const openByKeyboard = async (props: Partial<CoachmarkContract> = {}) => {
     const root = mount({ button: "Export", ...props });
