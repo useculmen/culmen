@@ -25,6 +25,7 @@ import { Body, Caption, Cell, Foot, Head, Header, Root, Row } from "../table/tab
 import { sameProps } from "../use-kept.ts";
 import { ColumnHeader } from "./column-header.tsx";
 import { DataRow } from "./data-row.tsx";
+import { ExportControl } from "../export-control.tsx";
 import type { TableEngine, TableShown } from "./table-engine.ts";
 import type { DataTableColumnProps, DataTableOptions, DataTableProps } from "./types.ts";
 import { useColumnArrangement } from "./use-column-arrangement.ts";
@@ -85,6 +86,11 @@ const options: Record<keyof DataTableOptions<object>, true> = {
   defaultColumnWidths: true,
   onColumnOrderChange: true,
   onColumnWidthsChange: true,
+  exportFormats: true,
+  exportName: true,
+  exportLimit: true,
+  onExport: true,
+  exportRows: true,
 };
 
 const attributesOf = <T extends object>(props: DataTableProps<T>) =>
@@ -184,7 +190,10 @@ export function TableView<T extends object>({
       ? ids.length
       : total
     : ids.length;
-  const hasToolbar = present(props.toolbar);
+  const exportFormats =
+    manual && !props.exportRows && !props.onExport ? [] : (props.exportFormats ?? []);
+  const canExport = exportFormats.length > 0;
+  const hasToolbar = present(props.toolbar) || props.columnChoice || canExport;
 
   const pageSizes = [...new Set([...(props.pageSizes ?? []), shown.pageSize])].toSorted(
     (a, b) => a - b,
@@ -196,7 +205,7 @@ export function TableView<T extends object>({
       className={classes("culmen-data-table", props.className)}
       data-selectable={selectable ? "" : undefined}
     >
-      {(hasToolbar || props.columnChoice) && (
+      {hasToolbar && (
         <div className="culmen-data-table__toolbar">
           <div className="culmen-data-table__tools">{props.toolbar}</div>
           {props.columnChoice && (
@@ -224,6 +233,18 @@ export function TableView<T extends object>({
                 />
               )}
             </>
+          )}
+          {canExport && (
+            <ExportControl
+              block="culmen-data-table"
+              formats={exportFormats}
+              selected={selectedCount || null}
+              limit={props.exportLimit}
+              request={(format, wanted) => engine.requestExport(format, wanted, columns)}
+              table={engine.exportTable}
+              onExport={engine.askExport}
+              say={engine.say}
+            />
           )}
         </div>
       )}

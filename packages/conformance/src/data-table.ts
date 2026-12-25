@@ -2,10 +2,12 @@ import "@culmen/tokens/theme.css";
 import spec from "@culmen/core/specs/data-table";
 import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type { DataTableColumn } from "@culmen/core/data-table";
+import type { ExportFormat, ExportRequest, ExportRowsOf } from "@culmen/core/engines/export";
+import { openZip } from "@culmen/core/engines/zip";
 import type { FilterRule } from "@culmen/core/filter";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 export interface Person {
@@ -76,6 +78,14 @@ export interface DataTableContract extends SpecProps<typeof spec> {
   defaultColumnWidths?: Readonly<Record<string, number>>;
   onColumnWidthsChange?: (widths: Record<string, number>, details: ChangeDetails) => void;
   onPageSizeChange?: (size: number) => void;
+  exportFormats?: readonly ExportFormat[];
+  exportName?: string;
+  exportLimit?: number;
+  onExport?: (request: ExportRequest, details: ChangeDetails) => void;
+  exportRows?: ExportRowsOf<Person>;
+  manual?: boolean;
+  rowCount?: number;
+  defaultAllRowsSelected?: boolean;
 }
 
 export type Render = (props: DataTableContract, container: HTMLElement) => () => void;
@@ -157,6 +167,64 @@ const hold = async (from: HTMLElement, by: number, pointerType = "mouse") => {
     send("pointerup", by);
     await settle();
   };
+};
+const statusText = (root: HTMLElement) => part(root, "status")!.textContent;
+const said = (root: HTMLElement) => {
+  const heard: string[] = [];
+  new MutationObserver(() => heard.push(statusText(root)!)).observe(part(root, "status")!, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  return heard;
+};
+const noticeButton = (root: HTMLElement, text: string) =>
+  [...part(root, "export-status")!.querySelectorAll("button")].find(
+    (button) => nameOf(button) === text,
+  )!;
+const formatItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+const exportGroups = () =>
+  [...document.querySelectorAll('[role="menu"] [role="group"]')].map((group) =>
+    [...group.children].map((child) => child.textContent),
+  );
+const openExport = async (root: HTMLElement) => {
+  await userEvent.click(part(root, "export")!);
+  await expect.poll(formatItems).not.toHaveLength(0);
+};
+const watchSaves = () => {
+  const saved: { file: Blob; name: string }[] = [];
+  const files = new Map<string, Blob>();
+  const address = URL.createObjectURL.bind(URL);
+  vi.spyOn(URL, "createObjectURL").mockImplementation((file) => {
+    const url = address(file);
+    if (file instanceof Blob) files.set(url, file);
+    return url;
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click(
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ file: files.get(this.href)!, name: this.download });
+  });
+  return {
+    saved,
+    last: async (count = 1) => {
+      await expect.poll(() => saved).toHaveLength(count);
+      return saved.at(-1)!;
+    },
+  };
+};
+const csvLines = async ({ file }: { file: Blob }) =>
+  (await file.text())
+    .replace(/^\uFEFF/, "")
+    .split("\r\n")
+    .slice(0, -1);
+const sheetRows = async ({ file }: { file: Blob }) => {
+  const sheet = (await openZip(file)).get("xl/worksheets/sheet1.xml")!;
+  const document = new DOMParser().parseFromString(await sheet(), "application/xml");
+  return [...document.querySelectorAll("row")].map((row) => [
+    Number(row.getAttribute("outlineLevel") ?? 0),
+    ...[...row.children].map((cell) => cell.textContent),
+  ]);
 };
 const topLevel = (root: Element) => [...root.children].map((child) => child.classList[0]);
 
@@ -905,6 +973,260 @@ export function describeDataTable(render: Render, { scripted = true } = {}) {
       await expect.poll(opacity).toEqual(["1", "1"]);
       const { width, height } = button.getBoundingClientRect();
       expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+    });
+  });
+
+  describe.runIf(scripted)("DataTable export", () => {
+    let saves: ReturnType<typeof watchSaves>;
+    beforeEach(() => {
+      saves = watchSaves();
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+    const csv = { exportFormats: ["csv"] } as const;
+    const both = { exportFormats: ["csv", "xlsx"] } as const;
+    test("shows no toolbar and no button without formats", async () => {
+      expect(part(await mount(), "toolbar")).toBeNull();
+      expect(part(await mount({ exportFormats: [] }), "toolbar")).toBeNull();
+      const root = await mount({ exportFormats: ["csv"], manual: true });
+      expect(part(root, "export")).toBeNull();
+    });
+
+    test("exports at once with one format and nothing selected", async () => {
+      const root = await mount({ ...csv, exportName: "Team: 2026" });
+      const heard = said(root);
+      expect(part(root, "export")!.hasAttribute("aria-haspopup")).toBe(false);
+      await userEvent.click(part(root, "export")!);
+      const file = await saves.last();
+      expect(file.name).toBe("Team 2026.csv");
+      expect(await csvLines(file)).toEqual([
+        "Name,Role,Age",
+        "Ada Lovelace,Engineer,36",
+        "Grace Hopper,Admiral,85",
+        "Alan Turing,Researcher,41",
+        "Katherine Johnson,Mathematician,101",
+        "Edsger Dijkstra,Professor,72",
+      ]);
+      await expect.poll(() => statusText(root)).toBe("Export finished. Rows: 5");
+      expect(heard).toEqual(["Exporting rows", "Export finished. Rows: 5"]);
+      expect(part(root, "export-status")).toBeNull();
+      expect(document.activeElement).toBe(part(root, "export"));
+    });
+
+    test("opens a menu of formats, from the keyboard too, and passes axe", async () => {
+      const root = await mount({ ...both, defaultSelection: ["alan", "ada"], selectable: true });
+      const button = part(root, "export")!;
+      expect(button.getAttribute("aria-haspopup")).toBe("menu");
+      button.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.poll(exportGroups).toEqual([
+        ["All rows", "CSV", "Excel"],
+        ["Selected rows (2)", "CSV", "Excel"],
+      ]);
+      await expect.poll(() => document.activeElement).toBe(formatItems()[0]);
+      await expectNoAxeViolations();
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+      expect(await csvLines(await saves.last())).toEqual([
+        "Name,Role,Age",
+        "Ada Lovelace,Engineer,36",
+        "Alan Turing,Researcher,41",
+      ]);
+      await expect.poll(() => document.activeElement).toBe(button);
+    });
+
+    test("exports the shown columns as they are sorted, moved and filtered", async () => {
+      const root = await mount({
+        ...csv,
+        filters: [{ key: "age", operator: "at-least", values: ["41"] }],
+        hiddenColumns: ["role"],
+        columnOrder: ["age", "role", "name"],
+      });
+      await userEvent.click(header(root, "Age").querySelector("button")!);
+      await userEvent.click(part(root, "export")!);
+      expect(await csvLines(await saves.last())).toEqual([
+        "Age,Name",
+        "41,Alan Turing",
+        "72,Edsger Dijkstra",
+        "85,Grace Hopper",
+        "101,Katherine Johnson",
+      ]);
+    });
+
+    test("exports as many selected rows as the bar counts, also those a filter hides", async () => {
+      const root = await mount({
+        ...csv,
+        selectable: true,
+        defaultSelection: ["ada", "grace"],
+        filters: [{ key: "name", operator: "contains", values: ["Grace"] }],
+      });
+      await openExport(root);
+      expect(exportGroups()).toEqual([
+        ["All rows", "CSV"],
+        ["Selected rows (2)", "CSV"],
+      ]);
+      await userEvent.click(formatItems()[1]!);
+      expect(await csvLines(await saves.last())).toEqual([
+        "Name,Role,Age",
+        "Ada Lovelace,Engineer,36",
+        "Grace Hopper,Admiral,85",
+      ]);
+      await settle();
+      await openExport(root);
+      await userEvent.click(formatItems()[0]!);
+      expect(await csvLines(await saves.last(2))).toEqual([
+        "Name,Role,Age",
+        "Grace Hopper,Admiral,85",
+      ]);
+    });
+
+    test("writes groups and closed nested rows as an outline in Excel", async () => {
+      const root = await mount({ ...both, nested: true });
+      await openExport(root);
+      await userEvent.click(formatItems()[1]!);
+      const file = await saves.last();
+      expect(file.name).toBe("Team members.xlsx");
+      expect(await sheetRows(file)).toEqual([
+        [0, "Name", "Role", "Age"],
+        [0, "Ada", "Lead", "50"],
+        [1, "Grace", "Manager", "45"],
+        [2, "Alan", "Engineer", "30"],
+        [1, "Bea", "Engineer", "28"],
+        [0, "Edsger", "Lead", "60"],
+      ]);
+      const grouped = await mount({
+        exportFormats: ["xlsx"],
+        groupBy: "role",
+        people: dataTableFixture.nested[0]!.reports!,
+      });
+      await userEvent.click(part(grouped, "export")!);
+      expect(await sheetRows(await saves.last(2))).toEqual([
+        [0, "Name", "Role", "Age"],
+        [0, "Manager"],
+        [1, "Grace", "Manager", "45"],
+        [0, "Engineer"],
+        [1, "Bea", "Engineer", "28"],
+      ]);
+    });
+
+    test("writes a day as a date and leaves out a column without an export value", async () => {
+      const columns: DataTableColumn<Person>[] = [
+        { key: "name", header: "Name", exportValue: ({ id }) => id },
+        { key: "joined", header: "Joined", type: "date", value: () => "2026-03-01T00:00:00Z" },
+        { key: "age", header: "Age", exportValue: false },
+      ];
+      const root = await mount({
+        ...both,
+        columns,
+        people: dataTableFixture.people.slice(0, 1),
+      });
+      await openExport(root);
+      await userEvent.click(formatItems()[0]!);
+      expect(await csvLines(await saves.last())).toEqual(["Name,Joined", "ada,2026-03-01"]);
+      await settle();
+      await openExport(root);
+      await userEvent.click(formatItems()[1]!);
+      expect(await sheetRows(await saves.last(2))).toEqual([
+        [0, "Name", "Joined"],
+        [0, "ada", "46082"],
+      ]);
+    });
+
+    test("writes nothing when the app takes the export over", async () => {
+      const onExport = vi.fn((_: ExportRequest, details: ChangeDetails) => details.cancel());
+      const root = await mount({
+        ...csv,
+        onExport,
+        manual: true,
+        rowCount: 40,
+        selectable: true,
+        selectAllRows: true,
+        defaultAllRowsSelected: true,
+        filters: [{ key: "age", operator: "at-least", values: ["1"] }],
+      });
+      await openExport(root);
+      expect(exportGroups()[1]).toEqual(["Selected rows (40)", "CSV"]);
+      await userEvent.click(formatItems()[1]!);
+      await settle();
+      expect(onExport.mock.calls[0]![0]).toEqual({
+        format: "csv",
+        rows: "all",
+        name: "Team members",
+        columns: ["name", "role", "age"],
+        sorts: [],
+        filters: [{ key: "age", operator: "at-least", values: ["1"] }],
+        groupBy: null,
+        selection: [],
+      });
+      expect(onExport.mock.calls[0]![1]).toMatchObject({ reason: "export-press", source: "mouse" });
+      expect(statusText(root)).toBe("");
+      expect(part(root, "export")!.hasAttribute("data-loading")).toBe(false);
+      expect(saves.saved).toEqual([]);
+    });
+
+    test("shows how far a manual table is, and cancels without losing the focus", async () => {
+      let signal: AbortSignal | undefined;
+      const root = await mount({
+        ...csv,
+        manual: true,
+        rowCount: 900,
+        exportRows: async function* (_, given) {
+          signal = given;
+          yield dataTableFixture.people;
+          await new Promise(() => {});
+        },
+      });
+      const heard = said(root);
+      await userEvent.click(part(root, "export")!);
+      await expect
+        .poll(() => part(root, "export-status")?.querySelector("span")!.textContent)
+        .toBe("5 of 900 rows");
+      expect(part(root, "export")!.ariaDisabled).toBe("true");
+      await expectNoAxeViolations();
+      await userEvent.click(part(root, "export-cancel")!);
+      await settle();
+      expect(signal!.aborted).toBe(true);
+      expect(part(root, "export-status")).toBeNull();
+      expect(document.activeElement).toBe(part(root, "export"));
+      expect(heard).toEqual(["Exporting rows", "Export canceled"]);
+      expect(saves.saved).toEqual([]);
+    });
+
+    test("says that the rows could not be read, and tries again", async () => {
+      const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+      const exportRows = vi
+        .fn<ExportRowsOf<Person>>()
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValue(dataTableFixture.people.slice(0, 1));
+      const root = await mount({ ...csv, manual: true, rowCount: 1, exportRows });
+      await userEvent.click(part(root, "export")!);
+      const failed = "The rows could not be exported.";
+      await expect.poll(() => statusText(root)).toBe(failed);
+      expect(part(root, "export-status")!.querySelector("span")!.textContent).toBe(failed);
+      expect(report.mock.calls).toEqual([[new Error("offline")]]);
+      await expectNoAxeViolations();
+      await userEvent.click(noticeButton(root, "Try again"));
+      expect(await csvLines(await saves.last())).toEqual([
+        "Name,Role,Age",
+        "Ada Lovelace,Engineer,36",
+      ]);
+      await expect.poll(() => statusText(root)).toBe("Export finished. Rows: 1");
+      expect(part(root, "export-status")).toBeNull();
+      expect(document.activeElement).toBe(part(root, "export"));
+    });
+
+    test("writes nothing over the limit, and says both numbers until it is dismissed", async () => {
+      const root = await mount({ ...csv, exportLimit: 4 });
+      await userEvent.click(part(root, "export")!);
+      const text =
+        "There are 5 rows, and an export can hold 4. Filter the rows, then export again.";
+      await expect.poll(() => statusText(root)).toBe(text);
+      expect(noticeButton(root, "Try again")).toBeUndefined();
+      await userEvent.click(noticeButton(root, "Dismiss"));
+      await settle();
+      expect(part(root, "export-status")).toBeNull();
+      expect(document.activeElement).toBe(part(root, "export"));
+      expect(saves.saved).toEqual([]);
     });
   });
 
