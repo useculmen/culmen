@@ -30,6 +30,7 @@ export default defineSpec({
   cssVars: ["--culmen-spinner-size", "--culmen-spinner-width"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.3.1", "1.4.11", "2.3.3", "4.1.3"] },
+  searchWords: ["loader", "loading", "loading indicator", "busy"],
   useWhen: [
     "Waiting on work whose length is unknown, such as a request",
     "Filling a region whose content shape is unknown while it loads",

@@ -34,6 +34,7 @@ export default defineSpec({
   cssVars: ["--culmen-plan-marker-size", "--culmen-plan-active", "--culmen-plan-done"],
   keyboard: {},
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.3.3", "4.1.2"] },
+  searchWords: ["todo list", "task list", "agent steps"],
   useWhen: [
     "An agent works through several steps and the person benefits from seeing them ahead of time",
   ],

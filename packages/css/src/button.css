@@ -15,7 +15,6 @@
     justify-content: center;
     gap: var(--culmen-space-2);
     block-size: var(--culmen-button-height);
-    min-inline-size: var(--culmen-button-height);
     padding-inline: var(--culmen-button-padding);
     border: var(--culmen-border-width-hairline) solid var(--culmen-button-border);
     border-radius: var(--culmen-radius-control);

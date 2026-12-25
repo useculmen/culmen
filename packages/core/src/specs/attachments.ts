@@ -78,6 +78,7 @@ export default defineSpec({
     role: "list",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["attached files", "file chips"],
   useWhen: [
     "Showing the files a person adds to a message or prompt before sending it",
     "Showing the files in a message that was sent",

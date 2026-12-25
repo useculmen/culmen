@@ -40,6 +40,7 @@ export default defineSpec({
   ],
   keyboard: { Enter: "follow the link" },
   a11y: { role: "link", wcag: ["1.4.3", "2.1.1", "2.4.4", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["call to action", "cta", "link button"],
   useWhen: [
     "The main step of a page leads to another page, such as New project or Continue to payment",
     "A link stands beside buttons in a header or a card",

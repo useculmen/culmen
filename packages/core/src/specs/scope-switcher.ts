@@ -85,6 +85,13 @@ export default defineSpec({
     role: "button",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8", "4.1.2"],
   },
+  searchWords: [
+    "org switcher",
+    "workspace switcher",
+    "team switcher",
+    "account switcher",
+    "project switcher",
+  ],
   useWhen: [
     "People belong to several organizations, teams, projects or workspaces, and everything on the screen depends on which one is current",
     "A path such as organization, team and project in the header, where each level can be switched: put one in each Breadcrumb item",

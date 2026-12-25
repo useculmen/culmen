@@ -52,6 +52,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["form errors", "validation summary", "form validation errors"],
   useWhen: [
     "A submitted form has errors: show the summary above the form and keep each error beside its field as well",
   ],

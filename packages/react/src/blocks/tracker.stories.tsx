@@ -753,7 +753,12 @@ function QuickButton({ tracker, issue, field, isOpen, children }: QuickButtonPro
       variant="ghost"
       size="sm"
       tabIndex={-1}
-      style={{ "--culmen-button-padding": "var(--culmen-space-1-5)" } as CSSProperties}
+      style={
+        {
+          "--culmen-button-padding": "var(--culmen-space-1-5)",
+          minInlineSize: "var(--culmen-button-height)",
+        } as CSSProperties
+      }
       aria-label={field === "assignee" ? undefined : fieldLabel(issue, field)}
       aria-haspopup="menu"
       aria-expanded={isOpen}

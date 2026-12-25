@@ -28,6 +28,7 @@ export default defineSpec({
   cssVars: ["--culmen-split-view-list-size", "--culmen-split-view-border"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.2", "1.4.10", "2.4.3"] },
+  searchWords: ["list detail", "master detail", "two pane"],
   useWhen: [
     "A list of records beside the record that is open, such as an inbox, an issue list or a list of runs",
     "A screen that must still work in a narrow container or on a phone, where the list and the detail take turns",

@@ -91,6 +91,7 @@ export default defineSpec({
     role: "navigation",
     wcag: ["1.3.1", "1.4.10", "1.4.11", "2.1.1", "2.4.1", "2.4.7", "2.5.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["side navigation", "side nav", "nav drawer"],
   useWhen: [
     "A list of chats, channels or projects that people sort into sections, beside the page",
     "An app's main navigation with more destinations than fit in a header, shown beside every page",

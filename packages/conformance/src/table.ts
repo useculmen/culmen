@@ -114,17 +114,23 @@ export function describeTable(render: Render) {
   });
 
   describe("Table in forced colors", () => {
-    test.runIf(server.browser === "chromium")("highlights the selected row", async () => {
-      await commands.emulateForcedColors(true);
-      try {
-        const selected = getComputedStyle(bodyRows(mount())[1]!).backgroundColor;
-        const probe = document.createElement("span");
-        probe.style.color = "Highlight";
-        document.body.append(probe);
-        expect(selected).toBe(getComputedStyle(probe).color);
-      } finally {
-        await commands.emulateForcedColors(false);
-      }
-    });
+    test.runIf(server.browser === "chromium")(
+      "highlights the selected row and keeps its text readable",
+      async () => {
+        await commands.emulateForcedColors(true);
+        try {
+          const row = bodyRows(mount())[1]!;
+          const selected = getComputedStyle(row).backgroundColor;
+          const probe = document.createElement("span");
+          probe.style.color = "Highlight";
+          document.body.append(probe);
+          expect(selected).toBe(getComputedStyle(probe).color);
+          probe.style.color = "CanvasText";
+          expect(getComputedStyle(row.cells[0]!).color).toBe(getComputedStyle(probe).color);
+        } finally {
+          await commands.emulateForcedColors(false);
+        }
+      },
+    );
   });
 }

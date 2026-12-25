@@ -145,6 +145,7 @@ export default defineSpec({
       "toggle the focused row, or every row on the page from the header checkbox, or show and hide the focused row's detail or nested rows",
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"] },
+  searchWords: ["sortable table", "table with sorting", "paginated table"],
   useWhen: [
     "Short values that must not break over two lines on a phone, such as an id or a date: set nowrap on the column",
     "More rows on a page than fit on the screen: set stickyHeader to keep the column names and sort buttons in view",

@@ -23,6 +23,7 @@ export default defineSpec({
   cssVars: ["--culmen-scene-size"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.1.1"] },
+  searchWords: ["illustration"],
   useWhen: [
     "Showing at a glance why a page, list or panel is empty, in the media of Empty",
     "Marking a finished or interrupted moment that fills a whole panel, such as a lost connection",

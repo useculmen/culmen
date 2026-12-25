@@ -45,6 +45,7 @@ export default defineSpec({
   ],
   keyboard: { Tab: "move into the app and out of it again" },
   a11y: { role: "none", wcag: ["1.4.3", "2.1.2", "2.4.1", "4.1.2", "4.1.3"] },
+  searchWords: ["iframe", "embedded app"],
   useWhen: [
     "Showing the interface that an MCP tool declares as its `ui://` resource, such as a chart, a map or a form made by the server's author",
   ],

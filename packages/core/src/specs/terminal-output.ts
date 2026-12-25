@@ -89,6 +89,7 @@ export default defineSpec({
     "Enter / Space": "open or fold long output, or jump to the end, on their buttons",
   },
   a11y: { role: "figure", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1"] },
+  searchWords: ["console", "shell output", "logs", "command output"],
   useWhen: ["Showing the output of a shell command an agent ran, such as a test run or an install"],
   doNotUseWhen: [
     "Showing source code to read or copy: use CodeBlock",

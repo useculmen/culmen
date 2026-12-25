@@ -94,6 +94,7 @@ export default defineSpec({
     role: "region",
     wcag: ["1.4.1", "1.4.11", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "2.5.8", "4.1.3"],
   },
+  searchWords: ["screen share", "browser view", "remote desktop"],
   useWhen: [
     "An agent works in a browser, a desktop or another screen, and the person wants to watch or step in",
     "A step needs the person on the same screen, such as a sign-in, a payment or a check that asks for a human",

@@ -66,6 +66,7 @@ export default defineSpec({
     role: "none",
     wcag: ["1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.3.3", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["tool calls", "grouped tools"],
   useWhen: [
     "Showing two or more tool calls in a row in a response, so that a long run of them takes one line",
     "Drawing tool calls yourself, without MessageParts, which already uses it",

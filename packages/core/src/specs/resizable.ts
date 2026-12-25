@@ -35,6 +35,7 @@ export default defineSpec({
     Enter: "collapse or expand a collapsible panel",
   },
   a11y: { role: "separator", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["split pane", "splitter", "resizable panels"],
   useWhen: [
     "Side-by-side or stacked work areas whose sizes depend on the task, such as a file tree beside an editor",
   ],

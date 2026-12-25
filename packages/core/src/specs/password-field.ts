@@ -105,6 +105,7 @@ export default defineSpec({
       "4.1.2",
     ],
   },
+  searchWords: ["password input"],
   useWhen: [
     "Signing in: keep autocomplete at current-password, so a password manager can fill it",
     "Signing up or changing a password: set autocomplete to new-password and put the rules in the description",

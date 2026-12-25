@@ -105,6 +105,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["support chat", "live chat", "help bubble", "chat launcher"],
   useWhen: [
     "People need help from an agent or a support team on any page, without leaving what they do",
     "An assistant belongs to the whole app, and a person moves it between the corner, a large panel and the side of the page",

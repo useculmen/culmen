@@ -46,6 +46,7 @@ export default defineSpec({
     role: "navigation",
     wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.4", "2.4.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["pager", "page numbers"],
   useWhen: [
     "Moving through results or rows split into numbered pages, where the page can be linked or bookmarked",
   ],

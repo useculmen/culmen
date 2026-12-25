@@ -38,6 +38,7 @@ export default defineSpec({
   cssVars: ["--culmen-sources-fg", "--culmen-sources-host"],
   keyboard: { Enter: "toggle the list, or open the focused source", Space: "toggle the list" },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.4", "4.1.2"] },
+  searchWords: ["citations", "references", "footnotes"],
   useWhen: [
     "Showing the documents or pages a response was based on, under that response. Start it closed with defaultOpen when a response has more than about five",
   ],

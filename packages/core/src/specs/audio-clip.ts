@@ -59,6 +59,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.1.1", "1.2.1", "1.4.2", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["audio player", "voice message"],
   useWhen: [
     "A message or a note holds a short recording",
     "A response can be heard as well as read",

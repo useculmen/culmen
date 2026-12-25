@@ -13,7 +13,7 @@ export default defineSpec({
     "Rows come from a RowSource. createMemoryRows makes one from an array, and a server can answer the same three questions: query, get and commit.",
     "Sorting very many rows takes long enough to hold up the page. Give createMemoryRows to serveRows in a worker, and pass connectRows(worker) to the grid as its source.",
     "The grid fills its container and scrolls inside it, so give the container a height. Every row has the same height, set by density.",
-    "Only the rows near the view are in the page and only they are loaded. A row that is still loading stays empty.",
+    "Only the rows near the view are in the page and only they are loaded. A row that is still loading shows a gray bar in each cell after a short wait.",
     "After an edit a row keeps its place, even when its new value would sort or filter it elsewhere. The next sort or filter puts it right.",
     "When subscribe reports row ids, the grid reads those rows again. Report an empty list when rows were added or removed.",
     "A cell can be edited when its column has editable and the source has commit. A value the column cannot read stays in the open editor with the reason.",
@@ -100,6 +100,7 @@ export default defineSpec({
   dataAttributes: [
     "data-density",
     "data-align",
+    "data-loading",
     "data-pin",
     "data-referred",
     "data-side",
@@ -165,6 +166,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["spreadsheet", "editable table", "excel", "inline editing"],
   useWhen: [
     "Editing many records in place, such as invoices, stock or a backlog",
     "Thousands of rows to scroll through and sort, from memory or from a server",

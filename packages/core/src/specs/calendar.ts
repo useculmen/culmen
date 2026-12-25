@@ -69,6 +69,7 @@ export default defineSpec({
     role: "grid",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["month view", "day picker"],
   useWhen: [
     "The user picks a date or a range where seeing the weekdays helps, such as booking nights or scheduling a meeting",
   ],

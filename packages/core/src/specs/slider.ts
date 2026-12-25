@@ -61,6 +61,7 @@ export default defineSpec({
     role: "slider",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "3.3.2", "4.1.2"],
   },
+  searchWords: ["range input"],
   useWhen: [
     "The user sets a value roughly within a range and sees the effect, such as volume, opacity or a price ceiling",
   ],

@@ -39,6 +39,7 @@ export default defineSpec({
     End: "scroll to the last row",
   },
   a11y: { role: "list", wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
+  searchWords: ["infinite scroll", "windowing", "long list", "virtualized"],
   useWhen: [
     "A list of hundreds or thousands of rows that is slow when every row is in the page, such as an activity feed, a log or search results",
     "Rows that load as the person scrolls: load older ones in onStartReached or later ones in onEndReached",

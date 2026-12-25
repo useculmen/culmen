@@ -29,6 +29,7 @@ export default defineSpec({
   cssVars: ["--culmen-stack-gap"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.2", "1.4.10"] },
+  searchWords: ["flex", "vstack", "hstack", "spacing", "layout"],
   useWhen: [
     "Spacing a run of elements evenly down a column or along a row",
     "Replacing one-off margins between siblings",

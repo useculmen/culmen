@@ -34,6 +34,7 @@ export default defineSpec({
   cssVars: ["--culmen-meter-height", "--culmen-meter-track", "--culmen-meter-indicator"],
   keyboard: {},
   a11y: { role: "meter", wcag: ["1.3.1", "1.4.1", "1.4.11", "4.1.2"] },
+  searchWords: ["gauge", "usage bar", "quota"],
   useWhen: [
     "Showing a reading within a known range, such as context window use, a spending limit or storage",
   ],

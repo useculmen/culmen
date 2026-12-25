@@ -51,6 +51,7 @@ export default defineSpec({
     role: "none",
     wcag: ["1.1.1", "1.3.1", "1.4.3", "1.4.10", "2.1.1", "2.1.2", "2.4.7", "4.1.2", "4.1.3"],
   },
+  searchWords: ["pdf viewer", "document viewer"],
   useWhen: [
     "An agent made a file or a person attached one, and people read it without leaving the page",
     "The content of ArtifactPanel is a file whose type is known only when it arrives",

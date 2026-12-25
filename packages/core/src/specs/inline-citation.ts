@@ -30,6 +30,7 @@ export default defineSpec({
     Escape: "close the preview and keep focus on the link",
   },
   a11y: { role: "link", wcag: ["1.3.1", "1.4.13", "2.4.4", "2.4.7", "2.5.8"] },
+  searchWords: ["footnote", "reference", "source link"],
   useWhen: ["Linking one claim in a response to the source it came from"],
   doNotUseWhen: [
     "Listing every source of a response: use Sources",

@@ -48,6 +48,7 @@ export default defineSpec({
   cssVars: ["--culmen-timeline-marker-size", "--culmen-timeline-rail"],
   keyboard: {},
   a11y: { role: "group", wcag: ["1.3.1", "1.3.2", "1.4.1", "1.4.3", "1.4.11"] },
+  searchWords: ["event history", "history", "milestones"],
   useWhen: [
     "The history of one record: what happened to an order, a contract or a customer, and when",
     "Dated events still to come beside past ones, such as the milestones of a project",

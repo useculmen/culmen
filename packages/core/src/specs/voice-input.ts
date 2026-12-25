@@ -48,6 +48,7 @@ export default defineSpec({
     Escape: "discard the sound while it records",
   },
   a11y: { role: "group", wcag: ["1.4.1", "2.1.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"] },
+  searchWords: ["dictation", "microphone", "speech to text"],
   useWhen: [
     "A person writes to an agent on a phone, or has their hands full, and typing is slow",
     "Beside a PromptInput, so that the person can read and change the text before they send it",

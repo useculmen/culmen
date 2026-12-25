@@ -80,6 +80,7 @@ export default defineSpec({
     role: "radiogroup",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["segmented tabs", "button toggle", "view switcher"],
   useWhen: [
     "The person switches between two to five views or settings and sees the result at once, such as list and board",
     "A form asks for one of a few short options and space is tight",

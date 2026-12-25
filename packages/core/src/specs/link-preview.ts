@@ -42,6 +42,7 @@ export default defineSpec({
     role: "generic",
     wcag: ["1.1.1", "1.4.3", "1.4.11", "2.1.1", "2.4.4", "2.4.7", "2.5.8"],
   },
+  searchWords: ["unfurl", "link card", "open graph"],
   useWhen: ["A message holds a link, and people should see what it opens before they follow it"],
   doNotUseWhen: [
     "A response cites where it got a fact: use Sources or InlineCitation",

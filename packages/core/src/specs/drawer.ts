@@ -68,6 +68,7 @@ export default defineSpec({
     role: "dialog",
     wcag: ["1.3.1", "1.4.3", "1.4.10", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"],
   },
+  searchWords: ["side panel", "sheet", "bottom sheet", "slide over", "flyout"],
   useWhen: [
     "Navigation or a sidebar has no room on a narrow screen",
     "The user filters, inspects or edits something while the page stays in view behind",

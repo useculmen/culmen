@@ -43,6 +43,7 @@ export default defineSpec({
   cssVars: ["--culmen-agent-presence-color", "--culmen-agent-presence-fg"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.4.1", "1.4.3", "1.4.11", "4.1.3"] },
+  searchWords: ["agent cursor"],
   useWhen: ["Agents operate the controls on a page the person is also using"],
   doNotUseWhen: [
     "Saying what an agent is doing in words: use AgentStatus",

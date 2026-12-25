@@ -136,6 +136,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["chat composer", "chat input", "message box"],
   useWhen: ["Taking the person's next prompt in a chat with an agent"],
   doNotUseWhen: [
     "Collecting a single-line value such as a name: use TextField",

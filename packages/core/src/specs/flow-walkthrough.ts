@@ -98,6 +98,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["user flow", "storyboard"],
   useWhen: [
     "Explaining how an app works to a customer, a new teammate or a reviewer, screen by screen",
     "Showing where each choice leads, such as what happens when a card is declined",

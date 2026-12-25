@@ -46,6 +46,7 @@ export default defineSpec({
     Space: "press Previous, Next, an indicator or the play toggle",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.2.2", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["slider", "slideshow", "gallery"],
   useWhen: [
     "Browsing a set of peer items, such as photos or featured products, one page at a time in limited space",
   ],

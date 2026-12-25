@@ -59,6 +59,7 @@ export default defineSpec({
   cssVars: ["--culmen-handoff-bg", "--culmen-handoff-border"],
   keyboard: { Tab: "reach the note and the buttons", Enter: "press the focused button" },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "2.1.1", "2.4.3", "2.5.8", "4.1.3"] },
+  searchWords: ["escalation", "transfer to human"],
   useWhen: [
     "An agent cannot or may not go on, and a person has to do a step in its place",
     "One agent passes its work to another, and the conversation should say so",

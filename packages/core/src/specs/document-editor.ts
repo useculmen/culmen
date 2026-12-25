@@ -121,6 +121,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["rich text editor", "wysiwyg", "text editor"],
   useWhen: [
     "Writing or changing a longer text, such as a plan, a report or notes, that is stored as Markdown",
     "Letting an agent propose changes to a text that a person decides on one at a time",

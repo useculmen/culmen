@@ -80,6 +80,7 @@ export default defineSpec({
     role: "listbox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["option list", "selectable list", "multi select"],
   useWhen: [
     "The person compares or scans the options while choosing, and there is room to keep the list in view",
     "The person picks several options from a list of about six or more",

@@ -65,6 +65,7 @@ export default defineSpec({
     "Enter / Space": "show a response, or use it and stop using it",
   },
   a11y: { role: "group", wcag: ["1.3.1", "1.3.2", "1.4.1", "1.4.10", "2.1.1", "2.5.8", "4.1.2"] },
+  searchWords: ["side by side", "ab test", "compare models"],
   useWhen: [
     "One prompt went to several models and the person compares the responses",
     "The person picks which of several drafts of a response the chat goes on with",

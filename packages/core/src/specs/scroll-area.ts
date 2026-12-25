@@ -40,6 +40,7 @@ export default defineSpec({
     End: "scroll to the bottom",
   },
   a11y: { role: "region", wcag: ["1.4.10", "1.4.11", "2.1.1", "2.4.7"] },
+  searchWords: ["custom scrollbar", "scroll container"],
   useWhen: [
     "A panel, list or code block that scrolls inside a fixed height or width",
     "A sidebar or menu whose scrollbars should match the theme",

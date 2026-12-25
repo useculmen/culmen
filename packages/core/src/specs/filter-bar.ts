@@ -65,6 +65,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["filters", "faceted search"],
   useWhen: [
     "Narrowing a list, a table or a board by two or more fields, where every filter must match",
     "Filtering a DataTable: pass the same filters to both, and resultCount to say how many rows are left",

@@ -208,6 +208,7 @@ export default defineSpec({
       "4.1.2",
     ],
   },
+  searchWords: ["trace", "waterfall", "tracing"],
   useWhen: [
     "Looking back at what several agents did, and at what the screen showed at a moment",
     "Finding where a run lost time: a long tool call, a wait for a person or a failure",

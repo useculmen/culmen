@@ -37,6 +37,7 @@ export default defineSpec({
     Space: "show the previous or the next version",
   },
   a11y: { role: "group", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.5.8", "4.1.2", "4.1.3"] },
+  searchWords: ["regenerate", "response versions", "branches"],
   useWhen: [
     "A message has more than one version, because the person asked again or edited the prompt, and they can step between them",
   ],

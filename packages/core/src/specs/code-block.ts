@@ -78,6 +78,7 @@ export default defineSpec({
     "Enter / Space": "open or fold long code on its button",
   },
   a11y: { role: "figure", wcag: ["1.1.1", "1.3.1", "1.4.10", "2.1.1", "2.5.8", "4.1.3"] },
+  searchWords: ["snippet", "syntax highlighting"],
   useWhen: [
     "Showing code that the person will read or copy, such as an agent's response or a snippet",
   ],

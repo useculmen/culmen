@@ -83,6 +83,7 @@
       &[data-pressed] {
         background: Highlight;
         color: HighlightText;
+        forced-color-adjust: none;
       }
 
       &[data-disabled] {

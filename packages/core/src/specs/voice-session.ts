@@ -51,6 +51,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.2.4", "1.4.1", "1.4.2", "2.1.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["voice call", "voice mode", "voice assistant"],
   useWhen: [
     "A person wants to talk with an agent and hear it answer at once",
     "The person's hands or eyes are busy, and the app has a realtime voice service",

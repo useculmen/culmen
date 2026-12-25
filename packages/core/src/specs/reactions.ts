@@ -66,6 +66,7 @@ export default defineSpec({
     Escape: "close the choices or the emoji picker and return to the button that adds a reaction",
   },
   a11y: { role: "group", wcag: ["1.1.1", "1.4.1", "1.4.13", "2.1.1", "2.4.3", "2.5.8", "4.1.2"] },
+  searchWords: ["emoji reaction", "like"],
   useWhen: [
     "People or agents respond to a message without writing one, such as OK or thanks",
     "An agent shows that it has seen a message, is working on it or has finished",

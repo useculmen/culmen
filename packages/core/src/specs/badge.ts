@@ -24,6 +24,7 @@ export default defineSpec({
   cssVars: ["--culmen-badge-bg", "--culmen-badge-fg", "--culmen-badge-border"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3"] },
+  searchWords: ["pill", "chip", "tag", "status label"],
   useWhen: [
     "Labelling an item with a status such as Paid or Failed",
     "Showing a count or a category next to a name",

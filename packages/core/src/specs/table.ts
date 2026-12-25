@@ -66,6 +66,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "table", wcag: ["1.3.1", "1.4.3", "1.4.11"] },
+  searchWords: ["simple table", "html table"],
   useWhen: [
     "Comparing values across rows that share the same columns",
     "Showing records the user scans, sorts or selects",

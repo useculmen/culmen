@@ -25,6 +25,7 @@ export default defineSpec({
     Enter: "on the skip link, move focus to the main content without changing the URL",
   },
   a11y: { role: "banner", wcag: ["1.3.1", "2.4.1", "2.4.3", "2.4.7", "2.4.11"] },
+  searchWords: ["app bar", "page layout", "page frame"],
   useWhen: [
     "Every page of an app, around its Sidebar layout or single column. With a Sidebar, give Sidebar.Inset the main id instead of using AppShell.Main",
   ],

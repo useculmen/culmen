@@ -90,6 +90,7 @@ export default defineSpec({
       "4.1.2",
     ],
   },
+  searchWords: ["date input", "date field", "calendar input"],
   useWhen: [
     "The user enters one date that may be far from today, such as a due date or a birth date, and may type it or pick it",
   ],

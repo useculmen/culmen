@@ -26,6 +26,7 @@ export default defineSpec({
     Escape: "hide the tooltip and keep focus on the trigger",
   },
   a11y: { role: "tooltip", wcag: ["1.3.1", "1.4.3", "1.4.13", "2.1.1", "4.1.2"] },
+  searchWords: ["hint", "hover text", "info tip"],
   useWhen: [
     "A control needs a short name or hint, such as the label of a button that shows only an icon",
   ],

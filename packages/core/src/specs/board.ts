@@ -78,6 +78,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["kanban", "trello", "swimlanes"],
   useWhen: [
     "Work that goes through a few stages, where people want to see what is in each stage and move it on",
     "Records that a person sorts by hand into groups, in an order that matters",

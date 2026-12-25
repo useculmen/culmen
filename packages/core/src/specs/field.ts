@@ -39,6 +39,7 @@ export default defineSpec({
   cssVars: ["--culmen-field-gap", "--culmen-field-error-fg"],
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.4.3", "2.5.3", "3.3.1", "3.3.2", "4.1.2"] },
+  searchWords: ["error message", "form field", "form label", "form group", "help text"],
   useWhen: [
     "A form control needs a visible label, help text or an error message",
     "Wrapping a control that has no field of its own, such as a third-party input",

@@ -94,6 +94,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["chip input", "token input", "tag field"],
   useWhen: ["The person enters several short values of their own, such as keywords or addresses"],
   doNotUseWhen: [
     "The values come from a list, or new ones are saved to it: use Combobox with multiple",

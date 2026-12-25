@@ -95,6 +95,7 @@ export default defineSpec({
     role: "form",
     wcag: ["1.3.1", "1.3.5", "1.4.1", "2.1.1", "2.4.3", "3.3.1", "3.3.2", "3.3.3", "4.1.2"],
   },
+  searchWords: ["agent form", "elicitation"],
   useWhen: [
     "An agent needs several values from the person before it can continue",
     "An agent needs one value that is not a choice, such as a number or a date",

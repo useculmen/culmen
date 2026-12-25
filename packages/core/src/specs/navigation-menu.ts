@@ -40,6 +40,7 @@ export default defineSpec({
     role: "navigation",
     wcag: ["1.3.1", "1.4.11", "1.4.13", "2.1.1", "2.4.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["navbar", "nav bar", "mega menu", "top navigation"],
   useWhen: [
     "A website's header navigation, where some sections group several pages under one item",
   ],

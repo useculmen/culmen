@@ -74,6 +74,7 @@ export default defineSpec({
     Escape: "go from a control back to its message",
   },
   a11y: { role: "log", wcag: ["1.3.1", "2.1.1", "2.2.2", "2.4.3", "4.1.3"] },
+  searchWords: ["chat history", "long chat", "channel"],
   useWhen: [
     "People write to each other in a channel",
     "A chat runs to thousands of messages and Conversation with virtual is still too slow",

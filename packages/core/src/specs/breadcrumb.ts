@@ -28,6 +28,7 @@ export default defineSpec({
   cssVars: ["--culmen-breadcrumb-gap", "--culmen-breadcrumb-separator"],
   keyboard: {},
   a11y: { role: "navigation", wcag: ["1.3.1", "1.4.3", "1.4.11", "2.4.4", "2.4.7", "2.4.8"] },
+  searchWords: ["breadcrumbs", "path"],
   useWhen: [
     "Showing where a page sits in a hierarchy several levels deep, with a way back up each level",
   ],

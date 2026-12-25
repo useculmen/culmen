@@ -48,6 +48,7 @@ export default defineSpec({
     "Shift+Tab": "move to the previous control, wrapping inside the dialog",
   },
   a11y: { role: "dialog", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"] },
+  searchWords: ["modal", "popup", "lightbox"],
   useWhen: [
     "The user completes a short task that needs their full attention, such as editing a record or sharing a link",
   ],

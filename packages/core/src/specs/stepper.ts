@@ -59,6 +59,7 @@ export default defineSpec({
     Enter: "open the focused step",
   },
   a11y: { role: "navigation", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.4.8", "4.1.2"] },
+  searchWords: ["wizard", "multi step form", "steps", "checkout steps"],
   useWhen: [
     "A form or task is split into a few ordered pages and the user should see where they are",
   ],

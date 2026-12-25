@@ -21,6 +21,7 @@ export default defineSpec({
   cssVars: ["--culmen-grid-gap", "--culmen-grid-min"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.2", "1.4.10"] },
+  searchWords: ["columns", "layout grid", "tiles"],
   useWhen: [
     "Laying out cards or fields in equal columns",
     "Letting the column count follow the width of the container with columns set to auto",

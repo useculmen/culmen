@@ -212,6 +212,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["node editor", "workflow editor", "flowchart", "graph editor", "diagram"],
   useWhen: [
     "Building or showing a process whose steps branch, such as a workflow or an agent's plan",
     "Things whose links matter as much as the things, such as services that depend on each other",

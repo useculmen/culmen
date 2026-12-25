@@ -106,6 +106,7 @@ export default defineSpec({
     role: "combobox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["typeahead", "searchable select", "multi select", "filterable dropdown"],
   useWhen: [
     "The user picks one option from a list long enough that typing to filter helps, such as a country or a teammate",
     "The user picks several options from a long list, such as labels or reviewers: set multiple",

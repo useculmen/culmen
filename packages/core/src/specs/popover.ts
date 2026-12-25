@@ -38,6 +38,7 @@ export default defineSpec({
     Tab: "move through the popover, closing it when focus leaves",
   },
   a11y: { role: "dialog", wcag: ["1.3.1", "1.4.3", "1.4.13", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
+  searchWords: ["popup", "floating panel"],
   useWhen: [
     "The user edits or reads something that belongs to one control, such as a filter or the details of a field",
   ],

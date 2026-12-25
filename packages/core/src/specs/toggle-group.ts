@@ -60,6 +60,7 @@ export default defineSpec({
     Enter: "press or release the focused toggle",
   },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.3", "4.1.2"] },
+  searchWords: ["button toggle", "view switcher", "toggle buttons"],
   useWhen: [
     "One choice from a small set that takes effect at once, such as text alignment or a view switcher",
     "Several on and off options that belong together, such as bold, italic and underline",

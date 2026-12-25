@@ -99,6 +99,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["onboarding checklist", "setup steps", "getting started"],
   useWhen: [
     "A new person or team has three to seven things to set up, each done somewhere else in the app",
     "Showing how complete a profile or a workspace is, with a way to finish each open point",

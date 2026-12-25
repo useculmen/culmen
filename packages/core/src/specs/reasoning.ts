@@ -29,6 +29,7 @@ export default defineSpec({
   cssVars: ["--culmen-reasoning-fg", "--culmen-reasoning-rule"],
   keyboard: { Enter: "toggle the reasoning", Space: "toggle the reasoning" },
   a11y: { role: "group", wcag: ["1.4.3", "2.1.1", "2.2.2", "4.1.2"] },
+  searchWords: ["thinking", "chain of thought", "thoughts"],
   useWhen: [
     "Showing the reasoning a model produced before its response, inside that response's Message",
   ],

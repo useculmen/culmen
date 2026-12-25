@@ -51,6 +51,7 @@ export default defineSpec({
   cssVars: ["--culmen-tool-call-bg", "--culmen-tool-call-border", "--culmen-tool-call-status-fg"],
   keyboard: { Enter: "toggle the input and output", Space: "toggle the input and output" },
   a11y: { role: "group", wcag: ["1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.3.3", "4.1.2", "4.1.3"] },
+  searchWords: ["function call", "tool use", "tool result"],
   useWhen: [
     "Showing a tool the agent calls inside a response, such as a search or a file write, in every status from preparing to done",
   ],

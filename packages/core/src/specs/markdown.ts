@@ -46,6 +46,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.4.3", "1.4.10", "1.4.12", "2.4.4", "4.1.3"] },
+  searchWords: ["streaming response", "streaming text", "render markdown"],
   useWhen: ["Showing a response that may hold Markdown, whether it is still streaming or complete"],
   doNotUseWhen: [
     "Showing text the person typed: render it as plain text in Message",

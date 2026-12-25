@@ -36,6 +36,7 @@ export default defineSpec({
     Enter: "open the focused file",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "4.1.2"] },
+  searchWords: ["changed files", "git status"],
   useWhen: ["Summarizing which files an agent touched for one response or in a whole run"],
   doNotUseWhen: [
     "Showing the changed lines of one file: use DiffView",

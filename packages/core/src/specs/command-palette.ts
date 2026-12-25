@@ -90,6 +90,7 @@ export default defineSpec({
     role: "dialog",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"],
   },
+  searchWords: ["command menu", "quick search", "cmd k", "spotlight", "search box"],
   useWhen: ["Power users run actions or jump to places from anywhere in the app with the keyboard"],
   doNotUseWhen: [
     "Choosing a value for a form field: use Combobox",

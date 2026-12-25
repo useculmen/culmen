@@ -61,6 +61,7 @@ export default defineSpec({
     Space: "select the focused tab when activation is manual",
   },
   a11y: { role: "tablist", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["tab bar", "tab panel"],
   useWhen: [
     "Switching between peer views of the same subject in one place, such as a preview and its source",
   ],

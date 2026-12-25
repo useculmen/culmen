@@ -33,6 +33,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "generic", wcag: ["1.3.1", "1.4.3", "1.4.4", "1.4.10", "1.4.12", "2.4.7"] },
+  searchWords: ["typography", "article", "html content"],
   useWhen: [
     "Showing HTML from a content system, a Markdown build step or a rich text field",
     "Writing a long page, such as a help article or a policy, in plain elements",

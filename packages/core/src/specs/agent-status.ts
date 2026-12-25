@@ -39,6 +39,7 @@ export default defineSpec({
   cssVars: ["--culmen-agent-status-icon-size", "--culmen-agent-status-icon-color"],
   keyboard: {},
   a11y: { role: "status", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.3.3", "4.1.3"] },
+  searchWords: ["agent state", "working indicator"],
   useWhen: [
     "A header, sidebar row or card shows whether an agent is working, waiting for the person or finished",
   ],

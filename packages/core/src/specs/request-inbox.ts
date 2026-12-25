@@ -110,6 +110,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "2.4.3", "2.4.7", "4.1.2", "4.1.3"],
   },
+  searchWords: ["approval queue", "pending approvals"],
   useWhen: [
     "A person looks after several agents and needs one place for everything that waits for them",
     "Requests come and go on their own, because agents withdraw them or they expire",

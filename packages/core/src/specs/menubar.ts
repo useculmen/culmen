@@ -28,6 +28,7 @@ export default defineSpec({
     Tab: "leave the menubar",
   },
   a11y: { role: "menubar", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["menu bar", "application menu"],
   useWhen: [
     "An editor or desktop-style app whose commands fall into several named menus, such as File, Edit and View",
   ],

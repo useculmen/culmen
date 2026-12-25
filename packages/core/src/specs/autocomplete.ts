@@ -83,6 +83,7 @@ export default defineSpec({
     role: "combobox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["typeahead", "autosuggest"],
   useWhen: [
     "Any text is allowed and suggestions save typing, such as a job title, a street or a search term",
   ],

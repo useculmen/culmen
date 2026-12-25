@@ -25,6 +25,7 @@ export default defineSpec({
   cssVars: ["--culmen-file-preview-size", "--culmen-file-preview-bg"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.1.1"] },
+  searchWords: ["file icon", "thumbnail"],
   useWhen: ["A row or chip for a file that may be an image, with its name beside it"],
   doNotUseWhen: [
     "The files are never images: use Icon with fileTypeIcon",
