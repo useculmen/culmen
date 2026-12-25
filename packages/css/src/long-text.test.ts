@@ -95,6 +95,7 @@ const freeText = {
   tree: ".culmen-tree__text",
   "typing-indicator": ".culmen-typing-indicator__label",
   "usage-budget": ".culmen-meter__label",
+  whiteboard: ".culmen-whiteboard__object:nth-of-type(2) .culmen-whiteboard__text",
 };
 
 afterEach(() => document.body.replaceChildren());

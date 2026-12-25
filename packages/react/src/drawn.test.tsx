@@ -45,6 +45,7 @@ import { Root as Tree } from "./tree/tree.tsx";
 import { ToolCallGroup } from "./tool-call-group/tool-call-group.tsx";
 import type { TreeItemData } from "./tree/types.ts";
 import { VirtualList } from "./virtual-list/virtual-list.tsx";
+import { Whiteboard } from "./whiteboard/whiteboard.tsx";
 import "@culmen/css/color-picker.css";
 import "@culmen/css/conversation.css";
 import "@culmen/css/data-table.css";
@@ -52,6 +53,7 @@ import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
 import "@culmen/css/virtual-list.css";
+import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
 
 let host: HTMLElement;
@@ -505,4 +507,33 @@ test("RequestForm draws only the field whose problem goes away", async () => {
     field.dispatchEvent(new InputEvent("input", { bubbles: true })),
   );
   expect(timesDrawn(drawn, "FormControl")).toEqual([1]);
+});
+
+test("a Whiteboard draws only the object that moved", async () => {
+  await show(null, () => (
+    <Whiteboard
+      defaultBoard={{
+        version: 1,
+        objects: Array.from({ length: 20 }, (_, index) => ({
+          id: `${index}`,
+          kind: "note",
+          order: `a${String(index).padStart(2, "0")}V`,
+          x: 100 * (index % 5),
+          y: 100 * Math.floor(index / 5),
+          width: 80,
+          height: 80,
+        })),
+      }}
+    />
+  ));
+  const object = host.querySelector<HTMLElement>("[data-object='7']")!;
+  object.focus();
+  await settle();
+  const drawn = await componentsDrawn(() => {
+    object.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", altKey: true, bubbles: true }),
+    );
+  });
+  expect(object.style.transform).toBe("translate(200px, 92px)");
+  expect(timesDrawn(drawn, "ObjectPart")).toEqual([1]);
 });

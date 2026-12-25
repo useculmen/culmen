@@ -87,3 +87,23 @@ export const applyWhiteboardChange = <O extends WhiteboardObject>(
   }
   return { ...board, objects: [...objects.values()] };
 };
+
+const indexes = new WeakMap<object, ReadonlyMap<string, WhiteboardObject>>();
+
+const indexOf = <O extends WhiteboardObject>(board: WhiteboardContent<O>) => {
+  const index = indexes.get(board) ?? objectsById(board);
+  indexes.set(board, index);
+  return index as ReadonlyMap<string, O>;
+};
+
+export const changedPart = <O extends WhiteboardObject>(
+  board: WhiteboardContent<O>,
+  change: WhiteboardChange<O>,
+): unknown =>
+  change.objects.map((patch) => {
+    const object = indexOf(board).get(patch.id);
+    if (patch.type !== "changed") return object !== undefined;
+    return Object.keys({ ...patch.before, ...patch.after }).map(
+      (name) => object?.[name as keyof O],
+    );
+  });

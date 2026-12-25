@@ -54,6 +54,7 @@ import { DocumentEditor } from "./document-editor/document-editor.tsx";
 import { Drawer } from "./drawer/drawer.tsx";
 import { FilterBar } from "./filter-bar/filter-bar.tsx";
 import { FlowCanvas } from "./flow-canvas/flow-canvas.tsx";
+import { Whiteboard } from "./whiteboard/whiteboard.tsx";
 import { GenerativeMarkdown } from "./generative-markdown/generative-markdown.tsx";
 import { InlineEdit } from "./inline-edit/inline-edit.tsx";
 import { InputGroup } from "./input-group/input-group.tsx";
@@ -804,6 +805,25 @@ start();`)}
         ]}
         defaultCards={[{ id: "copy", label: "Write the email", column: "todo" }]}
         onCardsChange={change}
+      />
+    )),
+  },
+  {
+    name: "Whiteboard",
+    reason: "move-key",
+    source: "keyboard",
+    act: async (container) => {
+      container.querySelector<HTMLElement>("[data-object]")!.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    },
+    shown: (container) => container.querySelector<HTMLElement>("[data-object]")!.style.transform,
+    ...view((change) => (
+      <Whiteboard
+        defaultBoard={{
+          version: 1,
+          objects: [{ id: "idea", kind: "note", order: "a0", x: 0, y: 0, width: 96, height: 96 }],
+        }}
+        onBoardChange={change}
       />
     )),
   },

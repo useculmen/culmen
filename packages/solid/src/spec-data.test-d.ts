@@ -236,6 +236,8 @@ import type funnelSpec from "@culmen/core/specs/funnel";
 import type { FunnelProps } from "./funnel/funnel.tsx";
 import type queryBuilderSpec from "@culmen/core/specs/query-builder";
 import type { QueryBuilderProps } from "./query-builder/query-builder.tsx";
+import type whiteboardSpec from "@culmen/core/specs/whiteboard";
+import type { WhiteboardProps } from "./whiteboard/whiteboard.tsx";
 
 type Matches<S extends ComponentSpec, Props> = DataMatches<S, Props, JSX.Element>;
 
@@ -281,6 +283,7 @@ export type SpecDataMatchesProps = AllMatch<{
     typeof dashboardGrid,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }
   >;
+  Whiteboard: Matches<typeof whiteboardSpec, WhiteboardProps>;
   FlowCanvas: Matches<typeof flowCanvas, FlowCanvasProps<FlowNode>>;
   Gantt: Matches<typeof gantt, GanttProps<GanttTask>>;
   ResourceTimeline: Matches<

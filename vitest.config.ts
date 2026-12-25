@@ -262,6 +262,7 @@ const sharedModules = [
   "axe-core",
   "@culmen/core > d3-scale",
   "@culmen/core > d3-shape",
+  "@culmen/core > fractional-indexing",
   "@culmen/core > marked",
   "@culmen/core > prosemirror-commands",
   "@culmen/core > prosemirror-history",
