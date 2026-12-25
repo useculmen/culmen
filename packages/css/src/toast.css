@@ -78,6 +78,72 @@
       margin-inline: auto;
     }
 
+    :where(:root:has(.culmen-chat-widget[data-align="end"]:popover-open))
+      &[data-side="bottom"][data-align="end"] {
+      inset-block-end: calc(
+        var(--culmen-chat-widget-inset) + var(--culmen-chat-widget-launcher-size)
+      );
+    }
+
+    :where(:root:has(.culmen-chat-widget[data-align="end"][data-open]))
+      &[data-side="bottom"][data-align="end"] {
+      inset-block-end: calc(var(--culmen-chat-widget-inset) + 5.5rem);
+
+      @supports (inset-block-end: anchor-size(--culmen-chat-widget-footer self-block, 0rem)) {
+        inset-block-end: calc(
+          var(--culmen-chat-widget-inset) +
+            anchor-size(--culmen-chat-widget-footer self-block, 5.5rem)
+        );
+      }
+    }
+
+    @media (min-width: 64rem) {
+      :where(:root:has(.culmen-chat-widget[data-align="end"][data-view="corner"][data-open]))
+        &[data-side="bottom"][data-align="end"] {
+        inset-block-end: var(--culmen-toast-inset);
+        inset-inline-end: calc(var(--culmen-chat-widget-inset) + var(--culmen-chat-widget-size));
+      }
+
+      :where(:root:has(.culmen-chat-widget[data-align="end"][data-view="side"][data-open]))
+        &[data-side="bottom"][data-align="end"] {
+        inset-block-end: var(--culmen-toast-inset);
+        inset-inline-end: var(--culmen-chat-widget-side-size);
+      }
+    }
+
+    :where(:root:has(.culmen-chat-widget[data-align="start"]:popover-open))
+      &[data-side="bottom"][data-align="start"] {
+      inset-block-end: calc(
+        var(--culmen-chat-widget-inset) + var(--culmen-chat-widget-launcher-size)
+      );
+    }
+
+    :where(:root:has(.culmen-chat-widget[data-align="start"][data-open]))
+      &[data-side="bottom"][data-align="start"] {
+      inset-block-end: calc(var(--culmen-chat-widget-inset) + 5.5rem);
+
+      @supports (inset-block-end: anchor-size(--culmen-chat-widget-footer self-block, 0rem)) {
+        inset-block-end: calc(
+          var(--culmen-chat-widget-inset) +
+            anchor-size(--culmen-chat-widget-footer self-block, 5.5rem)
+        );
+      }
+    }
+
+    @media (min-width: 64rem) {
+      :where(:root:has(.culmen-chat-widget[data-align="start"][data-view="corner"][data-open]))
+        &[data-side="bottom"][data-align="start"] {
+        inset-block-end: var(--culmen-toast-inset);
+        inset-inline-start: calc(var(--culmen-chat-widget-inset) + var(--culmen-chat-widget-size));
+      }
+
+      :where(:root:has(.culmen-chat-widget[data-align="start"][data-view="side"][data-open]))
+        &[data-side="bottom"][data-align="start"] {
+        inset-block-end: var(--culmen-toast-inset);
+        inset-inline-start: var(--culmen-chat-widget-side-size);
+      }
+    }
+
     & > ol {
       display: flex;
       flex-direction: column;
