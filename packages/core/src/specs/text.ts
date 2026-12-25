@@ -30,6 +30,7 @@ export default defineSpec({
   cssVars: ["--culmen-text-size", "--culmen-text-color"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.3", "1.4.4", "1.4.12"] },
+  searchWords: ["paragraph", "typography", "label"],
   useWhen: [
     "Setting a paragraph, caption or inline phrase in the type scale",
     "Muting secondary text or cutting a long value to one line",

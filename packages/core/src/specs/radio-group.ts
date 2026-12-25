@@ -80,6 +80,7 @@ export default defineSpec({
     role: "radiogroup",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["radio buttons", "single choice"],
   useWhen: [
     "The user picks exactly one option from a short list, and seeing every option helps",
     "The options need a line of explanation, such as plans: set card",

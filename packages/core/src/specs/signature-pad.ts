@@ -59,6 +59,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["sign", "e signature", "draw signature"],
   useWhen: ["A person confirms something with their signature, such as a delivery or an agreement"],
   doNotUseWhen: [
     "A tick is enough to agree: use Checkbox",

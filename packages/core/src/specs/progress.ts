@@ -31,6 +31,7 @@ export default defineSpec({
   cssVars: ["--culmen-progress-height", "--culmen-progress-track", "--culmen-progress-indicator"],
   keyboard: {},
   a11y: { role: "progressbar", wcag: ["1.3.1", "1.4.11", "2.2.2", "2.3.3", "4.1.2"] },
+  searchWords: ["progress bar", "loading bar", "percentage bar"],
   useWhen: [
     "Showing how far an upload, export or setup has come",
     "A task whose length is unknown at first but that will report progress",

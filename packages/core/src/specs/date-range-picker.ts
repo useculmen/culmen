@@ -99,6 +99,7 @@ export default defineSpec({
       "4.1.2",
     ],
   },
+  searchWords: ["date range", "from to dates", "period"],
   useWhen: [
     "The user enters a start and an end date that belong together, such as a stay, a report period or a leave request, and may type them or pick them",
   ],

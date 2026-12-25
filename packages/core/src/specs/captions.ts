@@ -27,6 +27,7 @@ export default defineSpec({
   cssVars: ["--culmen-captions-lines"],
   keyboard: {},
   a11y: { role: "group", wcag: ["1.2.4", "1.4.3", "1.4.4", "1.4.12"] },
+  searchWords: ["subtitles", "live transcript"],
   useWhen: ["A person and an agent talk, and the words must be readable while they are spoken"],
   doNotUseWhen: [
     "Showing the whole conversation: use Conversation with Message",

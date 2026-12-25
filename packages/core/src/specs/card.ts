@@ -33,6 +33,7 @@ export default defineSpec({
   cssVars: ["--culmen-card-bg", "--culmen-card-border", "--culmen-card-padding"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.11"] },
+  searchWords: ["panel", "tile"],
   useWhen: [
     "Grouping one subject's summary and actions, such as a plan, a project or a setting",
     "Laying out a dashboard or a grid of comparable items",

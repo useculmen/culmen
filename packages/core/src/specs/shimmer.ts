@@ -17,6 +17,7 @@ export default defineSpec({
   cssVars: ["--culmen-shimmer-color", "--culmen-shimmer-highlight", "--culmen-shimmer-duration"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.3", "2.2.2", "2.3.3"] },
+  searchWords: ["loading text", "thinking text"],
   useWhen: [
     "A short label names work an agent is doing right now, such as Thinking or Searching the web",
   ],

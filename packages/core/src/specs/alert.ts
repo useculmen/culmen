@@ -40,6 +40,15 @@ export default defineSpec({
   cssVars: ["--culmen-alert-bg", "--culmen-alert-border", "--culmen-alert-icon"],
   keyboard: { Tab: "move through the actions, then to the close button" },
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "4.1.2", "4.1.3"] },
+  searchWords: [
+    "error message",
+    "success message",
+    "banner",
+    "callout",
+    "notice",
+    "inline message",
+    "warning",
+  ],
   useWhen: [
     "Telling the user something about the page or a section that stays until it is resolved",
     "Showing the result of an action in place: add role alert or status so it is announced",

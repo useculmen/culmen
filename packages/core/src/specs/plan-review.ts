@@ -199,6 +199,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["approve plan"],
   useWhen: [
     "An agent proposes a plan and waits for a person before it starts",
     "The agent changes its plan after comments, and the person needs to see what is different",

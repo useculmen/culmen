@@ -45,6 +45,7 @@ export default defineSpec({
     Enter: "follow the focused label",
   },
   a11y: { role: "none", wcag: ["1.3.1", "1.4.1", "1.4.3"] },
+  searchWords: ["kpi", "kpi card", "metric", "big number"],
   useWhen: [
     "The key figures at the top of a dashboard or a report, each inside a Card or a Grid cell",
     "A figure whose change matters: set tone to say whether the change is good or bad, and say the direction in the text",

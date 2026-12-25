@@ -259,6 +259,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["canvas", "sticky notes", "drawing board"],
   useWhen: [
     "Work that has no fixed layout, such as collecting ideas, a retrospective or a sketch of a system",
     "Several people or agents arranging things together in one space",

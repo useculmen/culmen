@@ -51,6 +51,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "list", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11"] },
+  searchWords: ["conversion"],
   useWhen: [
     "Showing how many people or items remain after each step of one path, such as signup or checkout",
     "Finding the step where most drop out",

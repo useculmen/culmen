@@ -65,6 +65,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.1.1", "1.2.2", "1.4.3", "2.1.1", "2.4.7", "2.5.1", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["lightbox", "image viewer", "video player", "image gallery"],
   useWhen: [
     "People open a picture or a video from a message, a record or a list of files",
     "An agent made several images, and people look through them",

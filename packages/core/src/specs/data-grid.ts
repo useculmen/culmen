@@ -166,6 +166,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["spreadsheet", "editable table", "excel", "inline editing"],
   useWhen: [
     "Editing many records in place, such as invoices, stock or a backlog",
     "Thousands of rows to scroll through and sort, from memory or from a server",

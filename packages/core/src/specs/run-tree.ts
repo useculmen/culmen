@@ -122,6 +122,7 @@ export default defineSpec({
     role: "tree",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.3.3", "2.4.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["subagents", "agent hierarchy", "multi agent"],
   useWhen: [
     "Agents start other agents, and a person needs to see who works on what and where a request comes from",
     "Picking the run whose conversation, plan or files show beside the tree",

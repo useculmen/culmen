@@ -69,6 +69,7 @@ export default defineSpec({
     ArrowLeft: "scroll back",
   },
   a11y: { role: "table", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.4.7"] },
+  searchWords: ["heat map", "density", "cohort"],
   useWhen: [
     "Finding where numbers are high or low across two sets of categories, such as day and hour",
     "The person needs each number as well as the pattern",

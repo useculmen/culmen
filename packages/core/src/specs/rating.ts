@@ -83,6 +83,7 @@ export default defineSpec({
     role: "radiogroup",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.2", "4.1.2"],
   },
+  searchWords: ["stars", "star rating", "review score"],
   useWhen: [
     "The person judges something on a short scale, such as a product or an answer",
     "A list shows an average score at a glance: set readOnly",

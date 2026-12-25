@@ -279,6 +279,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["threads", "discussion"],
   useWhen: [
     "People and agents discuss things on a screen, in a document or on a canvas, and each thread is about one of them",
     "An agent answers a comment with a change that a person keeps or undoes in the same place",

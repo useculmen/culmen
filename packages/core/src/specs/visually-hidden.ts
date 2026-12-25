@@ -18,6 +18,7 @@ export default defineSpec({
   cssVars: [],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.1.1", "1.3.1", "2.4.1"] },
+  searchWords: ["screen reader only", "sr only"],
   useWhen: [
     "Adding context a sighted person gets from layout, such as a column's meaning",
     "A skip link that appears when it takes focus, with focusable set",

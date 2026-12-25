@@ -94,6 +94,7 @@ export interface ComponentSpec {
   cssVars: readonly `--culmen-${string}`[];
   keyboard: Record<string, string>;
   a11y: { role: string; wcag: readonly string[] };
+  searchWords?: readonly string[];
   useWhen: readonly string[];
   doNotUseWhen: readonly string[];
 }

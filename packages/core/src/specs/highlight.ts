@@ -40,6 +40,7 @@ export default defineSpec({
   cssVars: ["--culmen-highlight-bg"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3"] },
+  searchWords: ["mark", "search match"],
   useWhen: ["Showing the matching words in a list of search results"],
   doNotUseWhen: [
     "A person or an agent comments on part of a text: use Annotations",

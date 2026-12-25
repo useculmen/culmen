@@ -88,6 +88,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "2.2.1", "2.4.3", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["undo countdown", "undo send", "grace period"],
   useWhen: [
     "An agent did something that can be undone for a limited time, such as a refund or an email that waits before it is sent",
     "One request did several things and a person should be able to take them all back",

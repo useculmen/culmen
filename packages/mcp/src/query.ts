@@ -1,17 +1,25 @@
 import { checkData, stateProps, type ComponentSpec } from "@culmen/core";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
 
-const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+const words = (text: string) =>
+  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
+    word.length > 3 ? word.replace(/(?<!s)s$/, "") : word,
+  );
 
 const score = ({ id, spec }: Entry, query: string) => {
   const terms = words(query);
-  const name = spec.name.toLowerCase();
+  const phrase = terms.join(" ");
   const joined = terms.join("");
-  if (joined === name || terms.join("-") === id) return 100;
+  const name = words(id).join("");
+  if (joined === name) return 100;
+  const phrases = (spec.searchWords ?? []).map((entry) => words(entry).join(" "));
+  const known = new Set(phrases.flatMap((entry) => entry.split(" ")));
   const text = new Set(words([spec.summary, ...(spec.behavior ?? []), ...spec.useWhen].join(" ")));
   return (
+    (phrases.includes(phrase) ? 60 : 0) +
     (name.includes(joined) ? 40 : 0) +
     terms.filter((term) => name.includes(term)).length * 10 +
+    terms.filter((term) => known.has(term)).length * 6 +
     terms.filter((term) => text.has(term)).length * 3
   );
 };

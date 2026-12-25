@@ -62,6 +62,7 @@ export default defineSpec({
     role: "dialog",
     wcag: ["1.3.1", "1.4.3", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "2.4.11", "4.1.2", "4.1.3"],
   },
+  searchWords: ["onboarding", "product tour", "coach marks", "guided tour"],
   useWhen: ["A person sees a screen for the first time and two to five parts need pointing out"],
   doNotUseWhen: [
     "One control needs a short hint: use Tooltip",

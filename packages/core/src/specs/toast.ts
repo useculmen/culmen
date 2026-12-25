@@ -71,6 +71,7 @@ export default defineSpec({
     Escape: "dismiss the focused toast",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.3", "2.1.1", "2.2.1", "2.4.3", "4.1.2", "4.1.3"] },
+  searchWords: ["success message", "snackbar", "notification", "flash message"],
   useWhen: ["Confirming that an action finished, such as a sent message, with an optional Undo"],
   doNotUseWhen: [
     "The user must respond before continuing: use AlertDialog",

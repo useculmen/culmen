@@ -76,6 +76,7 @@ export default defineSpec({
     "Control+Enter": "save",
   },
   a11y: { role: "region", wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.3"] },
+  searchWords: ["agent memory", "saved memories"],
   useWhen: [
     "An agent keeps facts or preferences between conversations, and the person should see and control them",
   ],

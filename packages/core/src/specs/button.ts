@@ -44,6 +44,7 @@ export default defineSpec({
   ],
   keyboard: { Enter: "activate", Space: "activate" },
   a11y: { role: "button", wcag: ["1.4.3", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["cta", "submit"],
   useWhen: [
     "The user triggers an action on the current page, such as saving or submitting a form",
     "The action deletes or cannot be undone: set danger and name the action, such as Delete project",

@@ -40,6 +40,7 @@ export default defineSpec({
   cssVars: ["--culmen-avatar-group-overlap", "--culmen-avatar-group-ring"],
   keyboard: {},
   a11y: { role: "list", wcag: ["1.1.1", "1.3.1", "1.4.3"] },
+  searchWords: ["avatar stack", "facepile"],
   useWhen: ["Showing at a glance who takes part in a chat, a document or a task"],
   doNotUseWhen: [
     "The names matter: list them with Item",

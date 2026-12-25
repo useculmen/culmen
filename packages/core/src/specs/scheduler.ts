@@ -116,6 +116,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["event calendar", "week view", "appointments"],
   useWhen: [
     "Appointments, meetings or shifts of one calendar, where people look for free time and move things around",
     "Records with a date that people plan over a month, such as posts or deliveries",

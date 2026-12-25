@@ -36,6 +36,7 @@ export default defineSpec({
   cssVars: ["--culmen-item-padding", "--culmen-item-gap"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.11"] },
+  searchWords: ["list item", "row", "media object"],
   useWhen: [
     "Rows in a list of people, files or settings, each with a title and optional actions",
     "A single summary row inside a Card or a Popover",

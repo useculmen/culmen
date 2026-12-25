@@ -41,6 +41,7 @@ export default defineSpec({
   cssVars: ["--culmen-avatar-size", "--culmen-avatar-bg", "--culmen-avatar-ring"],
   keyboard: {},
   a11y: { role: "img", wcag: ["1.1.1", "1.4.1", "1.4.3"] },
+  searchWords: ["profile picture", "user image", "initials"],
   useWhen: [
     "Showing who wrote a message, owns a task or is signed in",
     "A list of people where a face or initials help scanning",

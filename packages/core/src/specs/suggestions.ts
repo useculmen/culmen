@@ -30,6 +30,7 @@ export default defineSpec({
   cssVars: ["--culmen-suggestions-gap"],
   keyboard: { Tab: "move to the next suggestion", Enter: "send the focused suggestion" },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.3", "2.4.6", "2.5.8"] },
+  searchWords: ["quick replies", "prompt starters", "suggested prompts"],
   useWhen: [
     "Offering likely next prompts after a response",
     "Giving an empty conversation a few starting points",

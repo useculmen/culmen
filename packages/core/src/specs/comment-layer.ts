@@ -97,6 +97,7 @@ export default defineSpec({
     role: "none",
     wcag: ["1.4.1", "1.4.10", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8", "4.1.2"],
   },
+  searchWords: ["pin comments", "comment pins"],
   useWhen: [
     "People and agents comment on the parts of a screen, a dashboard or a design, right where they are",
     "A person points at what an agent should change",

@@ -205,6 +205,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["chat composer", "chat input", "message box", "rich prompt"],
   useWhen: [
     "Taking the person's next prompt in a chat with an agent, when the prompt can mention people, files or other items, start with a command, or hold emoji",
   ],

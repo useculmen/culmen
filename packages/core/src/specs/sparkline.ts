@@ -29,6 +29,7 @@ export default defineSpec({
   cssVars: ["--culmen-sparkline-height", "--culmen-sparkline-color"],
   keyboard: {},
   a11y: { role: "img", wcag: ["1.1.1", "1.4.1", "1.4.11"] },
+  searchWords: ["mini chart", "trend line", "inline chart"],
   useWhen: [
     "Showing how a key figure moved recently, inside a Stat or a table cell",
     "The text beside it already says how the number changed: mark the line decorative, otherwise give it a label that says what it shows",

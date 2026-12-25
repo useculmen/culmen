@@ -52,6 +52,7 @@ export default defineSpec({
   cssVars: ["--culmen-message-actions-gap"],
   keyboard: { Tab: "move to the next action", "Enter or Space": "run the focused action" },
   a11y: { role: "group", wcag: ["1.1.1", "1.3.1", "2.1.1", "2.4.6", "2.5.8", "4.1.2", "4.1.3"] },
+  searchWords: ["copy response", "thumbs up", "regenerate"],
   useWhen: ["Offering copy, retry, feedback and a few more actions for one message"],
   doNotUseWhen: [
     "More than three actions of your own: put the rest in a Menu",

@@ -40,6 +40,7 @@ export default defineSpec({
   cssVars: ["--culmen-toggle-height", "--culmen-toggle-pressed-bg", "--culmen-toggle-pressed-fg"],
   keyboard: { Space: "press or release", Enter: "press or release" },
   a11y: { role: "button", wcag: ["1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["pressed button", "toggle button"],
   useWhen: [
     "Turning a formatting or view option on and off, such as bold or a grid view",
     "An on and off choice that takes effect at once inside a toolbar",

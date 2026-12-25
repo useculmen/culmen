@@ -71,6 +71,7 @@ export default defineSpec({
     role: "button",
     wcag: ["1.3.1", "1.4.3", "2.1.1", "2.4.3", "2.4.7", "2.5.3", "2.5.8", "4.1.2"],
   },
+  searchWords: ["model selector", "llm selector"],
   useWhen: [
     "The person chooses which model responds, next to the prompt or in the header of a chat",
     "One prompt goes to several models at once: set multiple, and show the responses in ResponseCompare",

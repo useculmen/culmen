@@ -85,6 +85,7 @@ export default defineSpec({
     role: "textbox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["number input", "stepper input", "quantity", "spinbutton"],
   useWhen: [
     "The user enters a quantity or amount that steps naturally, such as seats, a price or a percentage",
   ],

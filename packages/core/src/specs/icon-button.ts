@@ -38,6 +38,7 @@ export default defineSpec({
   cssVars: ["--culmen-button-height"],
   keyboard: { Enter: "activate", Space: "activate" },
   a11y: { role: "button", wcag: ["1.1.1", "2.1.1", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["round button", "toolbar button"],
   useWhen: ["A well-known action in a tight space, such as Close, Search or Copy"],
   doNotUseWhen: [
     "The icon's meaning is not obvious on its own: use Button with text",

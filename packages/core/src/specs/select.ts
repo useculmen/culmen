@@ -93,6 +93,7 @@ export default defineSpec({
     role: "combobox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["dropdown", "dropdown list", "picker", "multi select"],
   useWhen: [
     "The user chooses one value from a list of about five to fifteen known options",
     "The user chooses several values and a summary such as a count is enough: set multiple",

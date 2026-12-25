@@ -60,6 +60,15 @@ export default defineSpec({
     "Shift+F10": "open the menu from inside a context trigger area",
   },
   a11y: { role: "menu", wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "4.1.2"] },
+  searchWords: [
+    "dropdown",
+    "dropdown menu",
+    "context menu",
+    "overflow menu",
+    "three dots menu",
+    "kebab",
+    "actions menu",
+  ],
   useWhen: [
     "The user picks one of a few actions that apply to a control or a row, such as Rename or Delete",
     "The user toggles view options, such as showing hidden files or choosing a sort order",

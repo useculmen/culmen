@@ -118,6 +118,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["project timeline", "roadmap", "schedule"],
   useWhen: [
     "A project whose tasks wait for each other, where a late task changes the dates of others",
     "Showing how phases, tasks and milestones overlap over weeks or months",

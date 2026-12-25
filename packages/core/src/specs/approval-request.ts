@@ -120,6 +120,7 @@ export default defineSpec({
       "activate the focused button; an action with a high risk or an unchecked target needs a second press to allow it",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "2.1.1", "2.4.3", "2.5.8", "3.3.4", "4.1.3"] },
+  searchWords: ["approve a command", "human in the loop", "permission prompt", "tool approval"],
   useWhen: [
     "The agent needs the person's consent before it runs a tool or takes an action, especially one that writes, spends or cannot be undone",
   ],

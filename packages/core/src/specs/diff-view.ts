@@ -152,6 +152,7 @@ export default defineSpec({
     role: "figure",
     wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "2.4.7", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["code diff", "compare code", "patch"],
   useWhen: [
     "Showing the edit an agent made or proposes to one file, before or after it is applied",
     "Comparing two versions of a file in a wide panel: set layout to split",

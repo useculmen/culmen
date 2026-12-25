@@ -71,6 +71,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "3.3.2", "4.1.2"],
   },
+  searchWords: ["dual slider", "min max", "price range"],
   useWhen: ["The user narrows a list to values between two limits, such as a price or date range"],
   doNotUseWhen: [
     "One value is enough: use Slider",

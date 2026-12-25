@@ -49,6 +49,7 @@ export default defineSpec({
     role: "alertdialog",
     wcag: ["1.3.1", "1.4.3", "2.1.1", "2.1.2", "2.4.3", "2.4.7", "4.1.2"],
   },
+  searchWords: ["popconfirm", "confirm", "confirm delete", "confirmation", "are you sure"],
   useWhen: [
     "The user is about to take a destructive or irreversible step, such as deleting a project",
     "The page cannot continue until the user answers, such as leaving with unsaved changes",

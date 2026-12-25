@@ -42,6 +42,7 @@ export default defineSpec({
   cssVars: ["--culmen-qr-code-size"],
   keyboard: {},
   a11y: { role: "img", wcag: ["1.1.1", "1.4.11"] },
+  searchWords: ["barcode"],
   useWhen: [
     "Moving a person from this screen to their phone, such as to sign in, install an app or join a call",
     "Setting up two-step sign-in, with the setup key beside it as text to copy",

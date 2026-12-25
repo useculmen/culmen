@@ -33,6 +33,7 @@ export default defineSpec({
     Escape: "close the card and keep focus on the link",
   },
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.13", "2.1.1", "2.4.7"] },
+  searchWords: ["preview card", "link preview on hover"],
   useWhen: [
     "A link to a person, a page or an issue gains from a preview, such as a profile beside a mention",
   ],

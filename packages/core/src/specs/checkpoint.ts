@@ -27,6 +27,7 @@ export default defineSpec({
   cssVars: ["--culmen-checkpoint-rule", "--culmen-checkpoint-marker"],
   keyboard: { Enter: "restore", Space: "restore" },
   a11y: { role: "group", wcag: ["1.3.1", "2.1.1", "2.4.6", "2.5.3", "4.1.2"] },
+  searchWords: ["restore point", "rollback", "rewind"],
   useWhen: [
     "An agent changes files or data and the person can roll the work back to an earlier point in the conversation",
   ],

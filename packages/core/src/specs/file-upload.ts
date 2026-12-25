@@ -114,6 +114,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["dropzone", "file input", "upload", "drag and drop files"],
   useWhen: [
     "A form asks for one or more files, such as a document, a photo or a spreadsheet to import",
   ],

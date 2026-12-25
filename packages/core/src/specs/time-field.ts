@@ -90,6 +90,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["time picker", "time input"],
   useWhen: ["The user enters a time of day, such as a meeting start or an opening hour"],
   doNotUseWhen: [
     "The user picks a date: use DatePicker",

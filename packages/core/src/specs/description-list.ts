@@ -44,6 +44,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3", "1.4.10"] },
+  searchWords: ["key value", "details list", "properties", "definition list"],
   useWhen: [
     "Showing the fields of one record, such as an order, an account or an issue",
     "Showing the answers a person gave before they send a form, with a button to change each one",

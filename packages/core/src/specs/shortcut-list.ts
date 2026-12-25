@@ -25,6 +25,7 @@ export default defineSpec({
   cssVars: ["--culmen-shortcut-list-gap", "--culmen-shortcut-list-border"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "1.4.3"] },
+  searchWords: ["keyboard shortcuts", "hotkeys", "cheat sheet"],
   useWhen: [
     "A help dialog that shows every shortcut the screen has, opened with a key such as ?",
     "A settings page that lists the shortcuts of an app",

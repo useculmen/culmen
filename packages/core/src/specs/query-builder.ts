@@ -93,6 +93,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.3", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "3.3.2", "4.1.2", "4.1.3"],
   },
+  searchWords: ["filter builder", "rule builder", "conditions"],
   useWhen: [
     "Filters where some conditions are alternatives, such as late, or unpaid and over 500",
     "Saving a rule that decides which records count, such as a segment or an alert",

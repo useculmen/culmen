@@ -36,6 +36,7 @@ export default defineSpec({
   cssVars: ["--culmen-meter-height", "--culmen-meter-track", "--culmen-meter-indicator"],
   keyboard: {},
   a11y: { role: "meter", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "4.1.2"] },
+  searchWords: ["quota", "token usage", "spend limit"],
   useWhen: [
     "Agents spend money, tokens or calls against a limit that a person set",
     "A person decides whether to raise a limit or stop a run",

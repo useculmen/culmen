@@ -14,6 +14,23 @@ describe("search", () => {
     expect(search(catalog, "date input")[0]?.name).toBe("DatePicker");
   });
 
+  test.each([
+    ["modal", "Dialog"],
+    ["dropdown", "Menu"],
+    ["snackbar", "Toast"],
+    ["notifications", "Toast"],
+    ["confirm delete", "AlertDialog"],
+    ["divider", "Separator"],
+    ["wizard", "Stepper"],
+    ["kanban", "Board"],
+    ["textarea", "TextArea"],
+    ["breadcrumbs", "Breadcrumb"],
+    ["human in the loop", "ApprovalRequest"],
+    ["thinking", "Reasoning"],
+  ])("finds %s, a name people use for a component", (query, name) => {
+    expect(search(catalog, query)[0]?.name).toBe(name);
+  });
+
   test("finds a component by a finer point of its behavior", () => {
     expect(search(catalog, "ghost")[0]?.name).toBe("PromptEditor");
   });

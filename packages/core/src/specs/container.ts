@@ -19,6 +19,7 @@ export default defineSpec({
   cssVars: ["--culmen-container-max", "--culmen-container-padding"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.8", "1.4.10"] },
+  searchWords: ["max width", "wrapper", "page width"],
   useWhen: ["Holding the content of a page or a section at a readable width"],
   doNotUseWhen: [
     "Framing a group with a border and background: use Card",

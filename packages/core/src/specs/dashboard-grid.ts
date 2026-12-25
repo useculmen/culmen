@@ -108,6 +108,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["widgets", "draggable tiles", "bento"],
   useWhen: [
     "An overview of charts, stats and tables that people arrange for themselves",
     "A set of tiles that an agent builds and a person then changes",

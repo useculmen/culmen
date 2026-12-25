@@ -59,6 +59,7 @@ export default defineSpec({
     role: "checkbox",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "4.1.2"],
   },
+  searchWords: ["tick box"],
   useWhen: ["The user turns one independent option on or off, often submitted with a form"],
   doNotUseWhen: [
     "The user picks any number of options from a short list: use CheckboxGroup",

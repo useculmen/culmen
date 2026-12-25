@@ -106,6 +106,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["booking", "room booking", "resource scheduler"],
   useWhen: [
     "Shifts, bookings or assignments of several people, rooms or machines, where people look for who or what is free",
     "Giving out work that has a time and no owner yet",

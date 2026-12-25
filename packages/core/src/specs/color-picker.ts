@@ -111,6 +111,7 @@ export default defineSpec({
       "4.1.2",
     ],
   },
+  searchWords: ["color swatch", "hex input"],
   useWhen: ["The person picks any color, such as a brand color or the color of a label"],
   doNotUseWhen: [
     "There are only a few colors to pick from: use RadioGroup or SegmentedControl",

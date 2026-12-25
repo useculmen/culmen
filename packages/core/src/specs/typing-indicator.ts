@@ -28,6 +28,7 @@ export default defineSpec({
   cssVars: ["--culmen-typing-indicator-dot-size"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.4.3", "2.2.2", "4.1.3"] },
+  searchWords: ["typing dots", "is typing"],
   useWhen: ["Several people write in the same chat, and a message may be on its way"],
   doNotUseWhen: [
     "An agent is working on a response: use AgentStatus, or a Message that is streaming",

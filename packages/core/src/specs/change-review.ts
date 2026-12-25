@@ -72,6 +72,7 @@ export default defineSpec({
     "Enter / Space": "keep or undo the change, then move to the next one",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "2.4.3", "4.1.2", "4.1.3"] },
+  searchWords: ["accept changes", "review edits"],
   useWhen: [
     "An agent changed fields, cells or settings and the person should look the changes over",
     "Changes are held back until the person accepts them",

@@ -47,6 +47,7 @@ export default defineSpec({
     Tab: "next trigger or panel content",
   },
   a11y: { role: "region", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.6", "2.4.7", "4.1.2"] },
+  searchWords: ["faq", "expandable sections"],
   useWhen: [
     "Questions and answers or settings groups that the user reads one at a time",
     "Long content on a small screen, split into labelled sections",

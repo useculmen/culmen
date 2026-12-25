@@ -27,6 +27,7 @@ export default defineSpec({
   cssVars: ["--culmen-heading-size"],
   keyboard: {},
   a11y: { role: "heading", wcag: ["1.3.1", "2.4.6", "2.4.10"] },
+  searchWords: ["title", "h1"],
   useWhen: ["Titling a page, a section or a card, with the level that fits the outline"],
   doNotUseWhen: [
     "Making body text look bold or large: use Text",

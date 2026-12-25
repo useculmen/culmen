@@ -20,6 +20,7 @@ export default defineSpec({
   cssVars: [],
   keyboard: { Tab: "next button in the group" },
   a11y: { role: "group", wcag: ["1.3.1", "2.4.6", "4.1.2"] },
+  searchWords: ["split button", "joined buttons"],
   useWhen: [
     "A few related actions that belong together, such as alignment or zoom in and out",
     "A main action joined to a menu button with more options",

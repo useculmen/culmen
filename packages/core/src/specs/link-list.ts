@@ -28,6 +28,7 @@ export default defineSpec({
   ],
   keyboard: { Tab: "next link", Enter: "follows the focused link" },
   a11y: { role: "list", wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.4.4", "2.4.7", "2.4.8"] },
+  searchWords: ["list of links", "master list"],
   useWhen: [
     "Rows that each open a record in a pane beside or after the list, with a link the app builds so the open record can be shared",
     "A list of recent chats, runs or files where one row is the one now shown",

@@ -33,6 +33,7 @@ export default defineSpec({
     Tab: "leave the toolbar",
   },
   a11y: { role: "toolbar", wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2"] },
+  searchWords: ["action bar", "button bar"],
   useWhen: [
     "Frequent commands for one surface, such as formatting in an editor, gathered into one tab stop",
   ],

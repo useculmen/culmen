@@ -32,6 +32,7 @@ export default defineSpec({
   cssVars: ["--culmen-empty-padding", "--culmen-empty-media-size"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.1.1", "1.3.1", "1.4.3"] },
+  searchWords: ["empty state", "no results", "blank slate", "zero state"],
   useWhen: [
     "A list, table or page that has no items yet, with the action that adds the first one",
     "A search or filter that matched nothing, with a way to clear it",

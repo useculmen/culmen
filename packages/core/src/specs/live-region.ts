@@ -32,6 +32,7 @@ export default defineSpec({
   cssVars: [],
   keyboard: {},
   a11y: { role: "status", wcag: ["4.1.3"] },
+  searchWords: ["screen reader announcement", "aria live"],
   useWhen: [
     "Telling screen reader users that something finished, such as Saved or 3 results",
     "An urgent message that must interrupt, with politeness set to assertive",

@@ -22,6 +22,7 @@ export default defineSpec({
   cssVars: ["--culmen-skeleton-bg", "--culmen-skeleton-radius"],
   keyboard: {},
   a11y: { role: "none", wcag: ["1.3.1", "2.3.3"] },
+  searchWords: ["loading placeholder", "placeholder", "loading state"],
   useWhen: [
     "Holding the layout of a card, list or avatar while its data loads",
     "Loading takes long enough to notice but the shape of the result is known",

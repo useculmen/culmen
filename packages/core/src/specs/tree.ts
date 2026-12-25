@@ -58,6 +58,14 @@ export default defineSpec({
     Typing: "focus the next item whose label starts with that text",
   },
   a11y: { role: "tree", wcag: ["1.3.1", "1.4.1", "1.4.11", "2.1.1", "2.4.7", "4.1.2"] },
+  searchWords: [
+    "file browser",
+    "tree view",
+    "file tree",
+    "file explorer",
+    "folder tree",
+    "nested list",
+  ],
   useWhen: [
     "Browsing files, pages or categories that nest inside each other",
     "Picking items from a hierarchy, with checkboxes when a branch stands for everything in it",

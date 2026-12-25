@@ -74,6 +74,7 @@ export default defineSpec({
     role: "group",
     wcag: ["1.3.1", "1.4.3", "1.4.11", "2.1.1", "2.4.7", "2.5.8", "3.3.1", "3.3.2", "4.1.2"],
   },
+  searchWords: ["list with checkboxes", "multi select", "checklist"],
   useWhen: [
     "The user picks any number of options from a short list, and seeing every option helps",
   ],

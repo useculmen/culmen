@@ -88,6 +88,7 @@ export default defineSpec({
     role: "treegrid",
     wcag: ["1.3.1", "1.4.1", "2.1.1", "2.4.3", "2.4.7", "2.5.7", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["crosstab", "group by"],
   useWhen: [
     "Answering how much or how many by one field and another, such as revenue by region and year",
     "Letting people choose for themselves what to group by and what to add up",

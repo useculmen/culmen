@@ -194,6 +194,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["canvas", "preview pane"],
   useWhen: [
     "An agent makes documents, code, pictures or pages that a person reads, compares and uses beside the conversation",
     "The agent keeps changing what it made, and a person needs its versions without losing their place",

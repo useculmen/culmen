@@ -180,6 +180,7 @@ export default defineSpec({
       "4.1.3",
     ],
   },
+  searchWords: ["inline comments", "margin notes"],
   useWhen: [
     "People and agents discuss a document, a report or another result, and each comment is about a part of it",
     "A person reviews what an agent wrote and wants to point at what should change",

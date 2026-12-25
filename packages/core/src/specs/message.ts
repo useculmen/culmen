@@ -53,6 +53,7 @@ export default defineSpec({
   ],
   keyboard: {},
   a11y: { role: "article", wcag: ["1.3.1", "1.4.3", "1.4.10", "4.1.3"] },
+  searchWords: ["chat bubble", "chat message"],
   useWhen: ["Showing one message of a chat, inside a Conversation or MessageFeed"],
   doNotUseWhen: [
     "Showing a system notice that nobody authored: use Alert",

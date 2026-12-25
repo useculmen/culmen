@@ -21,6 +21,7 @@ export default defineSpec({
   cssVars: ["--culmen-separator-color", "--culmen-separator-thickness"],
   keyboard: {},
   a11y: { role: "separator", wcag: ["1.3.1", "1.4.11"] },
+  searchWords: ["divider", "horizontal rule", "hr", "line"],
   useWhen: [
     "Dividing groups in a menu, toolbar, sidebar or list",
     "Splitting sections of a card or a page where spacing alone is not enough",

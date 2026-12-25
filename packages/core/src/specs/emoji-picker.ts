@@ -80,6 +80,7 @@ export default defineSpec({
     role: "dialog",
     wcag: ["1.1.1", "1.3.1", "1.4.3", "2.1.1", "2.4.3", "2.4.7", "2.5.8", "4.1.2", "4.1.3"],
   },
+  searchWords: ["emoji selector"],
   useWhen: [
     "People add emoji to a message, or react to one with any emoji",
     "A page, a project or a channel gets an emoji as its icon",
