@@ -74,6 +74,22 @@ test("a failure and a stopped question reach the asker", async () => {
   await expect(answer).rejects.toThrow(/abort/i);
 });
 
+test("two grids that share a worker each get their own answers", async () => {
+  const channel = new MessageChannel();
+  channels.push(channel);
+  const rows = createMemoryRows<Task>({
+    rows: [
+      { id: "a", points: 1 },
+      { id: "b", points: 2 },
+    ],
+    getRowId: ({ id }) => id,
+  });
+  serveRows(rows, channel.port1);
+  const [first, second] = [connectRows<Task>(channel.port2), connectRows<Task>(channel.port2)];
+  const answers = await Promise.all([first.get(["a"], signal), second.get(["b"], signal)]);
+  expect(answers.map(([row]) => row?.id)).toEqual(["a", "b"]);
+});
+
 test("a worker that cannot start refuses later questions instead of keeping them waiting", async () => {
   const worker = Object.assign(new EventTarget(), { postMessage: () => {} });
   const rows = connectRows<Task>(worker as unknown as WorkerPort);
