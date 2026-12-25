@@ -1,10 +1,12 @@
-import { hydrate, type JSX } from "@solidjs/web";
+import { hydrate, render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 import * as checkboxGroup from "./checkbox-group/checkbox-group.stories.tsx";
+import { PageHeader } from "./page-header/page-header.tsx";
+import * as pageHeader from "./page-header/page-header.stories.tsx";
 import * as times from "./time/time.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
@@ -106,6 +108,18 @@ const served = async (path: string, name: string) => {
   host.innerHTML = html;
   return host;
 };
+
+test("a hydrated page header moves no focus", async () => {
+  const other = document.body.appendChild(document.createElement("div"));
+  onTestFinished(render(() => <PageHeader title="Earlier" />, other));
+  flush();
+  const Story = composeStories(pageHeader).EveryPart as (props: { focus: boolean }) => JSX.Element;
+  const host = await served("./page-header/page-header.stories.tsx", "EveryPart");
+  dispose = hydrate(() => <Story focus />, host);
+  flush();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.activeElement).toBe(document.body);
+});
 
 test("a relative time shows its absolute form until it has hydrated", async () => {
   const Story = composeStories(times).HowLongAgo as () => JSX.Element;

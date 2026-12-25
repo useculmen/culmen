@@ -1,0 +1,85 @@
+@layer culmen.components {
+  .culmen-page-header {
+    --culmen-page-header-gap: var(--culmen-space-2);
+
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
+    grid-template-areas:
+      "breadcrumb breadcrumb"
+      "heading actions"
+      "description actions";
+    align-content: start;
+    column-gap: var(--culmen-space-4);
+    inline-size: 100%;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+  }
+
+  .culmen-page-header__breadcrumb {
+    grid-area: breadcrumb;
+    min-inline-size: 0;
+    margin-block-end: var(--culmen-page-header-gap);
+  }
+
+  .culmen-page-header__heading {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: heading;
+    align-items: center;
+    gap: var(--culmen-page-header-gap);
+    min-inline-size: 0;
+  }
+
+  .culmen-page-header__title {
+    min-inline-size: 0;
+    margin: 0;
+    border-radius: var(--culmen-radius-control);
+    font-family: var(--culmen-font-family-heading);
+    font-size: var(--culmen-font-size-600);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: var(--culmen-font-line-height-tight);
+    letter-spacing: var(--culmen-font-letter-spacing-600);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-offset);
+    }
+  }
+
+  .culmen-page-header__description {
+    grid-area: description;
+    min-inline-size: 0;
+    margin-block-start: var(--culmen-page-header-gap);
+    color: var(--culmen-color-fg-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: actions;
+    align-self: start;
+    justify-content: flex-end;
+    gap: var(--culmen-page-header-gap);
+  }
+
+  @container (inline-size < 30rem) {
+    .culmen-page-header__breadcrumb,
+    .culmen-page-header__heading,
+    .culmen-page-header__description,
+    .culmen-page-header__actions {
+      grid-area: auto;
+      grid-column: 1 / -1;
+    }
+
+    .culmen-page-header__actions {
+      justify-content: flex-start;
+      margin-block-start: var(--culmen-space-3);
+    }
+  }
+}
