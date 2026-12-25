@@ -1,7 +1,12 @@
 "use client";
 
 import { chartMessages, keepEqual } from "@culmen/core";
-import { describeCategory, type ChartCategory } from "@culmen/core/chart";
+import {
+  describeCategory,
+  type ChartCategory,
+  type ChartSpot,
+  type ChartTableRow,
+} from "@culmen/core/chart";
 import {
   memo,
   useLayoutEffect,
@@ -19,11 +24,6 @@ import { useMessages } from "../locale/locale.tsx";
 import { useSpeaker } from "../speak.ts";
 
 export type ChartReport = (row: number, series: string, event: Event) => void;
-
-export interface ChartSpot {
-  index: number;
-  at: number;
-}
 
 export interface ChartLegendEntry {
   label: string;
@@ -112,7 +112,7 @@ function Plot({
   const press = (index: number, at: number, event: Event) => {
     const category = stops[index];
     const value = category?.values[Math.min(at, category.values.length - 1)];
-    if (value?.text) onPress?.(category!.row, value.key, event);
+    if (value?.slot && value.text) onPress?.(category!.row, value.key, event);
   };
 
   const pressMark = (index: number, event: Event) => press(index, 0, event);
@@ -140,7 +140,7 @@ function Plot({
     const step = event.key === "ArrowUp" ? -1 : 1;
     const at = Math.min(
       isAcross && active !== null ? Math.max(aimed + step, 0) : aimed,
-      category.values.length - 1,
+      category.values.findLastIndex(({ slot }) => slot > 0),
     );
     activate(next);
     setAimed(at);
@@ -185,7 +185,7 @@ function Plot({
               <div
                 key={index}
                 className="culmen-chart__tooltip-row"
-                data-series={slot}
+                data-series={slot || undefined}
                 data-line={lines.includes(slot) ? "" : undefined}
                 data-active={isAimed(slot) && current.values.length > 1 ? "" : undefined}
               >
@@ -205,7 +205,7 @@ function Plot({
 }
 
 interface RowProps {
-  category: ChartCategory;
+  category: ChartTableRow;
   onPress: ChartReport | undefined;
 }
 
@@ -214,9 +214,9 @@ const Row = memo(
     return (
       <tr>
         <th scope="row">{category.label}</th>
-        {category.values.map(({ key, text }, at) => (
+        {category.values.map(({ key, slot, text }, at) => (
           <td key={at}>
-            {onPress && text ? (
+            {onPress && slot && text ? (
               <button
                 type="button"
                 className="culmen-chart__press"
@@ -241,7 +241,7 @@ const Row = memo(
 );
 
 interface DataTableProps {
-  rows: readonly ChartCategory[];
+  rows: readonly ChartTableRow[];
   columns: readonly string[];
   rowLabel: string;
   onPress: ChartReport | undefined;
@@ -276,7 +276,7 @@ interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
   kind: string | undefined;
   stacked: boolean | undefined;
   plot: RefObject<HTMLDivElement | null>;
-  rows: readonly ChartCategory[];
+  rows: readonly ChartTableRow[];
   rowLabel: string;
   columns: readonly string[];
   legend: readonly ChartLegendEntry[];

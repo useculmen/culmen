@@ -1,14 +1,14 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { describeCategory, type ChartCategory } from "@culmen/core/chart";
+import {
+  describeCategory,
+  type ChartCategory,
+  type ChartSpot,
+  type ChartTableRow,
+} from "@culmen/core/chart";
 import { chartMessages } from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
-
-export interface ChartSpot {
-  index: number;
-  at: number;
-}
 
 export interface ChartLegendEntry {
   label: string;
@@ -18,6 +18,7 @@ export interface ChartLegendEntry {
 export interface ChartMarks {
   active: () => number | null;
   isAimed: (slot: number) => boolean;
+  isMarked: (index: number, slot: number) => "" | undefined;
   activate: (index: number) => void;
   press: (index: number, event: Event) => void;
 }
@@ -32,7 +33,7 @@ interface FrameProps {
   height: number;
   summary: string;
   stops: readonly ChartCategory[];
-  rows: readonly ChartCategory[];
+  rows: readonly ChartTableRow[];
   rowLabel: string;
   columns: readonly string[];
   legend: readonly ChartLegendEntry[];
@@ -78,6 +79,8 @@ export function ChartFrame(props: FrameProps) {
     return index === null ? undefined : props.stops[index];
   };
   const isAimed = (slot: number) => pressable() && aimed() === slot - 1;
+  const isMarked = (index: number, slot: number) =>
+    active() === index && (!pressable() || isAimed(slot)) ? "" : undefined;
   const lineMark = (slot: number) => (props.lines.includes(slot) ? "" : undefined);
 
   const aim = (event: MouseEvent & { currentTarget: HTMLElement }) => {
@@ -90,9 +93,9 @@ export function ChartFrame(props: FrameProps) {
     return spot;
   };
 
-  const press = (category: ChartCategory | undefined, at: number, event: Event) => {
+  const press = (category: ChartTableRow | undefined, at: number, event: Event) => {
     const value = category?.values[Math.min(at, category.values.length - 1)];
-    if (value?.text) props.onPress?.(category!.row, value.key, event);
+    if (value?.slot && value.text) props.onPress?.(category!.row, value.key, event);
   };
 
   const click = (event: MouseEvent & { currentTarget: HTMLElement }) => {
@@ -119,7 +122,7 @@ export function ChartFrame(props: FrameProps) {
     const step = event.key === "ArrowUp" ? -1 : 1;
     const at = Math.min(
       isAcross && index !== null ? Math.max(aimed() + step, 0) : aimed(),
-      category.values.length - 1,
+      category.values.findLastIndex(({ slot }) => slot > 0),
     );
     setActive(next);
     setAimed(at);
@@ -158,6 +161,7 @@ export function ChartFrame(props: FrameProps) {
             {props.children({
               active,
               isAimed,
+              isMarked,
               activate: setActive,
               press: (index, event) => press(props.stops[index], 0, event),
             })}
@@ -178,7 +182,7 @@ export function ChartFrame(props: FrameProps) {
                 {(value) => (
                   <div
                     class="culmen-chart__tooltip-row"
-                    data-series={value().slot}
+                    data-series={value().slot || undefined}
                     data-line={lineMark(value().slot)}
                     data-active={
                       isAimed(value().slot) && category().values.length > 1 ? "" : undefined
@@ -232,7 +236,10 @@ export function ChartFrame(props: FrameProps) {
                   <For each={row().values} keyed={false}>
                     {(value, at) => (
                       <td>
-                        <Show when={pressable() && value().text} fallback={value().text}>
+                        <Show
+                          when={pressable() && value().slot && value().text}
+                          fallback={value().text}
+                        >
                           <button
                             type="button"
                             class="culmen-chart__press"

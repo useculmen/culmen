@@ -24,6 +24,11 @@ export const chartFixture = {
 
 export interface ChartContract extends SpecProps<typeof spec> {
   class?: string;
+  data?: readonly ChartRow[];
+  x?: string;
+  xLabel?: string;
+  bubble?: string;
+  bubbleLabel?: string;
   series?: readonly ChartSeries[];
   targets?: readonly ChartTarget[];
   onPointPress?: (
@@ -236,6 +241,81 @@ export function describeChart(render: Render, { scripted = true } = {}) {
         "Bar and line chart of Desktop and Mobile, January to March. Goal 400.",
       );
       await expectNoAxeViolations();
+    });
+
+    const homes = {
+      kind: "scatter",
+      data: [
+        { area: 90, price: 300, offers: 4 },
+        { area: 40, price: 100, offers: 16 },
+        { price: 50, offers: 1 },
+        { area: 60, offers: 9 },
+        { area: 70, price: 280, rent: 260, offers: 0 },
+      ],
+      x: "area",
+      xLabel: "Area",
+      series: [
+        { key: "price", label: "Price" },
+        { key: "rent", label: "Rent" },
+      ],
+      bubble: "offers",
+      bubbleLabel: "Offers",
+    } as const;
+
+    const mountScatter = async (overrides: Partial<ChartContract> = {}) => {
+      const root = await mount({ ...homes, ...overrides });
+      await expect.poll(() => all(root, "bubble").length).toBe(4);
+      return root;
+    };
+
+    test("draws a scatter chart from low to high, and passes axe", async () => {
+      const root = await mountScatter();
+      await expectNoAxeViolations();
+      expect([...root.querySelectorAll('[data-axis="x"] text')].at(-1)!.textContent).toBe("Area");
+      expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
+        "Scatter chart of Price and Rent, Area 40 to Area 90.",
+      );
+      const cells = [...root.querySelectorAll("tr")].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      );
+      expect(cells).toEqual([
+        ["Area", "Price", "Rent", "Offers"],
+        ["40", "100", "", "16"],
+        ["60", "", "", "9"],
+        ["70", "280", "260", "0"],
+        ["90", "300", "", "4"],
+        ["", "50", "", "1"],
+      ]);
+    });
+
+    test("reads a scatter chart with the arrow keys", async () => {
+      const root = await mountScatter();
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("Area 40: Price 100, Offers 16");
+      expect(part(root, "tooltip")!.textContent).toBe("Area 40Price100RentOffers16");
+      expect(root.querySelectorAll(".culmen-chart__bubble[data-active]")).toHaveLength(1);
+      await userEvent.keyboard("{End}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("Area 90: Price 300, Offers 4");
+    });
+
+    test("presses the nearest point of a scatter chart, and never a size", async () => {
+      const onPointPress = vi.fn();
+      const root = await mountScatter({ onPointPress });
+      const rent = root.querySelector('[data-series="2"] .culmen-chart__bubble')!;
+      await userEvent.click(rent);
+      const point = { index: 4, row: homes.data[4], series: "rent" };
+      expect(onPointPress.mock.lastCall![0]).toEqual(point);
+      expect(rent.hasAttribute("data-active")).toBe(true);
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{Home}{ArrowRight}{ArrowRight}{ArrowDown}{ArrowDown}{Enter}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("Area 70: Rent 260, Offers 0");
+      expect(onPointPress).toHaveBeenCalledTimes(2);
+      expect(onPointPress.mock.lastCall![0]).toEqual(point);
+      expect(root.querySelectorAll(".culmen-chart__press")).toHaveLength(5);
     });
 
     test("presses the point under the pointer", async () => {

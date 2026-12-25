@@ -5,12 +5,14 @@ export default defineSpec({
   category: "data-display",
   status: "beta",
   summary:
-    "Bar, line, area, pie, donut, radar and radial bar charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
+    "Bar, line, area, pie, donut, radar, radial bar and scatter charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   behavior: [
     "Where a row has no value, a line or an area has a gap, a bar is left out, and the tooltip and the data table stay empty. Only 0 reads as 0.",
     "A series can set its own `kind`, so lines run over bars, in a bar, line or area chart. Lines are drawn on top.",
     'A series with `axis: "end"` reads on a second axis at the right, and the legend says so. Both axes put 0 at the same height. `format` on a series writes its values and its axis.',
-    "Each entry of `targets` is a dashed line with its label and value. The scale grows to include it, and the summary of the chart reads it out. Pie, donut, radar and radial charts leave out targets, second axes and a series' own kind.",
+    "Each entry of `targets` is a dashed line with its label and value. The scale grows to include it, and the summary of the chart reads it out. Pie, donut, radar and radial charts leave out targets. They and scatter charts leave out second axes and a series' own kind.",
+    "In a scatter chart, `x` names a field with numbers, and each series is one point for each row. `bubble` names a field whose number sets the area of the points. The axes start near the lowest value, not at 0, and `xLabel` is written under the points. The keys and the data table go from the lowest `x` to the highest. A row without a number in `x` stands only in the table.",
+    "The code that draws a scatter chart loads when the first one shows, so an app without one does not download it. The data table is there from the start.",
     "With `onPointPress`, a click or Enter gives the row and the series of the nearest value, and each value in the data table is a button that does the same.",
     "The button that shows the data as a table is always there, because the table is how a screen reader reads each value. So an app does not need to add a table of its own for them.",
   ],
@@ -24,6 +26,7 @@ export default defineSpec({
     bar: { element: "path" },
     line: { element: "path" },
     casing: { element: "path" },
+    bubble: { element: "circle" },
     area: { element: "path" },
     slice: { element: "path" },
     track: { element: "path" },
@@ -39,7 +42,10 @@ export default defineSpec({
     dataToggle: { element: "summary" },
   },
   props: {
-    kind: { type: ["bar", "line", "area", "pie", "donut", "radar", "radial"], default: "bar" },
+    kind: {
+      type: ["bar", "line", "area", "pie", "donut", "radar", "radial", "scatter"],
+      default: "bar",
+    },
     stacked: { type: "boolean", default: false },
   },
   data: {
@@ -51,7 +57,12 @@ export default defineSpec({
       required: true,
       holds: "One row for each category, in order",
     },
-    x: { type: "string", required: true, holds: "The field of a row that names its category" },
+    x: {
+      type: "string",
+      required: true,
+      holds:
+        "The field of a row that names its category, or its number from left to right in a scatter chart",
+    },
     series: {
       type: "list",
       required: true,
@@ -71,6 +82,11 @@ export default defineSpec({
       },
       holds: "The measures to draw: six at most, and one in a pie, donut or radial chart",
     },
+    bubble: {
+      type: "string",
+      holds: "The field of a row whose number sets the size of its points in a scatter chart",
+    },
+    bubbleLabel: { type: "string", holds: "What that number is, such as Customers" },
     targets: {
       type: "list",
       of: {
@@ -84,7 +100,7 @@ export default defineSpec({
       },
       holds: "Lines that mark a goal or a limit across the chart",
     },
-    xLabel: { type: "string", holds: "What the categories are, such as Month" },
+    xLabel: { type: "string", holds: "What x holds, such as Month" },
     dataLabel: { type: "string", holds: "What the button that opens the data table says" },
   },
   spoken: {
@@ -134,6 +150,7 @@ export default defineSpec({
     "Showing progress against a goal or a limit, with a target line",
     "Showing how up to six parts make up a whole, with a pie or donut",
     "Comparing a few series across five to eight shared qualities, with a radar",
+    "Showing whether two measures move together, such as price and sales, with a scatter chart",
     "Comparing up to six amounts as rings, such as progress toward goals, with a radial bar chart",
   ],
   doNotUseWhen: [

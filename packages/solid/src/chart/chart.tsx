@@ -1,12 +1,12 @@
-import { createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import {
   chartLayout,
+  chartSpot,
   chartSummary,
   isRoundChart,
-  nearestCategory,
-  nearestValue,
-  usesTwoAxes,
+  loadChartLayout,
   type ChartLayout,
+  type ChartLayoutFor,
   type ChartRow,
   type ChartSeries,
   type ChartTarget,
@@ -32,6 +32,8 @@ export interface ChartProps extends ChartSpecProps {
   data: readonly ChartRow[];
   x: string;
   series: readonly ChartSeries[];
+  bubble?: string;
+  bubbleLabel?: string;
   targets?: readonly ChartTarget[];
   onPointPress?: (point: ChartPress, details: ChangeDetails) => void;
   xLabel?: string;
@@ -51,18 +53,44 @@ export function Chart(props: ChartProps) {
 
   const kind = () => props.kind ?? "bar";
   const round = () => isRoundChart(kind());
+  const [loaded, setLoaded] = createSignal<{ kind: ChartKind; layoutFor: ChartLayoutFor }>();
+  const layoutFor = () => {
+    const given = loaded();
+    return given?.kind === kind() ? given.layoutFor : chartLayout;
+  };
   const layout = createMemo(() =>
-    chartLayout({
+    layoutFor()({
       kind: kind(),
       data: props.data,
       x: props.x,
       series: props.series,
+      bubble: props.bubble,
+      bubbleLabel: props.bubbleLabel,
       targets: props.targets ?? [],
       stacked: props.stacked ?? false,
       width: plot.size().width,
       height: plot.size().height,
+      ...(props.xLabel ? { xLabel: props.xLabel } : {}),
       ...(props.format ? { format: props.format } : {}),
     }),
+  );
+  createEffect(
+    () => {
+      const wanted = kind();
+      return loaded()?.kind === wanted ? undefined : { wanted, waiting: layout() };
+    },
+    (pending) => {
+      if (!pending) return;
+      const { wanted } = pending;
+      let isWanted = true;
+      void loadChartLayout(wanted)?.then(
+        (found) => {
+          if (isWanted) setLoaded({ kind: wanted, layoutFor: found });
+        },
+        () => {},
+      );
+      return () => (isWanted = false);
+    },
   );
   const stop = (index: number | null) => (index === null ? undefined : layout().categories[index]);
   const summary = () =>
@@ -75,20 +103,12 @@ export function Chart(props: ChartProps) {
   const lines = createMemo(() => lineSlots(kind(), layout()));
   const legend = () => {
     if (round()) return layout().slices;
-    if (props.series.length < 2) return [];
+    if (props.series.length < 2 && kind() !== "scatter") return [];
+    const hasEndAxis = layout().endTicks.length > 0;
     return props.series.map(({ label, axis }, index) => ({
-      label:
-        axis === "end" && kind() !== "radar" && usesTwoAxes(props.series)
-          ? t("chart.endAxis", { label })
-          : label,
+      label: hasEndAxis && axis === "end" ? t("chart.endAxis", { label }) : label,
       slot: index + 1,
     }));
-  };
-
-  const locate = (x: number, y: number) => {
-    if (round()) return undefined;
-    const index = nearestCategory(layout(), x, y);
-    return { index, at: nearestValue(layout(), index, x, y) };
   };
 
   const press = (index: number, series: string, event: Event) => {
@@ -107,16 +127,16 @@ export function Chart(props: ChartProps) {
       height={layout().height}
       summary={summary()}
       stops={layout().categories}
-      rows={layout().categories}
+      rows={layout().rows}
       rowLabel={props.xLabel ?? props.x}
-      columns={props.series.map(({ label }) => label)}
+      columns={layout().columns}
       legend={legend()}
       lines={lines()}
       dataLabel={props.dataLabel}
-      locate={locate}
+      locate={(x, y) => chartSpot(layout(), x, y)}
       onPress={props.onPointPress && press}
     >
-      {({ active, isAimed, activate, press: pressMark }) => (
+      {({ active, isAimed, isMarked, activate, press: pressMark }) => (
         <>
           <g class="culmen-chart__grid">
             <For each={layout().rings} keyed={false}>
@@ -161,12 +181,21 @@ export function Chart(props: ChartProps) {
           <g class="culmen-chart__axis" data-axis="x">
             <For each={layout().xTicks} keyed={false}>
               {(tick) => (
-                <text x={tick().position} y={layout().height - 8}>
+                <text x={tick().position} y={layout().plot.bottom + 20}>
                   {tick().label}
                 </text>
               )}
             </For>
           </g>
+          <Show when={layout().xTitle}>
+            {(title) => (
+              <g class="culmen-chart__axis" data-axis="x">
+                <text x={layout().center.x} y={layout().height - 8}>
+                  {title()}
+                </text>
+              </g>
+            )}
+          </Show>
           <Show when={layout().spokes.length > 0}>
             <g class="culmen-chart__axis" data-axis="angle">
               <For each={layout().spokes} keyed={false}>
@@ -212,16 +241,23 @@ export function Chart(props: ChartProps) {
                     <path
                       class="culmen-chart__bar"
                       d={bar().path}
-                      data-active={
-                        active() === index && (!props.onPointPress || isAimed(series().slot))
-                          ? ""
-                          : undefined
-                      }
+                      data-active={isMarked(index, series().slot)}
                     />
                   )}
                 </For>
                 <For each={series().dots} keyed={false}>
                   {(dot) => <circle class="culmen-chart__marker" cx={dot().x} cy={dot().y} r="4" />}
+                </For>
+                <For each={series().bubbles} keyed={false}>
+                  {(bubble) => (
+                    <circle
+                      class="culmen-chart__bubble"
+                      cx={bubble().x}
+                      cy={bubble().y}
+                      r={bubble().r}
+                      data-active={isMarked(bubble().index, series().slot)}
+                    />
+                  )}
                 </For>
                 <Show
                   when={series().line !== null && stop(active())?.values[series().slot - 1]?.text}

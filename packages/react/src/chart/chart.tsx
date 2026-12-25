@@ -3,18 +3,19 @@
 import { chartMessages } from "@culmen/core";
 import {
   chartLayout,
+  chartSpot,
   chartSummary,
   isRoundChart,
-  nearestCategory,
-  nearestValue,
-  usesTwoAxes,
+  loadChartLayout,
   type ChartBar,
+  type ChartBubble,
   type ChartLayout,
+  type ChartLayoutFor,
   type ChartOptions,
   type ChartPoint,
 } from "@culmen/core/chart";
 import { changeFrom } from "@culmen/core/controls";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMessages } from "../locale/locale.tsx";
 import { useKept } from "../use-kept.ts";
 import { ChartFrame, usePlot, type ChartMarks, type ChartReport } from "./frame.tsx";
@@ -58,11 +59,18 @@ const Backdrop = memo(function Backdrop({ layout }: { layout: ChartLayout }) {
       )}
       <g className="culmen-chart__axis" data-axis="x">
         {layout.xTicks.map(({ label, position }, index) => (
-          <text key={index} x={position} y={layout.height - 8}>
+          <text key={index} x={position} y={plot.bottom + 20}>
             {label}
           </text>
         ))}
       </g>
+      {layout.xTitle && (
+        <g className="culmen-chart__axis" data-axis="x">
+          <text x={center.x} y={layout.height - 8}>
+            {layout.xTitle}
+          </text>
+        </g>
+      )}
       {spokes.length > 0 && (
         <g className="culmen-chart__axis" data-axis="angle">
           {spokes.map(({ label, labelX, labelY, anchor }, index) => (
@@ -112,6 +120,22 @@ const Bars = memo(function Bars({
   return bar ? resting.with(active!, drawBar(bar, active!, "")) : resting;
 });
 
+const drawBubble = ({ x, y, r }: ChartBubble, at: number, active?: "") => (
+  <circle key={at} className="culmen-chart__bubble" cx={x} cy={y} r={r} data-active={active} />
+);
+
+const Bubbles = memo(function Bubbles({
+  bubbles,
+  active,
+}: {
+  bubbles: readonly ChartBubble[];
+  active: number | null;
+}) {
+  const resting = useMemo(() => bubbles.map((bubble, at) => drawBubble(bubble, at)), [bubbles]);
+  const at = bubbles.findIndex(({ index }) => index === active);
+  return at < 0 ? resting : resting.with(at, drawBubble(bubbles[at]!, at, ""));
+});
+
 const Targets = memo(function Targets({ targets, plot }: Pick<ChartLayout, "targets" | "plot">) {
   return targets.map(({ label, position, labelX, labelY, anchor }, index) => (
     <g key={index} className="culmen-chart__target">
@@ -144,10 +168,13 @@ const drawMarks = (
           y2={layout.plot.bottom}
         />
       )}
-      {series.map(({ slot, area, line, dots, bars, points }, index) => (
+      {series.map(({ slot, area, line, dots, bars, bubbles, points }, index) => (
         <g key={index} className="culmen-chart__series" data-series={slot}>
           <Trace area={area} line={line} dots={dots} isCased={lines.includes(slot)} />
           <Bars bars={bars} active={!isPressable || isAimed(slot) ? active : null} />
+          {bubbles.length > 0 && (
+            <Bubbles bubbles={bubbles} active={!isPressable || isAimed(slot) ? active : null} />
+          )}
           {line !== null && stop?.values[slot - 1]?.text && (
             <circle
               className="culmen-chart__marker"
@@ -180,6 +207,27 @@ const drawMarks = (
   );
 };
 
+const useLayoutFor = (options: ChartOptions) => {
+  const [loaded, setLoaded] = useState<{ kind: ChartKind; layoutFor: ChartLayoutFor }>();
+  const isLoaded = loaded?.kind === options.kind;
+  const waiting = isLoaded ? undefined : options;
+  useEffect(() => {
+    if (!waiting) return;
+    const { kind } = waiting;
+    let isWanted = true;
+    void loadChartLayout(kind)?.then(
+      (layoutFor) => {
+        if (isWanted) setLoaded({ kind, layoutFor });
+      },
+      () => {},
+    );
+    return () => {
+      isWanted = false;
+    };
+  }, [waiting]);
+  return isLoaded ? loaded.layoutFor : chartLayout;
+};
+
 export function Chart({
   "aria-label": label,
   kind = "bar",
@@ -187,6 +235,8 @@ export function Chart({
   data,
   x,
   series,
+  bubble,
+  bubbleLabel,
   targets,
   onPointPress,
   xLabel = x,
@@ -202,15 +252,18 @@ export function Chart({
     kind,
     data,
     x,
+    xLabel,
     series,
+    bubble,
+    bubbleLabel,
     targets: targets ?? [],
     stacked,
     ...plot.size,
     ...(format ? { format } : {}),
   });
-  const layout = useKept(useMemo(() => chartLayout(options), [options]));
+  const layoutFor = useLayoutFor(options);
+  const layout = useKept(useMemo(() => layoutFor(options), [layoutFor, options]));
   const lines = useMemo(() => lineSlots(kind, layout), [kind, layout]);
-  const columns = useMemo(() => options.series.map((entry) => entry.label), [options]);
   const summary = useMemo(() => {
     const labels = layout.categories.map((category) => category.label);
     return chartSummary(options.kind, options.series, labels, layout.targets);
@@ -229,17 +282,11 @@ export function Chart({
   const round = isRoundChart(kind);
   const names = series.map((entry, index) => ({
     label:
-      entry.axis === "end" && kind !== "radar" && usesTwoAxes(series)
+      entry.axis === "end" && layout.endTicks.length > 0
         ? t("chart.endAxis", { label: entry.label })
         : entry.label,
     slot: index + 1,
   }));
-
-  const locate = (left: number, top: number) => {
-    if (round) return undefined;
-    const index = nearestCategory(layout, left, top);
-    return { index, at: nearestValue(layout, index, left, top) };
-  };
 
   return (
     <ChartFrame
@@ -253,13 +300,13 @@ export function Chart({
       height={layout.height}
       summary={summary}
       stops={layout.categories}
-      rows={layout.categories}
+      rows={layout.rows}
       rowLabel={xLabel}
-      columns={columns}
-      legend={round ? layout.slices : names.length > 1 ? names : []}
+      columns={layout.columns}
+      legend={round ? layout.slices : names.length > 1 || kind === "scatter" ? names : []}
       lines={lines}
       dataLabel={dataLabel}
-      locate={locate}
+      locate={(left, top) => chartSpot(layout, left, top)}
       onPress={onPointPress && press}
     >
       {(marks) => drawMarks(kind, layout, lines, onPointPress !== undefined, marks)}

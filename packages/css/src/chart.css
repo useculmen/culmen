@@ -144,6 +144,23 @@
     stroke-width: 2px;
   }
 
+  .culmen-chart__bubble {
+    fill: var(--culmen-chart-series);
+    fill-opacity: 0.5;
+    stroke: var(--culmen-chart-series);
+    stroke-width: 1.5px;
+
+    .culmen-chart__plot[data-active] &:not([data-active]) {
+      opacity: 0.4;
+    }
+
+    &[data-active] {
+      fill-opacity: 0.8;
+      stroke: var(--culmen-color-fg-default);
+      stroke-width: 2px;
+    }
+  }
+
   .culmen-chart__target {
     & line {
       stroke: var(--culmen-chart-target);
@@ -356,6 +373,14 @@
     .culmen-chart__area {
       stroke: CanvasText;
       stroke-width: 1px;
+    }
+
+    .culmen-chart__bubble {
+      stroke: CanvasText;
+
+      &[data-active] {
+        stroke: Highlight;
+      }
     }
 
     .culmen-chart__cursor {
