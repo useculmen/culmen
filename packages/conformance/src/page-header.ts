@@ -8,6 +8,8 @@ export type PageHeaderContract = SpecProps<typeof spec> & {
   breadcrumb?: string;
   status?: string;
   description?: string;
+  start?: string;
+  children?: string;
   actions?: string;
   class?: string;
 };
@@ -52,6 +54,32 @@ export function describePageHeader(render: Render) {
       const header = mount(full, inside("18rem"));
       expect(part(header, "actions").top).toBeGreaterThan(part(header, "description").bottom);
       expect(part(header, "actions").width).toBe(header.getBoundingClientRect().width);
+    });
+
+    test("puts the children beside the title in a wide place and under it in a narrow one", () => {
+      const wide = mount({ ...full, children: "Find" }, inside("70rem"));
+      expect(part(wide, "content").top).toBeLessThan(part(wide, "description").bottom);
+      expect(part(wide, "content").right).toBeLessThan(part(wide, "actions").left);
+      const middle = mount({ ...full, children: "Find" }, inside("48rem"));
+      expect(part(middle, "content").top).toBeGreaterThan(part(middle, "description").bottom);
+      expect(part(middle, "actions").top).toBeLessThan(part(middle, "heading").bottom);
+      const narrow = mount({ ...full, children: "Find" }, inside("18rem"));
+      expect(part(narrow, "content").top).toBeGreaterThan(part(narrow, "actions").bottom);
+    });
+
+    test("puts the start before the title at every width", () => {
+      for (const width of ["70rem", "18rem"]) {
+        const header = mount({ ...full, start: "Back" }, inside(width));
+        expect(part(header, "start").right).toBeLessThan(part(header, "heading").left);
+        expect(part(header, "start").top).toBeLessThan(part(header, "heading").bottom);
+      }
+    });
+
+    test("stays as wide as its place when the app gives it padding", () => {
+      const place = inside("18rem");
+      const header = mount(full, place);
+      header.style.padding = "1rem";
+      expect(header.getBoundingClientRect().width).toBe(place.getBoundingClientRect().width);
     });
 
     test("keeps a long title and description inside a narrow place", () => {

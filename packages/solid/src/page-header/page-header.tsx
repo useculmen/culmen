@@ -15,6 +15,8 @@ export interface PageHeaderProps
   description?: JSX.Element;
   status?: JSX.Element;
   breadcrumb?: JSX.Element;
+  start?: JSX.Element;
+  children?: JSX.Element;
   actions?: JSX.Element;
   documentTitle?: string | undefined;
 }
@@ -27,6 +29,8 @@ export function PageHeader(props: PageHeaderProps) {
     "description",
     "status",
     "breadcrumb",
+    "start",
+    "children",
     "actions",
     "documentTitle",
     "focus",
@@ -35,6 +39,8 @@ export function PageHeader(props: PageHeaderProps) {
   const breadcrumb = children(() => merged.breadcrumb);
   const status = children(() => merged.status);
   const description = children(() => merged.description);
+  const start = children(() => merged.start);
+  const content = children(() => merged.children);
   const actions = children(() => merged.actions);
   let heading!: HTMLDivElement;
   const title = createMemo(() => merged.title);
@@ -59,6 +65,9 @@ export function PageHeader(props: PageHeaderProps) {
       <Show when={isShown(breadcrumb())}>
         <div class="culmen-page-header__breadcrumb">{breadcrumb()}</div>
       </Show>
+      <Show when={isShown(start())}>
+        <div class="culmen-page-header__start">{start()}</div>
+      </Show>
       <div ref={heading} class="culmen-page-header__heading">
         <h1 class="culmen-page-header__title" tabindex="-1">
           {merged.title}
@@ -69,6 +78,9 @@ export function PageHeader(props: PageHeaderProps) {
       </div>
       <Show when={isShown(description())}>
         <div class="culmen-page-header__description">{description()}</div>
+      </Show>
+      <Show when={isShown(content())}>
+        <div class="culmen-page-header__content">{content()}</div>
       </Show>
       <Show when={isShown(actions())}>
         <div class="culmen-page-header__actions">{actions()}</div>

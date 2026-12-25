@@ -1,3 +1,4 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/page-header.css";
 import { describePageHeader } from "@culmen/conformance/page-header";
 import { StrictMode, type ReactNode } from "react";
@@ -5,6 +6,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { mount, mountWith } from "../story-support/mount.tsx";
+import { ActionGroup } from "../action-group/index.ts";
 import { PageHeader } from "./page-header.tsx";
 
 let dispose: (() => void) | undefined;
@@ -23,6 +25,10 @@ const show = (element: ReactNode) => {
   document.body.replaceChildren();
   dispose = mount(element, newHost());
 };
+
+const box = (part: string) =>
+  document.querySelector(`.culmen-page-header__${part}`)!.getBoundingClientRect();
+const middle = (part: string) => box(part).top + box(part).height / 2;
 
 const title = () => document.querySelector("h1")!;
 const focused = () => document.activeElement;
@@ -171,6 +177,34 @@ test("its tab title wins over one that React drew earlier in the head", async ()
   onTestFinished(dispose!);
   dispose = mount(<PageHeader title="Invoices" documentTitle="Invoices · Billing" />, newHost());
   await expect.poll(() => document.title).toBe("Invoices · Billing");
+});
+
+test("keeps the folded actions beside the title on a phone, and the children under both", () => {
+  show(
+    <main style={{ inlineSize: "22rem" }}>
+      <PageHeader
+        title="Orders"
+        description="Twelve wait for a label."
+        start={<button type="button">Back</button>}
+        actions={
+          <ActionGroup
+            actions={[
+              { value: "import", label: "Import" },
+              { value: "export", label: "Export" },
+              { value: "new", label: "New order", primary: true },
+            ]}
+          />
+        }
+      >
+        <input aria-label="Find an order" />
+      </PageHeader>
+    </main>,
+  );
+  expect(middle("actions")).toBeCloseTo(middle("heading"), 0);
+  expect(middle("start")).toBeCloseTo(middle("heading"), 0);
+  expect(box("description").top).toBeGreaterThanOrEqual(box("actions").bottom);
+  expect(box("content").top).toBeGreaterThanOrEqual(box("description").bottom);
+  expect(document.querySelector(".culmen-action-group__more")!.checkVisibility()).toBe(true);
 });
 
 describePageHeader(({ class: className, ...props }, container) =>
