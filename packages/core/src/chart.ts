@@ -64,6 +64,7 @@ export interface ChartSeriesLayout extends ChartSeries {
 }
 
 export interface ChartCategory {
+  row: number;
   label: string;
   x: number;
   y: number;
@@ -234,6 +235,7 @@ function radarLayout(options: ChartOptions, format: (value: number) => string): 
     targets: [],
     series,
     categories: spokes.map((spoke, row) => ({
+      row,
       label: spoke.label,
       x: spoke.x,
       y: spoke.y,
@@ -304,6 +306,7 @@ function roundLayout(options: ChartOptions, format: (value: number) => string): 
     categories: slices.map((slice, row) => {
       const value = numeric(options.data[row]!, series.key);
       return {
+        row,
         label: slice.label,
         x: slice.x,
         y: slice.y,
@@ -529,6 +532,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
 
   const half = (bars.length > 0 ? band.step() : step) / 2;
   const categories = labels.map((label, row) => ({
+    row,
     label,
     x: center(label),
     y: 0,
