@@ -42,6 +42,7 @@ export function DatePicker({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={problem.error}

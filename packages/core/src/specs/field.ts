@@ -6,6 +6,10 @@ export default defineSpec({
   status: "beta",
   summary:
     "Gives one form control a visible label, help text and an error message, tied to the control by id.",
+  behavior: [
+    "A field built on Field, such as TextField, keeps the id and the aria-describedby that the app gives it: the label points to that id, and the app's own text is read after the help text and the error.",
+    "Field itself takes the two in control, because its other attributes go to the root.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },

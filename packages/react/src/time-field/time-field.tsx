@@ -16,6 +16,8 @@ export function TimeField({
   description,
   error,
   className,
+  id,
+  "aria-describedby": describedBy,
   name,
   min,
   max,
@@ -30,6 +32,7 @@ export function TimeField({
   return (
     <Field
       className={className}
+      control={{ id, "aria-describedby": describedBy }}
       label={label}
       description={description}
       error={error}

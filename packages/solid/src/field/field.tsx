@@ -14,6 +14,11 @@ export interface FieldControlProps {
   readonly disabled: boolean;
 }
 
+export type FieldControlIds = Pick<
+  JSX.InputHTMLAttributes<HTMLInputElement>,
+  "id" | "aria-describedby"
+>;
+
 export interface FieldProps
   extends
     FieldSpecProps,
@@ -21,6 +26,7 @@ export interface FieldProps
   label: JSX.Element;
   description?: JSX.Element;
   error?: JSX.Element;
+  control?: FieldControlIds | undefined;
   children: (control: FieldControlProps) => JSX.Element;
 }
 
@@ -34,6 +40,7 @@ export function Field(props: FieldProps) {
     "label",
     "description",
     "error",
+    "control",
     "children",
     "class",
   );
@@ -41,12 +48,15 @@ export function Field(props: FieldProps) {
   const description = children(() => merged.description);
   const error = children(() => merged.error);
   const control: FieldControlProps = {
-    id: `${id}-control`,
+    get id() {
+      return merged.control?.id || `${id}-control`;
+    },
     "aria-labelledby": `${id}-label`,
     get "aria-describedby"() {
       const ids = [
         description() === undefined ? [] : `${id}-description`,
         error() === undefined ? [] : `${id}-error`,
+        merged.control?.["aria-describedby"] || [],
       ].flat();
       return ids.length === 0 ? undefined : ids.join(" ");
     },

@@ -172,7 +172,7 @@ export function SignaturePad({
       form={form}
       className={classes("culmen-signature-pad", className)}
       aria-labelledby={`${id}-label`}
-      aria-describedby={classes(descriptionId, errorId) || undefined}
+      aria-describedby={classes(descriptionId, errorId, rest["aria-describedby"]) || undefined}
       disabled={disabled}
       data-required={required ? "" : undefined}
       data-disabled={disabled ? "" : undefined}

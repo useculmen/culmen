@@ -50,6 +50,7 @@ export function OtpField({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={error}

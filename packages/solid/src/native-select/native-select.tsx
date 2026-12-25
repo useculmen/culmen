@@ -84,6 +84,7 @@ export function NativeSelect(props: NativeSelectProps) {
   return (
     <Field
       class={merged.class}
+      control={rest}
       label={merged.label}
       description={merged.description}
       error={merged.error}

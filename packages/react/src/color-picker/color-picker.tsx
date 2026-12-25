@@ -182,6 +182,7 @@ export function ColorPicker({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={error}

@@ -206,6 +206,7 @@ export function Combobox<Multiple extends boolean = false>(props: ComboboxProps<
   return (
     <Field
       class={merged.class}
+      control={rest}
       label={merged.label}
       description={merged.description}
       error={merged.error}

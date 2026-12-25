@@ -19,7 +19,7 @@ import {
 import type spec from "@culmen/core/specs/file-upload";
 import { fileTypeIcon, uploadIcon } from "@culmen/icons";
 import { changeFrom } from "../change.ts";
-import { Field } from "../field/field.tsx";
+import { Field, type FieldControlIds } from "../field/field.tsx";
 import { FilePreview } from "../file-preview/file-preview.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -45,7 +45,7 @@ export interface SavedFile {
   src?: string;
 }
 
-export interface FileUploadProps extends FileUploadSpecProps {
+export interface FileUploadProps extends FileUploadSpecProps, FieldControlIds {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;
@@ -129,6 +129,7 @@ export function FileUpload(props: FileUploadProps) {
   return (
     <Field
       class={merged.class}
+      control={merged}
       label={merged.label}
       description={merged.description}
       error={merged.error}

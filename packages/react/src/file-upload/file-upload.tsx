@@ -95,6 +95,8 @@ export function FileUpload({
   description,
   error,
   className,
+  id,
+  "aria-describedby": describedBy,
   name,
   accept,
   multiple,
@@ -118,17 +120,18 @@ export function FileUpload({
   const { t } = useMessages(fileUploadMessages);
   const removeText = (file: string) =>
     removeLabel?.(file) ?? t("fileUpload.remove", { name: file });
-  const removeSaved = (id: string, event: MouseEvent<HTMLButtonElement>) => {
+  const removeSaved = (saved: string, event: MouseEvent<HTMLButtonElement>) => {
     const row = event.currentTarget.closest("li")!;
     const root = row.closest(".culmen-file-upload")!;
     const beside = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("button");
-    flushSync(() => onRemoveSavedFile?.(id, changeFrom("remove-press", event.nativeEvent)));
+    flushSync(() => onRemoveSavedFile?.(saved, changeFrom("remove-press", event.nativeEvent)));
     if (row.isConnected) return;
     (beside ?? root.querySelector<HTMLElement>(".culmen-file-upload__trigger"))?.focus();
   };
   return (
     <Field
       className={className}
+      control={{ id, "aria-describedby": describedBy }}
       label={label}
       description={description}
       error={error}

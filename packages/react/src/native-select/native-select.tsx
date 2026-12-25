@@ -48,6 +48,7 @@ export function NativeSelect({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={error}

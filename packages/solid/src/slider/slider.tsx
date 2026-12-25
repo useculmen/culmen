@@ -74,6 +74,7 @@ export function Slider(props: SliderProps) {
   return (
     <Field
       class={merged.class}
+      control={rest}
       label={merged.label}
       description={merged.description}
       error={merged.error}

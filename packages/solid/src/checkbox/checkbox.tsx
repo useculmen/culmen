@@ -81,7 +81,10 @@ export function Checkbox(props: CheckboxProps) {
         required={merged.required}
         disabled={merged.disabled}
         {...(detailIds()
-          ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds() }
+          ? {
+              "aria-labelledby": `${id}-label`,
+              "aria-describedby": [detailIds(), merged["aria-describedby"] || []].flat().join(" "),
+            }
           : {})}
         aria-invalid={merged.invalid ? "true" : "false"}
         onChange={(event) => {

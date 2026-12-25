@@ -229,6 +229,7 @@ export function Rating({
   const describedBy = classes(
     isDescribed ? `${id}-description` : undefined,
     present(error) ? `${id}-error` : undefined,
+    rest["aria-describedby"],
   );
   return (
     <Stars

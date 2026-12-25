@@ -90,6 +90,7 @@ export function OtpField(props: OtpFieldProps) {
   return (
     <Field
       class={merged.class}
+      control={rest}
       label={merged.label}
       description={merged.description}
       error={merged.error}

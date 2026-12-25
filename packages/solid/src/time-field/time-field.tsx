@@ -3,14 +3,14 @@ import type { JSX } from "@solidjs/web";
 import { TimeInput, TimeInputSegment } from "@ui-sdk/solid/time-input";
 import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/time-field";
-import { Field } from "../field/field.tsx";
+import { Field, type FieldControlIds } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
 
 type TimeFieldSpecProps = SpecProps<typeof spec>;
 
 export type TimeFieldSize = NonNullable<TimeFieldSpecProps["size"]>;
 
-export interface TimeFieldProps extends TimeFieldSpecProps {
+export interface TimeFieldProps extends TimeFieldSpecProps, FieldControlIds {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;
@@ -50,6 +50,7 @@ export function TimeField(props: TimeFieldProps) {
   return (
     <Field
       class={merged.class}
+      control={merged}
       label={merged.label}
       description={merged.description}
       error={merged.error}
