@@ -31,22 +31,27 @@ export function useBoardState<Name extends keyof WhiteboardPrimitiveState>(
 interface ItemProps {
   canvas: WhiteboardHandle;
   item: WhiteboardItem;
+  label: string;
   position: number;
   count: number;
 }
 
-const Item = memo(function ObjectPart({ canvas, item, position, count }: ItemProps) {
+const Item = memo(function ObjectPart({ canvas, item, label, position, count }: ItemProps) {
   const { t } = useMessages(whiteboardMessages);
   const { id, kind, text } = item;
+  const keyed =
+    kind === "connector"
+      ? { value: id, from: item.from.object, to: item.to.object }
+      : { value: id };
   return (
     <Part
       of={canvas}
       slot="object"
-      keyed={{ value: id }}
+      keyed={keyed}
       as="div"
       role="option"
       className="culmen-whiteboard__object"
-      aria-label={itemLabel(item, t)}
+      aria-label={label}
       aria-posinset={position}
       aria-setsize={count}
       data-object={id}
@@ -54,6 +59,24 @@ const Item = memo(function ObjectPart({ canvas, item, position, count }: ItemPro
       data-form={"form" in item ? item.form : undefined}
       data-color={"color" in item ? item.color : undefined}
     >
+      {kind === "connector" && (
+        <svg className="culmen-whiteboard__drawing" aria-hidden="true">
+          <Part
+            of={canvas}
+            slot="reach"
+            keyed={keyed}
+            as="path"
+            className="culmen-whiteboard__reach"
+          />
+          <Part
+            of={canvas}
+            slot="line"
+            keyed={keyed}
+            as="path"
+            className="culmen-whiteboard__line"
+          />
+        </svg>
+      )}
       {kind === "frame" ? (
         <span className="culmen-whiteboard__title" data-title="">
           {text || kindNameOf(item, t)}
@@ -99,6 +122,7 @@ const ObjectList = memo(function ObjectParts({
               key={id}
               canvas={canvas}
               item={item}
+              label={itemLabel(item, t, (other) => places[other])}
               position={positions.get(id)!}
               count={reading.length}
             />

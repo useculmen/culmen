@@ -5,11 +5,15 @@ import {
   sameValue,
   whiteboardToolNames,
   whiteboardTools,
+  type WhiteboardArrows,
   type WhiteboardColor,
+  type WhiteboardConnector,
   type WhiteboardContent,
+  type WhiteboardEnd,
   type WhiteboardForm,
   type WhiteboardFrame,
   type WhiteboardItem,
+  type WhiteboardLine,
   type WhiteboardMenuAction,
   type WhiteboardNote,
   type WhiteboardPoint,
@@ -35,6 +39,7 @@ import {
   navigationIcon,
   notesIcon,
   redoIcon,
+  arrowUpRightIcon,
   squareIcon,
   typographyIcon,
   undoIcon,
@@ -61,12 +66,16 @@ import { useMessages } from "../locale/locale.tsx";
 import type { WhiteboardMenuProps } from "./whiteboard-menu.tsx";
 
 export type {
+  WhiteboardArrows,
   WhiteboardChangeDetails,
   WhiteboardColor,
+  WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
   WhiteboardItem,
+  WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
   WhiteboardText,
@@ -107,6 +116,7 @@ const toolIcons = {
   rectangle: squareIcon,
   ellipse: circleIcon,
   diamond: squareIcon,
+  connector: arrowUpRightIcon,
   frame: cropIcon,
 };
 
@@ -184,7 +194,7 @@ export function Whiteboard(props: WhiteboardProps) {
         defaultTool: untrack(() => props.defaultTool),
         onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
         onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
-        label: (item) => itemLabel(item, t),
+        label: (item, itemOf) => itemLabel(item, t, itemOf),
         message: (said) => {
           if (said.type === "placing")
             return t("whiteboard.placing", { tool: t(whiteboardToolNames[said.tool]) });
@@ -212,11 +222,29 @@ export function Whiteboard(props: WhiteboardProps) {
     () => shown().selection.flatMap((id) => places()[id] ?? []),
     itself as never,
   );
+  const isLines = createMemo(() => selected().every(({ kind }) => kind === "connector"));
+  const Line = (lineProps: {
+    joined: { value: string; from?: string | undefined; to?: string | undefined };
+  }) => {
+    const reach = useSlot("reach", () => lineProps.joined, { class: "culmen-whiteboard__reach" });
+    const line = useSlot("line", () => lineProps.joined, { class: "culmen-whiteboard__line" });
+    return (
+      <svg class="culmen-whiteboard__drawing" aria-hidden="true">
+        <path {...reach} />
+        <path {...line} />
+      </svg>
+    );
+  };
+
   const Item = (itemProps: { id: string }) => {
     const item = createMemo(() => places()[itemProps.id], itself);
-    const object = useSlot("object", () => ({ value: itemProps.id }), {
-      class: "culmen-whiteboard__object",
-    });
+    const joined = createMemo(() => {
+      const now = item();
+      return now?.kind === "connector"
+        ? { value: itemProps.id, from: now.from.object, to: now.to.object }
+        : { value: itemProps.id };
+    }, itself);
+    const object = useSlot("object", joined, { class: "culmen-whiteboard__object" });
     const text = () => item()?.text;
     return (
       <Show when={item()}>
@@ -224,7 +252,7 @@ export function Whiteboard(props: WhiteboardProps) {
           <div
             {...object}
             role="option"
-            aria-label={itemLabel(now(), t)}
+            aria-label={itemLabel(now(), t, (id) => places()[id])}
             aria-posinset={positions().get(itemProps.id)}
             aria-setsize={positions().size}
             data-object={itemProps.id}
@@ -232,6 +260,9 @@ export function Whiteboard(props: WhiteboardProps) {
             data-form={(now() as WhiteboardShape).form}
             data-color={(now() as WhiteboardNote).color}
           >
+            <Show when={now().kind === "connector"}>
+              <Line joined={joined()} />
+            </Show>
             <Show
               when={now().kind === "frame"}
               fallback={<span class="culmen-whiteboard__text">{text()}</span>}
@@ -290,6 +321,20 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
+  const End = (endProps: { side: "from" | "to" }) => {
+    const end = useSlot("end", () => ({ value: endProps.side }), {
+      class: "culmen-whiteboard__end",
+    });
+    return (
+      <button
+        type="button"
+        {...end}
+        data-end={endProps.side}
+        aria-label={t(`whiteboard.${endProps.side}`)}
+      />
+    );
+  };
+
   const Tool = (toolProps: { tool: WhiteboardTool }) => {
     const tool = useSlot("tool", () => ({ value: toolProps.tool }));
     return (
@@ -310,6 +355,7 @@ export function Whiteboard(props: WhiteboardProps) {
   const world = useSlot("world", () => ({}), { class: "culmen-whiteboard__world" });
   const objects = useSlot("objects", () => ({}), { class: "culmen-whiteboard__objects" });
   const guides = useSlot("guides", () => ({}), { class: "culmen-whiteboard__guide" });
+  const newLine = useSlot("newLine", () => ({}), { class: "culmen-whiteboard__new-line" });
   const lasso = useSlot("lasso", () => ({}), { class: "culmen-whiteboard__lasso" });
   const drawing = useSlot("new", () => ({}), { class: "culmen-whiteboard__new" });
   const selection = useSlot("selection", () => ({}), { class: "culmen-whiteboard__selection" });
@@ -350,13 +396,22 @@ export function Whiteboard(props: WhiteboardProps) {
         </div>
         <svg class="culmen-whiteboard__guides" aria-hidden="true">
           <path {...guides} />
+          <path {...newLine} />
         </svg>
         <div {...drawing} />
         <div {...lasso} />
         <Show when={selected().length > 0}>
-          <div {...selection}>
+          <div {...selection} data-connectors={isLines() ? "" : undefined}>
             <Show when={!merged.readOnly}>
-              <For each={whiteboardHandles}>{(side) => <Handle side={side} />}</For>
+              <Show
+                when={isLines()}
+                fallback={<For each={whiteboardHandles}>{(side) => <Handle side={side} />}</For>}
+              >
+                <Show when={selected().length === 1}>
+                  <End side="from" />
+                  <End side="to" />
+                </Show>
+              </Show>
               <IconButton
                 class="culmen-whiteboard__menu"
                 icon={moreHorizontalIcon}

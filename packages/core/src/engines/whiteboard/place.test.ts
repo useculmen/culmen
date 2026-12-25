@@ -8,14 +8,14 @@ import {
   snapToItems,
   whiteboardChildren,
   whiteboardReadingOrder,
+  type WhiteboardBoxItem,
   type WhiteboardContent,
-  type WhiteboardItem,
 } from "./index.ts";
 
-const note = (id: string, x: number, y: number, more: Partial<WhiteboardItem> = {}) =>
-  ({ id, kind: "note", order: "a0", x, y, width: 100, height: 100, ...more }) as WhiteboardItem;
+const note = (id: string, x: number, y: number, more: Partial<WhiteboardBoxItem> = {}) =>
+  ({ id, kind: "note", order: "a0", x, y, width: 100, height: 100, ...more }) as WhiteboardBoxItem;
 
-const boardOf = (...objects: WhiteboardItem[]): WhiteboardContent<WhiteboardItem> => ({
+const boardOf = (...objects: WhiteboardBoxItem[]): WhiteboardContent<WhiteboardBoxItem> => ({
   version: 1,
   objects,
 });
@@ -83,7 +83,7 @@ test("long text and long words get smaller text", () => {
 test("a change is about only the fields it changed", () => {
   const before = boardOf(note("a", 0, 0), note("b", 200, 0));
   const change = compareWhiteboards(before, boardOf(note("a", 10, 0), note("b", 200, 0)));
-  const part = (board: WhiteboardContent<WhiteboardItem>) => changedPart(board, change);
+  const part = (board: WhiteboardContent<WhiteboardBoxItem>) => changedPart(board, change);
   expect(part(boardOf(note("a", 0, 0, { text: "New" })))).toEqual(part(before));
   expect(part(boardOf(note("a", 5, 0)))).not.toEqual(part(before));
   expect(part(boardOf(note("b", 0, 0)))).not.toEqual(part(before));

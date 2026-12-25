@@ -16,6 +16,7 @@ import {
   navigationIcon,
   notesIcon,
   redoIcon,
+  arrowUpRightIcon,
   squareIcon,
   typographyIcon,
   undoIcon,
@@ -35,6 +36,7 @@ const toolIcons = {
   rectangle: squareIcon,
   ellipse: circleIcon,
   diamond: squareIcon,
+  connector: arrowUpRightIcon,
   frame: cropIcon,
 };
 
@@ -134,37 +136,62 @@ const Selection = memo(function SelectionParts({
   const { t } = useMessages(whiteboardMessages);
   const selection = useBoardState(canvas, "selection");
   const selected = new Set(selection);
-  if (!board.objects.some(({ id }) => selected.has(id))) return null;
+  const items = board.objects.filter(({ id }) => selected.has(id));
+  if (items.length === 0) return null;
+  const isLines = items.every(({ kind }) => kind === "connector");
   return (
-    <Part of={canvas} slot="selection" keyed={{}} as="div" className="culmen-whiteboard__selection">
+    <Part
+      of={canvas}
+      slot="selection"
+      keyed={{}}
+      as="div"
+      className="culmen-whiteboard__selection"
+      data-connectors={isLines ? "" : undefined}
+    >
       {!readOnly && (
         <>
-          {whiteboardHandles.map((side) =>
-            side === "se" ? (
+          {isLines &&
+            items.length === 1 &&
+            (["from", "to"] as const).map((side) => (
               <Part
                 key={side}
                 of={canvas}
-                slot="handle"
+                slot="end"
                 keyed={{ value: side }}
                 as="button"
                 type="button"
-                className="culmen-whiteboard__handle"
-                data-side={side}
-                aria-label={t("whiteboard.resize")}
+                className="culmen-whiteboard__end"
+                data-end={side}
+                aria-label={t(`whiteboard.${side}`)}
               />
-            ) : (
-              <Part
-                key={side}
-                of={canvas}
-                slot="handle"
-                keyed={{ value: side }}
-                as="span"
-                className="culmen-whiteboard__handle"
-                data-side={side}
-                aria-hidden="true"
-              />
-            ),
-          )}
+            ))}
+          {!isLines &&
+            whiteboardHandles.map((side) =>
+              side === "se" ? (
+                <Part
+                  key={side}
+                  of={canvas}
+                  slot="handle"
+                  keyed={{ value: side }}
+                  as="button"
+                  type="button"
+                  className="culmen-whiteboard__handle"
+                  data-side={side}
+                  aria-label={t("whiteboard.resize")}
+                />
+              ) : (
+                <Part
+                  key={side}
+                  of={canvas}
+                  slot="handle"
+                  keyed={{ value: side }}
+                  as="span"
+                  className="culmen-whiteboard__handle"
+                  data-side={side}
+                  aria-hidden="true"
+                />
+              ),
+            )}
           <IconButton
             className="culmen-whiteboard__menu"
             icon={moreHorizontalIcon}

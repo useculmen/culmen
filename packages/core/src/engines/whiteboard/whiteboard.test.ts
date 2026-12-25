@@ -9,7 +9,7 @@ import {
   type NewWhiteboardObject,
   type WhiteboardBox,
   type WhiteboardChange,
-  type WhiteboardConnector,
+  type WhiteboardEnds,
   type WhiteboardContent,
   type WhiteboardEdit,
 } from "./index.ts";
@@ -19,7 +19,7 @@ interface Note extends WhiteboardBox {
   color?: string;
 }
 
-type Item = Note | WhiteboardConnector;
+type Item = Note | WhiteboardEnds;
 type Board = WhiteboardContent<Item>;
 
 const note = (id: string, more: Partial<Note> = {}): NewWhiteboardObject<Item> => ({
@@ -140,7 +140,7 @@ describe("undo", () => {
     });
     const removed = edit(full, { type: "remove", ids: ["frame"] });
     expect(stackOf(removed.board)).toEqual(["out", "l"]);
-    expect(find<WhiteboardConnector>(removed.board, "l").from).toEqual({ x: 50, y: 40 });
+    expect(find<WhiteboardEnds>(removed.board, "l").from).toEqual({ x: 50, y: 40 });
     const other = edit(full, { type: "add", objects: [note("n")] }).board;
     expect(find(edit(other, { type: "remove", ids: ["n"] }).board, "l")).toBe(find(other, "l"));
     const back = undoWhiteboardChange(removed.board, removed.change);
@@ -257,10 +257,22 @@ test("connectors follow what they are attached to, and move their loose ends", (
   };
   const linked = edit(board, { type: "add", objects: [loose] }).board;
   const moved = edit(linked, { type: "move", ids: ["a", "l"], by: { x: 10, y: 10 } }).board;
-  expect(find<WhiteboardConnector>(moved, "l")).toMatchObject({
+  expect(find<WhiteboardEnds>(moved, "l")).toMatchObject({
     from: { object: "a", x: 0, y: 0 },
     to: { x: 310, y: 310 },
   });
+});
+
+test("a connector ends at the edge of an object that is removed", () => {
+  const joined: NewWhiteboardObject<Item> = {
+    id: "l",
+    kind: "connector",
+    from: { x: 150, y: 40 },
+    to: { object: "a", x: 0, y: 0 },
+  };
+  const linked = edit(board, { type: "add", objects: [joined] }).board;
+  const { board: left } = edit(linked, { type: "remove", ids: ["a"] });
+  expect(find<WhiteboardEnds>(left, "l").to).toEqual({ x: 100, y: 40 });
 });
 
 test("an edit that cannot be made changes nothing and says why", () => {

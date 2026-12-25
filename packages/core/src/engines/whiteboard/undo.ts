@@ -6,11 +6,7 @@ import {
   type WhiteboardChange,
   type WhiteboardPatch,
 } from "./change.ts";
-import {
-  isWhiteboardConnector,
-  type WhiteboardContent,
-  type WhiteboardObject,
-} from "./contract.ts";
+import { hasEnds, type WhiteboardContent, type WhiteboardObject } from "./contract.ts";
 import { isInLoop } from "./read.ts";
 import { whiteboardEditResult, type WhiteboardEditResult } from "./edit.ts";
 
@@ -32,7 +28,7 @@ const changesParent = <O extends WhiteboardObject>({ before, after }: Changed<O>
 
 const usedBy = (object: WhiteboardObject) => [
   object.parent,
-  ...(isWhiteboardConnector(object) ? [object.from.object, object.to.object] : []),
+  ...(hasEnds(object) ? [object.from.object, object.to.object] : []),
 ];
 
 export const undoWhiteboardChange = <O extends WhiteboardObject>(
