@@ -24,10 +24,14 @@ import {
   areasTouch,
   areaWith,
   changedPart,
+  coloredKinds,
   connectorPath,
   createWhiteboardHistory,
+  customKindOf,
+  customToolOf,
   editWhiteboard,
   frameAt,
+  isCustomTool,
   isAreaInside,
   isPointInside,
   itemTextSize,
@@ -51,6 +55,9 @@ import {
   type WhiteboardColor,
   type WhiteboardContent,
   type WhiteboardConnector,
+  type WhiteboardCustomFields,
+  type WhiteboardCustomKind,
+  type WhiteboardCustomTool,
   type WhiteboardDirection,
   type WhiteboardEdit,
   type WhiteboardEditResult,
@@ -86,6 +93,7 @@ export interface WhiteboardChangeDetails extends ChangeDetails {
 
 export interface WhiteboardPrimitiveOptions {
   board: Board;
+  kinds?: readonly WhiteboardCustomKind[] | undefined;
   readOnly?: boolean | undefined;
   onBoardChange?: (board: Board, details: WhiteboardChangeDetails) => void;
   selection?: readonly string[] | undefined;
@@ -161,10 +169,14 @@ const smallestSize = { width: 16, height: 16 };
 
 type BoxTool = Exclude<WhiteboardAddTool, "connector">;
 
-const templates: Record<
-  BoxTool,
-  WhiteboardSize & { kind: WhiteboardItem["kind"]; form?: WhiteboardForm; color?: WhiteboardColor }
-> = {
+type Template = WhiteboardSize & {
+  kind: WhiteboardItem["kind"];
+  form?: WhiteboardForm;
+  color?: WhiteboardColor;
+  type?: string;
+};
+
+const templates: Record<Exclude<BoxTool, WhiteboardCustomTool>, Template> = {
   note: { kind: "note", color: "yellow", width: 192, height: 192 },
   text: { kind: "text", width: 192, height: 32 },
   rectangle: { kind: "shape", form: "rectangle", width: 160, height: 96 },
@@ -387,6 +399,7 @@ export const whiteboardPrimitive = definePrimitive({
   name: "whiteboard",
   options: {
     board: "value",
+    kinds: "value",
     readOnly: "boolean",
     onBoardChange: "callback",
     selection: "value",
@@ -683,15 +696,20 @@ export const whiteboardPrimitive = definePrimitive({
     const reveal = (area: WhiteboardArea) =>
       viewport.reveal(sidesOf(area), { padding: roomToRead });
 
-    let wanted: string | undefined;
-    const goTo = (id: string) => {
+    let wanted: { id: string; opens: boolean; from: Element | null } | undefined;
+    const focusOn = (el: HTMLElement, id: string, opens: boolean) => {
+      el.focus({ preventScroll: true });
+      if (opens) queueMicrotask(() => startEditing(id));
+    };
+    const goTo = (id: string, opens = false) => {
       const item = itemOf(id);
       if (!item) return;
       store.set({ focused: id });
       reveal(item);
       const el = context.element("object", id);
-      if (el) el.focus({ preventScroll: true });
-      else wanted = id;
+      const from = context.element("surface")?.ownerDocument.activeElement ?? null;
+      wanted = el ? undefined : { id, opens, from };
+      if (el) focusOn(el, id, opens);
     };
 
     const focusSelected = () => {
@@ -771,8 +789,28 @@ export const whiteboardPrimitive = definePrimitive({
         });
     });
 
+    const templateOf = (tool: BoxTool): Template | undefined => {
+      if (!isCustomTool(tool)) return templates[tool];
+      const kind = options().kinds?.find((each) => customToolOf(each) === tool);
+      return (
+        kind && {
+          ...kind.start,
+          kind: "custom",
+          type: kind.id,
+          width: kind.width,
+          height: kind.height,
+        }
+      );
+    };
+
     const startEditing = (id: string) => {
       const item = itemOf(id);
+      if (item?.kind === "custom") {
+        const rewrite = (fields: WhiteboardCustomFields) =>
+          edit({ type: "change", ids: [id], fields }, "edit-object");
+        customKindOf(options().kinds ?? [], item)?.onOpen?.(item, rewrite);
+        return false;
+      }
       if (!item || !canEdit()) return false;
       textBefore = item.text ?? "";
       store.set({ focused: id, editing: id, draft: textBefore });
@@ -812,7 +850,8 @@ export const whiteboardPrimitive = definePrimitive({
       event?: Event,
     ) => {
       const { stack, children } = read();
-      const template = templates[tool];
+      const template = templateOf(tool);
+      if (!template) return false;
       const area = {
         x: Math.round(place.x),
         y: Math.round(place.y),
@@ -842,6 +881,7 @@ export const whiteboardPrimitive = definePrimitive({
       finishAdding(id, event);
       newText = id;
       if (tool === "frame") goTo(id);
+      else if (isCustomTool(tool)) goTo(id, true);
       else startEditing(id);
       return true;
     };
@@ -1056,7 +1096,7 @@ export const whiteboardPrimitive = definePrimitive({
 
     const addInView = (tool: WhiteboardAddTool, event?: Event) => {
       if (tool === "connector") return connectInView(event);
-      const { width, height } = templates[tool];
+      const { width, height } = templateOf(tool) ?? smallestSize;
       const seen = seenArea(store.get());
       const at = freePlace(
         { x: seen.x + (seen.width - width) / 2, y: seen.y + (seen.height - height) / 2 },
@@ -1297,7 +1337,7 @@ export const whiteboardPrimitive = definePrimitive({
           else connectAround({ x, y }, event);
           return;
         }
-        const { width, height } = templates[tool];
+        const { width, height } = templateOf(tool) ?? smallestSize;
         add(tool, { x: x - width / 2, y: y - height / 2 }, event);
       },
       act: (action: WhiteboardMenuAction, event?: Event) => {
@@ -1311,15 +1351,15 @@ export const whiteboardPrimitive = definePrimitive({
               });
         if (action.type === "arrange") return arrange(action.layer, event);
         const { type, ...fields } = action;
-        const kinds =
+        const takes = (kind: WhiteboardItem["kind"]) =>
           type === "color"
-            ? ["note", "shape", "connector"]
-            : [type === "form" ? "shape" : "connector"];
+            ? coloredKinds.has(kind)
+            : kind === (type === "form" ? "shape" : "connector");
         return changeSelected(
           (ids) =>
             ({
               type: "change",
-              ids: ids.filter((id) => kinds.includes(itemOf(id)!.kind)),
+              ids: ids.filter((id) => takes(itemOf(id)!.kind)),
               fields,
             }) as Edit,
           action.type,
@@ -1366,10 +1406,14 @@ export const whiteboardPrimitive = definePrimitive({
         const area = contentArea();
         return area ? fitTo(area, event) : false;
       },
-      takesFocus: (id: string) => {
-        if (wanted !== id) return false;
+      focusWanted: (id: string, el: HTMLElement) => {
+        if (wanted?.id !== id) return;
+        const { opens, from } = wanted;
         wanted = undefined;
-        return true;
+        queueMicrotask(() => {
+          const { activeElement, body } = el.ownerDocument;
+          if (activeElement === from || activeElement === body) focusOn(el, id, opens);
+        });
       },
       hold: (isHeld: boolean) => {
         if (store.get().isHeld !== isHeld) store.set({ isHeld });
@@ -1643,7 +1687,7 @@ export const whiteboardPrimitive = definePrimitive({
         },
       },
       bind: (el, { api, key }) => {
-        if (api.takesFocus(key)) queueMicrotask(() => el.focus({ preventScroll: true }));
+        api.focusWanted(key, el);
         return api.recoverSoon;
       },
     }),

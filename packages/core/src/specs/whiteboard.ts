@@ -141,6 +141,10 @@ export default defineSpec({
     "An object dropped on a frame goes into it and moves with it, and one dropped outside leaves it. A new frame takes the objects it was drawn around.",
     "A connector joins two objects, or ends anywhere on the board. It starts and ends at the edge of an object and follows it when it moves. When the object is removed, the end stays where it was.",
     "The connector tool draws from one object to another. Without a drag it joins the two selected objects, or the one with focus to the next. The ends of a selected connector move by dragging or with the arrow keys.",
+    "kinds adds the app's own objects, such as a task card. A kind has a name, a size, a component that draws the object and an icon for its tool. The object keeps what the app needs in data. Define the component outside the one that renders the board, because a component made again on each render draws its objects anew.",
+    "A drawing is a picture, so nothing in it takes a press or the focus. A screen reader hears the kind, the text of the object and what describe returns, so describe says what the drawing shows besides the text.",
+    "Enter or a double click calls onOpen of the kind, and so does adding one. The app then shows its own dialog, and passes what the person entered to the change function it was given, which undo takes back.",
+    "An object of a kind that the app does not have shows as a box with its text, and nothing of it is lost.",
     "A note and a shape make long text smaller, and grow when the smallest text still does not fit.",
     "While an object is dragged or resized, it lines up with the edges and middles of the objects in view. Hold Alt to place it freely.",
     "Every way to edit makes one change, whose details say what was added, removed and changed. The app refuses it by calling cancel on the details, and otherwise stores it. The next change builds on it even before it is stored, for up to ten seconds, and also when other data arrives in between.",
@@ -165,6 +169,8 @@ export default defineSpec({
     reach: { element: "path" },
     line: { element: "path" },
     text: { element: "span" },
+    custom: { element: "div" },
+    name: { element: "span" },
     editor: { element: "div" },
     writing: { element: "div" },
     measure: { element: "span" },
@@ -190,7 +196,8 @@ export default defineSpec({
   state: {
     board: {
       type: "WhiteboardContent<WhiteboardItem>",
-      holds: "The objects of the board: notes, text, shapes, frames and connectors",
+      holds:
+        "The objects of the board: notes, text, shapes, frames, connectors and those of the app's own kinds",
     },
     selection: { type: "readonly string[]", holds: "The ids of the selected objects" },
     view: {
@@ -200,7 +207,7 @@ export default defineSpec({
     tool: { type: "WhiteboardTool", holds: "The tool that the next press on the board uses" },
   },
   markup: {
-    html: `<div class="culmen-whiteboard" role="group" aria-label="Release retrospective"><span class="culmen-whiteboard__hint" id="whiteboard-hint">Arrow keys go to other objects. Space selects one and Enter edits its text. Alt and an arrow key moves it, and Delete removes it.</span><div class="culmen-whiteboard__tools" role="group" aria-label="Tools">${tools}</div><div class="culmen-whiteboard__surface" data-tool="select"><div class="culmen-whiteboard__pane"><div class="culmen-whiteboard__world" style="transform:translate(72px,48px)"><div class="culmen-whiteboard__objects" role="listbox" aria-multiselectable="true" aria-label="Objects" aria-describedby="whiteboard-hint">${objects}</div></div></div><svg class="culmen-whiteboard__guides" aria-hidden="true"><path class="culmen-whiteboard__guide" d=""></path><path class="culmen-whiteboard__new-line" d=""></path></svg><div class="culmen-whiteboard__new" aria-hidden="true" style="display:none"></div><div class="culmen-whiteboard__lasso" aria-hidden="true" style="display:none"></div></div><div class="culmen-whiteboard__controls" role="group" aria-label="Board controls">${controls}</div></div>`,
+    html: `<div class="culmen-whiteboard" role="group" aria-label="Release retrospective"><span class="culmen-whiteboard__hint" id="whiteboard-hint">Arrow keys go to other objects. Space selects one and Enter edits it. Alt and an arrow key moves it, and Delete removes it.</span><div class="culmen-whiteboard__tools" role="group" aria-label="Tools">${tools}</div><div class="culmen-whiteboard__surface" data-tool="select"><div class="culmen-whiteboard__pane"><div class="culmen-whiteboard__world" style="transform:translate(72px,48px)"><div class="culmen-whiteboard__objects" role="listbox" aria-multiselectable="true" aria-label="Objects" aria-describedby="whiteboard-hint">${objects}</div></div></div><svg class="culmen-whiteboard__guides" aria-hidden="true"><path class="culmen-whiteboard__guide" d=""></path><path class="culmen-whiteboard__new-line" d=""></path></svg><div class="culmen-whiteboard__new" aria-hidden="true" style="display:none"></div><div class="culmen-whiteboard__lasso" aria-hidden="true" style="display:none"></div></div><div class="culmen-whiteboard__controls" role="group" aria-label="Board controls">${controls}</div></div>`,
     slots: {},
     attributes: { readOnly: "data-read-only" },
   },
@@ -227,7 +234,7 @@ export default defineSpec({
       "move to the nearest object in that direction, resize from the handle, or join an end of a connector to the next object",
     "Home and End": "go to the first or last object",
     Space: "select the object, or leave it out",
-    "Enter or F2": "edit the text of the object",
+    "Enter or F2": "edit the text of the object, or open one that the app draws",
     "Alt + Arrow keys":
       "move the selected objects 8 units, or 40 with Shift, or an end of a connector off its object",
     "] and [":

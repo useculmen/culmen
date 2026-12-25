@@ -7,6 +7,8 @@ import {
   whiteboardLines,
   type WhiteboardArrows,
   type WhiteboardColor,
+  type WhiteboardCustom,
+  type WhiteboardCustomKind,
   type WhiteboardForm,
   type WhiteboardItem,
   type WhiteboardLine,
@@ -24,7 +26,11 @@ export const whiteboardTools = [
   "frame",
 ] as const;
 
-export type WhiteboardTool = (typeof whiteboardTools)[number];
+type BuiltInTool = (typeof whiteboardTools)[number];
+
+export type WhiteboardCustomTool = `custom:${string}`;
+
+export type WhiteboardTool = BuiltInTool | WhiteboardCustomTool;
 
 export type WhiteboardAddTool = Exclude<WhiteboardTool, "select">;
 
@@ -34,7 +40,7 @@ type MessageName = {
 }[keyof Messages];
 type Translate = TranslateGroup<Messages>;
 
-export const whiteboardToolNames = {
+const toolNames = {
   select: "whiteboard.toolSelect",
   note: "whiteboard.toolNote",
   text: "whiteboard.toolText",
@@ -43,28 +49,62 @@ export const whiteboardToolNames = {
   diamond: "whiteboard.toolDiamond",
   connector: "whiteboard.toolConnector",
   frame: "whiteboard.toolFrame",
-} as const satisfies Record<WhiteboardTool, MessageName>;
+} as const satisfies Record<BuiltInTool, MessageName>;
 
-export const kindNameOf = (item: WhiteboardItem, t: Translate) =>
-  t(whiteboardToolNames[item.kind === "shape" ? item.form : item.kind]);
+type Kinds = readonly WhiteboardCustomKind[];
+
+export const isCustomTool = (tool: WhiteboardTool): tool is WhiteboardCustomTool =>
+  tool.startsWith("custom:");
+
+export const customToolOf = ({ id }: Pick<WhiteboardCustomKind, "id">): WhiteboardCustomTool =>
+  `custom:${id}`;
+
+export const customKindOf = <K extends WhiteboardCustomKind>(
+  kinds: readonly K[],
+  { type }: Pick<WhiteboardCustom, "type">,
+) => kinds.find(({ id }) => id === type);
+
+export const toolNameOf = (tool: WhiteboardTool, t: Translate, kinds: Kinds) =>
+  isCustomTool(tool)
+    ? (kinds.find((kind) => customToolOf(kind) === tool)?.label ?? t("whiteboard.object"))
+    : t(toolNames[tool]);
+
+export const kindNameOf = (item: WhiteboardItem, t: Translate, kinds: Kinds = []) =>
+  item.kind === "custom"
+    ? (customKindOf(kinds, item)?.label ?? t("whiteboard.object"))
+    : t(toolNames[item.kind === "shape" ? item.form : item.kind]);
 
 export const itemLabel = (
   item: WhiteboardItem,
   t: Translate,
+  kinds: Kinds,
   itemOf: (id: string) => WhiteboardItem | undefined,
 ): string => {
-  const kind = kindNameOf(item, t);
+  const kind = kindNameOf(item, t, kinds);
   if (item.kind === "connector") {
     const [from, to] = [item.from, item.to].map(({ object }) => {
       const end = object === undefined ? undefined : itemOf(object);
-      return end ? end.text || kindNameOf(end, t) : t("whiteboard.nothing");
+      return end ? end.text || kindNameOf(end, t, kinds) : t("whiteboard.nothing");
     });
     const joined = t("whiteboard.joined", { kind, from: from!, to: to! });
     return item.text ? t("whiteboard.named", { kind: joined, text: item.text }) : joined;
   }
+  const more = item.kind === "custom" ? customKindOf(kinds, item)?.describe?.(item) : undefined;
+  if (more)
+    return t("whiteboard.named", { kind, text: [item.text, more].filter(Boolean).join(", ") });
   return item.text
     ? t("whiteboard.named", { kind, text: item.text })
     : t("whiteboard.unnamed", { kind });
+};
+
+export const editNameOf = (
+  items: readonly WhiteboardItem[],
+  kinds: Kinds,
+): MessageName | undefined => {
+  const [item, ...others] = items;
+  if (!item || others.length > 0) return undefined;
+  if (item.kind !== "custom") return "whiteboard.write";
+  return customKindOf(kinds, item)?.onOpen ? "whiteboard.open" : undefined;
 };
 
 export type WhiteboardMenuAction =
@@ -94,7 +134,7 @@ const forms: WhiteboardSubmenu = {
   label: "whiteboard.form",
   staysOpen: false,
   items: whiteboardForms.map((form) => ({
-    label: whiteboardToolNames[form],
+    label: toolNames[form],
     action: { type: "form", form },
   })),
 };
@@ -117,8 +157,15 @@ const arrows: WhiteboardSubmenu = {
   })),
 };
 
-const isJoined = (item: WhiteboardItem) =>
-  item.kind === "connector" && item.from.object !== undefined && item.to.object !== undefined;
+export const coloredKinds: ReadonlySet<WhiteboardItem["kind"]> = new Set([
+  "note",
+  "shape",
+  "connector",
+]);
+
+const isJoined = (item: WhiteboardItem, itemOf: (id: string) => unknown) =>
+  item.kind === "connector" &&
+  [item.from, item.to].every(({ object }) => object !== undefined && itemOf(object));
 
 const arrange: WhiteboardSubmenu = {
   label: "whiteboard.arrange",
@@ -151,11 +198,14 @@ const size: WhiteboardSubmenu = {
   ],
 };
 
-export const whiteboardMenu = (items: readonly WhiteboardItem[]): readonly WhiteboardSubmenu[] => [
-  ...(items.some(({ kind }) => kind !== "text" && kind !== "frame") ? [colors] : []),
+export const whiteboardMenu = (
+  items: readonly WhiteboardItem[],
+  itemOf: (id: string) => WhiteboardItem | undefined,
+): readonly WhiteboardSubmenu[] => [
+  ...(items.some(({ kind }) => coloredKinds.has(kind)) ? [colors] : []),
   ...(items.some(({ kind }) => kind === "shape") ? [forms] : []),
   ...(items.some(({ kind }) => kind === "connector") ? [lines, arrows] : []),
   arrange,
-  ...(items.every(isJoined) ? [] : [move]),
+  ...(items.every((item) => isJoined(item, itemOf)) ? [] : [move]),
   ...(items.every(({ kind }) => kind === "connector") ? [] : [size]),
 ];

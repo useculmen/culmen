@@ -2,7 +2,7 @@ import type { MessageGroup } from "../translate.ts";
 
 export const whiteboardMessages = {
   "whiteboard.hint":
-    "Arrow keys go to other objects. Space selects one and Enter edits its text. Alt and an arrow key moves it, and Delete removes it.",
+    "Arrow keys go to other objects. Space selects one and Enter edits it. Alt and an arrow key moves it, and Delete removes it.",
   "whiteboard.readOnlyHint": "Arrow keys go to other objects.",
   "whiteboard.objects": "Objects",
   "whiteboard.empty": "Nothing here yet",
@@ -16,6 +16,7 @@ export const whiteboardMessages = {
   "whiteboard.toolDiamond": "Diamond",
   "whiteboard.toolConnector": "Connector",
   "whiteboard.toolFrame": "Frame",
+  "whiteboard.object": "Object",
   "whiteboard.named": "{kind}: {text}",
   "whiteboard.unnamed": "{kind}, empty",
   "whiteboard.joined": "{kind} from {from} to {to}",
@@ -26,6 +27,7 @@ export const whiteboardMessages = {
   "whiteboard.from": "Move the start with the arrow keys",
   "whiteboard.to": "Move the end with the arrow keys",
   "whiteboard.write": "Edit text",
+  "whiteboard.open": "Open",
   "whiteboard.color": "Color",
   "whiteboard.gray": "Gray",
   "whiteboard.yellow": "Yellow",

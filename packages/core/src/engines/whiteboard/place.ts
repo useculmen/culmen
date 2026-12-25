@@ -221,7 +221,7 @@ export const itemTextSize = (
   { width, height }: WhiteboardSize = item,
 ) => {
   if (item.kind === "text") return 20;
-  if (item.kind === "frame" || item.kind === "connector") return 14;
+  if (item.kind !== "note" && item.kind !== "shape") return 14;
   const share = item.kind === "shape" ? textRoom[item.form] : 1;
   const across = Math.max(width * share - 2 * inset, 1);
   const down = Math.max(height * share - 2 * inset, 1);
