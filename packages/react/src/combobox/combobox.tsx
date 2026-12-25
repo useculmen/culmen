@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  choiceScore,
   attributeChange,
   comboboxMessages,
   groupChoices,
   toChoice,
   type ChangeDetails,
   type Choice,
+  type ChoiceGroup,
 } from "@culmen/core";
 import { useAsyncOptions } from "@ui-sdk/react/async-options";
 import {
@@ -179,7 +181,7 @@ export function Combobox<Multiple extends boolean = false>({
             controller={controller}
             items={entries}
             itemToLabel={labelOf}
-            filter={search ? false : "contains"}
+            filter={search ? false : choiceScore}
             status={status}
             required={required}
             disabled={disabled}
@@ -210,15 +212,23 @@ export function Combobox<Multiple extends boolean = false>({
             )}
             <ComboboxContent className="culmen-combobox__content">
               <ComboboxList>
-                <ChoiceList entries={entries} option={Option} group={Group} />
-                {canCreate && (
-                  <ComboboxCreate className="culmen-combobox__create" onCreate={create}>
-                    {({ pending, error: problem, query: text }) => {
-                      if (pending) return t("combobox.creating", { text });
-                      if (problem) return t("combobox.createError", { text });
-                      return t("combobox.create", { text });
-                    }}
-                  </ComboboxCreate>
+                {(list) => (
+                  <>
+                    <ChoiceList
+                      entries={list.items as (Choice | ChoiceGroup)[]}
+                      option={Option}
+                      group={Group}
+                    />
+                    {canCreate && (
+                      <ComboboxCreate className="culmen-combobox__create" onCreate={create}>
+                        {({ pending, error: problem, query: text }) => {
+                          if (pending) return t("combobox.creating", { text });
+                          if (problem) return t("combobox.createError", { text });
+                          return t("combobox.create", { text });
+                        }}
+                      </ComboboxCreate>
+                    )}
+                  </>
                 )}
               </ComboboxList>
               <ComboboxEmpty className="culmen-combobox__empty">

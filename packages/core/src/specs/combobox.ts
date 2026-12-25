@@ -8,6 +8,9 @@ export default defineSpec({
   status: "beta",
   summary:
     "A text input inside a Field that filters a list of options as the user types and picks one, or several shown as removable chips. The options can sit under group headings or come from a server search, and the user can create a missing one.",
+  behavior: [
+    "Without `search`, typing finds a label or keyword that holds the text, and from three letters also a label with letters left out, such as “nrway” for Norway. An exact match comes first, then one at the start, and equal matches keep the order of `items`.",
+  ],
   parts: {
     root: { element: "div" },
     label: { element: "label" },

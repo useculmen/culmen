@@ -145,6 +145,12 @@ export function describeScopeSwitcher(render: Render, { scripted = true } = {}) 
       const separator = document.querySelector<HTMLElement>(".culmen-scope-switcher__separator");
       expect(separator?.offsetHeight ?? 0).toBe(0);
       expect(document.querySelector(".culmen-select__empty")!.textContent).toBe("Nothing matches");
+      await userEvent.clear(search);
+      await expect.poll(() => names().length).toBeGreaterThan(1);
+      await userEvent.keyboard("create");
+      await expect
+        .poll(() => document.querySelector(".culmen-select__empty")?.textContent)
+        .toBe("Nothing matches");
     });
 
     test("keeps its arrows in a sidebar collapsed to icons when there is no logo", () => {

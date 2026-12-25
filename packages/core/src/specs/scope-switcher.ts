@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "A button that shows the organization, team, project or workspace a person is in, and opens a list to switch to another. Use one for each level.",
   behavior: [
-    "The list starts with a search field when there are more than seven scopes. It matches the name, the description and the group.",
+    "The list starts with a search field when there are more than seven scopes. It matches the name, the description and the group. A name with letters left out is found from three letters, and an exact match or one at the start comes first.",
     "Give scopes a `group` to list two levels at once, such as teams under their organization.",
     "When one level depends on another, pass the lower switcher the scopes of the level above and set its value again. A value that is not among the scopes shows as no choice.",
     "At size `lg` the button fills its container and shows the description. In a sidebar collapsed to icons, only the logo shows.",

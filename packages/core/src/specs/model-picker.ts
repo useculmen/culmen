@@ -7,7 +7,7 @@ export default defineSpec({
   summary:
     "A small button that shows the chosen model and opens a list to choose another, or several. The list groups models by provider and says what each can do.",
   behavior: [
-    "The list starts with a search field when there are more than seven models. It matches the name, the provider, the description and the abilities.",
+    "The list starts with a search field when there are more than seven models. It matches the name, the provider, the description and the abilities. A name with letters left out is found from three letters, and an exact match or one at the start comes first.",
     "With `multiple`, the list stays open while models are picked, and the button shows how many are chosen.",
     "The list loads when the pointer or focus first reaches the button, so a page that never opens it does not pay for it.",
     "It fits in the `start` or `end` of PromptEditor.",

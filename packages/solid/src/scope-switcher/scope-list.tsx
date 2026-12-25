@@ -11,8 +11,8 @@ import {
   SelectSeparator,
 } from "@ui-sdk/solid/select";
 import {
+  choiceScore,
   attributeChange,
-  fold,
   scopeChoices,
   scopeSwitcherMessages,
   searchableScopes,
@@ -41,12 +41,10 @@ export interface ScopeListProps {
 
 const create = "culmen:create";
 
-const matches = (
-  item: { value: string; label: string; keywords?: readonly string[] },
+const score = (
+  item: { value: string; label: string; keywords?: readonly string[] | undefined },
   query: string,
-) =>
-  item.value !== create &&
-  [item.label, ...(item.keywords ?? [])].some((text) => fold(text).includes(fold(query.trim())));
+) => (item.value === create ? 0 : choiceScore(item, query));
 
 function ScopeOption(props: { scope: Scope | undefined }) {
   return (
@@ -83,10 +81,10 @@ export function ScopeList(props: ScopeListProps) {
   );
   const find = (entry: Choice | ChoiceGroup) =>
     "type" in entry ? undefined : scopes().get(entry.value);
-  const options = () => (
+  const options = (shown: () => readonly (Choice | ChoiceGroup)[]) => (
     <>
       <For
-        each={entries()}
+        each={shown()}
         keyed={(entry) => ("type" in entry ? `group ${entry.label}` : entry.value)}
       >
         {(entry) => (
@@ -119,7 +117,7 @@ export function ScopeList(props: ScopeListProps) {
     <UiSelect<string>
       controller={controller}
       items={items()}
-      filter={matches}
+      filter={score}
       value={props.current}
       onOpenChange={(open) => !open && props.onClose()}
       onValueChange={(value: string | null, details: ChangeDetails) => {
@@ -137,13 +135,21 @@ export function ScopeList(props: ScopeListProps) {
         finalFocus={() => props.anchor}
         aria-label={props.label}
       >
-        <Show when={props.scopes.length > searchableScopes} fallback={options()}>
+        <Show when={props.scopes.length > searchableScopes} fallback={options(entries)}>
           <SelectInput
             class="culmen-select__search"
             aria-label={t("scopeSwitcher.search")}
             placeholder={t("scopeSwitcher.search")}
           />
-          <SelectList aria-label={props.label}>{options()}</SelectList>
+          <SelectList aria-label={props.label}>
+            {(list) =>
+              options(() =>
+                (list.items as (Choice | ChoiceGroup)[]).filter(
+                  (entry) => "type" in entry || entry.value !== create,
+                ),
+              )
+            }
+          </SelectList>
           <SelectEmpty class="culmen-select__empty">{t("scopeSwitcher.empty")}</SelectEmpty>
         </Show>
       </SelectContent>

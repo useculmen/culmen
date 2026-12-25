@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  choiceScore,
   attributeChange,
   modelChoices,
   modelPickerMessages,
   searchableModels,
   type ChangeDetails,
   type Choice,
+  type ChoiceGroup,
   type Model,
 } from "@culmen/core";
 import {
@@ -67,21 +69,23 @@ export function ModelList({
   const entries = useMemo(() => modelChoices(models), [models]);
   const known = useMemo(() => new Map(models.map((model) => [model.value, model])), [models]);
   const option = ({ value }: Choice) => <ModelOption key={value} model={known.get(value)!} />;
-  const options = entries.map((entry) =>
-    "type" in entry ? (
-      <SelectGroup key={`group ${entry.label}`} className="culmen-select__group">
-        <SelectGroupLabel className="culmen-select__group-label">{entry.label}</SelectGroupLabel>
-        {entry.items.map(option)}
-      </SelectGroup>
-    ) : (
-      option(entry)
-    ),
-  );
+  const options = (shown: readonly (Choice | ChoiceGroup)[]) =>
+    shown.map((entry) =>
+      "type" in entry ? (
+        <SelectGroup key={`group ${entry.label}`} className="culmen-select__group">
+          <SelectGroupLabel className="culmen-select__group-label">{entry.label}</SelectGroupLabel>
+          {entry.items.map(option)}
+        </SelectGroup>
+      ) : (
+        option(entry)
+      ),
+    );
   return (
     <UiSelect<string, boolean>
       controller={controller}
       multiple={multiple}
       items={entries}
+      filter={choiceScore}
       value={multiple ? [...chosen] : (chosen[0] ?? null)}
       onOpenChange={(next) => !next && onClose()}
       onValueChange={(value: string | string[] | null, details: ChangeDetails) =>
@@ -105,11 +109,13 @@ export function ModelList({
               aria-label={t("modelPicker.search")}
               placeholder={t("modelPicker.search")}
             />
-            <SelectList aria-label={label}>{options}</SelectList>
+            <SelectList aria-label={label}>
+              {(list) => options(list.items as (Choice | ChoiceGroup)[])}
+            </SelectList>
             <SelectEmpty className="culmen-select__empty">{t("modelPicker.empty")}</SelectEmpty>
           </>
         ) : (
-          options
+          options(entries)
         )}
       </SelectContent>
     </UiSelect>

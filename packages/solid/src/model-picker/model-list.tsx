@@ -10,6 +10,7 @@ import {
   SelectList,
 } from "@ui-sdk/solid/select";
 import {
+  choiceScore,
   attributeChange,
   modelChoices,
   modelPickerMessages,
@@ -74,11 +75,8 @@ export function ModelList(props: ModelListProps) {
   );
   const find = (entry: Choice | ChoiceGroup) =>
     "type" in entry ? undefined : models().get(entry.value);
-  const options = () => (
-    <For
-      each={entries()}
-      keyed={(entry) => ("type" in entry ? `group ${entry.label}` : entry.value)}
-    >
+  const options = (shown: () => readonly (Choice | ChoiceGroup)[]) => (
+    <For each={shown()} keyed={(entry) => ("type" in entry ? `group ${entry.label}` : entry.value)}>
       {(entry) => (
         <Show when={"type" in entry()} fallback={<ModelOption model={find(entry())} />}>
           <SelectGroup class="culmen-select__group">
@@ -96,6 +94,7 @@ export function ModelList(props: ModelListProps) {
       controller={controller}
       multiple={props.multiple}
       items={entries()}
+      filter={choiceScore}
       value={props.multiple ? [...props.chosen] : (props.chosen[0] ?? null)}
       onOpenChange={(open) => !open && props.onClose()}
       onValueChange={(value: string | string[] | null, details: ChangeDetails) =>
@@ -112,13 +111,15 @@ export function ModelList(props: ModelListProps) {
         finalFocus={() => props.anchor}
         aria-label={props.label}
       >
-        <Show when={props.models.length > searchableModels} fallback={options()}>
+        <Show when={props.models.length > searchableModels} fallback={options(entries)}>
           <SelectInput
             class="culmen-select__search"
             aria-label={t("modelPicker.search")}
             placeholder={t("modelPicker.search")}
           />
-          <SelectList aria-label={props.label}>{options()}</SelectList>
+          <SelectList aria-label={props.label}>
+            {(list) => options(() => list.items as (Choice | ChoiceGroup)[])}
+          </SelectList>
           <SelectEmpty class="culmen-select__empty">{t("modelPicker.empty")}</SelectEmpty>
         </Show>
       </SelectContent>
