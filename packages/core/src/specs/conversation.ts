@@ -24,6 +24,12 @@ export default defineSpec({
     "aria-label": { type: "string", required: true, holds: "What the conversation is about" },
     children: { type: "components", holds: "The messages, oldest first" },
   },
+  other: {
+    jumpLabel:
+      "Accessible name of the button that jumps to the newest message, Jump to latest by default",
+    connection:
+      "How the run log is connected, live by default; catching-up or offline shows a line once it has lasted a second",
+  },
   spoken: {
     "A message is added or finishes streaming, unless it is from `user`": {
       says: {

@@ -29,6 +29,10 @@ export default defineSpec({
     children: { type: "content", holds: "Text on the button. An icon alone when not given" },
   },
   actions: pressAction,
+  other: {
+    copiedLabel: 'What screen readers hear after a copy succeeds; default "Copied"',
+    onCopied: "Runs with the value after it is on the clipboard; not when copying fails",
+  },
   spoken: {
     "The text is copied": { says: "copyButton.copied", priority: "next", level: "brief" },
     "The browser refuses to copy": { says: "copyButton.failed", priority: "now", level: "quiet" },

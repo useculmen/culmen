@@ -44,6 +44,10 @@ export default defineSpec({
     value: { type: "string", holds: "The text in the field" },
   },
   actions: searchableTextActions,
+  other: {
+    search:
+      "Finds the suggestions for what is typed, in place of items, once typing pauses; the signal aborts when newer text is typed",
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><input class="culmen-text-field culmen-autocomplete" role="combobox" id="input" aria-labelledby="label" aria-describedby="description error" aria-autocomplete="list" aria-expanded="false"><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

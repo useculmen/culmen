@@ -24,6 +24,11 @@ export default defineSpec({
     removed: { element: "span" },
   },
   props: {},
+  other: {
+    files: "The changed files, each with its path, status and numbers of lines added and deleted",
+    title: "The heading of the list; default the number of files changed",
+    onSelect: "Runs with the file when its path is pressed; without it the paths are not buttons",
+  },
   markup: {
     html: `<section class="culmen-file-changes" aria-labelledby="file-changes-title"><p class="culmen-file-changes__title" id="file-changes-title"></p><ul class="culmen-file-changes__files">${file("modified", "Modified", "src/retry.ts", "+12", "−3")}${file("added", "Added", "src/retry.test.ts", "+48", "")}${file("deleted", "Deleted", "src/legacy-retry.ts", "", "−20")}</ul></section>`,
     slots: { title: ".culmen-file-changes__title" },

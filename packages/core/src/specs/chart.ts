@@ -112,6 +112,12 @@ export default defineSpec({
     xLabel: { type: "string", holds: "What x holds, such as Month" },
     dataLabel: { type: "string", holds: "What the button that opens the data table says" },
   },
+  other: {
+    onPointPress:
+      "Runs when a value is pressed, with its index, its row of data and the key of its series",
+    format:
+      "Writes a value as text, unless its series has its own format; default compact notation, such as 12K",
+  },
   spoken: {
     "A person moves to another point with the keys": {
       says: { holds: "The point and its values" },

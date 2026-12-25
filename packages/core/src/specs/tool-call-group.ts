@@ -27,6 +27,11 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the line is open and shows every call" },
   },
+  other: {
+    calls:
+      "The tool calls of the group, in order, each with an id, tool and status; a single one shows with no group line",
+    seconds: "How long the calls took together, in seconds, shown once all have ended",
+  },
   spoken: {
     "A call fails or is denied": {
       says: { holds: "The tool and its status, or how many calls failed and were denied" },

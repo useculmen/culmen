@@ -62,6 +62,14 @@ export default defineSpec({
       effect: "change",
     },
   },
+  other: {
+    locale:
+      "The locale of the month names and the text in the field, such as de-DE; default LocaleProvider's, then the browser's",
+    today:
+      "The date whose period is marked as the current one, such as 2026-10-20; default the browser's date",
+    presets: "Named periods listed beside the grid, each chosen with one press",
+    clearable: "Adds a button that clears the chosen period; default false",
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-date-picker culmen-period-picker"><input class="culmen-date-picker__input" type="text" id="input" autocomplete="off" spellcheck="false" aria-labelledby="label" aria-describedby="description error"><button class="culmen-button culmen-date-picker__trigger" type="button" aria-label="Choose month" aria-haspopup="dialog" aria-expanded="false" data-variant="ghost" data-size="sm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"></rect><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"></path></svg></button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

@@ -39,6 +39,17 @@ export default defineSpec({
     month: { type: "string", holds: "The first month the calendar shows, such as 2026-10" },
   },
   actions: { ...calendarActions, ...dateAction },
+  other: {
+    locale:
+      "The locale of the month and weekday names and the date format, such as de-DE; default LocaleProvider's, then the page's lang, then the browser's",
+    weekStartsOn: "The first day of the week, 0 for Sunday; default the locale's",
+    today:
+      "The date marked as today, such as 2026-10-20, also the starting month when nothing sets one; default the browser's date",
+    months: "How many months show side by side; default 1, or 2 in DateRangePicker",
+    presets: "Named dates listed beside the calendar, each chosen with one press",
+    monthMenus: "Adds menus that pick the month and year; default false",
+    clearable: "Adds a button that clears the chosen date; default false",
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-date-picker"><input class="culmen-date-picker__input" type="text" id="input" aria-labelledby="label" aria-describedby="description error"><button class="culmen-button culmen-date-picker__trigger" type="button" id="trigger" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false" data-variant="ghost" data-size="sm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"></rect><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"></path></svg></button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

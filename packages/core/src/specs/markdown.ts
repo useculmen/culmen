@@ -29,6 +29,15 @@ export default defineSpec({
     streaming: { type: "boolean", default: false },
   },
   data: { children: { type: "content", required: true, holds: "The text, written in Markdown" } },
+  other: {
+    highlight:
+      "Splits code into colored tokens by language; Culmen's highlighter by default, null for no colors",
+    mention: "Draws a mention; default its label",
+    citation: "Draws a citation; default its label in brackets",
+    code: "Draws a code block in place of the plain one",
+    math: 'Loads the math renderer, such as () => import("temml"); without it math stays as written',
+    diagram: "Loads the library that draws Mermaid diagrams; without it they stay as code",
+  },
   markup: {
     html: '<div class="culmen-prose culmen-markdown"></div>',
     slots: { children: ".culmen-markdown" },

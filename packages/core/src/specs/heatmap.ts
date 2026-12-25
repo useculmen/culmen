@@ -58,6 +58,9 @@ export default defineSpec({
     min: { type: "number", holds: "The number of the first step. The lowest value when left out" },
     max: { type: "number", holds: "The number of the last step. The highest value when left out" },
   },
+  other: {
+    format: "Intl.NumberFormat options for how the values are written, such as a currency",
+  },
   markup: {
     html: `<div class="culmen-heatmap"><div class="culmen-heatmap__scroll" role="region" tabindex="0" aria-labelledby="caption"><table class="culmen-heatmap__table"><caption class="culmen-heatmap__caption" id="caption"><span class="culmen-heatmap__title">Calls by day and hour</span></caption><thead><tr><td class="culmen-heatmap__axis"></td>${column("09:00")}${column("12:00")}${column("15:00")}</tr></thead><tbody>${row("Monday", cell(1, "2") + cell(4, "14") + cell(2, "8"))}${row("Tuesday", cell(1, "5") + cell(5, "22") + '<td class="culmen-heatmap__cell"></td>')}</tbody></table></div><div class="culmen-heatmap__legend" aria-hidden="true"><span class="culmen-heatmap__end">2</span>${[1, 2, 3, 4, 5].map(step).join("")}<span class="culmen-heatmap__end">22</span></div></div>`,
     slots: {},

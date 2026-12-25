@@ -29,6 +29,12 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the source list is expanded" },
   },
+  other: {
+    sources: "The sources, listed in order; InlineCitation points at one by its id",
+    summary: "Text of the line that opens the list, Used {count} sources by default",
+    onToggle:
+      "Runs each time the native details element opens or closes, with its toggle event, before onOpenChange",
+  },
   markup: {
     html: `<details class="culmen-sources"><summary class="culmen-sources__summary"></summary><ol class="culmen-sources__list">${item("source-1", "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details", "The Details disclosure element", "developer.mozilla.org")}${item("source-2", "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/", "Disclosure pattern", "w3.org", "Enter activates the disclosure control and toggles the content.")}</ol></details>`,
     slots: { summary: ".culmen-sources__summary" },

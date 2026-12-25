@@ -22,6 +22,10 @@ export default defineSpec({
     name: { element: "span" },
   },
   props: {},
+  other: {
+    agents:
+      "Where each agent works now: the agent, the element it uses and whether it is running or waiting; an empty list draws nothing",
+  },
   spoken: {
     "An agent waits for the person": {
       says: "agentPresence.waiting",

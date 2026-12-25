@@ -55,6 +55,44 @@ export default defineSpec({
     },
     status: { type: ["open", "sending", "failed"], default: "open" },
   },
+  other: {
+    title:
+      "What the agent asks to do; it names the request and is announced when it appears or changes",
+    action:
+      "Exactly what will run, such as a command, shown as code and passed to onApprove; with no action there is nothing to edit",
+    actionLanguage: "Language of the action, such as bash, which picks its syntax colors",
+    approveLabel:
+      "Text of the Allow button, Allow by default; not used with options, which bring their own",
+    denyLabel:
+      "Text of the Deny button, Deny by default; with options it is used only for the Deny added when none denies once",
+    undoLabel:
+      "Text of the line about undoing, in place of the one that undo gives; it also shows when undo is unknown",
+    outsideContent:
+      "Names of what the agent read from outside the app since the last prompt, listed only when the risk is high",
+    targetLabel:
+      "Text in place of the default line when targetStatus is outdated, missing or unknown",
+    reviseLabel:
+      "Text of the button that asks for changes, Request changes by default; not used with options",
+    alwaysAllowLabel:
+      "Text of the Always allow button, Always allow by default; not used with options",
+    neverAllowLabel:
+      "Text of the Never allow button, Never allow by default; not used with options",
+    rule: "In words, what a lasting choice covers, shown only while a button for one is offered",
+    options:
+      "The agent's own answers, which make the buttons in place of the usual ones; one that revises shows only with onRevise",
+    decision: "The answer the person gave, which words the line when status is failed",
+    onApprove:
+      "Runs when the person allows, with the action as it stands after any edit and the id of the option pressed; at high risk or an unknown target it takes a second press",
+    onDeny:
+      "Runs when the person denies, once or for good through an option, with the id of the option pressed",
+    onRevise:
+      "Adds the button that asks for changes and runs when it is pressed, with the id of the option",
+    onAlwaysAllow:
+      "Adds Always allow, offered only at low risk, and runs when it is pressed; with options, onApprove runs instead",
+    onNeverAllow: "Adds Never allow and runs when it is pressed; with options, onDeny runs instead",
+    onRetry:
+      "Adds Send again while status is failed, and runs when it is pressed so the app sends the same answer",
+  },
   spoken: {
     "The request appears or its title changes": {
       says: { holds: "The title" },

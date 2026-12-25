@@ -27,6 +27,32 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the app is loaded and shown" },
   },
+  other: {
+    html: "The HTML of the MCP app, from the MCP server; a new value closes the MCP app and loads the new one",
+    label: "Accessible name of the frame, such as what the MCP app is called",
+    host: "Name and version of your app, which the MCP app is told",
+    policy:
+      "The web domains the MCP app may load from or connect to; nothing from the network when left out",
+    sandbox:
+      "Address of a sandbox page on another origin that serves mcpAppSandbox, in place of the built-in one; an address on the page's own origin fails",
+    context:
+      "Host context the MCP app receives, merged over the theme, styles and locale that the frame fills in",
+    input:
+      "The arguments of the tool call; once sent with streaming off, later changes are not sent",
+    streaming: "Whether input is still being written, so the MCP app gets it as partial",
+    result: "The result of the tool call, sent to the MCP app when it arrives or changes",
+    cancelled: "Why the tool call was canceled, which tells the MCP app that it was",
+    onToolCall:
+      "Lets the MCP app call a tool: gets its name and arguments and returns the result; details.cancel() refuses",
+    onResourceRead:
+      "Lets the MCP app read a resource: gets its URI and returns the contents; details.cancel() refuses",
+    onLinkOpen:
+      "Lets the MCP app ask to open a web link: gets the address, and your code opens it; details.cancel() refuses",
+    onMessageSend:
+      "Lets the MCP app add a message from the person: gets its content blocks; details.cancel() refuses",
+    onModelContextChange:
+      "Lets the MCP app give the model context: gets content blocks or structured content; details.cancel() refuses",
+  },
   spoken: {
     "The app did not load": { says: "mcpAppFrame.failed", priority: "next", level: "brief" },
     "The app starts to load": { says: "mcpAppFrame.loading", priority: "next", level: "full" },

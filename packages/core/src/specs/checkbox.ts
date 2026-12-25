@@ -36,6 +36,10 @@ export default defineSpec({
     checked: { type: "boolean", holds: "Whether the checkbox is checked" },
   },
   actions: checkedAction,
+  other: {
+    indeterminate:
+      "Shows a dash for partly checked, such as when some of a group are; a press does not clear it, the app does",
+  },
   markup: {
     html: '<label class="culmen-checkbox"><input class="culmen-checkbox__input" type="checkbox" aria-invalid="false"><span class="culmen-checkbox__label"></span></label>',
     slots: { children: ".culmen-checkbox__label" },

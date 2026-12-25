@@ -54,6 +54,12 @@ export default defineSpec({
     },
     title: { type: "string", holds: "The heading, in place of the usual one" },
   },
+  other: {
+    onDecisionChange:
+      "Lets the person change a rule that has no setBy, and runs with its id and the decision picked; the app updates items",
+    onRemove:
+      "Adds a remove button to each rule that has no setBy and runs when it is pressed, with its id; the app updates items",
+  },
   markup: {
     html: `<section class="culmen-permission-rules" aria-labelledby="title"><p class="culmen-permission-rules__title" id="title" tabindex="-1">What the agent may do</p><ul class="culmen-permission-rules__list" role="list"><li class="culmen-permission-rules__item" data-decision="ask">${icon("pending", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Send email</span><span class="culmen-permission-rules__detail" id="mail-detail">To people outside the company</span><div class="culmen-native-select culmen-permission-rules__decision" data-size="sm"><select class="culmen-native-select__input" aria-label="Send email" aria-describedby="mail-detail">${choices}</select></div><button aria-label="Remove the rule: Send email" aria-describedby="mail-detail" type="button" class="culmen-button culmen-icon-button culmen-permission-rules__remove" data-variant="ghost" data-size="sm"><span class="culmen-button__label">${icon("close")}</span></button></li><li class="culmen-permission-rules__item" data-decision="deny">${icon("rejection", " culmen-permission-rules__icon")}<span class="culmen-permission-rules__rule">Delete invoices</span><span class="culmen-permission-rules__detail" id="delete-detail">Set by Finance</span><span class="culmen-permission-rules__fixed">Never</span></li></ul></section>`,
     slots: {},

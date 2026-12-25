@@ -61,6 +61,9 @@ export default defineSpec({
     value: { type: "string | null", holds: "The value of the current scope" },
   },
   needsApp: true,
+  other: {
+    onCreate: "Runs when the create row at the end of the list is chosen; adds that row",
+  },
   markup: {
     html: '<button class="culmen-scope-switcher" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="culmen-scope-switcher__label">Organization:</span><span class="culmen-avatar culmen-scope-switcher__logo" data-size="sm" aria-hidden="true"><span class="culmen-avatar__fallback">AI</span></span><span class="culmen-scope-switcher__text"><span class="culmen-scope-switcher__name">Acme Inc</span><span class="culmen-scope-switcher__description">Enterprise</span></span></button>',
     slots: {},

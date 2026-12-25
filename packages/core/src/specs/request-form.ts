@@ -79,6 +79,10 @@ export default defineSpec({
     submitLabel: { type: "string", holds: "The text of the button that sends the answer" },
     skipLabel: { type: "string", holds: "The text of the button that skips the form" },
   },
+  other: {
+    onAnswer: "Runs on Submit once every field passes its checks, with the values by field name",
+    onSkip: "Adds the Skip button and runs when it is pressed, without checking the fields",
+  },
   markup: {
     html: `<form class="culmen-request-form" novalidate><fieldset class="culmen-request-form__group"><legend class="culmen-request-form__title">Where should I deploy the preview?</legend><p class="culmen-request-form__detail">I need these before I can start the deploy.</p><div class="culmen-request-form__fields"><div class="culmen-field" data-required><label class="culmen-field__label" id="name-label" for="name-control">Name</label><input class="culmen-text-field" data-size="md" name="field-0" type="text" id="name-control" aria-labelledby="name-label" aria-describedby="name-description" required><p class="culmen-field__description" id="name-description">Shows in the address.</p></div><fieldset class="culmen-radio-group" role="radiogroup" aria-labelledby="region-label" aria-orientation="vertical" aria-required="true" data-orientation="vertical" data-required><legend class="culmen-radio-group__label" id="region-label">Region</legend><div class="culmen-radio-group__items">${radio("0", "Europe")}${radio("1", "United States")}</div></fieldset><div class="culmen-field"><label class="culmen-field__label" id="copies-label" for="copies-control">Copies</label><input class="culmen-text-field" data-size="md" name="field-2" type="number" step="1" id="copies-control" aria-labelledby="copies-label"></div><label class="culmen-checkbox"><input class="culmen-checkbox__input" name="field-3" type="checkbox" aria-invalid="false"><span class="culmen-checkbox__label">Fill it with sample data</span></label></div><div class="culmen-request-form__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
     slots: {},

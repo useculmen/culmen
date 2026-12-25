@@ -20,6 +20,12 @@ export default defineSpec({
     twoTone: { type: "boolean", default: false },
     animated: { type: "boolean", default: false },
   },
+  other: {
+    icon: "The drawing from @culmen/icons, or the name of one to load",
+    label: "What the icon means, for screen readers; without it the icon is hidden from them",
+    decorative:
+      "Says that the icon adds nothing to the text beside it, so screen readers skip it; give this or label",
+  },
   markup: {
     html: '<svg class="culmen-icon" aria-hidden="true"><use></use></svg>',
     slots: {},

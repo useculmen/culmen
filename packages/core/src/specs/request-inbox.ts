@@ -70,6 +70,10 @@ export default defineSpec({
   state: {
     value: { type: "string | null", holds: "The id of the open request" },
   },
+  other: {
+    connection:
+      "How the run log is connected, live by default; catching-up or offline shows a line once it has lasted a second",
+  },
   actions: {
     open: {
       summary: "Opens a request, so the person sees it",

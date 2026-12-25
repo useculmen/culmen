@@ -41,6 +41,9 @@ export default defineSpec({
     },
   },
   state: { value: { type: "string", holds: "The id of the item that shows" } },
+  other: {
+    actions: "Draws more controls for the item that is shown",
+  },
   spoken: {
     "A person moves to another item": {
       says: { holds: "The name and the position" },

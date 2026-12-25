@@ -142,6 +142,24 @@ export default defineSpec({
       holds: "The width in rem of each column that has been resized",
     },
   },
+  other: {
+    getRowId:
+      "Returns a row's id, so selection and open rows stay with it; default its place in the data",
+    getSubRows: "Returns the rows under a row, to any depth, which a button on the row shows",
+    manual:
+      "Whether data is one page that the server already sorted and filtered, so the table does neither; set rowCount too",
+    rowCount: "The number of rows on the server, of a manual table, which sets the number of pages",
+    totals: "What the totals row shows, by column key, in place of the column's total",
+    filters: "Rules that a row must meet to show; a manual table leaves filtering to the server",
+    toolbar: "Controls above the table, such as a FilterBar",
+    bulkActions:
+      "Draws actions for the selected rows, shown while there are any, from their ids and whether every matching row is selected",
+    empty: 'Shown when there are no rows; default "No results."',
+    rowLabel: "Names a row in the labels of its controls; default the value of its first column",
+    rowDetail: "Draws the detail of a row, shown under it when a button on the row opens it",
+    rowExpandable:
+      "Whether a row has detail to open; default every row. With getSubRows alone, true also gives a button to a row whose rows are still to load",
+  },
   spoken: {
     "A person sorts, selects or changes the page, rows load, or a menu moves or resizes a column": {
       says: {

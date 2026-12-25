@@ -82,6 +82,35 @@ export default defineSpec({
       holds: "The messages that wait until the response is done, in order",
     },
   },
+  other: {
+    submitLabel: "Accessible name of the Send button, Send by default",
+    stopLabel:
+      "Accessible name of the Stop button that takes the place of Send while a response streams, Stop by default",
+    accept:
+      "File types that can be attached, as for a file input, such as image/*,.pdf; any file when left out",
+    maxFiles:
+      "Most files that can be attached at once; files past it are rejected, with no limit when left out",
+    maxFileSize:
+      "Largest file that can be attached, in bytes; a larger one is rejected, with no limit when left out",
+    attachLabel: "Accessible name of the button that picks files, Attach files by default",
+    removeFileLabel:
+      "Gets a file name and returns the accessible name of its remove button, Remove {name} by default",
+    optionsLabel: "Accessible name of the list of commands and mentions, Options by default",
+    modelLabel: "Accessible name of the model picker, Model by default",
+    onModelChange:
+      "Runs when the person picks a model, with its value; details.cancel() keeps the one before",
+    onValueChange:
+      "Runs on each change of the text, also when sending empties it; details.cancel() refuses it",
+    onSubmit:
+      "Runs on send while no response streams, with the text and the files; the field and the files are then cleared",
+    onReject:
+      "Runs when files are turned away, with each file and whether its type, size or the count was the reason; the component also says so itself",
+    onStop: "Runs when the person presses Stop while a response streams",
+    onQueue:
+      "Runs when the person sends a message to wait while a response streams; the app adds it to queue",
+    onRemoveQueued:
+      "Runs when the person takes a waiting message back, with its id; the app removes it from queue",
+  },
   needsApp: true,
   spoken: {
     "Files are not accepted": {

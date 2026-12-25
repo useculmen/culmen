@@ -51,6 +51,14 @@ export default defineSpec({
       holds: "The reactions, in order",
     },
   },
+  other: {
+    choices:
+      "The emoji offered by the add button, each with a name, in place of the seven built-in ones",
+    anyEmoji:
+      "Adds a last choice that opens all emoji; a function loads them, such as in another language",
+    onReact:
+      "Runs when the person adds or removes a reaction, with the emoji and whether they now react; without it reactions are only shown",
+  },
   needsApp: true,
   markup: {
     html: `<div class="culmen-reactions" role="group" aria-label="Reactions">${reaction("👍", "OK, 3: You, Ada Reyes, and Ben Ito", true, "3")}${reaction("👀", "Seen, 1: Docs assistant", false)}<button class="culmen-button culmen-icon-button culmen-reactions__add" type="button" aria-label="Add a reaction" aria-expanded="false" data-variant="ghost" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#emoji-add"></use></svg></span></button></div>`,

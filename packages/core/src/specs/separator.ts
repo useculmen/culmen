@@ -12,6 +12,9 @@ export default defineSpec({
     orientation: { type: ["horizontal", "vertical"], default: "horizontal" },
   },
   data: {},
+  other: {
+    decorative: "Hides the line from screen readers, for a line that only looks; default false",
+  },
   markup: {
     html: '<div class="culmen-separator" role="separator"></div>',
     slots: {},

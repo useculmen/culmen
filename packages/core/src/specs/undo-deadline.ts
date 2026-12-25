@@ -55,6 +55,13 @@ export default defineSpec({
     },
     label: { type: "string", holds: "The text of the button, in place of Undo" },
   },
+  other: {
+    now: "Returns the current time in milliseconds, Date.now by default; pass the server's so a wrong device clock does not matter",
+    onUndo:
+      "Runs when the person presses Undo before the deadline, with the ids of the items still open, or none without items",
+    onExtend:
+      "Adds More time and runs when it is pressed before the deadline, with the ids of the items still open, or none without items",
+  },
   spoken: {
     "The action is being undone, is undone or could not be undone": {
       says: { holds: "The whole line" },

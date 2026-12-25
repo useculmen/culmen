@@ -35,6 +35,13 @@ export default defineSpec({
     edited: { type: "boolean", holds: "Whether it was changed later" },
     children: { type: "components", holds: "What it says" },
   },
+  other: {
+    replies: "Number of replies in its thread, not shown when 0 or left out",
+    onOpenReplies: "Makes the reply count a button and runs when it is pressed",
+    status: "sending or failed, said under the message; left out once it has arrived",
+    error: "Why it failed, shown in place of Not sent while status is failed",
+    onRetry: "Adds Try again to a failed message and runs when it is pressed",
+  },
   markup: {
     html: '<article class="culmen-message"><span class="culmen-message__author"></span><div class="culmen-message__content"></div></article>',
     slots: { author: ".culmen-message__author", children: ".culmen-message__content" },

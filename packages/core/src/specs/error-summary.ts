@@ -22,6 +22,12 @@ export default defineSpec({
     link: { element: "a" },
   },
   props: {},
+  other: {
+    title: 'The heading of the summary; default "There is a problem"',
+    errors:
+      "The problems, each with a message and, to make it a link that focuses the field, the field's id",
+    autoFocus: "Whether the summary takes focus when it first shows; default true",
+  },
   markup: {
     html: `<div class="culmen-error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title"><svg class="culmen-icon culmen-error-summary__icon" data-size="md" aria-hidden="true"><use href="#${errorIcon.name}"></use></svg><h2 class="culmen-error-summary__title" id="error-summary-title"></h2><ul class="culmen-error-summary__list">${item("email", "Enter an email address, like name@example.com")}${item("start", "Enter a start time")}<li class="culmen-error-summary__item">Your session ran out, so sign in again</li></ul></div>`,
     slots: { title: ".culmen-error-summary__title" },

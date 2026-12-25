@@ -38,6 +38,9 @@ export default defineSpec({
     value: { type: "string", holds: "The text in the field" },
   },
   actions: textAction,
+  other: {
+    submitShortcut: '"mod+enter" submits the form with Ctrl or Command and Enter',
+  },
   spoken: {
     "Few characters are left, or there are too many": {
       says: { holds: "How many characters are left or over" },

@@ -26,6 +26,10 @@ export default defineSpec({
     value: { type: "number", holds: "The slider value" },
   },
   actions: numberAction,
+  other: {
+    format: "Intl.NumberFormat options for how the value is written, such as a currency",
+    locale: "The locale that writes the number, such as de-DE; default LocaleProvider's",
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-slider"><input class="culmen-slider__input" type="range" id="input" aria-labelledby="label" aria-describedby="description error"><output class="culmen-slider__value" for="input"></output></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

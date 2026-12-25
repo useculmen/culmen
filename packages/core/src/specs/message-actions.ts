@@ -36,6 +36,17 @@ export default defineSpec({
       holds: "The text that Copy puts on the clipboard. Without it there is no Copy",
     },
   },
+  other: {
+    onRetry: "Adds the Retry button and runs when it is pressed, to ask for another response",
+    onFeedback:
+      "Adds the two rating buttons and runs with like or dislike, or null when the person takes the rating back; set liked or disliked to show it",
+    actions: "The app's own buttons after the others, each with an icon, a label and onSelect",
+    copyLabel: "Accessible name of the Copy button, Copy by default",
+    copiedLabel: "What is said once the text has been copied, Copied by default",
+    retryLabel: "Accessible name of the Retry button, Retry by default",
+    likeLabel: "Accessible name of the like button, Helpful by default",
+    dislikeLabel: "Accessible name of the dislike button, Not helpful by default",
+  },
   needsApp: true,
   spoken: {
     "The message is copied": { says: "messageActions.copied", priority: "next", level: "quiet" },

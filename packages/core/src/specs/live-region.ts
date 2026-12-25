@@ -16,6 +16,12 @@ export default defineSpec({
   props: {
     politeness: { type: ["polite", "assertive"], default: "polite" },
   },
+  other: {
+    topic:
+      "What the text is about: newer text on the same topic replaces text still waiting to be read",
+    level:
+      'How much detail the person must want to hear it: "quiet" is always read, "brief", the default, unless the level is quiet, "full" only at the full level',
+  },
   spoken: {
     "The text changes": {
       says: { holds: "The text, before other messages when `politeness` is `assertive`" },

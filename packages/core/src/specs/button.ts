@@ -22,6 +22,9 @@ export default defineSpec({
     endIcon: { ...iconChoice, holds: "An icon after the label, for a menu or a next step" },
   },
   actions: pressAction,
+  other: {
+    onClick: "Runs on each press, with the click event; a loading button ignores presses",
+  },
   markup: {
     html: '<button class="culmen-button"><span class="culmen-button__label"></span></button>',
     slots: { children: ".culmen-button__label" },

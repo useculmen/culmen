@@ -57,6 +57,10 @@ export default defineSpec({
       effect: "change",
     },
   },
+  other: {
+    hourCycle: "Whether hours run to 12 or to 24; default the locale's",
+    locale: "The locale that writes the time, such as de-DE; default LocaleProvider's",
+  },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-time-field" role="group" id="input" aria-labelledby="label" aria-describedby="description error">${segment("hour", "hour", 1, 12)}${literal(":")}${segment("minute", "minute", 0, 59)}${literal(" ")}${segment("dayPeriod", "AM/PM", 0, 1)}</div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
     slots: {

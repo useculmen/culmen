@@ -51,6 +51,9 @@ export default defineSpec({
   state: {
     expanded: { type: "boolean", holds: "Whether folded output is open" },
   },
+  other: {
+    jumpLabel: 'The name of the button that scrolls to the end; default "Jump to the end"',
+  },
   markup: {
     html: '<figure class="culmen-terminal-output"><figcaption class="culmen-terminal-output__header"><span class="culmen-terminal-output__command"></span><span class="culmen-terminal-output__status"></span></figcaption><pre class="culmen-terminal-output__pre" tabindex="0"><code class="culmen-terminal-output__code"></code></pre><button class="culmen-button culmen-icon-button culmen-terminal-output__jump" type="button" aria-label="Jump to the end" data-variant="outline" data-size="sm"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#arrow-down"></use></svg></span></button><button class="culmen-button culmen-code-block__fold" type="button" data-variant="ghost" data-size="sm" aria-expanded="false"><span class="culmen-button__label"></span></button></figure>',
     slots: {

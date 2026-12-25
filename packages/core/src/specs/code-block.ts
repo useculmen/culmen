@@ -54,6 +54,12 @@ export default defineSpec({
   state: {
     expanded: { type: "boolean", holds: "Whether folded code is open" },
   },
+  other: {
+    copyLabel: 'The name of the copy button; default "Copy"',
+    copiedLabel: 'What screen readers hear after a copy succeeds; default "Copied"',
+    highlight:
+      "Splits code into colored tokens by language; Culmen's highlighter by default, null for no colors",
+  },
   spoken: {
     "The code is copied": { says: "codeBlock.copied", priority: "next", level: "quiet" },
     "The browser refuses to copy": { says: "copyButton.failed", priority: "now", level: "quiet" },

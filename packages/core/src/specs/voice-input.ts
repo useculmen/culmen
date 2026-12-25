@@ -29,6 +29,12 @@ export default defineSpec({
   data: {
     maxDuration: { type: "number", holds: "The seconds after which recording stops by itself" },
   },
+  other: {
+    onRecord:
+      "Runs when a recording is stopped, with the sound and its length in seconds; a returned promise shows Writing it down until it is done",
+    onListen:
+      "Runs when recording starts, with the sound in pieces; resolving ends the recording, and the signal aborts on discard",
+  },
   spoken: {
     "The recording starts, ends or fails": {
       says: { holds: "The status line" },

@@ -14,6 +14,9 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg"], default: "md" },
   },
+  other: {
+    label: "What is loading, not shown, and read to screen readers after a short delay",
+  },
   spoken: {
     "It has been on the page long enough to be seen": {
       says: { holds: "The label" },

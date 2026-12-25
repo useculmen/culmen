@@ -28,6 +28,9 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the dialog is open" },
   },
+  other: {
+    closeLabel: 'The name of the close button; default "Close"',
+  },
   markup: {
     html: '<div class="culmen-dialog" id="dialog" role="dialog" popover="manual" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 class="culmen-dialog__title" id="dialog-title"></h2><p class="culmen-dialog__description" id="dialog-description"></p><div class="culmen-dialog__body"></div><div class="culmen-dialog__actions"></div><button class="culmen-button culmen-icon-button culmen-dialog__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div>',
     slots: { title: ".culmen-dialog__title", description: ".culmen-dialog__description" },

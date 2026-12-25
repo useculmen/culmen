@@ -92,6 +92,22 @@ export default defineSpec({
     collapsedGroups: { type: "readonly string[]", holds: "The keys of the groups that are closed" },
   },
   actions: { sort, filter, editCells },
+  other: {
+    source:
+      "Where the rows come from: query answers a page for the sort, filters and grouping, and cells can be edited only with commit",
+    columns: "The columns, in order, each with its key, header and how it shows, sorts and edits",
+    groupBy: "The key of the column whose values group the rows",
+    staged: "Changes an agent wants to make, shown in their cells for the person to keep or undo",
+    isOutline: "Draws the rows as a tree, from the outline that the source gives each row",
+    empty: 'Shown when there are no rows; default "No results."',
+    onCellsChange:
+      "Runs with the old and new values when cells are edited, pasted, filled, undone or redone, before they are saved; cancel the details to refuse",
+    surface: "The name of this grid in references; needed by references and onRefer",
+    references:
+      "The registry the grid joins under surface, so that a reference can be checked and shown",
+    onRefer:
+      "Runs with a reference to the chosen cells or rows; adds the controls that make one, and needs surface",
+  },
   references: {
     cells: {
       holds: "The selected cells, by row id and column key",

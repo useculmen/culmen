@@ -43,6 +43,11 @@ export default defineSpec({
     open: { type: "boolean", holds: "Whether the drawer is open" },
     expanded: { type: "boolean", holds: "Whether the drawer covers the whole screen" },
   },
+  other: {
+    actions: "Icon buttons in the header; more than one can collapse into a More menu",
+    expandable: "Adds a button that switches the drawer to full size and back",
+    closeLabel: 'The name of the close button; default "Close"',
+  },
   markup: {
     html: '<div class="culmen-drawer" id="drawer" role="dialog" popover="manual" aria-labelledby="drawer-title" aria-describedby="drawer-description"><div class="culmen-drawer__header"><div class="culmen-drawer__bar"><div class="culmen-drawer__heading"><h2 class="culmen-drawer__title" id="drawer-title"></h2><p class="culmen-drawer__description" id="drawer-description"></p></div><button class="culmen-button culmen-icon-button culmen-drawer__dismiss" type="button" data-variant="ghost" data-size="sm" aria-label="Close"><span class="culmen-button__label"><svg class="culmen-icon" data-size="sm" aria-hidden="true"><use href="#close"></use></svg></span></button></div></div><div class="culmen-drawer__body"></div><div class="culmen-drawer__footer"></div></div>',
     slots: { title: ".culmen-drawer__title", description: ".culmen-drawer__description" },

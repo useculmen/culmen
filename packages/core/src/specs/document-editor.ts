@@ -64,6 +64,23 @@ export default defineSpec({
     readOnly: { type: "boolean", holds: "Whether the text cannot be edited" },
   },
   needsApp: true,
+  other: {
+    changes: "Changes an agent wants to make, shown in the text for the person to keep or undo",
+    resolveImage:
+      "Returns the address to load an image from, or null to show only its label; without it no image loads",
+    uploadImage:
+      "Stores an image file that a person chooses, pastes or drops and returns its address; without it images are added by address only",
+    onKeep:
+      "Runs with the ids of the changes put into the document; the app takes them out of changes",
+    onUndo: "Runs with the ids of the changes a person refuses; the app takes them out of changes",
+    comments:
+      "The comments whose passages are marked in the text; the editor does not show their words",
+    onComment:
+      "Runs with the selected passage, or the paragraph at the cursor; adds the Comment button",
+    onCommentPress: "Runs with the id of the comment whose marked words are pressed",
+    onCommentsChange:
+      "Runs with every comment when edits move or change their passages, for the app to save with the document",
+  },
   spoken: {
     "The person moves to another change, or it can only be undone": {
       says: { holds: "The position of the change, its label, its agent and any problem" },

@@ -16,6 +16,10 @@ export default defineSpec({
     image: { element: "img" },
   },
   props: {},
+  other: {
+    name: "The file name, whose extension picks the icon",
+    src: "The image to show, as an address or a Blob; without one, or when it does not load, the file type's icon shows",
+  },
   markup: {
     html: '<span class="culmen-file-preview" aria-hidden="true"><svg class="culmen-icon" data-size="lg" aria-hidden="true"><use href="#file-type-pdf"></use></svg></span>',
     slots: {},

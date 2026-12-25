@@ -33,6 +33,9 @@ export default defineSpec({
     type: { type: ["default", "success", "error", "warning", "info"], default: "default" },
     expanded: { type: "boolean", default: false },
   },
+  other: {
+    closeLabel: 'The name of the close button of each toast; default "Dismiss"',
+  },
   spoken: {
     "A toast shows or changes": {
       says: { holds: "Its title and description" },

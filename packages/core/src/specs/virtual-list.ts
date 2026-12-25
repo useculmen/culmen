@@ -22,6 +22,16 @@ export default defineSpec({
   props: {
     startAt: { type: ["start", "end"], default: "start" },
   },
+  other: {
+    items: "All the items, of which only the rows near the view are drawn",
+    itemKey: "Returns an id that stays with an item when the list changes",
+    estimateSize: "The height in pixels a row is taken to have until it is measured; default 40",
+    overscan: "How many rows are drawn past each edge of the view; default 4",
+    onStartReached:
+      "Runs when the first row is drawn, also at first, once for each number of items; load earlier items here",
+    onEndReached:
+      "Runs when the last row is drawn, also at first, once for each number of items; load later items here",
+  },
   markup: {
     html: '<div class="culmen-virtual-list" role="list" tabindex="0"><div class="culmen-virtual-list__content" role="presentation"></div></div>',
     slots: {},

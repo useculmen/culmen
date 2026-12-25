@@ -13,6 +13,10 @@ export default defineSpec({
     main: { element: "main" },
   },
   props: {},
+  other: {
+    mainId: 'The id of AppShell.Main, which the skip link moves focus to; default "main"',
+    skipLabel: 'The text of the link that skips to the main content; default "Skip to content"',
+  },
   markup: {
     html: '<div class="culmen-app-shell"><a class="culmen-app-shell__skip" href="#main">Skip to content</a><header class="culmen-app-shell__header">Culmen</header><main class="culmen-app-shell__main" id="main" tabindex="-1">Dashboard</main></div>',
     slots: {},

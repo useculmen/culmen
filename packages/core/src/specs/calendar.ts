@@ -39,6 +39,9 @@ export default defineSpec({
     },
     month: { type: "string", holds: 'The first month shown, such as "2026-10"' },
   },
+  other: {
+    monthMenus: "Adds menus that pick the month and year; default false",
+  },
   markup: {
     html: `<div class="culmen-calendar"><div class="culmen-calendar__header"><button class="culmen-button culmen-calendar__previous" type="button" aria-label="Previous month" data-variant="ghost" data-size="sm"><svg class="culmen-icon culmen-calendar__icon" data-size="md" aria-hidden="true"><use href="#chevron-left"></use></svg></button><h2 class="culmen-calendar__heading" aria-live="polite"></h2><button class="culmen-button culmen-calendar__next" type="button" aria-label="Next month" data-variant="ghost" data-size="sm"><svg class="culmen-icon culmen-calendar__icon" data-size="md" aria-hidden="true"><use href="#chevron-right"></use></svg></button></div><div class="culmen-calendar__months"><table class="culmen-calendar__grid" role="grid"><thead><tr role="row">${weekday.repeat(7)}</tr></thead><tbody><tr role="row">${day.repeat(7)}</tr></tbody></table></div></div>`,
     slots: { heading: ".culmen-calendar__heading" },

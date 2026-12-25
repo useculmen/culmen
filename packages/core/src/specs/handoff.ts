@@ -43,6 +43,11 @@ export default defineSpec({
     note: { type: "string", holds: "What came back with the work, once it is done" },
     status: { type: "option", options: handoffStatuses, holds: "How far the handoff is" },
   },
+  other: {
+    defaultStatus: "Status to start from when status is left out, waiting by default",
+    onStatusChange:
+      "Runs on Take over, Give back and Decline with the new status, and on Give back the note in details.note; details.cancel() refuses it",
+  },
   spoken: {
     "The handoff is taken over, given back or declined": {
       says: { holds: "The status line" },

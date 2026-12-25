@@ -137,6 +137,10 @@ export default defineSpec({
     view: { type: "string | null", holds: "The view shown" },
     open: { type: "boolean", holds: "Whether the panel shows" },
   },
+  other: {
+    onAction:
+      "Runs when the person picks one of actions, with its value and the id, version and view shown",
+  },
   actions: {
     show: {
       summary: "Shows an artifact, so the person sees it",

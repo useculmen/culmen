@@ -136,6 +136,13 @@ export default defineSpec({
       effect: "change",
     },
   },
+  other: {
+    onAdd:
+      "Runs with a new comment's body and, on a passage, its start, end and quote; adds the commenting controls. The app adds it to items, or cancels the details to keep the draft",
+    onResolve: "Runs with the comment's id when Resolve is pressed; adds that button",
+    onReopen:
+      "Runs with the comment's id when Reopen is pressed; adds that button to resolved comments",
+  },
   spoken: {
     "A comment is not saved": {
       says: "annotations.failed",

@@ -63,6 +63,15 @@ export default defineSpec({
     submitLabel: { type: "string", holds: "The text of the button that sends the answer" },
     skipLabel: { type: "string", holds: "The text of the button that skips the question" },
   },
+  other: {
+    name: "Name of the options in the form data, answer by default",
+    otherLabel: "Text of the option for an answer of the person's own, Other by default",
+    otherAnswerLabel: "Accessible name of the field for that answer, Your answer by default",
+    noteLabel: "Label of the note field, Add a note by default",
+    onAnswer:
+      "Runs on Submit with the chosen values, and the typed answer and note when there are any",
+    onSkip: "Adds the Skip button and runs when it is pressed",
+  },
   markup: {
     html: `<form class="culmen-question"><fieldset class="culmen-question__group"><legend class="culmen-question__prompt"></legend><div class="culmen-question__options">${option(1, "postgres", "Postgres", "Already runs in staging")}${option(2, "sqlite", "SQLite", "No server to manage")}${option(3, "later", "Decide later", "Keep the in-memory store for now")}<label class="culmen-question__option" data-other>${input("", 4)}<span class="culmen-question__label">Other</span>${hint(4)}</label><input class="culmen-text-field culmen-question__other" type="text" name="answer-other" pattern=".*\\S.*" aria-label="Your answer"></div><label class="culmen-question__note"><span class="culmen-question__note-label">Add a note</span><textarea class="culmen-text-area culmen-question__note-input" name="answer-note" rows="2"></textarea></label><div class="culmen-question__actions">${button("submit", "submit", "solid", "Submit")}${button("skip", "button", "ghost", "Skip")}</div></fieldset></form>`,
     slots: { prompt: ".culmen-question__prompt" },

@@ -57,6 +57,12 @@ export default defineSpec({
       effect: "read",
     },
   },
+  other: {
+    form: "The id of the form the field belongs to, when it is outside it",
+    readonly: "Whether the value can be read and copied but not changed",
+    autoComplete: 'What the browser may fill in, "current-password" by default',
+    readOnly: "Whether the value can be read and copied but not changed",
+  },
   markup: {
     html: `<div class="culmen-field"><label class="culmen-field__label" id="label" for="input"></label><div class="culmen-password-field"><input class="culmen-password-field__input" type="password" id="input" aria-labelledby="label" aria-describedby="description error"><button class="culmen-password-field__toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="input">${toggleIcon("visible")}${toggleIcon("hidden")}</button></div><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>`,
     slots: {

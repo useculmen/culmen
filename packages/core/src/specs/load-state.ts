@@ -23,6 +23,20 @@ export default defineSpec({
     updating: { element: "p" },
   },
   props: {},
+  other: {
+    status: "Where the load stands: running, failed or done",
+    empty:
+      "Whether there is nothing to show yet; content already there stays during a reload or after a failure",
+    filtered:
+      'Whether a search or filter is on, so an empty result says "Nothing matches" instead of showing emptyState',
+    label: "The name of what loads, used in messages such as what did not load",
+    emptyState: "Shown when the load is done with nothing and filtered is not set",
+    placeholder: "Shown during a load while there is nothing yet; default a spinner",
+    onRetry: "Runs when Try again is pressed; adds that button after a failure",
+    onClear: "Runs when Clear is pressed; adds that button when filtered results are empty",
+    loadedAt: "When the content was last loaded, shown when a failed reload leaves it out of date",
+    headingLevel: "The heading level of the failed and no match messages; default 3",
+  },
   spoken: {
     "The load fails with nothing to show": {
       says: "loadState.failed",

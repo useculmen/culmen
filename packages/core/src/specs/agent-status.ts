@@ -18,6 +18,10 @@ export default defineSpec({
   props: {
     status: { type: runStatuses, default: "idle" },
   },
+  other: {
+    label:
+      "Text shown and announced in place of the default word for the status, such as Idle or Working",
+  },
   spoken: {
     "The agent waits, finishes or fails": {
       says: { holds: "The label" },

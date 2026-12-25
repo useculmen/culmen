@@ -146,6 +146,16 @@ export default defineSpec({
   state: {
     shown: { type: "number", holds: "The version under review. The newest at first" },
   },
+  other: {
+    onAnswer:
+      "Runs when the person approves, asks for changes or rejects, with the version, the decision and any note, option and comment ids; without it there is no way to answer",
+    onAdd:
+      "Adds the comment buttons and runs with a new comment, its version and its step, if it has one",
+    onResolve: "Adds Resolve to each open comment and runs with its id",
+    onReopen: "Adds Reopen to each resolved comment and runs with its id",
+    onRetry:
+      "Adds Send again while status is failed, in place of the answer buttons, and runs when it is pressed",
+  },
   actions: {
     comment: {
       summary: "Adds a comment on a step or on the whole plan. Only a person can answer the plan",

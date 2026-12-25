@@ -53,6 +53,11 @@ export default defineSpec({
     tone: { type: "number", holds: "The skin tone, from 0 for none to 5 for dark" },
   },
   needsApp: true,
+  other: {
+    icon: "The icon of the button that opens the picker, in place of the default one",
+    load: "Loads the emoji groups when the picker is first needed; default the English list",
+    onSelect: "Runs with the chosen emoji, in the chosen skin tone, and the picker closes",
+  },
   spoken: {
     "A search finds nothing": {
       says: { holds: "That nothing was found" },

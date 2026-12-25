@@ -36,6 +36,10 @@ export default defineSpec({
     value: { type: "readonly [number, number]", holds: "The start and end of the selected range" },
   },
   actions: numberAction,
+  other: {
+    format: "Intl.NumberFormat options for how the values are written, such as a currency",
+    locale: "The locale that writes the number, such as de-DE; default LocaleProvider's",
+  },
   markup: {
     html: `<fieldset class="culmen-range-slider" aria-labelledby="label" aria-describedby="description error"><legend class="culmen-range-slider__label" id="label"></legend><p class="culmen-range-slider__description" id="description"></p><div class="culmen-range-slider__control"><div class="culmen-range-slider__track">${thumb("Minimum")}${thumb("Maximum")}</div><output class="culmen-range-slider__value"></output></div><p class="culmen-range-slider__error" id="error"></p></fieldset>`,
     slots: {

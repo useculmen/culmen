@@ -211,6 +211,10 @@ export default defineSpec({
     },
     tool: { type: "WhiteboardTool", holds: "The tool that the next press on the board uses" },
   },
+  other: {
+    kinds:
+      "The app's own kinds of objects. Each has a name, a size, a component that draws the object, and an icon for its tool",
+  },
   markup: {
     html: `<div class="culmen-whiteboard" role="group" aria-label="Release retrospective"><span class="culmen-whiteboard__hint" id="whiteboard-hint">Arrow keys go to other objects. Space selects one and Enter edits it. Alt and an arrow key moves it, and Delete removes it.</span><div class="culmen-whiteboard__tools" role="group" aria-label="Tools">${tools}</div><div class="culmen-whiteboard__surface" data-tool="select"><div class="culmen-whiteboard__pane"><div class="culmen-whiteboard__world" style="transform:translate(72px,48px)"><div class="culmen-whiteboard__objects" role="listbox" aria-multiselectable="true" aria-label="Objects" aria-describedby="whiteboard-hint">${objects}</div></div></div><svg class="culmen-whiteboard__guides" aria-hidden="true"><path class="culmen-whiteboard__guide" d=""></path><path class="culmen-whiteboard__new-line" d=""></path></svg><div class="culmen-whiteboard__new" aria-hidden="true" style="display:none"></div><div class="culmen-whiteboard__lasso" aria-hidden="true" style="display:none"></div></div><div class="culmen-whiteboard__controls" role="group" aria-label="Board controls">${controls}</div></div>`,
     slots: {},

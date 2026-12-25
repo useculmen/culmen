@@ -26,6 +26,13 @@ export default defineSpec({
   state: {
     open: { type: "boolean", holds: "Whether the call's details are expanded" },
   },
+  other: {
+    tool: "Name of the tool, shown and announced with the status",
+    statusLabel:
+      "Text in place of the default word for the status; with it, the status of a done call shows too",
+    onToggle:
+      "Runs each time the native details element opens or closes, with its toggle event, before onOpenChange",
+  },
   spoken: {
     "The call waits for approval, fails or is denied": {
       says: { holds: "The tool and its status" },

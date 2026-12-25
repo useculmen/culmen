@@ -42,6 +42,11 @@ export default defineSpec({
   state: {
     value: { type: "string | null", holds: "The value of the selected tab" },
   },
+  other: {
+    onItemClose:
+      "Runs with the value of a closable tab when it is closed; the app removes its item",
+    onClose: "Runs when the tab is closed; makes the tab closable, and the app removes it",
+  },
   markup: {
     html: '<div class="culmen-tabs"><div class="culmen-tabs__list" role="tablist" aria-label="Settings"><button class="culmen-tabs__tab" role="tab" type="button" id="account-tab" aria-controls="account-panel" aria-selected="true" tabindex="0" data-selected>Account</button><button class="culmen-tabs__tab" role="tab" type="button" id="password-tab" aria-selected="false" tabindex="-1">Password</button><button class="culmen-tabs__tab" role="tab" type="button" id="billing-tab" aria-selected="false" aria-disabled="true" tabindex="-1" data-disabled>Billing</button></div><div class="culmen-tabs__panel" role="tabpanel" id="account-panel" aria-labelledby="account-tab" tabindex="0" data-selected>Manage your profile.</div></div>',
     slots: {},

@@ -31,6 +31,9 @@ export default defineSpec({
       holds: "The pairs",
     },
   },
+  other: {
+    term: "The name of the item, shown beside or above its details",
+  },
   markup: {
     html: `<dl class="culmen-description-list">${item("Owner", "Ada Okafor")}${item("Team", "Platform")}${item("Due", "October 22, 2026")}</dl>`,
     slots: {},

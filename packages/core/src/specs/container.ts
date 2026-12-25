@@ -10,6 +10,9 @@ export default defineSpec({
   props: {
     size: { type: ["sm", "md", "lg", "xl", "full"], default: "lg" },
   },
+  other: {
+    as: 'The element to render; default "div"',
+  },
   markup: {
     html: '<div class="culmen-container"></div>',
     slots: { children: ".culmen-container" },

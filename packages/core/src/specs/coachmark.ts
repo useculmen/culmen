@@ -38,6 +38,9 @@ export default defineSpec({
     seen: { type: "boolean", holds: "Whether the person has closed the card, so no dot shows" },
   },
   needsApp: true,
+  other: {
+    side: 'The side of the target where the card opens; default "bottom"',
+  },
   markup: {
     html: '<span class="culmen-coachmark"><span class="culmen-coachmark__target"></span><button class="culmen-coachmark__trigger" type="button" aria-label="New: Export to a file" aria-haspopup="dialog" aria-expanded="false"><span class="culmen-coachmark__mark"></span></button></span>',
     slots: { children: ".culmen-coachmark__target" },

@@ -16,6 +16,9 @@ export default defineSpec({
     truncate: { type: "boolean", default: false },
   },
   data: { children: { type: "content", required: true, holds: "The text" } },
+  other: {
+    as: 'The element to render; default "span"',
+  },
   markup: {
     html: '<span class="culmen-text"></span>',
     slots: { children: ".culmen-text" },

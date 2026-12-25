@@ -31,6 +31,13 @@ export default defineSpec({
     description: { type: "content", holds: "What it means, or what to do" },
     actions: { type: "components", holds: "One or two small buttons that deal with it" },
   },
+  other: {
+    onClose:
+      "Runs when the close button is pressed; adds the button, and the app removes the alert",
+    closeLabel: 'The name of the close button; default "Dismiss"',
+    icon: "Replaces the icon of the variant, or false for no icon",
+    label: 'The name of the close button; default "Dismiss"',
+  },
   markup: {
     html: `<div class="culmen-alert"><svg class="culmen-icon culmen-alert__icon" data-size="md" aria-hidden="true"><use href="#${alertIcons.neutral.name}"></use></svg><div class="culmen-alert__title">Payment failed</div><div class="culmen-alert__description">Update your card to keep your plan.</div></div>`,
     slots: {},

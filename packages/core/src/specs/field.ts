@@ -22,6 +22,12 @@ export default defineSpec({
     disabled: { type: "boolean", default: false },
     invalid: { type: "boolean", default: false },
   },
+  other: {
+    label: "The visible label that names the control",
+    description: "Help text under the control, read with it",
+    error:
+      "The message under the control, read with it; set invalid too to mark the control as wrong",
+  },
   markup: {
     html: '<div class="culmen-field"><label class="culmen-field__label" id="label" for="control"></label><input id="control" aria-labelledby="label" aria-describedby="description error"><p class="culmen-field__description" id="description"></p><p class="culmen-field__error" id="error"></p></div>',
     slots: {

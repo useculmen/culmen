@@ -73,7 +73,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Searching by free text alone: use InputGroup with a search input",
-    "One field with a few options that switch the view: use ToggleGroup or Tabs",
+    "One field with a few options that switch the view: use SegmentedControl or Tabs",
     "Setting values that are saved: use a form",
   ],
 });

@@ -37,6 +37,10 @@ export default defineSpec({
       holds: "The steps, first to last",
     },
   },
+  other: {
+    format:
+      "Intl.NumberFormat options for how the value of each step is written, such as a currency",
+  },
   markup: {
     html: `<ol class="culmen-funnel" role="list" aria-label="Signup">${step("Visited", "12,000", 100)}${step("Signed up", "4,500", 37.5, "37.5%")}${step("Paid", "900", 7.5, "20%")}</ol>`,
     slots: {},

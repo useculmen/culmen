@@ -51,6 +51,15 @@ export default defineSpec({
   state: {
     control: { type: '"agent" | "person"', holds: "Who works on the screen" },
   },
+  other: {
+    onRetry: "Adds Try again while status is failed, and runs when it is pressed",
+    pointer:
+      "Where the agent points, from 0 to 1 across and down, shown only while the status is running and the person has not taken over",
+    tree: "What the screen shows, as roles, names, values and places, drawn as real controls over the picture for screen readers and the keyboard",
+    focused: "Id of the node in tree that has focus on the real screen",
+    onScreenInput:
+      "Runs with what the person presses, types, checks or focuses in the tree, for the app to send on to the screen",
+  },
   spoken: {
     "Control changes, or the session pauses, ends or fails": {
       says: { holds: "The status line" },

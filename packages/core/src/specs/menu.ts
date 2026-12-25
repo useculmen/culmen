@@ -30,6 +30,10 @@ export default defineSpec({
     side: { type: ["bottom", "top", "left", "right"], default: "bottom" },
     align: { type: ["start", "center", "end"], default: "start" },
   },
+  other: {
+    icon: "The icon before an item's label; on Sidebar.ItemMenu, the icon of its button in place of three dots",
+    items: "The actions in the menu, each with its id, label and onSelect",
+  },
   markup: {
     html: '<div class="culmen-menu" id="menu" role="menu" popover="manual"><div class="culmen-menu__item" role="menuitem" tabindex="-1"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" aria-disabled="true" data-disabled></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__group" role="group"><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="true" data-checked></div><div class="culmen-menu__item" role="menuitemradio" tabindex="-1" aria-checked="false" data-unchecked></div></div><div class="culmen-menu__separator" role="separator"></div><div class="culmen-menu__item culmen-menu__sub-trigger" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false"></div><div class="culmen-menu__item" role="menuitem" tabindex="-1" data-destructive></div></div>',
     slots: {},

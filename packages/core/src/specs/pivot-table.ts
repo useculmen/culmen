@@ -47,6 +47,12 @@ export default defineSpec({
     collapsedGroups: { type: "readonly string[]", holds: "The ids of the groups that are closed" },
   },
   actions: { arrange: pivotActions.arrange, sort: gridActions.sort },
+  other: {
+    source: "Where the numbers come from: query answers the cells for the layout and filters",
+    fields: "The fields a person can group by and summarize",
+    filters: "Rules that a row must meet to be counted",
+    empty: 'Shown when there are no rows; default "No results."',
+  },
   spoken: {
     "Some columns are left out": {
       says: "pivotTable.leftOut",
