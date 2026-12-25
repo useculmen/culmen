@@ -18,7 +18,7 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
       {spec.props.variant.type.map((variant) => (
         <Button key={variant} {...args} variant={variant}>
           {variant}
@@ -30,7 +30,7 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
       {spec.props.size.type.map((size) => (
         <Button key={size} {...args} size={size}>
           {size}
@@ -46,7 +46,7 @@ export const Disabled: Story = { args: { disabled: true } };
 
 export const Danger: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
       {spec.props.variant.type.map((variant) => (
         <Button key={variant} {...args} variant={variant} danger startIcon="delete">
           Delete project
@@ -58,7 +58,7 @@ export const Danger: Story = {
 
 export const WithIcons: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
       <Button {...args} startIcon="add">
         New issue
       </Button>

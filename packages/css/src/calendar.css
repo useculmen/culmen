@@ -26,6 +26,7 @@
   }
 
   .culmen-calendar__header > .culmen-button {
+    min-inline-size: var(--culmen-button-height);
     padding-inline: 0;
   }
 

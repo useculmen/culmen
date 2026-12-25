@@ -18,7 +18,7 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem" }}>
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem" }}>
       <ButtonLink {...args} startIcon="add" />
       <ButtonLink {...args} variant="outline" endIcon="external-link">
         Open the docs
@@ -32,7 +32,7 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem", "align-items": "center" }}>
       <ButtonLink {...args} size="sm" />
       <ButtonLink {...args} size="md" />
       <ButtonLink {...args} size="lg" />

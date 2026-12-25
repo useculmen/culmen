@@ -127,6 +127,24 @@ export function describeButton(render: Render, { scripted = true } = {}) {
       },
     );
 
+    test("keeps its label inside its padding in a row that is too narrow", () => {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.inlineSize = "6rem";
+      document.body.append(row);
+      const roots = ["Save changes", "Delete project"].map((children) => mount({ children }, row));
+      for (const root of roots) {
+        root.parentElement!.style.display = "contents";
+      }
+      for (const root of roots) {
+        const { left, right } = root.getBoundingClientRect();
+        const label = root.querySelector(".culmen-button__label")!.getBoundingClientRect();
+        const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(root);
+        expect(label.left - left).toBeGreaterThanOrEqual(Number.parseFloat(paddingInlineStart));
+        expect(right - label.right).toBeGreaterThanOrEqual(Number.parseFloat(paddingInlineEnd));
+      }
+    });
+
     test("forwards class and native attributes to the root", () => {
       const root = mount({ class: "app-save", name: "intent", children: "Save" });
       expect(root.classList.contains("culmen-button")).toBe(true);

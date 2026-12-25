@@ -387,7 +387,10 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
       variant="ghost"
       size="sm"
       tabindex="-1"
-      style={{ "--culmen-button-padding": "var(--culmen-space-1-5)" }}
+      style={{
+        "--culmen-button-padding": "var(--culmen-space-1-5)",
+        "min-inline-size": "var(--culmen-button-height)",
+      }}
       aria-label={own.field === "assignee" ? undefined : fieldLabel(own.issue, own.field)}
       aria-haspopup="menu"
       aria-expanded={

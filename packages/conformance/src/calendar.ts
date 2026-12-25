@@ -125,6 +125,16 @@ export function describeCalendar(render: Render, { scripted = true } = {}) {
         expect(calendar().hasAttribute(attribute)).toBe(true);
     });
 
+    test("draws the month buttons as squares", async () => {
+      await mount();
+      const buttons = calendar().querySelectorAll(".culmen-calendar__header > button");
+      expect(buttons).toHaveLength(2);
+      for (const button of buttons) {
+        const { width, height } = button.getBoundingClientRect();
+        expect(width).toBe(height);
+      }
+    });
+
     test("defines every documented CSS variable", async () => {
       await mount();
       const style = getComputedStyle(calendar());
