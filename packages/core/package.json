@@ -9,7 +9,8 @@
     "directory": "packages/core"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "type": "module",
   "sideEffects": false,
@@ -114,7 +115,6 @@
     "@culmen/icons": "workspace:*",
     "@tanstack/table-core": "catalog:",
     "@ui-sdk/core": "catalog:",
-    "d3-scale": "catalog:",
     "d3-shape": "catalog:",
     "fractional-indexing": "catalog:",
     "marked": "catalog:",
@@ -132,7 +132,6 @@
   },
   "devDependencies": {
     "@tanstack/form-core": "catalog:",
-    "@types/d3-scale": "catalog:",
     "@types/d3-shape": "catalog:",
     "emojibase-data": "catalog:"
   }

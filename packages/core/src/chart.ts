@@ -1,4 +1,3 @@
-import { scaleBand, scaleLinear, scalePoint } from "d3-scale";
 import { arc, area, curveMonotoneX, line, pie, stack, stackOffsetDiverging } from "d3-shape";
 import {
   barPath,
@@ -12,6 +11,7 @@ import {
   radius,
   targetLines,
 } from "./chart-base.ts";
+import { bandScale, linearScale, niceSpan, ticksIn, type Span } from "./chart-scale.ts";
 
 export { defaultChartFormat };
 
@@ -235,10 +235,8 @@ function radarLayout(options: ChartOptions): ChartLayout {
   const values = options.data.flatMap((row) =>
     options.series.map((entry) => Math.max(numeric(row, entry.key), 0)),
   );
-  const scale = scaleLinear()
-    .domain([0, Math.max(0, ...values)])
-    .nice(4)
-    .range([0, reach]);
+  const span = niceSpan([0, Math.max(0, ...values)], 4);
+  const scale = linearScale(span, [0, reach]);
   const angle = (index: number) => (index / Math.max(rows.length, 1)) * 2 * Math.PI - Math.PI / 2;
   const at = (index: number, distance: number) => ({
     x: center.x + Math.cos(angle(index)) * distance,
@@ -276,8 +274,7 @@ function radarLayout(options: ChartOptions): ChartLayout {
   const categories = spokes.map(({ x, y }, row) => ({ ...rows[row]!, x, y, start: x, end: x }));
   return {
     ...plain,
-    rings: scale
-      .ticks(4)
+    rings: ticksIn(span, 4)
       .filter((value) => value > 0)
       .map((value) => polygon(rows.map((_, index) => at(index, scale(value))))),
     spokes,
@@ -334,13 +331,13 @@ const chartAxes = ["start", "end"] as const;
 export const usesTwoAxes = (series: readonly ChartSeries[]) =>
   series.some(({ axis }) => axis === "end") && series.some(({ axis }) => axis !== "end");
 
-const alignZero = (domains: readonly number[][]) => {
-  const spans = domains.map(([low, high]) => high! - low! || 1);
-  const below = Math.max(...domains.map(([low], at) => -low! / spans[at]!));
-  const above = Math.max(...domains.map(([, high], at) => high! / spans[at]!));
-  return spans.map((span) =>
-    [-below * span, above * span].map((value) => Number(value.toPrecision(12))),
-  );
+const exact = (value: number) => Number(value.toPrecision(12));
+
+const alignZero = (domains: readonly Span[]): Span[] => {
+  const spans = domains.map(([low, high]) => high - low || 1);
+  const below = Math.max(...domains.map(([low], at) => -low / spans[at]!));
+  const above = Math.max(...domains.map(([, high], at) => high / spans[at]!));
+  return spans.map((span) => [exact(-below * span), exact(above * span)]);
 };
 
 const loadedLayouts: Partial<Record<ChartKind, () => Promise<ChartLayoutFor>>> = {
@@ -412,35 +409,30 @@ export function chartLayout(options: ChartOptions): ChartLayout {
       low = Math.min(low, value);
       high = Math.max(high, value);
     }
-    return scaleLinear().domain([low, high]).nice(5).domain();
+    return niceSpan([low, high], 5);
   };
   const domains = (hasTwoAxes ? chartAxes : (["start"] as const)).map(domainOf);
-  const scales = alignZero(domains).map((domain) =>
-    scaleLinear().domain(domain).range([plot.bottom, plot.top]),
-  );
-  const yOf = (entry: { axis?: ChartAxis }) => scales[axisOf(entry) === "end" ? 1 : 0]!;
+  const spans = alignZero(domains);
+  const scales = spans.map((span) => linearScale(span, [plot.bottom, plot.top]));
+  const placeOf = (entry: { axis?: ChartAxis }) => (axisOf(entry) === "end" ? 1 : 0);
+  const yOf = (entry: { axis?: ChartAxis }) => scales[placeOf(entry)]!;
   const formatOf = (axis: ChartAxis) =>
     options.series.find((entry) => axisOf(entry) === axis)?.format ?? format;
   const ticksOf = (axis: ChartAxis) =>
-    yOf({ axis })
-      .ticks(5)
-      .map((value) => ({ label: formatOf(axis)(value), position: yOf({ axis })(value) }));
+    ticksIn(spans[placeOf({ axis })]!, 5).map((value) => ({
+      label: formatOf(axis)(value),
+      position: yOf({ axis })(value),
+    }));
   const baseline = scales[0]!(0);
   const bars = options.series.filter((entry) => markOf(entry) === "bar");
   const columnOf = (entry: ChartSeries) => (isStacked(entry) ? axisOf(entry) : entry.key);
-  const band = scaleBand<string>()
-    .domain(labels)
-    .range([plot.left, plot.right])
-    .paddingInner(0.2)
-    .paddingOuter(0.1);
-  const point = scalePoint<string>().domain(labels).range([plot.left, plot.right]).padding(0.5);
+  const band = bandScale(labels, [plot.left, plot.right], { inner: 0.2, outer: 0.1 });
+  const point = bandScale(labels, [plot.left, plot.right], { inner: 1, outer: 0.5 });
   const center = (label: string) =>
-    bars.length > 0 ? band(label)! + band.bandwidth() / 2 : point(label)!;
-  const inner = scaleBand<string>()
-    .domain(bars.map(columnOf))
-    .range([0, band.bandwidth()])
-    .paddingInner(0.1);
-  const step = labels.length > 1 ? point(labels[1]!)! - point(labels[0]!)! : plot.right - plot.left;
+    bars.length > 0 ? band.at(label) + band.width / 2 : point.at(label);
+  const inner = bandScale(bars.map(columnOf), [0, band.width], { inner: 0.1, outer: 0 });
+  const step =
+    labels.length > 1 ? point.at(labels[1]!) - point.at(labels[0]!) : plot.right - plot.left;
 
   const series = options.series.map((entry, index): ChartSeriesLayout => {
     const layer = layerOf(entry);
@@ -452,8 +444,8 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     const shapes =
       mark === "bar"
         ? labels.map((label, row) => {
-            const x = band(label)! + inner(columnOf(entry))!;
-            const width = inner.bandwidth();
+            const x = band.at(label) + inner.at(columnOf(entry));
+            const width = inner.width;
             const high = Math.min(top(row), bottom(row));
             const low = Math.max(top(row), bottom(row));
             const outermost = bars.findLast((bar) => columnOf(bar) === columnOf(entry)) === entry;
@@ -493,7 +485,7 @@ export function chartLayout(options: ChartOptions): ChartLayout {
     };
   });
 
-  const half = (bars.length > 0 ? band.step() : step) / 2;
+  const half = (bars.length > 0 ? band.step : step) / 2;
   const categories = table.map((row) => ({
     ...row,
     x: center(row.label),
