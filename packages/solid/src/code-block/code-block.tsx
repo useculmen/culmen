@@ -1,4 +1,4 @@
-import { createSignal, merge, omit, onCleanup, Show } from "solid-js";
+import { createSignal, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   codeBlockMessages,
@@ -7,8 +7,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type spec from "@culmen/core/specs/code-block";
-import { copiedIcon, copyIcon } from "@culmen/icons";
-import { IconButton } from "../icon-button/icon-button.tsx";
+import { CopyControl } from "../copy-control.tsx";
 import { codeToken, CodeTokens } from "./code-tokens.tsx";
 import { createLines, FoldButton, LineList, linesKeys, type LinesProps } from "./lines.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -34,7 +33,11 @@ export interface CodeBlockProps
 
 export function CodeBlock(props: CodeBlockProps) {
   const { t } = useMessages(codeBlockMessages);
-  const speaker = createSpeaker(() => ({ level: "quiet" }));
+  let isRefused = false;
+  const speaker = createSpeaker(() => ({
+    level: "quiet",
+    priority: isRefused ? "now" : "next",
+  }));
   const merged = merge({ wrap: false, highlight: highlightCode } as const, props);
   const rest = omit(
     merged,
@@ -49,8 +52,6 @@ export function CodeBlock(props: CodeBlockProps) {
     "class",
   );
   const [status, setStatus] = createSignal("");
-  let reset: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(reset));
   const lines = createLines(merged, () => {
     const tokens =
       merged.highlight && merged.language
@@ -58,12 +59,6 @@ export function CodeBlock(props: CodeBlockProps) {
         : undefined;
     return tokens ?? [{ text: merged.code, kind: null }];
   });
-  const copy = async () => {
-    await navigator.clipboard.writeText(merged.code);
-    setStatus(merged.copiedLabel ?? t("codeBlock.copied"));
-    clearTimeout(reset);
-    reset = setTimeout(() => setStatus(""), 2000);
-  };
   return (
     <figure
       {...rest}
@@ -76,12 +71,17 @@ export function CodeBlock(props: CodeBlockProps) {
           <span class="culmen-code-block__file">{merged.fileName}</span>
         </Show>
         <span class="culmen-code-block__language">{merged.language}</span>
-        <IconButton
+        <CopyControl
           class="culmen-code-block__copy"
-          icon={status() ? copiedIcon : copyIcon}
-          aria-label={merged.copyLabel ?? t("codeBlock.copy")}
+          value={merged.code}
+          label={merged.copyLabel ?? t("codeBlock.copy")}
+          copiedLabel={merged.copiedLabel ?? t("codeBlock.copied")}
           size="sm"
-          onClick={copy}
+          isStreamed
+          onStatus={(text, refused) => {
+            isRefused = refused;
+            setStatus(text);
+          }}
         />
       </figcaption>
       <pre class="culmen-code-block__pre" tabindex="0">

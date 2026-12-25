@@ -1,0 +1,36 @@
+@import "./alert.css";
+@import "./button.css";
+@import "./empty.css";
+@import "./spinner.css";
+
+@layer culmen.components {
+  .culmen-load-state {
+    --culmen-load-state-gap: var(--culmen-space-3);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--culmen-load-state-gap);
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+      outline-offset: var(--culmen-focus-ring-width);
+    }
+  }
+
+  .culmen-load-state__placeholder {
+    align-self: center;
+  }
+
+  .culmen-load-state__content {
+    min-inline-size: 0;
+  }
+
+  .culmen-load-state__updating {
+    margin: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-100);
+  }
+}

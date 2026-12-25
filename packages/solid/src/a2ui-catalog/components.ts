@@ -254,6 +254,9 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Text: {
     load: () => Promise.all([import("@culmen/core/specs/text"), import("../text/text.tsx")]),
   },
+  Time: {
+    load: () => Promise.all([import("@culmen/core/specs/time"), import("../time/time.tsx")]),
+  },
   Timeline: {
     load: () =>
       Promise.all([import("@culmen/core/specs/timeline"), import("../timeline/timeline.tsx")]),
@@ -373,6 +376,13 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   DiffView: {
     load: () =>
       Promise.all([import("@culmen/core/specs/diff-view"), import("../diff-view/diff-view.tsx")]),
+  },
+  CopyButton: {
+    load: () =>
+      Promise.all([
+        import("@culmen/core/specs/copy-button"),
+        import("../copy-button/copy-button.tsx"),
+      ]),
   },
   CodeBlock: {
     load: () =>

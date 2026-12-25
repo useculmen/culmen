@@ -1,15 +1,9 @@
-import { createSignal, For, merge, omit, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { messageActionsMessages, type SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/message-actions";
-import {
-  copiedIcon,
-  copyIcon,
-  dislikeIcon,
-  likeIcon,
-  refreshIcon,
-  type IconSource,
-} from "@culmen/icons";
+import { dislikeIcon, likeIcon, refreshIcon, type IconSource } from "@culmen/icons";
+import { CopyControl } from "../copy-control.tsx";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { createSpeaker } from "../speaker.ts";
@@ -42,7 +36,11 @@ export interface MessageActionsProps
 
 export function MessageActions(props: MessageActionsProps) {
   const { t } = useMessages(messageActionsMessages);
-  const speaker = createSpeaker(() => ({ level: "quiet" }));
+  let isRefused = false;
+  const speaker = createSpeaker(() => ({
+    level: "quiet",
+    priority: isRefused ? "now" : "next",
+  }));
   const merged = merge(
     {
       visibility: "hover",
@@ -68,14 +66,12 @@ export function MessageActions(props: MessageActionsProps) {
     "class",
   );
   const [status, setStatus] = createSignal("");
-  let reset: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(reset));
-  const copy = async () => {
-    await navigator.clipboard.writeText(merged.copyText ?? "");
-    setStatus(merged.copiedLabel ?? t("messageActions.copied"));
-    clearTimeout(reset);
-    reset = setTimeout(() => setStatus(""), 2000);
-  };
+  createEffect(
+    () => merged.copyText === undefined,
+    (hasNoCopy) => {
+      if (hasNoCopy) setStatus("");
+    },
+  );
   return (
     <div
       {...rest}
@@ -84,12 +80,17 @@ export function MessageActions(props: MessageActionsProps) {
       data-visibility={merged.visibility}
     >
       <Show when={merged.copyText !== undefined}>
-        <IconButton
+        <CopyControl
           class="culmen-message-actions__copy"
-          icon={status() ? copiedIcon : copyIcon}
-          aria-label={merged.copyLabel ?? t("messageActions.copy")}
+          value={merged.copyText ?? ""}
+          label={merged.copyLabel ?? t("messageActions.copy")}
+          copiedLabel={merged.copiedLabel ?? t("messageActions.copied")}
           size="sm"
-          onClick={copy}
+          isStreamed
+          onStatus={(text, refused) => {
+            isRefused = refused;
+            setStatus(text);
+          }}
         />
       </Show>
       <Show when={merged.onRetry}>

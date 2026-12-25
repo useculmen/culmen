@@ -1,0 +1,7 @@
+@import "./icon-button.css";
+
+@layer culmen.components {
+  .culmen-copy-button {
+    flex-shrink: 0;
+  }
+}

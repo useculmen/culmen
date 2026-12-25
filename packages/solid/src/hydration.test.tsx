@@ -1,10 +1,13 @@
-import { hydrate, type JSX } from "@solidjs/web";
+import { hydrate, render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { composeStories, setProjectAnnotations } from "storybook-solidjs-vite";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "vitest/browser";
 import preview from "../.storybook/preview.ts";
 import * as checkboxGroup from "./checkbox-group/checkbox-group.stories.tsx";
+import { PageHeader } from "./page-header/page-header.tsx";
+import * as pageHeader from "./page-header/page-header.stories.tsx";
+import * as times from "./time/time.stories.tsx";
 import * as textArea from "./text-area/text-area.stories.tsx";
 import * as requestForm from "./request-form/request-form.stories.tsx";
 import * as tracker from "./blocks/tracker.stories.tsx";
@@ -96,4 +99,49 @@ test.each([
   host.querySelector<HTMLInputElement>("[type=text]")!.value = "Renewal";
   host.querySelector("form")!.requestSubmit();
   expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ start: sent }));
+});
+
+const served = async (path: string, name: string) => {
+  const { script, html } = await commands.renderStoryOnServer(path, name);
+  document.body.append(document.createRange().createContextualFragment(script));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  return host;
+};
+
+test("a hydrated page header moves no focus", async () => {
+  const other = document.body.appendChild(document.createElement("div"));
+  onTestFinished(render(() => <PageHeader title="Earlier" />, other));
+  flush();
+  const Story = composeStories(pageHeader).EveryPart as (props: { focus: boolean }) => JSX.Element;
+  const host = await served("./page-header/page-header.stories.tsx", "EveryPart");
+  dispose = hydrate(() => <Story focus />, host);
+  flush();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("a relative time shows its absolute form until it has hydrated", async () => {
+  const Story = composeStories(times).HowLongAgo as () => JSX.Element;
+  const host = await served("./time/time.stories.tsx", "HowLongAgo");
+  const text = () => host.querySelector("time")!.textContent;
+  expect(text()).not.toBe("3 days ago");
+  const reports = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(text).toBe("3 days ago");
+  expect(reports.flatMap((spy) => spy.mock.calls.map(String))).toEqual([]);
+});
+
+test("a date takes the person's language when the server wrote another", async () => {
+  const Story = composeStories(times).Playground as () => JSX.Element;
+  const host = await served("./time/time.stories.tsx", "Playground");
+  const time = () => host.querySelector("time")!;
+  const expected = { text: time().textContent, title: time().title };
+  time().textContent = "14 janv. 2027";
+  time().title = "jeudi 14 janvier 2027";
+  dispose = hydrate(() => <Story />, host);
+  flush();
+  await expect.poll(() => time().textContent).toBe(expected.text);
+  expect(time().title).toBe(expected.title);
 });

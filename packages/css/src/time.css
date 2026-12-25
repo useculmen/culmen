@@ -1,0 +1,5 @@
+@layer culmen.components {
+  .culmen-time {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,13 +1,11 @@
 "use client";
 
 import { codeBlockMessages, highlightCode, type CodeToken } from "@culmen/core";
-import { copiedIcon, copyIcon } from "@culmen/icons";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { classes } from "../classes.ts";
-import { useCopy } from "../copy.ts";
-import { IconButton } from "../icon-button/icon-button.tsx";
+import { CopyControl } from "../copy-control.tsx";
 import { useMessages } from "../locale/locale.tsx";
-import { speakQuietly } from "../speak.ts";
+import { useSpeaker } from "../speak.ts";
 import { Token } from "./code-tokens.tsx";
 import { FoldButton, LineList, useLines } from "./lines.tsx";
 import type { CodeBlockProps } from "./types.ts";
@@ -33,7 +31,12 @@ export function CodeBlock({
   ...rest
 }: CodeBlockProps) {
   const { t } = useMessages(codeBlockMessages);
-  const { status, copy } = useCopy(code, copiedLabel ?? t("codeBlock.copied"));
+  const [status, setStatus] = useState("");
+  const isRefused = useRef(false);
+  const speaker = useSpeaker<HTMLSpanElement>(() => ({
+    level: "quiet",
+    priority: isRefused.current ? "now" : "next",
+  }));
   const tokens = useMemo(
     () => (highlight && language && highlight(code, language)) || [{ text: code, kind: null }],
     [code, language, highlight],
@@ -60,12 +63,17 @@ export function CodeBlock({
       <figcaption className="culmen-code-block__header">
         {fileName && <span className="culmen-code-block__file">{fileName}</span>}
         <span className="culmen-code-block__language">{language}</span>
-        <IconButton
+        <CopyControl
           className="culmen-code-block__copy"
-          icon={status ? copiedIcon : copyIcon}
-          aria-label={copyLabel ?? t("codeBlock.copy")}
+          value={code}
+          label={copyLabel ?? t("codeBlock.copy")}
+          copiedLabel={copiedLabel ?? t("codeBlock.copied")}
           size="sm"
-          onClick={copy}
+          isStreamed
+          onStatus={(text, refused) => {
+            isRefused.current = refused;
+            setStatus(text);
+          }}
         />
       </figcaption>
       <pre className="culmen-code-block__pre" tabIndex={0}>
@@ -76,7 +84,7 @@ export function CodeBlock({
       <FoldButton lines={lines}>
         {lines.expanded ? t("codeBlock.showLess") : t("codeBlock.showAll", { count: lines.total })}
       </FoldButton>
-      <span className="culmen-code-block__status" role="status" ref={speakQuietly}>
+      <span className="culmen-code-block__status" role="status" ref={speaker}>
         {status}
       </span>
     </figure>

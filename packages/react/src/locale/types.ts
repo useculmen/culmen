@@ -1,4 +1,4 @@
-import type { Messages, Translate } from "@culmen/core";
+import type { DateStyle, FormatDateOptions, NumberStyle, Messages, Translate } from "@culmen/core";
 import type { ReactNode } from "react";
 
 export interface LocaleProviderProps {
@@ -10,4 +10,10 @@ export interface LocaleProviderProps {
 export interface LocaleState {
   locale: string | undefined;
   t: Translate;
+}
+
+export interface Format {
+  date: (value: string | number | Date, style: DateStyle, options?: FormatDateOptions) => string;
+  number: (value: number, style?: NumberStyle) => string;
+  list: (items: readonly string[]) => string;
 }

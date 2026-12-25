@@ -24,6 +24,8 @@ export * from "./coachmark.ts";
 export * from "./code-block.ts";
 export * from "./color-picker.ts";
 export * from "./combobox.ts";
+export * from "./copy-button.ts";
+export * from "./load-state.ts";
 export * from "./command-palette.ts";
 export * from "./comment-layer.ts";
 export * from "./comments.ts";

@@ -94,7 +94,8 @@ test("draws every component that the catalog lists, with the children its spec n
     expect([name, entry.slots ?? []]).toEqual([name, slots[name]]);
 });
 
-const textOf = (name: string) => (name === "AiLabel" ? "Written by AI" : "Seat");
+const textOf = (name: string) =>
+  name === "AiLabel" ? "Written by AI" : name === "Time" ? "Oct 14, 2026" : "Seat";
 
 const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
 
@@ -445,6 +446,26 @@ test("keeps a list the same while another value of its component changes", () =>
   setData({ title: "Back" });
   expect(seen.at(-1)).toMatchObject({ title: "Back", stops: [{ name: "Oslo" }] });
   expect(seen.at(-1)!["stops"]).toBe(first["stops"]);
+});
+
+test("tells the agent that a person pressed a button that also copies", async () => {
+  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const { container, onMessage } = mount(
+    [
+      {
+        id: "root",
+        component: "CopyButton",
+        value: "sk-4f9a",
+        action: { event: { name: "copied" } },
+      },
+    ],
+    {},
+  );
+  await expect.poll(() => container.querySelector("button")).not.toBeNull();
+  await userEvent.click(container.querySelector("button")!);
+  expect(onMessage).toHaveBeenCalledOnce();
+  expect(navigator.clipboard.writeText).toHaveBeenCalledWith("sk-4f9a");
+  vi.restoreAllMocks();
 });
 
 test("tells the agent which button a person pressed, once its checks pass", async () => {
