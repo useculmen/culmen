@@ -1,4 +1,4 @@
-import type { ActivityEntry, UndoState } from "@culmen/core";
+import type { ActivityEntry, UndoItem, UndoState } from "@culmen/core";
 import {
   createMemoryRows,
   writeToRows,
@@ -32,15 +32,20 @@ export const createOrders = () => {
     }));
 
   const outbox = createOutbox();
-  let emails = 0;
+  let requests = 0;
 
-  const setUndo = (orderId: string, entryId: string, undo: UndoState) =>
-    setEntries((logged) => ({
-      ...logged,
-      [orderId]: logged[orderId]!.map((entry) =>
-        entry.id === entryId ? { ...entry, undo: { ...entry.undo, ...undo } } : entry,
+  const setUndo = (undoOf: (id: string) => UndoState | undefined) =>
+    setEntries((logged) =>
+      Object.fromEntries(
+        Object.entries(logged).map(([orderId, all]) => [
+          orderId,
+          all.map((entry) => {
+            const undo = entry.id && undoOf(entry.id);
+            return undo ? { ...entry, undo: { ...entry.undo, ...undo } } : entry;
+          }),
+        ]),
       ),
-    }));
+    );
 
   const commit = async (edits: readonly CellEdit[]) => {
     const results = await rows.commit(edits);
@@ -67,28 +72,40 @@ export const createOrders = () => {
     all,
     find: (id: string) => all().find((order) => order.id === id),
     historyOf: (id: string) => [...(past.get(id) ?? []), ...(entries()[id] ?? [])],
-    email: (orderId: string, message: string) => {
-      const id = `email-${++emails}`;
-      log(orderId, {
-        id,
-        title: "The assistant wrote to the customer",
-        detail: message,
-        undo: { until: outbox.add(id), detail: "Emails are sent when the time is over." },
+    email: (orderIds: readonly string[], message: string) => {
+      const request = `emails-${++requests}`;
+      for (const orderId of orderIds) {
+        const id = `${request}/${orderId}`;
+        log(orderId, {
+          id,
+          title: "The assistant wrote to the customer",
+          detail: message,
+          undo: { until: outbox.add(id), detail: "Emails are sent when the time is over." },
+        });
+      }
+      return request;
+    },
+    emailsOf: (request: string): readonly UndoItem[] =>
+      Object.values(entries())
+        .flat()
+        .flatMap(({ id, undo }) =>
+          id?.startsWith(`${request}/`)
+            ? { id, status: undo?.status ?? "idle", ...(undo?.until && { until: undo.until }) }
+            : [],
+        ),
+    undoEmails: async (ids: readonly string[]) => {
+      setUndo((id) => (ids.includes(id) ? { status: "running" } : undefined));
+      const back = await outbox.takeBack(ids);
+      setUndo((id) => {
+        if (!ids.includes(id)) return undefined;
+        return back.has(id)
+          ? { status: "done", detail: "The email was not sent." }
+          : { status: "failed", detail: "The email had already left." };
       });
     },
-    undoEmail: async (orderId: string, id: string) => {
-      setUndo(orderId, id, { status: "running" });
-      setUndo(
-        orderId,
-        id,
-        (await outbox.takeBack(id))
-          ? { status: "done", detail: "The email was not sent." }
-          : { status: "failed", detail: "The email had already left." },
-      );
-    },
-    holdEmail: async (orderId: string, id: string) => {
-      const until = await outbox.holdLonger(id);
-      if (until !== undefined) setUndo(orderId, id, { until });
+    holdEmails: async (ids: readonly string[]) => {
+      const times = await outbox.holdLonger(ids);
+      setUndo((id) => (times.has(id) ? { until: times.get(id)! } : undefined));
     },
     update: async (id: string, key: keyof Order, value: unknown) => {
       const [row] = rows.get([id], new AbortController().signal);

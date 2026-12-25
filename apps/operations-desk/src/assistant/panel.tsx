@@ -7,6 +7,7 @@ import "@culmen/css/message.css";
 import "@culmen/css/prompt-input.css";
 import "@culmen/css/suggestions.css";
 import "@culmen/css/tool-call.css";
+import "@culmen/css/undo-deadline.css";
 import { ApprovalRequest } from "@culmen/solid/approval-request";
 import { Conversation } from "@culmen/solid/conversation";
 import { Heading } from "@culmen/solid/heading";
@@ -16,6 +17,7 @@ import { Message } from "@culmen/solid/message";
 import { PromptInput } from "@culmen/solid/prompt-input";
 import { Suggestions } from "@culmen/solid/suggestions";
 import { ToolCall } from "@culmen/solid/tool-call";
+import { UndoDeadline } from "@culmen/solid/undo-deadline";
 import { For, Show, useContext } from "solid-js";
 import { DeskContext } from "../desk/context.ts";
 import { holdMinutes } from "../desk/outbox.ts";
@@ -30,7 +32,7 @@ const toolNames: Record<string, string> = {
 };
 
 export function AssistantPanel(props: { onClose: () => void }) {
-  const { assistant } = useContext(DeskContext);
+  const { assistant, orders } = useContext(DeskContext);
   const send = (prompt: string) => void assistant.send(prompt);
   let panel!: HTMLElement;
   const decide = (allowed: boolean) => {
@@ -68,9 +70,21 @@ export function AssistantPanel(props: { onClose: () => void }) {
               <div class="response">
                 <For each={turn().runs} keyed={(run) => run.id}>
                   {(run) => (
-                    <ToolCall tool={toolNames[run().tool] ?? run().tool} status={run().status}>
-                      {run().input}
-                    </ToolCall>
+                    <>
+                      <ToolCall tool={toolNames[run().tool] ?? run().tool} status={run().status}>
+                        {run().input}
+                      </ToolCall>
+                      <Show when={run().emails}>
+                        {(emails) => (
+                          <UndoDeadline
+                            aria-label="Emails of this request"
+                            items={orders.emailsOf(emails())}
+                            onUndo={(ids) => void orders.undoEmails(ids)}
+                            onExtend={(ids) => void orders.holdEmails(ids)}
+                          />
+                        )}
+                      </Show>
+                    </>
                   )}
                 </For>
                 <Show when={turn().response}>
@@ -89,7 +103,7 @@ export function AssistantPanel(props: { onClose: () => void }) {
             <ApprovalRequest
               title={`${approval().title}?`}
               undo="possible"
-              undoLabel={`Each email can be undone for ${holdMinutes} minutes.`}
+              undoLabel={`The emails can be undone for ${holdMinutes} minutes, one by one or all at once.`}
               onApprove={() => decide(true)}
               onDeny={() => decide(false)}
             >

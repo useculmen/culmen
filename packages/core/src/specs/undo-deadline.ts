@@ -10,10 +10,12 @@ export default defineSpec({
   behavior: [
     "The app undoes the action and sets `status`. Check the deadline again on the server, because a press can arrive late. If it does, set `failed` with a `detail` that says why.",
     "`until` is a time in milliseconds. More than an hour ahead it shows as a clock time, then the minutes count down, and in the last minute the seconds. Pass `now` with the time of the server, so a wrong clock on the device does not matter. Know the difference between the clocks before the component first shows.",
+    "For a request that did several things, such as sending five emails, pass `items` in place of `status` and `until`, and one press undoes them all. The line says how many can still be undone and shows the deadline that comes first, because until then the press reaches everything it names. When that deadline passes, the count drops and the next one shows. Keep numbers out of `label`, because the count changes.",
+    "`onUndo` and `onExtend` get the ids of the items that could be undone at the press. While one item runs, the others can still be undone. Set all of them to `running`, and then each to `done` or `failed` in one change, so the result is announced once. It says how many are undone when only some are.",
     "`detail` adds a sentence, such as what ends the time or why the action cannot be undone.",
     "After a failure the button stays until the deadline, so the person can try again.",
     "Give `onExtend` when the app chose the time limit itself and could allow more. WCAG 2.2.1 asks for that unless the limit is essential or longer than 20 hours. It shows a button for more time, and the last minute is then announced once.",
-    "The countdown itself is not announced. Its text describes the button, so it is read when the button gets focus. A deadline that passes while a button has focus is announced.",
+    "The countdown itself is not announced. Its text describes the button, so it is read when the button gets focus. A deadline that passes while a button has focus is announced, and so is a smaller number of items.",
     "A button that has focus when the time ends or the action is undone stays until the focus leaves, and does nothing.",
     "Give the root an `aria-label` or `aria-labelledby` with the name of the action when a page shows more than one. ActivityLog does this for the `undo` of an entry.",
     "Agents that operate the page do not see it, so an agent cannot undo or extend anything here.",
@@ -32,6 +34,19 @@ export default defineSpec({
   },
   needsApp: true,
   data: {
+    items: {
+      type: "list",
+      of: {
+        id: { type: "string", required: true, holds: "What tells the item apart" },
+        status: {
+          type: "option",
+          options: undoStatuses,
+          holds: "How far the undo of this item has got",
+        },
+        until: { type: "number", holds: "When its time to undo ends, in milliseconds" },
+      },
+      holds: "What one press undoes, in place of a single status and until",
+    },
     until: { type: "number", holds: "When the time to undo ends, in milliseconds" },
     detail: {
       type: "string",
@@ -50,6 +65,11 @@ export default defineSpec({
       priority: "next",
       level: "quiet",
     },
+    "The time of some items passes while a button has focus": {
+      says: { holds: "The whole line" },
+      priority: "next",
+      level: "quiet",
+    },
     "The last minute starts and more time can be had": {
       says: { holds: "The whole line" },
       priority: "next",
@@ -61,7 +81,7 @@ export default defineSpec({
     slots: { time: ".culmen-undo-deadline__time", detail: ".culmen-undo-deadline__detail" },
     attributes: { status: "data-status" },
   },
-  dataAttributes: ["data-status", "data-time"],
+  dataAttributes: ["data-status", "data-time", "data-open"],
   cssVars: ["--culmen-undo-deadline-gap", "--culmen-undo-deadline-time"],
   keyboard: { Enter: "press the focused button", Space: "press the focused button" },
   a11y: {
@@ -70,6 +90,7 @@ export default defineSpec({
   },
   useWhen: [
     "An agent did something that can be undone for a limited time, such as a refund or an email that waits before it is sent",
+    "One request did several things and a person should be able to take them all back",
     "A record of actions should say which of them are final",
   ],
   doNotUseWhen: [

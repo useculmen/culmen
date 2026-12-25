@@ -1,4 +1,4 @@
-import type { ActivityEntry, UndoState } from "@culmen/core";
+import type { ActivityEntry, UndoItem, UndoState } from "@culmen/core";
 
 export const undoNow = new Date(2026, 4, 12, 15, 8).getTime();
 
@@ -13,6 +13,30 @@ export const undoSamples: readonly UndoState[] = [
   { status: "done" },
   { until: undoNow - 3 * minute },
   { status: "impossible", detail: "The email was delivered." },
+];
+
+const fourMinutes = undoNow + 4 * minute;
+
+export const undoGroups: readonly { detail?: string; items: readonly UndoItem[] }[] = [
+  {
+    detail: "Emails are sent when the time is over.",
+    items: ["a", "b", "c"].map((id) => ({ id, until: fourMinutes })),
+  },
+  {
+    items: [
+      { id: "a", until: undoNow - minute },
+      { id: "b", until: fourMinutes },
+      { id: "c", until: fourMinutes },
+    ],
+  },
+  {
+    detail: "The other email had already left.",
+    items: [
+      { id: "a", status: "failed", until: undoNow - minute },
+      { id: "b", status: "done" },
+      { id: "c", status: "done" },
+    ],
+  },
 ];
 
 export const undoEntries: readonly ActivityEntry[] = [

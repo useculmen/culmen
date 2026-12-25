@@ -13,18 +13,20 @@ export const createOutbox = () => {
       leaving.set(id, leavesAt);
       return leavesAt;
     },
-    takeBack: async (id: string) => {
+    takeBack: async (ids: readonly string[]) => {
       await answer();
-      if (leaving.get(id)! <= Date.now()) return false;
-      leaving.delete(id);
-      return true;
+      const back = ids.filter((id) => (leaving.get(id) ?? 0) > Date.now());
+      for (const id of back) leaving.delete(id);
+      return new Set(back);
     },
-    holdLonger: async (id: string) => {
+    holdLonger: async (ids: readonly string[]) => {
       await answer();
-      const leavesAt = leaving.get(id);
-      if (leavesAt === undefined || leavesAt <= Date.now()) return leavesAt;
-      leaving.set(id, leavesAt + holdMinutes * minute);
-      return leaving.get(id);
+      for (const id of ids) {
+        const leavesAt = leaving.get(id);
+        if (leavesAt !== undefined && leavesAt > Date.now())
+          leaving.set(id, leavesAt + holdMinutes * minute);
+      }
+      return new Map(ids.flatMap((id) => (leaving.has(id) ? [[id, leaving.get(id)!]] : [])));
     },
   };
 };

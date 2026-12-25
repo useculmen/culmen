@@ -38,8 +38,8 @@ const Entry = memo(function Entry({ entry, now, onUndo, onExtend }: EntryProps) 
           aria-labelledby={titleId}
           {...undo}
           now={now}
-          onUndo={(details) => onUndo(entry, details)}
-          onExtend={onExtend && ((details) => onExtend(entry, details))}
+          onUndo={(_, details) => onUndo(entry, details)}
+          onExtend={onExtend && ((_, details) => onExtend(entry, details))}
         />
       )}
     </li>

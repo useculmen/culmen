@@ -3,9 +3,12 @@ import {
   sharedAnnouncer,
   translateGroup,
   undoDeadlineMessages,
+  undoItem,
+  undoSum,
   undoText,
   undoTime,
   type ChangeDetails,
+  type UndoItem,
   type UndoState,
 } from "@culmen/core";
 import spec from "@culmen/core/specs/undo-deadline";
@@ -17,9 +20,10 @@ import { describeStatic } from "./static.ts";
 export type UndoDeadlineContract = UndoState & {
   class?: string;
   children?: string;
+  items?: readonly UndoItem[];
   now?: () => number;
-  onUndo?: (details: ChangeDetails) => void;
-  onExtend?: (details: ChangeDetails) => void;
+  onUndo?: (ids: readonly string[], details: ChangeDetails) => void;
+  onExtend?: (ids: readonly string[], details: ChangeDetails) => void;
 };
 
 export type Render = (props: UndoDeadlineContract, container: HTMLElement) => () => void;
@@ -30,13 +34,13 @@ const minute = 60_000;
 const t = translateGroup(undoDeadlineMessages);
 
 export const renderUndoMarkup: Render = (
-  { status = "idle", until, now: clock, detail, class: className },
+  { items, status, until, now: clock, detail, class: className },
   container,
 ) => {
-  const moment = { status, until, now: clock?.() };
+  const moment = undoSum(items ?? undoItem(status, until), clock?.());
   const dispose = renderMarkup(spec)(
     {
-      status,
+      status: moment.status,
       time: undoText(moment, t, undefined),
       ...(detail && { detail }),
       ...(className && { class: className }),
@@ -47,6 +51,7 @@ export const renderUndoMarkup: Render = (
   const time = undoTime(moment);
   if (time) root.setAttribute("data-time", time);
   else root.removeAttribute("data-time");
+  if (items) root.setAttribute("data-open", String(moment.ids.length));
   if (!canUndo(moment)) root.querySelector("button")!.setAttribute("aria-disabled", "true");
   return dispose;
 };
@@ -78,6 +83,21 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
       expect(shows({ status: "impossible" })).toBe(false);
     });
 
+    test("says how many items one press undoes", () => {
+      const root = mount({
+        items: [
+          { id: "a", until: now + 9 * minute },
+          { id: "b", until: now + 4 * minute },
+          { id: "c", until: now },
+        ],
+        detail: "Each email is sent then.",
+      });
+      expect(button(root).checkVisibility()).toBe(true);
+      expect(root.querySelector("p")!.textContent).toBe(
+        "2 of 3 can still be undone · 4 minutes left · Each email is sent then.",
+      );
+    });
+
     test("describes the button with the time left", () => {
       const line = document.getElementById(button(mount()).getAttribute("aria-describedby")!)!;
       expect(line.textContent).toBe("28 minutes left · The bank then sends the money.");
@@ -88,7 +108,8 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
     test("reports a press, and nothing while the undo runs", async () => {
       const onUndo = vi.fn();
       await userEvent.click(button(mount({ onUndo })));
-      expect(onUndo.mock.calls[0]![0].reason).toBe("undo-press");
+      expect(onUndo.mock.calls[0]![0]).toEqual([]);
+      expect(onUndo.mock.calls[0]![1].reason).toBe("undo-press");
       button(mount({ onUndo, status: "running" })).click();
       expect(onUndo).toHaveBeenCalledOnce();
     });
@@ -149,6 +170,46 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
       },
     );
 
+    test("counts the items down by itself, says so under the focus and undoes only what is left", async () => {
+      const onUndo = vi.fn();
+      const start = Date.now();
+      const root = mount({
+        items: [
+          { id: "a", until: start + 600 },
+          { id: "b", until: start + 90_000 },
+        ],
+        now: () => Date.now(),
+        onUndo,
+      });
+      const text = () => root.querySelector("p")!.textContent;
+      expect(text()).toMatch(/^All 2 can be undone · 1 second left/);
+      button(root).focus();
+      const say = vi.spyOn(sharedAnnouncer(), "say");
+      await expect.poll(text).toMatch(/^1 of 2 can still be undone · 1 minute left/);
+      await expect
+        .poll(() => said(say.mock.calls))
+        .toEqual([expect.stringContaining("1 of 2 can still be undone")]);
+      await userEvent.keyboard("{Enter}");
+      expect(onUndo.mock.calls[0]![0]).toEqual(["b"]);
+    });
+
+    test("leaves out an item whose time ended before the text has changed", () => {
+      let time = now;
+      const onUndo = vi.fn();
+      const onExtend = vi.fn();
+      const items = [
+        { id: "a", until: now + 2 * minute },
+        { id: "b", until: now + 9 * minute },
+        { id: "c", until: now + 9 * minute, status: "done" as const },
+      ];
+      const root = mount({ items, onUndo, onExtend, now: () => time });
+      time += 3 * minute;
+      button(root).click();
+      extend(root)!.click();
+      expect(onUndo.mock.calls[0]![0]).toEqual(["b"]);
+      expect(onExtend.mock.calls[0]![0]).toEqual(["b"]);
+    });
+
     test("shows More time only while there is a deadline to move", () => {
       const onExtend = vi.fn();
       expect(extend(mount({ onExtend }))!.checkVisibility()).toBe(true);
@@ -160,7 +221,7 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
       expect(extend(mount())).toBeNull();
       const onExtend = vi.fn();
       await userEvent.click(extend(mount({ onExtend }))!);
-      expect(onExtend.mock.calls[0]![0].reason).toBe("extend-press");
+      expect(onExtend.mock.calls[0]![1].reason).toBe("extend-press");
     });
   });
 }
