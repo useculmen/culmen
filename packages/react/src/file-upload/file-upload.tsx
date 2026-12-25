@@ -13,7 +13,7 @@ import {
   formatFileSize,
   relativePath,
 } from "@ui-sdk/react/file-input";
-import type { MouseEvent } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { buttonLook } from "../button/look.ts";
 import { defined } from "../defined.ts";
@@ -116,6 +116,7 @@ export function FileUpload({
   browseLabel,
   filesLabel,
   removeLabel,
+  ...rest
 }: FileUploadProps) {
   const { t } = useMessages(fileUploadMessages);
   const removeText = (file: string) =>
@@ -164,6 +165,7 @@ export function FileUpload({
             <Icon icon={uploadIcon} className="culmen-file-upload__icon" decorative />
             <p className="culmen-file-upload__prompt">{prompt ?? t("fileUpload.prompt")}</p>
             <FileInputTrigger
+              {...(rest as ComponentProps<typeof FileInputTrigger>)}
               id={control.id}
               aria-labelledby={`${control["aria-labelledby"]} ${control.id}`}
               aria-describedby={control["aria-describedby"]}

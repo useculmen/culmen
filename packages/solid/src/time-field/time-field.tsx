@@ -1,4 +1,4 @@
-import { For, merge } from "solid-js";
+import { For, merge, omit, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { TimeInput, TimeInputSegment } from "@ui-sdk/solid/time-input";
 import { attributeChange, type ChangeDetails, type SpecProps } from "@culmen/core";
@@ -10,7 +10,14 @@ type TimeFieldSpecProps = SpecProps<typeof spec>;
 
 export type TimeFieldSize = NonNullable<TimeFieldSpecProps["size"]>;
 
-export interface TimeFieldProps extends TimeFieldSpecProps, FieldControlIds {
+export interface TimeFieldProps
+  extends
+    TimeFieldSpecProps,
+    FieldControlIds,
+    Omit<
+      JSX.HTMLAttributes<HTMLDivElement>,
+      keyof TimeFieldSpecProps | keyof FieldControlIds | "children"
+    > {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;
@@ -31,6 +38,28 @@ export function TimeField(props: TimeFieldProps) {
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false } as const,
     props,
+  );
+  const rest = omit(
+    merged,
+    "size",
+    "required",
+    "disabled",
+    "invalid",
+    "label",
+    "description",
+    "error",
+    "class",
+    "id",
+    "aria-describedby",
+    "name",
+    "min",
+    "max",
+    "granularity",
+    "hourCycle",
+    "locale",
+    "value",
+    "defaultValue",
+    "onValueChange",
   );
   const options = () => ({
     ...Object.fromEntries(
@@ -60,6 +89,7 @@ export function TimeField(props: TimeFieldProps) {
     >
       {(control) => (
         <TimeInput
+          {...(rest as ComponentProps<typeof TimeInput>)}
           {...options()}
           id={control.id}
           aria-labelledby={control["aria-labelledby"]}

@@ -24,6 +24,8 @@ export default defineSpec({
     invalid: { type: "boolean", default: false },
   },
   other: {
+    control:
+      "The id and aria-describedby that an app sets on the control. Field keeps them and adds its own description and error",
     label: "The visible label that names the control",
     description: "Help text under the control, read with it",
     error:

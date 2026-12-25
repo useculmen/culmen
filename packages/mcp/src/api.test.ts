@@ -30,8 +30,6 @@ const withoutElement = [
   "Tooltip.Root",
 ];
 
-const refusingForNow = ["FileUpload", "TimeField"];
-
 test("every prop that Culmen declares has a sentence in the spec of its component", () => {
   const lines = Array.from(
     missingProps(catalog),
@@ -99,7 +97,7 @@ describe.each(frameworks)("the props of %s", (framework) => {
     const refusing = entries.flatMap(({ api }) =>
       (api[framework] ?? []).flatMap(({ name, attributes }) => (attributes ? [] : [name])),
     );
-    expect(refusing.toSorted()).toEqual([...withoutElement, ...refusingForNow].toSorted());
+    expect(refusing.toSorted()).toEqual(withoutElement);
   });
 });
 

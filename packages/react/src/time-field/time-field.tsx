@@ -2,6 +2,7 @@
 
 import { attributeChange } from "@culmen/core";
 import { TimeInput, TimeInputSegment } from "@ui-sdk/react/time-input";
+import type { ComponentProps } from "react";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
 import { useMessages } from "../locale/locale.tsx";
@@ -27,6 +28,7 @@ export function TimeField({
   value,
   defaultValue = null,
   onValueChange,
+  ...rest
 }: TimeFieldProps) {
   const { locale: appLocale } = useMessages({});
   return (
@@ -42,6 +44,7 @@ export function TimeField({
     >
       {(control) => (
         <TimeInput
+          {...(rest as ComponentProps<typeof TimeInput>)}
           {...defined({ name, min, max, granularity, hourCycle, locale: locale ?? appLocale })}
           {...(value === undefined ? { defaultValue } : { value })}
           id={control.id}

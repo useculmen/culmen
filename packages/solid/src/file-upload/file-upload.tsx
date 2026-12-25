@@ -1,4 +1,4 @@
-import { For, flush, merge, Show } from "solid-js";
+import { For, flush, merge, omit, Show, type ComponentProps } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   FileInput,
@@ -45,7 +45,14 @@ export interface SavedFile {
   src?: string;
 }
 
-export interface FileUploadProps extends FileUploadSpecProps, FieldControlIds {
+export interface FileUploadProps
+  extends
+    FileUploadSpecProps,
+    FieldControlIds,
+    Omit<
+      JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof FileUploadSpecProps | keyof FieldControlIds | "children" | "name" | "type" | "value"
+    > {
   class?: string;
   label: JSX.Element;
   description?: JSX.Element;
@@ -94,6 +101,37 @@ const isSending = (status: FileUploadStatus | undefined) =>
 export function FileUpload(props: FileUploadProps) {
   const { t } = useMessages(fileUploadMessages);
   const merged = merge({ required: false, disabled: false, invalid: false } as const, props);
+  const rest = omit(
+    merged,
+    "required",
+    "disabled",
+    "invalid",
+    "label",
+    "description",
+    "error",
+    "class",
+    "id",
+    "aria-describedby",
+    "name",
+    "accept",
+    "multiple",
+    "maxFiles",
+    "minSize",
+    "maxSize",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "directory",
+    "status",
+    "onRetry",
+    "savedFiles",
+    "onRemoveSavedFile",
+    "onReject",
+    "prompt",
+    "browseLabel",
+    "filesLabel",
+    "removeLabel",
+  );
   const options = () =>
     Object.fromEntries(
       Object.entries({
@@ -152,6 +190,7 @@ export function FileUpload(props: FileUploadProps) {
             <Icon icon={uploadIcon} class="culmen-file-upload__icon" decorative />
             <p class="culmen-file-upload__prompt">{merged.prompt ?? t("fileUpload.prompt")}</p>
             <FileInputTrigger
+              {...(rest as ComponentProps<typeof FileInputTrigger>)}
               id={control.id}
               aria-labelledby={`${control["aria-labelledby"]} ${control.id}`}
               aria-describedby={control["aria-describedby"]}
