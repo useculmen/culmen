@@ -43,6 +43,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const EveryKindOfField: Story = {
+  parameters: { ready: ".culmen-date-picker" },
   args: {
     title: "Set up the customer call",
     detail: undefined,

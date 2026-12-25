@@ -9,6 +9,7 @@ export default defineSpec({
   behavior: [
     "While streaming, a component that has not arrived yet shows as a placeholder.",
     "Tabs load when a surface first shows them, with a placeholder until then. A dialog loads when its trigger is pointed at, focused or pressed.",
+    "A field for a day is a DatePicker and a field for a time is a TimeField. Both load when a surface first shows one. A field for both is the browser's own.",
     "An image, video or audio file from the agent shows as a link until the media policy allows its URL.",
     "Text can hold simple Markdown, such as a heading, emphasis or a list.",
     "culmenCatalogs from @culmen/solid/a2ui-catalog adds Culmen's own components, taken from their specs. Each one loads when a surface first shows it. createA2uiCatalog writes the definition to send to the agent.",

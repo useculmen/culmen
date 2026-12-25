@@ -67,7 +67,10 @@ export const BookingForm: Story = {};
 
 export const TemplateList: Story = { args: { surface: a2uiTimesFixture } };
 
-export const Controls: Story = { args: { surface: a2uiControlsFixture } };
+export const Controls: Story = {
+  parameters: { ready: ".culmen-date-picker" },
+  args: { surface: a2uiControlsFixture },
+};
 
 export const CulmenFields: Story = {
   args: { catalogs: { ...a2uiCatalogs, ...culmenCatalogs }, surface: a2uiDeliveryFixture },

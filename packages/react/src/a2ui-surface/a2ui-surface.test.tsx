@@ -28,7 +28,7 @@ import type { A2uiComponent } from "@culmen/core/adapters/a2ui-messages";
 import { lazy, useState } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { mount as draw, mountWith as drawWith } from "../story-support/mount.tsx";
 import {
   A2uiSurface,
@@ -95,6 +95,33 @@ test("renders a template child for each item and skips unknown components", () =
   expect(
     [...container.querySelectorAll(".culmen-a2ui-surface__text")].map((node) => node.textContent),
   ).toEqual(["18:00", "19:30"]);
+  dispose();
+});
+
+const dateInput = (id: string, props: object) => ({
+  [id]: { id, component: "DateTimeInput", label: id, value: { "@path": `/${id}` }, ...props },
+});
+
+test("draws a day as a date picker and a time as a time field", async () => {
+  const { container, dispose } = mount({
+    booking: {
+      ...a2uiSurfaceFixture,
+      data: { day: "2027-01-15", time: "09:30:00" },
+      components: {
+        root: { id: "root", component: "Column", children: ["day", "time"] },
+        ...dateInput("day", { enableDate: true, max: "2027-01-31" }),
+        ...dateInput("time", { enableTime: true }),
+      },
+    },
+  });
+  await expect.poll(() => container.querySelector(".culmen-date-picker")).not.toBeNull();
+  const segments = container.querySelectorAll<HTMLInputElement>(".culmen-time-field input");
+  expect(Array.from(segments, ({ value }) => value).slice(0, 2)).toEqual(["09", "30"]);
+  expect(container.querySelector("[type=date], [type=time]")).toBeNull();
+  const day = page.getByRole("textbox", { name: "day" });
+  await userEvent.fill(day, "1/20/2027");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(day).toHaveValue("01/20/2027");
   dispose();
 });
 

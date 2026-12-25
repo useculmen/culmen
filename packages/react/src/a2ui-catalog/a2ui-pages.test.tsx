@@ -47,7 +47,7 @@ test.each(pages)("$name draws the markup of its surface", async ({ name, surface
   const expected = outlineIn(
     mount(<A2uiSurface surface={surface} catalogs={catalogs} media={a2uiPageMedia} />),
   );
-  await expect.poll(expected).not.toContain("culmen-a2ui-surface__pending");
+  await expect.poll(expected, { timeout: 5000 }).not.toContain("culmen-a2ui-surface__pending");
   const actual = outlineIn(mount(<Page data={start} onDataChange={() => {}} />));
   await vi.waitFor(() => expect(actual()).toBe(expected()), { timeout: 5000 });
 });

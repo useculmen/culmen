@@ -37,6 +37,7 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { DayField } from "./day-field.tsx";
 
 type RequestFormSpecProps = SpecProps<typeof spec>;
 
@@ -61,13 +62,17 @@ const mostRadios = 6;
 const inputs: Partial<Record<FormFieldType, { type: string; step?: string }>> = {
   email: { type: "email" },
   url: { type: "url" },
-  date: { type: "date" },
   "date-time": { type: "datetime-local" },
   number: { type: "number", step: "any" },
   integer: { type: "number", step: "1" },
 };
 
-function FormControl(props: { field: FormField; name: string; error: string | undefined }) {
+function FormControl(props: {
+  field: FormField;
+  name: string;
+  error: string | undefined;
+  disabled: boolean;
+}) {
   const { t } = useMessages(requestFormMessages);
   const shared = () => ({
     label: props.field.label,
@@ -119,6 +124,13 @@ function FormControl(props: { field: FormField; name: string; error: string | un
       <Match when={props.field.type === "text" && String(props.field.value).includes("\n")}>
         <TextArea {...shared()} {...started()} rows={4} />
       </Match>
+      <Match when={props.field.type === "date"}>
+        <DayField
+          {...shared()}
+          defaultValue={formInputValue(props.field) ?? ""}
+          disabled={props.disabled}
+        />
+      </Match>
       <Match when={props.field.type === "boolean"}>
         <Checkbox
           name={props.name}
@@ -150,13 +162,26 @@ function FormControl(props: { field: FormField; name: string; error: string | un
   );
 }
 
+const controlNamed = (form: HTMLFormElement, name: string) => {
+  const input = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
+  return input?.type === "hidden"
+    ? input.parentElement!.querySelector<HTMLInputElement>("input:not([type='hidden'])")
+    : input;
+};
+
+const nameOf = (control: Element) =>
+  control.getAttribute("name") ??
+  control.parentElement?.querySelector("input[type='hidden']")?.getAttribute("name");
+
 const unreadable = (form: HTMLFormElement, fields: readonly FormField[]) =>
   fields.flatMap(({ name, type }, index): [string, FormProblem][] => {
-    const input = form.elements.namedItem(formInputName(index));
-    return input instanceof HTMLInputElement && input.validity.badInput
+    const input = controlNamed(form, formInputName(index));
+    return input?.validity?.badInput || input?.closest(".culmen-date-picker[data-invalid]")
       ? [[name, { message: `requestForm.problem.${type as "number"}` }]]
       : [];
   });
+
+const isEnteringDay = () => !!document.activeElement?.closest(".culmen-date-picker");
 
 export function RequestForm(props: RequestFormProps) {
   const { t } = useMessages(requestFormMessages);
@@ -181,6 +206,10 @@ export function RequestForm(props: RequestFormProps) {
     "onInput",
     "class",
   );
+  const settle = (name: string | undefined) => {
+    if (name === undefined || !problems().has(name)) return;
+    setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+  };
   const submit = (form: HTMLFormElement) => {
     const values = formValues(merged.fields, new FormData(form));
     const found = new Map([
@@ -191,7 +220,7 @@ export function RequestForm(props: RequestFormProps) {
     if (found.size === 0) return merged.onAnswer?.(values);
     flush();
     const first = merged.fields.findIndex(({ name }) => found.has(name));
-    const input = form.querySelector<HTMLElement>(`[name="${formInputName(first)}"]`);
+    const input = controlNamed(form, formInputName(first));
     if (input !== document.activeElement) return input?.focus();
     announce(describeFormProblem(found.get(merged.fields[first]!.name)!, t), {
       priority: "now",
@@ -205,10 +234,8 @@ export function RequestForm(props: RequestFormProps) {
       novalidate
       onInput={(event) => {
         callHandler(merged.onInput, event);
-        const input = event.target.getAttribute("name");
-        const name = merged.fields.find((_, index) => formInputName(index) === input)?.name;
-        if (name === undefined || !problems().has(name)) return;
-        setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+        const input = nameOf(event.target);
+        settle(merged.fields.find((_, index) => formInputName(index) === input)?.name);
       }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -228,6 +255,7 @@ export function RequestForm(props: RequestFormProps) {
                   <FormControl
                     field={field()}
                     name={formInputName(index())}
+                    disabled={merged.disabled}
                     error={(() => {
                       const problem = problems().get(field().name);
                       return problem && describeFormProblem(problem, t);
@@ -238,8 +266,22 @@ export function RequestForm(props: RequestFormProps) {
             )}
           </Show>
         </div>
-        <div class="culmen-request-form__actions">
-          <Button class="culmen-request-form__submit" type="submit" size="sm">
+        <div
+          class="culmen-request-form__actions"
+          onMouseDown={(event) => {
+            if (isEnteringDay()) event.preventDefault();
+          }}
+        >
+          <Button
+            class="culmen-request-form__submit"
+            type="submit"
+            size="sm"
+            onClick={(event) => {
+              if (!isEnteringDay()) return;
+              event.currentTarget.focus();
+              flush();
+            }}
+          >
             {merged.submitLabel ?? t("requestForm.submit")}
           </Button>
           <Show when={merged.onSkip}>

@@ -100,6 +100,54 @@ test("does not drop a number the browser cannot read", async () => {
   expect(container.textContent).toContain("Enter a number");
 });
 
+test("draws a date as a date picker, and refuses text that is no date", async () => {
+  const { container, onAnswer } = mount({
+    fields: [{ name: "day", label: "Day", type: "date", value: "2027-01-15" }],
+  });
+  await expect.poll(() => container.querySelector(".culmen-date-picker")).not.toBeNull();
+  const day = page.getByRole("textbox", { name: "Day" });
+  await userEvent.fill(day, "someday");
+  await submit();
+  expect(onAnswer).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(day.element());
+  expect(described(day.element())).toContain("Enter a date");
+  await userEvent.fill(day, "2/3/2027");
+  await submit();
+  expect(onAnswer).toHaveBeenLastCalledWith({ day: "2027-02-03" });
+  expect(day.element().getAttribute("aria-invalid")).toBeNull();
+});
+
+test("clears the error of a date when a day is picked in the calendar", async () => {
+  const { container } = mount({
+    fields: [{ name: "day", label: "Day", type: "date", required: true }],
+  });
+  await expect.poll(() => container.querySelector(".culmen-date-picker")).not.toBeNull();
+  const day = page.getByRole("textbox");
+  await submit();
+  await expect.element(day).toHaveAttribute("aria-invalid", "true");
+  await userEvent.click(container.querySelector(".culmen-date-picker button")!);
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  await userEvent.click(page.getByRole("gridcell", { name: / 15,/ }));
+  await expect.element(day).not.toHaveValue("");
+  await expect.poll(() => container.querySelector(".culmen-field__error")).toBeNull();
+});
+
+test("keeps the date a person enters before the date picker loads", async () => {
+  const { container, onAnswer } = mount({
+    fields: [{ name: "day", label: "Day", type: "date" }],
+  });
+  const native = container.querySelector<HTMLInputElement>("[type=date]")!;
+  native.focus();
+  native.value = "2027-02-03";
+  await import("../date-picker/date-picker.tsx");
+  await new Promise(requestAnimationFrame);
+  expect(document.activeElement).toBe(native);
+  native.blur();
+  await expect.poll(() => container.querySelector(".culmen-date-picker")).not.toBeNull();
+  await submit();
+  expect(onAnswer).toHaveBeenLastCalledWith({ day: "2027-02-03" });
+});
+
 test("starts from the agent's values and sends them back unchanged", async () => {
   const value = {
     body: "Fix login\n\nIt failed twice",

@@ -25,6 +25,7 @@ import { RadioGroup } from "../radio-group/radio-group.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { useKept } from "../use-kept.ts";
+import { DayField } from "./day-field.tsx";
 import type { RequestFormProps } from "./types.ts";
 
 const mostRadios = 6;
@@ -32,7 +33,6 @@ const mostRadios = 6;
 const inputs: Partial<Record<FormFieldType, { type: string; step?: string }>> = {
   email: { type: "email" },
   url: { type: "url" },
-  date: { type: "date" },
   "date-time": { type: "datetime-local" },
   number: { type: "number", step: "any" },
   integer: { type: "number", step: "1" },
@@ -42,9 +42,15 @@ interface FormControlProps {
   field: FormField;
   name: string;
   problem: FormProblem | undefined;
+  disabled: boolean;
 }
 
-const FormControl = memo(function FormControl({ field, name, problem }: FormControlProps) {
+const FormControl = memo(function FormControl({
+  field,
+  name,
+  problem,
+  disabled,
+}: FormControlProps) {
   const { t } = useMessages(requestFormMessages);
   const { type, label, detail, required = false, options = [], value } = field;
   const defaultValue = formInputValue(field);
@@ -68,6 +74,8 @@ const FormControl = memo(function FormControl({ field, name, problem }: FormCont
     ...(option.detail === undefined ? {} : { description: option.detail }),
   }));
 
+  if (type === "date")
+    return <DayField {...shared} defaultValue={defaultValue ?? ""} disabled={disabled} />;
   if (type === "boolean")
     return (
       <Checkbox name={name} description={detail} defaultChecked={value === true}>
@@ -105,15 +113,28 @@ const FormControl = memo(function FormControl({ field, name, problem }: FormCont
   return <TextField {...shared} {...(inputs[type] ?? { type: "text" })} {...started} ref={input} />;
 });
 
+const controlNamed = (form: HTMLFormElement, name: string) => {
+  const input = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
+  return input?.type === "hidden"
+    ? input.parentElement!.querySelector<HTMLInputElement>("input:not([type='hidden'])")
+    : input;
+};
+
+const nameOf = (control: Element) =>
+  control.getAttribute("name") ??
+  control.parentElement?.querySelector("input[type='hidden']")?.getAttribute("name");
+
 const unreadable = (form: HTMLFormElement, fields: readonly FormField[]) =>
   fields.flatMap(({ name, type }, index): [string, FormProblem][] => {
-    const input = form.elements.namedItem(formInputName(index));
-    return input instanceof HTMLInputElement && input.validity.badInput
+    const input = controlNamed(form, formInputName(index));
+    return input?.validity?.badInput || input?.closest(".culmen-date-picker[data-invalid]")
       ? [[name, { message: `requestForm.problem.${type as "number"}` }]]
       : [];
   });
 
 const noProblems: ReadonlyMap<string, FormProblem> = new Map();
+
+const isEnteringDay = () => !!document.activeElement?.closest(".culmen-date-picker");
 
 export function RequestForm({
   disabled = false,
@@ -136,13 +157,17 @@ export function RequestForm({
     setAsked({ request, turn: asked.turn + 1 });
     setProblems(noProblems);
   }
+  const settle = (name: string | undefined) => {
+    if (name === undefined || !problems.has(name)) return;
+    setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+  };
   const submit = (form: HTMLFormElement) => {
     const values = formValues(fields, new FormData(form));
     const found = new Map([...formProblems(fields, values), ...unreadable(form, fields)]);
     flushSync(() => setProblems(found));
     if (found.size === 0) return onAnswer?.(values);
     const first = fields.findIndex(({ name }) => found.has(name));
-    const input = form.querySelector<HTMLElement>(`[name="${formInputName(first)}"]`);
+    const input = controlNamed(form, formInputName(first));
     if (input !== document.activeElement) return input?.focus();
     announce(describeFormProblem(found.get(fields[first]!.name)!, t), {
       priority: "now",
@@ -156,10 +181,8 @@ export function RequestForm({
       noValidate
       onInput={(event) => {
         onInput?.(event);
-        const input = (event.target as Element).getAttribute("name");
-        const name = fields.find((_, index) => formInputName(index) === input)?.name;
-        if (name === undefined || !problems.has(name)) return;
-        setProblems((all) => new Map([...all].filter(([other]) => other !== name)));
+        const input = nameOf(event.target as Element);
+        settle(fields.find((_, index) => formInputName(index) === input)?.name);
       }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -176,11 +199,26 @@ export function RequestForm({
               field={field}
               name={formInputName(index)}
               problem={problems.get(field.name)}
+              disabled={disabled}
             />
           ))}
         </div>
-        <div className="culmen-request-form__actions">
-          <Button className="culmen-request-form__submit" type="submit" size="sm">
+        <div
+          className="culmen-request-form__actions"
+          onMouseDown={(event) => {
+            if (isEnteringDay()) event.preventDefault();
+          }}
+        >
+          <Button
+            className="culmen-request-form__submit"
+            type="submit"
+            size="sm"
+            onClick={(event) => {
+              if (!isEnteringDay()) return;
+              const button = event.currentTarget;
+              flushSync(() => button.focus());
+            }}
+          >
             {submitLabel ?? t("requestForm.submit")}
           </Button>
           {onSkip && (
