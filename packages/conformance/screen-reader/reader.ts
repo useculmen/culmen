@@ -46,6 +46,7 @@ export function useScreenReader() {
   let server: PreviewServer;
   let browser: Browser;
   let page: Page;
+  let shown: string;
 
   beforeAll(async () => {
     server = await preview({
@@ -71,6 +72,7 @@ export function useScreenReader() {
 
   return {
     open: async (story: string, target: string, ...words: string[]) => {
+      shown = story;
       const address = new URL("iframe.html", server.resolvedUrls!.local[0]);
       address.search = `viewMode=story&id=${story}`;
       await page.goto(address.href);
@@ -86,6 +88,19 @@ export function useScreenReader() {
       void (await listen("NVDA+Space", () =>
         nvda.perform(nvda.keyboardCommands.toggleBetweenBrowseAndFocusMode),
       )),
+    change: async (label: string, updatedArgs: Record<string, unknown>, ...words: string[]) =>
+      expectWords(
+        label,
+        await listen(label, async () => {
+          await nvda.capture(async () => {
+            await page.evaluate(
+              `__STORYBOOK_ADDONS_CHANNEL__.emit("updateStoryArgs", ${JSON.stringify({ storyId: shown, updatedArgs })})`,
+            );
+            await wait(2000);
+          });
+        }),
+        words,
+      ),
     hear: async (key: string, seconds: number) => {
       const heard = await listen(`${key}, then ${seconds} seconds`, async () => {
         await nvda.capture(async () => {
