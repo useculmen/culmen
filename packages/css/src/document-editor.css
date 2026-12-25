@@ -1,3 +1,4 @@
+@import "./checkbox.css";
 @import "./icon-button.css";
 @import "./markdown.css";
 @import "./menu.css";
@@ -173,10 +174,14 @@
       display: flex;
       gap: var(--culmen-space-2);
 
-      & > input[type="checkbox"] {
-        flex: none;
-        block-size: 1lh;
-        margin: 0;
+      & > .culmen-checkbox__input {
+        --culmen-checkbox-size: 1.25em;
+        --culmen-checkbox-border: var(--culmen-color-border-control);
+        --culmen-checkbox-checked-bg: var(--culmen-color-accent-bg);
+        --culmen-checkbox-checked-border: var(--culmen-color-accent-border);
+
+        margin-block-start: calc((1lh - var(--culmen-checkbox-size)) / 2);
+        margin-inline: 0;
         font: inherit;
       }
 
