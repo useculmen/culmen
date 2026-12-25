@@ -131,6 +131,14 @@ export function describeDialog(render: Render, { scripted = true } = {}) {
       );
     });
 
+    test("has the large corners of a card", async () => {
+      const { dialog } = await mount({ defaultOpen: true });
+      const card = document.createElement("div");
+      card.style.borderRadius = "calc(2 * var(--culmen-radius-control))";
+      document.body.append(card);
+      expect(getComputedStyle(dialog()!).borderRadius).toBe(getComputedStyle(card).borderRadius);
+    });
+
     test("defines every documented CSS variable", async () => {
       const { dialog } = await mount({ defaultOpen: true });
       const style = getComputedStyle(dialog()!);

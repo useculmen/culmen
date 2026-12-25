@@ -17,7 +17,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--culmen-border-width-hairline) solid var(--culmen-dialog-border);
-    border-radius: var(--culmen-radius-control);
+    border-radius: calc(2 * var(--culmen-radius-control));
     background: var(--culmen-dialog-bg);
     color: var(--culmen-dialog-fg);
     box-shadow: var(--culmen-dialog-shadow);
