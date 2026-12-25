@@ -4,6 +4,7 @@ export * from "./events.ts";
 export * from "./timeline.ts";
 export * from "./days.ts";
 export * from "./schedule.ts";
+export * from "./repeat.ts";
 export * from "./tasks.ts";
 export * from "./task-plan.ts";
 export * from "./task-moves.ts";
