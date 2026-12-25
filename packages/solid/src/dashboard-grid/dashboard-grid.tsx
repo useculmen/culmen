@@ -1,5 +1,4 @@
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -32,6 +31,7 @@ import { usePrimitive } from "@ui-sdk/solid/primitive";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { createMovedFocus } from "../moved-focus.ts";
 import type { DashboardGridMenuProps, DashboardMenuPlace } from "./dashboard-grid-menu.tsx";
 
 export type { DashboardChangeDetails, DashboardTile };
@@ -91,16 +91,7 @@ export function DashboardGrid<T extends DashboardTile>(props: DashboardGridProps
       }) satisfies DashboardPrimitiveOptions,
   );
 
-  createEffect(
-    () => {
-      order();
-      return typeof document === "undefined" ? null : document.activeElement;
-    },
-    (focused) => {
-      if (document.activeElement !== document.body || !(focused instanceof HTMLElement)) return;
-      if (focused.isConnected) focused.focus({ preventScroll: true });
-    },
-  );
+  createMovedFocus(order);
 
   const [menu, setMenu] = createSignal<DashboardMenuPlace | null>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
