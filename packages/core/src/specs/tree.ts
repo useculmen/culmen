@@ -8,13 +8,14 @@ export default defineSpec({
   summary:
     "A hierarchy of items with branches that expand and collapse, with selection, optional checkboxes and full keyboard support. People can move the items when the app allows it.",
   behavior: [
-    "Items stay where they are until the app gives `onItemsChange`. Then people move them with Alt and an arrow key or from a menu, which opens on a right click, on Shift with F10 and when a finger holds a row. Items that the app draws itself as children do not move.",
+    "Items stay where they are until the app gives `onItemsChange`. Then people move them by dragging a row with a mouse or a pen, with Alt and an arrow key, or from a menu, which opens on a right click, on Shift with F10 and when a finger holds a row. Items that the app draws itself as children do not move.",
+    "While a row is dragged, a line shows where the item lands and an outline shows the branch that takes it. Below the last row is the end of the top level. A closed branch opens when the pointer rests on it, and a drag near an edge scrolls. A finger always scrolls and never drags.",
     "Every move is one change, whose details name the item, its place before and after, and its neighbors. The app refuses it by calling cancel, and otherwise stores the items. moveTreeItem from @culmen/core/engines/reorder undoes it when it is given the item with `move.from`.",
     "The next move builds on the last one even before the app stores it, for up to ten seconds.",
     "`accepts` says whether an item may go into a branch, or to the top level when the branch is null. It is asked about each move, also of an item that stays in its branch. Without it, the top level and every enabled branch take items, and a leaf takes none. A disabled item does not move.",
     "An item takes everything in it along, and never goes into itself. A branch that loses its last item stays a branch.",
     "The focus stays on an item that a person moves, its new branch opens, and a screen reader hears where it is now. A move by the app takes no focus.",
-    "With `loadChildren`, a branch whose items are not loaded takes nothing yet. The first Alt with the right arrow opens and loads it, and the next one moves the item.",
+    "With `loadChildren`, a branch whose items are not loaded takes nothing yet. Resting on it, or the first Alt with the right arrow, opens and loads it, and then it takes the item.",
   ],
   parts: {
     root: { element: "div" },
@@ -58,6 +59,8 @@ export default defineSpec({
     "data-indeterminate",
     "data-open",
     "data-item",
+    "data-dragging",
+    "data-drop",
   ],
   cssVars: [
     "--culmen-tree-indent",
@@ -82,10 +85,11 @@ export default defineSpec({
     "Alt + Left arrow":
       "move the item out, to the place after its branch, when items can move. Otherwise collapse everything in the branch",
     "Shift + F10": "open the menu of moves, when items can move",
+    Escape: "put a dragged item back",
   },
   a11y: {
     role: "tree",
-    wcag: ["1.3.1", "1.4.1", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "4.1.2", "4.1.3"],
+    wcag: ["1.3.1", "1.4.1", "1.4.11", "2.1.1", "2.4.3", "2.4.7", "2.5.7", "4.1.2", "4.1.3"],
   },
   searchWords: [
     "file browser",

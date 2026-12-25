@@ -15,6 +15,10 @@
     line-height: var(--culmen-font-line-height-tight);
   }
 
+  .culmen-tree:has([data-dragging]) {
+    cursor: grabbing;
+  }
+
   .culmen-tree__item {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -91,6 +95,62 @@
         color: HighlightText;
       }
     }
+  }
+
+  .culmen-tree[data-drop="after"],
+  .culmen-tree__item[data-drop="before"] > .culmen-tree__label,
+  .culmen-tree__item[data-drop="after"] > .culmen-tree__label {
+    position: relative;
+
+    &::after {
+      --culmen-tree-drop-level: var(--tree-level, 1);
+
+      content: "";
+      position: absolute;
+      inset-inline: calc(
+          var(--culmen-space-2) + (var(--culmen-tree-drop-level) - 1) * var(--culmen-tree-indent)
+        )
+        0;
+      inset-block-end: calc(-1 * var(--culmen-border-width-hairline));
+      block-size: calc(2 * var(--culmen-border-width-hairline));
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-color-accent-bg);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        background: Highlight;
+      }
+    }
+  }
+
+  .culmen-tree__item[data-drop="before"] > .culmen-tree__label::after {
+    inset-block: calc(-1 * var(--culmen-border-width-hairline)) auto;
+  }
+
+  .culmen-tree__item[data-drop="after"]:has(> .culmen-tree__group > .culmen-tree__item)
+    > .culmen-tree__label::after {
+    --culmen-tree-drop-level: calc(var(--tree-level, 1) + 1);
+  }
+
+  .culmen-tree__item[data-drop="inside"] > .culmen-tree__label {
+    outline: calc(2 * var(--culmen-border-width-hairline)) solid var(--culmen-color-accent-border);
+    outline-offset: calc(-2 * var(--culmen-border-width-hairline));
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+
+  .culmen-tree__item[data-dragging] {
+    opacity: 0.5;
+
+    > .culmen-tree__label:not([data-selected]) {
+      background: var(--culmen-color-bg-surface);
+    }
+  }
+
+  .culmen-tree__label[data-drag-preview] {
+    box-shadow: var(--culmen-shadow-overlay);
   }
 
   .culmen-tree__indicator {

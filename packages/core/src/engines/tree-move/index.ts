@@ -11,7 +11,8 @@ import type {
   TreeStep,
 } from "../reorder/contract.ts";
 import { find, parentOf } from "../reorder/find.ts";
-import { moveTreeItem, stepTreeItem } from "../reorder/tree.ts";
+import { dropTreeItem, moveTreeItem, stepTreeItem } from "../reorder/tree.ts";
+import { itemAround, rowOf, watchTreeDrag } from "./drag.ts";
 
 export type { TreeChangeDetails, TreeMove, TreeStep } from "../reorder/contract.ts";
 
@@ -67,8 +68,6 @@ const placeIn = <T extends MovableTreeItem<T>>(items: readonly T[], item: string
   return [parentOf(found), siblings[index - 1]?.value, siblings[index + 1]?.value];
 };
 
-const itemAround = (target: EventTarget | null) =>
-  target instanceof Element ? target.closest<HTMLElement>("[data-item]") : null;
 
 const isFocusLost = () =>
   document.activeElement === null || document.activeElement === document.body;
@@ -84,15 +83,23 @@ export const createTreeMoves = <T extends MovableTreeItem<T>>(options: TreeMoves
   const elementOf = (item: string) =>
     root?.querySelector<HTMLElement>(`[data-item="${CSS.escape(item)}"]`) ?? null;
 
+  const takeFocus = (item: string) => elementOf(item)?.focus({ preventScroll: true });
+
   const isUnopened = ({ value, children }: T) =>
     children?.length === 0 && options.loads() && !branches.isExpanded(value);
+
+  const isFixed = (item: T | undefined) =>
+    item === undefined || item.disabled === true || root?.matches("[data-disabled]") === true;
 
   const allows = (items: readonly T[], { item, parent }: TreeMoveRequest) => {
     const moved = find(items, item)?.item;
     const target = parent === null ? null : find(items, parent)?.item;
-    if (!moved || moved.disabled || root?.matches("[data-disabled]") || target === undefined)
-      return false;
-    return options.accepts(moved, target);
+    return (
+      moved !== undefined &&
+      !isFixed(moved) &&
+      target !== undefined &&
+      options.accepts(moved, target)
+    );
   };
 
   const stepFrom = (items: readonly T[], item: string, step: TreeStep) => {
@@ -153,7 +160,7 @@ export const createTreeMoves = <T extends MovableTreeItem<T>>(options: TreeMoves
     const items = itemsNow();
     const found = find(items, item);
     if (!found) return;
-    if (origin.reason === "item-press") elementOf(item)?.focus();
+    if (origin.reason === "item-press") takeFocus(item);
     const request = stepFrom(items, item, by);
     if (!request) {
       say({ type: found.item.disabled ? "refused" : "unchanged", item: found.item.label });
@@ -189,7 +196,41 @@ export const createTreeMoves = <T extends MovableTreeItem<T>>(options: TreeMoves
   const menuFor = (target: EventTarget | null) => {
     const element = hasOwnMenu(target) ? null : itemAround(target);
     const place = element && menuPlace(element.dataset["item"]!);
-    return place ? () => options.openMenu(place, element.firstElementChild as HTMLElement) : null;
+    return place ? () => options.openMenu(place, rowOf(element)) : null;
+  };
+
+  const itemAt = (value: string) => find(itemsNow(), value)?.item;
+
+  const canPut = (request: TreeMoveRequest | undefined) =>
+    request && allows(itemsNow(), request) ? request : undefined;
+
+  const watchDrag = (element: HTMLElement) => {
+    return watchTreeDrag(element, {
+      canMove: (item) => !isFixed(itemAt(item)),
+      canOpen: (value) => {
+        const branch = itemAt(value);
+        return branch?.children !== undefined && !branch.disabled && !branches.isExpanded(value);
+      },
+      canPutInside: (item, value) => {
+        const branch = itemAt(value);
+        return (
+          branch !== undefined &&
+          !isUnopened(branch) &&
+          canPut({ item, parent: value }) !== undefined
+        );
+      },
+      requestFor: (item, target, zone) =>
+        canPut(dropTreeItem(itemsNow(), item, target, zone, branches.isExpanded(target))),
+      requestForEnd: (item) => {
+        const request = { item, parent: null };
+        return moveTreeItem(itemsNow(), request) && canPut(request);
+      },
+      onOpen: (branch, event) => open(branch, { reason: "drag", event }),
+      onDrop: (request, event) => {
+        takeFocus(request.item);
+        move(request, { reason: "drag", event });
+      },
+    });
   };
 
   const press = (event: Event) => {
@@ -213,10 +254,10 @@ export const createTreeMoves = <T extends MovableTreeItem<T>>(options: TreeMoves
       const isStored = sameValue(placeIn(stored, item), place);
       const element = elementOf(item);
       if (isFocusLost()) {
-        if (element?.checkVisibility()) element.focus({ preventScroll: true });
+        if (element?.checkVisibility()) takeFocus(item);
         else branches.reveal(item);
       }
-      if (isStored) element?.firstElementChild?.scrollIntoView({ block: "nearest" });
+      if (isStored) (element && rowOf(element))?.scrollIntoView({ block: "nearest" });
       if (isStored || Date.now() > until || document.activeElement !== element)
         followed = undefined;
     },
@@ -248,10 +289,12 @@ export const createTreeMoves = <T extends MovableTreeItem<T>>(options: TreeMoves
         onPress: ({ event, input }) => input === "touch" && menuFor(event.target) !== null,
         onHold: ({ event }) => menuFor(event.target)?.(),
       });
+      const releaseDrag = watchDrag(root);
       for (const event of held) press(event);
       return () => {
         listeners.abort();
         release();
+        releaseDrag();
         root = undefined;
       };
     },
