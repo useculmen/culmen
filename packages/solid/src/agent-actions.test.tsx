@@ -371,6 +371,25 @@ describe("WebMCP", () => {
     expect(tools.get("rename")).toBe(before);
   });
 
+  test("refuses a call through a registration that was replaced or withdrawn", async () => {
+    const { tools, api } = host();
+    place(document, "modelContext", api);
+    const { operator } = withTitle();
+    connectWebMcp(operator);
+    const offer = (summary: string, act: () => void) =>
+      operator.offer({ archive: defineAction({ summary, inputs: {}, effect: "read" }, act) });
+    const [first, second] = [vi.fn(), vi.fn()];
+    const withdraw = offer("Archive the draft", first);
+    const old = tools.get("archive")!;
+    withdraw();
+    expect(await old.execute({})).toMatchObject({ ok: false });
+    offer("Archive everything", second);
+    expect(await old.execute({})).toMatchObject({ ok: false });
+    expect([first, second].map(({ mock }) => mock.calls.length)).toEqual([0, 0]);
+    expect(await tools.get("archive")!.execute({})).toMatchObject({ ok: true });
+    expect(second).toHaveBeenCalledOnce();
+  });
+
   test("stops a call that waits when the app disconnects, and disconnects with the operator", async () => {
     const { tools, api } = host();
     place(document, "modelContext", api);
