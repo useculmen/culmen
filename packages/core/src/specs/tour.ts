@@ -7,8 +7,9 @@ export default defineSpec({
   summary:
     "Walks a person through parts of a screen, one short card at a time, with the part it describes lit up.",
   behavior: [
-    "Each step names its target with a CSS selector or a function. A step whose target is missing shows its card in the middle of the screen, and moves to the target if it appears later.",
+    "Each step names its target with a CSS selector or a function. A step whose target is missing or hidden shows its card in the middle of the screen, and moves to the target if it appears later.",
     "The target is scrolled into view, and the card and the light follow it when the page moves.",
+    "A tour returns the focus to where it was, unless that has left the page.",
     "The page stays usable, and a press outside the card does not end the tour.",
     "A tour that opens again starts at its first step, unless the app holds the step.",
     "The card's code loads when a tour first opens.",
@@ -65,6 +66,6 @@ export default defineSpec({
   doNotUseWhen: [
     "One control needs a short hint: use Tooltip",
     "The person has to finish steps in order: use Stepper",
-    "The message matters after the first visit: use Callout",
+    "The message matters after the first visit: use Alert",
   ],
 });

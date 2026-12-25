@@ -184,6 +184,44 @@ export function describeTour(render: Render, { scripted = true } = {}) {
         expect(light().width).toBe(0);
       });
 
+      test.each(["display: none", "visibility: hidden"])(
+        "shows its card in the middle while its target has %s",
+        async (hidden) => {
+          const app = await mount();
+          const target = app.querySelector<HTMLElement>("#search")!;
+          await expect.poll(() => distance("#search")).toBeLessThan(1);
+          target.style.cssText = hidden;
+          await expect.poll(middleOffset).toBeLessThan(2);
+          expect(light().width).toBe(0);
+          target.style.cssText = "";
+          await expect.poll(() => distance("#search")).toBeLessThan(1);
+        },
+      );
+
+      test("moves to the middle once its target has faded out", async () => {
+        const app = await mount();
+        const target = app.querySelector<HTMLElement>("#search")!;
+        await expect.poll(() => distance("#search")).toBeLessThan(1);
+        target.style.transition = "visibility 200ms";
+        target.getBoundingClientRect();
+        target.style.visibility = "hidden";
+        await expect.poll(middleOffset).toBeLessThan(2);
+        expect(light().width).toBe(0);
+      });
+
+      test("moves to the middle when a lower window hides its target", async () => {
+        const app = await mount();
+        const rule = document.createElement("style");
+        rule.textContent = "@media (height < 38rem) { #search { visibility: hidden } }";
+        app.append(rule);
+        await expect.poll(() => distance("#search")).toBeLessThan(1);
+        await page.viewport(1280, 600);
+        await expect.poll(() => light().width).toBe(0);
+        await expect.poll(middleOffset).toBeLessThan(2);
+        await page.viewport(1280, 640);
+        await expect.poll(() => distance("#search")).toBeLessThan(1);
+      });
+
       test.each([
         ["Escape", "escape-key", () => userEvent.keyboard("{Escape}")],
         ["Skip", "skip-press", () => press("Skip")],
