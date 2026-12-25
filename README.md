@@ -18,6 +18,10 @@ Culmen is in early development, so expect breaking changes before 1.0. Browse ev
 
 ## Quick start
 
+Render components inside an element with the `culmen` class, best on `<html>`. Each component has its own entry point and its own stylesheet.
+
+### SolidJS
+
 ```sh
 npm install @culmen/solid @culmen/css @culmen/tokens @culmen/icons solid-js @solidjs/web
 ```
@@ -30,9 +34,23 @@ import { Button } from "@culmen/solid/button";
 export const Save = () => <Button variant="outline">Save</Button>;
 ```
 
-Render components inside an element with the `culmen` class, best on `<html>`. Each component has its own entry point and its own stylesheet.
+### React
 
-Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt) or run the MCP server with `npx -y @culmen/mcp`.
+```sh
+npm install @culmen/react @culmen/css @culmen/tokens @culmen/icons @culmen/core react react-dom
+```
+
+```tsx
+import "@culmen/tokens/theme.css";
+import "@culmen/css/button.css";
+import { Button } from "@culmen/react/button";
+
+export const Save = () => <Button variant="outline">Save</Button>;
+```
+
+### Coding agents
+
+Coding agents can read [ui.veksh.com/llms.txt](https://ui.veksh.com/llms.txt), or [the same for React](https://ui.veksh.com/react/llms.txt), or run the MCP server with `npx -y @culmen/mcp`.
 
 ## Example apps
 
