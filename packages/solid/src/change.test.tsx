@@ -80,6 +80,7 @@ import { Reasoning } from "./reasoning/reasoning.tsx";
 import { RunTimeline, type RunTimelineProps } from "./run-timeline/run-timeline.tsx";
 import { RunTree, type RunTreeProps } from "./run-tree/run-tree.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { Rating } from "./rating/rating.tsx";
 import { SegmentedControl } from "./segmented-control/segmented-control.tsx";
 import { SignaturePad } from "./signature-pad/signature-pad.tsx";
@@ -520,6 +521,19 @@ start();`)}
     shown: value,
     ...view((change) => (
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PeriodPicker",
+    reason: "input-commit",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.clear(container.querySelector("input")!);
+      await userEvent.keyboard("2026-12{Enter}");
+    },
+    shown: value,
+    ...view((change) => (
+      <PeriodPicker label="Month" defaultValue="2026-08" onValueChange={change} />
     )),
   },
   {

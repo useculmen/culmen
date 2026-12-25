@@ -16,6 +16,8 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
 import { FileChanges } from "./file-changes/file-changes.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
+import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableColumnProps } from "./data-table/types.ts";
@@ -53,6 +55,7 @@ import "@culmen/css/data-table.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
+import "@culmen/css/period-picker.css";
 import "@culmen/css/virtual-list.css";
 import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
@@ -331,6 +334,28 @@ test("ColorPicker draws its open panel for a new color and not the popup around 
   await expect.poll(isQuiet).toBe(true);
   const drawn = await set("#16a34a");
   expect(timesDrawn(drawn, "ColorPopup", "Picker")).toEqual([0, 1]);
+});
+
+test("PeriodPicker draws nothing for a typed letter and two options for an arrow key", async () => {
+  await loadPeriodPanel();
+  await show("2026-08", (value) => <PeriodPicker label="Month" defaultValue={value} />);
+  const input = host.querySelector("input")!;
+  expect(
+    await componentsDrawn(() => {
+      input.value = "Dec";
+      input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    }),
+  ).toEqual([]);
+  input.value = "August 2026";
+  host.querySelector<HTMLElement>(".culmen-date-picker__trigger")!.click();
+  await expect.poll(() => document.activeElement?.getAttribute("role")).toBe("gridcell");
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(() =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+    ),
+  );
+  expect(timesDrawn(drawn, "PeriodPicker", "PeriodOption")).toEqual([0, 2]);
 });
 
 test("VirtualList draws the rows that scroll into view and the row that is now first", async () => {

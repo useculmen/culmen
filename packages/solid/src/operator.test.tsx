@@ -19,6 +19,7 @@ import { DateRangePicker } from "./date-range-picker/date-range-picker.tsx";
 import { Listbox } from "./listbox/listbox.tsx";
 import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
 import { Question } from "./question/question.tsx";
@@ -151,6 +152,13 @@ const controls = [
     "setValue",
     "2026-12-01",
     "2026-12-24",
+  ],
+  [
+    "PeriodPicker",
+    () => <PeriodPicker label="Field" locale="en-US" defaultValue="2026-08" />,
+    "setValue",
+    "August 2026",
+    "December 2026",
   ],
   [
     "TimeField",

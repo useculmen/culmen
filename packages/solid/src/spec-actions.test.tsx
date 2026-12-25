@@ -19,6 +19,7 @@ import { NativeSelect } from "./native-select/native-select.tsx";
 import { NumberField } from "./number-field/number-field.tsx";
 import { OtpField } from "./otp-field/otp-field.tsx";
 import { PasswordField } from "./password-field/password-field.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { RadioGroup } from "./radio-group/radio-group.tsx";
 import { RangeSlider } from "./range-slider/range-slider.tsx";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
@@ -75,6 +76,7 @@ const views: Record<string, () => JSX.Element> = {
   combobox: () => <Combobox label="Field" items={items} />,
   "date-picker": () => <DatePicker label="Field" />,
   "date-range-picker": () => <DateRangePicker label="Field" />,
+  "period-picker": () => <PeriodPicker label="Field" />,
   "time-field": () => <TimeField label="Field" />,
   "file-upload": () => <FileUpload label="Field" />,
 };

@@ -763,6 +763,7 @@ const values: Readonly<Record<string, A2uiValue>> = {
   RangeSlider: [2, 5],
   DatePicker: "2026-10-14",
   DateRangePicker: ["2026-10-14", "2026-10-16"],
+  PeriodPicker: "2026-12",
   TimeField: "09:30",
   ColorPicker: "#336699",
 };

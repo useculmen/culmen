@@ -1,0 +1,46 @@
+@import "./button.css";
+@import "./calendar.css";
+@import "./date-picker.css";
+@import "./field.css";
+@import "./popover.css";
+
+@layer culmen.components {
+  .culmen-period-picker__content.culmen-popover {
+    inline-size: max-content;
+    padding: var(--culmen-space-3);
+  }
+
+  .culmen-period-picker__grid {
+    display: grid;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-period-picker__row {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-period-picker__option.culmen-calendar__day {
+    display: grid;
+    place-content: center;
+    inline-size: auto;
+    min-inline-size: 4.5rem;
+    block-size: var(--culmen-size-control-md);
+    padding-inline: var(--culmen-space-1-5);
+    white-space: nowrap;
+
+    .culmen-period-picker__grid[data-unit="quarter"] & {
+      min-inline-size: 3.25rem;
+    }
+
+    @media (max-width: 24rem) {
+      padding-inline: 0;
+    }
+
+    @media (pointer: coarse) {
+      block-size: var(--culmen-size-target);
+    }
+  }
+}

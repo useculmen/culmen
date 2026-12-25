@@ -86,5 +86,6 @@ export * from "./message-feed.ts";
 export * from "./blocks/index.ts";
 export * from "./last-days.ts";
 export * from "./period.ts";
+export * from "./period-picker.ts";
 export * from "./wanted-actions.ts";
 export * from "./command-palette.ts";
