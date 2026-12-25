@@ -33,7 +33,7 @@ export function UndoDeadline({
   ...rest
 }: UndoDeadlineProps) {
   const { t, locale } = useMessages(undoDeadlineMessages);
-  const lineId = useId();
+  const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
   const attach = useMemo(() => mergeRefs(root, ref), [ref]);
@@ -62,7 +62,7 @@ export function UndoDeadline({
         className="culmen-undo-deadline__undo"
         variant="outline"
         size="sm"
-        aria-describedby={lineId}
+        aria-describedby={`${id}-description${detail ? ` ${id}-detail` : ""}`}
         aria-disabled={isOpen ? undefined : true}
         onClick={(event) => {
           const sum = pressed();
@@ -87,15 +87,20 @@ export function UndoDeadline({
           {t("undoDeadline.extend")}
         </Button>
       )}
-      <p className="culmen-undo-deadline__line" id={lineId} role="status" ref={line}>
+      <p className="culmen-undo-deadline__line" role="status" ref={line}>
         <span className="culmen-undo-deadline__time">{undoText(moment, t, locale)}</span>
         {detail && (
           <>
             {" · "}
-            <span className="culmen-undo-deadline__detail">{detail}</span>
+            <span className="culmen-undo-deadline__detail" id={`${id}-detail`}>
+              {detail}
+            </span>
           </>
         )}
       </p>
+      <span className="culmen-undo-deadline__description" id={`${id}-description`} hidden>
+        {undoText(moment, t, locale, true)}
+      </span>
     </div>
   );
 }

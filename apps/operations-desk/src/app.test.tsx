@@ -96,13 +96,19 @@ test("an email is undone before it leaves, and can wait longer", async () => {
   await writeToCustomer();
   const timeline = page.getByRole("log", { name: "Timeline" });
   const request = page.getByRole("group", { name: "Emails of this request" });
-  await expect.element(timeline.getByText(/^[45] minutes left/)).toBeVisible();
+  await expect.element(timeline.getByRole("status").getByText(/^[45] minutes left/)).toBeVisible();
   await timeline.getByRole("button", { name: "More time" }).click();
-  await expect.element(timeline.getByText(/^9 minutes left/)).toBeVisible();
-  await expect.element(request.getByText(/^All 5 can be undone · 4 minutes left/)).toBeVisible();
+  await expect.element(timeline.getByRole("status").getByText(/^9 minutes left/)).toBeVisible();
+  await expect
+    .element(request.getByRole("status").getByText(/^All 5 can be undone · 4 minutes left/))
+    .toBeVisible();
   await timeline.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect.element(timeline.getByText(/^Undone · The email was not sent/)).toBeVisible();
-  await expect.element(request.getByText(/^4 of 5 can still be undone/)).toBeVisible();
+  await expect
+    .element(timeline.getByRole("status").getByText(/^Undone · The email was not sent/))
+    .toBeVisible();
+  await expect
+    .element(request.getByRole("status").getByText(/^4 of 5 can still be undone/))
+    .toBeVisible();
 });
 
 test("one press undoes every email of a request that has not left", async () => {
@@ -110,12 +116,16 @@ test("one press undoes every email of a request that has not left", async () => 
   const timeline = page.getByRole("log", { name: "Timeline" });
   const request = page.getByRole("group", { name: "Emails of this request" });
   await timeline.getByRole("button", { name: "More time" }).click();
-  await expect.element(timeline.getByText(/^9 minutes left/)).toBeVisible();
+  await expect.element(timeline.getByRole("status").getByText(/^9 minutes left/)).toBeVisible();
   await request.getByRole("button", { name: "Undo", exact: true }).click();
   const late = Date.now() + 5 * 60_000;
   const clock = vi.spyOn(Date, "now").mockReturnValue(late);
-  await expect.element(request.getByText(/^1 of 5 undone · Too late to undo since/)).toBeVisible();
-  await expect.element(timeline.getByText(/^Undone · The email was not sent/)).toBeVisible();
+  await expect
+    .element(request.getByRole("status").getByText(/^1 of 5 undone · Too late to undo since/))
+    .toBeVisible();
+  await expect
+    .element(timeline.getByRole("status").getByText(/^Undone · The email was not sent/))
+    .toBeVisible();
   clock.mockRestore();
   expect(await screenProblems()).toEqual([]);
 });
@@ -126,12 +136,14 @@ test("an undo that reaches the server too late says that the email had left", as
   const undo = timeline.getByRole("button", { name: "Undo", exact: true });
   await expect.element(undo).toBeVisible();
   await undo.click();
-  await expect.element(timeline.getByText(/^Undoing/)).toBeVisible();
+  await expect.element(timeline.getByRole("status").getByText(/^Undoing/)).toBeVisible();
   const late = Date.now() + 5 * 60_000;
   const clock = vi.spyOn(Date, "now").mockReturnValue(late);
   await expect
     .element(
-      timeline.getByText(/^Not undone · Too late to undo since .* · The email had already left/),
+      timeline
+        .getByRole("status")
+        .getByText(/^Not undone · Too late to undo since .* · The email had already left/),
     )
     .toBeVisible();
   await expect.element(undo).toHaveAttribute("aria-disabled", "true");
