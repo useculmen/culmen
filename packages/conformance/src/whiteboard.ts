@@ -1,19 +1,28 @@
 import "@culmen/tokens/theme.css";
 import { changedBy, type ComponentSpec } from "@culmen/core";
-import type { WhiteboardContent, WhiteboardItem } from "@culmen/core/engines/whiteboard";
-import type { WhiteboardChangeDetails } from "@culmen/core/engines/whiteboard-primitive";
+import type {
+  WhiteboardContent,
+  WhiteboardCustomKind,
+  WhiteboardItem,
+} from "@culmen/core/engines/whiteboard";
+import type {
+  WhiteboardChangeDetails,
+  WhiteboardView,
+} from "@culmen/core/engines/whiteboard-primitive";
 import spec from "@culmen/core/specs/whiteboard";
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { launchBoard, signUpBoard } from "./samples/whiteboard.ts";
+import { launchBoard, signUpBoard, taskBoard, taskKind } from "./samples/whiteboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export interface WhiteboardContract {
   class?: string;
   readOnly?: boolean;
+  kinds?: readonly WhiteboardCustomKind[];
   defaultBoard?: WhiteboardContent<WhiteboardItem>;
   defaultSelection?: readonly string[];
+  defaultView?: WhiteboardView;
   onBoardChange?: (
     board: WhiteboardContent<WhiteboardItem>,
     details: WhiteboardChangeDetails,
@@ -23,6 +32,7 @@ export interface WhiteboardContract {
 export type RenderGiven = (
   board: WhiteboardContent<WhiteboardItem>,
   container: HTMLElement,
+  props?: WhiteboardContract,
 ) => { set: (board: WhiteboardContent<WhiteboardItem>) => void; dispose: () => void };
 
 export type Render = (props: WhiteboardContract, container: HTMLElement) => () => void;
@@ -51,8 +61,12 @@ const choose = async (label: string) => {
   await userEvent.click(menuItem(label)!);
 };
 
-const focused = () =>
-  document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent;
+const nameOf = (el: Element) =>
+  el.getAttribute("aria-label") ??
+  el.querySelector(".culmen-whiteboard__name")?.textContent ??
+  el.textContent;
+
+const focused = () => nameOf(document.activeElement!);
 
 const violated = async () => {
   const { violations } = await axe.run(document.body);
@@ -138,7 +152,7 @@ export function describeWhiteboard(
     disposers.push(draw(host));
     const root = host.querySelector<HTMLElement>(".culmen-whiteboard")!;
     const objects = () => [...root.querySelectorAll<HTMLElement>("[data-object]")];
-    const object = (label: string) => objects().find((entry) => entry.ariaLabel === label)!;
+    const object = (label: string) => objects().find((entry) => nameOf(entry) === label)!;
     const button = (label: string) => root.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
     const box = (label: string) => {
       const { x, y, width, height } = object(label).getBoundingClientRect();
@@ -152,7 +166,7 @@ export function describeWhiteboard(
       objects()
         .filter((entry) => entry.ariaSelected === "true")
         .map((entry) => entry.dataset["object"]);
-    const labels = () => objects().map((entry) => entry.ariaLabel);
+    const labels = () => objects().map(nameOf);
     const at = (x: number, y: number): Spot => {
       const frame = root.getBoundingClientRect();
       return { x: frame.x + x, y: frame.y + y };
@@ -178,6 +192,14 @@ export function describeWhiteboard(
 
   const mountSignUp = (props: WhiteboardContract = {}) =>
     mount({ defaultBoard: signUpBoard, ...props });
+
+  const mountTasks = (props: WhiteboardContract = {}) => {
+    const onOpen = vi.fn<NonNullable<WhiteboardCustomKind["onOpen"]>>();
+    return {
+      ...mount({ defaultBoard: taskBoard, kinds: [{ ...taskKind, onOpen }], ...props }),
+      onOpen,
+    };
+  };
 
   describe.each(["light", "dark"])("Whiteboard in %s mode", (mode) => {
     test.each([{}, { readOnly: true }])("%j passes axe", async (props) => {
@@ -785,6 +807,91 @@ export function describeWhiteboard(
       await userEvent.click(await vi.waitUntil(() => menuItem("Arrows")));
       await userEvent.click(await vi.waitUntil(() => menuItem("At both ends")));
       await expect.poll(heads).toBe(2);
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard with objects of the app", () => {
+    const limits = "Task: Limit the number of tries, Doing, Bo";
+
+    test.each(["light", "dark"])("pass axe in %s mode", async (mode) => {
+      document.body.dataset.mode = mode;
+      mountTasks();
+      expect(await violated()).toEqual([]);
+    });
+
+    test("say what their drawing shows, and keep the text of an unknown kind", () => {
+      const { object, labels } = mountTasks();
+      expect(object(limits).querySelector("[inert]")!.textContent).toContain("Doing");
+      expect(labels()).toContain("Object: Which text should it say?");
+      expect(object("Object: Which text should it say?").textContent).toBe(
+        "Which text should it say?",
+      );
+    });
+
+    test("their tool adds one, and opens it once it has focus", async () => {
+      const { button, labels, onOpen } = mountTasks();
+      const focusedAtOpen: (string | null)[] = [];
+      onOpen.mockImplementation(() => focusedAtOpen.push(focused()));
+      button("Task").focus();
+      await userEvent.keyboard("{Enter}");
+      const added = "Task: New task, To do, Nobody";
+      await expect.poll(() => focusedAtOpen).toEqual([added]);
+      expect(labels()).toContain(added);
+      expect(onOpen.mock.lastCall![0]).toMatchObject({ type: "task", text: "New task" });
+    });
+
+    test.runIf(renderGiven).each([
+      ["at once", 0, 1],
+      ["late, while the person went elsewhere", 200, 0],
+    ])("adding one with an app that stores %s", async (_when, delay, opened) => {
+      const onOpen = vi.fn<NonNullable<WhiteboardCustomKind["onOpen"]>>();
+      let set: (board: WhiteboardContent<WhiteboardItem>) => void;
+      const { object, button, labels } = mount({}, (host) => {
+        const given = renderGiven!(taskBoard, host, {
+          kinds: [{ ...taskKind, onOpen }],
+          onBoardChange: (board) => {
+            if (delay === 0) set(board);
+            else setTimeout(() => set(board), delay);
+          },
+        });
+        ({ set } = given);
+        return given.dispose;
+      });
+      button("Task").focus();
+      await userEvent.keyboard("{Enter}");
+      if (delay > 0) object(limits).focus();
+      const added = "Task: New task, To do, Nobody";
+      await expect.poll(labels).toContain(added);
+      await expect.poll(focused).toBe(opened ? added : limits);
+      expect(onOpen).toHaveBeenCalledTimes(opened);
+    });
+
+    test("Enter opens one, and undo takes back what the app then changed", async () => {
+      const { object, labels, onOpen } = mountTasks();
+      object(limits).focus();
+      await userEvent.keyboard("{Enter}");
+      const [item, change] = onOpen.mock.lastCall!;
+      expect(item.id).toBe("limits");
+      expect(change({ data: { owner: "Bo", status: "Done" } })).toBe(true);
+      await expect.poll(labels).toContain("Task: Limit the number of tries, Done, Bo");
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.poll(labels).toContain(limits);
+    });
+
+    test("a board to read opens one, and refuses the change", async () => {
+      const { object, onOpen } = mountTasks({ readOnly: true });
+      await userEvent.dblClick(object(limits));
+      expect(onOpen.mock.lastCall![1]({ text: "Other" })).toBe(false);
+    });
+
+    test("the menu opens one, and offers neither text nor color", async () => {
+      const { button, onOpen } = mountTasks({ defaultSelection: ["limits"] });
+      await userEvent.click(button("Actions"));
+      await expect.poll(() => menuItem("Open")).toBeDefined();
+      expect(menuItem("Edit text")).toBeUndefined();
+      expect(menuItem("Color")).toBeUndefined();
+      await choose("Open");
+      await expect.poll(() => onOpen.mock.lastCall?.[0].id).toBe("limits");
     });
   });
 
