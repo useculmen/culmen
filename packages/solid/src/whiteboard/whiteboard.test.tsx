@@ -1,25 +1,46 @@
 import "@culmen/css/whiteboard.css";
 import { launchBoard } from "@culmen/conformance/samples/whiteboard";
-import { describeWhiteboard } from "@culmen/conformance/whiteboard";
+import { describeWhiteboard, type WhiteboardContract } from "@culmen/conformance/whiteboard";
+import { checkIcon } from "@culmen/icons";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
+import { TaskCard } from "../story-support/task-card.tsx";
 import { Whiteboard } from "./whiteboard.tsx";
 
+const drawn = (kinds: WhiteboardContract["kinds"] = []) =>
+  kinds.map((kind) => ({ ...kind, icon: checkIcon, component: TaskCard }));
+
 describeWhiteboard(
-  (props, container) => {
+  ({ kinds, ...props }, container) => {
     const dispose = render(
-      () => <Whiteboard aria-label="Release retrospective" defaultBoard={launchBoard} {...props} />,
+      () => (
+        <Whiteboard
+          aria-label="Release retrospective"
+          defaultBoard={launchBoard}
+          kinds={drawn(kinds)}
+          {...props}
+        />
+      ),
       container,
     );
     flush();
     return dispose;
   },
   {
-    renderGiven: (first, container) => {
+    renderGiven: (first, container, { kinds, ...props } = {}) => {
       const [board, setBoard] = createSignal(first);
-      const dispose = render(() => <Whiteboard board={board()} />, container);
+      const dispose = render(
+        () => <Whiteboard {...props} kinds={drawn(kinds)} board={board()} />,
+        container,
+      );
       flush();
-      return { set: setBoard, dispose };
+      return {
+        set: (next) => {
+          setBoard(next);
+          flush();
+        },
+        dispose,
+      };
     },
   },
 );

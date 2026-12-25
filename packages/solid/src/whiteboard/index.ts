@@ -1,11 +1,17 @@
 export { Whiteboard } from "./whiteboard.tsx";
 export type {
+  WhiteboardArrows,
   WhiteboardChangeDetails,
   WhiteboardColor,
+  WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardCustom,
+  WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
   WhiteboardItem,
+  WhiteboardKind,
+  WhiteboardLine,
   WhiteboardNote,
   WhiteboardProps,
   WhiteboardShape,
