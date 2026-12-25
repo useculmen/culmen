@@ -143,17 +143,21 @@ export function describeToggle(render: Render, { scripted = true } = {}) {
   });
 
   describe("Toggle in forced colors", () => {
-    test.runIf(server.browser === "chromium")("fills a pressed toggle in Highlight", async () => {
-      await commands.emulateForcedColors(true);
-      try {
-        const background = getComputedStyle(pressed()).backgroundColor;
-        const probe = document.createElement("span");
-        probe.style.color = "Highlight";
-        document.body.append(probe);
-        expect(background).toBe(getComputedStyle(probe).color);
-      } finally {
-        await commands.emulateForcedColors(false);
-      }
-    });
+    test.runIf(server.browser === "chromium")(
+      "fills a pressed toggle in Highlight and draws no box over its label",
+      async () => {
+        await commands.emulateForcedColors(true);
+        try {
+          const { backgroundColor: background, forcedColorAdjust } = getComputedStyle(pressed());
+          const probe = document.createElement("span");
+          probe.style.color = "Highlight";
+          document.body.append(probe);
+          expect(background).toBe(getComputedStyle(probe).color);
+          expect(forcedColorAdjust).toBe("none");
+        } finally {
+          await commands.emulateForcedColors(false);
+        }
+      },
+    );
   });
 }
