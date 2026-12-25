@@ -41,6 +41,7 @@ export * from "./document-editor.ts";
 export * from "./drawer.ts";
 export * from "./diff-view.ts";
 export * from "./error-summary.ts";
+export * from "./export.ts";
 export * from "./file-changes.ts";
 export * from "./file-upload.ts";
 export * from "./filter.ts";

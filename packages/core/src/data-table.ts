@@ -24,7 +24,8 @@ import {
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
 import { createChange, type ChangeDetails } from "./change.ts";
-import { matchesFilters, type FilterRule } from "./filter.ts";
+import type { ExportRequest, ExportValue } from "./engines/export/index.ts";
+import { matchesFilters, type FilterFieldType, type FilterRule } from "./filter.ts";
 
 type GroupOf = (row: object) => string;
 
@@ -99,6 +100,7 @@ export interface DataTableSort {
 export interface DataTableColumn<T extends object> {
   key: string;
   header: string;
+  type?: FilterFieldType;
   sortable?: boolean;
   hideable?: boolean;
   align?: "start" | "end";
@@ -108,6 +110,7 @@ export interface DataTableColumn<T extends object> {
   resizable?: boolean;
   movable?: boolean;
   value?: (row: T) => unknown;
+  exportValue?: false | ((row: T) => ExportValue);
 }
 
 export type SubRowsOf<T extends object> = (row: T) => readonly T[] | undefined;
@@ -124,6 +127,13 @@ export interface DataTableSource<T extends object> {
   rowCount?: number;
   filters?: readonly FilterRule[];
   groupBy?: string | null;
+}
+
+export interface DataTableExportSource<T extends object> {
+  rows: readonly DataTableRow<T>[];
+  groupOf: ((row: object) => string) | null;
+  source: DataTableSource<T>;
+  valueOf: typeof columnValue;
 }
 
 export interface DataTableGroup<T extends object> {
@@ -254,6 +264,39 @@ export const toggleColumn = (hidden: readonly string[], key: string, shown: bool
 export const toggleExpanded = (expanded: readonly string[], id: string, open: boolean): string[] =>
   toggleColumn(expanded, id, !open);
 
+export const dataTableRequest = <T extends object>(
+  { format, rows, name }: Pick<ExportRequest, "format" | "rows" | "name">,
+  shown: {
+    columns: readonly DataTableColumn<T>[];
+    sort: DataTableSort | null;
+    filters: readonly FilterRule[] | undefined;
+    groupBy: string | null | undefined;
+    ids: readonly string[];
+    isEveryRow: boolean;
+  },
+): ExportRequest => {
+  const isEvery = rows === "all" || shown.isEveryRow;
+  return {
+    format,
+    rows: isEvery ? "all" : "selected",
+    name,
+    columns: shown.columns.flatMap(({ key, exportValue }) => (exportValue === false ? [] : [key])),
+    sorts: shown.sort ? [shown.sort] : [],
+    filters: shown.filters ?? [],
+    groupBy: shown.groupBy ?? null,
+    selection: isEvery ? [] : shown.ids,
+  };
+};
+
+export interface DataTableControl<T extends object> {
+  table: DataTable<T>;
+  control: (state: DataTableState) => void;
+  update: (source: DataTableSource<T>) => void;
+  change: (details: ChangeDetails, run: () => void) => void;
+  selected: () => { ids: string[]; hidden: number };
+  exportSource: (rows: ExportRequest["rows"]) => DataTableExportSource<T>;
+}
+
 const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
   columns.map((column): ColumnDef<Features, T, unknown> => ({
     id: column.key,
@@ -263,7 +306,7 @@ const columnDefs = <T extends object>(columns: readonly DataTableColumn<T>[]) =>
     sortUndefined: "last",
   }));
 
-export function createDataTable<T extends object>(options: DataTableOptions) {
+export function createDataTable<T extends object>(options: DataTableOptions): DataTableControl<T> {
   let controlled: DataTableState = {};
   let applied: DataTableSource<T> | undefined;
   const table: DataTable<T> = constructTable({
@@ -461,5 +504,20 @@ export function createDataTable<T extends object>(options: DataTableOptions) {
     };
   }
 
-  return { table, control, update, change, selected };
+  function exportSource(rows: ExportRequest["rows"]): DataTableExportSource<T> {
+    const source = applied!;
+    if (rows === "selected" && !source.manual && source.filters?.length) {
+      const whole = createDataTable<T>({ defaultSort: currentSort(table) });
+      whole.update({ ...source, filters: [] });
+      return whole.exportSource("all");
+    }
+    return {
+      rows: table.getPrePaginatedRowModel().rows,
+      groupOf: table.options.meta?.groupOf ?? null,
+      source,
+      valueOf: columnValue,
+    };
+  }
+
+  return { table, control, update, change, selected, exportSource };
 }
