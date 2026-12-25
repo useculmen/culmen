@@ -2,10 +2,12 @@
 
 import { whiteboardMessages } from "@culmen/core";
 import {
-  whiteboardToolNames,
+  customToolOf,
+  toolNameOf,
   whiteboardTools,
   type WhiteboardContent,
   type WhiteboardItem,
+  type WhiteboardTool,
 } from "@culmen/core/engines/whiteboard";
 import { whiteboardHandles } from "@culmen/core/engines/whiteboard-primitive";
 import {
@@ -22,11 +24,13 @@ import {
   undoIcon,
   zoomInIcon,
   zoomOutIcon,
+  type IconSource,
 } from "@culmen/icons";
 import { memo, type MouseEvent } from "react";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
+import type { WhiteboardKind } from "./types.ts";
 import { useBoardState, type WhiteboardHandle } from "./whiteboard-object.tsx";
 
 const toolIcons = {
@@ -40,11 +44,20 @@ const toolIcons = {
   frame: cropIcon,
 };
 
-const Tools = memo(function ToolParts({ canvas }: { canvas: WhiteboardHandle }) {
+interface ToolsProps {
+  canvas: WhiteboardHandle;
+  kinds: readonly WhiteboardKind[];
+}
+
+const Tools = memo(function ToolParts({ canvas, kinds }: ToolsProps) {
   const { t } = useMessages(whiteboardMessages);
+  const tools: { tool: WhiteboardTool; icon: IconSource }[] = [
+    ...whiteboardTools.map((tool) => ({ tool, icon: toolIcons[tool] })),
+    ...kinds.flatMap((kind) => (kind.icon ? { tool: customToolOf(kind), icon: kind.icon } : [])),
+  ];
   return (
     <div className="culmen-whiteboard__tools" role="group" aria-label={t("whiteboard.tools")}>
-      {whiteboardTools.map((tool) => (
+      {tools.map(({ tool, icon }) => (
         <Part
           key={tool}
           of={canvas}
@@ -56,8 +69,8 @@ const Tools = memo(function ToolParts({ canvas }: { canvas: WhiteboardHandle }) 
               className="culmen-whiteboard__tool"
               data-tool={tool}
               size="sm"
-              icon={toolIcons[tool]}
-              aria-label={t(whiteboardToolNames[tool])}
+              icon={icon}
+              aria-label={toolNameOf(tool, t, kinds)}
             />
           }
         />
@@ -210,8 +223,8 @@ const Selection = memo(function SelectionParts({
   );
 });
 
-export function WhiteboardTools({ canvas }: { canvas: WhiteboardHandle }) {
-  return <Tools canvas={canvas} />;
+export function WhiteboardTools(props: ToolsProps) {
+  return <Tools {...props} />;
 }
 
 export function WhiteboardControls(props: { canvas: WhiteboardHandle; readOnly: boolean }) {

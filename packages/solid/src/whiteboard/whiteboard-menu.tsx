@@ -1,6 +1,8 @@
 import { whiteboardMessages } from "@culmen/core";
 import {
+  editNameOf,
   whiteboardMenu,
+  type WhiteboardCustomKind,
   type WhiteboardItem,
   type WhiteboardMenuAction,
   type WhiteboardPoint,
@@ -13,6 +15,8 @@ import { Menu } from "../menu/menu.tsx";
 export interface WhiteboardMenuProps {
   place: { anchor: HTMLElement | WhiteboardPoint };
   items: readonly WhiteboardItem[];
+  kinds: readonly WhiteboardCustomKind[];
+  itemOf: (id: string) => WhiteboardItem | undefined;
   onAct: (action: WhiteboardMenuAction, event: Event) => void;
   onEdit: () => void;
   onRemove: (event: Event) => void;
@@ -32,10 +36,10 @@ export function WhiteboardMenu(props: WhiteboardMenuProps) {
   return (
     <Menu.Root controller={controller} onOpenChange={(open) => !open && props.onClose()}>
       <Menu.Content anchor={props.place.anchor} align="start" finalFocus={() => props.finalFocus()}>
-        <Show when={props.items.length === 1}>
-          <Menu.Item onSelect={() => props.onEdit()}>{t("whiteboard.write")}</Menu.Item>
+        <Show when={editNameOf(props.items, props.kinds)}>
+          {(name) => <Menu.Item onSelect={() => props.onEdit()}>{t(name())}</Menu.Item>}
         </Show>
-        <For each={whiteboardMenu(props.items)} keyed={(submenu) => submenu.label}>
+        <For each={whiteboardMenu(props.items, props.itemOf)} keyed={(submenu) => submenu.label}>
           {(submenu) => (
             <Menu.Sub>
               <Menu.SubTrigger>{t(submenu().label)}</Menu.SubTrigger>

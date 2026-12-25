@@ -3,7 +3,7 @@
 import { attributeChange, whiteboardMessages } from "@culmen/core";
 import {
   itemLabel,
-  whiteboardToolNames,
+  toolNameOf,
   type WhiteboardContent,
   type WhiteboardItem,
   type WhiteboardPoint,
@@ -18,7 +18,7 @@ import { useMessages } from "../locale/locale.tsx";
 import { Part } from "../part.tsx";
 import { useStableActions } from "../stable-actions.ts";
 import { useStableHandle } from "../stable-handle.ts";
-import type { WhiteboardProps } from "./types.ts";
+import type { WhiteboardKind, WhiteboardProps } from "./types.ts";
 import {
   WhiteboardControls,
   WhiteboardSelection,
@@ -32,8 +32,11 @@ type LoadedMenu = Awaited<ReturnType<typeof loadMenu>>;
 
 const emptyBoard: WhiteboardContent<WhiteboardItem> = { version: 1, objects: [] };
 
+const noKinds: readonly WhiteboardKind[] = [];
+
 export function Whiteboard({
   readOnly = false,
+  kinds = noKinds,
   board: given,
   defaultBoard = emptyBoard,
   onBoardChange,
@@ -71,6 +74,7 @@ export function Whiteboard({
 
   const handle = usePrimitive(whiteboardPrimitive, {
     board,
+    kinds,
     readOnly,
     onBoardChange: (next, details) => {
       onBoardChange?.(next, attributeChange(details));
@@ -86,10 +90,10 @@ export function Whiteboard({
     defaultTool,
     onToolChange: (next, details) => onToolChange?.(next, attributeChange(details)),
     onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }, "popup"),
-    label: (item, itemOf) => itemLabel(item, t, itemOf),
+    label: (item, itemOf) => itemLabel(item, t, kinds, itemOf),
     message: (said) => {
       if (said.type === "placing")
-        return t("whiteboard.placing", { tool: t(whiteboardToolNames[said.tool]) });
+        return t("whiteboard.placing", { tool: toolNameOf(said.tool, t, kinds) });
       const { type, ...values } = said;
       return t(
         `whiteboard.${type}`,
@@ -121,11 +125,11 @@ export function Whiteboard({
       <span className="culmen-whiteboard__hint" id={hintId}>
         {t(readOnly ? "whiteboard.readOnlyHint" : "whiteboard.hint")}
       </span>
-      {!readOnly && <WhiteboardTools canvas={canvas} />}
+      {!readOnly && <WhiteboardTools canvas={canvas} kinds={kinds} />}
       <Part of={handle} slot="surface" keyed={{}} as="div" className="culmen-whiteboard__surface">
         <Part of={handle} slot="pane" keyed={{}} as="div" className="culmen-whiteboard__pane">
           <Part of={handle} slot="world" keyed={{}} as="div" className="culmen-whiteboard__world">
-            <WhiteboardObjects canvas={canvas} board={board} hintId={hintId} />
+            <WhiteboardObjects canvas={canvas} board={board} kinds={kinds} hintId={hintId} />
           </Part>
         </Part>
         <svg className="culmen-whiteboard__guides" aria-hidden="true">
@@ -169,6 +173,8 @@ export function Whiteboard({
           anchor={anchor}
           focus={menuFocus}
           items={selected()}
+          kinds={kinds}
+          itemOf={(id) => places[id]}
           onAct={(action, event) => canvas.api.act(action, event)}
           onEdit={() => {
             const [first] = selected();

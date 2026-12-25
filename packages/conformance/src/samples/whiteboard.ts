@@ -1,4 +1,8 @@
-import type { WhiteboardContent, WhiteboardItem } from "@culmen/core/engines/whiteboard";
+import type {
+  WhiteboardContent,
+  WhiteboardCustom,
+  WhiteboardItem,
+} from "@culmen/core/engines/whiteboard";
 
 export const launchBoard: WhiteboardContent<WhiteboardItem> = {
   version: 1,
@@ -188,6 +192,83 @@ export const signUpBoard: WhiteboardContent<WhiteboardItem> = {
       color: "yellow",
       from: { object: "idea", x: 72, y: 280 },
       to: { object: "form", x: 480, y: 304 },
+    },
+  ],
+};
+
+export interface TaskData {
+  owner: string;
+  status: "To do" | "Doing" | "Done";
+}
+
+const task = (
+  id: string,
+  order: string,
+  y: number,
+  text: string,
+  data: TaskData,
+): WhiteboardCustom<TaskData> => ({
+  id,
+  kind: "custom",
+  type: "task",
+  order,
+  x: 288,
+  y,
+  width: 240,
+  height: 96,
+  text,
+  data,
+});
+
+export const taskKind = {
+  id: "task",
+  label: "Task",
+  width: 240,
+  height: 96,
+  start: { text: "New task", data: { owner: "Nobody", status: "To do" } satisfies TaskData },
+  describe: ({ data }: WhiteboardCustom<TaskData>) => (data ? `${data.status}, ${data.owner}` : ""),
+};
+
+export const taskBoard: WhiteboardContent<WhiteboardItem> = {
+  version: 1,
+  objects: [
+    {
+      id: "goal",
+      kind: "note",
+      order: "a0",
+      x: 0,
+      y: 64,
+      width: 176,
+      height: 176,
+      text: "People can sign in without a password",
+      color: "yellow",
+    },
+    task("codes", "a1", 0, "Send a code by email", { owner: "Ana", status: "Done" }),
+    task("limits", "a2", 128, "Limit the number of tries", { owner: "Bo", status: "Doing" }),
+    {
+      id: "poll",
+      kind: "custom",
+      type: "poll",
+      order: "a3",
+      x: 288,
+      y: 256,
+      width: 240,
+      height: 64,
+      text: "Which text should it say?",
+    },
+    {
+      id: "goal-codes",
+      kind: "connector",
+      order: "a4",
+      from: { object: "goal", x: 88, y: 152 },
+      to: { object: "codes", x: 408, y: 48 },
+    },
+    {
+      id: "goal-limits",
+      kind: "connector",
+      order: "a5",
+      from: { object: "goal", x: 88, y: 152 },
+      to: { object: "limits", x: 408, y: 176 },
     },
   ],
 };

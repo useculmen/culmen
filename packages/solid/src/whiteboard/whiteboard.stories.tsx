@@ -1,7 +1,15 @@
 import "@culmen/css/whiteboard.css";
-import { launchBoard, signUpBoard } from "@culmen/conformance/samples/whiteboard";
+import "@culmen/css/badge.css";
+import {
+  launchBoard,
+  signUpBoard,
+  taskBoard,
+  taskKind,
+} from "@culmen/conformance/samples/whiteboard";
 import spec from "@culmen/core/specs/whiteboard";
+import { checkIcon } from "@culmen/icons";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { TaskCard } from "../story-support/task-card.tsx";
 import { Whiteboard } from "./whiteboard.tsx";
 
 const meta = {
@@ -35,5 +43,13 @@ export const WithConnectors: Story = {
     "aria-label": "Sign-up flow",
     defaultBoard: signUpBoard,
     defaultSelection: ["known-form"],
+  },
+};
+
+export const WithYourOwnObjects: Story = {
+  args: {
+    "aria-label": "Sign-in plan",
+    defaultBoard: taskBoard,
+    kinds: [{ ...taskKind, icon: checkIcon, component: TaskCard }],
   },
 };

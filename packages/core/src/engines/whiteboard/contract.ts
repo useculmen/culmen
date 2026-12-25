@@ -74,6 +74,29 @@ export interface WhiteboardFrame extends WhiteboardDrawing {
   kind: "frame";
 }
 
+export interface WhiteboardCustom<Data = unknown> extends WhiteboardDrawing {
+  kind: "custom";
+  type: string;
+  data?: Data;
+}
+
+export interface WhiteboardCustomFields<Data = unknown> {
+  text?: string | undefined;
+  data?: Data | undefined;
+}
+
+export type ChangeWhiteboardCustom = (fields: WhiteboardCustomFields) => boolean;
+
+export interface WhiteboardCustomKind {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  start?: WhiteboardCustomFields;
+  describe?(item: WhiteboardCustom): string;
+  onOpen?(item: WhiteboardCustom, change: ChangeWhiteboardCustom): void;
+}
+
 export interface WhiteboardConnector extends WhiteboardEnds {
   kind: "connector";
   text?: string;
@@ -82,7 +105,12 @@ export interface WhiteboardConnector extends WhiteboardEnds {
   arrows?: WhiteboardArrows;
 }
 
-export type WhiteboardBoxItem = WhiteboardNote | WhiteboardText | WhiteboardShape | WhiteboardFrame;
+export type WhiteboardBoxItem =
+  | WhiteboardNote
+  | WhiteboardText
+  | WhiteboardShape
+  | WhiteboardFrame
+  | WhiteboardCustom;
 
 export type WhiteboardItem = WhiteboardBoxItem | WhiteboardConnector;
 

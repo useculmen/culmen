@@ -21,7 +21,8 @@
     line-height: var(--culmen-font-line-height-normal);
   }
 
-  .culmen-whiteboard__hint {
+  .culmen-whiteboard__hint,
+  .culmen-whiteboard__name {
     position: absolute;
     inline-size: var(--culmen-border-width-hairline);
     block-size: var(--culmen-border-width-hairline);
@@ -206,6 +207,31 @@
     padding: 0;
     outline: none;
     pointer-events: none;
+  }
+
+  .culmen-whiteboard__object[data-kind="custom"] {
+    place-items: stretch;
+    padding: 0;
+    text-align: start;
+
+    > .culmen-whiteboard__text {
+      box-sizing: border-box;
+      padding: 0.75rem;
+      border: 2px dashed var(--culmen-color-border-control);
+      border-radius: var(--culmen-radius-control);
+      background: var(--culmen-color-bg-surface);
+    }
+  }
+
+  .culmen-whiteboard__custom {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+
+    [dir="rtl"] & {
+      direction: rtl;
+    }
   }
 
   .culmen-whiteboard__drawing {

@@ -1,14 +1,18 @@
 import { attributeChange, whiteboardMessages, type ChangeDetails } from "@culmen/core";
 import {
+  customKindOf,
+  customToolOf,
   itemLabel,
   kindNameOf,
   sameValue,
-  whiteboardToolNames,
+  toolNameOf,
   whiteboardTools,
   type WhiteboardArrows,
   type WhiteboardColor,
   type WhiteboardConnector,
   type WhiteboardContent,
+  type WhiteboardCustom,
+  type WhiteboardCustomKind,
   type WhiteboardEnd,
   type WhiteboardForm,
   type WhiteboardFrame,
@@ -45,6 +49,7 @@ import {
   undoIcon,
   zoomInIcon,
   zoomOutIcon,
+  type IconSource,
 } from "@culmen/icons";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
@@ -71,6 +76,7 @@ export type {
   WhiteboardColor,
   WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardCustom,
   WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
@@ -83,6 +89,11 @@ export type {
   WhiteboardView,
 };
 
+export interface WhiteboardKind extends WhiteboardCustomKind {
+  icon?: IconSource;
+  component(props: { item: WhiteboardCustom }): JSX.Element;
+}
+
 type WhiteboardSpecProps = SpecProps<typeof spec>;
 
 export interface WhiteboardProps
@@ -92,6 +103,7 @@ export interface WhiteboardProps
       JSX.HTMLAttributes<HTMLDivElement>,
       "children" | "onSelectionChange" | keyof WhiteboardSpecProps
     > {
+  kinds?: readonly WhiteboardKind[];
   board?: WhiteboardContent<WhiteboardItem>;
   defaultBoard?: WhiteboardContent<WhiteboardItem>;
   onBoardChange?: (
@@ -120,14 +132,17 @@ const toolIcons = {
   frame: cropIcon,
 };
 
+const noKinds: readonly WhiteboardKind[] = [];
+
 const itself = { equals: sameValue };
 
 export function Whiteboard(props: WhiteboardProps) {
   const { t } = useMessages(whiteboardMessages);
-  const merged = merge({ readOnly: false } as const, props);
+  const merged = merge({ readOnly: false, kinds: noKinds }, props);
   const rest = omit(
     merged,
     "readOnly",
+    "kinds",
     "board",
     "defaultBoard",
     "onBoardChange",
@@ -178,6 +193,7 @@ export function Whiteboard(props: WhiteboardProps) {
     () =>
       ({
         board: board(),
+        kinds: merged.kinds,
         readOnly: merged.readOnly,
         onBoardChange: (next, details) => {
           props.onBoardChange?.(next, attributeChange(details));
@@ -194,10 +210,10 @@ export function Whiteboard(props: WhiteboardProps) {
         defaultTool: untrack(() => props.defaultTool),
         onToolChange: (tool, details) => props.onToolChange?.(tool, attributeChange(details)),
         onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }),
-        label: (item, itemOf) => itemLabel(item, t, itemOf),
+        label: (item, itemOf) => itemLabel(item, t, merged.kinds, itemOf),
         message: (said) => {
           if (said.type === "placing")
-            return t("whiteboard.placing", { tool: t(whiteboardToolNames[said.tool]) });
+            return t("whiteboard.placing", { tool: toolNameOf(said.tool, t, merged.kinds) });
           const { type, ...values } = said;
           return t(
             `whiteboard.${type}`,
@@ -246,13 +262,21 @@ export function Whiteboard(props: WhiteboardProps) {
     }, itself);
     const object = useSlot("object", joined, { class: "culmen-whiteboard__object" });
     const text = () => item()?.text;
+    const label = createMemo(() => {
+      const now = item();
+      return now && itemLabel(now, t, merged.kinds, (id) => places()[id]);
+    });
+    const drawing = createMemo(() => {
+      const now = item();
+      return now?.kind === "custom" ? customKindOf(merged.kinds, now)?.component : undefined;
+    });
     return (
       <Show when={item()}>
         {(now) => (
           <div
             {...object}
             role="option"
-            aria-label={itemLabel(now(), t, (id) => places()[id])}
+            aria-label={drawing() ? undefined : label()}
             aria-posinset={positions().get(itemProps.id)}
             aria-setsize={positions().size}
             data-object={itemProps.id}
@@ -265,7 +289,21 @@ export function Whiteboard(props: WhiteboardProps) {
             </Show>
             <Show
               when={now().kind === "frame"}
-              fallback={<span class="culmen-whiteboard__text">{text()}</span>}
+              fallback={
+                <Show
+                  when={drawing()}
+                  fallback={<span class="culmen-whiteboard__text">{text()}</span>}
+                >
+                  {(component) => (
+                    <>
+                      <span class="culmen-whiteboard__name">{label()}</span>
+                      <div class="culmen-whiteboard__custom" inert>
+                        <Dynamic component={component()} item={now() as WhiteboardCustom} />
+                      </div>
+                    </>
+                  )}
+                </Show>
+              }
             >
               <span class="culmen-whiteboard__title" data-title="">
                 {text() || kindNameOf(now(), t)}
@@ -335,7 +373,7 @@ export function Whiteboard(props: WhiteboardProps) {
     );
   };
 
-  const Tool = (toolProps: { tool: WhiteboardTool }) => {
+  const Tool = (toolProps: { tool: WhiteboardTool; icon: IconSource }) => {
     const tool = useSlot("tool", () => ({ value: toolProps.tool }));
     return (
       <IconButton
@@ -343,8 +381,8 @@ export function Whiteboard(props: WhiteboardProps) {
         class="culmen-whiteboard__tool"
         data-tool={toolProps.tool}
         size="sm"
-        icon={toolIcons[toolProps.tool]}
-        aria-label={t(whiteboardToolNames[toolProps.tool])}
+        icon={toolProps.icon}
+        aria-label={toolNameOf(toolProps.tool, t, merged.kinds)}
       />
     );
   };
@@ -374,7 +412,14 @@ export function Whiteboard(props: WhiteboardProps) {
       </span>
       <Show when={!merged.readOnly}>
         <div class="culmen-whiteboard__tools" role="group" aria-label={t("whiteboard.tools")}>
-          <For each={whiteboardTools}>{(tool) => <Tool tool={tool} />}</For>
+          <For each={whiteboardTools}>{(tool) => <Tool tool={tool} icon={toolIcons[tool]} />}</For>
+          <For each={merged.kinds} keyed={(kind) => kind.id}>
+            {(kind) => (
+              <Show when={kind().icon}>
+                {(icon) => <Tool tool={customToolOf(kind())} icon={icon()} />}
+              </Show>
+            )}
+          </For>
         </div>
       </Show>
       <div {...surface}>
@@ -468,6 +513,8 @@ export function Whiteboard(props: WhiteboardProps) {
                 component={Ready()}
                 place={now()}
                 items={selected()}
+                kinds={merged.kinds}
+                itemOf={(id: string) => places()[id]}
                 onAct={(action: WhiteboardMenuAction, event: Event) => api.act(action, event)}
                 onEdit={() => {
                   const [first] = selected();
