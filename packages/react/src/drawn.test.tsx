@@ -32,6 +32,7 @@ import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { ReorderList } from "./reorder-list/reorder-list.tsx";
 import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
@@ -536,4 +537,24 @@ test("a Whiteboard draws only the object that moved", async () => {
   });
   expect(object.style.transform).toBe("translate(200px, 92px)");
   expect(timesDrawn(drawn, "ObjectPart")).toEqual([1]);
+});
+
+const steps = Array.from({ length: 100 }, (_, index) => ({
+  id: `${index}`,
+  label: `Step ${index}`,
+}));
+
+test("ReorderList draws no row again for one move among 100", async () => {
+  const set = await show(steps, (items) => <ReorderList items={items} />);
+  const drawn = await set(steps.toSpliced(50, 1).toSpliced(40, 0, { ...steps[50]! }));
+  expect(timesDrawn(drawn, "ReorderList", "RowParts", "ActionMenu")).toEqual([1, 0, 0]);
+  const button = host.querySelector<HTMLElement>('[aria-label="Move Step 40"]')!;
+  button.focus();
+  await settle();
+  const pressed = await componentsDrawn(() =>
+    button.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),
+    ),
+  );
+  expect(timesDrawn(pressed, "RowParts", "RowContent")).toEqual([0, 0]);
 });

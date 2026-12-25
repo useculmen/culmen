@@ -64,12 +64,14 @@ export interface MenuAction {
 
 export type ActionMenuProps = Omit<IconButtonProps, "icon" | "onClick" | "ref"> & {
   icon?: IconSource;
+  align?: MenuAlign;
   items: readonly MenuAction[];
 };
 
 export interface ActionListProps {
   anchor: HTMLButtonElement;
   label: string;
+  align: MenuAlign;
   items: readonly MenuAction[];
   focus: "first" | "last" | "popup" | null;
   onClose: () => void;

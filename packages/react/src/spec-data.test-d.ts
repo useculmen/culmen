@@ -72,6 +72,7 @@ import type filterBarSpec from "@culmen/core/specs/filter-bar";
 import type queryBuilderSpec from "@culmen/core/specs/query-builder";
 import type boardSpec from "@culmen/core/specs/board";
 import type dashboardGridSpec from "@culmen/core/specs/dashboard-grid";
+import type reorderListSpec from "@culmen/core/specs/reorder-list";
 import type flowCanvasSpec from "@culmen/core/specs/flow-canvas";
 import type flowWalkthroughSpec from "@culmen/core/specs/flow-walkthrough";
 import type ganttSpec from "@culmen/core/specs/gantt";
@@ -199,6 +200,7 @@ import type { BoardCard, BoardProps } from "./board/types.ts";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/types.ts";
 import type whiteboardSpec from "@culmen/core/specs/whiteboard";
 import type { WhiteboardProps } from "./whiteboard/types.ts";
+import type { ReorderListItem, ReorderListProps } from "./reorder-list/types.ts";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/types.ts";
 import type { FlowWalkthroughProps } from "./flow-walkthrough/types.ts";
 import type { GanttProps, GanttTask } from "./gantt/types.ts";
@@ -311,6 +313,10 @@ export type SpecDataMatchesProps = AllMatch<{
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
   QueryBuilder: Matches<typeof queryBuilderSpec, QueryBuilderProps>;
   Board: Matches<typeof boardSpec, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  ReorderList: Matches<
+    typeof reorderListSpec,
+    ReorderListProps<ReorderListItem> & { items: readonly ReorderListItem[] }
+  >;
   DashboardGrid: Matches<
     typeof dashboardGridSpec,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }

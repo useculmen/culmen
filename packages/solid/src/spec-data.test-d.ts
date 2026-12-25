@@ -52,6 +52,7 @@ import type commandPalette from "@culmen/core/specs/command-palette";
 import type tour from "@culmen/core/specs/tour";
 import type board from "@culmen/core/specs/board";
 import type dashboardGrid from "@culmen/core/specs/dashboard-grid";
+import type reorderList from "@culmen/core/specs/reorder-list";
 import type flowCanvas from "@culmen/core/specs/flow-canvas";
 import type gantt from "@culmen/core/specs/gantt";
 import type resourceTimeline from "@culmen/core/specs/resource-timeline";
@@ -144,6 +145,7 @@ import type { TourProps } from "./tour/tour.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/dashboard-grid.tsx";
+import type { ReorderListItem, ReorderListProps } from "./reorder-list/reorder-list.tsx";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/flow-canvas.tsx";
 import type { GanttProps, GanttTask } from "./gantt/gantt.tsx";
 import type {
@@ -283,6 +285,10 @@ export type SpecDataMatchesProps = AllMatch<{
   CommandPalette: Matches<typeof commandPalette, CommandPaletteProps>;
   Tour: Matches<typeof tour, TourProps>;
   Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  ReorderList: Matches<
+    typeof reorderList,
+    ReorderListProps<ReorderListItem> & { items: readonly ReorderListItem[] }
+  >;
   DashboardGrid: Matches<
     typeof dashboardGrid,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }

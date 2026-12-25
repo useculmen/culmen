@@ -8,7 +8,12 @@ import type { ActionMenuProps } from "./types.ts";
 
 const loadList = () => import("./action-list.tsx");
 
-export function ActionMenu({ icon = moreHorizontalIcon, items, ...rest }: ActionMenuProps) {
+export function ActionMenu({
+  icon = moreHorizontalIcon,
+  align = "end",
+  items,
+  ...rest
+}: ActionMenuProps) {
   const button = useRef<HTMLButtonElement>(null);
   const { open, loaded, close, trigger } = useLazyMenu(button, loadList);
   return (
@@ -42,6 +47,7 @@ export function ActionMenu({ icon = moreHorizontalIcon, items, ...rest }: Action
         <loaded.ActionList
           anchor={loaded.anchor}
           label={rest["aria-label"]}
+          align={align}
           items={items}
           focus={open}
           onClose={close}

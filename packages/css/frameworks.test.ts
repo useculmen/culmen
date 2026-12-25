@@ -38,6 +38,10 @@ const testedOtherwiseInReact: Record<string, readonly string[]> = {
   ],
   "otp-field": ["submits the code from the app after a form reset"],
   "prompt-editor": ["writes a prompt as the text UI SDK's token codec writes"],
+  "reorder-list": [
+    "a move keeps every row as it is when the app stores new objects",
+    "follows items that a store changes in place",
+  ],
   "run-timeline": ["follows a store that changes in place after it was filled again"],
   tabs: [
     "closes a tab by press or Delete, keeps focus in the list and scrolls to a tab",
