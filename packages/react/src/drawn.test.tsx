@@ -16,6 +16,8 @@ import { ColorPicker } from "./color-picker/color-picker.tsx";
 import { loadPanel } from "./color-picker/load-panel.ts";
 import { Conversation } from "./conversation/conversation.tsx";
 import { FileChanges } from "./file-changes/file-changes.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
+import { loadPanel as loadPeriodPanel } from "./period-picker/load-panel.ts";
 import { Listbox } from "./listbox/listbox.tsx";
 import { DataTable } from "./data-table/data-table.tsx";
 import type { DataTableColumnProps } from "./data-table/types.ts";
@@ -32,6 +34,7 @@ import { PermissionRules } from "./permission-rules/permission-rules.tsx";
 import { PromptEditor } from "./prompt-editor/prompt-editor.tsx";
 import { PivotTable } from "./pivot-table/pivot-table.tsx";
 import { PromptInput } from "./prompt-input/prompt-input.tsx";
+import { ReorderList } from "./reorder-list/reorder-list.tsx";
 import { RequestForm } from "./request-form/request-form.tsx";
 import { RequestInbox } from "./request-inbox/request-inbox.tsx";
 import { RunTimeline } from "./run-timeline/run-timeline.tsx";
@@ -52,6 +55,7 @@ import "@culmen/css/data-table.css";
 import "@culmen/css/document-editor.css";
 import "@culmen/css/message-feed.css";
 import "@culmen/css/message.css";
+import "@culmen/css/period-picker.css";
 import "@culmen/css/virtual-list.css";
 import "@culmen/css/whiteboard.css";
 import "@culmen/tokens/theme.css";
@@ -332,6 +336,28 @@ test("ColorPicker draws its open panel for a new color and not the popup around 
   expect(timesDrawn(drawn, "ColorPopup", "Picker")).toEqual([0, 1]);
 });
 
+test("PeriodPicker draws nothing for a typed letter and two options for an arrow key", async () => {
+  await loadPeriodPanel();
+  await show("2026-08", (value) => <PeriodPicker label="Month" defaultValue={value} />);
+  const input = host.querySelector("input")!;
+  expect(
+    await componentsDrawn(() => {
+      input.value = "Dec";
+      input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    }),
+  ).toEqual([]);
+  input.value = "August 2026";
+  host.querySelector<HTMLElement>(".culmen-date-picker__trigger")!.click();
+  await expect.poll(() => document.activeElement?.getAttribute("role")).toBe("gridcell");
+  await expect.poll(isQuiet).toBe(true);
+  const drawn = await componentsDrawn(() =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+    ),
+  );
+  expect(timesDrawn(drawn, "PeriodPicker", "PeriodOption")).toEqual([0, 2]);
+});
+
 test("VirtualList draws the rows that scroll into view and the row that is now first", async () => {
   await show(messages, (items) => (
     <VirtualList aria-label="Log" items={items} itemKey={keyOf} estimateSize={40} overscan={0}>
@@ -537,4 +563,24 @@ test("a Whiteboard draws only the object that moved", async () => {
   });
   expect(object.style.transform).toBe("translate(200px, 92px)");
   expect(timesDrawn(drawn, "ObjectPart")).toEqual([1]);
+});
+
+const steps = Array.from({ length: 100 }, (_, index) => ({
+  id: `${index}`,
+  label: `Step ${index}`,
+}));
+
+test("ReorderList draws no row again for one move among 100", async () => {
+  const set = await show(steps, (items) => <ReorderList items={items} />);
+  const drawn = await set(steps.toSpliced(50, 1).toSpliced(40, 0, { ...steps[50]! }));
+  expect(timesDrawn(drawn, "ReorderList", "RowParts", "ActionMenu")).toEqual([1, 0, 0]);
+  const button = host.querySelector<HTMLElement>('[aria-label="Move Step 40"]')!;
+  button.focus();
+  await settle();
+  const pressed = await componentsDrawn(() =>
+    button.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),
+    ),
+  );
+  expect(timesDrawn(pressed, "RowParts", "RowContent")).toEqual([0, 0]);
 });

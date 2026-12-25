@@ -23,6 +23,7 @@ import { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";
 import { Calendar } from "./calendar/calendar.tsx";
 import { Collapsible } from "./collapsible/index.ts";
 import { ColorPicker } from "./color-picker/color-picker.tsx";
+import { PeriodPicker } from "./period-picker/period-picker.tsx";
 import { Combobox } from "./combobox/combobox.tsx";
 import { createVoiceFixture } from "@culmen/conformance/voice-session-fixtures";
 import type { Annotation, PlanReviewStatus } from "@culmen/core";
@@ -1137,6 +1138,19 @@ start();`)}
     shown: value,
     ...view((change) => (
       <ColorPicker label="Color" defaultValue="#0ea5e9" onValueChange={change} />
+    )),
+  },
+  {
+    name: "PeriodPicker",
+    reason: "input-commit",
+    source: "keyboard",
+    act: async (container) => {
+      await userEvent.clear(container.querySelector("input")!);
+      await userEvent.keyboard("2026-12{Enter}");
+    },
+    shown: value,
+    ...view((change) => (
+      <PeriodPicker label="Month" defaultValue="2026-08" onValueChange={change} />
     )),
   },
   {

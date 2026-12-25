@@ -41,6 +41,14 @@
     --culmen-chart-series: var(--culmen-color-chart-6);
   }
 
+  .culmen-chart [data-tone="up"] {
+    --culmen-chart-series: var(--culmen-color-success-text);
+  }
+
+  .culmen-chart [data-tone="down"] {
+    --culmen-chart-series: var(--culmen-color-danger-text);
+  }
+
   .culmen-chart__plot {
     position: relative;
     block-size: var(--culmen-chart-height);
@@ -104,6 +112,18 @@
     }
   }
 
+  .culmen-chart__bar[data-tone="down"] {
+    fill-opacity: 0.2;
+    stroke: var(--culmen-chart-series);
+    stroke-width: 2px;
+  }
+
+  .culmen-chart__link {
+    stroke: var(--culmen-chart-axis);
+    stroke-width: 1px;
+    shape-rendering: crispEdges;
+  }
+
   .culmen-chart__track {
     fill: var(--culmen-color-bg-hover);
   }
@@ -142,6 +162,23 @@
     fill: var(--culmen-chart-series);
     stroke: var(--culmen-color-bg-surface);
     stroke-width: 2px;
+  }
+
+  .culmen-chart__bubble {
+    fill: var(--culmen-chart-series);
+    fill-opacity: 0.5;
+    stroke: var(--culmen-chart-series);
+    stroke-width: 1.5px;
+
+    .culmen-chart__plot[data-active] &:not([data-active]) {
+      opacity: 0.4;
+    }
+
+    &[data-active] {
+      fill-opacity: 0.8;
+      stroke: var(--culmen-color-fg-default);
+      stroke-width: 2px;
+    }
   }
 
   .culmen-chart__target {
@@ -236,6 +273,13 @@
       border-radius: 0.1875em;
       background: var(--culmen-chart-series);
     }
+  }
+
+  .culmen-chart
+    :is(.culmen-chart__legend-item, .culmen-chart__tooltip-row)[data-tone="down"]::before {
+    box-sizing: border-box;
+    border: 2px solid var(--culmen-chart-series);
+    background: color-mix(in srgb, var(--culmen-chart-series) 20%, transparent);
   }
 
   .culmen-chart :is(.culmen-chart__legend-item, .culmen-chart__tooltip-row)[data-line]::before {
@@ -352,10 +396,23 @@
     }
 
     .culmen-chart__bar,
+    .culmen-chart__bar[data-tone],
     .culmen-chart__slice,
     .culmen-chart__area {
       stroke: CanvasText;
       stroke-width: 1px;
+    }
+
+    .culmen-chart__bubble {
+      stroke: CanvasText;
+
+      &[data-active] {
+        stroke: Highlight;
+      }
+    }
+
+    .culmen-chart__link {
+      stroke: CanvasText;
     }
 
     .culmen-chart__cursor {

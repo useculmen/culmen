@@ -1,3 +1,4 @@
+import { animationsDone } from "@culmen/conformance/overlay";
 import { loadIcon } from "@culmen/icons";
 import { render, type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -58,7 +59,10 @@ const show = async (Story: Story, mode: string, size: Size) => {
   dispose = render(() => Story(), host);
   flush();
   const { ready } = Story.parameters;
-  if (ready) await expect.poll(() => host.querySelector(ready), { timeout: 10_000 }).not.toBeNull();
+  if (ready) {
+    await expect.poll(() => host.querySelector(ready), { timeout: 10_000 }).not.toBeNull();
+    await animationsDone();
+  }
   return host;
 };
 

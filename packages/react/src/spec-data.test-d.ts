@@ -59,6 +59,7 @@ import type otpField from "@culmen/core/specs/otp-field";
 import type passwordField from "@culmen/core/specs/password-field";
 import type rangeSlider from "@culmen/core/specs/range-slider";
 import type slider from "@culmen/core/specs/slider";
+import type periodPicker from "@culmen/core/specs/period-picker";
 import type timeField from "@culmen/core/specs/time-field";
 import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
@@ -72,6 +73,7 @@ import type filterBarSpec from "@culmen/core/specs/filter-bar";
 import type queryBuilderSpec from "@culmen/core/specs/query-builder";
 import type boardSpec from "@culmen/core/specs/board";
 import type dashboardGridSpec from "@culmen/core/specs/dashboard-grid";
+import type reorderListSpec from "@culmen/core/specs/reorder-list";
 import type flowCanvasSpec from "@culmen/core/specs/flow-canvas";
 import type flowWalkthroughSpec from "@culmen/core/specs/flow-walkthrough";
 import type ganttSpec from "@culmen/core/specs/gantt";
@@ -183,6 +185,7 @@ import type { OtpFieldProps } from "./otp-field/types.ts";
 import type { PasswordFieldProps } from "./password-field/types.ts";
 import type { RangeSliderProps } from "./range-slider/types.ts";
 import type { SliderProps } from "./slider/types.ts";
+import type { PeriodPickerProps } from "./period-picker/types.ts";
 import type { TimeFieldProps } from "./time-field/types.ts";
 import type { DatePickerProps } from "./date-picker/types.ts";
 import type { DateRangePickerProps } from "./date-range-picker/types.ts";
@@ -201,6 +204,7 @@ import type { BoardCard, BoardProps } from "./board/types.ts";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/types.ts";
 import type whiteboardSpec from "@culmen/core/specs/whiteboard";
 import type { WhiteboardProps } from "./whiteboard/types.ts";
+import type { ReorderListItem, ReorderListProps } from "./reorder-list/types.ts";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/types.ts";
 import type { FlowWalkthroughProps } from "./flow-walkthrough/types.ts";
 import type { GanttProps, GanttTask } from "./gantt/types.ts";
@@ -301,6 +305,7 @@ export type SpecDataMatchesProps = AllMatch<{
   Sparkline: Matches<typeof sparklineSpec, Extract<SparklineProps, { label: string }>>;
   Stepper: Matches<typeof stepperSpec, StepperProps>;
   TagsInput: Matches<typeof tagsInputSpec, TagsInputProps>;
+  PeriodPicker: Matches<typeof periodPicker, PeriodPickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
@@ -315,6 +320,10 @@ export type SpecDataMatchesProps = AllMatch<{
   FilterBar: Matches<typeof filterBarSpec, FilterBarProps>;
   QueryBuilder: Matches<typeof queryBuilderSpec, QueryBuilderProps>;
   Board: Matches<typeof boardSpec, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  ReorderList: Matches<
+    typeof reorderListSpec,
+    ReorderListProps<ReorderListItem> & { items: readonly ReorderListItem[] }
+  >;
   DashboardGrid: Matches<
     typeof dashboardGridSpec,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }

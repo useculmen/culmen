@@ -3,6 +3,7 @@ import { moreHorizontalIcon, type IconSource } from "@culmen/icons";
 import { callHandler } from "../change.ts";
 import { IconButton, type IconButtonProps } from "../icon-button/icon-button.tsx";
 import { createLazyMenu } from "../lazy-menu.ts";
+import type { MenuAlign } from "./menu.tsx";
 
 export interface MenuAction {
   id: string;
@@ -15,11 +16,12 @@ export interface MenuAction {
 export type ActionMenuProps = Omit<IconButtonProps, "icon" | "onClick"> & {
   "aria-label": string;
   icon?: IconSource;
+  align?: MenuAlign;
   items: readonly MenuAction[];
 };
 
 export function ActionMenu(props: ActionMenuProps) {
-  const rest = omit(props, "items", "icon");
+  const rest = omit(props, "items", "icon", "align");
   const menu = createLazyMenu(() => import("./action-list.tsx"));
   let button!: HTMLButtonElement;
   return (
@@ -56,6 +58,7 @@ export function ActionMenu(props: ActionMenuProps) {
             anchor={button}
             label={props["aria-label"]}
             items={props.items}
+            align={props.align ?? "end"}
             open={menu.open()}
             onClose={menu.close}
           />

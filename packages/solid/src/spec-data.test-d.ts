@@ -45,6 +45,7 @@ import type checkboxGroup from "@culmen/core/specs/checkbox-group";
 import type radioGroup from "@culmen/core/specs/radio-group";
 import type datePicker from "@culmen/core/specs/date-picker";
 import type dateRangePicker from "@culmen/core/specs/date-range-picker";
+import type periodPicker from "@culmen/core/specs/period-picker";
 import type timeField from "@culmen/core/specs/time-field";
 import type fileUpload from "@culmen/core/specs/file-upload";
 import type calendar from "@culmen/core/specs/calendar";
@@ -52,6 +53,7 @@ import type commandPalette from "@culmen/core/specs/command-palette";
 import type tour from "@culmen/core/specs/tour";
 import type board from "@culmen/core/specs/board";
 import type dashboardGrid from "@culmen/core/specs/dashboard-grid";
+import type reorderList from "@culmen/core/specs/reorder-list";
 import type flowCanvas from "@culmen/core/specs/flow-canvas";
 import type gantt from "@culmen/core/specs/gantt";
 import type resourceTimeline from "@culmen/core/specs/resource-timeline";
@@ -139,6 +141,7 @@ import type inlineEdit from "@culmen/core/specs/inline-edit";
 import type { InlineEditProps } from "./inline-edit/inline-edit.tsx";
 import type { DatePickerProps } from "./date-picker/date-picker.tsx";
 import type { DateRangePickerProps } from "./date-range-picker/date-range-picker.tsx";
+import type { PeriodPickerProps } from "./period-picker/period-picker.tsx";
 import type { TimeFieldProps } from "./time-field/time-field.tsx";
 import type { CalendarProps } from "./calendar/calendar.tsx";
 import type { CommandPaletteProps } from "./command-palette/command-palette.tsx";
@@ -146,6 +149,7 @@ import type { TourProps } from "./tour/tour.tsx";
 import type { FileUploadProps } from "./file-upload/file-upload.tsx";
 import type { BoardCard, BoardProps } from "./board/board.tsx";
 import type { DashboardGridProps, DashboardTile } from "./dashboard-grid/dashboard-grid.tsx";
+import type { ReorderListItem, ReorderListProps } from "./reorder-list/reorder-list.tsx";
 import type { FlowCanvasProps, FlowNode } from "./flow-canvas/flow-canvas.tsx";
 import type { GanttProps, GanttTask } from "./gantt/gantt.tsx";
 import type {
@@ -281,12 +285,17 @@ export type SpecDataMatchesProps = AllMatch<{
   InlineEdit: Matches<typeof inlineEdit, InlineEditProps>;
   DatePicker: Matches<typeof datePicker, DatePickerProps>;
   DateRangePicker: Matches<typeof dateRangePicker, DateRangePickerProps>;
+  PeriodPicker: Matches<typeof periodPicker, PeriodPickerProps>;
   TimeField: Matches<typeof timeField, TimeFieldProps>;
   FileUpload: Matches<typeof fileUpload, FileUploadProps>;
   Calendar: Matches<typeof calendar, CalendarProps>;
   CommandPalette: Matches<typeof commandPalette, CommandPaletteProps>;
   Tour: Matches<typeof tour, TourProps>;
   Board: Matches<typeof board, BoardProps<BoardCard> & { cards: readonly BoardCard[] }>;
+  ReorderList: Matches<
+    typeof reorderList,
+    ReorderListProps<ReorderListItem> & { items: readonly ReorderListItem[] }
+  >;
   DashboardGrid: Matches<
     typeof dashboardGrid,
     DashboardGridProps<DashboardTile> & { tiles: readonly DashboardTile[] }

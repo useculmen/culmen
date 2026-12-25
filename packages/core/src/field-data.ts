@@ -62,6 +62,11 @@ export const dateLimitsData = {
   max: { type: "string", holds: "The last date that can be picked, as YYYY-MM-DD" },
 } as const satisfies Record<string, DataSpec>;
 
+export const periodLimitsData = {
+  min: { type: "string", holds: "The first period that can be picked, written like the value" },
+  max: { type: "string", holds: "The last period that can be picked, written like the value" },
+} as const satisfies Record<string, DataSpec>;
+
 export const filterFieldsData = {
   type: "list",
   required: true,

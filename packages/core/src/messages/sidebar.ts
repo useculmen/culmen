@@ -11,4 +11,5 @@ export const sidebarMessages = {
   "sidebar.move": "{section}, position {position} of {total}.",
   "sidebar.drop": "Dropped {section}, position {position} of {total}.",
   "sidebar.cancel": "Put {section} back, position {position} of {total}.",
+  "sidebar.unchanged": "{section} can't go further that way.",
 } as const satisfies MessageGroup;

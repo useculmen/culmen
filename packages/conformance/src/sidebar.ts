@@ -359,6 +359,20 @@ export function describeSidebarSections(render: RenderSections) {
       await expect.poll(() => document.activeElement).toBe(handle);
     });
 
+    test("move from the handle with Alt and an arrow key, which does not open its menu", async () => {
+      const reasons: string[] = [];
+      const { named, labels } = mount({ onChange: ({ reason }) => reasons.push(reason) });
+      const handle = named("Move Pinned");
+      handle.focus();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      await expect.poll(() => document.activeElement).toBe(handle);
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      expect(texts(labels())).toEqual(["Research", "Pinned"]);
+      expect(handle.getAttribute("aria-expanded")).toBe("false");
+      expect(reasons).toEqual(["move-key"]);
+    });
+
     test("move by dragging the handle, which does not open its menu", async () => {
       const { named, labels } = mount();
       await userEvent.dragAndDrop(named("Move Pinned"), named("Move Research"), {
@@ -368,6 +382,33 @@ export function describeSidebarSections(render: RenderSections) {
       });
       await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
       expect(named("Move Pinned").getAttribute("aria-expanded")).toBe("false");
+    });
+
+    test("make room for the section while it is dragged, and Escape puts it back", async () => {
+      const { host, named, labels } = mount();
+      const handle = named("Move Pinned");
+      const { x, y } = handle.getBoundingClientRect();
+      const end = labels()[1]!.getBoundingClientRect().bottom + 40;
+      const point = (type: string, clientY: number) =>
+        handle.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            buttons: 1,
+            clientX: x + 4,
+            clientY,
+          }),
+        );
+      point("pointerdown", y + 4);
+      point("pointermove", end);
+      await expect.poll(() => texts(labels())).toEqual(["Research", "Pinned"]);
+      expect(host.querySelectorAll(".culmen-sidebar__section[data-dragging]")).toHaveLength(1);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => texts(labels())).toEqual(["Pinned", "Research"]);
+      expect(host.querySelector("[data-dragging]")).toBeNull();
     });
 
     test("name an unread link", () => {

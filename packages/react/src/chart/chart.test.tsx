@@ -1,7 +1,7 @@
 import "@culmen/css/chart.css";
 import { chartFixture, describeChart } from "@culmen/conformance/chart";
 import { settle } from "@culmen/conformance/overlay";
-import { chartLayout, describeCategory, type ChartRow } from "@culmen/core/chart";
+import { chartLayout, describeCategory, loadChartLayout, type ChartRow } from "@culmen/core/chart";
 import { StrictMode, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { afterEach, expect, test, vi } from "vitest";
@@ -11,19 +11,30 @@ import { Chart } from "./chart.tsx";
 
 vi.mock("@culmen/core/chart", { spy: true });
 
-describeChart(({ class: className, series = chartFixture.series, ...props }, container) =>
-  mount(
-    <Chart
-      {...props}
-      className={className}
-      aria-label={chartFixture.label}
-      data={chartFixture.data}
-      x={chartFixture.x}
-      xLabel={chartFixture.xLabel}
-      series={series}
-    />,
+describeChart(
+  (
+    {
+      class: className,
+      data = chartFixture.data,
+      x = chartFixture.x,
+      xLabel = chartFixture.xLabel,
+      series = chartFixture.series,
+      ...props
+    },
     container,
-  ),
+  ) =>
+    mount(
+      <Chart
+        {...props}
+        className={className}
+        aria-label={chartFixture.label}
+        data={data}
+        x={x}
+        xLabel={xLabel}
+        series={series}
+      />,
+      container,
+    ),
 );
 
 let dispose = () => {};
@@ -170,3 +181,33 @@ test("follows the size of its container in StrictMode", async () => {
   document.getElementById("frame")!.style.inlineSize = "15rem";
   await vi.waitFor(() => expect(width()).toBe(240));
 });
+
+const prices = [
+  { price: 10, sold: 900 },
+  { price: 20, sold: 500 },
+];
+
+test.each(["data", "size"] as const)(
+  "tries again to load its code when the %s of the chart changes",
+  async (changed) => {
+    const failed = Promise.reject(new Error("offline"));
+    failed.catch(() => {});
+    vi.mocked(loadChartLayout).mockReturnValue(failed);
+    const set = show<readonly ChartRow[]>(prices, (data) => (
+      <Chart
+        aria-label="Sales"
+        kind="scatter"
+        data={data}
+        x="price"
+        series={[{ key: "sold", label: "Sold" }]}
+      />
+    ));
+    await expect(failed).rejects.toThrow("offline");
+    await settle();
+    expect(find(".culmen-chart__bubble")).toBeNull();
+    vi.mocked(loadChartLayout).mockReset();
+    if (changed === "data") set([...prices, { price: 30, sold: 100 }]);
+    else find(".culmen-chart__plot")!.style.inlineSize = "20rem";
+    await expect.poll(() => find(".culmen-chart__bubble")).not.toBeNull();
+  },
+);

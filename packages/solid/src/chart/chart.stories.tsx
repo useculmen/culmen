@@ -105,3 +105,81 @@ export const BarsAndLine: Story = {
 export const PressablePoints: Story = {
   args: { onPointPress: fn() },
 };
+
+const satisfaction = [
+  { hours: 0.5, chat: 4.8 },
+  { hours: 1, chat: 4.7, email: 4.6 },
+  { hours: 2, chat: 4.5 },
+  { hours: 3, chat: 4.1, email: 4.4 },
+  { hours: 4, chat: 3.6, email: 4.5 },
+  { hours: 6, chat: 3.2 },
+  { hours: 8, chat: 2.7, email: 4.1 },
+  { hours: 10, chat: 2.4 },
+  { hours: 12, email: 4 },
+  { hours: 16, email: 3.7 },
+  { hours: 20, email: 3.4 },
+  { hours: 24, email: 2.9 },
+];
+
+export const Scatter: Story = {
+  args: {
+    "aria-label": "Satisfaction by hours to the first reply",
+    kind: "scatter",
+    data: satisfaction,
+    x: "hours",
+    xLabel: "Hours to reply",
+    series: [
+      { key: "chat", label: "Chat" },
+      { key: "email", label: "Email" },
+    ],
+  },
+  parameters: { ready: ".culmen-chart__bubble" },
+};
+
+const campaigns = [
+  { spend: 12, revenue: 38, customers: 240 },
+  { spend: 18, revenue: 61, customers: 410 },
+  { spend: 25, revenue: 58, customers: 95 },
+  { spend: 31, revenue: 104, customers: 820 },
+  { spend: 36, revenue: 92, customers: 300 },
+  { spend: 44, revenue: 131, customers: 1150 },
+  { spend: 47, revenue: 118, customers: 60 },
+  { spend: 58, revenue: 149, customers: 640 },
+];
+
+export const ScatterWithSizes: Story = {
+  args: {
+    "aria-label": "Revenue of each campaign by its cost, in thousands",
+    kind: "scatter",
+    data: campaigns,
+    x: "spend",
+    xLabel: "Cost",
+    series: [{ key: "revenue", label: "Revenue" }],
+    bubble: "customers",
+    bubbleLabel: "Customers",
+  },
+  parameters: { ready: ".culmen-chart__bubble" },
+};
+
+const cash = [
+  { step: "Start", amount: 120000, total: true },
+  { step: "Sales", amount: 84000 },
+  { step: "Services", amount: 21000 },
+  { step: "Refunds", amount: -12000 },
+  { step: "Payroll", amount: -96000 },
+  { step: "Rent", amount: -18000 },
+  { step: "End", total: true },
+];
+
+export const Waterfall: Story = {
+  args: {
+    "aria-label": "Cash in the third quarter",
+    kind: "waterfall",
+    data: cash,
+    x: "step",
+    xLabel: "Step",
+    series: [{ key: "amount", label: "Cash" }],
+    total: "total",
+  },
+  parameters: { ready: ".culmen-chart__bar" },
+};
