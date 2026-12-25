@@ -462,6 +462,7 @@ const pivotFields = () => [
 ];
 
 test("PivotTable draws only itself for equal fields in new objects", async () => {
+  await import("./pivot-table/pivot-menu.tsx");
   const source = createMemoryPivot({ rows: ten.map((sold) => ({ shop: `Shop ${sold}`, sold })) });
   const layout: PivotLayout = {
     rows: ["shop"],
