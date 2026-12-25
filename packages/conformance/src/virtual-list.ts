@@ -166,6 +166,26 @@ export function describeVirtualList(render: Render, { scripted = true } = {}) {
       expect(place()).toBe(`${rows[1]} at 0`);
     });
 
+    test.each([
+      ["keeps the reader's row when a filter leaves out most of the others", 10, 0],
+      ["holds the next row in view when a filter leaves out the reader's row", 2, 1],
+    ])("%s", async (_, every, after) => {
+      const { root, items, topOf, scrollTo, setRows } = await mount();
+      for (let top = 0; top < 8000; top += 400) await scrollTo(top);
+      await scrollTo(root.scrollHeight * 0.8);
+      await scrollTo(root.scrollTop + 5);
+      const first = items().findIndex((item) => topOf(item) + item.offsetHeight > 1);
+      const read = items()[first + after]!;
+      const text = read.textContent;
+      const before = topOf(read);
+      const index = rows.indexOf(text);
+      expect(index).toBeGreaterThan(1000);
+      setRows(rows.filter((_row, at) => at % every === index % every));
+      await settle();
+      const now = items().find((item) => item.textContent === text);
+      expect(now && topOf(now)).toBeCloseTo(before, 0);
+    });
+
     test("keeps its place and its few rows while it is hidden", async () => {
       const onEndReached = vi.fn();
       const { root, items, place, scrollTo } = await mount({ onEndReached });

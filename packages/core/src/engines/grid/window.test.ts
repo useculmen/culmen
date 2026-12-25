@@ -75,3 +75,13 @@ test("forgets the sizes of rows that left once there are many", () => {
   layout.setRows(keys(0, 100));
   expect(layout.size()).toBe(1000);
 });
+
+test("finds the place of a row that leaves among the rows that stay", () => {
+  const layout = layoutOf(keys(0, 10));
+  const place = { key: "row-4", offset: 3 };
+  expect(layout.placeAmong(place, keys(2, 6), 100)).toBe(place);
+  expect(layout.placeAmong(place, ["row-1", "row-6"], 100)).toEqual({ key: "row-6", offset: -17 });
+  expect(layout.placeAmong(place, ["row-1", "row-9"], 20)).toEqual({ key: "row-9", offset: 0 });
+  expect(layout.placeAmong(place, ["row-1"], 100)).toEqual({ key: "row-1", offset: 33 });
+  expect(layout.placeAmong(place, [], 100)).toBe(place);
+});
