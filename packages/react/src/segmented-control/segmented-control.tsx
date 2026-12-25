@@ -45,7 +45,7 @@ export function SegmentedControl({
       className={classes("culmen-segmented-control", className)}
       role="radiogroup"
       aria-labelledby={`${id}-label`}
-      aria-describedby={classes(descriptionId, errorId) || undefined}
+      aria-describedby={classes(descriptionId, errorId, rest["aria-describedby"]) || undefined}
       aria-required={required ? "true" : undefined}
       aria-invalid={invalid ? "true" : undefined}
       disabled={disabled}

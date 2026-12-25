@@ -1,10 +1,11 @@
-import { children, createSignal, createUniqueId, merge, omit, Show } from "solid-js";
+import { createSignal, createUniqueId, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { rangeSliderMessages, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { valueOnTrack } from "@culmen/core/controls";
 import type spec from "@culmen/core/specs/range-slider";
 import { useMessages } from "../locale/locale.tsx";
 import { changeFrom } from "../change.ts";
+import { createHelp } from "../help.ts";
 
 type RangeSliderSpecProps = SpecProps<typeof spec>;
 
@@ -66,8 +67,7 @@ export function RangeSlider(props: RangeSliderProps) {
     "onValueChange",
   );
   const id = createUniqueId();
-  const description = children(() => merged.description);
-  const error = children(() => merged.error);
+  const help = createHelp(id, merged);
   const [moved, setMoved] = createSignal<readonly [number, number]>(
     () => merged.defaultValue ?? [merged.min, merged.max],
   );
@@ -75,13 +75,6 @@ export function RangeSlider(props: RangeSliderProps) {
   const formatter = () => new Intl.NumberFormat(merged.locale ?? locale(), merged.format);
   const percent = (value: number) =>
     `${((value - merged.min) / (merged.max - merged.min || 1)) * 100}%`;
-  const describedBy = () => {
-    const ids = [
-      description() === undefined ? [] : `${id}-description`,
-      error() === undefined ? [] : `${id}-error`,
-    ].flat();
-    return ids.length === 0 ? undefined : ids.join(" ");
-  };
   const inputs: HTMLInputElement[] = [];
 
   const commit = (
@@ -143,7 +136,7 @@ export function RangeSlider(props: RangeSliderProps) {
       {...rest}
       class={["culmen-range-slider", merged.class]}
       aria-labelledby={`${id}-label`}
-      aria-describedby={describedBy()}
+      aria-describedby={help.describedBy()}
       disabled={merged.disabled}
       data-disabled={merged.disabled ? "" : undefined}
       data-invalid={merged.invalid ? "" : undefined}
@@ -151,9 +144,9 @@ export function RangeSlider(props: RangeSliderProps) {
       <legend class="culmen-range-slider__label" id={`${id}-label`}>
         {merged.label}
       </legend>
-      <Show when={description() !== undefined}>
+      <Show when={help.description() !== undefined}>
         <p class="culmen-range-slider__description" id={`${id}-description`}>
-          {description()}
+          {help.description()}
         </p>
       </Show>
       <div class="culmen-range-slider__control">
@@ -172,9 +165,9 @@ export function RangeSlider(props: RangeSliderProps) {
           {formatter().formatRange(current()[0], current()[1])}
         </output>
       </div>
-      <Show when={error() !== undefined}>
+      <Show when={help.error() !== undefined}>
         <p class="culmen-range-slider__error" id={`${id}-error`}>
-          {error()}
+          {help.error()}
         </p>
       </Show>
     </fieldset>

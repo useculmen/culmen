@@ -13,6 +13,8 @@ export interface FieldControlProps {
   readonly disabled: boolean;
 }
 
+export type FieldControlIds = Pick<ComponentPropsWithRef<"input">, "id" | "aria-describedby">;
+
 export interface FieldText {
   label: ReactNode;
   description?: ReactNode;
@@ -24,5 +26,6 @@ export interface FieldProps
     FieldSpecProps,
     FieldText,
     Omit<ComponentPropsWithRef<"div">, keyof FieldSpecProps | "children"> {
+  control?: FieldControlIds | undefined;
   children: (control: FieldControlProps) => ReactNode;
 }

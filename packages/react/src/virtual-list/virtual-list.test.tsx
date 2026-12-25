@@ -244,3 +244,23 @@ test("gets past a long run of rows that draw nothing", async () => {
   ));
   await expect.poll(() => lineAt("Line 1000")).toBeTruthy();
 });
+
+test("forgets the sizes of rows that left a long list", async () => {
+  const rows = numbered(0, 1200);
+  const set = show(rows, (items) => (
+    <VirtualList aria-label="Lines" items={items} itemKey={keyOf} estimateSize={50}>
+      {(row) => line(row.text)}
+    </VirtualList>
+  ));
+  const container = list().parentElement!;
+  container.style.blockSize = "24000px";
+  await settle();
+  expect(list().scrollHeight).toBe(24_000);
+  container.style.blockSize = "200px";
+  await settle();
+  set(rows.slice(0, 10));
+  await settle();
+  set(rows);
+  await settle();
+  expect(list().scrollHeight).toBeGreaterThan(50_000);
+});

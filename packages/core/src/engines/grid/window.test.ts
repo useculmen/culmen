@@ -63,3 +63,15 @@ test("keeps a measured size with its row when the order changes", () => {
   layout.setRows(["c", "a", "b"]);
   expect(layout.offsetOf(1)).toBe(30);
 });
+
+test("forgets the sizes of rows that left once there are many", () => {
+  const layout = layoutOf([]);
+  for (const key of keys(0, 1200)) layout.measure(key, 30);
+  layout.setRows(keys(300, 1200));
+  layout.setRows(keys(0, 300));
+  expect(layout.size()).toBe(9000);
+  layout.setRows(keys(1100, 1200));
+  expect(layout.size()).toBe(3000);
+  layout.setRows(keys(0, 100));
+  expect(layout.size()).toBe(1000);
+});

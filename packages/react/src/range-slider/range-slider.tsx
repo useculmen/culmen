@@ -130,7 +130,7 @@ export function RangeSlider({
       ref={attach}
       className={classes("culmen-range-slider", className)}
       aria-labelledby={`${id}-label`}
-      aria-describedby={classes(descriptionId, errorId) || undefined}
+      aria-describedby={classes(descriptionId, errorId, rest["aria-describedby"]) || undefined}
       disabled={disabled}
       data-disabled={disabled ? "" : undefined}
       data-invalid={invalid ? "" : undefined}

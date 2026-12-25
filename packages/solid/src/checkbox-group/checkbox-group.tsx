@@ -1,18 +1,10 @@
-import {
-  children,
-  createEffect,
-  createSignal,
-  createUniqueId,
-  For,
-  merge,
-  omit,
-  Show,
-} from "solid-js";
+import { createEffect, createSignal, createUniqueId, For, merge, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/checkbox-group";
 import { createResetEffect } from "../change.ts";
 import { Checkbox } from "../checkbox/checkbox.tsx";
+import { createHelp } from "../help.ts";
 
 type CheckboxGroupSpecProps = SpecProps<typeof spec>;
 
@@ -71,8 +63,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
     "class",
   );
   const id = createUniqueId();
-  const description = children(() => merged.description);
-  const error = children(() => merged.error);
+  const help = createHelp(id, merged);
   const [chosen, setChosen] = createSignal<readonly string[]>();
   const entries = () =>
     merged.items.map((entry): CheckboxGroupItemData =>
@@ -100,13 +91,6 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
     () => root,
     () => follow(merged.value),
   );
-  const describedBy = () => {
-    const ids = [
-      description() === undefined ? [] : `${id}-description`,
-      error() === undefined ? [] : `${id}-error`,
-    ].flat();
-    return ids.length === 0 ? undefined : ids.join(" ");
-  };
   const change = (value: string, isOn: boolean, details: ChangeDetails) => {
     const others = (merged.value ?? checkedValues()).filter((other) => other !== value);
     const next = isOn ? [...others, value] : others;
@@ -119,7 +103,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
       ref={root}
       class={["culmen-checkbox-group", merged.class]}
       aria-labelledby={`${id}-label`}
-      aria-describedby={describedBy()}
+      aria-describedby={help.describedBy()}
       disabled={merged.disabled}
       data-orientation={merged.orientation}
       data-card={merged.card ? "" : undefined}
@@ -130,9 +114,9 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
       <legend class="culmen-checkbox-group__label" id={`${id}-label`}>
         {merged.label}
       </legend>
-      <Show when={description() !== undefined}>
+      <Show when={help.description() !== undefined}>
         <p class="culmen-checkbox-group__description" id={`${id}-description`}>
-          {description()}
+          {help.description()}
         </p>
       </Show>
       <div class="culmen-checkbox-group__items">
@@ -155,9 +139,9 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
           )}
         </For>
       </div>
-      <Show when={error() !== undefined}>
+      <Show when={help.error() !== undefined}>
         <p class="culmen-checkbox-group__error" id={`${id}-error`}>
-          {error()}
+          {help.error()}
         </p>
       </Show>
     </fieldset>

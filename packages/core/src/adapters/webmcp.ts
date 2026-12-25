@@ -80,9 +80,10 @@ export const connectWebMcp = (
     const execute: Execute = async (input, options) => {
       const signals = [connection.signal, ...(options?.signal ? [options.signal] : [])];
       const current = browserAgent.tools().find((offered) => offered.name === name);
-      return current
-        ? current.run(input ?? {}, { signal: AbortSignal.any(signals) })
-        : { ok: false, error: `${name} is no longer offered.` };
+      if (!current) return { ok: false, error: `${name} is no longer offered.` };
+      if (JSON.stringify(current) !== key)
+        return { ok: false, error: `${name} has changed. Read it again before you use it.` };
+      return current.run(input ?? {}, { signal: AbortSignal.any(signals) });
     };
     const fail = (error: unknown) => {
       if (controller.signal.aborted) return;

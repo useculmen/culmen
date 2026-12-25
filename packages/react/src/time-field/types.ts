@@ -1,12 +1,12 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type spec from "@culmen/core/specs/time-field";
-import type { FieldText } from "../field/types.ts";
+import type { FieldControlIds, FieldText } from "../field/types.ts";
 
 type TimeFieldSpecProps = SpecProps<typeof spec>;
 
 export type TimeFieldSize = NonNullable<TimeFieldSpecProps["size"]>;
 
-export interface TimeFieldProps extends TimeFieldSpecProps, FieldText {
+export interface TimeFieldProps extends TimeFieldSpecProps, FieldText, FieldControlIds {
   className?: string | undefined;
   name?: string;
   min?: string;

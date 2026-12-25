@@ -51,7 +51,7 @@ export function ChoiceGroup({
       {...rest}
       className={classes(block, className)}
       aria-labelledby={labelId}
-      aria-describedby={classes(descriptionId, errorId) || undefined}
+      aria-describedby={classes(descriptionId, errorId, rest["aria-describedby"]) || undefined}
       disabled={disabled}
       data-orientation={orientation}
       data-card={card ? "" : undefined}

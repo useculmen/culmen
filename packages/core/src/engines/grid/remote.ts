@@ -78,18 +78,19 @@ export const serveRows = <T>(source: Required<RowSource<T>>, port: RowPort) => {
 
 const plain = <V extends object>(value: V) => JSON.parse(JSON.stringify(value)) as V;
 
+let lastId = 0;
+
 export const connectRows = <T>(port: RowPort | WorkerPort): Required<RowSource<T>> => {
   const waiting = new Map<number, PromiseWithResolvers<unknown>>();
   const listeners = new Set<(ids: readonly string[]) => void>();
-  let count = 0;
   let hasAnswered = false;
   let broken: Error | undefined;
 
   const ask = async <A>(request: Ask, signal?: AbortSignal): Promise<A> => {
     signal?.throwIfAborted();
     if (broken) throw broken;
-    count += 1;
-    const id = count;
+    lastId += 1;
+    const id = lastId;
     const answer = Promise.withResolvers<unknown>();
     waiting.set(id, answer);
     const stop = () => {

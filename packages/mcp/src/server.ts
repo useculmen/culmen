@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { find, frameworks, inFramework, type Entry } from "./catalog.ts";
 import { llmsTxt, outline, page, sectionNames } from "./docs.ts";
@@ -209,7 +209,8 @@ export const createServer = (
     },
   );
 
-  for (const framework of frameworks)
+  for (const framework of frameworks) {
+    const components = `culmen://${framework === "solid" ? "" : `${framework}/`}components/`;
     server.registerResource(
       framework === "solid" ? "llms" : `${framework}-llms`,
       framework === "solid" ? "culmen://llms.txt" : `culmen://${framework}/llms.txt`,
@@ -219,11 +220,30 @@ export const createServer = (
           {
             uri: uri.href,
             mimeType: "text/markdown",
-            text: llmsTxt(catalog, "culmen://skill/SKILL.md", framework),
+            text: llmsTxt(catalog, "culmen://skill/SKILL.md", framework, components),
           },
         ],
       }),
     );
+    server.registerResource(
+      framework === "solid" ? "component" : `${framework}-component`,
+      new ResourceTemplate(`${components}{id}.md`, { list: undefined }),
+      { title: `Culmen component page for ${framework}`, mimeType: "text/markdown" },
+      (uri, { id }) => {
+        const entry = inFramework(catalog, framework).find((candidate) => candidate.id === id);
+        if (!entry) throw new ResourceNotFoundError(uri.href);
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "text/markdown",
+              text: page(catalog, entry, undefined, framework),
+            },
+          ],
+        };
+      },
+    );
+  }
 
   for (const file of ["SKILL.md", ...frameworks.map((framework) => `${framework}.md`)])
     server.registerResource(

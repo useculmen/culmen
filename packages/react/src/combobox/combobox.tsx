@@ -148,6 +148,7 @@ export function Combobox<Multiple extends boolean = false>({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={error}

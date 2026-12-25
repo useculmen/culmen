@@ -13,12 +13,13 @@ export function Field({
   description,
   error,
   className,
+  control,
   children,
   ...rest
 }: FieldProps) {
   const id = useId();
   const ids = {
-    control: `${id}-control`,
+    control: control?.id ?? `${id}-control`,
     label: `${id}-label`,
     description: present(description) ? `${id}-description` : undefined,
     error: present(error) ? `${id}-error` : undefined,
@@ -37,7 +38,8 @@ export function Field({
       {children({
         id: ids.control,
         "aria-labelledby": ids.label,
-        "aria-describedby": classes(ids.description, ids.error) || undefined,
+        "aria-describedby":
+          classes(ids.description, ids.error, control?.["aria-describedby"]) || undefined,
         "aria-invalid": invalid ? "true" : undefined,
         required,
         disabled,

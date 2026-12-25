@@ -55,6 +55,7 @@ export function DateRangePicker({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={problem.error}

@@ -48,7 +48,12 @@ export function Checkbox({
         ref={attach}
         type="checkbox"
         className="culmen-checkbox__input"
-        {...(detailIds ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds } : {})}
+        {...(detailIds
+          ? {
+              "aria-labelledby": `${id}-label`,
+              "aria-describedby": classes(detailIds, rest["aria-describedby"]),
+            }
+          : {})}
         aria-invalid={invalid ? "true" : "false"}
         onChange={(event) => {
           const input = event.currentTarget;

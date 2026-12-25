@@ -40,6 +40,7 @@ export function NumberField({
   return (
     <Field
       className={className}
+      control={rest}
       label={label}
       description={description}
       error={error}
