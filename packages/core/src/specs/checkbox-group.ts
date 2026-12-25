@@ -3,7 +3,7 @@ import { describedChoicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../spec.ts";
 
 const checkbox = (value: string, label: string, disabled = false) =>
-  `<label class="culmen-checkbox"${disabled ? " data-disabled" : ""}><input class="culmen-checkbox__input" type="checkbox" name="channel" value="${value}"${disabled ? " disabled" : ""}><span class="culmen-checkbox__label">${label}</span></label>`;
+  `<label class="culmen-checkbox"${disabled ? " data-disabled" : ""}><input class="culmen-checkbox__input" type="checkbox" name="channel" value="${value}"${disabled ? " disabled" : ""} aria-invalid="false"><span class="culmen-checkbox__label">${label}</span></label>`;
 
 export default defineSpec({
   name: "CheckboxGroup",

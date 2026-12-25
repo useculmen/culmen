@@ -87,6 +87,7 @@ function ColorControl({
   };
 
   const read = useEffectEvent((field: HTMLInputElement, event: Event) => {
+    if (field.value === shown.current) return;
     const draw = input.current ? flushSync : (act: () => void) => act();
     const text = field.value.trim();
     const next = text === "" ? "" : toHexColor(text, { alpha });
@@ -97,10 +98,19 @@ function ColorControl({
   useEffect(() => {
     const field = input.current!;
     const follow = (event: Event) => read(field, event);
+    const followEnter = (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !event.isComposing) follow(event);
+    };
     field.addEventListener("change", follow);
+    field.addEventListener("blur", follow);
+    field.addEventListener("keydown", followEnter);
     if (isRead.current) field.value = shown.current;
     isRead.current = true;
-    return () => field.removeEventListener("change", follow);
+    return () => {
+      field.removeEventListener("change", follow);
+      field.removeEventListener("blur", follow);
+      field.removeEventListener("keydown", followEnter);
+    };
   }, []);
 
   return (

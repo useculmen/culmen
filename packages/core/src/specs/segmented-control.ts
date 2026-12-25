@@ -3,7 +3,7 @@ import { choicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../spec.ts";
 
 const segment = (value: string, label: string, disabled = false) =>
-  `<label class="culmen-segmented-control__item"${disabled ? " data-disabled" : ""}><input class="culmen-segmented-control__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""}><span class="culmen-segmented-control__text">${label}</span></label>`;
+  `<label class="culmen-segmented-control__item"${disabled ? " data-disabled" : ""}><input class="culmen-segmented-control__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""} aria-invalid="false"><span class="culmen-segmented-control__text">${label}</span></label>`;
 
 export default defineSpec({
   name: "SegmentedControl",

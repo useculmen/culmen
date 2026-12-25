@@ -11,6 +11,7 @@ import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/pivot-table";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
 
@@ -254,11 +255,9 @@ export function describePivotTable(render: Render, { scripted = true } = {}) {
       });
       root.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')!.focus();
       await press("{Control>}a{/Control}");
-      const clipboardData = new DataTransfer();
-      document.activeElement!.dispatchEvent(
-        new ClipboardEvent("copy", { bubbles: true, cancelable: true, clipboardData }),
-      );
-      expect(clipboardData.getData("text/plain")).toBe("North\t35\nSouth\t41\nTotal\t76");
+      const copied = new DataTransfer();
+      document.activeElement!.dispatchEvent(clipboardEvent("copy", copied));
+      expect(copied.getData("text/plain")).toBe("North\t35\nSouth\t41\nTotal\t76");
     });
 
     test("asks again after a failure when the fields change", async () => {

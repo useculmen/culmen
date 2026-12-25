@@ -3,7 +3,7 @@ import { fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../spec.ts";
 
 const star = (value: number) =>
-  `<input class="culmen-rating__star" type="radio" name="score" value="${value}" aria-label="${value} star${value === 1 ? "" : "s"}">`;
+  `<input class="culmen-rating__star" type="radio" name="score" value="${value}" aria-label="${value} star${value === 1 ? "" : "s"}" aria-invalid="false">`;
 
 export default defineSpec({
   name: "Rating",

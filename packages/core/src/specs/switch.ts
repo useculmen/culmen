@@ -26,7 +26,7 @@ export default defineSpec({
   },
   actions: checkedAction,
   markup: {
-    html: '<label class="culmen-switch"><input class="culmen-switch__input" type="checkbox" role="switch"><span class="culmen-switch__label"></span></label>',
+    html: '<label class="culmen-switch"><input class="culmen-switch__input" type="checkbox" role="switch" aria-invalid="false"><span class="culmen-switch__label"></span></label>',
     slots: { children: ".culmen-switch__label" },
     attributes: {
       required: { on: "input", name: "required" },

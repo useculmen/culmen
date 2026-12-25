@@ -54,6 +54,7 @@ import {
 import type spec from "@culmen/core/specs/data-grid";
 import { Button } from "../button/button.tsx";
 import type { UrlLink } from "@culmen/core/url-state";
+import { watchClipboard } from "@culmen/core/controls";
 import { changeFrom } from "../change.ts";
 import { useMessages } from "../locale/locale.tsx";
 import { createReferenceSurface } from "../references.ts";
@@ -305,6 +306,7 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     target.focus({ preventScroll: true });
     if (field instanceof HTMLInputElement && field.type === "text")
       field.setSelectionRange(field.value.length, field.value.length);
+    if (field instanceof HTMLSelectElement) field.getBoundingClientRect();
   };
 
   const pinnedWidth = (side: "start" | "end") =>
@@ -560,11 +562,10 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
     focusActive();
   };
 
-  const isOnCell = ({ target }: Event) =>
-    viewport.contains(target as Node) && !over?.contains(target as Node) && !takesText(target);
+  const isOnCell = (place: Element) =>
+    viewport.contains(place) && !over?.contains(place) && !takesText(place);
 
   const onCopy = (event: ClipboardEvent) => {
-    if (!isOnCell(event)) return;
     const isCut = event.type === "cut";
     const cells = grid.cut();
     if (!cells) return;
@@ -588,7 +589,6 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
   };
 
   const onPaste = (event: ClipboardEvent) => {
-    if (!isOnCell(event)) return;
     event.preventDefault();
     grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
   };
@@ -625,7 +625,9 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
       if (!hidden) grid.measure({ top: viewport.scrollTop });
     };
     viewport.addEventListener("scroll", scroll, { passive: true });
+    const stopClipboard = watchClipboard(isOnCell, { onCopy, onPaste });
     return () => {
+      stopClipboard();
       stopDrag?.();
       viewport.removeEventListener("scroll", scroll);
       box.disconnect();
@@ -783,9 +785,6 @@ export function DataGrid<T extends object>(props: DataGridProps<T>) {
         onFocusOut={onFocusOut}
         onPointerDown={onPointerDown}
         onMouseDown={onMouseDown}
-        onCopy={onCopy}
-        onCut={onCopy}
-        onPaste={onPaste}
         onClick={onClick}
         onDblClick={openAt}
         onContextMenu={onContextMenu}

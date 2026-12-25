@@ -108,6 +108,7 @@ export function RadioGroup(props: RadioGroupProps) {
                   name={name()}
                   value={item().value}
                   required={merged.required}
+                  aria-invalid="false"
                   disabled={item().disabled}
                   aria-labelledby={item().description ? `${own}-text` : undefined}
                   aria-describedby={item().description ? `${own}-help` : undefined}

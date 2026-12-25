@@ -1,5 +1,6 @@
 import "@culmen/css/data-grid.css";
 import { createMemoryRows } from "@culmen/core/engines/grid";
+import { clipboardEvent } from "@culmen/conformance/clipboard";
 import { dataGridColumns, describeDataGrid } from "@culmen/conformance/data-grid";
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
@@ -86,7 +87,7 @@ test("leaves pasting in a field that a cell draws to the field", async () => {
   (field.element() as HTMLElement).focus();
   const clipboardData = new DataTransfer();
   clipboardData.setData("text/plain", "Pasted");
-  const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData });
+  const paste = clipboardEvent("paste", clipboardData);
   field.element().dispatchEvent(paste);
   flush();
   expect(paste.defaultPrevented).toBe(false);

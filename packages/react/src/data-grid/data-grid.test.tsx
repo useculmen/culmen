@@ -1,6 +1,7 @@
 import "@culmen/css/data-grid.css";
 import "@culmen/css/popover.css";
 import { createMemoryRows } from "@culmen/core/engines/grid";
+import { clipboardEvent } from "@culmen/conformance/clipboard";
 import {
   dataGridColumns,
   describeDataGrid,
@@ -116,7 +117,7 @@ const people = () =>
 const pasteInto = (field: Element) => {
   const clipboardData = new DataTransfer();
   clipboardData.setData("text/plain", "Pasted");
-  const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData });
+  const paste = clipboardEvent("paste", clipboardData);
   field.dispatchEvent(paste);
   return paste.defaultPrevented;
 };
@@ -237,11 +238,7 @@ test("leaves copying in a field that a cell draws outside the grid to the field"
   );
   const field = page.getByRole("textbox", { name: "Outside" });
   await userEvent.click(field);
-  const copy = new ClipboardEvent("copy", {
-    bubbles: true,
-    cancelable: true,
-    clipboardData: new DataTransfer(),
-  });
+  const copy = clipboardEvent("copy", new DataTransfer());
   field.element().dispatchEvent(copy);
   expect(copy.defaultPrevented).toBe(false);
   dispose();

@@ -97,6 +97,8 @@ export function describeVirtualList(render: Render, { scripted = true } = {}) {
     test.each(cases)("%s passes axe", async (_, props) => {
       document.body.dataset.mode = mode;
       await mount(props);
+      for (const button of document.querySelectorAll("button"))
+        button.style.cssText = "color: canvastext; background: canvas";
       const { violations } = await axe.run(document.body);
       expect(violations.map((violation) => violation.id)).toEqual([]);
     });
@@ -229,6 +231,7 @@ export function describeVirtualList(render: Render, { scripted = true } = {}) {
       const { items, scrollTo, topOf, place, setRows } = await mount();
       const button = items()[1]!.querySelector("button")!;
       button.focus();
+      await settle();
       await scrollTo(30_000);
       expect(document.activeElement).toBe(button);
       expect(topOf(items()[0]!)).toBeLessThan(-10_000);

@@ -34,7 +34,7 @@ export function Switch({
         type="checkbox"
         role="switch"
         className="culmen-switch__input"
-        aria-invalid={invalid ? "true" : undefined}
+        aria-invalid={invalid ? "true" : "false"}
         onChange={(event) => {
           const input = event.currentTarget;
           const next = input.checked;

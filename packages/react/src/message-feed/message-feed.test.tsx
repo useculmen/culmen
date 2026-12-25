@@ -189,6 +189,7 @@ test("keeps the focus when Tab moves inside a message that is out of view", asyn
   const first = last().querySelector<HTMLElement>(".first")!;
   const second = last().querySelector<HTMLElement>(".second")!;
   first.focus();
+  await frames();
   log().scrollTop = 0;
   await expect.poll(() => document.querySelector("[data-kept]")?.contains(first)).toBe(true);
   await userEvent.keyboard("{Tab}");

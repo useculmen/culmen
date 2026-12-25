@@ -3,7 +3,7 @@ import { describedChoicesData, fieldData, nameData } from "../field-data.ts";
 import { defineSpec } from "../spec.ts";
 
 const radio = (value: string, label: string, disabled = false) =>
-  `<label class="culmen-radio-group__item"${disabled ? " data-disabled" : ""}><input class="culmen-radio-group__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""}><span class="culmen-radio-group__text">${label}</span></label>`;
+  `<label class="culmen-radio-group__item"${disabled ? " data-disabled" : ""}><input class="culmen-radio-group__input" type="radio" name="plan" value="${value}"${disabled ? " disabled" : ""} aria-invalid="false"><span class="culmen-radio-group__text">${label}</span></label>`;
 
 export default defineSpec({
   name: "RadioGroup",

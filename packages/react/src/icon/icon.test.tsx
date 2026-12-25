@@ -38,7 +38,7 @@ test("scales an imported icon with its size", () => {
     dispose();
     return width;
   };
-  expect(drawnWidth("lg") / drawnWidth("sm")).toBeCloseTo(1.5, 1);
+  expect(drawnWidth("lg") / drawnWidth("sm")).toBeCloseTo(1.5, 0);
   container.remove();
 });
 

@@ -103,6 +103,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
                 name={merged.name ?? id}
                 value={item().value}
                 required={merged.required}
+                aria-invalid="false"
                 disabled={item().disabled}
                 {...choice.given(item().value)}
                 onChange={(event) => choice.pick(item().value, event)}

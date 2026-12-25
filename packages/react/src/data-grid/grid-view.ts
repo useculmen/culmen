@@ -6,7 +6,7 @@ import {
   type ReferenceProps,
   type ReferenceSurface,
 } from "@culmen/core";
-import { changeFrom } from "@culmen/core/controls";
+import { changeFrom, watchClipboard } from "@culmen/core/controls";
 import type { DataTableSort } from "@culmen/core/data-table";
 import {
   createGrid,
@@ -150,6 +150,7 @@ export function createGridView<T extends object>(
     target.focus({ preventScroll: true });
     if (field instanceof HTMLInputElement && field.type === "text")
       field.setSelectionRange(field.value.length, field.value.length);
+    if (field instanceof HTMLSelectElement) field.getBoundingClientRect();
   };
 
   const draw = () => {
@@ -309,7 +310,8 @@ export function createGridView<T extends object>(
     if (isActive(cellOf(event)) && grid.open()) showActive();
   };
 
-  const isOnCell = ({ target }: Event) => !over()?.contains(target as Node) && !takesText(target);
+  const isOnCell = (place: Element) =>
+    viewport.contains(place) && !over()?.contains(place) && !takesText(place);
 
   const inGrid =
     <E extends Event>(handle: (event: E) => void) =>
@@ -332,6 +334,34 @@ export function createGridView<T extends object>(
     const size = clientHeight - rowSize * head.childElementCount;
     grid.measure({ size: Math.max(size, rowSize), rowSize });
     if (Math.abs(viewport.scrollTop - grid.top()) >= 1) viewport.scrollTop = grid.top();
+  };
+
+  const onCopy = (event: ClipboardEvent) => {
+    const isCut = event.type === "cut";
+    const cells = grid.cut();
+    if (!cells) return;
+    const { text: copied } = cells;
+    event.preventDefault();
+    const clear = () => {
+      if (isCut) cells.clear(changeFrom("cell-clear", event));
+    };
+    if (typeof copied === "string") {
+      event.clipboardData?.setData("text/plain", copied);
+      clear();
+      return;
+    }
+    const blob = copied.then((found) => {
+      if (found === undefined) throw new DOMException("The rows were not read.", "AbortError");
+      return new Blob([found], { type: "text/plain" });
+    });
+    navigator.clipboard
+      .write([new ClipboardItem({ "text/plain": blob })])
+      .then(clear, () => grid.copyFailed());
+  };
+
+  const onPaste = (event: ClipboardEvent) => {
+    event.preventDefault();
+    grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
   };
 
   return {
@@ -365,7 +395,9 @@ export function createGridView<T extends object>(
         if (!isHidden) grid.measure({ top: viewport.scrollTop });
       };
       viewport.addEventListener("scroll", scroll, { passive: true });
+      const stopClipboard = watchClipboard(isOnCell, { onCopy, onPaste });
       return () => {
+        stopClipboard();
         search?.abort();
         stopDrag?.();
         viewport.removeEventListener("scroll", scroll);
@@ -449,34 +481,6 @@ export function createGridView<T extends object>(
       if (!cell || !holdsFocus || !grid.extendTo(cell)) return;
       event.preventDefault();
       focusActive();
-    }),
-    onCopy: inGrid((event: ClipboardEvent) => {
-      if (!isOnCell(event)) return;
-      const isCut = event.type === "cut";
-      const cells = grid.cut();
-      if (!cells) return;
-      const { text: copied } = cells;
-      event.preventDefault();
-      const clear = () => {
-        if (isCut) cells.clear(changeFrom("cell-clear", event));
-      };
-      if (typeof copied === "string") {
-        event.clipboardData?.setData("text/plain", copied);
-        clear();
-        return;
-      }
-      const blob = copied.then((found) => {
-        if (found === undefined) throw new DOMException("The rows were not read.", "AbortError");
-        return new Blob([found], { type: "text/plain" });
-      });
-      navigator.clipboard
-        .write([new ClipboardItem({ "text/plain": blob })])
-        .then(clear, () => grid.copyFailed());
-    }),
-    onPaste: inGrid((event: ClipboardEvent) => {
-      if (!isOnCell(event)) return;
-      event.preventDefault();
-      grid.paste(event.clipboardData?.getData("text/plain") ?? "", changeFrom("cell-paste", event));
     }),
     onClick: inGrid((event: MouseEvent) => {
       const cell = cellOf(event);

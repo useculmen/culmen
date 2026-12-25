@@ -23,6 +23,7 @@ import spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { clipboardEvent } from "./clipboard.ts";
 import { renderMarkup, structure } from "./markup.ts";
 import { expectNoAxeViolations } from "./overlay.ts";
 
@@ -129,12 +130,15 @@ const focused = () => {
   return `${activeElement?.parentElement?.ariaRowIndex}/${activeElement?.ariaColIndex}`;
 };
 
-const clipboard = (type: "copy" | "cut" | "paste", text = "") => {
-  const clipboardData = new DataTransfer();
-  if (type === "paste") clipboardData.setData("text/plain", text);
-  const event = new ClipboardEvent(type, { bubbles: true, cancelable: true, clipboardData });
-  document.activeElement!.dispatchEvent(event);
-  return clipboardData.getData("text/plain");
+const clipboard = (
+  type: "copy" | "cut" | "paste",
+  text = "",
+  target: Element = document.activeElement!,
+) => {
+  const data = new DataTransfer();
+  if (type === "paste") data.setData("text/plain", text);
+  target.dispatchEvent(clipboardEvent(type, data));
+  return data.getData("text/plain");
 };
 
 const pointAt = (target: Element) => {
@@ -844,6 +848,19 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       expect(selected()).toEqual(["Task 1", "0", "Task 2", "7"]);
       await press("{Control>}z{/Control}");
       expect([cell(4, 2), cell(5, 3)].map((entry) => entry.textContent)).toEqual(["Task 4", "2"]);
+    });
+
+    test("copies and pastes when the browser sends the event to the page and not to the cell", async () => {
+      const { cell, click } = await mount();
+      await click(cell(1, 2));
+      const text = clipboard("copy", "", document.body);
+      expect(text).toBe("Task 1");
+      await click(cell(2, 2));
+      clipboard("paste", text, document.body);
+      await settle();
+      expect(cell(2, 2).textContent).toBe("Task 1");
+      cell(2, 2).blur();
+      expect(clipboard("copy", "", document.body)).toBe("");
     });
 
     test("scrolls to the end of a growing selection and keeps the active cell", async () => {

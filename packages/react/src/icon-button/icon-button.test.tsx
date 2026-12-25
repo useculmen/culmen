@@ -50,8 +50,10 @@ test("shows its name when it has the focus from the start, and not after it was 
     );
   };
   await commands.movePointerAway();
+  const before = container.appendChild(document.createElement("button"));
   await userEvent.keyboard("{Tab}");
-  const dispose = mount(<Panel />, container);
+  expect(document.activeElement).toBe(before);
+  const dispose = mount(<Panel />, container.appendChild(document.createElement("div")));
   await expect.poll(shown).toBe("Close");
   setMode?.("hidden");
   await expect.poll(shown).toBeUndefined();

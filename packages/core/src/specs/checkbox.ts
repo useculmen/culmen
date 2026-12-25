@@ -37,7 +37,7 @@ export default defineSpec({
   },
   actions: checkedAction,
   markup: {
-    html: '<label class="culmen-checkbox"><input class="culmen-checkbox__input" type="checkbox"><span class="culmen-checkbox__label"></span></label>',
+    html: '<label class="culmen-checkbox"><input class="culmen-checkbox__input" type="checkbox" aria-invalid="false"><span class="culmen-checkbox__label"></span></label>',
     slots: { children: ".culmen-checkbox__label" },
     attributes: {
       card: "data-card",

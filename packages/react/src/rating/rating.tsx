@@ -157,6 +157,7 @@ function Stars({
               value={star}
               aria-label={t("rating.star", { count: index + 1 })}
               required={required}
+              aria-invalid="false"
               {...choice.given(star)}
               onClick={(event) => {
                 if (event.isTrusted && event.detail < 2 && canClear(star))

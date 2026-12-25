@@ -83,7 +83,7 @@ export function Checkbox(props: CheckboxProps) {
         {...(detailIds()
           ? { "aria-labelledby": `${id}-label`, "aria-describedby": detailIds() }
           : {})}
-        aria-invalid={merged.invalid ? "true" : undefined}
+        aria-invalid={merged.invalid ? "true" : "false"}
         onChange={(event) => {
           const next = event.currentTarget.checked;
           if (merged.checked !== undefined) event.currentTarget.checked = merged.checked;

@@ -57,6 +57,7 @@ export function RadioGroup({
             name={name ?? id}
             value={item.value}
             required={required}
+            aria-invalid="false"
             disabled={item.disabled}
             {...(item.description && {
               "aria-labelledby": `${id}-text-${index}`,

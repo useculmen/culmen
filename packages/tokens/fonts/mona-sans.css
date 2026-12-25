@@ -11,7 +11,7 @@
   font-family: "Mona Sans";
   font-style: normal;
   font-weight: 200 900;
-  font-stretch: 75% 99.9%;
+  font-stretch: 75% 99%;
   font-display: swap;
   src: url("./mona-sans-width.woff2") format("woff2");
 }
@@ -20,7 +20,7 @@
   font-family: "Mona Sans";
   font-style: normal;
   font-weight: 200 900;
-  font-stretch: 100.1% 125%;
+  font-stretch: 101% 125%;
   font-display: swap;
   src: url("./mona-sans-width.woff2") format("woff2");
 }
