@@ -1,0 +1,113 @@
+@import "./popover.css";
+
+@layer culmen.components {
+  .culmen-coachmark {
+    --culmen-coachmark-mark: var(--culmen-color-accent-border);
+    --culmen-coachmark-offset: 0rem;
+
+    position: relative;
+    display: inline-grid;
+    max-inline-size: 100%;
+    isolation: isolate;
+  }
+
+  .culmen-coachmark__target {
+    display: contents;
+  }
+
+  .culmen-coachmark__trigger {
+    position: absolute;
+    inset-block-start: calc(var(--culmen-coachmark-offset) - 0.75rem);
+    inset-inline-end: calc(var(--culmen-coachmark-offset) - 0.75rem);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        --culmen-coachmark-mark: var(--culmen-color-fg-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
+    }
+
+    [data-seen] > & {
+      visibility: hidden;
+    }
+  }
+
+  .culmen-coachmark__mark {
+    position: relative;
+    inline-size: var(--culmen-space-2);
+    block-size: var(--culmen-space-2);
+    border-radius: 50%;
+    background: var(--culmen-coachmark-mark);
+    box-shadow: 0 0 0 var(--culmen-focus-ring-width) var(--culmen-color-bg-canvas);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--culmen-coachmark-mark);
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: culmen-coachmark-pulse calc(2 * var(--culmen-duration-loop)) ease-out 3;
+      }
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: Highlight;
+      box-shadow: 0 0 0 var(--culmen-focus-ring-width) Canvas;
+
+      &::before {
+        background: Highlight;
+      }
+    }
+  }
+
+  @keyframes culmen-coachmark-pulse {
+    from {
+      opacity: 0.6;
+    }
+
+    to {
+      opacity: 0;
+      scale: 3;
+    }
+  }
+
+  .culmen-coachmark__card {
+    --culmen-popover-width: 18rem;
+
+    overflow-wrap: anywhere;
+  }
+
+  .culmen-coachmark__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: var(--culmen-space-1-5);
+    inline-size: 100%;
+    margin-block-start: var(--culmen-space-2);
+  }
+
+  .culmen-coachmark__actions {
+    display: contents;
+  }
+}

@@ -65,6 +65,7 @@ export default defineSpec({
   useWhen: ["A person sees a screen for the first time and two to five parts need pointing out"],
   doNotUseWhen: [
     "One control needs a short hint: use Tooltip",
+    "One new part whose explanation can wait until the person asks: use Coachmark",
     "The person has to finish steps in order: use Stepper",
     "The message matters after the first visit: use Alert",
   ],
