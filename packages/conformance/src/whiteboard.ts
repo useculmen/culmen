@@ -6,7 +6,7 @@ import spec from "@culmen/core/specs/whiteboard";
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { launchBoard } from "./samples/whiteboard.ts";
+import { launchBoard, signUpBoard } from "./samples/whiteboard.ts";
 import { renderMarkup, structure, type Structure } from "./markup.ts";
 
 export interface WhiteboardContract {
@@ -106,6 +106,18 @@ const without = (id: string): WhiteboardContent<WhiteboardItem> => ({
   objects: launchBoard.objects.filter((object) => object.id !== id),
 });
 
+const lineOf = (root: Element, id: string) =>
+  root.querySelector<SVGPathElement>(`[data-object="${id}"] .culmen-whiteboard__line`)!;
+const endsOf = (root: Element, id: string) => {
+  const line = lineOf(root, id);
+  const frame = line.ownerSVGElement!.getBoundingClientRect();
+  const [body] = line.getAttribute("d")!.slice(1).split("M");
+  const numbers = body!.match(/-?[\d.]+/g)!.map(Number);
+  const [x1, y1] = numbers as [number, number];
+  const [x2, y2] = numbers.slice(-2) as [number, number];
+  return [x1 + frame.x, y1 + frame.y, x2 + frame.x, y2 + frame.y].map(Math.round);
+};
+
 export function describeWhiteboard(
   render: Render,
   { scripted = true, renderGiven }: { scripted?: boolean; renderGiven?: RenderGiven } = {},
@@ -163,6 +175,9 @@ export function describeWhiteboard(
     });
     return { ...mounted, set: set! };
   };
+
+  const mountSignUp = (props: WhiteboardContract = {}) =>
+    mount({ defaultBoard: signUpBoard, ...props });
 
   describe.each(["light", "dark"])("Whiteboard in %s mode", (mode) => {
     test.each([{}, { readOnly: true }])("%j passes axe", async (props) => {
@@ -592,6 +607,184 @@ export function describeWhiteboard(
       expect(selected()).toEqual(["ready"]);
       await choose("Edit text");
       await expect.poll(focused).toBe("Diamond text");
+    });
+  });
+
+  describe.runIf(scripted)("Whiteboard connectors", () => {
+    test("say what they join, and run from edge to edge", () => {
+      const { root, box, labels } = mountSignUp();
+      expect(labels()).toContain("Connector from Visit to Known?");
+      expect(labels()).toContain("Connector from Known? to Home: Yes");
+      const [visitX, visitY, width, height] = box("Ellipse: Visit") as number[];
+      const [knownX] = box("Diamond: Known?") as number[];
+      const middle = visitY! + height! / 2;
+      expect(endsOf(root, "visit-known")).toEqual([visitX! + width!, middle, knownX, middle]);
+    });
+
+    test("are selected by a press on their line, also when it is level", async () => {
+      const { root, at, middle, selected } = mountSignUp();
+      const origin = at(0, 0);
+      const { x, y } = middle("Connector from Visit to Known?");
+      await userEvent.click(root.querySelector(".culmen-whiteboard__surface")!, {
+        position: { x: x - origin.x, y: y - origin.y },
+      });
+      await expect.poll(selected).toEqual(["visit-known"]);
+    });
+
+    test("follow an object while it is dragged and after", async () => {
+      const { root, box, middle } = mountSignUp();
+      const from = middle("Rectangle: Home");
+      const target = document.elementFromPoint(from.x, from.y)!;
+      const to = { x: from.x + 40, y: from.y + 90 };
+      const away = () => {
+        const [x, y, , height] = box("Rectangle: Home") as number[];
+        const [endX, endY] = endsOf(root, "known-home").slice(2) as number[];
+        return [x! - endX!, y! + height! / 2 - endY!];
+      };
+      const [startX] = box("Rectangle: Home") as number[];
+      const moved = () => box("Rectangle: Home")[0]! - startX!;
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 20, y: from.y + 45 }, { altKey: true });
+      press("pointermove", target, to, { altKey: true });
+      await expect.poll(moved).toBe(40);
+      expect(away()).toEqual([0, 0]);
+      press("pointerup", target, to);
+      await expect.poll(() => root.querySelector("[data-dragging]")).toBeNull();
+      expect(moved()).toBe(40);
+      expect(away()).toEqual([0, 0]);
+    });
+
+    test("a drag with the tool joins two objects", async () => {
+      const onBoardChange = vi.fn();
+      const { button, middle, labels, selected } = mount({ onBoardChange });
+      await userEvent.click(button("Connector"));
+      drag(middle("Rectangle: Plan"), middle("Ellipse: Ship"));
+      await expect.poll(labels).toContain("Connector from Plan to Ship");
+      const made = onBoardChange.mock.lastCall![0].objects.at(-1);
+      expect(made).toMatchObject({
+        kind: "connector",
+        from: { object: "plan" },
+        to: { object: "ship" },
+      });
+      expect(selected()).toEqual([made.id]);
+      expect(button("Select").getAttribute("aria-pressed")).toBe("true");
+      await expect.poll(focused).toBe("Connector from Plan to Ship");
+      await expect.poll(heard).toContain("Added Connector from Plan to Ship.");
+    });
+
+    test("a drag that ends on the board leaves a loose end, which moves with the connector", async () => {
+      const { button, middle, at, labels, root } = mount();
+      await userEvent.click(button("Connector"));
+      drag(middle("Rectangle: Plan"), at(620, 400));
+      await expect.poll(labels).toContain("Connector from Plan to nothing");
+      const id = root.querySelector<HTMLElement>('[data-kind="connector"]')!.dataset["object"]!;
+      const before = endsOf(root, id);
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(() => endsOf(root, id)[3]).toBe(before[3]! + 8);
+    });
+
+    test("C joins the selected objects, and undo takes it back", async () => {
+      const { object, labels } = mount({ defaultSelection: ["plan", "docs"] });
+      object("Rectangle: Plan").focus();
+      await userEvent.keyboard("c");
+      await expect.poll(focused).toBe("Connector from Plan to Docs were ready first");
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.poll(labels).toHaveLength(7);
+    });
+
+    test("an end goes to another object with the arrow keys, and off it with Alt", async () => {
+      const { button, labels } = mountSignUp({ defaultSelection: ["known-home"] });
+      const end = button("Move the end with the arrow keys");
+      end.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.poll(labels).toContain("Connector from Known? to Sign up: Yes");
+      expect(document.activeElement).toBe(end);
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.poll(labels).toContain("Connector from Known? to nothing: Yes");
+    });
+
+    test("an end is dragged to another object", async () => {
+      const { button, labels, middle } = mountSignUp({ defaultSelection: ["known-home"] });
+      const { x, y, width, height } = button(
+        "Move the end with the arrow keys",
+      ).getBoundingClientRect();
+      drag({ x: x + width / 2, y: y + height / 2 }, middle("Note: Ask for the email only"));
+      await expect.poll(labels).toContain("Connector from Known? to Ask for the email only: Yes");
+    });
+
+    test("go into a frame and out of it with the objects they join", async () => {
+      const onBoardChange = vi.fn();
+      const shape = { kind: "shape", form: "rectangle", y: 0, width: 100, height: 60 } as const;
+      const { object } = mount({
+        onBoardChange,
+        defaultSelection: ["a", "b", "line"],
+        defaultBoard: {
+          version: 1,
+          objects: [
+            { ...shape, id: "a", order: "a0", x: 0, text: "A" },
+            { ...shape, id: "b", order: "a1", x: 200, text: "B" },
+            {
+              id: "line",
+              kind: "connector",
+              order: "a2",
+              from: { object: "a", x: 0, y: 0 },
+              to: { object: "b", x: 0, y: 0 },
+            },
+            { id: "frame", kind: "frame", order: "a3", x: -20, y: 150, width: 360, height: 200 },
+          ],
+        },
+      });
+      const parents = () =>
+        onBoardChange.mock
+          .lastCall![0].objects.slice(0, 3)
+          .map(({ parent }: WhiteboardItem) => parent);
+      object("Rectangle: A").focus();
+      await userEvent.keyboard("{Alt>}{Shift>}{ArrowDown>5/}{/Shift}{/Alt}");
+      await expect.poll(parents).toEqual(["frame", "frame", "frame"]);
+      await userEvent.keyboard("{Alt>}{Shift>}{ArrowUp>5/}{/Shift}{/Alt}");
+      await expect.poll(parents).toEqual([undefined, undefined, undefined]);
+    });
+
+    test("a connector that joins nothing follows an end while it is dragged", async () => {
+      const { root, button, object } = mount({ defaultBoard: { version: 1, objects: [] } });
+      button("Select").focus();
+      await userEvent.keyboard("c");
+      await expect.poll(focused).toBe("Connector from nothing to nothing");
+      const id = object("Connector from nothing to nothing").dataset["object"]!;
+      const before = endsOf(root, id);
+      const { x, y, width, height } = button(
+        "Move the end with the arrow keys",
+      ).getBoundingClientRect();
+      const from = { x: x + width / 2, y: y + height / 2 };
+      const target = document.elementFromPoint(from.x, from.y)!;
+      press("pointerdown", target, from);
+      press("pointermove", target, { x: from.x + 20, y: from.y });
+      press("pointermove", target, { x: from.x + 40, y: from.y });
+      await expect.poll(() => endsOf(root, id)[2]! - before[2]!).toBe(40);
+      press("pointerup", target, { x: from.x + 40, y: from.y });
+    });
+
+    test("stay when what they join is removed", async () => {
+      const { object, labels } = mountSignUp();
+      object("Rectangle: Home").focus();
+      await userEvent.keyboard("{Delete}");
+      await expect.poll(labels).toContain("Connector from Known? to nothing: Yes");
+    });
+
+    test("text is written on them, and the menu changes their line and arrows", async () => {
+      const { root, object, button, labels } = mountSignUp();
+      object("Connector from Visit to Known?").focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(focused).toBe("Connector text");
+      await userEvent.keyboard("Opens{Escape}");
+      await expect.poll(labels).toContain("Connector from Visit to Known?: Opens");
+      await expect.poll(focused).toBe("Connector from Visit to Known?: Opens");
+      const heads = () => lineOf(root, "visit-known").getAttribute("d")!.split("M").length - 2;
+      expect(heads()).toBe(1);
+      await userEvent.click(button("Actions"));
+      await userEvent.click(await vi.waitUntil(() => menuItem("Arrows")));
+      await userEvent.click(await vi.waitUntil(() => menuItem("At both ends")));
+      await expect.poll(heads).toBe(2);
     });
   });
 
