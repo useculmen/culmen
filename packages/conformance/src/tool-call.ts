@@ -134,6 +134,15 @@ export function describeToolCall(render: Render, { scripted = true } = {}) {
       expect(word.getBoundingClientRect().width).toBeGreaterThan(24);
     });
 
+    test("shows a call that waits for a person in the warning color, not that of running work", () => {
+      const probe = document.createElement("main");
+      probe.style.color = "var(--culmen-color-warning-text)";
+      document.body.append(probe);
+      const waiting = mount({ status: "waiting" });
+      const status = waiting.querySelector(".culmen-tool-call__status")!;
+      expect(getComputedStyle(status).color).toBe(getComputedStyle(probe).color);
+    });
+
     test("announces status changes through a status live region in the summary", () => {
       const status = mount({}).querySelector('[role="status"]')!;
       expect(status.closest("summary")).not.toBeNull();

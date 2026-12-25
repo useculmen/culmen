@@ -107,7 +107,7 @@ export function describeToolCallGroup(render: Render, { scripted = true } = {}) 
       expect(root.querySelector(`[data-status="${status}"]`)).not.toBeNull();
       const [steps, outcome] = words(root);
       expect(steps).toMatch(/^3 steps/);
-      expect(outcome).toMatch(/^1 (needs approval|failed|denied|canceled)$/);
+      expect(outcome).toMatch(/^1 (waiting for you|failed|denied|canceled)$/);
       expect(drawnIcon(lineOf(root))).toBe(toolCallIcons[status].name);
     });
 

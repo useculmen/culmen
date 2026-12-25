@@ -9,7 +9,7 @@ export default defineSpec({
   behavior: [
     "Give it the `calls`, each with an `id`, a `tool` and a `status`, and a function that draws one call, such as a ToolCall.",
     "The line counts the steps and names the tool that runs. When every call is done it shows a check, and the time when you pass `seconds`. It never works out a time by itself.",
-    "The line says in words how many calls failed, were denied or canceled, or need approval.",
+    "The line says in words how many calls failed, were denied or canceled, or wait for you.",
     "A call that waits for a person stays in view below the line, so its answer is never behind a press.",
     "One call shows alone, without a line. When a second call joins it, the first keeps its element, and it stays in view if a person has it open or has the focus in it. Opening and closing the line folds it.",
   ],

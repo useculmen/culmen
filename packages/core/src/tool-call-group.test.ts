@@ -42,7 +42,7 @@ test("counts every outcome that is not a success, also while others run", () => 
   );
   expect(activity).toBe("Running tool_5");
   expect(outcomes.map((outcome) => outcome.label)).toEqual([
-    "1 needs approval",
+    "1 waiting for you",
     "2 failed",
     "1 denied",
     "1 canceled",

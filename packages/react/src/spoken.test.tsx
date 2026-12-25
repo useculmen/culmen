@@ -110,7 +110,7 @@ test("a group of calls reads each problem once, and one that waits by itself", a
   const change = showCalls(false, "running");
   expect(await hear(() => change("done", "running"))).toEqual([]);
   expect(await hear(() => change("done", "waiting"))).toEqual([
-    "next: search_docs: Needs approval",
+    "next: search_docs: Waiting for you",
   ]);
   expect(await hear(() => change("done", "denied"))).toHaveLength(2);
   expect(await hear(() => change("done", "denied", "running"))).toHaveLength(2);
