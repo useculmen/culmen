@@ -66,6 +66,7 @@ export function DatePicker({
             month,
           })}
           {...(value === undefined ? { defaultValue } : { value })}
+          presentation="auto"
           className="culmen-date-picker"
           data-size={size}
           months={months}

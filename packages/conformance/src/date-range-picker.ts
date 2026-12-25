@@ -2,7 +2,7 @@ import spec from "@culmen/core/specs/date-range-picker";
 import type { SpecProps } from "@culmen/core";
 import axe from "axe-core";
 import { describeField, uiSdkContract, type FieldContract, type Render } from "./field.ts";
-import { animationsDone, settle } from "./overlay.ts";
+import { animationsDone, expectSheet, settle, usePhone } from "./overlay.ts";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
@@ -13,6 +13,7 @@ export interface DateRangePickerContract extends FieldContract, SpecProps<typeof
   endName?: string;
   min?: string;
   maxDays?: number;
+  months?: number;
   defaultValue?: Range | null;
   onValueChange?: (value: Range | null) => void;
 }
@@ -23,6 +24,7 @@ const contract = uiSdkContract(
 );
 
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"][data-open]');
+const sheet = () => document.querySelector<HTMLElement>(".culmen-date-picker__content");
 const day = (label: string) =>
   document.querySelector<HTMLElement>(`[role="gridcell"][aria-label*="${label}"]`)!;
 
@@ -98,6 +100,23 @@ export function describeDateRangePicker(
       );
       expect([start.value, end.value]).toEqual(["10/14/2026", "10/22/2026"]);
       expect(dialog()).toBe(null);
+    });
+
+    test("opens as a sheet on a phone, which scrolls both months under the arrows", async () => {
+      await usePhone();
+      const { start, end, trigger } = mount({
+        months: 2,
+        defaultValue: ["2026-10-14", "2026-10-22"],
+      });
+      await userEvent.click(trigger);
+      await expectSheet(sheet, ".culmen-calendar__day");
+      sheet()!.scrollTop = sheet()!.scrollHeight;
+      const next = document.querySelector(".culmen-calendar__next")!.getBoundingClientRect();
+      expect(next.top).toBeGreaterThanOrEqual(sheet()!.getBoundingClientRect().top);
+      await userEvent.click(day("October 30"));
+      await userEvent.click(day("November 3"));
+      expect([start.value, end.value]).toEqual(["10/30/2026", "11/03/2026"]);
+      await expect.poll(dialog).toBe(null);
     });
 
     test("reads a range typed into the two inputs", async () => {

@@ -83,6 +83,7 @@ export function DateRangePicker({
             ? { defaultValue: defaultValue as DatePickerValue }
             : { value: value as DatePickerValue })}
           mode="range"
+          presentation="auto"
           className="culmen-date-picker culmen-date-range-picker"
           role="group"
           aria-labelledby={control["aria-labelledby"]}

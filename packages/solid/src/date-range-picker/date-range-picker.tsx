@@ -152,6 +152,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           controller={problem.controller}
           {...(options() as PickerOptions)}
           mode="range"
+          presentation="auto"
           class="culmen-date-picker culmen-date-range-picker"
           role="group"
           aria-labelledby={control["aria-labelledby"]}

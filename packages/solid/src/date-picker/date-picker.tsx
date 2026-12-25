@@ -132,6 +132,7 @@ export function DatePicker(props: DatePickerProps) {
           ref={problem.watch}
           controller={problem.controller}
           {...options()}
+          presentation="auto"
           class="culmen-date-picker"
           data-size={merged.size}
           required={merged.required}
