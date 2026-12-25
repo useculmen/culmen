@@ -31,6 +31,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "The content has links, buttons or fields: use Popover",
+    "A part is new and the person has not seen it yet: use Coachmark",
     "The information is essential to complete a task: show it on the page",
   ],
 });

@@ -1,0 +1,160 @@
+@import "./button.css";
+@import "./icon-button.css";
+@import "./icon.css";
+@import "./progress.css";
+
+@layer culmen.components {
+  .culmen-checklist {
+    --culmen-checklist-gap: var(--culmen-space-4);
+    --culmen-checklist-marker-size: 1.25em;
+    --culmen-checklist-done: var(--culmen-color-success-text);
+    --culmen-checklist-line: calc(
+      var(--culmen-font-size-300) * var(--culmen-font-line-height-normal)
+    );
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--culmen-space-2);
+    color: var(--culmen-color-fg-default);
+    font-family: var(--culmen-font-family-text);
+    font-size: var(--culmen-font-size-300);
+    line-height: var(--culmen-font-line-height-normal);
+    overflow-wrap: anywhere;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .culmen-checklist > .culmen-checklist__header {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    gap: var(--culmen-space-1);
+  }
+
+  .culmen-checklist__title {
+    margin: 0;
+    font-family: var(--culmen-font-family-heading);
+    font-size: var(--culmen-font-size-400);
+    font-weight: var(--culmen-font-weight-semibold);
+    line-height: var(--culmen-font-line-height-tight);
+  }
+
+  .culmen-checklist__description {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-wrap: pretty;
+  }
+
+  .culmen-checklist > .culmen-checklist__close {
+    grid-column: 2;
+    grid-row: 1;
+    margin-block-start: calc(-1 * var(--culmen-space-1));
+    margin-inline-end: calc(-1 * var(--culmen-space-1));
+  }
+
+  .culmen-checklist__count {
+    margin-block-start: var(--culmen-checklist-gap);
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .culmen-checklist__bar {
+    margin-block-start: var(--culmen-space-1);
+  }
+
+  .culmen-checklist__tasks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--culmen-checklist-gap);
+    margin: 0;
+    margin-block-start: var(--culmen-checklist-gap);
+    padding: 0;
+    list-style: none;
+  }
+
+  .culmen-checklist__task {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--culmen-space-3);
+  }
+
+  .culmen-checklist__marker {
+    --culmen-icon-size: var(--culmen-checklist-marker-size);
+
+    margin-block-start: calc((1lh - var(--culmen-checklist-marker-size)) / 2);
+    color: var(--culmen-color-fg-muted);
+
+    [data-status="done"] > & {
+      color: var(--culmen-checklist-done);
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+  }
+
+  .culmen-checklist__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--culmen-space-3) var(--culmen-space-4);
+  }
+
+  .culmen-checklist__text {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--culmen-space-2);
+    min-inline-size: 0;
+  }
+
+  .culmen-checklist__label {
+    min-inline-size: 0;
+
+    [data-next] & {
+      font-weight: var(--culmen-font-weight-semibold);
+    }
+
+    :is([data-status="done"], [data-disabled]) & {
+      color: var(--culmen-color-fg-muted);
+    }
+  }
+
+  .culmen-checklist__status {
+    position: absolute;
+    inline-size: var(--culmen-border-width-hairline);
+    block-size: var(--culmen-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .culmen-checklist__optional {
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+  }
+
+  .culmen-checklist__detail {
+    flex-basis: 100%;
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    text-wrap: pretty;
+  }
+
+  .culmen-checklist__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--culmen-space-2);
+  }
+
+  .culmen-checklist__actions > .culmen-button {
+    margin-block: calc((var(--culmen-checklist-line) - var(--culmen-button-height)) / 2);
+  }
+}

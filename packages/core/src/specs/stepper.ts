@@ -64,6 +64,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "Steps an agent works through by itself: use Plan",
+    "Tasks a person does in any order, each somewhere else in the app: use Checklist",
     "How much of one task is done: use Progress",
     "Moving between pages of results: use Pagination",
   ],

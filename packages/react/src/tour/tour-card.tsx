@@ -15,9 +15,14 @@ import type { TourCardProps, TourStep } from "./types.ts";
 const room = 4;
 const gap = 12;
 
-const find = (target: TourStep["target"]) =>
-  (typeof target === "string" ? document.querySelector<HTMLElement>(target) : target?.()) ??
-  undefined;
+const isVisible = (element: HTMLElement | null | undefined) =>
+  !!element?.checkVisibility({ visibilityProperty: true });
+
+const find = (target: TourStep["target"]) => {
+  const element =
+    typeof target === "string" ? document.querySelector<HTMLElement>(target) : target?.();
+  return element && isVisible(element) ? element : undefined;
+};
 
 const isInView = (element: HTMLElement) => {
   const { top, left, bottom, right } = element.getBoundingClientRect();
@@ -84,14 +89,16 @@ export function TourCard({ className, open, step, index, total, onStep, onClose 
     if (!wanted) return;
     let isOver = false;
     const look = () => {
-      if (!isOver && !shown.current?.element?.isConnected) show(flushSync);
+      if (!isOver && !isVisible(shown.current?.element)) show(flushSync);
     };
     queueMicrotask(look);
     const page = new MutationObserver(look);
-    page.observe(document.body, { childList: true, subtree: true });
+    page.observe(document.body, { attributes: true, childList: true, subtree: true });
+    addEventListener("transitionend", look);
     return () => {
       isOver = true;
       page.disconnect();
+      removeEventListener("transitionend", look);
     };
   }, [open, index, wanted]);
 

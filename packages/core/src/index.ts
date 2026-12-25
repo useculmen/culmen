@@ -15,6 +15,8 @@ export type * from "./message-parts.ts";
 export * from "./outside-content.ts";
 export * from "./message-view.ts";
 export * from "./plan.ts";
+export * from "./checklist.ts";
+export * from "./coachmark.ts";
 export * from "./question.ts";
 export * from "./agent-progress.ts";
 export * from "./request-form.ts";

@@ -21,9 +21,14 @@ export interface TourCardProps {
 const room = 4;
 const gap = 12;
 
-const find = (target: TourStep["target"]) =>
-  (typeof target === "string" ? document.querySelector<HTMLElement>(target) : target?.()) ??
-  undefined;
+const isVisible = (element: HTMLElement | null | undefined) =>
+  !!element?.checkVisibility({ visibilityProperty: true });
+
+const find = (target: TourStep["target"]) => {
+  const element =
+    typeof target === "string" ? document.querySelector<HTMLElement>(target) : target?.();
+  return element && isVisible(element) ? element : undefined;
+};
 
 const isInView = (element: HTMLElement) => {
   const { top, left, bottom, right } = element.getBoundingClientRect();
@@ -71,11 +76,16 @@ export function TourCard(props: TourCardProps) {
       };
       show();
       if (!wanted) return;
-      const page = new MutationObserver(() => {
-        if (!shown?.element?.isConnected) show();
-      });
-      page.observe(document.body, { childList: true, subtree: true });
-      return () => page.disconnect();
+      const look = () => {
+        if (!isVisible(shown?.element)) show();
+      };
+      const page = new MutationObserver(look);
+      page.observe(document.body, { attributes: true, childList: true, subtree: true });
+      addEventListener("transitionend", look);
+      return () => {
+        page.disconnect();
+        removeEventListener("transitionend", look);
+      };
     },
   );
 
