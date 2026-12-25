@@ -22,7 +22,7 @@ export default defineSpec({
     "The count and the bar leave optional tasks out, and do not show when every task is optional. checklistProgress from @culmen/core gives the same count for a button that opens the checklist.",
     "The first task that is not done, not optional and not disabled is the next one, and its label is bold.",
     "A disabled task cannot be done yet. It shows a lock, and its description should say why.",
-    "children is a function that draws the one or two small buttons that start a task, for example by opening a page or a Tour. It can draw nothing for a task that is done. An app that removes the button a person just pressed moves the focus.",
+    "children is a function that draws the one or two small buttons that start a task, for example by opening a page or a Tour. They sit in a group named by the label of the task, so a short text such as Start is enough. It can draw nothing for a task that is done. An app that removes the button a person just pressed moves the focus.",
     "Nothing happens by itself once every task is done. The app can show an Empty in its place.",
     "onClose adds a close button. The app removes the checklist when it is called, remembers that, and moves focus if something else should have it.",
   ],

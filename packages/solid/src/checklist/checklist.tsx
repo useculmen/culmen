@@ -87,6 +87,7 @@ function Task(props: {
   const look = () => checklistTaskLook(props.task);
   const description = children(() => props.task.description);
   const actions = children(() => props.children?.(() => followed));
+  const labelId = createUniqueId();
   return (
     <li
       class="culmen-checklist__task"
@@ -97,7 +98,9 @@ function Task(props: {
       <Icon class="culmen-checklist__marker" icon={look().icon} decorative />
       <div class="culmen-checklist__content">
         <div class="culmen-checklist__text">
-          <span class="culmen-checklist__label">{props.task.label}</span>
+          <span class="culmen-checklist__label" id={isShown(actions()) ? labelId : undefined}>
+            {props.task.label}
+          </span>
           <span class="culmen-checklist__status">{t(look().text)}</span>
           <Show when={props.task.optional}>
             <span class="culmen-checklist__optional">{t("checklist.optional")}</span>
@@ -107,7 +110,9 @@ function Task(props: {
           </Show>
         </div>
         <Show when={isShown(actions())}>
-          <div class="culmen-checklist__actions">{actions()}</div>
+          <div class="culmen-checklist__actions" role="group" aria-labelledby={labelId}>
+            {actions()}
+          </div>
         </Show>
       </div>
     </li>

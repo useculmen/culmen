@@ -54,7 +54,7 @@ export function UndoDeadline(props: UndoDeadlineProps) {
     "onExtend",
     "class",
   );
-  const lineId = createUniqueId();
+  const id = createUniqueId();
   let root!: HTMLDivElement;
   let line!: HTMLParagraphElement;
   const now = () => (merged.now ?? Date.now)();
@@ -103,7 +103,7 @@ export function UndoDeadline(props: UndoDeadlineProps) {
         class="culmen-undo-deadline__undo"
         variant="outline"
         size="sm"
-        aria-describedby={lineId}
+        aria-describedby={`${id}-description${merged.detail ? ` ${id}-detail` : ""}`}
         aria-disabled={isOpen() ? undefined : "true"}
         onClick={(event) => {
           const sum = pressed();
@@ -128,13 +128,18 @@ export function UndoDeadline(props: UndoDeadlineProps) {
           {t("undoDeadline.extend")}
         </Button>
       </Show>
-      <p class="culmen-undo-deadline__line" id={lineId} role="status" ref={line}>
+      <p class="culmen-undo-deadline__line" role="status" ref={line}>
         <span class="culmen-undo-deadline__time">{undoText(moment(), t, locale())}</span>
         <Show when={merged.detail}>
           {" · "}
-          <span class="culmen-undo-deadline__detail">{merged.detail}</span>
+          <span class="culmen-undo-deadline__detail" id={`${id}-detail`}>
+            {merged.detail}
+          </span>
         </Show>
       </p>
+      <span class="culmen-undo-deadline__description" id={`${id}-description`} hidden>
+        {undoText(moment(), t, locale(), true)}
+      </span>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default defineSpec({
     "`detail` adds a sentence, such as what ends the time or why the action cannot be undone.",
     "After a failure the button stays until the deadline, so the person can try again.",
     "Give `onExtend` when the app chose the time limit itself and could allow more. WCAG 2.2.1 asks for that unless the limit is essential or longer than 20 hours. It shows a button for more time, and the last minute is then announced once.",
-    "The countdown itself is not announced. Its text describes the button, so it is read when the button gets focus. A deadline that passes while a button has focus is announced, and so is a smaller number of items.",
+    "The countdown itself is not announced. A hidden text describes the button with the clock time of the deadline instead, and in the last minute says only that, because NVDA reads a description again each time it changes. A deadline that passes while a button has focus is announced, and so is a smaller number of items.",
     "A button that has focus when the time ends or the action is undone stays until the focus leaves, and does nothing.",
     "Give the root an `aria-label` or `aria-labelledby` with the name of the action when a page shows more than one. ActivityLog does this for the `undo` of an entry.",
     "Agents that operate the page do not see it, so an agent cannot undo or extend anything here.",
@@ -28,6 +28,7 @@ export default defineSpec({
     line: { element: "p" },
     time: { element: "span" },
     detail: { element: "span" },
+    description: { element: "span" },
   },
   props: {
     status: { type: undoStatuses, default: "idle" },
@@ -77,8 +78,12 @@ export default defineSpec({
     },
   },
   markup: {
-    html: '<div class="culmen-undo-deadline" role="group" data-time="open"><button class="culmen-button culmen-undo-deadline__undo" data-variant="outline" data-size="sm" type="button" aria-describedby="undo-line"><span class="culmen-button__label">Undo</span></button><p class="culmen-undo-deadline__line" id="undo-line" role="status"><span class="culmen-undo-deadline__time"></span> · <span class="culmen-undo-deadline__detail"></span></p></div>',
-    slots: { time: ".culmen-undo-deadline__time", detail: ".culmen-undo-deadline__detail" },
+    html: '<div class="culmen-undo-deadline" role="group" data-time="open"><button class="culmen-button culmen-undo-deadline__undo" data-variant="outline" data-size="sm" type="button" aria-describedby="undo-description undo-detail"><span class="culmen-button__label">Undo</span></button><p class="culmen-undo-deadline__line" role="status"><span class="culmen-undo-deadline__time"></span> · <span class="culmen-undo-deadline__detail" id="undo-detail"></span></p><span class="culmen-undo-deadline__description" id="undo-description" hidden></span></div>',
+    slots: {
+      time: ".culmen-undo-deadline__time",
+      detail: ".culmen-undo-deadline__detail",
+      description: ".culmen-undo-deadline__description",
+    },
     attributes: { status: "data-status" },
   },
   dataAttributes: ["data-status", "data-time", "data-open"],

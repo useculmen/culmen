@@ -99,6 +99,7 @@ export const undoText = (
   sum: UndoSum,
   t: TranslateGroup<typeof undoDeadlineMessages>,
   locale: string | undefined,
+  isSteady = false,
 ): string => {
   const { status, until, now, count, done, ids } = sum;
   const time = undoTime(sum);
@@ -120,8 +121,10 @@ export const undoText = (
     const left = until! - now!;
     if (time === "closed")
       return t("undoDeadline.closed", { time: formatTime(until!, now!, locale) });
+    if (isSteady && time === "soon") return t("undoDeadline.lastMinute");
     if (time === "soon") return t("undoDeadline.seconds", { count: Math.ceil(left / second) });
-    if (left < hour) return t("undoDeadline.minutes", { count: Math.floor(left / minute) });
+    if (!isSteady && left < hour)
+      return t("undoDeadline.minutes", { count: Math.floor(left / minute) });
     return t("undoDeadline.until", { time: formatTime(until!, now!, locale) });
   };
   if (status === "running" || status === "done") return t(`undoDeadline.${status}`);

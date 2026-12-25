@@ -69,3 +69,12 @@ test("says the result of a request without the focus, also when one item was too
     ]);
   dispose();
 });
+
+test("draws without a warning when the minute changes during the draw", () => {
+  const problem = vi.spyOn(console, "error").mockImplementation(() => {});
+  let time = Date.now();
+  const until = time + 30 * 60_000;
+  const dispose = mount(<UndoDeadline until={until} now={() => time++} />, document.body);
+  expect(problem).not.toHaveBeenCalled();
+  dispose();
+});

@@ -10,6 +10,7 @@ export const undoDeadlineMessages = {
   "undoDeadline.until": "Until {time}",
   "undoDeadline.minutes": { one: "{count} minute left", other: "{count} minutes left" },
   "undoDeadline.seconds": { one: "{count} second left", other: "{count} seconds left" },
+  "undoDeadline.lastMinute": "Less than a minute left",
   "undoDeadline.closed": "Too late to undo since {time}",
   "undoDeadline.running": "Undoing",
   "undoDeadline.done": "Undone",

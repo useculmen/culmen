@@ -42,6 +42,7 @@ export const renderUndoMarkup: Render = (
     {
       status: moment.status,
       time: undoText(moment, t, undefined),
+      description: undoText(moment, t, undefined, true),
       ...(detail && { detail }),
       ...(className && { class: className }),
     },
@@ -61,6 +62,13 @@ const extend = (root: Element) => root.querySelector<HTMLElement>(".culmen-undo-
 const said = (calls: readonly unknown[][]) => calls.map(([text]) => text).filter(Boolean);
 
 const button = (root: Element) => root.querySelector<HTMLButtonElement>("button")!;
+
+const description = (root: Element) =>
+  button(root)
+    .getAttribute("aria-describedby")!
+    .split(" ")
+    .map((id) => document.getElementById(id)!.textContent)
+    .join(" ");
 
 export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
   const mount = describeStatic<typeof spec, UndoDeadlineContract>(
@@ -98,9 +106,12 @@ export function describeUndoDeadline(render: Render, { scripted = true } = {}) {
       );
     });
 
-    test("describes the button with the time left", () => {
-      const line = document.getElementById(button(mount()).getAttribute("aria-describedby")!)!;
-      expect(line.textContent).toBe("28 minutes left · The bank then sends the money.");
+    test("describes the button with a text that does not change while the time counts down", () => {
+      expect(description(mount())).toBe("Until 3:36 PM The bank then sends the money.");
+      const seconds = [45, 12].map((left) => description(mount({ until: now + left * 1000 })));
+      expect(seconds).toEqual(
+        Array(2).fill("Less than a minute left The bank then sends the money."),
+      );
     });
   });
 
