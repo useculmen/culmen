@@ -13,6 +13,7 @@ import {
   stagedCount,
   type ColumnMenu,
 } from "@culmen/core/engines/grid";
+import type { ExportFormat } from "@culmen/core/engines/export";
 import {
   memo,
   useId,
@@ -25,7 +26,9 @@ import {
 } from "react";
 import { Button } from "../button/button.tsx";
 import { classes } from "../classes.ts";
+import { ExportControl } from "../export-control.tsx";
 import { useMessages } from "../locale/locale.tsx";
+import { present } from "../present.ts";
 import { useReferenceSurface } from "../references.ts";
 import { useSpeaker } from "../speak.ts";
 import { useKept } from "../use-kept.ts";
@@ -34,6 +37,8 @@ import { GridHead } from "./grid-head.tsx";
 import { GroupLine, Line } from "./grid-line.tsx";
 import { createGridView, toSorts } from "./grid-view.ts";
 import type { DataGridProps } from "./types.ts";
+
+const noFormats: readonly ExportFormat[] = [];
 
 const messages = { ...dataGridMessages, ...columnsMessages };
 
@@ -69,11 +74,16 @@ export function DataGrid<T extends object>({
   staged,
   isOutline = false,
   empty,
+  toolbar,
+  exportFormats = noFormats,
+  exportName = label,
+  exportLimit,
   onSortChange,
   onColumnOrderChange,
   onColumnWidthsChange,
   onCollapsedGroupsChange,
   onCellsChange,
+  onExport,
   surface,
   references,
   onRefer,
@@ -207,6 +217,7 @@ export function DataGrid<T extends object>({
   const isActiveDrawn =
     active.row === headerRow || (active.row >= span.start && active.row < span.start + span.count);
   const canRefer = onRefer !== undefined && surface !== undefined;
+  const canExport = exportFormats.length > 0;
   const small = { size: "sm", variant: "outline" } as const;
 
   const drawLine = (index: number, slot: number) => {
@@ -266,6 +277,23 @@ export function DataGrid<T extends object>({
         } as CSSProperties
       }
     >
+      {(present(toolbar) || canExport) && (
+        <div className="culmen-data-grid__toolbar">
+          {present(toolbar) && <div className="culmen-data-grid__tools">{toolbar}</div>}
+          {canExport && (
+            <ExportControl
+              block="culmen-data-grid"
+              formats={exportFormats}
+              selected={range && grid.selectedRows()}
+              limit={exportLimit}
+              request={(format, which) => grid.exportRequest(format, which, exportName)}
+              table={grid.exportTable}
+              onExport={onExport}
+              say={grid.announce}
+            />
+          )}
+        </div>
+      )}
       <div
         ref={viewport}
         className="culmen-data-grid__viewport"

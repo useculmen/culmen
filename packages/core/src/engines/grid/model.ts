@@ -20,6 +20,7 @@ import {
   type ColumnTranslate,
 } from "../columns/text.ts";
 import type { StagedChange, StagedChanges } from "../operate/index.ts";
+import type { ExportFormat, ExportRequest, ExportTable } from "../export/index.ts";
 import type { Actor } from "../runs/events.ts";
 import {
   blockSize,
@@ -33,6 +34,7 @@ import {
 import {
   arrangeColumns,
   cellValue,
+  columnAlign,
   columnTitle,
   columnType,
   createCellText,
@@ -1244,8 +1246,10 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     return true;
   };
 
+  const sayAgain = (text: string) => (text === state.announcement ? `${text}\u00a0` : text);
+
   const sayColumn = (text: string, { reason }: ChangeDetails): Partial<GridState<T, C>> =>
-    reason === "drag" ? {} : { announcement: text === state.announcement ? `${text}\u00a0` : text };
+    reason === "drag" ? {} : { announcement: sayAgain(text) };
 
   const moveColumn = (key: string, to: number, details: ChangeDetails): boolean => {
     const given = controlled.columns;
@@ -1325,6 +1329,101 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
 
   const move = (key: string, { jump = false, rtl = false } = {}): GridCell | undefined =>
     cellAt(moveInGrid(position(state.active), { key, jump, rtl }, gridSize()));
+
+  const labelOfGroup = ({ key, value }: GridGroup, column: C | undefined): string => {
+    const given = value === undefined ? key : value;
+    const text =
+      column && !column.format
+        ? createCellText(options.locale())(column, given, {} as T)
+        : String(given ?? "");
+    return text || t("dataGrid.groupEmpty");
+  };
+
+  const chosenRows = () => {
+    const area = range();
+    return area && state.lines.rowsIn(area.top, area.bottom);
+  };
+
+  const selectedRows = (): number | null => chosenRows()?.count || null;
+
+  const exportRequest = (
+    format: ExportFormat,
+    rows: ExportRequest["rows"],
+    name: string,
+  ): ExportRequest => {
+    const { sorts, filters, groupBy, blocks } = state;
+    const { start, count } = (rows === "selected" && chosenRows()) || { start: 0, count: 0 };
+    const chosenIds = Array.from({ length: count }, (_, at) => rowAt(blocks, start + at)?.id);
+    return {
+      format,
+      rows,
+      name,
+      columns: state.columns.flatMap(({ key, exportValue }) => (exportValue === false ? [] : key)),
+      sorts,
+      filters,
+      groupBy,
+      selection: chosenIds.every((id) => id !== undefined) ? chosenIds : [],
+    };
+  };
+
+  const countAll = ({ filters, groupBy }: ExportRequest): number | null => {
+    const { order, total, lines, collapsedGroups } = state;
+    if (order.filters !== filters || order.groupBy !== groupBy) return null;
+    if (!order.collapsedGroups?.length) return total;
+    if (!groupBy) return null;
+    let rows = 0;
+    for (let line = 0; line < lines.count;) {
+      const group = lines.groupAt(line);
+      if (!group || group.count === null) return null;
+      rows += group.count;
+      line += 1 + (collapsedGroups.includes(group.key) ? 0 : group.count);
+    }
+    return rows;
+  };
+
+  const exportTable = (request: ExportRequest): ExportTable => {
+    const { drafts, blocks, lines, order, columnWidths } = state;
+    const from = book;
+    const area = request.rows === "selected" ? (chosenRows() ?? { start: 0, count: 0 }) : null;
+    const { sorts, filters, groupBy } = request;
+    const wanted = new Set(request.columns);
+    const shown = request.columns.flatMap((key) => (wanted.delete(key) && columnOf(key)) || []);
+    const grouped = columnOf(groupBy ?? "");
+    const computed = new Set(state.columns.flatMap(({ key, value }) => (value ? key : [])));
+    const table: ExportTable = {
+      name: request.name,
+      columns: shown.map((column) => ({
+        key: column.key,
+        header: columnTitle(column),
+        align: columnAlign(column),
+        ...(columnType(column) === "date" && { type: "date" }),
+        ...((column.width ?? columnWidths[column.key]) !== undefined && {
+          width: widthOfColumn(column, columnWidths),
+        }),
+      })),
+      total: area ? area.count : countAll(request),
+      pages: async function* (signal) {
+        const { readExport } = await import("./export.ts");
+        yield* readExport<T>(
+          {
+            source: from.source,
+            order: area ? order : { sorts, filters, groupBy, collapsedGroups: [] },
+            columns: shown,
+            computed,
+            drafts,
+            chosen: area && { ...area, blocks, lines },
+            groupLabel: (group) => labelOfGroup(group, grouped),
+            onTotal: (total) => {
+              table.total = total;
+            },
+            onOutdated: from.rows.renew,
+          },
+          signal,
+        );
+      },
+    };
+    return table;
+  };
 
   const pressForRange = (
     key: GridKey,
@@ -1590,15 +1689,11 @@ export function createGrid<T extends object, C extends GridColumn<T> = GridColum
     loadVersion,
     reveal,
     forget,
-    groupLabel: ({ key, value }: GridGroup): string => {
-      const column = columnOf(state.groupBy ?? "");
-      const given = value === undefined ? key : value;
-      const text =
-        column && !column.format
-          ? createCellText(options.locale())(column, given, {} as T)
-          : String(given ?? "");
-      return text || t("dataGrid.groupEmpty");
-    },
+    groupLabel: (group: GridGroup): string => labelOfGroup(group, columnOf(state.groupBy ?? "")),
+    selectedRows,
+    exportRequest,
+    exportTable,
+    announce: (text: string) => update({ announcement: sayAgain(text) }),
     problem,
     keepChange: () => settleChange("keep"),
     undoChange: () => settleChange("undo"),

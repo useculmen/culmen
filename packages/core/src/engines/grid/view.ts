@@ -2,7 +2,7 @@ import type { DataTableColumn, DataTableSort } from "../../data-table.ts";
 import type { FilterField, FilterRule } from "../../filter.ts";
 
 export interface GridColumn<T extends object>
-  extends DataTableColumn<T>, Pick<FilterField, "type" | "options"> {
+  extends DataTableColumn<T>, Pick<FilterField, "options"> {
   bands?: readonly string[];
   pin?: "start" | "end";
   editable?: boolean | ((row: T) => boolean);

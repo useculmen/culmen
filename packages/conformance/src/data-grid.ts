@@ -9,6 +9,7 @@ import {
   type SpecProps,
 } from "@culmen/core";
 import type { DataTableSort } from "@culmen/core/data-table";
+import type { ExportFormat, ExportRequest } from "@culmen/core/engines/export";
 import {
   createMemoryRows,
   type CellChange,
@@ -18,6 +19,7 @@ import {
   writeToRows,
 } from "@culmen/core/engines/grid";
 import { createStagedChanges, type StagedChanges } from "@culmen/core/engines/operate";
+import { openZip } from "@culmen/core/engines/zip";
 import type { GridFilter } from "@culmen/core/filter";
 import spec from "@culmen/core/specs/data-grid";
 import type { UrlLink } from "@culmen/core/url-state";
@@ -104,6 +106,11 @@ export interface DataGridContract extends SpecProps<typeof spec>, ReferenceProps
   onCollapsedGroupsChange?: (keys: readonly string[], details: ChangeDetails) => void;
   onSortChange?: (sort: DataTableSort | null, details: ChangeDetails) => void;
   onCellsChange?: (changes: readonly CellChange[], details: ChangeDetails) => void;
+  toolbar?: string;
+  exportFormats?: readonly ExportFormat[];
+  exportName?: string;
+  exportLimit?: number;
+  onExport?: (request: ExportRequest, details: ChangeDetails) => void;
 }
 
 export type Render = (
@@ -255,6 +262,32 @@ const referenceSurface = () => {
   };
 };
 
+const watchSaves = () => {
+  const saved: { name: string; file: Blob }[] = [];
+  const files: Blob[] = [];
+  const create = vi.spyOn(URL, "createObjectURL").mockImplementation((file) => {
+    files.push(file as Blob);
+    return "blob:saved";
+  });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, file: files.at(-1)! });
+  });
+  return {
+    saved,
+    stop: () => {
+      create.mockRestore();
+      click.mockRestore();
+    },
+    lines: async () => {
+      await expect.poll(() => saved.length, { timeout: 5000 }).toBeGreaterThan(0);
+      const text = await saved.at(-1)!.file.text();
+      return text.replace("\uFEFF", "").trimEnd().split("\r\n");
+    },
+  };
+};
+
 const linked = (href: LinkedColumn["href"]) =>
   dataGridColumns.map((column) =>
     column.key === "title" ? Object.assign({ ...column }, { href }) : column,
@@ -348,6 +381,26 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
       open: async (name: string) => {
         await mounted.click(part(name, "menu"));
         await expect.element(page.getByRole("menu")).toBeVisible();
+      },
+    };
+  };
+
+  const exporting = async (props: Partial<DataGridContract> = {}) => {
+    const saves = watchSaves();
+    disposers.push(saves.stop);
+    const mounted = await mount({ exportFormats: ["csv"], ...props });
+    const button = page.getByRole("button", { name: "Export", exact: true });
+    const status = () => mounted.root.querySelector(".culmen-data-grid__export-status");
+    return {
+      ...mounted,
+      ...saves,
+      button,
+      status,
+      start: async (rows?: string | RegExp, format = "CSV") => {
+        await userEvent.click(button);
+        if (rows === undefined) return;
+        const group = page.getByRole("group", { name: rows });
+        await userEvent.click(group.getByRole("menuitem", { name: format }));
       },
     };
   };
@@ -1775,6 +1828,194 @@ export function describeDataGrid(render: Render, { scripted = true } = {}) {
           expect(other.left >= box.right || other.right <= box.left, `${name} ${of}`).toBe(true);
         }
       }
+    });
+  });
+
+  describe.runIf(scripted)("DataGrid export", () => {
+    test("draws the toolbar first, outside the grid, and only when asked", async () => {
+      const { root, grid, host } = await mount({ toolbar: "Filters", exportFormats: ["csv"] });
+      const toolbar = root.firstElementChild!;
+      expect(toolbar.className).toBe("culmen-data-grid__toolbar");
+      expect(toolbar.firstElementChild!.className).toBe("culmen-data-grid__tools");
+      expect(toolbar.firstElementChild!.textContent).toBe("Filters");
+      expect(grid.contains(toolbar)).toBe(false);
+      expect(root.getBoundingClientRect().height).toBe(host.getBoundingClientRect().height);
+      expect(grid.scrollHeight).toBeGreaterThan(grid.clientHeight);
+      expect(grid.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        root.getBoundingClientRect().bottom,
+      );
+      await expectNoAxeViolations();
+      const plain = await mount();
+      expect(plain.root.firstElementChild).toBe(plain.grid);
+      const only = await mount({ toolbar: "Filters" });
+      expect(only.root.querySelector("button")).toBeNull();
+      const none = await mount({ exportFormats: [] });
+      expect(none.root.firstElementChild).toBe(none.grid);
+    });
+
+    test("writes every row that matches, in order, with the columns as they stand", async () => {
+      const { start, lines, saved, said } = await exporting({
+        source: memory(5000),
+        sort: { key: "title", direction: "descending" },
+        filters: [{ key: "status", operator: "is", values: ["done"] }],
+        columnOrder: ["status", "title", "id"],
+        columns: dataGridColumns.map((column) =>
+          column.key === "due"
+            ? { ...column, exportValue: false }
+            : column.key === "team"
+              ? { ...column, exportValue: ({ team }) => `${team} team` }
+              : column,
+        ),
+      });
+      await start();
+      const [head, ...rows] = await lines();
+      expect(saved[0]!.name).toBe("Tasks.csv");
+      expect(head).toBe("Id,Status,Title,Points,Team");
+      expect(rows).toHaveLength(2500);
+      expect(rows[0]).toBe("T-5000,Done,Task 5000,10,Platform team");
+      expect(rows.at(-1)).toBe("T-2,Done,Task 2,7,Platform team");
+      await expect.poll(said).toBe("Export finished. Rows: 2,500");
+    });
+
+    test("puts closed groups in an Excel file, each under its label", async () => {
+      const { start, saved } = await exporting({
+        exportFormats: ["csv", "xlsx"],
+        exportName: "Open work",
+        groupBy: "status",
+        defaultCollapsedGroups: ["todo"],
+      });
+      await start("All rows", "Excel");
+      await expect.poll(() => saved.length, { timeout: 5000 }).toBe(1);
+      expect(saved[0]!.name).toBe("Open work.xlsx");
+      const parts = await openZip(saved[0]!.file);
+      const sheet = new DOMParser().parseFromString(
+        await parts.get("xl/worksheets/sheet1.xml")!(),
+        "application/xml",
+      );
+      const rows = [...sheet.querySelectorAll("sheetData > row")];
+      expect(rows).toHaveLength(1003);
+      const first = (at: number) => [
+        rows[at]!.querySelector("c")!.textContent,
+        rows[at]!.getAttribute("outlineLevel"),
+      ];
+      expect([first(1), first(2), first(501), first(502), first(503)]).toEqual([
+        ["To do", null],
+        ["T-1", "1"],
+        ["T-999", "1"],
+        ["Done", null],
+        ["T-2", "1"],
+      ]);
+    });
+
+    test("exports the rows of the range, also the ones that are not loaded", async () => {
+      const { cell, click, press, start, lines, grid } = await exporting();
+      await click(cell(2, 2));
+      await press("{Shift>}{ArrowDown}{ArrowRight}{/Shift}");
+      await start("Selected rows (2)");
+      expect(await lines()).toEqual([
+        "Id,Title,Points,Due,Status,Team",
+        "T-2,Task 2,7,2026-12-01,Done,Platform",
+        "T-3,Task 3,1,2026-12-01,To do,Platform",
+      ]);
+      expect(grid.querySelectorAll("[aria-selected]")).toHaveLength(4);
+      await click(cell(1, 2));
+      await press("{Control>}{Shift>}{End}{/Shift}{/Control}");
+      await start("Selected rows (1,000)");
+      await expect.poll(async () => (await lines()).length).toBe(1001);
+    });
+
+    test("holds an edit that is not saved", async () => {
+      const source = memory();
+      const { cell, click, press, problem, start, lines } = await exporting({
+        source: { ...source, commit: () => Promise.reject(new Error("offline")) },
+      });
+      await click(cell(2, 2));
+      await press("Mine{Enter}{ArrowUp}");
+      await expect.poll(() => problem()?.dataset.status).toBe("unsaved");
+      await start();
+      expect((await lines())[2]).toBe("T-2,Mine,7,2026-12-01,Done,Platform");
+    });
+
+    test("stops when the person cancels, and starts again", async () => {
+      const source = memory(2000);
+      const signals: AbortSignal[] = [];
+      const { start, saved, lines, status, said, button, cell, click } = await exporting({
+        source: {
+          ...source,
+          query: (query, signal) => {
+            if (query.limit <= 100 || signals.push(signal) !== 2) return source.query(query);
+            return new Promise(() => {});
+          },
+        },
+      });
+      await click(cell(1, 1));
+      await start();
+      await expect.poll(() => status()?.textContent).toContain("1,000 of 2,000 rows");
+      expect(said()).toBe("Exporting rows");
+      await expectNoAxeViolations();
+      await userEvent.click(page.getByRole("button", { name: "Cancel export" }));
+      await expect.poll(said).toBe("Export canceled");
+      expect(signals.map(({ aborted }) => aborted)).toEqual([true, true]);
+      expect(status()).toBeNull();
+      expect(saved).toEqual([]);
+      await expect.element(button).toHaveFocus();
+      await start();
+      expect(await lines()).toHaveLength(2001);
+    });
+
+    test("says when the rows cannot be read, and tries again", async () => {
+      const report = vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+      const source = memory();
+      let fails = true;
+      const { start, status, saved, lines, root } = await exporting({
+        source: {
+          ...source,
+          query: (query) =>
+            fails && query.limit > 100 ? Promise.reject(new Error("offline")) : source.query(query),
+        },
+      });
+      await start();
+      await expect.poll(() => status()?.textContent).toContain("could not be exported");
+      expect(report.mock.calls).toEqual([[new Error("offline")]]);
+      report.mockRestore();
+      expect(saved).toEqual([]);
+      expect(root.querySelector(".culmen-data-grid__failure")).toBeNull();
+      await expectNoAxeViolations();
+      fails = false;
+      await userEvent.click(page.getByRole("button", { name: "Try again" }));
+      expect(await lines()).toHaveLength(1001);
+      expect(status()).toBeNull();
+    });
+
+    test("writes no file over the limit, or when the app takes the export", async () => {
+      const requests: ExportRequest[] = [];
+      const { start, status, saved, setProps, cell, click, press } = await exporting({
+        exportLimit: 999,
+      });
+      await start();
+      await expect.poll(() => status()?.textContent).toContain("1,000 rows");
+      setProps({
+        onExport: (request, details) => {
+          requests.push(request);
+          details.cancel();
+        },
+      });
+      await click(cell(1, 2));
+      await press("{Shift>}{ArrowDown}{/Shift}");
+      await start("Selected rows (2)");
+      await expect.poll(() => requests.length).toBe(1);
+      expect(requests[0]).toEqual({
+        format: "csv",
+        rows: "selected",
+        name: "Tasks",
+        columns: ["id", "title", "points", "due", "status", "team"],
+        sorts: [],
+        filters: [],
+        groupBy: null,
+        selection: ["T-1", "T-2"],
+      });
+      await settle();
+      expect(saved).toEqual([]);
     });
   });
 }
