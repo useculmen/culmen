@@ -36,6 +36,10 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   hiddenColumns?: readonly string[] | undefined;
   defaultHiddenColumns?: readonly string[] | undefined;
   columnChoice?: boolean | undefined;
+  columnOrder?: readonly string[] | undefined;
+  defaultColumnOrder?: readonly string[] | undefined;
+  columnWidths?: Readonly<Record<string, number>> | undefined;
+  defaultColumnWidths?: Readonly<Record<string, number>> | undefined;
   toolbar?: ReactNode;
   bulkActions?: ((ids: readonly string[], allRows: boolean) => ReactNode) | undefined;
   allRowsSelected?: boolean | undefined;
@@ -53,5 +57,9 @@ export interface DataTableProps<T extends object> extends DataTableSpecProps {
   onPageChange?: ((page: number, details: ChangeDetails) => void) | undefined;
   onPageSizeChange?: ((size: number, details: ChangeDetails) => void) | undefined;
   onHiddenColumnsChange?: ((keys: string[], details: ChangeDetails) => void) | undefined;
+  onColumnOrderChange?: ((order: string[], details: ChangeDetails) => void) | undefined;
+  onColumnWidthsChange?:
+    | ((widths: Record<string, number>, details: ChangeDetails) => void)
+    | undefined;
   className?: string | undefined;
 }

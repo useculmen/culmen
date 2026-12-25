@@ -1,4 +1,10 @@
-import { createChange, keepEqual, type ChangeDetails, type Translate } from "@culmen/core";
+import {
+  announce,
+  createChange,
+  keepEqual,
+  type ChangeDetails,
+  type Translate,
+} from "@culmen/core";
 import {
   branchIds,
   checkRow,
@@ -18,6 +24,7 @@ import {
   type DataTableSource,
   type DataTableState,
 } from "@culmen/core/data-table";
+import type { ColumnWidths } from "@culmen/core/engines/columns";
 import { flushSync } from "react-dom";
 import type { DataTableProps } from "./types.ts";
 
@@ -27,6 +34,8 @@ export interface OwnState {
   pageSize: number;
   selection: readonly string[];
   hidden: readonly string[];
+  order: readonly string[] | undefined;
+  widths: ColumnWidths;
   expanded: readonly string[];
   allRows: boolean;
   status: string;
@@ -38,6 +47,8 @@ export interface TableShown<T extends object> {
   askedPage: number | undefined;
   status: string;
   hidden: readonly string[];
+  order: readonly string[] | undefined;
+  widths: ColumnWidths;
   expanded: readonly string[];
   groups: DataTableGroup<T>[];
   sort: DataTableSort | null;
@@ -55,6 +66,8 @@ export interface TableShown<T extends object> {
   hasAllRows: boolean;
   offersAllRows: boolean;
 }
+
+const noWidths: ColumnWidths = {};
 
 const placeOfRow = (_: object, index: number) => String(index);
 
@@ -99,6 +112,8 @@ export function createTableEngine<T extends object>(
     pageSize: first.defaultPageSize ?? 10,
     selection: first.defaultSelection ?? [],
     hidden: first.defaultHiddenColumns ?? [],
+    order: first.defaultColumnOrder,
+    widths: first.defaultColumnWidths ?? noWidths,
     expanded: first.defaultExpanded ?? [],
     allRows: first.defaultAllRowsSelected ?? false,
     status: "",
@@ -110,6 +125,10 @@ export function createTableEngine<T extends object>(
 
   const say = (status: string) => {
     own = { ...own, status };
+  };
+  const sayAgain = (status: string) => {
+    if (status === own.status) announce(status, { level: "quiet" });
+    else say(status);
   };
 
   const { table, control, update, change, selected } = createDataTable<T>({
@@ -253,6 +272,8 @@ export function createTableEngine<T extends object>(
       askedPage,
       status: state.status,
       hidden: next.hiddenColumns ?? state.hidden,
+      order: next.columnOrder ?? state.order,
+      widths: next.columnWidths ?? state.widths,
       expanded: next.expanded ?? state.expanded,
       groups: pageGroups(table),
       sort: currentSort(table),
@@ -353,6 +374,18 @@ export function createTableEngine<T extends object>(
       const next = toggleColumn(props.hiddenColumns ?? own.hidden, key, isShown);
       props.onHiddenColumnsChange?.(next, details);
       if (!details.canceled) own = { ...own, hidden: next };
+    }),
+    orderColumns: act((order: string[], details: ChangeDetails, text?: string) => {
+      props.onColumnOrderChange?.(order, details);
+      if (details.canceled) return;
+      own = { ...own, order };
+      if (text) sayAgain(text);
+    }),
+    sizeColumns: act((widths: Record<string, number>, details: ChangeDetails, text?: string) => {
+      props.onColumnWidthsChange?.(widths, details);
+      if (details.canceled) return;
+      own = { ...own, widths };
+      if (text) sayAgain(text);
     }),
   };
 }
