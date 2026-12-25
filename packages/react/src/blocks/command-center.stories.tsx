@@ -1,4 +1,5 @@
 import "@culmen/css/app-shell.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
@@ -18,7 +19,9 @@ import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/menu.css";
 import "@culmen/css/message.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
@@ -55,6 +58,7 @@ import {
   type RefObject,
 } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionGroup } from "../action-group/index.ts";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/index.ts";
@@ -71,6 +75,7 @@ import { Kbd } from "../kbd/kbd.tsx";
 import { LinkList } from "../link-list/index.ts";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Message } from "../message/message.tsx";
+import { PageHeader } from "../page-header/index.ts";
 import { Plan } from "../plan/plan.tsx";
 import { RequestInbox } from "../request-inbox/request-inbox.tsx";
 import { SegmentedControl } from "../segmented-control/index.ts";
@@ -86,6 +91,16 @@ import { cached, useScreen } from "./screen-store.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
 
 const border = "1px solid var(--culmen-color-border-default)";
+
+const headerActions = [
+  { value: "commands", label: "Commands", icon: "command", keys: "mod+k" },
+  { value: "shortcuts", label: "Keyboard shortcuts", icon: "help", labelHidden: true, keys: "?" },
+] as const;
+
+const minuteActions = [
+  { value: "minute", label: "Play a busy minute", icon: "play" },
+  ...headerActions,
+] as const;
 
 interface CenterState {
   fleet: readonly Run[];
@@ -339,33 +354,23 @@ function FilterSwitch({ center }: CenterPart) {
 
 function CenterHeader({ center, hasMinute }: CenterPart & { hasMinute: boolean }) {
   return (
-    <header style={{ padding: "0.75rem 1.5rem", borderBlockEnd: border }}>
-      <Stack direction="row" align="center" gap="3" wrap>
-        <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-          Agent runs
-        </Heading>
-        {hasMinute && (
-          <Button variant="outline" startIcon="play" onClick={center.playMinute}>
-            Play a busy minute
-          </Button>
-        )}
-        <FilterSwitch center={center} />
-        <ShortcutButton
-          startIcon="command"
-          keys="mod+k"
-          variant="outline"
-          onClick={() => center.set({ palette: true })}
-        >
-          Commands
-        </ShortcutButton>
-        <IconButton
-          icon="help"
-          aria-label="Keyboard shortcuts"
-          aria-keyshortcuts="?"
-          onClick={() => center.set({ help: true })}
+    <PageHeader
+      title="Agent runs"
+      focus={false}
+      actions={
+        <ActionGroup
+          actions={hasMinute ? minuteActions : headerActions}
+          onAction={(value) => {
+            if (value === "minute") center.playMinute();
+            else if (value === "commands") center.set({ palette: true });
+            else center.set({ help: true });
+          }}
         />
-      </Stack>
-    </header>
+      }
+      style={{ padding: "0.75rem 1.5rem", borderBlockEnd: border }}
+    >
+      <FilterSwitch center={center} />
+    </PageHeader>
   );
 }
 

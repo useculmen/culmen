@@ -5,6 +5,7 @@ export default {
   summary:
     "An issue list grouped by status or a board with a column for each status, where the status, priority and assignee change from the row, the keyboard and the palette, with filters in the URL that scales to a thousand issues, and an issue page with its fields, activity and comments, with a switch between projects, and loading, failed, empty and phone layouts.",
   components: [
+    "action-group",
     "activity-log",
     "alert",
     "app-shell",
@@ -19,13 +20,14 @@ export default {
     "grid",
     "heading",
     "icon",
-    "icon-button",
     "input-group",
     "link-list",
     "live-region",
     "menu",
     "native-select",
+    "page-header",
     "scope-switcher",
+    "segmented-control",
     "shortcut-list",
     "sidebar",
     "skeleton",
@@ -34,8 +36,6 @@ export default {
     "text",
     "text-area",
     "text-field",
-    "toggle",
-    "toggle-group",
     "visually-hidden",
   ],
 } as const satisfies BlockSpec;

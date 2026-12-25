@@ -1,4 +1,5 @@
 import "@culmen/css/app-shell.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
@@ -25,13 +26,13 @@ import "@culmen/css/menu.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry, CommandPaletteData } from "@culmen/core";
@@ -82,6 +83,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionGroup } from "../action-group/index.ts";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Alert } from "../alert/index.ts";
 import { AppShell } from "../app-shell/index.ts";
@@ -95,7 +97,6 @@ import { Empty } from "../empty/index.ts";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { IconButton } from "../icon-button/icon-button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/index.ts";
@@ -107,17 +108,34 @@ import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Sidebar } from "../sidebar/index.ts";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { SplitView } from "../split-view/index.ts";
+import { PageHeader } from "../page-header/index.ts";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { useUrlState } from "../url-state/index.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { createHashStore } from "./hash-store.ts";
 import { cached, keepingItems, useScreen } from "./screen-store.ts";
 import { ShortcutButton } from "./shortcut-button.tsx";
+
+const layouts = [
+  { value: "list", label: "List", icon: "list" },
+  { value: "board", label: "Board", icon: "kanban" },
+] as const;
+
+const headerActions = [
+  { value: "search", label: "Search", icon: "search", labelHidden: true, keys: "mod+k" },
+  {
+    value: "shortcuts",
+    label: "Keyboard shortcuts",
+    icon: "help",
+    labelHidden: true,
+    keys: "?",
+  },
+  { value: "create", label: "New issue", icon: "add", primary: true, keys: "c" },
+] as const;
 
 const muted = { color: "var(--culmen-color-fg-muted)" };
 
@@ -360,7 +378,7 @@ const createTracker = ({
     edit,
     openPalette,
     commands: () => commandsOf(get().target, get().offered),
-    setLayout: ([next]: readonly string[]) => layoutParam.write(next ?? "list"),
+    setLayout: (next: string) => layoutParam.write(next),
     openProject: (next: string) => hashUrl.write(listBase(next).slice(1), "push"),
     clearFilters: () => {
       queryParam.write("");
@@ -576,15 +594,6 @@ function ViewLinks({ tracker }: TrackerPart) {
   );
 }
 
-function ViewTitle({ tracker }: TrackerPart) {
-  const view = useScreen(tracker, tracker.view);
-  return (
-    <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-      {view.label}
-    </Heading>
-  );
-}
-
 function QueryField({ tracker }: TrackerPart) {
   const query = useScreen(tracker, tracker.query);
   return (
@@ -603,19 +612,36 @@ function QueryField({ tracker }: TrackerPart) {
 function LayoutSwitch({ tracker }: TrackerPart) {
   const layout = useScreen(tracker, tracker.layout);
   return (
-    <ToggleGroup
-      aria-label="Layout"
-      value={[layout]}
-      deselectable={false}
+    <SegmentedControl
+      label="Layout"
+      labelHidden
+      items={layouts}
+      value={layout}
       onValueChange={tracker.setLayout}
+    />
+  );
+}
+
+function Header({ tracker, filter }: TrackerPart & { filter: RefObject<HTMLDivElement | null> }) {
+  const view = useScreen(tracker, tracker.view);
+  return (
+    <PageHeader
+      title={view.label}
+      start={<Sidebar.Trigger />}
+      focus={false}
+      actions={
+        <ActionGroup
+          actions={headerActions}
+          onAction={(value) => (value === "search" ? tracker.openPalette() : tracker.act(value))}
+        />
+      }
+      style={{ padding: "0.5rem 1rem", borderBlockEnd: border }}
     >
-      <Toggle value="list" aria-label="List">
-        <Icon icon="list" decorative />
-      </Toggle>
-      <Toggle value="board" aria-label="Board">
-        <Icon icon="kanban" decorative />
-      </Toggle>
-    </ToggleGroup>
+      <div ref={filter} style={{ flex: "1", inlineSize: "16rem", minInlineSize: 0 }}>
+        <QueryField tracker={tracker} />
+      </div>
+      <LayoutSwitch tracker={tracker} />
+    </PageHeader>
   );
 }
 
@@ -1164,41 +1190,7 @@ function Tracker(props: TrackerProps) {
             blockSize: "100dvh",
           }}
         >
-          <Stack
-            as="header"
-            direction="row"
-            align="center"
-            gap="3"
-            wrap
-            style={{ padding: "0.5rem 1rem", borderBlockEnd: border }}
-          >
-            <Sidebar.Trigger />
-            <ViewTitle tracker={tracker} />
-            <div ref={filter} style={{ flex: "0 1 16rem" }}>
-              <QueryField tracker={tracker} />
-            </div>
-            <LayoutSwitch tracker={tracker} />
-            <ShortcutButton
-              keys="mod+k"
-              variant="outline"
-              icon="search"
-              aria-label="Search"
-              onClick={() => tracker.openPalette()}
-            />
-            <ShortcutButton
-              keys="c"
-              startIcon="add"
-              onClick={() => tracker.set({ creating: true })}
-            >
-              New issue
-            </ShortcutButton>
-            <IconButton
-              icon="help"
-              aria-label="Keyboard shortcuts"
-              aria-keyshortcuts="?"
-              onClick={() => tracker.set({ help: true })}
-            />
-          </Stack>
+          <Header tracker={tracker} filter={filter} />
           <Filters tracker={tracker} />
           <Panes tracker={tracker}>
             <IssuesPane tracker={tracker} />

@@ -1,16 +1,14 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/badge.css";
-import "@culmen/css/button.css";
 import "@culmen/css/change-review.css";
 import "@culmen/css/data-grid.css";
 import "@culmen/css/filter-bar.css";
-import "@culmen/css/heading.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/native-select.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/stack.css";
-import "@culmen/css/text.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/visually-hidden.css";
 import {
   arrangementKey,
@@ -40,19 +38,17 @@ import type { GridFilter } from "@culmen/core/filter";
 import { urlFilters, urlSort, urlText } from "@culmen/core/url-state";
 import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ActionGroup } from "../action-group/index.ts";
 import { AppShell } from "../app-shell/index.ts";
 import { Badge } from "../badge/badge.tsx";
-import { Button } from "../button/button.tsx";
 import { ChangeReview } from "../change-review/change-review.tsx";
 import { DataGrid, type DataGridColumnProps } from "../data-grid/index.ts";
 import { FilterBar } from "../filter-bar/filter-bar.tsx";
-import { Heading } from "../heading/heading.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { NativeSelect } from "../native-select/native-select.tsx";
+import { PageHeader } from "../page-header/index.ts";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
-import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { createHashStore } from "./hash-store.ts";
 import { cached, useScreen } from "./screen-store.ts";
@@ -65,6 +61,16 @@ const columns = orderColumns.map((column): DataGridColumnProps<Order> =>
       }
     : column,
 );
+
+const newOrder = { value: "new", label: "New order", icon: "add", primary: true } as const;
+
+const firstActions = [newOrder];
+
+const changedActions = [
+  { value: "save", label: "Save view" },
+  { value: "reset", label: "Reset view" },
+  newOrder,
+];
 
 const edge = "var(--culmen-space-4)";
 
@@ -122,7 +128,7 @@ const createWorkspace = (initial: Partial<Place>) => {
   const finish = (said: string) => {
     showSaved();
     set({ said });
-    switcher?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    switcher?.querySelector<HTMLElement>("input:checked")?.focus();
   };
   const openView = (value: string) => {
     viewParam.write(value);
@@ -233,38 +239,38 @@ function ViewSwitcher({ workspace }: WorkspaceProps) {
   const value = useScreen(workspace, () => workspace.view().value);
   return (
     <div ref={workspace.attachSwitcher}>
-      <ToggleGroup
-        aria-label="Saved views"
-        value={[value]}
-        deselectable={false}
-        onValueChange={([next]: string[]) => {
-          if (next !== undefined) workspace.openView(next);
-        }}
-      >
-        <>
-          {views.map((entry) => (
-            <Toggle key={entry.value} variant="outline" value={entry.value}>
-              {entry.label}
-            </Toggle>
-          ))}
-        </>
-      </ToggleGroup>
+      <SegmentedControl
+        label="Saved views"
+        labelHidden
+        size="sm"
+        items={views}
+        value={value}
+        onValueChange={workspace.openView}
+      />
     </div>
   );
 }
 
-function ViewChanged({ workspace }: WorkspaceProps) {
-  if (!useScreen(workspace, workspace.isChanged)) return null;
+function Header({ workspace }: WorkspaceProps) {
+  const changed = useScreen(workspace, workspace.isChanged);
   return (
-    <Stack direction="row" align="center" gap="2" wrap>
-      <Text tone="muted">View changed</Text>
-      <Button variant="outline" size="sm" onClick={workspace.save}>
-        Save view
-      </Button>
-      <Button variant="ghost" size="sm" onClick={workspace.reset}>
-        Reset view
-      </Button>
-    </Stack>
+    <PageHeader
+      title="Orders"
+      description={changed && "You changed this view."}
+      focus={false}
+      actions={
+        <ActionGroup
+          actions={changed ? changedActions : firstActions}
+          onAction={(value) => {
+            if (value === "save") workspace.save();
+            if (value === "reset") workspace.reset();
+          }}
+        />
+      }
+    >
+      <ViewSwitcher workspace={workspace} />
+      <Groups workspace={workspace} />
+    </PageHeader>
   );
 }
 
@@ -275,13 +281,15 @@ function AgentChanges({ workspace }: WorkspaceProps) {
 
 function Groups({ workspace }: WorkspaceProps) {
   return (
-    <NativeSelect
-      label={<VisuallyHidden>Groups</VisuallyHidden>}
-      size="sm"
-      value={useScreen(workspace, () => workspace.shown().groupBy ?? "")}
-      items={groupings}
-      onValueChange={workspace.setGroup}
-    />
+    <div style={{ flex: "1 1 6rem", minInlineSize: 0, maxInlineSize: "11rem" }}>
+      <NativeSelect
+        label={<VisuallyHidden>Groups</VisuallyHidden>}
+        size="sm"
+        value={useScreen(workspace, () => workspace.shown().groupBy ?? "")}
+        items={groupings}
+        onValueChange={workspace.setGroup}
+      />
+    </div>
   );
 }
 
@@ -292,7 +300,6 @@ function OrderFilters({ workspace }: WorkspaceProps) {
       fields={filterFields}
       filters={useScreen(workspace, () => workspace.shown().filters)}
       resultCount={useScreen(workspace, workspace.total)}
-      style={{ flex: "1 1 16rem", minInlineSize: 0 }}
       onFiltersChange={workspace.setFilters}
     />
   );
@@ -343,17 +350,8 @@ function DataWorkspace({ initial = {}, offered = false }: DataWorkspaceProps) {
           gridTemplateColumns: "minmax(0, 1fr)",
         }}
       >
-        <Stack as="header" gap="3" style={{ padding: `${edge} ${edge} var(--culmen-space-3)` }}>
-          <Stack direction="row" align="center" justify="between" gap="3" wrap>
-            <Heading level={1} size="xl">
-              Orders
-            </Heading>
-            <Button startIcon="add">New order</Button>
-          </Stack>
-          <Stack direction="row" align="center" gap="3" wrap>
-            <ViewSwitcher workspace={workspace} />
-            <ViewChanged workspace={workspace} />
-          </Stack>
+        <Stack gap="3" style={{ padding: `${edge} ${edge} var(--culmen-space-3)` }}>
+          <Header workspace={workspace} />
           <AgentChanges workspace={workspace} />
         </Stack>
         <AppShell.Main
@@ -366,10 +364,7 @@ function DataWorkspace({ initial = {}, offered = false }: DataWorkspaceProps) {
             overflow: "auto",
           }}
         >
-          <Stack direction="row" align="start" gap="3" wrap>
-            <Groups workspace={workspace} />
-            <OrderFilters workspace={workspace} />
-          </Stack>
+          <OrderFilters workspace={workspace} />
           <Orders workspace={workspace} />
         </AppShell.Main>
         <Announcement workspace={workspace} />

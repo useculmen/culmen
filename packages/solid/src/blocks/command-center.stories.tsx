@@ -1,4 +1,5 @@
 import "@culmen/css/app-shell.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/agent-status.css";
 import "@culmen/css/alert.css";
@@ -18,7 +19,9 @@ import "@culmen/css/split-view.css";
 import "@culmen/css/link-list.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
+import "@culmen/css/menu.css";
 import "@culmen/css/message.css";
+import "@culmen/css/page-header.css";
 import "@culmen/css/plan.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
@@ -31,6 +34,7 @@ import { urlText } from "@culmen/core/url-state";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
+import { ActionGroup } from "../action-group/action-group.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { AgentStatus } from "../agent-status/agent-status.tsx";
 import { Alert } from "../alert/alert.tsx";
@@ -50,6 +54,7 @@ import { LinkList } from "../link-list/link-list.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { Message } from "../message/message.tsx";
+import { PageHeader } from "../page-header/page-header.tsx";
 import { Plan } from "../plan/plan.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Stack } from "../stack/stack.tsx";
@@ -76,6 +81,16 @@ import {
 import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
 
 const border = "1px solid var(--culmen-color-border-default)";
+
+const headerActions = [
+  { value: "commands", label: "Commands", icon: "command", keys: "mod+k" },
+  { value: "shortcuts", label: "Keyboard shortcuts", icon: "help", labelHidden: true, keys: "?" },
+] as const;
+
+const minuteActions = [
+  { value: "minute", label: "Play a busy minute", icon: "play" },
+  ...headerActions,
+] as const;
 
 function CommandCenter(props: {
   initial?: Partial<Place>;
@@ -257,6 +272,12 @@ function CommandCenter(props: {
     else go({ run: value });
   };
 
+  const runHeader = (value: string) => {
+    if (value === "minute") playMinute();
+    else if (value === "commands") setPalette(true);
+    else setHelp(true);
+  };
+
   return (
     <AppShell.Root>
       <div
@@ -270,39 +291,25 @@ function CommandCenter(props: {
           "font-family": "var(--culmen-font-family-text)",
         }}
       >
-        <header style={{ padding: "0.75rem 1.5rem", "border-block-end": border }}>
-          <Stack direction="row" align="center" gap="3" wrap>
-            <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-              Agent runs
-            </Heading>
-            <Show when={props.minute}>
-              <Button variant="outline" startIcon="play" onClick={playMinute}>
-                Play a busy minute
-              </Button>
-            </Show>
-            <SegmentedControl
-              label="Filter runs"
-              labelHidden
-              items={filters}
-              value={filter()}
-              onValueChange={(next) => go({ filter: next as Filter })}
+        <PageHeader
+          title="Agent runs"
+          focus={false}
+          actions={
+            <ActionGroup
+              actions={props.minute ? minuteActions : headerActions}
+              onAction={runHeader}
             />
-            <ShortcutButton
-              startIcon="command"
-              keys="mod+k"
-              variant="outline"
-              onClick={() => setPalette(true)}
-            >
-              Commands
-            </ShortcutButton>
-            <IconButton
-              icon="help"
-              aria-label="Keyboard shortcuts"
-              aria-keyshortcuts="?"
-              onClick={() => setHelp(true)}
-            />
-          </Stack>
-        </header>
+          }
+          style={{ padding: "0.75rem 1.5rem", "border-block-end": border }}
+        >
+          <SegmentedControl
+            label="Filter runs"
+            labelHidden
+            items={filters}
+            value={filter()}
+            onValueChange={(next) => go({ filter: next as Filter })}
+          />
+        </PageHeader>
         <AppShell.Main style={{ "min-block-size": 0 }}>
           <SplitView.Root
             open={open() !== undefined}

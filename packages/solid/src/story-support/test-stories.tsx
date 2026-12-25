@@ -25,6 +25,8 @@ type Story = (() => JSX.Element) & {
 
 const frame = { width: 416, height: 896 };
 const smallPhone = { width: 320, height: 640 };
+const phone = { width: 390, height: 844 };
+const tallestHeader = 144;
 
 const storiesOf = (module: StoryModule) =>
   Object.entries(composeStories(module)) as unknown as [string, Story][];
@@ -110,6 +112,19 @@ export default (path: string, module: StoryModule) => {
       await show(Story, "light", smallPhone);
       await document.fonts.ready;
       await expect.poll(tooWide, { timeout: 5000 }).toEqual([]);
+    },
+    30_000,
+  );
+
+  test.runIf(component === "blocks").each(storiesOf(module))(
+    "%s starts its content high on a phone",
+    async (_name, Story) => {
+      const host = await show(Story, "light", phone);
+      await document.fonts.ready;
+      const headers = [...host.querySelectorAll<HTMLElement>(".culmen-page-header")];
+      await expect
+        .poll(() => Math.max(0, ...headers.map(({ offsetHeight }) => offsetHeight)))
+        .toBeLessThanOrEqual(tallestHeader);
     },
     30_000,
   );

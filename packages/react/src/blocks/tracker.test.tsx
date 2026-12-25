@@ -118,7 +118,7 @@ test("a card moved on the board keeps its place and status in the list", async (
   await expect
     .poll(() => document.activeElement?.closest("[data-card]")?.textContent)
     .toContain("Urgent");
-  await userEvent.click(page.getByRole("button", { name: "List" }));
+  await userEvent.click(page.getByRole("radio", { name: "List" }));
   await expect.poll(() => rows("Todo")).toEqual(["CUL-137", "CUL-128", "CUL-131"]);
 });
 

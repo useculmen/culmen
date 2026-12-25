@@ -1,4 +1,5 @@
 import "@culmen/css/app-shell.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/activity-log.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/avatar.css";
@@ -25,13 +26,13 @@ import "@culmen/css/menu.css";
 import "@culmen/css/native-select.css";
 import "@culmen/css/sidebar.css";
 import "@culmen/css/split-view.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/text.css";
 import "@culmen/css/text-area.css";
 import "@culmen/css/text-field.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import "@culmen/css/visually-hidden.css";
 import type { ActivityEntry } from "@culmen/core";
@@ -45,6 +46,7 @@ import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Alert } from "../alert/alert.tsx";
+import { ActionGroup } from "../action-group/action-group.tsx";
 import { ActivityLog } from "../activity-log/activity-log.tsx";
 import { Avatar } from "../avatar/avatar.tsx";
 import { Badge } from "../badge/badge.tsx";
@@ -57,7 +59,6 @@ import { FilterBar } from "../filter-bar/filter-bar.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { IconButton } from "../icon-button/icon-button.tsx";
 import { InputGroup } from "../input-group/input-group.tsx";
 import { LinkList } from "../link-list/link-list.tsx";
 import { ScopeSwitcher } from "../scope-switcher/scope-switcher.tsx";
@@ -68,12 +69,12 @@ import { NativeSelect } from "../native-select/native-select.tsx";
 import { Sidebar } from "../sidebar/sidebar.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { SplitView } from "../split-view/split-view.tsx";
+import { PageHeader } from "../page-header/page-header.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Text } from "../text/text.tsx";
 import { TextArea } from "../text-area/text-area.tsx";
 import { TextField } from "../text-field/text-field.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
 import { VisuallyHidden } from "../visually-hidden/visually-hidden.tsx";
 import { ShortcutButton } from "./shortcut-button.tsx";
@@ -115,6 +116,23 @@ function StatusIcon(props: { status: Issue["status"] }) {
     />
   );
 }
+
+const layouts = [
+  { value: "list", label: "List", icon: "list" },
+  { value: "board", label: "Board", icon: "kanban" },
+] as const;
+
+const headerActions = [
+  { value: "search", label: "Search", icon: "search", labelHidden: true, keys: "mod+k" },
+  {
+    value: "shortcuts",
+    label: "Keyboard shortcuts",
+    icon: "help",
+    labelHidden: true,
+    keys: "?",
+  },
+  { value: "create", label: "New issue", icon: "add", primary: true, keys: "c" },
+] as const;
 
 const muted = { color: "var(--culmen-color-fg-muted)" };
 
@@ -382,6 +400,11 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
     } else setIssue(value);
   };
 
+  const runHeader = (value: string) => {
+    if (value === "search") openPalette();
+    else act(value);
+  };
+
   const QuickButton = (own: { issue: Issue; field: Field; children: JSX.Element }) => (
     <Button
       variant="ghost"
@@ -459,24 +482,17 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
             "block-size": "100dvh",
           }}
         >
-          <Stack
-            as="header"
-            direction="row"
-            align="center"
-            gap="3"
-            wrap
-            style={{ padding: "0.5rem 1rem", "border-block-end": border }}
+          <PageHeader
+            title={view().label}
+            start={<Sidebar.Trigger />}
+            focus={false}
+            actions={<ActionGroup actions={headerActions} onAction={runHeader} />}
+            style={{
+              padding: "0.5rem 1rem",
+              "border-block-end": border,
+            }}
           >
-            <Sidebar.Trigger />
-            <Heading level={1} size="md" style={{ flex: "1 0 auto" }}>
-              {view().label}
-            </Heading>
-            <div
-              ref={filter}
-              style={{
-                flex: "0 1 16rem",
-              }}
-            >
+            <div ref={filter} style={{ flex: "1", "inline-size": "16rem", "min-inline-size": 0 }}>
               <InputGroup
                 label={<VisuallyHidden>Filter issues</VisuallyHidden>}
                 start={<Icon icon="search" decorative />}
@@ -487,36 +503,14 @@ function Tracker(props: { initial?: Partial<Place>; issues?: Issue[]; load?: Loa
                 onValueChange={setQuery}
               />
             </div>
-            <ToggleGroup
-              aria-label="Layout"
-              value={[layout()]}
-              deselectable={false}
-              onValueChange={([next]) => setLayout(next ?? "list")}
-            >
-              <Toggle value="list" aria-label="List">
-                <Icon icon="list" decorative />
-              </Toggle>
-              <Toggle value="board" aria-label="Board">
-                <Icon icon="kanban" decorative />
-              </Toggle>
-            </ToggleGroup>
-            <ShortcutButton
-              keys="mod+k"
-              variant="outline"
-              icon="search"
-              aria-label="Search"
-              onClick={() => openPalette()}
+            <SegmentedControl
+              label="Layout"
+              labelHidden
+              items={layouts}
+              value={layout()}
+              onValueChange={setLayout}
             />
-            <ShortcutButton keys="c" startIcon="add" onClick={() => setCreating(true)}>
-              New issue
-            </ShortcutButton>
-            <IconButton
-              icon="help"
-              aria-label="Keyboard shortcuts"
-              aria-keyshortcuts="?"
-              onClick={() => setHelp(true)}
-            />
-          </Stack>
+          </PageHeader>
           <FilterBar
             aria-label="Issue filters"
             fields={filterFields}

@@ -1,4 +1,5 @@
 import "@culmen/css/alert.css";
+import "@culmen/css/action-group.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/badge.css";
 import "@culmen/css/button.css";
@@ -12,13 +13,13 @@ import "@culmen/css/icon.css";
 import "@culmen/css/link.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/scene.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/sparkline.css";
 import "@culmen/css/stack.css";
 import "@culmen/css/stat.css";
 import "@culmen/css/text.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import { clearHash, hashLink, hashUrl } from "@culmen/conformance/samples/hash-url";
 import {
   calm,
@@ -48,6 +49,7 @@ import { allDoneScene } from "@culmen/icons/scenes";
 import { createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Alert } from "../alert/alert.tsx";
+import { ActionGroup } from "../action-group/action-group.tsx";
 import { AppShell } from "../app-shell/app-shell.tsx";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
@@ -62,12 +64,14 @@ import { LiveRegion } from "../live-region/live-region.tsx";
 import { Scene } from "../scene/scene.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Sparkline } from "../sparkline/sparkline.tsx";
+import { PageHeader } from "../page-header/page-header.tsx";
+import { SegmentedControl } from "../segmented-control/segmented-control.tsx";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/stat.tsx";
 import { Text } from "../text/text.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
 import { createUrlState } from "../url-state/url-state.ts";
+
+const headerActions = [{ value: "refresh", label: "Refresh", icon: "refresh" }] as const;
 
 const tiles = { "--culmen-grid-min": "13rem" };
 const titleRow = { "min-block-size": "2rem" };
@@ -239,7 +243,7 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
   const [load, setLoad] = createSignal<Load>(untrack(() => props.load ?? "ready"));
   const [acknowledged, setAcknowledged] = createSignal<readonly string[]>([]);
   const [said, setSaid] = createSignal("");
-  let refresh!: HTMLButtonElement;
+  let header!: HTMLElement;
   let shownTitle!: HTMLHeadingElement;
   onCleanup(clearHash);
 
@@ -271,46 +275,31 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
         style={{
           "box-sizing": "border-box",
           "min-block-size": "100dvh",
-          padding: "1.5rem clamp(1rem, 4vw, 2rem)",
+          padding: "clamp(1rem, 4vw, 1.5rem) clamp(1rem, 4vw, 2rem)",
           background: "var(--culmen-color-bg-canvas)",
           color: "var(--culmen-color-fg-default)",
         }}
       >
-        <Stack as="header" direction="row" align="center" gap="3" wrap>
-          <Stack gap="1" style={{ flex: "1 1 14rem" }}>
-            <Heading level={1} size="xl">
-              Service health
-            </Heading>
-            <Text as="p" tone="muted">
-              {load() === "loading"
-                ? "Waiting for the first readings."
-                : `${summaryOf(props.reading)} Read at ${checkedAt}.`}
-            </Text>
-          </Stack>
-          <ToggleGroup
-            aria-label="Time range"
-            value={[range().value]}
-            deselectable={false}
-            onValueChange={(value: string[]) => setRange(value[0] ?? "1h")}
-          >
-            <For each={ranges}>
-              {(entry) => (
-                <Toggle variant="outline" value={entry.value}>
-                  {entry.label}
-                </Toggle>
-              )}
-            </For>
-          </ToggleGroup>
-          <Button
-            ref={(element: HTMLButtonElement) => (refresh = element)}
-            variant="outline"
-            startIcon="refresh"
-            onClick={update}
-          >
-            Refresh
-          </Button>
-        </Stack>
-        <AppShell.Main style={{ "padding-block-start": "1.5rem" }}>
+        <PageHeader
+          ref={header}
+          title="Service health"
+          description={
+            load() === "loading"
+              ? "Waiting for the first readings."
+              : `${summaryOf(props.reading)} Read at ${checkedAt}.`
+          }
+          focus={false}
+          actions={<ActionGroup actions={headerActions} onAction={update} />}
+        >
+          <SegmentedControl
+            label="Time range"
+            labelHidden
+            items={ranges}
+            value={range().value}
+            onValueChange={setRange}
+          />
+        </PageHeader>
+        <AppShell.Main style={{ "padding-block-start": "clamp(1rem, 4vw, 1.5rem)" }}>
           <Show when={load() !== "loading"} fallback={<Loading />}>
             <Stack gap="6">
               <Show when={load() === "stopped"}>
@@ -326,7 +315,7 @@ function Monitoring(props: { reading: Reading; initial?: string; load?: Load }) 
                         startIcon="refresh"
                         onClick={() => {
                           update();
-                          refresh.focus();
+                          header.querySelector("button")?.focus();
                         }}
                       >
                         Try again

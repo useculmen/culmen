@@ -71,9 +71,7 @@ test("an agent arranges the orders in one call each, and the person puts it back
     .toBeVisible();
   await page.getByRole("button", { name: "Undo: View" }).click();
   await expect.element(page.getByRole("combobox", { name: "Groups" })).toHaveValue("");
-  await expect
-    .element(page.getByRole("button", { name: "All orders" }))
-    .toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("radio", { name: "All orders" })).toBeChecked();
   expect((await call("readRows", { limit: 1 })).result).toMatchObject({ total: 2000 });
 });
 

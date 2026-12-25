@@ -1,3 +1,4 @@
+import "@culmen/css/action-group.css";
 import "@culmen/css/app-shell.css";
 import "@culmen/css/alert.css";
 import "@culmen/css/badge.css";
@@ -15,6 +16,8 @@ import "@culmen/css/kbd.css";
 import "@culmen/css/shortcut-list.css";
 import "@culmen/css/live-region.css";
 import "@culmen/css/segmented-bar.css";
+import "@culmen/css/page-header.css";
+import "@culmen/css/segmented-control.css";
 import "@culmen/css/skeleton.css";
 import "@culmen/css/sparkline.css";
 import "@culmen/css/stack.css";
@@ -22,8 +25,6 @@ import "@culmen/css/stat.css";
 import "@culmen/css/table.css";
 import "@culmen/css/tabs.css";
 import "@culmen/css/text.css";
-import "@culmen/css/toggle.css";
-import "@culmen/css/toggle-group.css";
 import "@culmen/css/tooltip.css";
 import type { CommandPaletteData } from "@culmen/core";
 import { urlText } from "@culmen/core/url-state";
@@ -48,6 +49,7 @@ import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alert } from "../alert/index.ts";
+import { ActionGroup } from "../action-group/index.ts";
 import { AppShell } from "../app-shell/index.ts";
 import { Badge } from "../badge/badge.tsx";
 import { Button } from "../button/button.tsx";
@@ -58,23 +60,21 @@ import { Dialog } from "../dialog/index.ts";
 import { Empty } from "../empty/index.ts";
 import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { IconButton } from "../icon-button/icon-button.tsx";
 import { LiveRegion } from "../live-region/live-region.tsx";
 import { LocaleProvider, useLocale } from "../locale/index.ts";
 import { SegmentedBar } from "../segmented-bar/segmented-bar.tsx";
 import { ShortcutList } from "../shortcut-list/shortcut-list.tsx";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { Sparkline } from "../sparkline/sparkline.tsx";
+import { PageHeader } from "../page-header/index.ts";
+import { SegmentedControl } from "../segmented-control/index.ts";
 import { Stack } from "../stack/stack.tsx";
 import { Stat } from "../stat/index.ts";
 import { Table } from "../table/index.ts";
 import { Tabs } from "../tabs/index.ts";
 import { Text } from "../text/text.tsx";
-import { ToggleGroup } from "../toggle-group/toggle-group.tsx";
-import { Toggle } from "../toggle/toggle.tsx";
 import { createHashStore } from "./hash-store.ts";
 import { cached, useScreen } from "./screen-store.ts";
-import { ShortcutButton } from "./shortcut-button.tsx";
 
 const edge = "clamp(1rem, 4vw, 2rem)";
 
@@ -147,6 +147,7 @@ const createDashboard = (initial: Partial<Place>, load: Load, copy: Copy) => {
     refresh,
     act: (value: string) => {
       if (value === "refresh") refresh();
+      else if (value === "commands") set({ palette: true });
       else if (value === "shortcuts") set({ help: true });
       else if (value.startsWith("range:")) showRange(value.slice(6) as Range);
       else showMetric(value as Metric);
@@ -188,20 +189,13 @@ function RangeSwitch({ dashboard }: DashboardPart) {
   const { copy } = dashboard;
   const range = useScreen(dashboard, dashboard.range);
   return (
-    <ToggleGroup
-      aria-label={copy.timeRange}
-      value={[range.value]}
-      deselectable={false}
-      onValueChange={([next]) => dashboard.showRange((next ?? "30d") as Range)}
-    >
-      <>
-        {ranges.map((entry) => (
-          <Toggle key={entry.value} variant="outline" value={entry.value}>
-            {copy.ranges[entry.value]}
-          </Toggle>
-        ))}
-      </>
-    </ToggleGroup>
+    <SegmentedControl
+      label={copy.timeRange}
+      labelHidden
+      items={ranges.map((entry) => ({ value: entry.value, label: copy.ranges[entry.value] }))}
+      value={range.value}
+      onValueChange={(next) => dashboard.showRange(next as Range)}
+    />
   );
 }
 
@@ -501,39 +495,30 @@ function Dashboard({
           fontFamily: "var(--culmen-font-family-text)",
         }}
       >
-        <header style={{ padding: `1.5rem ${edge} 0.75rem` }}>
-          <Stack direction="row" align="center" gap="3" wrap>
-            <Stack gap="1" style={{ flex: "1 1 14rem" }}>
-              <Heading level={1} size="xl">
-                {copy.title}
-              </Heading>
-              <Text tone="muted">{copy.subtitle}</Text>
-            </Stack>
-            <RangeSwitch dashboard={dashboard} />
-            <ShortcutButton
-              keys="r"
-              variant="outline"
-              startIcon="refresh"
-              onClick={dashboard.refresh}
-            >
-              {copy.refresh}
-            </ShortcutButton>
-            <ShortcutButton
-              keys="mod+k"
-              variant="outline"
-              startIcon="command"
-              onClick={() => dashboard.set({ palette: true })}
-            >
-              {copy.commands}
-            </ShortcutButton>
-            <IconButton
-              icon="help"
-              aria-label={copy.shortcuts}
-              aria-keyshortcuts="?"
-              onClick={() => dashboard.set({ help: true })}
+        <PageHeader
+          title={copy.title}
+          description={copy.subtitle}
+          focus={false}
+          actions={
+            <ActionGroup
+              actions={[
+                { value: "refresh", label: copy.refresh, icon: "refresh", keys: "r" },
+                { value: "commands", label: copy.commands, icon: "command", keys: "mod+k" },
+                {
+                  value: "shortcuts",
+                  label: copy.shortcuts,
+                  icon: "help",
+                  labelHidden: true,
+                  keys: "?",
+                },
+              ]}
+              onAction={dashboard.act}
             />
-          </Stack>
-        </header>
+          }
+          style={{ padding: `clamp(1rem, 4vw, 1.5rem) ${edge} 0.75rem` }}
+        >
+          <RangeSwitch dashboard={dashboard} />
+        </PageHeader>
         <AppShell.Main style={{ padding: `0.75rem ${edge} 1.5rem`, overflow: "auto" }}>
           <Stack gap="6">
             <Figures dashboard={dashboard} empty={empty} />
