@@ -2,7 +2,8 @@
   .culmen-link-list {
     --culmen-link-list-gap: var(--culmen-space-3);
     --culmen-link-list-padding: var(--culmen-space-2) var(--culmen-space-3);
-    --culmen-link-list-current-bg: var(--culmen-color-bg-hover);
+    --culmen-link-list-current-bg: var(--culmen-color-accent-subtle);
+    --culmen-link-list-current-fg: var(--culmen-color-accent-text);
     --culmen-link-list-row-size: var(--culmen-space-10);
 
     display: grid;
@@ -36,21 +37,19 @@
     color: inherit;
     text-decoration: none;
 
-    &[aria-current] {
-      background: var(--culmen-link-list-current-bg);
-    }
-
     @media (hover: hover) {
-      &:hover {
-        background: var(--culmen-link-list-current-bg);
+      &:hover:not([aria-current]) {
+        background: var(--culmen-color-bg-hover);
       }
     }
 
-    &:active {
+    &:active:not([aria-current]) {
       background: var(--culmen-color-bg-pressed);
     }
 
     &[aria-current] {
+      background: var(--culmen-link-list-current-bg);
+      color: var(--culmen-link-list-current-fg);
       font-weight: var(--culmen-font-weight-medium);
     }
 

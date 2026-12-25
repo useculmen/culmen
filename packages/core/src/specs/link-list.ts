@@ -24,6 +24,7 @@ export default defineSpec({
     "--culmen-link-list-gap",
     "--culmen-link-list-padding",
     "--culmen-link-list-current-bg",
+    "--culmen-link-list-current-fg",
     "--culmen-link-list-row-size",
   ],
   keyboard: { Tab: "next link", Enter: "follows the focused link" },
