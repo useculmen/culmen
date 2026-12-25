@@ -205,7 +205,13 @@ export const Zoom: Story = {
       { key: "failed", label: "Failed" },
     ],
     zoomable: true,
+    savable: true,
     defaultRange: { from: "12 June", to: "21 June" },
   },
-  parameters: { ready: ".culmen-chart__window" },
+  parameters: { ready: ".culmen-chart__window ~ .culmen-chart__saving" },
+};
+
+export const Savable: Story = {
+  args: { savable: true, fileName: "visitors-by-month" },
+  parameters: { ready: ".culmen-chart__saving" },
 };

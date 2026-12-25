@@ -48,6 +48,8 @@ export interface ChartProps
   range?: ChartRange | null;
   defaultRange?: ChartRange | null;
   onRangeChange?: (range: ChartRange | null, details: ChangeDetails) => void;
+  savable?: boolean;
+  fileName?: string;
   dataLabel?: string;
   class?: string;
 }
@@ -83,6 +85,12 @@ export function Chart(props: ChartProps) {
     "xLabel",
     "format",
     "dataLabel",
+    "zoomable",
+    "range",
+    "defaultRange",
+    "onRangeChange",
+    "savable",
+    "fileName",
     "class",
   );
   const plot = createPlot();
@@ -204,6 +212,8 @@ export function Chart(props: ChartProps) {
       legend={legend()}
       lines={lines()}
       dataLabel={props.dataLabel}
+      savable={props.savable}
+      fileName={props.fileName}
       tools={
         zooms()
           ? (desk) => (
@@ -367,6 +377,7 @@ export function Chart(props: ChartProps) {
                 >
                   <circle
                     class="culmen-chart__marker"
+                    data-active=""
                     cx={series().points[active()!]?.x}
                     cy={series().points[active()!]?.y}
                     r={isAimed(series().slot) ? 6 : 4}

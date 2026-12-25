@@ -201,6 +201,7 @@ const drawMarks = (
           {line !== null && stop?.values[slot - 1]?.text && (
             <circle
               className="culmen-chart__marker"
+              data-active=""
               cx={points[active!]?.x}
               cy={points[active!]?.y}
               r={isAimed(slot) ? 6 : 4}
@@ -279,6 +280,8 @@ export function Chart({
   range,
   defaultRange = null,
   onRangeChange,
+  savable = false,
+  fileName,
   dataLabel,
   className,
   ...rest
@@ -370,6 +373,8 @@ export function Chart({
       legend={legend}
       lines={lines}
       dataLabel={dataLabel}
+      savable={savable}
+      fileName={fileName}
       desk={desk}
       tools={
         zooms && (

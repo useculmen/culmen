@@ -3,8 +3,9 @@ import spec from "@culmen/core/specs/chart";
 import { propCases, type ChangeDetails, type SpecProps } from "@culmen/core";
 import { renderMarkup } from "./markup.ts";
 import { expectNoAxeViolations, settle, shape } from "./overlay.ts";
+import { chartPicture } from "@culmen/core/picture";
 import type { ChartRange, ChartRow, ChartSeries, ChartTarget } from "@culmen/core/chart";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { commands, server, userEvent } from "vitest/browser";
 
 export const chartFixture = {
@@ -38,6 +39,8 @@ export interface ChartContract extends SpecProps<typeof spec> {
   range?: ChartRange | null;
   defaultRange?: ChartRange | null;
   onRangeChange?: (range: ChartRange | null, details: ChangeDetails) => void;
+  savable?: boolean;
+  fileName?: string;
   onPointPress?: (
     point: { index: number; row: ChartRow; series: string },
     details: ChangeDetails,
@@ -94,6 +97,43 @@ const touch = (root: HTMLElement, type: string, fraction: number, init: PointerE
       ...pointAt(root, fraction),
       ...init,
     }),
+  );
+
+const svgOf = async (root: HTMLElement, options: { mode?: "light" | "dark" } = {}) => {
+  const text = await (await chartPicture(root, { format: "svg", ...options })).text();
+  const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+  expect(svg.localName).toBe("svg");
+  return { text, svg };
+};
+
+const pixelsOf = async (blob: Blob) => {
+  const image = await createImageBitmap(blob);
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const context = canvas.getContext("2d")!;
+  context.drawImage(image, 0, 0);
+  const corner = [...context.getImageData(2, 2, 1, 1).data];
+  return { width: image.width, height: image.height, corner };
+};
+
+const surface = (mode: string) => {
+  const probe = document.createElement("div");
+  probe.className = "culmen";
+  probe.dataset["mode"] = mode;
+  probe.innerHTML = '<span style="background: var(--culmen-color-bg-surface)"></span>';
+  document.body.append(probe);
+  const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+  context.fillStyle = getComputedStyle(probe.firstElementChild!).backgroundColor;
+  context.fillRect(0, 0, 1, 1);
+  probe.remove();
+  return [...context.getImageData(0, 0, 1, 1).data];
+};
+
+const shapes = (element: Element) =>
+  [...element.querySelectorAll("path")].map((path) => path.getAttribute("d") !== "");
+
+const choose = (name: string) =>
+  userEvent.click(
+    [...document.querySelectorAll("[role=menuitem]")].find((item) => item.textContent === name)!,
   );
 
 export function describeChart(render: Render, { scripted = true } = {}) {
@@ -623,7 +663,7 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       const plot = part(root, "plot")!;
       const { width, height } = plot.getBoundingClientRect();
       const sourcePosition = { x: width / 6, y: height / 2 };
-      await userEvent.dragAndDrop(plot, part(root, "data-toggle")!, {
+      await userEvent.dragAndDrop(plot, part(root, "data")!, {
         sourcePosition,
         targetPosition: { x: sourcePosition.x, y: 5 },
       });
@@ -735,6 +775,19 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       );
     });
 
+    test("keeps the line that says a part shows readable on a phone", async () => {
+      const root = await mountZoom({ savable: true, range: middle });
+      await expect.poll(() => root.querySelector(".culmen-chart__saving button")).not.toBeNull();
+      root.parentElement!.style.inlineSize = "18rem";
+      await expect.poll(() => root.scrollWidth - root.clientWidth).toBeLessThanOrEqual(0);
+      const lines = [...part(root, "part")!.children];
+      expect(lines.map((line) => line.textContent!.trim())).toEqual(["6 of 12", "Day 4 to Day 9"]);
+      for (const line of lines) {
+        expect(line.clientWidth).toBeGreaterThan(40);
+        expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
+      }
+    });
+
     test("zooms a scatter chart by its numbers", async () => {
       const root = await mountZoom({
         kind: "scatter",
@@ -753,6 +806,148 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       await settle();
       expect(part(root, "tools")).toBeNull();
       expect(root.querySelectorAll("tbody tr")).toHaveLength(3);
+    });
+  });
+
+  const openSaving = async (props: Partial<ChartContract> = {}) => {
+    const root = await mount({ savable: true, ...props });
+    await expect.poll(() => root.querySelector(".culmen-chart__saving button")).not.toBeNull();
+    await userEvent.click(root.querySelector(".culmen-chart__saving button")!);
+    await expect.poll(() => document.querySelectorAll("[role=menuitem]").length).toBe(2);
+    return root;
+  };
+
+  describe.runIf(scripted)("Chart picture", () => {
+    test.each(["bar", "line", "area", "pie", "donut", "radar", "radial"] as const)(
+      "writes a %s chart as an SVG that needs no stylesheet, and leaves the page as it was",
+      async (kind) => {
+        const root = await mount({ kind });
+        const before = document.documentElement.outerHTML;
+        const { text, svg } = await svgOf(root);
+        expect(document.documentElement.outerHTML).toBe(before);
+        expect(text).not.toMatch(/var\(|oklch\(|class=|NaN|undefined/);
+        expect(svg.querySelector("title")!.textContent).toBe(chartFixture.label);
+        const words = [...svg.querySelectorAll("text")].map((element) => element.textContent);
+        const legend = [...root.querySelectorAll(".culmen-chart__legend-item")];
+        expect(words).toEqual([
+          chartFixture.label,
+          ...[...root.querySelectorAll("svg text")].map((element) => element.textContent),
+          ...legend.map((element) => element.textContent),
+        ]);
+        expect(shapes(svg)).toEqual(shapes(part(root, "svg")!));
+      },
+    );
+
+    test("leaves out what the pointer marks", async () => {
+      const root = await mount({ kind: "line" });
+      const plain = await svgOf(root);
+      await userEvent.hover(part(root, "plot")!);
+      await settle();
+      expect(part(root, "cursor")).not.toBeNull();
+      expect((await svgOf(root)).text).toBe(plain.text);
+    });
+
+    test("writes the target of a chart over a halo", async () => {
+      const root = await mount({ targets: [{ label: "Goal", value: 400 }] });
+      const goals = [...(await svgOf(root)).svg.querySelectorAll("text")].filter(
+        (element) => element.textContent === "Goal 400",
+      );
+      expect(goals.map((goal) => goal.getAttribute("fill") === "none")).toEqual([true, false]);
+    });
+
+    test("says that a picture of a zoomed chart shows a part", async () => {
+      const root = await mount({ kind: "line", range: { from: "January", to: "February" } });
+      await expect.poll(() => part(root, "part")?.textContent).toContain("2 of 3");
+      await settle();
+      const { text } = await svgOf(root);
+      expect(text).toContain("2 of 3");
+      expect(text).toContain("January to February");
+      expect(text).not.toContain("March");
+    });
+
+    test("leaves out of the picture what XML forbids, and still draws it", async () => {
+      const root = await mount({
+        data: [{ month: "Jan\u000buary \ud83d", desktop: 186, mobile: 80 }],
+        series: [
+          { key: "desktop", label: "Desk\u0001top\ude00 \ud83d\ude00" },
+          { key: "mobile", label: "Mobile" },
+        ],
+      });
+      const { svg } = await svgOf(root);
+      expect(svg.querySelector("parsererror")).toBeNull();
+      const words = [...svg.querySelectorAll("text")].map((text) => text.textContent);
+      expect(words).toEqual(expect.arrayContaining(["Jan uary  ", "Desk top \ud83d\ude00"]));
+      const picture = await chartPicture(root, { format: "png" });
+      expect((await pixelsOf(picture)).width).toBeGreaterThan(0);
+    });
+
+    test("draws a PNG at its scale with the font of the page, and twice the size at least", async () => {
+      const request = vi.spyOn(globalThis, "fetch");
+      onTestFinished(() => request.mockRestore());
+      const root = await mount();
+      const { svg } = await svgOf(root);
+      const [width, height] = ["width", "height"].map((name) => Number(svg.getAttribute(name)));
+      const picture = await chartPicture(root, { format: "png", scale: 3 });
+      expect(picture.type).toBe("image/png");
+      expect(await pixelsOf(picture)).toMatchObject({ width: width! * 3, height: height! * 3 });
+      expect(request.mock.calls.map(([url]) => String(url)).join()).toContain("mona-sans");
+      const usual = await pixelsOf(await chartPicture(root, { format: "png" }));
+      expect(usual.width).toBeGreaterThanOrEqual(width! * 2);
+    });
+
+    test("still draws a PNG when the font does not load", async () => {
+      const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+      onTestFinished(() => request.mockRestore());
+      const picture = await chartPicture(await mount(), { format: "png" });
+      expect((await pixelsOf(picture)).width).toBeGreaterThan(0);
+    });
+
+    test("takes the mode of the page, or the one the app asks for", async () => {
+      const root = await mount();
+      const cornerOf = async (mode?: "light" | "dark") =>
+        (await pixelsOf(await chartPicture(root, { format: "png", ...(mode ? { mode } : {}) })))
+          .corner;
+      document.body.dataset["mode"] = "light";
+      expect(surface("dark")).not.toEqual(surface("light"));
+      expect(await cornerOf()).toEqual(surface("light"));
+      expect(await cornerOf("dark")).toEqual(surface("dark"));
+      const asked = await svgOf(root, { mode: "dark" });
+      document.body.dataset["mode"] = "dark";
+      expect(await cornerOf()).toEqual(surface("dark"));
+      expect((await svgOf(root)).text).toBe(asked.text);
+      const clear = await chartPicture(root, { format: "png", background: false });
+      expect((await pixelsOf(clear)).corner[3]).toBe(0);
+    });
+
+    test.each([
+      ["Save as PNG", undefined, `${chartFixture.label}.png`],
+      ["Save as SVG", "visitors", "visitors.svg"],
+    ])("%s saves a file", async (choice, fileName, saved) => {
+      const names: string[] = [];
+      const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        names.push(this.download);
+      });
+      onTestFinished(() => click.mockRestore());
+      const root = await openSaving(fileName ? { fileName } : {});
+      await expectNoAxeViolations();
+      await choose(choice);
+      await expect.poll(() => names).toEqual([saved]);
+      expect(part(root, "problem")!.textContent).toBe("");
+    });
+
+    test("says when a picture could not be saved", async () => {
+      const draw = vi
+        .spyOn(HTMLCanvasElement.prototype, "toBlob")
+        .mockImplementation((callback) => callback(null));
+      onTestFinished(() => draw.mockRestore());
+      const root = await openSaving();
+      await choose("Save as PNG");
+      await expect
+        .poll(() => part(root, "problem")!.textContent)
+        .toBe("The picture could not be saved.");
+      await expectNoAxeViolations();
     });
   });
 
@@ -777,6 +972,13 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     test.runIf(scripted)("forwards an id and data attributes to the root", async () => {
       const root = await mount({ id: "app-part", "data-testid": "part" });
       expect([root.id, root.dataset["testid"]]).toEqual(["app-part", "part"]);
+    });
+
+    test.runIf(scripted)("keeps its own props off the root", async () => {
+      const plain = await mount();
+      const names = plain.getAttributeNames();
+      const root = await mount({ zoomable: true, savable: true, fileName: "visitors" });
+      expect(root.getAttributeNames().filter((name) => !names.includes(name))).toEqual([]);
     });
 
     test("forwards class to the root", async () => {

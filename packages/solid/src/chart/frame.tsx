@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   describeCategory,
@@ -47,6 +47,8 @@ interface FrameProps {
   legend: readonly ChartLegendEntry[];
   lines: readonly number[];
   dataLabel: string | undefined;
+  savable: boolean | undefined;
+  fileName: string | undefined;
   tools?: ((desk: ChartDesk) => JSX.Element) | undefined;
   locate: (x: number, y: number) => ChartSpot | undefined;
   onPress: ((row: number, series: string, event: Event) => void) | undefined;
@@ -81,6 +83,18 @@ export function ChartFrame(props: FrameProps) {
   const [activeRow, setActiveRow] = createSignal<number | null>(null);
   const [aimed, setAimed] = createSignal(0);
   const [status, setStatus] = createSignal("");
+
+  const [saving, setSaving] = createSignal<typeof import("./save-menu.tsx")>();
+  createEffect(
+    () => props.savable,
+    (savable) => {
+      if (savable)
+        import("./save-menu.tsx").then(
+          (part) => setSaving(() => part),
+          () => {},
+        );
+    },
+  );
 
   const pressable = () => props.onPress !== undefined;
   const active = createMemo(() => {
@@ -153,8 +167,13 @@ export function ChartFrame(props: FrameProps) {
       data-kind={props.kind}
       data-stacked={props.stacked ? "" : undefined}
     >
-      <Show when={props.tools}>
-        <div class="culmen-chart__tools">{props.tools?.({ activeRow, say: setStatus })}</div>
+      <Show when={props.tools || props.savable}>
+        <div class="culmen-chart__tools">
+          {props.tools?.({ activeRow, say: setStatus })}
+          <Show when={props.savable && saving()} keyed>
+            {({ SaveMenu }) => <SaveMenu name={props.fileName ?? props["aria-label"]} />}
+          </Show>
+        </div>
       </Show>
       <div
         ref={props.plot.ref}

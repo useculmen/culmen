@@ -30,6 +30,8 @@ export interface ChartProps
   range?: ChartRange | null | undefined;
   defaultRange?: ChartRange | null | undefined;
   onRangeChange?: ((range: ChartRange | null, details: ChangeDetails) => void) | undefined;
+  savable?: boolean | undefined;
+  fileName?: string | undefined;
   dataLabel?: string | undefined;
   className?: string | undefined;
 }

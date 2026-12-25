@@ -20,6 +20,8 @@ export default defineSpec({
     "While only a part shows, a line above the plot says how many of the rows show and from where to where. The scale fits the rows that show. The arrow keys still reach every row, and the data table lists them all.",
     "`range` holds the `x` of the first and the last row shown, or null for all of them. So a link to a part still shows the same rows after new ones are added. When a row is gone, the part starts or ends at the end of the data, or at the nearest number. A chart with `range` and no `zoomable` shows the part without controls. Other kinds of chart leave both out.",
     "The code for zooming loads when a chart first uses `zoomable` or `range`.",
+    "With `savable`, a menu above the plot saves the chart as a PNG or an SVG file. The picture has the name of the chart as its title, the legend and the colors of the theme, and shows the part that is zoomed in to. The file is called `fileName`, or the name of the chart. An app that saves or sends pictures itself calls `chartPicture` with the figure, a format and, when it wants, `light` or `dark`.",
+    "A PNG holds the font of the chart when the page loads it from its own address, and falls back to a system font. An SVG keeps its text as text and only names the font, so a computer without that font shows another one.",
     "With `onPointPress`, a click or Enter gives the row and the series of the nearest value, and each value in the data table is a button that does the same.",
     "The button that shows the data as a table is always there, because the table is how a screen reader reads each value. So an app does not need to add a table of its own for them.",
   ],
@@ -30,6 +32,8 @@ export default defineSpec({
     part: { element: "p" },
     zoom: { element: "div" },
     quiet: { element: "button" },
+    saving: { element: "div" },
+    problem: { element: "span" },
     plot: { element: "div" },
     svg: { element: "svg" },
     grid: { element: "g" },
@@ -124,6 +128,14 @@ export default defineSpec({
       type: "boolean",
       holds: "Whether people can look closer at part of a bar, line, area or scatter chart",
     },
+    savable: {
+      type: "boolean",
+      holds: "Whether people can save the chart as a PNG or an SVG file",
+    },
+    fileName: {
+      type: "string",
+      holds: "What the saved file is called, without its ending. The name of the chart unless set",
+    },
     dataLabel: { type: "string", holds: "What the button that opens the data table says" },
   },
   other: {
@@ -142,6 +154,11 @@ export default defineSpec({
   spoken: {
     "A person moves to another point with the keys": {
       says: { holds: "The point and its values" },
+      priority: "next",
+      level: "quiet",
+    },
+    "Saving a picture fails": {
+      says: "chartPicture.failed",
       priority: "next",
       level: "quiet",
     },

@@ -10,6 +10,7 @@ import {
 } from "@culmen/core/chart";
 import {
   memo,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -290,6 +291,8 @@ const DataTable = memo(function DataTable({ rows, columns, rowLabel, onPress }: 
 });
 
 interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
+  savable: boolean;
+  fileName: string | undefined;
   "aria-label": string;
   attributes: ComponentPropsWithRef<"figure">;
   className: string | undefined;
@@ -303,6 +306,20 @@ interface FrameProps extends Omit<PlotProps, "plot" | "children" | "draw"> {
   dataLabel: string | undefined;
   children: PlotProps["draw"];
 }
+
+const loadSaving = () => import("./save-menu.tsx");
+
+const useSaving = (isWanted: boolean) => {
+  const [saving, setSaving] = useState<Awaited<ReturnType<typeof loadSaving>>>();
+  useEffect(() => {
+    if (isWanted)
+      loadSaving().then(
+        (part) => setSaving(part),
+        () => {},
+      );
+  }, [isWanted]);
+  return saving;
+};
 
 export function ChartFrame({
   "aria-label": label,
@@ -324,10 +341,13 @@ export function ChartFrame({
   locate,
   onPress,
   desk,
+  savable,
+  fileName,
   tools,
   children,
 }: FrameProps) {
   const { t } = useMessages(chartMessages);
+  const saving = useSaving(savable);
   return (
     <figure
       {...attributes}
@@ -346,7 +366,14 @@ export function ChartFrame({
         locate={locate}
         onPress={onPress}
         desk={desk}
-        tools={tools}
+        tools={
+          (tools || savable) && (
+            <>
+              {tools}
+              {savable && saving && <saving.SaveMenu name={fileName ?? label} />}
+            </>
+          )
+        }
         draw={children}
       >
         {legend.length > 0 && (
