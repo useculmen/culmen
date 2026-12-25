@@ -30,6 +30,10 @@ export default defineSpec({
     "width, minWidth and columnWidths only do something with columnResize, and are in rem. Without it, the content decides how wide a column is. With it, a column with neither a width nor an entry in columnWidths takes an equal share of what is left, and at least its minWidth or 8rem. When the columns do not fit, the table scrolls sideways.",
     "Dragging the edge of a column also sets the width of the columns before it that had none, so the edge stays under the pointer. A width stays between minWidth, or 4rem, and 60rem.",
     "With stickyHeader the table has no frame that scrolls, so columns wider than the page make the page scroll sideways.",
+    "With essential on at least one column, a table narrower than --culmen-data-table-breakpoint, 40rem unless it is set, which takes a plain px, em or rem length, folds its other columns into a list of names and values in a row of its own under each record. The first shown column always stays. Every value and control stays there, so nothing has to be scrolled to. Without essential the table scrolls sideways.",
+    "The width of the table itself counts, not that of the screen. A server does not know it, so the first HTML has every column in its place and folds in the browser. A table with an essential column takes the full width of its parent. If unfolding would make it narrow again at once, it stays folded until it is more than 32 px wider.",
+    "While columns are folded, a Sort by field in the toolbar sorts by those that have no header to press, the totals of folded columns get a row of their own, and columns take the width their content needs, so columnResize waits. Hiding, moving and exporting columns work as before. A column that is moved to the first place stays, and the one it replaces folds unless it is essential. A move that would fold the moved column is not offered.",
+    "A control in a cell that folds is drawn again in its new place, and the focus moves with it. Keep what a person types in such a cell in the app's own state.",
     "With exportFormats, a button in the toolbar writes the rows to a CSV or Excel file in the browser: every row that passes the filters, on every page, in sort order, or only the selected ones. With one format and nothing selected, one press exports at once. The code that writes the file loads on first use.",
     "The file holds the columns that are shown, in the order they are shown, without a totals row. A cell holds the value of the column, not what cell draws. Set exportValue on a column to write something else, or to false to leave it out, and type to date on a column of days, so that they have no time.",
     "In an Excel file, groups and nested rows become an outline, and nested rows are there also when they are closed. A CSV file has no groups and no levels. A row above a match, which a filter keeps to show the place, is exported too.",
@@ -45,6 +49,7 @@ export default defineSpec({
     root: { element: "div" },
     toolbar: { element: "div" },
     tools: { element: "div" },
+    sortBy: { element: "label" },
     columns: { element: "button" },
     export: { element: "button" },
     exportStatus: { element: "div" },
@@ -60,6 +65,8 @@ export default defineSpec({
     expand: { element: "button" },
     branch: { element: "div" },
     branchContent: { element: "div" },
+    folded: { element: "tr" },
+    fields: { element: "dl" },
     detail: { element: "tr" },
     group: { element: "tr" },
     groupCount: { element: "span" },
@@ -127,6 +134,11 @@ export default defineSpec({
         movable: {
           type: "boolean",
           holds: "Whether the person can move it, with columnMove. True unless it is false",
+        },
+        essential: {
+          type: "boolean",
+          holds:
+            "Whether it stays a column on a phone, where the columns without it fold under each row",
         },
       },
       holds: "The columns, in order",
@@ -211,6 +223,8 @@ export default defineSpec({
   },
   dataAttributes: [
     "data-density",
+    "data-folds",
+    "data-narrow",
     "data-nowrap",
     "data-sticky-header",
     "data-selectable",
@@ -224,9 +238,13 @@ export default defineSpec({
     "data-resizing",
     "data-status",
   ],
-  cssVars: ["--culmen-data-table-sort-indicator", "--culmen-data-table-indent"],
+  cssVars: [
+    "--culmen-data-table-sort-indicator",
+    "--culmen-data-table-indent",
+    "--culmen-data-table-breakpoint",
+  ],
   keyboard: {
-    Tab: "move between the column menu, the export button, the sort buttons, the options buttons of the columns, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
+    Tab: "move between the Sort by field, the column menu, the export button, the sort buttons, the options buttons of the columns, the detail buttons, the row checkboxes, the rows-per-page select and the pages",
     ArrowDown:
       "open the menu of the focused options button, which moves and resizes its column, or of the export button",
     Escape: "put back the column that is being dragged, or its width",
@@ -237,11 +255,12 @@ export default defineSpec({
   },
   a11y: {
     role: "table",
-    wcag: ["1.3.1", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "4.1.2", "4.1.3"],
+    wcag: ["1.3.1", "1.4.10", "1.4.11", "2.1.1", "2.4.7", "2.5.7", "2.5.8", "4.1.2", "4.1.3"],
   },
   searchWords: ["sortable table", "table with sorting", "paginated table", "resizable columns"],
   useWhen: [
     "Short values that must not break over two lines on a phone, such as an id or a date: set nowrap on the column",
+    "More columns than a phone has room for: set essential on the one or two that people compare, such as a status or an amount",
     "More rows on a page than fit on the screen: set stickyHeader to keep the column names and sort buttons in view",
     "Records the user sorts, selects or pages through, such as users, orders or files",
     "Narrowing the rows: put a FilterBar in toolbar and pass the same filters to both",

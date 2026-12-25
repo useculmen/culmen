@@ -6,6 +6,7 @@ import { columnValue } from "@culmen/core/data-table";
 import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useMessages } from "../locale/locale.tsx";
 import { Cell, Row } from "../table/table.tsx";
+import { FoldedRow } from "./folded-row.tsx";
 import type { TableEngine } from "./table-engine.ts";
 import type { DataTableProps } from "./types.ts";
 
@@ -17,6 +18,7 @@ interface DataRowProps<T extends object> extends Pick<
   row: T;
   labelKey: string;
   width: number;
+  folded: DataTableProps<T>["columns"];
   level: number | undefined;
   hasRows: boolean;
   checked: boolean | "mixed";
@@ -30,6 +32,7 @@ export function DataRow<T extends object>({
   labelKey,
   width,
   columns,
+  folded,
   rowLabel,
   rowDetail,
   rowExpandable,
@@ -106,6 +109,19 @@ export function DataRow<T extends object>({
           </Cell>
         ))}
       </Row>
+      {folded.length > 0 && (
+        <FoldedRow
+          width={width}
+          level={level}
+          selected={checked === true}
+          fields={folded.map((column) => ({
+            key: column.key,
+            header: column.header,
+            nowrap: column.nowrap,
+            content: content(column),
+          }))}
+        />
+      )}
       {hasDetail && (
         <Row id={detail} className="culmen-data-table__detail" hidden={!isOpen}>
           <Cell colSpan={width}>{isOpen && rowDetail(row)}</Cell>

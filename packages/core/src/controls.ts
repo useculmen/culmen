@@ -3,6 +3,7 @@ import { attributeChange, createChange, type ChangeDetails } from "./change.ts";
 import { forgetRefusedPicks } from "./refused-pick.ts";
 
 export { drawerFocus, drawerHeights, pressesDrawerGap } from "./drawer-panel.ts";
+export { watchNarrow } from "./narrow.ts";
 export { watchScrollBody } from "./scroll-body.ts";
 export { ignoreEarlierEnter } from "./earlier-enter.ts";
 export { createDateReset, watchDateProblem } from "./date-problem.ts";

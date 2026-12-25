@@ -1,5 +1,6 @@
 @import "./button.css";
 @import "./checkbox.css";
+@import "./description-list.css";
 @import "./icon.css";
 @import "./icon-button.css";
 @import "./menu.css";
@@ -14,6 +15,7 @@
     --culmen-data-table-sort-indicator: var(--culmen-color-fg-muted);
     --culmen-data-table-indent: var(--culmen-space-5);
     --culmen-data-table-width: 100%;
+    --culmen-data-table-breakpoint: 40rem;
 
     display: flex;
     flex-direction: column;
@@ -32,6 +34,21 @@
     &:focus-visible {
       outline: var(--culmen-focus-ring-width) solid var(--culmen-color-focus-ring);
       outline-offset: calc(var(--culmen-focus-ring-width) * -1);
+    }
+  }
+
+  .culmen-data-table[data-folds] {
+    inline-size: 100%;
+
+    & > .culmen-data-table__scroll {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &::after {
+        content: "";
+        inline-size: 100vi;
+        max-inline-size: 100%;
+      }
     }
   }
 
@@ -62,9 +79,43 @@
     min-inline-size: 0;
   }
 
+  .culmen-data-table[data-narrow] > .culmen-data-table__toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--culmen-space-2);
+
+    & > .culmen-data-table__tools {
+      flex-basis: 100%;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    &:has(> .culmen-data-table__export) > .culmen-data-table__sort-by {
+      flex-basis: 100%;
+    }
+  }
+
   .culmen-data-table__columns,
   .culmen-data-table__export {
     flex: none;
+  }
+
+  .culmen-data-table__sort-by {
+    display: flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    gap: var(--culmen-space-2);
+    min-inline-size: 0;
+    color: var(--culmen-color-fg-muted);
+    font-size: var(--culmen-font-size-200);
+    white-space: nowrap;
+
+    & > .culmen-native-select {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+    }
   }
 
   .culmen-data-table__export-status {
@@ -197,6 +248,85 @@
   .culmen-data-table__branch-content {
     flex: 1;
     min-inline-size: 0;
+  }
+
+  .culmen-data-table[data-narrow] > .culmen-data-table__scroll > .culmen-data-table__table {
+    --data-table-leading: 0;
+
+    .culmen-data-table[data-selectable] > * > &,
+    &:has(> .culmen-table__head > * > .culmen-data-table__expand-column) {
+      --data-table-leading: 1;
+    }
+
+    .culmen-data-table[data-selectable]
+      > *
+      > &:has(> .culmen-table__head > * > .culmen-data-table__expand-column) {
+      --data-table-leading: 2;
+    }
+  }
+
+  .culmen-data-table__folded {
+    & > .culmen-table__cell {
+      padding-block-start: 0;
+      padding-inline-start: calc(
+        var(--data-table-leading) * (1.5rem + var(--culmen-table-cell-padding-inline)) +
+          var(--culmen-table-cell-padding-inline)
+      );
+    }
+
+    .culmen-table__foot > &.culmen-table__row {
+      border-block-start: none;
+    }
+  }
+
+  .culmen-table__row:has(+ .culmen-data-table__folded) {
+    border-block-end: none;
+  }
+
+  @media (hover: hover) {
+    .culmen-table__body > .culmen-table__row:has(+ .culmen-data-table__folded:hover),
+    .culmen-table__body > .culmen-table__row:hover + .culmen-data-table__folded {
+      background: var(--culmen-table-row-hover-bg);
+
+      &[data-selected] {
+        background: var(--culmen-table-row-selected-bg);
+      }
+    }
+  }
+
+  .culmen-description-list.culmen-data-table__fields {
+    --culmen-description-list-gap: var(--culmen-space-1);
+    --culmen-description-list-term-size: 6rem;
+    --culmen-description-list-column-size: 5rem;
+
+    font-size: inherit;
+
+    &[style*="--data-table-level"] {
+      padding-inline-start: calc(
+        (var(--data-table-level) - 1) * var(--culmen-data-table-indent) + 1.5rem +
+          var(--culmen-space-1)
+      );
+    }
+
+    & > * > .culmen-description-list__term:empty {
+      display: none;
+    }
+
+    & > [data-nowrap] > .culmen-description-list__details {
+      min-inline-size: auto;
+      white-space: nowrap;
+    }
+  }
+
+  .culmen-data-table[data-narrow]
+    .culmen-data-table__table
+    > .culmen-table__body
+    > .culmen-table__row
+    > :nth-child(
+      1 of td:not(.culmen-data-table__expand-column, :has(> .culmen-data-table__select))
+    ) {
+    min-inline-size: 8rem;
+    overflow-wrap: anywhere;
   }
 
   .culmen-data-table__expand {

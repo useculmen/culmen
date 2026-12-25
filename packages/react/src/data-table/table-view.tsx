@@ -2,12 +2,13 @@
 
 import { announce, dataTableMessages } from "@culmen/core";
 import { changeFrom } from "@culmen/core/controls";
-import { columnValue, isRowChecked, openRows } from "@culmen/core/data-table";
+import { columnValue, isRowChecked, openRows, sortChoices } from "@culmen/core/data-table";
 import { columnsIcon } from "@culmen/icons";
 import {
   memo,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   type CSSProperties,
   type MouseEvent,
@@ -22,13 +23,17 @@ import { present } from "../present.ts";
 import { Skeleton } from "../skeleton/skeleton.tsx";
 import { useSpeaker } from "../speak.ts";
 import { Body, Caption, Cell, Foot, Head, Header, Root, Row } from "../table/table.tsx";
+import { mergeRefs } from "../refs.ts";
 import { sameProps } from "../use-kept.ts";
 import { ColumnHeader } from "./column-header.tsx";
 import { DataRow } from "./data-row.tsx";
 import { ExportControl } from "../export-control.tsx";
+import { FoldedRow } from "./folded-row.tsx";
+import { SortBy } from "./sort-by.tsx";
 import type { TableEngine, TableShown } from "./table-engine.ts";
 import type { DataTableColumnProps, DataTableOptions, DataTableProps } from "./types.ts";
 import { useColumnArrangement } from "./use-column-arrangement.ts";
+import { useNarrow } from "./use-narrow.ts";
 
 const KeptHeader = memo(ColumnHeader, sameProps);
 const KeptRow = memo(DataRow, sameProps) as typeof DataRow;
@@ -136,8 +141,13 @@ export function TableView<T extends object>({
   const isNested = props.getSubRows !== undefined;
   const hasDetailColumn = Boolean(rowDetail) && !isNested;
   const leading = (hasDetailColumn ? 1 : 0) + (selectable ? 1 : 0);
-  const arrangement = useColumnArrangement(shown, engine, leading);
-  const { columns, layout } = arrangement;
+  const root = useRef<HTMLDivElement>(null);
+  const { ref } = props;
+  const attach = useMemo(() => mergeRefs(root, ref), [ref]);
+  const folds = props.columns.some(({ essential }) => essential);
+  const isNarrow = useNarrow(root, folds);
+  const arrangement = useColumnArrangement(shown, engine, leading, isNarrow);
+  const { columns, folded, layout } = arrangement;
   const width = columns.length + leading;
 
   const hasTotal = ({ key, total: sum }: DataTableColumnProps<T>) =>
@@ -145,7 +155,8 @@ export function TableView<T extends object>({
   const totalOf = ({ key, total: sum }: DataTableColumnProps<T>) =>
     key in totals ? totals[key] : manual ? undefined : sum?.(shown.counted);
   const firstTotal = columns.findIndex(hasTotal);
-  const labelled = Math.max(firstTotal, 1);
+  const foldedTotals = folded.filter(hasTotal);
+  const labelled = firstTotal < 0 ? columns.length : Math.max(firstTotal, 1);
 
   const pageBox = useRef<HTMLInputElement>(null);
   const clear = useRef<HTMLButtonElement>(null);
@@ -193,7 +204,8 @@ export function TableView<T extends object>({
   const exportFormats =
     manual && !props.exportRows && !props.onExport ? [] : (props.exportFormats ?? []);
   const canExport = exportFormats.length > 0;
-  const hasToolbar = present(props.toolbar) || props.columnChoice || canExport;
+  const sortsByFold = folded.some(({ sortable }) => sortable);
+  const hasToolbar = present(props.toolbar) || props.columnChoice || canExport || sortsByFold;
 
   const pageSizes = [...new Set([...(props.pageSizes ?? []), shown.pageSize])].toSorted(
     (a, b) => a - b,
@@ -202,12 +214,21 @@ export function TableView<T extends object>({
   return (
     <div
       {...attributesOf(props)}
+      ref={attach}
       className={classes("culmen-data-table", props.className)}
+      data-folds={folds ? "" : undefined}
+      data-narrow={isNarrow ? "" : undefined}
       data-selectable={selectable ? "" : undefined}
     >
       {hasToolbar && (
         <div className="culmen-data-table__toolbar">
           <div className="culmen-data-table__tools">{props.toolbar}</div>
+          {sortsByFold && (
+            <SortBy
+              choice={sortChoices(arrangement.ordered, arrangement.visible, sort)}
+              onSort={engine.sortBy}
+            />
+          )}
           {props.columnChoice && (
             <>
               <button
@@ -228,7 +249,7 @@ export function TableView<T extends object>({
                   onClose={columnMenu.close}
                   label={t("dataTable.columns")}
                   columns={arrangement.ordered.filter(({ hideable }) => hideable !== false)}
-                  shown={columns.map(({ key }) => key)}
+                  shown={arrangement.visible.map(({ key }) => key)}
                   onShow={engine.showColumn}
                 />
               )}
@@ -240,7 +261,9 @@ export function TableView<T extends object>({
               formats={exportFormats}
               selected={selectedCount || null}
               limit={props.exportLimit}
-              request={(format, wanted) => engine.requestExport(format, wanted, columns)}
+              request={(format, wanted) =>
+                engine.requestExport(format, wanted, arrangement.visible)
+              }
               table={engine.exportTable}
               onExport={engine.askExport}
               say={engine.say}
@@ -306,7 +329,7 @@ export function TableView<T extends object>({
                   direction={sort?.key === key ? sort.direction : undefined}
                   hasTools={columnMove || columnResize}
                   canMove={columnMove && movable !== false}
-                  canResize={columnResize && resizable !== false}
+                  canResize={arrangement.canResize && resizable !== false}
                   mark={arrangement.markOf(key)}
                   isResizing={arrangement.isResizing(key)}
                   items={arrangement.itemsOf(key)}
@@ -341,6 +364,7 @@ export function TableView<T extends object>({
                   labelKey={props.columns[0]!.key}
                   width={width}
                   columns={columns}
+                  folded={folded}
                   rowLabel={props.rowLabel}
                   rowDetail={rowDetail}
                   rowExpandable={props.rowExpandable}
@@ -373,7 +397,7 @@ export function TableView<T extends object>({
                 ))}
             </Body>
           ))}
-          {firstTotal >= 0 && rows.length > 0 && (
+          {(firstTotal >= 0 || foldedTotals.length > 0) && rows.length > 0 && (
             <Foot>
               <Row className="culmen-data-table__totals">
                 <Header scope="row" colSpan={leading + labelled}>
@@ -391,6 +415,18 @@ export function TableView<T extends object>({
                   </Cell>
                 ))}
               </Row>
+              {foldedTotals.length > 0 && (
+                <FoldedRow
+                  className="culmen-data-table__totals"
+                  width={width}
+                  fields={foldedTotals.map((column) => ({
+                    key: column.key,
+                    header: column.header,
+                    nowrap: column.nowrap,
+                    content: totalOf(column),
+                  }))}
+                />
+              )}
             </Foot>
           )}
         </Root>

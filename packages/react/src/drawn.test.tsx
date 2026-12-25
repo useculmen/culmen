@@ -281,6 +281,25 @@ test("DataTable draws only the row that changes or that a person selects", async
   expect(timesDrawn(selected, "DataRow")).toEqual([1]);
 });
 
+test("DataTable draws each row once when its columns fold, and one when a person selects it", async () => {
+  host.style.inlineSize = "48rem";
+  const columns: typeof orderColumns = [...orderColumns, { key: "id", header: "Order" }];
+  const folding = columns.map((column) => ({ ...column, essential: column.key === "name" }));
+  const set = await show(orders(), (data) => (
+    <DataTable caption="Orders" data={data} columns={folding} getRowId={keyOf} selectable />
+  ));
+  const folded = await componentsDrawn(() => {
+    host.style.inlineSize = "22rem";
+  });
+  expect(host.querySelectorAll(".culmen-data-table__folded")).toHaveLength(10);
+  expect(timesDrawn(folded, "DataRow", "FoldedRow")).toEqual([10, 10]);
+  expect(timesDrawn(await set(orders()), "DataRow", "FoldedRow")).toEqual([0, 0]);
+  const selected = await componentsDrawn(() =>
+    host.querySelector<HTMLElement>('tbody input[type="checkbox"]')!.click(),
+  );
+  expect(timesDrawn(selected, "DataRow", "FoldedRow")).toEqual([1, 1]);
+});
+
 test("MessageFeed draws only the message that arrives or streams", async () => {
   const set = await show(messages, (items) => (
     <MessageFeed aria-label="Chat" items={items} itemKey={keyOf}>

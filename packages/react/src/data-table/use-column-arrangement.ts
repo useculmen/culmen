@@ -9,12 +9,16 @@ import {
   dragColumnHeader,
   dropSide,
   fitWidth,
+  foldColumns,
   headersAt,
+  keepColumnFocus,
+  keepsColumn,
   measuredWidth,
   moveColumn,
   orderColumns,
   orderOf,
   pressesHeader,
+  stepColumn,
   tableLayout,
   widthStep,
   widthsBefore,
@@ -51,17 +55,23 @@ export function useColumnArrangement<T extends object>(
   { props, order, widths, hidden }: TableShown<T>,
   engine: TableEngine<T>,
   leading: number,
+  isNarrow: boolean,
 ) {
   const { t } = useMessages(columnsMessages);
-  const { columnMove = false, columnResize = false } = props;
+  const { columnMove = false } = props;
+  const canResize = Boolean(props.columnResize) && !isNarrow;
   const [drag, setDrag] = useState<Drag | null>(null);
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
 
   const ordered = useMemo(() => orderColumns(props.columns, order), [props.columns, order]);
-  const columns = useMemo(
+  const visible = useMemo(
     () => ordered.filter(({ hideable, key }) => hideable === false || !hidden.includes(key)),
     [ordered, hidden],
+  );
+  const { kept: columns, folded } = useMemo(
+    () => (isNarrow ? foldColumns(visible) : { kept: visible, folded: [] }),
+    [visible, isNarrow],
   );
   const layoutOf = (sizes: ColumnWidths) => tableLayout(columns, sizes, leading);
   const placeOf = (key: string) => columns.findIndex((column) => column.key === key);
@@ -73,9 +83,12 @@ export function useColumnArrangement<T extends object>(
     if (!column) return;
     const details = changeFrom("item-press");
     if (action === "move-before" || action === "move-after") {
-      const next = moved(key, action === "move-before" ? at - 1 : at + 1);
-      if (next)
-        engine.orderColumns(next, details, columnMovedText(orderColumns(columns, next), key, t));
+      const step = action === "move-before" ? -1 : 1;
+      const next = stepColumn(visible, orderOf(ordered), key, step, isNarrow);
+      if (!next) return;
+      const refocus = keepColumnFocus(button.closest<HTMLElement>(".culmen-data-table")!);
+      engine.orderColumns(next, details, columnMovedText(orderColumns(visible, next), key, t));
+      if (!button.isConnected) refocus();
       return;
     }
     const from = measuredWidth(button.closest("th")!);
@@ -110,7 +123,8 @@ export function useColumnArrangement<T extends object>(
         stop.current = null;
         setDrag(null);
         const next = to === null ? undefined : moved(key, to);
-        if (next) engine.orderColumns(next, changeFrom("drag", event));
+        if (next && (!isNarrow || keepsColumn(visible, next, key)))
+          engine.orderColumns(next, changeFrom("drag", event));
       },
     });
   });
@@ -147,8 +161,11 @@ export function useColumnArrangement<T extends object>(
 
   return {
     ordered,
+    visible,
     columns,
-    layout: columnResize ? layoutOf(widths) : undefined,
+    folded,
+    canResize,
+    layout: canResize ? layoutOf(widths) : undefined,
     markOf: (key: string): HeaderMark =>
       drag?.kind !== "move"
         ? undefined
@@ -159,7 +176,11 @@ export function useColumnArrangement<T extends object>(
             : undefined,
     isResizing: (key: string) => drag?.kind === "resize" && drag.key === key,
     itemsOf: (key: string) =>
-      columnActions(columns, key, widths, { move: columnMove, resize: columnResize }),
+      columnActions(visible, key, widths, {
+        move: columnMove,
+        resize: canResize,
+        folds: isNarrow,
+      }),
     act,
     startMove,
     startResize,
