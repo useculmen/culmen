@@ -340,6 +340,10 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
     load: () =>
       Promise.all([import("@culmen/core/specs/accordion"), import("../accordion/accordion.tsx")]),
   },
+  Checklist: {
+    load: () =>
+      Promise.all([import("@culmen/core/specs/checklist"), import("../checklist/checklist.tsx")]),
+  },
   DescriptionList: {
     load: () =>
       Promise.all([

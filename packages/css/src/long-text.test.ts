@@ -28,6 +28,8 @@ const freeText = {
   card: ".culmen-card__title, .culmen-card__description",
   "change-review":
     ".culmen-change-review__title, .culmen-change-review__label, .culmen-change-review__before, .culmen-change-review__after, .culmen-change-review__note",
+  checklist:
+    ".culmen-checklist__title, .culmen-checklist__description, .culmen-checklist__label, .culmen-checklist__detail",
   checkbox: ".culmen-checkbox__label",
   "checkbox-group": ".culmen-checkbox-group__label, .culmen-checkbox__label",
   checkpoint: ".culmen-checkpoint__label",

@@ -66,6 +66,7 @@ export default defineSpec({
   doNotUseWhen: [
     "One control needs a short hint: use Tooltip",
     "One new part whose explanation can wait until the person asks: use Coachmark",
+    "Tasks that a person does over days: use Checklist",
     "The person has to finish steps in order: use Stepper",
     "The message matters after the first visit: use Alert",
   ],

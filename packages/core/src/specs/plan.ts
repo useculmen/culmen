@@ -39,6 +39,7 @@ export default defineSpec({
   ],
   doNotUseWhen: [
     "A form split into pages the person moves through: use Stepper",
+    "Tasks that a person does to set up an app: use Checklist",
     "A record of what already happened: use ActivityLog",
   ],
 });

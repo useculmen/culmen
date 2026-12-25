@@ -687,6 +687,10 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
   FlowWalkthrough: { "aria-label": "Trip", steps: [{ id: "a", title: "Seat" }] },
   Highlight: { text: "Seat 12A", query: "seat" },
   Timeline: { events: [{ id: "a", title: "Seat", time: "2026-10-14T09:00:00Z" }] },
+  Checklist: {
+    title: "Seat",
+    tasks: [{ id: "a", label: "Seat", status: "pending" }],
+  },
   Accordion: { items: [{ value: "a", label: "Seat", content: ["seat"] }] },
   DescriptionList: { items: [{ term: "Seat", details: "12A" }] },
   Empty: { title: "None", media: "seat" },
