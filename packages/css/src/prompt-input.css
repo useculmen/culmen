@@ -65,6 +65,15 @@
     gap: var(--culmen-space-1);
   }
 
+  .culmen-button.culmen-prompt-input__submit[aria-disabled="true"] {
+    --culmen-button-bg: var(--culmen-color-bg-hover);
+    --culmen-button-bg-hover: var(--culmen-color-bg-hover);
+    --culmen-button-fg: var(--culmen-color-fg-muted);
+    --culmen-button-border: transparent;
+
+    cursor: default;
+  }
+
   .culmen-prompt-input__attachments {
     flex-basis: 100%;
     min-inline-size: 0;

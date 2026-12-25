@@ -136,8 +136,8 @@ export function PromptInput({
   const optionId = (index: number) => `${id}-option-${index}`;
   const limits = { accept, maxSize: maxFileSize, maxFiles };
   const canAttach = attachable && !disabled;
-  const isQueueing =
-    streaming && onQueue !== undefined && (files.length > 0 || !isPromptEmpty([draft]));
+  const isFilled = files.length > 0 || !isPromptEmpty([draft]);
+  const isQueueing = streaming && onQueue !== undefined && isFilled;
 
   const write = (value: string, details: ChangeDetails) => {
     const control = field.current!;
@@ -402,6 +402,7 @@ export function PromptInput({
               ? (stopLabel ?? t("promptInput.stop"))
               : (submitLabel ?? t("promptInput.submit"))
           }
+          aria-disabled={streaming || isFilled ? undefined : "true"}
           disabled={disabled}
         />
       </div>
