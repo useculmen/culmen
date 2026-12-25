@@ -160,3 +160,26 @@ export const ScatterWithSizes: Story = {
   },
   parameters: { ready: ".culmen-chart__bubble" },
 };
+
+const cash = [
+  { step: "Start", amount: 120000, total: true },
+  { step: "Sales", amount: 84000 },
+  { step: "Services", amount: 21000 },
+  { step: "Refunds", amount: -12000 },
+  { step: "Payroll", amount: -96000 },
+  { step: "Rent", amount: -18000 },
+  { step: "End", total: true },
+];
+
+export const Waterfall: Story = {
+  args: {
+    "aria-label": "Cash in the third quarter",
+    kind: "waterfall",
+    data: cash,
+    x: "step",
+    xLabel: "Step",
+    series: [{ key: "amount", label: "Cash" }],
+    total: "total",
+  },
+  parameters: { ready: ".culmen-chart__bar" },
+};

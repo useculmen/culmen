@@ -20,6 +20,7 @@ export interface ChartProps extends ChartSpecProps {
   series: readonly ChartSeries[];
   bubble?: string | undefined;
   bubbleLabel?: string | undefined;
+  total?: string | undefined;
   targets?: readonly ChartTarget[] | undefined;
   onPointPress?: ((point: ChartPress, details: ChangeDetails) => void) | undefined;
   xLabel?: string | undefined;

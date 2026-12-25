@@ -29,6 +29,7 @@ export interface ChartContract extends SpecProps<typeof spec> {
   xLabel?: string;
   bubble?: string;
   bubbleLabel?: string;
+  total?: string;
   series?: readonly ChartSeries[];
   targets?: readonly ChartTarget[];
   onPointPress?: (
@@ -54,9 +55,9 @@ export function describeChart(render: Render, { scripted = true } = {}) {
     const host = document.createElement("main");
     host.style.cssText = "inline-size: 28rem; background: var(--culmen-color-bg-canvas)";
     document.body.append(host);
-    const round = ["pie", "donut", "radial"].includes(overrides.kind ?? "bar");
+    const isSingle = ["pie", "donut", "radial", "waterfall"].includes(overrides.kind ?? "bar");
     const props =
-      scripted && round ? { series: chartFixture.series.slice(0, 1), ...overrides } : overrides;
+      scripted && isSingle ? { series: chartFixture.series.slice(0, 1), ...overrides } : overrides;
     disposers.push(render(props, host));
     await settle();
     await settle();
@@ -316,6 +317,81 @@ export function describeChart(render: Render, { scripted = true } = {}) {
       expect(onPointPress).toHaveBeenCalledTimes(2);
       expect(onPointPress.mock.lastCall![0]).toEqual(point);
       expect(root.querySelectorAll(".culmen-chart__press")).toHaveLength(5);
+    });
+
+    const cash = {
+      kind: "waterfall",
+      data: [
+        { step: "Opening", amount: 100, sum: true },
+        { step: "Sales", amount: 50 },
+        { step: "Costs", amount: -80 },
+        { step: "Closing", sum: true },
+      ],
+      x: "step",
+      xLabel: "Step",
+      series: [{ key: "amount", label: "Cash" }],
+      total: "sum",
+    } as const;
+
+    const mountWaterfall = async (overrides: Partial<ChartContract> = {}) => {
+      const root = await mount({ ...cash, ...overrides });
+      await expect.poll(() => all(root, "bar").length).toBe(4);
+      return root;
+    };
+
+    test("draws a waterfall chart with signs and a running total, and passes axe", async () => {
+      const root = await mountWaterfall();
+      await expectNoAxeViolations();
+      const bars = all(root, "bar");
+      expect(bars.map((bar) => bar.dataset.tone)).toEqual(["total", "up", "down", "total"]);
+      const [opening, sales, costs] = bars.map((bar) => bar.getBoundingClientRect());
+      expect(sales!.bottom).toBeCloseTo(opening!.top, 0);
+      expect(costs!.top).toBeCloseTo(sales!.top, 0);
+      expect(all(root, "link")).toHaveLength(3);
+      expect(part(root, "plot")!.getAttribute("aria-label")).toBe(
+        "Waterfall chart of Cash, Opening to Closing.",
+      );
+      const cells = [...root.querySelectorAll("tr")].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      );
+      expect(cells).toEqual([
+        ["Step", "Cash", "Running total"],
+        ["Opening", "100", "100"],
+        ["Sales", "+50", "150"],
+        ["Costs", "−80", "70"],
+        ["Closing", "70", "70"],
+      ]);
+    });
+
+    test("names increases, decreases and totals in the legend, and each looks different without color", async () => {
+      const root = await mountWaterfall();
+      const names = () => [...part(root, "legend")!.children].map((item) => item.textContent);
+      expect(names()).toEqual(["Increase", "Decrease", "Total"]);
+      const [, up, down] = all(root, "bar").map((bar) => getComputedStyle(bar));
+      expect(up!.fillOpacity).toBe("1");
+      expect(Number(down!.fillOpacity)).toBeLessThan(0.5);
+      const colors = new Set(all(root, "bar").map((bar) => getComputedStyle(bar).fill));
+      expect(colors.size).toBe(3);
+    });
+
+    test("reads a waterfall chart with the keys and presses a bar, a total and a value", async () => {
+      const onPointPress = vi.fn();
+      const root = await mountWaterfall({ onPointPress });
+      part(root, "plot")!.focus();
+      await userEvent.keyboard("{Home}{ArrowRight}{ArrowRight}{ArrowDown}");
+      await settle();
+      expect(part(root, "status")!.textContent).toBe("Costs: Cash −80, Running total 70");
+      expect(part(root, "tooltip")!.textContent).toBe("CostsCash−80Running total70");
+      expect(all(root, "bar")[2]!.hasAttribute("data-active")).toBe(true);
+      await userEvent.keyboard("{End}{Enter}");
+      expect(onPointPress.mock.lastCall![0]).toEqual({
+        index: 3,
+        row: cash.data[3],
+        series: "amount",
+      });
+      await userEvent.click(all(root, "bar")[1]!);
+      expect(onPointPress.mock.lastCall![0]).toMatchObject({ index: 1 });
+      expect(root.querySelectorAll(".culmen-chart__press")).toHaveLength(4);
     });
 
     test("presses the point under the pointer", async () => {

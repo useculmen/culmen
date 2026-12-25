@@ -6,6 +6,7 @@ import {
   type ChartCategory,
   type ChartSpot,
   type ChartTableRow,
+  type ChartTone,
 } from "@culmen/core/chart";
 import {
   memo,
@@ -28,6 +29,7 @@ export type ChartReport = (row: number, series: string, event: Event) => void;
 export interface ChartLegendEntry {
   label: string;
   slot: number;
+  tone?: ChartTone;
 }
 
 export interface ChartMarks {
@@ -181,11 +183,12 @@ function Plot({
             style={{ insetInlineStart: current.x, insetBlockStart: current.y }}
           >
             <div className="culmen-chart__tooltip-label">{current.label}</div>
-            {current.values.map(({ slot, label, text }, index) => (
+            {current.values.map(({ slot, label, text, tone }, index) => (
               <div
                 key={index}
                 className="culmen-chart__tooltip-row"
                 data-series={slot || undefined}
+                data-tone={tone}
                 data-line={lines.includes(slot) ? "" : undefined}
                 data-active={isAimed(slot) && current.values.length > 1 ? "" : undefined}
               >
@@ -332,6 +335,7 @@ export function ChartFrame({
                 key={index}
                 className="culmen-chart__legend-item"
                 data-series={entry.slot}
+                data-tone={entry.tone}
                 data-line={lines.includes(entry.slot) ? "" : undefined}
               >
                 {entry.label}

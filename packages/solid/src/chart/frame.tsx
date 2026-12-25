@@ -5,6 +5,7 @@ import {
   type ChartCategory,
   type ChartSpot,
   type ChartTableRow,
+  type ChartTone,
 } from "@culmen/core/chart";
 import { chartMessages } from "@culmen/core";
 import { useMessages } from "../locale/locale.tsx";
@@ -13,6 +14,7 @@ import { createSpeaker } from "../speaker.ts";
 export interface ChartLegendEntry {
   label: string;
   slot: number;
+  tone?: ChartTone;
 }
 
 export interface ChartMarks {
@@ -183,6 +185,7 @@ export function ChartFrame(props: FrameProps) {
                   <div
                     class="culmen-chart__tooltip-row"
                     data-series={value().slot || undefined}
+                    data-tone={value().tone}
                     data-line={lineMark(value().slot)}
                     data-active={
                       isAimed(value().slot) && category().values.length > 1 ? "" : undefined
@@ -204,6 +207,7 @@ export function ChartFrame(props: FrameProps) {
               <li
                 class="culmen-chart__legend-item"
                 data-series={entry().slot}
+                data-tone={entry().tone}
                 data-line={lineMark(entry().slot)}
               >
                 {entry().label}

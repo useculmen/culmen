@@ -176,7 +176,7 @@ const scatter = async (options: Partial<ChartOptions> = {}) => {
 };
 
 test("loads code only for the kinds that need it, and shows their rows before", () => {
-  expect(chartKinds.filter((kind) => loadChartLayout(kind))).toEqual(["scatter"]);
+  expect(chartKinds.filter((kind) => loadChartLayout(kind))).toEqual(["scatter", "waterfall"]);
   const { width, series, rows, categories } = layoutOf("scatter");
   expect(width).toBe(0);
   expect(series).toEqual([]);
@@ -272,4 +272,72 @@ test("draws a scatter chart of one row, of none and with a target", async () => 
   const { targets, plot } = await scatter({ targets: [{ label: "Goal", value: 2000 }] });
   expect(targets[0]!.label).toBe("Goal 2K");
   expect(targets[0]!.position).toBeGreaterThanOrEqual(plot.top);
+});
+
+const waterfall = async (options: Partial<ChartOptions> = {}) => {
+  const layoutFor = await loadChartLayout("waterfall")!;
+  return layoutFor({
+    kind: "waterfall",
+    data: [
+      { step: "Start", amount: 0.1, sum: true },
+      { step: "Sales", amount: 0.2 },
+      { step: "Unknown" },
+      { step: "Costs", amount: -0.8 },
+      { step: "End", sum: true },
+    ],
+    x: "step",
+    series: [{ key: "amount", label: "Cash" }],
+    total: "sum",
+    totalLabel: "Balance",
+    width: 500,
+    height: 200,
+    format: String,
+    ...options,
+  });
+};
+
+test("starts each bar of a waterfall chart where the last one ended, also below 0", async () => {
+  const { series, rows, columns, links, baseline } = await waterfall();
+  expect(rows.map(({ values }) => values.map(({ text }) => text))).toEqual([
+    ["0.1", "0.1"],
+    ["+0.2", "0.3"],
+    ["", "0.3"],
+    ["−0.8", "-0.5"],
+    ["-0.5", "-0.5"],
+  ]);
+  expect(columns).toEqual(["Cash", "Balance"]);
+  const [start, sales, unknown, costs, end] = series[0]!.bars;
+  expect(start!.y + start!.height).toBeCloseTo(baseline);
+  expect(sales!.y + sales!.height).toBeCloseTo(start!.y);
+  expect(unknown!.height).toBe(0);
+  expect(costs!.y).toBeCloseTo(sales!.y);
+  expect(end!.y).toBeCloseTo(baseline);
+  expect(end!.y + end!.height).toBeCloseTo(costs!.y + costs!.height);
+  expect(links.map(({ y }) => y)).toEqual([start!.y, sales!.y, sales!.y, links[3]!.y]);
+  expect(links[2]!.x1).toBe(unknown!.x);
+});
+
+test("keeps every digit of a long running total of a waterfall chart", async () => {
+  const { rows } = await waterfall({
+    data: [
+      { step: "Start", amount: 1_234_567_890_123, sum: true },
+      { step: "Fee", amount: 0.45 },
+    ],
+  });
+  expect(rows[1]!.values[1]!.text).toBe("1234567890123.45");
+});
+
+test("leaves out labels of a waterfall chart that would touch, and draws one with no rows", async () => {
+  const narrow = await waterfall({ width: 200 });
+  expect(narrow.xTicks.length).toBeLessThan(5);
+  expect((await waterfall()).xTicks).toHaveLength(5);
+  expect((await waterfall({ data: [] })).categories).toEqual([]);
+});
+
+test("refuses a waterfall chart of two series", async () => {
+  const series = [
+    { key: "a", label: "A" },
+    { key: "b", label: "B" },
+  ];
+  await expect(waterfall({ series })).rejects.toThrow(RangeError);
 });

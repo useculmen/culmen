@@ -24,6 +24,7 @@ export const chartKinds = [
   "radar",
   "radial",
   "scatter",
+  "waterfall",
 ] as const;
 
 export type ChartKind = (typeof chartKinds)[number];
@@ -33,6 +34,8 @@ export const chartSlots = 6;
 export const chartMarks = ["area", "bar", "line"] as const;
 
 export type ChartMark = (typeof chartMarks)[number];
+
+export type ChartTone = "up" | "down" | "total";
 
 export type ChartAxis = "start" | "end";
 
@@ -60,6 +63,8 @@ export interface ChartOptions {
   series: readonly ChartSeries[];
   bubble?: string | undefined;
   bubbleLabel?: string | undefined;
+  total?: string | undefined;
+  totalLabel?: string | undefined;
   targets?: readonly ChartTarget[];
   stacked?: boolean;
   width: number;
@@ -73,6 +78,13 @@ export interface ChartBar {
   y: number;
   width: number;
   height: number;
+  tone?: ChartTone;
+}
+
+export interface ChartLink {
+  x1: number;
+  x2: number;
+  y: number;
 }
 
 export interface ChartPoint {
@@ -98,7 +110,14 @@ export interface ChartSeriesLayout extends ChartSeries {
 export interface ChartTableRow {
   row: number;
   label: string;
-  values: { key: string; label: string; slot: number; value: number; text: string }[];
+  values: {
+    key: string;
+    label: string;
+    slot: number;
+    value: number;
+    text: string;
+    tone?: ChartTone;
+  }[];
 }
 
 export interface ChartCategory extends ChartTableRow {
@@ -151,6 +170,7 @@ export interface ChartLayout {
   yTicks: ChartTick[];
   endTicks: ChartTick[];
   targets: ChartTargetLine[];
+  links: ChartLink[];
   series: ChartSeriesLayout[];
   categories: ChartCategory[];
   rows: ChartTableRow[];
@@ -316,6 +336,7 @@ const alignZero = (domains: readonly number[][]) => {
 
 const loadedLayouts: Partial<Record<ChartKind, () => Promise<ChartLayoutFor>>> = {
   scatter: () => import("./chart-scatter.ts").then(({ scatterLayout }) => scatterLayout),
+  waterfall: () => import("./chart-waterfall.ts").then(({ waterfallLayout }) => waterfallLayout),
 };
 
 export const loadChartLayout = (kind: ChartKind) => loadedLayouts[kind]?.();

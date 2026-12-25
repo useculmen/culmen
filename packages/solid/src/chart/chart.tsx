@@ -34,6 +34,7 @@ export interface ChartProps extends ChartSpecProps {
   series: readonly ChartSeries[];
   bubble?: string;
   bubbleLabel?: string;
+  total?: string;
   targets?: readonly ChartTarget[];
   onPointPress?: (point: ChartPress, details: ChangeDetails) => void;
   xLabel?: string;
@@ -41,6 +42,14 @@ export interface ChartProps extends ChartSpecProps {
   dataLabel?: string;
   class?: string;
 }
+
+const tones = ["up", "down", "total"] as const;
+
+const toneLabels = {
+  up: "chart.increase",
+  down: "chart.decrease",
+  total: "chart.total",
+} as const;
 
 const lineSlots = (kind: ChartKind, { series }: ChartLayout) =>
   series.some(({ line }) => line === null) && series.some(({ line }) => line)
@@ -66,6 +75,8 @@ export function Chart(props: ChartProps) {
       series: props.series,
       bubble: props.bubble,
       bubbleLabel: props.bubbleLabel,
+      total: props.total,
+      totalLabel: t("chart.runningTotal"),
       targets: props.targets ?? [],
       stacked: props.stacked ?? false,
       width: plot.size().width,
@@ -103,6 +114,10 @@ export function Chart(props: ChartProps) {
   const lines = createMemo(() => lineSlots(kind(), layout()));
   const legend = () => {
     if (round()) return layout().slices;
+    if (kind() === "waterfall")
+      return tones
+        .filter((tone) => tone !== "total" || props.total !== undefined)
+        .map((tone) => ({ label: t(toneLabels[tone]), slot: 1, tone }));
     if (props.series.length < 2 && kind() !== "scatter") return [];
     const hasEndAxis = layout().endTicks.length > 0;
     return props.series.map(({ label, axis }, index) => ({
@@ -224,6 +239,17 @@ export function Chart(props: ChartProps) {
               />
             )}
           </Show>
+          <For each={layout().links} keyed={false}>
+            {(link) => (
+              <line
+                class="culmen-chart__link"
+                x1={link().x1}
+                x2={link().x2}
+                y1={link().y}
+                y2={link().y}
+              />
+            )}
+          </For>
           <For each={layout().series} keyed={false}>
             {(series) => (
               <g class="culmen-chart__series" data-series={series().slot}>
@@ -241,6 +267,7 @@ export function Chart(props: ChartProps) {
                     <path
                       class="culmen-chart__bar"
                       d={bar().path}
+                      data-tone={bar().tone}
                       data-active={isMarked(index, series().slot)}
                     />
                   )}

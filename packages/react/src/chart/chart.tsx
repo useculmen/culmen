@@ -21,6 +21,14 @@ import { useKept } from "../use-kept.ts";
 import { ChartFrame, usePlot, type ChartMarks, type ChartReport } from "./frame.tsx";
 import type { ChartKind, ChartProps } from "./types.ts";
 
+const tones = ["up", "down", "total"] as const;
+
+const toneLabels = {
+  up: "chart.increase",
+  down: "chart.decrease",
+  total: "chart.total",
+} as const;
+
 const lineSlots = (kind: ChartKind, { series }: ChartLayout) =>
   series.some(({ line }) => line === null) && series.some(({ line }) => line)
     ? series.filter((entry) => (entry.kind ?? kind) === "line").map(({ slot }) => slot)
@@ -104,8 +112,8 @@ const Trace = memo(function Trace({ area, line, dots, isCased }: TraceProps) {
   );
 });
 
-const drawBar = ({ path }: ChartBar, index: number, active?: "") => (
-  <path key={index} className="culmen-chart__bar" d={path} data-active={active} />
+const drawBar = ({ path, tone }: ChartBar, index: number, active?: "") => (
+  <path key={index} className="culmen-chart__bar" d={path} data-tone={tone} data-active={active} />
 );
 
 const Bars = memo(function Bars({
@@ -134,6 +142,12 @@ const Bubbles = memo(function Bubbles({
   const resting = useMemo(() => bubbles.map((bubble, at) => drawBubble(bubble, at)), [bubbles]);
   const at = bubbles.findIndex(({ index }) => index === active);
   return at < 0 ? resting : resting.with(at, drawBubble(bubbles[at]!, at, ""));
+});
+
+const Links = memo(function Links({ links }: Pick<ChartLayout, "links">) {
+  return links.map(({ x1, x2, y }, index) => (
+    <line key={index} className="culmen-chart__link" x1={x1} x2={x2} y1={y} y2={y} />
+  ));
 });
 
 const Targets = memo(function Targets({ targets, plot }: Pick<ChartLayout, "targets" | "plot">) {
@@ -168,6 +182,7 @@ const drawMarks = (
           y2={layout.plot.bottom}
         />
       )}
+      <Links links={layout.links} />
       {series.map(({ slot, area, line, dots, bars, bubbles, points }, index) => (
         <g key={index} className="culmen-chart__series" data-series={slot}>
           <Trace area={area} line={line} dots={dots} isCased={lines.includes(slot)} />
@@ -237,6 +252,7 @@ export function Chart({
   series,
   bubble,
   bubbleLabel,
+  total,
   targets,
   onPointPress,
   xLabel = x,
@@ -256,6 +272,8 @@ export function Chart({
     series,
     bubble,
     bubbleLabel,
+    total,
+    totalLabel: t("chart.runningTotal"),
     targets: targets ?? [],
     stacked,
     ...plot.size,
@@ -280,6 +298,9 @@ export function Chart({
   }, []);
 
   const round = isRoundChart(kind);
+  const changes = tones
+    .filter((tone) => tone !== "total" || total !== undefined)
+    .map((tone) => ({ label: t(toneLabels[tone]), slot: 1, tone }));
   const names = series.map((entry, index) => ({
     label:
       entry.axis === "end" && layout.endTicks.length > 0
@@ -287,6 +308,9 @@ export function Chart({
         : entry.label,
     slot: index + 1,
   }));
+
+  const named = names.length > 1 || kind === "scatter" ? names : [];
+  const legend = round ? layout.slices : kind === "waterfall" ? changes : named;
 
   return (
     <ChartFrame
@@ -303,7 +327,7 @@ export function Chart({
       rows={layout.rows}
       rowLabel={xLabel}
       columns={layout.columns}
-      legend={round ? layout.slices : names.length > 1 || kind === "scatter" ? names : []}
+      legend={legend}
       lines={lines}
       dataLabel={dataLabel}
       locate={(left, top) => chartSpot(layout, left, top)}

@@ -43,7 +43,7 @@ export const barPath = (
 };
 
 const labelHeight = 16;
-const characterWidth = 7;
+export const characterWidth = 7;
 
 const marksUnder = (
   series: readonly ChartSeriesLayout[],
@@ -145,6 +145,7 @@ export const plainLayout = (
     yTicks: [],
     endTicks: [],
     targets: [],
+    links: [],
     series: [],
     categories: [],
     rows,
