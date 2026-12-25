@@ -1,15 +1,15 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import type { ComponentSpec } from "@culmen/core";
+import { frameworks, loadApis, partsOf, type Api, type Framework, type Part } from "./api.ts";
 
-export const frameworks = ["solid", "react"] as const;
-
-export type Framework = (typeof frameworks)[number];
+export { frameworks, type Framework };
 
 export interface Entry {
   id: string;
   spec: ComponentSpec;
   examples: { solid: string; react?: string };
+  api: Partial<Record<Framework, readonly Part[]>>;
 }
 
 export const exampleFile = (id: string, framework: Framework) =>
@@ -29,7 +29,8 @@ const readExample = async (id: string, framework: Framework) =>
 export const inFramework = (catalog: readonly Entry[], framework: Framework) =>
   catalog.filter(({ examples }) => examples[framework] !== undefined);
 
-export const loadCatalog = async (): Promise<Entry[]> => {
+export const loadCatalog = async (given?: Partial<Record<Framework, Api>>): Promise<Entry[]> => {
+  const apis = given ?? (await loadApis());
   const sample = new URL(import.meta.resolve("@culmen/core/specs/button"));
   const extension = sample.pathname.endsWith(".ts") ? ".ts" : ".js";
   const ids = (await readdir(new URL(".", sample)))
@@ -42,13 +43,21 @@ export const loadCatalog = async (): Promise<Entry[]> => {
         readExample(id, "solid"),
         existsSync(exampleFile(id, "react")) ? readExample(id, "react") : undefined,
       ]);
-      return { id, spec: module.default, examples: { solid, ...(react && { react }) } };
+      return {
+        id,
+        spec: module.default,
+        examples: { solid, ...(react && { react }) },
+        api: Object.fromEntries(
+          Object.entries(apis).map(([framework, api]) => [framework, partsOf(api, id)]),
+        ),
+      };
     }),
   );
 };
 
 export const find = (catalog: readonly Entry[], name: string) => {
   const key = name
+    .replace(/\..*$/, "")
     .trim()
     .toLowerCase()
     .replaceAll(/[\s_]+/g, "-");

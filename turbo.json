@@ -17,7 +17,35 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.test.*",
-        "$TURBO_ROOT$/packages/{solid,react}/src/*/example.tsx"
+        "$TURBO_ROOT$/packages/{solid,react}/tsconfig.build.json",
+        "$TURBO_ROOT$/packages/{solid,react}/src/**/*.{ts,tsx}",
+        "!$TURBO_ROOT$/packages/{solid,react}/src/**/*.{test,stories,test-d}.*"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "@culmen/solid#build": {
+      "dependsOn": ["@culmen/core#build", "@culmen/css#build", "@culmen/icons#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/mcp/scripts/*.ts",
+        "$TURBO_ROOT$/packages/mcp/src/{api,catalog}.ts",
+        "!**/*.test.*",
+        "!**/*.stories.*",
+        "!**/__screenshots__/**",
+        "!.storybook/**"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "@culmen/react#build": {
+      "dependsOn": ["@culmen/core#build", "@culmen/css#build", "@culmen/icons#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/mcp/scripts/*.ts",
+        "$TURBO_ROOT$/packages/mcp/src/{api,catalog}.ts",
+        "!**/*.test.*",
+        "!**/*.stories.*",
+        "!**/__screenshots__/**",
+        "!.storybook/**"
       ],
       "outputs": ["dist/**"]
     },

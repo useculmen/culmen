@@ -36,7 +36,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && vite build",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node ../mcp/scripts/doc-comments.ts && vite build",
     "prepack": "pnpm build && node ../mcp/scripts/agent-files.ts",
     "postpack": "node ../mcp/scripts/agent-files.ts --clean",
     "storybook": "storybook dev --port 6006",

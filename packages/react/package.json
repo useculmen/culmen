@@ -34,7 +34,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node build.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node ../mcp/scripts/doc-comments.ts && node build.ts",
     "prepack": "pnpm build && node ../mcp/scripts/agent-files.ts",
     "postpack": "node ../mcp/scripts/agent-files.ts --clean",
     "storybook": "storybook dev --port 6007",

@@ -87,6 +87,7 @@ export interface ComponentSpec {
   needsApp?: true;
   state?: Record<string, StateSpec>;
   actions?: Record<string, ActionSpec>;
+  other?: Record<string, string>;
   spoken?: Record<string, SpokenSpec>;
   references?: Partial<Record<Exclude<ReferenceKind, "surface">, ReferenceSpec>>;
   markup: Markup;
@@ -97,6 +98,8 @@ export interface ComponentSpec {
   searchWords?: readonly string[];
   useWhen: readonly string[];
   doNotUseWhen: readonly string[];
+  notInside?: readonly string[];
+  since?: string;
 }
 
 export const defineSpec = <const T extends ComponentSpec>(spec: T): T => spec;

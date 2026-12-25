@@ -26,6 +26,7 @@ export default defineSpec({
   props: {
     size: { type: ["md", "lg"], default: "md" },
   },
+  other: {},
   markup: {
     html: '<div class="culmen-${name}"></div>',
     slots: { children: ".culmen-${name}" },
@@ -171,5 +172,5 @@ for (const [file, content] of Object.entries(files)) {
 }
 
 console.log(
-  `\nNext: fill in summary, useWhen, doNotUseWhen and a11y.wcag in packages/core/src/specs/${name}.ts.\npnpm check fails until the spec is complete.`,
+  `\nNext: fill in summary, useWhen, doNotUseWhen and a11y.wcag in packages/core/src/specs/${name}.ts.\nGive every prop that props, data and state leave out a sentence in other.\npnpm check fails until the spec is complete.`,
 );
