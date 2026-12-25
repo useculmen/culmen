@@ -17,7 +17,7 @@
   }
 
   .culmen-checkbox-group__label {
-    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     margin-block-end: var(--culmen-checkbox-group-gap);
     padding: 0;
     font-size: var(--culmen-font-size-300);

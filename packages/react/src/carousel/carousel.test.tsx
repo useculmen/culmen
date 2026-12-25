@@ -89,8 +89,7 @@ test("follows a drag without a draw in React", async () => {
   await settled();
   pointer("pointerdown", 200);
   pointer("pointermove", 180);
-  await frame();
-  await frame();
+  await settled();
   draw.mockClear();
   const start = viewport().scrollLeft;
   for (let step = 1; step <= 20; step++) {

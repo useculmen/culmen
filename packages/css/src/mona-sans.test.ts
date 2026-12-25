@@ -31,6 +31,7 @@ test("downloads Mona Sans by default, and nothing when the tokens name another t
   expect(files()).toEqual([]);
 
   body.removeAttribute("style");
+  await expect.poll(files, { timeout: 5000 }).toEqual(["mona-sans"]);
   await settle();
   expect(files()).toEqual(["mona-sans"]);
 });
