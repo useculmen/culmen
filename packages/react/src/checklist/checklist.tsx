@@ -32,6 +32,8 @@ const Task = memo(
     isNext,
   }: Omit<ChecklistTask, "id"> & { actions: ReactNode; isNext: boolean }) => {
     const { t } = useMessages(checklistMessages);
+    const labelId = useId();
+    const hasActions = present(actions);
     const { icon, text } = checklistTaskLook({ status, disabled });
     return (
       <li
@@ -43,14 +45,20 @@ const Task = memo(
         <Icon className="culmen-checklist__marker" icon={icon} decorative />
         <div className="culmen-checklist__content">
           <div className="culmen-checklist__text">
-            <span className="culmen-checklist__label">{label}</span>
+            <span className="culmen-checklist__label" id={hasActions ? labelId : undefined}>
+              {label}
+            </span>
             <span className="culmen-checklist__status">{t(text)}</span>
             {optional && (
               <span className="culmen-checklist__optional">{t("checklist.optional")}</span>
             )}
             {present(description) && <div className="culmen-checklist__detail">{description}</div>}
           </div>
-          {present(actions) && <div className="culmen-checklist__actions">{actions}</div>}
+          {hasActions && (
+            <div className="culmen-checklist__actions" role="group" aria-labelledby={labelId}>
+              {actions}
+            </div>
+          )}
         </div>
       </li>
     );

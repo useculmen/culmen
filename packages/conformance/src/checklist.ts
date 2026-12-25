@@ -139,6 +139,14 @@ export function describeChecklist(render: Render, { scripted = true } = {}) {
       expect(mount().querySelector(".culmen-checklist__close")).toBeNull();
     });
 
+    test("names the actions after their task", () => {
+      const groups = mount({ withActions: true }).querySelectorAll(".culmen-checklist__actions");
+      expect([...groups].map((group) => group.getAttribute("role"))).toEqual(
+        Array(4).fill("group"),
+      );
+      expect(groups[1]).toHaveAccessibleName("Invite your team");
+    });
+
     test("puts the actions under the text where there is no room beside it", () => {
       const host = document.createElement("main");
       const tasks = [fixture.tasks[1]!];
