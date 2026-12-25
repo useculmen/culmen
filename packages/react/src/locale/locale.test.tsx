@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import type { ReactNode } from "react";
+import { Calendar } from "../calendar/calendar.tsx";
+import { DatePicker } from "../date-picker/date-picker.tsx";
 import { Dialog } from "../dialog/index.ts";
 import { Select } from "../select/select.tsx";
 import { mount } from "../story-support/mount.tsx";
@@ -51,4 +53,17 @@ test("a nested provider inherits the outer messages and locale", () => {
   );
   expect(dismiss()).toHaveAccessibleName("إغلاق");
   expect(document.querySelector(".culmen-select__value")!.textContent).toContain("١ أخرى");
+});
+
+test("a calendar and a date picker write dates for the locale of the app", () => {
+  show(
+    <LocaleProvider locale="de-DE">
+      <Calendar mode="single" defaultMonth="2026-10" />
+      <DatePicker label="Beginn" defaultValue="2026-10-09" />
+    </LocaleProvider>,
+  );
+  expect(document.querySelector(".culmen-calendar")!.textContent).toMatch(/Oktober 2026.*Mo.*Di/);
+  expect(document.querySelector<HTMLInputElement>(".culmen-date-picker__input")!.value).toBe(
+    "09.10.2026",
+  );
 });

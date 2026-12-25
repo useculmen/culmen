@@ -51,7 +51,7 @@ export function DateRangePicker({
   ...rest
 }: DateRangePickerProps) {
   const problem = useDateProblem(error, value === undefined ? defaultValue : value);
-  const { t } = useMessages(dateRangePickerMessages);
+  const { locale: appLocale, t } = useMessages(dateRangePickerMessages);
   return (
     <Field
       className={className}
@@ -71,7 +71,7 @@ export function DateRangePicker({
             startName,
             endName,
             ...(problem.isUnlimited ? {} : { min, max, minDays, maxDays }),
-            locale,
+            locale: locale ?? appLocale,
             weekStartsOn,
             today,
             defaultMonth,

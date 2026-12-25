@@ -4,6 +4,7 @@ import { attributeChange } from "@culmen/core";
 import { DatePicker as UiDatePicker, DatePickerInput } from "@ui-sdk/react/date-picker";
 import { defined } from "../defined.ts";
 import { Field } from "../field/field.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { useDateProblem } from "./date-problem.ts";
 import { CalendarPopup } from "./calendar-popup.tsx";
 import type { DatePickerProps } from "./types.ts";
@@ -38,6 +39,7 @@ export function DatePicker({
   onMonthChange,
   ...rest
 }: DatePickerProps) {
+  const { locale: appLocale } = useMessages({});
   const problem = useDateProblem(error, value === undefined ? defaultValue : value);
   return (
     <Field
@@ -57,7 +59,7 @@ export function DatePicker({
           {...defined({
             name,
             ...(problem.isUnlimited ? {} : { min, max }),
-            locale,
+            locale: locale ?? appLocale,
             weekStartsOn,
             today,
             defaultMonth,

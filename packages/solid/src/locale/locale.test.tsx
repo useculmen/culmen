@@ -1,7 +1,9 @@
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
+import { Calendar } from "../calendar/calendar.tsx";
 import { CodeBlock } from "../code-block/code-block.tsx";
+import { DatePicker } from "../date-picker/date-picker.tsx";
 import { Sources } from "../sources/sources.tsx";
 import { LocaleProvider } from "./locale.tsx";
 
@@ -73,4 +75,21 @@ test("strings follow the provider when its messages change", () => {
   setLabel("Copier");
   flush();
   expect(copyButton()).toBe("Copier");
+});
+
+test("a calendar and a date picker write dates for the locale of the app", () => {
+  dispose = render(
+    () => (
+      <LocaleProvider locale="de-DE">
+        <Calendar mode="single" defaultMonth="2026-10" />
+        <DatePicker label="Beginn" defaultValue="2026-10-09" />
+      </LocaleProvider>
+    ),
+    document.body,
+  );
+  flush();
+  expect(document.querySelector(".culmen-calendar")!.textContent).toMatch(/Oktober 2026.*Mo.*Di/);
+  expect(document.querySelector<HTMLInputElement>(".culmen-date-picker__input")!.value).toBe(
+    "09.10.2026",
+  );
 });

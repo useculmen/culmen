@@ -62,7 +62,11 @@ export interface DateRangePickerProps
 }
 
 export function DateRangePicker(props: DateRangePickerProps) {
-  const { t } = useMessages(dateRangePickerMessages);
+  const { locale: appLocale, t } = useMessages(dateRangePickerMessages);
+  const locale = () => {
+    const chosen = props.locale ?? appLocale();
+    return chosen === undefined ? {} : { locale: chosen };
+  };
   const merged = merge(
     { size: "md", required: false, disabled: false, invalid: false, months: 2 } as const,
     props,
@@ -122,7 +126,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           ...(merged.minDays === undefined ? {} : { minDays: merged.minDays }),
           ...(merged.maxDays === undefined ? {} : { maxDays: merged.maxDays }),
         }),
-    ...(merged.locale === undefined ? {} : { locale: merged.locale }),
+    ...locale(),
     ...(merged.weekStartsOn === undefined ? {} : { weekStartsOn: merged.weekStartsOn }),
     ...(merged.today === undefined ? {} : { today: merged.today }),
     ...(merged.defaultMonth === undefined ? {} : { defaultMonth: merged.defaultMonth }),

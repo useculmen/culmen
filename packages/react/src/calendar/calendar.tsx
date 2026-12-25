@@ -18,6 +18,7 @@ import {
 import { buttonLook } from "../button/look.ts";
 import { classes } from "../classes.ts";
 import { Icon } from "../icon/icon.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import type { CalendarProps } from "./types.ts";
 
 export function CalendarBody({ months, monthMenus }: { months: number; monthMenus: boolean }) {
@@ -65,13 +66,17 @@ export function Calendar({
   className,
   months = 1,
   monthMenus = false,
+  locale,
   onValueChange,
   onMonthChange,
   ...rest
 }: CalendarProps) {
+  const { locale: appLocale } = useMessages({});
+  const shown = locale ?? appLocale;
   return (
     <CalendarRoot
       {...rest}
+      {...(shown && { locale: shown })}
       months={months}
       onValueChange={(value, details) => onValueChange?.(value, attributeChange(details))}
       onMonthChange={(month, details) => onMonthChange?.(month, attributeChange(details))}

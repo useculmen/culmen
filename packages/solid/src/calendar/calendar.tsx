@@ -16,6 +16,7 @@ import {
 } from "@ui-sdk/solid/calendar";
 import { chevronLeftIcon, chevronRightIcon } from "@culmen/icons";
 import { Icon } from "../icon/icon.tsx";
+import { useMessages } from "../locale/locale.tsx";
 import { attributeChanges } from "../change.ts";
 
 export type CalendarMode = NonNullable<SpecProps<typeof spec>["mode"]>;
@@ -70,6 +71,11 @@ export function CalendarBody(props: { months: number; monthMenus: boolean }) {
 }
 
 export function Calendar(props: CalendarProps) {
+  const { locale: appLocale } = useMessages({});
+  const locale = () => {
+    const chosen = props.locale ?? appLocale();
+    return chosen === undefined ? {} : { locale: chosen };
+  };
   const merged = merge({ months: 1, monthMenus: false }, props);
   const rest = omit(
     attributeChanges(merged, "onValueChange", "onMonthChange"),
@@ -77,7 +83,7 @@ export function Calendar(props: CalendarProps) {
     "monthMenus",
   );
   return (
-    <CalendarRoot {...rest} class={["culmen-calendar", merged.class]}>
+    <CalendarRoot {...rest} {...locale()} class={["culmen-calendar", merged.class]}>
       <CalendarBody months={merged.months} monthMenus={merged.monthMenus} />
     </CalendarRoot>
   );
