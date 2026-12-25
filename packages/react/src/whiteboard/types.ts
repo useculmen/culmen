@@ -1,10 +1,14 @@
 import type { ChangeDetails, SpecProps } from "@culmen/core";
 import type {
+  WhiteboardArrows,
   WhiteboardColor,
+  WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
   WhiteboardItem,
+  WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
   WhiteboardText,
@@ -18,12 +22,16 @@ import type spec from "@culmen/core/specs/whiteboard";
 import type { ComponentProps } from "react";
 
 export type {
+  WhiteboardArrows,
   WhiteboardChangeDetails,
   WhiteboardColor,
+  WhiteboardConnector,
   WhiteboardContent,
+  WhiteboardEnd,
   WhiteboardForm,
   WhiteboardFrame,
   WhiteboardItem,
+  WhiteboardLine,
   WhiteboardNote,
   WhiteboardShape,
   WhiteboardText,

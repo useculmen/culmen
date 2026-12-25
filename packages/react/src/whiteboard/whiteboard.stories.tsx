@@ -1,5 +1,5 @@
 import "@culmen/css/whiteboard.css";
-import { launchBoard } from "@culmen/conformance/samples/whiteboard";
+import { launchBoard, signUpBoard } from "@culmen/conformance/samples/whiteboard";
 import spec from "@culmen/core/specs/whiteboard";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Whiteboard } from "./whiteboard.tsx";
@@ -28,4 +28,12 @@ export const ReadOnly: Story = { args: { readOnly: true } };
 
 export const StartEmpty: Story = {
   args: { defaultBoard: { version: 1, objects: [] } },
+};
+
+export const WithConnectors: Story = {
+  args: {
+    "aria-label": "Sign-up flow",
+    defaultBoard: signUpBoard,
+    defaultSelection: ["known-form"],
+  },
 };

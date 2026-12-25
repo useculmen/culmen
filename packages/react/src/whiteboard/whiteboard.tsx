@@ -86,7 +86,7 @@ export function Whiteboard({
     defaultTool,
     onToolChange: (next, details) => onToolChange?.(next, attributeChange(details)),
     onMenu: ({ clientX: x, clientY: y }) => openMenu({ x, y }, "popup"),
-    label: (item) => itemLabel(item, t),
+    label: (item, itemOf) => itemLabel(item, t, itemOf),
     message: (said) => {
       if (said.type === "placing")
         return t("whiteboard.placing", { tool: t(whiteboardToolNames[said.tool]) });
@@ -135,6 +135,13 @@ export function Whiteboard({
             keyed={{}}
             as="path"
             className="culmen-whiteboard__guide"
+          />
+          <Part
+            of={handle}
+            slot="newLine"
+            keyed={{}}
+            as="path"
+            className="culmen-whiteboard__new-line"
           />
         </svg>
         <Part of={handle} slot="new" keyed={{}} as="div" className="culmen-whiteboard__new" />
