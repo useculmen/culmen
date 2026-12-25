@@ -16,6 +16,7 @@ export default defineSpec({
   name: "Question",
   category: "agents",
   status: "beta",
+  since: "0.3",
   summary:
     "Lets an agent stop and ask the person to choose between a few options before it carries on.",
   behavior: [

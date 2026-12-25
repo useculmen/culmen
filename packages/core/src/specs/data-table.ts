@@ -4,6 +4,7 @@ export default defineSpec({
   name: "DataTable",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "A Table with sortable columns, filters, groups, nested rows, row selection and pages, driven by TanStack Table's core and announced to screen readers. People can choose, move and resize the columns, and selected rows can have actions.",
   behavior: [

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Captions",
   category: "conversation",
   status: "beta",
+  since: "0.6",
   summary:
     "Shows the newest words of a spoken conversation in large text: what the person said and what the agent is saying.",
   behavior: [

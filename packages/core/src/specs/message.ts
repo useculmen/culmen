@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Message",
   category: "conversation",
   status: "beta",
+  since: "0.1",
   summary: "One message in a conversation, from the person who reads it, an agent or someone else.",
   behavior: [
     "The author is always named for assistive technology. It shows on the page when the message is from `person`, which stands for anyone in a chat between several people, agents included.",

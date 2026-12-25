@@ -6,6 +6,7 @@ export default defineSpec({
   name: "InlineEdit",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Text that turns into a field where it stands, such as a project name in a heading, and saves with Enter or on leaving the field.",
   behavior: [

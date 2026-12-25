@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ScopeSwitcher",
   category: "navigation",
   status: "beta",
+  since: "0.5",
   summary:
     "A button that shows the organization, team, project or workspace a person is in, and opens a list to switch to another. Use one for each level.",
   behavior: [

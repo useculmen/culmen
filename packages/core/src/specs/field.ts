@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Field",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary:
     "Gives one form control a visible label, help text and an error message, tied to the control by id.",
   behavior: [

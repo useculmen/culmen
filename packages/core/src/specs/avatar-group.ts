@@ -7,6 +7,7 @@ export default defineSpec({
   name: "AvatarGroup",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Overlapping avatars of the people who share something, such as the members of a channel, with a count of the rest.",
   parts: {

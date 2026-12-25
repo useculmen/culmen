@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LiveRegion",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "Announces a status message to screen readers when its text changes, without moving focus.",
   behavior: [

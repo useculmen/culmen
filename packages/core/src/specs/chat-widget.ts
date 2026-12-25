@@ -10,6 +10,7 @@ export default defineSpec({
   name: "ChatWidget",
   category: "conversation",
   status: "beta",
+  since: "0.7",
   summary:
     "Keeps a chat one press away on every page: a round button in the bottom corner opens a panel that can grow, dock to the side of the page or shrink back to its button.",
   behavior: [

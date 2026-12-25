@@ -11,6 +11,7 @@ export default defineSpec({
   name: "Timeline",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "The dated events of one record, such as an order or a contract, in a list grouped by day or month.",
   behavior: [

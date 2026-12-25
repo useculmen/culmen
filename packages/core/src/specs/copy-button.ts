@@ -5,6 +5,7 @@ export default defineSpec({
   name: "CopyButton",
   category: "actions",
   status: "beta",
+  since: "0.7",
   summary:
     "A button that puts a text on the clipboard, turns its icon to a check once copied, and says so when the browser refuses.",
   behavior: [

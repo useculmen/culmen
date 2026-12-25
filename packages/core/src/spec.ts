@@ -78,6 +78,7 @@ export interface ComponentSpec {
   name: string;
   category: Category;
   status: Status;
+  since: `${number}.${number}`;
   summary: string;
   behavior?: readonly string[];
   exports?: readonly [string, ...string[]];
@@ -99,7 +100,6 @@ export interface ComponentSpec {
   useWhen: readonly string[];
   doNotUseWhen: readonly string[];
   notInside?: readonly string[];
-  since?: string;
 }
 
 export const defineSpec = <const T extends ComponentSpec>(spec: T): T => spec;

@@ -5,6 +5,7 @@ export default defineSpec({
   name: "AgentStatus",
   category: "agents",
   status: "beta",
+  since: "0.3",
   summary:
     "Says in a few words what an agent is doing right now, with an icon for the status, and announces each change.",
   behavior: [

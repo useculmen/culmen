@@ -4,6 +4,7 @@ export default defineSpec({
   name: "EmojiPicker",
   category: "forms",
   status: "beta",
+  since: "0.5",
   summary:
     "A small button that opens a searchable grid of emoji, with skin tones, the emoji used recently and the app's own.",
   behavior: [

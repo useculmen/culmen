@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VoiceSession",
   category: "conversation",
   status: "beta",
+  since: "0.6",
   summary:
     "A live spoken conversation with an agent: one button starts and ends it, and captions show the words as they are heard.",
   behavior: [

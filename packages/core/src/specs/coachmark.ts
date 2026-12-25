@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Coachmark",
   category: "overlays",
   status: "beta",
+  since: "0.7",
   summary:
     "A small dot on a part of the screen that is new. Pressing the dot opens a short card about the part, and the dot goes away once the card closes.",
   behavior: [

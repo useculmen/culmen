@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Item",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "One row that pairs media with a title, a description and trailing actions, such as a file, a member or a setting in a list.",
   behavior: [

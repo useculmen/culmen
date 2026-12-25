@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Dialog",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Opens a focused task above the page, keeps focus inside it while it is open and returns focus to the trigger when it closes.",
   behavior: [

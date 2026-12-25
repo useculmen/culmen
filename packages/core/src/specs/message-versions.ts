@@ -7,6 +7,7 @@ export default defineSpec({
   name: "MessageVersions",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "Steps between the versions of a message: the responses an agent gave to the same prompt, or the edits of a prompt. Shows which version is on screen and how many there are.",
   parts: {

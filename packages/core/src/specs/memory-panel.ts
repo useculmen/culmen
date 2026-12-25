@@ -7,6 +7,7 @@ export default defineSpec({
   name: "MemoryPanel",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Lists what an agent remembers about a person or a project. The person can add to it, correct it, make the agent forget it, or stop it from remembering more.",
   behavior: [

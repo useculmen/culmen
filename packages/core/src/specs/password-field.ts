@@ -9,6 +9,7 @@ export default defineSpec({
   name: "PasswordField",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "A password input inside a Field, with a button that shows and hides what was typed. It hides the password again when the form is sent.",
   parts: {

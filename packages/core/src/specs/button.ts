@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Button",
   category: "actions",
   status: "beta",
+  since: "0.1",
   summary: "Triggers an action on the current page. Use Link for navigation.",
   parts: { root: { element: "button" }, label: { element: "span" }, icon: { element: "svg" } },
   props: {

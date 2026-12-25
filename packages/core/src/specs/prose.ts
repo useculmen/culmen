@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Prose",
   category: "foundations",
   status: "beta",
+  since: "0.6",
   summary:
     "Gives plain HTML, such as an article, a help page or release notes, Culmen's type, spacing and colors.",
   behavior: [

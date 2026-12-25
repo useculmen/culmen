@@ -7,6 +7,7 @@ export default defineSpec({
   name: "Sources",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "Lists the sources a response drew on under a short summary, each with the passage that supports the response when there is one.",
   behavior: [

@@ -26,6 +26,7 @@ export default defineSpec({
   name: "ArtifactPanel",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows what an agent made, such as a document, code, a picture or a page, beside the conversation, with its versions, its views and the app's own actions.",
   behavior: [

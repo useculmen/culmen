@@ -6,6 +6,7 @@ export default defineSpec({
   name: "IconButton",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary: "A square button that shows only an icon and always carries an accessible name.",
   parts: {
     root: { element: "button" },

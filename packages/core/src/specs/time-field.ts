@@ -12,6 +12,7 @@ export default defineSpec({
   name: "TimeField",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "A time of day inside a Field, entered one part at a time: hour, minute and, on a 12-hour clock, AM or PM. Digits fill a part and arrow keys step it.",
   parts: {

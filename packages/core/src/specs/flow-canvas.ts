@@ -103,6 +103,7 @@ export default defineSpec({
   name: "FlowCanvas",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Nodes and the links between them on a canvas that pans and zooms, such as the steps of a workflow. People add, connect and move nodes by dragging, with the keyboard or from a menu.",
   behavior: [

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Stack",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary: "Lays children out in one column or one row with an even gap from the space scale.",
   parts: { root: { element: "div" } },
   props: {

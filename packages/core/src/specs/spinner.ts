@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Spinner",
   category: "feedback",
   status: "beta",
+  since: "0.2",
   summary:
     "A turning ring that shows work in progress of unknown length, announced by its label as a status.",
   behavior: ["It stays invisible for the first 300 ms, so short waits show no flicker."],

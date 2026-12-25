@@ -14,6 +14,7 @@ export default defineSpec({
   name: "Attachments",
   category: "conversation",
   status: "beta",
+  since: "0.3",
   summary:
     "A list of files attached to a prompt, each with its kind, name, size and upload status and a remove button. It announces when an upload finishes or fails. Uploading is left to the app.",
   behavior: [

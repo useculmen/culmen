@@ -14,6 +14,7 @@ export default defineSpec({
   name: "RequestInbox",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Lists the approvals, questions and forms that wait for a person across all agent runs, and opens the next one when the open one is gone.",
   behavior: [

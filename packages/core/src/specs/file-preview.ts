@@ -4,6 +4,7 @@ export default defineSpec({
   name: "FilePreview",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A small square that shows the picture in an image file, or the file type icon of any other file, next to the file's name.",
   behavior: [

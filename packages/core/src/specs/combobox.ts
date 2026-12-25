@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Combobox",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A text input inside a Field that filters a list of options as the user types and picks one, or several shown as removable chips. The options can sit under group headings or come from a server search, and the user can create a missing one.",
   behavior: [

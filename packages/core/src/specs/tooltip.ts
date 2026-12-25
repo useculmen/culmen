@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Tooltip",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Names or describes a control in a few words of plain text, shown on hover and on keyboard focus.",
   parts: {

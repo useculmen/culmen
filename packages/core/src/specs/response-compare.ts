@@ -10,6 +10,7 @@ export default defineSpec({
   name: "ResponseCompare",
   category: "conversation",
   status: "beta",
+  since: "0.5",
   summary:
     "Shows several responses to one prompt side by side, and lets the person pick the one the chat goes on with. Where there is no room for two columns, it shows one response at a time.",
   behavior: [

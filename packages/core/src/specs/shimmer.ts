@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Shimmer",
   category: "feedback",
   status: "beta",
+  since: "0.3",
   summary:
     "Sweeps a highlight through a short line of text to show that an agent is still working on it.",
   parts: { root: { element: "span" } },

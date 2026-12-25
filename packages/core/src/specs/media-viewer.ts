@@ -4,6 +4,7 @@ export default defineSpec({
   name: "MediaViewer",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary: "Shows one image or video as large as its space allows, and steps through the others.",
   behavior: [
     "Put it in a Dialog to fill the screen, or in ArtifactPanel to look at a picture beside the chat.",

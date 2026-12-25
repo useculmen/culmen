@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Meter",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "A bar that shows a measurement within a known range, such as how much of a model's context window or a budget is used.",
   behavior: [

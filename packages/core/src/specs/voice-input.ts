@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VoiceInput",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "Lets a person speak instead of type: one button records, a second press hands the sound to the app, which turns it into text.",
   behavior: [

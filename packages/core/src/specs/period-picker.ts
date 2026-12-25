@@ -5,6 +5,7 @@ export default defineSpec({
   name: "PeriodPicker",
   category: "forms",
   status: "beta",
+  since: "0.7",
   summary:
     "A field for one month, quarter or year, which a person types or picks from a grid in a popover. Submits it as 2026-12, 2026-Q4 or 2026.",
   behavior: [

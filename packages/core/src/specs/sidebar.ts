@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Sidebar",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "The app's main navigation in a panel beside the page, which collapses off canvas or to icons, toggles with a shortcut and becomes a drawer when its provider is narrower than its breakpoint.",
   behavior: [

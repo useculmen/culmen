@@ -7,6 +7,7 @@ export default defineSpec({
   name: "CommandPalette",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "A modal search over the app's commands, opened by a keyboard shortcut, that ranks commands as the user types, opens pages of sub-commands and runs the chosen one.",
   behavior: [

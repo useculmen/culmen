@@ -6,6 +6,7 @@ export default defineSpec({
   name: "NumberField",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A number input inside a Field, with buttons and keys that step the value, formatting for the locale and limits.",
   behavior: [

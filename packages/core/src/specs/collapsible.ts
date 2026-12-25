@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Collapsible",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary: "One section whose trigger shows and hides its panel, closed until opened.",
   parts: {
     root: { element: "div" },

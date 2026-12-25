@@ -4,6 +4,7 @@ export default defineSpec({
   name: "MessageParts",
   category: "conversation",
   status: "beta",
+  since: "0.6",
   summary:
     "Everything one message holds, drawn from its data: text, reasoning, tool calls, files and sources. Put it inside a Message.",
   behavior: [

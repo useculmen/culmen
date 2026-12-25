@@ -10,6 +10,7 @@ export default defineSpec({
   name: "SegmentedBar",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "One bar split into up to six parts of a whole, with a list that names each part and gives its value, such as storage by file type.",
   parts: {

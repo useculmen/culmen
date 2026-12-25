@@ -15,6 +15,7 @@ export default defineSpec({
   name: "Heatmap",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "A table that colors each cell by its number in five steps, so a pattern across two sets of categories shows at a glance, such as calls by day and hour.",
   behavior: [

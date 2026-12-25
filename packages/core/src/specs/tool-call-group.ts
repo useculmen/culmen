@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ToolCallGroup",
   category: "agents",
   status: "beta",
+  since: "0.6",
   summary:
     "Several tool calls in a row, folded into one line that says how many steps there are, what runs now and what went wrong. Opening the line shows the calls.",
   behavior: [

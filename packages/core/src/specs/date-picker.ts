@@ -6,6 +6,7 @@ export default defineSpec({
   name: "DatePicker",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A date text input inside a Field, with a button that opens a Calendar in a popover. Reads a date typed in the page's language and submits it as an ISO date.",
   behavior: [

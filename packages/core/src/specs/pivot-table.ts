@@ -6,6 +6,7 @@ export default defineSpec({
   name: "PivotTable",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A table that summarizes many rows by the fields a person picks, with groups that open and close, subtotals and totals. People change what goes in rows, columns and values from menus.",
   behavior: [

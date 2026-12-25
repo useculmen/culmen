@@ -8,6 +8,7 @@ export default defineSpec({
   name: "ErrorSummary",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists every error in a form at the top of it after a failed submit. Each error links to its field, and the summary takes focus when it appears so the errors are read out.",
   behavior: [

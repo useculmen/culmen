@@ -5,6 +5,7 @@ export default defineSpec({
   name: "UndoDeadline",
   category: "agents",
   status: "beta",
+  since: "0.7",
   summary:
     "Says whether an action can still be undone and until when, with a button that undoes it. After the deadline it says since when it is too late.",
   behavior: [

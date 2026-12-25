@@ -5,6 +5,7 @@ export default defineSpec({
   name: "FilterBar",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "A row of fields that narrow a list. Each field opens an editor, and once it has a value it reads as a clause, such as Status is Todo or Done, with a button to remove it.",
   parts: {

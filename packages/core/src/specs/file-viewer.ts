@@ -4,6 +4,7 @@ export default defineSpec({
   name: "FileViewer",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "Shows what is in a file: Markdown, HTML, PDF, CSV, code, plain text, an image, a video or audio. Any other file gets a download link.",
   behavior: [

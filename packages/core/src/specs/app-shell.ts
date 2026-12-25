@@ -4,6 +4,7 @@ export default defineSpec({
   name: "AppShell",
   category: "layout",
   status: "beta",
+  since: "0.2",
   summary:
     "The frame of an app page: a skip link to the main content, a sticky banner header and the main landmark. Holds a Sidebar layout or a single column.",
   parts: {

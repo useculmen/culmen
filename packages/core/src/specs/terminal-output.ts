@@ -4,6 +4,7 @@ export default defineSpec({
   name: "TerminalOutput",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Shows a command an agent ran, whether it is running, done or failed, and what it printed, with terminal colors kept.",
   behavior: [

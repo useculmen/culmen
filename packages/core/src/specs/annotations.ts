@@ -24,6 +24,7 @@ export default defineSpec({
   name: "Annotations",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Puts the comments of people and agents beside a piece of content, marks the passages they are about, and lets the person comment on what they select.",
   behavior: [

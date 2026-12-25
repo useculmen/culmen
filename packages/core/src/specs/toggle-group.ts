@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ToggleGroup",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary:
     "Toggles that share one value, with one tab stop and arrow keys between them, such as text alignment or bold, italic and underline.",
   parts: {

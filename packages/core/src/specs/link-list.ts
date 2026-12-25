@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LinkList",
   category: "navigation",
   status: "beta",
+  since: "0.3",
   summary:
     "A list of rows that are links, one of which can be marked as the one now open, such as the issues, conversations or runs beside a detail pane.",
   parts: {

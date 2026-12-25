@@ -11,6 +11,7 @@ export default defineSpec({
   name: "RequestForm",
   category: "agents",
   status: "beta",
+  since: "0.6",
   summary: "Lets an agent stop and ask the person for several values at once before it carries on.",
   behavior: [
     "The agent describes each field by its type, and the form draws the control that fits. One choice shows as radio buttons up to six options, or when an option has a `detail`, and as a select otherwise. An optional choice also offers No answer.",

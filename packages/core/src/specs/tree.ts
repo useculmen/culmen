@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Tree",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "A hierarchy of items with branches that expand and collapse, with selection, optional checkboxes and full keyboard support.",
   parts: {

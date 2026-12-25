@@ -4,6 +4,7 @@ export default defineSpec({
   name: "VirtualList",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A scrolling list for thousands of rows of any height. It keeps only the rows near the view in the page, and more rows can load at either end without moving what the person reads.",
   behavior: [

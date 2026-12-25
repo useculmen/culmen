@@ -28,6 +28,7 @@ export default defineSpec({
   name: "RunTree",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows agent runs nested under the run that started them, with the status of each and how many requests wait for a person.",
   behavior: [

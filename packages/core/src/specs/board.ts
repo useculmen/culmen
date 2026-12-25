@@ -14,6 +14,7 @@ export default defineSpec({
   name: "Board",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Cards in columns, such as tasks by status. People move a card by dragging it, with the keyboard or from its menu.",
   behavior: [

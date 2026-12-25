@@ -4,6 +4,7 @@ export default defineSpec({
   name: "UsageBudget",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows how much of a budget agents have used, and says in words how much is left or how far over it they are.",
   behavior: [

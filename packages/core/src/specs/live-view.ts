@@ -8,6 +8,7 @@ export default defineSpec({
   name: "LiveView",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows the screen an agent works on, such as a browser or a desktop, while it works. The person can take over, and give it back.",
   behavior: [

@@ -6,6 +6,7 @@ export default defineSpec({
   name: "FileUpload",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "A file control inside a Field: a zone that takes dropped or pasted files, a button that opens the file picker and a list of the chosen files, each with a remove button.",
   behavior: [

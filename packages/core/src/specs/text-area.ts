@@ -6,6 +6,7 @@ export default defineSpec({
   name: "TextArea",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "A multi-line text input inside a Field, with its label, help text and error.",
   behavior: [
     "With grow, the field is as tall as its text, up to --culmen-text-area-max-height. Browsers without field-sizing keep the fixed height, and the person can drag it taller.",

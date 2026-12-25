@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Markdown",
   category: "data-display",
   status: "beta",
+  since: "0.1",
   summary:
     "Renders Markdown from an agent as it streams, re-parsing only the block still being written, with no raw HTML and only http and https links. It can draw math and diagrams.",
   behavior: [

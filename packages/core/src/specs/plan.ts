@@ -8,6 +8,7 @@ export default defineSpec({
   name: "Plan",
   category: "agents",
   status: "beta",
+  since: "0.2",
   summary:
     "Shows the steps an agent plans to take and how far it has got, so the person can follow along and step in early.",
   behavior: [

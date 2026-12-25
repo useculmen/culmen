@@ -9,6 +9,7 @@ export default defineSpec({
   name: "CheckboxGroup",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Picks any number of options from a short list of native checkboxes, with a group label, help text and an error message.",
   behavior: [

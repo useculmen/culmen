@@ -4,6 +4,7 @@ export default defineSpec({
   name: "McpAppFrame",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Shows an interface that an MCP server sends as HTML, an MCP App, in a sandbox, and carries messages between the app and the host.",
   behavior: [

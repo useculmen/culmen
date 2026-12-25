@@ -4,6 +4,7 @@ export default defineSpec({
   name: "DocumentEditor",
   category: "data-display",
   status: "beta",
+  since: "0.6",
   summary:
     "A rich text editor for a document whose value is Markdown. It shows the changes an agent wants to make inside the text, where a person keeps or undoes each one.",
   behavior: [

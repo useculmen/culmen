@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Suggestions",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "Offers short prompts the person can send with one click, such as follow-up questions after a response or starting points in an empty conversation.",
   behavior: [

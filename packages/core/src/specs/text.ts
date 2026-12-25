@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Text",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary: "Body text in the type scale, with a tone, a weight and optional truncation.",
   parts: { root: { element: "span" } },
   props: {

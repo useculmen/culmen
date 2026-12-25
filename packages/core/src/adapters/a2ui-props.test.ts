@@ -9,6 +9,7 @@ const spec = defineSpec({
   name: "Sample",
   category: "forms",
   status: "draft",
+  since: "0.1",
   summary: "A sample.",
   props: {
     size: { type: ["sm", "md"], default: "md" },

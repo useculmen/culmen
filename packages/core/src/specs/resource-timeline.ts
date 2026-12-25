@@ -5,6 +5,7 @@ export default defineSpec({
   name: "ResourceTimeline",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "People, rooms or machines as rows, with their bookings along the time. People move a booking to another time or row by dragging it, with the keyboard or in a form.",
   behavior: [

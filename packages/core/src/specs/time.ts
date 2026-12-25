@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Time",
   category: "data-display",
   status: "beta",
+  since: "0.7",
   summary:
     "A date or a time in the person's language and time zone, or how long ago it was, with the full form as its title.",
   behavior: [

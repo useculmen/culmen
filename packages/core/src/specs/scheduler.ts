@@ -5,6 +5,7 @@ export default defineSpec({
   name: "Scheduler",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A calendar of events by day, week or month. People move an event by dragging it, with the keyboard or in a form.",
   behavior: [

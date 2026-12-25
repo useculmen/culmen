@@ -7,6 +7,7 @@ export default defineSpec({
   name: "MessageActions",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "The row of small icon buttons under a message: copy it, ask for another response, rate it as helpful or not, and the app's own actions, such as edit, pin or read aloud.",
   behavior: [

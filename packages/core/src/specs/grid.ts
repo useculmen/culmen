@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Grid",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "Lays children out in equal columns, either a fixed count or as many as fit the space it is given.",
   parts: { root: { element: "div" } },

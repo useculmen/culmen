@@ -6,6 +6,7 @@ export default defineSpec({
   name: "Checkbox",
   category: "forms",
   status: "beta",
+  since: "0.1",
   summary: "Turns one option on or off, with its label beside the box.",
   behavior: [
     "With card, the checkbox is drawn as a box that is one target. A description under the label is read out after it.",

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Container",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "Centers page content at a readable maximum width with side padding, and is a size container for what is inside.",
   parts: { root: { element: "div" } },

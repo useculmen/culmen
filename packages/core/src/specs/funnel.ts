@@ -7,6 +7,7 @@ export default defineSpec({
   name: "Funnel",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "An ordered list of steps with the number at each, a bar as wide as its share of the first step, and the percentage that continued from the step before.",
   behavior: [

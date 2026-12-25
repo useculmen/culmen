@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ImageCropper",
   category: "forms",
   status: "beta",
+  since: "0.5",
   summary:
     "Lets the person choose the part of a picture to keep, by moving and resizing a selection or by moving the picture under a fixed frame.",
   behavior: [

@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Icon",
   category: "foundations",
   status: "beta",
+  since: "0.2",
   summary:
     "A small picture with one clear meaning, drawn from an imported icon or by its name, and sized to the text around it.",
   behavior: [

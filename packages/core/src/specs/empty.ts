@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Empty",
   category: "feedback",
   status: "beta",
+  since: "0.2",
   summary:
     "The placeholder a list, table or page shows when it has nothing yet: an icon, a title, a short explanation and the action that fills it.",
   behavior: [

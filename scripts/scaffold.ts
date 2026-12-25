@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { categories, storyTitle, type Category } from "../packages/core/src/index.ts";
 
@@ -13,6 +13,8 @@ if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || !Object.hasOwn(categ
 
 const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
 const root = join(import.meta.dirname, "..");
+const { version } = JSON.parse(readFileSync(join(root, "packages/core/package.json"), "utf8"));
+const [major, minor] = version.split(".").map(Number);
 
 const files: Record<string, string> = {
   [`packages/core/src/specs/${name}.ts`]: `import { defineSpec } from "../spec.ts";
@@ -21,6 +23,7 @@ export default defineSpec({
   name: "${pascal}",
   category: "${category}",
   status: "draft",
+  since: "${major}.${minor + 1}",
   summary: "",
   parts: { root: { element: "div" } },
   props: {

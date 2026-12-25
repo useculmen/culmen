@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Popover",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Shows a small task or details beside the control that opened it, and closes when focus or a press leaves it.",
   parts: {

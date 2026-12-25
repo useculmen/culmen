@@ -132,6 +132,7 @@ export default defineSpec({
   name: "Whiteboard",
   category: "data-display",
   status: "beta",
+  since: "0.7",
   summary:
     "A board without edges that holds notes, text, shapes, frames and the connectors between them. People add, write, move and resize them by dragging, with the keyboard or from a menu.",
   behavior: [

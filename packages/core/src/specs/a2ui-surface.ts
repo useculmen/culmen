@@ -4,6 +4,7 @@ export default defineSpec({
   name: "A2uiSurface",
   category: "agents",
   status: "beta",
+  since: "0.2",
   summary:
     "Renders an interface that an agent describes with A2UI 1.0 messages, using Culmen components for the basic catalog, and reports the person's edits and actions back.",
   behavior: [

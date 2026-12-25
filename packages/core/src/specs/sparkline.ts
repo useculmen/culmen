@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Sparkline",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "A small line without axes that shows the recent path of one number, sized to sit beside the number it explains.",
   parts: {

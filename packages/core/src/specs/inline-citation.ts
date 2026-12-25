@@ -4,6 +4,7 @@ export default defineSpec({
   name: "InlineCitation",
   category: "conversation",
   status: "beta",
+  since: "0.2",
   summary:
     "A small numbered link inside a response that points to the source a sentence came from in the Sources list.",
   behavior: [

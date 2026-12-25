@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Menubar",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "A row of menus like a desktop app's, with one tab stop and arrow keys between the menus. Each menu uses Menu's content and items.",
   parts: {

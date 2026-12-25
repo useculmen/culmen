@@ -4,6 +4,7 @@ export default defineSpec({
   name: "LinkPreview",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "A small card for a link in a message, with the site, title, text and picture of the page it opens.",
   behavior: [

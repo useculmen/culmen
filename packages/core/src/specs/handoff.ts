@@ -11,6 +11,7 @@ export default defineSpec({
   name: "Handoff",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Passes work from an agent to a person or to another agent, with what the next one has to know, and shows who has it and when it comes back.",
   behavior: [

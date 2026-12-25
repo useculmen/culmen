@@ -7,6 +7,7 @@ export default defineSpec({
   name: "AgentPresence",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Draws a frame with the agent's name around the control an agent is using, so the person can see where it works.",
   behavior: [

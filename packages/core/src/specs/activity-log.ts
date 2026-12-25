@@ -7,6 +7,7 @@ export default defineSpec({
   name: "ActivityLog",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists what an agent has done, oldest first, and announces each new entry as it is added.",
   behavior: [

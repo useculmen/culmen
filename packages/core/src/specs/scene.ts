@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Scene",
   category: "foundations",
   status: "beta",
+  since: "0.5",
   summary:
     "A flat drawing of one situation, such as nothing yet or no results, for the space above the title of an empty screen.",
   behavior: [

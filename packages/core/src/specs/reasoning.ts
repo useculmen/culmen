@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Reasoning",
   category: "conversation",
   status: "beta",
+  since: "0.1",
   summary:
     "The agent's reasoning for a response, collapsed by default, with how long it took in the summary.",
   parts: {

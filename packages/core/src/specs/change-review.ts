@@ -20,6 +20,7 @@ export default defineSpec({
   name: "ChangeReview",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Lists the values an agent changed, each with the value before and after, so the person can keep or undo them one by one or all at once.",
   behavior: [

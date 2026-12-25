@@ -10,6 +10,7 @@ export default defineSpec({
   name: "CommentLayer",
   category: "data-display",
   status: "beta",
+  since: "0.7",
   summary:
     "Marks the parts of a screen that have comments, and lets a person pick any part to comment on.",
   behavior: [

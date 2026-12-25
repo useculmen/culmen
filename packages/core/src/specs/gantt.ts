@@ -5,6 +5,7 @@ export default defineSpec({
   name: "Gantt",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A project plan as a table with a timeline, where tasks can wait for each other. Before a move changes anything, it shows which linked tasks move too.",
   behavior: [

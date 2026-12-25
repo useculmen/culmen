@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Chart",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "Bar, line, area, pie, donut, radar, radial bar, scatter and waterfall charts drawn as SVG from geometry in @culmen/core, with a legend, a keyboard tooltip and a data table.",
   behavior: [

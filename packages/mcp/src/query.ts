@@ -1,6 +1,7 @@
 import { checkData } from "@culmen/core";
 import { declaringId, type Part, type PartProp } from "./api.ts";
 import { find, inFramework, type Entry, type Framework } from "./catalog.ts";
+import { sinceIn } from "./docs.ts";
 
 const words = (text: string) =>
   (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
@@ -25,7 +26,12 @@ const score = ({ id, spec }: Entry, query: string) => {
   );
 };
 
-export const search = (catalog: readonly Entry[], query: string, limit = 5) =>
+export const search = (
+  catalog: readonly Entry[],
+  query: string,
+  limit = 5,
+  framework: Framework = "solid",
+) =>
   catalog
     .map((entry) => ({ entry, score: score(entry, query) }))
     .filter((hit) => hit.score > 0)
@@ -36,6 +42,7 @@ export const search = (catalog: readonly Entry[], query: string, limit = 5) =>
       name: entry.spec.name,
       category: entry.spec.category,
       status: entry.spec.status,
+      since: sinceIn(framework, entry.spec.since),
       summary: entry.spec.summary,
     }));
 

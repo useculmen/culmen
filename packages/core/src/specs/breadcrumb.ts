@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Breadcrumb",
   category: "navigation",
   status: "beta",
+  since: "0.2",
   summary:
     "The path from the top of a site to the current page, as an ordered list of links inside a labelled navigation landmark.",
   behavior: [

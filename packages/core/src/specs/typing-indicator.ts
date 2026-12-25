@@ -4,6 +4,7 @@ export default defineSpec({
   name: "TypingIndicator",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary: "Says who is writing a message right now, next to the field where people write theirs.",
   behavior: [
     "It names up to three people, and says that several are typing when there are more.",

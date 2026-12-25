@@ -50,6 +50,7 @@ export default defineSpec({
   name: "Comments",
   category: "data-display",
   status: "beta",
+  since: "0.6",
   summary:
     "Shows the comment threads of people and agents, each beside the thing it is about, with replies, mentions, reactions, and a way to resolve a thread.",
   behavior: [

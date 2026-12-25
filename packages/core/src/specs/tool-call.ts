@@ -5,6 +5,7 @@ export default defineSpec({
   name: "ToolCall",
   category: "agents",
   status: "beta",
+  since: "0.1",
   summary:
     "One tool the agent runs, with its status as an icon and in words and its input and output in a disclosure.",
   behavior: [

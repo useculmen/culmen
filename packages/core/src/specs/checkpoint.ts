@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Checkpoint",
   category: "agents",
   status: "beta",
+  since: "0.3",
   summary:
     "Marks a point in a conversation where the work was saved, with a button that takes the work back to that point.",
   behavior: [

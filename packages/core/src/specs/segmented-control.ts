@@ -9,6 +9,7 @@ export default defineSpec({
   name: "SegmentedControl",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "Picks exactly one of two to five short options shown side by side in one bar, such as a list or board view, with a change that shows at once.",
   behavior: [

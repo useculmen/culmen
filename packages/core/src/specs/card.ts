@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Card",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary: "A bordered surface that groups one subject's title, description, content and actions.",
   behavior: [
     "Card draws a whole card from its title, description, children and footer. Compose the parts for any other layout.",

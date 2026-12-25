@@ -7,6 +7,7 @@ export default defineSpec({
   name: "ShortcutList",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists keyboard shortcuts as what each one does beside its keys, for a help dialog or a settings page.",
   parts: {

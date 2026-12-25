@@ -15,6 +15,7 @@ export default defineSpec({
   name: "Checklist",
   category: "feedback",
   status: "beta",
+  since: "0.7",
   summary:
     "The few tasks that set a person up in an app, such as inviting a team, with how many are done and a way to start each one.",
   behavior: [

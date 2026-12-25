@@ -4,6 +4,7 @@ export default defineSpec({
   name: "MessageFeed",
   category: "conversation",
   status: "beta",
+  since: "0.4",
   summary:
     "The messages of a long chat, between a person and an agent or in a channel of many people. It keeps only the messages near the view in the page and follows the newest one.",
   behavior: [

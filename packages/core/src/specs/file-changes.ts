@@ -10,6 +10,7 @@ export default defineSpec({
   name: "FileChanges",
   category: "data-display",
   status: "beta",
+  since: "0.3",
   summary:
     "Lists the files an agent added, changed, deleted or renamed, with the number of lines added and removed in each.",
   parts: {

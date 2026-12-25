@@ -4,6 +4,7 @@ export default defineSpec({
   name: "ModelPicker",
   category: "conversation",
   status: "beta",
+  since: "0.5",
   summary:
     "A small button that shows the chosen model and opens a list to choose another, or several. The list groups models by provider and says what each can do.",
   behavior: [

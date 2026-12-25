@@ -5,6 +5,7 @@ export default defineSpec({
   name: "Alert",
   category: "feedback",
   status: "beta",
+  since: "0.2",
   summary:
     "A callout in the flow of the page with a title and a description, in a neutral, accent or status color.",
   behavior: [

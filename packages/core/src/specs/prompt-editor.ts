@@ -4,6 +4,7 @@ export default defineSpec({
   name: "PromptEditor",
   category: "conversation",
   status: "beta",
+  since: "0.3",
   summary:
     "A prompt field for a chat with an agent that turns mentions picked after @ and commands picked after / into tokens, and can take files, emoji, a model choice, suggestions, prompt history and inline completions.",
   behavior: [

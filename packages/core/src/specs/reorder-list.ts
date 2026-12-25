@@ -17,6 +17,7 @@ export default defineSpec({
   name: "ReorderList",
   category: "data-display",
   status: "beta",
+  since: "0.7",
   summary:
     "A list whose rows people put in their own order, by dragging, with the keyboard or from a menu. A row can hold anything, such as form fields.",
   behavior: [

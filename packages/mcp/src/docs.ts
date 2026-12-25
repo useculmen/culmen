@@ -162,6 +162,13 @@ const apiText = (catalog: readonly Entry[], entry: Entry, parts: readonly Part[]
   ].join("\n\n");
 };
 
+const firstWithReact = "0.6";
+
+export const sinceIn = (framework: Framework, since: string) =>
+  framework === "react" && since.localeCompare(firstWithReact, "en", { numeric: true }) < 0
+    ? firstWithReact
+    : since;
+
 const body = (
   catalog: readonly Entry[],
   entry: Entry,
@@ -172,7 +179,7 @@ const body = (
   return {
     overview: [
       spec.summary,
-      `${categories[spec.category].label} category, ${spec.status}.`,
+      `${categories[spec.category].label} category, ${spec.status}, since version ${sinceIn(framework, spec.since)}.`,
       `### Use it when\n\n${list(spec.useWhen)}`,
       `### Do not use it when\n\n${list([
         ...spec.doNotUseWhen,
@@ -336,6 +343,7 @@ export const outline = (
     id: entry.id,
     name: entry.spec.name,
     summary: entry.spec.summary,
+    since: sinceIn(framework, entry.spec.since),
     frameworks: Object.keys(entry.examples),
     sections: sectionNames.flatMap((name) => {
       const text = sections[name];

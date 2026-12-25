@@ -9,6 +9,7 @@ export default defineSpec({
   name: "OtpField",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "A one-time code input inside a Field, drawn as one box per character, that takes typing, paste and the platform's code autofill.",
   parts: {

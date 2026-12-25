@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Menu",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Offers a short list of actions and options from a button, chosen with the pointer or the keyboard.",
   behavior: [

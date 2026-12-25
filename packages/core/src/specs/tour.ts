@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Tour",
   category: "overlays",
   status: "beta",
+  since: "0.5",
   summary:
     "Walks a person through parts of a screen, one short card at a time, with the part it describes lit up.",
   behavior: [

@@ -6,6 +6,7 @@ export default defineSpec({
   name: "DateRangePicker",
   category: "forms",
   status: "beta",
+  since: "0.3",
   summary:
     "Two date text inputs inside a Field, one for the start and one for the end, with a button that opens a two-month Calendar in a popover. Submits each end as an ISO date.",
   behavior: [

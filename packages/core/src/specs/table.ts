@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Table",
   category: "data-display",
   status: "beta",
+  since: "0.2",
   summary:
     "Rows of data in columns with headers, styled on native table elements, with a compact density, selected rows and a header that can stay in view.",
   behavior: [

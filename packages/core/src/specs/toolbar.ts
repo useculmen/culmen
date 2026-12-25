@@ -4,6 +4,7 @@ export default defineSpec({
   name: "Toolbar",
   category: "actions",
   status: "beta",
+  since: "0.2",
   summary:
     "A row of related controls with one tab stop and arrow keys between them, in groups split by separators.",
   parts: {

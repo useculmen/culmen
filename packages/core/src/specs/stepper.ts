@@ -7,6 +7,7 @@ export default defineSpec({
   name: "Stepper",
   category: "navigation",
   status: "beta",
+  since: "0.3",
   summary:
     "Shows the steps of a task split over several pages, such as a checkout or a sign-up, and which step the user is on. Steps before the current one are marked complete.",
   behavior: [

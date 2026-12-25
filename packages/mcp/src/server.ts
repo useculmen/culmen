@@ -62,7 +62,7 @@ export const createServer = (
         JSON.stringify(
           queries.map((query) => ({
             query,
-            results: search(inFramework(catalog, framework), query),
+            results: search(inFramework(catalog, framework), query, 5, framework),
           })),
           null,
           2,

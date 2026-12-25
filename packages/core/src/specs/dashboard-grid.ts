@@ -37,6 +37,7 @@ export default defineSpec({
   name: "DashboardGrid",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "Tiles on a grid, such as charts, stats and tables, that people move and resize by dragging, with the keyboard or from a menu. In a narrow space it becomes one column.",
   behavior: [

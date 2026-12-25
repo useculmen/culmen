@@ -5,6 +5,7 @@ export default defineSpec({
   name: "LoadState",
   category: "feedback",
   status: "beta",
+  since: "0.7",
   summary:
     "A named region that shows the right thing for data that loads: a placeholder, a failure with Try again, nothing yet, no matches, or the content, kept in place while it updates or is out of date.",
   behavior: [

@@ -8,6 +8,7 @@ export default defineSpec({
   name: "Autocomplete",
   category: "forms",
   status: "beta",
+  since: "0.4",
   summary:
     "A text input inside a Field that suggests as the person types and accepts any text, such as a job title or a street.",
   behavior: [

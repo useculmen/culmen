@@ -9,6 +9,7 @@ export default defineSpec({
   name: "RangeSlider",
   category: "forms",
   status: "beta",
+  since: "0.2",
   summary:
     "Picks a range between limits with two native range inputs on one track, a start and an end that cannot pass each other, with the range shown beside it.",
   parts: {

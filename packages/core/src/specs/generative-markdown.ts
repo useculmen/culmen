@@ -4,6 +4,7 @@ export default defineSpec({
   name: "GenerativeMarkdown",
   category: "agents",
   status: "beta",
+  since: "0.4",
   summary:
     "Renders an agent's Markdown with Culmen components in it, written as tags such as `<Card>`, while it streams.",
   behavior: [

@@ -5,6 +5,7 @@ export default defineSpec({
   name: "FlowWalkthrough",
   category: "data-display",
   status: "beta",
+  since: "0.5",
   summary:
     "Explains how an app works by walking through its screens, such as from sign-up to billing to sign-out. It shows the whole flow, then moves from screen to screen and asks which way to go at a branch.",
   behavior: [

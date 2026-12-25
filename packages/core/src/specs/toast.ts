@@ -5,6 +5,7 @@ export default defineSpec({
   name: "Toast",
   category: "overlays",
   status: "beta",
+  since: "0.1",
   summary:
     "Tells the user that something happened, such as a saved change, in a short notice that is announced without taking focus and goes away on its own.",
   behavior: [

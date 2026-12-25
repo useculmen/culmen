@@ -7,6 +7,7 @@ export default defineSpec({
   name: "DataGrid",
   category: "data-display",
   status: "beta",
+  since: "0.4",
   summary:
     "A table for reading and editing large sets of rows with the keyboard, like a spreadsheet. Rows load as the person scrolls, edits show at once and save on their own, and a change that clashes with someone else's asks which value to keep.",
   behavior: [
