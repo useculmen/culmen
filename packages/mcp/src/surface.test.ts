@@ -30,7 +30,9 @@ const typeCheck = async (
   ]);
   return new Promise<string>((resolve) => {
     const tsc = fileURLToPath(new URL("../node_modules/.bin/tsc", packages));
-    execFile(tsc, ["-p", fileURLToPath(folder)], (_, output) => resolve(output));
+    execFile(tsc, ["-p", fileURLToPath(folder)], (error, stdout, stderr) =>
+      resolve(error ? stdout + stderr || error.message : ""),
+    );
   });
 };
 
