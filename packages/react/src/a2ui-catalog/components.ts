@@ -203,6 +203,9 @@ export const culmenComponents: Readonly<Record<string, Entry>> = {
   Text: {
     load: () => Promise.all([import("@culmen/core/specs/text"), import("../text/index.ts")]),
   },
+  Time: {
+    load: () => Promise.all([import("@culmen/core/specs/time"), import("../time/index.ts")]),
+  },
   Timeline: {
     load: () =>
       Promise.all([import("@culmen/core/specs/timeline"), import("../timeline/index.ts")]),

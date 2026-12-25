@@ -94,7 +94,8 @@ test("draws every component that the catalog lists, with the children its spec n
     expect([name, entry.slots ?? []]).toEqual([name, slots[name]]);
 });
 
-const textOf = (name: string) => (name === "AiLabel" ? "Written by AI" : "Seat");
+const textOf = (name: string) =>
+  name === "AiLabel" ? "Written by AI" : name === "Time" ? "Oct 14, 2026" : "Seat";
 
 const pictures = ["Avatar", "AvatarGroup", "QrCode", "Sparkline"];
 

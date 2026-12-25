@@ -707,6 +707,7 @@ export const culmenSamples: Readonly<Record<string, Record<string, unknown>>> = 
     x: "month",
     series: [{ key: "seats", label: "Seat" }],
   },
+  Time: { value: "2026-10-14" },
   Table: { caption: "Seats", columns: sampleColumns, rows },
   Funnel: { "@accessibility": { label: "Seats" }, steps: [{ label: "Seat", value: 3 }] },
   Heatmap: {

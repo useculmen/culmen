@@ -87,3 +87,4 @@ export * from "./blocks/index.ts";
 export * from "./last-days.ts";
 export * from "./wanted-actions.ts";
 export * from "./command-palette.ts";
+export * from "./format.ts";
